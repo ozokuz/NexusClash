@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.SelectionPanel;
 
 namespace NexusClash.Entities.Buildings.Turret;
 
@@ -51,15 +52,8 @@ public sealed partial class TurretBehavior : Node
             return "Under construction";
         }
 
-        int ammo = Shown?.StockpileAmmo ?? 0;
-        if (ammo <= 0)
-        {
-            return "No Ammo in Stockpile";
-        }
-
-        return CurrentTarget is Robot target
-            ? $"Firing at {target.DisplayName}  •  Stockpile Ammo: {ammo}"
-            : $"Ready  •  Stockpile Ammo: {ammo}";
+        // An ally's Turret shows no Stockpile: the selection card's status line says the same.
+        return Shown is TurretView turret ? StatusText.Turret(turret) : "No Ammo in Stockpile";
     }
 
     public override void _Ready()

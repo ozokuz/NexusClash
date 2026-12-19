@@ -354,7 +354,6 @@ public sealed partial class MatchController : Node
 
         _nodes.Entities.Remove(robot);
         side.UnregisterRobot(robot);
-        _hostViews?.Release(robot);
     }
 
     /// <summary>The live node drawing Robot <paramref name="id"/>.</summary>

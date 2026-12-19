@@ -15,8 +15,14 @@ public sealed partial class MatchController
     /// <summary>Raised with each new <see cref="LastView"/>.</summary>
     public event Action<MatchView>? ViewUpdated;
 
-    /// <summary>Who the local player watches as: their Side's Team, or a spectator once they hold no Seat or are Defeated.</summary>
-    public Viewer LocalViewer => IsSpectating ? Viewer.Spectator : Viewer.Of(_fogOfWar?.LocalViewerSide ?? LocalSide);
+    /// <summary>
+    /// Who the local player watches as: their Side's Team, or a spectator once they hold no Seat or
+    /// are Defeated. A Defeated player whose ally still stands keeps their Team's view.
+    /// </summary>
+    public Viewer LocalViewer =>
+        IsSpectating && !(HoldsSeat && HasStandingAlly(LocalSide))
+            ? Viewer.Spectator
+            : Viewer.Of(_fogOfWar?.LocalViewerSide ?? LocalSide);
 
     /// <summary>What the local viewer may know of the match as of the last tick; null before the match starts (or, on a LAN Guest, before the Host's first view).</summary>
     public MatchView? LastView => _lastView;

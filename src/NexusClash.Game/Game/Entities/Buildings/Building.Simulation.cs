@@ -26,8 +26,9 @@ public sealed partial class Building
 
     /// <summary>
     /// Draws <paramref name="state"/>: HP, construction and Deconstruct. With
-    /// <paramref name="raiseEvents"/> a finished construction plays out (sight, cue, event) and a
-    /// building the match removed leaves the scene.
+    /// <paramref name="raiseEvents"/> a building the match removed leaves the scene. A finished
+    /// construction only redraws: its cue and event play from the match's
+    /// <see cref="ConstructionFinished"/> event (<see cref="ShowConstructionFinished"/>).
     /// </summary>
     internal void SyncView(BuildingState state, bool raiseEvents = true)
     {
@@ -64,15 +65,8 @@ public sealed partial class Building
         _turretBehavior?.SyncView();
         if (wasUnderConstruction && !_isUnderConstruction)
         {
-            if (raiseEvents)
-            {
-                OnConstructionCompleted();
-            }
-            else
-            {
-                SetSightRange(_operationalSightRange);
-                ApplyVisualState();
-            }
+            SetSightRange(_operationalSightRange);
+            ApplyVisualState();
         }
         else if (wasUnderConstruction != _isUnderConstruction || wasDeconstructing != _isDeconstructing)
         {
