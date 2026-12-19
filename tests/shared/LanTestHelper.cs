@@ -1,0 +1,275 @@
+using System.Collections.Generic;
+using System;
+using Godot;
+using NexusClash.App;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Robots;
+using NexusClash.Match;
+using NexusClash.Systems.Construction;
+using NexusClash.Systems.FogOfWar;
+using NexusClash.Systems.Lan;
+using NexusClash.Ui.World;
+
+namespace NexusClash.Tests.Shared;
+
+internal static class LanTestHelper
+{
+    public static NavSceneRoot CreateLanMatchScene(MatchMode mode, out Node3D host, LanSessionPhase phase = LanSessionPhase.Playing)
+    {
+        LanSession session = LanSession.From(null)!;
+        session.ConfigureModeForTesting(mode, phase);
+        return UiTestHelper.CreateMatchScene(out host);
+    }
+
+    /// <summary>A LAN match scene for <paramref name="settings"/>; a faked Guest holds <paramref name="guestSeat"/> (null: spectates).</summary>
+    public static NavSceneRoot CreateLanMatchScene(MatchMode mode, out Node3D host, MatchSettings settings, SideId? guestSeat)
+    {
+        LanSession session = LanSession.From(null)!;
+        session.ConfigureModeForTesting(mode, LanSessionPhase.Playing, guestSeat);
+        SceneRoutes.UseMatchSettings(settings);
+        return UiTestHelper.CreateMatchScene(out host);
+    }
+
+    public static void CleanupLanAndUi(Node? host)
+    {
+        LanSession? session = LanSession.From(host);
+        if (session != null && GodotObject.IsInstanceValid(session))
+        {
+            session.ShutdownSession(silent: true);
+        }
+
+        if (host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+    }
+
+    /// <summary>Adds an isolated stand-in LanSession under a fresh host node in the running tree.</summary>
+    public static LanSession CreateStandInSession(out Node3D standInHost)
+    {
+        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        standInHost = new Node3D { Name = "LanStandInHost" };
+        tree.Root.AddChild(standInHost);
+        LanSession standIn = new() { Name = "StandInLanSession" };
+        standInHost.AddChild(standIn);
+        return standIn;
+    }
+
+    /// <summary>Shuts down and frees a stand-in session created by <see cref="CreateStandInSession"/>.</summary>
+    public static void FreeStandInSession(LanSession? standIn, Node3D? standInHost)
+    {
+        if (standIn != null && GodotObject.IsInstanceValid(standIn))
+            standIn.ShutdownSession(silent: true);
+        if (standInHost != null && GodotObject.IsInstanceValid(standInHost))
+        {
+            standInHost.GetParent()?.RemoveChild(standInHost);
+            standInHost.Free();
+        }
+    }
+
+    /// <summary>
+    /// Polls both ends of an in-process ENet connection over 127.0.0.1 until <paramref name="condition"/>
+    /// holds, returning false after <paramref name="timeoutMs"/>.
+    /// </summary>
+    public static bool PumpUntil(Func<bool> condition, int timeoutMs, params LanSession[] sessions)
+        => PumpUntil(condition, timeoutMs, 0.005, sessions);
+
+    /// <summary>
+    /// As <see cref="PumpUntil(Func{bool}, int, LanSession[])"/>, advancing each session's clock by
+    /// <paramref name="stepSeconds"/> per poll so connect timeouts can elapse quickly.
+    /// </summary>
+    public static bool PumpUntil(Func<bool> condition, int timeoutMs, double stepSeconds, params LanSession[] sessions)
+    {
+        ulong deadline = Time.GetTicksMsec() + (ulong)timeoutMs;
+        while (Time.GetTicksMsec() < deadline)
+        {
+            foreach (LanSession session in sessions)
+                session._Process(stepSeconds);
+            if (condition())
+                return true;
+            OS.DelayMsec(5);
+        }
+
+        return condition();
+    }
+
+    /// <summary>
+    /// Has <paramref name="guest"/> take <paramref name="seat"/> (null: spectate) in the Host's Match
+    /// setup, polling both sessions until the Host's roster and the Guest agree.
+    /// </summary>
+    public static bool TakeSeat(LanSession host, LanSession guest, SideId? seat, int timeoutMs = 4000)
+    {
+        guest.RequestSeat(seat);
+        return PumpUntil(
+            () => guest.LocalSeat == seat && (seat is not SideId side || host.GuestNumberIn(side) == guest.LocalGuestNumber),
+            timeoutMs, host, guest);
+    }
+
+    public static byte[] SerializeGuestSnapshot(LanMatchSync hostSync)
+    {
+        LanStateSnapshot snap = new();
+        hostSync.BuildGuestSnapshot(snap);
+        using LanPacketWriter writer = new(4096);
+        LanMessages.WriteStateSnapshot(writer, snap);
+        return writer.ToArray();
+    }
+
+    public static LanStateSnapshot DeserializeGuestSnapshot(byte[] bytes)
+    {
+        LanStateSnapshot decoded = new();
+        using LanPacketReader reader = new(bytes);
+        LanMessages.ReadStateSnapshot(reader, decoded);
+        return decoded;
+    }
+
+    public static void ApplySerializedSnapshot(LanMatchSync guestSync, byte[] bytes)
+    {
+        guestSync.ApplyGuestSnapshot(DeserializeGuestSnapshot(bytes));
+    }
+
+    public static void ApplySerializedMatchResult(LanMatchSync guestSync, byte[] bytes)
+    {
+        using LanPacketReader reader = new(bytes);
+        LanMessages.ReadMatchResult(reader, out SideId? winningSide, out MatchEndReason reason);
+        guestSync.ApplyMatchResultOnGuest(winningSide, reason);
+    }
+
+    public static byte[] SerializePlacementOutcome(
+        bool accepted,
+        PlacementFailureReason reason,
+        string message,
+        Vector3 placementPosition,
+        bool keepPlacing)
+    {
+        using LanPacketWriter writer = new(256);
+        LanMessages.WritePlacementOutcome(writer, accepted, reason, message, placementPosition, keepPlacing);
+        return writer.ToArray();
+    }
+
+    public static void ApplySerializedPlacementOutcome(LanMatchSync guestSync, byte[] bytes)
+    {
+        using LanPacketReader reader = new(bytes);
+        LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementFailureReason reason, out string message, out Vector3 pos, out bool keepPlacing);
+        guestSync.ApplyPlacementOutcomeOnGuest(accepted, reason, message, pos, keepPlacing);
+    }
+
+    public static void WarpRobot(Robot robot, Vector3 position)
+    {
+        if (robot == null)
+            return;
+
+        if (robot.IsInsideTree())
+        {
+            robot.GlobalPosition = position;
+        }
+        else
+        {
+            robot.Position = position;
+        }
+    }
+
+    public static bool AnyVisualVisible(Node root)
+    {
+        if (root == null || !GodotObject.IsInstanceValid(root))
+            return false;
+
+        if (root is Node3D n3 && !n3.Visible)
+            return false;
+
+        foreach (Node child in root.GetChildren())
+        {
+            if (child is WorldHealthBar)
+                continue;
+            if (child.Name == "SelectionRing" || child.Name == "SelectionOutline")
+                continue;
+
+            if (child is VisualInstance3D vis && vis.Visible)
+                return true;
+
+            if (AnyVisualVisible(child))
+                return true;
+        }
+
+        return false;
+    }
+
+    public static Deposit? FindDepositOutsideSideSight(MatchController match, FogOfWarSystem fog, SideId side)
+    {
+        foreach (Deposit d in match.Deposits)
+        {
+            if (d == null || d.IsDepleted)
+                continue;
+
+            Vector3 pos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
+            if (!fog.IsDepositVisibleTo(side, d) && !fog.IsPositionVisibleTo(side, pos))
+                return d;
+        }
+
+        return null;
+    }
+
+    public static Vector3 FindValidBuildSpot(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    {
+        for (int radius = 0; radius <= 16; radius += 2)
+        {
+            for (int step = 0; step < 16; step++)
+            {
+                float angle = step * Mathf.Pi / 8f;
+                Vector3 candidate = radius == 0
+                    ? preferredOrigin
+                    : preferredOrigin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                PlacementValidationResult val = BuildingPlacementService.ValidatePlacement(side, type, candidate, match);
+                if (val.IsValid)
+                    return val.PlacementPosition;
+            }
+        }
+
+        throw new InvalidOperationException($"Could not find valid build spot for {side} {type} near {preferredOrigin}.");
+    }
+
+    public static Vector3 FindSpotWithReason(
+        MatchController match,
+        SideId side,
+        BuildingType type,
+        Vector3 preferredOrigin,
+        PlacementFailureReason expectedReason)
+    {
+        for (int radius = 0; radius <= 16; radius += 2)
+        {
+            for (int step = 0; step < 16; step++)
+            {
+                float angle = step * Mathf.Pi / 8f;
+                Vector3 candidate = radius == 0
+                    ? preferredOrigin
+                    : preferredOrigin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                PlacementValidationResult val = BuildingPlacementService.ValidatePlacement(side, type, candidate, match);
+                if (!val.IsValid && val.Reason == expectedReason)
+                    return val.PlacementPosition;
+            }
+        }
+
+        throw new InvalidOperationException($"Could not find spot with reason {expectedReason} for {side} {type}.");
+    }
+
+    public static Building PlaceOperationalBuilding(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    {
+        Vector3 spot = FindValidBuildSpot(match, side, type, preferredOrigin);
+        if (!match.TryPlaceBuilding(side, type, spot, out Building? building, out PlacementValidationResult val))
+            throw new InvalidOperationException($"Failed to place {side} {type}: {val.Reason} {val.Message}");
+
+        building.CompleteConstruction();
+        return building;
+    }
+
+    public static bool ContainsId(IReadOnlyList<int> ids, int target)
+    {
+        for (int i = 0; i < ids.Count; i++)
+        {
+            if (ids[i] == target)
+                return true;
+        }
+        return false;
+    }
+}

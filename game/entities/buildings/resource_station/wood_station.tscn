@@ -1,0 +1,21 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://game/entities/buildings/resource_station/resource_station.tscn" id="1"]
+[ext_resource type="BoxMesh" path="res://game/entities/buildings/meshes/unit_box.tres" id="2"]
+[ext_resource type="CylinderMesh" path="res://game/entities/buildings/meshes/unit_cylinder.tres" id="3"]
+[ext_resource type="Material" path="res://game/entities/buildings/materials/side_cyan.tres" id="4"]
+[ext_resource type="Material" path="res://game/entities/buildings/materials/wood_accent.tres" id="5"]
+
+[node name="WoodStation" node_paths=PackedStringArray("sideMaterialSlots") instance=ExtResource("1")]
+buildingType = 1
+sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
+
+[node name="Body" type="MeshInstance3D" parent="OperationalVisuals" index="1"]
+transform = Transform3D(2.2, 0, 0, 0, 1.3, 0, 0, 0, 1.8, 0, 0.95, -0.25)
+material_override = ExtResource("4")
+mesh = ExtResource("2")
+
+[node name="LogRack" type="MeshInstance3D" parent="OperationalVisuals" index="2"]
+transform = Transform3D(0, -0.9, 0, 0.55, 0, 0, 0, 0, 0.55, 0, 0.55, 0.75)
+material_override = ExtResource("5")
+mesh = ExtResource("3")

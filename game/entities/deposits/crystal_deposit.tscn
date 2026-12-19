@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://game/entities/deposits/deposit.tscn" id="1"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_CrystalCore"]
+resource_name = "CrystalCore"
+albedo_color = Color(0.619607843, 0.360784314, 0.909803922, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_CrystalTip"]
+resource_name = "CrystalTip"
+albedo_color = Color(0.815686275, 0.635294118, 1.000000000, 1)
+
+[node name="CrystalDeposit" instance=ExtResource("1")]
+
+[node name="SpireMain" type="MeshInstance3D" parent="Visuals/Prop"]
+position = Vector3(0, 0.78, 0)
+rotation = Vector3(0.104719755, 0.488692191, -0.122173048)
+scale = Vector3(0.44, 1.56, 0.44)
+material_override = SubResource("StandardMaterial3D_CrystalCore")
+mesh = SubResource("BoxMesh_box")
+
+[node name="SpireSide" type="MeshInstance3D" parent="Visuals/Prop"]
+position = Vector3(-0.32, 0.48, 0.2)
+rotation = Vector3(-0.244346095, 0.244346095, 0.314159265)
+scale = Vector3(0.3, 0.96, 0.3)
+material_override = SubResource("StandardMaterial3D_CrystalTip")
+mesh = SubResource("BoxMesh_box")

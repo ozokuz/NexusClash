@@ -1,0 +1,45 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://game/entities/buildings/building.tscn" id="1"]
+[ext_resource type="BoxMesh" path="res://game/entities/buildings/meshes/unit_box.tres" id="2"]
+[ext_resource type="CylinderMesh" path="res://game/entities/buildings/meshes/unit_cylinder.tres" id="3"]
+[ext_resource type="Material" path="res://game/entities/buildings/materials/roof_ink.tres" id="4"]
+[ext_resource type="Material" path="res://game/entities/buildings/materials/side_cyan.tres" id="5"]
+[ext_resource type="Material" path="res://game/entities/buildings/materials/metal_accent.tres" id="6"]
+[ext_resource type="Material" path="res://game/entities/buildings/materials/forge_glow.tres" id="7"]
+[ext_resource type="Script" path="res://game/systems/production/AutomaticFactory.cs" id="8"]
+
+[node name="MetalFactory" node_paths=PackedStringArray("sideMaterialSlots", "automaticFactory") instance=ExtResource("1")]
+buildingType = 4
+footprintSize = Vector2(4, 4)
+sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
+automaticFactory = NodePath("AutomaticFactory")
+
+[node name="Pad" type="MeshInstance3D" parent="OperationalVisuals" index="0"]
+transform = Transform3D(3.8, 0, 0, 0, 0.3, 0, 0, 0, 3.8, 0, 0.15, 0)
+material_override = ExtResource("4")
+mesh = ExtResource("2")
+
+[node name="Hall" type="MeshInstance3D" parent="OperationalVisuals" index="1"]
+transform = Transform3D(3.2, 0, 0, 0, 1.7, 0, 0, 0, 3.3, -0.15, 1.15, 0)
+material_override = ExtResource("5")
+mesh = ExtResource("2")
+
+[node name="SmelterStackA" type="MeshInstance3D" parent="OperationalVisuals" index="2"]
+transform = Transform3D(0.6, 0, 0, 0, 0.95, 0, 0, 0, 0.6, 0.96, 2.35, -0.8)
+material_override = ExtResource("4")
+mesh = ExtResource("3")
+
+[node name="SmelterStackB" type="MeshInstance3D" parent="OperationalVisuals" index="3"]
+transform = Transform3D(0.48, 0, 0, 0, 0.65, 0, 0, 0, 0.48, 0.96, 2.05, 0.72)
+material_override = ExtResource("6")
+mesh = ExtResource("3")
+
+[node name="ForgeVent" type="MeshInstance3D" parent="OperationalVisuals" index="4"]
+transform = Transform3D(1.2, 0, 0, 0, 0.45, 0, 0, 0, 0.2, -0.15, 1.15, 1.28)
+material_override = ExtResource("7")
+mesh = ExtResource("2")
+
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("building")]
+script = ExtResource("8")
+building = NodePath("..")

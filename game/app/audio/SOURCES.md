@@ -1,0 +1,31 @@
+# Sound effect sources
+
+`audio_cues.tres` maps each cue to its sound. Shoot, Defeat and Error are `AudioStreamRandomizer`
+sub-resources that pick a random take each time (never the same take twice in a row).
+
+## Kenney (CC0)
+
+By Kenney (www.kenney.nl), released under
+[Creative Commons Zero (CC0)](https://creativecommons.org/publicdomain/zero/1.0/). Used unmodified.
+
+| File | Pack | Original file |
+| --- | --- | --- |
+| `build.ogg` | Impact Sounds | `impactPlate_heavy_000.ogg` |
+| `gather.ogg` | Interface Sounds | `drop_002.ogg` |
+
+## ElevenLabs
+
+Generated with ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, prompt influence 0.3), then
+trimmed, faded, converted to mono and peak-normalised (−1 dBFS; Alert −3 dBFS; Shoot and Hit
+−6.6 dBFS because they fire often). Licence terms for the output depend on the ElevenLabs plan of the
+account that generated them.
+
+| File | Prompt |
+| --- | --- |
+| `ui_click.ogg` | Short crisp UI button click, soft plastic tick, clean, close-mic |
+| `shoot_1.ogg` – `shoot_4.ogg` | Single short sci-fi blaster shot from a small robot, sharp zappy laser pew, dry |
+| `hit.ogg` | Stylized arcade game hit sound, short punchy electronic thunk with a quick zap, cartoon robot taking damage, dry |
+| `victory.ogg` | Short satisfying success sting, warm rising synth shimmer resolving to a soft bright chord, gentle sparkle, no brass, no drums |
+| `defeat_1.ogg`, `defeat_2.ogg` | Short sad defeat jingle, slow descending synth notes ending on a low minor chord, video game lose sting |
+| `error_1.ogg` – `error_4.ogg` | Short low electronic error buzz, UI denied action, dull double beep |
+| `alert.ogg` | Soft warm two-note alert chime, gentle descending marimba and synth pad tones, round and full, mellow attack, short |

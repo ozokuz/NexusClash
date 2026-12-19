@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="Section" type="Label"]
+custom_minimum_size = Vector2(0, 24)
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "SECTION"
+vertical_alignment = 2
+autowrap_mode = 3

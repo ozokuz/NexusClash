@@ -1,0 +1,32 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://game/entities/robots/robot.tscn" id="1"]
+[ext_resource type="Script" path="res://game/entities/robots/worker/WorkerBehavior.cs" id="2"]
+[ext_resource type="Material" path="res://game/entities/robots/side_cyan_material.tres" id="3"]
+[ext_resource type="Material" path="res://game/entities/robots/robot_accent_material.tres" id="4"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_chassis"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+
+[node name="Worker" node_paths=PackedStringArray("workerBehavior", "sideColorMeshes") instance=ExtResource("1")]
+robotType = 0
+workerBehavior = NodePath("WorkerBehavior")
+sideColorMeshes = [NodePath("Visuals/Chassis")]
+
+[node name="Chassis" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.75, 0, 0, 0, 0.55, 0, 0, 0, 0.75, 0, 0.55, 0)
+material_override = ExtResource("3")
+mesh = SubResource("CylinderMesh_chassis")
+
+[node name="Visor" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.45, 0, 0, 0, 0.18, 0, 0, 0, 0.2, 0, 0.9, 0.28)
+material_override = ExtResource("4")
+mesh = SubResource("BoxMesh_visor")
+
+[node name="WorkerBehavior" type="Node" parent="." node_paths=PackedStringArray("robot")]
+script = ExtResource("2")
+robot = NodePath("..")

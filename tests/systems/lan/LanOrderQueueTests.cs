@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using GdUnit4;
+using Godot;
+using NexusClash.Entities.Robots;
+using NexusClash.Match;
+using NexusClash.Systems.Lan;
+using NexusClash.Systems.Orders;
+using NexusClash.Tests.Shared;
+using NexusClash.Tests.Systems.Orders;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Systems.Lan;
+
+/// <summary>A Guest's queued Orders (#137) reach the Host, which checks ownership before queuing them.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class LanOrderQueueTests
+{
+    [TestCase]
+    public void AQueuedOrderSurvivesTheWireAndTheHostQueuesItForTheGuestsRobots()
+    {
+        Node3D? hostRoot = null;
+        try
+        {
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            MatchController match = hostNav.Arena!.MatchController;
+            LanMatchSync hostSync = match.LanSync!;
+            Robot guestWorker = match.GetRobots(SideId.Orange)[0];
+            Robot hostWorker = match.GetRobots(SideId.Cyan)[0];
+            Vector3[] points = OrderQueueTests.ThreePointsNear(match, guestWorker.GlobalPosition);
+
+            byte[] bytes;
+            using (LanPacketWriter writer = new(64))
+            {
+                LanMessages.WriteQueuedOrder(writer, MatchOrderKind.Move, [guestWorker.NetId], 0, points[1]);
+                bytes = writer.ToArray();
+            }
+
+            List<int> netIds = new();
+            using (LanPacketReader reader = new(bytes))
+            {
+                LanMessages.ReadQueuedOrder(reader, out MatchOrderKind kind, netIds, out int targetNetId, out Vector3 point);
+                AssertThat(kind).IsEqual(MatchOrderKind.Move);
+                AssertThat(netIds).ContainsExactly(guestWorker.NetId);
+                AssertThat(targetNetId).IsEqual(0);
+                AssertThat(point).IsEqual(points[1]);
+            }
+
+            // The first queued Order starts at once on an idle Robot; the next one waits its turn.
+            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, netIds, 0, points[0], false).AllAccepted).IsTrue();
+            AssertThat(guestWorker.Mover!.IsMoving).IsTrue();
+            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, netIds, 0, points[1], false).AllAccepted).IsTrue();
+            AssertThat(guestWorker.OrderQueue.Count).IsEqual(1);
+
+            // A Guest can't queue Orders for the Host's Robots.
+            QueueOrderResult stolen = hostSync.ExecuteValidatedQueuedOrderForSide(
+                SideId.Orange, MatchOrderKind.Move, [hostWorker.NetId], 0, points[2], false);
+            AssertThat(stolen.AnyAccepted).IsFalse();
+            AssertThat(hostWorker.Mover!.IsMoving).IsFalse();
+            AssertThat(hostWorker.OrderQueue.Count).IsEqual(0);
+        }
+        finally
+        {
+            LanTestHelper.CleanupLanAndUi(hostRoot);
+        }
+    }
+
+    [TestCase]
+    public void AGuestIsToldAtOnceWhenNoneOfItsRobotsCanTakeTheQueuedOrder()
+    {
+        Node3D? hostRoot = null;
+        Node3D? guestRoot = null;
+        try
+        {
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            MatchController hostMatch = hostNav.Arena!.MatchController;
+            int workerNetId = hostMatch.GetRobots(SideId.Orange)[0].NetId;
+            byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostMatch.LanSync!);
+            LanTestHelper.CleanupLanAndUi(hostRoot);
+            hostRoot = null;
+
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            MatchController guestMatch = guestNav.Arena!.MatchController;
+            LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
+            AssertThat(guestMatch.TryGetRobotByNetId(workerNetId, out Robot? worker)).IsTrue();
+
+            QueueOrderResult result = guestNav.Arena.PlayerInput.IssueQueuedOrderForLocalPlayer(
+                [worker!], MatchOrderKind.Rearm, null, worker!.GlobalPosition, Vector2.Zero);
+            AssertThat(result.AnyAccepted).IsFalse();
+            AssertThat(result.FailureReason).IsEqual(QueueableOrders.CombatRobotsOnlyRefusal);
+        }
+        finally
+        {
+            LanTestHelper.CleanupLanAndUi(hostRoot);
+            LanTestHelper.CleanupLanAndUi(guestRoot);
+        }
+    }
+}

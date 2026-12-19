@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/entities/buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://game/ui/hud/build_bar/previews/ore_station.png" id="2"]
+[ext_resource type="PackedScene" path="res://game/entities/buildings/resource_station/ore_station.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Type = 2
+DisplayName = "Ore Station"
+Description = "Workers deliver Ore from nearby Deposits into the Stockpile."
+Buildable = true
+WoodCost = 20
+OreCost = 10
+ConstructionSeconds = 6.0
+MaxHp = 160
+SightRange = 10.0
+FootprintSize = Vector2(3, 3)
+IsResourceStation = true
+StationResourceType = 1
+IsAutomaticFactory = false
+IsRobotFactory = false
+WeaponDamage = 0
+ShotInterval = 0.0
+WeaponRange = 0.0
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

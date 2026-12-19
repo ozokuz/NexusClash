@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/hud/selection_panel/RobotTile.cs" id="1"]
+[ext_resource type="Texture2D" path="res://game/ui/kit/icons/robot.png" id="2"]
+[ext_resource type="Texture2D" path="res://game/ui/kit/icons/ammo.png" id="3"]
+
+[node name="RobotTile" type="Button" node_paths=PackedStringArray("robotIcon", "autoRearmIndicator", "hpTrack", "hpFill", "magazineTrack", "magazineFill", "cargoTrack", "cargoFill")]
+custom_minimum_size = Vector2(38, 44)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GroupTileButton"
+script = ExtResource("1")
+robotIcon = NodePath("RobotIcon")
+autoRearmIndicator = NodePath("AutoRearmIndicator")
+hpTrack = NodePath("Bars/HpTrack")
+hpFill = NodePath("Bars/HpTrack/Fill")
+magazineTrack = NodePath("Bars/MagazineTrack")
+magazineFill = NodePath("Bars/MagazineTrack/Fill")
+cargoTrack = NodePath("Bars/CargoTrack")
+cargoFill = NodePath("Bars/CargoTrack/Fill")
+
+[node name="RobotIcon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -11.0
+offset_top = 4.0
+offset_right = 11.0
+offset_bottom = 26.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AutoRearmIndicator" type="TextureRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 12.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bars" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -16.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 2
+
+[node name="HpTrack" type="Panel" parent="Bars"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BarTrack"
+
+[node name="Fill" type="Panel" parent="Bars/HpTrack"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarFillGreen"
+
+[node name="MagazineTrack" type="Panel" parent="Bars"]
+visible = false
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BarTrack"
+
+[node name="Fill" type="Panel" parent="Bars/MagazineTrack"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarFillAmmo"
+
+[node name="CargoTrack" type="Panel" parent="Bars"]
+visible = false
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BarTrack"
+
+[node name="Fill" type="Panel" parent="Bars/CargoTrack"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarFillGreen"

@@ -1,0 +1,269 @@
+"""Draws the flat UI icons (goods, Robot cap, pause/play, arrow) into PNGs in
+game/ui/kit/icons/.
+
+Ported 1:1 from Unity's Assets/NexusClash/Editor/UiIconBuilder.cs.
+Shapes follow the HUD prototype's 20x20 SVG icons.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+from PIL import Image
+
+SIZE = 64
+SAMPLES = 5
+ICON_DIR = Path(__file__).resolve().parent.parent / "game" / "ui" / "kit" / "icons"
+
+Color = tuple[float, float, float]
+
+
+def rgb(r: int, g: int, b: int) -> Color:
+    return (r / 255.0, g / 255.0, b / 255.0)
+
+
+def hex_color(code: str) -> Color:
+    code = code.lstrip("#")
+    return rgb(int(code[0:2], 16), int(code[2:4], 16), int(code[4:6], 16))
+
+
+# Colours matching UiTheme.cs
+COLOR_WOOD = rgb(192, 138, 85)
+COLOR_ORE = rgb(208, 106, 63)
+COLOR_CRYSTAL = rgb(180, 140, 255)
+COLOR_METAL = rgb(169, 188, 207)
+COLOR_AMMO = rgb(224, 188, 92)
+COLOR_ROBOT = rgb(60, 199, 214)
+COLOR_WHITE = (1.0, 1.0, 1.0)
+
+
+class Shape(Protocol):
+    color: Color
+
+    def contains(self, x: float, y: float) -> bool: ...
+
+
+@dataclass(frozen=True)
+class Poly:
+    points: tuple[tuple[float, float], ...]
+    color: Color
+
+    def contains(self, x: float, y: float) -> bool:
+        inside = False
+        pts = self.points
+        n = len(pts)
+        j = n - 1
+        for i in range(n):
+            ax, ay = pts[i]
+            bx, by = pts[j]
+            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+                inside = not inside
+            j = i
+        return inside
+
+
+@dataclass(frozen=True)
+class RoundRect:
+    x: float
+    y: float
+    w: float
+    h: float
+    r: float
+    color: Color
+
+    def contains(self, x: float, y: float) -> bool:
+        if x < self.x or x > self.x + self.w or y < self.y or y > self.y + self.h:
+            return False
+        cx = min(max(x, self.x + self.r), self.x + self.w - self.r)
+        cy = min(max(y, self.y + self.r), self.y + self.h - self.r)
+        dx = x - cx
+        dy = y - cy
+        return dx * dx + dy * dy <= self.r * self.r + 1e-4
+
+
+@dataclass(frozen=True)
+class Ellipse:
+    cx: float
+    cy: float
+    rx: float
+    ry: float
+    color: Color
+
+    def contains(self, x: float, y: float) -> bool:
+        dx = (x - self.cx) / self.rx
+        dy = (y - self.cy) / self.ry
+        return dx * dx + dy * dy <= 1.0
+
+
+def polygon(color: Color, *xy: float) -> Poly:
+    points = tuple((xy[i], xy[i + 1]) for i in range(0, len(xy), 2))
+    return Poly(points=points, color=color)
+
+
+def add_cubic(
+    points: list[tuple[float, float]],
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    p3: tuple[float, float],
+    steps: int = 16,
+) -> None:
+    for i in range(1, steps + 1):
+        t = i / steps
+        u = 1.0 - t
+        x = (
+            u * u * u * p0[0]
+            + 3.0 * u * u * t * p1[0]
+            + 3.0 * u * t * t * p2[0]
+            + t * t * t * p3[0]
+        )
+        y = (
+            u * u * u * p0[1]
+            + 3.0 * u * u * t * p1[1]
+            + 3.0 * u * t * t * p2[1]
+            + t * t * t * p3[1]
+        )
+        points.append((x, y))
+
+
+def add_round(shapes: list[Shape], x: float, color: Color) -> None:
+    o = 0.0 if x < 10.0 else 1.0
+    points: list[tuple[float, float]] = [(x, 18.0), (x, 9.5 + o)]
+    add_cubic(points, (x, 9.5 + o), (x, 6.0 + o), (x + 1.5, 3.5 + o), (x + 3.0, 2.5 + o))
+    add_cubic(
+        points, (x + 3.0, 2.5 + o), (x + 4.5, 3.5 + o), (x + 6.0, 6.0 + o), (x + 6.0, 9.5 + o)
+    )
+    points.append((x + 6.0, 18.0))
+    shapes.append(Poly(points=tuple(points), color=color))
+    shapes.append(RoundRect(x, 15.0, 6.0, 3.0, 0.0, hex_color("#a3843a")))
+
+
+def shapes_for(name: str) -> list[Shape]:
+    s: list[Shape] = []
+    if name == "wood":
+        s.append(RoundRect(2.0, 6.5, 13.0, 8.0, 2.5, COLOR_WOOD))
+        s.append(Ellipse(15.0, 10.5, 3.0, 4.0, hex_color("#e9c79c")))
+        s.append(Ellipse(15.0, 10.5, 1.3, 1.8, COLOR_WOOD))
+    elif name == "ore":
+        s.append(
+            polygon(COLOR_ORE, 2.5, 14.0, 5.5, 6.5, 11.5, 3.5, 17.5, 8.5, 16.0, 15.5, 8.0, 17.0)
+        )
+        s.append(polygon(hex_color("#f19c74"), 5.5, 6.5, 11.5, 3.5, 12.0, 9.0, 7.0, 10.5))
+        s.append(polygon(hex_color("#9e4a2a"), 12.0, 9.0, 17.5, 8.5, 16.0, 15.5))
+    elif name == "crystal":
+        s.append(polygon(COLOR_CRYSTAL, 9.0, 1.5, 13.5, 7.5, 9.0, 18.5, 4.5, 7.5))
+        s.append(polygon(hex_color("#dcc8ff"), 9.0, 1.5, 13.5, 7.5, 9.0, 9.0))
+        s.append(polygon(hex_color("#8a63d6"), 15.0, 6.0, 17.5, 10.5, 15.0, 16.0, 12.5, 10.5))
+    elif name == "metal":
+        s.append(polygon(COLOR_METAL, 2.0, 15.0, 5.0, 9.0, 17.0, 9.0, 19.0, 15.0))
+        s.append(polygon(hex_color("#dbe6f0"), 5.0, 9.0, 7.0, 5.5, 16.0, 5.5, 17.0, 9.0))
+        s.append(polygon(hex_color("#6f8296"), 2.0, 15.0, 19.0, 15.0, 18.0, 16.5, 3.0, 16.5))
+    elif name == "ammo":
+        add_round(s, 4.0, COLOR_AMMO)
+        add_round(s, 11.0, COLOR_AMMO)
+    elif name == "robot":
+        s.append(RoundRect(4.0, 5.0, 12.0, 13.0, 2.0, COLOR_ROBOT))
+        s.append(Ellipse(10.0, 5.0, 6.0, 2.4, hex_color("#9cf0f7")))
+        s.append(RoundRect(6.5, 9.0, 7.0, 2.4, 1.2, hex_color("#0d2a33")))
+        s.append(RoundRect(9.3, 0.8, 1.4, 3.0, 0.0, COLOR_ROBOT))
+    elif name == "worker":
+        s.append(RoundRect(2.5, 6.0, 11.0, 12.0, 2.0, COLOR_ROBOT))
+        s.append(Ellipse(8.0, 6.0, 5.5, 2.2, hex_color("#9cf0f7")))
+        s.append(RoundRect(4.8, 9.6, 6.4, 2.2, 1.1, hex_color("#0d2a33")))
+        s.append(RoundRect(7.3, 1.8, 1.4, 3.0, 0.0, COLOR_ROBOT))
+        s.append(RoundRect(11.5, 9.5, 7.0, 7.5, 1.0, hex_color("#9c6a40")))
+        s.append(RoundRect(11.5, 9.5, 7.0, 2.2, 1.0, hex_color("#c08a55")))
+        s.append(RoundRect(11.5, 15.0, 7.0, 2.0, 0.6, hex_color("#5e3c22")))
+    elif name == "combat_robot":
+        s.append(RoundRect(2.0, 6.0, 11.0, 12.0, 2.0, COLOR_ROBOT))
+        s.append(Ellipse(7.5, 6.0, 5.5, 2.2, hex_color("#9cf0f7")))
+        s.append(RoundRect(4.3, 9.6, 6.4, 2.2, 1.1, hex_color("#0d2a33")))
+        s.append(RoundRect(6.8, 1.8, 1.4, 3.0, 0.0, COLOR_ROBOT))
+        s.append(RoundRect(8.5, 12.0, 5.0, 5.0, 1.0, hex_color("#1f2733")))
+        s.append(RoundRect(10.0, 12.6, 9.2, 3.2, 1.2, hex_color("#2a3342")))
+        s.append(RoundRect(17.6, 12.6, 1.6, 3.2, 0.6, hex_color("#171e28")))
+    elif name == "pause":
+        s.append(RoundRect(4.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
+        s.append(RoundRect(12.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
+    elif name == "play":
+        s.append(polygon(COLOR_WHITE, 5.0, 3.0, 17.0, 10.0, 5.0, 17.0))
+    elif name == "arrow":
+        s.append(RoundRect(2.5, 8.8, 10.0, 2.4, 1.2, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 10.5, 4.5, 17.5, 10.0, 10.5, 15.5))
+    else:
+        raise ValueError(f"Unknown icon: {name}")
+    return s
+
+
+ICON_NAMES: tuple[str, ...] = (
+    "wood",
+    "ore",
+    "crystal",
+    "metal",
+    "ammo",
+    "robot",
+    "pause",
+    "play",
+    "arrow",
+    "worker",
+    "combat_robot",
+)
+
+
+def render(shapes: list[Shape]) -> Image.Image:
+    """Rasterises shapes given in a 20x20 y-down box (SVG coordinates) with supersampling."""
+    img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    pixels = img.load()
+    assert pixels is not None
+    scale = 20.0 / SIZE
+    inv_samples_sq = 1.0 / (SAMPLES * SAMPLES)
+    reversed_shapes = list(reversed(shapes))
+    sample_offsets = tuple((s + 0.5) / SAMPLES for s in range(SAMPLES))
+
+    for py in range(SIZE):
+        ys = tuple((py + sy) * scale for sy in sample_offsets)
+        for px in range(SIZE):
+            xs = tuple((px + sx) * scale for sx in sample_offsets)
+            r = 0.0
+            g = 0.0
+            b = 0.0
+            a = 0.0
+            for y in ys:
+                for x in xs:
+                    for shape in reversed_shapes:
+                        if shape.contains(x, y):
+                            sr, sg, sb = shape.color
+                            r += sr
+                            g += sg
+                            b += sb
+                            a += 1.0
+                            break
+            if a > 0.0:
+                pixels[px, py] = (
+                    round((r / a) * 255.0),
+                    round((g / a) * 255.0),
+                    round((b / a) * 255.0),
+                    round((a * inv_samples_sq) * 255.0),
+                )
+    return img
+
+
+def build_icons(output_dir: Path = ICON_DIR) -> list[Path]:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for name in ICON_NAMES:
+        out_path = output_dir / f"{name}.png"
+        render(shapes_for(name)).save(out_path, format="PNG")
+        written.append(out_path)
+    return written
+
+
+def main() -> None:
+    written = build_icons()
+    print(f"[NexusClash] Built {len(written)} UI icons in {ICON_DIR}.")
+
+
+if __name__ == "__main__":
+    main()

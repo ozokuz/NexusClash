@@ -1,0 +1,186 @@
+using System.Collections.Generic;
+using GdUnit4;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings.RobotFactory;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Systems.Goods;
+using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.FactoryPanel;
+using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.Ui.Hud;
+using NexusClash.Ui.Kit;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
+
+/// <summary>
+/// GdUnit4 port of Unity's SelectionPanelVerifier: HP / Cargo / Magazine bars,
+/// multi-selection groups, other buildings, and the Conveyor Robot Factory panel
+/// (fixed height, slots, Waiting state, Pause [P]).
+/// </summary>
+[TestSuite]
+public sealed class SelectionPanelTests
+{
+    [TestCase]
+    [RequireGodotRuntime]
+    public void RobotBarsMultiSelectionGroupsAndBuildingsDisplayCorrectly()
+    {
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
+        try
+        {
+            MatchController match = nav.Arena!.MatchController;
+            ArenaHudController? hud = nav.Hud;
+            HumanPlayerInput input = nav.Arena.PlayerInput;
+            SideState side = match.GetSide(SideId.Cyan);
+            SelectionPanelView view = hud!.SelectionView;
+            RobotFactoryPanelView factoryView = view.FactoryPanel;
+
+            // Worker
+            Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos);
+            input.Selection.SelectSingleRobot(worker);
+            view.Refresh(input.Selection, side, match);
+            AssertThat(view.IsVisible).IsTrue();
+            AssertThat(view.TitleLabel.Text).IsEqual("Worker");
+            AssertThat(view.HpBar.Visible).IsTrue();
+            AssertThat(view.HpBar.ValueText).IsEqual($"{worker.CurrentHp}/{worker.MaxHp}");
+            AssertThat(view.CargoBar.Visible).IsTrue();
+            AssertThat(view.CargoBar.ValueText).StartsWith("Cargo 0/");
+            AssertThat(view.MagazineBar.Visible).IsFalse();
+            AssertThat(factoryView.IsShown).IsFalse();
+
+            // Combat robot
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, pos + new Vector3(2f, 0f, 0f));
+            input.Selection.SelectSingleRobot(combat);
+            view.Refresh(input.Selection, side, match);
+            AssertThat(view.TitleLabel.Text).IsEqual("Combat robot");
+            AssertThat(view.MagazineBar.Visible).IsTrue();
+            AssertThat(view.MagazineBar.Icon.Texture).IsEqual(UiIcons.Good(GoodType.Ammo));
+            AssertThat(view.CargoBar.Visible).IsFalse();
+
+            combat.Combat!.SetAmmoForTesting(3);
+            view.Refresh(input.Selection, side, match);
+            AssertThat(view.MagazineBar.ValueText).IsEqual($"Magazine 3/{combat.MagazineCapacity}");
+
+            // Multi-selection groups
+            Robot combat2 = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, pos + new Vector3(4f, 0f, 0f));
+            input.Selection.ReplaceWithRobots(new List<Robot> { worker, combat, combat2 });
+            view.Refresh(input.Selection, side, match);
+            AssertThat(view.TitleLabel.Text).IsEqual("3 Robots");
+            AssertThat(view.IsGroupsShown).IsTrue();
+            AssertThat(view.GroupCountText(RobotType.Worker)).IsEqual("×1");
+            AssertThat(view.GroupCountText(RobotType.CombatRobot)).IsEqual("×2");
+
+            view.GroupButton(RobotType.CombatRobot).InvokeClick();
+            AssertThat(input.Selection.SelectedRobots.Count).IsEqual(2);
+            AssertThat(input.Selection.SelectedRobots[0].Type).IsEqual(RobotType.CombatRobot);
+
+            // HQ
+            input.Selection.SelectSingleBuilding(match.PlayerHq);
+            view.Refresh(input.Selection, side, match);
+            AssertThat(view.HpBar.ValueText).IsEqual($"{match.PlayerHq.CurrentHp}/{match.PlayerHq.MaxHp}");
+            AssertThat(factoryView.IsShown).IsFalse();
+        }
+        finally
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void RobotFactoryConveyorShowsStatusSlotsWaitingAndPause()
+    {
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
+        try
+        {
+            MatchController match = nav.Arena!.MatchController;
+            ArenaHudController? hud = nav.Hud;
+            HumanPlayerInput input = nav.Arena.PlayerInput;
+            SideState side = match.GetSide(SideId.Cyan);
+            Stockpile stockpile = side.Stockpile;
+            SelectionPanelView view = hud!.SelectionView;
+            RobotFactoryPanelView factoryView = view.FactoryPanel;
+
+            stockpile.Add(GoodType.Wood, 500);
+            stockpile.Add(GoodType.Ore, 500);
+            Building building = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            building.CompleteConstruction();
+            RobotFactory? factory = building.RobotFactory;
+            stockpile.TrySpend(new GoodAmounts(0, 0, stockpile.Crystal, stockpile.Metal, 0));
+
+            input.Selection.SelectSingleBuilding(building);
+            view.Refresh(input.Selection, side, match);
+
+            AssertThat(factoryView.IsShown).IsTrue();
+            AssertThat(factoryView.IsChipShown).IsTrue();
+            AssertThat(factoryView.ChipText).IsEqual("IDLE");
+            AssertThat(factoryView.RingCenterText).IsEqual("idle");
+            AssertThat(factoryView.ProductionPauseButton!.Badge!.Key).IsEqual("P");
+            AssertThat(factoryView.QueueWorkerButton!.Badge!.Key).IsEqual("Z");
+            AssertThat(factoryView.QueueCombatButton!.Badge!.Key).IsEqual("X");
+
+            // Queue blocked robot -> Waiting + amber ring + note
+            factoryView.QueueCombatButton.InvokeClick();
+            view.Refresh(input.Selection, side, match);
+            AssertThat(factory!.HasActiveBuild).IsFalse();
+            AssertThat(factory.WaitingCount).IsEqual(1);
+            AssertThat(factoryView.Status).IsEqual(FactoryStatus.Waiting);
+            AssertThat(factoryView.ChipText).IsEqual("WAITING");
+            AssertThat(factoryView.RingColor).IsEqual(UiTheme.Amber);
+            AssertThat(factoryView.RingProgress).IsEqualApprox(1f, 0.01f);
+            AssertThat(factoryView.NoteLabel.Text).IsEqual("Waiting for 4 Crystal and 8 Metal");
+            AssertThat(factoryView.IsSlotFull(0)).IsTrue();
+            AssertThat(factoryView.SlotIcon(0).Texture).IsEqual(UiIcons.Robot(RobotType.CombatRobot));
+
+            // Goods arrive -> Producing + teal ring
+            stockpile.Add(GoodType.Metal, 400);
+            stockpile.Add(GoodType.Crystal, 400);
+            factory.TickProduction(0.1f, match);
+            view.Refresh(input.Selection, side, match);
+            AssertThat(factory.HasActiveBuild).IsTrue();
+            AssertThat(factoryView.Status).IsEqual(FactoryStatus.Producing);
+            AssertThat(factoryView.ChipText).IsEqual("PRODUCING");
+            AssertThat(factoryView.RingColor).IsEqual(UiTheme.AccentTeal);
+            AssertThat(factoryView.RingRobotIcon.Visible).IsTrue();
+
+            // Queue 10 waiting -> last slot shows +6
+            for (int n = 1; n <= 10; n++)
+            {
+                (n % 2 == 0 ? factoryView.QueueCombatButton : factoryView.QueueWorkerButton).InvokeClick();
+            }
+            view.Refresh(input.Selection, side, match);
+            AssertThat(factory.WaitingCount).IsEqual(10);
+            AssertThat(factoryView.SlotMoreText(4)).IsEqual("+6");
+            AssertThat(factoryView.SlotTooltip(4)!.Title).IsEqual("6 more queued");
+
+            // Clicking slot 1 removes entry without touching Stockpile
+            GoodAmounts before = stockpile.Amounts;
+            factoryView.Slot(1).InvokeClick();
+            view.Refresh(input.Selection, side, match);
+            AssertThat(factory.WaitingCount).IsEqual(9);
+            AssertThat(stockpile.Amounts.Equals(before)).IsTrue();
+
+            // Pause button pauses and resumes
+            factoryView.ProductionPauseButton.InvokeClick();
+            view.Refresh(input.Selection, side, match);
+            AssertThat(factory.IsPaused).IsTrue();
+            AssertThat(factoryView.ChipText).IsEqual("PAUSED");
+            AssertThat(factoryView.ProductionPauseButton.Text).IsEqual("Resume");
+            AssertThat(factoryView.ProductionPauseIcon.Texture).IsEqual(UiIcons.Get(UiIcon.Play));
+
+            factoryView.ProductionPauseButton.InvokeClick();
+            view.Refresh(input.Selection, side, match);
+            AssertThat(factory.IsPaused).IsFalse();
+            AssertThat(factoryView.ProductionPauseButton.Text).IsEqual("Pause");
+        }
+        finally
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+    }
+}

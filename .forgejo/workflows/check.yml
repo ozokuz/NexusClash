@@ -1,0 +1,85 @@
+name: Checks and Tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  check:
+    runs-on: ubuntu-resolute
+
+    container:
+      image: node:24-bookworm
+
+    steps:
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl
+
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v7
+
+      - name: Setup .NET
+        uses: https://data.forgejo.org/actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup uv
+        uses: https://github.com/astral-sh/setup-uv@v5
+
+      - name: Restore dependencies
+        run: dotnet restore NexusClash.sln
+
+      - name: Run repository checks
+        run: uv run tools/check.py
+
+  test:
+    runs-on: ubuntu-resolute
+
+    container:
+      image: node:24-bookworm
+
+    steps:
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl unzip zip \
+            libfontconfig1 libgl1 libx11-6
+
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v7
+
+      - name: Setup .NET
+        uses: https://data.forgejo.org/actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Godot
+        uses: https://github.com/chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: true
+
+      - name: Import Godot project
+        run: godot --headless --path . --import
+
+      - name: Restore dependencies
+        run: dotnet restore NexusClash.sln
+
+      - name: Build project
+        run: dotnet build NexusClash.sln --no-restore
+
+      - name: Run tests
+        env:
+          GODOT_BIN: /root/godot/Godot_v${{ env.GODOT_VERSION }}-stable_mono_linux_x86_64/Godot_v${{ env.GODOT_VERSION }}-stable_mono_linux.x86_64
+        run: |
+          dotnet test NexusClash.sln --no-build \
+            --settings .runsettings \
+            --logger "trx;LogFileName=results.trx"

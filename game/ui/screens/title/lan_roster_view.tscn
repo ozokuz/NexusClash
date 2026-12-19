@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/screens/title/LanRosterView.cs" id="1"]
+[ext_resource type="PackedScene" path="res://game/ui/screens/title/match_dropdown_row.tscn" id="2"]
+
+[node name="LanRosterView" type="VBoxContainer"]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+rowScene = ExtResource("2")
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Guests"
+vertical_alignment = 1

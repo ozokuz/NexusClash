@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[node name="Row" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Keys" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 2
+
+[node name="Description" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+text = "Description"
+vertical_alignment = 1
+autowrap_mode = 3

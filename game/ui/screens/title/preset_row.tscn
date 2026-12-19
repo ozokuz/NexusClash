@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/screens/title/PresetRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://game/ui/screens/title/match_dropdown_row.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/ui/kit/ui_button.tscn" id="3"]
+
+[node name="PresetRow" type="VBoxContainer" node_paths=PackedStringArray("dropdownRow", "actions", "saveAsButton", "renameButton", "deleteButton")]
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("1")
+dropdownRow = NodePath("DropdownRow")
+actions = NodePath("Actions")
+saveAsButton = NodePath("Actions/SaveAsButton")
+renameButton = NodePath("Actions/RenameButton")
+deleteButton = NodePath("Actions/DeleteButton")
+
+[node name="DropdownRow" parent="." instance=ExtResource("2")]
+layout_mode = 2
+OptionName = "Preset"
+
+[node name="Actions" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SaveAsButton" parent="Actions" instance=ExtResource("3")]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" parent="Actions/SaveAsButton/Content"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Save as…"
+
+[node name="RenameButton" parent="Actions" instance=ExtResource("3")]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" parent="Actions/RenameButton/Content"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Rename…"
+
+[node name="DeleteButton" parent="Actions" instance=ExtResource("3")]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" parent="Actions/DeleteButton/Content"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Delete"
+
+[connection signal="pressed" from="Actions/SaveAsButton" to="." method="OnSaveAsPressed"]
+[connection signal="pressed" from="Actions/RenameButton" to="." method="OnRenamePressed"]
+[connection signal="pressed" from="Actions/DeleteButton" to="." method="OnDeletePressed"]
+
+[editable path="Actions/SaveAsButton"]
+[editable path="Actions/RenameButton"]
+[editable path="Actions/DeleteButton"]

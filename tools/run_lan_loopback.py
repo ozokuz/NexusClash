@@ -1,0 +1,172 @@
+"""Runs a two-process headless LAN loopback verification over live ENet sockets.
+
+Spawns a Host and a Guest instance of NexusClash via GODOT_BIN (--headless),
+passes -lanLoopbackRole / -lanLoopbackPort / -lanLoopbackResult / -lanLoopbackScenario,
+verifies both write PASS JSON result files, and exits 0. The "version" scenario launches the
+Guest as another game version (-lanLoopbackGameVersion) and expects it to be turned away; every
+other scenario also checks that Host and Guest generated the same Map.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from godot_env import find_godot
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_result(path: Path) -> dict[str, object] | None:
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run two-process headless LAN loopback test.")
+    parser.add_argument(
+        "--scenario",
+        default="movement",
+        choices=["movement", "disconnect", "result", "version"],
+    )
+    parser.add_argument("--port", type=int, default=17777)
+    parser.add_argument("--timeout", type=float, default=60.0)
+    args = parser.parse_args()
+
+    godot_bin = find_godot()
+    print(f"[LanLoopback] Using Godot: {godot_bin}")
+
+    # Build C# assembly first so both headless processes run the latest build.
+    subprocess.run(
+        ["dotnet", "build", str(ROOT / "NexusClash.sln"), "--verbosity", "quiet"],
+        cwd=ROOT,
+        check=True,
+    )
+
+    with tempfile.TemporaryDirectory(prefix="nexusclash-lan-loopback-") as tmp_dir:
+        tmp = Path(tmp_dir)
+        host_result_path = tmp / "host-result.json"
+        guest_result_path = tmp / "guest-result.json"
+
+        host_cmd = [
+            str(godot_bin),
+            "--headless",
+            "--path",
+            str(ROOT),
+            "--",
+            "-lanLoopbackRole",
+            "host",
+            "-lanLoopbackScenario",
+            args.scenario,
+            "-lanLoopbackPort",
+            str(args.port),
+            "-lanLoopbackResult",
+            str(host_result_path),
+        ]
+        guest_cmd = [
+            str(godot_bin),
+            "--headless",
+            "--path",
+            str(ROOT),
+            "--",
+            "-lanLoopbackRole",
+            "guest",
+            "-lanLoopbackScenario",
+            args.scenario,
+            "-lanLoopbackPort",
+            str(args.port),
+            "-lanLoopbackResult",
+            str(guest_result_path),
+        ]
+        if args.scenario == "version":
+            guest_cmd += ["-lanLoopbackGameVersion", "0.0.0-mismatch"]
+
+        host_log_path = tmp / "host.log"
+        guest_log_path = tmp / "guest.log"
+
+        print(
+            f"[LanLoopback] Launching Host and Guest "
+            f"(scenario={args.scenario}, port={args.port})..."
+        )
+        with (
+            host_log_path.open("w", encoding="utf-8") as host_log,
+            guest_log_path.open("w", encoding="utf-8") as guest_log,
+        ):
+            host_proc = subprocess.Popen(
+                host_cmd, cwd=ROOT, stdout=host_log, stderr=subprocess.STDOUT, text=True
+            )
+            time.sleep(0.5)
+            guest_proc = subprocess.Popen(
+                guest_cmd, cwd=ROOT, stdout=guest_log, stderr=subprocess.STDOUT, text=True
+            )
+
+            deadline = time.monotonic() + args.timeout
+            try:
+                while time.monotonic() < deadline:
+                    if host_proc.poll() is not None and guest_proc.poll() is not None:
+                        break
+                    time.sleep(0.25)
+            finally:
+                for proc in (host_proc, guest_proc):
+                    if proc.poll() is None:
+                        proc.terminate()
+                        try:
+                            proc.wait(timeout=5)
+                        except subprocess.TimeoutExpired:
+                            proc.kill()
+
+        host_out = host_log_path.read_text(encoding="utf-8", errors="replace")
+        guest_out = guest_log_path.read_text(encoding="utf-8", errors="replace")
+
+        host_result = read_result(host_result_path)
+        guest_result = read_result(guest_result_path)
+
+        host_ok = (
+            host_proc.returncode == 0
+            and host_result is not None
+            and host_result.get("status") == "PASS"
+        )
+        guest_ok = (
+            guest_proc.returncode == 0
+            and guest_result is not None
+            and guest_result.get("status") == "PASS"
+        )
+
+        if not (host_ok and guest_ok):
+            print("=== HOST OUTPUT ===")
+            print(host_out)
+            print("=== GUEST OUTPUT ===")
+            print(guest_out)
+            raise SystemExit(
+                f"[LanLoopback] FAILED: host_rc={host_proc.returncode} host_result={host_result}, "
+                f"guest_rc={guest_proc.returncode} guest_result={guest_result}"
+            )
+
+        if args.scenario == "version":
+            print(f"[LanLoopback] HOST PASS: {host_result.get('message')}")
+            print(f"[LanLoopback] GUEST PASS: {guest_result.get('message')}")
+            return
+
+        host_map = host_result.get("mapFingerprint")
+        guest_map = guest_result.get("mapFingerprint")
+        if not host_map or host_map != guest_map:
+            raise SystemExit(
+                f"[LanLoopback] FAILED: Host and Guest generated different Maps "
+                f"(host={host_map!r}, guest={guest_map!r})"
+            )
+
+        print(f"[LanLoopback] Host and Guest generated the same Map ({host_map}).")
+        print(f"[LanLoopback] HOST PASS: {host_result.get('message')}")
+        print(f"[LanLoopback] GUEST PASS: {guest_result.get('message')}")
+
+
+if __name__ == "__main__":
+    main()

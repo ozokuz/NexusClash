@@ -1,0 +1,87 @@
+using NexusClash.Systems.Goods;
+
+namespace NexusClash.Ui.Kit;
+
+/// <summary>
+/// Names of the theme type variations in game/ui/kit/theme.tres that code picks between,
+/// for example a primary button or the amber state of a label. The look lives in the theme.
+/// </summary>
+public static class UiStyles
+{
+    // Buttons
+    public const string Button = "UiButton";
+    public const string PrimaryButton = "PrimaryButton";
+    public const string DangerButton = "DangerButton";
+    public const string AccentButton = "AccentButton";
+    public const string HudButton = "HudButton";
+    public const string PanelButton = "PanelButton";
+    public const string HudSmallButton = "HudSmallButton";
+    public const string HudSmallAmberButton = "HudSmallAmberButton";
+    public const string HudSmallPausedButton = "HudSmallPausedButton";
+    public const string BuildCardButton = "BuildCardButton";
+    public const string BuildCardActiveButton = "BuildCardActiveButton";
+    public const string BuildCardUnaffordableButton = "BuildCardUnaffordableButton";
+    public const string BuildCardUnaffordableActiveButton = "BuildCardUnaffordableActiveButton";
+    public const string QueueSlotButton = "QueueSlotButton";
+    public const string QueueSlotFullButton = "QueueSlotFullButton";
+    public const string GroupTileButton = "GroupTileButton";
+    public const string SegmentButton = "SegmentButton";
+    public const string SegmentSelectedButton = "SegmentSelectedButton";
+    public const string ToggleButton = "ToggleButton";
+    public const string ToggleOnButton = "ToggleOnButton";
+    public const string SettingsDropdown = "SettingsDropdown";
+    public const string SettingsDropdownPopup = "SettingsDropdownPopup";
+
+    // Panel containers
+    public const string HudPanel = "HudPanel";
+    public const string CardPanel = "CardPanel";
+    public const string OpaqueCardPanel = "OpaqueCardPanel";
+    public const string TooltipPanel = "TooltipPanel";
+    public const string NoticePanel = "NoticePanel";
+    public const string ErrorPanel = "ErrorPanel";
+    public const string PillPanel = "PillPanel";
+    public const string BuildBarPanel = "BuildBarPanel";
+    public const string SelectionPanel = "SelectionPanel";
+    public const string AlertPanel = "AlertPanel";
+    public const string BannerPanel = "BannerPanel";
+    public const string AddressPanel = "AddressPanel";
+    public const string StatusChipIdle = "StatusChipIdle";
+    public const string StatusChipProducing = "StatusChipProducing";
+    public const string StatusChipWaiting = "StatusChipWaiting";
+    public const string RingSecondsBadge = "RingSecondsBadge";
+    public const string SegmentTrack = "SegmentTrack";
+    public const string StockpileEntry = "StockpileEntry";
+    public const string StockpileEntryHover = "StockpileEntryHover";
+
+    // Plain panels
+    public const string Backdrop = "Backdrop";
+    public const string TitleBackdrop = "TitleBackdrop";
+    public const string Divider = "Divider";
+    public const string TopStripMask = "TopStripMask";
+    public const string CardTopStripMask = "CardTopStripMask";
+    public const string TopStripPlayer = "TopStripPlayer";
+    public const string TopStripPrimary = "TopStripPrimary";
+    public const string BarFillGreen = "BarFillGreen";
+    public const string BarFillAmmo = "BarFillAmmo";
+    public const string BarFillProgress = "BarFillProgress";
+    public const string BarFillPaused = "BarFillPaused";
+    public const string BuildCardRing = "BuildCardRing";
+    public const string SlotRemoveOverlay = "SlotRemoveOverlay";
+    public const string ToggleKnob = "ToggleKnob";
+    public const string SelectionBox = "SelectionBox";
+
+    // Other controls
+    public const string LineEdit = "UiLineEdit";
+    public const string ReleaseNotes = "ReleaseNotes";
+
+    /// <summary>The bar fill in a good's colour.</summary>
+    public static string BarFill(GoodType good) => "BarFill" + good;
+
+    /// <summary>The cost-row amount label for a font size of 12, 13 or 14 and a state.</summary>
+    public static string CostAmount(int fontSize, UiCostAmountState state) => state switch
+    {
+        UiCostAmountState.Muted => $"CostAmount{fontSize}MutedLabel",
+        UiCostAmountState.Short => $"CostAmount{fontSize}ShortLabel",
+        _ => $"CostAmount{fontSize}Label"
+    };
+}

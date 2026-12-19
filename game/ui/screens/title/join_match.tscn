@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/screens/title/JoinMatchDialog.cs" id="1"]
+[ext_resource type="PackedScene" path="res://game/ui/kit/ui_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/ui/kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/ui/kit/ui_button.tscn" id="5"]
+
+[node name="JoinMatchOverlay" type="Panel" node_paths=PackedStringArray("addressInput", "connectButton", "status", "cancelButton")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Backdrop"
+script = ExtResource("1")
+addressInput = NodePath("Center/Card/Margin/Content/JoinSection/JoinAddressInput")
+connectButton = NodePath("Center/Card/Margin/Content/JoinSection/ConnectButton")
+status = NodePath("Center/Card/Margin/Content/Status")
+cancelButton = NodePath("Center/Card/Margin/Content/CancelLanButton")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" parent="Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+fixedWidth = 440.0
+topStrip = NodePath("TopStrip")
+
+[node name="Margin" parent="Center/Card"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 31
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" parent="Center/Card/Margin"]
+theme_override_constants/separation = 12
+
+[node name="TopStrip" parent="Center/Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[node name="Heading" type="Label" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2EnemyLabel"
+text = "Join Match"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Role" type="Label" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+text = "You play Orange  ·  Enter the Host's LAN address"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="JoinSection" type="VBoxContainer" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="JoinCaption" type="Label" parent="Center/Card/Margin/Content/JoinSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Host address (IP or IP:port):"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="JoinAddressInput" type="LineEdit" parent="Center/Card/Margin/Content/JoinSection"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_type_variation = &"UiLineEdit"
+placeholder_text = "192.168.1.10:7777"
+
+[node name="ConnectButton" parent="Center/Card/Margin/Content/JoinSection" instance=ExtResource("5")]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Label" parent="Center/Card/Margin/Content/JoinSection/ConnectButton/Content"]
+text = "Connect"
+
+[node name="Status" type="Label" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CancelLanButton" parent="Center/Card/Margin/Content" instance=ExtResource("5")]
+layout_mode = 2
+
+[node name="HotkeyBadge" parent="Center/Card/Margin/Content/CancelLanButton/Content"]
+visible = true
+
+[node name="Key" parent="Center/Card/Margin/Content/CancelLanButton/Content/HotkeyBadge"]
+text = "Esc"
+
+[node name="Label" parent="Center/Card/Margin/Content/CancelLanButton/Content"]
+text = "Cancel"
+offset_left = 40.0
+offset_right = -40.0
+
+[connection signal="pressed" from="Center/Card/Margin/Content/JoinSection/ConnectButton" to="." method="OnConnectPressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/CancelLanButton" to="." method="OnCancelPressed"]
+
+[editable path="Center/Card"]
+[editable path="Center/Card/Margin/Content/JoinSection/ConnectButton"]
+[editable path="Center/Card/Margin/Content/CancelLanButton"]

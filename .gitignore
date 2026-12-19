@@ -1,0 +1,43 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot-specific ignores
+*.translation
+
+# .NET / C# build artifacts
+bin/
+obj/
+.mono/
+data_*/
+mono_crash.*.json
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Test results & GdUnit4 runtime runner
+TestResults/
+reports/
+gdunit4_testadapter_v5/
+
+# Exports
+export/
+builds/
+
+# Tool output (parity screenshots in build/parity/)
+build/
+
+# IDE / editor files
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userprefs
+*.tmp
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,352 @@
+using System.Collections.Generic;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Systems.Construction;
+using NexusClash.Systems.Goods;
+using NexusClash.Ui.Hud.BuildBar;
+using NexusClash.Ui.Hud;
+using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens.Title;
+using NexusClash.World;
+
+namespace NexusClash.Tools;
+
+/// <summary>
+/// HUD, screen and dialog shots of the parity screenshot set (see <see cref="ParityShotStaging"/>).
+/// Pointer-driven HUD (tooltips, placement ghost, cursor messages) is staged at fixed screen
+/// points and frozen, so the real mouse cannot change the capture.
+/// </summary>
+public static class ParityUiStaging
+{
+    private const string FixedHostAddress = "192.168.1.10:7777";
+    private const string FixedMapSeed = "12345";
+    private static readonly Vector2 cursorPoint = new(560f, 300f);
+
+    public static NavSceneRoot BuildMatch(Node parent)
+    {
+        NavSceneRoot navRoot = NavSceneRoot.Instantiate();
+        parent.AddChild(navRoot);
+        navRoot.BuildMatchScene(initializeMatch: true);
+
+        ArenaBuildResult arena = navRoot.Arena!;
+        // No autonomous Bot decisions while staging; the camera ignores edge panning.
+        arena.BotController?.SetProcess(false);
+        arena.CameraController.SetProcess(false);
+        arena.CameraController.CenterOn(arena.PlayerHq.GlobalPosition);
+        return navRoot;
+    }
+
+    public static Node Stage(Node parent, string shotId)
+    {
+        switch (shotId)
+        {
+            case "screen_title":
+            case "screen_lan_host":
+            case "screen_lan_join":
+            case "screen_settings":
+            case "screen_controls":
+            case "screen_field_guide":
+                return StageTitle(parent, shotId);
+        }
+
+        NavSceneRoot navRoot = BuildMatch(parent);
+        ArenaBuildResult arena = navRoot.Arena!;
+        MatchController match = arena.MatchController;
+        SideState side = match.GetSide(SideId.Cyan);
+        SelectionManager selection = arena.PlayerInput.Selection;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        Vector3 focus = hq;
+        side.Stockpile.Reset(new GoodAmounts(140, 100, 20, 24, 24));
+
+        switch (shotId)
+        {
+            case "hud_selection_worker":
+                selection.SelectSingleRobot(side.Robots[0]);
+                break;
+
+            case "hud_selection_combat_group":
+                {
+                    List<Robot> group = new();
+                    for (int i = 0; i < 3; i++)
+                    {
+                        group.Add(SpawnArmed(match, SideId.Cyan, hq + new Vector3(4.5f + i * 1.4f, 0f, 4.5f)));
+                    }
+
+                    selection.AddRobots(group);
+                    focus = hq + new Vector3(3f, 0f, 3f);
+                    break;
+                }
+
+            case "hud_selection_building":
+                {
+                    Building? station = PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+                    if (station != null)
+                    {
+                        selection.SelectSingleBuilding(station);
+                    }
+
+                    focus = hq + new Vector3(4f, 0f, 1f);
+                    break;
+                }
+
+            case "hud_selection_enemy_target":
+                StageAttackOnEnemy(arena);
+                focus = hq + new Vector3(5.5f, 0f, 3f);
+                break;
+
+            case "hud_factory_queue":
+                {
+                    Building? factory = PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
+                    side.Stockpile.Reset(new GoodAmounts(140, 100, 20, 24, 24));
+                    if (factory?.RobotFactory == null)
+                        break;
+
+                    factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
+                    factory.RobotFactory.EnqueueRobot(RobotType.CombatRobot, match);
+                    factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
+                    selection.SelectSingleBuilding(factory);
+                    focus = hq + new Vector3(2.5f, 0f, 4.5f);
+                    break;
+                }
+
+            case "hud_build_bar_tooltip":
+                break;
+
+            case "hud_placement_valid":
+            case "hud_placement_invalid":
+                focus = hq + new Vector3(3f, 0f, 1.5f);
+                break;
+
+            case "hud_cursor_message":
+                break;
+
+            case "hud_health_bars":
+                StageHealthBars(arena);
+                focus = hq + new Vector3(3.5f, 0f, 3f);
+                break;
+
+            case "hud_minimap":
+                StageMinimap(arena);
+                break;
+
+            case "screen_pause":
+                navRoot.MatchFlow!.PauseMatch();
+                break;
+
+            case "screen_victory":
+                match.RecordMatchResult(MatchResult.Victory);
+                break;
+
+            case "screen_defeat":
+                match.RecordMatchResult(MatchResult.Defeat);
+                break;
+        }
+
+        arena.CameraController.CenterOn(focus);
+        arena.FogOfWar?.RefreshVisibility();
+        navRoot.Hud?.RefreshBuildMenuVisuals();
+        return navRoot;
+    }
+
+    public static void Settle(Node staged, string shotId)
+    {
+        if (staged is TitleSceneRoot title)
+        {
+            if (shotId == "screen_lan_host")
+            {
+                PinHostAddressText(title.TitleController);
+                title.TitleController.MatchSetup.Preview.WaitForMap();
+            }
+
+            return;
+        }
+
+        if (staged is not NavSceneRoot navRoot)
+            return;
+
+        ArenaBuildResult arena = navRoot.Arena!;
+        ArenaHudController hud = navRoot.Hud!;
+        Camera3D cam = arena.MainCamera!;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+
+        switch (shotId)
+        {
+            case "hud_build_bar_tooltip":
+                {
+                    BuildCard card = hud.BuildBar.CardFor(BuildingType.WoodStation)!;
+                    Vector2 pointer = card.Button.GetGlobalRect().GetCenter();
+                    TooltipService tooltips = TooltipService.From(hud)!;
+                    tooltips.BeginHover(card.Tooltip);
+                    tooltips.Tick(TooltipService.ShowDelaySeconds + 0.05f, pointer);
+                    tooltips.SetProcess(false);
+                    break;
+                }
+
+            case "hud_notice_line":
+                hud.ShowNotice("Robot cap reached");
+                break;
+
+            case "hud_placement_valid":
+                StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 1f)));
+                break;
+
+            case "hud_placement_invalid":
+                // Over the HQ: red ghost and the reason next to the cursor.
+                StagePlacementGhost(arena, cam, hq + new Vector3(0.5f, 0f, 0.5f));
+                break;
+
+            case "hud_cursor_message":
+                hud.ShowCursorMessage("Destination unreachable", cursorPoint);
+                break;
+        }
+    }
+
+    private static Node StageTitle(Node parent, string shotId)
+    {
+        TitleSceneRoot titleRoot = TitleSceneRoot.Instantiate();
+        parent.AddChild(titleRoot);
+        TitleScreenController title = titleRoot.TitleController;
+
+        switch (shotId)
+        {
+            case "screen_lan_host":
+                title.OpenMatchSetup();
+                title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
+                PinHostAddressText(title);
+                PinMapSeed(title);
+                break;
+            case "screen_lan_join":
+                title.OpenJoinMatch();
+                break;
+            case "screen_settings":
+                title.OpenSettings();
+                break;
+            case "screen_controls":
+                title.OpenControls();
+                break;
+            case "screen_field_guide":
+                title.OpenFieldGuide();
+                break;
+        }
+
+        return titleRoot;
+    }
+
+    // LAN Match setup shows this machine's LAN address; pin a sample one so the baseline is stable.
+    private static void PinHostAddressText(TitleScreenController title)
+    {
+        if (title?.MatchSetup == null)
+            return;
+
+        UiKit.SetText(title.MatchSetup.HostAddressLabel, FixedHostAddress);
+    }
+
+    // Match setup draws a fresh Map seed each visit; type a fixed one so the Map preview is stable.
+    private static void PinMapSeed(TitleScreenController title)
+    {
+        LineEdit seed = title.MatchSetup.SeedField.SeedEdit;
+        seed.Text = FixedMapSeed;
+        seed.EmitSignal(LineEdit.SignalName.TextChanged, FixedMapSeed);
+    }
+
+    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint)
+    {
+        BuildingPlacementController placement = arena.PlacementController;
+        placement.BeginPlacement(BuildingType.WoodStation);
+        Vector2 screen = cam.UnprojectPosition(groundPoint);
+        placement.UpdatePreviewAt(groundPoint, screen);
+        // Freeze the ghost where it is staged instead of following the real mouse.
+        placement.SetProcess(false);
+    }
+
+    private static void StageAttackOnEnemy(ArenaBuildResult arena)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        Robot attacker = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 2f));
+        Robot enemy = SpawnArmed(match, SideId.Orange, hq + new Vector3(8.5f, 0f, 4f));
+        arena.FogOfWar?.RefreshVisibility();
+        arena.PlayerInput.Selection.SelectSingleRobot(attacker);
+        arena.PlayerInput.IssueAttackOrderForLocalPlayer(new[] { attacker }, enemy, match);
+    }
+
+    private static void StageHealthBars(ArenaBuildResult arena)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        IReadOnlyList<Robot> workers = match.GetSide(SideId.Cyan).Robots;
+
+        arena.PlayerHq.TakeDamage(240);
+        Building? station = PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+        station?.TakeDamage(40);
+        if (workers.Count > 1)
+        {
+            workers[0].TakeDamage(20);
+            workers[1].TakeDamage(52);
+        }
+
+        Robot guard = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 5f));
+        Robot enemy = match.SpawnRobot(SideId.Orange, RobotType.Worker, hq + new Vector3(8f, 0f, 6f));
+        enemy?.TakeDamage(30);
+        arena.PlayerInput.Selection.SelectSingleRobot(guard);
+    }
+
+    private static void StageMinimap(ArenaBuildResult arena)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        Stockpile stockpile = match.GetSide(SideId.Cyan).Stockpile;
+        stockpile.Reset(new GoodAmounts(300, 220, 40, 60, 80));
+        PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+        PlaceCompleted(match, BuildingType.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
+        PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(9.5f, 0f, 8f));
+        SpawnArmed(match, SideId.Cyan, new Vector3(-16f, 0f, -14f));
+        match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(-13f, 0f, -12f));
+        arena.FogOfWar?.ExploreWholeMap();
+        stockpile.Reset(new GoodAmounts(94, 72, 18, 22, 46));
+    }
+
+    // Combat robots leave the factory armed in a real match; spawned ones start empty.
+    private static Robot SpawnArmed(MatchController match, SideId side, Vector3 position)
+    {
+        Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, position);
+        robot.Combat?.SetAmmoForTesting(robot.MagazineCapacity);
+        return robot;
+    }
+
+    // Deposits are rolled per match, so a preferred spot may be taken: spiral out to the nearest free one.
+    private static Vector3 FindFreeSpot(MatchController match, BuildingType type, Vector3 preferred)
+    {
+        for (int ring = 0; ring <= 8; ring++)
+        {
+            int steps = ring == 0 ? 1 : 12;
+            for (int step = 0; step < steps; step++)
+            {
+                float angle = step * Mathf.Tau / steps;
+                Vector3 candidate = preferred + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * ring;
+                PlacementValidationResult check = BuildingPlacementService.ValidatePlacement(SideId.Cyan, type, candidate, match);
+                if (check.IsValid)
+                    return check.PlacementPosition;
+            }
+        }
+
+        return preferred;
+    }
+
+    private static Building? PlaceCompleted(MatchController match, BuildingType type, Vector3 preferred)
+    {
+        Vector3 position = FindFreeSpot(match, type, preferred);
+        if (!match.TryPlaceBuilding(SideId.Cyan, type, position, out Building? placed, out PlacementValidationResult validation))
+        {
+            GD.PushError($"[ScreenshotCapture] Could not place {type} at {position}: {validation.Message}");
+            return null;
+        }
+
+        placed.CompleteConstruction();
+        return placed;
+    }
+}

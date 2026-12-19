@@ -1,0 +1,38 @@
+using Godot;
+
+namespace NexusClash.App;
+
+/// <summary>Editor-authored mapping from each <see cref="AudioCue"/> to the sound effect it plays.</summary>
+[GlobalClass]
+public sealed partial class AudioCueLibrary : Resource
+{
+    /// <summary>Gain applied to every cue, so the full-scale source files sit under the game mix.</summary>
+    [Export(PropertyHint.Range, "-40,6,0.5,suffix:dB")] public float VolumeDb { get; set; } = -8f;
+
+    [Export] public AudioStream? UiClick { get; set; }
+    [Export] public AudioStream? Gather { get; set; }
+    [Export] public AudioStream? Build { get; set; }
+    [Export] public AudioStream? Shoot { get; set; }
+    [Export] public AudioStream? Hit { get; set; }
+    [Export] public AudioStream? Victory { get; set; }
+    [Export] public AudioStream? Defeat { get; set; }
+    [Export] public AudioStream? Error { get; set; }
+    [Export] public AudioStream? Alert { get; set; }
+
+    public AudioStream? Get(AudioCue cue)
+    {
+        return cue switch
+        {
+            AudioCue.UiClick => UiClick,
+            AudioCue.Gather => Gather,
+            AudioCue.Build => Build,
+            AudioCue.Shoot => Shoot,
+            AudioCue.Hit => Hit,
+            AudioCue.Victory => Victory,
+            AudioCue.Defeat => Defeat,
+            AudioCue.Error => Error,
+            AudioCue.Alert => Alert,
+            _ => null
+        };
+    }
+}

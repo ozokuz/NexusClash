@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+
+namespace NexusClash.World.MapGeneration;
+
+/// <summary>
+/// Generator stage that places one HQ per Side. Two HQs go at roughly the two points furthest apart
+/// by ground path, inset from the edge: a double sweep finds the farthest pair, then each end is re-picked
+/// at random among cells nearly as far, so HQs don't always sit in the same spots. The sweep
+/// starts from a candidate drawn from the seed. The HQs go out in player order: the first player
+/// (the Player, or the LAN Host) gets the end picked last, and the second player (Orange, or the
+/// LAN Guest) the other end. Each side's camera starts facing the Map centre from its own HQ, so
+/// neither side needs a particular corner. An HQ stands on level ground at
+/// least <see cref="MapGenerationRules.HqFlatClearance"/> from any Cliff or Ramp. On an elevated Map
+/// "far apart" also caps the ground path at a multiple of the straight-line distance, so the HQs
+/// can't face each other across a Cliff just because the way round is long. Three or four HQs are
+/// spread out by <see cref="MultiHqPlacement"/>.
+/// </summary>
+public static class HqPlacement
+{
+    public static bool TryPlace(MapDraft draft, MapRandom random, out string failure)
+    {
+        MapTerrain terrain = draft.Terrain;
+        int insetCost = (int)(draft.Rules.HqEdgeInset / MapTerrain.CellSize * GroundDistanceField.StraightCost);
+        int flatCost = (int)(draft.Rules.HqFlatClearance / MapTerrain.CellSize * GroundDistanceField.StraightCost);
+        List<int> candidates = new();
+        for (int i = 0; i < terrain.CellCount; i++)
+        {
+            if (terrain.IsWalkable(i) && terrain.EdgeDistanceCost(i) >= insetCost && terrain.FlatDistanceCost(i) >= flatCost)
+                candidates.Add(i);
+        }
+
+        int count = draft.Rules.HqCount;
+        if (candidates.Count < count)
+        {
+            failure = count == 2 ? "The Map is too small to fit both HQs." : $"The Map is too small to fit {count} HQs.";
+            return false;
+        }
+
+        bool elevated = terrain.MaxLevel > 0;
+        if (elevated)
+        {
+            // Prefer sites with open level ground all round, so every side has room to build.
+            int roomyCost = (int)(draft.Rules.BuildableAreaRadius * draft.Rules.RoomyHqSiteShare / MapTerrain.CellSize * GroundDistanceField.StraightCost);
+            List<int> roomy = candidates.FindAll(cell => terrain.FlatDistanceCost(cell) >= roomyCost);
+            if (roomy.Count >= count && TryPick(draft, roomy, elevated, random, out int[] roomySites))
+            {
+                draft.SetHqs(roomySites);
+                failure = string.Empty;
+                return true;
+            }
+        }
+
+        if (!TryPick(draft, candidates, elevated, random, out int[] sites))
+        {
+            failure = $"The HQs can't be at least {draft.Rules.MinHqGroundDistance:0} m apart by ground.";
+            return false;
+        }
+
+        draft.SetHqs(sites);
+        failure = string.Empty;
+        return true;
+    }
+
+    /// <summary>Picks one HQ site per Side, in Seat order.</summary>
+    private static bool TryPick(MapDraft draft, List<int> candidates, bool elevated, MapRandom random, out int[] sites)
+    {
+        if (draft.Rules.HqCount == 2)
+        {
+            bool picked = TryPickPair(draft, candidates, elevated, random, out int a, out int b);
+            sites = [a, b];
+            return picked;
+        }
+
+        return MultiHqPlacement.TryPick(draft, candidates, random, cell => Separation(draft.Terrain, cell, elevated, draft.Rules.ElevatedHqDetourCapPercent), out sites);
+    }
+
+    /// <summary>Picks the HQ pair; <paramref name="a"/>, picked last, goes to the first player.</summary>
+    private static bool TryPickPair(MapDraft draft, List<int> candidates, bool elevated, MapRandom random, out int a, out int b)
+    {
+        MapTerrain terrain = draft.Terrain;
+        int start = random.Pick(candidates);
+        int cap = draft.Rules.ElevatedHqDetourCapPercent;
+        float share = draft.Rules.HqNearlyFarthestShare;
+        a = Farthest(Separation(terrain, start, elevated, cap), candidates);
+        b = PickNearlyFarthest(Separation(terrain, a, elevated, cap), candidates, share, random);
+        a = PickNearlyFarthest(Separation(terrain, b, elevated, cap), candidates, share, random);
+        float meters = GroundDistanceField.From(terrain, b).MetersAt(a);
+        return !float.IsInfinity(meters) && meters >= draft.Rules.MinHqGroundDistance;
+    }
+
+    /// <summary>
+    /// How far each cell is from <paramref name="from"/> for choosing HQs: the ground-path cost,
+    /// capped on elevated Maps by <see cref="MapGenerationRules.ElevatedHqDetourCapPercent"/> of the straight line.
+    /// </summary>
+    internal static Func<int, int> Separation(MapTerrain terrain, int from, bool elevated, int detourCapPercent)
+    {
+        GroundDistanceField field = GroundDistanceField.From(terrain, from);
+        if (!elevated)
+            return field.CostAt;
+
+        int fx = terrain.XOf(from);
+        int fz = terrain.ZOf(from);
+        return cell =>
+        {
+            int cost = field.CostAt(cell);
+            if (cost == GroundDistanceField.Unreachable)
+                return cost;
+
+            long dx = terrain.XOf(cell) - fx;
+            long dz = terrain.ZOf(cell) - fz;
+            int straight = (int)Math.Sqrt((dx * dx + dz * dz) * (long)GroundDistanceField.StraightCost * GroundDistanceField.StraightCost);
+            return Math.Min(cost, straight * detourCapPercent / 100);
+        };
+    }
+
+    internal static int Farthest(Func<int, int> separation, List<int> candidates)
+    {
+        int best = candidates[0];
+        int bestCost = -1;
+        foreach (int cell in candidates)
+        {
+            int cost = separation(cell);
+            if (cost != GroundDistanceField.Unreachable && cost > bestCost)
+            {
+                best = cell;
+                bestCost = cost;
+            }
+        }
+
+        return best;
+    }
+
+    internal static int PickNearlyFarthest(Func<int, int> separation, List<int> candidates, float nearlyFarthestShare, MapRandom random)
+    {
+        int farthest = separation(Farthest(separation, candidates));
+        int threshold = (int)(farthest * nearlyFarthestShare);
+        List<int> nearlyFarthest = new();
+        foreach (int cell in candidates)
+        {
+            int cost = separation(cell);
+            if (cost != GroundDistanceField.Unreachable && cost >= threshold)
+                nearlyFarthest.Add(cell);
+        }
+
+        return random.Pick(nearlyFarthest);
+    }
+}

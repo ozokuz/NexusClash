@@ -1,0 +1,13 @@
+namespace NexusClash.Match;
+
+/// <summary>
+/// A named set of the Match settings other than the Map settings, Format, Seats and Map seed: Starting
+/// resources, Deposit yield and Hidden map, plus the name of the Map preset to use with them.
+/// </summary>
+public sealed record MatchPreset(
+    string Name,
+    StartingResourcesLevel StartingResources,
+    DepositYieldLevel DepositYield,
+    bool HiddenMap,
+    string MapPresetName,
+    bool IsBuiltIn);

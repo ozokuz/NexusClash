@@ -1,0 +1,52 @@
+# NexusClash
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked on the Forgejo repo at git.nrth.xyz/ozoku/NexusClash, using the `fj` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five triage roles map to the repo's scoped labels (`Status/...`, `Reviewed/Won't Fix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Project
+
+A science-fantasy RTS and colony-logistics game built with **Godot 4.7.2 .NET (C#)**, evolved from the [RoboClash](https://git.nrth.xyz/ozoku/RoboClash) codebase with a clean git history. See [docs/vision.md](docs/vision.md) for the NexusClash design direction (multi-mode structure, asymmetric factions, environments, logistics, and v1 vertical slice). Units move on Godot's navigation mesh.
+
+### Coding standards
+
+Game features live in `game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR. The entry point is [tools/check.py](tools/check.py).
+
+### Tooling
+
+- **Tooling** uses whatever fits the job: Python via `uv run tools/<script>.py` (project-wide `pyproject.toml` + `uv.lock`, Python 3.14, Ruff for linting) and GDScript tool scenes where the Godot engine is needed.
+- `tools/generate_assets.py` runs every asset generator (`uv run tools/generate_assets.py`) and locates Godot through `GODOT_BIN`.
+- `tools/run_lan_loopback.py` runs two-process headless ENet verification (`--scenario movement|disconnect|result|version`).
+- `tools/capture_parity.py` captures the 1280×720 visual parity screenshot set into `build/parity/` for UI changes.
+- Enable the repo pre-push hook once per clone with `git config core.hooksPath .githooks`.
+- `.venv/` contains a `.gdignore` file (ensured by `tools/check.py`, `tools/run_tests.py`, and `tools/generate_assets.py`) so Godot does not import the Python virtual environment.
+
+### `GODOT_BIN`
+
+Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** executable (for example on Windows, `Godot_v4.7.2-stable_mono_win64_console.exe`). Both GdUnit4 and Godot-backed scripts in `tools/` read `GODOT_BIN`.
+
+### Tests
+
+C# tests mirror `game/` under `tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and the full headless suite before opening a PR (`tools/run_tests.py` wraps `dotnet test` and prints `godot.log` on failure):
+
+```sh
+uv run tools/run_tests.py --filter "FullyQualifiedName~HudSceneTests"
+uv run tools/run_tests.py
+```
+
+Or run GdUnit4 directly:
+
+```sh
+dotnet test NexusClash.sln --settings .runsettings --filter "FullyQualifiedName~HudSceneTests"
+dotnet test NexusClash.sln --settings .runsettings
+```

@@ -1,0 +1,239 @@
+using System.Collections.Generic;
+using System;
+using Godot;
+using NexusClash.Data;
+
+namespace NexusClash.Player;
+
+/// <summary>One keybind row displayed in the Controls overlay.</summary>
+public sealed class ControlsEntry
+{
+    public readonly string[] Keys;
+    public readonly string Description;
+
+    public ControlsEntry(string description, params string[] keys)
+    {
+        Description = description;
+        Keys = keys;
+    }
+}
+
+/// <summary>Grouped list of <see cref="ControlsEntry"/> rows displayed under a heading in the Controls overlay.</summary>
+public sealed class ControlsSection
+{
+    public readonly string Title;
+    public readonly IReadOnlyList<ControlsEntry> Entries;
+
+    public ControlsSection(string title, params ControlsEntry[] entries)
+    {
+        Title = title;
+        Entries = entries;
+    }
+}
+
+/// <summary>
+/// Port of Unity's ControlBindings: hotkeys, InputMap default action registration,
+/// and Controls overlay text in one place.
+/// </summary>
+public static class ControlBindings
+{
+    public const string ActionCameraPanUp = "camera_pan_up";
+    public const string ActionCameraPanDown = "camera_pan_down";
+    public const string ActionCameraPanLeft = "camera_pan_left";
+    public const string ActionCameraPanRight = "camera_pan_right";
+    public const string ActionCameraCenterHq = "camera_center_hq";
+    public const string ActionCameraRotateLeft = "camera_rotate_left";
+    public const string ActionCameraRotateRight = "camera_rotate_right";
+    public const string ActionCameraResetHeading = "camera_reset_heading";
+
+    public const Key CameraRotateLeft = Key.Comma;
+    public const Key CameraRotateRight = Key.Period;
+    public const Key CameraResetHeading = Key.Home;
+
+    public const string ActionQueueWorker = "queue_worker";
+    public const string ActionQueueCombatRobot = "queue_combat_robot";
+    public const string ActionToggleProductionPause = "toggle_production_pause";
+    public const string ActionSelectCombatRobots = "select_combat_robots";
+    public const string ActionRearmCombatRobots = "rearm_combat_robots";
+    public const string ActionToggleAutoRearm = "toggle_auto_rearm";
+    public const string ActionToggleControls = "toggle_controls";
+    public const string ActionFindIdleRobots = "find_idle_robots";
+
+    public const Key QueueWorker = Key.Z;
+    public const Key QueueCombatRobot = Key.X;
+    public const Key ToggleProductionPause = Key.P;
+    public const Key SelectCombatRobots = Key.Q;
+    public const Key RearmCombatRobots = Key.R;
+    public const Key ToggleAutoRearm = Key.T;
+    public const Key ToggleControls = Key.F1;
+
+    /// <summary>I cycles through Idle Robots; Shift+I selects all of them.</summary>
+    public const Key FindIdleRobots = Key.I;
+
+    public const string ActionBuildMenu = "build_menu";
+
+    /// <summary>B, then a building's digit, starts placing that building.</summary>
+    public const Key BuildMenu = Key.B;
+
+    public static readonly Key[] PickBuilding =
+    {
+        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8
+    };
+
+    /// <summary>The Command group keys: group i is on CommandGroup[i] (0–9).</summary>
+    public static readonly Key[] CommandGroup =
+    {
+        Key.Key0, Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9
+    };
+
+    public static void EnsureInputMapActions()
+    {
+        RegisterKeyAction(ActionCameraPanUp, Key.W, Key.Up);
+        RegisterKeyAction(ActionCameraPanDown, Key.S, Key.Down);
+        RegisterKeyAction(ActionCameraPanLeft, Key.A, Key.Left);
+        RegisterKeyAction(ActionCameraPanRight, Key.D, Key.Right);
+        RegisterKeyAction(ActionCameraCenterHq, Key.Space);
+        RegisterKeyAction(ActionCameraRotateLeft, CameraRotateLeft);
+        RegisterKeyAction(ActionCameraRotateRight, CameraRotateRight);
+        RegisterKeyAction(ActionCameraResetHeading, CameraResetHeading);
+
+        RegisterKeyAction(ActionQueueWorker, QueueWorker);
+        RegisterKeyAction(ActionQueueCombatRobot, QueueCombatRobot);
+        RegisterKeyAction(ActionToggleProductionPause, ToggleProductionPause);
+        RegisterKeyAction(ActionSelectCombatRobots, SelectCombatRobots);
+        RegisterKeyAction(ActionRearmCombatRobots, RearmCombatRobots);
+        RegisterKeyAction(ActionToggleAutoRearm, ToggleAutoRearm);
+        RegisterKeyAction(ActionToggleControls, ToggleControls);
+        RegisterKeyAction(ActionFindIdleRobots, FindIdleRobots);
+        RegisterKeyAction(ActionBuildMenu, BuildMenu);
+
+        for (int i = 0; i < PickBuilding.Length; i++)
+        {
+            RegisterKeyAction($"pick_building_{i + 1}", PickBuilding[i]);
+        }
+    }
+
+    private static void RegisterKeyAction(string actionName, params Key[] keys)
+    {
+        if (!InputMap.HasAction(actionName))
+        {
+            InputMap.AddAction(actionName);
+        }
+
+        Godot.Collections.Array<InputEvent> existing = InputMap.ActionGetEvents(actionName);
+        for (int i = 0; i < keys.Length; i++)
+        {
+            Key key = keys[i];
+            bool found = false;
+            for (int e = 0; e < existing.Count; e++)
+            {
+                if (existing[e] is InputEventKey keyEvent && keyEvent.Keycode == key)
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+                InputMap.ActionAddEvent(actionName, new InputEventKey { Keycode = key });
+            }
+        }
+    }
+
+    public static bool TryGetBuildingForKey(Key key, out BuildingType type)
+    {
+        int index = Array.IndexOf(PickBuilding, key);
+        BuildingType[] buildables = BuildingCatalog.BuildableTypes;
+        if (index >= 0 && index < buildables.Length)
+        {
+            type = buildables[index];
+            return true;
+        }
+
+        type = BuildingType.HQ;
+        return false;
+    }
+
+    /// <summary>The Command group on <paramref name="key"/>, or -1 when the key is not a digit.</summary>
+    public static int CommandGroupForKey(Key key) => Array.IndexOf(CommandGroup, key);
+
+    /// <summary>The full key sequence that picks <paramref name="type"/>, e.g. "B 1", or empty when it has none.</summary>
+    public static string PickBuildingLabel(BuildingType type)
+    {
+        Key key = PickBuildingKey(type);
+        return key == Key.None ? string.Empty : $"{KeyLabel(BuildMenu)} {KeyLabel(key)}";
+    }
+
+    public static Key PickBuildingKey(BuildingType type)
+    {
+        int index = Array.IndexOf(BuildingCatalog.BuildableTypes, type);
+        return index >= 0 && index < PickBuilding.Length ? PickBuilding[index] : Key.None;
+    }
+
+    public static string KeyLabel(Key key)
+    {
+        return key switch
+        {
+            Key.Escape => "Esc",
+            Key.Shift => "Shift",
+            Key.Space => "Space",
+            Key.Comma => ",",
+            Key.Period => ".",
+            Key.Home => "Home",
+            >= Key.Key0 and <= Key.Key9 => ((int)(key - Key.Key0)).ToString(),
+            _ => key.ToString().ToUpperInvariant()
+        };
+    }
+
+    private static string CommandGroupKeysLabel => $"{KeyLabel(CommandGroup[0])} – {KeyLabel(CommandGroup[^1])}";
+
+    public static readonly IReadOnlyList<ControlsSection> Sections = new[]
+    {
+        new ControlsSection("Camera",
+            new ControlsEntry("Pan (or arrow keys)", "W", "A", "S", "D"),
+            new ControlsEntry("Zoom", "Wheel"),
+            new ControlsEntry("Rotate (drag)", "MMB"),
+            new ControlsEntry("Rotate left / right", KeyLabel(CameraRotateLeft), KeyLabel(CameraRotateRight)),
+            new ControlsEntry("Reset heading", KeyLabel(CameraResetHeading)),
+            new ControlsEntry("Center on selection (or HQ)", "Space"),
+            new ControlsEntry("Center on minimap location", "LMB")),
+        new ControlsSection("Orders",
+            new ControlsEntry("Select / drag-select", "LMB"),
+            new ControlsEntry("Add to selection / toggle Robot", "Shift", "LMB"),
+            new ControlsEntry("Move to a point on the ground", "RMB"),
+            new ControlsEntry("Queue an order after the current one", "Shift", "RMB"),
+            new ControlsEntry("Attack-move (ground or Minimap)", "Ctrl", "RMB"),
+            new ControlsEntry("Queue an Attack-move after the current order", "Shift", "Ctrl", "RMB"),
+            new ControlsEntry("Attack a visible enemy (Workers use melee)", "RMB"),
+            new ControlsEntry("Rearm at Munitions Factory", "RMB"),
+            new ControlsEntry("Rearm selected Combat robots", KeyLabel(RearmCombatRobots)),
+            new ControlsEntry("Toggle Auto-rearm on selected Combat robots", KeyLabel(ToggleAutoRearm)),
+            new ControlsEntry("Select all Combat robots", KeyLabel(SelectCombatRobots)),
+            new ControlsEntry("Add all Combat robots", "Shift", KeyLabel(SelectCombatRobots)),
+            new ControlsEntry("Next Idle Robot (and center camera)", KeyLabel(FindIdleRobots)),
+            new ControlsEntry("Select all Idle Robots", "Shift", KeyLabel(FindIdleRobots))),
+        new ControlsSection("Worker Orders",
+            new ControlsEntry("Assign to Station", "RMB"),
+            new ControlsEntry("Build / resume a Construction site", "RMB"),
+            new ControlsEntry("Deliver Cargo (once)", "Alt", "RMB")),
+        new ControlsSection("Command Groups",
+            new ControlsEntry("Save selection as group", "Ctrl", CommandGroupKeysLabel),
+            new ControlsEntry("Add selection to group", "Shift", CommandGroupKeysLabel),
+            new ControlsEntry("Select group", CommandGroupKeysLabel),
+            new ControlsEntry("Select group and center camera (double-tap)", CommandGroupKeysLabel)),
+        new ControlsSection("Building",
+            new ControlsEntry("Pick a building to place",
+                KeyLabel(BuildMenu), $"{KeyLabel(PickBuilding[0])} – {KeyLabel(PickBuilding[^1])}"),
+            new ControlsEntry("Place building", "LMB"),
+            new ControlsEntry("Place and keep placing", "Shift", "LMB"),
+            new ControlsEntry("Cancel placement", "Esc")),
+        new ControlsSection("Robot Factory",
+            new ControlsEntry("Queue Worker", KeyLabel(QueueWorker)),
+            new ControlsEntry("Queue Combat robot", KeyLabel(QueueCombatRobot)),
+            new ControlsEntry("Pause / resume production", KeyLabel(ToggleProductionPause))),
+        new ControlsSection("Other",
+            new ControlsEntry("This screen", KeyLabel(ToggleControls)),
+            new ControlsEntry("Pause menu", "Esc"))
+    };
+}

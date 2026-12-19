@@ -1,0 +1,32 @@
+using NexusClash.Entities.Buildings;
+using NexusClash.Match;
+using NexusClash.Systems.Construction;
+
+namespace NexusClash.Systems.Lan;
+
+internal sealed partial class LanHostCommandExecutor
+{
+    public bool ExecuteBuildingRemoval(MatchController match, SideId senderSide, int buildingNetId, BuildingRemovalAction action, bool sendFeedbackToGuest)
+    {
+        if (!match.TryGetBuildingByNetId(buildingNetId, out Building? building) || building == null || !building.IsAlive)
+        {
+            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Cursor, BuildingRemovalService.BuildingGoneReason);
+            return false;
+        }
+
+        if (building.Side != senderSide)
+        {
+            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Cursor, "Cannot control an enemy building");
+            return false;
+        }
+
+        if (!BuildingRemovalService.TryApply(action, building, match, out string reason))
+        {
+            if (sendFeedbackToGuest && !string.IsNullOrEmpty(reason)) sendFeedback(LanFeedbackChannel.Cursor, reason);
+            return false;
+        }
+
+        if (sendFeedbackToGuest) sendSnapshot();
+        return true;
+    }
+}

@@ -1,0 +1,49 @@
+"""Capture the parity screenshot set into build/parity/ (gitignored).
+
+Usage: uv run tools/capture_parity.py [--out-dir=DIR] [--shots=a,b]
+
+Shots are captured at 1280x720 with UI scale 100% and default quality. The Godot
+window opens off-screen; leave the mouse alone while it runs.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+from godot_env import find_godot
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main() -> None:
+    godot_bin = find_godot()
+    subprocess.run(
+        ["dotnet", "build", str(ROOT / "NexusClash.sln"), "--verbosity", "quiet"],
+        check=True,
+    )
+    result = subprocess.run(
+        [
+            str(godot_bin),
+            "--path",
+            str(ROOT),
+            "--windowed",
+            "--resolution",
+            "1280x720",
+            "--position",
+            "-2000,-2000",
+            "--audio-driver",
+            "Dummy",
+            "res://tools/capture_screenshots.tscn",
+            "--",
+            "--set=parity",
+            *sys.argv[1:],
+        ],
+        check=False,
+    )
+    sys.exit(result.returncode)
+
+
+if __name__ == "__main__":
+    main()

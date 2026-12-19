@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using Godot;
+using NexusClash.Match;
+using NexusClash.Systems.FogOfWar;
+
+namespace NexusClash.Systems.Combat;
+
+/// <summary>
+/// Short-lived unlit shot tracer beam for Combat robot and Turret fire.
+/// Drawn as a primitive MeshInstance3D BoxMesh and auto-cleaned up after its lifetime expires.
+/// Ported 1:1 from Unity's CombatTracer.
+/// </summary>
+public sealed partial class CombatTracer : Node3D
+{
+    private static readonly Dictionary<(SideId Side, bool IsMiss), StandardMaterial3D> materials = new();
+    private static BoxMesh? sharedUnitBox;
+
+    private static BoxMesh SharedUnitBox => sharedUnitBox ??= new BoxMesh { Size = Vector3.One };
+
+    public static int SpawnedCount { get; private set; }
+    public static int MissedSpawnedCount { get; private set; }
+
+    public static void ResetDiagnosticsForTesting()
+    {
+        SpawnedCount = 0;
+        MissedSpawnedCount = 0;
+    }
+
+    private float lifetime = 0.12f;
+
+    public float RemainingLifetime => lifetime;
+    public bool IsMiss { get; private set; }
+
+    public static CombatTracer? Spawn(Vector3 start, Vector3 end, SideId side, Node? parent = null, bool isMiss = false)
+    {
+        MatchController? match = MatchController.FindFor(parent);
+        FogOfWarSystem? fog = match?.FogOfWar ?? FogOfWarSystem.FindFor(parent);
+        if (fog != null && fog.IsInitialized
+            && !fog.IsPositionInLocalView(start)
+            && !fog.IsPositionInLocalView(end))
+        {
+            return null;
+        }
+
+        Vector3 delta = end - start;
+        float length = delta.Length();
+        if (length < 0.05f)
+            return null;
+
+        SpawnedCount++;
+        if (isMiss)
+            MissedSpawnedCount++;
+
+        Node? container = parent
+            ?? (Node?)match?.BuildingsContainer
+            ?? match?.GetParent()
+            ?? match;
+        if (container == null || !GodotObject.IsInstanceValid(container) || !container.IsInsideTree())
+            return null;
+
+        CombatTracer tracer = new()
+        {
+            Name = isMiss ? "MissedShotTracer" : "ShotTracer",
+            IsMiss = isMiss,
+            lifetime = isMiss ? 0.18f : 0.12f
+        };
+
+        Vector3 dir = delta / length;
+        Vector3 up = Mathf.Abs(dir.Dot(Vector3.Up)) > 0.99f ? Vector3.Right : Vector3.Up;
+        Basis basis = Basis.LookingAt(dir, up);
+        tracer.Transform = new Transform3D(basis, (start + end) * 0.5f);
+
+        float thickness = isMiss ? 0.06f : 0.09f;
+        StandardMaterial3D material = GetMaterial(side, isMiss);
+        BoxMesh unitBox = SharedUnitBox;
+        MeshInstance3D mesh = new()
+        {
+            Name = "Beam",
+            Mesh = unitBox,
+            Scale = new Vector3(thickness, thickness, length),
+            MaterialOverride = material,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        tracer.AddChild(mesh);
+
+        if (isMiss)
+        {
+            MeshInstance3D missImpact = new()
+            {
+                Name = "MissImpact",
+                Position = new Vector3(0f, 0f, -length * 0.5f),
+                Mesh = unitBox,
+                Scale = new Vector3(0.24f, 0.24f, 0.24f),
+                MaterialOverride = material,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            };
+            tracer.AddChild(missImpact);
+        }
+
+        container.AddChild(tracer);
+        return tracer;
+    }
+
+    public override void _Process(double delta)
+    {
+        lifetime -= (float)delta;
+        if (lifetime <= 0f)
+        {
+            QueueFree();
+        }
+    }
+
+    private static StandardMaterial3D GetMaterial(SideId side, bool isMiss)
+    {
+        if (materials.TryGetValue((side, isMiss), out StandardMaterial3D? material))
+            return material;
+
+        SideLookDefinition look = SidePaletteResource.Default.Of(side);
+        Color colour = isMiss ? look.MissTracerColour : look.TracerColour;
+        material = CreateUnlitMaterial($"{side}{(isMiss ? "Miss" : string.Empty)}Tracer", colour);
+        materials[(side, isMiss)] = material;
+        return material;
+    }
+
+    private static StandardMaterial3D CreateUnlitMaterial(string name, Color color)
+    {
+        return new StandardMaterial3D
+        {
+            ResourceName = name,
+            AlbedoColor = color,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+        };
+    }
+}

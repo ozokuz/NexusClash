@@ -1,0 +1,18 @@
+<b>Godot 4.7.2 .NET port</b> — Ported the entire game from Unity to Godot 4.7.2 .NET (C#) with 1:1 gameplay, Bot, Fog of War, and UI parity.
+<b>Graphics & lighting</b> — Matched directional soft shadows, 4-cascade shadow frustum, skybox ambient lighting, SSAO, bloom glow, Filmic tonemapping, and camera vignette, plus freshly captured Field Guide screenshots.
+<b>Raw ENet LAN</b> — Rebuilt 1v1 Host-authoritative LAN multiplayer directly over Godot's ENetMultiplayerPeer with deterministic snapshot sync and disconnect recovery.
+<b>Desktop exports</b> — Ready for Windows x64 and Linux x86_64 builds.
+
+<b>v1.2.0 — Worker Update</b>
+<b>New opening</b> — Each side starts solo and LAN matches with four Workers, 8 Crystal and 24 Ammo. Combat robots still need to rearm before firing.
+<b>Worker orders</b> — Right-click a Resource Station to Assign to Station for repeated gathering. Shift-right-click a matching station to Deliver Cargo once. Deliver mismatched cargo before reassigning.
+<b>Construction</b> — Place Construction sites, then right-click a site with Workers selected. Sites keep progress and damage while nobody is working in reach. Extra Workers speed up construction.
+<b>Worker combat</b> — Order Workers to attack a visible enemy Robot or building to deal melee damage without spending Ammo.
+<b>Recovery</b> — Completed buildings and idle Robots near their own HQ recover health after five seconds without damage.
+<b>LAN and help</b> — The LAN Guest's camera and Minimap rotate 180° to face the arena from their HQ. The Field Guide and Controls cover the new orders.
+
+<b>v1.1.0 — LAN Multiplayer Update</b>
+Added offline 1v1 LAN multiplayer with Host-authoritative simulation, side-specific fog of war, private Stockpiles, and disconnect recovery.
+
+<b>v1.0.0 — Initial Release</b>
+Initial release of NexusClash with solo play against the Bot, NavMesh movement, resource gathering, factories, combat, and fog of war.

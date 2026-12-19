@@ -1,0 +1,5 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "SideLime"
+albedo_color = Color(0.5176471, 0.8, 0.08627451, 1)

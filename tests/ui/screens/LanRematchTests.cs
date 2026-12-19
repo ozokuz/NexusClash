@@ -1,0 +1,387 @@
+using System;
+using System.Collections.Generic;
+using GdUnit4;
+using Godot;
+using NexusClash.App;
+using NexusClash.Match;
+using NexusClash.Systems.Lan;
+using NexusClash.Tests.Shared;
+using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens;
+using NexusClash.Ui.Screens.Title;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Ui.Screens;
+
+/// <summary>
+/// A LAN session survives the match (ADR 0007): the Host's result screen offers Back to Match setup
+/// (both players return, still connected) and Quit to title (confirmed, the Guest is told); the
+/// Guest's shows "Waiting for Host…" and a confirmed Leave. The other machine is an isolated stand-in
+/// LanSession over 127.0.0.1; scene loads are captured and followed by building the next scene.
+/// </summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class LanRematchTests
+{
+    private const string TestSettingsPath = "user://test_settings_lan_rematch_97.cfg";
+    private const int TimeoutMs = 4000;
+
+    private Node3D? sceneHost;
+    private LanSession? standIn;
+    private Node3D? standInRoot;
+    private IDisposable? isolatedSettings;
+    private readonly List<string> loads = new();
+
+    [BeforeTest]
+    public void SetUp()
+    {
+        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        loads.Clear();
+        SceneRoutes.SetLoaderForTesting(loads.Add);
+        standIn = LanTestHelper.CreateStandInSession(out Node3D created);
+        standInRoot = created;
+    }
+
+    [AfterTest]
+    public void TearDown()
+    {
+        LanTestHelper.FreeStandInSession(standIn, standInRoot);
+        LanTestHelper.CleanupLanAndUi(sceneHost);
+        sceneHost = null;
+        isolatedSettings?.Dispose();
+        isolatedSettings = null;
+    }
+
+    private static LanSession Session => LanSession.From(null)!;
+
+    private void Pump(Func<bool> condition)
+    {
+        bool reached = LanTestHelper.PumpUntil(condition, TimeoutMs, Session, standIn!);
+        AssertThat(reached).IsTrue();
+    }
+
+    /// <summary>Frees the current scene without resetting the routed Match settings, as a scene change would.</summary>
+    private void FreeCurrentScene()
+    {
+        if (sceneHost != null && GodotObject.IsInstanceValid(sceneHost))
+        {
+            sceneHost.GetParent()?.RemoveChild(sceneHost);
+            sceneHost.Free();
+        }
+
+        sceneHost = null;
+    }
+
+    private TitleScreenController OpenTitle()
+    {
+        FreeCurrentScene();
+        TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
+        sceneHost = created;
+        return scene.TitleController;
+    }
+
+    private MatchFlowController OpenMatch()
+    {
+        FreeCurrentScene();
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
+        sceneHost = created;
+        SceneRoutes.SetLoaderForTesting(loads.Add);
+        return nav.MatchFlow!;
+    }
+
+    private static MatchController MatchOf(MatchFlowController flow) =>
+        flow.GetParent<NavSceneRoot>().Arena!.MatchController;
+
+    /// <summary>The title is the Host in LAN Mode with the stand-in joined as Guest.</summary>
+    private MatchSetupPanel HostWithGuest(ushort port)
+    {
+        TitleScreenController title = OpenTitle();
+        title.CreateMatchButton.InvokeClick();
+        MatchSetupPanel setup = title.MatchSetup;
+        setup.LanPort = port;
+        setup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
+        AssertThat(standIn!.StartGuest($"127.0.0.1:{port}")).IsTrue();
+        Pump(() => standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest);
+        AssertThat(LanTestHelper.TakeSeat(Session, standIn, SideId.Orange)).IsTrue();
+        return setup;
+    }
+
+    /// <summary>The Host starts the match from Match setup; both arenas load and play begins.</summary>
+    private MatchFlowController HostStartsMatch(MatchSetupPanel setup)
+    {
+        setup.Preview.WaitForMap();
+        setup.StartButton.InvokeClick();
+        AssertThat(loads).Contains(SceneRoutes.MatchSceneName);
+        Pump(() => standIn!.Phase == LanSessionPhase.LoadingArena);
+        MatchFlowController flow = OpenMatch();
+        standIn!.NotifyLocalArenaLoaded();
+        Pump(() => Session.Phase == LanSessionPhase.Playing && standIn.Phase == LanSessionPhase.Playing);
+        return flow;
+    }
+
+    /// <summary>The title is the Host, the stand-in Guest is connected, and the Host has just won.</summary>
+    private MatchFlowController HostOnResultScreen(ushort port)
+    {
+        MatchFlowController flow = HostStartsMatch(HostWithGuest(port));
+        MatchOf(flow).RecordAuthoritativeMatchWinner(SideId.Cyan, MatchEndReason.HqDestroyed);
+        AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
+        Pump(() => standIn!.Phase == LanSessionPhase.OnResultScreen);
+        loads.Clear();
+        return flow;
+    }
+
+    [TestCase]
+    public void HostResultScreenOffersBackToMatchSetupAndQuitToTitle()
+    {
+        MatchFlowController flow = HostOnResultScreen(18071);
+
+        AssertThat(Session.Phase).IsEqual(LanSessionPhase.OnResultScreen);
+        AssertThat(flow.VictoryRestartButton!.Visible).IsFalse();
+        AssertThat(flow.VictoryBackToMatchSetupButton!.Visible).IsTrue();
+        AssertThat(flow.VictoryQuitToTitleButton!.Visible).IsTrue();
+        AssertThat(flow.VictoryQuitToTitleButton.Text).IsEqual("Quit to title");
+        AssertThat(flow.VictoryStatusText!.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public void HostBackToMatchSetupBringsBothBackConnectedForASecondMatch()
+    {
+        MatchFlowController flow = HostOnResultScreen(18072);
+        MatchSettings played = SceneRoutes.CurrentMatchSettings;
+
+        flow.VictoryBackToMatchSetupButton!.InvokeClick();
+        AssertThat(loads).ContainsExactly(SceneRoutes.TitleSceneName);
+        Pump(() => standIn!.Phase == LanSessionPhase.InMatchSetup);
+
+        TitleScreenController title = OpenTitle();
+        MatchSetupPanel setup = title.MatchSetup;
+        AssertThat(title.IsMatchSetupOpen).IsTrue();
+        AssertThat(setup.IsGuestView).IsFalse();
+        AssertThat(setup.Settings with { MapSeed = played.MapSeed })
+            .IsEqual(played with { MapPresetName = "Standard", MatchPresetName = PresetLibrary.CustomName });
+        AssertThat(Session.HasGuest).IsTrue();
+        AssertThat(Session.Phase).IsEqual(LanSessionPhase.InMatchSetup);
+        AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Guest 1");
+        setup.Preview.WaitForMap();
+        AssertThat(setup.StartButton.Interactable).IsTrue();
+
+        setup.DepositYieldRow.Pick((int)DepositYieldLevel.Rich);
+        Pump(() => standIn!.HostMatchSettings.DepositYield == DepositYieldLevel.Rich);
+
+        loads.Clear();
+        MatchFlowController second = HostStartsMatch(setup);
+        AssertThat(SceneRoutes.CurrentMatchSettings.DepositYield).IsEqual(DepositYieldLevel.Rich);
+        AssertThat(second.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
+    }
+
+    [TestCase]
+    public void HostQuitToTitleAsksFirstThenSendsTheGuestToTheTitle()
+    {
+        MatchFlowController flow = HostOnResultScreen(18073);
+        MatchClosedReason? closedReason = null;
+        standIn!.MatchClosed += reason => closedReason = reason;
+
+        flow.VictoryQuitToTitleButton!.InvokeClick();
+        AssertThat(flow.IsConfirmVisible).IsTrue();
+        AssertThat(flow.PendingConfirm).IsEqual(MatchFlowConfirm.LeaveSession);
+        AssertThat(flow.ConfirmHeading!.Text).IsEqual("Quit to title?");
+
+        // Escape dismisses the confirmation and keeps the session.
+        flow.HandleEscapePressed();
+        AssertThat(flow.IsConfirmVisible).IsFalse();
+        AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
+        AssertThat(Session.HasGuest).IsTrue();
+        AssertThat(loads).IsEmpty();
+
+        flow.VictoryQuitToTitleButton.InvokeClick();
+        flow.ConfirmActionButton!.InvokeClick();
+        Pump(() => closedReason != null && loads.Contains(SceneRoutes.TitleSceneName));
+
+        AssertThat(closedReason).IsEqual(MatchClosedReason.HostClosed);
+        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(standIn.Mode).IsEqual(MatchMode.Solo);
+    }
+
+    [TestCase]
+    public void HostReturnsToMatchSetupWaitingWhenTheGuestLeavesTheResultScreen()
+    {
+        HostOnResultScreen(18074);
+
+        standIn!.LeaveAsGuest();
+        Pump(() => loads.Contains(SceneRoutes.TitleSceneName) && standIn.Mode == MatchMode.Solo);
+        AssertThat(Session.Phase).IsEqual(LanSessionPhase.HostingWaiting);
+
+        TitleScreenController title = OpenTitle();
+        MatchSetupPanel setup = title.MatchSetup;
+        AssertThat(title.IsMatchSetupOpen).IsTrue();
+        AssertThat(setup.IsLan).IsTrue();
+        AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Open");
+        AssertThat(setup.OpponentStatusLabel.Text).IsEqual("WAITING");
+        AssertThat(setup.StartButton.Interactable).IsFalse();
+        AssertThat(Session.IsListening).IsTrue();
+
+        AssertThat(standIn.StartGuest("127.0.0.1:18074")).IsTrue();
+        Pump(() => standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest);
+        AssertThat(LanTestHelper.TakeSeat(Session, standIn, SideId.Orange)).IsTrue();
+        AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Guest 1");
+        setup.Preview.WaitForMap();
+        AssertThat(setup.StartButton.Interactable).IsTrue();
+    }
+
+    [TestCase]
+    public void HostStaysOnTheResultScreenWhenTheGuestDropsAndQuitsWithoutAsking()
+    {
+        MatchFlowController flow = HostOnResultScreen(18075);
+
+        standIn!.ShutdownSession(silent: true);
+        Pump(() => !Session.HasGuest);
+        AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
+        AssertThat(flow.IsInterruptedScreenVisible).IsFalse();
+        AssertThat(flow.VictoryStatusText!.Visible).IsTrue();
+        AssertThat(flow.VictoryStatusText.Text).IsEqual("Guest left.");
+        AssertThat(loads).IsEmpty();
+
+        flow.VictoryQuitToTitleButton!.InvokeClick();
+        AssertThat(flow.IsConfirmVisible).IsFalse();
+        AssertThat(loads).ContainsExactly(SceneRoutes.TitleSceneName);
+        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+    }
+
+    /// <summary>The title is the Guest of the stand-in Host and the match is being played.</summary>
+    private MatchFlowController GuestInMatch(ushort port)
+    {
+        standIn!.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
+        AssertThat(standIn.StartHost(port)).IsTrue();
+        TitleScreenController title = OpenTitle();
+        title.JoinMatchButton.InvokeClick();
+        title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
+        title.JoinMatch.ConnectButton.InvokeClick();
+        Pump(() => title.IsMatchSetupOpen && standIn.HasGuest);
+        AssertThat(LanTestHelper.TakeSeat(standIn, Session, SideId.Orange)).IsTrue();
+
+        standIn.BeginMatch();
+        Pump(() => Session.Phase == LanSessionPhase.LoadingArena);
+        MatchFlowController flow = OpenMatch();
+        standIn.NotifyLocalArenaLoaded();
+        Pump(() => Session.Phase == LanSessionPhase.Playing && standIn.Phase == LanSessionPhase.Playing);
+        return flow;
+    }
+
+    /// <summary>The title is the Guest of the stand-in Host, which has just won the match.</summary>
+    private MatchFlowController GuestOnResultScreen(ushort port)
+    {
+        MatchFlowController flow = GuestInMatch(port);
+        standIn!.NotifyMatchEnded();
+        using LanPacketWriter writer = new(16);
+        LanMessages.WriteMatchResult(writer, SideId.Cyan, MatchEndReason.HqDestroyed);
+        standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        Pump(() => flow.CurrentScreen == MatchFlowScreen.Defeat);
+        loads.Clear();
+        return flow;
+    }
+
+    [TestCase]
+    public void GuestResultScreenWaitsForTheHostAndFollowsItBackToMatchSetup()
+    {
+        MatchFlowController flow = GuestOnResultScreen(18076);
+
+        AssertThat(Session.Phase).IsEqual(LanSessionPhase.OnResultScreen);
+        AssertThat(flow.DefeatRestartButton!.Visible).IsFalse();
+        AssertThat(flow.DefeatBackToMatchSetupButton!.Visible).IsFalse();
+        AssertThat(flow.DefeatQuitToTitleButton!.Visible).IsTrue();
+        AssertThat(flow.DefeatQuitToTitleButton.Text).IsEqual("Leave");
+        AssertThat(flow.DefeatStatusText!.Visible).IsTrue();
+        AssertThat(flow.DefeatStatusText.Text).IsEqual("Waiting for Host…");
+
+        standIn!.ReturnToMatchSetup();
+        Pump(() => Session.Phase == LanSessionPhase.InMatchSetup);
+        AssertThat(loads).Contains(SceneRoutes.TitleSceneName);
+        MatchSettings changed = standIn.HostMatchSettings with { DepositYield = DepositYieldLevel.Rich };
+        standIn.UpdateMatchSettings(changed);
+
+        TitleScreenController title = OpenTitle();
+        AssertThat(title.IsMatchSetupOpen).IsTrue();
+        AssertThat(title.MatchSetup.IsGuestView).IsTrue();
+        AssertThat(title.MatchSetup.StartButton.Visible).IsFalse();
+        Pump(() => title.MatchSetup.Settings == changed);
+        AssertThat(Session.IsConnectedClient).IsTrue();
+    }
+
+    [TestCase]
+    public void GuestLeaveAsksFirstThenGoesToTheTitleAndTheHostLetsTheGuestGo()
+    {
+        MatchFlowController flow = GuestOnResultScreen(18077);
+        GuestLeftReason? hostToldGuestLeft = null;
+        standIn!.GuestLeft += reason => hostToldGuestLeft = reason;
+
+        flow.DefeatQuitToTitleButton!.InvokeClick();
+        AssertThat(flow.IsConfirmVisible).IsTrue();
+        AssertThat(flow.ConfirmHeading!.Text).IsEqual("Leave?");
+        flow.ConfirmCancelButton!.InvokeClick();
+        AssertThat(flow.IsConfirmVisible).IsFalse();
+        AssertThat(Session.IsConnectedClient).IsTrue();
+
+        flow.DefeatQuitToTitleButton.InvokeClick();
+        flow.ConfirmActionButton!.InvokeClick();
+        Pump(() => loads.Contains(SceneRoutes.TitleSceneName) && hostToldGuestLeft != null);
+        AssertThat(hostToldGuestLeft).IsEqual(GuestLeftReason.LeftResultScreen);
+
+        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(standIn.HasGuest).IsFalse();
+        AssertThat(standIn.IsListening).IsTrue();
+        AssertThat(Session.TitleNotice).IsEmpty();
+    }
+
+    [TestCase]
+    public void GuestIsSentToTheTitleWithTheReasonWhenTheHostQuits()
+    {
+        GuestOnResultScreen(18078);
+
+        standIn!.CloseMatch(MatchClosedReason.HostClosed);
+        Pump(() => loads.Contains(SceneRoutes.TitleSceneName));
+        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+
+        TitleScreenController title = OpenTitle();
+        AssertThat(title.IsMatchSetupOpen).IsFalse();
+        AssertThat(title.NoticeLabel.Visible).IsTrue();
+        AssertThat(title.NoticeLabel.Text).IsEqual("Host closed the match");
+    }
+
+    [TestCase]
+    public void GuestResultScreenKeepsTheSurrenderReasonWhenTheHostQuitsMidMatch()
+    {
+        MatchFlowController flow = GuestInMatch(18081);
+        loads.Clear();
+
+        // The Host's mid-match Quit to title: Surrender broadcast, then the session leaves.
+        standIn!.NotifyMatchEnded();
+        using LanPacketWriter writer = new(16);
+        LanMessages.WriteMatchResult(writer, SideId.Orange, MatchEndReason.Surrendered);
+        standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        standIn.LeaveMatch();
+        Pump(() => Session.Mode == MatchMode.Solo);
+
+        AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
+        AssertThat(flow.VictoryReasonText!.Text).IsEqual("Cyan surrendered");
+        AssertThat(flow.VictoryStatusText!.Text).IsEqual("Host left.");
+        AssertThat(loads).IsEmpty();
+    }
+
+    [TestCase]
+    public void AGuestDisconnectIsASurrenderButAHostDisconnectInterruptsTheGuest()
+    {
+        MatchFlowController hostFlow = HostStartsMatch(HostWithGuest(18079));
+        standIn!.ShutdownSession(silent: true);
+        Pump(() => hostFlow.CurrentScreen == MatchFlowScreen.Victory);
+        AssertThat(MatchOf(hostFlow).IsDefeated(SideId.Orange)).IsTrue();
+        AssertThat(MatchOf(hostFlow).EndReason).IsEqual(MatchEndReason.Surrendered);
+        AssertThat(Session.Phase).IsEqual(LanSessionPhase.OnResultScreen);
+
+        Session.ShutdownSession(silent: true);
+        loads.Clear();
+        MatchFlowController guestFlow = GuestInMatch(18080);
+        standIn.ShutdownSession(silent: true);
+        Pump(() => guestFlow.CurrentScreen == MatchFlowScreen.Interrupted);
+        AssertThat(Session.Phase).IsEqual(LanSessionPhase.Interrupted);
+    }
+}

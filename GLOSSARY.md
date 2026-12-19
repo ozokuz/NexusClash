@@ -1,0 +1,275 @@
+# NexusClash
+
+A small real-time strategy game where **Sides** gather resources, build up their bases, and fight to destroy each other's HQs.
+
+Pruned from RoboRTS's glossary; the roster ticket on this repo's map decides which terms stay and adds the rest.
+
+## Matches
+
+**Side**:
+One player's part of a match: one **HQ**, one **Stockpile** and one **Robot cap**, controlled from one **Seat**.
+_Avoid_: Player (when meaning the Side), faction, team (when meaning one Side)
+
+**Team**:
+The **Sides** allied in a match. In 1v1 and FFA every Team has one Side; in 2v2 each Team has two.
+_Avoid_: Alliance, side (when meaning the allied group)
+
+**Format**:
+How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
+_Avoid_: Mode, game mode
+
+**Seat**:
+The place for one **Side** in **Match setup**, taken by the **Host**, a **Guest** or a **Bot**.
+_Avoid_: Slot
+
+**Defeated**:
+Out of the match: a **Side** is Defeated when it has no **HQ** left or it **surrenders**, and everything it still has is destroyed. A **Team** loses when all its Sides are Defeated; the last Team left wins.
+_Avoid_: Eliminated, dead, knocked out
+
+**Draw**:
+The end of a match with no winner: the HQs of the last **Teams** standing are destroyed in the same simulation tick. **Sides** **Defeated** in the same tick share a placing.
+
+**Spectator**:
+Someone watching a match without controlling a **Side**: a **Host** or **Guest** who takes no **Seat**, a player whose Side is **Defeated**, or anyone watching a **Replay**.
+_Avoid_: Observer
+
+**Replay**:
+A recording of a finished match that can be watched again as a **Spectator**.
+
+**Solo match**:
+A match in which the **Host** is the only human; every other **Seat** is a **Bot**. With no Seat for the Host, the Host spectates the Bots.
+_Avoid_: Singleplayer
+
+**LAN match**:
+A match that one or more **Guests** join over the local network, to take a **Seat** or to spectate. The **Host** shares their LAN address with the Guests.
+_Avoid_: Multiplayer
+
+**Match setup**:
+The screen before every match, where the **Host** chooses the **Match settings** and starts the match. In a **LAN match**, the **Guest** sees the same screen but cannot change anything.
+_Avoid_: Lobby, pre-game
+
+**Match settings**:
+The choices that shape a match before it starts: its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
+_Avoid_: Options, game settings (those are the player's own settings such as graphics and audio)
+
+**Map settings**:
+The **Match settings** that shape the generated **Map**: its shape and size, **Elevation levels**, **Obstacles** and **Clusters**.
+
+**Map preset**:
+A named set of **Map settings**. Some come with the game and can't be changed; the **Host** can save their own.
+
+**Match preset**:
+A named set of the **Match settings** other than the **Map settings**, **Format**, **Seats** and **Map seed**. It names the **Map preset** to use with it. The **Host** can save their own.
+_Avoid_: Profile, template
+
+**Hidden map**:
+A **Match setting** that keeps the **Map** preview out of **Match setup** for both players, so the players go into the match without having seen the map. The **Map seed** stays visible.
+_Avoid_: Blind map
+
+**Map preview**:
+The picture of the generated **Map** in **Match setup**, drawn like the Minimap with the whole **Map** revealed. It follows every change to the **Map settings** and the **Map seed**; **Hidden map** hides it.
+
+**Starting resources**:
+The **Match setting** for how many **Goods** each side's **Stockpile** holds when the match starts.
+_Avoid_: Starting money, starting cash
+
+**Host**:
+The player who creates a match in **Match setup** and runs it, either taking a **Seat** or spectating. In a **Solo match**, the human player is the **Host**.
+
+**Guest**:
+A player who joins the **Host**'s **LAN match**, either taking a **Seat** or spectating.
+
+**Bot**:
+A computer-controlled **Side**. It plays by the same rules, buildings and **Robots** as a human.
+_Avoid_: AI, mirrored AI, CPU, computer
+
+**Surrender**:
+Conceding defeat for one's own **Side**. Leaving a **LAN match** while playing a **Seat** counts as a surrender.
+_Avoid_: Forfeit, concede, resign
+
+## Goods
+
+**Good**:
+Any item that can sit in a building's inventory and be carried by a robot.
+_Avoid_: Item, resource (when meaning any good), material
+
+**Raw resource**:
+A **Good** taken from the map. The raw resources are **Wood**, **Ore**, and **Crystal**.
+_Avoid_: Natural resource, raw material
+
+**Wood**:
+A **Raw resource** used in construction and as fuel in the **Metal Factory**.
+
+**Ore**:
+A **Raw resource** used in construction and refined into **Metal**.
+
+**Crystal**:
+A **Raw resource** used to manufacture **Robots**. It is scarcer than **Wood** and **Ore**.
+
+**Metal**:
+A **Good** refined from **Ore**. It is used to manufacture **Robots** and **Ammo**.
+
+**Ammo**:
+A **Good** made from **Metal** and consumed when **Combat robots** and **Turrets** fire.
+
+**Stockpile**:
+A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
+
+**Deposit**:
+A single finite source of one **Raw resource** on the map, worked by **Workers** until it runs out.
+_Avoid_: Node, field, vein
+
+**Yield**:
+How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it.
+
+**Cluster**:
+A group of **Deposits** of one **Raw resource** placed slightly apart from each other on the map.
+_Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
+
+**Starter Cluster**:
+A **Wood** or **Ore** **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them.
+_Avoid_: Home Cluster
+
+## Robots
+
+**Robot**:
+Any mobile unit. The **Robot Factory** manufactures additional **Robots** during normal play.
+_Avoid_: Unit
+
+**Worker**:
+A **Robot** that gathers from nearby **Deposits** and delivers to its assigned **Resource Station**. It can build at **Construction sites** and deal melee damage.
+_Avoid_: Gatherer, harvester, collector
+
+**Assign to Station**:
+An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it to a **Resource Station**.
+
+**Deliver Cargo**:
+A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
+
+**Combat robot**:
+A **Robot** that uses **Ammo** to shoot enemy robots and buildings.
+_Avoid_: Battle robot, soldier
+
+**Production queue**:
+The **Robots** a **Robot Factory** has been ordered to build, waiting in order. No goods are spent until a robot's build starts.
+_Avoid_: Build order, wish list
+
+**Robot cap**:
+The most **Robots** a side may have, counting robots alive plus robots a **Robot Factory** is building right now. Robots still waiting in a factory's queue do not count.
+_Avoid_: Population, supply, unit limit
+
+**Magazine**:
+The limited supply of **Ammo** carried by a **Combat robot**, refillable at a friendly **Munitions Factory**.
+
+**Rearm**:
+The action of a **Combat robot** refilling its **Magazine** from the **Stockpile** at a friendly **Munitions Factory**.
+_Avoid_: Resupply, reload (as the order or state name)
+
+**Auto-rearm**:
+A **Combat robot**'s setting to go and **Rearm** by itself when its **Magazine** runs empty, then carry on with its **Orders**. When it is off, the robot stops and waits.
+
+**Idle**:
+A **Robot** with nothing to do: no **Order**, an empty **Order queue**, and not fighting, gathering, building, rearming or recovering health at an **HQ**.
+_Avoid_: Inactive, unassigned
+
+**Reserve**:
+The **Bot**'s **Combat robots** held near its **HQ** to defend it while other robots attack.
+
+## Commands
+
+**Order**:
+An instruction a player or **Bot** gives its own **Robots** or buildings, such as a move, **Attack-move**, **Assign to Station** or **Demolish**. Orders are what a **Replay** records.
+_Avoid_: Command (when meaning one instruction)
+
+**Attack-move**:
+An **Order** to move to a point and fight the enemy **Robots** and buildings met on the way, then carry on to the point.
+_Avoid_: A-move, attack-ground
+
+**Order queue**:
+The **Orders** a **Robot** has been given to carry out one after another once its current Order is done.
+_Avoid_: Waypoints, command queue
+
+**Command group**:
+A player's saved set of their own **Robots**, recalled with one key.
+_Avoid_: Control group, squad, hotkey group
+
+## Buildings
+
+**HQ**:
+The starting building and storage for a side, where idle friendly **Robots** can recover health nearby. A **Side** may build one more HQ; a Side with no HQ left is **Defeated**.
+_Avoid_: Base, headquarters, main base
+
+**Resource Station**:
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The three types are the **Wood Station**, **Ore Station**, and **Crystal Station**.
+
+**Construction site**:
+A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes.
+
+**Deconstruct**:
+To take apart one's own building or **Construction site** over time, getting back part of its cost when it is gone. A Construction site with no progress yet is removed at once with its full cost back.
+_Avoid_: Sell, recycle, salvage
+
+**Demolish**:
+To destroy one's own building or **Construction site** at once, getting nothing back. An **HQ** cannot be Demolished.
+_Avoid_: Self-destruct, scuttle
+
+**Metal Factory**:
+The building that refines **Ore** into **Metal** using **Wood** as fuel.
+
+**Robot Factory**:
+The building that manufactures **Robots** from **Metal** and **Crystal**.
+
+**Munitions Factory**:
+The building that manufactures **Ammo** from **Metal**.
+
+**Turret**:
+A stationary defense building that consumes **Ammo** to fire.
+
+## Map
+
+**Map**:
+The terrain a match is played on, with its HQs and Clusters. Each match gets a newly generated Map, shaped by the **Match settings** and its **Map seed**.
+_Avoid_: Arena, level
+
+**Map seed**:
+The number that, together with the **Match settings**, decides exactly which **Map** is generated. The same seed and settings always give the same Map.
+
+**Elevation level**:
+One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.
+_Avoid_: Terrace, tier, layer
+
+**Cliff**:
+An impassable drop between two **Elevation levels**.
+
+**Ramp**:
+A walkable slope joining two **Elevation levels**. Robots can only move between levels by a Ramp.
+_Avoid_: Slope (when meaning the passage)
+
+**High ground**:
+Ground on a higher **Elevation level** than the observer. Robots and buildings cannot see onto High ground across a **Cliff**, and their shots up a Cliff can miss.
+
+**Obstacle**:
+An impassable feature on the ground of a **Map**, such as a rock or ridge, apart from **Cliffs**.
+_Avoid_: Blocker, doodad
+
+**Minimap**:
+A top-down view of the map that shares the player's **Fog of war** and shows the area covered by the gameplay camera. It is turned so that its top is roughly the player's **Start heading**, and it stays that way for the whole match. A **Spectator**'s Minimap is not turned.
+
+**Start heading**:
+The direction a player's camera faces at the start of a match: from their own HQ toward the centre of the **Map**. The player can turn the camera freely and return to the Start heading at any time.
+_Avoid_: Default rotation, north
+
+**Fog of war**:
+A player's view of the map, based on their **Team**'s **Current sight** and **Exploration**. Dimmed areas show explored terrain and discovered **Deposits**.
+
+**Exploration**:
+The terrain and **Deposits** a **Team** has discovered during the match. They remain known after leaving **Current sight**.
+
+**Current sight**:
+The area presently in sight of a **Team**'s **Robots** and buildings. During normal play, the player sees enemy **Robots** and buildings only in **Current sight**.
+
+## Player help
+
+**Field Guide**:
+The illustrated, read-only guide to playing a first match, from surveying the map to attacking the enemy **HQ**.
+_Avoid_: Tutorial
