@@ -41,9 +41,10 @@ public sealed record BuildingDetail(
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of Ammo, the Ammo it can draw on (null to an ally:
-/// a Side's Goods are its own), and the Definition of the Robot it fires at (null when none).
+/// a Side's Goods are its own), and the Definition and id of the Robot it fires at (null and
+/// <see cref="EntityId.None"/> when none, or when the viewer does not see that Robot).
 /// </summary>
-public sealed record TurretView(bool OutOfAmmo, int? StockpileAmmo, DefinitionId? Target);
+public sealed record TurretView(bool OutOfAmmo, int? StockpileAmmo, DefinitionId? Target, EntityId TargetId);
 
 /// <summary>
 /// A factory's production: a Robot Factory's queue (<see cref="Waiting"/>, the build in progress)
