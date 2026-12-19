@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Threading.Tasks;
 using System;
 using GdUnit4;
@@ -44,26 +45,26 @@ public sealed class BuildingPlacementTests
             // 1. A second HQ is a buildable type (the limit of two is covered in SecondHqTests).
             PlacementValidationResult hqRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.HQ, Vector3.Zero, match);
-            AssertThat(hqRes.Reason).IsNotEqual(PlacementFailureReason.InvalidBuildingType);
+            AssertThat(hqRes.Reason).IsNotEqual(PlacementRejection.InvalidBuildingType);
 
             // 2. Outside playable bounds.
             PlacementValidationResult boundsRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, new Vector3(47.5f, 0f, 0f), match);
             AssertThat(boundsRes.IsValid).IsFalse();
-            AssertThat(boundsRes.Reason).IsEqual(PlacementFailureReason.OutOfBounds);
+            AssertThat(boundsRes.Reason).IsEqual(PlacementRejection.OutOfBounds);
 
             // 3. Blocked by Robot (use a friendly Worker's position).
             Robot worker = match.GetRobots(SideId.Cyan)[0];
             PlacementValidationResult robotRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, worker.GlobalPosition, match);
             AssertThat(robotRes.IsValid).IsFalse();
-            AssertThat(robotRes.Reason).IsEqual(PlacementFailureReason.BlockedByRobot);
+            AssertThat(robotRes.Reason).IsEqual(PlacementRejection.BlockedByRobot);
 
             // 4. Blocked by Building (Player HQ).
             PlacementValidationResult buildingRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, match.PlayerHq!.GlobalPosition, match);
             AssertThat(buildingRes.IsValid).IsFalse();
-            AssertThat(buildingRes.Reason).IsEqual(PlacementFailureReason.BlockedByBuilding);
+            AssertThat(buildingRes.Reason).IsEqual(PlacementRejection.BlockedByBuilding);
 
             // 5. Blocked by Deposit (the Deposit nearest the Player HQ, with a Worker beside it for sight).
             Deposit? deposit = null;
@@ -82,14 +83,14 @@ public sealed class BuildingPlacementTests
             PlacementValidationResult depositRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, deposit.GlobalPosition, match);
             AssertThat(depositRes.IsValid).IsFalse();
-            AssertThat(depositRes.Reason).IsEqual(PlacementFailureReason.BlockedByDeposit);
+            AssertThat(depositRes.Reason).IsEqual(PlacementRejection.BlockedByDeposit);
 
             // 6. In fog of war: the enemy HQ's surroundings start outside Player sight.
             Vector3 fogSpot = match.OrangeHq!.GlobalPosition.MoveToward(match.PlayerHq.GlobalPosition, 8f);
             PlacementValidationResult fogRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, fogSpot, match);
             AssertThat(fogRes.IsValid).IsFalse();
-            AssertThat(fogRes.Reason).IsEqual(PlacementFailureReason.InFogOfWar);
+            AssertThat(fogRes.Reason).IsEqual(PlacementRejection.InFogOfWar);
 
             // A box obstacle on otherwise valid, visible ground blocks placement.
             Vector3 obstacleSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, match.PlayerHq.GlobalPosition + new Vector3(0f, 0f, 9f), includeCost: false);
@@ -97,7 +98,7 @@ public sealed class BuildingPlacementTests
             PlacementValidationResult obstacleRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, obstacleSpot, match);
             AssertThat(obstacleRes.IsValid).IsFalse();
-            AssertThat(obstacleRes.Reason).IsEqual(PlacementFailureReason.BlockedByObstacle);
+            AssertThat(obstacleRes.Reason).IsEqual(PlacementRejection.BlockedByObstacle);
 
             // 7. Insufficient resources when Stockpile cannot afford MetalFactory.
             GoodAmounts drain = match.GoodsOf(playerSide.Side);
@@ -106,7 +107,7 @@ public sealed class BuildingPlacementTests
             PlacementValidationResult costRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.MetalFactory, validSpot, match);
             AssertThat(costRes.IsValid).IsFalse();
-            AssertThat(costRes.Reason).IsEqual(PlacementFailureReason.InsufficientResources);
+            AssertThat(costRes.Reason).IsEqual(PlacementRejection.InsufficientResources);
             AssertThat(costRes.Message.Contains("Need", StringComparison.OrdinalIgnoreCase)).IsTrue();
         }
         finally
@@ -156,7 +157,7 @@ public sealed class BuildingPlacementTests
             PlacementValidationResult overlapRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, sitePos, match);
             AssertThat(overlapRes.IsValid).IsFalse();
-            AssertThat(overlapRes.Reason).IsEqual(PlacementFailureReason.BlockedByBuilding);
+            AssertThat(overlapRes.Reason).IsEqual(PlacementRejection.BlockedByBuilding);
 
             // Destroy the Construction site and verify SAME-FRAME synchronous navmesh restoration.
             site.DestroyBuilding();
@@ -337,7 +338,7 @@ public sealed class BuildingPlacementTests
                 float angle = step * Mathf.Pi * 2f / steps;
                 Vector3 pos = preferred + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
                 PlacementValidationResult res = BuildingPlacementService.ValidatePlacement(side, type, pos, match);
-                if (res.IsValid || (!includeCost && res.Reason == PlacementFailureReason.InsufficientResources))
+                if (res.IsValid || (!includeCost && res.Reason == PlacementRejection.InsufficientResources))
                 {
                     return pos;
                 }

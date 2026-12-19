@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using System;
 using Godot;
@@ -148,7 +149,7 @@ internal static class LanTestHelper
 
     public static byte[] SerializePlacementOutcome(
         bool accepted,
-        PlacementFailureReason reason,
+        PlacementRejection reason,
         string message,
         Vector3 placementPosition,
         bool keepPlacing)
@@ -161,7 +162,7 @@ internal static class LanTestHelper
     public static void ApplySerializedPlacementOutcome(LanMatchSync guestSync, byte[] bytes)
     {
         using LanPacketReader reader = new(bytes);
-        LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementFailureReason reason, out string message, out Vector3 pos, out bool keepPlacing);
+        LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementRejection reason, out string message, out Vector3 pos, out bool keepPlacing);
         guestSync.ApplyPlacementOutcomeOnGuest(accepted, reason, message, pos, keepPlacing);
     }
 
@@ -265,7 +266,7 @@ internal static class LanTestHelper
         SideId side,
         BuildingType type,
         Vector3 preferredOrigin,
-        PlacementFailureReason expectedReason)
+        PlacementRejection expectedReason)
     {
         for (int radius = 0; radius <= 16; radius += 2)
         {

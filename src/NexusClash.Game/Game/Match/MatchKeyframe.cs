@@ -27,7 +27,6 @@ public sealed class MatchKeyframe
         string interruptedReason,
         IReadOnlyList<SideId[]> defeatGroups,
         int navigationVersion,
-        int nextNetId,
         IReadOnlyList<SideKeyframe> sides,
         IReadOnlyList<Robot.Keyframe> robots,
         IReadOnlyList<Building.Keyframe> buildings,
@@ -40,7 +39,6 @@ public sealed class MatchKeyframe
         InterruptedReason = interruptedReason;
         DefeatGroups = defeatGroups;
         NavigationVersion = navigationVersion;
-        NextNetId = nextNetId;
         Sides = sides;
         Robots = robots;
         Buildings = buildings;
@@ -50,7 +48,7 @@ public sealed class MatchKeyframe
     /// <summary>The tick the keyframe was taken at: <see cref="MatchController.CurrentTick"/> before that tick ran.</summary>
     public long Tick => Simulation.Tick;
 
-    /// <summary>The simulation's match: tick, RNG, entity ids, Goods and Deposits, from its one state walk.</summary>
+    /// <summary>The simulation's match: tick, RNG, entity ids, Goods, Deposits and buildings, from its one state walk.</summary>
     internal SimulationKeyframe Simulation { get; }
     internal MatchResult Result { get; }
     internal SideId? WinningSide { get; }
@@ -58,13 +56,12 @@ public sealed class MatchKeyframe
     internal string InterruptedReason { get; }
     internal IReadOnlyList<SideId[]> DefeatGroups { get; }
     internal int NavigationVersion { get; }
-    internal int NextNetId { get; }
     internal IReadOnlyList<SideKeyframe> Sides { get; }
 
     /// <summary>Every live Robot, in NetId order.</summary>
     internal IReadOnlyList<Robot.Keyframe> Robots { get; }
 
-    /// <summary>Every live building, in the order they stand in the buildings container (which the navigation bake reads).</summary>
+    /// <summary>Every live building's view, in NetId (entity id) order.</summary>
     internal IReadOnlyList<Building.Keyframe> Buildings { get; }
 
     internal FogOfWarSystem.Keyframe? Fog { get; }

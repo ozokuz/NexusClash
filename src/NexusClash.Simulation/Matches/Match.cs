@@ -198,6 +198,12 @@ public sealed partial class Match
         return deposit;
     }
 
+    /// <summary>
+    /// Takes the next entity id for an entity the game still makes itself (Robots, until #16), so
+    /// its NetId never clashes with a building's or Deposit's.
+    /// </summary>
+    public EntityId AllocateEntityId() => AllocateId();
+
     private EntityId AllocateId() => new(_nextEntityId++);
 
     /// <summary>One Deposit's Yield of <paramref name="good"/> under the Deposit yield multiplier, rounded down.</summary>

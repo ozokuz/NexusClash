@@ -59,24 +59,6 @@ public sealed partial class Match
     /// <summary>Lists a static obstacle added after the Map was made (tests stage them) so placement avoids it.</summary>
     public void AddTerrainObstacle(NavObstacle obstacle) => _terrainObstacles.Add(obstacle);
 
-    /// <summary>
-    /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
-    /// <paramref name="center"/> now, without changing anything. Checks in order: building limit,
-    /// Map outline, Ramps and level ground, sight, Robots, buildings, Deposits, static obstacles,
-    /// walkable ground, then Goods.
-    /// </summary>
-    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, Vector3 center)
-    {
-        Vector3 position = new(center.X, 0f, center.Z);
-        MapTerrain? terrain = Map?.Terrain;
-        if (terrain != null)
-        {
-            position = terrain.OnGround(position);
-        }
-
-        return new PlacementCheck(Reject(side, definition, position), position);
-    }
-
     /// <summary>Starts a Construction site when <see cref="CheckPlacement"/> accepts it, charging its cost to the Side's Goods there.</summary>
     public OrderOutcome PlaceBuilding(PlaceBuildingOrder order)
     {
@@ -102,6 +84,12 @@ public sealed partial class Match
     public bool AssignBuilder(EntityId site, EntityId robot)
     {
         return _buildingsById.TryGetValue(site, out BuildingState? building) && building.AddBuilder(robot);
+    }
+
+    /// <summary>Finishes Construction site <paramref name="site"/> at once (staging and tests); false when it isn't one.</summary>
+    public bool FinishConstruction(EntityId site)
+    {
+        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.FinishConstruction();
     }
 
     /// <summary>Takes Robot <paramref name="robot"/> off <paramref name="site"/>; the progress stays (ADR 0003).</summary>
@@ -173,40 +161,47 @@ public sealed partial class Match
     /// </summary>
     public void TickBuildingsOf(SideId side, bool matchEnded, Action<BuildingState>? afterEach = null)
     {
-        float tickSeconds = TickRate.TickSeconds;
-        MatchRulesRecord rules = Definitions.Rules;
         // Ticking may add buildings (a factory part never does today); walk a copy of the ids.
         foreach (EntityId id in BuildingIdsOf(side))
         {
             BuildingState building = _buildingsById[id];
-            if (!building.IsAlive)
+            if (building.IsAlive)
             {
-                continue;
-            }
-
-            if (building.AdvanceDeconstruct(tickSeconds, matchEnded))
-            {
-                CompleteDeconstruct(building);
-            }
-
-            if (!building.IsAlive)
-            {
+                TickBuilding(id, matchEnded);
                 afterEach?.Invoke(building);
-                continue;
             }
-
-            if (!matchEnded && building.IsUnderConstruction && !building.IsDeconstructing)
-            {
-                building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules);
-            }
-
-            if (!matchEnded)
-            {
-                building.AdvanceRecovery(tickSeconds, rules);
-            }
-
-            afterEach?.Invoke(building);
         }
+    }
+
+    /// <summary>
+    /// Runs one tick of building <paramref name="id"/> alone: Deconstruct, then construction, then
+    /// recovery. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
+    /// </summary>
+    public void TickBuilding(EntityId id, bool matchEnded)
+    {
+        if (!_buildingsById.TryGetValue(id, out BuildingState? building) || !building.IsAlive)
+        {
+            return;
+        }
+
+        float tickSeconds = TickRate.TickSeconds;
+        MatchRulesRecord rules = Definitions.Rules;
+        if (building.AdvanceDeconstruct(tickSeconds, matchEnded))
+        {
+            CompleteDeconstruct(building);
+        }
+
+        if (!building.IsAlive || matchEnded)
+        {
+            return;
+        }
+
+        if (building.IsUnderConstruction && !building.IsDeconstructing)
+        {
+            building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules);
+        }
+
+        building.AdvanceRecovery(tickSeconds, rules);
     }
 
     /// <summary>
@@ -362,7 +357,7 @@ public sealed partial class Match
     /// <summary>Puts <paramref name="fraction"/> of the building's cost, each Good rounded down, back into its Side's Goods there.</summary>
     private void Refund(BuildingState building, float fraction)
     {
-        GoodAmounts cost = GoodAmounts.From(Definitions.GetBuilding(building.Definition).Cost);
+        var cost = GoodAmounts.From(Definitions.GetBuilding(building.Definition).Cost);
         GoodAmounts refund = new(
             RoundDown(cost.Wood * fraction),
             RoundDown(cost.Ore * fraction),
@@ -374,198 +369,6 @@ public sealed partial class Match
     }
 
     private static int RoundDown(float value) => (int)SimMath.Floor(value);
-
-    private PlacementRejection Reject(SideId side, DefinitionId definition, Vector3 position)
-    {
-        BuildingRecord? record = null;
-        foreach (BuildingRecord candidate in Definitions.Buildings)
-        {
-            if (candidate.Id == definition)
-            {
-                record = candidate;
-                break;
-            }
-        }
-
-        if (record == null || !record.Buildable)
-        {
-            return PlacementRejection.InvalidBuildingType;
-        }
-
-        if (record.MaxPerSide > 0 && CountLive(side, definition) >= record.MaxPerSide)
-        {
-            return PlacementRejection.BuildingLimitReached;
-        }
-
-        MatchRulesRecord rules = Definitions.Rules;
-        float halfX = record.FootprintWidth * 0.5f;
-        float halfZ = record.FootprintDepth * 0.5f;
-        MapTerrain? terrain = Map?.Terrain;
-        float margin = rules.PlacementBoundsMargin;
-        if (terrain != null && !terrain.IsAreaWalkable(position, halfX + margin, halfZ + margin))
-        {
-            return PlacementRejection.OutOfBounds;
-        }
-
-        if (terrain != null)
-        {
-            if (terrain.IsNearRamp(position, halfX, halfZ, Settings.RampBuildClearance))
-            {
-                return PlacementRejection.NearRamp;
-            }
-
-            if (!terrain.IsLevelArea(position, halfX, halfZ))
-            {
-                return PlacementRejection.UnbuildableGround;
-            }
-        }
-
-        // Sight before anything that could reveal what the fog hides.
-        if (NodeQueries != null && !NodeQueries.IsFootprintVisible(side, position, halfX, halfZ))
-        {
-            return PlacementRejection.InFogOfWar;
-        }
-
-        if (NodeQueries != null && NodeQueries.AnyRobotIn(position, halfX, halfZ, rules.PlacementRobotClearancePadding))
-        {
-            return PlacementRejection.BlockedByRobot;
-        }
-
-        if (OverlapsBuilding(position, halfX, halfZ, rules.PlacementBuildingClearancePadding))
-        {
-            return PlacementRejection.BlockedByBuilding;
-        }
-
-        if (OverlapsDeposit(position, halfX, halfZ, rules.PlacementDepositClearancePadding))
-        {
-            return PlacementRejection.BlockedByDeposit;
-        }
-
-        if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
-        {
-            return PlacementRejection.BlockedByObstacle;
-        }
-
-        if (!IsBuildableGround(position, halfX, halfZ))
-        {
-            return PlacementRejection.UnbuildableGround;
-        }
-
-        return Goods.CanAfford(side, GoodsContext.At(position), GoodAmounts.From(record.Cost))
-            ? PlacementRejection.None
-            : PlacementRejection.InsufficientResources;
-    }
-
-    private int CountLive(SideId side, DefinitionId definition)
-    {
-        int count = 0;
-        foreach (BuildingState building in _buildings)
-        {
-            if (building.Side == side && building.Definition == definition && building.IsAlive)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, float padding)
-    {
-        foreach (BuildingState building in _buildings)
-        {
-            if (building.IsAlive
-                && SimMath.Abs(center.X - building.Position.X) < halfX + building.Footprint.X * 0.5f + padding
-                && SimMath.Abs(center.Z - building.Position.Z) < halfZ + building.Footprint.Y * 0.5f + padding)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool OverlapsDeposit(Vector3 center, float halfX, float halfZ, float padding)
-    {
-        Vector2 footprint = Settings.DepositFootprint;
-        foreach (DepositState deposit in _deposits)
-        {
-            if (!deposit.IsDepleted
-                && SimMath.Abs(center.X - deposit.Position.X) < halfX + footprint.X * 0.5f + padding
-                && SimMath.Abs(center.Z - deposit.Position.Z) < halfZ + footprint.Y * 0.5f + padding)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool OverlapsStaticObstacle(Vector3 center, float reachX, float reachZ)
-    {
-        if (Map != null)
-        {
-            foreach (GeneratedObstacle obstacle in Map.Obstacles)
-            {
-                if (Overlaps(new NavObstacle(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)), center, reachX, reachZ))
-                {
-                    return true;
-                }
-            }
-        }
-
-        foreach (NavObstacle obstacle in _terrainObstacles)
-        {
-            if (Overlaps(obstacle, center, reachX, reachZ))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool Overlaps(NavObstacle obstacle, Vector3 center, float reachX, float reachZ)
-    {
-        float minX = float.MaxValue;
-        float maxX = float.MinValue;
-        float minZ = float.MaxValue;
-        float maxZ = float.MinValue;
-        foreach (Vector2 corner in obstacle.Corners())
-        {
-            minX = SimMath.Min(minX, corner.X);
-            maxX = SimMath.Max(maxX, corner.X);
-            minZ = SimMath.Min(minZ, corner.Y);
-            maxZ = SimMath.Max(maxZ, corner.Y);
-        }
-
-        return center.X + reachX > minX && center.X - reachX < maxX
-            && center.Z + reachZ > minZ && center.Z - reachZ < maxZ;
-    }
-
-    /// <summary>True when the centre and four inset corners of the footprint lie on the navmesh.</summary>
-    private bool IsBuildableGround(Vector3 center, float halfX, float halfZ)
-    {
-        float insetX = SimMath.Max(0.1f, halfX - 0.15f);
-        float insetZ = SimMath.Max(0.1f, halfZ - 0.15f);
-        return IsOnNavMesh(center)
-            && IsOnNavMesh(center + new Vector3(insetX, 0f, insetZ))
-            && IsOnNavMesh(center + new Vector3(-insetX, 0f, insetZ))
-            && IsOnNavMesh(center + new Vector3(insetX, 0f, -insetZ))
-            && IsOnNavMesh(center + new Vector3(-insetX, 0f, -insetZ));
-    }
-
-    private bool IsOnNavMesh(Vector3 point)
-    {
-        if (!Pathfinder.TryFindNearestPoint(point, out Vector3 hit) || SimMath.Abs(hit.Y - point.Y) > 0.75f)
-        {
-            return false;
-        }
-
-        float dx = hit.X - point.X;
-        float dz = hit.Z - point.Z;
-        return dx * dx + dz * dz <= 0.45f * 0.45f;
-    }
 
     private void SpawnHqs(GeneratedMap map)
     {

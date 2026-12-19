@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -109,14 +110,14 @@ public sealed class SecondHqTests
             Vector3 spot = OpenGround.Near(match, match.PlayerHq!.GlobalPosition + new Vector3(-14f, 0f, 0f), 14f);
 
             PlacementValidationResult second = BuildingPlacementService.ValidatePlacement(SideId.Cyan, BuildingType.HQ, spot, match);
-            AssertThat(second.Reason).IsNotEqual(PlacementFailureReason.BuildingLimitReached);
-            AssertThat(second.Reason).IsNotEqual(PlacementFailureReason.InvalidBuildingType);
+            AssertThat(second.Reason).IsNotEqual(PlacementRejection.BuildingLimitReached);
+            AssertThat(second.Reason).IsNotEqual(PlacementRejection.InvalidBuildingType);
 
             AddHq(arena, SideId.Cyan, match.PlayerHq.GlobalPosition + new Vector3(14f, 0f, 0f), finished: false);
             PlacementValidationResult third = BuildingPlacementService.ValidatePlacement(SideId.Cyan, BuildingType.HQ, spot, match);
 
             AssertThat(third.IsValid).IsFalse();
-            AssertThat(third.Reason).IsEqual(PlacementFailureReason.BuildingLimitReached);
+            AssertThat(third.Reason).IsEqual(PlacementRejection.BuildingLimitReached);
             AssertThat(BuildingPlacementService.TryPlaceBuilding(SideId.Cyan, BuildingType.HQ, spot, out _, out _, match)).IsFalse();
             AssertThat(match.CountHqsAndSites(SideId.Cyan)).IsEqual(2);
 
@@ -187,8 +188,8 @@ public sealed class SecondHqTests
             Building startingHq = match.PlayerHq!;
             Building secondHq = AddHq(arena, SideId.Cyan, startingHq.GlobalPosition + new Vector3(12f, 0f, 0f), finished: false);
 
-            AssertThat(startingHq.NetId).IsEqual(MatchController.HqNetId(SideId.Cyan));
-            AssertThat(secondHq.NetId).IsNotEqual(MatchController.HqNetId(SideId.Cyan));
+            AssertThat(startingHq.NetId).IsEqual(match.Simulation!.StartingHqOf(SideId.Cyan).Value);
+            AssertThat(secondHq.NetId).IsNotEqual(startingHq.NetId);
             AssertThat(match.TryGetBuildingByNetId(secondHq.NetId, out Building? bySecondId)).IsTrue();
             AssertThat(bySecondId).IsSame(secondHq);
             AssertThat(match.TryGetBuildingByNetId(startingHq.NetId, out Building? byStartingId)).IsTrue();
@@ -210,7 +211,7 @@ public sealed class SecondHqTests
             });
             AssertThat(match.TryGetBuildingByNetId(950, out Building? proxy)).IsTrue();
             AssertThat(proxy).IsNotSame(orangeSceneHq);
-            AssertThat(orangeSceneHq.NetId).IsEqual(MatchController.HqNetId(SideId.Orange));
+            AssertThat(orangeSceneHq.NetId).IsEqual(match.Simulation!.StartingHqOf(SideId.Orange).Value);
             AssertThat(match.OrangeHq).IsSame(orangeSceneHq);
 
             match.DespawnOrHideReplicatedBuildingProxy(950);

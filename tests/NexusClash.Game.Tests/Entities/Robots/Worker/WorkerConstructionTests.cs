@@ -103,7 +103,7 @@ public sealed class WorkerConstructionTests
             AssertThat(match.GoodsOf(playerSide.Side).Ore).IsEqual(beforeCost.Ore - expectedCost.Ore);
 
             // Without Workers in reach, construction must NOT advance (Waiting for Worker).
-            site.TickConstruction(5f, match);
+            site.RunSimulationSeconds(5f, match);
             AssertThat(site.IsUnderConstruction).IsTrue();
             AssertThat(site.ConstructionProgress).IsEqualApprox(0f, 0.001f);
             AssertThat(site.ActiveBuilderCount).IsEqual(0);
@@ -135,7 +135,7 @@ public sealed class WorkerConstructionTests
             AssertThat(workers[0].Worker!.State).IsEqual(WorkerState.MovingToConstructionSite);
             AssertThat(site.ActiveBuilderCount).IsEqual(0);
 
-            site.TickConstruction(2f, match);
+            site.RunSimulationSeconds(2f, match);
             AssertThat(site.ConstructionElapsed).IsEqualApprox(0f, 0.001f);
 
             // Test diminishing returns: 1x, 1.5x, 1.75x, 1.875x for 1..4 Workers in reach.
@@ -161,7 +161,7 @@ public sealed class WorkerConstructionTests
                 AssertThat(site.ConstructionSpeedMultiplier).IsEqualApprox(expectedMultipliers[count - 1], 0.001f);
 
                 float stepDt = 1.0f;
-                site.TickConstruction(stepDt, match);
+                site.RunSimulationSeconds(stepDt, match);
                 expectedElapsed += stepDt * expectedMultipliers[count - 1];
                 AssertThat(site.ConstructionElapsed).IsEqualApprox(expectedElapsed, 0.01f);
             }
@@ -213,7 +213,7 @@ public sealed class WorkerConstructionTests
             AssertThat(w1.Worker.CargoType).IsEqual(RawResourceType.Wood);
 
             w1.Worker.TickWorker(0.05f, match);
-            site.TickConstruction(3.0f, match);
+            site.RunSimulationSeconds(3.0f, match);
             float progressAfterFirstWork = site.ConstructionElapsed;
             AssertThat(progressAfterFirstWork).IsEqualApprox(3.0f, 0.01f);
 
@@ -230,7 +230,7 @@ public sealed class WorkerConstructionTests
             AssertThat(w1.Worker.AssignedConstructionSite).IsNull();
             AssertThat(site.ActiveBuilderCount).IsEqual(0);
 
-            site.TickConstruction(5.0f, match);
+            site.RunSimulationSeconds(5.0f, match);
             AssertThat(site.ConstructionElapsed).IsEqualApprox(progressAfterFirstWork, 0.01f);
             AssertThat(site.CurrentHp).IsEqual(expectedHp);
 
@@ -240,7 +240,7 @@ public sealed class WorkerConstructionTests
             AssertThat(RobotCommandService.IssueBuildOrder(w2, site).AllAccepted).IsTrue();
             AssertThat(match.GoodsOf(playerSide.Side).Equals(stockpileBeforeResume)).IsTrue();
             w2.Worker!.TickWorker(0.05f, match);
-            site.TickConstruction(2.0f, match);
+            site.RunSimulationSeconds(2.0f, match);
             float progressAfterSecondWork = site.ConstructionElapsed;
             AssertThat(progressAfterSecondWork).IsEqualApprox(5.0f, 0.01f);
 
@@ -248,7 +248,7 @@ public sealed class WorkerConstructionTests
             w2.TakeDamage(999);
             AssertThat(w2.IsAlive).IsFalse();
             AssertThat(site.ActiveBuilderCount).IsEqual(0);
-            site.TickConstruction(4.0f, match);
+            site.RunSimulationSeconds(4.0f, match);
             AssertThat(site.ConstructionElapsed).IsEqualApprox(progressAfterSecondWork, 0.01f);
 
             // Worker w3 completes the remaining duration -> site becomes operational (retaining damage) and w3 goes idle.
@@ -256,7 +256,7 @@ public sealed class WorkerConstructionTests
             WarpRobot(w3, edgeSpot, mapRid);
             AssertThat(RobotCommandService.IssueBuildOrder(w3, site).AllAccepted).IsTrue();
             w3.Worker!.TickWorker(0.05f, match);
-            site.TickConstruction(baseDuration, match);
+            site.RunSimulationSeconds(baseDuration, match);
 
             AssertThat(site.IsOperational).IsTrue();
             AssertThat(site.IsUnderConstruction).IsFalse();
@@ -320,7 +320,7 @@ public sealed class WorkerConstructionTests
             AssertThat(w1.Worker.State).IsEqual(WorkerState.Building);
 
             // Complete the Wood Station -> w1 must go Idle (NOT auto-gather!).
-            woodStation.TickConstruction(woodStation.ConstructionDuration + 1f, match);
+            woodStation.RunSimulationSeconds(woodStation.ConstructionDuration + 1f, match);
             AssertThat(woodStation.IsOperational).IsTrue();
             AssertThat(w1.Worker.State).IsEqual(WorkerState.Idle);
             AssertThat(w1.Worker.AssignedStation).IsNull();

@@ -11,6 +11,7 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
@@ -29,11 +30,6 @@ namespace NexusClash.Match;
 public sealed partial class MatchController : Node
 {
     public const string GroupName = "match_controller";
-    public const int PlayerHqNetId = 1;
-    public const int OrangeHqNetId = 2;
-
-    /// <summary>The fixed net ID of <paramref name="side"/>'s HQ, the same on Host and Guest: its Seat number, 1 to 4.</summary>
-    public static int HqNetId(SideId side) => (int)side + 1;
 
     [Export] private FogOfWarSystem? _fogOfWar;
     [Export] private BotController? _botController;
@@ -97,7 +93,24 @@ public sealed partial class MatchController : Node
 
     /// <summary>The Bot playing <paramref name="side"/>'s Seat, or null when no Bot plays it.</summary>
     public BotController? BotFor(SideId side) => _seatedBots.GetValueOrDefault(side);
-    public Building? GetHq(SideId side) => _hqs.GetValueOrDefault(side);
+
+    /// <summary>
+    /// The HQ <paramref name="side"/> started with: the view of the match's starting HQ of the Side,
+    /// or the scene HQ given before the match initialized.
+    /// </summary>
+    public Building? GetHq(SideId side)
+    {
+        if (_simulation != null)
+        {
+            EntityId id = _simulation.StartingHqOf(side);
+            if (!id.IsNone && _netIds.TryGetBuilding(id.Value, out Building? hq) && hq != null)
+            {
+                return hq;
+            }
+        }
+
+        return _hqs.GetValueOrDefault(side);
+    }
 
     public Node3D? BuildingsContainer => _buildingsContainer;
     public Node3D? DepositsContainer => _depositsContainer;
@@ -210,7 +223,7 @@ public sealed partial class MatchController : Node
         _map = generatedMap;
         _pathfinder = generatedMap != null ? new DotRecastPathfinder(generatedMap.Terrain) : null;
         _obstacleKeys.Clear();
-        _nextObstacleKey = 1;
+        _nextObstacleKey = -1;
     }
 
     /// <summary>Sets the scene HQ of <paramref name="side"/>, for Sides after Orange; call after <see cref="ConfigureReferences"/>.</summary>
@@ -313,6 +326,8 @@ public sealed partial class MatchController : Node
             return;
         }
 
+        GetSide(building.Side);
+        BindBuilding(building);
         _netIds.AssignBuildingNetIdIfNeeded(building);
         GetSide(building.Side).RegisterBuilding(building);
         if (building.Type == BuildingType.HQ)
@@ -485,6 +500,9 @@ public sealed partial class MatchController : Node
             ConfigureAndRegisterHq(GetHq(side), side);
         }
 
+        // The match put the HQ footprints in under their ids: drop the scene's copies.
+        SyncNavigation();
+
         SpawnDeposits();
 
         foreach (SideId side in Sides)
@@ -526,6 +544,7 @@ public sealed partial class MatchController : Node
         }
 
         hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, _config);
+        BindBuilding(hq);
         _netIds.AssignBuildingNetIdIfNeeded(hq);
         _sides[side].RegisterBuilding(hq);
         SubscribeHq(hq);

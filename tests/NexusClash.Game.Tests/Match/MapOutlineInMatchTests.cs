@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -81,17 +82,17 @@ public sealed class MapOutlineInMatchTests
         // Inside the 96 m bounding square but outside the Round outline.
         PlacementValidationResult corner = BuildingPlacementService.ValidatePlacement(
             SideId.Cyan, BuildingType.Turret, new Vector3(-42f, 0f, -42f), match);
-        AssertThat(corner.Reason).IsEqual(PlacementFailureReason.OutOfBounds);
+        AssertThat(corner.Reason).IsEqual(PlacementRejection.OutOfBounds);
 
         // Straddling the curved edge is out of bounds too.
         PlacementValidationResult edge = BuildingPlacementService.ValidatePlacement(
             SideId.Cyan, BuildingType.Turret, new Vector3(0f, 0f, 47.5f), match);
-        AssertThat(edge.Reason).IsEqual(PlacementFailureReason.OutOfBounds);
+        AssertThat(edge.Reason).IsEqual(PlacementRejection.OutOfBounds);
 
         // Well inside the outline the bounds check passes (whatever else the spot hits).
         PlacementValidationResult inside = BuildingPlacementService.ValidatePlacement(
             SideId.Cyan, BuildingType.Turret, new Vector3(0f, 0f, 30f), match);
-        AssertThat(inside.Reason).IsNotEqual(PlacementFailureReason.OutOfBounds);
+        AssertThat(inside.Reason).IsNotEqual(PlacementRejection.OutOfBounds);
     }
 
     private static bool IsSameColour(Color a, Color b)

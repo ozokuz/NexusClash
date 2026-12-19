@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System;
 using Godot;
 using NexusClash.App;
@@ -310,7 +311,7 @@ public sealed partial class BuildingPlacementController : Node
         // ghost and the reason next to the cursor.
         _previewState = _lastValidation.IsValid
             ? PlacementPreviewState.Valid
-            : _lastValidation.Reason == PlacementFailureReason.InsufficientResources
+            : _lastValidation.Reason == PlacementRejection.InsufficientResources
                 ? PlacementPreviewState.WaitingForGoods
                 : PlacementPreviewState.Invalid;
 
@@ -409,7 +410,7 @@ public sealed partial class BuildingPlacementController : Node
         // Refused: keep the preview active, leave the Stockpile intact, flash the
         // cursor box with the reason (no second message box).
         _lastValidation = result;
-        _previewState = result.Reason == PlacementFailureReason.InsufficientResources
+        _previewState = result.Reason == PlacementRejection.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
         BuildingPlacementPreview.SetPreviewState(_previewRenderers, _previewState);
@@ -425,7 +426,7 @@ public sealed partial class BuildingPlacementController : Node
     /// </summary>
     public void ApplyNetworkPlacementOutcome(
         bool accepted,
-        PlacementFailureReason reason,
+        PlacementRejection reason,
         string? message,
         Vector3 placementPosition,
         bool keepPlacing)
@@ -455,7 +456,7 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         _lastValidation = new PlacementValidationResult(false, reason, message ?? string.Empty, placementPosition);
-        _previewState = reason == PlacementFailureReason.InsufficientResources
+        _previewState = reason == PlacementRejection.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
         if (_previewRenderers != null)

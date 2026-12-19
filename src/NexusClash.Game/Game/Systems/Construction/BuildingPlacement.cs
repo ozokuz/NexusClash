@@ -1,48 +1,27 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Simulation.MapGeneration;
-using NexusClash.Simulation.Navigation;
-using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
 
 namespace NexusClash.Systems.Construction;
 
-/// <summary>Reason a candidate building placement failed validation.</summary>
-public enum PlacementFailureReason
-{
-    None = 0,
-    InvalidBuildingType = 1,
-    OutOfBounds = 2,
-    BlockedByRobot = 3,
-    BlockedByBuilding = 4,
-    BlockedByDeposit = 5,
-    BlockedByObstacle = 6,
-    UnbuildableGround = 7,
-    InsufficientResources = 8,
-    InFogOfWar = 9,
-    NearRamp = 10,
-    BuildingLimitReached = 11
-}
-
-/// <summary>Outcome of validating a building placement position, including failure reason and user-facing message.</summary>
+/// <summary>Outcome of validating a building placement position, including the rejection and its user-facing message.</summary>
 public readonly struct PlacementValidationResult
 {
     public readonly bool IsValid;
-    public readonly PlacementFailureReason Reason;
+    public readonly PlacementRejection Reason;
     public readonly string Message;
     public readonly Vector3 PlacementPosition;
 
-    public PlacementValidationResult(bool isValid, PlacementFailureReason reason, string message, Vector3 placementPosition)
+    public PlacementValidationResult(bool isValid, PlacementRejection reason, string message, Vector3 placementPosition)
     {
         IsValid = isValid;
         Reason = reason;
@@ -52,8 +31,9 @@ public readonly struct PlacementValidationResult
 }
 
 /// <summary>
-/// Shared building placement validation and construction start used by both the human player and the Bot.
-/// Ported 1:1 from Unity's BuildingPlacementService.
+/// Building placement for the human player and the Bot: a thin wrapper over the simulation's
+/// placement check (side-effect free, for the preview every frame) and its place-building order,
+/// with the UI text of each rejection.
 /// </summary>
 public static class BuildingPlacementService
 {
@@ -64,106 +44,18 @@ public static class BuildingPlacementService
         MatchController? match = null)
     {
         MatchController? controller = match ?? MatchController.FindFor(null);
-        Vector3 pos = new(worldPosition.X, 0f, worldPosition.Z);
-        MapTerrain? terrain = controller?.Map?.Terrain;
-        if (terrain != null)
-        {
-            pos = terrain.OnGround(pos.ToNumerics()).ToGodot();
-        }
-
-        if (Array.IndexOf(BuildingCatalog.BuildableTypes, type) < 0)
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.InvalidBuildingType, $"Cannot build {BuildingCatalog.GetDisplayName(type)}", pos);
-        }
-
+        Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
         if (controller == null || controller.Config == null)
         {
-            return new PlacementValidationResult(false, PlacementFailureReason.UnbuildableGround, "Match not initialized", pos);
+            return new PlacementValidationResult(false, PlacementRejection.UnbuildableGround, "Match not initialized", flat);
         }
 
-        if (controller.HasMatchEnded)
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.InvalidBuildingType, "Match has ended", pos);
-        }
-
-        if (IsAtBuildingLimit(controller, side, type, out string limitMessage))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.BuildingLimitReached, limitMessage, pos);
-        }
-
-        MatchConfig config = controller.Config;
-        Vector2 footprint = config.GetBuildingFootprint(type);
-        float halfX = footprint.X * 0.5f;
-        float halfZ = footprint.Y * 0.5f;
-
-        // 1. Playable bounds: the footprint plus a margin must lie inside the Map outline.
-        float margin = config.PlacementBoundsMargin;
-        if (!controller.IsAreaInsideMap(pos, halfX + margin, halfZ + margin))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.OutOfBounds, "Outside playable bounds", pos);
-        }
-
-        // 1b. Elevation: never on or within RampBuildClearance of a Ramp, never across a Cliff.
-        if (terrain != null)
-        {
-            float rampClearance = config.MapGeneration.RampBuildClearance;
-            if (terrain.IsNearRamp(pos.ToNumerics(), halfX, halfZ, rampClearance))
-            {
-                return new PlacementValidationResult(false, PlacementFailureReason.NearRamp, "Too close to a Ramp", pos);
-            }
-
-            if (!terrain.IsLevelArea(pos.ToNumerics(), halfX, halfZ))
-            {
-                return new PlacementValidationResult(false, PlacementFailureReason.UnbuildableGround, "Ground isn't level", pos);
-            }
-        }
-
-        // 2. Current friendly sight across the footprint (checked before entity/Deposit/terrain
-        // checks so hovering a ghost in fog cannot leak hidden enemies or Deposits).
-        if (!IsFootprintVisibleToSide(controller, side, pos, halfX, halfZ))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.InFogOfWar, "In fog of war", pos);
-        }
-
-        // 3. Overlapping Robots (both sides)
-        if (OverlapsAnyRobot(controller, pos, halfX, halfZ, config.PlacementRobotClearancePadding))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.BlockedByRobot, "Blocked by Robot", pos);
-        }
-
-        // 4. Overlapping Buildings and Construction sites (both sides)
-        if (OverlapsAnyBuilding(controller, pos, halfX, halfZ, config.PlacementBuildingClearancePadding))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.BlockedByBuilding, "Blocked by building", pos);
-        }
-
-        // 5. Overlapping Deposits
-        if (OverlapsAnyDeposit(controller, pos, halfX, halfZ, config.PlacementDepositClearancePadding))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.BlockedByDeposit, "Blocked by Deposit", pos);
-        }
-
-        // 6. Overlapping static terrain obstacles
-        if (OverlapsStaticObstacle(controller, pos, halfX, halfZ, config.PlacementObstacleClearancePadding))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.BlockedByObstacle, "Blocked by terrain", pos);
-        }
-
-        // 7. Buildable ground on baked walkable NavMesh
-        if (!IsBuildableNavMeshGround(controller, pos, halfX, halfZ))
-        {
-            return new PlacementValidationResult(false, PlacementFailureReason.UnbuildableGround, "Unbuildable ground", pos);
-        }
-
-        // 8. Stockpile affordability
-        GoodAmounts cost = config.GetBuildingCost(type);
-        if (!controller.Goods.CanAfford(side, GoodsContexts.At(pos), cost))
-        {
-            string reason = FormatCostShortage(cost, controller.Goods.Available(side, GoodsContexts.At(pos)));
-            return new PlacementValidationResult(false, PlacementFailureReason.InsufficientResources, reason, pos);
-        }
-
-        return new PlacementValidationResult(true, PlacementFailureReason.None, string.Empty, pos);
+        SimulationOf(controller, out Simulation.Matches.Match simulation);
+        PlacementCheck check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics());
+        PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
+            ? PlacementRejection.MatchEnded
+            : check.Rejection;
+        return Result(controller, side, type, rejection, check.Position.ToGodot());
     }
 
     public static bool TryPlaceBuilding(
@@ -178,265 +70,34 @@ public static class BuildingPlacementService
         MatchController? controller = match ?? MatchController.FindFor(null);
         controller?.RecordOrder(MatchOrder.PlaceBuilding(side, type, worldPosition));
         validation = ValidatePlacement(side, type, worldPosition, controller);
-
         if (!validation.IsValid || controller == null || controller.Config == null)
         {
             return false;
         }
 
-        MatchConfig config = controller.Config;
-        GoodAmounts cost = config.GetBuildingCost(type);
-        GoodsContext at = GoodsContexts.At(validation.PlacementPosition);
-        if (!controller.Goods.TryCharge(side, at, cost))
+        SimulationOf(controller, out Simulation.Matches.Match simulation);
+        OrderOutcome outcome = simulation.PlaceBuilding(new PlaceBuildingOrder(0, side, DefinitionIds.Of(type), worldPosition.ToNumerics()));
+        if (!outcome.Succeeded)
         {
-            validation = new PlacementValidationResult(
-                false,
-                PlacementFailureReason.InsufficientResources,
-                FormatCostShortage(cost, controller.Goods.Available(side, at)),
-                validation.PlacementPosition);
+            validation = Result(controller, side, type, outcome.Rejection, validation.PlacementPosition);
             return false;
         }
 
+        BuildingState site = simulation.GetBuilding(outcome.Created);
         Node container = controller.BuildingsContainer ?? (Node)controller;
         Building building = ArenaBuilder.CreateBuildingNode(
             $"{side}_{type}",
-            validation.PlacementPosition,
+            site.Position.ToGodot(),
             side,
             type,
-            config,
+            controller.Config,
             container,
             startUnderConstruction: true);
-
+        building.Bind(simulation, outcome.Created);
         controller.RegisterBuilding(building);
-        controller.SyncNavigation();
 
         placedBuilding = building;
         return true;
-    }
-
-    private static bool IsFootprintVisibleToSide(
-        MatchController controller,
-        SideId side,
-        Vector3 center,
-        float halfX,
-        float halfZ)
-    {
-        FogOfWarSystem? fog = controller != null ? controller.FogOfWar : null;
-        if (fog == null || !fog.IsInitialized)
-        {
-            return true;
-        }
-
-        float insetX = Mathf.Max(0.1f, halfX - 0.15f);
-        float insetZ = Mathf.Max(0.1f, halfZ - 0.15f);
-
-        if (!fog.IsPositionVisibleTo(side, center))
-        {
-            return false;
-        }
-
-        if (!fog.IsPositionVisibleTo(side, center + new Vector3(insetX, 0f, insetZ)))
-        {
-            return false;
-        }
-
-        if (!fog.IsPositionVisibleTo(side, center + new Vector3(-insetX, 0f, insetZ)))
-        {
-            return false;
-        }
-
-        if (!fog.IsPositionVisibleTo(side, center + new Vector3(insetX, 0f, -insetZ)))
-        {
-            return false;
-        }
-
-        if (!fog.IsPositionVisibleTo(side, center + new Vector3(-insetX, 0f, -insetZ)))
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    private static bool OverlapsAnyRobot(MatchController controller, Vector3 center, float halfX, float halfZ, float padding)
-    {
-        foreach (SideId side in controller.Sides)
-        {
-            if (OverlapsSideRobots(controller.GetRobots(side), center, halfX, halfZ, padding))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool OverlapsSideRobots(IReadOnlyList<Robot> robots, Vector3 center, float halfX, float halfZ, float padding)
-    {
-        if (robots == null)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < robots.Count; i++)
-        {
-            Robot robot = robots[i];
-            if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
-            {
-                continue;
-            }
-
-            float radius = robot.Mover != null ? robot.Mover.Radius : 0.45f;
-            float r = radius + padding;
-
-            Vector3 rPos = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
-            float closestX = Mathf.Clamp(rPos.X, center.X - halfX, center.X + halfX);
-            float closestZ = Mathf.Clamp(rPos.Z, center.Z - halfZ, center.Z + halfZ);
-
-            float dx = rPos.X - closestX;
-            float dz = rPos.Z - closestZ;
-            if ((dx * dx + dz * dz) <= r * r)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool OverlapsAnyBuilding(MatchController controller, Vector3 center, float halfX, float halfZ, float padding)
-    {
-        foreach (SideId side in controller.Sides)
-        {
-            if (OverlapsSideBuildings(controller.GetBuildings(side), center, halfX, halfZ, padding))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool OverlapsSideBuildings(IReadOnlyList<Building> buildings, Vector3 center, float halfX, float halfZ, float padding)
-    {
-        if (buildings == null)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < buildings.Count; i++)
-        {
-            Building b = buildings[i];
-            if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive)
-            {
-                continue;
-            }
-
-            Vector3 bPos = b.IsInsideTree() ? b.GlobalPosition : b.Position;
-            float bHalfX = b.FootprintSize.X * 0.5f;
-            float bHalfZ = b.FootprintSize.Y * 0.5f;
-
-            if (Mathf.Abs(center.X - bPos.X) < (halfX + bHalfX + padding)
-                && Mathf.Abs(center.Z - bPos.Z) < (halfZ + bHalfZ + padding))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool OverlapsAnyDeposit(MatchController controller, Vector3 center, float halfX, float halfZ, float padding)
-    {
-        IReadOnlyList<Deposit> deposits = controller.Deposits;
-        if (deposits == null)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < deposits.Count; i++)
-        {
-            Deposit d = deposits[i];
-            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible)
-            {
-                continue;
-            }
-
-            Vector3 dPos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
-            float dHalfX = d.FootprintSize.X * 0.5f;
-            float dHalfZ = d.FootprintSize.Y * 0.5f;
-
-            if (Mathf.Abs(center.X - dPos.X) < (halfX + dHalfX + padding)
-                && Mathf.Abs(center.Z - dPos.Z) < (halfZ + dHalfZ + padding))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool OverlapsStaticObstacle(MatchController controller, Vector3 center, float halfX, float halfZ, float padding)
-    {
-        float reachX = halfX + padding;
-        float reachZ = halfZ + padding;
-        foreach (NavObstacle obstacle in controller.StaticObstacles())
-        {
-            float minX = float.MaxValue;
-            float maxX = float.MinValue;
-            float minZ = float.MaxValue;
-            float maxZ = float.MinValue;
-            foreach (System.Numerics.Vector2 corner in obstacle.Corners())
-            {
-                minX = Mathf.Min(minX, corner.X);
-                maxX = Mathf.Max(maxX, corner.X);
-                minZ = Mathf.Min(minZ, corner.Y);
-                maxZ = Mathf.Max(maxZ, corner.Y);
-            }
-
-            if (center.X + reachX > minX && center.X - reachX < maxX
-                && center.Z + reachZ > minZ && center.Z - reachZ < maxZ)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsBuildableNavMeshGround(MatchController controller, Vector3 center, float halfX, float halfZ)
-    {
-        IPathfinder? pathfinder = controller.Pathfinder;
-        if (pathfinder == null)
-        {
-            return false;
-        }
-
-        float insetX = Mathf.Max(0.1f, halfX - 0.15f);
-        float insetZ = Mathf.Max(0.1f, halfZ - 0.15f);
-        return IsPointOnWalkableNavMesh(pathfinder, center)
-            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(insetX, 0f, insetZ))
-            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(-insetX, 0f, insetZ))
-            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(insetX, 0f, -insetZ))
-            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(-insetX, 0f, -insetZ));
-    }
-
-    private static bool IsPointOnWalkableNavMesh(IPathfinder pathfinder, Vector3 point)
-    {
-        if (!pathfinder.TryFindNearestPoint(point.ToNumerics(), out System.Numerics.Vector3 hit))
-        {
-            return false;
-        }
-
-        float dy = Mathf.Abs(hit.Y - point.Y);
-        if (dy > 0.75f)
-        {
-            return false;
-        }
-
-        float dx = hit.X - point.X;
-        float dz = hit.Z - point.Z;
-        return (dx * dx + dz * dz) <= 0.45f * 0.45f;
     }
 
     /// <summary>
@@ -466,11 +127,59 @@ public static class BuildingPlacementService
             return false;
         }
 
-        message = $"{BuildingCatalog.GetDisplayName(type)} limit reached ({limit})";
+        message = PlacementRejectionText.LimitReached(type);
         return true;
     }
 
-    private static string FormatCostShortage(GoodAmounts cost, GoodAmounts available)
+    private static PlacementValidationResult Result(MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position)
+    {
+        if (rejection == PlacementRejection.None)
+        {
+            return new PlacementValidationResult(true, rejection, string.Empty, position);
+        }
+
+        GoodsContext at = GoodsContexts.At(position);
+        string message = PlacementRejectionText.Format(
+            rejection, type, controller.Config!.GetBuildingCost(type), controller.Goods.Available(side, at));
+        return new PlacementValidationResult(false, rejection, message, position);
+    }
+
+    private static void SimulationOf(MatchController controller, out Simulation.Matches.Match simulation)
+    {
+        if (!controller.IsInitialized)
+        {
+            controller.InitializeMatch();
+        }
+
+        simulation = controller.Simulation!;
+    }
+}
+
+/// <summary>The UI text of each <see cref="PlacementRejection"/>: the cursor message, the Bot's notes and LAN Guest feedback.</summary>
+public static class PlacementRejectionText
+{
+    public static string Format(PlacementRejection rejection, BuildingType type, GoodAmounts cost, GoodAmounts available) => rejection switch
+    {
+        PlacementRejection.None => string.Empty,
+        PlacementRejection.InvalidBuildingType => $"Cannot build {BuildingCatalog.GetDisplayName(type)}",
+        PlacementRejection.MatchEnded => "Match has ended",
+        PlacementRejection.BuildingLimitReached => LimitReached(type),
+        PlacementRejection.OutOfBounds => "Outside playable bounds",
+        PlacementRejection.NearRamp => "Too close to a Ramp",
+        PlacementRejection.InFogOfWar => "In fog of war",
+        PlacementRejection.BlockedByRobot => "Blocked by Robot",
+        PlacementRejection.BlockedByBuilding => "Blocked by building",
+        PlacementRejection.BlockedByDeposit => "Blocked by Deposit",
+        PlacementRejection.BlockedByObstacle => "Blocked by terrain",
+        PlacementRejection.UnbuildableGround => "Unbuildable ground",
+        PlacementRejection.InsufficientResources => Shortage(cost, available),
+        _ => "Can't build here",
+    };
+
+    public static string LimitReached(BuildingType type) =>
+        $"{BuildingCatalog.GetDisplayName(type)} limit reached ({BuildingCatalog.GetMaxPerSide(type)})";
+
+    private static string Shortage(GoodAmounts cost, GoodAmounts available)
     {
         // The missing amounts: "Need 12 more Ore", "Need 5 more Wood and 12 more Ore".
         string missing = GoodCatalog.FormatMissing(cost, available, "more ");

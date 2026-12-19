@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Tests.Goods;
 /// <summary>A match's Goods, reached only through <see cref="ILogistics"/>: charges, refusals, deposits, keyframes and the hash.</summary>
 public sealed class SideStockpilesTests
 {
-    private static readonly GoodsContext AtStation = GoodsContext.At(new Vector3(4f, 0f, 6f));
+    private static readonly GoodsContext _atStation = GoodsContext.At(new Vector3(4f, 0f, 6f));
 
     [Fact]
     public void EverySideStartsFromTheRulesStartingStockpile()
@@ -36,8 +36,8 @@ public sealed class SideStockpilesTests
     {
         SideStockpiles goods = new([SideId.Cyan, SideId.Orange], new GoodAmounts(10, 10, 2, 0, 5));
 
-        Assert.True(goods.CanAfford(SideId.Cyan, AtStation, new GoodAmounts(10, 4, ammo: 5)));
-        Assert.True(goods.TryCharge(SideId.Cyan, AtStation, new GoodAmounts(10, 4, ammo: 5)));
+        Assert.True(goods.CanAfford(SideId.Cyan, _atStation, new GoodAmounts(10, 4, ammo: 5)));
+        Assert.True(goods.TryCharge(SideId.Cyan, _atStation, new GoodAmounts(10, 4, ammo: 5)));
 
         Assert.Equal(new GoodAmounts(0, 6, 2, 0, 0), goods.Available(SideId.Cyan, GoodsContext.SideWide));
     }
@@ -47,10 +47,10 @@ public sealed class SideStockpilesTests
     {
         SideStockpiles goods = new([SideId.Cyan, SideId.Orange], new GoodAmounts(10, 10));
 
-        Assert.False(goods.CanAfford(SideId.Cyan, AtStation, new GoodAmounts(11, 11)));
-        Assert.False(goods.TryCharge(SideId.Cyan, AtStation, new GoodAmounts(11, 11)));
+        Assert.False(goods.CanAfford(SideId.Cyan, _atStation, new GoodAmounts(11, 11)));
+        Assert.False(goods.TryCharge(SideId.Cyan, _atStation, new GoodAmounts(11, 11)));
 
-        Assert.Equal(new GoodAmounts(10, 10), goods.Available(SideId.Cyan, AtStation));
+        Assert.Equal(new GoodAmounts(10, 10), goods.Available(SideId.Cyan, _atStation));
     }
 
     [Fact]
@@ -58,9 +58,9 @@ public sealed class SideStockpilesTests
     {
         SideStockpiles goods = new([SideId.Cyan, SideId.Orange], new GoodAmounts(50, 50, 0, 3));
 
-        Assert.False(goods.TryCharge(SideId.Cyan, AtStation, new GoodAmounts(20, 20, metal: 4)));
+        Assert.False(goods.TryCharge(SideId.Cyan, _atStation, new GoodAmounts(20, 20, metal: 4)));
 
-        Assert.Equal(new GoodAmounts(50, 50, 0, 3), goods.Available(SideId.Cyan, AtStation));
+        Assert.Equal(new GoodAmounts(50, 50, 0, 3), goods.Available(SideId.Cyan, _atStation));
     }
 
     [Fact]
@@ -68,12 +68,12 @@ public sealed class SideStockpilesTests
     {
         SideStockpiles goods = new([SideId.Cyan, SideId.Orange], new GoodAmounts(1, 1));
 
-        goods.Deposit(SideId.Cyan, AtStation, GoodType.Wood, 5);
-        goods.Deposit(SideId.Cyan, AtStation, GoodType.Ore, 0);
-        goods.Deposit(SideId.Cyan, AtStation, GoodType.Ore, -3);
-        goods.Deposit(SideId.Cyan, AtStation, new GoodAmounts(2, -7, ammo: 4));
+        goods.Deposit(SideId.Cyan, _atStation, GoodType.Wood, 5);
+        goods.Deposit(SideId.Cyan, _atStation, GoodType.Ore, 0);
+        goods.Deposit(SideId.Cyan, _atStation, GoodType.Ore, -3);
+        goods.Deposit(SideId.Cyan, _atStation, new GoodAmounts(2, -7, ammo: 4));
 
-        Assert.Equal(new GoodAmounts(8, 1, ammo: 4), goods.Available(SideId.Cyan, AtStation));
+        Assert.Equal(new GoodAmounts(8, 1, ammo: 4), goods.Available(SideId.Cyan, _atStation));
     }
 
     [Fact]
@@ -81,11 +81,11 @@ public sealed class SideStockpilesTests
     {
         SideStockpiles goods = new([SideId.Cyan, SideId.Orange], new GoodAmounts(10, 10));
 
-        goods.Deposit(SideId.Orange, AtStation, GoodType.Ammo, 3);
-        goods.TryCharge(SideId.Cyan, AtStation, new GoodAmounts(10, 0));
+        goods.Deposit(SideId.Orange, _atStation, GoodType.Ammo, 3);
+        goods.TryCharge(SideId.Cyan, _atStation, new GoodAmounts(10, 0));
 
-        Assert.Equal(new GoodAmounts(0, 10), goods.Available(SideId.Cyan, AtStation));
-        Assert.Equal(new GoodAmounts(10, 10, ammo: 3), goods.Available(SideId.Orange, AtStation));
+        Assert.Equal(new GoodAmounts(0, 10), goods.Available(SideId.Cyan, _atStation));
+        Assert.Equal(new GoodAmounts(10, 10, ammo: 3), goods.Available(SideId.Orange, _atStation));
     }
 
     [Fact]

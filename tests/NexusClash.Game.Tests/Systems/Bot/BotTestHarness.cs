@@ -179,7 +179,7 @@ internal static class BotTestHarness
 
             if (b.IsUnderConstruction)
             {
-                b.TickConstruction(dt, match);
+                b.RunSimulationSeconds(dt, match);
             }
 
             if (b.IsOperational)
@@ -187,7 +187,7 @@ internal static class BotTestHarness
                 b.AutomaticFactory?.TickProduction(dt, match);
                 b.RobotFactory?.TickProduction(dt, match);
                 b.Turret?.TickTurret(dt, match);
-                b.TickRegeneration(dt, match);
+                b.RunSimulationSeconds(dt, match);
             }
         }
 

@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Tests.Buildings;
 /// <summary>Construction: builders by Robot id, speed with diminishing returns, progress kept when builders leave (ADR 0003).</summary>
 public sealed class ConstructionTests
 {
-    private static readonly Vector3 Open = new(6f, 0f, 6f);
+    private static readonly Vector3 _open = new(6f, 0f, 6f);
 
     [Theory]
     [InlineData(1, 1f)]
@@ -88,7 +88,7 @@ public sealed class ConstructionTests
     public void BuildingsRecoverAfterTheRecoveryDelay()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Open);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
         match.DamageBuilding(station, 100);
 
         Tick(match, 5 * TickRate.TicksPerSecond);
@@ -101,7 +101,7 @@ public sealed class ConstructionTests
 
     internal static EntityId PlaceSite(Match match, SideId side = SideId.Cyan)
     {
-        OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(0, side, TestMatches.Station, Open));
+        OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(0, side, TestMatches.Station, _open));
         Assert.True(outcome.Succeeded, outcome.Rejection.ToString());
         return outcome.Created;
     }

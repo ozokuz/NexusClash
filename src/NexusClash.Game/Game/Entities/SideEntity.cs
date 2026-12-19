@@ -176,7 +176,16 @@ public abstract partial class SideEntity : Node3D
             return;
         }
 
-        _currentHp = Mathf.Max(0, _currentHp - amount);
+        ApplyDamage(Mathf.Max(0, _currentHp - amount), amount);
+    }
+
+    /// <summary>
+    /// Shows a hit of <paramref name="amount"/> that left <paramref name="hpAfter"/> HP: events, the
+    /// hit cue, the health bar and, at zero, the death. For entities whose HP the simulation keeps.
+    /// </summary>
+    protected void ApplyDamage(int hpAfter, int amount)
+    {
+        _currentHp = Mathf.Clamp(hpAfter, 0, _maxHp);
         _secondsSinceLastDamage = 0f;
         _healRemainder = 0f;
         HealthChanged?.Invoke(this);
@@ -199,6 +208,21 @@ public abstract partial class SideEntity : Node3D
             Died?.Invoke(this);
             OnDeath();
         }
+    }
+
+    /// <summary>Takes the HP the simulation holds without a hit (recovery): only the health events and bar.</summary>
+    protected void SyncHp(int hp, int maxHp)
+    {
+        int clamped = Mathf.Clamp(hp, 0, Mathf.Max(1, maxHp));
+        if (clamped == _currentHp && maxHp == _maxHp)
+        {
+            return;
+        }
+
+        _maxHp = Mathf.Max(1, maxHp);
+        _currentHp = clamped;
+        HealthChanged?.Invoke(this);
+        RefreshHealthBar();
     }
 
     public int Heal(int amount)

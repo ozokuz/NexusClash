@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
@@ -61,7 +62,7 @@ public sealed class LanConstructionAndGatheringTests
             bool fogPlaced = placement.TryConfirmPlacementAt(fogSpot, new Vector2(200f, 200f));
             AssertThat(fogPlaced).IsFalse();
             AssertThat(placement.IsPlacing).IsTrue();
-            AssertThat(placement.LastValidation.Reason).IsEqual(PlacementFailureReason.InFogOfWar);
+            AssertThat(placement.LastValidation.Reason).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(hud!.CursorMessage.IsVisible).IsTrue();
             AssertThat(match.GoodsOf(SideId.Cyan).Equals(beforeHost)).IsTrue();
 
@@ -104,7 +105,7 @@ public sealed class LanConstructionAndGatheringTests
                 keepPlacing: false, out Building? fogB, out PlacementValidationResult fogVal, sendOutcomeToGuest: false);
             AssertThat(fogAccepted).IsFalse();
             AssertThat(fogB).IsNull();
-            AssertThat(fogVal.Reason).IsEqual(PlacementFailureReason.InFogOfWar);
+            AssertThat(fogVal.Reason).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Equals(guestInitial)).IsTrue();
             byte[] wireRefused = LanTestHelper.SerializePlacementOutcome(false, fogVal.Reason, fogVal.Message, fogVal.PlacementPosition, false);
 
@@ -113,23 +114,23 @@ public sealed class LanConstructionAndGatheringTests
                 SideId.Orange, BuildingType.WoodStation, new Vector3(999f, 0f, 999f),
                 keepPlacing: false, out _, out PlacementValidationResult oobVal, sendOutcomeToGuest: false);
             AssertThat(oobAccepted).IsFalse();
-            AssertThat(oobVal.Reason).IsEqual(PlacementFailureReason.OutOfBounds);
+            AssertThat(oobVal.Reason).IsEqual(PlacementRejection.OutOfBounds);
 
             // Refusal 3: Blocked by building
             bool blockedAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, hostMatch.OrangeHq!.GlobalPosition,
                 keepPlacing: false, out _, out PlacementValidationResult blockedVal, sendOutcomeToGuest: false);
             AssertThat(blockedAccepted).IsFalse();
-            AssertThat(blockedVal.Reason).IsEqual(PlacementFailureReason.BlockedByBuilding);
+            AssertThat(blockedVal.Reason).IsEqual(PlacementRejection.BlockedByBuilding);
 
             // Refusal 4: Insufficient resources
             Vector3 unaffordableSpot = LanTestHelper.FindSpotWithReason(hostMatch, SideId.Orange, BuildingType.RobotFactory,
-                hostMatch.OrangeHq.GlobalPosition + new Vector3(-7f, 0f, -2f), PlacementFailureReason.InsufficientResources);
+                hostMatch.OrangeHq.GlobalPosition + new Vector3(-7f, 0f, -2f), PlacementRejection.InsufficientResources);
             bool unaffordableAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.RobotFactory, unaffordableSpot,
                 keepPlacing: false, out _, out PlacementValidationResult unaffVal, sendOutcomeToGuest: false);
             AssertThat(unaffordableAccepted).IsFalse();
-            AssertThat(unaffVal.Reason).IsEqual(PlacementFailureReason.InsufficientResources);
+            AssertThat(unaffVal.Reason).IsEqual(PlacementRejection.InsufficientResources);
 
             // Accepted placement
             Vector3 validGuestSpot = LanTestHelper.FindValidBuildSpot(hostMatch, SideId.Orange, BuildingType.WoodStation,
@@ -144,7 +145,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostInitial)).IsTrue();
 
             int stationNetId = guestStation.NetId;
-            byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementFailureReason.None, "", accVal.PlacementPosition, false);
+            byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementRejection.None, "", accVal.PlacementPosition, false);
             byte[] snapSite = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             guestStation.CompleteConstruction();
@@ -163,7 +164,7 @@ public sealed class LanConstructionAndGatheringTests
             LanTestHelper.ApplySerializedPlacementOutcome(guestSync, wireRefused);
             AssertThat(guestPlacement.IsPlacing).IsTrue();
             AssertThat(guestSync.LastPlacementAccepted).IsFalse();
-            AssertThat(guestSync.LastPlacementFailureReason).IsEqual(PlacementFailureReason.InFogOfWar);
+            AssertThat(guestSync.LastPlacementRejection).IsEqual(PlacementRejection.InFogOfWar);
 
             LanTestHelper.ApplySerializedPlacementOutcome(guestSync, wireAccepted);
             AssertThat(guestPlacement.IsPlacing).IsFalse();

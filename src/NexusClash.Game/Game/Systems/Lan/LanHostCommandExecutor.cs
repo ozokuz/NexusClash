@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -18,12 +19,12 @@ internal sealed partial class LanHostCommandExecutor
 {
     private readonly List<Robot> _validatedRobots = new();
     private readonly Action<LanFeedbackChannel, string> _sendFeedback;
-    private readonly Action<bool, PlacementFailureReason, string, Vector3, bool> _sendPlacementOutcome;
+    private readonly Action<bool, PlacementRejection, string, Vector3, bool> _sendPlacementOutcome;
     private readonly Action _sendSnapshot;
 
     public LanHostCommandExecutor(
         Action<LanFeedbackChannel, string> sendFeedbackAction,
-        Action<bool, PlacementFailureReason, string, Vector3, bool> sendPlacementOutcomeAction,
+        Action<bool, PlacementRejection, string, Vector3, bool> sendPlacementOutcomeAction,
         Action sendSnapshotAction)
     {
         _sendFeedback = sendFeedbackAction;

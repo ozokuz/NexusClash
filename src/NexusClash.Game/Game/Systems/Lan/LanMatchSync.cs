@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
@@ -58,7 +59,7 @@ public sealed partial class LanMatchSync : Node
     public string LastFeedbackMessage { get; private set; } = string.Empty;
     public int PlacementOutcomesReceived { get; private set; }
     public bool LastPlacementAccepted { get; private set; }
-    public PlacementFailureReason LastPlacementFailureReason { get; private set; }
+    public PlacementRejection LastPlacementRejection { get; private set; }
     public string LastPlacementMessage { get; private set; } = string.Empty;
     public int CombatShotsSentToGuest { get; private set; }
     public Vector3 LastSentShotStart { get; private set; }
@@ -430,7 +431,7 @@ public sealed partial class LanMatchSync : Node
         [NotNullWhen(true)] out Building? placedBuilding, out PlacementValidationResult validation, bool sendOutcomeToGuest) =>
         _hostCommands.ExecutePlaceBuilding(_match!, senderSide, buildingType, worldPosition, keepPlacing, out placedBuilding, out validation, sendOutcomeToGuest);
 
-    private void SendPlacementOutcomeToGuest(bool accepted, PlacementFailureReason reason, string message, Vector3 placementPosition, bool keepPlacing)
+    private void SendPlacementOutcomeToGuest(bool accepted, PlacementRejection reason, string message, Vector3 placementPosition, bool keepPlacing)
     {
         if (_session == null || _session.Mode != MatchMode.LanHost || !_session.HasGuest)
         {
@@ -449,15 +450,15 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementFailureReason reason, out string message, out Vector3 placementPosition, out bool keepPlacing);
+        LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementRejection reason, out string message, out Vector3 placementPosition, out bool keepPlacing);
         ApplyPlacementOutcomeOnGuest(accepted, reason, message, placementPosition, keepPlacing);
     }
 
-    public void ApplyPlacementOutcomeOnGuest(bool accepted, PlacementFailureReason reason, string? message, Vector3 placementPosition, bool keepPlacing)
+    public void ApplyPlacementOutcomeOnGuest(bool accepted, PlacementRejection reason, string? message, Vector3 placementPosition, bool keepPlacing)
     {
         PlacementOutcomesReceived++;
         LastPlacementAccepted = accepted;
-        LastPlacementFailureReason = reason;
+        LastPlacementRejection = reason;
         LastPlacementMessage = message ?? string.Empty;
         if (!accepted && !string.IsNullOrEmpty(message))
         {

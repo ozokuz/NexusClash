@@ -22,7 +22,6 @@ public sealed class SideOnTheWireTests
         for (int i = 0; i < seats.Length; i++)
         {
             AssertThat((byte)seats[i]).IsEqual((byte)i);
-            AssertThat(MatchController.HqNetId(seats[i])).IsEqual(i + 1);
         }
     }
 

@@ -8,7 +8,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// A Side's HQs: the starting HQ plus at most one more it builds. <see cref="GetHq"/> is the starting
-/// HQ (it keeps the fixed <see cref="HqNetId"/>); these queries cover every HQ of a Side. A Side is
+/// HQ (the match records its id per Side); these queries cover every HQ of a Side. A Side is
 /// Defeated once it has no finished HQ left; an HQ Construction site doesn't count.
 /// </summary>
 public sealed partial class MatchController
@@ -139,12 +139,12 @@ public sealed partial class MatchController
     }
 
     /// <summary>
-    /// Registers an HQ with the match: the starting HQ (fixed net ID) becomes <see cref="GetHq"/>; a
+    /// Registers an HQ with the match: the starting HQ (the match's starting HQ id) becomes <see cref="GetHq"/>; a
     /// built HQ is only watched, so its damage raises the HQ alert and its loss can Defeat the Side.
     /// </summary>
     private void RegisterHq(Building hq)
     {
-        if (hq.NetId == HqNetId(hq.Side))
+        if (_simulation != null && hq.NetId == _simulation.StartingHqOf(hq.Side).Value)
         {
             Building? previous = GetHq(hq.Side);
             if (previous != hq)

@@ -148,7 +148,12 @@ public sealed class BuildingState
         }
 
         _constructionElapsed += tickSeconds * ConstructionSpeedMultiplier(activeBuilders, rules);
-        if (_constructionElapsed < _constructionDuration)
+        return _constructionElapsed >= _constructionDuration && FinishConstruction();
+    }
+
+    internal bool FinishConstruction()
+    {
+        if (!_isUnderConstruction || !IsAlive)
         {
             return false;
         }

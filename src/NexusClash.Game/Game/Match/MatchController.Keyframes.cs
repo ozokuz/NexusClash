@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.World;
 
 namespace NexusClash.Match;
@@ -14,8 +15,9 @@ namespace NexusClash.Match;
 /// <summary>
 /// Keyframes of the simulation (ADR 0009): <see cref="CaptureKeyframe"/> copies every piece of
 /// simulation state between two ticks, and <see cref="RestoreKeyframe"/> puts the match back to it,
-/// keeping the Robots and buildings that still stand, freeing those made since and spawning again
-/// those destroyed since, each under its own NetId, then rebaking the navigation mesh.
+/// keeping the Robots and building views that still stand, freeing those made since and spawning
+/// again those destroyed since, each under its own NetId (a building's is its entity id, and its
+/// view is bound to the restored building), then rebuilding the navmesh.
 /// </summary>
 public sealed partial class MatchController
 {
@@ -70,14 +72,14 @@ public sealed partial class MatchController
         }
 
         liveRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-        liveBuildings.Sort(static (a, b) => a.GetIndex().CompareTo(b.GetIndex()));
+        liveBuildings.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
         List<Robot.Keyframe> robotFrames = liveRobots.ConvertAll(robot => robot.CaptureKeyframe(this));
         List<Building.Keyframe> buildingFrames = liveBuildings.ConvertAll(building => building.CaptureKeyframe(this));
 
         List<SideId[]> groups = _defeatGroups.ConvertAll(static group => group.ToArray());
         return new MatchKeyframe(
             _simulation!.CaptureKeyframe(), _result, _winningSide, _endReason, _interruptedReason, groups,
-            NavigationVersion, _netIds.NextNetId, sideFrames, robotFrames, buildingFrames,
+            NavigationVersion, sideFrames, robotFrames, buildingFrames,
             _fogOfWar != null && _fogOfWar.IsInitialized ? _fogOfWar.CaptureKeyframe() : null);
     }
 
@@ -131,13 +133,15 @@ public sealed partial class MatchController
             }
         }
 
+        // The simulation's match restores the tick, RNG, entity ids, Goods, Deposits and buildings;
+        // a new view epoch has the Deposit views resync from it.
+        _simulation!.RestoreKeyframe(keyframe.Simulation);
+        ReconcileDepositViews();
+
         Dictionary<int, Building> buildingsById = new();
         foreach (Building.Keyframe frame in keyframe.Buildings)
         {
-            Building building = FindOrSpawnBuilding(frame);
-            buildingsById[frame.Entity.NetId] = building;
-            // In keyframe order at the end of its container: the navigation bake reads that order.
-            building.GetParent()?.MoveChild(building, -1);
+            buildingsById[frame.Entity.NetId] = FindOrSpawnBuilding(frame);
         }
 
         Dictionary<int, Robot> robotsById = new();
@@ -145,11 +149,6 @@ public sealed partial class MatchController
         {
             robotsById[frame.Entity.NetId] = FindOrSpawnRobot(frame);
         }
-
-        // The simulation's match restores the tick, RNG, entity ids, Goods and Deposits; a new view
-        // epoch has the Deposit views resync from it.
-        _simulation!.RestoreKeyframe(keyframe.Simulation);
-        ReconcileDepositViews();
 
         foreach (Building.Keyframe frame in keyframe.Buildings)
         {
@@ -182,7 +181,6 @@ public sealed partial class MatchController
             _defeatGroups.Add(new List<SideId>(group));
             _defeated.UnionWith(group);
         }
-        _netIds.NextNetId = keyframe.NextNetId;
         _simulationHalted = false;
 
         RestoreNavigation(keyframe.NavigationVersion);
@@ -295,8 +293,10 @@ public sealed partial class MatchController
     private Building FindOrSpawnBuilding(Building.Keyframe frame)
     {
         int netId = frame.Entity.NetId;
+        EntityId id = new(netId);
         if (_netIds.TryGetBuilding(netId, out Building? existing) && existing != null && IsLive(existing))
         {
+            existing.Bind(_simulation!, id);
             return existing;
         }
 
@@ -308,8 +308,8 @@ public sealed partial class MatchController
             frame.Type,
             _config,
             parent,
-            startUnderConstruction: frame.IsUnderConstruction);
-        building.SetNetId(netId);
+            startUnderConstruction: _simulation!.GetBuilding(id).IsUnderConstruction);
+        building.Bind(_simulation, id);
         _netIds.SetBuilding(netId, building);
         if (frame.Type == BuildingType.HQ)
         {

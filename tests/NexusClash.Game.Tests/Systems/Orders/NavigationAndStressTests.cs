@@ -72,15 +72,14 @@ public sealed class NavigationAndStressTests
 
             AssertThat(placedCount).IsEqual(20);
 
-            // Verify every building's footprint is in the pathfinder.
+            // Verify every building's footprint is in the pathfinder, under its entity id.
             foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
             {
                 IReadOnlyList<Building> buildings = match.GetBuildings(side);
                 for (int i = 0; i < buildings.Count; i++)
                 {
-                    NavigationFootprint? obs = buildings[i].NavObstacle;
-                    AssertThat(obs).IsNotNull();
-                    AssertThat(obs!.BlocksNavigation).IsTrue();
+                    AssertThat(buildings[i].IsBound).IsTrue();
+                    AssertThat(mapRid.Obstacles.ContainsKey(buildings[i].NetId)).IsTrue();
                 }
             }
 

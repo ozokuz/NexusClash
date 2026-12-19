@@ -9,13 +9,13 @@ namespace NexusClash.Simulation.Tests.Buildings;
 /// <summary>Destruction and Deconstruct: HP changes at once; the building and its footprint leave at the removal point.</summary>
 public sealed class DestructionTests
 {
-    private static readonly Vector3 Open = new(6f, 0f, 6f);
+    private static readonly Vector3 _open = new(6f, 0f, 6f);
 
     [Fact]
     public void DamageChangesHpAtOnceAndOpensTheUnderAttackWindow()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Open);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
 
         Assert.False(match.DamageBuilding(station, 50));
 
@@ -31,7 +31,7 @@ public sealed class DestructionTests
         Vector3 from = new(0f, 0f, 6f);
         Vector3 to = new(12f, 0f, 6f);
         float straight = PlacementTests.Length(match.Pathfinder.FindPath(from, to));
-        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Open);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
 
         Assert.True(match.DamageBuilding(station, 1000));
         Assert.Contains(match.Buildings, b => b.Id == station);
@@ -42,7 +42,7 @@ public sealed class DestructionTests
         Assert.False(match.TryGetBuilding(station, out _));
         Assert.False(match.Pathfinder.Obstacles.ContainsKey(station.Value));
         Assert.Equal(straight, PlacementTests.Length(match.Pathfinder.FindPath(from, to)), 2);
-        Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Orange, TestMatches.Station, Open).Rejection);
+        Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Orange, TestMatches.Station, _open).Rejection);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class DestructionTests
     {
         Match match = TestMatches.OnFlatGround();
         match.OverwriteGoods(SideId.Cyan, default);
-        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Open);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
 
         Assert.False(match.BeginDeconstruct(station));
         ConstructionTests.Tick(match, 5 * TickRate.TicksPerSecond - 2);
@@ -88,7 +88,7 @@ public sealed class DestructionTests
     public void DamagePausesADeconstructAndCancellingCostsNothing()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Open);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
         match.BeginDeconstruct(station);
         ConstructionTests.Tick(match, TickRate.TicksPerSecond);
         match.DamageBuilding(station, 10);

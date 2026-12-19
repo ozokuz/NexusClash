@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
@@ -89,7 +90,7 @@ public static partial class LanMessages
     public static void WritePlacementOutcome(
         LanPacketWriter writer,
         bool accepted,
-        PlacementFailureReason reason,
+        PlacementRejection reason,
         string? message,
         Vector3 placementPosition,
         bool keepPlacing)
@@ -104,13 +105,13 @@ public static partial class LanMessages
     public static void ReadPlacementOutcome(
         LanPacketReader reader,
         out bool accepted,
-        out PlacementFailureReason reason,
+        out PlacementRejection reason,
         out string message,
         out Vector3 placementPosition,
         out bool keepPlacing)
     {
         accepted = reader.ReadBool();
-        reason = (PlacementFailureReason)reader.ReadByte();
+        reason = (PlacementRejection)reader.ReadByte();
         message = reader.ReadString();
         placementPosition = reader.ReadVector3();
         keepPlacing = reader.ReadBool();

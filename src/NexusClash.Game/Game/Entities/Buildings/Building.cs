@@ -8,15 +8,21 @@ using NexusClash.Entities.Buildings.Turret;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.Production;
 using NexusClash.World;
 using RobotFactoryComponent = NexusClash.Entities.Buildings.RobotFactory.RobotFactory;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Entities.Buildings;
 
 /// <summary>
-/// Runtime entity for all both sides' buildings and Construction sites.
-/// Authored as inherited scenes under Game/Entities/Buildings/.
+/// The view of a building or Construction site, authored as inherited scenes under
+/// Game/Entities/Buildings/. Once bound to the simulation's match it draws that building's state
+/// (HP, construction, Deconstruct) and sends damage, builders and Deconstructs to the match; its
+/// Turret and factory parts still run here until they move in (#17/#18). A LAN Guest's proxies stay
+/// unbound and draw the Host's replicated state.
 /// </summary>
 public sealed partial class Building : SideEntity
 {
@@ -46,11 +52,20 @@ public sealed partial class Building : SideEntity
     private bool _replicatedStateAppliedOnce;
     private int _replicatedActiveBuilderCount;
     private readonly List<WorkerBehavior> _assignedBuilders = new();
+    private SimulationMatch? _simulation;
+    private EntityId _id;
 
     public event Action<Building>? ConstructionCompleted;
     public event Action<Building>? Destroyed;
 
     public BuildingType Type => _buildingType;
+
+    /// <summary>True once the view draws a building of the simulation's match.</summary>
+    public bool IsBound => _simulation != null;
+
+    /// <summary>The building's entity id in the match; none while unbound.</summary>
+    public EntityId Id => _id;
+
     public bool IsNetworkProxy => _isNetworkProxy;
     public Vector2 FootprintSize => _footprintSize;
     public NavigationFootprint? NavObstacle => _navObstacle;
@@ -235,6 +250,7 @@ public sealed partial class Building : SideEntity
         }
     }
 
+    /// <summary>Finishes construction at once (staging and tests): through the match when bound.</summary>
     public void CompleteConstruction()
     {
         if (!_isUnderConstruction)
@@ -242,6 +258,17 @@ public sealed partial class Building : SideEntity
             return;
         }
 
+        if (_simulation != null && _simulation.FinishConstruction(_id) && BoundState is BuildingState state)
+        {
+            SyncView(state);
+            return;
+        }
+
+        OnConstructionCompleted();
+    }
+
+    private void OnConstructionCompleted()
+    {
         _isUnderConstruction = false;
         _constructionElapsed = _constructionDuration;
         _replicatedActiveBuilderCount = 0;
@@ -258,97 +285,37 @@ public sealed partial class Building : SideEntity
     }
 
     /// <summary>
-    /// Advances this building and its components (Turret, factories) by one simulation tick.
+    /// Advances this building's parts that still run on the node (Turret, factories) by one
+    /// simulation tick; the match ticks its construction, recovery and Deconstruct.
     /// </summary>
-    public void TickSimulation(float tickSeconds, MatchController match)
+    public void TickParts(float tickSeconds, MatchController match)
     {
-        if (_isNetworkProxy)
+        if (_isNetworkProxy || !IsAlive)
         {
             return;
         }
 
-        TickDeconstruct(tickSeconds, match);
-        if (!IsAlive)
-        {
-            return;
-        }
-
-        TickConstruction(tickSeconds, match);
-        TickRegeneration(tickSeconds, match);
         _turretBehavior?.TickTurret(tickSeconds, match);
         _robotFactory?.TickProduction(tickSeconds, match);
         _automaticFactory?.TickProduction(tickSeconds, match);
     }
 
-    public void TickRegeneration(float deltaTime, MatchController? match = null)
-    {
-        if (!IsAlive || _isNetworkProxy || deltaTime <= 0f)
-        {
-            return;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller != null && controller.HasMatchEnded)
-        {
-            return;
-        }
-
-        MatchConfig? config = controller?.Config;
-        MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
-        float delaySeconds = config != null ? config.RecoveryDelaySeconds : defaults!.RecoveryDelaySeconds;
-        float regenFractionPerSecond = config != null ? config.BuildingRegenFractionPerSecond : defaults!.BuildingRegenFractionPerSecond;
-
-        float eligibleDelta = AdvanceRecoveryTimer(deltaTime, delaySeconds);
-        if (_isUnderConstruction || !IsDamaged || eligibleDelta <= 0f || regenFractionPerSecond <= 0f)
-        {
-            if (_isUnderConstruction || !IsDamaged)
-            {
-                ClearHealRemainder();
-            }
-            return;
-        }
-
-        float hpPerSecond = MaxHp * regenFractionPerSecond;
-        ApplyFractionalHealing(hpPerSecond * eligibleDelta);
-    }
-
-    public void TickConstruction(float deltaTime, MatchController? match = null)
-    {
-        if (!_isUnderConstruction || _isDeconstructing || !IsAlive || deltaTime <= 0f)
-        {
-            return;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller != null && controller.HasMatchEnded)
-        {
-            return;
-        }
-
-        int activeBuilders = GetActiveBuilderCount();
-        if (activeBuilders <= 0)
-        {
-            return;
-        }
-
-        float speedMultiplier = CalculateConstructionSpeedMultiplier(activeBuilders, controller?.Config);
-        _constructionElapsed += deltaTime * speedMultiplier;
-        UpdateConstructionVisualProgress();
-
-        if (_constructionElapsed >= _constructionDuration)
-        {
-            CompleteConstruction();
-        }
-    }
-
     internal void RegisterBuilder(WorkerBehavior worker)
     {
-        if (worker == null || _assignedBuilders.Contains(worker))
+        if (worker == null)
         {
             return;
         }
 
-        _assignedBuilders.Add(worker);
+        if (_simulation != null && worker.OwnerRobot is Robots.Robot robot && robot.NetId > 0)
+        {
+            _simulation.AssignBuilder(_id, new EntityId(robot.NetId));
+        }
+
+        if (!_assignedBuilders.Contains(worker))
+        {
+            _assignedBuilders.Add(worker);
+        }
     }
 
     internal void UnregisterBuilder(WorkerBehavior worker)
@@ -356,6 +323,11 @@ public sealed partial class Building : SideEntity
         if (worker == null)
         {
             return;
+        }
+
+        if (_simulation != null && worker.OwnerRobot is Robots.Robot robot && robot.NetId > 0)
+        {
+            _simulation.ReleaseBuilder(_id, new EntityId(robot.NetId));
         }
 
         _assignedBuilders.Remove(worker);
@@ -371,6 +343,21 @@ public sealed partial class Building : SideEntity
         if (_isNetworkProxy)
         {
             return _replicatedActiveBuilderCount;
+        }
+
+        if (BoundState is BuildingState state)
+        {
+            var match = MatchController.FindFor(this);
+            int working = 0;
+            foreach (EntityId builder in state.Builders)
+            {
+                if (match == null || match.IsActivelyBuilding(builder, _id))
+                {
+                    working++;
+                }
+            }
+
+            return working;
         }
 
         int active = 0;
@@ -459,15 +446,13 @@ public sealed partial class Building : SideEntity
         _replicatedStateAppliedOnce = true;
     }
 
-    /// <summary>Adds this building, its construction and its factory or Turret to the state hash.</summary>
+    /// <summary>
+    /// Adds the parts of this building the node still runs (factory or Turret) to the state hash;
+    /// the simulation's match hashes the building itself.
+    /// </summary>
     public void AppendStateHash(StateHasher hasher)
     {
-        AppendEntityStateHash(hasher);
-        hasher.Add((int)_buildingType);
-        hasher.Add(_isUnderConstruction);
-        hasher.Add(_constructionDuration);
-        hasher.Add(_constructionElapsed);
-        AppendDeconstructStateHash(hasher);
+        hasher.Add(NetId);
         _automaticFactory?.AppendStateHash(hasher);
         _robotFactory?.AppendStateHash(hasher);
         _turretBehavior?.AppendStateHash(hasher);
@@ -529,9 +514,19 @@ public sealed partial class Building : SideEntity
             body.CollisionMask = 0;
         }
 
-        if (!_isNetworkProxy)
+        if (_isNetworkProxy)
         {
-            MatchController.FindFor(this)?.SyncNavigation();
+            return;
+        }
+
+        var match = MatchController.FindFor(this);
+        if (_simulation != null)
+        {
+            match?.ApplyBuildingRemovalsOutsideTick();
+        }
+        else
+        {
+            match?.SyncNavigation();
         }
     }
 
