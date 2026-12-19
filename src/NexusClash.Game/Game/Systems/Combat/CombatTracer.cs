@@ -15,7 +15,7 @@ public sealed partial class CombatTracer : Node3D
 {
     private static readonly Dictionary<(SideId Side, bool IsMiss), StandardMaterial3D> _materials = new();
     private static BoxMesh? _sharedUnitBox;
-    private static readonly StringName Group = "combat_tracers";
+    private static readonly StringName _group = "combat_tracers";
 
     private static BoxMesh SharedUnitBox => _sharedUnitBox ??= new BoxMesh { Size = Vector3.One };
 
@@ -106,7 +106,7 @@ public sealed partial class CombatTracer : Node3D
         }
 
         container.AddChild(tracer);
-        tracer.AddToGroup(Group);
+        tracer.AddToGroup(_group);
         return tracer;
     }
 
@@ -114,7 +114,7 @@ public sealed partial class CombatTracer : Node3D
     public static void ClearAll(SceneTree tree)
     {
         System.ArgumentNullException.ThrowIfNull(tree);
-        foreach (Node tracer in tree.GetNodesInGroup(Group))
+        foreach (Node tracer in tree.GetNodesInGroup(_group))
         {
             tracer.QueueFree();
         }
