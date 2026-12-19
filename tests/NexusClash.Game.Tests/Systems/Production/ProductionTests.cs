@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -59,7 +60,7 @@ public sealed class ProductionTests
 
             // 2. Two Metal Factories competing for single-cycle inputs: Stockpile never goes negative
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Reset(new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
+            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
 
             Building metalA = CreateTestBuilding(host, "MetalA", SideId.Cyan, BuildingType.MetalFactory, config);
             Building metalB = CreateTestBuilding(host, "MetalB", SideId.Cyan, BuildingType.MetalFactory, config);
@@ -72,8 +73,8 @@ public sealed class ProductionTests
 
             AssertThat(metalA.AutomaticFactory.IsProducing).IsTrue();
             AssertThat(metalB.AutomaticFactory.IsProducing).IsFalse();
-            AssertThat(playerSide.Stockpile.Wood).IsEqual(0);
-            AssertThat(playerSide.Stockpile.Ore).IsEqual(0);
+            AssertThat(match.GoodsOf(playerSide.Side).Wood).IsEqual(0);
+            AssertThat(match.GoodsOf(playerSide.Side).Ore).IsEqual(0);
 
             // Countdown shows one decimal ("5.9s left"), not "51s left" (#24)
             string producingLabel = metalA.AutomaticFactory.GetStatusLabel(match);
@@ -85,20 +86,20 @@ public sealed class ProductionTests
             float elapsedBeforePause = metalA.AutomaticFactory.CycleElapsed;
             metalA.AutomaticFactory.TickProduction(10f, match);
             AssertThat(Mathf.IsEqualApprox(metalA.AutomaticFactory.CycleElapsed, elapsedBeforePause)).IsTrue();
-            AssertThat(playerSide.Stockpile.Metal).IsEqual(0);
+            AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(0);
 
             metalA.AutomaticFactory.SetPaused(false);
             metalA.AutomaticFactory.TickProduction(6f, match);
-            AssertThat(playerSide.Stockpile.Metal).IsEqual(2);
+            AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(2);
 
             // Munitions Factory turns 1 Metal into 12 Ammo
             Building ammoFac = CreateTestBuilding(host, "AmmoFac", SideId.Cyan, BuildingType.MunitionsFactory, config);
             AssertThat(ammoFac.AutomaticFactory).IsNotNull();
             ammoFac.AutomaticFactory!.TickProduction(0.1f, match);
             AssertThat(ammoFac.AutomaticFactory.IsProducing).IsTrue();
-            AssertThat(playerSide.Stockpile.Metal).IsEqual(1);
+            AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(1);
             ammoFac.AutomaticFactory.TickProduction(6f, match);
-            AssertThat(playerSide.Stockpile.Ammo).IsEqual(12);
+            AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(12);
         }
         finally
         {
@@ -135,11 +136,11 @@ public sealed class ProductionTests
 
             // 1. Robot Factory: waiting entries use neither cap slots nor inputs
             SideState orangeSide = match.GetSide(SideId.Orange);
-            orangeSide.Stockpile.Reset(new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
+            match.SetGoods(orangeSide.Side, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
 
             Building orangeRobotFac = CreateTestBuilding(host, "OrangeRobotFac", SideId.Orange, BuildingType.RobotFactory, config);
             AssertThat(orangeRobotFac.RobotFactory).IsNotNull();
-            AssertThat(orangeRobotFac.RobotFactory!.GetStatus(orangeSide, config)).IsEqual(FactoryStatus.Idle);
+            AssertThat(orangeRobotFac.RobotFactory!.GetStatus(orangeSide, match.GoodsOf(SideId.Orange), config)).IsEqual(FactoryStatus.Idle);
 
             AssertThat(orangeRobotFac.RobotFactory.EnqueueRobot(RobotType.CombatRobot, match)).IsTrue();
             AssertThat(orangeRobotFac.RobotFactory.EnqueueRobot(RobotType.Worker, match)).IsTrue();
@@ -149,20 +150,20 @@ public sealed class ProductionTests
             AssertThat(orangeSide.UsedRobotCap).IsEqual(0);
             AssertThat(orangeSide.ReservedRobotSlots).IsEqual(0);
             AssertThat(orangeRobotFac.RobotFactory.BlockReason).IsEqual(RobotProductionBlockReason.InsufficientResources);
-            AssertThat(orangeRobotFac.RobotFactory.GetStatus(orangeSide, config)).IsEqual(FactoryStatus.Waiting);
-            AssertThat(orangeRobotFac.RobotFactory.GetWaitingReason(orangeSide, config)).IsEqual("Waiting for 4 Crystal and 8 Metal");
+            AssertThat(orangeRobotFac.RobotFactory.GetStatus(orangeSide, match.GoodsOf(SideId.Orange), config)).IsEqual(FactoryStatus.Waiting);
+            AssertThat(orangeRobotFac.RobotFactory.GetWaitingReason(orangeSide, match.GoodsOf(SideId.Orange), config)).IsEqual("Waiting for 4 Crystal and 8 Metal");
 
             // 2. Removing blocked head entry allows affordable next entry to start
-            orangeSide.Stockpile.Add(GoodType.Metal, 4);
-            orangeSide.Stockpile.Add(GoodType.Crystal, 2);
+            match.AddGoods(orangeSide.Side, GoodType.Metal, 4);
+            match.AddGoods(orangeSide.Side, GoodType.Crystal, 2);
             AssertThat(orangeRobotFac.RobotFactory.RemoveWaitingEntry(0, match)).IsTrue();
             AssertThat(orangeRobotFac.RobotFactory.HasActiveBuild).IsTrue();
             AssertThat(orangeRobotFac.RobotFactory.ActiveRobotType).IsEqual(RobotType.Worker);
             AssertThat(orangeSide.ReservedRobotSlots).IsEqual(1);
             AssertThat(orangeSide.UsedRobotCap).IsEqual(1);
-            AssertThat(orangeSide.Stockpile.Metal).IsEqual(0);
-            AssertThat(orangeSide.Stockpile.Crystal).IsEqual(0);
-            AssertThat(orangeRobotFac.RobotFactory.GetStatus(orangeSide, config)).IsEqual(FactoryStatus.Producing);
+            AssertThat(match.GoodsOf(orangeSide.Side).Metal).IsEqual(0);
+            AssertThat(match.GoodsOf(orangeSide.Side).Crystal).IsEqual(0);
+            AssertThat(orangeRobotFac.RobotFactory.GetStatus(orangeSide, match.GoodsOf(SideId.Orange), config)).IsEqual(FactoryStatus.Producing);
 
             // 3. Complete active build -> spawns Robot and converts reservation to live robot
             orangeRobotFac.RobotFactory.TickProduction(15.1f, match);
@@ -173,15 +174,15 @@ public sealed class ProductionTests
 
             // 4. Cap limit enforcement & reopening when a Robot dies
             config.MaxRobotsPerSide = 1;
-            orangeSide.Stockpile.Reset(new GoodAmounts(wood: 0, ore: 0, crystal: 4, metal: 8, ammo: 24));
+            match.SetGoods(orangeSide.Side, new GoodAmounts(wood: 0, ore: 0, crystal: 4, metal: 8, ammo: 24));
             orangeRobotFac.RobotFactory.EnqueueRobot(RobotType.CombatRobot, match);
             orangeRobotFac.RobotFactory.TickProduction(0.1f, match);
 
             AssertThat(orangeRobotFac.RobotFactory.HasActiveBuild).IsFalse();
             AssertThat(orangeRobotFac.RobotFactory.BlockReason).IsEqual(RobotProductionBlockReason.RobotCapReached);
-            AssertThat(orangeRobotFac.RobotFactory.GetWaitingReason(orangeSide, config)).IsEqual("Robot cap reached");
-            AssertThat(orangeSide.Stockpile.Metal).IsEqual(8);
-            AssertThat(orangeSide.Stockpile.Crystal).IsEqual(4);
+            AssertThat(orangeRobotFac.RobotFactory.GetWaitingReason(orangeSide, match.GoodsOf(SideId.Orange), config)).IsEqual("Robot cap reached");
+            AssertThat(match.GoodsOf(orangeSide.Side).Metal).IsEqual(8);
+            AssertThat(match.GoodsOf(orangeSide.Side).Crystal).IsEqual(4);
 
             // Destroy the live Robot -> cap opens -> queued Combat robot starts immediately
             Robot existingRobot = orangeSide.Robots[0];
@@ -191,15 +192,15 @@ public sealed class ProductionTests
             AssertThat(orangeRobotFac.RobotFactory.HasActiveBuild).IsTrue();
             AssertThat(orangeRobotFac.RobotFactory.ActiveRobotType).IsEqual(RobotType.CombatRobot);
             AssertThat(orangeSide.ReservedRobotSlots).IsEqual(1);
-            AssertThat(orangeSide.Stockpile.Metal).IsEqual(0);
-            AssertThat(orangeSide.Stockpile.Crystal).IsEqual(0);
+            AssertThat(match.GoodsOf(orangeSide.Side).Metal).IsEqual(0);
+            AssertThat(match.GoodsOf(orangeSide.Side).Crystal).IsEqual(0);
 
             // 5. Robot Factory pause (#22): active build holds, nothing new starts, resume continues
             config.MaxRobotsPerSide = 24;
             RobotFactory pausable = orangeRobotFac.RobotFactory;
             AssertThat(pausable.IsPaused).IsFalse();
             AssertThat(pausable.TogglePaused(match)).IsTrue();
-            AssertThat(pausable.GetStatus(orangeSide, config)).IsEqual(FactoryStatus.Paused);
+            AssertThat(pausable.GetStatus(orangeSide, match.GoodsOf(SideId.Orange), config)).IsEqual(FactoryStatus.Paused);
             float elapsedAtPause = pausable.BuildElapsed;
             pausable.TickProduction(100f, match);
             AssertThat(pausable.HasActiveBuild).IsTrue();
@@ -211,16 +212,16 @@ public sealed class ProductionTests
             AssertThat(orangeSide.LiveRobotCount).IsEqual(1);
             AssertThat(orangeSide.Robots[0].Type).IsEqual(RobotType.CombatRobot);
             AssertThat(orangeSide.Robots[0].CurrentAmmo).IsEqual(0);
-            AssertThat(orangeSide.Stockpile.Ammo).IsEqual(24);
+            AssertThat(match.GoodsOf(orangeSide.Side).Ammo).IsEqual(24);
 
-            orangeSide.Stockpile.Reset(new GoodAmounts(wood: 0, ore: 0, crystal: 2, metal: 4, ammo: 0));
+            match.SetGoods(orangeSide.Side, new GoodAmounts(wood: 0, ore: 0, crystal: 2, metal: 4, ammo: 0));
             pausable.SetPaused(true, match);
             pausable.EnqueueRobot(RobotType.Worker, match);
             pausable.TickProduction(0.1f, match);
             AssertThat(pausable.HasActiveBuild).IsFalse();
             AssertThat(pausable.WaitingCount).IsEqual(1);
-            AssertThat(orangeSide.Stockpile.Metal).IsEqual(4);
-            AssertThat(orangeSide.Stockpile.Crystal).IsEqual(2);
+            AssertThat(match.GoodsOf(orangeSide.Side).Metal).IsEqual(4);
+            AssertThat(match.GoodsOf(orangeSide.Side).Crystal).IsEqual(2);
             AssertThat(pausable.TogglePaused(match)).IsFalse();
             AssertThat(pausable.HasActiveBuild).IsTrue();
             AssertThat(pausable.WaitingCount).IsEqual(0);
@@ -254,10 +255,10 @@ public sealed class ProductionTests
             await runner.SimulateFrames(1);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Add(GoodType.Wood, 200);
-            playerSide.Stockpile.Add(GoodType.Ore, 200);
-            playerSide.Stockpile.Add(GoodType.Metal, 20);
-            playerSide.Stockpile.Add(GoodType.Crystal, 10);
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
+            match.AddGoods(playerSide.Side, GoodType.Metal, 20);
+            match.AddGoods(playerSide.Side, GoodType.Crystal, 10);
 
             Vector3 preferred = match.PlayerHq!.GlobalPosition + new Vector3(9f, 0f, 0f);
             IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
@@ -313,7 +314,7 @@ public sealed class ProductionTests
             input.ConfigureReferences(null, match);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Reset(new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
+            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
 
             // No selection -> Z/X/P do nothing
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();

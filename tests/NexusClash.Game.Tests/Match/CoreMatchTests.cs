@@ -5,8 +5,10 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.World.MapGeneration;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using static GdUnit4.Assertions;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Match;
 
@@ -38,17 +40,19 @@ public sealed class CoreMatchTests
     [TestCase]
     public void SideStateTracksStockpileAndRobotCap()
     {
-        SideState side = new(SideId.Cyan, new GoodAmounts(wood: 40, ore: 20, crystal: 8, metal: 4, ammo: 24));
+        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], new GoodAmounts(wood: 40, ore: 20, crystal: 8, metal: 4, ammo: 24));
+        SideState side = new(SideId.Cyan);
         AssertThat(side.Side).IsEqual(SideId.Cyan);
-        AssertThat(side.Stockpile.Wood).IsEqual(40);
+        AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Wood).IsEqual(40);
         AssertThat(side.UsedRobotCap).IsEqual(0);
 
-        bool reserved = side.TryReserveRobotProduction(new GoodAmounts(wood: 0, ore: 0, crystal: 2, metal: 4), 24, out RobotProductionBlockReason reason);
+        bool reserved = side.TryReserveRobotProduction(
+            goods, GoodsContext.SideWide, new GoodAmounts(wood: 0, ore: 0, crystal: 2, metal: 4), 24, out RobotProductionBlockReason reason);
         AssertThat(reserved).IsTrue();
         AssertThat(reason).IsEqual(RobotProductionBlockReason.None);
         AssertThat(side.ReservedRobotSlots).IsEqual(1);
-        AssertThat(side.Stockpile.Metal).IsEqual(0);
-        AssertThat(side.Stockpile.Crystal).IsEqual(6);
+        AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Metal).IsEqual(0);
+        AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Crystal).IsEqual(6);
 
         side.ReleaseRobotReservation();
         AssertThat(side.ReservedRobotSlots).IsEqual(0);

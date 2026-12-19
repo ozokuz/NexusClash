@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 
@@ -61,13 +62,12 @@ public sealed partial class BuildingPlacementController : Node
 
             MatchController? match = ActiveMatch;
             SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
-            Stockpile? stockpile = match != null ? match.GetStockpile(localSide) : null;
-            if (match == null || match.Config == null || stockpile == null)
+            if (match == null || match.Config == null)
             {
                 return string.Empty;
             }
 
-            return GoodCatalog.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), stockpile.Amounts);
+            return GoodCatalog.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), match.GoodsOf(localSide));
         }
     }
 

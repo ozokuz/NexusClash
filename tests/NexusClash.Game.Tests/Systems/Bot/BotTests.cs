@@ -10,6 +10,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -56,11 +57,11 @@ public sealed class BotTests
             SideState orangeSide = match.GetSide(SideId.Orange);
 
             // Verify starting Stockpile and opening roster.
-            AssertThat(orangeSide.Stockpile.Wood).IsEqual(40);
-            AssertThat(orangeSide.Stockpile.Ore).IsEqual(20);
-            AssertThat(orangeSide.Stockpile.Crystal).IsEqual(8);
-            AssertThat(orangeSide.Stockpile.Metal).IsEqual(0);
-            AssertThat(orangeSide.Stockpile.Ammo).IsEqual(24);
+            AssertThat(match.GoodsOf(orangeSide.Side).Wood).IsEqual(40);
+            AssertThat(match.GoodsOf(orangeSide.Side).Ore).IsEqual(20);
+            AssertThat(match.GoodsOf(orangeSide.Side).Crystal).IsEqual(8);
+            AssertThat(match.GoodsOf(orangeSide.Side).Metal).IsEqual(0);
+            AssertThat(match.GoodsOf(orangeSide.Side).Ammo).IsEqual(24);
             AssertThat(CountLiveRobots(orangeSide, RobotType.Worker)).IsEqual(4);
             AssertThat(CountLiveRobots(orangeSide, RobotType.CombatRobot)).IsEqual(0);
 
@@ -70,8 +71,8 @@ public sealed class BotTests
 
             AssertThat(CountBuildings(orangeSide, BuildingType.WoodStation)).IsEqual(1);
             AssertThat(CountBuildings(orangeSide, BuildingType.OreStation)).IsEqual(1);
-            AssertThat(orangeSide.Stockpile.Wood).IsEqual(0);
-            AssertThat(orangeSide.Stockpile.Ore).IsEqual(0);
+            AssertThat(match.GoodsOf(orangeSide.Side).Wood).IsEqual(0);
+            AssertThat(match.GoodsOf(orangeSide.Side).Ore).IsEqual(0);
 
             // Opening sites must be assigned Workers to build before they can complete.
             bool assignedOpeningBuilder = false;
@@ -134,12 +135,12 @@ public sealed class BotTests
             }
 
             AssertThat(metalOnline && crystalOnline && robotFactoryOnline && munitionsOnline)
-                .OverrideFailureMessage($"Bot failed to complete opening tech tree within {elapsed:0.0}s (stage={bot.OpeningStage}, W={orangeSide.Stockpile.Wood}, O={orangeSide.Stockpile.Ore}, C={orangeSide.Stockpile.Crystal}, M={orangeSide.Stockpile.Metal}, A={orangeSide.Stockpile.Ammo}, workers={DescribeWorkers(orangeSide)}, buildings={DescribeBuildings(orangeSide)}).")
+                .OverrideFailureMessage($"Bot failed to complete opening tech tree within {elapsed:0.0}s (stage={bot.OpeningStage}, W={match.GoodsOf(orangeSide.Side).Wood}, O={match.GoodsOf(orangeSide.Side).Ore}, C={match.GoodsOf(orangeSide.Side).Crystal}, M={match.GoodsOf(orangeSide.Side).Metal}, A={match.GoodsOf(orangeSide.Side).Ammo}, workers={DescribeWorkers(orangeSide)}, buildings={DescribeBuildings(orangeSide)}).")
                 .IsTrue();
 
             // Test recovery: destroy the Bot's Metal Factory and Wood Station, verify it replaces both and reassigns Workers.
             int minWoodToRecover = config.GetBuildingCost(BuildingType.WoodStation).Wood;
-            for (int step = 0; step < 160 && orangeSide.Stockpile.Wood < minWoodToRecover; step++)
+            for (int step = 0; step < 160 && match.GoodsOf(orangeSide.Side).Wood < minWoodToRecover; step++)
             {
                 StepSimulation(match, bot, null, 0.25f);
             }
@@ -171,10 +172,10 @@ public sealed class BotTests
             }
 
             AssertThat(replacedWood)
-                .OverrideFailureMessage($"Bot must replace a destroyed Wood Station (stage={bot.OpeningStage}, W={orangeSide.Stockpile.Wood}, O={orangeSide.Stockpile.Ore}, workers={DescribeWorkers(orangeSide)}, buildings={DescribeBuildings(orangeSide)}).")
+                .OverrideFailureMessage($"Bot must replace a destroyed Wood Station (stage={bot.OpeningStage}, W={match.GoodsOf(orangeSide.Side).Wood}, O={match.GoodsOf(orangeSide.Side).Ore}, workers={DescribeWorkers(orangeSide)}, buildings={DescribeBuildings(orangeSide)}).")
                 .IsTrue();
             AssertThat(replacedMetal)
-                .OverrideFailureMessage($"Bot must replace a destroyed Metal Factory (stage={bot.OpeningStage}, W={orangeSide.Stockpile.Wood}, O={orangeSide.Stockpile.Ore}, workers={DescribeWorkers(orangeSide)}, buildings={DescribeBuildings(orangeSide)}).")
+                .OverrideFailureMessage($"Bot must replace a destroyed Metal Factory (stage={bot.OpeningStage}, W={match.GoodsOf(orangeSide.Side).Wood}, O={match.GoodsOf(orangeSide.Side).Ore}, workers={DescribeWorkers(orangeSide)}, buildings={DescribeBuildings(orangeSide)}).")
                 .IsTrue();
 
             // Wait for replacement Wood Station to finish and verify at least one Worker is reassigned to it.
@@ -440,8 +441,8 @@ public sealed class BotTests
             match.OrangeHq!.TakeDamage(10);
 
             SideState orangeSide = match.GetSide(SideId.Orange);
-            AssertThat(orangeSide.Stockpile.Wood).IsEqual(40);
-            AssertThat(orangeSide.Stockpile.Ore).IsEqual(20);
+            AssertThat(match.GoodsOf(orangeSide.Side).Wood).IsEqual(40);
+            AssertThat(match.GoodsOf(orangeSide.Side).Ore).IsEqual(20);
             AssertThat(CountBuildings(orangeSide, BuildingType.WoodStation)).IsEqual(0);
             AssertThat(bot.IsHqRecallActive).IsFalse();
         }
@@ -521,8 +522,8 @@ public sealed class BotTests
             SideState orangeSide = match.GetSide(SideId.Orange);
             SideState plSide = match.GetSide(SideId.Cyan);
             string diag = $"OrangeHq={match.OrangeHq?.CurrentHp}, PlHq={match.PlayerHq?.CurrentHp}, RemCrystal={remainingCrystal}, "
-                + $"Bot(comb={CountLiveRobots(orangeSide, RobotType.CombatRobot)},res={bot.ReserveRobots.Count},atk={bot.AttackGroup.Count},launches={bot.LaunchCount},recall={bot.IsHqRecallActive},regroup={bot.IsAwaitingRegroup},C={orangeSide.Stockpile.Crystal},M={orangeSide.Stockpile.Metal},A={orangeSide.Stockpile.Ammo}), "
-                + $"PL(comb={CountLiveRobots(plSide, RobotType.CombatRobot)},res={(playerBot != null ? playerBot.ReserveRobots.Count : 0)},atk={(playerBot != null ? playerBot.AttackGroup.Count : 0)},launches={(playerBot != null ? playerBot.LaunchCount : 0)},recall={(playerBot != null && playerBot.IsHqRecallActive)},regroup={(playerBot != null && playerBot.IsAwaitingRegroup)},C={plSide.Stockpile.Crystal},M={plSide.Stockpile.Metal},A={plSide.Stockpile.Ammo})";
+                + $"Bot(comb={CountLiveRobots(orangeSide, RobotType.CombatRobot)},res={bot.ReserveRobots.Count},atk={bot.AttackGroup.Count},launches={bot.LaunchCount},recall={bot.IsHqRecallActive},regroup={bot.IsAwaitingRegroup},C={match.GoodsOf(orangeSide.Side).Crystal},M={match.GoodsOf(orangeSide.Side).Metal},A={match.GoodsOf(orangeSide.Side).Ammo}), "
+                + $"PL(comb={CountLiveRobots(plSide, RobotType.CombatRobot)},res={(playerBot != null ? playerBot.ReserveRobots.Count : 0)},atk={(playerBot != null ? playerBot.AttackGroup.Count : 0)},launches={(playerBot != null ? playerBot.LaunchCount : 0)},recall={(playerBot != null && playerBot.IsHqRecallActive)},regroup={(playerBot != null && playerBot.IsAwaitingRegroup)},C={match.GoodsOf(plSide.Side).Crystal},M={match.GoodsOf(plSide.Side).Metal},A={match.GoodsOf(plSide.Side).Ammo})";
 
             return new MatchPacingReport
             {

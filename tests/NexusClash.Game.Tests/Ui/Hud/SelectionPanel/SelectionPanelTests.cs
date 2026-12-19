@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.FactoryPanel;
@@ -103,16 +104,15 @@ public sealed class SelectionPanelTests
             ArenaHudController? hud = nav.Hud;
             HumanPlayerInput input = nav.Arena.PlayerInput;
             SideState side = match.GetSide(SideId.Cyan);
-            Stockpile stockpile = side.Stockpile;
             SelectionPanelView view = hud!.SelectionView;
             RobotFactoryPanelView factoryView = view.FactoryPanel;
 
-            stockpile.Add(GoodType.Wood, 500);
-            stockpile.Add(GoodType.Ore, 500);
+            match.AddGoods(side.Side, GoodType.Wood, 500);
+            match.AddGoods(side.Side, GoodType.Ore, 500);
             Building building = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
             building.CompleteConstruction();
             RobotFactory? factory = building.RobotFactory;
-            stockpile.TrySpend(new GoodAmounts(0, 0, stockpile.Crystal, stockpile.Metal, 0));
+            match.TrySpendGoods(side.Side, new GoodAmounts(0, 0, match.GoodsOf(side.Side).Crystal, match.GoodsOf(side.Side).Metal, 0));
 
             input.Selection.SelectSingleBuilding(building);
             view.Refresh(input.Selection, side, match);
@@ -139,8 +139,8 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.SlotIcon(0).Texture).IsEqual(UiIcons.Robot(RobotType.CombatRobot));
 
             // Goods arrive -> Producing + teal ring
-            stockpile.Add(GoodType.Metal, 400);
-            stockpile.Add(GoodType.Crystal, 400);
+            match.AddGoods(side.Side, GoodType.Metal, 400);
+            match.AddGoods(side.Side, GoodType.Crystal, 400);
             factory.TickProduction(0.1f, match);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.HasActiveBuild).IsTrue();
@@ -160,11 +160,11 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.SlotTooltip(4)!.Title).IsEqual("6 more queued");
 
             // Clicking slot 1 removes entry without touching Stockpile
-            GoodAmounts before = stockpile.Amounts;
+            GoodAmounts before = match.GoodsOf(side.Side);
             factoryView.Slot(1).InvokeClick();
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.WaitingCount).IsEqual(9);
-            AssertThat(stockpile.Amounts.Equals(before)).IsTrue();
+            AssertThat(match.GoodsOf(side.Side).Equals(before)).IsTrue();
 
             // Pause button pauses and resumes
             factoryView.ProductionPauseButton.InvokeClick();

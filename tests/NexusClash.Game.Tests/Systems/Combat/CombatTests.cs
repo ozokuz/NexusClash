@@ -11,6 +11,7 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Systems.Combat;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -148,7 +149,7 @@ public sealed class CombatTests
             AssertThat(orangeStation.CurrentHp).IsEqual(orangeStation.MaxHp - 10);
 
             // Explicit attack on enemy Construction site and clean destruction
-            orangeSide.Stockpile.Reset(new GoodAmounts(wood: 100, ore: 100));
+            match.SetGoods(orangeSide.Side, new GoodAmounts(wood: 100, ore: 100));
             Building orangeSite = VerifierPlacement.PlaceNear(match, SideId.Orange, BuildingType.OreStation, basePos + new Vector3(0f, 0f, -5f), "Orange Construction site for test", maxRadius: 4f);
             arena.FogOfWar.RefreshVisibility();
             AssertThat(orangeSite.IsUnderConstruction).IsTrue();
@@ -162,10 +163,10 @@ public sealed class CombatTests
             AssertThat(ContainsBuilding(orangeSide, orangeSite)).IsFalse();
 
             // 4. Turret wired into Build, targets nearest enemy Robot, spends Stockpile Ammo, stops at 0 Ammo
-            playerSide.Stockpile.Reset(new GoodAmounts(wood: 100, ore: 100, crystal: 8, metal: 0, ammo: 24));
+            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 100, ore: 100, crystal: 8, metal: 0, ammo: 24));
             Building turretBuilding = VerifierPlacement.PlaceNear(match, SideId.Cyan, BuildingType.Turret, basePos + new Vector3(0f, 0f, -8f), "Player Turret for test", maxRadius: 4f);
-            AssertThat(playerSide.Stockpile.Wood).IsEqual(70);
-            AssertThat(playerSide.Stockpile.Ore).IsEqual(80);
+            AssertThat(match.GoodsOf(playerSide.Side).Wood).IsEqual(70);
+            AssertThat(match.GoodsOf(playerSide.Side).Ore).IsEqual(80);
             AssertThat(turretBuilding.Turret).IsNotNull();
 
             // Does not fire while under construction
@@ -184,14 +185,14 @@ public sealed class CombatTests
             turretBuilding.Turret.TickTurret(0.1f, match);
             AssertThat(orangeNearTurret.CurrentHp).IsEqual(orangeNearTurret.MaxHp - 12);
             AssertThat(orangeFartherTurret.CurrentHp).IsEqual(orangeFartherTurret.MaxHp);
-            AssertThat(playerSide.Stockpile.Ammo).IsEqual(23);
+            AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(23);
             AssertThat(CombatTracer.SpawnedCount).IsEqual(tracersBeforeTurret + 1);
 
             // Second shot spends last Ammo
-            AssertThat(playerSide.Stockpile.TrySpend(new GoodAmounts(wood: 0, ore: 0, ammo: 22))).IsTrue();
+            AssertThat(match.TrySpendGoods(playerSide.Side, new GoodAmounts(wood: 0, ore: 0, ammo: 22))).IsTrue();
             turretBuilding.Turret.TickTurret(1.25f, match);
             AssertThat(orangeNearTurret.CurrentHp).IsEqual(orangeNearTurret.MaxHp - 24);
-            AssertThat(playerSide.Stockpile.Ammo).IsEqual(0);
+            AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(0);
 
             // Third attempt with 0 Ammo -> does NOT fire
             turretBuilding.Turret.TickTurret(1.5f, match);
@@ -272,7 +273,7 @@ public sealed class CombatTests
             AssertThat(playerCombat.Combat.RearmFactory).IsNull();
 
             // Trigger rearm again and move to Munitions Factory edge with 0 Stockpile Ammo -> WaitingForAmmo
-            playerSide.Stockpile.Reset(new GoodAmounts(0, 0, 0, 0, ammo: 0));
+            match.SetGoods(playerSide.Side, new GoodAmounts(0, 0, 0, 0, ammo: 0));
             AssertThat(RobotCommandService.IssueAttackOrder(playerCombat, orangeStation, match).AllAccepted).IsTrue();
             AssertThat(playerCombat.Combat.State).IsEqual(CombatRobotState.Rearming);
 
@@ -282,10 +283,10 @@ public sealed class CombatTests
             AssertThat(playerCombat.Combat.State).IsEqual(CombatRobotState.WaitingForAmmo);
 
             // Partial reload: add 5 Ammo (< 24 capacity) -> reloads 5 and resumes attacking orangeStation
-            playerSide.Stockpile.Add(GoodType.Ammo, 5);
+            match.AddGoods(playerSide.Side, GoodType.Ammo, 5);
             playerCombat.Combat.TickCombat(0.1f, match);
             AssertThat(playerCombat.CurrentAmmo).IsEqual(5);
-            AssertThat(playerSide.Stockpile.Ammo).IsEqual(0);
+            AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(0);
             AssertThat(playerCombat.Combat.State).IsEqual(CombatRobotState.Attacking);
             AssertThat(playerCombat.Combat.ExplicitTarget).IsEqual(orangeStation);
 
@@ -295,7 +296,7 @@ public sealed class CombatTests
             match.SyncNavigation();
 
             // Under-construction Munitions Factory must be refused
-            playerSide.Stockpile.Reset(new GoodAmounts(wood: 100, ore: 100));
+            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 100, ore: 100));
             Building constructingMunitions = VerifierPlacement.PlaceNear(match, SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(10f, 0f, -12f), "Constructing Munitions Factory", maxRadius: 4f);
             AssertThat(constructingMunitions.IsUnderConstruction).IsTrue();
             RearmOrderResult constructingResult = RobotCommandService.IssueRearmOrder(playerCombat, constructingMunitions, match);
@@ -332,7 +333,7 @@ public sealed class CombatTests
             AssertThat(playerCombat.Combat.RearmFactory).IsEqual(secondMunitions);
 
             // Partial Magazine explicit Rearm waits at the Munitions Factory until full (24/24), then goes Idle without resuming attack
-            playerSide.Stockpile.Reset(new GoodAmounts(0, 0, 0, 0, ammo: 4));
+            match.SetGoods(playerSide.Side, new GoodAmounts(0, 0, 0, 0, ammo: 4));
             Vector3 secondEdgePos = secondMunitionsPos + new Vector3(secondMunitions.FootprintSize.X * 0.5f + 0.6f, 0f, 0f);
             playerCombat.GlobalPosition = secondEdgePos;
             playerCombat.Combat.TickCombat(0.1f, match);
@@ -349,11 +350,11 @@ public sealed class CombatTests
             AssertThat(playerCombat.Combat.RearmFactory).IsEqual(reachableMunitions);
 
             // Move to reachableMunitions and supply remaining 15 Ammo -> fills to 24/24 and goes Idle (no attack resume)
-            playerSide.Stockpile.Add(GoodType.Ammo, 20);
+            match.AddGoods(playerSide.Side, GoodType.Ammo, 20);
             playerCombat.GlobalPosition = edgePos;
             playerCombat.Combat.TickCombat(0.1f, match);
             AssertThat(playerCombat.CurrentAmmo).IsEqual(24);
-            AssertThat(playerSide.Stockpile.Ammo).IsEqual(5);
+            AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(5);
             AssertThat(playerCombat.Combat.State).IsEqual(CombatRobotState.Idle);
             AssertThat(playerCombat.Combat.ExplicitTarget).IsNull();
 

@@ -6,6 +6,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
@@ -54,7 +55,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
 
             // 2. Host refused placement in fog of war
-            GoodAmounts beforeHost = match.GetStockpile(SideId.Cyan).Amounts;
+            GoodAmounts beforeHost = match.GoodsOf(SideId.Cyan);
             placement.BeginPlacement(BuildingType.WoodStation);
             Vector3 fogSpot = match.OrangeHq!.GlobalPosition + new Vector3(-5f, 0f, -5f);
             bool fogPlaced = placement.TryConfirmPlacementAt(fogSpot, new Vector2(200f, 200f));
@@ -62,7 +63,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(placement.IsPlacing).IsTrue();
             AssertThat(placement.LastValidation.Reason).IsEqual(PlacementFailureReason.InFogOfWar);
             AssertThat(hud!.CursorMessage.IsVisible).IsTrue();
-            AssertThat(match.GetStockpile(SideId.Cyan).Amounts.Equals(beforeHost)).IsTrue();
+            AssertThat(match.GoodsOf(SideId.Cyan).Equals(beforeHost)).IsTrue();
 
             // 3. Host accepted placement near PlayerHq
             Vector3 validSpot = LanTestHelper.FindValidBuildSpot(match, SideId.Cyan, BuildingType.WoodStation,
@@ -72,7 +73,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(placement.IsPlacing).IsFalse();
 
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.WoodStation);
-            AssertThat(match.GetStockpile(SideId.Cyan).Wood).IsEqual(beforeHost.Wood - cost.Wood);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(beforeHost.Wood - cost.Wood);
         }
         finally
         {
@@ -93,8 +94,8 @@ public sealed class LanConstructionAndGatheringTests
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
 
-            GoodAmounts guestInitial = hostMatch.GetStockpile(SideId.Orange).Amounts;
-            GoodAmounts hostInitial = hostMatch.GetStockpile(SideId.Cyan).Amounts;
+            GoodAmounts guestInitial = hostMatch.GoodsOf(SideId.Orange);
+            GoodAmounts hostInitial = hostMatch.GoodsOf(SideId.Cyan);
 
             // Refusal 1: Fog of war
             bool fogAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
@@ -104,7 +105,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(fogAccepted).IsFalse();
             AssertThat(fogB).IsNull();
             AssertThat(fogVal.Reason).IsEqual(PlacementFailureReason.InFogOfWar);
-            AssertThat(hostMatch.GetStockpile(SideId.Orange).Amounts.Equals(guestInitial)).IsTrue();
+            AssertThat(hostMatch.GoodsOf(SideId.Orange).Equals(guestInitial)).IsTrue();
             byte[] wireRefused = LanTestHelper.SerializePlacementOutcome(false, fogVal.Reason, fogVal.Message, fogVal.PlacementPosition, false);
 
             // Refusal 2: Out of bounds
@@ -140,7 +141,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(guestStation).IsNotNull();
             AssertThat(guestStation!.Side).IsEqual(SideId.Orange);
             AssertThat(guestStation.IsUnderConstruction).IsTrue();
-            AssertThat(hostMatch.GetStockpile(SideId.Cyan).Amounts.Equals(hostInitial)).IsTrue();
+            AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostInitial)).IsTrue();
 
             int stationNetId = guestStation.NetId;
             byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementFailureReason.None, "", accVal.PlacementPosition, false);

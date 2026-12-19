@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Entities.Buildings;
@@ -148,9 +149,8 @@ public sealed partial class Building
     private void Refund(MatchController match, float fraction)
     {
         BuildingTuning tuning = ResolveTuning(_buildingType, match.Config);
-        Stockpile stockpile = match.GetStockpile(Side);
-        stockpile.Add(GoodType.Wood, Mathf.FloorToInt(tuning.WoodCost * fraction));
-        stockpile.Add(GoodType.Ore, Mathf.FloorToInt(tuning.OreCost * fraction));
+        GoodAmounts refund = new(Mathf.FloorToInt(tuning.WoodCost * fraction), Mathf.FloorToInt(tuning.OreCost * fraction));
+        match.Goods.Deposit(Side, GoodsContexts.At(this), refund);
     }
 
     /// <summary>

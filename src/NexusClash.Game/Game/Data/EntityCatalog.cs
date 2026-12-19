@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Data;
@@ -160,13 +161,8 @@ public static class BuildingCatalog
         return _cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.Icon : null;
     }
 
-    public static string FormatShortage(GoodAmounts cost, Stockpile? stockpile)
+    public static string FormatShortage(GoodAmounts cost, GoodAmounts stockpile)
     {
-        if (stockpile == null)
-        {
-            return "Missing Stockpile";
-        }
-
         GoodType[] order = GoodCatalog.All;
         List<string> missing = new(order.Length);
         for (int i = 0; i < order.Length; i++)

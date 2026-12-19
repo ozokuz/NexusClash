@@ -1,6 +1,7 @@
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Screens.Result;
 using NexusClash.Systems.Lan;
@@ -67,7 +68,7 @@ public sealed partial class MatchFlowController
 
         _resultRole = SessionRole;
         GoodAmounts? stockpile = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
-            ? _boundMatch.GetStockpile(_boundMatch.LocalSide).Amounts
+            ? _boundMatch.GoodsOf(_boundMatch.LocalSide)
             : null;
         MatchEndReason reason = _boundMatch?.EndReason ?? MatchEndReason.HqDestroyed;
         SideId? losingSide = _boundMatch?.LosingSide;

@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.Ui.Screens;
@@ -270,7 +271,7 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            Stockpile hostStockpile = match.GetStockpile(SideId.Cyan);
+            GoodAmounts hostStockpile = match.GoodsOf(SideId.Cyan);
             if (hostStockpile.Wood != 40 || hostStockpile.Ore != 20)
             {
                 Fail($"Host expected 40W/20O stockpile, got {hostStockpile.Wood}W/{hostStockpile.Ore}O.");
@@ -278,7 +279,7 @@ public sealed partial class LanLoopbackTestDriver : Node
             }
 
             // Mutate Host's own stockpile so Guest proves Host stockpile stays private.
-            hostStockpile.Add(GoodType.Wood, 99);
+            match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, GoodType.Wood, 99);
 
             RtsCameraController cam = nav.Arena.CameraController;
             if (cam != null)
@@ -408,8 +409,8 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            Stockpile guestStockpile = match.GetStockpile(SideId.Orange);
-            Stockpile hostStockpileOnGuest = match.GetStockpile(SideId.Cyan);
+            GoodAmounts guestStockpile = match.GoodsOf(SideId.Orange);
+            GoodAmounts hostStockpileOnGuest = match.GoodsOf(SideId.Cyan);
             if (guestStockpile.Wood != 40 || guestStockpile.Ore != 20)
             {
                 Fail($"Guest expected 40W/20O Stockpile, got {guestStockpile.Wood}W/{guestStockpile.Ore}O.");

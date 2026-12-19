@@ -61,7 +61,7 @@ public sealed class MatchStateHashTests
         (MatchController match, _) = await StageAsync();
         ulong before = match.ComputeStateHash();
 
-        match.GetStockpile(SideId.Orange).Add(GoodType.Ore, 1);
+        match.AddGoods(SideId.Orange, GoodType.Ore, 1);
 
         AssertThat(match.ComputeStateHash()).IsNotEqual(before);
     }

@@ -179,7 +179,7 @@ public sealed class HighGroundSightTests
             MinimapView minimap = minimapPanel.GetNode<MinimapView>("Content/Markers");
 
             // Give Orange Ammo so the Turret can fire.
-            match.GetStockpile(SideId.Orange).Add(GoodType.Ammo, 10);
+            match.AddGoods(SideId.Orange, GoodType.Ammo, 10);
 
             // Pair 1: Orange Combat robot on High ground vs Player Combat robot on low ground.
             Vector3 lowTarget1Pos = map.Terrain.OnGround(new Vector3(-3f, 0f, -10f).ToNumerics()).ToGodot();

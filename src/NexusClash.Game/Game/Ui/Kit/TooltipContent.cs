@@ -1,4 +1,5 @@
 using System;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Ui.Kit;

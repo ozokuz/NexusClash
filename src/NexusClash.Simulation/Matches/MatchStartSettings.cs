@@ -1,10 +1,11 @@
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// The Match settings a <see cref="Match"/> starts from: the Format, the Map seed (which seeds the
-/// match RNG), the Map generated from them, and the Deposit yield multiplier.
+/// match RNG), the Map generated from them, the Deposit yield multiplier and the opening Stockpile.
 /// </summary>
 /// <param name="Format">How many Sides the match has and how they form Teams.</param>
 /// <param name="MapSeed">The Map seed; the match RNG starts from it.</param>
@@ -15,4 +16,10 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
 
     /// <summary>How much of each Good's Deposit yield a Deposit holds (the Deposit yield Match setting).</summary>
     public float DepositYieldMultiplier { get; init; } = 1f;
+
+    /// <summary>
+    /// Each Side's opening Stockpile under the Starting resources Match setting; null takes the match
+    /// rules' starting Stockpile unscaled.
+    /// </summary>
+    public GoodAmounts? StartingStockpile { get; init; }
 }

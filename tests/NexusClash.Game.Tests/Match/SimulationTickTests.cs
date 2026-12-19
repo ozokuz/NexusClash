@@ -127,8 +127,8 @@ public sealed class SimulationTickTests
                 walker.GlobalPosition,
                 walker.Rotation.Y,
                 factory.AutomaticFactory!.CycleElapsed,
-                match.GetStockpile(SideId.Cyan).Metal,
-                match.GetStockpile(SideId.Cyan).Ore,
+                match.GoodsOf(SideId.Cyan).Metal,
+                match.GoodsOf(SideId.Cyan).Ore,
                 damaged.CurrentHp);
         }
         finally

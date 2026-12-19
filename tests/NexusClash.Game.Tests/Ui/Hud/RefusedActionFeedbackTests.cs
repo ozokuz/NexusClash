@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.TopStrip;
@@ -81,10 +82,9 @@ public sealed class RefusedActionFeedbackTests
             audio.ResetPlayCounts();
 
             // Refused placement flashes cursor box and plays Error (not notice line)
-            Stockpile stockpile = match.GetStockpile(SideId.Cyan);
-            stockpile.TrySpend(stockpile.Amounts);
+            match.TrySpendGoods(SideId.Cyan, match.GoodsOf(SideId.Cyan));
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.WoodStation);
-            stockpile.Add(GoodType.Ore, cost.Ore);
+            match.AddGoods(SideId.Cyan, GoodType.Ore, cost.Ore);
             Vector3 spot = UiTestHelper.FindSpot(match, BuildingType.WoodStation, Vector3.Zero);
             Vector2 pointer = new(400f, 300f);
 

@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Construction;
 
 namespace NexusClash.Systems.Bot;
@@ -80,7 +81,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         // Save up while it can't afford the HQ yet; a refused spot shouldn't stall the rest of the build.
-        return !side.Stockpile.CanAfford(controller.Config!.GetBuildingCost(BuildingType.HQ));
+        return !controller.Goods.CanAfford(side.Side, GoodsContext.SideWide, controller.Config!.GetBuildingCost(BuildingType.HQ));
     }
 
     private bool IsEconomyEstablished(MatchController controller, SideState side) =>

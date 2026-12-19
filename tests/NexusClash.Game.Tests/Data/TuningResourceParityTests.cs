@@ -10,6 +10,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World;
 using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using static GdUnit4.Assertions;
 

@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -34,8 +35,8 @@ public sealed class LanProductionTests
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
 
-            hostMatch.GetStockpile(SideId.Cyan).Reset(new GoodAmounts(wood: 250, ore: 200, crystal: 40, metal: 15, ammo: 0));
-            hostMatch.GetStockpile(SideId.Orange).Reset(new GoodAmounts(wood: 200, ore: 150, crystal: 10, metal: 0, ammo: 0));
+            hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 250, ore: 200, crystal: 40, metal: 15, ammo: 0));
+            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 150, crystal: 10, metal: 0, ammo: 0));
 
             Building hostMetal = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.MetalFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
@@ -53,18 +54,18 @@ public sealed class LanProductionTests
             AssertThat(hostMetal.AutomaticFactory!.IsPaused).IsFalse();
 
             // Exact inputs for 1 Metal cycle (1 Wood, 2 Ore), 0 Metal for Munitions
-            hostMatch.GetStockpile(SideId.Orange).Reset(new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
-            GoodAmounts hostBefore = hostMatch.GetStockpile(SideId.Cyan).Amounts;
+            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
+            GoodAmounts hostBefore = hostMatch.GoodsOf(SideId.Cyan);
 
             guestMetal.AutomaticFactory!.TickProduction(3f, hostMatch);
             guestMunitions.AutomaticFactory!.TickProduction(0.1f, hostMatch);
             AssertThat(guestMetal.AutomaticFactory.IsProducing).IsTrue();
             AssertThat(Mathf.Abs(guestMetal.AutomaticFactory.Progress - 0.5f)).IsLess(0.05f);
-            AssertThat(hostMatch.GetStockpile(SideId.Orange).Wood).IsEqual(0);
-            AssertThat(hostMatch.GetStockpile(SideId.Orange).Ore).IsEqual(0);
+            AssertThat(hostMatch.GoodsOf(SideId.Orange).Wood).IsEqual(0);
+            AssertThat(hostMatch.GoodsOf(SideId.Orange).Ore).IsEqual(0);
             AssertThat(guestMunitions.AutomaticFactory.IsProducing).IsFalse();
             AssertThat(guestMunitions.AutomaticFactory.BlockReason).IsNotEmpty();
-            AssertThat(hostMatch.GetStockpile(SideId.Cyan).Amounts.Equals(hostBefore)).IsTrue();
+            AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostBefore)).IsTrue();
 
             // Put Guest scout in sight of Host's Metal Factory to ensure Host factory state is STILL never leaked
             hostMetal.AutomaticFactory.TickProduction(2f, hostMatch);
@@ -87,13 +88,13 @@ public sealed class LanProductionTests
             hostMatch.FogOfWar.RefreshVisibility();
             AssertThat(hostSync.ExecuteValidatedToggleFactoryPauseForSide(SideId.Orange, guestMetalNetId, sendFeedbackToGuest: false)).IsTrue();
             guestMetal.AutomaticFactory.TickProduction(3.1f, hostMatch);
-            AssertThat(hostMatch.GetStockpile(SideId.Orange).Metal).IsEqual(2);
+            AssertThat(hostMatch.GoodsOf(SideId.Orange).Metal).IsEqual(2);
 
             guestMunitions.AutomaticFactory.TickProduction(0.1f, hostMatch);
             AssertThat(guestMunitions.AutomaticFactory.IsProducing).IsTrue();
-            AssertThat(hostMatch.GetStockpile(SideId.Orange).Metal).IsEqual(1);
+            AssertThat(hostMatch.GoodsOf(SideId.Orange).Metal).IsEqual(1);
             guestMunitions.AutomaticFactory.TickProduction(6.1f, hostMatch);
-            AssertThat(hostMatch.GetStockpile(SideId.Orange).Ammo).IsEqual(12);
+            AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(12);
             byte[] snap3Completed = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);
@@ -112,7 +113,7 @@ public sealed class LanProductionTests
             }
 
             guestSync.ApplyGuestSnapshot(decoded1);
-            AssertThat(guestMatch.GetStockpile(SideId.Cyan).Amounts.Equals(default(GoodAmounts))).IsTrue();
+            AssertThat(guestMatch.GoodsOf(SideId.Cyan).Equals(default(GoodAmounts))).IsTrue();
             AssertThat(guestMatch.TryGetBuildingByNetId(guestMetalNetId, out Building? guestMetalProxy)).IsTrue();
             AssertThat(guestMatch.TryGetBuildingByNetId(guestMunitionsNetId, out Building? guestMunitionsProxy)).IsTrue();
             AssertThat(guestMetalProxy!.AutomaticFactory!.IsProducing).IsTrue();
@@ -122,8 +123,8 @@ public sealed class LanProductionTests
             AssertThat(guestMetalProxy!.AutomaticFactory.IsPaused).IsTrue();
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snap3Completed);
-            AssertThat(guestMatch.GetStockpile(SideId.Orange).Ammo).IsEqual(12);
-            AssertThat(guestMatch.GetStockpile(SideId.Cyan).Amounts.Equals(default(GoodAmounts))).IsTrue();
+            AssertThat(guestMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(12);
+            AssertThat(guestMatch.GoodsOf(SideId.Cyan).Equals(default(GoodAmounts))).IsTrue();
         }
         finally
         {
@@ -145,8 +146,8 @@ public sealed class LanProductionTests
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
 
-            hostMatch.GetStockpile(SideId.Cyan).Reset(new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
-            hostMatch.GetStockpile(SideId.Orange).Reset(new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
+            hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
+            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
 
             Building hostRf = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.RobotFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f));

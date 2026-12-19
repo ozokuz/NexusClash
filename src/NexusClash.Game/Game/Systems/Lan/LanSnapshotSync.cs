@@ -11,6 +11,7 @@ using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Production;
 
@@ -74,7 +75,7 @@ internal sealed partial class LanSnapshotSync
         if (viewer is SideId own)
         {
             SideState ownSide = match.GetSide(own);
-            target.GuestStockpile = ownSide.Stockpile.Amounts;
+            target.GuestStockpile = match.GoodsOf(own);
             target.GuestReservedRobotSlots = ownSide.ReservedRobotSlots;
         }
         else
@@ -82,7 +83,7 @@ internal sealed partial class LanSnapshotSync
             foreach (SideId side in match.Sides)
             {
                 SideState state = match.GetSide(side);
-                target.SideStockpiles.Add(new LanSideStockpileState(side, state.Stockpile.Amounts, state.ReservedRobotSlots));
+                target.SideStockpiles.Add(new LanSideStockpileState(side, match.GoodsOf(side), state.ReservedRobotSlots));
             }
         }
 
@@ -217,14 +218,14 @@ internal sealed partial class LanSnapshotSync
         if (match.HoldsSeat)
         {
             SideState guestSide = match.GetSide(match.LocalSide);
-            guestSide.Stockpile.Reset(snapshot.GuestStockpile);
+            match.OverwriteGoods(match.LocalSide, snapshot.GuestStockpile);
             guestSide.SetReplicatedReservedRobotSlots(snapshot.GuestReservedRobotSlots);
         }
 
         foreach (LanSideStockpileState state in snapshot.SideStockpiles)
         {
             SideState side = match.GetSide(state.Side);
-            side.Stockpile.Reset(state.Stockpile);
+            match.OverwriteGoods(state.Side, state.Stockpile);
             side.SetReplicatedReservedRobotSlots(state.ReservedRobotSlots);
         }
 

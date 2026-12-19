@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Deposits;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
@@ -32,6 +33,8 @@ public sealed partial class MatchController
         {
             Map = lanGuest ? null : _map,
             DepositYieldMultiplier = _config.DepositYieldMultiplier,
+            // The Guest never receives another Side's Stockpile; its own arrives in the Host's first snapshot.
+            StartingStockpile = lanGuest ? default(GoodAmounts) : _config.StartingStockpile,
         };
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));

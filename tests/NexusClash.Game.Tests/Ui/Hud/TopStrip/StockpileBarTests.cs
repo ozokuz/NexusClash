@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.TopStrip;
@@ -138,7 +139,6 @@ public sealed class StockpileBarTests
             MatchFlowController? flow = nav.MatchFlow;
             HumanPlayerInput input = nav.Arena.PlayerInput;
             SideState side = match.GetSide(SideId.Cyan);
-            Stockpile stockpile = side.Stockpile;
 
             // Opening Stockpile: 40 Wood, 20 Ore, 8 Crystal, 0 Metal, 24 Ammo
             GoodAmounts opening = new(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24);
@@ -154,8 +154,9 @@ public sealed class StockpileBarTests
             }
 
             // Live update
-            int metalBefore = stockpile.Metal;
-            stockpile.Add(GoodType.Metal, 25);
+            int metalBefore = match.GoodsOf(side.Side).Metal;
+            match.AddGoods(side.Side, GoodType.Metal, 25);
+            bar.Refresh();
             AssertThat(bar.AmountText(GoodType.Metal)).IsEqual((metalBefore + 25).ToString());
 
             // Robot cap turns amber at cap with alive/being-built tooltip
@@ -163,9 +164,9 @@ public sealed class StockpileBarTests
             AssertThat(bar.RobotCapText).IsEqual($"{side.UsedRobotCap}/{cap}");
             AssertThat(bar.IsAtRobotCap).IsFalse();
 
-            stockpile.Add(GoodType.Metal, 100);
-            stockpile.Add(GoodType.Crystal, 100);
-            AssertThat(side.TryReserveRobotProduction(match.Config.WorkerBuildCost, cap, out _)).IsTrue();
+            match.AddGoods(side.Side, GoodType.Metal, 100);
+            match.AddGoods(side.Side, GoodType.Crystal, 100);
+            AssertThat(side.TryReserveRobotProduction(match.Goods, GoodsContext.SideWide, match.Config.WorkerBuildCost, cap, out _)).IsTrue();
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 8f);
             while (side.UsedRobotCap < cap)
             {
@@ -188,8 +189,8 @@ public sealed class StockpileBarTests
             flow.ResumeMatch();
 
             // Metal Factory recipe renders as cost row
-            stockpile.Add(GoodType.Wood, 500);
-            stockpile.Add(GoodType.Ore, 500);
+            match.AddGoods(side.Side, GoodType.Wood, 500);
+            match.AddGoods(side.Side, GoodType.Ore, 500);
             Building metalFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.MetalFactory);
             metalFactory.CompleteConstruction();
             input.Selection.SelectSingleBuilding(metalFactory);

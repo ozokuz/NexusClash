@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 
@@ -10,7 +11,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
 /// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
-/// entities moved in so far (Deposits). Keyframes and the state hash come from one walk over that state.
+/// entities moved in so far (Deposits), and every Side's Goods behind <see cref="Goods"/>. Keyframes and the state hash come from one walk over that state.
 /// The game still pushes every obstacle (Deposits included) into the pathfinder and keyframes its
 /// navigation state, until buildings move in and the match pushes obstacles in entity-id order.
 /// </summary>
@@ -18,6 +19,7 @@ public sealed class Match
 {
     private readonly List<DepositState> _deposits = new();
     private readonly Dictionary<EntityId, DepositState> _depositsById = new();
+    private readonly SideStockpiles _stockpiles;
     private long _tick;
     private int _nextEntityId = 1;
 
@@ -30,6 +32,9 @@ public sealed class Match
         Definitions = definitions;
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
+        _stockpiles = new SideStockpiles(
+            MatchFormats.Sides(settings.Format),
+            settings.StartingStockpile ?? GoodAmounts.From(definitions.Rules.StartingStockpile));
         if (settings.Map != null)
         {
             SpawnDeposits(settings.Map);
@@ -59,6 +64,15 @@ public sealed class Match
     /// resync when it moves. Not match state: neither keyframed nor hashed.
     /// </summary>
     public int ViewEpoch { get; private set; }
+
+    /// <summary>The only door to every Side's Goods: charges, deposits and what is available.</summary>
+    public ILogistics Goods => _stockpiles;
+
+    /// <summary>
+    /// Sets <paramref name="side"/>'s Goods outright. Only for a LAN Guest applying the Host's snapshot
+    /// and for staging tests; goes away when the Guest runs the simulation itself (#24).
+    /// </summary>
+    public void OverwriteGoods(SideId side, GoodAmounts amounts) => _stockpiles.Overwrite(side, amounts);
 
     /// <summary>Every Deposit, depleted ones included, in entity-id order.</summary>
     public IReadOnlyList<DepositState> Deposits => _deposits;
@@ -122,8 +136,8 @@ public sealed class Match
     }
 
     /// <summary>
-    /// The one walk over the match state. Order: tick, RNG, next entity id, then the Deposits in
-    /// entity-id order.
+    /// The one walk over the match state. Order: tick, RNG, next entity id, every Side's Goods (Sides
+    /// in Seat order, Goods in <see cref="GoodType"/> order), then the Deposits in entity-id order.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -131,6 +145,7 @@ public sealed class Match
         ulong random = Random.State;
         walker.Walk(ref random);
         walker.Walk(ref _nextEntityId);
+        _stockpiles.Walk(walker);
 
         int depositCount = _deposits.Count;
         walker.Walk(ref depositCount);

@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots.Worker;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
@@ -152,14 +153,12 @@ public sealed class LanJoinAndMovementTests
             {
                 NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
                 MatchController host = hostNav.Arena!.MatchController;
-                Stockpile hostStockpile = host.GetStockpile(SideId.Cyan);
-                Stockpile guestStockpile = host.GetStockpile(SideId.Orange);
 
-                AssertThat(hostStockpile.Amounts.Equals(opening)).IsTrue();
-                AssertThat(guestStockpile.Amounts.Equals(opening)).IsTrue();
+                AssertThat(host.GoodsOf(SideId.Cyan).Equals(opening)).IsTrue();
+                AssertThat(host.GoodsOf(SideId.Orange).Equals(opening)).IsTrue();
                 AssertStockpileBar(hostNav.Hud!.StockpileBar, opening);
 
-                hostStockpile.Reset(hostPrivateGoods);
+                host.SetGoods(SideId.Cyan, hostPrivateGoods);
                 AssertStockpileBar(hostNav.Hud.StockpileBar, hostPrivateGoods);
 
                 byte[] openingBytes = LanTestHelper.SerializeGuestSnapshot(host.LanSync!);
@@ -169,7 +168,7 @@ public sealed class LanJoinAndMovementTests
                 byte[]? spentBytes = null;
                 if (matchNumber == 1)
                 {
-                    AssertThat(guestStockpile.TrySpend(new GoodAmounts(wood: 20, ore: 10, crystal: 4, ammo: 24))).IsTrue();
+                    AssertThat(host.TrySpendGoods(SideId.Orange, new GoodAmounts(wood: 20, ore: 10, crystal: 4, ammo: 24))).IsTrue();
                     spentBytes = LanTestHelper.SerializeGuestSnapshot(host.LanSync!);
                 }
 
@@ -188,7 +187,7 @@ public sealed class LanJoinAndMovementTests
                     AssertStockpileBar(guestNav.Hud.StockpileBar, guestRemaining);
                 }
 
-                AssertThat(guest.GetStockpile(SideId.Cyan).Amounts.Equals(default(GoodAmounts))).IsTrue();
+                AssertThat(guest.GoodsOf(SideId.Cyan).Equals(default(GoodAmounts))).IsTrue();
             }
             finally
             {
@@ -386,6 +385,7 @@ public sealed class LanJoinAndMovementTests
 
     private static void AssertStockpileBar(StockpileBarView bar, GoodAmounts amounts)
     {
+        bar.Refresh();
         foreach (GoodType good in GoodCatalog.All)
         {
             AssertThat(bar.AmountText(good)).IsEqual(amounts.Get(good).ToString());

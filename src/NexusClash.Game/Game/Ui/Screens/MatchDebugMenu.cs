@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
 
@@ -73,10 +74,9 @@ public sealed partial class MatchDebugMenu : Control
             return;
         }
 
-        Stockpile stockpile = _boundMatch.GetStockpile(SideId.Cyan);
         foreach (GoodType good in GoodCatalog.All)
         {
-            stockpile.Add(good, 50);
+            _boundMatch.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, good, 50);
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);

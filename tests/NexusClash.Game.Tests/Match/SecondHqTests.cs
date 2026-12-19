@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -101,8 +102,8 @@ public sealed class SecondHqTests
         try
         {
             MatchController match = arena.MatchController;
-            match.GetStockpile(SideId.Cyan).Add(GoodType.Wood, 1000);
-            match.GetStockpile(SideId.Cyan).Add(GoodType.Ore, 1000);
+            match.AddGoods(SideId.Cyan, GoodType.Wood, 1000);
+            match.AddGoods(SideId.Cyan, GoodType.Ore, 1000);
             arena.FogOfWar.ExploreWholeMap();
             arena.FogOfWar.ToggleFullMapReveal();
             Vector3 spot = OpenGround.Near(match, match.PlayerHq!.GlobalPosition + new Vector3(-14f, 0f, 0f), 14f);

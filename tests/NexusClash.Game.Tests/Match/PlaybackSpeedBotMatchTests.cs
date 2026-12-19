@@ -8,8 +8,10 @@ using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using static GdUnit4.Assertions;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Match;
 
@@ -93,7 +95,7 @@ public sealed class PlaybackSpeedBotMatchTests
         foreach (SideId side in match.SideIds)
         {
             SideState state = match.GetSide(side);
-            GoodAmounts goods = state.Stockpile.Amounts;
+            GoodAmounts goods = match.GoodsOf(state.Side);
             text.Append($"{side}: wood {goods.Wood} ore {goods.Ore} crystal {goods.Crystal} metal {goods.Metal} ammo {goods.Ammo}\n");
 
             List<string> buildings = new();

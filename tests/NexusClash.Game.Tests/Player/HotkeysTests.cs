@@ -10,6 +10,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Controls;
@@ -75,7 +76,7 @@ public sealed class HotkeysTests
             ArenaHudController? hud = nav.Hud;
             SelectionManager selection = input.Selection;
             SideState player = match.GetSide(SideId.Cyan);
-            player.Stockpile.Reset(new GoodAmounts(500, 500, 500, 500, 500));
+            match.SetGoods(player.Side, new GoodAmounts(500, 500, 500, 500, 500));
 
             // Robot Factory Z / X / P hotkeys
             Building factoryBuilding = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);

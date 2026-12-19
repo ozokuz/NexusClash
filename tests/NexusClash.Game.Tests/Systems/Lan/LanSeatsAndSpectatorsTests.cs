@@ -185,7 +185,7 @@ public sealed class LanSeatsAndSpectatorsTests
 
         AssertTeamView(match, orangeView, SideId.Orange);
         AssertTeamView(match, limeView, SideId.Lime);
-        AssertThat(orangeView.GuestStockpile).IsEqual(match.GetStockpile(SideId.Orange).Amounts);
+        AssertThat(orangeView.GuestStockpile).IsEqual(match.GoodsOf(SideId.Orange));
         AssertThat(orangeView.SideStockpiles.Count).IsEqual(0);
         AssertThat(CountRobots(match)).IsEqual(spectatorView.Robots.Count);
         AssertThat(spectatorView.SideStockpiles.Count).IsEqual(4);

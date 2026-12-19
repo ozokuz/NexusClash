@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Orders;
 
@@ -249,7 +250,7 @@ internal sealed partial class BotCombatDirector
     private void DriveHomeCombatRobots(MatchController controller, SideState side, SideEntity? hqThreat, Vector3 hqRallyPoint, float rallyArrivalTolerance)
     {
         bool hasMunitionsFactory = BotQueries.CountOperationalBuildings(side, BuildingType.MunitionsFactory) > 0;
-        bool hasAmmoInStockpile = side.Stockpile.Ammo > 0;
+        bool hasAmmoInStockpile = controller.GoodsOf(side.Side).Ammo > 0;
         _groupMoveBuffer.Clear();
 
         IReadOnlyList<Robot> robots = side.Robots;

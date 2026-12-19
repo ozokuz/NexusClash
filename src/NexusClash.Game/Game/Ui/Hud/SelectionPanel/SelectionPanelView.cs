@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Production;
@@ -412,6 +413,6 @@ public sealed partial class SelectionPanelView : Node
 
     private GoodAmounts? StockpileAmounts()
     {
-        return _side != null && _side.Stockpile != null ? _side.Stockpile.Amounts : null;
+        return _side != null && _match != null ? _match.GoodsOf(_side.Side) : null;
     }
 }

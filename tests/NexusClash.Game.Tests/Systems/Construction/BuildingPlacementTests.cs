@@ -10,6 +10,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -37,8 +38,8 @@ public sealed class BuildingPlacementTests
             await runner.SimulateFrames(1);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Add(GoodType.Wood, 200);
-            playerSide.Stockpile.Add(GoodType.Ore, 200);
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
 
             // 1. A second HQ is a buildable type (the limit of two is covered in SecondHqTests).
             PlacementValidationResult hqRes = BuildingPlacementService.ValidatePlacement(
@@ -99,8 +100,8 @@ public sealed class BuildingPlacementTests
             AssertThat(obstacleRes.Reason).IsEqual(PlacementFailureReason.BlockedByObstacle);
 
             // 7. Insufficient resources when Stockpile cannot afford MetalFactory.
-            GoodAmounts drain = playerSide.Stockpile.Amounts;
-            playerSide.Stockpile.TrySpend(drain);
+            GoodAmounts drain = match.GoodsOf(playerSide.Side);
+            match.TrySpendGoods(playerSide.Side, drain);
             Vector3 validSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.MetalFactory, match.PlayerHq.GlobalPosition + new Vector3(8f, 0f, 0f), includeCost: false);
             PlacementValidationResult costRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.MetalFactory, validSpot, match);
@@ -130,9 +131,9 @@ public sealed class BuildingPlacementTests
             await runner.SimulateFrames(1);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Add(GoodType.Wood, 200);
-            playerSide.Stockpile.Add(GoodType.Ore, 200);
-            GoodAmounts beforeCost = playerSide.Stockpile.Amounts;
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
+            GoodAmounts beforeCost = match.GoodsOf(playerSide.Side);
 
             IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             Building site = VerifierPlacement.PlaceNear(
@@ -141,8 +142,8 @@ public sealed class BuildingPlacementTests
 
             // Cost spent up front, starts under construction.
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.MetalFactory);
-            AssertThat(playerSide.Stockpile.Wood).IsEqual(beforeCost.Wood - cost.Wood);
-            AssertThat(playerSide.Stockpile.Ore).IsEqual(beforeCost.Ore - cost.Ore);
+            AssertThat(match.GoodsOf(playerSide.Side).Wood).IsEqual(beforeCost.Wood - cost.Wood);
+            AssertThat(match.GoodsOf(playerSide.Side).Ore).IsEqual(beforeCost.Ore - cost.Ore);
             AssertThat(site.IsUnderConstruction).IsTrue();
             AssertThat(site.ConstructionProgress).IsEqualApprox(0f, 0.001f);
 
@@ -256,8 +257,8 @@ public sealed class BuildingPlacementTests
             await runner.SimulateFrames(1);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Add(GoodType.Wood, 200);
-            playerSide.Stockpile.Add(GoodType.Ore, 200);
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
 
             string lastCursorMessage = string.Empty;
             string lastRefusalMessage = string.Empty;
@@ -290,25 +291,25 @@ public sealed class BuildingPlacementTests
             AssertThat(placement.IsPlacing).IsTrue();
 
             // Clicking the exact same spot again refuses, preserves Stockpile, keeps preview active, emits refusal.
-            GoodAmounts stockpileBeforeRefusal = playerSide.Stockpile.Amounts;
+            GoodAmounts stockpileBeforeRefusal = match.GoodsOf(playerSide.Side);
             lastRefusalMessage = string.Empty;
             bool refused = placement.TryConfirmPlacementAt(openSpot, new Vector2(400f, 300f), keepPlacing: false);
             AssertThat(refused).IsFalse();
             AssertThat(placement.IsPlacing).IsTrue();
-            AssertThat(playerSide.Stockpile.Amounts.Equals(stockpileBeforeRefusal)).IsTrue();
+            AssertThat(match.GoodsOf(playerSide.Side).Equals(stockpileBeforeRefusal)).IsTrue();
             AssertThat(lastRefusalMessage.Contains("building", StringComparison.OrdinalIgnoreCase)).IsTrue();
 
             // Drain stockpile -> open spot shows WaitingForGoods (amber) and IsWaitingForGoods == true.
             Vector3 secondSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, openSpot + new Vector3(6f, 0f, 0f), includeCost: true);
-            playerSide.Stockpile.TrySpend(playerSide.Stockpile.Amounts);
+            match.TrySpendGoods(playerSide.Side, match.GoodsOf(playerSide.Side));
             placement.UpdatePreviewAt(secondSpot, new Vector2(450f, 300f));
             AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.WaitingForGoods);
             AssertThat(placement.IsWaitingForGoods).IsTrue();
             AssertThat(string.IsNullOrEmpty(placement.MissingGoods)).IsFalse();
 
             // Restore stockpile and normal confirm (keepPlacing = false) -> places building and exits placement mode.
-            playerSide.Stockpile.Add(GoodType.Wood, 100);
-            playerSide.Stockpile.Add(GoodType.Ore, 100);
+            match.AddGoods(playerSide.Side, GoodType.Wood, 100);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 100);
             bool normalPlaced = placement.TryConfirmPlacementAt(secondSpot, new Vector2(450f, 300f), keepPlacing: false);
             AssertThat(normalPlaced).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();

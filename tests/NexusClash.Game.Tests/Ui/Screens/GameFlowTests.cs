@@ -10,6 +10,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Controls;
@@ -115,11 +116,10 @@ public sealed class GameFlowTests
             flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
 
-            Stockpile resultStockpile = match.GetStockpile(SideId.Cyan);
             foreach (GoodType good in GoodCatalog.All)
             {
                 AssertThat(flow.VictoryStockpileRow!.IsShown(good)).IsTrue();
-                AssertThat(flow.VictoryStockpileRow.AmountText(good)).IsEqual(resultStockpile.Get(good).ToString());
+                AssertThat(flow.VictoryStockpileRow.AmountText(good)).IsEqual(match.GoodsOf(SideId.Cyan).Get(good).ToString());
             }
         }
         finally

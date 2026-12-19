@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;

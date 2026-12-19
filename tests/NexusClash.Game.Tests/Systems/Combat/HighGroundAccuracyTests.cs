@@ -96,8 +96,8 @@ public sealed class HighGroundAccuracyTests
             match.FogOfWar.RefreshVisibility();
 
             const int turretShots = 200;
-            match.GetStockpile(SideId.Cyan).Add(GoodType.Ammo, turretShots);
-            int stockpileBefore = match.GetStockpile(SideId.Cyan).Ammo;
+            match.AddGoods(SideId.Cyan, GoodType.Ammo, turretShots);
+            int stockpileBefore = match.GoodsOf(SideId.Cyan).Ammo;
             CombatTracer.ResetDiagnosticsForTesting();
             int turretHits = 0;
             for (int i = 0; i < turretShots; i++)
@@ -113,7 +113,7 @@ public sealed class HighGroundAccuracyTests
 
             int turretMisses = turretShots - turretHits;
             float turretHitRate = turretHits / (float)turretShots;
-            AssertThat(stockpileBefore - match.GetStockpile(SideId.Cyan).Ammo).IsEqual(turretShots);
+            AssertThat(stockpileBefore - match.GoodsOf(SideId.Cyan).Ammo).IsEqual(turretShots);
             AssertThat(turretHitRate).IsGreater(0.50f);
             AssertThat(turretHitRate).IsLess(0.80f);
             AssertThat(CombatTracer.SpawnedCount).IsEqual(turretShots);

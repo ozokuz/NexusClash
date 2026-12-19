@@ -10,6 +10,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -39,7 +40,7 @@ public sealed class AttackMoveTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            match.GetSide(SideId.Orange).Stockpile.Reset(new GoodAmounts(0, 0));
+            match.SetGoods(SideId.Orange, new GoodAmounts(0, 0));
 
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
             attacker.Combat!.SetAmmoForTesting(attacker.MagazineCapacity);
@@ -97,7 +98,7 @@ public sealed class AttackMoveTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            match.GetSide(SideId.Cyan).Stockpile.Reset(new GoodAmounts(0, 0, ammo: 100));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0, ammo: 100));
             Building factory = ArenaBuilder.CreateBuildingNode(
                 "CyanMunitions", basePos + new Vector3(-6f, 0f, 6f), SideId.Cyan, BuildingType.MunitionsFactory,
                 arena.Config, arena.BuildingsRoot, startUnderConstruction: false);

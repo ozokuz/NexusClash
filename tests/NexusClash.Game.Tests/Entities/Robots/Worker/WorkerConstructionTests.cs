@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots.Worker;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -88,9 +89,9 @@ public sealed class WorkerConstructionTests
 
             IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Add(GoodType.Wood, 200);
-            playerSide.Stockpile.Add(GoodType.Ore, 200);
-            GoodAmounts beforeCost = playerSide.Stockpile.Amounts;
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
+            GoodAmounts beforeCost = match.GoodsOf(playerSide.Side);
 
             Vector3 siteHint = match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 3f);
             Building site = VerifierPlacement.PlaceNear(match, SideId.Cyan, BuildingType.MetalFactory, siteHint, "Test MetalFactory");
@@ -98,8 +99,8 @@ public sealed class WorkerConstructionTests
             AssertThat(site.IsUnderConstruction).IsTrue();
 
             GoodAmounts expectedCost = match.Config!.GetBuildingCost(BuildingType.MetalFactory);
-            AssertThat(playerSide.Stockpile.Wood).IsEqual(beforeCost.Wood - expectedCost.Wood);
-            AssertThat(playerSide.Stockpile.Ore).IsEqual(beforeCost.Ore - expectedCost.Ore);
+            AssertThat(match.GoodsOf(playerSide.Side).Wood).IsEqual(beforeCost.Wood - expectedCost.Wood);
+            AssertThat(match.GoodsOf(playerSide.Side).Ore).IsEqual(beforeCost.Ore - expectedCost.Ore);
 
             // Without Workers in reach, construction must NOT advance (Waiting for Worker).
             site.TickConstruction(5f, match);
@@ -188,8 +189,8 @@ public sealed class WorkerConstructionTests
 
             IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Add(GoodType.Wood, 200);
-            playerSide.Stockpile.Add(GoodType.Ore, 200);
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
 
             Building site = VerifierPlacement.PlaceNear(
                 match,
@@ -234,10 +235,10 @@ public sealed class WorkerConstructionTests
             AssertThat(site.CurrentHp).IsEqual(expectedHp);
 
             // Replacement Worker w2 resumes without charging extra goods, then dies partway.
-            GoodAmounts stockpileBeforeResume = playerSide.Stockpile.Amounts;
+            GoodAmounts stockpileBeforeResume = match.GoodsOf(playerSide.Side);
             WarpRobot(w2, edgeSpot, mapRid);
             AssertThat(RobotCommandService.IssueBuildOrder(w2, site).AllAccepted).IsTrue();
-            AssertThat(playerSide.Stockpile.Amounts.Equals(stockpileBeforeResume)).IsTrue();
+            AssertThat(match.GoodsOf(playerSide.Side).Equals(stockpileBeforeResume)).IsTrue();
             w2.Worker!.TickWorker(0.05f, match);
             site.TickConstruction(2.0f, match);
             float progressAfterSecondWork = site.ConstructionElapsed;
@@ -286,8 +287,8 @@ public sealed class WorkerConstructionTests
 
             IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Add(GoodType.Wood, 200);
-            playerSide.Stockpile.Add(GoodType.Ore, 200);
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
 
             Deposit? woodDeposit = FindNearestDeposit(match, RawResourceType.Wood, match.PlayerHq!.GlobalPosition);
             AssertThat(woodDeposit).IsNotNull();

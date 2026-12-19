@@ -5,6 +5,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Combat;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Entities.Buildings.Turret;
@@ -50,8 +51,7 @@ public sealed partial class TurretBehavior : Node
         }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
-        Stockpile? stockpile = controller?.GetStockpile(owner.Side);
-        int ammo = stockpile != null ? stockpile.Ammo : 0;
+        int ammo = controller != null ? controller.Goods.Available(owner.Side, GoodsContexts.At(owner)).Ammo : 0;
 
         if (ammo <= 0)
         {
@@ -100,8 +100,8 @@ public sealed partial class TurretBehavior : Node
         Robot? target = FindNearestEnemyRobotInRange(owner, controller, owner.Side, range);
         _currentTarget = target;
 
-        Stockpile? stockpile = controller.GetStockpile(owner.Side);
-        _outOfAmmo = stockpile == null || stockpile.Ammo <= 0;
+        GoodsContext at = GoodsContexts.At(owner);
+        _outOfAmmo = controller.Goods.Available(owner.Side, at).Ammo <= 0;
 
         if (target == null)
         {
@@ -111,19 +111,19 @@ public sealed partial class TurretBehavior : Node
         Vector3 targetPos = target.IsInsideTree() ? target.GlobalPosition : target.Position;
         AimVisualsAt(owner, targetPos);
 
-        if (_outOfAmmo || _shotCooldown > 0f || stockpile == null)
+        if (_outOfAmmo || _shotCooldown > 0f)
         {
             return;
         }
 
-        if (!stockpile.TrySpend(new GoodAmounts(0, 0, 0, 0, 1)))
+        if (!controller.Goods.TryCharge(owner.Side, at, new GoodAmounts(0, 0, 0, 0, 1)))
         {
             _outOfAmmo = true;
             return;
         }
 
         _shotCooldown = interval;
-        _outOfAmmo = stockpile.Ammo <= 0;
+        _outOfAmmo = controller.Goods.Available(owner.Side, at).Ammo <= 0;
 
         Vector3 ownerPos = owner.IsInsideTree() ? owner.GlobalPosition : owner.Position;
         Vector3 muzzlePos = ownerPos + Vector3.Up * 1.6f;

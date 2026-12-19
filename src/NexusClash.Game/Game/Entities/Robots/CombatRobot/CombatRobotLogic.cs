@@ -6,6 +6,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Systems.Combat;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 
@@ -478,8 +479,7 @@ public sealed partial class CombatRobotLogic : Node
             return;
         }
 
-        Stockpile? stockpile = controller.GetStockpile(owner.Side);
-        if (stockpile != null && stockpile.Ammo > 0)
+        if (controller.Goods.Available(owner.Side, GoodsContexts.At(owner)).Ammo > 0)
         {
             TryReloadAtFactory(owner, activeMover, controller);
         }

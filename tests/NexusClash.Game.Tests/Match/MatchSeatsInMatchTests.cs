@@ -7,6 +7,7 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Systems.Bot;
 using static GdUnit4.Assertions;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Match;
 
@@ -73,9 +74,9 @@ public sealed class MatchSeatsInMatchTests
             AssertThat(bot.ControlledSide).IsEqual(side);
 
             // Each Bot opens by building on its own Side.
-            int woodBefore = match.GetSide(side).Stockpile.Wood;
+            int woodBefore = match.GoodsOf(side).Wood;
             bot.TickBot(0.25f, match);
-            AssertThat(match.GetSide(side).Stockpile.Wood).IsLess(woodBefore);
+            AssertThat(match.GoodsOf(side).Wood).IsLess(woodBefore);
         }
 
         AssertThat(match.BotFor(SideId.Cyan)).IsNotSame(match.BotFor(SideId.Orange));
@@ -87,13 +88,13 @@ public sealed class MatchSeatsInMatchTests
         MatchController match = LoadMatch(MatchSeats.BotVsBot);
         match.InitializeMatch();
         match.SimulationSpeed = 0f;
-        int cyanWood = match.GetSide(SideId.Cyan).Stockpile.Wood;
-        int orangeWood = match.GetSide(SideId.Orange).Stockpile.Wood;
+        int cyanWood = match.GoodsOf(SideId.Cyan).Wood;
+        int orangeWood = match.GoodsOf(SideId.Orange).Wood;
 
         match.RunTicks(TickRate.TicksPerSecond * 2);
 
-        AssertThat(match.GetSide(SideId.Cyan).Stockpile.Wood).IsLess(cyanWood);
-        AssertThat(match.GetSide(SideId.Orange).Stockpile.Wood).IsLess(orangeWood);
+        AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsLess(cyanWood);
+        AssertThat(match.GoodsOf(SideId.Orange).Wood).IsLess(orangeWood);
     }
 
     [TestCase]

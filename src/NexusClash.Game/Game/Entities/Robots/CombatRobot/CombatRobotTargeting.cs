@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Combat;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
@@ -333,15 +334,15 @@ internal static class CombatRobotTargeting
 
     public static int SpendReloadAmmo(Robot owner, MatchController? controller, int magazineCapacity, int currentAmmo)
     {
-        Stockpile? stockpile = controller?.GetStockpile(owner.Side);
         int needed = Mathf.Max(0, magazineCapacity - currentAmmo);
-        if (stockpile == null || needed <= 0 || stockpile.Ammo <= 0)
+        if (controller == null || needed <= 0)
         {
             return 0;
         }
 
-        int take = Mathf.Min(needed, stockpile.Ammo);
-        return take > 0 && stockpile.TrySpend(new GoodAmounts(0, 0, 0, 0, take)) ? take : 0;
+        GoodsContext at = GoodsContexts.At(owner);
+        int take = Mathf.Min(needed, controller.Goods.Available(owner.Side, at).Ammo);
+        return take > 0 && controller.Goods.TryCharge(owner.Side, at, new GoodAmounts(0, 0, 0, 0, take)) ? take : 0;
     }
 
     public static void ApplyShotEffects(Robot owner, SideEntity target, int damagePerShot, MatchController? match = null)
