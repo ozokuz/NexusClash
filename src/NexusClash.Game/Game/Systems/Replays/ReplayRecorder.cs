@@ -70,7 +70,10 @@ public sealed partial class ReplayRecorder : Node
             length,
             _match.HasMatchEnded && _match.Result != MatchResult.Interrupted,
             _match.WinningSide,
-            _match.EndReason);
+            _match.EndReason)
+        {
+            SidesKnowingEnemyHqs = [.. _match.Simulation?.Settings.SidesKnowingEnemyHqs ?? []],
+        };
         return new Replay(header, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries]);
     }
 

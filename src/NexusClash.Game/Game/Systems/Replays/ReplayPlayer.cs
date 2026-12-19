@@ -180,6 +180,8 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
 
     public override void _ExitTree() => Unload();
 
+    IReadOnlyList<SideId> IMatchOrderFeed.SidesKnowingEnemyHqs => _replay?.Header.SidesKnowingEnemyHqs ?? [];
+
     void IMatchOrderFeed.FeedOrders(MatchController target, MatchOrderPhase phase)
     {
         if (_replay == null)

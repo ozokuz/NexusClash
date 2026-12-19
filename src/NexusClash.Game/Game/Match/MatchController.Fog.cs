@@ -18,9 +18,15 @@ public sealed partial class MatchController : IInterimSightSources
     /// <summary>
     /// The Bots' Sides outside LAN: every Side not on the local player's Team, or every Side while
     /// spectating from the start. Over LAN no Side does, so a Guest never knows the Host's HQ.
+    /// Playing a Replay, the recorded match's Sides, whoever watches it.
     /// </summary>
     private IReadOnlyList<SideId> SidesKnowingEnemyHqs()
     {
+        if (_orderFeed != null)
+        {
+            return _orderFeed.SidesKnowingEnemyHqs;
+        }
+
         LanSession? lan = ActiveLanSession;
         if (lan != null && lan.IsLanMatch)
         {
