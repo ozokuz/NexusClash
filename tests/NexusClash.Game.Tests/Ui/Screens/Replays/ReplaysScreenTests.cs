@@ -13,6 +13,7 @@ using NexusClash.Ui.Screens.Replays;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Ui.Screens.Replays;
 
@@ -98,7 +99,7 @@ public sealed class ReplaysScreenTests
     public void AReplayFromAnotherGameVersionIsGreyedOutAndCannotBeWatched()
     {
         Replay old = Sample(new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc), MatchFormat.OneVsOne, MatchSeats.BotVsBot, 3, 900, null);
-        Library.Save(old.WithHeader(old.Header with { Version = new LanBuildVersion("1.9.0", 1) }));
+        Library.Save(old.WithHeader(old.Header with { GameVersion = "1.9.0", SimulationVersion = 1 }));
 
         TitleScreenController title = OpenReplays();
 
@@ -125,7 +126,7 @@ public sealed class ReplaysScreenTests
 
         title.Replays.Rows[1].DeleteButton.InvokeClick();
         AssertThat(Library.List().Count).IsEqual(1);
-        AssertThat(Library.List()[0].Header.Settings.MapSeed).IsEqual(6);
+        AssertThat(Library.List()[0].Header.MatchSettings().MapSeed).IsEqual(6);
         AssertThat(title.Replays.Rows.Count).IsEqual(1);
 
         title.Replays.Rows[0].DeleteButton.InvokeClick();
@@ -145,13 +146,13 @@ public sealed class ReplaysScreenTests
 
         AssertThat(loads).ContainsExactly(SceneRoutes.MatchSceneName);
         AssertThat(SceneRoutes.CurrentReplay).IsNotNull();
-        AssertThat(SceneRoutes.CurrentReplay!.Header.Settings.MapSeed).IsEqual(5);
+        AssertThat(SceneRoutes.CurrentReplay!.Header.MatchSettings().MapSeed).IsEqual(5);
     }
 
     private static Replay Sample(DateTime recordedAt, MatchFormat format, MatchSeats seats, int seed, long ticks, SideId? winner)
     {
         MatchSettings settings = MatchSettings.Default with { Format = format, Seats = seats, MapSeed = seed };
-        ReplayHeader header = new(LanBuildVersion.Current, recordedAt, settings, ticks, true, winner,
+        ReplayHeader header = GameReplays.NewHeader(settings, [], recordedAt, ticks, true, winner,
             winner == null ? MatchEndReason.None : MatchEndReason.HqDestroyed);
         return new Replay(header, [], 30, []);
     }

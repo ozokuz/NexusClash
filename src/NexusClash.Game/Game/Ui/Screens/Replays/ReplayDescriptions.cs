@@ -7,6 +7,7 @@ using NexusClash.Simulation;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Screens.Result;
 using NexusClash.Ui.Screens.Title;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Ui.Screens.Replays;
 
@@ -20,12 +21,12 @@ public static class ReplayDescriptions
 
     /// <summary>When the match was recorded, in local time: "2026-12-03 14:05".</summary>
     public static string Date(ReplayHeader header) =>
-        header.RecordedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        header.RecordedAtUtc().ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     /// <summary>"2v2  ·  Host + Guest vs Bot + Bot  ·  Seed 77  ·  12:34".</summary>
     public static string Detail(ReplayHeader header)
     {
-        MatchSettings settings = header.Settings;
+        MatchSettings settings = header.MatchSettings();
         return string.Join(Separator,
             MatchSettingsDescriptions.Format(settings.Format).Title ?? string.Empty,
             Seats(settings.Format, settings.Seats),
@@ -62,11 +63,11 @@ public static class ReplayDescriptions
         }
 
         return header.Winner is SideId winner
-            ? MatchStandings.WinnerLine(MatchFormats.AlliesOf(header.Settings.Format, winner))
+            ? MatchStandings.WinnerLine(MatchFormats.AlliesOf(header.MatchSettings().Format, winner))
             : MatchStandings.WinnerLine([]);
     }
 
     /// <summary>Why this build can't play the Replay, or empty when it can.</summary>
     public static string VersionNote(ReplayHeader header) =>
-        header.IsPlayable ? string.Empty : $"Recorded on {header.Version}; only that version can play it.";
+        header.IsPlayable ? string.Empty : $"Recorded on {GameReplays.VersionOf(header)}; only that version can play it.";
 }

@@ -53,7 +53,6 @@ public sealed partial class Building : SideEntity
     private bool _viewShownOnce;
     private int _viewActiveBuilderCount;
     private SimulationMatch? _simulation;
-    private EntityId _id;
 
     public event Action<Building>? ConstructionCompleted;
     public event Action<Building>? Destroyed;
@@ -62,9 +61,6 @@ public sealed partial class Building : SideEntity
 
     /// <summary>True once the view draws a building of the simulation's match.</summary>
     public bool IsBound => _simulation != null;
-
-    /// <summary>The building's entity id in the match; none while unbound.</summary>
-    public EntityId Id => _id;
 
     /// <summary>Whether this node shows a LAN Guest's view of a Host building rather than a building of a local match.</summary>
     public bool IsRemoteView => _isRemoteView;
@@ -259,7 +255,7 @@ public sealed partial class Building : SideEntity
             return;
         }
 
-        if (_simulation != null && _simulation.FinishConstruction(_id) && BoundState is BuildingState state)
+        if (_simulation != null && _simulation.FinishConstruction(Id) && BoundState is BuildingState state)
         {
             SyncView(state);
             MatchController.FindFor(this)?.RefreshViewBetweenTicks();
@@ -297,7 +293,7 @@ public sealed partial class Building : SideEntity
             return _viewActiveBuilderCount;
         }
 
-        return _simulation != null ? _simulation.CountActiveBuilders(_id) : 0;
+        return _simulation != null ? _simulation.CountActiveBuilders(Id) : 0;
     }
 
     /// <summary>
@@ -386,15 +382,6 @@ public sealed partial class Building : SideEntity
         }
 
         _viewShownOnce = true;
-    }
-
-    /// <summary>
-    /// Adds this building's net id to the state hash; the simulation's match hashes the building,
-    /// its Turret and its factory production.
-    /// </summary>
-    public void AppendStateHash(StateHasher hasher)
-    {
-        hasher.Add(NetId);
     }
 
     public void DestroyBuilding()

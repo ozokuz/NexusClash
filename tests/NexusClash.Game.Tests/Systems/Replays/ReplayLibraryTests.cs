@@ -11,6 +11,7 @@ using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Systems.Replays;
 
@@ -42,8 +43,10 @@ public sealed class ReplayLibraryTests
 
         Replay loaded = ReplayLibrary.Load(Library.Save(replay));
 
-        AssertThat(loaded.Header).IsEqual(replay.Header);
-        AssertThat(loaded.Header.SidesKnowingEnemyHqs).ContainsExactly(SideId.Lime, SideId.Magenta);
+        byte[] none = [];
+        AssertThat(loaded.Header with { Settings = none }).IsEqual(replay.Header with { Settings = none });
+        AssertThat(loaded.Header.MatchSettings()).IsEqual(replay.Header.MatchSettings());
+        AssertThat(loaded.Header.SidesKnowingEnemyHqs()).ContainsExactly(SideId.Lime, SideId.Magenta);
         AssertThat(loaded.HashIntervalTicks).IsEqual(30);
         AssertThat(loaded.Hashes).ContainsExactly(new StateHashEntry(30, 0xDEADBEEFCAFEUL), new StateHashEntry(60, 7UL));
         AssertThat(loaded.Orders.Count).IsEqual(2);
@@ -72,13 +75,13 @@ public sealed class ReplayLibraryTests
 
         AssertThat(entries.Count).IsEqual(2);
         ReplayHeader newest = entries[0].Header;
-        AssertThat(newest.RecordedAtUtc.Day).IsEqual(3);
-        AssertThat(newest.Settings.Format).IsEqual(MatchFormat.TwoVsTwo);
-        AssertThat(newest.Settings.Seats).IsEqual(MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Guest, SeatOccupant.Bot, SeatOccupant.Bot));
-        AssertThat(newest.Settings.MapSeed).IsEqual(77);
-        AssertThat(newest.LengthSeconds).IsEqual(60f);
+        AssertThat(newest.RecordedAtUtc().Day).IsEqual(3);
+        AssertThat(newest.MatchSettings().Format).IsEqual(MatchFormat.TwoVsTwo);
+        AssertThat(newest.MatchSettings().Seats).IsEqual(MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Guest, SeatOccupant.Bot, SeatOccupant.Bot));
+        AssertThat(newest.MatchSettings().MapSeed).IsEqual(77);
+        AssertThat(newest.LengthTicks).IsEqual(1800);
         AssertThat(newest.Winner).IsEqual(SideId.Lime);
-        AssertThat(entries[1].Header.RecordedAtUtc.Day).IsEqual(1);
+        AssertThat(entries[1].Header.RecordedAtUtc().Day).IsEqual(1);
         File.Delete(Path.Combine(ProjectSettings.GlobalizePath(Folder), "broken" + ReplayLibrary.FileExtension));
     }
 
@@ -109,8 +112,8 @@ public sealed class ReplayLibraryTests
         IReadOnlyList<ReplayEntry> entries = Library.List();
 
         AssertThat(entries.Count).IsEqual(30);
-        AssertThat(entries[0].Header.RecordedAtUtc).IsEqual(start.AddMinutes(32));
-        AssertThat(entries[29].Header.RecordedAtUtc).IsEqual(start.AddMinutes(3));
+        AssertThat(entries[0].Header.RecordedAtUtc()).IsEqual(start.AddMinutes(32));
+        AssertThat(entries[29].Header.RecordedAtUtc()).IsEqual(start.AddMinutes(3));
     }
 
     [TestCase]
@@ -127,11 +130,11 @@ public sealed class ReplayLibraryTests
         IReadOnlyList<ReplayEntry> entries = Library.List();
 
         AssertThat(entries.Count).IsEqual(32);
-        AssertThat(entries[0].Header.RecordedAtUtc).IsEqual(start.AddMinutes(39));
-        AssertThat(entries[29].Header.RecordedAtUtc).IsEqual(start.AddMinutes(10));
+        AssertThat(entries[0].Header.RecordedAtUtc()).IsEqual(start.AddMinutes(39));
+        AssertThat(entries[29].Header.RecordedAtUtc()).IsEqual(start.AddMinutes(10));
         AssertThat(entries[30].Header.Kept).IsTrue();
         AssertThat(entries[31].Header.Kept).IsTrue();
-        AssertThat(entries[31].Header.RecordedAtUtc).IsEqual(start);
+        AssertThat(entries[31].Header.RecordedAtUtc()).IsEqual(start);
     }
 
     [TestCase]
@@ -151,10 +154,8 @@ public sealed class ReplayLibraryTests
             Seats = MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Guest, SeatOccupant.Bot, SeatOccupant.Bot),
             MapSeed = 77,
         };
-        ReplayHeader header = new(LanBuildVersion.Current, recordedAt, settings, 1800, true, SideId.Lime, MatchEndReason.HqDestroyed)
-        {
-            SidesKnowingEnemyHqs = [SideId.Lime, SideId.Magenta],
-        };
+        ReplayHeader header = GameReplays.NewHeader(
+            settings, [SideId.Lime, SideId.Magenta], recordedAt, 1800, true, SideId.Lime, MatchEndReason.HqDestroyed);
         List<AppliedOrder> orders =
         [
             new(12, MatchOrderPhase.Bots, new MatchOrder(MatchOrderKind.Move, SideId.Lime, [5, 9], 0, new System.Numerics.Vector3(1.25f, 0.5f, -3f), -1f, 1.5f)),

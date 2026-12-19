@@ -63,7 +63,7 @@ public sealed class SelectionManager
     public static EntityId IdOf(SideEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
-        return new EntityId(entity.NetId);
+        return entity.Id;
     }
 
     /// <summary>Drops Robots and buildings whose nodes were freed or died (a LAN Guest has no view to prune by).</summary>

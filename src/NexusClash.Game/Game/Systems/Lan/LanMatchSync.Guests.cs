@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -83,12 +84,12 @@ public sealed partial class LanMatchSync
         }
 
         DefeatsSentToGuests++;
-        using LanPacketWriter writer = new(16);
+        using PacketWriter writer = new(16);
         LanMessages.WriteSidesDefeated(writer, sides, reason);
         _session.SendMessageToGuest(LanMessages.SidesDefeated, writer);
     }
 
-    private void HandleSidesDefeatedReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleSidesDefeatedReceived(ulong senderClientId, PacketReader reader)
     {
         if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {

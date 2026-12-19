@@ -9,8 +9,7 @@ namespace NexusClash.Simulation.Runner;
 /// Runs a <see cref="Match"/> one whole tick at a time with its order sources (ADR 0009): orders from
 /// outside and every source's between-ticks orders, the Side phase, every source's Bot-step orders
 /// (sources in the order given, which is Seat order for Bots), the movement phase, then the Fog of war.
-/// A source's orders apply at once and it gets each outcome back. The game, which still interleaves
-/// its views with the phases, calls <see cref="RunSources"/> in the same slots itself.
+/// A source's orders apply at once and it gets each outcome back.
 /// </summary>
 public sealed class MatchRunner
 {
@@ -33,6 +32,9 @@ public sealed class MatchRunner
 
     public Match Match { get; }
 
+    /// <summary>The phase whose orders are being asked for now: what a sink stamps the orders it is handed with.</summary>
+    public MatchOrderPhase Phase => _phase;
+
     /// <summary>The order sources, in the order they are asked.</summary>
     public IReadOnlyList<IOrderSource> Sources => _sources;
 
@@ -42,6 +44,7 @@ public sealed class MatchRunner
     /// </summary>
     public TickResult Step(IReadOnlyList<SubmittedOrder>? external = null)
     {
+        _phase = MatchOrderPhase.BetweenTicks;
         if (external != null)
         {
             foreach (SubmittedOrder order in external)

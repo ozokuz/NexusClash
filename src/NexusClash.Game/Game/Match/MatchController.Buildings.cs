@@ -32,7 +32,7 @@ public sealed partial class MatchController
 
         EntityId startingHq = _simulation.StartingHqOf(building.Side);
         if (building.Type == BuildingType.HQ && !startingHq.IsNone
-            && (!_netIds.TryGetBuilding(startingHq.Value, out Building? drawn) || drawn == null || !GodotObject.IsInstanceValid(drawn) || drawn == building)
+            && (!_views.TryGetBuilding(startingHq, out Building? drawn) || drawn == building)
             && _hqs.GetValueOrDefault(building.Side) == building)
         {
             building.Bind(_simulation, startingHq);
@@ -59,7 +59,7 @@ public sealed partial class MatchController
     /// <summary>A building left the match outside a tick (a test, an order): its footprint leaves the navmesh now, not at the end of the building step.</summary>
     internal void ApplyBuildingRemovalsOutsideTick()
     {
-        if (!_runningTick)
+        if (!_inTick)
         {
             _simulation?.ApplyBuildingRemovals();
         }

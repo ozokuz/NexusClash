@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using Godot;
 using NexusClash.Systems.Replays;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Systems.Lan;
 
@@ -22,13 +24,13 @@ public sealed partial class LanSession
     {
         ArgumentNullException.ThrowIfNull(replay);
         byte[] bytes = ReplayCodec.Encode(replay);
-        using LanPacketWriter writer = new(bytes.Length + 4);
+        using PacketWriter writer = new(bytes.Length + 4);
         writer.Write(bytes.Length);
         writer.WriteRaw(bytes);
         SendMessageToGuest(LanMessages.ReplayFile, writer);
     }
 
-    private void HandleReplayFileMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleReplayFileMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
         {

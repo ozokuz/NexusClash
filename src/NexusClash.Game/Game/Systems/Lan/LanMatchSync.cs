@@ -219,9 +219,9 @@ public sealed partial class LanMatchSync : Node
         for (int i = 0; i < robots.Count; i++)
         {
             Robot r = robots[i];
-            if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.NetId > 0)
+            if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && !r.Id.IsNone)
             {
-                destination.Add(r.NetId);
+                destination.Add(r.Id.Value);
             }
         }
 
@@ -240,7 +240,7 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
         LanMessages.WriteMoveOrder(writer, _sendRobotIdBuffer, targetPoint);
         _session.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
     }
@@ -252,7 +252,7 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        using LanPacketWriter writer = new(64);
+        using PacketWriter writer = new(64);
         LanMessages.WritePlaceBuilding(writer, buildingType, worldPosition, keepPlacing);
         _session.SendMessageToHost(LanMessages.CmdPlaceBuilding, writer);
     }
@@ -264,13 +264,13 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        if (station == null || station.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (station == null || station.Id.IsNone || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteAssignWorker(writer, _sendRobotIdBuffer, station.NetId);
+        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteAssignWorker(writer, _sendRobotIdBuffer, station.Id.Value);
         _session.SendMessageToHost(LanMessages.CmdAssignWorker, writer);
     }
 
@@ -281,13 +281,13 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        if (site == null || site.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (site == null || site.Id.IsNone || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteBuildOrder(writer, _sendRobotIdBuffer, site.NetId);
+        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteBuildOrder(writer, _sendRobotIdBuffer, site.Id.Value);
         _session.SendMessageToHost(LanMessages.CmdBuildOrder, writer);
     }
 
@@ -298,13 +298,13 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        if (station == null || station.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (station == null || station.Id.IsNone || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteDeliverCargo(writer, _sendRobotIdBuffer, station.NetId);
+        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteDeliverCargo(writer, _sendRobotIdBuffer, station.Id.Value);
         _session.SendMessageToHost(LanMessages.CmdDeliverCargo, writer);
     }
 
@@ -315,13 +315,13 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        if (factoryBuilding == null || factoryBuilding.NetId <= 0)
+        if (factoryBuilding == null || factoryBuilding.Id.IsNone)
         {
             return;
         }
 
-        using LanPacketWriter writer = new(16);
-        LanMessages.WriteToggleFactoryPause(writer, factoryBuilding.NetId);
+        using PacketWriter writer = new(16);
+        LanMessages.WriteToggleFactoryPause(writer, factoryBuilding.Id.Value);
         _session.SendMessageToHost(LanMessages.CmdToggleFactoryPause, writer);
     }
 
@@ -332,13 +332,13 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        if (factoryBuilding == null || factoryBuilding.NetId <= 0)
+        if (factoryBuilding == null || factoryBuilding.Id.IsNone)
         {
             return;
         }
 
-        using LanPacketWriter writer = new(16);
-        LanMessages.WriteRobotFactoryEnqueue(writer, factoryBuilding.NetId, robotType);
+        using PacketWriter writer = new(16);
+        LanMessages.WriteRobotFactoryEnqueue(writer, factoryBuilding.Id.Value, robotType);
         _session.SendMessageToHost(LanMessages.CmdRobotFactoryEnqueue, writer);
     }
 
@@ -349,13 +349,13 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        if (factoryBuilding == null || factoryBuilding.NetId <= 0 || waitingIndex < 0)
+        if (factoryBuilding == null || factoryBuilding.Id.IsNone || waitingIndex < 0)
         {
             return;
         }
 
-        using LanPacketWriter writer = new(16);
-        LanMessages.WriteRobotFactoryCancelWaiting(writer, factoryBuilding.NetId, waitingIndex);
+        using PacketWriter writer = new(16);
+        LanMessages.WriteRobotFactoryCancelWaiting(writer, factoryBuilding.Id.Value, waitingIndex);
         _session.SendMessageToHost(LanMessages.CmdRobotFactoryCancelWaiting, writer);
     }
 
@@ -366,13 +366,13 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        if (target == null || !target.IsAlive || target.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (target == null || !target.IsAlive || target.Id.IsNone || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteAttackOrder(writer, _sendRobotIdBuffer, target.NetId);
+        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteAttackOrder(writer, _sendRobotIdBuffer, target.Id.Value);
         _session.SendMessageToHost(LanMessages.CmdAttackOrder, writer);
     }
 
@@ -388,8 +388,8 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        int factoryNetId = munitionsFactory != null && munitionsFactory.NetId > 0 ? munitionsFactory.NetId : 0;
-        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        int factoryNetId = munitionsFactory != null && !munitionsFactory.Id.IsNone ? munitionsFactory.Id.Value : 0;
+        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
         LanMessages.WriteRearmOrder(writer, _sendRobotIdBuffer, factoryNetId);
         _session.SendMessageToHost(LanMessages.CmdRearmOrder, writer);
     }
@@ -434,7 +434,7 @@ public sealed partial class LanMatchSync : Node
         }
     }
 
-    private void HandleStateSnapshotReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleStateSnapshotReceived(ulong senderClientId, PacketReader reader)
     {
         int before = _snapshots.SnapshotsReceived;
         _snapshots.HandleStateSnapshotReceived(_match, _session, reader);
@@ -463,7 +463,7 @@ public sealed partial class LanMatchSync : Node
         }
     }
 
-    private void HandleMoveOrderReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleMoveOrderReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -477,7 +477,7 @@ public sealed partial class LanMatchSync : Node
     public MoveOrderResult ExecuteValidatedMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteMoveOrder(_match!, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
 
-    private void HandlePlaceBuildingReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandlePlaceBuildingReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -500,12 +500,12 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        using LanPacketWriter writer = new(256);
+        using PacketWriter writer = new(256);
         LanMessages.WritePlacementOutcome(writer, accepted, reason, message, placementPosition, keepPlacing);
         _session.SendMessageToGuest(_commandPeer, LanMessages.PlacementOutcome, writer);
     }
 
-    private void HandlePlacementOutcomeReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandlePlacementOutcomeReceived(ulong senderClientId, PacketReader reader)
     {
         if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {
@@ -538,7 +538,7 @@ public sealed partial class LanMatchSync : Node
         }
     }
 
-    private void HandleAssignWorkerReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleAssignWorkerReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -552,7 +552,7 @@ public sealed partial class LanMatchSync : Node
     public AssignWorkerOrderResult ExecuteValidatedAssignWorkerForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteAssignWorker(_match!, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest);
 
-    private void HandleBuildOrderReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleBuildOrderReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -566,7 +566,7 @@ public sealed partial class LanMatchSync : Node
     public BuildOrderResult ExecuteValidatedBuildOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int siteNetId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteBuildOrder(_match!, senderSide, robotNetIds, siteNetId, sendFeedbackToGuest);
 
-    private void HandleDeliverCargoReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleDeliverCargoReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -580,7 +580,7 @@ public sealed partial class LanMatchSync : Node
     public DeliverCargoOrderResult ExecuteValidatedDeliverCargoForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteDeliverCargo(_match!, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest);
 
-    private void HandleToggleFactoryPauseReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleToggleFactoryPauseReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -594,7 +594,7 @@ public sealed partial class LanMatchSync : Node
     public bool ExecuteValidatedToggleFactoryPauseForSide(SideId senderSide, int buildingNetId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteToggleFactoryPause(_match!, senderSide, buildingNetId, sendFeedbackToGuest);
 
-    private void HandleRobotFactoryEnqueueReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleRobotFactoryEnqueueReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -608,7 +608,7 @@ public sealed partial class LanMatchSync : Node
     public bool ExecuteValidatedRobotFactoryEnqueueForSide(SideId senderSide, int buildingNetId, RobotType robotType, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteRobotFactoryEnqueue(_match!, senderSide, buildingNetId, robotType, sendFeedbackToGuest);
 
-    private void HandleRobotFactoryCancelWaitingReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleRobotFactoryCancelWaitingReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -622,7 +622,7 @@ public sealed partial class LanMatchSync : Node
     public bool ExecuteValidatedRobotFactoryCancelWaitingForSide(SideId senderSide, int buildingNetId, int waitingIndex, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteRobotFactoryCancelWaiting(_match!, senderSide, buildingNetId, waitingIndex, sendFeedbackToGuest);
 
-    private void HandleAttackOrderReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleAttackOrderReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -636,7 +636,7 @@ public sealed partial class LanMatchSync : Node
     public AttackOrderResult ExecuteValidatedAttackOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int targetNetId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteAttackOrder(_match!, senderSide, robotNetIds, targetNetId, sendFeedbackToGuest);
 
-    private void HandleRearmOrderReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleRearmOrderReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -669,13 +669,13 @@ public sealed partial class LanMatchSync : Node
                 continue;
             }
 
-            using LanPacketWriter writer = new(16);
+            using PacketWriter writer = new(16);
             LanMessages.WriteHqDamagedAlert(writer, damage);
             _session.SendMessageToGuest(guest, LanMessages.HqDamagedAlert, writer);
         }
     }
 
-    private void HandleHqDamagedAlertReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleHqDamagedAlertReceived(ulong senderClientId, PacketReader reader)
     {
         if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {
@@ -714,7 +714,7 @@ public sealed partial class LanMatchSync : Node
                 continue;
             }
 
-            using LanPacketWriter writer = new(256);
+            using PacketWriter writer = new(256);
             LanMessages.WriteCommandFeedback(writer, LanFeedbackChannel.Notice, note);
             _session.SendMessageToGuest(guest, LanMessages.CommandFeedback, writer);
         }
@@ -727,12 +727,12 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        using LanPacketWriter writer = new(256);
+        using PacketWriter writer = new(256);
         LanMessages.WriteCommandFeedback(writer, channel, message);
         _session.SendMessageToGuest(_commandPeer, LanMessages.CommandFeedback, writer);
     }
 
-    private void HandleCommandFeedbackReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleCommandFeedbackReceived(ulong senderClientId, PacketReader reader)
     {
         if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {

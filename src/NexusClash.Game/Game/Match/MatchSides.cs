@@ -99,16 +99,27 @@ public sealed class SideState
         }
     }
 
-    /// <summary>
-    /// Puts this Side's views back to a keyframe (ADR 0009): its Robots and buildings in the order
-    /// they tick. Its Goods and reserved Robot cap slots come back with the simulation's keyframe.
-    /// </summary>
-    internal void RestoreKeyframe(IEnumerable<Robot> keptRobots, IEnumerable<Building> keptBuildings)
+    /// <summary>Stops listing <paramref name="entity"/>'s node, without the Robot cap event: a restore takes it away.</summary>
+    internal void Unlist(Entities.SideEntity entity)
     {
-        _robots.Clear();
-        _robots.AddRange(keptRobots);
-        _buildings.Clear();
-        _buildings.AddRange(keptBuildings);
+        if (entity is Robot robot)
+        {
+            _robots.Remove(robot);
+        }
+        else if (entity is Building building)
+        {
+            UnregisterBuilding(building);
+        }
+    }
+
+    /// <summary>
+    /// Lists the Robots and buildings by entity id, the order the match ticks them, after a restore
+    /// added nodes; raises <see cref="RobotCapChanged"/> as the cap may have moved.
+    /// </summary>
+    internal void SortById()
+    {
+        _robots.Sort(static (a, b) => a.Id.CompareTo(b.Id));
+        _buildings.Sort(static (a, b) => a.Id.CompareTo(b.Id));
         HQ = _buildings.Find(static b => b.Type == BuildingType.HQ);
         NotifyRobotCapChanged();
     }

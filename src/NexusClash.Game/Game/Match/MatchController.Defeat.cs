@@ -171,7 +171,7 @@ public sealed partial class MatchController
             CancelHqDeconstructsWithoutAnotherHq(lostHq.Side);
         }
 
-        if (HasMatchEnded || _runningTick || _simulation == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
+        if (HasMatchEnded || _inTick || _simulation == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
         {
             return;
         }

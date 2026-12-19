@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using Godot;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Systems.Replays;
 
@@ -46,7 +47,7 @@ public sealed class ReplayLibrary
     {
         ArgumentNullException.ThrowIfNull(replay);
         System.IO.Directory.CreateDirectory(GlobalDirectory);
-        string stem = "replay-" + replay.Header.RecordedAtUtc.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        string stem = "replay-" + replay.Header.RecordedAtUtc().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         string path = System.IO.Path.Combine(GlobalDirectory, stem + FileExtension);
         for (int i = 2; File.Exists(path); i++)
         {
@@ -97,7 +98,7 @@ public sealed class ReplayLibrary
             }
         }
 
-        entries.Sort((a, b) => b.Header.RecordedAtUtc.CompareTo(a.Header.RecordedAtUtc));
+        entries.Sort((a, b) => b.Header.RecordedAtUtc().CompareTo(a.Header.RecordedAtUtc()));
         return entries;
     }
 

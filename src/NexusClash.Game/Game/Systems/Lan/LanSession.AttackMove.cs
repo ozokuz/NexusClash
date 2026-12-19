@@ -1,13 +1,14 @@
 using System;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
 /// <summary>Routes a Guest's Attack-move Order to the Host.</summary>
 public sealed partial class LanSession
 {
-    public event Action<ulong, LanPacketReader>? AttackMoveOrderReceived;
+    public event Action<ulong, PacketReader>? AttackMoveOrderReceived;
 
-    private void HandleAttackMoveOrderMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleAttackMoveOrderMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {

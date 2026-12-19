@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -117,7 +118,7 @@ public sealed partial class LanSession
             return;
         }
 
-        using LanPacketWriter writer = new(4);
+        using PacketWriter writer = new(4);
         LanMessages.WriteMatchClosed(writer, reason);
         SendMessageToGuest(LanMessages.MatchClosed, writer);
         ShutdownAfterFlush(onComplete);
@@ -152,12 +153,12 @@ public sealed partial class LanSession
             return;
         }
 
-        using LanPacketWriter writer = new(16);
+        using PacketWriter writer = new(16);
         LanMessages.WriteMatchSettings(writer, _hostMatchSettings);
         SendMessageToGuest(LanMessages.MatchSettingsUpdate, writer);
     }
 
-    private void HandleMatchSettingsMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleMatchSettingsMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
         {
@@ -188,7 +189,7 @@ public sealed partial class LanSession
         MatchSettingsReceived?.Invoke(_hostMatchSettings);
     }
 
-    private void HandleMatchClosedMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleMatchClosedMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
         {
@@ -200,7 +201,7 @@ public sealed partial class LanSession
         MatchClosed?.Invoke(reason);
     }
 
-    private void HandleGuestLeaveMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleGuestLeaveMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanHost || !_guests.ContainsKey((long)senderClientId))
         {
@@ -250,7 +251,7 @@ public sealed partial class LanSession
         SceneRoutes.LoadTitleSceneWithMatchSetup();
     }
 
-    private void HandleReturnToMatchSetupMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleReturnToMatchSetupMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest || _phase != LanSessionPhase.OnResultScreen)
         {

@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -24,13 +25,13 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        int targetNetId = target != null && GodotObject.IsInstanceValid(target) && target.NetId > 0 ? target.NetId : 0;
-        using LanPacketWriter writer = new(48 + _sendRobotIdBuffer.Count * 4);
+        int targetNetId = target != null && GodotObject.IsInstanceValid(target) && !target.Id.IsNone ? target.Id.Value : 0;
+        using PacketWriter writer = new(48 + _sendRobotIdBuffer.Count * 4);
         LanMessages.WriteQueuedOrder(writer, kind, _sendRobotIdBuffer, targetNetId, point);
         _session.SendMessageToHost(LanMessages.CmdQueuedOrder, writer);
     }
 
-    private void HandleQueuedOrderReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleQueuedOrderReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {

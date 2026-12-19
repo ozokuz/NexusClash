@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Replays;
+using NexusClash.Simulation.Victory;
+using NexusClash.Systems.Lan;
+
+namespace NexusClash.Systems.Replays;
+
+/// <summary>
+/// The game's part of a core <see cref="Replay"/> (ADR 0009): its header's opaque settings hold the
+/// <see cref="Match.MatchSettings"/> in their LAN encoding, then the Sides that started knowing the
+/// enemy starting HQs, which playback builds its Fog of war from.
+/// </summary>
+public static class GameReplays
+{
+    /// <summary>A header for a match played on this build with <paramref name="settings"/>.</summary>
+    public static ReplayHeader NewHeader(
+        MatchSettings settings,
+        IReadOnlyList<SideId> sidesKnowingEnemyHqs,
+        DateTime recordedAtUtc,
+        long lengthTicks,
+        bool finished,
+        SideId? winner,
+        MatchEndReason endReason,
+        bool kept = false)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(sidesKnowingEnemyHqs);
+        using PacketWriter writer = new(128);
+        LanMessages.WriteMatchSettings(writer, settings);
+        writer.WriteCount(sidesKnowingEnemyHqs.Count);
+        foreach (SideId side in sidesKnowingEnemyHqs)
+        {
+            writer.Write(side);
+        }
+
+        return new ReplayHeader(
+            SimulationVersion.Current,
+            MapGenerator.Version,
+            LanBuildVersion.Current.GameVersion,
+            recordedAtUtc.ToUniversalTime().Ticks,
+            writer.ToArray(),
+            lengthTicks,
+            finished,
+            winner,
+            endReason,
+            kept);
+    }
+
+    /// <summary>The Match settings the recorded match was played with.</summary>
+    public static MatchSettings MatchSettings(this ReplayHeader header)
+    {
+        ArgumentNullException.ThrowIfNull(header);
+        using PacketReader reader = new(header.Settings);
+        return LanMessages.ReadMatchSettings(reader);
+    }
+
+    /// <summary>The Sides whose Team started knowing the enemy starting HQs in the recorded match.</summary>
+    public static IReadOnlyList<SideId> SidesKnowingEnemyHqs(this ReplayHeader header)
+    {
+        ArgumentNullException.ThrowIfNull(header);
+        using PacketReader reader = new(header.Settings);
+        LanMessages.ReadMatchSettings(reader);
+        var sides = new SideId[reader.ReadCount()];
+        for (int i = 0; i < sides.Length; i++)
+        {
+            sides[i] = reader.ReadSide();
+        }
+
+        return sides;
+    }
+
+    /// <summary>The build that recorded the Replay, as players see it: "v2.0.0+sim2 (Map generator 4)".</summary>
+    public static string VersionOf(ReplayHeader header)
+    {
+        ArgumentNullException.ThrowIfNull(header);
+        return new LanBuildVersion(header.GameVersion, header.MapGeneratorVersion, header.SimulationVersion).ToString();
+    }
+
+    /// <summary>When the recorded match ended or stopped being recorded.</summary>
+    public static DateTime RecordedAtUtc(this ReplayHeader header)
+    {
+        ArgumentNullException.ThrowIfNull(header);
+        return new DateTime(header.RecordedAtUtcTicks, DateTimeKind.Utc);
+    }
+
+    /// <summary>The Match settings playback builds its match from: the recorded ones with every Seat a Bot, so nobody holds a Seat.</summary>
+    public static MatchSettings PlaybackSettings(this Replay replay)
+    {
+        ArgumentNullException.ThrowIfNull(replay);
+        MatchSettings recorded = replay.Header.MatchSettings();
+        var bots = new SeatOccupant[recorded.Seats.Count];
+        Array.Fill(bots, SeatOccupant.Bot);
+        return recorded with { Seats = MatchSeats.Of(bots) };
+    }
+}

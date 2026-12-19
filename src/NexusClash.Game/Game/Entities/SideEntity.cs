@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Ui.World;
 
 namespace NexusClash.Entities;
@@ -19,7 +20,7 @@ public abstract partial class SideEntity : Node3D
     [Export] private WorldHealthBar? _worldHealthBar;
 
     private Node3D? _selectionIndicator;
-    private int _netId;
+    private EntityId _id;
     private int _currentHp = 100;
     private float _secondsSinceLastDamage;
     private float _healRemainder;
@@ -32,21 +33,8 @@ public abstract partial class SideEntity : Node3D
     public event Action<SideEntity, int>? Damaged;
     public event Action<SideEntity>? Died;
 
-    /// <summary>Adds what every entity shares to the state hash: identity, health and where it stands.</summary>
-    protected void AppendEntityStateHash(StateHasher hasher)
-    {
-        hasher.Add(_netId);
-        hasher.Add((int)_side);
-        hasher.Add(_maxHp);
-        hasher.Add(_currentHp);
-        hasher.Add(_secondsSinceLastDamage);
-        hasher.Add(_healRemainder);
-        hasher.Add(_hasDied);
-        hasher.Add(IsInsideTree() ? GlobalPosition : Position);
-        hasher.Add(Rotation.Y);
-    }
-
-    public int NetId => _netId;
+    /// <summary>The entity id in the match this node draws, or none before it is bound (or shown from a LAN Guest's view).</summary>
+    public EntityId Id => _id;
     public SideId Side => _side;
     public string DisplayName => _displayName;
     public int MaxHp => _maxHp;
@@ -95,9 +83,10 @@ public abstract partial class SideEntity : Node3D
         _sightRange = Mathf.Max(0f, range);
     }
 
-    internal void SetNetId(int id)
+    /// <summary>Sets the entity id this node draws: when bound to the match, or shown from a LAN Guest's view.</summary>
+    internal void SetId(EntityId id)
     {
-        _netId = id;
+        _id = id;
     }
 
     /// <summary>Shows health from a LAN Guest's view of the Host's entity.</summary>

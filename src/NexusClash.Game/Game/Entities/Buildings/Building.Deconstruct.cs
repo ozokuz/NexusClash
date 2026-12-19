@@ -42,7 +42,7 @@ public sealed partial class Building
                 return;
             }
 
-            _simulation.DamageBuilding(_id, amount);
+            _simulation.DamageBuilding(Id, amount);
             if (BoundState is BuildingState state)
             {
                 _underAttackRemaining = state.UnderAttackRemaining;
@@ -72,7 +72,7 @@ public sealed partial class Building
             return;
         }
 
-        _simulation.BeginDeconstruct(_id);
+        _simulation.BeginDeconstruct(Id);
         if (BoundState is BuildingState state)
         {
             SyncView(state);
@@ -85,7 +85,7 @@ public sealed partial class Building
     /// </summary>
     internal void CancelDeconstruct()
     {
-        if (_simulation == null || !_simulation.CancelDeconstruct(_id))
+        if (_simulation == null || !_simulation.CancelDeconstruct(Id))
         {
             return;
         }

@@ -7,6 +7,7 @@ using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Match;
 
@@ -134,7 +135,8 @@ public sealed class MatchDeterminismTests
             match.InitializeMatch();
             match.SimulationSpeed = 0f;
             StateHashLog log = new();
-            log.Attach(match);
+            void Record(MatchController ticked) => log.RecordIfDue(ticked.Simulation!);
+            match.TickCompleted += Record;
             await runner.SimulateFrames(2);
 
             while (match.CurrentTick < totalTicks && !match.HasMatchEnded)
@@ -143,7 +145,7 @@ public sealed class MatchDeterminismTests
                 await runner.SimulateFrames(1);
             }
 
-            log.Detach();
+            match.TickCompleted -= Record;
             atEnd?.Invoke(match);
             return log;
         }

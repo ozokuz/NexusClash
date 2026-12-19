@@ -23,6 +23,7 @@ using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Result;
 using NexusClash.Ui.World;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Ui.Hud;
 

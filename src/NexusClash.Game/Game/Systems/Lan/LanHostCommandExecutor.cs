@@ -11,6 +11,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Systems.Lan;
 
@@ -106,7 +107,7 @@ internal sealed partial class LanHostCommandExecutor
 
     public bool ExecuteToggleFactoryPause(MatchController match, SideId senderSide, int buildingNetId, bool sendFeedbackToGuest)
     {
-        match.TryGetBuildingByNetId(buildingNetId, out Building? building);
+        match.TryGetBuilding(new EntityId(buildingNetId), out Building? building);
         bool automatic = building != null && building.IsAutomaticFactory && building.AutomaticFactory != null;
         bool paused = automatic ? building!.AutomaticFactory!.IsPaused : building?.RobotFactory?.IsPaused ?? false;
         MatchOrderKind kind = automatic ? MatchOrderKind.PauseAutomaticFactory : MatchOrderKind.PauseRobotFactory;
@@ -137,14 +138,14 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest,
         out string reason)
     {
-        match.TryGetBuildingByNetId(targetNetId, out Building? target);
+        match.TryGetBuilding(new EntityId(targetNetId), out Building? target);
         var order = MatchOrder.ForRobots(kind, senderSide, [.. robotNetIds ?? []], targetNetId);
         return SubmitAndReport(match, senderSide, order, target, LanFeedbackChannel.Notice, sendFeedbackToGuest, out reason);
     }
 
     private bool SubmitForBuilding(MatchOrderKind kind, MatchController match, SideId senderSide, int buildingNetId, int value, bool sendFeedbackToGuest)
     {
-        match.TryGetBuildingByNetId(buildingNetId, out Building? building);
+        match.TryGetBuilding(new EntityId(buildingNetId), out Building? building);
         var order = MatchOrder.ForBuilding(kind, senderSide, buildingNetId, value);
         LanFeedbackChannel channel = kind is MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish
             ? LanFeedbackChannel.Cursor

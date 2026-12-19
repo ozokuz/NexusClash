@@ -12,6 +12,8 @@ using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Replays;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -47,9 +49,9 @@ public sealed class LanProductionTests
             Building guestMunitions = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Orange, BuildingType.MunitionsFactory,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-2f, 0f, -6f));
 
-            int hostMetalNetId = hostMetal.NetId;
-            int guestMetalNetId = guestMetal.NetId;
-            int guestMunitionsNetId = guestMunitions.NetId;
+            int hostMetalNetId = hostMetal.Id.Value;
+            int guestMetalNetId = guestMetal.Id.Value;
+            int guestMunitionsNetId = guestMunitions.Id.Value;
 
             // Ownership check: Guest cannot pause Host's Metal Factory
             AssertThat(hostSync.ExecuteValidatedToggleFactoryPauseForSide(SideId.Orange, hostMetalNetId, sendFeedbackToGuest: false)).IsFalse();
@@ -122,8 +124,8 @@ public sealed class LanProductionTests
 
             guestSync.ApplyGuestSnapshot(decoded1);
             AssertThat(guestMatch.GoodsOf(SideId.Cyan).Equals(default(GoodAmounts))).IsTrue();
-            AssertThat(guestMatch.TryGetBuildingByNetId(guestMetalNetId, out Building? guestMetalProxy)).IsTrue();
-            AssertThat(guestMatch.TryGetBuildingByNetId(guestMunitionsNetId, out Building? guestMunitionsProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestMetalNetId), out Building? guestMetalProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestMunitionsNetId), out Building? guestMunitionsProxy)).IsTrue();
             AssertThat(guestMetalProxy!.AutomaticFactory!.IsProducing).IsTrue();
             AssertThat(guestMunitionsProxy!.AutomaticFactory!.BlockReason).IsNotEmpty();
 
@@ -163,23 +165,23 @@ public sealed class LanProductionTests
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -6f));
 
             // Ownership rejection
-            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, hostRf.NetId, RobotType.Worker, false)).IsFalse();
+            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, hostRf.Id.Value, RobotType.Worker, false)).IsFalse();
 
             // Enqueue Worker + CombatRobot + Worker on Guest RobotFactory
-            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, guestRf.NetId, RobotType.Worker, false)).IsTrue();
-            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, guestRf.NetId, RobotType.CombatRobot, false)).IsTrue();
-            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, guestRf.NetId, RobotType.Worker, false)).IsTrue();
+            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, guestRf.Id.Value, RobotType.Worker, false)).IsTrue();
+            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, guestRf.Id.Value, RobotType.CombatRobot, false)).IsTrue();
+            AssertThat(hostSync.ExecuteValidatedRobotFactoryEnqueueForSide(SideId.Orange, guestRf.Id.Value, RobotType.Worker, false)).IsTrue();
 
             AssertThat(guestRf.RobotFactory!.HasActiveBuild).IsTrue();
             AssertThat(guestRf.RobotFactory.ActiveRobotType).IsEqual(RobotType.Worker);
             AssertThat(guestRf.RobotFactory.WaitingQueue.Count).IsEqual(2);
 
             // Cancel waiting entry 0 (CombatRobot)
-            AssertThat(hostSync.ExecuteValidatedRobotFactoryCancelWaitingForSide(SideId.Orange, guestRf.NetId, 0, false)).IsTrue();
+            AssertThat(hostSync.ExecuteValidatedRobotFactoryCancelWaitingForSide(SideId.Orange, guestRf.Id.Value, 0, false)).IsTrue();
             AssertThat(guestRf.RobotFactory.WaitingQueue.Count).IsEqual(1);
             AssertThat(guestRf.RobotFactory.WaitingQueue[0]).IsEqual(RobotType.Worker);
 
-            int guestRfNetId = guestRf.NetId;
+            int guestRfNetId = guestRf.Id.Value;
             byte[] snapQueue = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             // Complete active Worker build -> 5 live Guest Robots
@@ -195,7 +197,7 @@ public sealed class LanProductionTests
             LanMatchSync guestSync = guestMatch.LanSync!;
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapQueue);
-            AssertThat(guestMatch.TryGetBuildingByNetId(guestRfNetId, out Building? guestRfProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestRfNetId), out Building? guestRfProxy)).IsTrue();
             AssertThat(guestRfProxy!.RobotFactory!.HasActiveBuild).IsTrue();
             AssertThat(guestRfProxy!.RobotFactory.WaitingQueue.Count).IsEqual(1);
             AssertThat(guestMatch.GetSide(SideId.Orange).ReservedRobotSlots).IsEqual(1);

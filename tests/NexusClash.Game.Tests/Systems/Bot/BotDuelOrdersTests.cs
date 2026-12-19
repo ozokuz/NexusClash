@@ -90,7 +90,7 @@ public sealed class BotDuelOrdersTests
                         }
 
                         if (robot.Combat.State == CombatRobotState.Rearming
-                            && lastOrderOfRobot.TryGetValue(robot.NetId, out MatchOrderKind last)
+                            && lastOrderOfRobot.TryGetValue(robot.Id.Value, out MatchOrderKind last)
                             && last == MatchOrderKind.AttackMove)
                         {
                             rearmedByThemselves.Add(side);

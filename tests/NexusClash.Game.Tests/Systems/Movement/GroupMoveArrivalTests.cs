@@ -78,7 +78,7 @@ public sealed class GroupMoveArrivalTests
             Vector3 at = robot.GlobalPosition;
             Vector3 to = robot.Mover!.CurrentDestination;
             AssertThat(robot.Mover.IsMoving)
-                .OverrideFailureMessage($"Robot {robot.NetId} is still moving {move}: at {at}, {new Vector2(to.X - at.X, to.Z - at.Z).Length():0.00} m from its spot {to}")
+                .OverrideFailureMessage($"Robot {robot.Id.Value} is still moving {move}: at {at}, {new Vector2(to.X - at.X, to.Z - at.Z).Length():0.00} m from its spot {to}")
                 .IsFalse();
         }
     }

@@ -4,12 +4,13 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Systems.Replays;
 
 /// <summary>
-/// Records the match the Host runs (ADR 0009): every order each Side gives with its tick, and the
-/// state hash every second and after the final tick. When the match ends it saves the Replay to <see cref="Library"/> and,
+/// Records the match the Host runs (ADR 0009) as a core <see cref="Replay"/>: every order the match
+/// applies with its tick, and the core <see cref="StateHashLog"/> every second and after the final tick. When the match ends it saves the Replay to <see cref="Library"/> and,
 /// as LAN Host, sends it to every Guest. A LAN Guest and a Replay being played record nothing.
 /// Authored in nav_scene.tscn; <see cref="NavSceneRoot"/> starts it.
 /// </summary>
@@ -50,8 +51,8 @@ public sealed partial class ReplayRecorder : Node
         _settings = matchSettings;
         _orders.Clear();
         _hashes = new StateHashLog();
-        _hashes.Attach(target);
         target.OrderRecorded += OnOrderRecorded;
+        target.TickCompleted += OnTickCompleted;
         target.MatchEnded += OnMatchEnded;
     }
 
@@ -64,23 +65,28 @@ public sealed partial class ReplayRecorder : Node
         }
 
         long length = _match.CurrentTick + (_match.IsInTick ? 1 : 0);
-        ReplayHeader header = new(
-            LanBuildVersion.Current,
-            DateTime.UtcNow,
+        ReplayHeader header = GameReplays.NewHeader(
             _settings,
+            [.. _match.Simulation?.Settings.SidesKnowingEnemyHqs ?? []],
+            DateTime.UtcNow,
             length,
             _match.HasMatchEnded && _match.Result != MatchResult.Interrupted,
             _match.WinningSide,
-            _match.EndReason)
-        {
-            SidesKnowingEnemyHqs = [.. _match.Simulation?.Settings.SidesKnowingEnemyHqs ?? []],
-        };
+            _match.EndReason);
         return new Replay(header, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries]);
     }
 
     public override void _ExitTree() => Stop();
 
     private void OnOrderRecorded(AppliedOrder order) => _orders.Add(order);
+
+    private void OnTickCompleted(MatchController match)
+    {
+        if (match.Simulation != null)
+        {
+            _hashes.RecordIfDue(match.Simulation);
+        }
+    }
 
     /// <summary>
     /// The match ended: a match that ends inside a tick is saved once that tick completes, so the
@@ -116,7 +122,6 @@ public sealed partial class ReplayRecorder : Node
 
     private void Save()
     {
-
         Replay? replay = Snapshot();
         MatchController? ended = _match;
         Stop();
@@ -148,10 +153,10 @@ public sealed partial class ReplayRecorder : Node
 
     private void Stop()
     {
-        _hashes.Detach();
         if (_match != null)
         {
             _match.OrderRecorded -= OnOrderRecorded;
+            _match.TickCompleted -= OnTickCompleted;
             _match.MatchEnded -= OnMatchEnded;
             _match.TickCompleted -= SaveAfterFinalTick;
         }

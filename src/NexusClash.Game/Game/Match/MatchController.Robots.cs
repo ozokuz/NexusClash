@@ -36,22 +36,14 @@ public sealed partial class MatchController
     private void OnRobotProduced(EntityId factory, EntityId id)
     {
         RobotState state = _simulation!.GetRobot(id);
-        RobotType type = DefinitionIds.RobotTypeOf(state.Definition);
-        Node parent = _robotsContainer ?? (Node)this;
-        Robot robot = ArenaBuilder.CreateRobotNode(state.Side, type, state.Position.ToGodot(), state.Yaw, _config, parent);
-        robot.Name = $"{state.Side}_{type}_Net{id.Value}";
-        KeepOnGround(robot);
-        robot.Bind(_simulation, id);
-        _netIds.SetRobot(id.Value, robot);
-        GetSide(state.Side).RegisterRobot(robot);
+        Robot robot = SpawnRobotView(state);
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
         {
             SideId local = LocalSide;
             robot.SetVisibleToPlayer(state.Side == local || _fogOfWar.IsFullMapRevealEnabled || _fogOfWar.IsEntityVisibleTo(local, robot));
         }
 
-        if (_netIds.TryGetBuilding(factory.Value, out Entities.Buildings.Building? view) && view != null
-            && GodotObject.IsInstanceValid(view) && view.RobotFactory != null)
+        if (_views.TryGetBuilding(factory, out Entities.Buildings.Building? view) && view.RobotFactory != null)
         {
             view.RobotFactory.NotifyRobotSpawned(robot);
         }
@@ -76,7 +68,7 @@ public sealed partial class MatchController
         }
 
         _simulation.DamageRobot(robot.Id, state.Hp);
-        if (!_runningTick)
+        if (!_inTick)
         {
             _simulation.ApplyRobotRemovals();
         }
@@ -101,16 +93,16 @@ public sealed partial class MatchController
         return _robotViews;
     }
 
-    /// <summary>Hands every pose set on a Robot node since the last redraw to the match.</summary>
     /// <summary>Pushes poses set on Robot nodes (staging, tests) into the match, unless a tick runs.</summary>
     internal void AdoptStagedRobotPosesOutsideTick()
     {
-        if (!_inTick && !_runningTick && _simulation != null)
+        if (!_inTick && _simulation != null)
         {
             AdoptStagedRobotPoses();
         }
     }
 
+    /// <summary>Hands every pose set on a Robot node since the last redraw to the match.</summary>
     private void AdoptStagedRobotPoses()
     {
         foreach (Robot robot in CollectRobotViews())
@@ -147,13 +139,8 @@ public sealed partial class MatchController
 
     private bool TryGetRobotView(EntityId id, out Robot robot)
     {
-        robot = null!;
-        if (_netIds.TryGetRobot(id.Value, out Robot? view) && view != null && GodotObject.IsInstanceValid(view))
-        {
-            robot = view;
-            return true;
-        }
-
-        return false;
+        bool found = _views.TryGetRobot(id, out Robot? view);
+        robot = view!;
+        return found;
     }
 }

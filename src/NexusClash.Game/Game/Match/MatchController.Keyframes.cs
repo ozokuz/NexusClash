@@ -4,28 +4,30 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
-using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
 using NexusClash.World;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// Keyframes of the simulation (ADR 0009): <see cref="CaptureKeyframe"/> copies every piece of
-/// simulation state between two ticks, and <see cref="RestoreKeyframe"/> puts the match back to it,
-/// keeping the Robots and building views that still stand, freeing those made since and spawning
-/// again those destroyed since, each under its own NetId (a building's is its entity id, and its
-/// view is bound to the restored building), then rebuilding the navmesh.
+/// Keyframes and the state hash are the simulation's (ADR 0009): <see cref="CaptureKeyframe"/> and
+/// <see cref="ComputeStateHash"/> hand the match's own. <see cref="RestoreKeyframe"/> puts the match
+/// back, then brings the views in line with it: nodes of entities the match no longer holds leave,
+/// the match's entities without a node get one, and every node redraws.
 /// </summary>
 public sealed partial class MatchController
 {
     /// <summary>Raised after <see cref="RestoreKeyframe"/> has put the match back to a keyframe.</summary>
-    public event Action<MatchKeyframe>? KeyframeRestored;
+    public event Action<SimulationKeyframe>? KeyframeRestored;
+
+    /// <summary>A hash of the whole simulation state as it stands after the last tick.</summary>
+    public ulong ComputeStateHash() => _simulation?.ComputeStateHash() ?? 0UL;
 
     /// <summary>The whole simulation state now, between two ticks. Not during a tick.</summary>
-    public MatchKeyframe CaptureKeyframe()
+    public SimulationKeyframe CaptureKeyframe()
     {
         if (_inTick)
         {
@@ -37,55 +39,14 @@ public sealed partial class MatchController
             InitializeMatch();
         }
 
-        List<MatchKeyframe.SideKeyframe> sideFrames = new();
-        List<Robot> liveRobots = new();
-        List<Building> liveBuildings = new();
-        foreach (SideId sideId in Sides)
-        {
-            if (!_sides.TryGetValue(sideId, out SideState? side))
-            {
-                continue;
-            }
-
-            List<int> robotIds = new();
-            foreach (Robot robot in side.Robots)
-            {
-                if (IsLive(robot))
-                {
-                    robotIds.Add(robot.NetId);
-                    liveRobots.Add(robot);
-                }
-            }
-
-            List<int> buildingIds = new();
-            foreach (Building building in side.Buildings)
-            {
-                if (IsLive(building))
-                {
-                    buildingIds.Add(building.NetId);
-                    liveBuildings.Add(building);
-                }
-            }
-
-            sideFrames.Add(new MatchKeyframe.SideKeyframe(
-                sideId, robotIds.ToArray(), buildingIds.ToArray()));
-        }
-
-        liveRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-        liveBuildings.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-        List<Robot.Keyframe> robotFrames = liveRobots.ConvertAll(robot => robot.CaptureKeyframe(this));
-        List<Building.Keyframe> buildingFrames = liveBuildings.ConvertAll(building => building.CaptureKeyframe(this));
-
-        return new MatchKeyframe(
-            _simulation!.CaptureKeyframe(),
-            NavigationVersion, sideFrames, robotFrames, buildingFrames);
+        return _simulation!.CaptureKeyframe();
     }
 
     /// <summary>
     /// Puts the match back to <paramref name="keyframe"/>, earlier or later than now, and lets the
     /// simulation run again if it was halted. Not during a tick.
     /// </summary>
-    public void RestoreKeyframe(MatchKeyframe keyframe)
+    public void RestoreKeyframe(SimulationKeyframe keyframe)
     {
         ArgumentNullException.ThrowIfNull(keyframe);
         if (_inTick)
@@ -98,79 +59,13 @@ public sealed partial class MatchController
             InitializeMatch();
         }
 
-        HashSet<int> keptRobots = new();
-        foreach (Robot.Keyframe robot in keyframe.Robots)
-        {
-            keptRobots.Add(robot.Entity.NetId);
-        }
-
-        HashSet<int> keptBuildings = new();
-        foreach (Building.Keyframe building in keyframe.Buildings)
-        {
-            keptBuildings.Add(building.Entity.NetId);
-        }
-
-        // Let go first: removing a Robot or building below runs its exit, which touches others.
-        foreach (Robot robot in AllLive(static side => side.Robots))
-        {
-            robot.ReleaseForKeyframe();
-        }
-
-        foreach (Robot robot in AllLive(static side => side.Robots))
-        {
-            if (!keptRobots.Contains(robot.NetId))
-            {
-                RemoveForKeyframe(robot);
-            }
-        }
-        foreach (Building building in AllLive(static side => side.Buildings))
-        {
-            if (!keptBuildings.Contains(building.NetId))
-            {
-                RemoveForKeyframe(building);
-            }
-        }
-
-        // The simulation's match restores the tick, RNG, entity ids, Goods, Deposits, buildings and Robots;
-        // a new view epoch has the Deposit views resync from it.
-        _simulation!.RestoreKeyframe(keyframe.Simulation);
+        _simulation!.RestoreKeyframe(keyframe);
+        _simulation.TakeTickEvents();
         ReconcileDepositViews();
-
-        Dictionary<int, Building> buildingsById = new();
-        foreach (Building.Keyframe frame in keyframe.Buildings)
-        {
-            buildingsById[frame.Entity.NetId] = FindOrSpawnBuilding(frame);
-        }
-
-        Dictionary<int, Robot> robotsById = new();
-        foreach (Robot.Keyframe frame in keyframe.Robots)
-        {
-            robotsById[frame.Entity.NetId] = FindOrSpawnRobot(frame);
-        }
-
-        foreach (Building.Keyframe frame in keyframe.Buildings)
-        {
-            buildingsById[frame.Entity.NetId].RestoreKeyframe(frame, this);
-        }
-
-        foreach (Robot.Keyframe frame in keyframe.Robots)
-        {
-            robotsById[frame.Entity.NetId].RestoreKeyframe(frame, this);
-        }
-
-        foreach (MatchKeyframe.SideKeyframe frame in keyframe.Sides)
-        {
-            if (_sides.TryGetValue(frame.Side, out SideState? side))
-            {
-                side.RestoreKeyframe(
-                    Array.ConvertAll(frame.Robots, id => robotsById[id]),
-                    Array.ConvertAll(frame.Buildings, id => buildingsById[id]));
-            }
-        }
-
+        ResyncEntityViews();
         _simulationHalted = false;
 
-        RestoreNavigation(keyframe.NavigationVersion);
+        RestoreNavigation(_simulation.Pathfinder.NavigationVersion);
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
         {
             _fogOfWar.Redraw();
@@ -180,127 +75,127 @@ public sealed partial class MatchController
         KeyframeRestored?.Invoke(keyframe);
     }
 
-    /// <summary>How a keyframe holds <paramref name="entity"/>: by NetId while it is live here, else as itself.</summary>
-    internal KeyframeRef RefOf(SideEntity? entity)
+    /// <summary>
+    /// Brings the Robot and building nodes in line with the match after a restore: a node whose
+    /// entity the match no longer holds alive leaves, every live entity without a node gets one,
+    /// and the rest redraw from the match.
+    /// </summary>
+    private void ResyncEntityViews()
     {
-        if (entity == null)
+        List<SideEntity> gone = CollectViewsGone();
+        foreach (SideEntity entity in gone)
         {
-            return default;
+            _views.Remove(entity);
+            GetSide(entity.Side).Unlist(entity);
+            entity.GetParent()?.RemoveChild(entity);
+            entity.QueueFree();
         }
 
-        return _netIds.TryGetEntity(entity.NetId, out SideEntity? mapped) && mapped == entity && entity.IsAlive
-            ? new KeyframeRef(entity.NetId, null)
-            : new KeyframeRef(0, entity);
-    }
-
-    /// <summary>How a keyframe holds <paramref name="deposit"/>: by NetId while it is listed here, else as itself.</summary>
-    internal KeyframeRef RefOf(Deposit? deposit)
-    {
-        if (deposit == null)
+        foreach (BuildingState state in _simulation!.Buildings)
         {
-            return default;
+            if (!state.IsAlive)
+            {
+                continue;
+            }
+
+            if (!_views.TryGetBuilding(state.Id, out Building? building))
+            {
+                building = SpawnBuildingView(state);
+            }
+
+            building.RedrawAfterRestore(state);
         }
 
-        return _netIds.TryGetDeposit(deposit.NetId, out Deposit? mapped) && mapped == deposit
-            ? new KeyframeRef(deposit.NetId, null)
-            : new KeyframeRef(0, deposit);
-    }
-
-    /// <summary>The entity <paramref name="reference"/> names, after its keyframe is restored.</summary>
-    internal T? Resolve<T>(KeyframeRef reference) where T : GodotObject
-    {
-        if (reference.Gone != null)
+        foreach (RobotState state in _simulation.Robots)
         {
-            return reference.Gone as T;
+            if (!state.IsAlive)
+            {
+                continue;
+            }
+
+            if (!_views.TryGetRobot(state.Id, out Robot? robot))
+            {
+                robot = SpawnRobotView(state);
+            }
+
+            robot.RedrawAfterRestore(state);
         }
 
-        if (reference.NetId == 0)
-        {
-            return null;
-        }
-
-        // Deposit ids come from the simulation's match and may share numbers with Robot and building NetIds.
-        if (typeof(T) == typeof(Deposit))
-        {
-            return _netIds.TryGetDeposit(reference.NetId, out Deposit? named) ? named as T : null;
-        }
-
-        if (_netIds.TryGetEntity(reference.NetId, out SideEntity? entity))
-        {
-            return entity as T;
-        }
-
-        return _netIds.TryGetDeposit(reference.NetId, out Deposit? deposit) ? deposit as T : null;
-    }
-
-    private bool IsLive(SideEntity entity) =>
-        GodotObject.IsInstanceValid(entity) && entity.IsAlive
-        && _netIds.TryGetEntity(entity.NetId, out SideEntity? mapped) && mapped == entity;
-
-    private List<T> AllLive<T>(Func<SideState, IReadOnlyList<T>> listOf) where T : SideEntity
-    {
-        List<T> all = new();
         foreach (SideState side in _sides.Values)
         {
-            foreach (T entity in listOf(side))
+            side.SortById();
+        }
+    }
+
+    /// <summary>The Robot and building nodes whose entity the match no longer holds alive, or holds as another kind.</summary>
+    private List<SideEntity> CollectViewsGone()
+    {
+        List<SideEntity> gone = new();
+        foreach (SideState side in _sides.Values)
+        {
+            foreach (Robot robot in side.Robots)
             {
-                if (IsLive(entity))
+                if (!GodotObject.IsInstanceValid(robot) || robot.IsRemoteView)
                 {
-                    all.Add(entity);
+                    continue;
+                }
+
+                if (!robot.IsAlive || !_simulation!.TryGetRobot(robot.Id, out RobotState state) || !state.IsAlive
+                    || state.Definition != DefinitionIds.Of(robot.Type))
+                {
+                    gone.Add(robot);
+                }
+            }
+
+            foreach (Building building in side.Buildings)
+            {
+                if (!GodotObject.IsInstanceValid(building) || building.IsRemoteView)
+                {
+                    continue;
+                }
+
+                if (!building.IsAlive || !_simulation!.TryGetBuilding(building.Id, out BuildingState state) || !state.IsAlive
+                    || state.Definition != DefinitionIds.Of(building.Type))
+                {
+                    gone.Add(building);
                 }
             }
         }
 
-        return all;
+        return gone;
     }
 
-    /// <summary>Takes an entity made after the keyframe out of the match; leaving the tree unregisters it.</summary>
-    private static void RemoveForKeyframe(SideEntity entity)
+    /// <summary>A new node drawing Robot <paramref name="state"/>, listed and registered with its Side.</summary>
+    private Robot SpawnRobotView(RobotState state)
     {
-        entity.GetParent()?.RemoveChild(entity);
-        entity.QueueFree();
-    }
-
-    private Robot FindOrSpawnRobot(Robot.Keyframe frame)
-    {
-        int netId = frame.Entity.NetId;
-        if (_netIds.TryGetRobot(netId, out Robot? existing) && existing != null && IsLive(existing))
-        {
-            existing.Bind(_simulation!, new EntityId(netId));
-            return existing;
-        }
-
+        RobotType type = DefinitionIds.RobotTypeOf(state.Definition);
         Node parent = _robotsContainer ?? (Node)this;
-        Robot robot = ArenaBuilder.CreateRobotNode(frame.Entity.Side, frame.Type, frame.Entity.Position, frame.Entity.Rotation.Y, _config, parent);
-        robot.Name = $"{frame.Entity.Side}_{frame.Type}_Net{netId}";
+        Robot robot = ArenaBuilder.CreateRobotNode(state.Side, type, state.Position.ToGodot(), state.Yaw, _config, parent);
+        robot.Name = $"{state.Side}_{type}_{state.Id.Value}";
         KeepOnGround(robot);
-        robot.Bind(_simulation!, new EntityId(netId));
-        _netIds.SetRobot(netId, robot);
+        robot.Bind(_simulation!, state.Id);
+        _views.Add(robot);
+        GetSide(state.Side).RegisterRobot(robot);
         return robot;
     }
 
-    private Building FindOrSpawnBuilding(Building.Keyframe frame)
+    /// <summary>A new node drawing building <paramref name="state"/>, listed and registered with its Side.</summary>
+    private Building SpawnBuildingView(BuildingState state)
     {
-        int netId = frame.Entity.NetId;
-        EntityId id = new(netId);
-        if (_netIds.TryGetBuilding(netId, out Building? existing) && existing != null && IsLive(existing))
-        {
-            existing.Bind(_simulation!, id);
-            return existing;
-        }
-
+        BuildingType type = DefinitionIds.BuildingTypeOf(state.Definition);
         Node parent = _buildingsContainer ?? (Node)this;
         Building building = ArenaBuilder.CreateBuildingNode(
-            $"{frame.Entity.Side}_{frame.Type}_Net{netId}",
-            frame.Entity.Position,
-            frame.Entity.Side,
-            frame.Type,
+            $"{state.Side}_{type}_{state.Id.Value}",
+            state.Position.ToGodot(),
+            state.Side,
+            type,
             _config,
             parent,
-            startUnderConstruction: _simulation!.GetBuilding(id).IsUnderConstruction);
-        building.Bind(_simulation, id);
-        _netIds.SetBuilding(netId, building);
-        if (frame.Type == BuildingType.HQ)
+            startUnderConstruction: state.IsUnderConstruction);
+        building.Bind(_simulation!, state.Id);
+        _views.Add(building);
+        GetSide(state.Side).RegisterBuilding(building);
+        if (type == BuildingType.HQ)
         {
             RegisterHq(building);
         }

@@ -192,7 +192,7 @@ public sealed partial class CombatRobotLogic : Node
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         _robot.AdoptStagedPose();
-        CombatOrderRejection rejection = Simulation!.Attack(_robot.Id, new EntityId(target.NetId), controller != null && controller.HasMatchEnded);
+        CombatOrderRejection rejection = Simulation!.Attack(_robot.Id, target.Id, controller != null && controller.HasMatchEnded);
         controller?.PlayTickEvents();
         failureReason = FormatRejection(rejection, rearm: false);
         return rejection == CombatOrderRejection.None;
@@ -227,7 +227,7 @@ public sealed partial class CombatRobotLogic : Node
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         _robot.AdoptStagedPose();
-        EntityId station = targetFactory != null ? new EntityId(targetFactory.NetId) : EntityId.None;
+        EntityId station = targetFactory != null ? targetFactory.Id : EntityId.None;
         CombatOrderRejection rejection = Simulation!.Rearm(_robot.Id, station, controller != null && controller.HasMatchEnded);
         controller?.PlayTickEvents();
         NotifyAmmo();
@@ -276,7 +276,7 @@ public sealed partial class CombatRobotLogic : Node
         }
 
         var controller = MatchController.FindFor(this);
-        return controller != null && controller.TryGetEntityByNetId(id.Value, out SideEntity? entity) && entity is T typed
+        return controller != null && controller.TryGetEntity(id, out SideEntity? entity) && entity is T typed
             && GodotObject.IsInstanceValid(typed) && typed.IsAlive ? typed : null;
     }
 }

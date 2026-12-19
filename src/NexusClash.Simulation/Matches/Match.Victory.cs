@@ -160,6 +160,15 @@ public sealed partial class Match
         }
 
         _outcome = _outcome with { IsOver = true, WinningTeam = winner, IsDraw = winner == null, EndReason = reason, FinalTick = _tick };
+        // Every Robot stops where it stands once the match is over.
+        foreach (RobotState robot in _robots)
+        {
+            if (robot.IsAlive)
+            {
+                robot.Mover.Stop(this);
+            }
+        }
+
         SideId named = SideId.Cyan;
         if (winner is TeamId team)
         {

@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -42,30 +43,30 @@ public sealed partial class LanSession : Node
     private float _leaveFlushTimer;
     private Action? _pendingLeaveComplete;
 
-    private readonly Dictionary<string, Action<ulong, LanPacketReader>> _messageHandlers = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Action<ulong, PacketReader>> _messageHandlers = new(StringComparer.Ordinal);
 
     public event Action<LanSessionPhase, string>? StateChanged;
     public event Action? MatchStarted;
     public event Action<string>? ConnectionInterrupted;
-    public event Action<ulong, LanPacketReader>? StateSnapshotReceived;
-    public event Action<ulong, LanPacketReader>? MoveOrderReceived;
-    public event Action<ulong, LanPacketReader>? PlaceBuildingReceived;
-    public event Action<ulong, LanPacketReader>? PlacementOutcomeReceived;
-    public event Action<ulong, LanPacketReader>? AssignWorkerReceived;
-    public event Action<ulong, LanPacketReader>? BuildOrderReceived;
-    public event Action<ulong, LanPacketReader>? DeliverCargoReceived;
-    public event Action<ulong, LanPacketReader>? ToggleFactoryPauseReceived;
-    public event Action<ulong, LanPacketReader>? RobotFactoryEnqueueReceived;
-    public event Action<ulong, LanPacketReader>? RobotFactoryCancelWaitingReceived;
-    public event Action<ulong, LanPacketReader>? AttackOrderReceived;
-    public event Action<ulong, LanPacketReader>? RearmOrderReceived;
-    public event Action<ulong, LanPacketReader>? HqDamagedAlertReceived;
-    public event Action<ulong, LanPacketReader>? MatchResultReceived;
-    public event Action<ulong, LanPacketReader>? CommandFeedbackReceived;
+    public event Action<ulong, PacketReader>? StateSnapshotReceived;
+    public event Action<ulong, PacketReader>? MoveOrderReceived;
+    public event Action<ulong, PacketReader>? PlaceBuildingReceived;
+    public event Action<ulong, PacketReader>? PlacementOutcomeReceived;
+    public event Action<ulong, PacketReader>? AssignWorkerReceived;
+    public event Action<ulong, PacketReader>? BuildOrderReceived;
+    public event Action<ulong, PacketReader>? DeliverCargoReceived;
+    public event Action<ulong, PacketReader>? ToggleFactoryPauseReceived;
+    public event Action<ulong, PacketReader>? RobotFactoryEnqueueReceived;
+    public event Action<ulong, PacketReader>? RobotFactoryCancelWaitingReceived;
+    public event Action<ulong, PacketReader>? AttackOrderReceived;
+    public event Action<ulong, PacketReader>? RearmOrderReceived;
+    public event Action<ulong, PacketReader>? HqDamagedAlertReceived;
+    public event Action<ulong, PacketReader>? MatchResultReceived;
+    public event Action<ulong, PacketReader>? CommandFeedbackReceived;
     /// <summary>Raised on the Host when a seated Guest surrenders, with that Guest's Side.</summary>
     public event Action<SideId>? SurrenderReceived;
     /// <summary>Raised on the Guest when the Host reports Sides Defeated together.</summary>
-    public event Action<ulong, LanPacketReader>? SidesDefeatedReceived;
+    public event Action<ulong, PacketReader>? SidesDefeatedReceived;
 
     public NetworkRole Mode => _mode;
     public bool IsLanMatch => _mode != NetworkRole.Solo;
@@ -377,7 +378,7 @@ public sealed partial class LanSession : Node
     }
 
     /// <summary>On the Host, sends <paramref name="messageName"/> to every connected Guest.</summary>
-    public void SendMessageToGuest(string messageName, LanPacketWriter? payloadWriter)
+    public void SendMessageToGuest(string messageName, PacketWriter? payloadWriter)
     {
         if (_mode != NetworkRole.LanHost || !HasGuest || !IsListening)
         {
@@ -392,7 +393,7 @@ public sealed partial class LanSession : Node
     }
 
     /// <summary>On the Host, sends <paramref name="messageName"/> to the one Guest on <paramref name="guestPeerId"/>.</summary>
-    public void SendMessageToGuest(ulong guestPeerId, string messageName, LanPacketWriter? payloadWriter)
+    public void SendMessageToGuest(ulong guestPeerId, string messageName, PacketWriter? payloadWriter)
     {
         if (_mode != NetworkRole.LanHost || !_guests.ContainsKey((long)guestPeerId) || !IsListening)
         {
@@ -402,7 +403,7 @@ public sealed partial class LanSession : Node
         SendNamedPacket((int)guestPeerId, messageName, payloadWriter?.ToArray());
     }
 
-    public void SendMessageToHost(string messageName, LanPacketWriter? payloadWriter)
+    public void SendMessageToHost(string messageName, PacketWriter? payloadWriter)
     {
         if (_mode != NetworkRole.LanGuest || !IsConnectedClient)
         {

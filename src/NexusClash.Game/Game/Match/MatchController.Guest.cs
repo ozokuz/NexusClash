@@ -27,9 +27,9 @@ public sealed partial class MatchController
 {
     private const float GuestSnapDistance = 4f;
 
-    private readonly Dictionary<int, GuestPose> _guestPoses = new();
-    private readonly HashSet<int> _guestShown = new();
-    private readonly List<int> _guestGone = new();
+    private readonly Dictionary<EntityId, GuestPose> _guestPoses = new();
+    private readonly HashSet<EntityId> _guestShown = new();
+    private readonly List<EntityId> _guestGone = new();
     private ulong _guestViewArrivedMsec;
     private int _guestEpoch = int.MinValue;
 
@@ -40,7 +40,7 @@ public sealed partial class MatchController
     /// before anything else, in Seat order, so it is the Seat number, 1 to 4. The Guest's scene HQ
     /// draws it.
     /// </summary>
-    internal static int HostStartingHqNetId(SideId side) => (int)side + 1;
+    internal static EntityId HostStartingHqId(SideId side) => new((int)side + 1);
 
     /// <summary>Draws what the Host sent: every view from <see cref="MatchSnapshot.View"/>, then the events.</summary>
     internal void ShowGuestSnapshot(MatchSnapshot snapshot)
@@ -80,9 +80,9 @@ public sealed partial class MatchController
 
         float seconds = (Time.GetTicksMsec() - _guestViewArrivedMsec) / 1000f;
         float t = Mathf.Clamp(seconds / NexusClash.Simulation.TickRate.TickSeconds, 0f, 1f);
-        foreach (KeyValuePair<int, GuestPose> entry in _guestPoses)
+        foreach (KeyValuePair<EntityId, GuestPose> entry in _guestPoses)
         {
-            if (_netIds.TryGetRobot(entry.Key, out Robot? robot) && robot != null && GodotObject.IsInstanceValid(robot))
+            if (_views.TryGetRobot(entry.Key, out Robot? robot))
             {
                 GuestPose pose = entry.Value;
                 Place(robot, pose.From.Lerp(pose.To, t), Mathf.LerpAngle(pose.FromYaw, pose.ToYaw, t));
@@ -109,10 +109,10 @@ public sealed partial class MatchController
         _guestShown.Clear();
         foreach (RobotView shown in view.Robots)
         {
-            int id = shown.Id.Value;
+            EntityId id = shown.Id;
             _guestShown.Add(id);
             Vector3 to = shown.Position.ToGodot();
-            if (!_netIds.TryGetRobot(id, out Robot? robot) || robot == null || !GodotObject.IsInstanceValid(robot))
+            if (!_views.TryGetRobot(id, out Robot? robot))
             {
                 ShowGuestRobot(shown);
                 _guestPoses[id] = new GuestPose(to, shown.Yaw, to, shown.Yaw);
@@ -132,12 +132,11 @@ public sealed partial class MatchController
             _guestPoses[id] = new GuestPose(from, fromYaw, to, shown.Yaw);
         }
 
-        _guestGone.Clear();
-        _netIds.CollectRobotNetIdsNotIn(_guestShown, _guestGone);
-        foreach (int id in _guestGone)
+        CollectNotShown(_views.RobotIds);
+        foreach (EntityId id in _guestGone)
         {
             _guestPoses.Remove(id);
-            if (_netIds.RemoveRobot(id, out Robot? robot) && robot != null && GodotObject.IsInstanceValid(robot))
+            if (_views.RemoveRobot(id, out Robot? robot) && robot != null && GodotObject.IsInstanceValid(robot))
             {
                 if (_sides.TryGetValue(robot.Side, out SideState? side))
                 {
@@ -156,11 +155,11 @@ public sealed partial class MatchController
         Vector3 at = shown.Position.ToGodot();
         Node parent = _robotsContainer ?? (Node)this;
         Robot robot = ArenaBuilder.CreateRobotNode(shown.Side, type, at, shown.Yaw, _config, parent);
-        robot.Name = $"{shown.Side}_{type}_Net{shown.Id.Value}";
-        robot.SetNetId(shown.Id.Value);
+        robot.Name = $"{shown.Side}_{type}_{shown.Id.Value}";
+        robot.SetId(shown.Id);
         robot.ShowView(shown);
         Place(robot, at, shown.Yaw);
-        _netIds.SetRobot(shown.Id.Value, robot);
+        _views.Add(robot);
         _sides[shown.Side].RegisterRobot(robot);
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
         {
@@ -182,13 +181,12 @@ public sealed partial class MatchController
                 continue;
             }
 
-            _guestShown.Add(shown.Id.Value);
+            _guestShown.Add(shown.Id);
             ShowGuestBuilding(shown);
         }
 
-        _guestGone.Clear();
-        _netIds.CollectBuildingNetIdsNotIn(_guestShown, _guestGone);
-        foreach (int id in _guestGone)
+        CollectNotShown(_views.BuildingIds);
+        foreach (EntityId id in _guestGone)
         {
             HideGuestBuilding(id);
         }
@@ -204,39 +202,39 @@ public sealed partial class MatchController
 
     private Building GuestBuildingFor(BuildingView shown)
     {
-        int id = shown.Id.Value;
-        if (_netIds.TryGetBuilding(id, out Building? existing) && existing != null && GodotObject.IsInstanceValid(existing))
+        EntityId id = shown.Id;
+        if (_views.TryGetBuilding(id, out Building? existing))
         {
             return existing;
         }
 
         BuildingType type = DefinitionIds.BuildingTypeOf(shown.Definition);
-        if (type == BuildingType.HQ && id == HostStartingHqNetId(shown.Side)
+        if (type == BuildingType.HQ && id == HostStartingHqId(shown.Side)
             && _hqs.GetValueOrDefault(shown.Side) is Building sceneHq && GodotObject.IsInstanceValid(sceneHq))
         {
             // The scene's HQ draws the starting HQ: it comes back into view when scouted.
             sceneHq.Visible = true;
             SetHitBodyEnabled(sceneHq, true);
-            sceneHq.SetNetId(id);
-            _netIds.SetBuilding(id, sceneHq);
+            sceneHq.SetId(id);
+            _views.Add(sceneHq);
             _sides[shown.Side].RegisterBuilding(sceneHq);
             return sceneHq;
         }
 
         Node parent = _buildingsContainer ?? (Node)this;
         Building building = ArenaBuilder.CreateBuildingNode(
-            $"{shown.Side}_{type}_Net{id}", shown.Position.ToGodot(), shown.Side, type, _config, parent, startUnderConstruction: true);
+            $"{shown.Side}_{type}_{id.Value}", shown.Position.ToGodot(), shown.Side, type, _config, parent, startUnderConstruction: true);
         building.BecomeRemoteView();
-        building.SetNetId(id);
-        _netIds.SetBuilding(id, building);
+        building.SetId(id);
+        _views.Add(building);
         _sides[shown.Side].RegisterBuilding(building);
         return building;
     }
 
     /// <summary>Takes away the view of the Host's building <paramref name="id"/>; a starting HQ's scene view only hides.</summary>
-    internal void HideGuestBuilding(int id)
+    internal void HideGuestBuilding(EntityId id)
     {
-        if (!_netIds.RemoveBuilding(id, out Building? building) || building == null || !GodotObject.IsInstanceValid(building))
+        if (!_views.RemoveBuilding(id, out Building? building) || building == null || !GodotObject.IsInstanceValid(building))
         {
             return;
         }
@@ -246,7 +244,7 @@ public sealed partial class MatchController
             side.UnregisterBuilding(building);
         }
 
-        if (building.Type == BuildingType.HQ && id == HostStartingHqNetId(building.Side))
+        if (building.Type == BuildingType.HQ && id == HostStartingHqId(building.Side))
         {
             // Keep the scene HQ so it can come back cleanly if scouted again.
             HideSceneHq(building);
@@ -284,8 +282,8 @@ public sealed partial class MatchController
     /// <summary>Draws the Host's Deposit <paramref name="shown"/> on this Guest, making its view the first time.</summary>
     internal Deposit ShowGuestDeposit(DepositView shown)
     {
-        int id = shown.Id.Value;
-        if (_netIds.TryGetDeposit(id, out Deposit? existing) && existing != null && GodotObject.IsInstanceValid(existing))
+        EntityId id = shown.Id;
+        if (_views.TryGetDeposit(id, out Deposit? existing))
         {
             existing.ShowView(shown);
             return existing;
@@ -294,12 +292,12 @@ public sealed partial class MatchController
         _depositsContainer ??= CreateGuestDepositsContainer();
         GoodDefinition definition = _config?.GetGoodDefinition(shown.Good.ToGoodType()) ?? Deposit.GetGoodDefinition(shown.Good);
         var deposit = Deposit.Instantiate(shown.Good, definition);
-        deposit.Name = $"Deposit_{shown.Good}_Net{id}";
+        deposit.Name = $"Deposit_{shown.Good}_{id.Value}";
         deposit.Position = shown.Position.ToGodot();
-        deposit.SetNetId(id);
+        deposit.SetId(id);
         _depositsContainer.AddChild(deposit);
         deposit.BecomeRemoteView(shown);
-        _netIds.SetDeposit(id, deposit);
+        _views.Add(deposit);
         _deposits.Add(deposit);
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
         {
@@ -327,12 +325,25 @@ public sealed partial class MatchController
                     CombatEffects.Play(this, shot);
                     break;
                 case EntityDamaged damaged:
-                    if (_netIds.TryGetEntity(damaged.Target.Value, out SideEntity? target) && target != null && GodotObject.IsInstanceValid(target))
+                    if (_views.TryGetEntity(damaged.Target, out SideEntity? target))
                     {
                         target.ShowHit(damaged.HpAfter, damaged.Amount);
                     }
 
                     break;
+            }
+        }
+    }
+
+    /// <summary>Fills the gone list with the ids in <paramref name="listed"/> the last view did not show.</summary>
+    private void CollectNotShown(IEnumerable<EntityId> listed)
+    {
+        _guestGone.Clear();
+        foreach (EntityId id in listed)
+        {
+            if (!_guestShown.Contains(id))
+            {
+                _guestGone.Add(id);
             }
         }
     }

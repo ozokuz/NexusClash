@@ -15,9 +15,6 @@ public sealed partial class MatchController
 {
     private bool _interrupted;
 
-    /// <summary>True while the match runs one of its tick phases: HQ losses then wait for the Side phase's own evaluation.</summary>
-    private bool _runningTick;
-
     /// <summary>
     /// The Side whose defeat ended the match (the one that surrendered, when the match ended by
     /// Surrender), or null before the end.
@@ -78,6 +75,8 @@ public sealed partial class MatchController
             ? "Connection to the other player was lost."
             : reason;
         _interrupted = true;
+        // An Interrupted match is over: no further tick runs.
+        HaltSimulation();
         AnnounceMatchEnd();
     }
 
@@ -97,7 +96,6 @@ public sealed partial class MatchController
     private void AnnounceMatchEnd()
     {
         MatchResult result = Result;
-        StopAllRobotsOnMatchEnd();
         if (result == MatchResult.Victory || result == MatchResult.Spectated)
         {
             NexusClashAudio.PlayCue(this, AudioCue.Victory);

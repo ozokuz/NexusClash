@@ -3,6 +3,8 @@ using System.IO;
 using Godot;
 using NexusClash.App;
 using NexusClash.Systems.Replays;
+using NexusClash.Simulation.Replays;
+using ReplayRecorder = NexusClash.Systems.Replays.ReplayRecorder;
 
 namespace NexusClash.Ui.Screens;
 

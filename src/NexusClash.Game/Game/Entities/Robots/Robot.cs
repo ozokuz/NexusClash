@@ -180,13 +180,6 @@ public sealed partial class Robot : SideEntity
         }
     }
 
-    /// <summary>Adds what the view holds to the state hash; the match hashes the Robot itself.</summary>
-    public void AppendStateHash(StateHasher hasher)
-    {
-        hasher.Add(NetId);
-        hasher.Add(_magazineCapacity);
-    }
-
     public bool IsWithinOwnHqHealRange(MatchController? match = null)
     {
         return IsAlive && SimulationState is RobotState state && _simulation!.IsWithinOwnHqHealRange(state);
@@ -228,7 +221,7 @@ public sealed partial class Robot : SideEntity
         MatchController? controller = match ?? MatchController.FindFor(this);
         bool ended = controller != null && controller.HasMatchEnded;
         AdoptStagedPose();
-        _simulation.TickHealing(_id, ended, seconds);
+        _simulation.TickHealing(Id, ended, seconds);
 
         if (SimulationState is RobotState state)
         {

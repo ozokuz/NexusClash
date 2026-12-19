@@ -2,6 +2,7 @@ using System;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -28,7 +29,7 @@ public sealed partial class LanMatchSync
 
         MatchResultsSentToGuest++;
 
-        using LanPacketWriter writer = new(16);
+        using PacketWriter writer = new(16);
         LanMessages.WriteMatchResult(writer, winningSide, reason);
         LastSentMatchResult = writer.ToArray();
         if (!_session.HasGuest)
@@ -39,7 +40,7 @@ public sealed partial class LanMatchSync
         _session.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
     }
 
-    private void HandleMatchResultReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleMatchResultReceived(ulong senderClientId, PacketReader reader)
     {
         if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {

@@ -14,6 +14,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Tests.Shared;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Match;
 
@@ -143,12 +144,12 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(proxyRobot.Definition).IsSame(customWorker);
 
         match.ShowGuestBuilding(TestViews.Building(902, SideId.Orange, BuildingType.Turret, new Vector3(18f, 0f, 18f), 345, 345));
-        AssertThat(match.TryGetBuildingByNetId(902, out Building? proxyTurret)).IsTrue();
+        AssertThat(match.TryGetBuilding(new EntityId(902), out Building? proxyTurret)).IsTrue();
         AssertThat(proxyTurret!.Definition).IsSame(customTurret);
         AssertThat(proxyTurret.FootprintSize).IsEqual(new Vector2(5f, 4f));
 
         match.ShowGuestDeposit(TestViews.Deposit(903, RawResourceType.Wood, new Vector3(10f, 0f, 10f), 333, 200));
-        AssertThat(match.TryGetDepositByNetId(903, out Deposit? proxyDeposit)).IsTrue();
+        AssertThat(match.TryGetDeposit(new EntityId(903), out Deposit? proxyDeposit)).IsTrue();
         AssertThat(proxyDeposit!.Definition).IsSame(customWood);
     }
 

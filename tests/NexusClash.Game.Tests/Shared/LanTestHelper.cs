@@ -134,7 +134,7 @@ internal static class LanTestHelper
 
     public static void ApplySerializedMatchResult(LanMatchSync guestSync, byte[] bytes)
     {
-        using LanPacketReader reader = new(bytes);
+        using PacketReader reader = new(bytes);
         LanMessages.ReadMatchResult(reader, out SideId? winningSide, out MatchEndReason reason);
         guestSync.ApplyMatchResultOnGuest(winningSide, reason);
     }
@@ -146,14 +146,14 @@ internal static class LanTestHelper
         Vector3 placementPosition,
         bool keepPlacing)
     {
-        using LanPacketWriter writer = new(256);
+        using PacketWriter writer = new(256);
         LanMessages.WritePlacementOutcome(writer, accepted, reason, message, placementPosition, keepPlacing);
         return writer.ToArray();
     }
 
     public static void ApplySerializedPlacementOutcome(LanMatchSync guestSync, byte[] bytes)
     {
-        using LanPacketReader reader = new(bytes);
+        using PacketReader reader = new(bytes);
         LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementRejection reason, out string message, out Vector3 pos, out bool keepPlacing);
         guestSync.ApplyPlacementOutcomeOnGuest(accepted, reason, message, pos, keepPlacing);
     }

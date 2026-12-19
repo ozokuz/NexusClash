@@ -15,6 +15,8 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Replays;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -144,7 +146,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(guestStation.IsUnderConstruction).IsTrue();
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostInitial)).IsTrue();
 
-            int stationNetId = guestStation.NetId;
+            int stationNetId = guestStation.Id.Value;
             byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementRejection.None, "", accVal.PlacementPosition, false);
             byte[] snapSite = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
@@ -171,7 +173,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(guestSync.LastPlacementAccepted).IsTrue();
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapSite);
-            AssertThat(guestMatch.TryGetBuildingByNetId(stationNetId, out Building? proxySite)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(stationNetId), out Building? proxySite)).IsTrue();
             AssertThat(proxySite!.IsRemoteView).IsTrue();
             AssertThat(proxySite.IsUnderConstruction).IsTrue();
             AssertThat(proxySite.NavObstacle == null || !proxySite.NavObstacle.BlocksNavigation).IsTrue();
@@ -209,17 +211,17 @@ public sealed class LanConstructionAndGatheringTests
 
             // Guest cannot assign Host's Worker
             AssignWorkerOrderResult badWorker = sync.ExecuteValidatedAssignWorkerForSide(
-                SideId.Orange, new[] { hostWorker.NetId }, guestStation.NetId, sendFeedbackToGuest: false);
+                SideId.Orange, new[] { hostWorker.Id.Value }, guestStation.Id.Value, sendFeedbackToGuest: false);
             AssertThat(badWorker.AnyAccepted).IsFalse();
 
             // Guest cannot assign to Host's Station
             AssignWorkerOrderResult badStation = sync.ExecuteValidatedAssignWorkerForSide(
-                SideId.Orange, new[] { guestWorker.NetId }, hostStation.NetId, sendFeedbackToGuest: false);
+                SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
             AssertThat(badStation.AnyAccepted).IsFalse();
 
             // Guest cannot deliver cargo to Host's Station
             DeliverCargoOrderResult badDeliver = sync.ExecuteValidatedDeliverCargoForSide(
-                SideId.Orange, new[] { guestWorker.NetId }, hostStation.NetId, sendFeedbackToGuest: false);
+                SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
             AssertThat(badDeliver.AnyAccepted).IsFalse();
         }
         finally

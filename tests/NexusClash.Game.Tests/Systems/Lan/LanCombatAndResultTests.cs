@@ -13,6 +13,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -60,21 +61,21 @@ public sealed class LanCombatAndResultTests
             hostMatch.FogOfWar.RefreshVisibility();
 
             // 1. Hidden Host HQ attack rejected
-            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.NetId }, hostMatch.PlayerHq.NetId, false).AnyAccepted).IsFalse();
+            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMatch.PlayerHq.Id.Value, false).AnyAccepted).IsFalse();
             // 2. Ownership rejection
-            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { hostCombat.NetId }, guestCombat.NetId, false).AnyAccepted).IsFalse();
+            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, guestCombat.Id.Value, false).AnyAccepted).IsFalse();
             // 3. Friendly-fire rejection
-            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.NetId }, guestMunitions.NetId, false).AnyAccepted).IsFalse();
+            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, guestMunitions.Id.Value, false).AnyAccepted).IsFalse();
 
             // 4. Rearm validation
-            AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.NetId }, hostMunitions.NetId, false).AnyAccepted).IsFalse();
-            AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { hostCombat.NetId }, 0, false).AnyAccepted).IsFalse();
+            AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMunitions.Id.Value, false).AnyAccepted).IsFalse();
+            AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, 0, false).AnyAccepted).IsFalse();
 
             // 6. Valid rearm fills empty magazine from Guest's 24 opening Ammo
             LanTestHelper.WarpRobot(guestCombat, guestMunitions.GlobalPosition + new Vector3(-2.4f, 0f, 0f));
             AssertThat(guestCombat.CurrentAmmo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(24);
-            RearmOrderResult validRearm = hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.NetId }, 0, false);
+            RearmOrderResult validRearm = hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, 0, false);
             AssertThat(validRearm.AnyAccepted).IsTrue();
             AssertThat(guestCombat.CurrentAmmo).IsEqual(guestCombat.MagazineCapacity);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(0);
@@ -86,7 +87,7 @@ public sealed class LanCombatAndResultTests
             hostMatch.FogOfWar.RefreshVisibility();
             AssertThat(hostMatch.FogOfWar.IsEntityVisibleTo(SideId.Orange, hostCombat)).IsTrue();
 
-            AttackOrderResult validAttack = hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.NetId }, hostCombat.NetId, false);
+            AttackOrderResult validAttack = hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostCombat.Id.Value, false);
             AssertThat(validAttack.AnyAccepted).IsTrue();
             AssertThat(guestCombat.Combat!.State).IsEqual(CombatRobotState.Attacking);
 
@@ -105,8 +106,8 @@ public sealed class LanCombatAndResultTests
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(23);
             AssertThat(hostSync.CombatShotsSentToGuest).IsEqual(shotsBeforeTurret + 1);
 
-            int guestCombatNetId = guestCombat.NetId;
-            int hostCombatNetId = hostCombat.NetId;
+            int guestCombatNetId = guestCombat.Id.Value;
+            int hostCombatNetId = hostCombat.Id.Value;
             int expectedGuestAmmo = guestCombat.CurrentAmmo;
             int expectedGuestHp = guestCombat.CurrentHp;
             byte[] snapBytes = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -120,8 +121,8 @@ public sealed class LanCombatAndResultTests
             LanMatchSync guestSync = guestMatch.LanSync!;
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapBytes);
 
-            AssertThat(guestMatch.TryGetRobotByNetId(guestCombatNetId, out Robot? guestProxy)).IsTrue();
-            AssertThat(guestMatch.TryGetRobotByNetId(hostCombatNetId, out Robot? hostProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(guestCombatNetId), out Robot? guestProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(hostCombatNetId), out Robot? hostProxy)).IsTrue();
             AssertThat(guestProxy!.CurrentAmmo).IsEqual(expectedGuestAmmo);
             AssertThat(guestProxy.CurrentHp).IsEqual(expectedGuestHp);
             AssertThat(hostProxy!.CurrentAmmo).IsEqual(0); // Enemy ammo never leaked

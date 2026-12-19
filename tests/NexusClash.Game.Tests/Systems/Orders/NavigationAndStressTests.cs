@@ -79,7 +79,7 @@ public sealed class NavigationAndStressTests
                 for (int i = 0; i < buildings.Count; i++)
                 {
                     AssertThat(buildings[i].IsBound).IsTrue();
-                    AssertThat(mapRid.Obstacles.ContainsKey(buildings[i].NetId)).IsTrue();
+                    AssertThat(mapRid.Obstacles.ContainsKey(buildings[i].Id.Value)).IsTrue();
                 }
             }
 

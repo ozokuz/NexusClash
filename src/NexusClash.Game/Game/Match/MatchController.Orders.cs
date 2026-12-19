@@ -10,6 +10,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.World;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Match;
 
@@ -17,41 +18,47 @@ namespace NexusClash.Match;
 /// Every order a Side gives passes through <see cref="Submit"/> (ADR 0009): the match checks and
 /// applies it, and this controller then updates the views it touched. Each applied order is raised
 /// as <see cref="OrderRecorded"/>, stamped with the tick and phase it applied on, so a Replay can
-/// record it. Playing a Replay, the match takes its orders from an <see cref="IMatchOrderFeed"/>
-/// instead: its Bots don't think, and it ignores any LAN session.
+/// record it. Playing a Replay, the match takes its orders from the Replay's order source instead:
+/// its Bots don't think, and it ignores any LAN session.
 /// </summary>
 public sealed partial class MatchController
 {
-    private IMatchOrderFeed? _orderFeed;
+    private IOrderSource? _recordedOrders;
+    private IReadOnlyList<SideId> _recordedSidesKnowingEnemyHqs = [];
     private bool _inTick;
-    private bool _inBotStep;
     private bool _simulationHalted;
 
-    private BotOrderSink? _botOrders;
+    private RunnerOrderSink? _botOrders;
 
-    /// <summary>Where the seated Bots' orders go: through <see cref="Submit(SideId, MatchOrder, OrderTag)"/>, so they show like any other.</summary>
-    public IOrderSink BotOrders => _botOrders ??= new BotOrderSink(this);
+    /// <summary>
+    /// Where the order sources' orders go (the seated Bots', a Replay's): through
+    /// <see cref="Submit(SideId, MatchOrder, OrderTag)"/>, so they show like any other.
+    /// </summary>
+    public IOrderSink BotOrders => _botOrders ??= new RunnerOrderSink(this);
 
     /// <summary>Raised for every order the match applies while it runs, stamped with its tick.</summary>
     public event Action<AppliedOrder>? OrderRecorded;
 
     /// <summary>True while the match plays recorded orders (a Replay) instead of taking new ones.</summary>
-    public bool IsPlayingRecordedOrders => _orderFeed != null;
+    public bool IsPlayingRecordedOrders => _recordedOrders != null;
 
-    /// <summary>True while a tick runs; orders given now outside the Bot step can't be recorded exactly, so the Bot waits for its step.</summary>
+    /// <summary>True while a tick runs.</summary>
     public bool IsInTick => _inTick;
 
     /// <summary>True once <see cref="HaltSimulation"/> stopped the match for good.</summary>
     public bool IsSimulationHalted => _simulationHalted;
 
     /// <summary>
-    /// Plays the orders <paramref name="feed"/> gives instead of taking new ones; call before the
-    /// match initializes. Seated Bots stay idle.
+    /// Plays the orders <paramref name="recorded"/> gives instead of taking new ones, on a match
+    /// whose Fog of war starts with <paramref name="sidesKnowingEnemyHqs"/> knowing the enemy
+    /// starting HQs as the recorded match did; call before the match initializes. No Bot is seated.
     /// </summary>
-    public void PlayOrdersFrom(IMatchOrderFeed feed)
+    public void PlayOrdersFrom(IOrderSource recorded, IReadOnlyList<SideId> sidesKnowingEnemyHqs)
     {
-        ArgumentNullException.ThrowIfNull(feed);
-        _orderFeed = feed;
+        ArgumentNullException.ThrowIfNull(recorded);
+        ArgumentNullException.ThrowIfNull(sidesKnowingEnemyHqs);
+        _recordedOrders = recorded;
+        _recordedSidesKnowingEnemyHqs = sidesKnowingEnemyHqs;
         SetBotEnabled(false);
     }
 
@@ -69,7 +76,10 @@ public sealed partial class MatchController
     /// Submits <paramref name="order"/> from <paramref name="issuer"/> (a LAN Guest's Side, as the Host
     /// authenticated it) to the match, which checks and applies it; then shows what it changed.
     /// </summary>
-    public OrderOutcome Submit(SideId issuer, MatchOrder order, OrderTag tag = default)
+    public OrderOutcome Submit(SideId issuer, MatchOrder order, OrderTag tag = default) =>
+        Submit(issuer, order, tag, MatchOrderPhase.BetweenTicks);
+
+    private OrderOutcome Submit(SideId issuer, MatchOrder order, OrderTag tag, MatchOrderPhase phase)
     {
         ArgumentNullException.ThrowIfNull(order);
         if (!IsInitialized)
@@ -82,18 +92,13 @@ public sealed partial class MatchController
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder);
         }
 
-        if (_inTick && !_inBotStep)
-        {
-            GD.PushWarning($"{order.Kind} order given inside a tick outside the Bot step; a Replay can't place it exactly.");
-        }
-
         List<Robot> robots = ResolveRobots(order.Robots);
         foreach (Robot robot in robots)
         {
             robot.AdoptStagedPose();
         }
 
-        OrderOutcome outcome = _simulation.Submit(issuer, order, tag, _inBotStep ? MatchOrderPhase.Bots : MatchOrderPhase.BetweenTicks);
+        OrderOutcome outcome = _simulation.Submit(issuer, order, tag, phase);
         if (outcome.Applied)
         {
             ShowApplied(order, outcome, robots);
@@ -107,16 +112,13 @@ public sealed partial class MatchController
         return outcome;
     }
 
-    /// <summary>Applies a recorded <paramref name="order"/> through the same path that first applied it.</summary>
-    public void ApplyOrder(MatchOrder order) => Submit(order);
-
     /// <summary>Raises <see cref="OrderRecorded"/> for an order the match applied (wired to the match's own event).</summary>
     private void OnOrderApplied(AppliedOrder applied) => OrderRecorded?.Invoke(applied);
 
     /// <summary>The views an applied order changed, brought up to date, and what the match still leaves to the game.</summary>
     private void ShowApplied(MatchOrder order, OrderOutcome outcome, List<Robot> robots)
     {
-        TryGetBuildingByNetId(order.Target, out Building? building);
+        TryGetBuilding(new EntityId(order.Target), out Building? building);
         switch (order.Kind)
         {
             case MatchOrderKind.PlaceBuilding:
@@ -171,12 +173,12 @@ public sealed partial class MatchController
         RegisterBuilding(building);
     }
 
-    private List<Robot> ResolveRobots(IReadOnlyList<int> netIds)
+    private List<Robot> ResolveRobots(IReadOnlyList<int> ids)
     {
-        List<Robot> robots = new(netIds.Count);
-        foreach (int netId in netIds)
+        List<Robot> robots = new(ids.Count);
+        foreach (int id in ids)
         {
-            if (TryGetRobotByNetId(netId, out Robot? robot) && robot != null)
+            if (TryGetRobot(new EntityId(id), out Robot? robot))
             {
                 robots.Add(robot);
             }
@@ -185,10 +187,10 @@ public sealed partial class MatchController
         return robots;
     }
 
-    private void FeedOrders(MatchOrderPhase phase) => _orderFeed?.FeedOrders(this, phase);
-
-    private sealed class BotOrderSink(MatchController match) : IOrderSink
+    /// <summary>Takes an order source's orders, stamped with the phase the runner is asking for.</summary>
+    private sealed class RunnerOrderSink(MatchController match) : IOrderSink
     {
-        public OrderOutcome Submit(SideId issuer, MatchOrder order) => match.Submit(issuer, order);
+        public OrderOutcome Submit(SideId issuer, MatchOrder order) =>
+            match.Submit(issuer, order, OrderTag.None, match._inTick && match._runner != null ? match._runner.Phase : MatchOrderPhase.BetweenTicks);
     }
 }

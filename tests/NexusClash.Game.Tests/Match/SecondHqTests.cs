@@ -15,6 +15,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Match;
 
@@ -188,11 +189,11 @@ public sealed class SecondHqTests
             Building startingHq = match.PlayerHq!;
             Building secondHq = AddHq(arena, SideId.Cyan, startingHq.GlobalPosition + new Vector3(12f, 0f, 0f), finished: false);
 
-            AssertThat(startingHq.NetId).IsEqual(match.Simulation!.StartingHqOf(SideId.Cyan).Value);
-            AssertThat(secondHq.NetId).IsNotEqual(startingHq.NetId);
-            AssertThat(match.TryGetBuildingByNetId(secondHq.NetId, out Building? bySecondId)).IsTrue();
+            AssertThat(startingHq.Id.Value).IsEqual(match.Simulation!.StartingHqOf(SideId.Cyan).Value);
+            AssertThat(secondHq.Id.Value).IsNotEqual(startingHq.Id.Value);
+            AssertThat(match.TryGetBuilding(new EntityId(secondHq.Id.Value), out Building? bySecondId)).IsTrue();
             AssertThat(bySecondId).IsSame(secondHq);
-            AssertThat(match.TryGetBuildingByNetId(startingHq.NetId, out Building? byStartingId)).IsTrue();
+            AssertThat(match.TryGetBuilding(new EntityId(startingHq.Id.Value), out Building? byStartingId)).IsTrue();
             AssertThat(byStartingId).IsSame(startingHq);
             AssertThat(match.PlayerHq).IsSame(startingHq);
 
@@ -200,13 +201,13 @@ public sealed class SecondHqTests
             Building orangeSceneHq = match.OrangeHq!;
             match.ShowGuestBuilding(TestViews.Building(
                 950, SideId.Orange, BuildingType.HQ, orangeSceneHq.GlobalPosition + new Vector3(12f, 0f, 0f), 100, 800, underConstruction: true, progress: 0.1f));
-            AssertThat(match.TryGetBuildingByNetId(950, out Building? proxy)).IsTrue();
+            AssertThat(match.TryGetBuilding(new EntityId(950), out Building? proxy)).IsTrue();
             AssertThat(proxy).IsNotSame(orangeSceneHq);
-            AssertThat(orangeSceneHq.NetId).IsEqual(match.Simulation!.StartingHqOf(SideId.Orange).Value);
+            AssertThat(orangeSceneHq.Id.Value).IsEqual(match.Simulation!.StartingHqOf(SideId.Orange).Value);
             AssertThat(match.OrangeHq).IsSame(orangeSceneHq);
 
-            match.HideGuestBuilding(950);
-            AssertThat(match.TryGetBuildingByNetId(950, out _)).IsFalse();
+            match.HideGuestBuilding(new EntityId(950));
+            AssertThat(match.TryGetBuilding(new EntityId(950), out _)).IsFalse();
             AssertThat(proxy!.IsQueuedForDeletion()).IsTrue();
         }
         finally

@@ -62,8 +62,8 @@ public sealed class LanHighGroundTests
             guestLow.Combat!.SetAmmoForTesting(10);
             Robot hostHigh = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
             hostHigh.Combat!.SetAmmoForTesting(10);
-            int hostHighNetId = hostHigh.NetId;
-            int guestLowNetId = guestLow.NetId;
+            int hostHighNetId = hostHigh.Id.Value;
+            int guestLowNetId = guestLow.Id.Value;
 
             hostFog.RefreshVisibility();
             byte[] snapHidden = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -114,13 +114,13 @@ public sealed class LanHighGroundTests
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapHidden);
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotNetIds, hostHighNetId)).IsFalse();
-            AssertThat(guestMatch.TryGetRobotByNetId(hostHighNetId, out _)).IsFalse();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(hostHighNetId), out _)).IsFalse();
 
             // 2. While revealed: Guest receives and renders Host high-ground unit in world and on Minimap.
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapRevealed);
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotNetIds, hostHighNetId)).IsTrue();
-            AssertThat(guestMatch.TryGetRobotByNetId(hostHighNetId, out Robot? hostHighProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(hostHighNetId), out Robot? hostHighProxy)).IsTrue();
             AssertThat(hostHighProxy!.IsVisibleToPlayer).IsTrue();
             AssertThat(guestMinimap.IsEntityVisibleOnMinimap(hostHighProxy)).IsTrue();
 
@@ -137,7 +137,7 @@ public sealed class LanHighGroundTests
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapExpired);
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotNetIds, hostHighNetId)).IsFalse();
-            AssertThat(guestMatch.TryGetRobotByNetId(hostHighNetId, out _)).IsFalse();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(hostHighNetId), out _)).IsFalse();
         }
         finally
         {

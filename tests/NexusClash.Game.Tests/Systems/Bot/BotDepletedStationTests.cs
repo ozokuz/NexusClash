@@ -46,7 +46,7 @@ public sealed class BotDepletedStationTests
             }
 
             AssertThat(station).OverrideFailureMessage("The Bot never finished a Wood Station").IsNotNull();
-            int stationNetId = station!.NetId;
+            int stationNetId = station!.Id.Value;
             float range = match.Config!.ResourceStationDepositRange;
             foreach (Deposit deposit in match.Deposits)
             {

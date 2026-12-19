@@ -18,7 +18,7 @@ internal static class MatchSetup
 {
     public static Robot SpawnRobot(
         MatchController match,
-        MatchNetIdRegistry netIds,
+        EntityViews views,
         Dictionary<SideId, SideState> sides,
         MatchConfig? config,
         Node3D? robotsContainer,
@@ -41,7 +41,11 @@ internal static class MatchSetup
         robot.Name = $"{side}_{type}_{sides[side].Robots.Count + 1}";
 
         match.BindRobot(robot);
-        netIds.AssignRobotNetIdIfNeeded(robot);
+        if (!robot.Id.IsNone)
+        {
+            views.Add(robot);
+        }
+
         if (registerImmediately)
         {
             sides[side].RegisterRobot(robot);
@@ -92,7 +96,7 @@ internal static class MatchSetup
         NexusClash.Simulation.Matches.Match simulation,
         GeneratedMap? map,
         MatchConfig? config,
-        MatchNetIdRegistry netIds,
+        EntityViews views,
         List<Deposit> deposits,
         ref Node3D? depositsContainer,
         Action<Deposit> onDepleted)
@@ -114,7 +118,7 @@ internal static class MatchSetup
         for (int i = 0; i < spawned.Count; i++)
         {
             Deposit d = spawned[i];
-            netIds.AssignDepositNetIdIfNeeded(d);
+            views.Add(d);
             d.Depleted -= onDepleted;
             d.Depleted += onDepleted;
         }
@@ -123,22 +127,6 @@ internal static class MatchSetup
         if (spawned.Count > 0)
         {
             match.SyncNavigation();
-        }
-    }
-
-    public static void StopAllRobots(Dictionary<SideId, SideState> sides)
-    {
-        foreach (SideState side in sides.Values)
-        {
-            IReadOnlyList<Robot> sideRobots = side.Robots;
-            for (int i = 0; i < sideRobots.Count; i++)
-            {
-                Robot r = sideRobots[i];
-                if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive)
-                {
-                    r.Mover?.Stop();
-                }
-            }
         }
     }
 

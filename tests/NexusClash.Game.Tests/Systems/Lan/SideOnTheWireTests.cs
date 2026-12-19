@@ -5,6 +5,7 @@ using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -31,9 +32,9 @@ public sealed class SideOnTheWireTests
     {
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta })
         {
-            using LanPacketWriter writer = new();
+            using PacketWriter writer = new();
             LanMessages.WriteMatchResult(writer, side, MatchEndReason.HqDestroyed);
-            using LanPacketReader reader = new(writer.ToArray());
+            using PacketReader reader = new(writer.ToArray());
             LanMessages.ReadMatchResult(reader, out SideId? winner, out _);
 
             AssertThat(winner).IsEqual(side);
@@ -43,9 +44,9 @@ public sealed class SideOnTheWireTests
     [TestCase]
     public void ADrawRoundTripsAsAMatchResultWithNoWinner()
     {
-        using LanPacketWriter writer = new();
+        using PacketWriter writer = new();
         LanMessages.WriteMatchResult(writer, null, MatchEndReason.HqDestroyed);
-        using LanPacketReader reader = new(writer.ToArray());
+        using PacketReader reader = new(writer.ToArray());
         LanMessages.ReadMatchResult(reader, out SideId? winner, out MatchEndReason reason);
 
         AssertThat(winner).IsNull();
@@ -58,9 +59,9 @@ public sealed class SideOnTheWireTests
         foreach (MatchFormat format in new[] { MatchFormat.OneVsOne, MatchFormat.TwoVsTwo, MatchFormat.FreeForAllThree, MatchFormat.FreeForAllFour })
         {
             MatchSettings settings = MatchSettings.Default with { Format = format, Seats = MatchSeats.DefaultFor(format) };
-            using LanPacketWriter writer = new();
+            using PacketWriter writer = new();
             LanMessages.WriteMatchSettings(writer, settings);
-            using LanPacketReader reader = new(writer.ToArray());
+            using PacketReader reader = new(writer.ToArray());
 
             AssertThat(LanMessages.ReadMatchSettings(reader)).IsEqual(settings);
         }

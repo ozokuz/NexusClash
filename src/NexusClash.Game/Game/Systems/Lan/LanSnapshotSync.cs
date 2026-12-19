@@ -93,7 +93,7 @@ internal sealed class LanSnapshotSync
                 LastSnapshotBytes = payload.Length;
             }
 
-            using LanPacketWriter writer = new(payload.Length);
+            using PacketWriter writer = new(payload.Length);
             writer.WriteRaw(payload);
             session.SendMessageToGuest(guest, LanMessages.StateSnapshot, writer);
             SnapshotsSent++;
@@ -104,7 +104,7 @@ internal sealed class LanSnapshotSync
     }
 
     /// <summary>On a Guest: reads a snapshot from the Host and has the match draw it; an older tick than the last is dropped.</summary>
-    public void HandleStateSnapshotReceived(MatchController? match, LanSession? session, LanPacketReader reader)
+    public void HandleStateSnapshotReceived(MatchController? match, LanSession? session, PacketReader reader)
     {
         if (match == null || session == null || session.Mode != NetworkRole.LanGuest)
         {

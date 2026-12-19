@@ -12,6 +12,7 @@ using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Tests.Ui.Screens;
 
@@ -274,7 +275,7 @@ public sealed class LanRematchTests
     {
         MatchFlowController flow = GuestInMatch(port);
         _standIn!.NotifyMatchEnded();
-        using LanPacketWriter writer = new(16);
+        using PacketWriter writer = new(16);
         LanMessages.WriteMatchResult(writer, SideId.Cyan, MatchEndReason.HqDestroyed);
         _standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
         Pump(() => flow.CurrentScreen == MatchFlowScreen.Defeat);
@@ -357,7 +358,7 @@ public sealed class LanRematchTests
 
         // The Host's mid-match Quit to title: Surrender broadcast, then the session leaves.
         _standIn!.NotifyMatchEnded();
-        using LanPacketWriter writer = new(16);
+        using PacketWriter writer = new(16);
         LanMessages.WriteMatchResult(writer, SideId.Orange, MatchEndReason.Surrendered);
         _standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
         _standIn.LeaveMatch();

@@ -18,7 +18,7 @@ public sealed partial class Robot
 
         if (!_isRemoteView && IsBound)
         {
-            return _simulation!.IsRobotIdle(_id) && !(Combat != null && Combat.IsAutoFiring(match));
+            return _simulation!.IsRobotIdle(Id) && !(Combat != null && Combat.IsAutoFiring(match));
         }
 
         // A LAN Guest's Robots are views of the Host's: only the activity their match view shows is known.

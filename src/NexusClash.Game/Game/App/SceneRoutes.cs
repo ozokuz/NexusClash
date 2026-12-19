@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Systems.Replays;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.App;
 

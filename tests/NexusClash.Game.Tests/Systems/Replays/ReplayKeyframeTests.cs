@@ -12,6 +12,7 @@ using NexusClash.Match;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Hud.Playback;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Systems.Replays;
 

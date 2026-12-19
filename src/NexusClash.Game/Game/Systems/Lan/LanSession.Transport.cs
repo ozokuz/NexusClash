@@ -6,6 +6,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -18,7 +19,7 @@ public sealed partial class LanSession
             return;
         }
 
-        using LanPacketWriter envelope = new(32 + (payload != null ? payload.Length : 0));
+        using PacketWriter envelope = new(32 + (payload != null ? payload.Length : 0));
         envelope.Write(messageName);
         if (payload != null && payload.Length > 0)
         {
@@ -128,10 +129,10 @@ public sealed partial class LanSession
     {
         try
         {
-            using LanPacketReader envelope = new(rawPacket);
+            using PacketReader envelope = new(rawPacket);
             string messageName = envelope.ReadString();
             int payloadLength = envelope.ReadInt32();
-            if (!_messageHandlers.TryGetValue(messageName, out Action<ulong, LanPacketReader>? handler))
+            if (!_messageHandlers.TryGetValue(messageName, out Action<ulong, PacketReader>? handler))
             {
                 return;
             }
@@ -142,7 +143,7 @@ public sealed partial class LanSession
                 return;
             }
 
-            using LanPacketReader payloadReader = new(rawPacket, headerBytes, payloadLength);
+            using PacketReader payloadReader = new(rawPacket, headerBytes, payloadLength);
             handler(senderClientId, payloadReader);
         }
         catch (Exception ex)
@@ -298,7 +299,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleMatchLeaveMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleMatchLeaveMessage(ulong senderClientId, PacketReader reader)
     {
         LanMessages.ReadReason(reader, out string reason);
         if (_mode == NetworkRole.LanHost)
@@ -350,7 +351,7 @@ public sealed partial class LanSession
         ConnectionInterrupted?.Invoke(finalReason);
     }
 
-    private void HandleLoadArenaMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleLoadArenaMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
         {
@@ -363,7 +364,7 @@ public sealed partial class LanSession
         SceneRoutes.LoadMatchScene(_hostMatchSettings);
     }
 
-    private void HandleArenaReadyMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleArenaReadyMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanHost || !_guests.TryGetValue((long)senderClientId, out GuestSlot? guest))
         {
@@ -374,7 +375,7 @@ public sealed partial class LanSession
         TryBeginArenaPlay();
     }
 
-    private void HandleMatchStartMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleMatchStartMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
         {
@@ -385,7 +386,7 @@ public sealed partial class LanSession
         MatchStarted?.Invoke();
     }
 
-    private void HandleStateSnapshotMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleStateSnapshotMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanGuest)
         {
@@ -393,7 +394,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleMoveOrderMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleMoveOrderMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -401,7 +402,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandlePlaceBuildingMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandlePlaceBuildingMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -409,7 +410,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandlePlacementOutcomeMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandlePlacementOutcomeMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanGuest)
         {
@@ -417,7 +418,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleAssignWorkerMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleAssignWorkerMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -425,7 +426,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleBuildOrderMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleBuildOrderMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -433,7 +434,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleDeliverCargoMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleDeliverCargoMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -441,7 +442,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleToggleFactoryPauseMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleToggleFactoryPauseMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -449,7 +450,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleRobotFactoryEnqueueMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleRobotFactoryEnqueueMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -457,7 +458,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleRobotFactoryCancelWaitingMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleRobotFactoryCancelWaitingMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -465,7 +466,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleAttackOrderMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleAttackOrderMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -473,7 +474,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleRearmOrderMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleRearmOrderMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost)
         {
@@ -481,7 +482,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleHqDamagedAlertMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleHqDamagedAlertMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanGuest)
         {
@@ -489,7 +490,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleMatchResultMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleMatchResultMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
         {
@@ -500,7 +501,7 @@ public sealed partial class LanSession
         MatchResultReceived?.Invoke(senderClientId, reader);
     }
 
-    private void HandleSurrenderMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleSurrenderMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanHost && SeatOf(senderClientId) is SideId side)
         {
@@ -508,7 +509,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleSidesDefeatedMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleSidesDefeatedMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanGuest)
         {
@@ -516,7 +517,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleCommandFeedbackMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleCommandFeedbackMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode == NetworkRole.LanGuest)
         {
@@ -560,7 +561,7 @@ public sealed partial class LanSession
             return;
         }
 
-        using LanPacketWriter writer = new(4);
+        using PacketWriter writer = new(4);
         writer.Write((byte)1);
         SendNamedPacket(targetPeerId, messageName, writer.ToArray());
     }
@@ -572,7 +573,7 @@ public sealed partial class LanSession
             return;
         }
 
-        using LanPacketWriter writer = new(128);
+        using PacketWriter writer = new(128);
         LanMessages.WriteReason(writer, reason);
         SendNamedPacket(targetPeerId, messageName, writer.ToArray());
     }

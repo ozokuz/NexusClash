@@ -144,7 +144,7 @@ public sealed partial class MatchController
     /// </summary>
     private void RegisterHq(Building hq)
     {
-        if (_simulation != null && hq.NetId == _simulation.StartingHqOf(hq.Side).Value)
+        if (_simulation != null && hq.Id == _simulation.StartingHqOf(hq.Side))
         {
             Building? previous = GetHq(hq.Side);
             if (previous != hq)

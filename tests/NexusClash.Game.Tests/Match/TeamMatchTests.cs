@@ -61,7 +61,7 @@ public sealed class TeamMatchTests
             AssertThat(hq).IsNotNull();
             AssertThat(hq!.Side).IsEqual(side);
             AssertThat(hq.IsAlive).IsTrue();
-            AssertThat(hqNetIds.Add(hq.NetId)).IsTrue();
+            AssertThat(hqNetIds.Add(hq.Id.Value)).IsTrue();
             foreach (Vector3 other in hqPositions)
             {
                 AssertThat(hq.GlobalPosition.DistanceTo(other)).IsGreater(10f);

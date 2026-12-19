@@ -15,16 +15,12 @@ namespace NexusClash.Entities.Robots;
 public sealed partial class Robot
 {
     private SimulationMatch? _simulation;
-    private EntityId _id;
     private Vector3 _syncedPosition;
     private float _syncedYaw;
     private int _syncedEpoch = -1;
 
     /// <summary>The simulation's match this view draws, once bound.</summary>
     public SimulationMatch? Simulation => _simulation;
-
-    /// <summary>The Robot's entity id in the match: its NetId.</summary>
-    public EntityId Id => _id;
 
     public bool IsBound => _simulation != null;
 
@@ -33,7 +29,7 @@ public sealed partial class Robot
     {
         get
         {
-            if (_simulation == null || !_simulation.TryGetRobot(_id, out RobotState state))
+            if (_simulation == null || !_simulation.TryGetRobot(Id, out RobotState state))
             {
                 return null;
             }
@@ -43,12 +39,11 @@ public sealed partial class Robot
         }
     }
 
-    /// <summary>Makes this node the view of Robot <paramref name="id"/> of <paramref name="match"/>; its NetId becomes the entity id.</summary>
+    /// <summary>Makes this node the view of Robot <paramref name="id"/> of <paramref name="match"/>.</summary>
     internal void Bind(SimulationMatch match, EntityId id)
     {
         _simulation = match;
-        _id = id;
-        SetNetId(id.Value);
+        SetId(id);
         if (match.TryGetRobot(id, out RobotState state))
         {
             SyncView(state);
@@ -96,6 +91,14 @@ public sealed partial class Robot
         _combatLogic?.ObserveSync();
     }
 
+    /// <summary>Redraws this kept node after the match was restored to a keyframe.</summary>
+    internal void RedrawAfterRestore(RobotState state)
+    {
+        _destructionNotified = false;
+        SyncView(state);
+        Mover?.ForgetPreviousTransform();
+    }
+
     /// <summary>The match no longer holds this Robot: it dies here if it has not already.</summary>
     internal void SyncRemoved()
     {
@@ -108,7 +111,7 @@ public sealed partial class Robot
     /// <summary>Hands a pose set on the node since the last sync to the match (staging, or turning to fire).</summary>
     internal void AdoptStagedPose()
     {
-        if (_simulation != null && _simulation.TryGetRobot(_id, out RobotState state))
+        if (_simulation != null && _simulation.TryGetRobot(Id, out RobotState state))
         {
             AdoptStagedPose(state);
         }
@@ -128,7 +131,7 @@ public sealed partial class Robot
             return;
         }
 
-        _simulation!.PlaceRobot(_id, position.ToNumerics(), yaw);
+        _simulation!.PlaceRobot(Id, position.ToNumerics(), yaw);
         _syncedPosition = position;
         _syncedYaw = yaw;
     }
@@ -141,12 +144,12 @@ public sealed partial class Robot
             return;
         }
 
-        if (amount <= 0 || !IsAlive || !_simulation.TryGetRobot(_id, out RobotState state) || !state.IsAlive)
+        if (amount <= 0 || !IsAlive || !_simulation.TryGetRobot(Id, out RobotState state) || !state.IsAlive)
         {
             return;
         }
 
-        _simulation.DamageRobot(_id, amount);
+        _simulation.DamageRobot(Id, amount);
         ApplyDamage(state.Hp, amount);
     }
 
@@ -157,8 +160,8 @@ public sealed partial class Robot
             return base.Heal(amount);
         }
 
-        int healed = _simulation.HealRobot(_id, amount);
-        if (_simulation.TryGetRobot(_id, out RobotState state))
+        int healed = _simulation.HealRobot(Id, amount);
+        if (_simulation.TryGetRobot(Id, out RobotState state))
         {
             SyncHp(state.Hp, state.MaxHp);
         }

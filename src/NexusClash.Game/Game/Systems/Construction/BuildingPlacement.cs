@@ -105,7 +105,7 @@ public static class BuildingPlacementService
 
         BuildingState site = simulation.GetBuilding(outcome.Created);
         validation = new PlacementValidationResult(true, PlacementRejection.None, string.Empty, site.Position.ToGodot());
-        controller.TryGetBuildingByNetId(outcome.Created.Value, out placedBuilding);
+        controller.TryGetBuilding(outcome.Created, out placedBuilding);
         return placedBuilding != null;
     }
 

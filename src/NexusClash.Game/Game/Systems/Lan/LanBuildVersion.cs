@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Systems.Lan;
 

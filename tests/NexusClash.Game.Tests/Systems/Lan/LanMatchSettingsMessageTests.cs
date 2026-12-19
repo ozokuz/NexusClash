@@ -6,6 +6,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -63,9 +64,9 @@ public sealed class LanMatchSettingsMessageTests
         int count = 0;
         foreach (MatchSettings settings in AllCombinations())
         {
-            using LanPacketWriter writer = new();
+            using PacketWriter writer = new();
             LanMessages.WriteMatchSettings(writer, settings);
-            using LanPacketReader reader = new(writer.ToArray());
+            using PacketReader reader = new(writer.ToArray());
             MatchSettings decoded = LanMessages.ReadMatchSettings(reader);
             AssertThat(decoded).IsEqual(settings);
             AssertThat(reader.HasRemaining).IsFalse();
@@ -78,11 +79,11 @@ public sealed class LanMatchSettingsMessageTests
     [TestCase]
     public void MatchSettingsMessageRejectsUnknownLevels()
     {
-        using LanPacketWriter writer = new();
+        using PacketWriter writer = new();
         writer.Write((byte)0);
         writer.Write((byte)9);
         writer.Write((byte)1);
-        using LanPacketReader reader = new(writer.ToArray());
+        using PacketReader reader = new(writer.ToArray());
 
         AssertThrown(() => LanMessages.ReadMatchSettings(reader)).IsInstanceOf<System.IO.InvalidDataException>();
     }
@@ -90,12 +91,12 @@ public sealed class LanMatchSettingsMessageTests
     [TestCase]
     public void MatchSettingsMessageRejectsUnknownSeatOccupants()
     {
-        using LanPacketWriter writer = new();
+        using PacketWriter writer = new();
         writer.Write((byte)MatchFormat.OneVsOne);
         writer.Write((byte)2);
         writer.Write((byte)SeatOccupant.Host);
         writer.Write((byte)7);
-        using LanPacketReader reader = new(writer.ToArray());
+        using PacketReader reader = new(writer.ToArray());
 
         AssertThrown(() => LanMessages.ReadMatchSettings(reader)).IsInstanceOf<System.IO.InvalidDataException>();
     }

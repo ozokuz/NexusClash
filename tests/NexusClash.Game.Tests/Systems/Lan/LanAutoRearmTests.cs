@@ -11,6 +11,8 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -84,15 +86,15 @@ public sealed class LanAutoRearmTests
         match.OrderRecorded += order => recorded.Add(order.Order);
 
         // A Guest can't toggle the Host's Robots.
-        using (LanPacketWriter writer = new(16))
+        using (PacketWriter writer = new(16))
         {
-            LanMessages.WriteSetAutoRearm(writer, [cyanCombat.NetId], true);
+            LanMessages.WriteSetAutoRearm(writer, [cyanCombat.Id.Value], true);
             _guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
         }
 
-        using (LanPacketWriter writer = new(16))
+        using (PacketWriter writer = new(16))
         {
-            LanMessages.WriteSetAutoRearm(writer, [orangeCombat.NetId], true);
+            LanMessages.WriteSetAutoRearm(writer, [orangeCombat.Id.Value], true);
             _guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
         }
 
@@ -102,7 +104,7 @@ public sealed class LanAutoRearmTests
         AssertThat(toggle).IsNotNull();
         AssertThat(toggle.Side).IsEqual(SideId.Orange);
         AssertThat(toggle.Value).IsEqual(1);
-        AssertThat(toggle.Robots).ContainsExactly(orangeCombat.NetId);
+        AssertThat(toggle.Robots).ContainsExactly(orangeCombat.Id.Value);
     }
 
     [TestCase]
@@ -119,11 +121,11 @@ public sealed class LanAutoRearmTests
             Robot on = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, near);
             Robot off = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, near + new Vector3(2f, 0f, 0f));
 
-            AutoRearmOrderResult result = hostSync.ExecuteValidatedSetAutoRearmForSide(SideId.Orange, new[] { on.NetId }, true, false);
+            AutoRearmOrderResult result = hostSync.ExecuteValidatedSetAutoRearmForSide(SideId.Orange, new[] { on.Id.Value }, true, false);
             AssertThat(result.AllAccepted).IsTrue();
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
-            int onNetId = on.NetId;
-            int offNetId = off.NetId;
+            int onNetId = on.Id.Value;
+            int offNetId = off.Id.Value;
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
@@ -131,8 +133,8 @@ public sealed class LanAutoRearmTests
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
 
-            AssertThat(guestMatch.TryGetRobotByNetId(onNetId, out Robot? proxyOn)).IsTrue();
-            AssertThat(guestMatch.TryGetRobotByNetId(offNetId, out Robot? proxyOff)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(onNetId), out Robot? proxyOn)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(offNetId), out Robot? proxyOff)).IsTrue();
             AssertThat(proxyOn!.Combat!.AutoRearm).IsTrue();
             AssertThat(proxyOff!.Combat!.AutoRearm).IsFalse();
         }

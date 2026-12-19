@@ -7,6 +7,7 @@ using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Systems.Replays;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Systems.Replays;
 

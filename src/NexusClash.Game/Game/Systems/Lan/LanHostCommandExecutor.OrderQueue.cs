@@ -6,6 +6,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Systems.Lan;
 
@@ -21,7 +22,7 @@ internal sealed partial class LanHostCommandExecutor
         Vector3 point,
         bool sendFeedbackToGuest)
     {
-        match.TryGetBuildingByNetId(targetNetId, out Building? target);
+        match.TryGetBuilding(new EntityId(targetNetId), out Building? target);
         MatchOrder order = MatchOrder.ForRobots(kind, senderSide, [.. robotNetIds ?? []], targetNetId) with
         {
             Point = point.ToNumerics(),
