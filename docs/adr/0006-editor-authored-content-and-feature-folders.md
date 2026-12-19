@@ -12,3 +12,5 @@ The refactor is behaviour-preserving: no gameplay, tuning, visual or LAN-protoco
 - Asset generators that render code-built visuals must switch to rendering the authored scenes.
 - Visual parity is judged by eye against a dedicated parity screenshot set (entities, HUD, screens, dialogs), captured from untouched code before the first move and re-captured by every slice that changes scenes or the theme.
 - Every gameplay number lives in a Definition Resource or the match rules Resource, not in C#; arena constants are exempt until the map generator replaces them.
+
+> Amended by ADR 0011: behaviour moves out of nodes into the Godot-free simulation library, while Resource authoring stays. ADR 0012 supersedes the navmesh-rebake and avoidance-mapping parts of ADR 0004 named above.

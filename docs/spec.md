@@ -1,6 +1,6 @@
 # NexusClash game spec
 
-NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#), ported from the submitted Unity course version (v1.2.0, tagged `unity-final`; see ADR 0004). Establish Wood and Ore gathering, unlock Metal, Crystal and Ammo production, and field Combat robots to destroy the opposing HQ. Victory follows the defeat of the enemy. A Side is Defeated when it has no finished HQ left; it may build one more HQ. Aim for 10–20 minute matches and a Bot first attack around 4–6 minutes. Check both pacing targets in playtests.
+NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#), ported from Unity (tagged `unity-final`; see ADR 0004). Establish Wood and Ore gathering, unlock Metal, Crystal and Ammo production, and field Combat robots to destroy the opposing HQ. Victory follows the defeat of the enemy. A Side is Defeated when it has no finished HQ left; it may build one more HQ. Aim for 10–20 minute matches and a Bot first attack around 4–6 minutes. Check both pacing targets in playtests.
 
 The game includes resource gathering, construction, production, combat, a Bot opponent, two-player LAN matches, fog of war, a HUD, title and result screens, a pause menu, simple 3D graphics and sound. Roads, logistics dispatch, docks, lanes, replays, save/load, deterministic simulation and a fixed simulation tick are outside scope.
 
@@ -8,9 +8,9 @@ The game includes resource gathering, construction, production, combat, a Bot op
 
 - Built on **Godot 4.7.2 .NET (C#)** with the **Forward+** renderer, targeting Windows x64 and Linux x86_64. Each match's Map is generated at runtime from the Map settings and Map seed (ADR 0008); the title scene is built at runtime. Follow the [coding standards](../CODING_STANDARDS.md) for editor-authored content and feature placement (ADR 0006).
 - Verify changes with [`uv run tools/check.py`](../tools/check.py).
-- Units of both sides move on Godot's navigation mesh (`NavigationRegion3D` + `NavigationAgent3D`), using `MoveToTarget` for both Robot types, `HumanPlayerInput` for orders, the RTS camera controller, and `CombatRobotState`/`CombatRobotLogic` shared by player and Bot Combat robots. Additional Robots come from paid Robot Factory production.
-- Bake one `NavigationRegion3D` at match start for the static arena terrain and obstacles. Because Godot does not carve a navigation mesh at runtime like Unity's `NavMeshObstacle`, placing or destroying a building (including a Construction site) triggers a **synchronous** rebake of the arena's `NavigationRegion3D` so reachability is immediately up to date for the Bot and placement checks. Fall back to an asynchronous rebake if a single bake exceeds roughly one frame. Reject placement that overlaps Robots.
-- Map Unity's avoidance priorities (about 40 while moving and 60 while idle) onto Godot's `avoidance_priority`. Keep Robots as agents while idle. Give each Robot a distinct offset goal on group moves, sampling the navigation mesh within roughly twice the agent height and checking path reachability. Gather, unload, reload and attack from reachable positions within interaction reach or weapon range of the target's edge. Profile navigation with roughly 100 agents and 20 buildings in a stress setup.
+- The match simulation is a plain C# library outside Godot (ADR 0011). The Godot game draws it, drives its clock and turns input into orders. Player and Bot Robots share the same movement, order and combat rules. Additional Robots come from paid Robot Factory production.
+- The simulation owns pathfinding through DotRecast (ADR 0012). The navmesh is built from the generated Map, and placing or destroying a building (including a Construction site) or depleting a Deposit updates it deterministically, so reachability is immediately up to date for the Bot and placement checks. Reject placement that overlaps Robots.
+- Moving Robots give way to idle ones (avoidance priority about 40 while moving and 60 while idle). Keep Robots as agents while idle. Give each Robot a distinct offset goal on group moves, sampling the navigation mesh within roughly twice the agent height and checking path reachability. Gather, unload, reload and attack from reachable positions within interaction reach or weapon range of the target's edge. Profile navigation with roughly 100 agents and 20 buildings in a stress setup.
 
 ## Arena and opening
 
@@ -119,9 +119,11 @@ Use low-poly primitives with cyan and orange team colors. Play short sound effec
 - [Host runs the LAN match](adr/0001-host-runs-the-lan-match.md)
 - [LAN netcode and fog of war](adr/0002-lan-netcode-and-fog-of-war.md)
 - [Construction sites retain progress](adr/0003-construction-sites-retain-progress.md)
-- [Port to Godot after course submission](adr/0004-port-to-godot-after-course-submission.md)
+- [Port from Unity to Godot](adr/0004-port-from-unity-to-godot.md)
 - [LAN over raw ENet packets](adr/0005-lan-over-raw-enet-packets.md)
 - [Editor-authored content and feature folders](adr/0006-editor-authored-content-and-feature-folders.md)
+- [The match simulation is a plain C# library outside Godot](adr/0011-simulation-is-a-plain-csharp-library.md)
+- [DotRecast pathfinding owned by the simulation](adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)
 - [Roster and rules](https://git.nrth.xyz/ozoku/RoboClash/issues/2)
 - [Placing buildings on a runtime NavMesh](https://git.nrth.xyz/ozoku/RoboClash/issues/3)
 - [Game flow, look and sound](https://git.nrth.xyz/ozoku/RoboClash/issues/4) and its [Unity prototype](https://git.nrth.xyz/ozoku/RoboClash/src/branch/prototype/game-flow/Assets/Example2/GameFlowPrototype)
