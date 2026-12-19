@@ -21,6 +21,9 @@ public sealed partial class MatchConfig : Resource
 
     private static MatchRulesResource? _cachedDefaultRules;
 
+    /// <summary>The match rules this config was built from; null for the default rules.</summary>
+    private MatchRulesResource? _rules;
+
     private BuildingCatalogResource? _buildingCatalogOverride;
     private RobotCatalogResource? _robotCatalogOverride;
     private GoodCatalogResource? _goodCatalogOverride;
@@ -208,14 +211,9 @@ public sealed partial class MatchConfig : Resource
         return new MatchConfig(rules);
     }
 
-    private static IReadOnlyList<float> ReadPlaybackSpeeds(float[] speeds)
-    {
-        SortedSet<float> steps = new(Array.FindAll(speeds, s => s > 0f)) { 1f };
-        return Array.AsReadOnly([.. steps]);
-    }
-
     private void ApplyFromResources(MatchRulesResource rules)
     {
+        _rules = rules;
         MapGeneration = rules.MapGeneration?.ToRules()
             ?? throw new InvalidOperationException("The match rules have no Map generator tuning (MapGeneration).");
         BuiltInMapPresets = Array.AsReadOnly(Array.ConvertAll(rules.BuiltInMapPresets, p => p.ToPreset()));
@@ -238,8 +236,8 @@ public sealed partial class MatchConfig : Resource
 
         ResourceStationDepositRange = rules.ResourceStationDepositRange;
         ConstructionSiteSightRange = rules.ConstructionSiteSightRange;
-        ConstructionMaxSpeedMultiplier = rules.ConstructionMaxSpeedMultiplier > 0f ? rules.ConstructionMaxSpeedMultiplier : 2f;
-        ConstructionAdditionalBuilderDecay = rules.ConstructionAdditionalBuilderDecay > 0f ? rules.ConstructionAdditionalBuilderDecay : 0.5f;
+        ConstructionMaxSpeedMultiplier = rules.EffectiveConstructionMaxSpeedMultiplier;
+        ConstructionAdditionalBuilderDecay = rules.EffectiveConstructionAdditionalBuilderDecay;
         PlacementBoundsMargin = rules.PlacementBoundsMargin;
         PlacementRobotClearancePadding = rules.PlacementRobotClearancePadding;
         PlacementBuildingClearancePadding = rules.PlacementBuildingClearancePadding;
@@ -254,9 +252,9 @@ public sealed partial class MatchConfig : Resource
         RemovalUnderAttackSeconds = rules.RemovalUnderAttackSeconds;
         RobotHqHealRange = rules.RobotHqHealRange;
 
-        UphillMissChance = Mathf.Clamp(rules.UphillMissChance, 0f, 1f);
-        HighGroundRevealSeconds = Mathf.Max(0f, rules.HighGroundRevealSeconds);
-        PlaybackSpeeds = ReadPlaybackSpeeds(rules.PlaybackSpeeds);
+        UphillMissChance = rules.EffectiveUphillMissChance;
+        HighGroundRevealSeconds = rules.EffectiveHighGroundRevealSeconds;
+        PlaybackSpeeds = rules.GetPlaybackSpeeds();
 
         WoodDepositsPerClusterMin = rules.WoodDepositsPerClusterMin;
         WoodDepositsPerClusterMax = rules.WoodDepositsPerClusterMax;

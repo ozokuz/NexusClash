@@ -485,6 +485,7 @@ public sealed partial class MatchController : Node
         ResetDefeats();
         _netIds.Reset();
         _config ??= MatchConfig.LoadDefault();
+        Definitions = _config.BuildDefinitions();
         _random = new MatchRandom(_map?.Seed ?? _config.MapSeed);
 
         LanSession? lan = ActiveLanSession;

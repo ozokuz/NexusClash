@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Data;
 using NexusClash.Systems.Goods;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Entities.Robots;
 
@@ -35,4 +36,22 @@ public sealed partial class RobotDefinition : Resource
     {
         return new GoodAmounts(wood: WoodCost, ore: OreCost, crystal: CrystalCost, metal: MetalCost, ammo: AmmoCost);
     }
+
+    public RobotRecord ToRecord() => new()
+    {
+        Id = DefinitionIds.Of(Type),
+        BuildCost = DefinitionIds.AmountsOf(GetBuildCost()),
+        BuildSeconds = BuildSeconds,
+        MaxHp = MaxHp,
+        Speed = Speed,
+        SightRange = SightRange,
+        CarryCapacity = CarryCapacity,
+        FillSeconds = FillSeconds,
+        UnloadSeconds = UnloadSeconds,
+        WeaponDamage = WeaponDamage,
+        AttackInterval = AttackInterval,
+        AttackRange = AttackRange,
+        MagazineCapacity = MagazineCapacity,
+        InteractionReach = InteractionReach,
+    };
 }

@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Systems.Goods;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Entities.Buildings;
 
@@ -47,4 +48,23 @@ public sealed partial class BuildingDefinition : Resource
             SightRange = SightRange
         };
     }
+
+    public BuildingRecord ToRecord() => new()
+    {
+        Id = DefinitionIds.Of(Type),
+        Buildable = Buildable,
+        MaxPerSide = MaxPerSide,
+        Cost = DefinitionIds.AmountsOf(GetCost()),
+        ConstructionSeconds = ConstructionSeconds,
+        MaxHp = MaxHp,
+        SightRange = SightRange,
+        FootprintWidth = FootprintSize.X,
+        FootprintDepth = FootprintSize.Y,
+        StationGood = IsResourceStation ? DefinitionIds.Of(StationResourceType) : null,
+        IsAutomaticFactory = IsAutomaticFactory,
+        IsRobotFactory = IsRobotFactory,
+        WeaponDamage = WeaponDamage,
+        ShotInterval = ShotInterval,
+        WeaponRange = WeaponRange,
+    };
 }
