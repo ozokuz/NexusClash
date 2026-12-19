@@ -139,17 +139,75 @@ internal sealed class HostViewSync
     }
 
     /// <summary>
-    /// Redraws every view where the tick that closed with <paramref name="events"/> left the match,
-    /// as <paramref name="view"/> shows it.
+    /// Redraws every view where the tick left the match, as <paramref name="view"/> shows it.
+    /// <paramref name="seen"/> are the tick's events the local viewer saw: only an entity they
+    /// destroy dies on screen; one destroyed out of sight just goes, or stays as its Team remembers it.
     /// </summary>
-    public void DrawTick(IReadOnlyList<TickEvent> events, MatchView? view, bool effectsSuppressed)
+    public void DrawTick(IEnumerable<TickEvent> seen, MatchView? view, bool effectsSuppressed)
     {
-        DrawBuildings(events, view, effectsSuppressed);
-        DrawRobots(view, effectsSuppressed);
+        HashSet<EntityId> destroyed = new();
+        if (!effectsSuppressed)
+        {
+            foreach (TickEvent tickEvent in seen)
+            {
+                if (tickEvent is EntityDestroyed gone)
+                {
+                    destroyed.Add(gone.Entity);
+                }
+            }
+        }
+
+        Draw(view, destroyed);
     }
 
-    /// <summary>Redraws every view after a change made between ticks, outside any tick's events.</summary>
-    public void DrawStaged(MatchView? view, bool effectsSuppressed) => DrawTick([], view, effectsSuppressed);
+    /// <summary>
+    /// Redraws every view after a change made between ticks, outside any tick's events: an entity
+    /// staging destroyed dies on screen when the local viewer saw it in <paramref name="before"/>.
+    /// </summary>
+    public void DrawStaged(MatchView? before, MatchView? view, bool effectsSuppressed)
+    {
+        HashSet<EntityId> destroyed = new();
+        if (!effectsSuppressed)
+        {
+            foreach (SideState side in _nodes.Sides.Values)
+            {
+                CollectStagedDeaths(side.Robots, before, destroyed);
+                CollectStagedDeaths(side.Buildings, before, destroyed);
+            }
+        }
+
+        Draw(view, destroyed);
+    }
+
+    private void Draw(MatchView? view, HashSet<EntityId> destroyed)
+    {
+        DrawBuildings(view, destroyed);
+        DrawRobots(view, destroyed);
+    }
+
+    /// <summary>Adds the bound views among <paramref name="views"/> whose entity is dead or gone and which <paramref name="before"/> saw.</summary>
+    private void CollectStagedDeaths<T>(IEnumerable<T> views, MatchView? before, HashSet<EntityId> destroyed)
+        where T : SideEntity
+    {
+        foreach (T entity in views)
+        {
+            if (!GodotObject.IsInstanceValid(entity) || entity.Id.IsNone || (before != null && !before.Sees(entity.Id)))
+            {
+                continue;
+            }
+
+            bool alive = entity switch
+            {
+                Robot => _simulation.TryGetRobot(entity.Id, out RobotState robot) && robot.IsAlive,
+                Building => _simulation.TryGetBuilding(entity.Id, out BuildingState building) && building.IsAlive,
+                _ => true,
+            };
+            if (!alive)
+            {
+                destroyed.Add(entity.Id);
+            }
+        }
+    }
 
     /// <summary>A Robot Factory finished a Robot inside the tick: it gets its view now, and the factory's view hears of it.</summary>
     private void ShowProducedRobot(EntityId factory, EntityId id)
@@ -174,20 +232,13 @@ internal sealed class HostViewSync
     }
 
     /// <summary>
-    /// Redraws every building view from the match: construction, Deconstruct and HP. A view whose
-    /// building left the match dies when <paramref name="events"/> destroyed it, else leaves.
+    /// Redraws every building view the local viewer sees from the match: construction, Deconstruct
+    /// and HP. One out of sight keeps how it was last seen. A view whose building is dead or gone
+    /// dies when the viewer saw it destroyed (<paramref name="destroyed"/>), stays while the viewer's
+    /// Team still remembers it, and otherwise leaves.
     /// </summary>
-    private void DrawBuildings(IReadOnlyList<TickEvent> events, MatchView? view, bool effectsSuppressed)
+    private void DrawBuildings(MatchView? view, HashSet<EntityId> destroyed)
     {
-        HashSet<EntityId> destroyed = new();
-        foreach (TickEvent tickEvent in events)
-        {
-            if (tickEvent is EntityDestroyed gone)
-            {
-                destroyed.Add(gone.Entity);
-            }
-        }
-
         List<Building> views = new();
         foreach (SideState side in _nodes.Sides.Values)
         {
@@ -210,18 +261,21 @@ internal sealed class HostViewSync
                 continue;
             }
 
-            if (_simulation.TryGetBuilding(building.Id, out BuildingState state))
+            bool held = _simulation.TryGetBuilding(building.Id, out BuildingState state);
+            if (held && state.IsAlive)
             {
-                // Only what the local viewer sees now redraws: a building out of sight, or one its
-                // Team only remembers, keeps how it was last seen.
-                if (!state.IsAlive || view == null || view.Sees(building.Id))
+                if (view == null || view.Sees(building.Id))
                 {
                     building.SyncView(state);
                 }
             }
-            else
+            else if (destroyed.Contains(building.Id))
             {
-                building.SyncGone(destroyed.Contains(building.Id) && !effectsSuppressed);
+                building.SyncGone(destroyed: true);
+            }
+            else if (view == null || !view.TryGetBuilding(building.Id, out _))
+            {
+                building.SyncGone(destroyed: false);
             }
         }
     }
@@ -229,10 +283,10 @@ internal sealed class HostViewSync
     /// <summary>
     /// Redraws every Robot view from <paramref name="view"/>: what the local viewer sees, so a Host
     /// draws exactly what a Guest or a Replay of the same Side would. A Robot the viewer cannot see
-    /// stays where it was last seen; one the match no longer holds dies (or leaves, when the
-    /// match skipped past the moment).
+    /// stays where it was last seen; one the match no longer holds dies when the viewer saw it
+    /// destroyed (<paramref name="destroyed"/>), else just leaves.
     /// </summary>
-    private void DrawRobots(MatchView? view, bool effectsSuppressed)
+    private void DrawRobots(MatchView? view, HashSet<EntityId> destroyed)
     {
         foreach (Robot robot in CollectRobotViews())
         {
@@ -244,13 +298,13 @@ internal sealed class HostViewSync
             {
                 continue;
             }
-            else if (effectsSuppressed)
+            else if (destroyed.Contains(robot.Id))
             {
-                robot.SyncLeft();
+                robot.SyncRemoved();
             }
             else
             {
-                robot.SyncRemoved();
+                robot.SyncLeft();
             }
         }
     }

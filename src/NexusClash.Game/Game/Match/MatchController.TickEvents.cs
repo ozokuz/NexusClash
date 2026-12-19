@@ -35,18 +35,23 @@ public sealed partial class MatchController
         NexusClashAudio.From(this)?.StopAll();
     }
 
-    /// <summary>Plays the events of the tick that just ran, filtered to what the local viewer saw.</summary>
-    private void PlayTickEvents(IReadOnlyList<TickEvent> events)
+    /// <summary>
+    /// Plays the events of the tick that just ran, filtered to what the local viewer saw, and
+    /// returns them: the views draw deaths from them too.
+    /// </summary>
+    private List<TickEvent> PlayTickEvents(IReadOnlyList<TickEvent> events)
     {
         if (_simulation == null || events.Count == 0)
         {
-            return;
+            return [];
         }
 
         // Only what the local viewer saw during the tick plays: a hidden shooter's shot keeps
         // its target end, and an entity that left sight plays no destruction.
         LanSync?.CollectHostTickEvents(events);
-        PlayViewedEvents(Observer.FilterEvents(events, _lastView, _simulation, LocalViewer));
+        List<TickEvent> seen = [.. Observer.FilterEvents(events, _lastView, _simulation, LocalViewer)];
+        PlayViewedEvents(seen);
+        return seen;
     }
 
     /// <summary>

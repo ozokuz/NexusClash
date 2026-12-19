@@ -85,8 +85,9 @@ public sealed partial class MatchController
         }
 
         _simulation.Fog.Refresh();
+        MatchView? before = _lastView;
         TakeView();
-        _hostViews?.DrawStaged(_lastView, EffectsSuppressed);
+        _hostViews?.DrawStaged(before, _lastView, EffectsSuppressed);
         PublishView();
     }
 
