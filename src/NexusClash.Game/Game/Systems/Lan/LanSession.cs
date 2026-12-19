@@ -49,7 +49,6 @@ public sealed partial class LanSession : Node
     public event Action? MatchStarted;
     public event Action<string>? ConnectionInterrupted;
     public event Action<ulong, PacketReader>? StateSnapshotReceived;
-    public event Action<ulong, PacketReader>? CommandFeedbackReceived;
 
     public NetworkRole Mode => _mode;
     public bool IsLanMatch => _mode != NetworkRole.Solo;

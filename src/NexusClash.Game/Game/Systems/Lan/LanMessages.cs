@@ -21,23 +21,10 @@ public static partial class LanMessages
 
     /// <summary>Host → the Guest that gave an order: its outcome, as the core <see cref="OrderOutcomeCodec"/> writes it.</summary>
     public const string OrderOutcome = "NexusClash.OrderOutcome";
-    public const string CommandFeedback = "NexusClash.CommandFeedback";
     public const string MatchLeave = "NexusClash.MatchLeave";
 
     /// <summary>Host → every Guest when the match ends: the Replay file the Host recorded (ADR 0009).</summary>
     public const string ReplayFile = "NexusClash.ReplayFile";
-
-    public static void WriteCommandFeedback(PacketWriter writer, LanFeedbackChannel channel, string? message)
-    {
-        writer.Write((byte)channel);
-        writer.Write(message ?? string.Empty);
-    }
-
-    public static void ReadCommandFeedback(PacketReader reader, out LanFeedbackChannel channel, out string message)
-    {
-        channel = (LanFeedbackChannel)reader.ReadByte();
-        message = reader.ReadString();
-    }
 
     public static void WriteReason(PacketWriter writer, string? reason)
     {
