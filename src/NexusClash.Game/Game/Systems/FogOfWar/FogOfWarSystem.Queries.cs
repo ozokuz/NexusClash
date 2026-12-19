@@ -86,7 +86,7 @@ public sealed partial class FogOfWarSystem
         SimulationFog? fog = MatchFog;
         if (fog == null || !IsPlaying(viewingSide))
         {
-            return true;
+            return IsVisibleInGuestTeamFog(viewingSide, worldPosition);
         }
 
         return fog.IsVisible(viewingSide, worldPosition.ToNumerics());
@@ -112,7 +112,7 @@ public sealed partial class FogOfWarSystem
         SimulationFog? fog = MatchFog;
         if (fog == null || !IsPlaying(viewingSide))
         {
-            return true;
+            return IsVisibleInGuestTeamFog(viewingSide, target.GlobalPosition);
         }
 
         return TryGetEntityId(target, out EntityId id) && fog.IsVisibleTo(viewingSide, id);
@@ -133,10 +133,26 @@ public sealed partial class FogOfWarSystem
         SimulationFog? fog = MatchFog;
         if (fog == null || !IsPlaying(viewingSide))
         {
-            return true;
+            return IsVisibleInGuestTeamFog(viewingSide, deposit.GlobalPosition);
         }
 
         return fog.IsDepositVisible(viewingSide, deposit.Id);
+    }
+
+    /// <summary>
+    /// On a LAN Guest, which runs no match: whether <paramref name="worldPosition"/> is in sight in
+    /// <paramref name="viewingSide"/>'s Team fog as the views from the Host show it (what a
+    /// Spectator's Team view draws). True when no such fog is known.
+    /// </summary>
+    private bool IsVisibleInGuestTeamFog(SideId viewingSide, Vector3 worldPosition)
+    {
+        if (_match?.GuestTeamFogOf(viewingSide) is not TeamFog teamFog)
+        {
+            return true;
+        }
+
+        return WorldToCell(worldPosition, out int cx, out int cz)
+            && teamFog.Cells[cz * _gridWidth + cx] == VisibilityState.Visible;
     }
 
     public bool CanSideTargetEntity(SideId attackerSide, SideEntity? target)

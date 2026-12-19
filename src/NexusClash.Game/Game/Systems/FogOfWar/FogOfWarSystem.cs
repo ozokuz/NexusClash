@@ -16,7 +16,8 @@ namespace NexusClash.Systems.FogOfWar;
 /// Draws the Fog of war for the local viewer from its <see cref="MatchController.LastView"/>, the
 /// same on a Host, a LAN Guest and a Replay: the fog texture from the view's Team fog, and which
 /// Deposits, Robots and buildings show from what the view sees. A Spectator, who sees everything,
-/// shows the chosen <see cref="FogView"/> from the match's Team fogs. Debug full reveal stays here.
+/// shows the chosen <see cref="FogView"/> from the match's Team fogs (on a LAN Guest, from the Team
+/// fogs worked out from the Host's views). Debug full reveal stays here.
 /// </summary>
 public sealed partial class FogOfWarSystem : Node3D
 {
@@ -72,7 +73,7 @@ public sealed partial class FogOfWarSystem : Node3D
     /// <summary>What the local viewer may know of the match, once this system is initialized.</summary>
     private MatchView? View => _initialized ? _match?.LastView : null;
 
-    /// <summary>The match's Fog of war, for the Spectator's views; null on a LAN Guest, which runs no match.</summary>
+    /// <summary>The match's Fog of war, for the Spectator's views; null on a LAN Guest, which runs no match (<see cref="SpectatedTeamFog"/>).</summary>
     private SimulationFog? MatchFog => _initialized ? _match?.Simulation?.Fog : null;
 
     /// <summary>Resolves the FogOfWarSystem for <paramref name="context"/> via its MatchController or group.</summary>
@@ -321,13 +322,7 @@ public sealed partial class FogOfWarSystem : Node3D
         }
 
         System.Array.Fill(_playerGrid, VisibilityState.Unexplored);
-        SimulationFog? fog = MatchFog;
-        if (fog == null)
-        {
-            return;
-        }
-
-        if (!fog.Enabled)
+        if (MatchFog is { Enabled: false })
         {
             System.Array.Fill(_playerGrid, VisibilityState.Visible);
             return;
@@ -336,8 +331,8 @@ public sealed partial class FogOfWarSystem : Node3D
         HashSet<TeamFog> drawn = new();
         for (int s = 0; s < sides.Count; s++)
         {
-            TeamFog team = fog.TeamOf(sides[s]);
-            if (!drawn.Add(team))
+            TeamFog? team = SpectatedTeamFog(sides[s]);
+            if (team == null || !drawn.Add(team))
             {
                 continue;
             }
@@ -351,6 +346,20 @@ public sealed partial class FogOfWarSystem : Node3D
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// The fog of <paramref name="side"/>'s Team for a Spectator's view: the match's when it runs
+    /// here, else (a LAN Guest) worked out from the views the Host sent; null when none is known.
+    /// </summary>
+    private TeamFog? SpectatedTeamFog(SideId side)
+    {
+        if (MatchFog is SimulationFog fog)
+        {
+            return IsPlaying(side) ? fog.TeamOf(side) : null;
+        }
+
+        return _match?.GuestTeamFogOf(side);
     }
 
     private void ApplyPlayerEntityVisibility(SideId side, bool alwaysVisible)
