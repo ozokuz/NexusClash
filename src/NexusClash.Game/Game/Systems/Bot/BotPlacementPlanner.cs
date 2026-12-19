@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
@@ -146,7 +147,7 @@ internal sealed partial class BotPlacementPlanner
                 PlacementValidationResult validation = BuildingPlacementService.ValidatePlacement(controlledSide, stationType, candidate, controller);
                 if (!validation.IsValid)
                 {
-                    if (validation.Reason == PlacementFailureReason.InFogOfWar)
+                    if (validation.Reason == PlacementRejection.InFogOfWar)
                     {
                         anyBlockedByFog = true;
                     }

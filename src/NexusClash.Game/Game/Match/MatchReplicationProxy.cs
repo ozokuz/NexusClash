@@ -77,6 +77,13 @@ internal static class MatchReplicationProxy
         robot.QueueFree();
     }
 
+    /// <summary>
+    /// The NetId of <paramref name="side"/>'s starting HQ on the Host: the match makes the Map's HQs
+    /// before anything else, in Seat order, so it is the Seat number, 1 to 4. A Guest's match holds
+    /// no Map entities to read it from (until it runs the simulation itself, #24).
+    /// </summary>
+    internal static int HostStartingHqNetId(SideId side) => (int)side + 1;
+
     public static void ApplyBuildingProxy(
         MatchController owner,
         MatchNetIdRegistry netIds,
@@ -93,7 +100,7 @@ internal static class MatchReplicationProxy
         }
 
         // Re-activate scene HQ when it enters Guest's Current sight; a built HQ is an ordinary proxy.
-        if (state.Type == BuildingType.HQ && state.NetId == MatchController.HqNetId(state.Side))
+        if (state.Type == BuildingType.HQ && state.NetId == HostStartingHqNetId(state.Side))
         {
             Building? sceneHq = hqs.GetValueOrDefault(state.Side);
             if (sceneHq != null && GodotObject.IsInstanceValid(sceneHq))
@@ -143,7 +150,7 @@ internal static class MatchReplicationProxy
             side.UnregisterBuilding(building);
         }
 
-        if (building.Type == BuildingType.HQ && netId == MatchController.HqNetId(building.Side))
+        if (building.Type == BuildingType.HQ && netId == HostStartingHqNetId(building.Side))
         {
             // Keep scene HQ instance so it can reappear cleanly if scouted again.
             building.SetVisibleToPlayer(false);
@@ -203,7 +210,7 @@ internal static class MatchReplicationProxy
 
         hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, config);
         hq.SetNetworkProxyMode(true);
-        hq.SetNetId(MatchController.HqNetId(side));
+        hq.SetNetId(HostStartingHqNetId(side));
         hq.SetVisibleToPlayer(false);
         hq.Visible = false;
         if (hq.HitBody != null && GodotObject.IsInstanceValid(hq.HitBody))

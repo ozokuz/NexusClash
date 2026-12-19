@@ -64,6 +64,7 @@ public sealed partial class BuildingDefinition : Resource
         FootprintDepth = FootprintSize.Y,
         StationGood = IsResourceStation ? DefinitionIds.Of(StationResourceType) : null,
         IsAutomaticFactory = IsAutomaticFactory,
+        IsHq = Type == BuildingType.HQ,
         IsRobotFactory = IsRobotFactory,
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,

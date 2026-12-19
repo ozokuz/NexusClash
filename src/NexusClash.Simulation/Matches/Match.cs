@@ -11,11 +11,12 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
 /// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
-/// entities moved in so far (Deposits), and every Side's Goods behind <see cref="Goods"/>. Keyframes and the state hash come from one walk over that state.
-/// The game still pushes every obstacle (Deposits included) into the pathfinder and keyframes its
-/// navigation state, until buildings move in and the match pushes obstacles in entity-id order.
+/// entities moved in so far (buildings and Deposits), and every Side's Goods behind <see cref="Goods"/>.
+/// Keyframes and the state hash come from one walk over that state. Building footprints go into the
+/// pathfinder under their entity ids; the game still pushes the Deposits' and keyframes the
+/// navigation version.
 /// </summary>
-public sealed class Match
+public sealed partial class Match
 {
     private readonly List<DepositState> _deposits = new();
     private readonly Dictionary<EntityId, DepositState> _depositsById = new();
@@ -37,6 +38,8 @@ public sealed class Match
             settings.StartingStockpile ?? GoodAmounts.From(definitions.Rules.StartingStockpile));
         if (settings.Map != null)
         {
+            // HQs first, in Seat order, so their ids are 1 to the Side count.
+            SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
         }
     }
@@ -137,7 +140,8 @@ public sealed class Match
 
     /// <summary>
     /// The one walk over the match state. Order: tick, RNG, next entity id, every Side's Goods (Sides
-    /// in Seat order, Goods in <see cref="GoodType"/> order), then the Deposits in entity-id order.
+    /// in Seat order, Goods in <see cref="GoodType"/> order), the Deposits in entity-id order, then
+    /// the starting HQs (Seat order) and the buildings in entity-id order.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -162,6 +166,7 @@ public sealed class Match
             }
 
             Random.Restore(random);
+            WalkBuildings(walker);
             return;
         }
 
@@ -169,6 +174,8 @@ public sealed class Match
         {
             deposit.Walk(walker);
         }
+
+        WalkBuildings(walker);
     }
 
     private void SpawnDeposits(GeneratedMap map)
@@ -190,6 +197,12 @@ public sealed class Match
         _depositsById.Add(deposit.Id, deposit);
         return deposit;
     }
+
+    /// <summary>
+    /// Takes the next entity id for an entity the game still makes itself (Robots, until #16), so
+    /// its NetId never clashes with a building's or Deposit's.
+    /// </summary>
+    public EntityId AllocateEntityId() => AllocateId();
 
     private EntityId AllocateId() => new(_nextEntityId++);
 

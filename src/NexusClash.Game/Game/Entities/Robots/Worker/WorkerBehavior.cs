@@ -37,7 +37,7 @@ public sealed partial class WorkerBehavior : Node
     private float _meleeCooldown;
     private float _repathCooldown;
 
-    private Robot? OwnerRobot => _robot;
+    internal Robot? OwnerRobot => _robot;
 
     public WorkerState State => _state;
     public Building? AssignedStation => _assignedStation;

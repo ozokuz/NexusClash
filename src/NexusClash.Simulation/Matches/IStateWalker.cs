@@ -23,4 +23,20 @@ internal interface IStateWalker
     void Walk(ref bool value);
 
     void Walk(ref Vector3 value);
+
+    void Walk(ref string value);
+}
+
+/// <summary>Walks for values made of the primitives an <see cref="IStateWalker"/> knows.</summary>
+internal static class StateWalkerExtensions
+{
+    public static void Walk(this IStateWalker walker, ref NexusClash.Simulation.Definitions.DefinitionId value)
+    {
+        string text = walker.IsReading ? string.Empty : value.Value;
+        walker.Walk(ref text);
+        if (walker.IsReading)
+        {
+            value = new NexusClash.Simulation.Definitions.DefinitionId(text);
+        }
+    }
 }

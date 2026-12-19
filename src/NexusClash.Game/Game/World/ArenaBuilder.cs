@@ -215,7 +215,8 @@ public static class ArenaBuilder
     {
         Node3D obstacleRoot = AddBoxObstacle(parent, name, new Vector3(worldPosition.X, 0f, worldPosition.Z),
             size, material ?? CreateSolidMaterial(ObstacleColor), yRotationDegrees);
-        NavigationFootprint.Attach(obstacleRoot, new Vector2(size.X, size.Z), isTerrain: true);
+        var footprint = NavigationFootprint.Attach(obstacleRoot, new Vector2(size.X, size.Z), isTerrain: true);
+        match.AddTerrainObstacle(footprint.ToObstacle());
         match.SyncNavigation();
         return obstacleRoot;
     }

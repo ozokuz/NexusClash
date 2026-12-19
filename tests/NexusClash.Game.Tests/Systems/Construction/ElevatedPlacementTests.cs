@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -45,18 +46,18 @@ public sealed class ElevatedPlacementTests
 
             // High ground: valid, and the Building stands on the level's ground.
             PlacementValidationResult high = Validate(match, new Vector3(14f, 0f, 12f));
-            AssertThat(high.Reason).IsEqual(PlacementFailureReason.None);
+            AssertThat(high.Reason).IsEqual(PlacementRejection.None);
             AssertThat(high.PlacementPosition.Y).IsEqual(MapTerrain.LevelHeight);
 
             // On the Ramp, and with the footprint 0.65 m from the Ramp's low end.
-            AssertThat(Validate(match, new Vector3(-2f, 0f, 0.5f)).Reason).IsEqual(PlacementFailureReason.NearRamp);
-            AssertThat(Validate(match, new Vector3(-5.9f, 0f, 0.5f)).Reason).IsEqual(PlacementFailureReason.NearRamp);
+            AssertThat(Validate(match, new Vector3(-2f, 0f, 0.5f)).Reason).IsEqual(PlacementRejection.NearRamp);
+            AssertThat(Validate(match, new Vector3(-5.9f, 0f, 0.5f)).Reason).IsEqual(PlacementRejection.NearRamp);
 
             // Clear of the Ramp's 1 m margin on low ground.
-            AssertThat(Validate(match, new Vector3(-6.5f, 0f, 10f)).Reason).IsEqual(PlacementFailureReason.None);
+            AssertThat(Validate(match, new Vector3(-6.5f, 0f, 10f)).Reason).IsEqual(PlacementRejection.None);
 
             // Straddling the Cliff between the levels.
-            AssertThat(Validate(match, new Vector3(0f, 0f, 15f)).Reason).IsEqual(PlacementFailureReason.UnbuildableGround);
+            AssertThat(Validate(match, new Vector3(0f, 0f, 15f)).Reason).IsEqual(PlacementRejection.UnbuildableGround);
         }
         finally
         {

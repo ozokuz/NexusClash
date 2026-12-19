@@ -35,10 +35,16 @@ public sealed partial class MatchController
             DepositYieldMultiplier = _config.DepositYieldMultiplier,
             // The Guest never receives another Side's Stockpile; its own arrives in the Host's first snapshot.
             StartingStockpile = lanGuest ? default(GoodAmounts) : _config.StartingStockpile,
+            RampBuildClearance = _config.MapGeneration.RampBuildClearance,
         };
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
-        _simulation = new SimulationMatch(settings, Definitions!, pathfinder);
+        _simulation = new SimulationMatch(settings, Definitions!, pathfinder) { NodeQueries = this };
+        _netIds.UseAllocator(() => _simulation.AllocateEntityId().Value);
+        foreach (NavObstacle obstacle in _terrainObstacles)
+        {
+            _simulation.AddTerrainObstacle(obstacle);
+        }
         _random = _simulation.Random;
         _drawnViewEpoch = _simulation.ViewEpoch;
     }

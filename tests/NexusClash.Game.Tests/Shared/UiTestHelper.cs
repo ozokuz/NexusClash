@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using System;
 using Godot;
@@ -125,7 +126,7 @@ internal static class UiTestHelper
                 }
 
                 PlacementValidationResult check = BuildingPlacementService.ValidatePlacement(SideId.Cyan, type, candidate, match);
-                if (check.IsValid || check.Reason == PlacementFailureReason.InsufficientResources)
+                if (check.IsValid || check.Reason == PlacementRejection.InsufficientResources)
                 {
                     return check.PlacementPosition;
                 }

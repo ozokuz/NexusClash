@@ -2,7 +2,6 @@ using NexusClash.Simulation;
 using System;
 using System.Collections.Generic;
 using Godot;
-using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Lan;
@@ -19,7 +18,6 @@ public sealed partial class MatchController
 {
     private readonly SimulationClock _clock = new();
     private readonly List<Robot> _tickRobots = new();
-    private readonly List<Building> _tickBuildings = new();
 
     /// <summary>Raised after every simulation tick, once <see cref="CurrentTick"/> counts it.</summary>
     public event Action<MatchController>? TickCompleted;
@@ -104,6 +102,9 @@ public sealed partial class MatchController
                     _runningTick = false;
                 }
 
+                // The fixed point where destroyed and removed buildings leave the match and the navmesh.
+                _simulation!.ApplyBuildingRemovals();
+
                 ResolveHqDefeatsOfTick();
                 TickBots(dt);
                 TickMovement(dt);
@@ -140,15 +141,7 @@ public sealed partial class MatchController
                 }
             }
 
-            _tickBuildings.Clear();
-            _tickBuildings.AddRange(side.Buildings);
-            foreach (Building building in _tickBuildings)
-            {
-                if (GodotObject.IsInstanceValid(building) && building.IsInsideTree())
-                {
-                    building.TickSimulation(dt, this);
-                }
-            }
+            TickBuildingsOf(sideId, dt);
         }
     }
 

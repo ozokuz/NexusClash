@@ -41,15 +41,10 @@ public sealed class RecoveryTests
         return b;
     }
 
+    /// <summary>Runs the building for <paramref name="totalSeconds"/> of fixed ticks; the match recovers HP per tick whatever the frame step was.</summary>
     private static void TickBuilding(Building building, float totalSeconds, float stepSeconds, MatchController match)
     {
-        float remaining = totalSeconds;
-        while (remaining > 0.0001f)
-        {
-            float dt = Mathf.Min(stepSeconds, remaining);
-            building.TickRegeneration(dt, match);
-            remaining -= dt;
-        }
+        building.RunSimulationSeconds(totalSeconds, match);
     }
 
     private static void TickRobot(Robot robot, float totalSeconds, float stepSeconds, MatchController match)
@@ -180,7 +175,7 @@ public sealed class RecoveryTests
             station.TakeDamage(beforeDestroyHp);
             AssertThat(station.IsAlive).IsFalse();
             AssertThat(station.CurrentHp).IsEqual(0);
-            station.TickRegeneration(10f, match);
+            station.RunSimulationSeconds(10f, match);
             station.Heal(50);
             AssertThat(station.IsAlive).IsFalse();
             AssertThat(station.CurrentHp).IsEqual(0);

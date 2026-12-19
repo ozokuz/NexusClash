@@ -8,5 +8,5 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 3;
+    public const int Current = 4;
 }

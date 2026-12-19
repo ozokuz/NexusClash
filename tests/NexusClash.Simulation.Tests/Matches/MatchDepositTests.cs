@@ -33,13 +33,15 @@ public sealed class MatchDepositTests
     }
 
     [Fact]
-    public void EntityIdsStartAtOneAndIncreaseInDepositOrder()
+    public void EntityIdsStartAtOneWithTheHqsThenIncreaseInDepositOrder()
     {
         Match match = TestMatches.OnGeneratedMap();
+        int hqs = match.Buildings.Count;
 
-        Assert.Equal(1, match.Deposits[0].Id.Value);
-        Assert.Equal(Enumerable.Range(1, match.Deposits.Count), match.Deposits.Select(deposit => deposit.Id.Value));
-        Assert.Equal(match.Deposits.Count + 1, match.NextEntityId.Value);
+        Assert.Equal(2, hqs);
+        Assert.Equal(hqs + 1, match.Deposits[0].Id.Value);
+        Assert.Equal(Enumerable.Range(hqs + 1, match.Deposits.Count), match.Deposits.Select(deposit => deposit.Id.Value));
+        Assert.Equal(hqs + match.Deposits.Count + 1, match.NextEntityId.Value);
         Assert.True(EntityId.None.IsNone);
         Assert.Equal(0, EntityId.None.Value);
     }

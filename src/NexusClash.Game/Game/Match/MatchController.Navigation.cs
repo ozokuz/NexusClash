@@ -8,9 +8,10 @@ using NexusClash.World;
 namespace NexusClash.Match;
 
 /// <summary>
-/// The match's pathfinder (ADR 0012): built from the Map's terrain, with every
-/// <see cref="NavigationFootprint"/> in <see cref="ArenaBuilder.NavSourceGroup"/> pushed in as an
-/// obstacle when navigation syncs. Robots, the Robot Factory and building placement path through it.
+/// The match's pathfinder (ADR 0012): built from the Map's terrain. The simulation's match puts its
+/// buildings' footprints in under their entity ids; every other <see cref="NavigationFootprint"/> in
+/// <see cref="ArenaBuilder.NavSourceGroup"/> (Deposits, staged terrain) is pushed in under a negative
+/// key when navigation syncs. Robots, the Robot Factory and building placement path through it.
 /// </summary>
 public sealed partial class MatchController
 {
@@ -18,7 +19,7 @@ public sealed partial class MatchController
     private readonly HashSet<int> _liveObstacleKeys = new();
     private readonly List<int> _staleObstacleKeys = new();
     private IPathfinder? _pathfinder;
-    private int _nextObstacleKey = 1;
+    private int _nextObstacleKey = -1;
     private bool _deferNavigationSync;
     private bool _pendingNavigationSync;
 
@@ -52,7 +53,7 @@ public sealed partial class MatchController
             ulong instanceId = footprint.GetInstanceId();
             if (!_obstacleKeys.TryGetValue(instanceId, out int key))
             {
-                key = _nextObstacleKey++;
+                key = _nextObstacleKey--;
                 _obstacleKeys[instanceId] = key;
             }
 
@@ -67,7 +68,8 @@ public sealed partial class MatchController
         _staleObstacleKeys.Clear();
         foreach (int key in _pathfinder.Obstacles.Keys)
         {
-            if (!_liveObstacleKeys.Contains(key))
+            // Positive keys are the match's buildings.
+            if (key < 0 && !_liveObstacleKeys.Contains(key))
             {
                 _staleObstacleKeys.Add(key);
             }
@@ -90,36 +92,6 @@ public sealed partial class MatchController
         return MoveToTarget.TrySampleNavMesh(_pathfinder, point, maxDistance, out sampled);
     }
 
-    /// <summary>
-    /// The static obstacles on the ground: the Map's rocks and ridges, then any terrain footprint
-    /// added during the match.
-    /// </summary>
-    public IEnumerable<NavObstacle> StaticObstacles()
-    {
-        if (_map != null)
-        {
-            foreach (GeneratedObstacle obstacle in _map.Obstacles)
-            {
-                yield return new NavObstacle(
-                    obstacle.GroundCenter,
-                    new System.Numerics.Vector2(obstacle.Size.X, obstacle.Size.Z));
-            }
-        }
-
-        if (!IsInsideTree())
-        {
-            yield break;
-        }
-
-        foreach (NavigationFootprint footprint in BlockingFootprints())
-        {
-            if (footprint.IsTerrain)
-            {
-                yield return footprint.ToObstacle();
-            }
-        }
-    }
-
     internal void BeginNavigationSyncBatch()
     {
         _deferNavigationSync = true;
@@ -135,7 +107,7 @@ public sealed partial class MatchController
         }
     }
 
-    /// <summary>Rebuilds the navmesh from the footprints in the scene with a keyframe's navigation version.</summary>
+    /// <summary>Rebuilds the navmesh from the match's buildings and the footprints in the scene with a keyframe's navigation version.</summary>
     private void RestoreNavigation(int navigationVersion)
     {
         if (_pathfinder == null)
@@ -144,13 +116,15 @@ public sealed partial class MatchController
         }
 
         _obstacleKeys.Clear();
-        _nextObstacleKey = 1;
-        List<KeyValuePair<int, NavObstacle>> obstacles = new();
+        _nextObstacleKey = -1;
+        List<KeyValuePair<int, NavObstacle>> obstacles = _simulation != null
+            ? RestoredObstacles(_simulation)
+            : new List<KeyValuePair<int, NavObstacle>>();
         if (IsInsideTree())
         {
             foreach (NavigationFootprint footprint in BlockingFootprints())
             {
-                int key = _nextObstacleKey++;
+                int key = _nextObstacleKey--;
                 _obstacleKeys[footprint.GetInstanceId()] = key;
                 obstacles.Add(new KeyValuePair<int, NavObstacle>(key, footprint.ToObstacle()));
             }

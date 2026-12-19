@@ -24,8 +24,10 @@ public sealed partial class MatchController
             Building? hq = GetHq(side);
             if (HoldsSeat && AreAllies(side, LocalSide))
             {
-                ConfigureAndRegisterHq(hq, side);
+                // A proxy under the Host's starting HQ id: the Guest's match holds no buildings to bind it to.
                 hq?.SetNetworkProxyMode(true);
+                hq?.SetNetId(MatchReplicationProxy.HostStartingHqNetId(side));
+                ConfigureAndRegisterHq(hq, side);
             }
             else
             {

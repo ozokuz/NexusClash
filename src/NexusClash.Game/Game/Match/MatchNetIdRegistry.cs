@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
@@ -9,26 +10,23 @@ using NexusClash.Simulation;
 
 namespace NexusClash.Match;
 
-/// <summary>Tracks NetId assignments and lookups for Robots, buildings, and Deposits in a match.</summary>
+/// <summary>
+/// Looks up Robots, buildings and Deposits by NetId. Every NetId is an entity id of the simulation's
+/// match: a building's and Deposit's come from the match, and a Robot's is allocated there too
+/// (until Robots move in, #16).
+/// </summary>
 internal sealed class MatchNetIdRegistry
 {
     private readonly Dictionary<int, Robot> _robotsByNetId = new();
     private readonly Dictionary<int, Building> _buildingsByNetId = new();
     private readonly Dictionary<int, Deposit> _depositsByNetId = new();
-    private readonly HashSet<SideId> _sidesWithStartingHqId = new();
-    private int _nextNetId = 10;
+    private Func<int>? _allocate;
 
-    /// <summary>The NetId the next new entity gets.</summary>
-    public int NextNetId
-    {
-        get => _nextNetId;
-        set => _nextNetId = value;
-    }
+    /// <summary>Where new NetIds come from: the simulation's match.</summary>
+    public void UseAllocator(Func<int> allocate) => _allocate = allocate;
 
     public void Reset()
     {
-        _nextNetId = 10;
-        _sidesWithStartingHqId.Clear();
         _robotsByNetId.Clear();
         _buildingsByNetId.Clear();
         _depositsByNetId.Clear();
@@ -43,7 +41,7 @@ internal sealed class MatchNetIdRegistry
 
         if (robot.NetId <= 0)
         {
-            robot.SetNetId(_nextNetId++);
+            robot.SetNetId(Allocate());
         }
 
         _robotsByNetId[robot.NetId] = robot;
@@ -58,13 +56,7 @@ internal sealed class MatchNetIdRegistry
 
         if (building.NetId <= 0)
         {
-            // Only the starting HQ takes the Side's fixed HQ net ID; a built HQ is an ordinary building.
-            bool startingHq = building.Type == BuildingType.HQ && _sidesWithStartingHqId.Add(building.Side);
-            building.SetNetId(startingHq ? MatchController.HqNetId(building.Side) : _nextNetId++);
-        }
-        else if (building.Type == BuildingType.HQ && building.NetId == MatchController.HqNetId(building.Side))
-        {
-            _sidesWithStartingHqId.Add(building.Side);
+            building.SetNetId(Allocate());
         }
 
         _buildingsByNetId[building.NetId] = building;
@@ -79,11 +71,15 @@ internal sealed class MatchNetIdRegistry
 
         if (deposit.NetId <= 0)
         {
-            deposit.SetNetId(_nextNetId++);
+            deposit.SetNetId(Allocate());
         }
 
         _depositsByNetId[deposit.NetId] = deposit;
     }
+
+    private int Allocate() => _allocate != null
+        ? _allocate()
+        : throw new InvalidOperationException("NetIds are allocated by the simulation's match, which doesn't exist yet.");
 
     public void SetRobot(int netId, Robot robot) => _robotsByNetId[netId] = robot;
     public void SetBuilding(int netId, Building building) => _buildingsByNetId[netId] = building;

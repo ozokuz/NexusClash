@@ -1,3 +1,4 @@
+using System.Numerics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 
@@ -22,4 +23,10 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     /// rules' starting Stockpile unscaled.
     /// </summary>
     public GoodAmounts? StartingStockpile { get; init; }
+
+    /// <summary>How far, in metres, a building's footprint must keep from a Ramp (from the Map generation rules).</summary>
+    public float RampBuildClearance { get; init; } = 1f;
+
+    /// <summary>Every Deposit's footprint, X by Z in metres, that placement keeps clear of.</summary>
+    public Vector2 DepositFootprint { get; init; } = new(1.3f, 1.3f);
 }
