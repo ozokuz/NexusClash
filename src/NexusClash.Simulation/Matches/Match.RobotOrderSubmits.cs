@@ -233,11 +233,13 @@ public sealed partial class Match
     }
 
     /// <summary>The issuer's own live building an order for Robots goes to: a Resource Station, a Construction site or a Munitions Factory.</summary>
-    /// <remarks>An enemy building the issuer's Team hasn't found is refused as an id nothing has.</remarks>
+    /// <remarks>
+    /// A building the issuer's Team doesn't know of is refused as an id nothing has, and an enemy one
+    /// it remembers as not owned until it sees it gone.
+    /// </remarks>
     private OrderRejection ValidateOwnBuildingTarget(SideId issuer, MatchOrderKind kind, EntityId target)
     {
-        if (!_buildingsById.TryGetValue(target, out BuildingState? building) || !building.IsAlive
-            || (building.Side != issuer && !Fog.HasDiscovered(issuer, target)))
+        if (!Fog.HasDiscovered(issuer, target))
         {
             return kind switch
             {
@@ -247,7 +249,7 @@ public sealed partial class Match
             };
         }
 
-        return building.Side == issuer ? OrderRejection.None : OrderRejection.NotOwned;
+        return TryGetOwnLiveBuilding(issuer, target, out _) ? OrderRejection.None : OrderRejection.NotOwned;
     }
 
     private static OrderRejection UnstartableReason(MatchOrderKind kind) =>

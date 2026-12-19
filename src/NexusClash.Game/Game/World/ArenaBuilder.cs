@@ -186,27 +186,6 @@ public static class ArenaBuilder
         return result.Map;
     }
 
-    /// <summary>
-    /// Places a box obstacle (a hit body) at <paramref name="worldPosition"/> and stages its footprint
-    /// in <paramref name="match"/>, which cuts it out of the navmesh at once.
-    /// </summary>
-    public static Node3D AddBoxObstacleAndSync(
-        MatchController match,
-        Node parent,
-        string name,
-        Vector3 worldPosition,
-        Vector3 size,
-        float yRotationDegrees = 0f,
-        StandardMaterial3D? material = null)
-    {
-        Node3D obstacleRoot = AddBoxObstacle(parent, name, new Vector3(worldPosition.X, 0f, worldPosition.Z),
-            size, material ?? CreateSolidMaterial(ObstacleColor), yRotationDegrees);
-        Vector3 center = obstacleRoot.IsInsideTree() ? obstacleRoot.GlobalPosition : obstacleRoot.Position;
-        float yaw = obstacleRoot.IsInsideTree() ? obstacleRoot.GlobalRotation.Y : obstacleRoot.Rotation.Y;
-        match.AddTerrainObstacle(obstacleRoot, new NavObstacle(center.ToNumerics(), new Vector2(size.X, size.Z).ToNumerics(), yaw));
-        return obstacleRoot;
-    }
-
     private static Node3D AddBoxObstacle(
         Node parent,
         string name,
@@ -238,21 +217,6 @@ public static class ArenaBuilder
         obstacleRoot.AddChild(mesh);
 
         return obstacleRoot;
-    }
-
-    /// <summary>
-    /// Removes an obstacle node from the scene tree at once and takes its footprint out of
-    /// <paramref name="match"/>, so it is walkable again on the same frame.
-    /// </summary>
-    public static void RemoveObstacleAndSync(MatchController match, Node obstacleNode)
-    {
-        match.RemoveTerrainObstacle(obstacleNode);
-        if (GodotObject.IsInstanceValid(obstacleNode))
-        {
-            Node parent = obstacleNode.GetParent();
-            parent?.RemoveChild(obstacleNode);
-            obstacleNode.QueueFree();
-        }
     }
 
     public static Robot CreateRobotNode(

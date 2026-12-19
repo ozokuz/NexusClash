@@ -43,6 +43,5 @@ public sealed partial class MatchController
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
         _simulation = new SimulationMatch(StartSettings(), Definitions!, pathfinder);
-        AddStagedTerrainObstacles(_simulation);
     }
 }

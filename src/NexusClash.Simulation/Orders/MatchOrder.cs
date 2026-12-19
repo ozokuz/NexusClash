@@ -58,6 +58,17 @@ public sealed record MatchOrder(
         new(MatchOrderKind.EnqueueRobot, side, Array.Empty<EntityId>(), factory, Definition: robot);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
+
+    /// <summary>Debug: a Robot of definition <paramref name="robot"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>
+    public static MatchOrder DebugSpawnRobot(SideId side, EntityId building, DefinitionId robot) =>
+        new(MatchOrderKind.DebugSpawnRobot, side, Array.Empty<EntityId>(), building, Definition: robot);
+
+    /// <summary>Debug: <paramref name="side"/>'s Team has explored the whole Map and found every Deposit.</summary>
+    public static MatchOrder DebugExploreMap(SideId side) => new(MatchOrderKind.DebugExploreMap, side, Array.Empty<EntityId>());
+
+    /// <summary>Debug: <paramref name="side"/> gains <paramref name="amount"/> of every Good, side-wide.</summary>
+    public static MatchOrder DebugAddGoods(SideId side, int amount) =>
+        new(MatchOrderKind.DebugAddGoods, side, Array.Empty<EntityId>(), Value: amount);
 }
 
 /// <summary>An order the match applied: after <see cref="Tick"/> ticks, in <see cref="Phase"/>. What a Replay logs.</summary>

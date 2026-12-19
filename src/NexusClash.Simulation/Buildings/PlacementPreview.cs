@@ -14,8 +14,8 @@ namespace NexusClash.Simulation.Buildings;
 /// under the cursor where no match runs (a LAN Guest). It checks what the view knows as the match's
 /// <see cref="Match.CheckPlacement"/> does, in the same order: building limit, Map outline, Ramps
 /// and level ground, sight (the Team fog's Visible cells), the Robots, buildings and Deposits in
-/// the view, the Map's Obstacles, then the Side's Goods. It can't see the navmesh or what the view
-/// hides: the match answers the order itself.
+/// the view, the Map's Obstacles, then the Side's Goods. The match answers the same from the same
+/// knowledge; only the order itself also checks what the view hides on the footprint and the navmesh.
 /// </summary>
 public static class PlacementPreview
 {

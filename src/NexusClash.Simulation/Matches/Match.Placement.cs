@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
@@ -15,10 +16,12 @@ public sealed partial class Match
 {
     /// <summary>
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
-    /// <paramref name="center"/> now, without changing anything. Checks in order: building limit,
-    /// Map outline, Ramps and level ground, sight, Robots, buildings and Deposits the Side sees or
-    /// knows of, anything else on the footprint itself (as fog), static obstacles, walkable ground,
-    /// then Goods. No answer names a blocker the Side can't see.
+    /// <paramref name="center"/> now, as far as its Team knows, without changing anything. Checks in
+    /// order: building limit, Map outline, Ramps and level ground, sight, Robots, buildings and
+    /// Deposits the Side sees or remembers, the Map's static obstacles, then Goods. Every answer can
+    /// be worked out from the Side's own MatchView (<see cref="PlacementPreview"/>), so it never
+    /// depends on what the fog hides; the order itself is also refused when something hidden stands
+    /// on the footprint (<see cref="CheckPhysicalRoom"/>).
     /// </summary>
     public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, Vector3 center)
     {
@@ -90,7 +93,8 @@ public sealed partial class Match
             return PlacementRejection.BlockedByRobot;
         }
 
-        if (OverlapsBuilding(position, halfX, halfZ, rules.PlacementBuildingClearancePadding, id => Fog.HasDiscovered(side, id)))
+        if (OverlapsBuilding(position, halfX, halfZ, rules.PlacementBuildingClearancePadding, id => Fog.HasDiscovered(side, id))
+            || OverlapsRememberedBuilding(side, position, halfX, halfZ, rules.PlacementBuildingClearancePadding))
         {
             return PlacementRejection.BlockedByBuilding;
         }
@@ -100,20 +104,9 @@ public sealed partial class Match
             return PlacementRejection.BlockedByDeposit;
         }
 
-        // Something the Side doesn't know of on the footprint itself: it can't see well enough to build there.
-        if (OverlapsBuilding(position, halfX, halfZ, 0f, _ => true) || OverlapsDeposit(position, halfX, halfZ, 0f, _ => true))
-        {
-            return PlacementRejection.InFogOfWar;
-        }
-
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
         {
             return PlacementRejection.BlockedByObstacle;
-        }
-
-        if (!IsBuildableGround(position, halfX, halfZ))
-        {
-            return PlacementRejection.UnbuildableGround;
         }
 
         return Goods.CanAfford(side, GoodsContext.At(position), GoodAmounts.From(record.Cost))
@@ -148,6 +141,47 @@ public sealed partial class Match
         }
 
         return false;
+    }
+
+    /// <summary>True when a building <paramref name="side"/>'s Team remembers but that is gone from the match overlaps the padded footprint.</summary>
+    private bool OverlapsRememberedBuilding(SideId side, Vector3 center, float halfX, float halfZ, float padding)
+    {
+        if (!Fog.Enabled)
+        {
+            return false;
+        }
+
+        TeamFog team = Fog.TeamOf(side);
+        foreach (EntityId id in team.DiscoveredBuildings)
+        {
+            if ((!_buildingsById.TryGetValue(id, out BuildingState? live) || !live.IsAlive)
+                && team.TryGetRememberedBuilding(id, out RememberedBuilding memory)
+                && SimMath.Abs(center.X - memory.Position.X) < halfX + memory.Footprint.X * 0.5f + padding
+                && SimMath.Abs(center.Z - memory.Position.Z) < halfZ + memory.Footprint.Y * 0.5f + padding)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// What the place-building order checks after <see cref="CheckPlacement"/> accepts: nothing the
+    /// Side doesn't know of stands on the footprint itself and the ground under it is on the navmesh.
+    /// Something hidden there is answered as fog, the one reason that names no blocker.
+    /// </summary>
+    private PlacementRejection CheckPhysicalRoom(DefinitionId definition, Vector3 position)
+    {
+        BuildingRecord record = Definitions.GetBuilding(definition);
+        float halfX = record.FootprintWidth * 0.5f;
+        float halfZ = record.FootprintDepth * 0.5f;
+        if (OverlapsBuilding(position, halfX, halfZ, 0f, _ => true) || OverlapsDeposit(position, halfX, halfZ, 0f, _ => true))
+        {
+            return PlacementRejection.InFogOfWar;
+        }
+
+        return IsBuildableGround(position, halfX, halfZ) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
     }
 
     private bool KnowsDeposit(SideId side, EntityId deposit) =>
