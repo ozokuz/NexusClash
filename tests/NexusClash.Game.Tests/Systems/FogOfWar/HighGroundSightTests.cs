@@ -74,7 +74,7 @@ public sealed class HighGroundSightTests
             AssertThat(minimap.IsEntityVisibleOnMinimap(highOrangeTurret)).IsFalse();
 
             // Friendly unit reaches the high level -> plateau and enemy become visible in world and on Minimap.
-            MatchStaging.PlaceRobot(lowPlayer, map.Terrain.OnGround(new Vector3(2f, 0f, -10f).ToNumerics()).ToGodot());
+            MatchStaging.WalkRobot(lowPlayer, map.Terrain.OnGround(new Vector3(2f, 0f, -10f).ToNumerics()).ToGodot());
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 

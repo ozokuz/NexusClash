@@ -1,14 +1,19 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -22,38 +27,14 @@ public sealed class DepositAndSpawnerTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void DepositExtractionScalesVisualsAndDepletesCleanly()
+    public void ADepositViewReportsItsFootprintEdgeAndPlayerVisibility()
     {
         Node3D root = new() { Name = "DepositUnitRoot" };
         try
         {
-            var simulation = new NexusClash.Simulation.Matches.Match(
-                new MatchStartSettings(MatchFormat.OneVsOne, 1), MatchConfig.LoadDefault().BuildDefinitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1)));
             var deposit = Deposit.Instantiate(RawResourceType.Wood);
             deposit.Position = new Vector3(4f, 0f, -2f);
             root.AddChild(deposit);
-            deposit.Bind(simulation, simulation.AddDeposit(RawResourceType.Wood, deposit.Position.ToNumerics(), deposit.MaxYield));
-
-            StaticBody3D hitBody = deposit.HitBody!;
-            Node3D visuals = deposit.GetNode<Node3D>("Visuals");
-
-            int changedCount = 0;
-            bool depletedFired = false;
-            deposit.Changed += _ => changedCount++;
-            deposit.Depleted += _ => depletedFired = true;
-
-            AssertThat(deposit.MaxYield).IsEqual(200);
-            AssertThat(deposit.RemainingYield).IsEqual(200);
-            AssertThat(deposit.IsDepleted).IsFalse();
-            AssertThat(visuals.Scale.X).IsEqualApprox(1f, 0.001f);
-
-            int extracted = deposit.Extract(80);
-            AssertThat(extracted).IsEqual(80);
-            AssertThat(deposit.RemainingYield).IsEqual(120);
-            AssertThat(changedCount).IsEqual(1);
-            AssertThat(depletedFired).IsFalse();
-            AssertThat(visuals.Scale.X).IsLess(1f);
-            AssertThat(visuals.Scale.X).IsGreater(0.55f);
 
             // Closest edge point clamps onto the 1.3x1.3 footprint.
             Vector3 edge = deposit.GetClosestEdgePoint(new Vector3(10f, 0f, -2f));
@@ -68,10 +49,60 @@ public sealed class DepositAndSpawnerTests
             deposit.SetPlayerVisibility(VisibilityState.Explored, reveal: false);
             AssertThat(deposit.IsDiscoveredByPlayer).IsTrue();
             AssertThat(deposit.IsRenderedForPlayer).IsTrue();
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
 
-            // Extracting past remaining clamps to remaining and triggers depletion.
-            int finalExtracted = deposit.Extract(200);
-            AssertThat(finalExtracted).IsEqual(120);
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task AWorkerGatheringShrinksTheDepositAndEmptyingItDepletesItCleanly()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "DepositGatherTestScene" });
+        Node3D root = new() { Name = "DepositGatherRoot" };
+        runner.Scene().AddChild(root);
+
+        try
+        {
+            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+            MatchController match = arena.MatchController;
+            match.InitializeMatch();
+            NexusClash.Simulation.Matches.Match simulation = match.Simulation!;
+            Building station = PlaceStationByTheNearestWood(match, arena.PlayerHq.GlobalPosition);
+            Robot worker = match.GetSide(SideId.Cyan).Robots.First(robot => robot.SimulationState!.Worker != null);
+
+            match.Submit(MatchOrder.ForRobots(MatchOrderKind.AssignWorker, SideId.Cyan, [worker.Id], station.Id));
+            match.RunTicks(1);
+            EntityId gathered = worker.SimulationState!.Worker!.Deposit;
+            AssertThat(gathered.IsNone).IsFalse();
+            AssertThat(match.TryGetDeposit(gathered, out Deposit? found)).IsTrue();
+            Deposit deposit = found!;
+            Node3D visuals = deposit.GetNode<Node3D>("Visuals");
+            StaticBody3D hitBody = deposit.HitBody!;
+            int changedCount = 0;
+            bool depletedFired = false;
+            deposit.Changed += _ => changedCount++;
+            deposit.Depleted += _ => depletedFired = true;
+            AssertThat(deposit.RemainingYield).IsEqual(deposit.MaxYield);
+            AssertThat(visuals.Scale.X).IsEqualApprox(1f, 0.001f);
+
+            // The Worker walks over and fills its cargo out of the Deposit.
+            for (int tick = 0; tick < 60 * TickRate.TicksPerSecond && deposit.RemainingYield == deposit.MaxYield; tick++)
+            {
+                match.RunTicks(1);
+            }
+
+            AssertThat(deposit.RemainingYield).IsLess(deposit.MaxYield);
+            AssertThat(changedCount).IsGreater(0);
+            AssertThat(depletedFired).IsFalse();
+            AssertThat(visuals.Scale.X).IsLess(1f);
+            AssertThat(visuals.Scale.X).IsGreater(0.55f);
+
+            // The rest goes at once: the view hides and stops blocking.
+            simulation.ExtractFromDeposit(gathered, deposit.RemainingYield);
+            match.RunTicks(1);
             AssertThat(deposit.RemainingYield).IsEqual(0);
             AssertThat(deposit.IsDepleted).IsTrue();
             AssertThat(depletedFired).IsTrue();
@@ -80,8 +111,32 @@ public sealed class DepositAndSpawnerTests
         }
         finally
         {
-            root.Free();
+            NavTestHelper.DisposeArenaRoot(root);
         }
+    }
+
+    /// <summary>Places and finishes a Wood Station for Cyan beside the Wood Deposit nearest <paramref name="hq"/>.</summary>
+    private static Building PlaceStationByTheNearestWood(MatchController match, Vector3 hq)
+    {
+        Deposit wood = match.Deposits
+            .Where(deposit => deposit.ResourceType == RawResourceType.Wood)
+            .OrderBy(deposit => deposit.GlobalPosition.DistanceTo(hq))
+            .First();
+        foreach (float distance in new[] { 3.5f, 4.5f, 5.5f, 7f })
+        {
+            for (int step = 0; step < 12; step++)
+            {
+                float angle = step * Mathf.Tau / 12f;
+                Vector3 at = wood.GlobalPosition + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
+                if (match.TryPlaceBuilding(SideId.Cyan, BuildingType.WoodStation, at, out Building? station, out _))
+                {
+                    MatchStaging.FinishConstruction(station);
+                    return station;
+                }
+            }
+        }
+
+        throw new System.InvalidOperationException("No room for a Wood Station by the nearest Wood.");
     }
 
     [TestCase]

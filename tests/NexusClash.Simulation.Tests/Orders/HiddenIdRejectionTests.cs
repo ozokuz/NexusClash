@@ -20,11 +20,11 @@ public sealed class HiddenIdRejectionTests
     {
         Match match = HiddenEnemyMatch(out EntityId combat, out EntityId hiddenRobot, out EntityId hiddenStation);
 
-        OrderRejection onNothing = OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], _unused).Rejection;
+        OrderRejection onNothing = TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], _unused).Rejection;
 
         Assert.NotEqual(OrderRejection.None, onNothing);
-        Assert.Equal(onNothing, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], hiddenRobot).Rejection);
-        Assert.Equal(onNothing, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], hiddenStation).Rejection);
+        Assert.Equal(onNothing, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], hiddenRobot).Rejection);
+        Assert.Equal(onNothing, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], hiddenStation).Rejection);
     }
 
     [Fact]
@@ -32,10 +32,10 @@ public sealed class HiddenIdRejectionTests
     {
         Match match = HiddenEnemyMatch(out _, out EntityId hiddenRobot, out _);
 
-        OrderRejection noRobot = OrderTestMatches.Move(match, SideId.Cyan, [_unused], Vector3.Zero).Rejection;
+        OrderRejection noRobot = TestOrders.Move(match, SideId.Cyan, [_unused], Vector3.Zero).Rejection;
 
         Assert.Equal(OrderRejection.NoRobots, noRobot);
-        Assert.Equal(noRobot, OrderTestMatches.Move(match, SideId.Cyan, [hiddenRobot], Vector3.Zero).Rejection);
+        Assert.Equal(noRobot, TestOrders.Move(match, SideId.Cyan, [hiddenRobot], Vector3.Zero).Rejection);
     }
 
     [Fact]
@@ -46,8 +46,8 @@ public sealed class HiddenIdRejectionTests
 
         foreach (MatchOrderKind kind in new[] { MatchOrderKind.AssignWorker, MatchOrderKind.DeliverCargo, MatchOrderKind.Build })
         {
-            OrderRejection nowhere = OrderTestMatches.Submit(match, kind, SideId.Cyan, [worker], _unused).Rejection;
-            Assert.Equal(nowhere, OrderTestMatches.Submit(match, kind, SideId.Cyan, [worker], hiddenStation).Rejection);
+            OrderRejection nowhere = TestOrders.Submit(match, kind, SideId.Cyan, [worker], _unused).Rejection;
+            Assert.Equal(nowhere, TestOrders.Submit(match, kind, SideId.Cyan, [worker], hiddenStation).Rejection);
         }
     }
 
@@ -58,8 +58,8 @@ public sealed class HiddenIdRejectionTests
 
         foreach (MatchOrderKind kind in new[] { MatchOrderKind.Deconstruct, MatchOrderKind.PauseAutomaticFactory, MatchOrderKind.EnqueueRobot })
         {
-            OrderRejection onNothing = OrderTestMatches.OnBuilding(match, kind, SideId.Cyan, _unused).Rejection;
-            Assert.Equal(onNothing, OrderTestMatches.OnBuilding(match, kind, SideId.Cyan, hiddenStation).Rejection);
+            OrderRejection onNothing = TestOrders.OnBuilding(match, kind, SideId.Cyan, _unused).Rejection;
+            Assert.Equal(onNothing, TestOrders.OnBuilding(match, kind, SideId.Cyan, hiddenStation).Rejection);
         }
     }
 
@@ -67,11 +67,10 @@ public sealed class HiddenIdRejectionTests
     public void AnEnemyInSightIsStillRefusedForWhatItIs()
     {
         Match match = HiddenEnemyMatch(out EntityId combat, out EntityId enemyRobot, out _);
-        match.PlaceRobot(enemyRobot, _west + new Vector3(3f, 0f, 0f), 0f);
-        match.Fog.Refresh();
+        TestOrders.WalkTo(match, enemyRobot, _west + new Vector3(3f, 0f, 0f));
 
-        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.Move(match, SideId.Cyan, [enemyRobot], Vector3.Zero).Rejection);
-        Assert.Equal(OrderRejection.None, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], enemyRobot).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.Move(match, SideId.Cyan, [enemyRobot], Vector3.Zero).Rejection);
+        Assert.Equal(OrderRejection.None, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [combat], enemyRobot).Rejection);
     }
 
     private static Match HiddenEnemyMatch(out EntityId combat, out EntityId hiddenRobot, out EntityId hiddenStation)

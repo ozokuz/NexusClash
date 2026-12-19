@@ -115,7 +115,7 @@ public sealed partial class Match
     }
 
     /// <summary>Assigns Robot <paramref name="robot"/> to build <paramref name="site"/>; false when it isn't a live Construction site.</summary>
-    public bool AssignBuilder(EntityId site, EntityId robot)
+    private bool AssignBuilder(EntityId site, EntityId robot)
     {
         return _buildingsById.TryGetValue(site, out BuildingState? building) && building.AddBuilder(robot);
     }
@@ -127,7 +127,7 @@ public sealed partial class Match
     }
 
     /// <summary>Takes Robot <paramref name="robot"/> off <paramref name="site"/>; the progress stays (ADR 0003).</summary>
-    public bool ReleaseBuilder(EntityId site, EntityId robot)
+    private bool ReleaseBuilder(EntityId site, EntityId robot)
     {
         return _buildingsById.TryGetValue(site, out BuildingState? building) && building.RemoveBuilder(robot);
     }
@@ -137,7 +137,7 @@ public sealed partial class Match
     /// under-attack window. True when the hit destroyed it: its footprint leaves the navmesh at the
     /// next <see cref="ApplyBuildingRemovals"/>.
     /// </summary>
-    public bool DamageBuilding(EntityId id, int amount)
+    private bool DamageBuilding(EntityId id, int amount)
     {
         if (!_buildingsById.TryGetValue(id, out BuildingState? building)
             || !building.TakeDamage(amount, Definitions.Rules.RemovalUnderAttackSeconds))
@@ -154,7 +154,7 @@ public sealed partial class Match
     /// Construction site: of its progress). A site with no progress is removed at once with its full
     /// cost back. The game checks the Deconstruct is allowed first. True when the building was removed now.
     /// </summary>
-    public bool BeginDeconstruct(EntityId id)
+    private bool BeginDeconstruct(EntityId id)
     {
         if (!_buildingsById.TryGetValue(id, out BuildingState? building) || building.IsDeconstructing || !building.IsAlive)
         {
@@ -203,7 +203,7 @@ public sealed partial class Match
                 TickBuilding(id, matchEnded);
                 if (building.Turret != null)
                 {
-                    TickTurret(building, building.Turret, matchEnded, TickRate.TickSeconds);
+                    TickTurret(building, building.Turret, matchEnded);
                 }
 
             }
@@ -243,7 +243,7 @@ public sealed partial class Match
         }
 
         building.AdvanceRecovery(tickSeconds, rules);
-        TickProduction(building, tickSeconds);
+        TickProduction(building);
     }
 
     /// <summary>
@@ -277,7 +277,7 @@ public sealed partial class Match
     }
 
     /// <summary>The number of finished, live HQs <paramref name="side"/> has: a Side with none is Defeated.</summary>
-    public int CountFinishedHqs(SideId side)
+    internal int CountFinishedHqs(SideId side)
     {
         int count = 0;
         foreach (BuildingState building in _buildings)
@@ -347,7 +347,7 @@ public sealed partial class Match
     }
 
     /// <summary>How many Workers stand at Construction site <paramref name="site"/> building it now.</summary>
-    public int CountActiveBuilders(EntityId site) =>
+    internal int CountActiveBuilders(EntityId site) =>
         _buildingsById.TryGetValue(site, out BuildingState? state) ? CountActiveBuilders(state) : 0;
 
     private int CountActiveBuilders(BuildingState site)

@@ -20,12 +20,12 @@ public sealed class RobotOrderTests
         EntityId b = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _from + new Vector3(1.5f, 0f, 0f));
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _to);
 
-        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.Move(match, SideId.Cyan, [a, enemy], _to).Rejection);
-        OrderOutcome move = OrderTestMatches.Move(match, SideId.Cyan, [a, b], _to);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.Move(match, SideId.Cyan, [a, enemy], _to).Rejection);
+        OrderOutcome move = TestOrders.Move(match, SideId.Cyan, [a, b], _to);
         Assert.True(move.Succeeded);
         Assert.Equal(2, move.Accepted);
 
-        OrderOutcome attackMove = OrderTestMatches.Move(match, SideId.Cyan, [b], Vector3.Zero, MatchOrderKind.AttackMove);
+        OrderOutcome attackMove = TestOrders.Move(match, SideId.Cyan, [b], Vector3.Zero, MatchOrderKind.AttackMove);
         Assert.True(attackMove.Succeeded);
         Assert.Equal(CombatOrder.AttackMoving, match.GetRobot(b).Combat!.Order);
     }
@@ -40,17 +40,17 @@ public sealed class RobotOrderTests
         EntityId enemyStation = match.AddBuilding(SideId.Orange, TestMatches.Station, _to);
         EntityId finished = match.AddBuilding(SideId.Cyan, TestMatches.OreStation, new Vector3(-8f, 0f, 8f));
 
-        Assert.Equal(OrderRejection.NotAStation, OrderTestMatches.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], new EntityId(99)).Rejection);
-        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], enemyStation).Rejection);
-        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.Submit(match, MatchOrderKind.DeliverCargo, SideId.Cyan, [worker], enemyStation).Rejection);
-        Assert.Equal(OrderRejection.NotAWorker, OrderTestMatches.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [combat], station).Rejection);
-        Assert.Equal(OrderRejection.NoCargo, OrderTestMatches.Submit(match, MatchOrderKind.DeliverCargo, SideId.Cyan, [worker], station).Rejection);
-        Assert.Equal(OrderRejection.InvalidConstructionSite, OrderTestMatches.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker], new EntityId(99)).Rejection);
-        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker], enemyStation).Rejection);
-        Assert.Equal(OrderRejection.AlreadyComplete, OrderTestMatches.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker], finished).Rejection);
+        Assert.Equal(OrderRejection.NotAStation, TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], new EntityId(99)).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], enemyStation).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.Submit(match, MatchOrderKind.DeliverCargo, SideId.Cyan, [worker], enemyStation).Rejection);
+        Assert.Equal(OrderRejection.NotAWorker, TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [combat], station).Rejection);
+        Assert.Equal(OrderRejection.NoCargo, TestOrders.Submit(match, MatchOrderKind.DeliverCargo, SideId.Cyan, [worker], station).Rejection);
+        Assert.Equal(OrderRejection.InvalidConstructionSite, TestOrders.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker], new EntityId(99)).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker], enemyStation).Rejection);
+        Assert.Equal(OrderRejection.AlreadyComplete, TestOrders.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker], finished).Rejection);
 
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(8f, 0f, -8f), underConstruction: true);
-        OrderOutcome build = OrderTestMatches.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker, combat], site);
+        OrderOutcome build = TestOrders.Submit(match, MatchOrderKind.Build, SideId.Cyan, [worker, combat], site);
         Assert.Equal(1, build.Accepted);
         Assert.Equal(1, build.Refused);
         Assert.Equal(OrderRejection.NotAWorker, build.Rejection);
@@ -64,16 +64,16 @@ public sealed class RobotOrderTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, Vector3.Zero);
         EntityId friend = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(2f, 0f, 0f));
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
+        EntityId hidden = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(15f, 0f, 15f));
         match.SetAmmo(shooter, 24);
 
         // An id nothing has reads as an enemy out of sight: the answer doesn't tell the two apart.
-        Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], new EntityId(99)).Rejection);
-        Assert.Equal(OrderRejection.FriendlyTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], friend).Rejection);
-        match.PlaceRobot(enemy, new Vector3(15f, 0f, 15f), 0f);
-        Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], enemy).Rejection);
-        match.PlaceRobot(enemy, new Vector3(4f, 0f, 0f), 0f);
+        Assert.Equal(OrderRejection.TargetNotVisible, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], new EntityId(99)).Rejection);
+        Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], friend).Rejection);
+        Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, hidden));
+        Assert.Equal(OrderRejection.TargetNotVisible, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], hidden).Rejection);
 
-        Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter, friend], enemy).Succeeded);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter, friend], enemy).Succeeded);
         Assert.Equal(CombatTarget.Live(enemy), match.GetRobot(shooter).Combat!.Target);
     }
 
@@ -86,14 +86,14 @@ public sealed class RobotOrderTests
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, Vector3.Zero);
         EntityId enemyFactory = match.AddBuilding(SideId.Orange, TestMatches.MunitionsFactory, _to);
 
-        Assert.Equal(OrderRejection.NotAMunitionsFactory, OrderTestMatches.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], new EntityId(99)).Rejection);
-        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], enemyFactory).Rejection);
-        Assert.Equal(OrderRejection.NotACombatRobot, OrderTestMatches.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [worker], factory).Rejection);
+        Assert.Equal(OrderRejection.NotAMunitionsFactory, TestOrders.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], new EntityId(99)).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], enemyFactory).Rejection);
+        Assert.Equal(OrderRejection.NotACombatRobot, TestOrders.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [worker], factory).Rejection);
 
         match.SetAmmo(combat, 1000);
-        Assert.Equal(OrderRejection.MagazineFull, OrderTestMatches.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], factory).Rejection);
+        Assert.Equal(OrderRejection.MagazineFull, TestOrders.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], factory).Rejection);
         match.SetAmmo(combat, 0);
-        Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], factory).Succeeded);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.Rearm, SideId.Cyan, [combat], factory).Succeeded);
         Assert.Equal(CombatOrder.Rearming, match.GetRobot(combat).Combat!.Order);
     }
 

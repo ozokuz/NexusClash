@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>Gives Combat robot <paramref name="id"/> an Attack Order on Robot or building <paramref name="target"/>.</summary>
-    public CombatOrderRejection Attack(EntityId id, EntityId target, bool matchEnded = false)
+    private CombatOrderRejection Attack(EntityId id, EntityId target, bool matchEnded = false)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive || robot.Combat == null)
         {
@@ -27,7 +27,7 @@ public sealed partial class Match
     }
 
     /// <summary>Turns Combat robot <paramref name="id"/>'s Auto-rearm on or off; false for a Worker.</summary>
-    public bool SetAutoRearm(EntityId id, bool enabled)
+    private bool SetAutoRearm(EntityId id, bool enabled)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot) || robot.Combat == null)
         {
@@ -51,14 +51,14 @@ public sealed partial class Match
     /// Starts an Attack-move for Robot <paramref name="id"/> along a validated path, replacing its
     /// Orders: a Combat robot fights on the way, a Worker only moves.
     /// </summary>
-    public void StartAttackMove(EntityId id, Vector3 destination, Vector3[]? path, float stoppingDistance = 0.5f)
+    private void StartAttackMove(EntityId id, Vector3 destination, Vector3[]? path, float stoppingDistance)
     {
         StartMove(id, destination, path, stoppingDistance);
         BeginAttackMove(id, destination, stoppingDistance);
     }
 
     /// <summary>Makes Combat robot <paramref name="id"/>'s current Order an Attack-move to <paramref name="destination"/>; it is already walking there.</summary>
-    public void BeginAttackMove(EntityId id, Vector3 destination, float stoppingDistance)
+    private void BeginAttackMove(EntityId id, Vector3 destination, float stoppingDistance)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot) || robot.Combat is not CombatState combat)
         {
@@ -73,30 +73,6 @@ public sealed partial class Match
         combat.AttackMoveStoppingDistance = stoppingDistance;
         combat.AttackMoveHalted = false;
         combat.Order = CombatOrder.AttackMoving;
-    }
-
-    /// <summary>Drops Robot <paramref name="id"/>'s combat Order for a Move.</summary>
-    public void CancelCombatOrders(EntityId id)
-    {
-        if (_robotsById.TryGetValue(id, out RobotState? robot) && robot.Combat != null)
-        {
-            CancelCombatOrders(robot.Combat);
-        }
-    }
-
-    /// <summary>True while Combat robot <paramref name="id"/> is idle with Ammo and an enemy Combat robot in range: it fires by itself.</summary>
-    public bool IsAutoFiring(EntityId id)
-    {
-        return _robotsById.TryGetValue(id, out RobotState? robot) && robot.Combat != null && IsAutoFiring(robot, robot.Combat);
-    }
-
-    /// <summary>Runs Combat robot <paramref name="id"/>'s combat alone, <paramref name="seconds"/> long: tests and staging.</summary>
-    public void TickCombat(EntityId id, bool matchEnded, float seconds = TickRate.TickSeconds)
-    {
-        if (_robotsById.TryGetValue(id, out RobotState? robot) && robot.IsAlive && robot.Combat != null)
-        {
-            TickCombat(robot, robot.Combat, matchEnded, seconds);
-        }
     }
 
     private static void CancelCombatOrders(CombatState combat)
@@ -174,8 +150,9 @@ public sealed partial class Match
         return CombatOrderRejection.None;
     }
 
-    private void TickCombat(RobotState robot, CombatState combat, bool matchEnded, float seconds)
+    private void TickCombat(RobotState robot, CombatState combat, bool matchEnded)
     {
+        const float seconds = TickRate.TickSeconds;
         if (matchEnded)
         {
             return;

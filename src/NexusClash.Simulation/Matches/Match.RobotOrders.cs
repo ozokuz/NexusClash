@@ -12,34 +12,11 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>
-    /// Moves <paramref name="robots"/> to <paramref name="point"/>: one Robot straight there, a group
-    /// over distinct reachable slots <paramref name="spacing"/> apart (the rules' spacing when not
-    /// positive). Each Robot that takes it drops its current Order and queue.
-    /// </summary>
-    public GroupMoveOutcome Move(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f, float stoppingDistance = 0.5f)
-    {
-        IReadOnlyList<MoveSlot?> slots = PlanMove(robots, point, spacing);
-        List<EntityId> accepted = new();
-        List<Vector3> destinations = new();
-        for (int i = 0; i < slots.Count; i++)
-        {
-            if (slots[i] is MoveSlot slot)
-            {
-                StartMove(robots[i], slot.Destination, slot.Path, stoppingDistance);
-                accepted.Add(robots[i]);
-                destinations.Add(slot.Destination);
-            }
-        }
-
-        return new GroupMoveOutcome(accepted, destinations, slots.Count - accepted.Count);
-    }
-
-    /// <summary>
     /// Where each of <paramref name="robots"/> would go for a move to <paramref name="point"/>: one
     /// Robot straight there, a group spread over distinct reachable slots; null for a Robot that
     /// can't get there. Changes nothing.
     /// </summary>
-    public IReadOnlyList<MoveSlot?> PlanMove(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
+    private IReadOnlyList<MoveSlot?> PlanMove(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
     {
         var slots = new MoveSlot?[robots.Count];
         if (robots.Count == 0)
@@ -81,7 +58,7 @@ public sealed partial class Match
     /// The spot each of <paramref name="robots"/> takes for a queued move to <paramref name="point"/>,
     /// as a group move would spread them; the navmesh point (or <paramref name="point"/>) for a Robot with no slot.
     /// </summary>
-    public Vector3[] QueuedMoveSlots(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
+    private Vector3[] QueuedMoveSlots(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
     {
         var slots = new Vector3[robots.Count];
         for (int i = 0; i < slots.Length; i++)
@@ -114,7 +91,7 @@ public sealed partial class Match
     }
 
     /// <summary>Sends Robot <paramref name="robot"/> along a validated path, replacing its Order and queue (a Move).</summary>
-    public void StartMove(EntityId robot, Vector3 destination, Vector3[]? path, float stoppingDistance = 0.5f)
+    private void StartMove(EntityId robot, Vector3 destination, Vector3[]? path, float stoppingDistance)
     {
         if (!_robotsById.TryGetValue(robot, out RobotState? state))
         {
@@ -132,29 +109,6 @@ public sealed partial class Match
             CancelCombatOrders(state.Combat);
         }
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
-    }
-
-    /// <summary>Moves Robot <paramref name="robot"/> along a validated path without touching its Order (its Order's own walking).</summary>
-    public bool MoveAlong(EntityId robot, Vector3 destination, Vector3[]? path, float stoppingDistance = 0.5f)
-    {
-        return _robotsById.TryGetValue(robot, out RobotState? state)
-            && state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
-    }
-
-    /// <summary>Moves Robot <paramref name="robot"/> towards <paramref name="point"/> without touching its Order; false when it can't get there.</summary>
-    public bool MoveTowards(EntityId robot, Vector3 point, float stoppingDistance = 0.5f, float maxSampleDistance = -1f)
-    {
-        return _robotsById.TryGetValue(robot, out RobotState? state)
-            && state.Mover.TryMoveTo(this, point, stoppingDistance, maxSampleDistance);
-    }
-
-    /// <summary>Stops Robot <paramref name="robot"/> where it stands; its Order stays.</summary>
-    public void StopMoving(EntityId robot)
-    {
-        if (_robotsById.TryGetValue(robot, out RobotState? state))
-        {
-            state.Mover.Stop(this);
-        }
     }
 
     /// <summary>
@@ -179,7 +133,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when the last Order Robot <paramref name="robot"/> will carry out never ends by itself (Assign to Station).</summary>
-    public bool EndsWithLoopingOrder(EntityId robot)
+    internal bool EndsWithLoopingOrder(EntityId robot)
     {
         if (!_robotsById.TryGetValue(robot, out RobotState? state))
         {
@@ -191,7 +145,7 @@ public sealed partial class Match
     }
 
     /// <summary>Whether Robot <paramref name="robot"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
-    public QueueRejection CanQueue(EntityId robot, RobotOrderKind kind)
+    private QueueRejection CanQueue(EntityId robot, RobotOrderKind kind)
     {
         if (!_robotsById.TryGetValue(robot, out RobotState? state))
         {
@@ -212,7 +166,7 @@ public sealed partial class Match
     /// Appends <paramref name="order"/> to Robot <paramref name="robot"/>'s queue. The caller starts
     /// it at once instead when the Robot has no current Order and an empty queue (<see cref="StartQueuedOrder"/>).
     /// </summary>
-    public QueueRejection Enqueue(EntityId robot, QueuedOrder order)
+    private QueueRejection Enqueue(EntityId robot, QueuedOrder order)
     {
         if (!_robotsById.TryGetValue(robot, out RobotState? state) || !state.IsAlive)
         {
@@ -237,7 +191,7 @@ public sealed partial class Match
     /// Starts <paramref name="order"/> for Robot <paramref name="robot"/> as its current Order, keeping
     /// its queue; false when the Order no longer applies (its target is gone or out of reach).
     /// </summary>
-    public bool StartQueuedOrder(EntityId robot, QueuedOrder order)
+    private bool StartQueuedOrder(EntityId robot, QueuedOrder order)
     {
         if (!_robotsById.TryGetValue(robot, out RobotState? state) || !state.IsAlive)
         {

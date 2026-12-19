@@ -36,7 +36,7 @@ public sealed class SubmitTests
 
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Succeeded);
         Assert.True(match.IsDefeated(SideId.Cyan));
-        Assert.Equal(OrderRejection.SideDefeated, OrderTestMatches.Move(match, SideId.Cyan, [robot], _to).Rejection);
+        Assert.Equal(OrderRejection.SideDefeated, TestOrders.Move(match, SideId.Cyan, [robot], _to).Rejection);
         Assert.Equal(OrderRejection.SideDefeated, TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Rejection);
 
         Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
@@ -67,7 +67,7 @@ public sealed class SubmitTests
     {
         Match match = TestMatches.OnFlatGround();
 
-        Assert.Equal(OrderRejection.NoRobots, OrderTestMatches.Move(match, SideId.Cyan, [new EntityId(99)], _to).Rejection);
+        Assert.Equal(OrderRejection.NoRobots, TestOrders.Move(match, SideId.Cyan, [new EntityId(99)], _to).Rejection);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class SubmitTests
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
 
-        OrderOutcome outcome = OrderTestMatches.Submit(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [robot], tag: 41);
+        OrderOutcome outcome = TestOrders.Submit(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [robot], tag: 41);
 
         Assert.Equal(new OrderTag(41), outcome.Tag);
         Assert.Equal(MatchOrderKind.SetAutoRearm, outcome.Kind);

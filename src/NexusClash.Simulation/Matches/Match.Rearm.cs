@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>Gives Combat robot <paramref name="id"/> a Rearm Order at <paramref name="station"/>, or the nearest reachable Munitions Factory when none.</summary>
-    public CombatOrderRejection Rearm(EntityId id, EntityId station, bool matchEnded = false)
+    private CombatOrderRejection Rearm(EntityId id, EntityId station, bool matchEnded = false)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive || robot.Combat == null)
         {
@@ -83,13 +83,6 @@ public sealed partial class Match
         }
 
         return CombatOrderRejection.None;
-    }
-
-    /// <summary>Sends Combat robot <paramref name="id"/> to Rearm, keeping its current target to attack after; false when no Munitions Factory can be reached.</summary>
-    public bool BeginRearm(EntityId id)
-    {
-        return _robotsById.TryGetValue(id, out RobotState? robot) && robot.IsAlive && robot.Combat != null
-            && BeginRearming(robot, robot.Combat, robot.Combat.Target.IsLive ? robot.Combat.Target.Id : EntityId.None);
     }
 
     private bool IsMunitionsFactory(BuildingState building) => Definitions.GetBuilding(building.Definition).IsMunitionsFactory;

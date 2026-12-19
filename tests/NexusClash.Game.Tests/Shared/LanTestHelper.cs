@@ -333,7 +333,7 @@ internal static class LanTestHelper
 
         if (robot.IsBound && !robot.IsRemoteView)
         {
-            MatchStaging.PlaceRobot(robot, position);
+            MatchStaging.WalkRobot(robot, position);
         }
         else if (robot.IsInsideTree())
         {

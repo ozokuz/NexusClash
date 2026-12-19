@@ -14,14 +14,14 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>The spacing a group Order uses: <paramref name="requested"/> when positive, else the rules', never under the rules' <see cref="MatchRulesRecord.MinimumGroupSpacing"/>.</summary>
-    public float ResolveGroupSpacing(float requested) =>
+    private float ResolveGroupSpacing(float requested) =>
         SimMath.Max(requested > 0f ? requested : Definitions.Rules.GroupDestinationSpacing, Definitions.Rules.MinimumGroupSpacing);
 
     /// <summary>
     /// A navmesh point within <paramref name="reach"/> of the edge of a footprint centred on
     /// <paramref name="center"/>, tried around it starting on Robot <paramref name="robot"/>'s side.
     /// </summary>
-    public bool TryFindInteractionPoint(EntityId robot, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path)
+    private bool TryFindInteractionPoint(EntityId robot, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path)
     {
         point = center;
         path = null;
@@ -42,19 +42,13 @@ public sealed partial class Match
     }
 
     /// <summary>A standoff within <paramref name="weaponRange"/> of Robot or building <paramref name="target"/> that Robot <paramref name="robot"/> can reach.</summary>
-    public bool TryFindAttackPoint(EntityId robot, EntityId target, float weaponRange, out Vector3 point, out Vector3[]? path)
+    private bool TryFindAttackPoint(EntityId robot, EntityId target, float weaponRange, out Vector3 point, out Vector3[]? path)
     {
         point = Vector3.Zero;
         path = null;
         return _robotsById.TryGetValue(robot, out RobotState? state)
             && TryGetTarget(target, out TargetShape shape)
             && TryFindAttackPoint(state, shape, weaponRange, out point, out path);
-    }
-
-    /// <summary>The horizontal distance from <paramref name="point"/> to the edge of Robot or building <paramref name="target"/>; infinite when it is gone.</summary>
-    public float DistanceToTargetEdge(EntityId target, Vector3 point)
-    {
-        return TryGetTarget(target, out TargetShape shape) ? shape.DistanceToEdge(point) : float.PositiveInfinity;
     }
 
     /// <summary>The offsets around a group move's point that its Robots are offered, nearest first.</summary>
@@ -93,7 +87,7 @@ public sealed partial class Match
     /// The first offset slot around <paramref name="anchor"/> that Robot <paramref name="robot"/> can
     /// reach and that keeps clear of every claimed one; else the anchor itself when reachable.
     /// </summary>
-    public bool TryFindDistinctReachableSlot(
+    private bool TryFindDistinctReachableSlot(
         EntityId robot,
         Vector3 anchor,
         IReadOnlyList<Vector3> offsets,

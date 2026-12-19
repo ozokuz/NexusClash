@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>Assigns Worker <paramref name="robot"/> to Resource Station <paramref name="station"/>; its cargo goes to a matching Station first.</summary>
-    public WorkerOrderRejection AssignWorker(EntityId robot, EntityId station)
+    private WorkerOrderRejection AssignWorker(EntityId robot, EntityId station)
     {
         WorkerOrderRejection rejection = ValidateStationOrder(robot, station, requireCargo: false,
             out RobotState? worker, out RawResourceType stationGood, out bool inReach, out Vector3 point, out Vector3[]? path);
@@ -54,7 +54,7 @@ public sealed partial class Match
     }
 
     /// <summary>Sends Worker <paramref name="robot"/> to unload its cargo at <paramref name="station"/> once, then stand.</summary>
-    public WorkerOrderRejection DeliverCargo(EntityId robot, EntityId station)
+    private WorkerOrderRejection DeliverCargo(EntityId robot, EntityId station)
     {
         WorkerOrderRejection rejection = ValidateStationOrder(robot, station, requireCargo: true,
             out RobotState? worker, out _, out bool inReach, out Vector3 point, out Vector3[]? path);
@@ -70,7 +70,7 @@ public sealed partial class Match
     }
 
     /// <summary>Sends Worker <paramref name="robot"/> to build Construction site <paramref name="site"/>.</summary>
-    public WorkerOrderRejection Build(EntityId robot, EntityId site)
+    private WorkerOrderRejection Build(EntityId robot, EntityId site)
     {
         if (!_robotsById.TryGetValue(robot, out RobotState? worker) || !worker.IsAlive || worker.Worker == null)
         {
@@ -120,7 +120,7 @@ public sealed partial class Match
     }
 
     /// <summary>Sends Worker <paramref name="robot"/> to attack Robot or building <paramref name="target"/> in melee.</summary>
-    public WorkerOrderRejection WorkerAttack(EntityId robot, EntityId target, bool matchEnded = false)
+    private WorkerOrderRejection WorkerAttack(EntityId robot, EntityId target, bool matchEnded = false)
     {
         if (!_robotsById.TryGetValue(robot, out RobotState? worker) || !worker.IsAlive || worker.Worker == null)
         {
@@ -171,30 +171,8 @@ public sealed partial class Match
         return WorkerOrderRejection.None;
     }
 
-    /// <summary>Drops Worker <paramref name="robot"/>'s Order, keeping its cargo.</summary>
-    public void CancelWorkerOrder(EntityId robot)
-    {
-        if (_robotsById.TryGetValue(robot, out RobotState? worker) && worker.Worker != null)
-        {
-            ClearWorkerOrder(worker);
-        }
-    }
-
-    /// <summary>
-    /// Runs one step of Worker <paramref name="robot"/>'s Order alone, <paramref name="seconds"/> long
-    /// (a tick by default); <see cref="TickRobot"/> runs it in the Side phase. Tests and staging step
-    /// one Worker with it.
-    /// </summary>
-    public void TickWorker(EntityId robot, bool matchEnded, float seconds = TickRate.TickSeconds)
-    {
-        if (_robotsById.TryGetValue(robot, out RobotState? worker) && worker.IsAlive && worker.Worker != null)
-        {
-            TickWorker(worker, matchEnded, seconds);
-        }
-    }
-
     /// <summary>True when Robot <paramref name="robot"/> is in reach of <paramref name="site"/> and building it.</summary>
-    public bool IsActivelyBuilding(EntityId robot, EntityId site)
+    internal bool IsActivelyBuilding(EntityId robot, EntityId site)
     {
         return _robotsById.TryGetValue(robot, out RobotState? worker) && worker.IsAlive && worker.Worker != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
@@ -204,7 +182,7 @@ public sealed partial class Match
     }
 
     /// <summary>The Good a Resource Station takes; false for any other building.</summary>
-    public bool TryGetStationGood(EntityId building, out RawResourceType good)
+    internal bool TryGetStationGood(EntityId building, out RawResourceType good)
     {
         good = RawResourceType.Wood;
         return _buildingsById.TryGetValue(building, out BuildingState? state) && TryGetStationGood(state, out good);

@@ -41,7 +41,7 @@ public sealed class MatchDepositTests
         Assert.Equal(2, hqs);
         Assert.Equal(hqs + 1, match.Deposits[0].Id.Value);
         Assert.Equal(Enumerable.Range(hqs + 1, match.Deposits.Count), match.Deposits.Select(deposit => deposit.Id.Value));
-        Assert.Equal(hqs + match.Deposits.Count + 1, match.NextEntityId.Value);
+        Assert.Equal(hqs + match.Deposits.Count + 1, match.AddDeposit(RawResourceType.Wood, Vector3.Zero, 1).Value);
         Assert.True(EntityId.None.IsNone);
         Assert.Equal(0, EntityId.None.Value);
     }

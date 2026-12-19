@@ -36,8 +36,7 @@ public sealed class HighGroundSightTests
         Assert.True(orange.Sees(lowRobot));
         Assert.True(orange.Sees(lowTurret));
 
-        match.PlaceRobot(lowRobot, terrain.OnGround(new Vector3(2f, 0f, -10f)), 0f);
-        TestMatches.RunTicks(match, 1);
+        TestOrders.WalkTo(match, lowRobot, terrain.OnGround(new Vector3(2f, 0f, -10f)), maxSeconds: 60f);
 
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(highRobot));
         Assert.Equal(VisibilityState.Visible, match.Fog.CellAt(SideId.Cyan, terrain.OnGround(new Vector3(4f, 0f, -10f))));
@@ -102,8 +101,8 @@ public sealed class HighGroundSightTests
         Assert.True(match.Fog.CanTarget(SideId.Cyan, turret));
 
         // With its target gone it stops firing, or each shot would reveal it again.
-        match.DamageRobot(target, match.GetRobot(target).Hp);
-        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        TestDamage.Destroy(match, target);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond - 1);
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(turret));
 
         TestMatches.RunTicks(match, (int)(1.1f * TickRate.TicksPerSecond));
@@ -118,6 +117,6 @@ public sealed class HighGroundSightTests
     private static Match OnTwoLevels()
     {
         GeneratedMap map = TestElevationMaps.TwoLevelMap();
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, TestDamage.WithAttackers(ShippedDefinitions.Create()), new DotRecastPathfinder(map.Terrain));
     }
 }

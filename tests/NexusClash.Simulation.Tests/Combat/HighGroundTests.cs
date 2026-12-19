@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Combat;
@@ -15,28 +16,47 @@ namespace NexusClash.Simulation.Tests.Combat;
 /// </summary>
 public sealed class HighGroundTests
 {
+    /// <summary>
+    /// Fires <paramref name="shots"/> shots up the Cliff at a target that outlasts them all, one Magazine
+    /// top-up a shot, and records each as a hit ('o') or a miss ('x').
+    /// </summary>
     private static string RecordUphillShots(Match match, int shots, out int ammoSpent)
     {
         Vector3 low = match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f));
         Vector3 high = match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f));
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, low);
-        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, high);
+        EntityId target = match.SpawnRobot(SideId.Orange, TestDamage.Striker, high);
         match.SetAmmo(shooter, 2);
-        Assert.Equal(CombatOrderRejection.None, match.Attack(shooter, target));
+        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
 
         System.Text.StringBuilder pattern = new();
         ammoSpent = 0;
         for (int i = 0; i < shots; i++)
         {
             match.SetAmmo(shooter, 2);
-            match.HealRobot(target, 1000);
             int hp = match.GetRobot(target).Hp;
-            match.TickCombat(shooter, matchEnded: false, seconds: 1f);
+            ShotFired shot = NextShot(match, shooter);
             ammoSpent += 2 - match.GetRobot(shooter).Combat!.Ammo;
-            pattern.Append(match.GetRobot(target).Hp < hp ? 'o' : 'x');
+            Assert.Equal(shot.Hit, match.GetRobot(target).Hp < hp);
+            pattern.Append(shot.Hit ? 'o' : 'x');
         }
 
         return pattern.ToString();
+    }
+
+    /// <summary>Runs whole ticks until <paramref name="shooter"/> fires, and returns the shot.</summary>
+    private static ShotFired NextShot(Match match, EntityId shooter)
+    {
+        for (int i = 0; i < 2 * TickRate.TicksPerSecond; i++)
+        {
+            ShotFired? shot = match.Step().Events.OfType<ShotFired>().SingleOrDefault(s => s.Shooter == shooter);
+            if (shot != null)
+            {
+                return shot;
+            }
+        }
+
+        throw new Xunit.Sdk.XunitException($"{shooter} fired no shot.");
     }
 
     [Fact]
@@ -71,13 +91,13 @@ public sealed class HighGroundTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(shooterX, 0f, shooterZ)));
         EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, match.Map.Terrain.OnGround(new Vector3(targetX, 0f, targetZ)));
         match.SetAmmo(shooter, 20);
-        match.Attack(shooter, target);
+        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
 
+        // Five 10-damage hits leave the 80 HP Worker standing.
         for (int i = 0; i < 5; i++)
         {
-            match.HealRobot(target, 1000);
             int hp = match.GetRobot(target).Hp;
-            match.TickCombat(shooter, matchEnded: false, seconds: 1f);
+            Assert.True(NextShot(match, shooter).Hit);
             Assert.True(match.GetRobot(target).Hp < hp);
         }
     }
@@ -90,9 +110,8 @@ public sealed class HighGroundTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, ramp.BottomLanding(match.Map.Terrain));
         EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, ramp.TopLanding(match.Map.Terrain));
         match.SetAmmo(shooter, 20);
-        match.Attack(shooter, target);
 
-        match.TickCombat(shooter, matchEnded: false, seconds: 1f);
+        TestOrders.For(match, MatchOrderKind.Attack, [shooter], target);
 
         Assert.Equal(70, match.GetRobot(target).Hp);
     }

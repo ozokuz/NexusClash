@@ -175,22 +175,6 @@ public sealed partial class Deposit : Node3D
         ShowYield(Mathf.Clamp(view.Yield, 0, _maxYield));
     }
 
-    /// <summary>
-    /// Takes up to <paramref name="requestedAmount"/> Yield out of the Deposit in the match and
-    /// redraws it; returns how much came out (none when no match holds the Deposit).
-    /// </summary>
-    public int Extract(int requestedAmount)
-    {
-        if (_match == null)
-        {
-            return 0;
-        }
-
-        int extracted = _match.ExtractFromDeposit(_id, requestedAmount);
-        SyncView();
-        return extracted;
-    }
-
     private void ShowYield(int remaining)
     {
         if (_remainingYield == remaining)

@@ -42,7 +42,7 @@ public sealed class DeconstructTests
             AssertThat(BuildingRemovalService.TryDeconstruct(hq, match, out string deconstructReason)).IsFalse();
             AssertThat(deconstructReason).IsEqual(BuildingRemovalService.HqNeedsAnotherHqReason);
 
-            MatchStaging.Damage(factory, 1);
+            MatchStaging.Damage(factory, 10);
             AssertThat(BuildingRemovalService.TryDeconstruct(factory, match, out string underAttack)).IsFalse();
             AssertThat(underAttack).Contains("Under attack");
 

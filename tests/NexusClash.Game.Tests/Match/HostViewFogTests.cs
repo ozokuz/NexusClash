@@ -39,27 +39,25 @@ public sealed class HostViewFogTests
 
             Vector3 seenAt = new(10f, 0f, 10f);
             Robot enemy = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, seenAt);
-            MatchStaging.PlaceRobot(enemy, seenAt);
             Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(8f, 0f, 10f));
-            MatchStaging.PlaceRobot(scout, new Vector3(8f, 0f, 10f));
             match.RunTicks(1);
             AssertThat(match.LastView!.Sees(enemy.Id)).IsTrue();
+            Vector3 lastSeen = enemy.GlobalPosition;
 
             // The scout leaves; the enemy moves on where Cyan cannot see it.
             Vector3 hiddenAt = new(14f, 0f, 14f);
-            match.Simulation!.PlaceRobot(scout.Id, new Vector3(-40f, 0f, -40f).ToNumerics(), 0f);
-            match.Simulation!.PlaceRobot(enemy.Id, hiddenAt.ToNumerics(), 0f);
-            match.RunTicks(1);
+            MatchStaging.WalkRobot(scout, new Vector3(-40f, 0f, -40f));
+            MatchStaging.WalkRobot(enemy, hiddenAt);
 
             AssertThat(match.LastView!.Sees(enemy.Id)).IsFalse();
-            AssertThat(enemy.GlobalPosition.DistanceTo(seenAt)).IsLess(0.01f);
+            AssertThat(enemy.GlobalPosition.DistanceTo(lastSeen)).IsLess(0.01f);
 
             // Seen again, it is drawn where it stands now.
-            match.Simulation!.PlaceRobot(scout.Id, new Vector3(12f, 0f, 14f).ToNumerics(), 0f);
-            match.RunTicks(1);
+            MatchStaging.WalkRobot(scout, new Vector3(12f, 0f, 14f));
 
             AssertThat(match.LastView!.Sees(enemy.Id)).IsTrue();
-            AssertThat(enemy.GlobalPosition.DistanceTo(hiddenAt)).IsLess(0.01f);
+            AssertThat(enemy.GlobalPosition.DistanceTo(enemy.SimulationState!.Position.ToGodot())).IsLess(0.01f);
+            AssertThat(enemy.GlobalPosition.DistanceTo(hiddenAt)).IsLess(1f);
         }
         finally
         {

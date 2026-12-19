@@ -3,7 +3,6 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
 
@@ -57,8 +56,8 @@ public sealed class AlliedCombatTests
         EntityId allyHq = match.AddBuilding(SideId.Orange, TestMatches.Hq, _at + new Vector3(0f, 0f, 8f));
         EntityId enemy = match.SpawnRobot(SideId.Magenta, TestMatches.Worker, _at + new Vector3(-3f, 0f, 0f));
 
-        Assert.Equal(OrderRejection.FriendlyTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], allyRobot).Rejection);
-        Assert.Equal(OrderRejection.FriendlyTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], allyHq).Rejection);
-        Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], enemy).Succeeded);
+        Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], allyRobot).Rejection);
+        Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], allyHq).Rejection);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], enemy).Succeeded);
     }
 }

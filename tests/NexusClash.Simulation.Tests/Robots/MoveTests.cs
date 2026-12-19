@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -16,9 +17,10 @@ public sealed class MoveTests
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-8f, 0f, -8f));
 
-        GroupMoveOutcome outcome = match.Move([robot], new Vector3(8f, 0f, 6f));
+        OrderOutcome outcome = TestOrders.Move(match, [robot], new Vector3(8f, 0f, 6f));
 
-        Assert.Equal([robot], outcome.Accepted);
+        Assert.True(outcome.Succeeded);
+        Assert.Equal(1, outcome.Accepted);
         Assert.True(match.GetRobot(robot).Mover.IsMoving);
         Assert.True(TestMatches.RunUntil(match, () => !match.GetRobot(robot).Mover.IsMoving, 15f));
         Vector3 at = match.GetRobot(robot).Position;
@@ -31,10 +33,10 @@ public sealed class MoveTests
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
 
-        GroupMoveOutcome outcome = match.Move([robot], new Vector3(500f, 0f, 0f));
+        OrderOutcome outcome = TestOrders.Move(match, [robot], new Vector3(500f, 0f, 0f));
 
-        Assert.Empty(outcome.Accepted);
-        Assert.Equal(1, outcome.Rejected);
+        Assert.Equal(0, outcome.Accepted);
+        Assert.Equal(1, outcome.Refused);
         Assert.False(match.GetRobot(robot).Mover.IsMoving);
     }
 
@@ -48,10 +50,10 @@ public sealed class MoveTests
             group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-10f + (i % 4) * 1.2f, 0f, -10f + (i / 4) * 1.2f)));
         }
 
-        GroupMoveOutcome outcome = match.Move(group, new Vector3(6f, 0f, 6f));
+        OrderOutcome outcome = TestOrders.Move(match, [.. group], new Vector3(6f, 0f, 6f));
 
-        Assert.Equal(group.Count, outcome.Accepted.Count);
-        AssertSpread(outcome.Destinations, 0.85f);
+        Assert.Equal(group.Count, outcome.Accepted);
+        AssertSpread(group.ConvertAll(id => match.GetRobot(id).Mover.Destination), 0.85f);
         Assert.True(TestMatches.RunUntil(match, () => group.TrueForAll(id => !match.GetRobot(id).Mover.IsMoving), 30f));
         List<Vector3> positions = group.ConvertAll(id => match.GetRobot(id).Position);
         AssertSpread(positions, 0.6f);
@@ -71,9 +73,9 @@ public sealed class MoveTests
             group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-10f + i * 1.2f, 0f, -10f)));
         }
 
-        GroupMoveOutcome outcome = match.Move(group, new Vector3(4f, 0f, 4f), spacing: 3f);
+        Assert.True(TestOrders.Move(match, [.. group], new Vector3(4f, 0f, 4f), spacing: 3f).Succeeded);
 
-        AssertSpread(outcome.Destinations, 2.5f);
+        AssertSpread(group.ConvertAll(id => match.GetRobot(id).Mover.Destination), 2.5f);
     }
 
     [Fact]
@@ -81,8 +83,8 @@ public sealed class MoveTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-10f, 0f, 0f));
-        match.Move([robot], new Vector3(10f, 0f, 0f));
-        TestMatches.RunTicks(match, 5);
+        Assert.True(TestOrders.Move(match, [robot], new Vector3(10f, 0f, 0f)).Succeeded);
+        TestMatches.RunTicks(match, 4);
         int version = match.GetRobot(robot).Mover.PathNavigationVersion;
 
         // A wall across the straight line, leaving a way round.

@@ -74,7 +74,7 @@ public sealed class FogOfWarTests
 
             // In sight: drawn.
             Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, Vector3.Zero);
-            MatchStaging.PlaceRobot(scout, Vector3.Zero);
+            MatchStaging.WalkRobot(scout, Vector3.Zero);
             fog.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Visible);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Visible);
@@ -85,7 +85,7 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsTrue();
 
             // Out of sight again: the found Deposit stays drawn, the enemy Robot and building do not.
-            MatchStaging.PlaceRobot(scout, new Vector3(-40f, 0f, -40f));
+            MatchStaging.WalkRobot(scout, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Explored);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Explored);
@@ -120,7 +120,7 @@ public sealed class FogOfWarTests
             FogOfWarSystem fog = match.FogOfWar!;
 
             Robot hiddenEnemy = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, new Vector3(10f, 0f, 10f));
-            MatchStaging.PlaceRobot(hiddenEnemy, new Vector3(10f, 0f, 10f));
+            MatchStaging.WalkRobot(hiddenEnemy, new Vector3(10f, 0f, 10f));
             fog.RefreshVisibility();
 
             // Solo debug actions work.
@@ -212,11 +212,11 @@ public sealed class FogOfWarTests
 
             // Scout center -> pixel becomes 255; retreat -> pixel becomes 128.
             Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, Vector3.Zero);
-            MatchStaging.PlaceRobot(scout, Vector3.Zero);
+            MatchStaging.WalkRobot(scout, Vector3.Zero);
             fog.RefreshVisibility();
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(255);
 
-            MatchStaging.PlaceRobot(scout, new Vector3(-40f, 0f, -40f));
+            MatchStaging.WalkRobot(scout, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(128);
 

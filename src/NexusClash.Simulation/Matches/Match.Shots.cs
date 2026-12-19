@@ -25,28 +25,20 @@ public sealed partial class Match
     private readonly List<TickEvent> _tickEvents = new();
 
     /// <summary>The events of the tick running so far: what a Bot sees of the tick it gives orders in.</summary>
-    public IReadOnlyList<TickEvent> TickEvents => _tickEvents;
+    internal IReadOnlyList<TickEvent> TickEvents => _tickEvents;
 
     /// <summary>
     /// True when a shot from <paramref name="shooter"/> at <paramref name="target"/> climbs across a
     /// Cliff onto High ground. Level, downhill and straight-up-Ramp shots are not.
     /// </summary>
-    public static bool IsUphillCliffShot(MapTerrain? terrain, Vector3 shooter, Vector3 target)
+    private static bool IsUphillCliffShot(MapTerrain? terrain, Vector3 shooter, Vector3 target)
     {
         return terrain != null && terrain.IsHighGroundOver(target, shooter) && terrain.CrossesCliffUpward(shooter, target);
     }
 
-    /// <summary>Runs one tick of Turret <paramref name="id"/>'s weapon, <paramref name="seconds"/> long.</summary>
-    public void TickTurret(EntityId id, bool matchEnded, float seconds = TickRate.TickSeconds)
+    private void TickTurret(BuildingState turret, TurretState weapon, bool matchEnded)
     {
-        if (_buildingsById.TryGetValue(id, out BuildingState? building) && building.Turret != null)
-        {
-            TickTurret(building, building.Turret, matchEnded, seconds);
-        }
-    }
-
-    private void TickTurret(BuildingState turret, TurretState weapon, bool matchEnded, float seconds)
-    {
+        const float seconds = TickRate.TickSeconds;
         if (!turret.IsOperational || matchEnded)
         {
             weapon.Target = EntityId.None;

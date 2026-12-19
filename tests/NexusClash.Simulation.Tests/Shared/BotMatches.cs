@@ -20,10 +20,13 @@ internal static class BotMatches
 {
     private static readonly DefinitionId _worker = new("worker");
 
-    /// <summary>A Bot-only match of <paramref name="format"/> from <paramref name="seed"/>, with a runner holding a Bot per Side in Seat order.</summary>
-    public static MatchRunner Create(int seed, MatchFormat format = MatchFormat.OneVsOne)
+    /// <summary>
+    /// A Bot-only match of <paramref name="format"/> from <paramref name="seed"/>, with a runner holding a
+    /// Bot per Side in Seat order; <paramref name="withAttackers"/> adds the test Striker and Wrecker definitions.
+    /// </summary>
+    public static MatchRunner Create(int seed, MatchFormat format = MatchFormat.OneVsOne, bool withAttackers = false)
     {
-        Match match = CreateMatch(seed, format);
+        Match match = CreateMatch(seed, format, withAttackers);
         List<IOrderSource> bots = new();
         foreach (SideId side in MatchFormats.Sides(format))
         {
@@ -34,7 +37,7 @@ internal static class BotMatches
     }
 
     /// <summary>The match alone, with its opening Workers, with no order sources.</summary>
-    public static Match CreateMatch(int seed, MatchFormat format = MatchFormat.OneVsOne)
+    public static Match CreateMatch(int seed, MatchFormat format = MatchFormat.OneVsOne, bool withAttackers = false)
     {
         MapGenerationRules rules = TestMapRules.Shipped() with { Format = format };
         MapSettings settings = format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128);
@@ -45,6 +48,7 @@ internal static class BotMatches
             Map = map,
             SidesKnowingEnemyHqs = MatchFormats.Sides(format),
         };
-        return new Match(start, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        MatchDefinitions definitions = ShippedDefinitions.Create();
+        return new Match(start, withAttackers ? TestDamage.WithAttackers(definitions) : definitions, new DotRecastPathfinder(map.Terrain));
     }
 }

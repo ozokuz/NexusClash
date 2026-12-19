@@ -51,6 +51,7 @@ internal static class ShippedDefinitions
         OpeningWorkerSampleDistance = 6f,
         CombatRepathSeconds = 0.35f,
         CombatStoppingDistance = 0.2f,
+        MoveStoppingDistance = 0.5f,
         WeaponRangeTolerance = 0.05f,
         RearmReachTolerance = 0.15f,
         WorkerStopDistance = 0.25f,

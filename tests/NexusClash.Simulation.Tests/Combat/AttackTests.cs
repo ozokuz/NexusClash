@@ -3,7 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Combat;
@@ -19,7 +19,7 @@ public sealed class AttackTests
         EntityId worker = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
         match.SetAmmo(shooter, 24);
 
-        Assert.Equal(CombatOrderRejection.None, match.Attack(shooter, worker));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], worker).Succeeded);
         Assert.Equal(CombatTarget.Live(worker), match.GetRobot(shooter).Combat!.Target);
 
         Assert.True(TestMatches.RunUntil(match, () => !match.TryGetRobot(worker, out _), 15f));
@@ -37,7 +37,7 @@ public sealed class AttackTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
         match.SetAmmo(shooter, 24);
-        match.Attack(shooter, target);
+        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 3);
 
@@ -59,15 +59,14 @@ public sealed class AttackTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId friend = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(2f, 0f, 0f));
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
-        EntityId worker = friend;
+        EntityId farEnemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(15f, 0f, 15f));
 
-        Assert.Equal(CombatOrderRejection.MagazineEmpty, match.Attack(shooter, enemy));
+        Assert.Equal(OrderRejection.MagazineEmpty, Attack(match, shooter, enemy));
         match.SetAmmo(shooter, 5);
-        Assert.Equal(CombatOrderRejection.FriendlyTarget, match.Attack(shooter, friend));
-        Assert.Equal(CombatOrderRejection.InvalidTarget, match.Attack(shooter, new EntityId(999)));
-        Assert.Equal(CombatOrderRejection.NotACombatRobot, match.Attack(worker, enemy));
-        match.PlaceRobot(enemy, new Vector3(15f, 0f, 15f), 0f);
-        Assert.Equal(CombatOrderRejection.TargetNotVisible, match.Attack(shooter, enemy));
+        Assert.Equal(OrderRejection.FriendlyTarget, Attack(match, shooter, friend));
+        // An id nothing has is refused as a hidden one, so the answer never tells what the fog hides.
+        Assert.Equal(OrderRejection.TargetNotVisible, Attack(match, shooter, new EntityId(999)));
+        Assert.Equal(OrderRejection.TargetNotVisible, Attack(match, shooter, farEnemy));
     }
 
     [Fact]
@@ -77,8 +76,9 @@ public sealed class AttackTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(6f, 0f, 0f));
         match.SetAmmo(shooter, 2);
-        match.Attack(shooter, turret);
-        match.GetRobot(shooter).Queue.Append(new QueuedOrder(RobotOrderKind.Move, new Vector3(-5f, 0f, 0f), EntityId.None, 0.5f));
+        TestOrders.For(match, MatchOrderKind.Attack, [shooter], turret);
+        Assert.True(TestOrders.Queue(match, MatchOrderKind.Move, [shooter], point: new Vector3(-5f, 0f, 0f)).Succeeded);
+        Assert.Equal(1, match.GetRobot(shooter).Queue.Count);
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 3 * TickRate.TicksPerSecond);
 
@@ -99,14 +99,14 @@ public sealed class AttackTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, -4f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 30);
 
-        Assert.Equal(CombatOrderRejection.None, match.Rearm(shooter, EntityId.None));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [shooter]).Succeeded);
         Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Combat!.Order);
 
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Combat!.IsMagazineFull, 15f));
         Assert.Equal(6, CombatTestMatches.AmmoOf(match, SideId.Cyan));
         TestMatches.RunTicks(match, 1);
         Assert.Equal(CombatOrder.Idle, match.GetRobot(shooter).Combat!.Order);
-        Assert.Equal(CombatOrderRejection.MagazineFull, match.Rearm(shooter, EntityId.None));
+        Assert.Equal(OrderRejection.MagazineFull, TestOrders.For(match, MatchOrderKind.Rearm, [shooter]).Rejection);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class AttackTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 5);
 
-        Assert.Equal(CombatOrderRejection.None, match.Rearm(shooter, factory));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [shooter], factory).Succeeded);
         CombatState combat = match.GetRobot(shooter).Combat!;
         Assert.Equal(5, combat.Ammo);
         Assert.Equal(CombatOrder.WaitingForAmmo, combat.Order);
@@ -139,10 +139,10 @@ public sealed class AttackTests
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-6f, 0f, -6f));
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
 
-        Assert.Equal(CombatOrderRejection.EnemyMunitionsFactory, match.Rearm(shooter, enemyFactory));
-        Assert.Equal(CombatOrderRejection.MunitionsFactoryUnderConstruction, match.Rearm(shooter, site));
-        Assert.Equal(CombatOrderRejection.NotAMunitionsFactory, match.Rearm(shooter, station));
-        Assert.Equal(CombatOrderRejection.NoReachableMunitionsFactory, match.Rearm(shooter, EntityId.None));
+        Assert.Equal(OrderRejection.NotOwned, Rearm(match, shooter, enemyFactory));
+        Assert.Equal(OrderRejection.MunitionsFactoryUnderConstruction, Rearm(match, shooter, site));
+        Assert.Equal(OrderRejection.NotAMunitionsFactory, Rearm(match, shooter, station));
+        Assert.Equal(OrderRejection.NoReachableMunitionsFactory, Rearm(match, shooter, EntityId.None));
     }
 
     [Fact]
@@ -153,9 +153,9 @@ public sealed class AttackTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(8f, 0f, 0f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 30);
-        Assert.True(match.SetAutoRearm(shooter, true));
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [shooter], true)).Succeeded);
 
-        Assert.Equal(CombatOrderRejection.None, match.Attack(shooter, turret));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], turret).Succeeded);
         CombatState combat = match.GetRobot(shooter).Combat!;
         Assert.Equal(CombatOrder.Rearming, combat.Order);
         Assert.Equal(turret, combat.ResumeTarget);
@@ -175,10 +175,9 @@ public sealed class AttackTests
 
         TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
         Assert.Equal(80, match.GetRobot(worker).Hp);
-        Assert.False(match.IsAutoFiring(shooter));
+        Assert.True(match.IsRobotIdle(shooter));
 
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(-5f, 0f, 0f));
-        Assert.True(match.IsAutoFiring(shooter));
         Assert.False(match.IsRobotIdle(shooter));
         TestMatches.RunTicks(match, 1);
         Assert.Equal(110, match.GetRobot(enemy).Hp);
@@ -192,9 +191,9 @@ public sealed class AttackTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(5f, 0f, 0f));
         match.SetAmmo(shooter, 10);
-        match.Attack(shooter, turret);
+        TestOrders.For(match, MatchOrderKind.Attack, [shooter], turret);
 
-        match.Move([shooter], new Vector3(-6f, 0f, 0f));
+        Assert.True(TestOrders.Move(match, [shooter], new Vector3(-6f, 0f, 0f)).Succeeded);
 
         CombatState combat = match.GetRobot(shooter).Combat!;
         Assert.Equal(CombatOrder.Moving, combat.Order);
@@ -211,10 +210,17 @@ public sealed class AttackTests
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(6f, 0f, -2f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 24);
 
-        Assert.True(match.StartQueuedOrder(shooter, new QueuedOrder(RobotOrderKind.Rearm, Vector3.Zero, factory, 0.5f)));
-        Assert.Equal(QueueRejection.None, match.Enqueue(shooter, new QueuedOrder(RobotOrderKind.Attack, Vector3.Zero, turret, 0.5f)));
+        Assert.True(TestOrders.Queue(match, MatchOrderKind.Rearm, [shooter], factory).Succeeded);
+        Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Combat!.Order);
+        Assert.True(TestOrders.Queue(match, MatchOrderKind.Attack, [shooter], turret).Succeeded);
 
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Combat!.Order == CombatOrder.Attacking, 5f));
         Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(turret).Hp < 300, 5f));
     }
+
+    private static OrderRejection Attack(Match match, EntityId shooter, EntityId target) =>
+        TestOrders.For(match, MatchOrderKind.Attack, [shooter], target).Rejection;
+
+    private static OrderRejection Rearm(Match match, EntityId shooter, EntityId factory) =>
+        TestOrders.For(match, MatchOrderKind.Rearm, [shooter], factory).Rejection;
 }

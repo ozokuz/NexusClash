@@ -59,7 +59,7 @@ public sealed partial class Match
     }
 
     /// <summary>Deals <paramref name="amount"/> damage to Robot <paramref name="id"/> at once. True when the hit killed it.</summary>
-    public bool DamageRobot(EntityId id, int amount)
+    private bool DamageRobot(EntityId id, int amount)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.TakeDamage(amount))
         {
@@ -74,12 +74,6 @@ public sealed partial class Match
 
         robot.Queue.Clear();
         return true;
-    }
-
-    /// <summary>Heals Robot <paramref name="id"/> by up to <paramref name="amount"/> HP; returns how much it healed.</summary>
-    public int HealRobot(EntityId id, int amount)
-    {
-        return _robotsById.TryGetValue(id, out RobotState? robot) ? robot.Heal(amount) : 0;
     }
 
     /// <summary>
@@ -135,17 +129,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Sets where Robot <paramref name="id"/> stands and faces outright: staging and tests.</summary>
-    public void PlaceRobot(EntityId id, Vector3 position, float yaw)
-    {
-        if (_robotsById.TryGetValue(id, out RobotState? robot))
-        {
-            robot.Teleport(position, yaw, _tick);
-        }
-    }
-
     /// <summary>Turns Robot <paramref name="id"/> to face <paramref name="point"/> (attacking it).</summary>
-    public void FaceRobot(EntityId id, Vector3 point)
+    private void FaceRobot(EntityId id, Vector3 point)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot))
         {
@@ -199,7 +184,7 @@ public sealed partial class Match
         }
         else if (robot.Combat != null)
         {
-            TickCombat(robot, robot.Combat, matchEnded, TickRate.TickSeconds);
+            TickCombat(robot, robot.Combat, matchEnded);
         }
     }
 
@@ -295,7 +280,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when a live Robot's circle, grown by <paramref name="padding"/>, touches the rectangle.</summary>
-    public bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding) => AnyRobotIn(center, halfX, halfZ, padding, _ => true);
+    private bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding) => AnyRobotIn(center, halfX, halfZ, padding, _ => true);
 
     private bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
     {
@@ -339,7 +324,7 @@ public sealed partial class Match
     }
 
     /// <summary>True while Robot <paramref name="robot"/> is still carrying out an Order: moving, working, or fighting one.</summary>
-    public bool HasCurrentOrder(RobotState robot)
+    private bool HasCurrentOrder(RobotState robot)
     {
         ArgumentNullException.ThrowIfNull(robot);
         return robot.Mover.IsMoving
@@ -348,7 +333,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when Robot <paramref name="robot"/> stands within heal range of a finished HQ of its Side.</summary>
-    public bool IsWithinOwnHqHealRange(RobotState robot)
+    private bool IsWithinOwnHqHealRange(RobotState robot)
     {
         ArgumentNullException.ThrowIfNull(robot);
         if (!robot.IsAlive)
@@ -378,17 +363,9 @@ public sealed partial class Match
             && !(robot.Combat != null && (robot.Combat.Order != CombatOrder.Idle || IsAutoFiring(robot, robot.Combat)));
     }
 
-    /// <summary>Runs only the HQ healing step of Robot <paramref name="id"/>, <paramref name="seconds"/> long (a tick by default).</summary>
-    public void TickHealing(EntityId id, bool matchEnded, float seconds = TickRate.TickSeconds)
+    private void TickHqHealing(RobotState robot, bool matchEnded)
     {
-        if (_robotsById.TryGetValue(id, out RobotState? robot) && robot.IsAlive)
-        {
-            TickHqHealing(robot, matchEnded, seconds);
-        }
-    }
-
-    private void TickHqHealing(RobotState robot, bool matchEnded, float seconds = TickRate.TickSeconds)
-    {
+        const float seconds = TickRate.TickSeconds;
         if (matchEnded)
         {
             return;

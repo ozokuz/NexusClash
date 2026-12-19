@@ -17,11 +17,11 @@ public sealed class QueuedOrderTests
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
 
-        Assert.True(OrderTestMatches.Queue(match, MatchOrderKind.Move, SideId.Cyan, [robot], point: new Vector3(-8f, 0f, 8f)).Succeeded);
+        Assert.True(TestOrders.Queue(match, MatchOrderKind.Move, SideId.Cyan, [robot], point: new Vector3(-8f, 0f, 8f)).Succeeded);
         Assert.False(match.IsRobotIdle(robot));
         Assert.Equal(0, match.GetRobot(robot).Queue.Count);
 
-        Assert.True(OrderTestMatches.Queue(match, MatchOrderKind.Move, SideId.Cyan, [robot], point: _to).Succeeded);
+        Assert.True(TestOrders.Queue(match, MatchOrderKind.Move, SideId.Cyan, [robot], point: _to).Succeeded);
         Assert.Equal(1, match.GetRobot(robot).Queue.Count);
     }
 
@@ -35,11 +35,11 @@ public sealed class QueuedOrderTests
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(8f, 0f, -8f));
         EntityId enemyStation = match.AddBuilding(SideId.Orange, TestMatches.Station, _to);
 
-        Assert.Equal(OrderRejection.NotQueueable, OrderTestMatches.Queue(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [combat]).Rejection);
-        Assert.Equal(OrderRejection.FriendlyTarget, OrderTestMatches.Queue(match, MatchOrderKind.Attack, SideId.Cyan, [combat], friend).Rejection);
-        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.Queue(match, MatchOrderKind.DeliverCargo, SideId.Cyan, [worker], enemyStation).Rejection);
-        Assert.Equal(OrderRejection.NotAWorker, OrderTestMatches.Queue(match, MatchOrderKind.Build, SideId.Cyan, [combat], station).Rejection);
-        Assert.Equal(OrderRejection.NotACombatRobot, OrderTestMatches.Queue(match, MatchOrderKind.Rearm, SideId.Cyan, [worker]).Rejection);
+        Assert.Equal(OrderRejection.NotQueueable, TestOrders.Queue(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [combat]).Rejection);
+        Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Queue(match, MatchOrderKind.Attack, SideId.Cyan, [combat], friend).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.Queue(match, MatchOrderKind.DeliverCargo, SideId.Cyan, [worker], enemyStation).Rejection);
+        Assert.Equal(OrderRejection.NotAWorker, TestOrders.Queue(match, MatchOrderKind.Build, SideId.Cyan, [combat], station).Rejection);
+        Assert.Equal(OrderRejection.NotACombatRobot, TestOrders.Queue(match, MatchOrderKind.Rearm, SideId.Cyan, [worker]).Rejection);
     }
 
     [Fact]
@@ -48,9 +48,9 @@ public sealed class QueuedOrderTests
         Match match = TestMatches.OnFlatGround();
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Vector3.Zero);
-        OrderTestMatches.Move(match, SideId.Cyan, [worker], new Vector3(-8f, 0f, 8f));
-        Assert.True(OrderTestMatches.Queue(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
+        TestOrders.Move(match, SideId.Cyan, [worker], new Vector3(-8f, 0f, 8f));
+        Assert.True(TestOrders.Queue(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
 
-        Assert.Equal(OrderRejection.AfterLoopingOrder, OrderTestMatches.Queue(match, MatchOrderKind.Move, SideId.Cyan, [worker], point: _to).Rejection);
+        Assert.Equal(OrderRejection.AfterLoopingOrder, TestOrders.Queue(match, MatchOrderKind.Move, SideId.Cyan, [worker], point: _to).Rejection);
     }
 }

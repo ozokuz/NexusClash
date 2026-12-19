@@ -4,7 +4,6 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 
@@ -33,7 +32,7 @@ public sealed class GroupMoveArrivalTests
         }
 
         Assert.True(match.TrySampleNavMesh(cyanHq + new Vector3(7f, 0f, 0f), 4f, out Vector3 pastHq));
-        Assert.True(OrderTestMatches.Move(match, SideId.Cyan, [.. aroundHq], pastHq).Succeeded);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [.. aroundHq], pastHq).Succeeded);
         TestMatches.RunTicks(match, SettleSeconds * TickRate.TicksPerSecond);
         AssertAllStopped(match, aroundHq, "around the HQ");
 
@@ -44,7 +43,7 @@ public sealed class GroupMoveArrivalTests
             acrossMap.Add(Spawn(match, cyanHq + new Vector3(4f + (i % 5 * 1.2f), 0f, 4f + (i / 5 * 1.2f))));
         }
 
-        Assert.True(OrderTestMatches.Move(match, SideId.Cyan, [.. acrossMap], Vector3.Lerp(cyanHq, orangeHq, 0.75f)).Succeeded);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [.. acrossMap], Vector3.Lerp(cyanHq, orangeHq, 0.75f)).Succeeded);
         TestMatches.RunTicks(match, SettleSeconds * 2 * TickRate.TicksPerSecond);
         AssertAllStopped(match, acrossMap, "across the map");
     }

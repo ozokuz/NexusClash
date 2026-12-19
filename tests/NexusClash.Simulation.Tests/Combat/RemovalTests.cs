@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -16,7 +17,7 @@ public sealed class RemovalTests
         Match match = TestMatches.OnFlatGround();
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(4f, 0f, 0f));
-        match.DamageRobot(target, 115);
+        TestDamage.Deal(match, target, 115, from: new Vector3(4f, 0f, 5f));
         match.SetAmmo(shooter, 5);
 
         List<TickEvent> events = [.. match.Step().Events];
@@ -34,11 +35,11 @@ public sealed class RemovalTests
     public void ABuildingDestroyedInTheSidePhaseLeavesAtTheSameRemovalPoint()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(5f, 0f, 0f));
-        match.DamageBuilding(turret, 295);
+        TestDamage.Deal(match, turret, 295, from: new Vector3(5f, 0f, 5f));
+        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         match.SetAmmo(shooter, 5);
-        match.Attack(shooter, turret);
+        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], turret));
 
         List<TickEvent> events = [.. match.Step().Events];
 

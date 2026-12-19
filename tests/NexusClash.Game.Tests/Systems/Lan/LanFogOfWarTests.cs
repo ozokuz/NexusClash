@@ -160,7 +160,13 @@ public sealed class LanFogOfWarTests
             byte[] snapScoutEnemies = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.WarpRobot(guestScout, guestOrigin);
-            MatchStaging.Damage(hostWorker, 15);
+            // The Orange shooters that hit the worker go home too, so Orange sees it no more.
+            Vector3 shootersHome = guestOrigin + new Vector3(3f, 0f, 0f);
+            foreach (Robot shooter in MatchStaging.Damage(hostWorker, 20))
+            {
+                LanTestHelper.WarpRobot(shooter, shootersHome);
+            }
+
             int mutatedHp = hostWorker.CurrentHp;
             hostFog.RefreshVisibility();
             byte[] snapRetreat = LanTestHelper.SerializeGuestSnapshot(hostSync);

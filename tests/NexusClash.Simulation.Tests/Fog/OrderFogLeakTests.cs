@@ -6,7 +6,6 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using Xunit;
@@ -50,8 +49,7 @@ public sealed class OrderFogLeakTests
         Match match = RememberedStation(out EntityId scout, out EntityId station);
         DemolishUnseen(match, station);
 
-        match.PlaceRobot(scout, _lookout, 0f);
-        TestMatches.RunTicks(match, 1);
+        TestOrders.WalkTo(match, scout, _lookout);
 
         Assert.DoesNotContain(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Buildings, building => building.Id == station);
         Assert.Equal(AnswersOn(match, scout, _unused), AnswersOn(match, scout, station));
@@ -105,8 +103,7 @@ public sealed class OrderFogLeakTests
         TestMatches.RunTicks(match, 1);
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, station));
 
-        match.PlaceRobot(scout, _away, 0f);
-        TestMatches.RunTicks(match, 1);
+        TestOrders.WalkTo(match, scout, _away);
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, station));
         EntityId remembered = station;
         Assert.Contains(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Buildings, building => building.Id == remembered && building.IsRemembered);
@@ -120,13 +117,12 @@ public sealed class OrderFogLeakTests
     private static Match RememberedUphillStation(out EntityId station)
     {
         Match match = UphillMatch(out EntityId scout);
-        match.PlaceRobot(scout, new Vector3(5f, MapTerrain.LevelHeight, 15f), 0f);
+        TestOrders.WalkTo(match, scout, new Vector3(5f, MapTerrain.LevelHeight, 15f), maxSeconds: 60f);
         station = match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(1.6f, MapTerrain.LevelHeight, 15f));
         TestMatches.RunTicks(match, 1);
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, station));
 
-        match.PlaceRobot(scout, new Vector3(-6f, 0f, 15f), 0f);
-        TestMatches.RunTicks(match, 1);
+        TestOrders.WalkTo(match, scout, new Vector3(-6f, 0f, 15f), maxSeconds: 60f);
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, station));
         return match;
     }
@@ -149,7 +145,7 @@ public sealed class OrderFogLeakTests
     /// <summary>Orange demolishes <paramref name="station"/> while Cyan doesn't see it.</summary>
     private static void DemolishUnseen(Match match, EntityId station)
     {
-        Assert.Equal(OrderRejection.None, OrderTestMatches.OnBuilding(match, MatchOrderKind.Demolish, SideId.Orange, station).Rejection);
+        Assert.Equal(OrderRejection.None, TestOrders.OnBuilding(match, MatchOrderKind.Demolish, SideId.Orange, station).Rejection);
         TestMatches.RunTicks(match, 2);
         Assert.False(match.TryGetBuilding(station, out BuildingState state) && state.IsAlive);
     }
@@ -159,12 +155,12 @@ public sealed class OrderFogLeakTests
         List<OrderRejection> answers = new();
         foreach (MatchOrderKind kind in _buildingOrders)
         {
-            answers.Add(OrderTestMatches.OnBuilding(match, kind, SideId.Cyan, building).Rejection);
+            answers.Add(TestOrders.OnBuilding(match, kind, SideId.Cyan, building).Rejection);
         }
 
         foreach (MatchOrderKind kind in _workerOrders)
         {
-            answers.Add(OrderTestMatches.Submit(match, kind, SideId.Cyan, [worker], building).Rejection);
+            answers.Add(TestOrders.Submit(match, kind, SideId.Cyan, [worker], building).Rejection);
         }
 
         return [.. answers];

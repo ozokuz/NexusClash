@@ -34,7 +34,7 @@ public sealed class AutoRearmTests
         Assert.NotEqual(offHash, match.ComputeStateHash());
 
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _base + new Vector3(8f, 0f, 3f));
-        match.DamageBuilding(station, match.GetBuilding(station).Hp - (4 * 10));
+        TestDamage.Deal(match, station, match.GetBuilding(station).Hp - (4 * 10));
         Vector3 point = _base + new Vector3(16f, 0f, 0f);
         match.Submit(SideId.Cyan, AttackMove(attacker, point));
 

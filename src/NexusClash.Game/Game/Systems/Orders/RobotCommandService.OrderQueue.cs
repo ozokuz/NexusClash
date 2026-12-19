@@ -25,10 +25,12 @@ public static partial class RobotCommandService
         Vector3 point,
         MatchController? match = null,
         float spacing = -1f,
-        float stoppingDistance = 0.5f)
+        float? stoppingDistance = null)
     {
         OrderSummary summary = Submit(
-            robots, match, target as Building, list => MatchOrders.Queued(kind, list, target, point, spacing, stoppingDistance), queued: true);
+            robots, match, target as Building,
+            list => MatchOrders.Queued(kind, list, target, point, spacing, stoppingDistance ?? MoveStoppingDistanceOf(match, list)),
+            queued: true);
         return new QueueOrderResult(summary.Accepted, summary.Refused, summary.Reason);
     }
 }

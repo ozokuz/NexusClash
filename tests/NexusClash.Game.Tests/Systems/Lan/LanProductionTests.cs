@@ -40,6 +40,11 @@ public sealed class LanProductionTests
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
 
+            // The Guest's scout walks into sight of where the Host's Metal Factory goes before any factory
+            // runs, and stays: the Host's factory state must never leak to the Guest all the same.
+            Robot guestScout = hostMatch.GetRobots(SideId.Orange)[0];
+            LanTestHelper.WarpRobot(guestScout, hostMatch.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 6f));
+
             hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 250, ore: 200, crystal: 40, metal: 15, ammo: 0));
             hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 150, crystal: 10, metal: 0, ammo: 0));
 
@@ -76,9 +81,6 @@ public sealed class LanProductionTests
 
             // Put Guest scout in sight of Host's Metal Factory to ensure Host factory state is STILL never leaked
             TestTicks.RunSeconds(hostMatch, 2f);
-            Robot guestScout = hostMatch.GetRobots(SideId.Orange)[0];
-            Vector3 scoutOrigin = guestScout.GlobalPosition;
-            LanTestHelper.WarpRobot(guestScout, hostMetal.GlobalPosition + new Vector3(4f, 0f, 4f));
             hostMatch.FogOfWar.RefreshVisibility();
             byte[] snap1Running = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
@@ -92,8 +94,6 @@ public sealed class LanProductionTests
             byte[] snap2Paused = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             // Resume & complete Metal + Munitions cycles
-            LanTestHelper.WarpRobot(guestScout, scoutOrigin);
-            hostMatch.FogOfWar.RefreshVisibility();
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(
                 MatchOrderKind.PauseAutomaticFactory, SideId.Orange, new EntityId(guestMetalId), 0)).Applied).IsTrue();
             // The Metal Factory makes 2 Metal and the Munitions Factory takes 1 of it on the same tick.

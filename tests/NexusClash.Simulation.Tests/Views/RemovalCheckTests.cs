@@ -26,8 +26,8 @@ public sealed class RemovalCheckTests
         EntityId raider = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(-12f, 0f, 10f));
         match.SetAmmo(raider, 10);
         match.Fog.Refresh();
-        Assert.Equal(CombatOrderRejection.None, match.Attack(raider, station));
-        TestMatches.RunTicks(match, 30);
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [raider], station).Succeeded);
+        TestMatches.RunTicks(match, 29);
 
         AssertAgree(match, hq, station, enemyHq);
         Assert.Equal(OrderRejection.UnderAttack, Check(match, SideId.Cyan, MatchOrderKind.Demolish, station));

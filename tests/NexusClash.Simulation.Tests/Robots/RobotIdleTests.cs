@@ -4,7 +4,6 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
-using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 
@@ -26,7 +25,7 @@ public sealed class RobotIdleTests
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _hq + new Vector3(4f, 0f, 0f));
         Assert.True(match.IsRobotIdle(worker));
 
-        Assert.False(match.DamageRobot(worker, 10));
+        TestDamage.Deal(match, worker, 10);
         Assert.False(match.IsRobotIdle(worker));
 
         // The 5 s recovery delay plus 10 HP at 5 HP/s, with margin.
@@ -42,7 +41,8 @@ public sealed class RobotIdleTests
         Match match = TestMatches.OnFlatGround();
         match.AddBuilding(SideId.Cyan, TestMatches.Hq, _hq);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(10f, 0f, 10f));
-        Assert.False(match.DamageRobot(worker, 10));
+        TestDamage.Deal(match, worker, 10);
+        Assert.True(match.GetRobot(worker).IsDamaged);
 
         Assert.True(match.IsRobotIdle(worker));
     }
@@ -52,7 +52,7 @@ public sealed class RobotIdleTests
     {
         (Match match, EntityId worker, EntityId station) = WorkerAtItsStation();
 
-        Assert.True(match.DamageBuilding(station, 10_000));
+        TestDamage.Destroy(match, station);
         TestMatches.RunTicks(match, 2);
 
         Assert.True(match.IsRobotIdle(worker));
@@ -63,17 +63,17 @@ public sealed class RobotIdleTests
     {
         (Match match, EntityId worker, EntityId station) = WorkerAtItsStation();
 
-        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
         Assert.False(match.IsRobotIdle(worker));
         Assert.NotEqual(WorkerState.Idle, RobotOf(match, worker).Detail!.WorkerState);
 
-        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.CancelDeconstruct, SideId.Cyan, station).Succeeded);
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.CancelDeconstruct, SideId.Cyan, station).Succeeded);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
         Assert.False(match.IsRobotIdle(worker));
         Assert.NotEqual(WorkerState.Idle, RobotOf(match, worker).Detail!.WorkerState);
 
-        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => !Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetBuilding(station, out _), 30f));
         TestMatches.RunTicks(match, 2);
         Assert.True(match.IsRobotIdle(worker));
@@ -89,7 +89,7 @@ public sealed class RobotIdleTests
         match.SpawnRobot(SideId.Orange, TestMatches.Worker, from + new Vector3(3f, 0f, 0f));
         Assert.True(match.IsRobotIdle(attacker));
 
-        Assert.True(OrderTestMatches.Move(match, SideId.Cyan, [attacker], from + new Vector3(-12f, 0f, 0f), MatchOrderKind.AttackMove).Succeeded);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [attacker], from + new Vector3(-12f, 0f, 0f), MatchOrderKind.AttackMove).Succeeded);
         Assert.False(match.IsRobotIdle(attacker));
 
         // The enemy Worker is in weapon range, so the robot stops walking to fight it.
@@ -107,7 +107,7 @@ public sealed class RobotIdleTests
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, 0f));
         match.AddDeposit(RawResourceType.Wood, new Vector3(-8f, 0f, 6f), 1000);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 4f));
-        Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
         TestMatches.RunTicks(match, 5);
         Assert.False(match.IsRobotIdle(worker));
         return (match, worker, station);

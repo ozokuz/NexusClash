@@ -2,6 +2,7 @@ using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
@@ -29,8 +30,7 @@ public sealed class ObserverOrderTargetsTests
         Assert.True(idle.Detail!.IsIdle);
         Assert.False(idle.Detail.EndsWithLoopingOrder);
 
-        Assert.Equal(WorkerOrderRejection.None, match.AssignWorker(worker, station));
-        match.Fog.Refresh();
+        Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
 
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(worker, out RobotView working));
         RobotDetail detail = working.Detail!;
@@ -47,16 +47,16 @@ public sealed class ObserverOrderTargetsTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId raider = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _west);
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _west + new Vector3(4f, 0f, 0f));
+        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Runner, _west + new Vector3(4f, 0f, 0f));
         match.SetAmmo(raider, 10);
         match.Fog.Refresh();
-        Assert.Equal(CombatOrderRejection.None, match.Attack(raider, enemy));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [raider], enemy).Succeeded);
 
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(raider, out RobotView seen));
         Assert.Equal(enemy, seen.Detail!.Targets.Attack);
 
-        match.PlaceRobot(enemy, new Vector3(14f, 0f, 14f), 0f);
-        match.Fog.Refresh();
+        Assert.True(TestOrders.Move(match, [enemy], new Vector3(14f, 0f, 14f)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !match.Fog.IsVisibleTo(SideId.Cyan, enemy), 5f));
 
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(raider, out RobotView hidden));
         Assert.Equal(CombatOrder.Attacking, hidden.Detail!.CombatOrder);

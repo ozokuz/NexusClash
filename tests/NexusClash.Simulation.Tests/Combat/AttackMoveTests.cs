@@ -1,6 +1,5 @@
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Tests.Orders;
 using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,8 +15,7 @@ public sealed class AttackMoveTests
 {
     private static void StartAttackMove(Match match, EntityId robot, Vector3 point)
     {
-        Assert.True(match.TryValidateDestination(robot, point, out Vector3 sampled, out Vector3[]? path));
-        match.StartAttackMove(robot, sampled, path);
+        Assert.True(TestOrders.Move(match, [robot], point, MatchOrderKind.AttackMove).Succeeded);
     }
 
     [Fact]
@@ -61,7 +59,7 @@ public sealed class AttackMoveTests
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-6f, 0f, 0f));
         match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(-2f, 0f, 0f));
         match.SetAmmo(shooter, 1);
-        match.SetAutoRearm(shooter, true);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [shooter], true)).Succeeded);
 
         StartAttackMove(match, shooter, new Vector3(10f, 0f, 0f));
         TestMatches.RunTicks(match, 1);
@@ -79,23 +77,22 @@ public sealed class AttackMoveTests
         Match match = TestMatches.OnFlatGround();
         Vector3 at = new(4f, 0f, 0f);
         Vector3 point = new(-8f, 0f, 0f);
-        EntityId attacker = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, at);
-        match.SetAmmo(attacker, 24);
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, at + new Vector3(-1.5f, 0f, 0f));
         // All four within weapon range at once, the lowest priority nearest: only priority decides the order.
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, at + new Vector3(0f, 0f, 4.5f));
         EntityId enemyWorker = match.SpawnRobot(SideId.Orange, TestMatches.Worker, at + new Vector3(3f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, at + new Vector3(0f, 0f, -5f));
         EntityId enemyCombat = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, at + new Vector3(5.5f, 0f, 1f));
-        foreach (EntityId robot in new[] { enemyWorker, enemyCombat })
-        {
-            match.DamageRobot(robot, match.GetRobot(robot).Hp - 1);
-        }
+        TestDamage.DealAll(
+            match,
+            (enemyWorker, match.GetRobot(enemyWorker).Hp - 1),
+            (enemyCombat, match.GetRobot(enemyCombat).Hp - 1),
+            (station, match.GetBuilding(station).Hp - 1),
+            (turret, match.GetBuilding(turret).Hp - 1));
 
-        foreach (EntityId building in new[] { station, turret })
-        {
-            match.DamageBuilding(building, match.GetBuilding(building).Hp - 1);
-        }
+        // The Robots come only now, so the attacker does not open fire while the Strikers work.
+        EntityId attacker = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, at);
+        match.SetAmmo(attacker, 24);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, at + new Vector3(-1.5f, 0f, 0f));
 
         match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [attacker, worker], point, -1f, 0.5f));
 
