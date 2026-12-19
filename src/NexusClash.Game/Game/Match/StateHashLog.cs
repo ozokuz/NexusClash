@@ -17,8 +17,8 @@ public sealed class StateHashLog
     /// <summary>One hash per simulated second.</summary>
     public const int DefaultIntervalTicks = TickRate.TicksPerSecond;
 
-    private readonly List<StateHashEntry> entries = new();
-    private MatchController? attached;
+    private readonly List<StateHashEntry> _entries = new();
+    private MatchController? _attached;
 
     public StateHashLog(int intervalTicks = DefaultIntervalTicks)
     {
@@ -28,26 +28,29 @@ public sealed class StateHashLog
 
     public int IntervalTicks { get; }
 
-    public IReadOnlyList<StateHashEntry> Entries => entries;
+    public IReadOnlyList<StateHashEntry> Entries => _entries;
 
     /// <summary>Records <paramref name="match"/>'s hash after every tick that is a multiple of the interval.</summary>
     public void Attach(MatchController match)
     {
         ArgumentNullException.ThrowIfNull(match);
         Detach();
-        attached = match;
+        _attached = match;
         match.TickCompleted += OnTickCompleted;
     }
 
     public void Detach()
     {
-        if (attached != null)
-            attached.TickCompleted -= OnTickCompleted;
-        attached = null;
+        if (_attached != null)
+        {
+            _attached.TickCompleted -= OnTickCompleted;
+        }
+
+        _attached = null;
     }
 
     /// <summary>Records <paramref name="hash"/> as the state after <paramref name="tick"/>.</summary>
-    public void Record(long tick, ulong hash) => entries.Add(new StateHashEntry(tick, hash));
+    public void Record(long tick, ulong hash) => _entries.Add(new StateHashEntry(tick, hash));
 
     /// <summary>
     /// The first entry where this log and <paramref name="other"/> disagree, comparing as far as
@@ -56,11 +59,13 @@ public sealed class StateHashLog
     public StateHashEntry? FirstDifferenceFrom(StateHashLog other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        int count = Math.Min(entries.Count, other.entries.Count);
+        int count = Math.Min(_entries.Count, other._entries.Count);
         for (int i = 0; i < count; i++)
         {
-            if (entries[i] != other.entries[i])
-                return entries[i];
+            if (_entries[i] != other._entries[i])
+            {
+                return _entries[i];
+            }
         }
 
         return null;
@@ -69,6 +74,8 @@ public sealed class StateHashLog
     private void OnTickCompleted(MatchController match)
     {
         if (match.CurrentTick % IntervalTicks == 0)
+        {
             Record(match.CurrentTick, match.ComputeStateHash());
+        }
     }
 }

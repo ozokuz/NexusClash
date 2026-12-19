@@ -21,7 +21,7 @@ public sealed class BotEnemyTargetTests
 {
     // On ElevationTestMaps.TwoLevelMap Cyan stands low at (-20, -20) and Orange high at (20, -20);
     // the only Ramp is at z ≈ 0, so with it Orange is 40 m away in a line but a ~57 m walk.
-    private static readonly Vector3 limeHq = new(-20f, 0f, 28f);
+    private static readonly Vector3 _limeHq = new(-20f, 0f, 28f);
 
     [TestCase]
     public async Task TheBotMarchesOnTheEnemyNearestByGroundPathNotByStraightLine()
@@ -78,8 +78,8 @@ public sealed class BotEnemyTargetTests
         GeneratedMap map = new(
             twoLevels.Settings, twoLevels.Seed, twoLevels.Attempt, twoLevels.Terrain,
             twoLevels.PlayerHq, twoLevels.OrangeHq, twoLevels.Clusters,
-            extraHqs: new[] { twoLevels.Terrain.OnGround(limeHq) });
-        MatchConfig config = MatchConfig.LoadDefault();
+            extraHqs: new[] { twoLevels.Terrain.OnGround(_limeHq) });
+        var config = MatchConfig.LoadDefault();
         config.Format = MatchFormat.FreeForAllThree;
         config.Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot);
 

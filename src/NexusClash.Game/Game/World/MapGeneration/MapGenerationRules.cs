@@ -246,27 +246,54 @@ public sealed record MapGenerationRules
     public string Problem()
     {
         if (RetryBudget < 1 || MinMapSide < 1 || MaxMapSide < MinMapSide)
+        {
             return "The retry budget and Map size limits must be positive.";
+        }
+
         if (HourglassWaistMin <= 0 || HourglassWaistMax < HourglassWaistMin || IrregularHarmonics < 1
             || IrregularWobbleMax < IrregularWobbleMin || IrregularMinRadius <= 0)
+        {
             return "The outline tuning is incomplete.";
+        }
+
         if (HqFootprint.X <= 0f || HqFootprint.Y <= 0f || HqNearlyFarthestShare <= 0f || ElevatedHqDetourCapPercent < 100
             || MinFourSideMapSide < 1 || MinFourSideOutlinedMapSide < 1 || MinAllyHqGroundDistance <= 0f || EnemyHqDistanceTolerance < 0f)
+        {
             return "The HQ tuning is incomplete.";
+        }
+
         if (DepositFootprint.X < MapTerrain.CellSize || DepositFootprint.Y < MapTerrain.CellSize || InteractionReach <= 0f
             || StationFootprint.X <= 0f || StationFootprint.Y <= 0f || StationReach <= 0f)
+        {
             return "The Deposit footprint must be at least a cell across and the Worker reach positive.";
+        }
+
         if (DepositSpacingInCluster - Math.Max(DepositFootprint.X, DepositFootprint.Y) < MapTerrain.AgentRadius * 2f)
+        {
             return "Deposits of one Cluster must leave room for a Robot between them.";
+        }
+
         if (ClusterSpacing <= 0f || DepositSpacingInCluster <= 0f || DepositStepMax < DepositStepMin
             || WoodClusterRadius <= 0f || OreClusterRadius <= 0f || CrystalClusterRadius <= 0f || ClusterSpreadBandWidth <= 0)
+        {
             return "The Cluster tuning is incomplete.";
+        }
+
         if (RampLength < 4 || RampWidth < 1 || RampLandingCells < 1 || CliffEdgePerRamp <= 0f || RampMinGap < 0f || ElevationFeatureSize <= 0f || UpperLevelShare <= 0)
+        {
             return "The Elevation and Ramp tuning is incomplete.";
+        }
+
         if (ObstacleShapes.Count == 0 || ObstacleCellsPerShape < 1)
+        {
             return "The Obstacle tuning is incomplete.";
+        }
+
         if (WoodDeposits.Max < 1 || OreDeposits.Max < 1 || CrystalDeposits.Max < 1)
+        {
             return "Every Cluster needs at least one Deposit.";
+        }
+
         return string.Empty;
     }
 
@@ -278,11 +305,15 @@ public sealed record MapGenerationRules
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (HqCount < 4)
+        {
             return string.Empty;
+        }
 
         int least = MinFourSideMapSideFor(settings.Shape);
         if (Math.Min(settings.Width, settings.EffectiveDepth) >= least)
+        {
             return string.Empty;
+        }
 
         return $"Too small for four HQs: a {settings.Shape} Map needs Width and Depth of at least {least} m.";
     }
@@ -315,7 +346,9 @@ public sealed record MapGenerationRules
     {
         Vector2 largest = Vector2.Zero;
         foreach (BuildingType type in new[] { BuildingType.WoodStation, BuildingType.OreStation, BuildingType.CrystalStation })
+        {
             largest = largest.Max(config.GetBuildingFootprint(type));
+        }
 
         return largest;
     }

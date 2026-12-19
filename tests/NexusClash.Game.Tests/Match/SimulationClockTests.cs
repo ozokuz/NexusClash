@@ -19,7 +19,9 @@ public sealed class SimulationClockTests
         SimulationClock smallFrames = new();
         int smallTicks = 0;
         for (int i = 0; i < 144; i++)
+        {
             smallTicks += smallFrames.Advance(1.0 / 144.0);
+        }
 
         SimulationClock oneFrame = new();
         int oneFrameTicks = oneFrame.Advance(1.0);

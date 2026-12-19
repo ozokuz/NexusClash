@@ -179,7 +179,7 @@ public sealed class PathMarkersTests
 
     private static PathMarkers AddPathMarkers(Node3D root, ArenaBuildResult arena)
     {
-        PathMarkers markers = PathMarkers.Instantiate();
+        var markers = PathMarkers.Instantiate();
         root.AddChild(markers);
         markers.Bind(arena.PlayerInput, arena.MatchController);
         return markers;

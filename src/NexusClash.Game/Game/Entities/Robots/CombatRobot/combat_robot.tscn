@@ -18,10 +18,10 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 2.0
 
-[node name="CombatRobot" node_paths=PackedStringArray("combatLogic", "sideColorMeshes") instance=ExtResource("1")]
-robotType = 1
-combatLogic = NodePath("CombatRobotLogic")
-sideColorMeshes = [NodePath("Visuals/Chassis")]
+[node name="CombatRobot" node_paths=PackedStringArray("_combatLogic", "_sideColorMeshes") instance=ExtResource("1")]
+_robotType = 1
+_combatLogic = NodePath("CombatRobotLogic")
+_sideColorMeshes = [NodePath("Visuals/Chassis")]
 
 [node name="NavigationAgent3D" parent="." index="0"]
 height = 1.5
@@ -55,7 +55,7 @@ transform = Transform3D(0.16, 0, 0, 0, 0, -0.16, 0, 0.42, 0, 0, 1.24, 0.48)
 material_override = ExtResource("4")
 mesh = SubResource("CylinderMesh_cannon")
 
-[node name="CombatRobotLogic" type="Node" parent="." node_paths=PackedStringArray("robot", "mover")]
+[node name="CombatRobotLogic" type="Node" parent="." node_paths=PackedStringArray("_robot", "_mover")]
 script = ExtResource("2")
-robot = NodePath("..")
-mover = NodePath("../MoveToTarget")
+_robot = NodePath("..")
+_mover = NodePath("../MoveToTarget")

@@ -14,15 +14,15 @@ namespace NexusClash.Systems.Replays;
 /// </summary>
 public sealed partial class ReplayRecorder : Node
 {
-    private readonly List<RecordedOrder> orders = new();
-    private StateHashLog hashes = new();
-    private MatchController? match;
-    private MatchSettings? settings;
+    private readonly List<RecordedOrder> _orders = new();
+    private StateHashLog _hashes = new();
+    private MatchController? _match;
+    private MatchSettings? _settings;
 
     /// <summary>Where the Replay is saved when the match ends.</summary>
     public ReplayLibrary Library { get; set; } = ReplayLibrary.Default;
 
-    public bool IsRecording => match != null;
+    public bool IsRecording => _match != null;
 
     /// <summary>The Replay saved when the match ended, or null before then.</summary>
     public ReplayEntry? Saved { get; private set; }
@@ -39,15 +39,17 @@ public sealed partial class ReplayRecorder : Node
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(matchSettings);
         Stop();
-        LanSession? lan = LanSession.From(target);
+        var lan = LanSession.From(target);
         if (target.IsPlayingRecordedOrders || (lan != null && lan.IsLanGuest))
+        {
             return;
+        }
 
-        match = target;
-        settings = matchSettings;
-        orders.Clear();
-        hashes = new StateHashLog();
-        hashes.Attach(target);
+        _match = target;
+        _settings = matchSettings;
+        _orders.Clear();
+        _hashes = new StateHashLog();
+        _hashes.Attach(target);
         target.OrderRecorded += OnOrderRecorded;
         target.MatchEnded += OnMatchEnded;
     }
@@ -55,32 +57,36 @@ public sealed partial class ReplayRecorder : Node
     /// <summary>The Replay of the match so far, or null when nothing is being recorded.</summary>
     public Replay? Snapshot()
     {
-        if (match == null || settings == null)
+        if (_match == null || _settings == null)
+        {
             return null;
+        }
 
-        long length = match.CurrentTick + (match.IsInTick ? 1 : 0);
+        long length = _match.CurrentTick + (_match.IsInTick ? 1 : 0);
         ReplayHeader header = new(
             LanBuildVersion.Current,
             DateTime.UtcNow,
-            settings,
+            _settings,
             length,
-            match.HasMatchEnded && match.Result != MatchResult.Interrupted,
-            match.WinningSide,
-            match.EndReason);
-        return new Replay(header, [.. orders], hashes.IntervalTicks, [.. hashes.Entries]);
+            _match.HasMatchEnded && _match.Result != MatchResult.Interrupted,
+            _match.WinningSide,
+            _match.EndReason);
+        return new Replay(header, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries]);
     }
 
     public override void _ExitTree() => Stop();
 
-    private void OnOrderRecorded(RecordedOrder order) => orders.Add(order);
+    private void OnOrderRecorded(RecordedOrder order) => _orders.Add(order);
 
     private void OnMatchEnded(MatchResult result)
     {
         Replay? replay = Snapshot();
-        MatchController? ended = match;
+        MatchController? ended = _match;
         Stop();
         if (replay == null || ended == null)
+        {
             return;
+        }
 
         try
         {
@@ -91,23 +97,27 @@ public sealed partial class ReplayRecorder : Node
             GD.PushWarning($"Could not save the Replay: {ex.Message}");
         }
 
-        LanSession? lan = LanSession.From(ended);
+        var lan = LanSession.From(ended);
         if (lan != null && lan.IsLanHost)
+        {
             lan.SendReplayToGuests(replay);
+        }
 
         if (Saved != null)
+        {
             ReplaySaved?.Invoke(Saved);
+        }
     }
 
     private void Stop()
     {
-        hashes.Detach();
-        if (match != null)
+        _hashes.Detach();
+        if (_match != null)
         {
-            match.OrderRecorded -= OnOrderRecorded;
-            match.MatchEnded -= OnMatchEnded;
+            _match.OrderRecorded -= OnOrderRecorded;
+            _match.MatchEnded -= OnMatchEnded;
         }
 
-        match = null;
+        _match = null;
     }
 }

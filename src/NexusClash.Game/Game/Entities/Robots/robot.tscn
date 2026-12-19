@@ -15,13 +15,13 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 2.0
 
-[node name="Robot" type="Node3D" node_paths=PackedStringArray("worldHealthBar", "mover", "selectionRing", "healthBarAnchor")]
+[node name="Robot" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_mover", "_selectionRing", "_healthBarAnchor")]
 script = ExtResource("1")
-sidePalette = ExtResource("side_palette")
-worldHealthBar = NodePath("Visuals/HealthBarAnchor/WorldHealthBar")
-mover = NodePath("MoveToTarget")
-selectionRing = NodePath("Visuals/SelectionRing")
-healthBarAnchor = NodePath("Visuals/HealthBarAnchor")
+_sidePalette = ExtResource("side_palette")
+_worldHealthBar = NodePath("Visuals/HealthBarAnchor/WorldHealthBar")
+_mover = NodePath("MoveToTarget")
+_selectionRing = NodePath("Visuals/SelectionRing")
+_healthBarAnchor = NodePath("Visuals/HealthBarAnchor")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.5
@@ -31,11 +31,11 @@ height = 1.4
 radius = 0.45
 max_speed = 3.5
 
-[node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("agent", "body", "visuals")]
+[node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("_agent", "_body", "_visuals")]
 script = ExtResource("2")
-agent = NodePath("../NavigationAgent3D")
-body = NodePath("..")
-visuals = NodePath("../Visuals")
+_agent = NodePath("../NavigationAgent3D")
+_body = NodePath("..")
+_visuals = NodePath("../Visuals")
 
 [node name="HitBody" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)

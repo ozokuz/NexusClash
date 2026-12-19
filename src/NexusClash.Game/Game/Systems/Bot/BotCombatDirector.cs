@@ -14,59 +14,59 @@ namespace NexusClash.Systems.Bot;
 /// <summary>Manages the Bot's Reserve, attack wave launches, fallback timer, HQ recall, and target selection.</summary>
 internal sealed partial class BotCombatDirector
 {
-    private readonly List<Robot> reserveRobots = new();
-    private readonly List<Robot> attackGroup = new();
-    private readonly List<Robot> visibleEnemyRobotsBuffer = new();
-    private readonly List<Building> visibleEnemyBuildingsBuffer = new();
-    private readonly List<Robot> readyAttackersBuffer = new();
-    private readonly List<Robot> groupMoveBuffer = new();
+    private readonly List<Robot> _reserveRobots = new();
+    private readonly List<Robot> _attackGroup = new();
+    private readonly List<Robot> _visibleEnemyRobotsBuffer = new();
+    private readonly List<Building> _visibleEnemyBuildingsBuffer = new();
+    private readonly List<Robot> _readyAttackersBuffer = new();
+    private readonly List<Robot> _groupMoveBuffer = new();
 
-    private float firstAttackLaunchSeconds = -1f;
-    private int launchCount;
-    private bool hasEverHadFullReserve;
-    private bool fallbackTimerRunning;
-    private float fallbackTimerElapsed;
-    private bool hqRecallActive;
-    private bool awaitingRegroup;
-    private float hqThreatClearTimer;
-    private float lastHqDamagedTime = -100f;
+    private float _firstAttackLaunchSeconds = -1f;
+    private int _launchCount;
+    private bool _hasEverHadFullReserve;
+    private bool _fallbackTimerRunning;
+    private float _fallbackTimerElapsed;
+    private bool _hqRecallActive;
+    private bool _awaitingRegroup;
+    private float _hqThreatClearTimer;
+    private float _lastHqDamagedTime = -100f;
 
-    public IReadOnlyList<Robot> ReserveRobots => reserveRobots;
-    public IReadOnlyList<Robot> AttackGroup => attackGroup;
-    public float FirstAttackLaunchSeconds => firstAttackLaunchSeconds;
-    public int LaunchCount => launchCount;
-    public bool FallbackTimerRunning => fallbackTimerRunning;
-    public float FallbackTimerElapsed => fallbackTimerElapsed;
-    public bool IsHqRecallActive => hqRecallActive;
-    public bool IsAwaitingRegroup => awaitingRegroup;
+    public IReadOnlyList<Robot> ReserveRobots => _reserveRobots;
+    public IReadOnlyList<Robot> AttackGroup => _attackGroup;
+    public float FirstAttackLaunchSeconds => _firstAttackLaunchSeconds;
+    public int LaunchCount => _launchCount;
+    public bool FallbackTimerRunning => _fallbackTimerRunning;
+    public float FallbackTimerElapsed => _fallbackTimerElapsed;
+    public bool IsHqRecallActive => _hqRecallActive;
+    public bool IsAwaitingRegroup => _awaitingRegroup;
 
     public void Reset()
     {
-        reserveRobots.Clear();
-        attackGroup.Clear();
-        firstAttackLaunchSeconds = -1f;
-        launchCount = 0;
-        hasEverHadFullReserve = false;
-        fallbackTimerRunning = false;
-        fallbackTimerElapsed = 0f;
-        hqRecallActive = false;
-        awaitingRegroup = false;
-        hqThreatClearTimer = 0f;
-        lastHqDamagedTime = -100f;
+        _reserveRobots.Clear();
+        _attackGroup.Clear();
+        _firstAttackLaunchSeconds = -1f;
+        _launchCount = 0;
+        _hasEverHadFullReserve = false;
+        _fallbackTimerRunning = false;
+        _fallbackTimerElapsed = 0f;
+        _hqRecallActive = false;
+        _awaitingRegroup = false;
+        _hqThreatClearTimer = 0f;
+        _lastHqDamagedTime = -100f;
     }
 
     public void AdvanceTimers(float deltaTime)
     {
-        if (deltaTime > 0f && fallbackTimerRunning)
+        if (deltaTime > 0f && _fallbackTimerRunning)
         {
-            fallbackTimerElapsed += deltaTime;
+            _fallbackTimerElapsed += deltaTime;
         }
     }
 
     public void PruneDead()
     {
-        BotQueries.PruneDeadRobots(reserveRobots);
-        BotQueries.PruneDeadRobots(attackGroup);
+        BotQueries.PruneDeadRobots(_reserveRobots);
+        BotQueries.PruneDeadRobots(_attackGroup);
     }
 
     public bool HasFullReserve(MatchConfig? config)
@@ -76,9 +76,9 @@ internal sealed partial class BotCombatDirector
 
     public void OnHqDamaged(SideId controlledSide, MatchController controller, Building hq, float matchElapsedSeconds)
     {
-        hqRecallActive = true;
-        hqThreatClearTimer = 0f;
-        lastHqDamagedTime = matchElapsedSeconds;
+        _hqRecallActive = true;
+        _hqThreatClearTimer = 0f;
+        _lastHqDamagedTime = matchElapsedSeconds;
         TriggerHqRecall(controlledSide, controller, hq);
     }
 
@@ -92,44 +92,44 @@ internal sealed partial class BotCombatDirector
         AssignReserveSlots(side, requiredReserve);
 
         bool hasFullReserve = CountFullyLoadedReserve() >= requiredReserve;
-        if (!hasEverHadFullReserve && hasFullReserve)
+        if (!_hasEverHadFullReserve && hasFullReserve)
         {
-            hasEverHadFullReserve = true;
-            fallbackTimerRunning = true;
-            fallbackTimerElapsed = 0f;
+            _hasEverHadFullReserve = true;
+            _fallbackTimerRunning = true;
+            _fallbackTimerElapsed = 0f;
         }
 
         SideEntity? hqThreat = FindHighestPriorityHqThreat(controlledSide, controller, ownHq, tuning.HqDefenseRadius);
-        if (hqRecallActive)
+        if (_hqRecallActive)
         {
             if (hqThreat != null)
             {
-                hqThreatClearTimer = 0f;
+                _hqThreatClearTimer = 0f;
             }
             else if (deltaTime > 0f)
             {
-                hqThreatClearTimer += deltaTime;
+                _hqThreatClearTimer += deltaTime;
             }
 
             float grace = tuning.ThreatClearGraceSeconds;
-            bool enoughTimeSinceDamage = (matchElapsedSeconds - lastHqDamagedTime) >= grace;
-            if (hqThreat == null && hqThreatClearTimer >= grace && enoughTimeSinceDamage)
+            bool enoughTimeSinceDamage = (matchElapsedSeconds - _lastHqDamagedTime) >= grace;
+            if (hqThreat == null && _hqThreatClearTimer >= grace && enoughTimeSinceDamage)
             {
-                hqRecallActive = false;
-                awaitingRegroup = true;
-                hqThreatClearTimer = 0f;
+                _hqRecallActive = false;
+                _awaitingRegroup = true;
+                _hqThreatClearTimer = 0f;
             }
         }
 
         Vector3 hqRallyPoint = BotQueries.GetHqRallyPoint(controller, ownHq);
         DriveHomeCombatRobots(controller, side, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
 
-        if (!hqRecallActive && hqThreat == null && hasFullReserve)
+        if (!_hqRecallActive && hqThreat == null && hasFullReserve)
         {
             TryLaunchAttackGroup(side, config, tuning, hqRallyPoint, matchElapsedSeconds);
         }
 
-        if (attackGroup.Count > 0)
+        if (_attackGroup.Count > 0)
         {
             DriveAttackGroup(controlledSide, controller, tuning);
         }
@@ -141,44 +141,50 @@ internal sealed partial class BotCombatDirector
         BotTuningValues tuning = BotQueries.ResolveTuning(controller.Config);
         SideEntity? hqThreat = FindHighestPriorityHqThreat(controlledSide, controller, ownHq, tuning.HqDefenseRadius);
         Vector3 rallyPoint = BotQueries.GetHqRallyPoint(controller, ownHq);
-        groupMoveBuffer.Clear();
+        _groupMoveBuffer.Clear();
 
-        for (int i = 0; i < attackGroup.Count; i++)
+        for (int i = 0; i < _attackGroup.Count; i++)
         {
-            Robot attacker = attackGroup[i];
+            Robot attacker = _attackGroup[i];
             if (attacker == null || !GodotObject.IsInstanceValid(attacker) || !attacker.IsAlive)
+            {
                 continue;
+            }
 
             if (!TryIssueRecallAttackOrder(attacker, hqThreat, controller))
             {
-                groupMoveBuffer.Add(attacker);
+                _groupMoveBuffer.Add(attacker);
             }
         }
 
-        attackGroup.Clear();
+        _attackGroup.Clear();
 
-        for (int i = 0; i < reserveRobots.Count; i++)
+        for (int i = 0; i < _reserveRobots.Count; i++)
         {
-            Robot defender = reserveRobots[i];
+            Robot defender = _reserveRobots[i];
             if (defender == null || !GodotObject.IsInstanceValid(defender) || !defender.IsAlive)
+            {
                 continue;
+            }
 
             if (!TryIssueRecallAttackOrder(defender, hqThreat, controller))
             {
-                groupMoveBuffer.Add(defender);
+                _groupMoveBuffer.Add(defender);
             }
         }
 
-        if (groupMoveBuffer.Count > 0)
+        if (_groupMoveBuffer.Count > 0)
         {
-            RobotCommandService.IssueMoveOrder(groupMoveBuffer, rallyPoint, stoppingDistance: 1.5f);
+            RobotCommandService.IssueMoveOrder(_groupMoveBuffer, rallyPoint, stoppingDistance: 1.5f);
         }
     }
 
     private static bool TryIssueRecallAttackOrder(Robot robot, SideEntity? threat, MatchController controller)
     {
         if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Combat == null || threat == null || robot.CurrentAmmo <= 0)
+        {
             return false;
+        }
 
         return RobotCommandService.IssueAttackOrder(robot, threat, controller).AnyAccepted;
     }
@@ -186,7 +192,9 @@ internal sealed partial class BotCombatDirector
     private void AssignReserveSlots(SideState side, int requiredReserve)
     {
         if (requiredReserve <= 0)
+        {
             return;
+        }
 
         List<Robot> candidates = new();
         IReadOnlyList<Robot> robots = side.Robots;
@@ -194,10 +202,14 @@ internal sealed partial class BotCombatDirector
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.CombatRobot)
+            {
                 continue;
+            }
 
-            if (reserveRobots.Contains(r) || attackGroup.Contains(r))
+            if (_reserveRobots.Contains(r) || _attackGroup.Contains(r))
+            {
                 continue;
+            }
 
             candidates.Add(r);
         }
@@ -210,21 +222,25 @@ internal sealed partial class BotCombatDirector
         });
 
         int candidateIndex = 0;
-        while (reserveRobots.Count < requiredReserve && candidateIndex < candidates.Count)
+        while (_reserveRobots.Count < requiredReserve && candidateIndex < candidates.Count)
         {
-            reserveRobots.Add(candidates[candidateIndex++]);
+            _reserveRobots.Add(candidates[candidateIndex++]);
         }
 
-        for (int i = 0; i < reserveRobots.Count && candidateIndex < candidates.Count; i++)
+        for (int i = 0; i < _reserveRobots.Count && candidateIndex < candidates.Count; i++)
         {
-            if (BotQueries.IsFullyLoaded(reserveRobots[i]))
+            if (BotQueries.IsFullyLoaded(_reserveRobots[i]))
+            {
                 continue;
+            }
 
             Robot replacement = candidates[candidateIndex];
             if (!BotQueries.IsFullyLoaded(replacement))
+            {
                 break;
+            }
 
-            reserveRobots[i] = replacement;
+            _reserveRobots[i] = replacement;
             candidateIndex++;
         }
     }
@@ -233,21 +249,27 @@ internal sealed partial class BotCombatDirector
     {
         bool hasMunitionsFactory = BotQueries.CountOperationalBuildings(side, BuildingType.MunitionsFactory) > 0;
         bool hasAmmoInStockpile = side.Stockpile.Ammo > 0;
-        groupMoveBuffer.Clear();
+        _groupMoveBuffer.Clear();
 
         IReadOnlyList<Robot> robots = side.Robots;
         for (int i = 0; i < robots.Count; i++)
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Type != RobotType.CombatRobot || robot.Combat == null)
+            {
                 continue;
+            }
 
-            if (attackGroup.Contains(robot))
+            if (_attackGroup.Contains(robot))
+            {
                 continue;
+            }
 
             CombatRobotLogic combat = robot.Combat;
             if (BotQueries.IsRearming(combat))
+            {
                 continue;
+            }
 
             if (hqThreat != null && robot.CurrentAmmo > 0)
             {
@@ -276,77 +298,89 @@ internal sealed partial class BotCombatDirector
                 delta.Y = 0f;
                 if (delta.LengthSquared() > rallyArrivalTolerance * rallyArrivalTolerance)
                 {
-                    groupMoveBuffer.Add(robot);
+                    _groupMoveBuffer.Add(robot);
                 }
             }
         }
 
-        if (groupMoveBuffer.Count > 0)
+        if (_groupMoveBuffer.Count > 0)
         {
-            RobotCommandService.IssueMoveOrder(groupMoveBuffer, hqRallyPoint, stoppingDistance: 1.5f);
+            RobotCommandService.IssueMoveOrder(_groupMoveBuffer, hqRallyPoint, stoppingDistance: 1.5f);
         }
     }
 
     private bool TryLaunchAttackGroup(SideState side, MatchConfig config, BotTuningValues tuning, Vector3 hqRallyPoint, float matchElapsedSeconds)
     {
         float regroupRadiusSqr = tuning.RegroupRadius * tuning.RegroupRadius;
-        if (awaitingRegroup)
+        if (_awaitingRegroup)
         {
-            for (int i = 0; i < reserveRobots.Count; i++)
+            for (int i = 0; i < _reserveRobots.Count; i++)
             {
-                Robot res = reserveRobots[i];
+                Robot res = _reserveRobots[i];
                 if (res != null && GodotObject.IsInstanceValid(res) && res.IsAlive
                     && BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(res), hqRallyPoint) > regroupRadiusSqr)
+                {
                     return false;
+                }
             }
         }
 
-        readyAttackersBuffer.Clear();
+        _readyAttackersBuffer.Clear();
         IReadOnlyList<Robot> robots = side.Robots;
         for (int i = 0; i < robots.Count; i++)
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.CombatRobot || r.Combat == null)
+            {
                 continue;
+            }
 
-            if (reserveRobots.Contains(r) || attackGroup.Contains(r))
+            if (_reserveRobots.Contains(r) || _attackGroup.Contains(r))
+            {
                 continue;
+            }
 
             if (BotQueries.IsRearming(r.Combat) || !BotQueries.IsFullyLoaded(r))
+            {
                 continue;
+            }
 
-            if (awaitingRegroup && BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(r), hqRallyPoint) > regroupRadiusSqr)
+            if (_awaitingRegroup && BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(r), hqRallyPoint) > regroupRadiusSqr)
+            {
                 continue;
+            }
 
-            readyAttackersBuffer.Add(r);
+            _readyAttackersBuffer.Add(r);
         }
 
         int normalThreshold = Mathf.Max(1, config.BotAttackLaunchCount);
         int fallbackThreshold = Mathf.Max(1, config.BotFallbackLaunchCount);
         float fallbackWait = Mathf.Max(1f, config.BotFallbackWaitSeconds);
 
-        bool normalReady = readyAttackersBuffer.Count >= normalThreshold;
-        bool fallbackReady = fallbackTimerRunning
-            && fallbackTimerElapsed >= fallbackWait
-            && readyAttackersBuffer.Count >= fallbackThreshold;
+        bool normalReady = _readyAttackersBuffer.Count >= normalThreshold;
+        bool fallbackReady = _fallbackTimerRunning
+            && _fallbackTimerElapsed >= fallbackWait
+            && _readyAttackersBuffer.Count >= fallbackThreshold;
 
         if (!normalReady && !fallbackReady)
+        {
             return false;
-
-        for (int i = 0; i < readyAttackersBuffer.Count; i++)
-        {
-            attackGroup.Add(readyAttackersBuffer[i]);
         }
 
-        awaitingRegroup = false;
-        launchCount++;
-        if (firstAttackLaunchSeconds < 0f)
+        for (int i = 0; i < _readyAttackersBuffer.Count; i++)
         {
-            firstAttackLaunchSeconds = matchElapsedSeconds;
+            _attackGroup.Add(_readyAttackersBuffer[i]);
         }
 
-        fallbackTimerRunning = true;
-        fallbackTimerElapsed = 0f;
+        _awaitingRegroup = false;
+        _launchCount++;
+        if (_firstAttackLaunchSeconds < 0f)
+        {
+            _firstAttackLaunchSeconds = matchElapsedSeconds;
+        }
+
+        _fallbackTimerRunning = true;
+        _fallbackTimerElapsed = 0f;
         return true;
     }
 
@@ -358,21 +392,25 @@ internal sealed partial class BotCombatDirector
 
         if (fog != null && fog.IsInitialized)
         {
-            fog.GetVisibleEnemyRobots(controlledSide, visibleEnemyRobotsBuffer);
-            fog.GetVisibleEnemyBuildings(controlledSide, visibleEnemyBuildingsBuffer);
+            fog.GetVisibleEnemyRobots(controlledSide, _visibleEnemyRobotsBuffer);
+            fog.GetVisibleEnemyBuildings(controlledSide, _visibleEnemyBuildingsBuffer);
 
             SideEntity? bestThreat = null;
             float bestThreatDistSqr = float.MaxValue;
 
-            for (int i = 0; i < visibleEnemyRobotsBuffer.Count; i++)
+            for (int i = 0; i < _visibleEnemyRobotsBuffer.Count; i++)
             {
-                Robot enemy = visibleEnemyRobotsBuffer[i];
+                Robot enemy = _visibleEnemyRobotsBuffer[i];
                 if (enemy == null || !GodotObject.IsInstanceValid(enemy) || !enemy.IsAlive || enemy.Type != RobotType.CombatRobot)
+                {
                     continue;
+                }
 
                 Vector3 enemyPos = BotQueries.GetWorldPosition(enemy);
                 if (!IsNearAnyAttacker(enemyPos, tuning.LocalThreatRadius))
+                {
                     continue;
+                }
 
                 float distSqr = BotQueries.HorizontalSqrDistance(enemyPos, groupCentroid);
                 if (distSqr < bestThreatDistSqr)
@@ -382,15 +420,19 @@ internal sealed partial class BotCombatDirector
                 }
             }
 
-            for (int i = 0; i < visibleEnemyBuildingsBuffer.Count; i++)
+            for (int i = 0; i < _visibleEnemyBuildingsBuffer.Count; i++)
             {
-                Building enemyBuilding = visibleEnemyBuildingsBuffer[i];
+                Building enemyBuilding = _visibleEnemyBuildingsBuffer[i];
                 if (enemyBuilding == null || !GodotObject.IsInstanceValid(enemyBuilding) || !enemyBuilding.IsAlive || enemyBuilding.Type != BuildingType.Turret)
+                {
                     continue;
+                }
 
                 Vector3 buildingPos = BotQueries.GetWorldPosition(enemyBuilding);
                 if (!IsNearAnyAttacker(buildingPos, tuning.LocalThreatRadius))
+                {
                     continue;
+                }
 
                 float distSqr = BotQueries.HorizontalSqrDistance(buildingPos, groupCentroid);
                 if (distSqr < bestThreatDistSqr)
@@ -401,7 +443,9 @@ internal sealed partial class BotCombatDirector
             }
 
             if (bestThreat != null)
+            {
                 return bestThreat;
+            }
 
             if (enemyHq != null
                 && GodotObject.IsInstanceValid(enemyHq)
@@ -415,18 +459,24 @@ internal sealed partial class BotCombatDirector
             Building? bestInfra = null;
             float bestInfraDistSqr = float.MaxValue;
 
-            for (int i = 0; i < visibleEnemyBuildingsBuffer.Count; i++)
+            for (int i = 0; i < _visibleEnemyBuildingsBuffer.Count; i++)
             {
-                Building enemyBuilding = visibleEnemyBuildingsBuffer[i];
+                Building enemyBuilding = _visibleEnemyBuildingsBuffer[i];
                 if (enemyBuilding == null || !GodotObject.IsInstanceValid(enemyBuilding) || !enemyBuilding.IsOperational)
+                {
                     continue;
+                }
 
                 if (!enemyBuilding.IsResourceStation && !enemyBuilding.IsFactory)
+                {
                     continue;
+                }
 
                 Vector3 buildingPos = BotQueries.GetWorldPosition(enemyBuilding);
                 if (!IsNearAnyAttacker(buildingPos, tuning.RouteTargetRadius))
+                {
                     continue;
+                }
 
                 float distSqr = BotQueries.HorizontalSqrDistance(buildingPos, groupCentroid);
                 if (distSqr < bestInfraDistSqr)
@@ -437,7 +487,9 @@ internal sealed partial class BotCombatDirector
             }
 
             if (bestInfra != null)
+            {
                 return bestInfra;
+            }
         }
 
         return enemyHq != null && GodotObject.IsInstanceValid(enemyHq) && enemyHq.IsAlive ? enemyHq : null;
@@ -446,29 +498,35 @@ internal sealed partial class BotCombatDirector
     private SideEntity? FindHighestPriorityHqThreat(SideId controlledSide, MatchController controller, Building? ownHq, float hqDefenseRadius)
     {
         if (controller == null || ownHq == null || !GodotObject.IsInstanceValid(ownHq) || controller.FogOfWar == null || !controller.FogOfWar.IsInitialized)
+        {
             return null;
+        }
 
         FogOfWarSystem fog = controller.FogOfWar;
         Vector3 hqPos = BotQueries.GetWorldPosition(ownHq);
         float maxDistSqr = hqDefenseRadius * hqDefenseRadius;
 
-        fog.GetVisibleEnemyRobots(controlledSide, visibleEnemyRobotsBuffer);
-        fog.GetVisibleEnemyBuildings(controlledSide, visibleEnemyBuildingsBuffer);
+        fog.GetVisibleEnemyRobots(controlledSide, _visibleEnemyRobotsBuffer);
+        fog.GetVisibleEnemyBuildings(controlledSide, _visibleEnemyBuildingsBuffer);
 
         SideEntity? bestCombatThreat = null;
         float bestCombatDistSqr = float.MaxValue;
         SideEntity? bestOtherThreat = null;
         float bestOtherDistSqr = float.MaxValue;
 
-        for (int i = 0; i < visibleEnemyRobotsBuffer.Count; i++)
+        for (int i = 0; i < _visibleEnemyRobotsBuffer.Count; i++)
         {
-            Robot enemy = visibleEnemyRobotsBuffer[i];
+            Robot enemy = _visibleEnemyRobotsBuffer[i];
             if (enemy == null || !GodotObject.IsInstanceValid(enemy) || !enemy.IsAlive)
+            {
                 continue;
+            }
 
             float distSqr = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(enemy), hqPos);
             if (distSqr > maxDistSqr)
+            {
                 continue;
+            }
 
             if (enemy.Type == RobotType.CombatRobot)
             {
@@ -481,11 +539,13 @@ internal sealed partial class BotCombatDirector
             }
         }
 
-        for (int i = 0; i < visibleEnemyBuildingsBuffer.Count; i++)
+        for (int i = 0; i < _visibleEnemyBuildingsBuffer.Count; i++)
         {
-            Building enemyBuilding = visibleEnemyBuildingsBuffer[i];
+            Building enemyBuilding = _visibleEnemyBuildingsBuffer[i];
             if (enemyBuilding == null || !GodotObject.IsInstanceValid(enemyBuilding) || !enemyBuilding.IsAlive || enemyBuilding.Type != BuildingType.Turret)
+            {
                 continue;
+            }
 
             float distSqr = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(enemyBuilding), hqPos);
             if (distSqr <= maxDistSqr && distSqr < bestCombatDistSqr)
@@ -502,24 +562,30 @@ internal sealed partial class BotCombatDirector
     {
         Vector3 sum = Vector3.Zero;
         int count = 0;
-        for (int i = 0; i < attackGroup.Count; i++)
+        for (int i = 0; i < _attackGroup.Count; i++)
         {
-            Robot r = attackGroup[i];
+            Robot r = _attackGroup[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || (r.Combat != null && BotQueries.IsRearming(r.Combat)))
+            {
                 continue;
+            }
 
             sum += BotQueries.GetWorldPosition(r);
             count++;
         }
 
         if (count > 0)
-            return sum / count;
-
-        for (int i = 0; i < attackGroup.Count; i++)
         {
-            Robot r = attackGroup[i];
+            return sum / count;
+        }
+
+        for (int i = 0; i < _attackGroup.Count; i++)
+        {
+            Robot r = _attackGroup[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive)
+            {
                 return BotQueries.GetWorldPosition(r);
+            }
         }
 
         return Vector3.Zero;
@@ -528,14 +594,18 @@ internal sealed partial class BotCombatDirector
     private bool IsNearAnyAttacker(Vector3 worldPos, float radius)
     {
         float radiusSqr = radius * radius;
-        for (int i = 0; i < attackGroup.Count; i++)
+        for (int i = 0; i < _attackGroup.Count; i++)
         {
-            Robot r = attackGroup[i];
+            Robot r = _attackGroup[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || (r.Combat != null && BotQueries.IsRearming(r.Combat)))
+            {
                 continue;
+            }
 
             if (BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(r), worldPos) <= radiusSqr)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -549,9 +619,9 @@ internal sealed partial class BotCombatDirector
     private int CountFullyLoadedReserve()
     {
         int count = 0;
-        for (int i = 0; i < reserveRobots.Count; i++)
+        for (int i = 0; i < _reserveRobots.Count; i++)
         {
-            if (BotQueries.IsFullyLoaded(reserveRobots[i]))
+            if (BotQueries.IsFullyLoaded(_reserveRobots[i]))
             {
                 count++;
             }

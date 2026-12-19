@@ -9,12 +9,12 @@ public sealed partial class TurretBehavior
     internal sealed record Keyframe(float ShotCooldown, KeyframeRef CurrentTarget, bool OutOfAmmo);
 
     internal Keyframe CaptureKeyframe(MatchController match) =>
-        new(shotCooldown, match.RefOf(currentTarget), outOfAmmo);
+        new(_shotCooldown, match.RefOf(_currentTarget), _outOfAmmo);
 
     internal void RestoreKeyframe(Keyframe keyframe, MatchController match)
     {
-        shotCooldown = keyframe.ShotCooldown;
-        currentTarget = match.Resolve<Robot>(keyframe.CurrentTarget);
-        outOfAmmo = keyframe.OutOfAmmo;
+        _shotCooldown = keyframe.ShotCooldown;
+        _currentTarget = match.Resolve<Robot>(keyframe.CurrentTarget);
+        _outOfAmmo = keyframe.OutOfAmmo;
     }
 }

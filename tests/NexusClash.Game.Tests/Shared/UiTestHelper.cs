@@ -34,7 +34,9 @@ internal static class UiTestHelper
     private static void DeleteUserFile(string path)
     {
         if (FileAccess.FileExists(path))
+        {
             DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(path));
+        }
     }
 
     private sealed class SettingsRestore(GameSettings settings, string previousPath, string testPath) : IDisposable
@@ -49,10 +51,10 @@ internal static class UiTestHelper
 
     public static NavSceneRoot CreateMatchScene(out Node3D host)
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         host = new Node3D { Name = "TestMatchHost" };
         tree.Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         host.AddChild(nav);
         nav.BuildMatchScene(initializeMatch: true);
         return nav;
@@ -60,10 +62,10 @@ internal static class UiTestHelper
 
     public static TitleSceneRoot CreateTitleScene(out Node3D host)
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         host = new Node3D { Name = "TestTitleHost" };
         tree.Root.AddChild(host);
-        TitleSceneRoot title = TitleSceneRoot.Instantiate();
+        var title = TitleSceneRoot.Instantiate();
         host.AddChild(title);
         return title;
     }
@@ -79,7 +81,7 @@ internal static class UiTestHelper
         FreeAll<FieldGuide>(UiGroups.FieldGuide);
         FreeAll<MatchFlowController>(UiGroups.MatchFlow);
         TooltipService.FromMainLoop()?.ResetState();
-        NexusClashAudio? audio = NexusClashAudio.From(host);
+        var audio = NexusClashAudio.From(host);
         if (audio != null && GodotObject.IsInstanceValid(audio))
         {
             audio.SetClockForTesting(null);
@@ -98,7 +100,9 @@ internal static class UiTestHelper
                 float angle = step * Mathf.Pi * 2f / 12f;
                 Vector3 pos = hq + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * 4f);
                 if (match.TryPlaceBuilding(SideId.Cyan, type, pos, out Building? building, out _))
+                {
                     return building;
+                }
             }
         }
 
@@ -115,11 +119,15 @@ internal static class UiTestHelper
                 float angle = step * Mathf.Pi / 8f;
                 Vector3 candidate = hq + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * ring;
                 if (avoid != Vector3.Zero && candidate.DistanceTo(avoid) < 6f)
+                {
                     continue;
+                }
 
                 PlacementValidationResult check = BuildingPlacementService.ValidatePlacement(SideId.Cyan, type, candidate, match);
                 if (check.IsValid || check.Reason == PlacementFailureReason.InsufficientResources)
+                {
                     return check.PlacementPosition;
+                }
             }
         }
 
@@ -136,10 +144,14 @@ internal static class UiTestHelper
     private static void Collect<T>(Node node, List<T> result) where T : Node
     {
         if (node == null || !GodotObject.IsInstanceValid(node))
+        {
             return;
+        }
 
         if (node is T match)
+        {
             result.Add(match);
+        }
 
         foreach (Node child in node.GetChildren())
         {
@@ -151,7 +163,9 @@ internal static class UiTestHelper
     private static void FreeAll<T>(StringName group) where T : Node
     {
         if (Engine.GetMainLoop() is not SceneTree tree)
+        {
             return;
+        }
 
         foreach (Node node in tree.GetNodesInGroup(group))
         {

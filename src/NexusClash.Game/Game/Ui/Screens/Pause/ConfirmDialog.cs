@@ -17,18 +17,18 @@ public sealed partial class ConfirmDialog : Panel
     [Signal]
     public delegate void ConfirmRequestedEventHandler();
 
-    [Export] private UiPanel card = null!;
-    [Export] private Label heading = null!;
-    [Export] private Label detail = null!;
-    [Export] private UiButton cancelButton = null!;
-    [Export] private UiButton actionButton = null!;
+    [Export] private UiPanel _card = null!;
+    [Export] private Label _heading = null!;
+    [Export] private Label _detail = null!;
+    [Export] private UiButton _cancelButton = null!;
+    [Export] private UiButton _actionButton = null!;
 
     public Control Root => this;
-    public UiPanel Card => card;
-    public Label Heading => heading;
-    public Label Detail => detail;
-    public UiButton CancelButton => cancelButton;
-    public UiButton ActionButton => actionButton;
+    public UiPanel Card => _card;
+    public Label Heading => _heading;
+    public Label Detail => _detail;
+    public UiButton CancelButton => _cancelButton;
+    public UiButton ActionButton => _actionButton;
 
     /// <summary>
     /// Shows the dialog for <paramref name="action"/>. In a LAN match Quit to title counts as a
@@ -49,9 +49,9 @@ public sealed partial class ConfirmDialog : Panel
     /// <summary>Shows the dialog with <paramref name="title"/>, <paramref name="body"/> and the confirm button's <paramref name="verb"/>.</summary>
     public void Open(string title, string body, string verb)
     {
-        heading.Text = title;
-        detail.Text = body;
-        actionButton.Text = verb;
+        _heading.Text = title;
+        _detail.Text = body;
+        _actionButton.Text = verb;
         Visible = true;
     }
 

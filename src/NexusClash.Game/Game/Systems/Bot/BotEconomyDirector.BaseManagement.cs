@@ -15,7 +15,7 @@ namespace NexusClash.Systems.Bot;
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
-    private readonly List<Building> depletedStationsBuffer = new();
+    private readonly List<Building> _depletedStationsBuffer = new();
 
     /// <summary>
     /// Deconstructs each of the Side's Resource Stations and Station sites with no Deposit of its
@@ -24,27 +24,37 @@ internal sealed partial class BotEconomyDirector
     public void DeconstructDepletedStations(MatchController controller, SideState side)
     {
         float range = controller.Config!.ResourceStationDepositRange;
-        depletedStationsBuffer.Clear();
+        _depletedStationsBuffer.Clear();
         IReadOnlyList<Building> buildings = side.Buildings;
         for (int i = 0; i < buildings.Count; i++)
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive || b.IsDeconstructing)
+            {
                 continue;
+            }
 
             if (!b.TryGetStationResourceType(out RawResourceType resource))
+            {
                 continue;
+            }
 
             if (controller.CountDepositsInRange(BotQueries.GetWorldPosition(b), resource, range) > 0)
+            {
                 continue;
+            }
 
             if (BuildingRemovalService.CanDeconstruct(b, controller, out _))
-                depletedStationsBuffer.Add(b);
+            {
+                _depletedStationsBuffer.Add(b);
+            }
         }
 
         // Deconstructing can free a building at once (a site with no progress), so act on a copy.
-        for (int i = 0; i < depletedStationsBuffer.Count; i++)
-            BuildingRemovalService.TryDeconstruct(depletedStationsBuffer[i], controller, out _);
+        for (int i = 0; i < _depletedStationsBuffer.Count; i++)
+        {
+            BuildingRemovalService.TryDeconstruct(_depletedStationsBuffer[i], controller, out _);
+        }
     }
 
     /// <summary>
@@ -55,19 +65,25 @@ internal sealed partial class BotEconomyDirector
     private bool TickSecondHq(SideId controlledSide, MatchController controller, SideState side, bool hasFullReserve)
     {
         if (!hasFullReserve || !IsEconomyEstablished(controller, side))
+        {
             return false;
+        }
 
         if (controller.CountHqsAndSites(controlledSide) >= BuildingCatalog.GetMaxPerSide(BuildingType.HQ))
+        {
             return false;
+        }
 
-        if (placement.TryPlaceSecondHq(controlledSide, controller, side, side.HQ))
+        if (_placement.TryPlaceSecondHq(controlledSide, controller, side, side.HQ))
+        {
             return true;
+        }
 
         // Save up while it can't afford the HQ yet; a refused spot shouldn't stall the rest of the build.
         return !side.Stockpile.CanAfford(controller.Config!.GetBuildingCost(BuildingType.HQ));
     }
 
     private bool IsEconomyEstablished(MatchController controller, SideState side) =>
-        openingStage == BotOpeningStage.Complete
+        _openingStage == BotOpeningStage.Complete
         && BotQueries.CountLiveRobots(side, RobotType.Worker) >= BotQueries.ResolveTuning(controller.Config).SecondHqMinWorkers;
 }

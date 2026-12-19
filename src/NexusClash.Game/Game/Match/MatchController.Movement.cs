@@ -12,37 +12,45 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private readonly List<Robot> movingRobots = new();
-    private RobotAvoidance? avoidance;
-    private int navigationVersion;
+    private readonly List<Robot> _movingRobots = new();
+    private RobotAvoidance? _avoidance;
+    private int _navigationVersion;
 
     /// <summary>How many times the navigation mesh has been rebaked in this match.</summary>
-    public int NavigationVersion => navigationVersion;
+    public int NavigationVersion => _navigationVersion;
 
     private void TickMovement(float dt)
     {
-        avoidance ??= new RobotAvoidance((config ?? MatchConfig.LoadDefault()).Avoidance);
-        movingRobots.Clear();
+        _avoidance ??= new RobotAvoidance((_config ?? MatchConfig.LoadDefault()).Avoidance);
+        _movingRobots.Clear();
         foreach (SideId sideId in Sides)
         {
-            if (!sides.TryGetValue(sideId, out SideState? side))
+            if (!_sides.TryGetValue(sideId, out SideState? side))
+            {
                 continue;
+            }
 
             foreach (Robot robot in side.Robots)
             {
                 if (GodotObject.IsInstanceValid(robot) && robot.IsInsideTree() && robot.IsAlive
                     && !robot.IsNetworkProxy && robot.Mover != null)
-                    movingRobots.Add(robot);
+                {
+                    _movingRobots.Add(robot);
+                }
             }
         }
 
-        movingRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-        avoidance.Clear();
-        foreach (Robot robot in movingRobots)
-            avoidance.Add(robot.Mover!.PrepareAvoidance(robot.NetId, navigationVersion));
+        _movingRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
+        _avoidance.Clear();
+        foreach (Robot robot in _movingRobots)
+        {
+            _avoidance.Add(robot.Mover!.PrepareAvoidance(robot.NetId, _navigationVersion));
+        }
 
-        avoidance.Resolve(dt);
-        foreach (Robot robot in movingRobots)
+        _avoidance.Resolve(dt);
+        foreach (Robot robot in _movingRobots)
+        {
             robot.Mover!.ApplyAvoidedMovement(dt);
+        }
     }
 }

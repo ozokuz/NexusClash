@@ -19,19 +19,19 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class TeamMatchTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
-        if (host != null && GodotObject.IsInstanceValid(host))
+        if (_host != null && GodotObject.IsInstanceValid(_host))
         {
-            host.GetParent()?.RemoveChild(host);
-            host.Free();
+            _host.GetParent()?.RemoveChild(_host);
+            _host.Free();
         }
-        host = null;
+        _host = null;
     }
 
     private MatchController LoadMatch(MatchFormat format, MatchSeats seats)
@@ -39,10 +39,10 @@ public sealed class TeamMatchTests
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { Format = format, Seats = seats });
 
-        host = new Node3D { Name = "TeamMatchHost" };
-        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
-        host.AddChild(nav);
+        _host = new Node3D { Name = "TeamMatchHost" };
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_host);
+        var nav = NavSceneRoot.Instantiate();
+        _host.AddChild(nav);
         return nav.MatchController;
     }
 
@@ -62,7 +62,10 @@ public sealed class TeamMatchTests
             AssertThat(hq.IsAlive).IsTrue();
             AssertThat(hqNetIds.Add(hq.NetId)).IsTrue();
             foreach (Vector3 other in hqPositions)
+            {
                 AssertThat(hq.GlobalPosition.DistanceTo(other)).IsGreater(10f);
+            }
+
             hqPositions.Add(hq.GlobalPosition);
 
             AssertThat(match.GetRobots(side).Count).IsGreater(0);

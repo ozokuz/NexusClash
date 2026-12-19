@@ -8,17 +8,17 @@ namespace NexusClash.World.MapGeneration;
 /// </summary>
 internal sealed class LevelAreas
 {
-    private readonly int[] areaOf;
-    private readonly List<int> levels = new();
-    private readonly List<List<int>> cells = new();
+    private readonly int[] _areaOf;
+    private readonly List<int> _levels = new();
+    private readonly List<List<int>> _cells = new();
 
     private LevelAreas(int cellCount)
     {
-        areaOf = new int[cellCount];
-        System.Array.Fill(areaOf, -1);
+        _areaOf = new int[cellCount];
+        System.Array.Fill(_areaOf, -1);
     }
 
-    public int Count => cells.Count;
+    public int Count => _cells.Count;
 
     public static LevelAreas Compute(MapTerrain terrain)
     {
@@ -26,15 +26,17 @@ internal sealed class LevelAreas
         Stack<int> open = new();
         for (int start = 0; start < terrain.CellCount; start++)
         {
-            if (areas.areaOf[start] >= 0 || !IsAreaCell(terrain, start))
+            if (areas._areaOf[start] >= 0 || !IsAreaCell(terrain, start))
+            {
                 continue;
+            }
 
-            int id = areas.cells.Count;
+            int id = areas._cells.Count;
             int level = terrain.LevelAt(start);
             List<int> members = new();
-            areas.cells.Add(members);
-            areas.levels.Add(level);
-            areas.areaOf[start] = id;
+            areas._cells.Add(members);
+            areas._levels.Add(level);
+            areas._areaOf[start] = id;
             open.Push(start);
             while (open.Count > 0)
             {
@@ -55,19 +57,19 @@ internal sealed class LevelAreas
     }
 
     /// <summary>The area of cell <paramref name="index"/>, or -1 for unwalkable and Ramp cells.</summary>
-    public int AreaOf(int index) => areaOf[index];
+    public int AreaOf(int index) => _areaOf[index];
 
-    public int Level(int area) => levels[area];
+    public int Level(int area) => _levels[area];
 
-    public int Size(int area) => cells[area].Count;
+    public int Size(int area) => _cells[area].Count;
 
-    public IReadOnlyList<int> Cells(int area) => cells[area];
+    public IReadOnlyList<int> Cells(int area) => _cells[area];
 
     /// <summary>The level most of the area's outside border cells stand on; -1 when it touches no other area.</summary>
     public int MostCommonNeighbourLevel(MapTerrain terrain, int area)
     {
         Dictionary<int, int> counts = new();
-        foreach (int cell in cells[area])
+        foreach (int cell in _cells[area])
         {
             int x = terrain.XOf(cell);
             int z = terrain.ZOf(cell);
@@ -94,13 +96,17 @@ internal sealed class LevelAreas
     private void Tally(MapTerrain terrain, int area, Dictionary<int, int> counts, int x, int z)
     {
         if (!terrain.InGrid(x, z))
+        {
             return;
+        }
 
-        int other = areaOf[terrain.Index(x, z)];
+        int other = _areaOf[terrain.Index(x, z)];
         if (other < 0 || other == area)
+        {
             return;
+        }
 
-        int level = levels[other];
+        int level = _levels[other];
         counts[level] = counts.GetValueOrDefault(level) + 1;
     }
 
@@ -109,13 +115,17 @@ internal sealed class LevelAreas
     private static void Visit(MapTerrain terrain, LevelAreas areas, Stack<int> open, int id, int level, int x, int z)
     {
         if (!terrain.InGrid(x, z))
+        {
             return;
+        }
 
         int n = terrain.Index(x, z);
-        if (areas.areaOf[n] >= 0 || !IsAreaCell(terrain, n) || terrain.LevelAt(n) != level)
+        if (areas._areaOf[n] >= 0 || !IsAreaCell(terrain, n) || terrain.LevelAt(n) != level)
+        {
             return;
+        }
 
-        areas.areaOf[n] = id;
+        areas._areaOf[n] = id;
         open.Push(n);
     }
 }

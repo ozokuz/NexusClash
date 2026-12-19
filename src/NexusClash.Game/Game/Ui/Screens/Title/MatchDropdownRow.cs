@@ -19,32 +19,32 @@ public sealed partial class MatchDropdownRow : HBoxContainer
     [Export] public string OptionName { get; set; } = string.Empty;
     [Export] public string[] ItemNames { get; set; } = [];
 
-    [Export] private Label nameLabel = null!;
-    [Export] private OptionButton dropdown = null!;
+    [Export] private Label _nameLabel = null!;
+    [Export] private OptionButton _dropdown = null!;
 
-    private readonly RowHighlight highlight = new();
-    private Func<int, TooltipContent>? describe;
-    private bool populated;
+    private readonly RowHighlight _highlight = new();
+    private Func<int, TooltipContent>? _describe;
+    private bool _populated;
 
-    public Label NameLabel => nameLabel;
-    public OptionButton Dropdown => dropdown;
-    public int SelectedIndex => dropdown.Selected;
-    public string SelectedText => dropdown.Selected >= 0 ? dropdown.GetItemText(dropdown.Selected) : string.Empty;
+    public Label NameLabel => _nameLabel;
+    public OptionButton Dropdown => _dropdown;
+    public int SelectedIndex => _dropdown.Selected;
+    public string SelectedText => _dropdown.Selected >= 0 ? _dropdown.GetItemText(_dropdown.Selected) : string.Empty;
     public bool IsReadOnly { get; private set; }
-    public bool IsHighlighted => highlight.IsActive;
+    public bool IsHighlighted => _highlight.IsActive;
 
     public override void _Ready()
     {
         Populate();
     }
 
-    public override void _Process(double delta) => highlight.Process(this, delta);
+    public override void _Process(double delta) => _highlight.Process(this, delta);
 
     /// <summary>Shows <paramref name="index"/> without raising <see cref="ItemChosen"/>.</summary>
     public void Select(int index)
     {
         Populate();
-        dropdown.Select(Math.Clamp(index, 0, Math.Max(0, dropdown.ItemCount - 1)));
+        _dropdown.Select(Math.Clamp(index, 0, Math.Max(0, _dropdown.ItemCount - 1)));
     }
 
     /// <summary>Replaces the items with <paramref name="names"/>, in order, without raising <see cref="ItemChosen"/>.</summary>
@@ -52,7 +52,7 @@ public sealed partial class MatchDropdownRow : HBoxContainer
     {
         ArgumentNullException.ThrowIfNull(names);
         ItemNames = [.. names];
-        populated = false;
+        _populated = false;
         Populate();
     }
 
@@ -60,17 +60,19 @@ public sealed partial class MatchDropdownRow : HBoxContainer
     public void Pick(int index)
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         Select(index);
-        dropdown.EmitSignal(OptionButton.SignalName.ItemSelected, (long)dropdown.Selected);
+        _dropdown.EmitSignal(OptionButton.SignalName.ItemSelected, (long)_dropdown.Selected);
     }
 
     /// <summary>Makes the row read-only: the dropdown is disabled and picks change nothing.</summary>
     public void SetReadOnly(bool readOnly)
     {
         IsReadOnly = readOnly;
-        dropdown.Disabled = readOnly;
+        _dropdown.Disabled = readOnly;
     }
 
     /// <summary>
@@ -81,48 +83,62 @@ public sealed partial class MatchDropdownRow : HBoxContainer
     {
         ArgumentNullException.ThrowIfNull(reason);
         Populate();
-        dropdown.SetItemDisabled(index, reason.Length > 0);
-        dropdown.GetPopup().SetItemTooltip(index, reason);
+        _dropdown.SetItemDisabled(index, reason.Length > 0);
+        _dropdown.GetPopup().SetItemTooltip(index, reason);
     }
 
     /// <summary>Describes each item: its tooltip in the list, and the dropdown's tooltip while it is selected.</summary>
     public void SetDescriptions(Func<int, TooltipContent> description)
     {
         Populate();
-        bool first = describe == null;
-        describe = description;
-        PopupMenu popup = dropdown.GetPopup();
-        for (int i = 0; i < dropdown.ItemCount; i++)
+        bool first = _describe == null;
+        _describe = description;
+        PopupMenu popup = _dropdown.GetPopup();
+        for (int i = 0; i < _dropdown.ItemCount; i++)
+        {
             popup.SetItemTooltip(i, description(i).Body);
+        }
+
         if (first)
-            UiKit.AddTooltip(dropdown, () => describe!(Math.Max(0, dropdown.Selected)));
+        {
+            UiKit.AddTooltip(_dropdown, () => _describe!(Math.Max(0, _dropdown.Selected)));
+        }
     }
 
     /// <summary>Briefly tints the row to draw attention to a change made elsewhere.</summary>
-    public void Highlight() => highlight.Start(this);
+    public void Highlight() => _highlight.Start(this);
 
     /// <summary>Ends any running <see cref="Highlight"/> at once.</summary>
-    public void ClearHighlight() => highlight.Clear(this);
+    public void ClearHighlight() => _highlight.Clear(this);
 
     private void Populate()
     {
-        if (populated)
+        if (_populated)
+        {
             return;
+        }
 
-        populated = true;
-        nameLabel.Text = OptionName;
-        dropdown.Clear();
+        _populated = true;
+        _nameLabel.Text = OptionName;
+        _dropdown.Clear();
         foreach (string item in ItemNames)
-            dropdown.AddItem(item);
-        dropdown.GetPopup().ThemeTypeVariation = UiStyles.SettingsDropdownPopup;
-        if (dropdown.ItemCount > 0)
-            dropdown.Select(0);
+        {
+            _dropdown.AddItem(item);
+        }
+
+        _dropdown.GetPopup().ThemeTypeVariation = UiStyles.SettingsDropdownPopup;
+        if (_dropdown.ItemCount > 0)
+        {
+            _dropdown.Select(0);
+        }
     }
 
     private void OnItemSelected(long index)
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         EmitSignal(SignalName.ItemChosen, (int)index);
     }

@@ -80,18 +80,18 @@ theme_type_variation = &"BodyErrorLabel"
 text = "This Replay is out of sync"
 vertical_alignment = 1
 
-[node name="PlaybackBarLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("panel", "controls", "pauseButton", "speedRow", "replayControls", "restartButton", "timeline", "timeLabel", "replayStatus")]
+[node name="PlaybackBarLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_controls", "_pauseButton", "_speedRow", "_replayControls", "_restartButton", "_timeline", "_timeLabel", "_replayStatus")]
 script = ExtResource("2")
-panel = NodePath("..")
-controls = NodePath("../Margin/Content/Controls")
-pauseButton = NodePath("../Margin/Content/Controls/PauseButton")
-speedRow = NodePath("../Margin/Content/Controls/SpeedTrack/SpeedRow")
-replayControls = NodePath("../Margin/Content/Controls/ReplayControls")
-restartButton = NodePath("../Margin/Content/Controls/ReplayControls/RestartButton")
-timeline = NodePath("../Margin/Content/Controls/ReplayControls/Timeline")
-timeLabel = NodePath("../Margin/Content/Controls/ReplayControls/TimeLabel")
-replayStatus = NodePath("../Margin/Content/Controls/ReplayStatus")
-speedButtonScene = ExtResource("5")
+_panel = NodePath("..")
+_controls = NodePath("../Margin/Content/Controls")
+_pauseButton = NodePath("../Margin/Content/Controls/PauseButton")
+_speedRow = NodePath("../Margin/Content/Controls/SpeedTrack/SpeedRow")
+_replayControls = NodePath("../Margin/Content/Controls/ReplayControls")
+_restartButton = NodePath("../Margin/Content/Controls/ReplayControls/RestartButton")
+_timeline = NodePath("../Margin/Content/Controls/ReplayControls/Timeline")
+_timeLabel = NodePath("../Margin/Content/Controls/ReplayControls/TimeLabel")
+_replayStatus = NodePath("../Margin/Content/Controls/ReplayStatus")
+_speedButtonScene = ExtResource("5")
 
 [connection signal="pressed" from="Margin/Content/Controls/PauseButton" to="PlaybackBarLogic" method="OnPausePressed"]
 [connection signal="pressed" from="Margin/Content/Controls/ReplayControls/RestartButton" to="PlaybackBarLogic" method="OnRestartPressed"]

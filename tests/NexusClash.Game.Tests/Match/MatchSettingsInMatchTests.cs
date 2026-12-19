@@ -18,19 +18,19 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class MatchSettingsInMatchTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
-        if (host != null && GodotObject.IsInstanceValid(host))
+        if (_host != null && GodotObject.IsInstanceValid(_host))
         {
-            host.GetParent()?.RemoveChild(host);
-            host.Free();
+            _host.GetParent()?.RemoveChild(_host);
+            _host.Free();
         }
-        host = null;
+        _host = null;
     }
 
     private NavSceneRoot LoadMatch(MatchSettings settings)
@@ -40,10 +40,10 @@ public sealed class MatchSettingsInMatchTests
         SceneRoutes.LoadMatchScene(settings);
         AssertThat(loaded).IsEqual(SceneRoutes.MatchSceneName);
 
-        host = new Node3D { Name = "MatchSettingsHost" };
-        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
-        host.AddChild(nav);
+        _host = new Node3D { Name = "MatchSettingsHost" };
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_host);
+        var nav = NavSceneRoot.Instantiate();
+        _host.AddChild(nav);
         return nav;
     }
 
@@ -137,7 +137,9 @@ public sealed class MatchSettingsInMatchTests
         foreach (GeneratedCluster cluster in map.Clusters)
         {
             if (cluster.Role == role && cluster.Side == side && cluster.Type == type)
+            {
                 count++;
+            }
         }
         return count;
     }
@@ -148,7 +150,9 @@ public sealed class MatchSettingsInMatchTests
         foreach (Deposit deposit in deposits)
         {
             if (deposit.ResourceType != RawResourceType.Crystal)
+            {
                 count++;
+            }
         }
         return count;
     }

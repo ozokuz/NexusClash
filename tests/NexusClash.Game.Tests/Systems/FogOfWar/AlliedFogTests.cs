@@ -94,7 +94,7 @@ public sealed class AlliedFogTests
 
     private static async Task<ArenaBuildResult> BuildTwoVsTwoAsync(ISceneRunner runner)
     {
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.Format = MatchFormat.TwoVsTwo;
         config.Seats = MatchSeats.DefaultFor(MatchFormat.TwoVsTwo);
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene(), config);
@@ -113,11 +113,15 @@ public sealed class AlliedFogTests
             {
                 Vector3 candidate = new(x, 0f, z);
                 if (!IsFarFromEveryHq(match, candidate, 34f))
+                {
                     continue;
+                }
 
                 Vector3 open = OpenGround.Near(match, candidate, 6f);
                 if (IsFarFromEveryHq(match, open, 30f))
+                {
                     return open;
+                }
             }
         }
 
@@ -130,7 +134,9 @@ public sealed class AlliedFogTests
         {
             Vector3 hq = match.GetHq(side)!.GlobalPosition;
             if (new Vector2(hq.X - point.X, hq.Z - point.Z).Length() <= distance)
+            {
                 return false;
+            }
         }
 
         return true;

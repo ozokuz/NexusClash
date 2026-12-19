@@ -9,33 +9,33 @@ namespace NexusClash.Player;
 /// <summary>Tracks the local player's currently selected Robots or single building and notifies the HUD on changes.</summary>
 public sealed class SelectionManager
 {
-    private readonly List<Robot> selectedRobots = new();
-    private Building? selectedBuilding;
+    private readonly List<Robot> _selectedRobots = new();
+    private Building? _selectedBuilding;
 
     public event Action? SelectionChanged;
 
-    public IReadOnlyList<Robot> SelectedRobots => selectedRobots;
-    public Building? SelectedBuilding => selectedBuilding;
-    public bool HasRobotSelection => selectedRobots.Count > 0;
-    public bool HasBuildingSelection => selectedBuilding != null && GodotObject.IsInstanceValid(selectedBuilding);
+    public IReadOnlyList<Robot> SelectedRobots => _selectedRobots;
+    public Building? SelectedBuilding => _selectedBuilding;
+    public bool HasRobotSelection => _selectedRobots.Count > 0;
+    public bool HasBuildingSelection => _selectedBuilding != null && GodotObject.IsInstanceValid(_selectedBuilding);
 
     public void PruneDeadEntities()
     {
         bool changed = false;
 
-        for (int i = selectedRobots.Count - 1; i >= 0; i--)
+        for (int i = _selectedRobots.Count - 1; i >= 0; i--)
         {
-            Robot r = selectedRobots[i];
+            Robot r = _selectedRobots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive)
             {
-                selectedRobots.RemoveAt(i);
+                _selectedRobots.RemoveAt(i);
                 changed = true;
             }
         }
 
-        if (selectedBuilding != null && (!GodotObject.IsInstanceValid(selectedBuilding) || !selectedBuilding.IsAlive))
+        if (_selectedBuilding != null && (!GodotObject.IsInstanceValid(_selectedBuilding) || !_selectedBuilding.IsAlive))
         {
-            selectedBuilding = null;
+            _selectedBuilding = null;
             changed = true;
         }
 
@@ -47,22 +47,22 @@ public sealed class SelectionManager
 
     public void Clear()
     {
-        bool changed = selectedRobots.Count > 0 || selectedBuilding != null;
+        bool changed = _selectedRobots.Count > 0 || _selectedBuilding != null;
 
-        for (int i = 0; i < selectedRobots.Count; i++)
+        for (int i = 0; i < _selectedRobots.Count; i++)
         {
-            if (selectedRobots[i] != null && GodotObject.IsInstanceValid(selectedRobots[i]))
+            if (_selectedRobots[i] != null && GodotObject.IsInstanceValid(_selectedRobots[i]))
             {
-                selectedRobots[i].SetSelected(false);
+                _selectedRobots[i].SetSelected(false);
             }
         }
-        selectedRobots.Clear();
+        _selectedRobots.Clear();
 
-        if (selectedBuilding != null && GodotObject.IsInstanceValid(selectedBuilding))
+        if (_selectedBuilding != null && GodotObject.IsInstanceValid(_selectedBuilding))
         {
-            selectedBuilding.SetSelected(false);
+            _selectedBuilding.SetSelected(false);
         }
-        selectedBuilding = null;
+        _selectedBuilding = null;
 
         if (changed)
         {
@@ -79,7 +79,7 @@ public sealed class SelectionManager
         }
 
         ClearWithoutNotify();
-        selectedRobots.Add(robot);
+        _selectedRobots.Add(robot);
         robot.SetSelected(true);
         SelectionChanged?.Invoke();
     }
@@ -93,33 +93,35 @@ public sealed class SelectionManager
         }
 
         ClearWithoutNotify();
-        selectedBuilding = building;
-        selectedBuilding.SetSelected(true);
+        _selectedBuilding = building;
+        _selectedBuilding.SetSelected(true);
         SelectionChanged?.Invoke();
     }
 
     public void ToggleRobot(Robot robot)
     {
         if (robot == null)
-            return;
-
-        if (selectedBuilding != null)
         {
-            if (GodotObject.IsInstanceValid(selectedBuilding))
-            {
-                selectedBuilding.SetSelected(false);
-            }
-            selectedBuilding = null;
+            return;
         }
 
-        if (selectedRobots.Contains(robot))
+        if (_selectedBuilding != null)
         {
-            selectedRobots.Remove(robot);
+            if (GodotObject.IsInstanceValid(_selectedBuilding))
+            {
+                _selectedBuilding.SetSelected(false);
+            }
+            _selectedBuilding = null;
+        }
+
+        if (_selectedRobots.Contains(robot))
+        {
+            _selectedRobots.Remove(robot);
             robot.SetSelected(false);
         }
         else
         {
-            selectedRobots.Add(robot);
+            _selectedRobots.Add(robot);
             robot.SetSelected(true);
         }
 
@@ -135,9 +137,9 @@ public sealed class SelectionManager
             for (int i = 0; i < robots.Count; i++)
             {
                 Robot r = robots[i];
-                if (r != null && !selectedRobots.Contains(r))
+                if (r != null && !_selectedRobots.Contains(r))
                 {
-                    selectedRobots.Add(r);
+                    _selectedRobots.Add(r);
                     r.SetSelected(true);
                 }
             }
@@ -149,26 +151,28 @@ public sealed class SelectionManager
     public void AddRobots(IReadOnlyList<Robot> robots)
     {
         if (robots == null || robots.Count == 0)
+        {
             return;
+        }
 
         bool changed = false;
 
-        if (selectedBuilding != null)
+        if (_selectedBuilding != null)
         {
-            if (GodotObject.IsInstanceValid(selectedBuilding))
+            if (GodotObject.IsInstanceValid(_selectedBuilding))
             {
-                selectedBuilding.SetSelected(false);
+                _selectedBuilding.SetSelected(false);
             }
-            selectedBuilding = null;
+            _selectedBuilding = null;
             changed = true;
         }
 
         for (int i = 0; i < robots.Count; i++)
         {
             Robot r = robots[i];
-            if (r != null && !selectedRobots.Contains(r))
+            if (r != null && !_selectedRobots.Contains(r))
             {
-                selectedRobots.Add(r);
+                _selectedRobots.Add(r);
                 r.SetSelected(true);
                 changed = true;
             }
@@ -182,19 +186,19 @@ public sealed class SelectionManager
 
     private void ClearWithoutNotify()
     {
-        for (int i = 0; i < selectedRobots.Count; i++)
+        for (int i = 0; i < _selectedRobots.Count; i++)
         {
-            if (selectedRobots[i] != null && GodotObject.IsInstanceValid(selectedRobots[i]))
+            if (_selectedRobots[i] != null && GodotObject.IsInstanceValid(_selectedRobots[i]))
             {
-                selectedRobots[i].SetSelected(false);
+                _selectedRobots[i].SetSelected(false);
             }
         }
-        selectedRobots.Clear();
+        _selectedRobots.Clear();
 
-        if (selectedBuilding != null && GodotObject.IsInstanceValid(selectedBuilding))
+        if (_selectedBuilding != null && GodotObject.IsInstanceValid(_selectedBuilding))
         {
-            selectedBuilding.SetSelected(false);
+            _selectedBuilding.SetSelected(false);
         }
-        selectedBuilding = null;
+        _selectedBuilding = null;
     }
 }

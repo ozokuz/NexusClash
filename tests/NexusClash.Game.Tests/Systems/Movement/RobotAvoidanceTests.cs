@@ -83,7 +83,10 @@ public sealed class RobotAvoidanceTests
         List<AvoidanceAgent> idle = new();
         Vector2[] around = [new(0.92f, 0f), new(-0.92f, 0f), new(0f, 0.92f), new(0f, -0.92f), new(1.84f, 0f), new(0.92f, 0.92f), new(0.92f, -0.92f)];
         for (int i = 0; i < around.Length; i++)
+        {
             idle.Add(new AvoidanceAgent { NetId = 10 + i, Position = around[i], Radius = Radius, MaxSpeed = Speed });
+        }
+
         Vector2 goal = new(4f, 0f);
 
         for (int tick = 0; tick < Ticks; tick++)
@@ -93,16 +96,23 @@ public sealed class RobotAvoidanceTests
             avoidance.Clear();
             avoidance.Add(walker);
             foreach (AvoidanceAgent agent in idle)
+            {
                 avoidance.Add(agent);
+            }
+
             avoidance.Resolve(TickSeconds);
             walker.Position += walker.Velocity * TickSeconds;
             foreach (AvoidanceAgent agent in idle)
+            {
                 agent.Position += agent.Velocity * TickSeconds;
+            }
         }
 
         AssertThat(walker.Position.DistanceTo(goal)).IsLess(0.5f);
         foreach (AvoidanceAgent agent in idle)
+        {
             AssertThat(agent.Position.DistanceTo(walker.Position)).IsGreater(0.75f);
+        }
     }
 
     private sealed record CrowdRun(Dictionary<int, Vector2> Positions, float ClosestApproach, float WorstGoalMiss);
@@ -134,7 +144,10 @@ public sealed class RobotAvoidanceTests
 
             avoidance.Resolve(TickSeconds);
             foreach ((AvoidanceAgent agent, _) in walkers)
+            {
                 agent.Position += agent.Velocity * TickSeconds;
+            }
+
             closest = Math.Min(closest, ClosestPair(walkers));
         }
 
@@ -155,7 +168,9 @@ public sealed class RobotAvoidanceTests
         for (int i = 0; i < walkers.Count; i++)
         {
             for (int j = i + 1; j < walkers.Count; j++)
+            {
                 closest = Math.Min(closest, walkers[i].Agent.Position.DistanceTo(walkers[j].Agent.Position));
+            }
         }
 
         return closest;

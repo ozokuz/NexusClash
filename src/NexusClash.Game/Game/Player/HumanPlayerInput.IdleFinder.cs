@@ -12,35 +12,41 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
-    private readonly List<Robot> idleRobotBuffer = new();
-    private Robot? lastCycledIdleRobot;
+    private readonly List<Robot> _idleRobotBuffer = new();
+    private Robot? _lastCycledIdleRobot;
 
     /// <summary>Selects every Idle Robot of the local Side, only those of <paramref name="type"/> when given.</summary>
     public bool SelectIdleRobots(RobotType? type, MatchController? match = null)
     {
         match ??= ActiveMatch;
         if (match == null || match.IsSpectating)
+        {
             return false;
+        }
 
-        IdleRobots.Collect(match, LocalSide, type, idleRobotBuffer);
-        if (idleRobotBuffer.Count == 0)
+        IdleRobots.Collect(match, LocalSide, type, _idleRobotBuffer);
+        if (_idleRobotBuffer.Count == 0)
+        {
             return false;
+        }
 
-        selection.ReplaceWithRobots(idleRobotBuffer);
+        _selection.ReplaceWithRobots(_idleRobotBuffer);
         return true;
     }
 
     /// <summary>Selects the Idle Robot after the last one cycled to, wrapping around, and centers the camera on it.</summary>
     private bool CycleIdleRobot(MatchController match)
     {
-        IdleRobots.Collect(match, LocalSide, null, idleRobotBuffer);
-        if (idleRobotBuffer.Count == 0)
+        IdleRobots.Collect(match, LocalSide, null, _idleRobotBuffer);
+        if (_idleRobotBuffer.Count == 0)
+        {
             return false;
+        }
 
-        Robot next = idleRobotBuffer[NextIdleIndex(match)];
-        lastCycledIdleRobot = next;
-        selection.SelectSingleRobot(next);
-        if (mainCamera is RtsCameraController camera)
+        Robot next = _idleRobotBuffer[NextIdleIndex(match)];
+        _lastCycledIdleRobot = next;
+        _selection.SelectSingleRobot(next);
+        if (_mainCamera is RtsCameraController camera)
         {
             camera.CenterOn(next.GlobalPosition);
         }
@@ -54,18 +60,24 @@ public sealed partial class HumanPlayerInput
     /// </summary>
     private int NextIdleIndex(MatchController match)
     {
-        if (lastCycledIdleRobot == null || !GodotObject.IsInstanceValid(lastCycledIdleRobot))
+        if (_lastCycledIdleRobot == null || !GodotObject.IsInstanceValid(_lastCycledIdleRobot))
+        {
             return 0;
+        }
 
         IReadOnlyList<Robot> robots = match.GetRobots(LocalSide);
-        int lastPosition = IndexOf(robots, lastCycledIdleRobot);
+        int lastPosition = IndexOf(robots, _lastCycledIdleRobot);
         if (lastPosition < 0)
-            return 0;
-
-        for (int i = 0; i < idleRobotBuffer.Count; i++)
         {
-            if (IndexOf(robots, idleRobotBuffer[i]) > lastPosition)
+            return 0;
+        }
+
+        for (int i = 0; i < _idleRobotBuffer.Count; i++)
+        {
+            if (IndexOf(robots, _idleRobotBuffer[i]) > lastPosition)
+            {
                 return i;
+            }
         }
 
         return 0;
@@ -76,7 +88,9 @@ public sealed partial class HumanPlayerInput
         for (int i = 0; i < robots.Count; i++)
         {
             if (robots[i] == robot)
+            {
                 return i;
+            }
         }
 
         return -1;

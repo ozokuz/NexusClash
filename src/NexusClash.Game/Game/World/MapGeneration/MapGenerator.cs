@@ -26,7 +26,7 @@ public static class MapGenerator
     /// <see cref="HqPlacement"/>; Obstacles go after it so they can keep clear of the
     /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>.
     /// </summary>
-    private static readonly Stage[] stages =
+    private static readonly Stage[] _stages =
     {
         MapElevation.TryRaise,
         ReachableGround.TryTrim,
@@ -42,10 +42,14 @@ public static class MapGenerator
 
         string rulesProblem = rules.Problem();
         if (rulesProblem.Length > 0)
+        {
             return MapGenerationResult.Failure(rulesProblem, 0);
+        }
 
         if (!AreSettingsInRange(settings, rules, out string rangeFailure))
+        {
             return MapGenerationResult.Failure(rangeFailure, 0);
+        }
 
         string lastFailure = string.Empty;
         int budget = Math.Max(1, rules.RetryBudget);
@@ -54,7 +58,9 @@ public static class MapGenerator
             MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
             GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, out lastFailure);
             if (map != null)
+            {
                 return MapGenerationResult.Success(map, attempt + 1);
+            }
         }
 
         return MapGenerationResult.Failure($"No valid Map in {budget} tries. {lastFailure}", budget);
@@ -69,16 +75,20 @@ public static class MapGenerator
         out string failure)
     {
         MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random));
-        foreach (Stage stage in stages)
+        foreach (Stage stage in _stages)
         {
             if (!stage(draft, random, out failure))
+            {
                 return null;
+            }
         }
 
         FairnessReport fairness = MapFairness.Evaluate(draft);
         failure = fairness.Failure;
         if (!fairness.Passed)
+        {
             return null;
+        }
 
         return new GeneratedMap(
             settings,

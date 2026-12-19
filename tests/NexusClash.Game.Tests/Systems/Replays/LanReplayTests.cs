@@ -25,15 +25,15 @@ public sealed class LanReplayTests
     private const ushort Port = 18561;
     private const string GuestReplays = "user://test_replays_lan_guest/";
 
-    private static readonly MatchSettings hostVsGuest = MatchSettings.Default with
+    private static readonly MatchSettings _hostVsGuest = MatchSettings.Default with
     {
         Seats = MatchSeats.HostVsGuest,
         MapSeed = 4129,
     };
 
-    private LanSession? guest;
-    private Node3D? guestRoot;
-    private Node3D? sceneHost;
+    private LanSession? _guest;
+    private Node3D? _guestRoot;
+    private Node3D? _sceneHost;
 
     private static LanSession Host => LanSession.From(null)!;
 
@@ -42,41 +42,46 @@ public sealed class LanReplayTests
     {
         SceneRoutes.SetLoaderForTesting(_ => { });
         foreach (ReplayEntry entry in new ReplayLibrary(GuestReplays).List())
+        {
             ReplayLibrary.Delete(entry.Path);
+        }
     }
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(guest, guestRoot);
-        guest = null;
-        if (sceneHost != null && GodotObject.IsInstanceValid(sceneHost))
-            LanTestHelper.CleanupLanAndUi(sceneHost);
-        sceneHost = null;
+        LanTestHelper.FreeStandInSession(_guest, _guestRoot);
+        _guest = null;
+        if (_sceneHost != null && GodotObject.IsInstanceValid(_sceneHost))
+        {
+            LanTestHelper.CleanupLanAndUi(_sceneHost);
+        }
+
+        _sceneHost = null;
         Host.ShutdownSession(silent: true);
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
     }
 
-    private bool Pump(System.Func<bool> condition) => LanTestHelper.PumpUntil(condition, TimeoutMs, Host, guest!);
+    private bool Pump(System.Func<bool> condition) => LanTestHelper.PumpUntil(condition, TimeoutMs, Host, _guest!);
 
     [TestCase(Timeout = 120000)]
     public async Task AReplayRecordedInALanMatchPlaysOnTheGuestsMachine()
     {
-        Host.UpdateMatchSettings(hostVsGuest);
+        Host.UpdateMatchSettings(_hostVsGuest);
         AssertThat(Host.StartHost(Port)).IsTrue();
-        guest = LanTestHelper.CreateStandInSession(out guestRoot);
-        guest.ReceivedReplays = new ReplayLibrary(GuestReplays);
+        _guest = LanTestHelper.CreateStandInSession(out _guestRoot);
+        _guest.ReceivedReplays = new ReplayLibrary(GuestReplays);
         List<ReplayEntry> received = new();
-        guest.ReplayReceived += received.Add;
-        AssertThat(guest.StartGuest($"127.0.0.1:{Port}")).IsTrue();
-        AssertThat(Pump(() => guest.Phase == LanSessionPhase.InMatchSetup && guest.LocalGuestNumber > 0)).IsTrue();
-        AssertThat(LanTestHelper.TakeSeat(Host, guest, SideId.Orange)).IsTrue();
+        _guest.ReplayReceived += received.Add;
+        AssertThat(_guest.StartGuest($"127.0.0.1:{Port}")).IsTrue();
+        AssertThat(Pump(() => _guest.Phase == LanSessionPhase.InMatchSetup && _guest.LocalGuestNumber > 0)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(Host, _guest, SideId.Orange)).IsTrue();
 
         Host.BeginMatch();
-        AssertThat(Pump(() => guest.Phase == LanSessionPhase.LoadingArena)).IsTrue();
+        AssertThat(Pump(() => _guest.Phase == LanSessionPhase.LoadingArena)).IsTrue();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        sceneHost = created;
+        _sceneHost = created;
         MatchController match = nav.Arena!.MatchController;
         match.SimulationSpeed = 0f;
         AssertThat(nav.ReplayRecorder!.IsRecording).IsTrue();
@@ -84,8 +89,8 @@ public sealed class LanReplayTests
         // No tick counts while the Guest still loads, so the Replay starts where the match does.
         match.RunTicks(10);
         AssertThat(match.CurrentTick).IsEqual(0);
-        guest.NotifyLocalArenaLoaded();
-        AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && guest.Phase == LanSessionPhase.Playing)).IsTrue();
+        _guest.NotifyLocalArenaLoaded();
+        AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && _guest.Phase == LanSessionPhase.Playing)).IsTrue();
 
         // The Host orders a Worker, then the Guest orders one over LAN.
         match.RunTicks(20);
@@ -97,14 +102,14 @@ public sealed class LanReplayTests
         using (LanPacketWriter writer = new(32))
         {
             LanMessages.WriteMoveOrder(writer, [orangeWorker.NetId], before + new Vector3(-3f, 0f, 4f));
-            guest.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
+            _guest.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
         }
         AssertThat(Pump(() => orangeWorker.Mover!.HasActivePath)).IsTrue();
         match.RunTicks(120);
         AssertThat(orangeWorker.GlobalPosition.DistanceTo(before)).IsGreater(0.5f);
 
         // The Guest surrenders: the match ends, and its Replay reaches the Guest.
-        guest.SendMessageToHost(LanMessages.CmdSurrender, null);
+        _guest.SendMessageToHost(LanMessages.CmdSurrender, null);
         AssertThat(Pump(() => match.HasMatchEnded && received.Count == 1)).IsTrue();
         ReplayEntry hostCopy = nav.ReplayRecorder.Saved!;
         AssertThat(received[0].Header.Winner).IsEqual(SideId.Cyan);
@@ -116,10 +121,10 @@ public sealed class LanReplayTests
         ReplayLibrary.Delete(hostCopy.Path);
 
         // The match and the LAN session are over; the Guest plays the Replay it saved.
-        LanTestHelper.CleanupLanAndUi(sceneHost);
-        sceneHost = null;
-        LanTestHelper.FreeStandInSession(guest, guestRoot);
-        guest = null;
+        LanTestHelper.CleanupLanAndUi(_sceneHost);
+        _sceneHost = null;
+        LanTestHelper.FreeStandInSession(_guest, _guestRoot);
+        _guest = null;
         Replay replay = ReplayLibrary.Load(received[0].Path);
         AssertThat(replay.Orders.Count).IsEqual(3);
         AssertThat(replay.Orders[1].Order.Side).IsEqual(SideId.Orange);

@@ -333,7 +333,7 @@ public sealed class FogOfWarTests
             // Shader uniforms match Unity's exact alphas and fog color.
             AssertThat((float)fog.FogMaterial.GetShaderParameter("unexplored_alpha")).IsEqualApprox(0.98f, 0.001f);
             AssertThat((float)fog.FogMaterial.GetShaderParameter("explored_alpha")).IsEqualApprox(0.56f, 0.001f);
-            Color matColor = (Color)fog.FogMaterial.GetShaderParameter("fog_color");
+            var matColor = (Color)fog.FogMaterial.GetShaderParameter("fog_color");
             AssertThat(matColor.R).IsEqualApprox(0.04f, 0.001f);
             AssertThat(matColor.G).IsEqualApprox(0.06f, 0.001f);
             AssertThat(matColor.B).IsEqualApprox(0.09f, 0.001f);
@@ -372,7 +372,7 @@ public sealed class FogOfWarTests
 
     private static Deposit CreateTestDeposit(Node parent, Vector3 pos, RawResourceType type)
     {
-        Deposit dep = Deposit.Instantiate(type);
+        var dep = Deposit.Instantiate(type);
         dep.Name = $"TestDeposit_{type}";
         dep.Position = pos;
         parent.AddChild(dep);
@@ -384,16 +384,24 @@ public sealed class FogOfWarTests
         foreach (Node child in root.GetChildren())
         {
             if (child.Name == "SelectionRing" || child.Name == "SelectionOutline")
+            {
                 continue;
+            }
 
             if (child is Node3D n3d && !n3d.Visible)
+            {
                 continue;
+            }
 
             if (child is VisualInstance3D visual && visual.Visible)
+            {
                 return true;
+            }
 
             if (AnyVisualVisible(child))
+            {
                 return true;
+            }
         }
 
         return false;

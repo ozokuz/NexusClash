@@ -10,19 +10,19 @@ namespace NexusClash.Ui.Hud.FactoryPanel;
 /// </summary>
 public sealed partial class FactoryQueueSlot : Node
 {
-    [Export] private int slotIndex;
-    [Export] private UiButton button = null!;
-    [Export] private TextureRect icon = null!;
-    [Export] private Label moreText = null!;
-    [Export] private Control removeOverlay = null!;
+    [Export] private int _slotIndex;
+    [Export] private UiButton _button = null!;
+    [Export] private TextureRect _icon = null!;
+    [Export] private Label _moreText = null!;
+    [Export] private Control _removeOverlay = null!;
 
     /// <summary>Emitted when the player clicks the slot, carrying its index for scene connections.</summary>
     [Signal]
     public delegate void ClickedEventHandler(int index);
 
-    public UiButton Button => button;
-    public TextureRect Icon => icon;
-    public Label MoreText => moreText;
+    public UiButton Button => _button;
+    public TextureRect Icon => _icon;
+    public Label MoreText => _moreText;
     public UiHoverReveal Reveal { get; private set; } = null!;
     public bool IsFull { get; private set; }
     public int MoreCount { get; private set; }
@@ -30,11 +30,11 @@ public sealed partial class FactoryQueueSlot : Node
 
     public override void _Ready()
     {
-        Reveal = new UiHoverReveal(button, removeOverlay) { Enabled = false };
+        Reveal = new UiHoverReveal(_button, _removeOverlay) { Enabled = false };
     }
 
     /// <summary>Connected to the slot button's pressed signal in queue_slot.tscn.</summary>
-    public void OnPressed() => EmitSignal(SignalName.Clicked, slotIndex);
+    public void OnPressed() => EmitSignal(SignalName.Clicked, _slotIndex);
 
     /// <summary>Shows a waiting Robot of <paramref name="type"/>, "+<paramref name="moreCount"/>" or nothing.</summary>
     public void Show(bool full, int moreCount, RobotType type)

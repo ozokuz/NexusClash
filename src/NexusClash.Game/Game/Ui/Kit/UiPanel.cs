@@ -10,60 +10,60 @@ namespace NexusClash.Ui.Kit;
 /// </summary>
 public sealed partial class UiPanel : PanelContainer
 {
-    [Export] private Control content = null!;
-    [Export] private MarginContainer? contentMargin;
-    [Export] private Control? topStrip;
-    [Export] private float fixedWidth;
-    [Export] private float maxWidth;
-    [Export] private float minWidth;
-    [Export] private float minHeight;
+    [Export] private Control _content = null!;
+    [Export] private MarginContainer? _contentMargin;
+    [Export] private Control? _topStrip;
+    [Export] private float _fixedWidth;
+    [Export] private float _maxWidth;
+    [Export] private float _minWidth;
+    [Export] private float _minHeight;
 
-    private readonly Dictionary<Label, TextServer.AutowrapMode> originalWrapModes = new();
+    private readonly Dictionary<Label, TextServer.AutowrapMode> _originalWrapModes = new();
 
     public StyleBoxFlat? Style => GetThemeStylebox("panel") as StyleBoxFlat;
-    public Control Content => content;
-    public Control? TopStrip => topStrip;
-    public MarginContainer? Margin => contentMargin;
+    public Control Content => _content;
+    public Control? TopStrip => _topStrip;
+    public MarginContainer? Margin => _contentMargin;
     public Color BackgroundColor => Style != null ? Style.BgColor : Colors.Transparent;
     public Color BorderColor => Style != null ? Style.BorderColor : Colors.Transparent;
     public bool HasShadow => Style != null && Style.ShadowSize > 0;
     public int CornerRadius => Style != null ? Style.CornerRadiusTopLeft : 0;
-    public float MaxWidth => maxWidth;
+    public float MaxWidth => _maxWidth;
 
     /// <summary>Sets the content-sizing limits (see <see cref="UiPanelOptions"/>).</summary>
     public void ConfigureSizing(float width, float maxW, float minW, float minH)
     {
-        fixedWidth = width;
-        maxWidth = maxW;
-        minWidth = minW;
-        minHeight = minH;
+        _fixedWidth = width;
+        _maxWidth = maxW;
+        _minWidth = minW;
+        _minHeight = minH;
     }
 
     internal void SetTopStrip(Control strip, float height)
     {
-        topStrip = strip;
-        if (contentMargin != null)
+        _topStrip = strip;
+        if (_contentMargin != null)
         {
-            int top = contentMargin.GetThemeConstant("margin_top");
-            contentMargin.AddThemeConstantOverride("margin_top", top + Mathf.RoundToInt(height));
+            int top = _contentMargin.GetThemeConstant("margin_top");
+            _contentMargin.AddThemeConstantOverride("margin_top", top + Mathf.RoundToInt(height));
         }
     }
 
     /// <summary>Recalculates size to fit content, enforcing MaxWidth / FixedWidth / MinWidth.</summary>
     public void RefitToContent()
     {
-        if (fixedWidth > 0f)
+        if (_fixedWidth > 0f)
         {
-            CustomMinimumSize = new Vector2(fixedWidth, minHeight);
+            CustomMinimumSize = new Vector2(_fixedWidth, _minHeight);
             Vector2 minSz = GetCombinedMinimumSize();
-            Size = new Vector2(fixedWidth, Mathf.Max(minHeight, minSz.Y));
+            Size = new Vector2(_fixedWidth, Mathf.Max(_minHeight, minSz.Y));
             return;
         }
 
-        if (maxWidth > 0f)
+        if (_maxWidth > 0f)
         {
             List<Label> wrappableLabels = new();
-            CollectWrappableLabels(content, wrappableLabels);
+            CollectWrappableLabels(_content, wrappableLabels);
 
             // Measure natural unwrapped size by disabling wrapping on all wrappable labels.
             // In Godot, wrapping Labels report 0 minimum width (and huge height before layout),
@@ -77,14 +77,14 @@ public sealed partial class UiPanel : PanelContainer
 
             CustomMinimumSize = Vector2.Zero;
             Vector2 natural = MeasurePanelNaturalSize();
-            float targetW = Mathf.Clamp(Mathf.Ceil(natural.X), minWidth, maxWidth);
+            float targetW = Mathf.Clamp(Mathf.Ceil(natural.X), _minWidth, _maxWidth);
 
             // Compute horizontal padding so we can calculate exact synchronous wrapped heights.
             float padH = 0f;
-            if (contentMargin != null)
+            if (_contentMargin != null)
             {
-                padH += contentMargin.GetThemeConstant("margin_left")
-                    + contentMargin.GetThemeConstant("margin_right");
+                padH += _contentMargin.GetThemeConstant("margin_left")
+                    + _contentMargin.GetThemeConstant("margin_right");
             }
             StyleBox panelStyle = GetThemeStylebox("panel");
             if (panelStyle != null)
@@ -110,7 +110,7 @@ public sealed partial class UiPanel : PanelContainer
                 }
 
                 // Needs wrapping: calculate exact wrapped height at availW synchronously.
-                lbl.AutowrapMode = originalWrapModes[lbl];
+                lbl.AutowrapMode = _originalWrapModes[lbl];
                 Vector2 wrappedTextSize = MeasureLabelSize(lbl, availW);
                 float textH = Mathf.Max(unwrappedSize.Y, Mathf.Ceil(wrappedTextSize.Y));
 
@@ -119,7 +119,7 @@ public sealed partial class UiPanel : PanelContainer
                 lbl.Size = new Vector2(availW, textH);
             }
 
-            float targetH = Mathf.Max(minHeight, Mathf.Ceil(natural.Y + extraWrapH));
+            float targetH = Mathf.Max(_minHeight, Mathf.Ceil(natural.Y + extraWrapH));
             Vector2 targetSize = new(targetW, targetH);
             CustomMinimumSize = targetSize;
             Size = targetSize;
@@ -131,7 +131,7 @@ public sealed partial class UiPanel : PanelContainer
         else
         {
             Vector2 minSz = GetCombinedMinimumSize();
-            Size = new Vector2(Mathf.Max(minWidth, minSz.X), Mathf.Max(minHeight, minSz.Y));
+            Size = new Vector2(Mathf.Max(_minWidth, minSz.X), Mathf.Max(_minHeight, minSz.Y));
         }
     }
 
@@ -142,16 +142,18 @@ public sealed partial class UiPanel : PanelContainer
         {
             Node child = node.GetChild(i);
             if (child is Control ctrl && !ctrl.Visible)
+            {
                 continue;
+            }
 
             if (child is Label lbl)
             {
-                if (!originalWrapModes.TryGetValue(lbl, out TextServer.AutowrapMode orig))
+                if (!_originalWrapModes.TryGetValue(lbl, out TextServer.AutowrapMode orig))
                 {
                     if (lbl.AutowrapMode != TextServer.AutowrapMode.Off)
                     {
                         orig = lbl.AutowrapMode;
-                        originalWrapModes[lbl] = orig;
+                        _originalWrapModes[lbl] = orig;
                         results.Add(lbl);
                     }
                 }
@@ -195,9 +197,11 @@ public sealed partial class UiPanel : PanelContainer
     {
         StyleBox panelStyle = GetThemeStylebox("panel");
         Vector2 styleMin = panelStyle != null ? panelStyle.GetMinimumSize() : Vector2.Zero;
-        Control root = (Control?)contentMargin ?? content;
+        Control root = (Control?)_contentMargin ?? _content;
         if (root == null)
+        {
             return styleMin;
+        }
 
         return MeasureControlNaturalSize(root) + styleMin;
     }
@@ -205,7 +209,9 @@ public sealed partial class UiPanel : PanelContainer
     private static Vector2 MeasureControlNaturalSize(Control ctrl)
     {
         if (ctrl == null || !ctrl.Visible)
+        {
             return Vector2.Zero;
+        }
 
         if (ctrl is Label lbl)
         {
@@ -254,7 +260,9 @@ public sealed partial class UiPanel : PanelContainer
                 }
             }
             if (vis > 1)
+            {
                 totalH += (vis - 1) * sep;
+            }
 
             return new Vector2(
                 Mathf.Max(maxW, vbox.CustomMinimumSize.X),
@@ -279,7 +287,9 @@ public sealed partial class UiPanel : PanelContainer
                 }
             }
             if (vis > 1)
+            {
                 totalW += (vis - 1) * sep;
+            }
 
             return new Vector2(
                 Mathf.Max(totalW, hbox.CustomMinimumSize.X),
@@ -294,10 +304,14 @@ public sealed partial class UiPanel : PanelContainer
         Font font = lbl.GetThemeFont("font");
         int fontSize = lbl.GetThemeFontSize("font_size");
         if (font == null || fontSize <= 0)
+        {
             return lbl.GetCombinedMinimumSize();
+        }
 
         if (string.IsNullOrEmpty(lbl.Text))
+        {
             return new Vector2(0f, Mathf.Ceil(font.GetHeight(fontSize)));
+        }
 
         if (maxLineWidth <= 0f && !lbl.Text.Contains('\n'))
         {

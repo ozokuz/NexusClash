@@ -12,11 +12,11 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public sealed partial class MapSeedField : HBoxContainer
 {
-    [Export] private LineEdit seedEdit = null!;
-    [Export] private UiButton rerollButton = null!;
-    [Export] private UiButton copyButton = null!;
+    [Export] private LineEdit _seedEdit = null!;
+    [Export] private UiButton _rerollButton = null!;
+    [Export] private UiButton _copyButton = null!;
 
-    private readonly RowHighlight highlight = new();
+    private readonly RowHighlight _highlight = new();
 
     /// <summary>Raised when the player types in the field.</summary>
     public event Action? Edited;
@@ -24,28 +24,31 @@ public sealed partial class MapSeedField : HBoxContainer
     /// <summary>Raised when the player asks for a new random seed.</summary>
     public event Action? RerollRequested;
 
-    public LineEdit SeedEdit => seedEdit;
-    public UiButton RerollButton => rerollButton;
-    public UiButton CopyButton => copyButton;
+    public LineEdit SeedEdit => _seedEdit;
+    public UiButton RerollButton => _rerollButton;
+    public UiButton CopyButton => _copyButton;
     public bool IsReadOnly { get; private set; }
-    public bool IsHighlighted => highlight.IsActive;
+    public bool IsHighlighted => _highlight.IsActive;
     public string LastCopiedSeed { get; private set; } = string.Empty;
 
-    public override void _Process(double delta) => highlight.Process(this, delta);
+    public override void _Process(double delta) => _highlight.Process(this, delta);
 
     /// <summary>Shows <paramref name="seed"/> without raising <see cref="Edited"/>.</summary>
     public void Display(int seed)
     {
         string text = Format(seed);
-        if (seedEdit.Text != text)
-            seedEdit.Text = text;
-        copyButton.Text = "Copy";
+        if (_seedEdit.Text != text)
+        {
+            _seedEdit.Text = text;
+        }
+
+        _copyButton.Text = "Copy";
     }
 
     /// <summary>Reads the typed seed; false with a reason when the text is not a whole number.</summary>
     public bool TryGetSeed(out int seed, out string reason)
     {
-        if (int.TryParse(seedEdit.Text.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out seed))
+        if (int.TryParse(_seedEdit.Text.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out seed))
         {
             reason = string.Empty;
             return true;
@@ -59,43 +62,49 @@ public sealed partial class MapSeedField : HBoxContainer
     public void SetReadOnly(bool readOnly)
     {
         IsReadOnly = readOnly;
-        seedEdit.Editable = !readOnly;
-        rerollButton.Visible = !readOnly;
+        _seedEdit.Editable = !readOnly;
+        _rerollButton.Visible = !readOnly;
     }
 
     /// <summary>Briefly tints the field to draw attention to a change made elsewhere.</summary>
-    public void Highlight() => highlight.Start(this);
+    public void Highlight() => _highlight.Start(this);
 
     /// <summary>Ends any running <see cref="Highlight"/> at once.</summary>
-    public void ClearHighlight() => highlight.Clear(this);
+    public void ClearHighlight() => _highlight.Clear(this);
 
     public static string Format(int seed) => seed.ToString(CultureInfo.InvariantCulture);
 
     private void OnSeedTextChanged(string text)
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
-        copyButton.Text = "Copy";
+        _copyButton.Text = "Copy";
         Edited?.Invoke();
     }
 
     private void OnRerollPressed()
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         RerollRequested?.Invoke();
     }
 
     private void OnCopyPressed()
     {
-        string text = seedEdit.Text.Trim();
+        string text = _seedEdit.Text.Trim();
         if (text.Length == 0)
+        {
             return;
+        }
 
         LastCopiedSeed = text;
         DisplayServer.ClipboardSet(text);
-        copyButton.Text = "Copied!";
+        _copyButton.Text = "Copied!";
     }
 }

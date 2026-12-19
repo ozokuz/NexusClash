@@ -10,9 +10,9 @@ public sealed partial class MatchController
     /// The Side whose defeat ended the match (the one that surrendered, when the match ended by
     /// Surrender), or null before the end. A LAN Guest, which only hears the winner, names its enemy.
     /// </summary>
-    public SideId? LosingSide => defeatGroups.Count > 0 && HasMatchEnded
-        ? defeatGroups[^1][0]
-        : winningSide is SideId winner ? EnemiesOf(winner)[0] : null;
+    public SideId? LosingSide => _defeatGroups.Count > 0 && HasMatchEnded
+        ? _defeatGroups[^1][0]
+        : _winningSide is SideId winner ? EnemiesOf(winner)[0] : null;
 
     /// <summary>
     /// Surrenders for <paramref name="side"/>: it is Defeated at once, and its Team loses if no ally
@@ -22,12 +22,14 @@ public sealed partial class MatchController
     public void Surrender(SideId side)
     {
         if (HasMatchEnded || IsDefeated(side))
+        {
             return;
+        }
 
         LanSession? lan = ActiveLanSession;
         if (lan != null && lan.IsLanGuest)
         {
-            lanSync?.SendSurrenderToHost();
+            _lanSync?.SendSurrenderToHost();
             return;
         }
 
@@ -43,13 +45,15 @@ public sealed partial class MatchController
     private void RecordAuthoritativeOutcome(SideId? winner, MatchEndReason reason)
     {
         if (HasMatchEnded)
+        {
             return;
+        }
 
         LanSession? lan = ActiveLanSession;
         lan?.NotifyMatchEnded();
-        if (lan != null && lan.IsLanHost && lanSync != null)
+        if (lan != null && lan.IsLanHost && _lanSync != null)
         {
-            lanSync.SendMatchResultToGuest(winner, reason);
+            _lanSync.SendMatchResultToGuest(winner, reason);
         }
 
         RecordWinner(winner, reason);
@@ -59,7 +63,9 @@ public sealed partial class MatchController
     public void ApplyReplicatedMatchWinner(SideId? winner, MatchEndReason reason)
     {
         if (HasMatchEnded)
+        {
             return;
+        }
 
         ActiveLanSession?.NotifyMatchEnded();
         RecordWinner(winner, reason);
@@ -68,32 +74,36 @@ public sealed partial class MatchController
     public void RecordMatchResult(MatchResult outcome)
     {
         if (outcome == MatchResult.None || HasMatchEnded)
+        {
             return;
+        }
 
-        result = outcome;
+        _result = outcome;
         StopAllRobotsOnMatchEnd();
-        if (result == MatchResult.Victory || result == MatchResult.Spectated)
+        if (_result == MatchResult.Victory || _result == MatchResult.Spectated)
         {
             NexusClashAudio.PlayCue(this, AudioCue.Victory);
         }
-        else if (result == MatchResult.Defeat || result == MatchResult.Draw)
+        else if (_result == MatchResult.Defeat || _result == MatchResult.Draw)
         {
             NexusClashAudio.PlayCue(this, AudioCue.Defeat);
         }
-        else if (result == MatchResult.Interrupted)
+        else if (_result == MatchResult.Interrupted)
         {
             NexusClashAudio.PlayCue(this, AudioCue.Error);
         }
 
-        MatchEnded?.Invoke(result);
+        MatchEnded?.Invoke(_result);
     }
 
     public void RecordMatchInterrupted(string reason)
     {
         if (HasMatchEnded)
+        {
             return;
+        }
 
-        interruptedReason = string.IsNullOrEmpty(reason)
+        _interruptedReason = string.IsNullOrEmpty(reason)
             ? "Connection to the other player was lost."
             : reason;
         RecordMatchResult(MatchResult.Interrupted);
@@ -101,8 +111,8 @@ public sealed partial class MatchController
 
     private void RecordWinner(SideId? winner, MatchEndReason reason)
     {
-        winningSide = winner;
-        endReason = reason;
+        _winningSide = winner;
+        _endReason = reason;
         RecordMatchResult(!HoldsSeat ? (winner == null ? MatchResult.Draw : MatchResult.Spectated)
             : winner is not SideId won ? MatchResult.Draw
             : AreAllies(won, LocalSide) ? MatchResult.Victory : MatchResult.Defeat);

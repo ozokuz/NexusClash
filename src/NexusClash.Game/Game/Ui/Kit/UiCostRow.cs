@@ -15,24 +15,24 @@ public sealed partial class UiCostRow : HBoxContainer
     public const int DefaultFontSize = 12;
     public const float DefaultIconSize = 13f;
 
-    [Export] private TextureRect arrow = null!;
-    [Export] private UiCostEntry output = null!;
-    [Export] private float iconSize = DefaultIconSize;
-    [Export] private int fontSize = DefaultFontSize;
+    [Export] private TextureRect _arrow = null!;
+    [Export] private UiCostEntry _output = null!;
+    [Export] private float _iconSize = DefaultIconSize;
+    [Export] private int _fontSize = DefaultFontSize;
 
-    private readonly Dictionary<GoodType, UiCostEntry> entries = new();
-    private readonly HashSet<GoodType> shortGoods = new();
-    private UiCostAmountState textState = UiCostAmountState.Normal;
-    private GoodType outputGood;
+    private readonly Dictionary<GoodType, UiCostEntry> _entries = new();
+    private readonly HashSet<GoodType> _shortGoods = new();
+    private UiCostAmountState _textState = UiCostAmountState.Normal;
+    private GoodType _outputGood;
 
     public bool ShowZeros { get; set; }
 
-    public bool HasOutput => output.Visible;
-    public GoodType OutputGood => outputGood;
-    public string OutputAmountText => output.Amount.Text;
+    public bool HasOutput => _output.Visible;
+    public GoodType OutputGood => _outputGood;
+    public string OutputAmountText => _output.Amount.Text;
 
     public bool IsShown(GoodType good) => Entries.TryGetValue(good, out UiCostEntry? entry) && entry.Visible;
-    public bool IsShort(GoodType good) => IsShown(good) && shortGoods.Contains(good);
+    public bool IsShort(GoodType good) => IsShown(good) && _shortGoods.Contains(good);
     public string AmountText(GoodType good) => Entries.TryGetValue(good, out UiCostEntry? entry) ? entry.Amount.Text : string.Empty;
     public Color AmountColor(GoodType good) => Entries.TryGetValue(good, out UiCostEntry? entry) ? entry.AmountColor : Colors.Transparent;
     public TextureRect? IconOf(GoodType good) => Entries.TryGetValue(good, out UiCostEntry? entry) ? entry.Icon : null;
@@ -41,53 +41,53 @@ public sealed partial class UiCostRow : HBoxContainer
     {
         get
         {
-            if (entries.Count == 0)
+            if (_entries.Count == 0)
             {
                 foreach (Node child in GetChildren())
                 {
-                    if (child is UiCostEntry entry && entry != output)
+                    if (child is UiCostEntry entry && entry != _output)
                     {
-                        entries[entry.Good] = entry;
+                        _entries[entry.Good] = entry;
                     }
                 }
             }
 
-            return entries;
+            return _entries;
         }
     }
 
     /// <summary>Applies the authored icon and font sizes.</summary>
     public override void _Ready()
     {
-        Configure(iconSize, fontSize);
+        Configure(_iconSize, _fontSize);
     }
 
     /// <summary>Sizes the icons and picks the amount font size (12, 13 or 14).</summary>
     public void Configure(float amountIconSize, int amountFontSize)
     {
-        iconSize = amountIconSize;
-        fontSize = amountFontSize;
-        AddThemeConstantOverride("separation", Mathf.RoundToInt(iconSize * 0.55f));
+        _iconSize = amountIconSize;
+        _fontSize = amountFontSize;
+        AddThemeConstantOverride("separation", Mathf.RoundToInt(_iconSize * 0.55f));
         foreach (UiCostEntry entry in Entries.Values)
         {
-            entry.SetIconSize(iconSize);
+            entry.SetIconSize(_iconSize);
         }
 
-        arrow.CustomMinimumSize = new Vector2(iconSize, iconSize);
-        output.SetIconSize(iconSize);
+        _arrow.CustomMinimumSize = new Vector2(_iconSize, _iconSize);
+        _output.SetIconSize(_iconSize);
         ApplyStates();
     }
 
     /// <summary>Normal or muted amounts (an unaffordable build card reads muted); short amounts stay red.</summary>
     public void SetTextState(UiCostAmountState state)
     {
-        textState = state;
+        _textState = state;
         ApplyStates();
     }
 
     public void SetCost(GoodAmounts cost, GoodAmounts? available = null)
     {
-        shortGoods.Clear();
+        _shortGoods.Clear();
         for (int i = 0; i < GoodCatalog.All.Length; i++)
         {
             GoodType good = GoodCatalog.All[i];
@@ -98,33 +98,33 @@ public sealed partial class UiCostRow : HBoxContainer
             UiKit.SetText(entry.Amount, amount.ToString());
             if (shown && available.HasValue && available.Value.Get(good) < amount)
             {
-                shortGoods.Add(good);
+                _shortGoods.Add(good);
             }
         }
 
         ApplyStates();
-        UiKit.SetActive(arrow, false);
-        UiKit.SetActive(output, false);
+        UiKit.SetActive(_arrow, false);
+        UiKit.SetActive(_output, false);
     }
 
     public void SetRecipe(GoodAmounts input, GoodType outGood, int outputAmount, GoodAmounts? available = null)
     {
         SetCost(input, available);
-        outputGood = outGood;
-        output.Icon.Texture = UiIcons.Good(outGood);
-        UiKit.SetText(output.Amount, outputAmount.ToString());
-        UiKit.SetActive(arrow, true);
-        UiKit.SetActive(output, true);
+        _outputGood = outGood;
+        _output.Icon.Texture = UiIcons.Good(outGood);
+        UiKit.SetText(_output.Amount, outputAmount.ToString());
+        UiKit.SetActive(_arrow, true);
+        UiKit.SetActive(_output, true);
     }
 
     private void ApplyStates()
     {
         foreach (KeyValuePair<GoodType, UiCostEntry> pair in Entries)
         {
-            UiCostAmountState state = shortGoods.Contains(pair.Key) ? UiCostAmountState.Short : textState;
-            pair.Value.SetAmountVariation(UiStyles.CostAmount(fontSize, state));
+            UiCostAmountState state = _shortGoods.Contains(pair.Key) ? UiCostAmountState.Short : _textState;
+            pair.Value.SetAmountVariation(UiStyles.CostAmount(_fontSize, state));
         }
 
-        output.SetAmountVariation(UiStyles.CostAmount(fontSize, textState));
+        _output.SetAmountVariation(UiStyles.CostAmount(_fontSize, _textState));
     }
 }

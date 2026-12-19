@@ -9,11 +9,11 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/forge_glow.tres" id="7"]
 [ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="8"]
 
-[node name="MetalFactory" node_paths=PackedStringArray("sideMaterialSlots", "automaticFactory") instance=ExtResource("1")]
-buildingType = 4
-footprintSize = Vector2(4, 4)
-sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
-automaticFactory = NodePath("AutomaticFactory")
+[node name="MetalFactory" node_paths=PackedStringArray("_sideMaterialSlots", "_automaticFactory") instance=ExtResource("1")]
+_buildingType = 4
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
+_automaticFactory = NodePath("AutomaticFactory")
 
 [node name="Pad" type="MeshInstance3D" parent="OperationalVisuals" index="0"]
 transform = Transform3D(3.8, 0, 0, 0, 0.3, 0, 0, 0, 3.8, 0, 0.15, 0)
@@ -40,6 +40,6 @@ transform = Transform3D(1.2, 0, 0, 0, 0.45, 0, 0, 0, 0.2, -0.15, 1.15, 1.28)
 material_override = ExtResource("7")
 mesh = ExtResource("2")
 
-[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("building")]
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
 script = ExtResource("8")
-building = NodePath("..")
+_building = NodePath("..")

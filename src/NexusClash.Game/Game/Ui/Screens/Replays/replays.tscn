@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Replays/replay_row.tscn" id="5"]
 
-[node name="ReplaysOverlay" type="Panel" node_paths=PackedStringArray("card", "list", "emptyText", "statusText", "closeButton")]
+[node name="ReplaysOverlay" type="Panel" node_paths=PackedStringArray("_card", "_list", "_emptyText", "_statusText", "_closeButton")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -16,12 +16,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Backdrop"
 script = ExtResource("1")
-card = NodePath("Center/ReplaysCard")
-list = NodePath("Center/ReplaysCard/Margin/Content/Scroll/List")
-rowScene = ExtResource("5")
-emptyText = NodePath("Center/ReplaysCard/Margin/Content/Scroll/List/Empty")
-statusText = NodePath("Center/ReplaysCard/Margin/Content/Status")
-closeButton = NodePath("Center/ReplaysCard/Margin/Content/CloseButton")
+_card = NodePath("Center/ReplaysCard")
+_list = NodePath("Center/ReplaysCard/Margin/Content/Scroll/List")
+_rowScene = ExtResource("5")
+_emptyText = NodePath("Center/ReplaysCard/Margin/Content/Scroll/List/Empty")
+_statusText = NodePath("Center/ReplaysCard/Margin/Content/Status")
+_closeButton = NodePath("Center/ReplaysCard/Margin/Content/CloseButton")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -32,12 +32,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ReplaysCard" parent="Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+[node name="ReplaysCard" parent="Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
 custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
-fixedWidth = 760.0
-topStrip = NodePath("TopStrip")
+_fixedWidth = 760.0
+_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Center/ReplaysCard"]
 theme_override_constants/margin_left = 30

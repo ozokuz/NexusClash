@@ -55,7 +55,9 @@ internal static class NavTestHelper
     public static void DisposeArenaRoot(Node3D root)
     {
         if (root == null || !GodotObject.IsInstanceValid(root))
+        {
             return;
+        }
 
         root.GetParent()?.RemoveChild(root);
         root.Free();

@@ -41,7 +41,9 @@ public sealed class WorkerConstructionTests
         {
             Deposit d = deposits[i];
             if (d == null || d.IsDepleted || !d.Visible || d.ResourceType != type)
+            {
                 continue;
+            }
 
             Vector3 delta = d.GlobalPosition - origin;
             delta.Y = 0f;

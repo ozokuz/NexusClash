@@ -60,7 +60,7 @@ internal static class MapRequestFactory
 {
     public static MapGenerationRules FromDefaultRules()
     {
-        MatchConfig config = MatchConfig.FromRules(MatchConfig.LoadDefaultRules());
+        var config = MatchConfig.FromRules(MatchConfig.LoadDefaultRules());
         return MapGenerationRules.FromConfig(config);
     }
 }

@@ -36,58 +36,58 @@ public sealed partial class ArenaHudController : CanvasLayer
     public const float HqAlertTop = 64f;
     public const float DefaultHqAlertDuration = 3.2f;
 
-    [Export] private float hqAlertDurationSeconds = DefaultHqAlertDuration;
-    [Export] private Control hudRoot = null!;
-    [Export] private StockpileBarView stockpileBar = null!;
-    [Export] private HBoxContainer topLeftButtons = null!;
-    [Export] private Label matchTimerText = null!;
-    [Export] private BuildBarView buildBar = null!;
-    [Export] private PlacementHintChip placementHint = null!;
-    [Export] private SelectionPanelView selectionView = null!;
-    [Export] private MinimapView minimapView = null!;
-    [Export] private CursorMessageBox cursorMessage = null!;
-    [Export] private NoticeLine notice = null!;
-    [Export] private UiPanel hqAlertPanel = null!;
-    [Export] private Label hqAlertText = null!;
-    [Export] private UiButton hudPauseButton = null!;
-    [Export] private UiButton hudControlsButton = null!;
-    [Export] private UiPanel matchResultPanel = null!;
-    [Export] private Label matchResultText = null!;
-    [Export] private Panel selectionBox = null!;
-    [Export] private SpectatorPanelView spectatorPanel = null!;
-    [Export] private PlaybackBarView playbackBar = null!;
-    [Export] private IdleFinderView idleFinder = null!;
+    [Export] private float _hqAlertDurationSeconds = DefaultHqAlertDuration;
+    [Export] private Control _hudRoot = null!;
+    [Export] private StockpileBarView _stockpileBar = null!;
+    [Export] private HBoxContainer _topLeftButtons = null!;
+    [Export] private Label _matchTimerText = null!;
+    [Export] private BuildBarView _buildBar = null!;
+    [Export] private PlacementHintChip _placementHint = null!;
+    [Export] private SelectionPanelView _selectionView = null!;
+    [Export] private MinimapView _minimapView = null!;
+    [Export] private CursorMessageBox _cursorMessage = null!;
+    [Export] private NoticeLine _notice = null!;
+    [Export] private UiPanel _hqAlertPanel = null!;
+    [Export] private Label _hqAlertText = null!;
+    [Export] private UiButton _hudPauseButton = null!;
+    [Export] private UiButton _hudControlsButton = null!;
+    [Export] private UiPanel _matchResultPanel = null!;
+    [Export] private Label _matchResultText = null!;
+    [Export] private Panel _selectionBox = null!;
+    [Export] private SpectatorPanelView _spectatorPanel = null!;
+    [Export] private PlaybackBarView _playbackBar = null!;
+    [Export] private IdleFinderView _idleFinder = null!;
 
-    private MatchController? boundMatch;
-    private MatchFlowController? matchFlow;
-    private int displayedMatchSeconds;
-    private SideState? playerSide;
-    private Stockpile? playerStockpile;
-    private SelectionManager? selectionManager;
-    private BuildingPlacementController? placementController;
-    private HumanPlayerInput? boundInput;
-    private float hqAlertTimer;
-    private ulong lastTicksUsec;
+    private MatchController? _boundMatch;
+    private MatchFlowController? _matchFlow;
+    private int _displayedMatchSeconds;
+    private SideState? _playerSide;
+    private Stockpile? _playerStockpile;
+    private SelectionManager? _selectionManager;
+    private BuildingPlacementController? _placementController;
+    private HumanPlayerInput? _boundInput;
+    private float _hqAlertTimer;
+    private ulong _lastTicksUsec;
 
-    public Control HudRoot => hudRoot;
-    public StockpileBarView StockpileBar => stockpileBar;
-    public BuildBarView BuildBar => buildBar;
-    public PlacementHintChip PlacementHint => placementHint;
-    public HBoxContainer TopLeftButtons => topLeftButtons;
-    public UiButton PauseButton => hudPauseButton;
-    public UiButton ControlsButton => hudControlsButton;
-    public SelectionPanelView SelectionView => selectionView;
-    public SpectatorPanelView SpectatorPanel => spectatorPanel;
-    public PlaybackBarView PlaybackBar => playbackBar;
-    public IdleFinderView IdleFinder => idleFinder;
-    public MinimapView Minimap => minimapView;
-    public UiCostRow? SelectionRecipeRow => selectionView?.RecipeRow;
-    public UiPanel? SelectionPanel => selectionView?.Panel;
-    public Label? SelectionTitleLabel => selectionView?.TitleLabel;
-    public Label? SelectionDetailsLabel => selectionView?.DetailsLabel;
-    public CursorMessageBox CursorMessage => cursorMessage;
-    public NoticeLine Notice => notice;
-    public UiPanel HqAlertPanel => hqAlertPanel;
+    public Control HudRoot => _hudRoot;
+    public StockpileBarView StockpileBar => _stockpileBar;
+    public BuildBarView BuildBar => _buildBar;
+    public PlacementHintChip PlacementHint => _placementHint;
+    public HBoxContainer TopLeftButtons => _topLeftButtons;
+    public UiButton PauseButton => _hudPauseButton;
+    public UiButton ControlsButton => _hudControlsButton;
+    public SelectionPanelView SelectionView => _selectionView;
+    public SpectatorPanelView SpectatorPanel => _spectatorPanel;
+    public PlaybackBarView PlaybackBar => _playbackBar;
+    public IdleFinderView IdleFinder => _idleFinder;
+    public MinimapView Minimap => _minimapView;
+    public UiCostRow? SelectionRecipeRow => _selectionView?.RecipeRow;
+    public UiPanel? SelectionPanel => _selectionView?.Panel;
+    public Label? SelectionTitleLabel => _selectionView?.TitleLabel;
+    public Label? SelectionDetailsLabel => _selectionView?.DetailsLabel;
+    public CursorMessageBox CursorMessage => _cursorMessage;
+    public NoticeLine Notice => _notice;
+    public UiPanel HqAlertPanel => _hqAlertPanel;
 
     /// <summary>Instantiates the authored HUD (hud.tscn).</summary>
     public static ArenaHudController Instantiate()
@@ -97,19 +97,19 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     public override void _Ready()
     {
-        lastTicksUsec = Time.GetTicksUsec();
+        _lastTicksUsec = Time.GetTicksUsec();
 
-        buildBar.SetAvailableProvider(PlayerStockpileAmounts);
-        buildBar.BuildingPicked += OnBuildButtonClicked;
-        selectionView.RemovalBar.RefusedAtCursor += RefuseAtCursor;
+        _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
+        _buildBar.BuildingPicked += OnBuildButtonClicked;
+        _selectionView.RemovalBar.RefusedAtCursor += RefuseAtCursor;
 
-        UiKit.AddTooltip(hudPauseButton, new TooltipContent
+        UiKit.AddTooltip(_hudPauseButton, new TooltipContent
         {
             Title = "Pause",
             Hotkey = "Esc",
             Body = "Pause the match, restart or quit to the title."
         });
-        UiKit.AddTooltip(hudControlsButton, new TooltipContent
+        UiKit.AddTooltip(_hudControlsButton, new TooltipContent
         {
             Title = "Controls",
             Hotkey = ControlBindings.KeyLabel(ControlBindings.ToggleControls),
@@ -119,7 +119,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     public override void _ExitTree()
     {
-        matchFlow = null;
+        _matchFlow = null;
         UnbindAll();
     }
 
@@ -128,19 +128,19 @@ public sealed partial class ArenaHudController : CanvasLayer
         UpdateMatchTimer();
 
         ulong now = Time.GetTicksUsec();
-        float unscaledDt = lastTicksUsec > 0 ? (float)((now - lastTicksUsec) / 1_000_000.0) : (float)delta;
-        lastTicksUsec = now;
+        float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
+        _lastTicksUsec = now;
 
-        if (hqAlertTimer > 0f)
+        if (_hqAlertTimer > 0f)
         {
-            hqAlertTimer -= Mathf.Clamp(unscaledDt, 0f, 0.25f);
-            if (hqAlertTimer <= 0f && hqAlertPanel != null)
+            _hqAlertTimer -= Mathf.Clamp(unscaledDt, 0f, 0.25f);
+            if (_hqAlertTimer <= 0f && _hqAlertPanel != null)
             {
-                hqAlertPanel.Visible = false;
+                _hqAlertPanel.Visible = false;
             }
         }
 
-        if (selectionManager != null && (selectionManager.HasRobotSelection || selectionManager.HasBuildingSelection))
+        if (_selectionManager != null && (_selectionManager.HasRobotSelection || _selectionManager.HasBuildingSelection))
         {
             RefreshSelectionPanel();
         }
@@ -148,62 +148,66 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     public void BindMatchFlow(MatchFlowController flow)
     {
-        matchFlow = flow;
+        _matchFlow = flow;
         UpdateMatchTimer();
     }
 
     private void UpdateMatchTimer()
     {
-        int elapsedSeconds = (int)(matchFlow?.MatchElapsedSeconds ?? 0f);
-        if (elapsedSeconds == displayedMatchSeconds)
+        int elapsedSeconds = (int)(_matchFlow?.MatchElapsedSeconds ?? 0f);
+        if (elapsedSeconds == _displayedMatchSeconds)
+        {
             return;
+        }
 
-        displayedMatchSeconds = elapsedSeconds;
-        matchTimerText.Text = $"{elapsedSeconds / 60:00}:{elapsedSeconds % 60:00}";
+        _displayedMatchSeconds = elapsedSeconds;
+        _matchTimerText.Text = $"{elapsedSeconds / 60:00}:{elapsedSeconds % 60:00}";
     }
 
     public void BindMatch(MatchController match)
     {
-        if (boundMatch == match)
-            return;
-
-        if (boundMatch != null)
+        if (_boundMatch == match)
         {
-            boundMatch.HqDamaged -= HandleHqDamaged;
-            boundMatch.MatchEnded -= HandleMatchEnded;
-            boundMatch.SideDefeated -= HandleSideDefeated;
-            boundMatch.CombatRobotStoppedWithNote -= HandleCombatRobotStopped;
+            return;
         }
 
-        boundMatch = match;
-        if (boundMatch != null)
+        if (_boundMatch != null)
         {
-            boundMatch.HqDamaged += HandleHqDamaged;
-            boundMatch.MatchEnded += HandleMatchEnded;
-            boundMatch.SideDefeated += HandleSideDefeated;
-            boundMatch.CombatRobotStoppedWithNote += HandleCombatRobotStopped;
-            if (boundMatch.HasMatchEnded)
+            _boundMatch.HqDamaged -= HandleHqDamaged;
+            _boundMatch.MatchEnded -= HandleMatchEnded;
+            _boundMatch.SideDefeated -= HandleSideDefeated;
+            _boundMatch.CombatRobotStoppedWithNote -= HandleCombatRobotStopped;
+        }
+
+        _boundMatch = match;
+        if (_boundMatch != null)
+        {
+            _boundMatch.HqDamaged += HandleHqDamaged;
+            _boundMatch.MatchEnded += HandleMatchEnded;
+            _boundMatch.SideDefeated += HandleSideDefeated;
+            _boundMatch.CombatRobotStoppedWithNote += HandleCombatRobotStopped;
+            if (_boundMatch.HasMatchEnded)
             {
-                HandleMatchEnded(boundMatch.Result);
+                HandleMatchEnded(_boundMatch.Result);
             }
         }
     }
 
     public void BindSideState(SideState side)
     {
-        if (playerSide != null)
+        if (_playerSide != null)
         {
-            playerSide.RobotCapChanged -= HandleRobotCapChanged;
+            _playerSide.RobotCapChanged -= HandleRobotCapChanged;
         }
 
-        playerSide = side;
-        if (playerSide != null)
+        _playerSide = side;
+        if (_playerSide != null)
         {
-            playerSide.RobotCapChanged += HandleRobotCapChanged;
-            BindStockpile(playerSide.Stockpile);
+            _playerSide.RobotCapChanged += HandleRobotCapChanged;
+            BindStockpile(_playerSide.Stockpile);
         }
 
-        stockpileBar?.Bind(playerSide, MaxRobots());
+        _stockpileBar?.Bind(_playerSide, MaxRobots());
     }
 
     /// <summary>
@@ -212,53 +216,57 @@ public sealed partial class ArenaHudController : CanvasLayer
     /// </summary>
     public void BindSpectating(MatchController match)
     {
-        stockpileBar.Panel.Visible = false;
-        buildBar.Panel.Visible = false;
-        spectatorPanel.Bind(match);
+        _stockpileBar.Panel.Visible = false;
+        _buildBar.Panel.Visible = false;
+        _spectatorPanel.Bind(match);
     }
 
     /// <summary>A Defeated player switches to the Spectator's HUD; a later defeat may open more fog views.</summary>
     private void HandleSideDefeated(SideId side)
     {
-        if (boundMatch != null && boundMatch.HoldsSeat && boundMatch.IsSpectating && !boundMatch.HasMatchEnded)
-            BindSpectating(boundMatch);
+        if (_boundMatch != null && _boundMatch.HoldsSeat && _boundMatch.IsSpectating && !_boundMatch.HasMatchEnded)
+        {
+            BindSpectating(_boundMatch);
+        }
     }
 
     /// <summary>Shows the playback bar when no human holds a Seat of <paramref name="match"/>; hides it otherwise.</summary>
-    public void BindPlayback(MatchController match) => playbackBar.Bind(match);
+    public void BindPlayback(MatchController match) => _playbackBar.Bind(match);
 
     /// <summary>Adds the Replay controls (Restart, timeline) for <paramref name="player"/> to the playback bar.</summary>
-    public void BindReplay(ReplayPlayer player) => playbackBar.BindReplay(player);
+    public void BindReplay(ReplayPlayer player) => _playbackBar.BindReplay(player);
 
     public void BindStockpile(Stockpile stockpile)
     {
-        if (playerStockpile != null)
+        if (_playerStockpile != null)
         {
-            playerStockpile.Changed -= HandleStockpileChanged;
+            _playerStockpile.Changed -= HandleStockpileChanged;
         }
 
-        playerStockpile = stockpile;
-        if (playerStockpile != null)
+        _playerStockpile = stockpile;
+        if (_playerStockpile != null)
         {
-            playerStockpile.Changed += HandleStockpileChanged;
-            HandleStockpileChanged(playerStockpile);
+            _playerStockpile.Changed += HandleStockpileChanged;
+            HandleStockpileChanged(_playerStockpile);
         }
     }
 
     public void BindSelection(SelectionManager selection)
     {
-        if (selectionManager == selection)
-            return;
-
-        if (selectionManager != null)
+        if (_selectionManager == selection)
         {
-            selectionManager.SelectionChanged -= RefreshSelectionPanel;
+            return;
         }
 
-        selectionManager = selection;
-        if (selectionManager != null)
+        if (_selectionManager != null)
         {
-            selectionManager.SelectionChanged += RefreshSelectionPanel;
+            _selectionManager.SelectionChanged -= RefreshSelectionPanel;
+        }
+
+        _selectionManager = selection;
+        if (_selectionManager != null)
+        {
+            _selectionManager.SelectionChanged += RefreshSelectionPanel;
         }
 
         RefreshSelectionPanel();
@@ -266,52 +274,56 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     public void BindInput(HumanPlayerInput input)
     {
-        if (boundInput == input)
-            return;
-
-        if (boundInput != null)
+        if (_boundInput == input)
         {
-            boundInput.SelectionBoxUpdated -= ShowSelectionBox;
-            boundInput.SelectionBoxHidden -= HideSelectionBox;
-            boundInput.OrderRefused -= RefuseWithNotice;
-            boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
+            return;
         }
 
-        boundInput = input;
-        if (boundInput != null)
+        if (_boundInput != null)
         {
-            boundInput.SelectionBoxUpdated += ShowSelectionBox;
-            boundInput.SelectionBoxHidden += HideSelectionBox;
-            boundInput.OrderRefused += RefuseWithNotice;
-            boundInput.OrderRefusedAtCursor += RefuseAtCursor;
-            BindSelection(boundInput.Selection);
+            _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
+            _boundInput.SelectionBoxHidden -= HideSelectionBox;
+            _boundInput.OrderRefused -= RefuseWithNotice;
+            _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
+        }
+
+        _boundInput = input;
+        if (_boundInput != null)
+        {
+            _boundInput.SelectionBoxUpdated += ShowSelectionBox;
+            _boundInput.SelectionBoxHidden += HideSelectionBox;
+            _boundInput.OrderRefused += RefuseWithNotice;
+            _boundInput.OrderRefusedAtCursor += RefuseAtCursor;
+            BindSelection(_boundInput.Selection);
             BindMinimapOrders();
             BindAutoRearmToggle();
         }
 
-        idleFinder.Bind(boundMatch, boundInput);
+        _idleFinder.Bind(_boundMatch, _boundInput);
     }
 
     public void BindPlacementController(BuildingPlacementController controller)
     {
-        if (placementController == controller)
-            return;
-
-        if (placementController != null)
+        if (_placementController == controller)
         {
-            placementController.PlacementModeChanged -= HandlePlacementModeChanged;
-            placementController.CursorMessageShown -= ShowCursorMessage;
-            placementController.CursorMessageHidden -= HideCursorMessage;
-            placementController.PlacementRefusedAtCursor -= RefuseAtCursor;
+            return;
         }
 
-        placementController = controller;
-        if (placementController != null)
+        if (_placementController != null)
         {
-            placementController.PlacementModeChanged += HandlePlacementModeChanged;
-            placementController.CursorMessageShown += ShowCursorMessage;
-            placementController.CursorMessageHidden += HideCursorMessage;
-            placementController.PlacementRefusedAtCursor += RefuseAtCursor;
+            _placementController.PlacementModeChanged -= HandlePlacementModeChanged;
+            _placementController.CursorMessageShown -= ShowCursorMessage;
+            _placementController.CursorMessageHidden -= HideCursorMessage;
+            _placementController.PlacementRefusedAtCursor -= RefuseAtCursor;
+        }
+
+        _placementController = controller;
+        if (_placementController != null)
+        {
+            _placementController.PlacementModeChanged += HandlePlacementModeChanged;
+            _placementController.CursorMessageShown += ShowCursorMessage;
+            _placementController.CursorMessageHidden += HideCursorMessage;
+            _placementController.PlacementRefusedAtCursor += RefuseAtCursor;
         }
 
         RefreshBuildMenuVisuals();
@@ -319,12 +331,14 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     public void ShowHqUnderAttackAlert()
     {
-        if (hqAlertPanel == null || hqAlertText == null)
+        if (_hqAlertPanel == null || _hqAlertText == null)
+        {
             return;
+        }
 
-        hqAlertText.Text = "HQ under attack!";
-        hqAlertPanel.Visible = true;
-        hqAlertTimer = hqAlertDurationSeconds;
+        _hqAlertText.Text = "HQ under attack!";
+        _hqAlertPanel.Visible = true;
+        _hqAlertTimer = _hqAlertDurationSeconds;
         NexusClashAudio.PlayCue(this, AudioCue.Alert);
     }
 
@@ -332,14 +346,16 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         TooltipService.From(this)?.SetBlocked(TooltipService.BlockDragSelect, true);
 
-        if (selectionBox == null)
+        if (_selectionBox == null)
+        {
             return;
+        }
 
         Vector2 min = new(Mathf.Min(startScreenPos.X, currentScreenPos.X), Mathf.Min(startScreenPos.Y, currentScreenPos.Y));
         Vector2 max = new(Mathf.Max(startScreenPos.X, currentScreenPos.X), Mathf.Max(startScreenPos.Y, currentScreenPos.Y));
-        selectionBox.Visible = true;
-        selectionBox.Position = min;
-        selectionBox.Size = max - min;
+        _selectionBox.Visible = true;
+        _selectionBox.Position = min;
+        _selectionBox.Size = max - min;
     }
 
     public void HideSelectionBox()
@@ -349,30 +365,38 @@ public sealed partial class ArenaHudController : CanvasLayer
             tooltips.SetBlocked(TooltipService.BlockDragSelect, false);
         }
 
-        if (selectionBox != null)
+        if (_selectionBox != null)
         {
-            selectionBox.Visible = false;
+            _selectionBox.Visible = false;
         }
     }
 
-    public void ShowCursorMessage(string message, Vector2 screenPos) => cursorMessage?.Show(message, screenPos);
+    public void ShowCursorMessage(string message, Vector2 screenPos) => _cursorMessage?.Show(message, screenPos);
 
     public void HideCursorMessage(bool immediate = false)
     {
-        if (cursorMessage == null)
+        if (_cursorMessage == null)
+        {
             return;
+        }
 
-        if (immediate) cursorMessage.HideNow();
-        else cursorMessage.Hide();
+        if (immediate)
+        {
+            _cursorMessage.HideNow();
+        }
+        else
+        {
+            _cursorMessage.Hide();
+        }
     }
 
     public void RefuseAtCursor(string message, Vector2 screenPos)
     {
         NexusClashAudio.PlayCue(this, AudioCue.Error);
-        cursorMessage?.Flash(string.IsNullOrEmpty(message) ? "Cannot place here" : message, screenPos);
+        _cursorMessage?.Flash(string.IsNullOrEmpty(message) ? "Cannot place here" : message, screenPos);
     }
 
-    public void ShowNotice(string message) => notice?.Show(message);
+    public void ShowNotice(string message) => _notice?.Show(message);
 
     public void RefuseWithNotice(string message)
     {
@@ -382,76 +406,76 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     public void RefreshBuildMenuVisuals()
     {
-        MatchController? match = boundMatch ?? MatchController.FindFor(this);
+        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
         MatchConfig? config = match?.Config;
-        bool isPlacing = placementController != null && placementController.IsPlacing;
-        BuildingType? activeType = isPlacing ? placementController!.ActiveBuildingType : null;
+        bool isPlacing = _placementController != null && _placementController.IsPlacing;
+        BuildingType? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
 
-        buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType);
+        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType);
 
-        if (placementHint != null)
+        if (_placementHint != null)
         {
             if (isPlacing)
             {
-                placementHint.Show(placementController!.ActiveBuildingType, placementController!.MissingGoods);
+                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods);
             }
             else
             {
-                placementHint.Hide();
+                _placementHint.Hide();
             }
         }
 
-        if (hqAlertPanel != null)
+        if (_hqAlertPanel != null)
         {
-            hqAlertPanel.OffsetTop = isPlacing ? HqAlertTop + 42f : HqAlertTop;
+            _hqAlertPanel.OffsetTop = isPlacing ? HqAlertTop + 42f : HqAlertTop;
         }
     }
 
     private void UnbindAll()
     {
-        if (boundMatch != null)
+        if (_boundMatch != null)
         {
-            boundMatch.HqDamaged -= HandleHqDamaged;
-            boundMatch.MatchEnded -= HandleMatchEnded;
-            boundMatch.SideDefeated -= HandleSideDefeated;
-            boundMatch.CombatRobotStoppedWithNote -= HandleCombatRobotStopped;
+            _boundMatch.HqDamaged -= HandleHqDamaged;
+            _boundMatch.MatchEnded -= HandleMatchEnded;
+            _boundMatch.SideDefeated -= HandleSideDefeated;
+            _boundMatch.CombatRobotStoppedWithNote -= HandleCombatRobotStopped;
         }
 
-        if (playerSide != null)
+        if (_playerSide != null)
         {
-            playerSide.RobotCapChanged -= HandleRobotCapChanged;
+            _playerSide.RobotCapChanged -= HandleRobotCapChanged;
         }
 
-        if (playerStockpile != null)
+        if (_playerStockpile != null)
         {
-            playerStockpile.Changed -= HandleStockpileChanged;
+            _playerStockpile.Changed -= HandleStockpileChanged;
         }
 
-        if (selectionManager != null)
+        if (_selectionManager != null)
         {
-            selectionManager.SelectionChanged -= RefreshSelectionPanel;
+            _selectionManager.SelectionChanged -= RefreshSelectionPanel;
         }
 
-        if (boundInput != null)
+        if (_boundInput != null)
         {
-            boundInput.SelectionBoxUpdated -= ShowSelectionBox;
-            boundInput.SelectionBoxHidden -= HideSelectionBox;
-            boundInput.OrderRefused -= RefuseWithNotice;
-            boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
+            _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
+            _boundInput.SelectionBoxHidden -= HideSelectionBox;
+            _boundInput.OrderRefused -= RefuseWithNotice;
+            _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
         }
 
-        if (placementController != null)
+        if (_placementController != null)
         {
-            placementController.PlacementModeChanged -= HandlePlacementModeChanged;
-            placementController.CursorMessageShown -= ShowCursorMessage;
-            placementController.CursorMessageHidden -= HideCursorMessage;
-            placementController.PlacementRefusedAtCursor -= RefuseAtCursor;
+            _placementController.PlacementModeChanged -= HandlePlacementModeChanged;
+            _placementController.CursorMessageShown -= ShowCursorMessage;
+            _placementController.CursorMessageHidden -= HideCursorMessage;
+            _placementController.PlacementRefusedAtCursor -= RefuseAtCursor;
         }
     }
 
     private void HandleHqDamaged(Building hq, int damage)
     {
-        SideId? controlledSide = boundMatch != null ? boundMatch.ControlledSide : SideId.Cyan;
+        SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
         if (hq != null && hq.Side == controlledSide)
         {
             ShowHqUnderAttackAlert();
@@ -460,33 +484,35 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     private void HandleMatchEnded(MatchResult outcome)
     {
-        if (hqAlertPanel != null)
+        if (_hqAlertPanel != null)
         {
-            hqAlertPanel.Visible = false;
-            hqAlertTimer = 0f;
+            _hqAlertPanel.Visible = false;
+            _hqAlertTimer = 0f;
         }
 
-        if (MatchFlowController.Find(this) == null && matchResultPanel != null && matchResultText != null)
+        if (MatchFlowController.Find(this) == null && _matchResultPanel != null && _matchResultText != null)
         {
-            matchResultText.Text = outcome switch
+            _matchResultText.Text = outcome switch
             {
                 MatchResult.Victory => "VICTORY  —  Enemy HQ Destroyed",
                 MatchResult.Defeat => "DEFEAT  —  Player HQ Destroyed",
-                MatchResult.Spectated when boundMatch != null => MatchStandings.WinnerLine(boundMatch.WinningSides).ToUpperInvariant(),
+                MatchResult.Spectated when _boundMatch != null => MatchStandings.WinnerLine(_boundMatch.WinningSides).ToUpperInvariant(),
                 MatchResult.Draw => "DRAW",
                 _ => "MATCH INTERRUPTED"
             };
-            matchResultPanel.Visible = true;
+            _matchResultPanel.Visible = true;
         }
     }
 
     private void HandleCombatRobotStopped(CombatRobotLogic combat, string note)
     {
         if (!GodotObject.IsInstanceValid(this))
+        {
             return;
+        }
 
         Robot? robot = combat?.GetParent<Robot>();
-        SideId? controlledSide = boundMatch != null ? boundMatch.ControlledSide : SideId.Cyan;
+        SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
         if (robot != null && robot.Side == controlledSide)
         {
             ShowNotice(note);
@@ -495,11 +521,11 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     private void HandleStockpileChanged(Stockpile stockpile)
     {
-        stockpileBar?.Refresh();
+        _stockpileBar?.Refresh();
         RefreshBuildMenuVisuals();
     }
 
-    private void HandleRobotCapChanged(SideState side) => stockpileBar?.Refresh();
+    private void HandleRobotCapChanged(SideState side) => _stockpileBar?.Refresh();
 
     private void HandlePlacementModeChanged(bool isPlacing, BuildingType activeType)
     {
@@ -517,17 +543,17 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     private int MaxRobots()
     {
-        MatchController? match = boundMatch ?? MatchController.FindFor(this);
+        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
         return match?.Config != null ? match.Config.MaxRobotsPerSide : MatchConfigSnapshot.GetDefault().MaxRobotsPerSide;
     }
 
-    private GoodAmounts? PlayerStockpileAmounts() => playerStockpile?.Amounts;
+    private GoodAmounts? PlayerStockpileAmounts() => _playerStockpile?.Amounts;
 
     private void RefreshSelectionPanel()
     {
-        if (selectionManager != null)
+        if (_selectionManager != null)
         {
-            selectionView?.Refresh(selectionManager, playerSide, boundMatch ?? MatchController.FindFor(this));
+            _selectionView?.Refresh(_selectionManager, _playerSide, _boundMatch ?? MatchController.FindFor(this));
         }
     }
 
@@ -546,6 +572,6 @@ public sealed partial class ArenaHudController : CanvasLayer
     private void OnBuildButtonClicked(BuildingType type)
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        placementController?.BeginPlacement(type);
+        _placementController?.BeginPlacement(type);
     }
 }

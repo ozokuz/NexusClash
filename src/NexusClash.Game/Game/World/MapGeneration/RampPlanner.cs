@@ -23,7 +23,7 @@ internal static class RampPlanner
         for (int round = 0; round < MaxRounds; round++)
         {
             terrain.ClearRamps();
-            LevelAreas areas = LevelAreas.Compute(terrain);
+            var areas = LevelAreas.Compute(terrain);
             UnionFind groups = new(areas.Count);
             int stuck = PlaceDownRamps(terrain, rules, random, areas, groups);
             if (stuck >= 0)
@@ -34,10 +34,14 @@ internal static class RampPlanner
 
             int cutOff = JoinGroups(terrain, rules, random, areas, groups);
             if (cutOff == Joined)
+            {
                 return true;
+            }
 
             if (cutOff < 0)
+            {
                 return false;
+            }
 
             SetLevel(terrain, areas, cutOff, areas.MostCommonNeighbourLevel(terrain, cutOff));
         }
@@ -51,7 +55,9 @@ internal static class RampPlanner
     private static void SetLevel(MapTerrain terrain, LevelAreas areas, int area, int level)
     {
         foreach (int cell in areas.Cells(area))
+        {
             terrain.SetLevel(cell, level);
+        }
     }
 
     /// <summary>Gives every raised area its Ramps down; returns an area with no room for one, or <see cref="Joined"/>.</summary>
@@ -62,11 +68,15 @@ internal static class RampPlanner
         {
             int level = areas.Level(area);
             if (level == 0)
+            {
                 continue;
+            }
 
             List<Site> sites = Sites(terrain, rules, areas, area, bottom => areas.Level(bottom) == level - 1);
             if (sites.Count == 0)
+            {
                 return area;
+            }
 
             // Keep the Ramps that fit; only a missing first one changes the terrain.
             int wanted = WantedRamps(terrain, areas, area, rules.CliffEdgePerRamp);
@@ -93,7 +103,9 @@ internal static class RampPlanner
             foreach ((int nx, int nz) in new[] { (x - 1, z), (x + 1, z), (x, z - 1), (x, z + 1) })
             {
                 if (terrain.IsWalkable(nx, nz) && terrain.LevelAt(terrain.Index(nx, nz)) < level)
+                {
                     sides++;
+                }
             }
         }
 
@@ -115,7 +127,9 @@ internal static class RampPlanner
             {
                 int level = areas.Level(area);
                 if (level == 0)
+                {
                     continue;
+                }
 
                 int top = area;
                 bridges.AddRange(Sites(terrain, rules, areas, area,
@@ -123,7 +137,9 @@ internal static class RampPlanner
             }
 
             if (bridges.Count == 0)
+            {
                 return SmallestAreaBetweenGroups(terrain, areas, groups);
+            }
 
             Add(terrain, groups, random.Pick(bridges));
         }
@@ -137,10 +153,14 @@ internal static class RampPlanner
         for (int area = 0; area < areas.Count; area++)
         {
             if (best >= 0 && areas.Size(area) >= areas.Size(best))
+            {
                 continue;
+            }
 
             if (BordersOtherGroup(terrain, areas, groups, area))
+            {
                 best = area;
+            }
         }
 
         return best;
@@ -156,11 +176,15 @@ internal static class RampPlanner
             foreach ((int nx, int nz) in new[] { (x - 1, z), (x + 1, z), (x, z - 1), (x, z + 1) })
             {
                 if (!terrain.InGrid(nx, nz))
+                {
                     continue;
+                }
 
                 int other = areas.AreaOf(terrain.Index(nx, nz));
                 if (other >= 0 && groups.Find(other) != group)
+                {
                     return true;
+                }
             }
         }
 
@@ -190,19 +214,27 @@ internal static class RampPlanner
                 int lx = tx + dx * (length + 1);
                 int lz = tz + dz * (length + 1);
                 if (!terrain.InGrid(lx, lz))
+                {
                     continue;
+                }
 
                 int bottom = areas.AreaOf(terrain.Index(lx, lz));
                 if (bottom < 0 || bottom == area || !acceptBottom(bottom))
+                {
                     continue;
+                }
 
                 (int px, int pz) = (Math.Abs(dz), Math.Abs(dx));
                 if (!Fits(terrain, areas, area, bottom, tx, tz, dx, dz, px, pz, length, width, rules.RampLandingCells))
+                {
                     continue;
+                }
 
                 MapRamp ramp = ToRamp(areas.Level(bottom), tx, tz, dx, dz, px, pz, length, width);
                 if (!NearOtherRamp(terrain, rules, ramp))
+                {
                     sites.Add(new Site(ramp, area, bottom));
+                }
             }
         }
 
@@ -219,7 +251,9 @@ internal static class RampPlanner
             for (int i = -landingCells + 1; i <= 0; i++)
             {
                 if (!InArea(terrain, areas, topArea, tx + dx * i + px * j, tz + dz * i + pz * j))
+                {
                     return false;
+                }
             }
 
             // The Ramp runs over the lower area, or cuts into the upper area's edge.
@@ -228,14 +262,18 @@ internal static class RampPlanner
                 int x = tx + dx * i + px * j;
                 int z = tz + dz * i + pz * j;
                 if (!InArea(terrain, areas, bottomArea, x, z) && !InArea(terrain, areas, topArea, x, z))
+                {
                     return false;
+                }
             }
 
             // Its low end opens onto landing rows of the lower area.
             for (int i = length + 1; i <= length + landingCells; i++)
             {
                 if (!InArea(terrain, areas, bottomArea, tx + dx * i + px * j, tz + dz * i + pz * j))
+                {
                     return false;
+                }
             }
         }
 
@@ -250,12 +288,16 @@ internal static class RampPlanner
                 int x = tx + dx * i + px * j;
                 int z = tz + dz * i + pz * j;
                 if (!terrain.IsWalkable(x, z))
+                {
                     continue;
+                }
 
                 int side = terrain.Index(x, z);
                 int sideLevel = terrain.LevelAt(side);
                 if (terrain.IsRamp(side) || (sideLevel != bottomLevel && sideLevel != topLevel))
+                {
                     return false;
+                }
             }
         }
 
@@ -265,7 +307,9 @@ internal static class RampPlanner
     private static bool InArea(MapTerrain terrain, LevelAreas areas, int area, int x, int z)
     {
         if (!terrain.InGrid(x, z))
+        {
             return false;
+        }
 
         int index = terrain.Index(x, z);
         return !terrain.IsRamp(index) && areas.AreaOf(index) == area;
@@ -274,7 +318,9 @@ internal static class RampPlanner
     private static bool NearOtherRamp(MapTerrain terrain, MapGenerationRules rules, MapRamp ramp)
     {
         if (terrain.Ramps.Count == 0)
+        {
             return false;
+        }
 
         Godot.Vector3 centre = terrain.CellCenter(ramp.MinX, ramp.MinZ)
             + new Godot.Vector3((ramp.SizeX - 1) * 0.5f, 0f, (ramp.SizeZ - 1) * 0.5f) * MapTerrain.CellSize;
@@ -314,13 +360,15 @@ internal static class RampPlanner
     /// <summary>Disjoint sets of areas joined by Ramps.</summary>
     private sealed class UnionFind
     {
-        private readonly int[] parent;
+        private readonly int[] _parent;
 
         public UnionFind(int count)
         {
-            parent = new int[count];
+            _parent = new int[count];
             for (int i = 0; i < count; i++)
-                parent[i] = i;
+            {
+                _parent[i] = i;
+            }
 
             Count = count;
         }
@@ -329,10 +377,10 @@ internal static class RampPlanner
 
         public int Find(int a)
         {
-            while (parent[a] != a)
+            while (_parent[a] != a)
             {
-                parent[a] = parent[parent[a]];
-                a = parent[a];
+                _parent[a] = _parent[_parent[a]];
+                a = _parent[a];
             }
 
             return a;
@@ -343,9 +391,11 @@ internal static class RampPlanner
             int ra = Find(a);
             int rb = Find(b);
             if (ra == rb)
+            {
                 return;
+            }
 
-            parent[Math.Max(ra, rb)] = Math.Min(ra, rb);
+            _parent[Math.Max(ra, rb)] = Math.Min(ra, rb);
             Count--;
         }
     }

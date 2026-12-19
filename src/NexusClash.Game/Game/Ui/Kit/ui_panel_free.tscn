@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="1"]
 
-[node name="UiPanel" type="PanelContainer" node_paths=PackedStringArray("content")]
+[node name="UiPanel" type="PanelContainer" node_paths=PackedStringArray("_content")]
 theme_type_variation = &"HudPanel"
 script = ExtResource("1")
-content = NodePath("Content")
+_content = NodePath("Content")
 
 [node name="Content" type="Control" parent="."]
 layout_mode = 2

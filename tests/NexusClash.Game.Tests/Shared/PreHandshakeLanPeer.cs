@@ -18,13 +18,13 @@ internal sealed class PreHandshakeLanPeer : IDisposable
     private const string MatchSettingsMessage = "NexusClash.MatchSettings";
     private const string MatchClosedMessage = "NexusClash.MatchClosed";
 
-    private readonly ENetMultiplayerPeer peer = new();
-    private readonly bool isHost;
+    private readonly ENetMultiplayerPeer _peer = new();
+    private readonly bool _isHost;
 
     private PreHandshakeLanPeer(bool isHost)
     {
-        this.isHost = isHost;
-        peer.PeerConnected += OnPeerConnected;
+        this._isHost = isHost;
+        _peer.PeerConnected += OnPeerConnected;
     }
 
     /// <summary>The names of the messages received, in order.</summary>
@@ -37,55 +37,70 @@ internal sealed class PreHandshakeLanPeer : IDisposable
     public string TitleNotice { get; private set; } = string.Empty;
 
     /// <summary>True once the other side has dropped this Guest (or this peer was closed).</summary>
-    public bool IsDisconnected => peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected;
+    public bool IsDisconnected => _peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected;
 
     public static PreHandshakeLanPeer Host(int port)
     {
         PreHandshakeLanPeer host = new(isHost: true);
-        if (host.peer.CreateServer(port, maxClients: 2) != Error.Ok)
+        if (host._peer.CreateServer(port, maxClients: 2) != Error.Ok)
+        {
             throw new InvalidOperationException($"Could not listen on {port}.");
+        }
+
         return host;
     }
 
     public static PreHandshakeLanPeer Guest(int port)
     {
         PreHandshakeLanPeer guest = new(isHost: false);
-        if (guest.peer.CreateClient("127.0.0.1", port) != Error.Ok)
+        if (guest._peer.CreateClient("127.0.0.1", port) != Error.Ok)
+        {
             throw new InvalidOperationException($"Could not connect to {port}.");
+        }
+
         return guest;
     }
 
     /// <summary>Polls the connection and reads any packets that arrived.</summary>
     public void Poll()
     {
-        if (peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected)
-            return;
-
-        peer.Poll();
-        while (peer.GetAvailablePacketCount() > 0)
+        if (_peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected)
         {
-            byte[] packet = peer.GetPacket();
+            return;
+        }
+
+        _peer.Poll();
+        while (_peer.GetAvailablePacketCount() > 0)
+        {
+            byte[] packet = _peer.GetPacket();
             using BinaryReader reader = new(new MemoryStream(packet), Encoding.UTF8);
             string name = reader.ReadString();
             int length = reader.ReadInt32();
             Received.Add(name);
             if (name == MatchClosedMessage && length > 0)
+            {
                 TitleNotice = reader.ReadByte() == 1 ? "Host switched to Solo" : "Host closed the match";
+            }
         }
     }
 
     public void Dispose()
     {
-        peer.PeerConnected -= OnPeerConnected;
-        if (peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected)
-            peer.Close();
-        peer.Dispose();
+        _peer.PeerConnected -= OnPeerConnected;
+        if (_peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected)
+        {
+            _peer.Close();
+        }
+
+        _peer.Dispose();
     }
 
     private void OnPeerConnected(long peerId)
     {
-        if (!isHost)
+        if (!_isHost)
+        {
             return;
+        }
 
         // Solo, Standard, Standard, then the retired Home, Neutral and Crystal Cluster levels.
         byte[] payload = [0, 1, 1, 1, 1, 1];
@@ -97,9 +112,9 @@ internal sealed class PreHandshakeLanPeer : IDisposable
             writer.Write(payload);
         }
 
-        peer.TransferMode = MultiplayerPeer.TransferModeEnum.Reliable;
-        peer.TransferChannel = 0;
-        peer.SetTargetPeer((int)peerId);
-        peer.PutPacket(stream.ToArray());
+        _peer.TransferMode = MultiplayerPeer.TransferModeEnum.Reliable;
+        _peer.TransferChannel = 0;
+        _peer.SetTargetPeer((int)peerId);
+        _peer.PutPacket(stream.ToArray());
     }
 }

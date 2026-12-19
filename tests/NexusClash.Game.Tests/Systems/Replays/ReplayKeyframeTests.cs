@@ -28,7 +28,7 @@ public sealed class ReplayKeyframeTests
     private const int MapSeed = 1_292_026;
     private const long Second = TickRate.TicksPerSecond;
 
-    private static Replay? recorded;
+    private static Replay? _recorded;
 
     [AfterTest]
     public void TearDown()
@@ -38,7 +38,7 @@ public sealed class ReplayKeyframeTests
     }
 
     private static async Task<Replay> RecordedBotMatchAsync() =>
-        recorded ??= await ReplayTestMatches.RecordAsync(ReplayTestMatches.BotDuel(MapSeed), MatchSeconds);
+        _recorded ??= await ReplayTestMatches.RecordAsync(ReplayTestMatches.BotDuel(MapSeed), MatchSeconds);
 
     [TestCase(Timeout = 180000)]
     public async Task SeekingBackwardRestoresTheNearestEarlierKeyframeAndReproducesTheRecordedHashes()
@@ -94,11 +94,16 @@ public sealed class ReplayKeyframeTests
         foreach (SideId side in match.SideIds)
         {
             foreach (Robot robot in new List<Robot>(match.GetRobots(side)))
+            {
                 robot.TakeDamage(robot.CurrentHp);
+            }
+
             foreach (Building building in new List<Building>(match.GetBuildings(side)))
             {
                 if (building.Type != BuildingType.HQ)
+                {
                     building.TakeDamage(building.CurrentHp);
+                }
             }
         }
         match.GetHq(SideId.Orange)!.TakeDamage(match.GetHq(SideId.Orange)!.CurrentHp);
@@ -139,7 +144,9 @@ public sealed class ReplayKeyframeTests
         foreach (StateHashEntry entry in replay.Hashes)
         {
             if (entry.Tick == tick)
+            {
                 return entry.Hash;
+            }
         }
 
         throw new InvalidOperationException($"No hash recorded at tick {tick}.");
@@ -164,7 +171,7 @@ public sealed class ReplayKeyframeTests
             SceneRoutes.SetLoaderForTesting(_ => { });
             SceneRoutes.LoadReplay(replay);
             ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplayKeyframeScene" });
-            NavSceneRoot nav = NavSceneRoot.Instantiate();
+            var nav = NavSceneRoot.Instantiate();
             runner.Scene().AddChild(nav);
             nav.MatchController.SimulationSpeed = 0f;
             await runner.SimulateFrames(1);
@@ -180,7 +187,10 @@ public sealed class ReplayKeyframeTests
         public async Task WaitForSeekAsync()
         {
             for (int frame = 0; frame < 200 && Player.IsSeeking; frame++)
+            {
                 await Runner.SimulateFrames(1);
+            }
+
             AssertThat(Player.IsSeeking).IsFalse();
         }
 

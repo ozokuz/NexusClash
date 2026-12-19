@@ -55,7 +55,7 @@ public static class MatchSettingsDescriptions
         List<string> yields = new();
         foreach (RawResourceType raw in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
         {
-            GoodType good = raw.ToGoodType();
+            var good = raw.ToGoodType();
             int yield = MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);
             yields.Add($"{yield} {GoodCatalog.GetDisplayName(good)}");
         }
@@ -77,7 +77,9 @@ public static class MatchSettingsDescriptions
         {
             int amount = amounts.Get(good);
             if (amount > 0)
+            {
                 parts.Add($"{amount} {GoodCatalog.GetDisplayName(good)}");
+            }
         }
         return parts.Count == 0 ? "nothing" : JoinList(parts);
     }
@@ -85,7 +87,10 @@ public static class MatchSettingsDescriptions
     private static string JoinList(List<string> parts)
     {
         if (parts.Count <= 1)
+        {
             return string.Join(string.Empty, parts);
+        }
+
         return string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[^1];
     }
 

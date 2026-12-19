@@ -16,7 +16,9 @@ internal sealed partial class BotPlacementPlanner
     public bool TryPlaceSecondHq(SideId controlledSide, MatchController controller, SideState side, Building? ownHq)
     {
         if (ownHq == null || !GodotObject.IsInstanceValid(ownHq))
+        {
             return false;
+        }
 
         Vector3 hqPos = BotQueries.GetWorldPosition(ownHq);
         Building? enemyHq = BotQueries.FindNearestEnemyHq(controller, controlledSide);
@@ -27,7 +29,9 @@ internal sealed partial class BotPlacementPlanner
         BotTuningValues tuning = BotQueries.ResolveTuning(controller.Config);
         float[] radii = new float[Mathf.Max(1, tuning.SecondHqRingCount)];
         for (int i = 0; i < radii.Length; i++)
+        {
             radii[i] = tuning.SecondHqMinDistance + (i * tuning.SecondHqRingStep);
+        }
 
         // Straight back first, then out to either side, but never past side-on toward the enemy.
         int rearAngles = (RingAngleSteps / 2) + 1;

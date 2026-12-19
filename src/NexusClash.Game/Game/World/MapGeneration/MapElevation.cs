@@ -23,30 +23,40 @@ public static class MapElevation
     {
         failure = string.Empty;
         if (draft.Settings.IsFlat)
+        {
             return true;
+        }
 
         MapTerrain terrain = draft.Terrain;
         MapGenerationRules rules = draft.Rules;
         int[] level = RaiseLevels(terrain, random, Math.Min(draft.Settings.ElevationLevels, MapSettings.MaxElevationLevels),
             draft.Settings.ElevationCoverage / 100.0, rules);
         for (int i = 0; i < terrain.CellCount; i++)
+        {
             terrain.SetLevel(i, level[i]);
+        }
 
         MergeSmallAreas(terrain, rules.MinPlateauArea);
         for (int pass = 0; pass < MaxReachPasses; pass++)
         {
             if (!RampPlanner.TryConnect(terrain, rules, random))
+            {
                 break;
+            }
 
             // A Ramp cut into a narrow edge can leave a sliver no ground path reaches; merge it and replan.
             if (MergeUnreachableAreas(terrain))
+            {
                 continue;
+            }
 
             // A neck narrower than a Robot can cut off a pocket of a level: level it into the
             // ground around it and replan, for a few passes. Pockets left after that are cut
             // out of the Map (ReachableGround.TryTrim).
             if (pass < MaxPocketPasses && LevelPockets(terrain))
+            {
                 continue;
+            }
 
             return true;
         }
@@ -58,27 +68,35 @@ public static class MapElevation
     /// <summary>Merges every flat area no ground path reaches from the largest one into its surroundings; false when there is none.</summary>
     private static bool MergeUnreachableAreas(MapTerrain terrain)
     {
-        LevelAreas areas = LevelAreas.Compute(terrain);
+        var areas = LevelAreas.Compute(terrain);
         int largest = -1;
         for (int area = 0; area < areas.Count; area++)
         {
             if (largest < 0 || areas.Size(area) > areas.Size(largest))
+            {
                 largest = area;
+            }
         }
 
         if (largest < 0)
+        {
             return false;
+        }
 
-        GroundDistanceField field = GroundDistanceField.From(terrain, areas.Cells(largest)[0]);
+        var field = GroundDistanceField.From(terrain, areas.Cells(largest)[0]);
         bool merged = false;
         for (int area = 0; area < areas.Count; area++)
         {
             if (AnyReachable(field, areas.Cells(area)))
+            {
                 continue;
+            }
 
             int target = areas.MostCommonNeighbourLevel(terrain, area);
             foreach (int cell in areas.Cells(area))
+            {
                 terrain.SetLevel(cell, target >= 0 ? target : 0);
+            }
 
             merged = true;
         }
@@ -99,7 +117,9 @@ public static class MapElevation
             HashSet<int> members = new(pocket);
             int target = MostCommonReachableNeighbourLevel(terrain, main, members);
             if (target < 0)
+            {
                 continue;
+            }
 
             foreach (int cell in pocket)
             {
@@ -124,11 +144,15 @@ public static class MapElevation
             foreach ((int nx, int nz) in new[] { (x - 1, z), (x + 1, z), (x, z - 1), (x, z + 1) })
             {
                 if (!terrain.InGrid(nx, nz))
+                {
                     continue;
+                }
 
                 int n = terrain.Index(nx, nz);
                 if (pocket.Contains(n) || !terrain.IsWalkable(n) || terrain.IsRamp(n) || !main.IsReachable(n))
+                {
                     continue;
+                }
 
                 int level = terrain.LevelAt(n);
                 counts[level] = counts.GetValueOrDefault(level) + 1;
@@ -154,7 +178,9 @@ public static class MapElevation
         foreach (int cell in cells)
         {
             if (field.IsReachable(cell))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -175,7 +201,9 @@ public static class MapElevation
         int latticeZ = (int)Math.Ceiling(terrain.CellsZ / spacing) + 2;
         double[] lattice = new double[latticeX * latticeZ];
         for (int i = 0; i < lattice.Length; i++)
+        {
             lattice[i] = random.NextDouble();
+        }
 
         for (int z = 0; z < terrain.CellsZ; z++)
         {
@@ -216,7 +244,9 @@ public static class MapElevation
         {
             below[i] = terrain.IsWalkable(i);
             if (below[i])
+            {
                 belowCount++;
+            }
         }
 
         double share = coverage;
@@ -229,7 +259,9 @@ public static class MapElevation
                 int[] fromLower = ChamferDistance.From(terrain.CellsX, terrain.CellsZ, i => !lower[i], borderIsSource: true);
                 eligible = new bool[below.Length];
                 for (int i = 0; i < eligible.Length; i++)
+                {
                     eligible[i] = below[i] && fromLower[i] > terraceCost;
+                }
             }
 
             // A fresh field per level sets each plateau off-centre on the one below, leaving a wide
@@ -240,14 +272,18 @@ public static class MapElevation
             for (int i = 0; i < mask.Length; i++)
             {
                 if (!mask[i])
+                {
                     continue;
+                }
 
                 level[i] = k;
                 count++;
             }
 
             if (count == 0)
+            {
                 break;
+            }
 
             below = mask;
             belowCount = count;
@@ -264,13 +300,17 @@ public static class MapElevation
         for (int i = 0; i < eligible.Length; i++)
         {
             if (eligible[i])
+            {
                 cells.Add(i);
+            }
         }
 
         cells.Sort((a, b) => noise[a] == noise[b] ? a.CompareTo(b) : noise[b].CompareTo(noise[a]));
         bool[] top = new bool[eligible.Length];
         for (int i = 0; i < Math.Min(count, cells.Count); i++)
+        {
             top[cells[i]] = true;
+        }
 
         return top;
     }
@@ -282,7 +322,9 @@ public static class MapElevation
         int[] toCore = ChamferDistance.From(terrain.CellsX, terrain.CellsZ, i => toOutside[i] > radiusCost, borderIsSource: false);
         bool[] opened = new bool[mask.Length];
         for (int i = 0; i < mask.Length; i++)
+        {
             opened[i] = mask[i] && toCore[i] <= radiusCost;
+        }
 
         return opened;
     }
@@ -292,25 +334,33 @@ public static class MapElevation
     {
         for (int pass = 0; pass < MaxSmallAreaPasses; pass++)
         {
-            LevelAreas areas = LevelAreas.Compute(terrain);
+            var areas = LevelAreas.Compute(terrain);
             bool changed = false;
             for (int area = 0; area < areas.Count; area++)
             {
                 if (areas.Size(area) >= minArea)
+                {
                     continue;
+                }
 
                 int target = areas.MostCommonNeighbourLevel(terrain, area);
                 if (target < 0)
+                {
                     continue;
+                }
 
                 foreach (int cell in areas.Cells(area))
+                {
                     terrain.SetLevel(cell, target);
+                }
 
                 changed = true;
             }
 
             if (!changed)
+            {
                 return;
+            }
         }
     }
 }

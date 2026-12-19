@@ -16,62 +16,75 @@ namespace NexusClash.Systems.Lan;
 /// </summary>
 public sealed partial class LanLoopbackTestDriver
 {
-    private bool requestedOrangeSeat;
+    private bool _requestedOrangeSeat;
 
     private const int ResultObstacleDensity = 35;
     private const int ResultFirstObstacleBias = 60;
     private const int ResultObstacleBias = 80;
 
-    private string? guestGameVersion;
-    private MapSettings? guestShownMap;
+    private string? _guestGameVersion;
+    private MapSettings? _guestShownMap;
 
     private void ApplyVersionOverride()
     {
-        if (!string.IsNullOrEmpty(guestGameVersion))
-            LanSession.From(this)?.SetBuildVersionForTesting(new LanBuildVersion(guestGameVersion, MapGenerator.Version));
+        if (!string.IsNullOrEmpty(_guestGameVersion))
+        {
+            LanSession.From(this)?.SetBuildVersionForTesting(new LanBuildVersion(_guestGameVersion, MapGenerator.Version));
+        }
     }
 
     private void TickResultHost()
     {
         TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
-        if (step == 0)
+        if (_step == 0)
         {
             if (title == null)
+            {
                 return;
+            }
 
             title.EnsureTitleUi();
             OpenLanMatchSetup(title);
             MatchSetupPanel setup = title.MatchSetup;
             if (!setup.HiddenMapRow.IsOn)
+            {
                 setup.HiddenMapRow.Toggle.InvokeClick();
+            }
+
             setup.MapControls.ObstacleDensityRow.Slider.Value = ResultObstacleDensity;
             setup.MapControls.ObstacleBiasRow.Slider.Value = ResultFirstObstacleBias;
             AdvanceStep(1);
         }
-        else if (step == 1)
+        else if (_step == 1)
         {
             if (title == null || !title.MatchSetup.StartButton.Interactable)
+            {
                 return;
+            }
 
             // A change after the Guest joined must reach it too.
             title.MatchSetup.MapControls.ObstacleBiasRow.Slider.Value = ResultObstacleBias;
             GD.Print("[LanLoopback:Host] Guest joined; changed Obstacle bias.");
             AdvanceStep(2);
         }
-        else if (step == 2)
+        else if (_step == 2)
         {
-            if (stepElapsed < 1f || title == null || !title.MatchSetup.StartButton.Interactable)
+            if (_stepElapsed < 1f || title == null || !title.MatchSetup.StartButton.Interactable)
+            {
                 return;
+            }
 
             title.MatchSetup.StartButton.InvokeClick();
             AdvanceStep(3);
         }
-        else if (step == 3)
+        else if (_step == 3)
         {
             MatchController? match = (GetTree()?.CurrentScene as NavSceneRoot)?.Arena?.MatchController;
-            LanSession? lan = LanSession.From(this);
+            var lan = LanSession.From(this);
             if (match == null || !match.IsInitialized || match.Map == null || lan == null || !lan.IsGameplayReady)
+            {
                 return;
+            }
 
             MapSettings map = match.Map.Settings;
             if (!SceneRoutes.CurrentMatchSettings.HiddenMap || map.ObstacleDensity != ResultObstacleDensity || map.ObstacleBias != ResultObstacleBias)
@@ -82,13 +95,15 @@ public sealed partial class LanLoopbackTestDriver
 
             AdvanceStep(4);
         }
-        else if (step == 4)
+        else if (_step == 4)
         {
-            MatchFlowController? flow = MatchFlowController.Find(this);
+            var flow = MatchFlowController.Find(this);
             if (flow?.CurrentScreen == MatchFlowScreen.Victory && LanSession.From(this)?.Phase == LanSessionPhase.OnResultScreen)
+            {
                 AdvanceStep(5);
+            }
         }
-        else if (step == 5 && stepElapsed > 2.5f)
+        else if (_step == 5 && _stepElapsed > 2.5f)
         {
             Pass("Host played a LAN match on Hidden map with chosen Obstacles to the Victory result screen.");
         }
@@ -96,21 +111,25 @@ public sealed partial class LanLoopbackTestDriver
 
     private void TickResultGuest()
     {
-        if (step == 0)
+        if (_step == 0)
         {
             JoinHostFromTitle();
         }
-        else if (step == 1)
+        else if (_step == 1)
         {
             TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
             if (title == null || !title.IsMatchSetupOpen || !title.MatchSetup.IsGuestView)
+            {
                 return;
+            }
 
             MatchSetupPanel setup = title.MatchSetup;
             if (!setup.HiddenMapRow.IsOn
                 || setup.MapControls.ObstacleDensityRow.Value != ResultObstacleDensity
                 || setup.MapControls.ObstacleBiasRow.Value != ResultObstacleBias)
+            {
                 return;
+            }
 
             if (!setup.Preview.IsMapHidden || setup.Preview.IsShowingMap)
             {
@@ -118,24 +137,28 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            guestShownMap = setup.Settings.Map;
+            _guestShownMap = setup.Settings.Map;
             GD.Print("[LanLoopback:Guest] Match setup shows Hidden map and the Host's Obstacles.");
             AdvanceStep(2);
         }
-        else if (step == 2)
+        else if (_step == 2)
         {
-            NavSceneRoot? nav = GetTree()?.CurrentScene as NavSceneRoot;
+            var nav = GetTree()?.CurrentScene as NavSceneRoot;
             MatchController? match = nav?.Arena?.MatchController;
-            LanSession? lan = LanSession.From(this);
+            var lan = LanSession.From(this);
             if (nav?.MatchFlow == null || match == null || !match.IsInitialized || lan == null || !lan.IsGameplayReady)
+            {
                 return;
+            }
 
             if (match.LanSync == null || match.LanSync.SnapshotsReceived < 1)
-                return;
-
-            if (match.Map == null || match.Map.Settings != guestShownMap)
             {
-                Fail($"Guest match Map settings {match.Map?.Settings} differ from those Match setup showed ({guestShownMap}).");
+                return;
+            }
+
+            if (match.Map == null || match.Map.Settings != _guestShownMap)
+            {
+                Fail($"Guest match Map settings {match.Map?.Settings} differ from those Match setup showed ({_guestShownMap}).");
                 return;
             }
 
@@ -143,13 +166,15 @@ public sealed partial class LanLoopbackTestDriver
             GD.Print("[LanLoopback:Guest] Surrendered.");
             AdvanceStep(3);
         }
-        else if (step == 3)
+        else if (_step == 3)
         {
-            MatchFlowController? flow = MatchFlowController.Find(this);
+            var flow = MatchFlowController.Find(this);
             if (flow?.CurrentScreen == MatchFlowScreen.Defeat && LanSession.From(this)?.Phase == LanSessionPhase.OnResultScreen)
+            {
                 AdvanceStep(4);
+            }
         }
-        else if (step == 4 && stepElapsed > 1f)
+        else if (_step == 4 && _stepElapsed > 1f)
         {
             Pass("Guest saw the Host's settings, played on the same Map and reached the Defeat result screen.");
         }
@@ -159,21 +184,25 @@ public sealed partial class LanLoopbackTestDriver
     {
         TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
         if (title == null)
+        {
             return;
+        }
 
-        if (step == 0)
+        if (_step == 0)
         {
             title.EnsureTitleUi();
             OpenLanMatchSetup(title);
             AdvanceStep(1);
         }
-        else if (step == 1)
+        else if (_step == 1)
         {
             string notice = title.MatchSetup.LanStatusLabel.Text;
             if (!notice.StartsWith("A Guest on", System.StringComparison.Ordinal))
+            {
                 return;
+            }
 
-            LanSession? lan = LanSession.From(this);
+            var lan = LanSession.From(this);
             if (lan == null || lan.HasGuest || lan.Phase != LanSessionPhase.HostingWaiting)
             {
                 Fail($"Host should keep waiting after turning a Guest away (phase={lan?.Phase}, hasGuest={lan?.HasGuest}).");
@@ -186,16 +215,18 @@ public sealed partial class LanLoopbackTestDriver
 
     private void TickVersionGuest()
     {
-        if (step == 0)
+        if (_step == 0)
         {
             JoinHostFromTitle();
             return;
         }
 
         TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (title == null || lan == null || lan.Phase != LanSessionPhase.Idle)
+        {
             return;
+        }
 
         string shown = title.JoinMatch.StatusLabel.Text;
         if (!title.JoinMatch.IsOpen || title.IsMatchSetupOpen || !shown.StartsWith("Host is running a different version", System.StringComparison.Ordinal))
@@ -209,30 +240,36 @@ public sealed partial class LanLoopbackTestDriver
 
     private void JoinHostFromTitle()
     {
-        if (elapsed < 0.8f)
+        if (_elapsed < 0.8f)
+        {
             return;
+        }
 
         TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
         if (title == null)
+        {
             return;
+        }
 
         title.EnsureTitleUi();
         title.OpenJoinMatch();
-        title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
+        title.JoinMatch.AddressInput.Text = $"127.0.0.1:{_port}";
         title.ConnectToHost();
-        GD.Print($"[LanLoopback:Guest] Connecting to 127.0.0.1:{port}.");
+        GD.Print($"[LanLoopback:Guest] Connecting to 127.0.0.1:{_port}.");
         AdvanceStep(1);
     }
 
     /// <summary>The Guest joins Match setup as a Spectator; here it takes the open Orange Seat, as a player would.</summary>
     private void TakeOpenOrangeSeatAsGuest()
     {
-        LanSession? lan = LanSession.From(this);
-        if (role != "guest" || lan == null || !lan.IsLanGuest || lan.Phase != LanSessionPhase.InMatchSetup || lan.LocalSeat != null
-            || requestedOrangeSeat || lan.HostMatchSettings.Seats[SideId.Orange] != SeatOccupant.Guest)
+        var lan = LanSession.From(this);
+        if (_role != "guest" || lan == null || !lan.IsLanGuest || lan.Phase != LanSessionPhase.InMatchSetup || lan.LocalSeat != null
+            || _requestedOrangeSeat || lan.HostMatchSettings.Seats[SideId.Orange] != SeatOccupant.Guest)
+        {
             return;
+        }
 
-        requestedOrangeSeat = true;
+        _requestedOrangeSeat = true;
         lan.RequestSeat(SideId.Orange);
     }
 }

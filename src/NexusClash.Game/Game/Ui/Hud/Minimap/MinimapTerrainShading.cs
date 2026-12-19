@@ -44,7 +44,9 @@ public static class MinimapTerrainShading
     public static Vector2 WorldToNormalized(Vector3 world, Vector2 areaMin, Vector2 areaSize, int upHeading)
     {
         if (areaSize.X <= 0f || areaSize.Y <= 0f)
+        {
             return Vector2.Zero;
+        }
 
         (Vector2 up, Vector2 right) = Axes(upHeading);
         Vector2 offset = new(world.X - (areaMin.X + areaSize.X * 0.5f), world.Z - (areaMin.Y + areaSize.Y * 0.5f));
@@ -83,7 +85,9 @@ public static class MinimapTerrainShading
     public static bool IsCliffTop(MapTerrain terrain, Vector3 world)
     {
         if (!terrain.TryWorldToCell(world, out int x, out int z))
+        {
             return false;
+        }
 
         int cell = terrain.Index(x, z);
         return DropsTo(terrain, cell, x + 1, z) || DropsTo(terrain, cell, x - 1, z)
@@ -106,7 +110,9 @@ public static class MinimapTerrainShading
     private static bool DropsTo(MapTerrain terrain, int cell, int x, int z)
     {
         if (!terrain.IsInside(x, z))
+        {
             return false;
+        }
 
         int neighbour = terrain.Index(x, z);
         return terrain.CellHeight(cell) - terrain.CellHeight(neighbour) > MapTerrain.MaxStepHeight;

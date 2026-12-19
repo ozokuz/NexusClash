@@ -24,18 +24,25 @@ public sealed partial class MatchController
     /// <summary>The whole simulation state now, between two ticks. Not during a tick.</summary>
     public MatchKeyframe CaptureKeyframe()
     {
-        if (inTick)
+        if (_inTick)
+        {
             throw new InvalidOperationException("A keyframe can only be taken between ticks.");
-        if (!initialized)
+        }
+
+        if (!_initialized)
+        {
             InitializeMatch();
+        }
 
         List<MatchKeyframe.SideKeyframe> sideFrames = new();
         List<Robot> liveRobots = new();
         List<Building> liveBuildings = new();
         foreach (SideId sideId in Sides)
         {
-            if (!sides.TryGetValue(sideId, out SideState? side))
+            if (!_sides.TryGetValue(sideId, out SideState? side))
+            {
                 continue;
+            }
 
             List<int> robotIds = new();
             foreach (Robot robot in side.Robots)
@@ -67,14 +74,16 @@ public sealed partial class MatchController
         List<Building.Keyframe> buildingFrames = liveBuildings.ConvertAll(building => building.CaptureKeyframe(this));
 
         List<(int, int)> depositFrames = new();
-        foreach (Deposit deposit in deposits)
+        foreach (Deposit deposit in _deposits)
+        {
             depositFrames.Add((deposit.NetId, deposit.RemainingYield));
+        }
 
-        List<SideId[]> groups = defeatGroups.ConvertAll(static group => group.ToArray());
+        List<SideId[]> groups = _defeatGroups.ConvertAll(static group => group.ToArray());
         return new MatchKeyframe(
-            currentTick, random.State, result, winningSide, endReason, interruptedReason, groups,
-            navigationVersion, netIds.NextNetId, sideFrames, robotFrames, buildingFrames, depositFrames,
-            fogOfWar != null && fogOfWar.IsInitialized ? fogOfWar.CaptureKeyframe() : null);
+            _currentTick, _random.State, _result, _winningSide, _endReason, _interruptedReason, groups,
+            _navigationVersion, _netIds.NextNetId, sideFrames, robotFrames, buildingFrames, depositFrames,
+            _fogOfWar != null && _fogOfWar.IsInitialized ? _fogOfWar.CaptureKeyframe() : null);
     }
 
     /// <summary>
@@ -84,30 +93,47 @@ public sealed partial class MatchController
     public void RestoreKeyframe(MatchKeyframe keyframe)
     {
         ArgumentNullException.ThrowIfNull(keyframe);
-        if (inTick)
+        if (_inTick)
+        {
             throw new InvalidOperationException("A keyframe can only be restored between ticks.");
-        if (!initialized)
+        }
+
+        if (!_initialized)
+        {
             InitializeMatch();
+        }
 
         HashSet<int> keptRobots = new();
         foreach (Robot.Keyframe robot in keyframe.Robots)
+        {
             keptRobots.Add(robot.Entity.NetId);
+        }
+
         HashSet<int> keptBuildings = new();
         foreach (Building.Keyframe building in keyframe.Buildings)
+        {
             keptBuildings.Add(building.Entity.NetId);
+        }
 
         // Let go first: removing a Robot or building below runs its exit, which touches others.
         foreach (Robot robot in AllLive(static side => side.Robots))
+        {
             robot.ReleaseForKeyframe();
+        }
+
         foreach (Robot robot in AllLive(static side => side.Robots))
         {
             if (!keptRobots.Contains(robot.NetId))
+            {
                 RemoveForKeyframe(robot);
+            }
         }
         foreach (Building building in AllLive(static side => side.Buildings))
         {
             if (!keptBuildings.Contains(building.NetId))
+            {
                 RemoveForKeyframe(building);
+            }
         }
 
         Dictionary<int, Building> buildingsById = new();
@@ -121,22 +147,31 @@ public sealed partial class MatchController
 
         Dictionary<int, Robot> robotsById = new();
         foreach (Robot.Keyframe frame in keyframe.Robots)
+        {
             robotsById[frame.Entity.NetId] = FindOrSpawnRobot(frame);
+        }
 
         foreach ((int netId, int remaining) in keyframe.Deposits)
         {
-            if (netIds.TryGetDeposit(netId, out Deposit? deposit) && deposit != null)
+            if (_netIds.TryGetDeposit(netId, out Deposit? deposit) && deposit != null)
+            {
                 deposit.RestoreKeyframeYield(remaining);
+            }
         }
 
         foreach (Building.Keyframe frame in keyframe.Buildings)
+        {
             buildingsById[frame.Entity.NetId].RestoreKeyframe(frame, this);
+        }
+
         foreach (Robot.Keyframe frame in keyframe.Robots)
+        {
             robotsById[frame.Entity.NetId].RestoreKeyframe(frame, this);
+        }
 
         foreach (MatchKeyframe.SideKeyframe frame in keyframe.Sides)
         {
-            if (sides.TryGetValue(frame.Side, out SideState? side))
+            if (_sides.TryGetValue(frame.Side, out SideState? side))
             {
                 side.RestoreKeyframe(
                     frame.Stockpile,
@@ -146,25 +181,27 @@ public sealed partial class MatchController
             }
         }
 
-        currentTick = keyframe.Tick;
-        random.Restore(keyframe.RandomState);
-        result = keyframe.Result;
-        winningSide = keyframe.WinningSide;
-        endReason = keyframe.EndReason;
-        interruptedReason = keyframe.InterruptedReason;
+        _currentTick = keyframe.Tick;
+        _random.Restore(keyframe.RandomState);
+        _result = keyframe.Result;
+        _winningSide = keyframe.WinningSide;
+        _endReason = keyframe.EndReason;
+        _interruptedReason = keyframe.InterruptedReason;
         ResetDefeats();
         foreach (SideId[] group in keyframe.DefeatGroups)
         {
-            defeatGroups.Add(new List<SideId>(group));
-            defeated.UnionWith(group);
+            _defeatGroups.Add(new List<SideId>(group));
+            _defeated.UnionWith(group);
         }
-        netIds.NextNetId = keyframe.NextNetId;
-        simulationHalted = false;
+        _netIds.NextNetId = keyframe.NextNetId;
+        _simulationHalted = false;
 
         RebakeNavigationSync();
-        navigationVersion = keyframe.NavigationVersion;
-        if (keyframe.Fog != null && fogOfWar != null && fogOfWar.IsInitialized)
-            fogOfWar.RestoreKeyframe(keyframe.Fog, this);
+        _navigationVersion = keyframe.NavigationVersion;
+        if (keyframe.Fog != null && _fogOfWar != null && _fogOfWar.IsInitialized)
+        {
+            _fogOfWar.RestoreKeyframe(keyframe.Fog, this);
+        }
 
         KeyframeRestored?.Invoke(keyframe);
     }
@@ -173,8 +210,11 @@ public sealed partial class MatchController
     internal KeyframeRef RefOf(SideEntity? entity)
     {
         if (entity == null)
+        {
             return default;
-        return netIds.TryGetEntity(entity.NetId, out SideEntity? mapped) && mapped == entity && entity.IsAlive
+        }
+
+        return _netIds.TryGetEntity(entity.NetId, out SideEntity? mapped) && mapped == entity && entity.IsAlive
             ? new KeyframeRef(entity.NetId, null)
             : new KeyframeRef(0, entity);
     }
@@ -183,8 +223,11 @@ public sealed partial class MatchController
     internal KeyframeRef RefOf(Deposit? deposit)
     {
         if (deposit == null)
+        {
             return default;
-        return netIds.TryGetDeposit(deposit.NetId, out Deposit? mapped) && mapped == deposit
+        }
+
+        return _netIds.TryGetDeposit(deposit.NetId, out Deposit? mapped) && mapped == deposit
             ? new KeyframeRef(deposit.NetId, null)
             : new KeyframeRef(0, deposit);
     }
@@ -193,27 +236,38 @@ public sealed partial class MatchController
     internal T? Resolve<T>(KeyframeRef reference) where T : GodotObject
     {
         if (reference.Gone != null)
+        {
             return reference.Gone as T;
+        }
+
         if (reference.NetId == 0)
+        {
             return null;
-        if (netIds.TryGetEntity(reference.NetId, out SideEntity? entity))
+        }
+
+        if (_netIds.TryGetEntity(reference.NetId, out SideEntity? entity))
+        {
             return entity as T;
-        return netIds.TryGetDeposit(reference.NetId, out Deposit? deposit) ? deposit as T : null;
+        }
+
+        return _netIds.TryGetDeposit(reference.NetId, out Deposit? deposit) ? deposit as T : null;
     }
 
     private bool IsLive(SideEntity entity) =>
         GodotObject.IsInstanceValid(entity) && entity.IsAlive
-        && netIds.TryGetEntity(entity.NetId, out SideEntity? mapped) && mapped == entity;
+        && _netIds.TryGetEntity(entity.NetId, out SideEntity? mapped) && mapped == entity;
 
     private List<T> AllLive<T>(Func<SideState, IReadOnlyList<T>> listOf) where T : SideEntity
     {
         List<T> all = new();
-        foreach (SideState side in sides.Values)
+        foreach (SideState side in _sides.Values)
         {
             foreach (T entity in listOf(side))
             {
                 if (IsLive(entity))
+                {
                     all.Add(entity);
+                }
             }
         }
 
@@ -230,37 +284,43 @@ public sealed partial class MatchController
     private Robot FindOrSpawnRobot(Robot.Keyframe frame)
     {
         int netId = frame.Entity.NetId;
-        if (netIds.TryGetRobot(netId, out Robot? existing) && existing != null && IsLive(existing))
+        if (_netIds.TryGetRobot(netId, out Robot? existing) && existing != null && IsLive(existing))
+        {
             return existing;
+        }
 
-        Node parent = robotsContainer ?? (Node)this;
-        Robot robot = ArenaBuilder.CreateRobotNode(frame.Entity.Side, frame.Type, frame.Entity.Position, frame.Entity.Rotation.Y, config, parent);
+        Node parent = _robotsContainer ?? (Node)this;
+        Robot robot = ArenaBuilder.CreateRobotNode(frame.Entity.Side, frame.Type, frame.Entity.Position, frame.Entity.Rotation.Y, _config, parent);
         robot.Name = $"{frame.Entity.Side}_{frame.Type}_Net{netId}";
         robot.SetNetId(netId);
         KeepOnGround(robot);
-        netIds.SetRobot(netId, robot);
+        _netIds.SetRobot(netId, robot);
         return robot;
     }
 
     private Building FindOrSpawnBuilding(Building.Keyframe frame)
     {
         int netId = frame.Entity.NetId;
-        if (netIds.TryGetBuilding(netId, out Building? existing) && existing != null && IsLive(existing))
+        if (_netIds.TryGetBuilding(netId, out Building? existing) && existing != null && IsLive(existing))
+        {
             return existing;
+        }
 
-        Node parent = buildingsContainer ?? (Node)this;
+        Node parent = _buildingsContainer ?? (Node)this;
         Building building = ArenaBuilder.CreateBuildingNode(
             $"{frame.Entity.Side}_{frame.Type}_Net{netId}",
             frame.Entity.Position,
             frame.Entity.Side,
             frame.Type,
-            config,
+            _config,
             parent,
             startUnderConstruction: frame.IsUnderConstruction);
         building.SetNetId(netId);
-        netIds.SetBuilding(netId, building);
+        _netIds.SetBuilding(netId, building);
         if (frame.Type == BuildingType.HQ)
+        {
             RegisterHq(building);
+        }
 
         return building;
     }

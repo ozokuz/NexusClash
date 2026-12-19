@@ -18,15 +18,15 @@ namespace NexusClash.Tests.Ui.World;
 [TestSuite]
 public sealed class WorldHealthBarTests
 {
-    private static readonly Color highColor = Color.Color8(62, 214, 126, 255);
-    private static readonly Color midColor = Color.Color8(236, 194, 58, 255);
-    private static readonly Color lowColor = Color.Color8(232, 72, 66, 255);
+    private static readonly Color _highColor = Color.Color8(62, 214, 126, 255);
+    private static readonly Color _midColor = Color.Color8(236, 194, 58, 255);
+    private static readonly Color _lowColor = Color.Color8(232, 72, 66, 255);
 
     [TestCase]
     [RequireGodotRuntime]
     public void EntityScenesInstanceWorldHealthBarAtHealthBarAnchor()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "WorldHealthBarAnchorHost" };
         tree.Root.AddChild(host);
         try
@@ -78,7 +78,7 @@ public sealed class WorldHealthBarTests
     [RequireGodotRuntime]
     public void HealthBarAnchorHeightFillThresholdsAndFogVisibilityMatchBehavior()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "WorldHealthBarBehaviorHost" };
         tree.Root.AddChild(host);
         try
@@ -102,18 +102,18 @@ public sealed class WorldHealthBarTests
             AssertThat(bar.IsVisible).IsTrue();
             AssertThat(barVisuals.Visible).IsTrue();
             AssertThat(barVisuals.GlobalPosition.Y).IsEqualApprox(hq.HealthBarHeight, 0.001f);
-            AssertFillColor(fill, highColor);
+            AssertFillColor(fill, _highColor);
 
             // Damage to 50% -> mid yellow; unselected still stays visible because damaged.
             hq.SetSelected(false);
             hq.TakeDamage(50);
             AssertThat(bar.IsVisible).IsTrue();
-            AssertFillColor(fill, midColor);
+            AssertFillColor(fill, _midColor);
             AssertThat(fill.Scale.X).IsEqualApprox(hq.HealthBarWidth * 0.5f, 0.01f);
 
             // Damage to 20% -> low red.
             hq.TakeDamage(30);
-            AssertFillColor(fill, lowColor);
+            AssertFillColor(fill, _lowColor);
             AssertThat(fill.Scale.X).IsEqualApprox(hq.HealthBarWidth * 0.2f, 0.01f);
 
             // Fog hides the bar; revealing restores it.
@@ -134,7 +134,7 @@ public sealed class WorldHealthBarTests
 
     private static void AssertFillColor(MeshInstance3D fill, Color expected)
     {
-        StandardMaterial3D? material = fill.MaterialOverride as StandardMaterial3D;
+        var material = fill.MaterialOverride as StandardMaterial3D;
         AssertThat(material).IsNotNull();
         AssertThat(material!.ShadingMode).IsEqual(BaseMaterial3D.ShadingModeEnum.Unshaded);
         AssertThat(material.CullMode).IsEqual(BaseMaterial3D.CullModeEnum.Disabled);

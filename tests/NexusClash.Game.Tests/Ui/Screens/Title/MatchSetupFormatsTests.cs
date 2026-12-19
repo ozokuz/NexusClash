@@ -23,13 +23,13 @@ public sealed class MatchSetupFormatsTests
 {
     private const string TestSettingsPath = "user://test_settings_match_setup_formats_122.cfg";
 
-    private Node3D? host;
-    private IDisposable? isolatedSettings;
+    private Node3D? _host;
+    private IDisposable? _isolatedSettings;
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
     }
 
     [AfterTest]
@@ -38,18 +38,21 @@ public sealed class MatchSetupFormatsTests
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
         LanSession.From(null)?.ShutdownSession(silent: true);
-        if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
 
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        _host = null;
+
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     private MatchSetupPanel OpenMatchSetup()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        host = created;
+        _host = created;
         scene.TitleController.CreateMatchButton.InvokeClick();
         return scene.TitleController.MatchSetup;
     }

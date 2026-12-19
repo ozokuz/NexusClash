@@ -4,18 +4,18 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_toggle_row.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="3"]
 
-[node name="ReplayRow" type="HBoxContainer" node_paths=PackedStringArray("dateText", "detailText", "winnerText", "versionNote", "keptToggle", "watchButton", "deleteButton")]
+[node name="ReplayRow" type="HBoxContainer" node_paths=PackedStringArray("_dateText", "_detailText", "_winnerText", "_versionNote", "_keptToggle", "_watchButton", "_deleteButton")]
 custom_minimum_size = Vector2(0, 64)
 mouse_filter = 2
 theme_override_constants/separation = 12
 script = ExtResource("1")
-dateText = NodePath("Info/Date")
-detailText = NodePath("Info/Detail")
-winnerText = NodePath("Info/Winner")
-versionNote = NodePath("Info/VersionNote")
-keptToggle = NodePath("KeptToggle")
-watchButton = NodePath("WatchButton")
-deleteButton = NodePath("DeleteButton")
+_dateText = NodePath("Info/Date")
+_detailText = NodePath("Info/Detail")
+_winnerText = NodePath("Info/Winner")
+_versionNote = NodePath("Info/VersionNote")
+_keptToggle = NodePath("KeptToggle")
+_watchButton = NodePath("WatchButton")
+_deleteButton = NodePath("DeleteButton")
 
 [node name="Info" type="VBoxContainer" parent="."]
 layout_mode = 2

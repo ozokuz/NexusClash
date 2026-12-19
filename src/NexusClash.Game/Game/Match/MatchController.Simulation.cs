@@ -16,55 +16,63 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private readonly SimulationClock clock = new();
-    private readonly List<Robot> tickRobots = new();
-    private readonly List<Building> tickBuildings = new();
-    private long currentTick;
+    private readonly SimulationClock _clock = new();
+    private readonly List<Robot> _tickRobots = new();
+    private readonly List<Building> _tickBuildings = new();
+    private long _currentTick;
 
     /// <summary>Raised after every simulation tick, once <see cref="CurrentTick"/> counts it.</summary>
     public event Action<MatchController>? TickCompleted;
 
     /// <summary>How many simulation ticks the match has run.</summary>
-    public long CurrentTick => currentTick;
+    public long CurrentTick => _currentTick;
 
     /// <summary>Simulated match time: <see cref="CurrentTick"/> whole ticks.</summary>
-    public float ElapsedSeconds => TickRate.SecondsOf(currentTick);
+    public float ElapsedSeconds => TickRate.SecondsOf(_currentTick);
 
     /// <summary>Simulated seconds per real second; 0 stops the clock, 2 runs two ticks per tick of time.</summary>
     public float SimulationSpeed
     {
-        get => clock.Speed;
-        set => clock.Speed = value;
+        get => _clock.Speed;
+        set => _clock.Speed = value;
     }
 
     public override void _Process(double delta)
     {
-        if (!initialized)
+        if (!_initialized)
+        {
             return;
+        }
 
         ApplyPendingPlayback();
-        RunTicks(clock.Advance(delta));
-        InterpolateDrawing(clock.InterpolationFraction);
+        RunTicks(_clock.Advance(delta));
+        InterpolateDrawing(_clock.InterpolationFraction);
     }
 
     /// <summary>Runs <paramref name="count"/> simulation ticks now, back to back.</summary>
     public void RunTicks(int count)
     {
-        if (!initialized)
+        if (!_initialized)
+        {
             InitializeMatch();
+        }
 
-        if (count <= 0 || simulationHalted)
+        if (count <= 0 || _simulationHalted)
+        {
             return;
+        }
 
-        fogOfWar?.BeginTickBatch();
+        _fogOfWar?.BeginTickBatch();
         try
         {
-            for (int i = 0; i < count && !simulationHalted; i++)
+            for (int i = 0; i < count && !_simulationHalted; i++)
+            {
                 RunTick();
+            }
         }
         finally
         {
-            fogOfWar?.EndTickBatch();
+            _fogOfWar?.EndTickBatch();
         }
     }
 
@@ -76,24 +84,24 @@ public sealed partial class MatchController
         // a Replay of it starts at the same tick.
         if (lan != null && lan.IsLanHost && !lan.IsGameplayReady)
         {
-            fogOfWar?.TickFog(dt);
+            _fogOfWar?.TickFog(dt);
             return;
         }
 
         FeedOrders(MatchOrderPhase.BetweenTicks);
-        inTick = true;
+        _inTick = true;
         try
         {
             if (lan == null || !lan.IsLanGuest)
             {
-                runningTick = true;
+                _runningTick = true;
                 try
                 {
                     AdvanceSides(dt);
                 }
                 finally
                 {
-                    runningTick = false;
+                    _runningTick = false;
                 }
 
                 ResolveHqDefeatsOfTick();
@@ -101,14 +109,14 @@ public sealed partial class MatchController
                 TickMovement(dt);
             }
 
-            fogOfWar?.TickFog(dt);
+            _fogOfWar?.TickFog(dt);
         }
         finally
         {
-            inTick = false;
+            _inTick = false;
         }
 
-        currentTick++;
+        _currentTick++;
         TickCompleted?.Invoke(this);
     }
 
@@ -116,23 +124,29 @@ public sealed partial class MatchController
     {
         foreach (SideId sideId in Sides)
         {
-            if (!sides.TryGetValue(sideId, out SideState? side))
-                continue;
-
-            tickRobots.Clear();
-            tickRobots.AddRange(side.Robots);
-            foreach (Robot robot in tickRobots)
+            if (!_sides.TryGetValue(sideId, out SideState? side))
             {
-                if (GodotObject.IsInstanceValid(robot) && robot.IsInsideTree())
-                    robot.TickSimulation(dt, this);
+                continue;
             }
 
-            tickBuildings.Clear();
-            tickBuildings.AddRange(side.Buildings);
-            foreach (Building building in tickBuildings)
+            _tickRobots.Clear();
+            _tickRobots.AddRange(side.Robots);
+            foreach (Robot robot in _tickRobots)
+            {
+                if (GodotObject.IsInstanceValid(robot) && robot.IsInsideTree())
+                {
+                    robot.TickSimulation(dt, this);
+                }
+            }
+
+            _tickBuildings.Clear();
+            _tickBuildings.AddRange(side.Buildings);
+            foreach (Building building in _tickBuildings)
             {
                 if (GodotObject.IsInstanceValid(building) && building.IsInsideTree())
+                {
                     building.TickSimulation(dt, this);
+                }
             }
         }
     }
@@ -140,7 +154,7 @@ public sealed partial class MatchController
     /// <summary>The Bot step: recorded Bot orders when playing a Replay, then each seated Bot in Side order and the scene's Bot if no Seat holds it.</summary>
     private void TickBots(float dt)
     {
-        inBotStep = true;
+        _inBotStep = true;
         try
         {
             FeedOrders(MatchOrderPhase.Bots);
@@ -148,7 +162,7 @@ public sealed partial class MatchController
         }
         finally
         {
-            inBotStep = false;
+            _inBotStep = false;
         }
     }
 
@@ -157,30 +171,37 @@ public sealed partial class MatchController
         bool sceneBotSeated = false;
         foreach (SideId side in Sides)
         {
-            if (!seatedBots.TryGetValue(side, out BotController? bot) || !GodotObject.IsInstanceValid(bot))
-                continue;
-            if (IsDefeated(side))
+            if (!_seatedBots.TryGetValue(side, out BotController? bot) || !GodotObject.IsInstanceValid(bot))
             {
-                sceneBotSeated |= bot == botController;
                 continue;
             }
 
-            sceneBotSeated |= bot == botController;
+            if (IsDefeated(side))
+            {
+                sceneBotSeated |= bot == _botController;
+                continue;
+            }
+
+            sceneBotSeated |= bot == _botController;
             bot.AdvanceTick(dt, this);
         }
 
-        if (!sceneBotSeated && botController != null && GodotObject.IsInstanceValid(botController))
-            botController.AdvanceTick(dt, this);
+        if (!sceneBotSeated && _botController != null && GodotObject.IsInstanceValid(_botController))
+        {
+            _botController.AdvanceTick(dt, this);
+        }
     }
 
     private void InterpolateDrawing(float fraction)
     {
-        foreach (SideState side in sides.Values)
+        foreach (SideState side in _sides.Values)
         {
             foreach (Robot robot in side.Robots)
             {
                 if (GodotObject.IsInstanceValid(robot) && !robot.IsNetworkProxy)
+                {
                     robot.Mover?.InterpolateDrawing(fraction);
+                }
             }
         }
     }

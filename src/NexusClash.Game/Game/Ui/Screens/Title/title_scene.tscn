@@ -42,12 +42,12 @@ size = Vector3(2.2, 0.5, 2.2)
 [sub_resource type="BoxMesh" id="robot_mesh"]
 size = Vector3(0.95, 0.9, 0.95)
 
-[node name="TitleScene" type="Node3D" node_paths=PackedStringArray("mainCamera", "cameraOrbit", "diorama", "titleController")]
+[node name="TitleScene" type="Node3D" node_paths=PackedStringArray("_mainCamera", "_cameraOrbit", "_diorama", "_titleController")]
 script = ExtResource("1")
-mainCamera = NodePath("MainCamera")
-cameraOrbit = NodePath("MainCamera/TitleCameraOrbit")
-diorama = NodePath("TitleDiorama")
-titleController = NodePath("TitleCanvas")
+_mainCamera = NodePath("MainCamera")
+_cameraOrbit = NodePath("MainCamera/TitleCameraOrbit")
+_diorama = NodePath("TitleDiorama")
+_titleController = NodePath("TitleCanvas")
 
 [node name="MainCamera" type="Camera3D" parent="."]
 transform = Transform3D(0.7071068, -0.579228, 0.4055798, 0, 0.5735764, 0.819152, -0.7071068, -0.579228, 0.4055798, 10.54507, 21.29795, 10.54507)
@@ -115,11 +115,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.62, 1.6)
 mesh = SubResource("robot_mesh")
 material_override = SubResource("orange")
 
-[node name="TitleCanvas" parent="." node_paths=PackedStringArray("cameraOrbit", "settingsPanel", "controlsOverlay", "fieldGuide") instance=ExtResource("4")]
-cameraOrbit = NodePath("../MainCamera/TitleCameraOrbit")
-settingsPanel = NodePath("../SettingsPanel")
-controlsOverlay = NodePath("../ControlsOverlay")
-fieldGuide = NodePath("../FieldGuide")
+[node name="TitleCanvas" parent="." node_paths=PackedStringArray("_cameraOrbit", "_settingsPanel", "_controlsOverlay", "_fieldGuide") instance=ExtResource("4")]
+_cameraOrbit = NodePath("../MainCamera/TitleCameraOrbit")
+_settingsPanel = NodePath("../SettingsPanel")
+_controlsOverlay = NodePath("../ControlsOverlay")
+_fieldGuide = NodePath("../FieldGuide")
 
 [node name="SettingsPanel" parent="." instance=ExtResource("5")]
 

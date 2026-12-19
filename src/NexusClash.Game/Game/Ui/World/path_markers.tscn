@@ -9,9 +9,9 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 render_priority = 1
 
-[node name="PathMarkers" type="Node3D" node_paths=PackedStringArray("lines")]
+[node name="PathMarkers" type="Node3D" node_paths=PackedStringArray("_lines")]
 script = ExtResource("1")
-lines = NodePath("Lines")
+_lines = NodePath("Lines")
 
 [node name="Lines" type="MeshInstance3D" parent="."]
 material_override = SubResource("StandardMaterial3D_lines")

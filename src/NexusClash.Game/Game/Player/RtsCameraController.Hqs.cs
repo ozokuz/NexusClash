@@ -11,7 +11,7 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed partial class RtsCameraController
 {
-    private Building? lastCenteredHq;
+    private Building? _lastCenteredHq;
 
     /// <summary>
     /// The local Side's finished HQ to center on: the other one when the camera still sits on the HQ
@@ -20,29 +20,35 @@ public sealed partial class RtsCameraController
     private Building? PickNearerOrOtherHq(MatchController? match)
     {
         if (match == null || match.ControlledSide is not SideId side || !match.IsInitialized)
+        {
             return null;
+        }
 
         IReadOnlyList<Building> finished = match.GetFinishedHqs(side);
         Building? pick = null;
-        if (finished.Count > 1 && IsStillCenteredOn(lastCenteredHq))
+        if (finished.Count > 1 && IsStillCenteredOn(_lastCenteredHq))
         {
-            int index = IndexOf(finished, lastCenteredHq!);
+            int index = IndexOf(finished, _lastCenteredHq!);
             if (index >= 0)
+            {
                 pick = finished[(index + 1) % finished.Count];
+            }
         }
 
-        pick ??= match.NearestFinishedHq(side, focusPoint);
-        lastCenteredHq = pick;
+        pick ??= match.NearestFinishedHq(side, _focusPoint);
+        _lastCenteredHq = pick;
         return pick;
     }
 
     private bool IsStillCenteredOn(Building? hq)
     {
         if (hq == null || !GodotObject.IsInstanceValid(hq) || !hq.IsInsideTree())
+        {
             return false;
+        }
 
         Vector3 hqFocus = ClampFocus(new Vector3(hq.GlobalPosition.X, 0f, hq.GlobalPosition.Z));
-        return hqFocus.DistanceSquaredTo(focusPoint) < 0.01f;
+        return hqFocus.DistanceSquaredTo(_focusPoint) < 0.01f;
     }
 
     private static int IndexOf(IReadOnlyList<Building> list, Building building)
@@ -50,7 +56,9 @@ public sealed partial class RtsCameraController
         for (int i = 0; i < list.Count; i++)
         {
             if (list[i] == building)
+            {
                 return i;
+            }
         }
 
         return -1;

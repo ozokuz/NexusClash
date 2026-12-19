@@ -24,7 +24,9 @@ public sealed partial class FactoryRingControl : Control
         Vector2 center = Size * 0.5f;
         float radius = Mathf.Min(Size.X, Size.Y) * 0.5f - 2f;
         if (radius <= 2f)
+        {
             return;
+        }
 
         DrawCircle(center, radius, DiscColor);
         DrawArc(center, radius - 2f, 0f, Mathf.Tau, 48, TrackColor, 4f, true);

@@ -44,7 +44,7 @@ public sealed class ThemeStylingTests
             ControlsOverlay.Ensure(host).Open();
             FieldGuide.Ensure(host).Open();
 
-            SceneTree tree = (SceneTree)Engine.GetMainLoop();
+            var tree = (SceneTree)Engine.GetMainLoop();
             List<string> overrides = ThemeOverrideScanner.FindStylingOverrides(tree.Root);
             AssertThat(overrides).IsEmpty();
         }
@@ -85,7 +85,7 @@ public sealed class ThemeStylingTests
             flow.HandleEscapePressed();
             flow.PauseRestartButton!.InvokeClick();
 
-            SceneTree tree = (SceneTree)Engine.GetMainLoop();
+            var tree = (SceneTree)Engine.GetMainLoop();
             List<string> overrides = ThemeOverrideScanner.FindStylingOverrides(tree.Root);
             AssertThat(overrides).IsEmpty();
         }

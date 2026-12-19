@@ -3,15 +3,15 @@
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiBarRow.cs" id="1"]
 [ext_resource type="Texture2D" uid="uid://b6fkknboj3me2" path="res://Game/Ui/Kit/Icons/robot.png" id="2"]
 
-[node name="BarRow" type="HBoxContainer" node_paths=PackedStringArray("icon", "leadText", "fillPanel", "valueText")]
+[node name="BarRow" type="HBoxContainer" node_paths=PackedStringArray("_icon", "_leadText", "_fillPanel", "_valueText")]
 custom_minimum_size = Vector2(0, 18)
 mouse_filter = 2
 theme_override_constants/separation = 8
 script = ExtResource("1")
-icon = NodePath("Lead/Icon_Robot")
-leadText = NodePath("Lead/LeadText")
-fillPanel = NodePath("Track/Fill")
-valueText = NodePath("Value")
+_icon = NodePath("Lead/Icon_Robot")
+_leadText = NodePath("Lead/LeadText")
+_fillPanel = NodePath("Track/Fill")
+_valueText = NodePath("Value")
 
 [node name="Lead" type="Control" parent="."]
 custom_minimum_size = Vector2(18, 18)

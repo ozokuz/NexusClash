@@ -15,19 +15,19 @@ public sealed partial class ChangelogView : Panel
     [Signal]
     public delegate void CloseRequestedEventHandler();
 
-    [Export] private UiPanel card = null!;
-    [Export] private Label releaseTitle = null!;
-    [Export] private RichTextLabel notes = null!;
-    [Export] private UiButton closeButton = null!;
+    [Export] private UiPanel _card = null!;
+    [Export] private Label _releaseTitle = null!;
+    [Export] private RichTextLabel _notes = null!;
+    [Export] private UiButton _closeButton = null!;
 
     public Control Root => this;
-    public UiPanel Card => card;
-    public UiButton CloseButton => closeButton;
+    public UiPanel Card => _card;
+    public UiButton CloseButton => _closeButton;
 
     public override void _Ready()
     {
-        releaseTitle.Text = $"v{TitleScreenController.AppVersion} — Godot Port";
-        notes.Text = LoadReleaseNotes()
+        _releaseTitle.Text = $"v{TitleScreenController.AppVersion} — Godot Port";
+        _notes.Text = LoadReleaseNotes()
             .Replace("<b>", "[b]")
             .Replace("</b>", "[/b]");
     }

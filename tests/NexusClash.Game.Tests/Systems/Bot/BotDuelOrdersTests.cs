@@ -30,7 +30,7 @@ public sealed class BotDuelOrdersTests
     public async Task BotWavesAttackMoveRearmByThemselvesAndEachBotBuildsASecondHq()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "BotDuelOrders" });
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.Seats = MatchSeats.BotVsBot;
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene(), config);
         try
@@ -56,13 +56,21 @@ public sealed class BotDuelOrdersTests
             {
                 MatchOrder order = recorded.Order;
                 if (order.Kind == MatchOrderKind.Demolish)
+                {
                     demolishes++;
+                }
+
                 if (order.Kind == MatchOrderKind.AttackMove && recorded.Phase == MatchOrderPhase.Bots)
+                {
                     botAttackMoves[order.Side]++;
+                }
+
                 if (order.Kind != MatchOrderKind.SetAutoRearm)
                 {
                     foreach (int netId in order.Robots)
+                    {
                         lastOrderOfRobot[netId] = order.Kind;
+                    }
                 }
             };
 
@@ -76,12 +84,16 @@ public sealed class BotDuelOrdersTests
                     foreach (Robot robot in match.GetRobots(side))
                     {
                         if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Combat == null)
+                        {
                             continue;
+                        }
 
                         if (robot.Combat.State == CombatRobotState.Rearming
                             && lastOrderOfRobot.TryGetValue(robot.NetId, out MatchOrderKind last)
                             && last == MatchOrderKind.AttackMove)
+                        {
                             rearmedByThemselves.Add(side);
+                        }
                     }
 
                     foreach (Building hq in match.GetFinishedHqs(side))
@@ -129,15 +141,21 @@ public sealed class BotDuelOrdersTests
         foreach (SideId other in match.Sides)
         {
             if (other == side)
+            {
                 continue;
+            }
 
             Building? enemyHq = match.GetHq(other);
             if (enemyHq == null || !GodotObject.IsInstanceValid(enemyHq))
+            {
                 continue;
+            }
 
             Vector3 enemy = enemyHq.GlobalPosition;
             if (Flat(second.GlobalPosition - enemy) < Flat(first.GlobalPosition - enemy))
+            {
                 return false;
+            }
         }
 
         return true;

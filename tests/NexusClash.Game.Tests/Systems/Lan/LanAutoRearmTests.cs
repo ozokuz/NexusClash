@@ -23,15 +23,15 @@ public sealed class LanAutoRearmTests
     private const int TimeoutMs = 6000;
     private const ushort Port = 18636;
 
-    private static readonly MatchSettings hostVsGuest = MatchSettings.Default with
+    private static readonly MatchSettings _hostVsGuest = MatchSettings.Default with
     {
         Seats = MatchSeats.HostVsGuest,
         MapSeed = 4129,
     };
 
-    private LanSession? guest;
-    private Node3D? guestRoot;
-    private Node3D? sceneHost;
+    private LanSession? _guest;
+    private Node3D? _guestRoot;
+    private Node3D? _sceneHost;
 
     private static LanSession Host => LanSession.From(null)!;
 
@@ -41,36 +41,39 @@ public sealed class LanAutoRearmTests
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(guest, guestRoot);
-        guest = null;
-        if (sceneHost != null && GodotObject.IsInstanceValid(sceneHost))
-            LanTestHelper.CleanupLanAndUi(sceneHost);
-        sceneHost = null;
+        LanTestHelper.FreeStandInSession(_guest, _guestRoot);
+        _guest = null;
+        if (_sceneHost != null && GodotObject.IsInstanceValid(_sceneHost))
+        {
+            LanTestHelper.CleanupLanAndUi(_sceneHost);
+        }
+
+        _sceneHost = null;
         Host.ShutdownSession(silent: true);
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
     }
 
-    private bool Pump(System.Func<bool> condition) => LanTestHelper.PumpUntil(condition, TimeoutMs, Host, guest!);
+    private bool Pump(System.Func<bool> condition) => LanTestHelper.PumpUntil(condition, TimeoutMs, Host, _guest!);
 
     [TestCase(Timeout = 120000)]
     public void AGuestsToggleTakesEffectOnTheHostAndIsRecorded()
     {
-        Host.UpdateMatchSettings(hostVsGuest);
+        Host.UpdateMatchSettings(_hostVsGuest);
         AssertThat(Host.StartHost(Port)).IsTrue();
-        guest = LanTestHelper.CreateStandInSession(out guestRoot);
-        AssertThat(guest.StartGuest($"127.0.0.1:{Port}")).IsTrue();
-        AssertThat(Pump(() => guest.Phase == LanSessionPhase.InMatchSetup && guest.LocalGuestNumber > 0)).IsTrue();
-        AssertThat(LanTestHelper.TakeSeat(Host, guest, SideId.Orange)).IsTrue();
+        _guest = LanTestHelper.CreateStandInSession(out _guestRoot);
+        AssertThat(_guest.StartGuest($"127.0.0.1:{Port}")).IsTrue();
+        AssertThat(Pump(() => _guest.Phase == LanSessionPhase.InMatchSetup && _guest.LocalGuestNumber > 0)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(Host, _guest, SideId.Orange)).IsTrue();
 
         Host.BeginMatch();
-        AssertThat(Pump(() => guest.Phase == LanSessionPhase.LoadingArena)).IsTrue();
+        AssertThat(Pump(() => _guest.Phase == LanSessionPhase.LoadingArena)).IsTrue();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        sceneHost = created;
+        _sceneHost = created;
         MatchController match = nav.Arena!.MatchController;
         match.SimulationSpeed = 0f;
-        guest.NotifyLocalArenaLoaded();
-        AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && guest.Phase == LanSessionPhase.Playing)).IsTrue();
+        _guest.NotifyLocalArenaLoaded();
+        AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && _guest.Phase == LanSessionPhase.Playing)).IsTrue();
 
         Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
         Robot orangeCombat = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, orangeWorker.GlobalPosition + new Vector3(1.5f, 0f, 0f));
@@ -82,13 +85,13 @@ public sealed class LanAutoRearmTests
         using (LanPacketWriter writer = new(16))
         {
             LanMessages.WriteSetAutoRearm(writer, [cyanCombat.NetId], true);
-            guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
+            _guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
         }
 
         using (LanPacketWriter writer = new(16))
         {
             LanMessages.WriteSetAutoRearm(writer, [orangeCombat.NetId], true);
-            guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
+            _guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
         }
 
         AssertThat(Pump(() => orangeCombat.Combat!.AutoRearm)).IsTrue();

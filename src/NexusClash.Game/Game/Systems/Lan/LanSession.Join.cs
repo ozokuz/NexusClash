@@ -14,42 +14,46 @@ public sealed partial class LanSession
 {
     private const float JoinRequestTimeoutSeconds = 5f;
 
-    private LanBuildVersion? buildVersionOverride;
-    private readonly Dictionary<long, float> joiningGuests = new();
+    private LanBuildVersion? _buildVersionOverride;
+    private readonly Dictionary<long, float> _joiningGuests = new();
 
     /// <summary>Raised on the Host after it turned away a Guest on another version, with a notice for Match setup.</summary>
     public event Action<string>? GuestTurnedAway;
 
     /// <summary>The version this session reports and checks on join: this build's, unless a test set another.</summary>
-    public LanBuildVersion BuildVersion => buildVersionOverride ?? LanBuildVersion.Current;
+    public LanBuildVersion BuildVersion => _buildVersionOverride ?? LanBuildVersion.Current;
 
     /// <summary>Makes this session act as a build on <paramref name="version"/>; null restores this build's.</summary>
     public void SetBuildVersionForTesting(LanBuildVersion? version)
     {
-        buildVersionOverride = version;
+        _buildVersionOverride = version;
     }
 
     private void HandlePeerConnected(long peerId)
     {
-        if (mode == MatchMode.LanHost)
+        if (_mode == MatchMode.LanHost)
         {
             if (peerId == HostPeerId)
-                return;
-
-            // At most MaxGuests at once; one joining outside Match setup is told why after its version.
-            if (guests.Count + joiningGuests.Count >= MaxGuests)
             {
-                peer?.DisconnectPeer((int)peerId, force: true);
                 return;
             }
 
-            peer?.GetPeer((int)peerId)?.SetTimeout(32, 3000, 5000);
-            joiningGuests[peerId] = 0f;
+            // At most MaxGuests at once; one joining outside Match setup is told why after its version.
+            if (_guests.Count + _joiningGuests.Count >= MaxGuests)
+            {
+                _peer?.DisconnectPeer((int)peerId, force: true);
+                return;
+            }
+
+            _peer?.GetPeer((int)peerId)?.SetTimeout(32, 3000, 5000);
+            _joiningGuests[peerId] = 0f;
         }
-        else if (mode == MatchMode.LanGuest)
+        else if (_mode == MatchMode.LanGuest)
         {
-            if (peerId == HostPeerId && phase == LanSessionPhase.Connecting)
+            if (peerId == HostPeerId && _phase == LanSessionPhase.Connecting)
+            {
                 SetPhase(LanSessionPhase.Connecting, "Connected to Host. Joining Match setup...");
+            }
         }
     }
 
@@ -62,8 +66,10 @@ public sealed partial class LanSession
 
     private void HandleJoinRequestMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanHost || !joiningGuests.Remove((long)senderClientId))
+        if (_mode != MatchMode.LanHost || !_joiningGuests.Remove((long)senderClientId))
+        {
             return;
+        }
 
         LanBuildVersion guestVersion = LanMessages.ReadJoinRequest(reader);
         if (!IsInMatchSetup)
@@ -80,7 +86,7 @@ public sealed partial class LanSession
         }
 
         AdmitGuest(senderClientId);
-        hostArenaLoaded = false;
+        _hostArenaLoaded = false;
 
         // The arena loads only when the Host presses Start (BeginMatch); the Guest joins Match setup as a Spectator.
         SetPhase(LanSessionPhase.InMatchSetup, "Guest joined Match setup.");
@@ -98,22 +104,29 @@ public sealed partial class LanSession
         LanMessages.WriteReason(writer, reason);
         SendNamedPacket((int)clientId, LanMessages.JoinRejected, writer.ToArray());
         if (matchClosed != null)
+        {
             SendNamedPacket((int)clientId, LanMessages.MatchClosed, matchClosed);
-        peer?.GetPeer((int)clientId)?.PeerDisconnectLater();
-        if (guests.Count == 0 && IsInMatchSetup)
+        }
+
+        _peer?.GetPeer((int)clientId)?.PeerDisconnectLater();
+        if (_guests.Count == 0 && IsInMatchSetup)
+        {
             SetPhase(LanSessionPhase.HostingWaiting, WaitingForGuestStatus);
+        }
     }
 
     /// <summary>Why a Guest connecting after the Host pressed Start is turned away.</summary>
     private const string MatchAlreadyStartedReason = "The match has already started. Join once the Host is back in Match setup.";
 
     /// <summary>True on the Host while Guests may join: waiting for one or in Match setup.</summary>
-    private bool IsInMatchSetup => phase == LanSessionPhase.HostingWaiting || phase == LanSessionPhase.InMatchSetup;
+    private bool IsInMatchSetup => _phase == LanSessionPhase.HostingWaiting || _phase == LanSessionPhase.InMatchSetup;
 
     private void HandleJoinRejectedMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanGuest || phase != LanSessionPhase.Connecting)
+        if (_mode != MatchMode.LanGuest || _phase != LanSessionPhase.Connecting)
+        {
             return;
+        }
 
         LanMessages.ReadReason(reader, out string reason);
         EndJoin(reason);
@@ -123,7 +136,7 @@ public sealed partial class LanSession
     private void EndJoin(string reason)
     {
         ShutdownSession(silent: true);
-        lastError = reason;
+        _lastError = reason;
         SetPhase(LanSessionPhase.Idle, reason);
     }
 
@@ -134,22 +147,28 @@ public sealed partial class LanSession
     /// </summary>
     private void TickJoiningGuest(float dt)
     {
-        if (joiningGuests.Count == 0)
+        if (_joiningGuests.Count == 0)
+        {
             return;
+        }
 
         long overdue = 0;
-        foreach (long joining in new List<long>(joiningGuests.Keys))
+        foreach (long joining in new List<long>(_joiningGuests.Keys))
         {
-            joiningGuests[joining] += dt;
-            if (overdue == 0 && joiningGuests[joining] >= JoinRequestTimeoutSeconds)
+            _joiningGuests[joining] += dt;
+            if (overdue == 0 && _joiningGuests[joining] >= JoinRequestTimeoutSeconds)
+            {
                 overdue = joining;
+            }
         }
 
         if (overdue == 0)
+        {
             return;
+        }
 
         ulong clientId = (ulong)overdue;
-        joiningGuests.Remove(overdue);
+        _joiningGuests.Remove(overdue);
         using LanPacketWriter closed = new(4);
         LanMessages.WriteMatchClosed(closed, MatchClosedReason.HostClosed);
         TurnAwayGuest(clientId, LanBuildVersion.DescribeNoVersionSent(BuildVersion), closed.ToArray());
@@ -159,6 +178,6 @@ public sealed partial class LanSession
     /// <summary>True when <paramref name="peerId"/> was still joining; it is forgotten.</summary>
     private bool ForgetJoiningGuest(long peerId)
     {
-        return joiningGuests.Remove(peerId);
+        return _joiningGuests.Remove(peerId);
     }
 }

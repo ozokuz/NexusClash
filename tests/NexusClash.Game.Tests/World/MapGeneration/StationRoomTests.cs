@@ -21,7 +21,7 @@ public sealed class StationRoomTests
     public void OpenGroundBesideADepositHasRoom()
     {
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
-        MapTerrain terrain = MapTerrain.CreateFlat(40, 40);
+        var terrain = MapTerrain.CreateFlat(40, 40);
         Vector3[] cluster = { Vector3.Zero };
 
         AssertThat(StationRoom.Exists(terrain, rules, cluster, cluster, _ => true)).IsTrue();
@@ -32,11 +32,13 @@ public sealed class StationRoomTests
     {
         // A 3 m strip of level 1 holds the Deposit; the open ground around it is level 0.
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
-        MapTerrain terrain = MapTerrain.CreateFlat(40, 40);
+        var terrain = MapTerrain.CreateFlat(40, 40);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             for (int x = 19; x < 22; x++)
+            {
                 terrain.SetLevel(terrain.Index(x, z), 1);
+            }
         }
 
         Vector3[] cluster = { terrain.OnGround(new Vector3(0.5f, 0f, 0f)) };
@@ -49,11 +51,13 @@ public sealed class StationRoomTests
     {
         // 4 × 4 Ramps a cell apart fill the ground round the Deposit.
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
-        MapTerrain terrain = MapTerrain.CreateFlat(40, 40);
+        var terrain = MapTerrain.CreateFlat(40, 40);
         for (int z = 0; z < 40; z += 5)
         {
             for (int x = 0; x < 40; x += 5)
+            {
                 terrain.AddRamp(new MapRamp(0, x, z, 4, 4, RampUphill.PlusX));
+            }
         }
 
         Vector3[] cluster = { terrain.CellCenter(24, 24) };
@@ -65,7 +69,7 @@ public sealed class StationRoomTests
     public void GroundNoOneCanReachHasNoRoom()
     {
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
-        MapTerrain terrain = MapTerrain.CreateFlat(40, 40);
+        var terrain = MapTerrain.CreateFlat(40, 40);
         Vector3[] cluster = { Vector3.Zero };
 
         AssertThat(StationRoom.Exists(terrain, rules, cluster, cluster, _ => false)).IsFalse();
@@ -89,7 +93,9 @@ public sealed class StationRoomTests
 
         List<Vector3> all = new();
         foreach (GeneratedCluster cluster in map.Clusters)
+        {
             all.AddRange(cluster.Deposits);
+        }
 
         foreach (GeneratedCluster cluster in map.Clusters)
         {

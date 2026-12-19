@@ -22,42 +22,44 @@ public sealed partial class MoveToTarget
         Vector2 Velocity);
 
     internal Keyframe CaptureKeyframe() => new(
-        movingAvoidancePriority,
-        idleAvoidancePriority,
-        isMoving,
-        currentDestination,
-        moveSpeed,
-        stoppingDistance,
-        angularSpeedDegrees,
-        navigationEnabled,
-        (Vector3[])path.Clone(),
-        waypointIndex,
-        pathNavigationVersion,
-        lastSeenNavigationVersion,
-        avoidancePriority,
-        avoidanceAgent.Velocity);
+        _movingAvoidancePriority,
+        _idleAvoidancePriority,
+        _isMoving,
+        _currentDestination,
+        _moveSpeed,
+        _stoppingDistance,
+        _angularSpeedDegrees,
+        _navigationEnabled,
+        (Vector3[])_path.Clone(),
+        _waypointIndex,
+        _pathNavigationVersion,
+        _lastSeenNavigationVersion,
+        _avoidancePriority,
+        _avoidanceAgent.Velocity);
 
     internal void RestoreKeyframe(Keyframe keyframe)
     {
-        movingAvoidancePriority = keyframe.MovingAvoidancePriority;
-        idleAvoidancePriority = keyframe.IdleAvoidancePriority;
-        isMoving = keyframe.IsMoving;
-        currentDestination = keyframe.CurrentDestination;
+        _movingAvoidancePriority = keyframe.MovingAvoidancePriority;
+        _idleAvoidancePriority = keyframe.IdleAvoidancePriority;
+        _isMoving = keyframe.IsMoving;
+        _currentDestination = keyframe.CurrentDestination;
         SetSpeed(keyframe.MoveSpeed);
-        moveSpeed = keyframe.MoveSpeed;
-        stoppingDistance = keyframe.StoppingDistance;
-        angularSpeedDegrees = keyframe.AngularSpeedDegrees;
-        navigationEnabled = keyframe.NavigationEnabled;
-        path = (Vector3[])keyframe.Path.Clone();
-        waypointIndex = keyframe.WaypointIndex;
-        pathNavigationVersion = keyframe.PathNavigationVersion;
-        lastSeenNavigationVersion = keyframe.LastSeenNavigationVersion;
-        avoidancePriority = keyframe.AvoidancePriority;
-        avoidanceAgent.Velocity = keyframe.Velocity;
-        avoidanceAgent.PreferredVelocity = Vector2.Zero;
-        avoidanceAgent.IsMoving = false;
-        hasPreviousTransform = false;
-        if (visuals != null)
-            visuals.Transform = Transform3D.Identity;
+        _moveSpeed = keyframe.MoveSpeed;
+        _stoppingDistance = keyframe.StoppingDistance;
+        _angularSpeedDegrees = keyframe.AngularSpeedDegrees;
+        _navigationEnabled = keyframe.NavigationEnabled;
+        _path = (Vector3[])keyframe.Path.Clone();
+        _waypointIndex = keyframe.WaypointIndex;
+        _pathNavigationVersion = keyframe.PathNavigationVersion;
+        _lastSeenNavigationVersion = keyframe.LastSeenNavigationVersion;
+        _avoidancePriority = keyframe.AvoidancePriority;
+        _avoidanceAgent.Velocity = keyframe.Velocity;
+        _avoidanceAgent.PreferredVelocity = Vector2.Zero;
+        _avoidanceAgent.IsMoving = false;
+        _hasPreviousTransform = false;
+        if (_visuals != null)
+        {
+            _visuals.Transform = Transform3D.Identity;
+        }
     }
 }

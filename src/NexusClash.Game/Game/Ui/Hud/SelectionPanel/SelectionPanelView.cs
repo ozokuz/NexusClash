@@ -26,64 +26,64 @@ public sealed partial class SelectionPanelView : Node
     public const float PanelWidth = 370f;
     public const float ScreenMargin = 14f;
 
-    [Export] private UiPanel panel = null!;
-    [Export] private Label titleText = null!;
-    [Export] private Label detailsText = null!;
+    [Export] private UiPanel _panel = null!;
+    [Export] private Label _titleText = null!;
+    [Export] private Label _detailsText = null!;
 
-    [Export] private HBoxContainer recipeRoot = null!;
-    [Export] private UiCostRow recipeRow = null!;
-    [Export] private Label recipeTime = null!;
+    [Export] private HBoxContainer _recipeRoot = null!;
+    [Export] private UiCostRow _recipeRow = null!;
+    [Export] private Label _recipeTime = null!;
 
-    [Export] private UiBarRow hpBar = null!;
-    [Export] private UiBarRow cargoBar = null!;
-    [Export] private UiBarRow magazineBar = null!;
+    [Export] private UiBarRow _hpBar = null!;
+    [Export] private UiBarRow _cargoBar = null!;
+    [Export] private UiBarRow _magazineBar = null!;
 
-    [Export] private HBoxContainer groupsRoot = null!;
-    [Export] private UiButton workerGroupButton = null!;
-    [Export] private UiButton combatGroupButton = null!;
-    [Export] private Label workerGroupCount = null!;
-    [Export] private Label combatGroupCount = null!;
-    [Export] private TextureRect workerGroupIcon = null!;
-    [Export] private TextureRect combatGroupIcon = null!;
+    [Export] private HBoxContainer _groupsRoot = null!;
+    [Export] private UiButton _workerGroupButton = null!;
+    [Export] private UiButton _combatGroupButton = null!;
+    [Export] private Label _workerGroupCount = null!;
+    [Export] private Label _combatGroupCount = null!;
+    [Export] private TextureRect _workerGroupIcon = null!;
+    [Export] private TextureRect _combatGroupIcon = null!;
 
-    [Export] private VBoxContainer autoFactoryRoot = null!;
-    [Export] private UiBarRow autoProgressBar = null!;
-    [Export] private UiButton autoPauseButton = null!;
+    [Export] private VBoxContainer _autoFactoryRoot = null!;
+    [Export] private UiBarRow _autoProgressBar = null!;
+    [Export] private UiButton _autoPauseButton = null!;
 
-    [Export] private RobotFactoryPanelView factoryPanel = null!;
-    [Export] private BuildingRemovalBar removalBar = null!;
+    [Export] private RobotFactoryPanelView _factoryPanel = null!;
+    [Export] private BuildingRemovalBar _removalBar = null!;
 
-    private readonly Dictionary<RobotType, UiButton> groupButtons = new();
-    private readonly Dictionary<RobotType, Label> groupCounts = new();
+    private readonly Dictionary<RobotType, UiButton> _groupButtons = new();
+    private readonly Dictionary<RobotType, Label> _groupCounts = new();
 
-    private SelectionManager selection = null!;
-    private SideState? side;
-    private MatchController? match;
+    private SelectionManager _selection = null!;
+    private SideState? _side;
+    private MatchController? _match;
 
-    public UiPanel Panel => panel;
-    public Label TitleLabel => titleText;
-    public Label DetailsLabel => detailsText;
-    public UiCostRow RecipeRow => recipeRow;
-    public UiBarRow HpBar => hpBar;
-    public UiBarRow CargoBar => cargoBar;
-    public UiBarRow MagazineBar => magazineBar;
-    public bool IsVisible => GodotObject.IsInstanceValid(panel) && panel.Visible;
-    public RobotFactoryPanelView FactoryPanel => factoryPanel;
-    public BuildingRemovalBar RemovalBar => removalBar;
+    public UiPanel Panel => _panel;
+    public Label TitleLabel => _titleText;
+    public Label DetailsLabel => _detailsText;
+    public UiCostRow RecipeRow => _recipeRow;
+    public UiBarRow HpBar => _hpBar;
+    public UiBarRow CargoBar => _cargoBar;
+    public UiBarRow MagazineBar => _magazineBar;
+    public bool IsVisible => GodotObject.IsInstanceValid(_panel) && _panel.Visible;
+    public RobotFactoryPanelView FactoryPanel => _factoryPanel;
+    public BuildingRemovalBar RemovalBar => _removalBar;
 
-    public UiButton GroupButton(RobotType type) => groupButtons[type];
-    public string GroupCountText(RobotType type) => groupCounts[type].Text;
-    public bool IsGroupsShown => groupsRoot.Visible;
-    public bool IsAutoFactoryShown => autoFactoryRoot.Visible;
-    public UiButton AutoFactoryPauseButton => autoPauseButton;
+    public UiButton GroupButton(RobotType type) => _groupButtons[type];
+    public string GroupCountText(RobotType type) => _groupCounts[type].Text;
+    public bool IsGroupsShown => _groupsRoot.Visible;
+    public bool IsAutoFactoryShown => _autoFactoryRoot.Visible;
+    public UiButton AutoFactoryPauseButton => _autoPauseButton;
 
     public override void _Ready()
     {
-        recipeRow.SetCost(default);
-        magazineBar.SetIcon(UiIcons.Good(GoodType.Ammo), Colors.White);
-        BindGroup(RobotType.Worker, workerGroupButton, workerGroupCount, workerGroupIcon);
-        BindGroup(RobotType.CombatRobot, combatGroupButton, combatGroupCount, combatGroupIcon);
-        robotTiles.TileClicked += OnRobotTileClicked;
+        _recipeRow.SetCost(default);
+        _magazineBar.SetIcon(UiIcons.Good(GoodType.Ammo), Colors.White);
+        BindGroup(RobotType.Worker, _workerGroupButton, _workerGroupCount, _workerGroupIcon);
+        BindGroup(RobotType.CombatRobot, _combatGroupButton, _combatGroupCount, _combatGroupIcon);
+        _robotTiles.TileClicked += OnRobotTileClicked;
     }
 
     private void BindGroup(RobotType type, UiButton tile, Label count, TextureRect icon)
@@ -91,8 +91,8 @@ public sealed partial class SelectionPanelView : Node
         icon.Texture = UiIcons.Robot(type);
         string plural = BuildingCatalog.GetRobotDisplayName(type) + "s";
         UiKit.AddTooltip(tile, new TooltipContent { Title = plural, Body = "Click to select only these." });
-        groupButtons[type] = tile;
-        groupCounts[type] = count;
+        _groupButtons[type] = tile;
+        _groupCounts[type] = count;
     }
 
     /// <summary>Connected to the Worker group tile in selection_panel.tscn.</summary>
@@ -103,9 +103,9 @@ public sealed partial class SelectionPanelView : Node
 
     public void Hide()
     {
-        if (panel.Visible)
+        if (_panel.Visible)
         {
-            panel.Visible = false;
+            _panel.Visible = false;
         }
     }
 
@@ -115,19 +115,19 @@ public sealed partial class SelectionPanelView : Node
     /// </summary>
     public void Refresh(SelectionManager selectionManager, SideState? playerSide, MatchController? matchController)
     {
-        selection = selectionManager;
-        side = playerSide;
-        match = matchController ?? MatchController.FindFor(this);
+        _selection = selectionManager;
+        _side = playerSide;
+        _match = matchController ?? MatchController.FindFor(this);
 
-        if (selection == null || (!selection.HasRobotSelection && !selection.HasBuildingSelection))
+        if (_selection == null || (!_selection.HasRobotSelection && !_selection.HasBuildingSelection))
         {
             Hide();
             return;
         }
 
-        if (selection.HasBuildingSelection)
+        if (_selection.HasBuildingSelection)
         {
-            Building? building = selection.SelectedBuilding;
+            Building? building = _selection.SelectedBuilding;
             if (building == null || !building.IsAlive)
             {
                 Hide();
@@ -137,13 +137,13 @@ public sealed partial class SelectionPanelView : Node
             Show();
             RefreshAutoRearmButton(null);
             ShowBuilding(building);
-            removalBar.Refresh(building, side != null && match != null && building.Side == match.ControlledSide, match);
+            _removalBar.Refresh(building, _side != null && _match != null && building.Side == _match.ControlledSide, _match);
             RefitAndAnchor();
             return;
         }
 
-        removalBar.Clear();
-        IReadOnlyList<Robot> robots = selection.SelectedRobots;
+        _removalBar.Clear();
+        IReadOnlyList<Robot> robots = _selection.SelectedRobots;
         if (robots.Count == 1)
         {
             Robot single = robots[0];
@@ -168,33 +168,33 @@ public sealed partial class SelectionPanelView : Node
 
     private void RefitAndAnchor()
     {
-        panel.RefitToContent();
-        Vector2 sz = panel.Size;
-        panel.OffsetLeft = -(ScreenMargin + sz.X);
-        panel.OffsetRight = -ScreenMargin;
-        panel.OffsetTop = -(ScreenMargin + sz.Y);
-        panel.OffsetBottom = -ScreenMargin;
+        _panel.RefitToContent();
+        Vector2 sz = _panel.Size;
+        _panel.OffsetLeft = -(ScreenMargin + sz.X);
+        _panel.OffsetRight = -ScreenMargin;
+        _panel.OffsetTop = -(ScreenMargin + sz.Y);
+        _panel.OffsetBottom = -ScreenMargin;
     }
 
     private void Show()
     {
-        if (!panel.Visible)
+        if (!_panel.Visible)
         {
-            panel.Visible = true;
+            _panel.Visible = true;
         }
     }
 
     private void ResetSections(bool hp, bool cargo, bool magazine, bool groups, bool autoFactory, bool robotFactory, bool recipe, bool details)
     {
-        UiKit.SetActive(hpBar, hp);
-        UiKit.SetActive(cargoBar, cargo);
-        UiKit.SetActive(magazineBar, magazine);
-        UiKit.SetActive(groupsRoot, groups);
-        UiKit.SetActive(robotTiles, groups);
-        UiKit.SetActive(autoFactoryRoot, autoFactory);
-        UiKit.SetActive(recipeRoot, recipe);
-        UiKit.SetActive(detailsText, details);
-        factoryPanel.SetShown(robotFactory);
+        UiKit.SetActive(_hpBar, hp);
+        UiKit.SetActive(_cargoBar, cargo);
+        UiKit.SetActive(_magazineBar, magazine);
+        UiKit.SetActive(_groupsRoot, groups);
+        UiKit.SetActive(_robotTiles, groups);
+        UiKit.SetActive(_autoFactoryRoot, autoFactory);
+        UiKit.SetActive(_recipeRoot, recipe);
+        UiKit.SetActive(_detailsText, details);
+        _factoryPanel.SetShown(robotFactory);
     }
 
     private void ShowBuilding(Building building)
@@ -204,28 +204,28 @@ public sealed partial class SelectionPanelView : Node
         if (building.IsUnderConstruction)
         {
             ResetSections(true, false, false, false, false, false, false, true);
-            UiKit.SetText(titleText, $"{building.DisplayName} (Constructing)");
+            UiKit.SetText(_titleText, $"{building.DisplayName} (Constructing)");
             int pct = Mathf.RoundToInt(building.ConstructionProgress * 100f);
             int builders = building.ActiveBuilderCount;
             if (builders <= 0)
             {
-                UiKit.SetText(detailsText, pct > 0 ? $"Waiting for Worker  •  {pct}%" : "Waiting for Worker");
+                UiKit.SetText(_detailsText, pct > 0 ? $"Waiting for Worker  •  {pct}%" : "Waiting for Worker");
             }
             else
             {
                 string workerLabel = builders == 1 ? "1 Worker" : $"{builders} Workers";
-                UiKit.SetText(detailsText, $"Constructing {pct}% ({building.EffectiveConstructionRemainingSeconds:0.0}s left)  •  {workerLabel}");
+                UiKit.SetText(_detailsText, $"Constructing {pct}% ({building.EffectiveConstructionRemainingSeconds:0.0}s left)  •  {workerLabel}");
             }
             return;
         }
 
-        UiKit.SetText(titleText, building.DisplayName);
+        UiKit.SetText(_titleText, building.DisplayName);
 
-        SideId? controlledSide = side == null ? null : match != null ? match.ControlledSide : side.Side;
-        if (building.IsRobotFactory && building.RobotFactory != null && side != null && building.Side == controlledSide)
+        SideId? controlledSide = _side == null ? null : _match != null ? _match.ControlledSide : _side.Side;
+        if (building.IsRobotFactory && building.RobotFactory != null && _side != null && building.Side == controlledSide)
         {
             ResetSections(true, false, false, false, false, true, false, false);
-            factoryPanel.Refresh(building.RobotFactory, side, match);
+            _factoryPanel.Refresh(building.RobotFactory, _side, _match);
             return;
         }
 
@@ -236,34 +236,34 @@ public sealed partial class SelectionPanelView : Node
             ResetSections(true, false, false, false, true, false, hasRecipe, true);
             if (hasRecipe)
             {
-                recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts());
-                UiKit.SetText(recipeTime, $"every {recipe.CycleSeconds:0}s");
+                _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts());
+                UiKit.SetText(_recipeTime, $"every {recipe.CycleSeconds:0}s");
             }
 
-            UiKit.SetText(detailsText, factory.GetStatusLabel());
-            autoProgressBar.Set(factory.Progress, $"{Mathf.RoundToInt(factory.Progress * 100f)}%",
+            UiKit.SetText(_detailsText, factory.GetStatusLabel());
+            _autoProgressBar.Set(factory.Progress, $"{Mathf.RoundToInt(factory.Progress * 100f)}%",
                 factory.IsPaused ? UiStyles.BarFillPaused : UiStyles.BarFillProgress);
-            autoPauseButton.ThemeTypeVariation = factory.IsPaused ? UiStyles.HudSmallPausedButton : UiStyles.HudSmallButton;
-            autoPauseButton.Text = factory.IsPaused ? "Resume Production" : "Pause Production";
+            _autoPauseButton.ThemeTypeVariation = factory.IsPaused ? UiStyles.HudSmallPausedButton : UiStyles.HudSmallButton;
+            _autoPauseButton.Text = factory.IsPaused ? "Resume Production" : "Pause Production";
             return;
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
         if (building.IsTurret && building.Turret != null)
         {
-            MatchConfig? config = match != null ? match.Config : null;
+            MatchConfig? config = _match != null ? _match.Config : null;
             float range = config != null ? config.TurretRange : 9f;
             int damage = config != null ? config.TurretDamage : 12;
-            UiKit.SetText(detailsText, $"{building.Turret.GetStatusLabel()}\nDamage {damage}  •  Range {range:0}m");
+            UiKit.SetText(_detailsText, $"{building.Turret.GetStatusLabel()}\nDamage {damage}  •  Range {range:0}m");
         }
         else if (building.TryGetStationResourceType(out RawResourceType stationResource))
         {
-            int inRange = match != null ? match.CountDepositsServing(building) : 0;
-            UiKit.SetText(detailsText, $"Operational  •  {stationResource}  •  {inRange} Deposit(s) in range");
+            int inRange = _match != null ? _match.CountDepositsServing(building) : 0;
+            UiKit.SetText(_detailsText, $"Operational  •  {stationResource}  •  {inRange} Deposit(s) in range");
         }
         else
         {
-            UiKit.SetText(detailsText, "Operational");
+            UiKit.SetText(_detailsText, "Operational");
         }
     }
 
@@ -273,7 +273,7 @@ public sealed partial class SelectionPanelView : Node
         bool combat = robot.Type == RobotType.CombatRobot;
         ResetSections(true, worker, combat, false, false, false, false, true);
 
-        UiKit.SetText(titleText, robot.DisplayName);
+        UiKit.SetText(_titleText, robot.DisplayName);
         string activity = robot.ActivityLabel;
         if (combat && robot.Combat != null && !string.IsNullOrEmpty(robot.Combat.LastStatusNote))
         {
@@ -281,24 +281,26 @@ public sealed partial class SelectionPanelView : Node
         }
 
         if (combat)
+        {
             activity = $"{activity}\n{AutoRearmNote(robot)}";
+        }
 
-        UiKit.SetText(detailsText, activity);
+        UiKit.SetText(_detailsText, activity);
         SetHp(robot.CurrentHp, robot.MaxHp);
 
         if (worker)
         {
             WorkerBehavior w = robot.Worker!;
-            GoodType good = w.CargoType.ToGoodType();
-            cargoBar.SetIcon(UiIcons.Good(good), w.HasCargo ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
-            cargoBar.Set(w.CarryCapacity > 0 ? w.CargoAmount / (float)w.CarryCapacity : 0f,
+            var good = w.CargoType.ToGoodType();
+            _cargoBar.SetIcon(UiIcons.Good(good), w.HasCargo ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
+            _cargoBar.Set(w.CarryCapacity > 0 ? w.CargoAmount / (float)w.CarryCapacity : 0f,
                 $"Cargo {w.CargoAmount}/{w.CarryCapacity}", UiStyles.BarFill(good));
         }
 
         if (combat)
         {
             int capacity = robot.MagazineCapacity;
-            magazineBar.Set(capacity > 0 ? robot.CurrentAmmo / (float)capacity : 0f,
+            _magazineBar.Set(capacity > 0 ? robot.CurrentAmmo / (float)capacity : 0f,
                 $"Magazine {robot.CurrentAmmo}/{capacity}", UiStyles.BarFillAmmo);
         }
     }
@@ -311,56 +313,68 @@ public sealed partial class SelectionPanelView : Node
         {
             Robot r = robots[i];
             if (r == null || !r.IsAlive)
+            {
                 continue;
+            }
 
-            if (r.Type == RobotType.CombatRobot) combat++;
-            else workers++;
+            if (r.Type == RobotType.CombatRobot)
+            {
+                combat++;
+            }
+            else
+            {
+                workers++;
+            }
         }
 
         ResetSections(false, false, false, true, false, false, false, true);
         int total = workers + combat;
-        UiKit.SetText(titleText, total == 1 ? "1 Robot" : $"{total} Robots");
-        UiKit.SetText(detailsText, side != null ? "Right-click to order" : "Click a group to select only those");
+        UiKit.SetText(_titleText, total == 1 ? "1 Robot" : $"{total} Robots");
+        UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
         SetGroup(RobotType.Worker, workers);
         SetGroup(RobotType.CombatRobot, combat);
-        robotTiles.ShowRobots(robots);
+        _robotTiles.ShowRobots(robots);
     }
 
     private void SetGroup(RobotType type, int count)
     {
-        UiKit.SetActive(groupButtons[type], count > 0);
-        UiKit.SetText(groupCounts[type], $"×{count}");
+        UiKit.SetActive(_groupButtons[type], count > 0);
+        UiKit.SetText(_groupCounts[type], $"×{count}");
     }
 
     private void SetHp(int hp, int maxHp)
     {
-        hpBar.Set(maxHp > 0 ? hp / (float)maxHp : 0f, $"{hp}/{maxHp}", UiStyles.BarFillGreen);
+        _hpBar.Set(maxHp > 0 ? hp / (float)maxHp : 0f, $"{hp}/{maxHp}", UiStyles.BarFillGreen);
     }
 
     private void RefreshNow()
     {
-        if (selection != null)
+        if (_selection != null)
         {
-            Refresh(selection, side, match);
+            Refresh(_selection, _side, _match);
         }
     }
 
     /// <summary>Connected to the automatic factory's pause button in selection_panel.tscn.</summary>
     public void OnAutoFactoryPauseClicked()
     {
-        SideId? controlledSide = match != null ? match.ControlledSide : SideId.Cyan;
-        Building? selected = selection != null ? selection.SelectedBuilding : null;
+        SideId? controlledSide = _match != null ? _match.ControlledSide : SideId.Cyan;
+        Building? selected = _selection != null ? _selection.SelectedBuilding : null;
         if (selected == null || !selected.IsOperational || selected.Side != controlledSide)
+        {
             return;
+        }
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)
         {
-            match?.LanSync?.SendToggleFactoryPauseToHost(selected);
+            _match?.LanSync?.SendToggleFactoryPauseToHost(selected);
             return;
         }
 
@@ -370,11 +384,13 @@ public sealed partial class SelectionPanelView : Node
 
     private void OnGroupClicked(RobotType type)
     {
-        if (selection == null)
+        if (_selection == null)
+        {
             return;
+        }
 
         List<Robot> only = new();
-        IReadOnlyList<Robot> robots = selection.SelectedRobots;
+        IReadOnlyList<Robot> robots = _selection.SelectedRobots;
         for (int i = 0; i < robots.Count; i++)
         {
             if (robots[i] != null && robots[i].IsAlive && robots[i].Type == type)
@@ -384,15 +400,17 @@ public sealed partial class SelectionPanelView : Node
         }
 
         if (only.Count == 0)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        selection.ReplaceWithRobots(only);
+        _selection.ReplaceWithRobots(only);
         RefreshNow();
     }
 
     private GoodAmounts? StockpileAmounts()
     {
-        return side != null && side.Stockpile != null ? side.Stockpile.Amounts : null;
+        return _side != null && _side.Stockpile != null ? _side.Stockpile.Amounts : null;
     }
 }

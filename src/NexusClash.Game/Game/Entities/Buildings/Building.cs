@@ -20,62 +20,64 @@ namespace NexusClash.Entities.Buildings;
 /// </summary>
 public sealed partial class Building : SideEntity
 {
-    [Export] private BuildingType buildingType = BuildingType.HQ;
-    [Export] private Vector2 footprintSize = new(4f, 4f);
+    [Export] private BuildingType _buildingType = BuildingType.HQ;
+    [Export] private Vector2 _footprintSize = new(4f, 4f);
     [Export] public BuildingDefinition? Definition { get; set; }
-    [Export] private StaticBody3D? hitBody;
-    [Export] private CollisionShape3D? hitShape;
-    [Export] private NavigationObstacle3D? navObstacle;
-    [Export] private Node3D? healthBarAnchor;
-    [Export] private Node3D? operationalVisuals;
-    [Export] private ConstructionSiteVisuals? constructionVisuals;
-    [Export] private Node3D? selectionOutline;
-    [Export] private MeshInstance3D[] sideMaterialSlots = [];
+    [Export] private StaticBody3D? _hitBody;
+    [Export] private CollisionShape3D? _hitShape;
+    [Export] private NavigationObstacle3D? _navObstacle;
+    [Export] private Node3D? _healthBarAnchor;
+    [Export] private Node3D? _operationalVisuals;
+    [Export] private ConstructionSiteVisuals? _constructionVisuals;
+    [Export] private Node3D? _selectionOutline;
+    [Export] private MeshInstance3D[] _sideMaterialSlots = [];
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
-    [Export] private SidePaletteResource? sidePalette;
-    [Export] private AutomaticFactory? automaticFactory;
-    [Export] private RobotFactoryComponent? robotFactory;
-    [Export] private TurretBehavior? turretBehavior;
+    [Export] private SidePaletteResource? _sidePalette;
+    [Export] private AutomaticFactory? _automaticFactory;
+    [Export] private RobotFactoryComponent? _robotFactory;
+    [Export] private TurretBehavior? _turretBehavior;
 
-    private bool isUnderConstruction;
-    private float constructionDuration;
-    private float constructionElapsed;
-    private float operationalSightRange;
-    private bool destructionNotified;
-    private bool isNetworkProxy;
-    private bool replicatedStateAppliedOnce;
-    private int replicatedActiveBuilderCount;
-    private readonly List<WorkerBehavior> assignedBuilders = new();
+    private bool _isUnderConstruction;
+    private float _constructionDuration;
+    private float _constructionElapsed;
+    private float _operationalSightRange;
+    private bool _destructionNotified;
+    private bool _isNetworkProxy;
+    private bool _replicatedStateAppliedOnce;
+    private int _replicatedActiveBuilderCount;
+    private readonly List<WorkerBehavior> _assignedBuilders = new();
 
     public event Action<Building>? ConstructionCompleted;
     public event Action<Building>? Destroyed;
 
-    public BuildingType Type => buildingType;
-    public bool IsNetworkProxy => isNetworkProxy;
-    public Vector2 FootprintSize => footprintSize;
-    public NavigationObstacle3D? NavObstacle => navObstacle;
-    public StaticBody3D? HitBody => hitBody;
-    public AutomaticFactory? AutomaticFactory => automaticFactory;
-    public RobotFactoryComponent? RobotFactory => robotFactory;
-    public TurretBehavior? Turret => turretBehavior;
-    public Node3D? OperationalVisuals => operationalVisuals;
-    public Node3D? ConstructionVisuals => constructionVisuals;
-    public bool IsUnderConstruction => isUnderConstruction;
-    public bool IsOperational => IsAlive && !isUnderConstruction && !isDeconstructing;
-    public float ConstructionDuration => constructionDuration;
-    public float ConstructionElapsed => constructionElapsed;
-    public float ConstructionProgress => constructionDuration <= 0f ? 1f : Mathf.Clamp(constructionElapsed / constructionDuration, 0f, 1f);
-    public float ConstructionRemainingSeconds => isUnderConstruction ? Mathf.Max(0f, constructionDuration - constructionElapsed) : 0f;
+    public BuildingType Type => _buildingType;
+    public bool IsNetworkProxy => _isNetworkProxy;
+    public Vector2 FootprintSize => _footprintSize;
+    public NavigationObstacle3D? NavObstacle => _navObstacle;
+    public StaticBody3D? HitBody => _hitBody;
+    public AutomaticFactory? AutomaticFactory => _automaticFactory;
+    public RobotFactoryComponent? RobotFactory => _robotFactory;
+    public TurretBehavior? Turret => _turretBehavior;
+    public Node3D? OperationalVisuals => _operationalVisuals;
+    public Node3D? ConstructionVisuals => _constructionVisuals;
+    public bool IsUnderConstruction => _isUnderConstruction;
+    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing;
+    public float ConstructionDuration => _constructionDuration;
+    public float ConstructionElapsed => _constructionElapsed;
+    public float ConstructionProgress => _constructionDuration <= 0f ? 1f : Mathf.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);
+    public float ConstructionRemainingSeconds => _isUnderConstruction ? Mathf.Max(0f, _constructionDuration - _constructionElapsed) : 0f;
     public int ActiveBuilderCount => GetActiveBuilderCount();
     public float ConstructionSpeedMultiplier => CalculateConstructionSpeedMultiplier(ActiveBuilderCount, MatchController.FindFor(this)?.Config);
     public float EffectiveConstructionRemainingSeconds
     {
         get
         {
-            if (!isUnderConstruction)
+            if (!_isUnderConstruction)
+            {
                 return 0f;
+            }
 
-            float remainingBase = Mathf.Max(0f, constructionDuration - constructionElapsed);
+            float remainingBase = Mathf.Max(0f, _constructionDuration - _constructionElapsed);
             float mult = ConstructionSpeedMultiplier;
             return mult > 0f ? remainingBase / mult : remainingBase;
         }
@@ -84,7 +86,9 @@ public sealed partial class Building : SideEntity
     public static float CalculateConstructionSpeedMultiplier(int activeBuilderCount, MatchConfig? config = null)
     {
         if (activeBuilderCount <= 0)
+        {
             return 0f;
+        }
 
         MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
         float maxMult = config != null ? config.ConstructionMaxSpeedMultiplier : defaults!.ConstructionMaxSpeedMultiplier;
@@ -92,21 +96,21 @@ public sealed partial class Building : SideEntity
         return maxMult - (maxMult - 1f) * Mathf.Pow(decay, activeBuilderCount - 1);
     }
 
-    public bool IsResourceStation => BuildingCatalog.IsResourceStation(buildingType);
-    public bool IsAutomaticFactory => BuildingCatalog.IsAutomaticFactory(buildingType);
-    public bool IsRobotFactory => BuildingCatalog.IsRobotFactory(buildingType);
-    public bool IsFactory => BuildingCatalog.IsFactory(buildingType);
-    public bool IsTurret => buildingType == BuildingType.Turret;
-    public override float HealthBarHeight => healthBarAnchor != null && GodotObject.IsInstanceValid(healthBarAnchor)
-        ? healthBarAnchor.Position.Y
-        : (buildingType == BuildingType.HQ ? 3.7f : (buildingType == BuildingType.Turret ? 2.6f : 3.0f));
-    public override float HealthBarWidth => Mathf.Clamp(footprintSize.X * 0.72f, 1.8f, 3.2f);
+    public bool IsResourceStation => BuildingCatalog.IsResourceStation(_buildingType);
+    public bool IsAutomaticFactory => BuildingCatalog.IsAutomaticFactory(_buildingType);
+    public bool IsRobotFactory => BuildingCatalog.IsRobotFactory(_buildingType);
+    public bool IsFactory => BuildingCatalog.IsFactory(_buildingType);
+    public bool IsTurret => _buildingType == BuildingType.Turret;
+    public override float HealthBarHeight => _healthBarAnchor != null && GodotObject.IsInstanceValid(_healthBarAnchor)
+        ? _healthBarAnchor.Position.Y
+        : (_buildingType == BuildingType.HQ ? 3.7f : (_buildingType == BuildingType.Turret ? 2.6f : 3.0f));
+    public override float HealthBarWidth => Mathf.Clamp(_footprintSize.X * 0.72f, 1.8f, 3.2f);
 
     public override void _Ready()
     {
-        if (selectionOutline != null && GodotObject.IsInstanceValid(selectionOutline))
+        if (_selectionOutline != null && GodotObject.IsInstanceValid(_selectionOutline))
         {
-            SetSelectionIndicator(selectionOutline);
+            SetSelectionIndicator(_selectionOutline);
         }
 
         base._Ready();
@@ -114,29 +118,31 @@ public sealed partial class Building : SideEntity
 
     public bool TryGetStationResourceType(out RawResourceType resourceType)
     {
-        return BuildingCatalog.TryGetStationResourceType(buildingType, out resourceType);
+        return BuildingCatalog.TryGetStationResourceType(_buildingType, out resourceType);
     }
 
     public void ConfigureBuilding(SideId ownerSide, BuildingType type, Vector2 footprint, MatchConfig? config)
     {
-        buildingType = type;
-        footprintSize = footprint.LengthSquared() > 0.01f
+        _buildingType = type;
+        _footprintSize = footprint.LengthSquared() > 0.01f
             ? footprint
             : (config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type));
-        isUnderConstruction = false;
-        constructionDuration = 0f;
-        constructionElapsed = 0f;
-        destructionNotified = false;
+        _isUnderConstruction = false;
+        _constructionDuration = 0f;
+        _constructionElapsed = 0f;
+        _destructionNotified = false;
 
-        if (selectionOutline != null && GodotObject.IsInstanceValid(selectionOutline))
-            SetSelectionIndicator(selectionOutline);
+        if (_selectionOutline != null && GodotObject.IsInstanceValid(_selectionOutline))
+        {
+            SetSelectionIndicator(_selectionOutline);
+        }
 
-        ApplyFootprintGeometry(footprintSize);
-        constructionVisuals?.ApplyFootprint(footprintSize);
+        ApplyFootprintGeometry(_footprintSize);
+        _constructionVisuals?.ApplyFootprint(_footprintSize);
         ApplySideMaterials(ownerSide);
 
         BuildingTuning tuning = ResolveTuning(type, config);
-        operationalSightRange = tuning.SightRange;
+        _operationalSightRange = tuning.SightRange;
         string displayName = Definition != null && !string.IsNullOrEmpty(Definition.DisplayName)
             ? Definition.DisplayName
             : BuildingCatalog.GetDisplayName(type);
@@ -154,31 +160,39 @@ public sealed partial class Building : SideEntity
         Node3D? construction = null,
         Node3D? selectionOutlineOverride = null)
     {
-        buildingType = type;
-        footprintSize = footprint.LengthSquared() > 0.01f
+        _buildingType = type;
+        _footprintSize = footprint.LengthSquared() > 0.01f
             ? footprint
             : (config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type));
         if (operational != null)
-            operationalVisuals = operational;
+        {
+            _operationalVisuals = operational;
+        }
+
         if (construction is ConstructionSiteVisuals siteVisuals)
-            constructionVisuals = siteVisuals;
-        destructionNotified = false;
+        {
+            _constructionVisuals = siteVisuals;
+        }
 
-        Node3D? activeOutline = selectionOutlineOverride ?? selectionOutline;
+        _destructionNotified = false;
+
+        Node3D? activeOutline = selectionOutlineOverride ?? _selectionOutline;
         if (activeOutline != null && GodotObject.IsInstanceValid(activeOutline))
+        {
             SetSelectionIndicator(activeOutline);
+        }
 
-        ApplyFootprintGeometry(footprintSize);
-        constructionVisuals?.ApplyFootprint(footprintSize);
+        ApplyFootprintGeometry(_footprintSize);
+        _constructionVisuals?.ApplyFootprint(_footprintSize);
         ApplySideMaterials(ownerSide);
 
         BuildingTuning tuning = ResolveTuning(type, config);
-        operationalSightRange = tuning.SightRange;
-        constructionDuration = Mathf.Max(0f, tuning.ConstructionSeconds);
-        constructionElapsed = 0f;
-        isUnderConstruction = constructionDuration > 0f;
+        _operationalSightRange = tuning.SightRange;
+        _constructionDuration = Mathf.Max(0f, tuning.ConstructionSeconds);
+        _constructionElapsed = 0f;
+        _isUnderConstruction = _constructionDuration > 0f;
 
-        float initialSightRange = isUnderConstruction
+        float initialSightRange = _isUnderConstruction
             ? (config != null ? config.ConstructionSiteSightRange : MatchConfigSnapshot.GetDefault().ConstructionSiteSightRange)
             : tuning.SightRange;
         string displayName = Definition != null && !string.IsNullOrEmpty(Definition.DisplayName)
@@ -193,52 +207,54 @@ public sealed partial class Building : SideEntity
 
     private void EnsureProductionComponent()
     {
-        if (BuildingCatalog.IsAutomaticFactory(buildingType))
+        if (BuildingCatalog.IsAutomaticFactory(_buildingType))
         {
-            if (automaticFactory == null)
+            if (_automaticFactory == null)
             {
-                automaticFactory = new AutomaticFactory { Name = "AutomaticFactory" };
-                AddChild(automaticFactory);
+                _automaticFactory = new AutomaticFactory { Name = "AutomaticFactory" };
+                AddChild(_automaticFactory);
             }
         }
-        else if (BuildingCatalog.IsRobotFactory(buildingType))
+        else if (BuildingCatalog.IsRobotFactory(_buildingType))
         {
-            if (robotFactory == null)
+            if (_robotFactory == null)
             {
-                robotFactory = new RobotFactoryComponent { Name = "RobotFactory" };
-                AddChild(robotFactory);
+                _robotFactory = new RobotFactoryComponent { Name = "RobotFactory" };
+                AddChild(_robotFactory);
             }
 
-            robotFactory.BindToBuilding(this);
+            _robotFactory.BindToBuilding(this);
         }
-        else if (buildingType == BuildingType.Turret)
+        else if (_buildingType == BuildingType.Turret)
         {
-            if (turretBehavior == null)
+            if (_turretBehavior == null)
             {
-                turretBehavior = new TurretBehavior { Name = "TurretBehavior" };
-                AddChild(turretBehavior);
+                _turretBehavior = new TurretBehavior { Name = "TurretBehavior" };
+                AddChild(_turretBehavior);
             }
         }
     }
 
     public void CompleteConstruction()
     {
-        if (!isUnderConstruction)
+        if (!_isUnderConstruction)
+        {
             return;
+        }
 
-        isUnderConstruction = false;
-        constructionElapsed = constructionDuration;
-        replicatedActiveBuilderCount = 0;
-        SetSightRange(operationalSightRange);
+        _isUnderConstruction = false;
+        _constructionElapsed = _constructionDuration;
+        _replicatedActiveBuilderCount = 0;
+        SetSightRange(_operationalSightRange);
         ApplyVisualState();
-        MatchController? match = MatchController.FindFor(this);
+        var match = MatchController.FindFor(this);
         SideId? controlledSide = match != null ? match.ControlledSide : SideId.Cyan;
         if (Side == controlledSide)
         {
             NexusClashAudio.PlayCue(this, AudioCue.Build);
         }
         ConstructionCompleted?.Invoke(this);
-        assignedBuilders.Clear();
+        _assignedBuilders.Clear();
     }
 
     /// <summary>
@@ -246,28 +262,36 @@ public sealed partial class Building : SideEntity
     /// </summary>
     public void TickSimulation(float tickSeconds, MatchController match)
     {
-        if (isNetworkProxy)
+        if (_isNetworkProxy)
+        {
             return;
+        }
 
         TickDeconstruct(tickSeconds, match);
         if (!IsAlive)
+        {
             return;
+        }
 
         TickConstruction(tickSeconds, match);
         TickRegeneration(tickSeconds, match);
-        turretBehavior?.TickTurret(tickSeconds, match);
-        robotFactory?.TickProduction(tickSeconds, match);
-        automaticFactory?.TickProduction(tickSeconds, match);
+        _turretBehavior?.TickTurret(tickSeconds, match);
+        _robotFactory?.TickProduction(tickSeconds, match);
+        _automaticFactory?.TickProduction(tickSeconds, match);
     }
 
     public void TickRegeneration(float deltaTime, MatchController? match = null)
     {
-        if (!IsAlive || isNetworkProxy || deltaTime <= 0f)
+        if (!IsAlive || _isNetworkProxy || deltaTime <= 0f)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller != null && controller.HasMatchEnded)
+        {
             return;
+        }
 
         MatchConfig? config = controller?.Config;
         MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
@@ -275,9 +299,9 @@ public sealed partial class Building : SideEntity
         float regenFractionPerSecond = config != null ? config.BuildingRegenFractionPerSecond : defaults!.BuildingRegenFractionPerSecond;
 
         float eligibleDelta = AdvanceRecoveryTimer(deltaTime, delaySeconds);
-        if (isUnderConstruction || !IsDamaged || eligibleDelta <= 0f || regenFractionPerSecond <= 0f)
+        if (_isUnderConstruction || !IsDamaged || eligibleDelta <= 0f || regenFractionPerSecond <= 0f)
         {
-            if (isUnderConstruction || !IsDamaged)
+            if (_isUnderConstruction || !IsDamaged)
             {
                 ClearHealRemainder();
             }
@@ -290,22 +314,28 @@ public sealed partial class Building : SideEntity
 
     public void TickConstruction(float deltaTime, MatchController? match = null)
     {
-        if (!isUnderConstruction || isDeconstructing || !IsAlive || deltaTime <= 0f)
+        if (!_isUnderConstruction || _isDeconstructing || !IsAlive || deltaTime <= 0f)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller != null && controller.HasMatchEnded)
+        {
             return;
+        }
 
         int activeBuilders = GetActiveBuilderCount();
         if (activeBuilders <= 0)
+        {
             return;
+        }
 
         float speedMultiplier = CalculateConstructionSpeedMultiplier(activeBuilders, controller?.Config);
-        constructionElapsed += deltaTime * speedMultiplier;
+        _constructionElapsed += deltaTime * speedMultiplier;
         UpdateConstructionVisualProgress();
 
-        if (constructionElapsed >= constructionDuration)
+        if (_constructionElapsed >= _constructionDuration)
         {
             CompleteConstruction();
         }
@@ -313,35 +343,43 @@ public sealed partial class Building : SideEntity
 
     internal void RegisterBuilder(WorkerBehavior worker)
     {
-        if (worker == null || assignedBuilders.Contains(worker))
+        if (worker == null || _assignedBuilders.Contains(worker))
+        {
             return;
+        }
 
-        assignedBuilders.Add(worker);
+        _assignedBuilders.Add(worker);
     }
 
     internal void UnregisterBuilder(WorkerBehavior worker)
     {
         if (worker == null)
+        {
             return;
+        }
 
-        assignedBuilders.Remove(worker);
+        _assignedBuilders.Remove(worker);
     }
 
     private int GetActiveBuilderCount()
     {
-        if (!isUnderConstruction || !IsAlive)
+        if (!_isUnderConstruction || !IsAlive)
+        {
             return 0;
+        }
 
-        if (isNetworkProxy)
-            return replicatedActiveBuilderCount;
+        if (_isNetworkProxy)
+        {
+            return _replicatedActiveBuilderCount;
+        }
 
         int active = 0;
-        for (int i = assignedBuilders.Count - 1; i >= 0; i--)
+        for (int i = _assignedBuilders.Count - 1; i >= 0; i--)
         {
-            WorkerBehavior worker = assignedBuilders[i];
+            WorkerBehavior worker = _assignedBuilders[i];
             if (worker == null || !GodotObject.IsInstanceValid(worker))
             {
-                assignedBuilders.RemoveAt(i);
+                _assignedBuilders.RemoveAt(i);
                 continue;
             }
 
@@ -356,9 +394,11 @@ public sealed partial class Building : SideEntity
 
     public void SetNetworkProxyMode(bool proxy)
     {
-        isNetworkProxy = proxy;
+        _isNetworkProxy = proxy;
         if (!proxy)
+        {
             return;
+        }
 
         NavigationObstacle3D? obstacle = NavObstacle;
         if (obstacle != null)
@@ -371,34 +411,34 @@ public sealed partial class Building : SideEntity
             }
         }
 
-        if (automaticFactory != null)
+        if (_automaticFactory != null)
         {
-            automaticFactory.SetProcess(false);
+            _automaticFactory.SetProcess(false);
         }
 
-        if (robotFactory != null)
+        if (_robotFactory != null)
         {
-            robotFactory.SetProcess(false);
+            _robotFactory.SetProcess(false);
         }
 
-        if (turretBehavior != null)
+        if (_turretBehavior != null)
         {
-            turretBehavior.SetProcess(false);
+            _turretBehavior.SetProcess(false);
         }
     }
 
     internal void ApplyReplicatedState(int replicatedHp, int replicatedMaxHp, bool underConstruction, float progress, int activeBuilderCount = 0)
     {
         ApplyReplicatedHealth(replicatedHp, replicatedMaxHp);
-        bool wasUnderConstruction = isUnderConstruction;
+        bool wasUnderConstruction = _isUnderConstruction;
         bool stateChanged = wasUnderConstruction != underConstruction;
-        isUnderConstruction = underConstruction;
-        replicatedActiveBuilderCount = underConstruction ? Mathf.Max(0, activeBuilderCount) : 0;
-        if (constructionDuration > 0f)
+        _isUnderConstruction = underConstruction;
+        _replicatedActiveBuilderCount = underConstruction ? Mathf.Max(0, activeBuilderCount) : 0;
+        if (_constructionDuration > 0f)
         {
-            constructionElapsed = underConstruction
-                ? Mathf.Clamp(progress, 0f, 1f) * constructionDuration
-                : constructionDuration;
+            _constructionElapsed = underConstruction
+                ? Mathf.Clamp(progress, 0f, 1f) * _constructionDuration
+                : _constructionDuration;
         }
 
         if (stateChanged)
@@ -407,35 +447,35 @@ public sealed partial class Building : SideEntity
             float siteSight = siteConfig != null
                 ? siteConfig.ConstructionSiteSightRange
                 : MatchConfigSnapshot.GetDefault().ConstructionSiteSightRange;
-            SetSightRange(isUnderConstruction ? siteSight : operationalSightRange);
+            SetSightRange(_isUnderConstruction ? siteSight : _operationalSightRange);
             ApplyVisualState();
 
-            if (wasUnderConstruction && !isUnderConstruction && replicatedStateAppliedOnce)
+            if (wasUnderConstruction && !_isUnderConstruction && _replicatedStateAppliedOnce)
             {
                 ConstructionCompleted?.Invoke(this);
             }
         }
 
-        if (isUnderConstruction)
+        if (_isUnderConstruction)
         {
             UpdateConstructionVisualProgress();
         }
 
-        replicatedStateAppliedOnce = true;
+        _replicatedStateAppliedOnce = true;
     }
 
     /// <summary>Adds this building, its construction and its factory or Turret to the state hash.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
         AppendEntityStateHash(hasher);
-        hasher.Add((int)buildingType);
-        hasher.Add(isUnderConstruction);
-        hasher.Add(constructionDuration);
-        hasher.Add(constructionElapsed);
+        hasher.Add((int)_buildingType);
+        hasher.Add(_isUnderConstruction);
+        hasher.Add(_constructionDuration);
+        hasher.Add(_constructionElapsed);
         AppendDeconstructStateHash(hasher);
-        automaticFactory?.AppendStateHash(hasher);
-        robotFactory?.AppendStateHash(hasher);
-        turretBehavior?.AppendStateHash(hasher);
+        _automaticFactory?.AppendStateHash(hasher);
+        _robotFactory?.AppendStateHash(hasher);
+        _turretBehavior?.AppendStateHash(hasher);
     }
 
     public void DestroyBuilding()
@@ -453,19 +493,19 @@ public sealed partial class Building : SideEntity
 
     public void SetNavObstacle(NavigationObstacle3D? obstacle)
     {
-        navObstacle = obstacle;
+        _navObstacle = obstacle;
     }
 
     public void SetHitBody(StaticBody3D? body)
     {
-        hitBody = body;
+        _hitBody = body;
     }
 
     public override Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)
     {
         Vector3 center = IsInsideTree() ? GlobalPosition : Position;
-        float halfX = footprintSize.X * 0.5f;
-        float halfZ = footprintSize.Y * 0.5f;
+        float halfX = _footprintSize.X * 0.5f;
+        float halfZ = _footprintSize.Y * 0.5f;
         return new Vector3(
             Mathf.Clamp(fromWorldPosition.X, center.X - halfX, center.X + halfX),
             center.Y,
@@ -499,7 +539,7 @@ public sealed partial class Building : SideEntity
             body.CollisionMask = 0;
         }
 
-        if (!isNetworkProxy)
+        if (!_isNetworkProxy)
         {
             MatchController.FindFor(this)?.RebakeNavigationSync();
         }
@@ -517,10 +557,12 @@ public sealed partial class Building : SideEntity
 
     private void NotifyDestroyedOnce()
     {
-        if (destructionNotified)
+        if (_destructionNotified)
+        {
             return;
+        }
 
-        destructionNotified = true;
+        _destructionNotified = true;
         MatchController.FindFor(this)?.UnregisterBuilding(this);
         Destroyed?.Invoke(this);
     }
@@ -533,7 +575,9 @@ public sealed partial class Building : SideEntity
     private BuildingTuning ResolveTuning(BuildingType type, MatchConfig? config)
     {
         if (config != null)
+        {
             return config.GetBuildingTuning(type);
+        }
 
         return Definition != null ? Definition.ToBuildingTuning() : GetDefaultBuildingTuning(type);
     }

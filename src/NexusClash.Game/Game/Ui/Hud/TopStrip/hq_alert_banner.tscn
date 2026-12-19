@@ -12,7 +12,7 @@ offset_bottom = 64.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"AlertPanel"
-minHeight = 36.0
+_minHeight = 36.0
 
 [node name="Margin" parent="." index="0"]
 theme_override_constants/margin_left = 18

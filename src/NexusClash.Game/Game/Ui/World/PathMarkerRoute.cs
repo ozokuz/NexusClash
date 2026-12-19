@@ -84,7 +84,9 @@ public sealed class PathMarkerRoute
         }
 
         foreach (Vector3 waypoint in remaining)
+        {
             into.Add(OnGround(mover, waypoint));
+        }
     }
 
     /// <summary>The navigation path from a proxy Robot to <paramref name="destination"/> on the Guest's own map; empty when none.</summary>
@@ -92,7 +94,9 @@ public sealed class PathMarkerRoute
     {
         Rid map = robot.Mover != null ? robot.Mover.ResolveNavigationMap() : default;
         if (!map.IsValid || NavigationServer3D.MapGetIterationId(map) == 0)
+        {
             return [];
+        }
 
         Vector3[] path = NavigationServer3D.MapGetPath(map, robot.GlobalPosition, destination, optimize: true);
         return path.Length > 1 ? path[1..] : [];

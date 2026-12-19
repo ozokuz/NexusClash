@@ -87,7 +87,7 @@ public sealed class MatchSeatsTests
         ConfigFile lan = new();
         lan.SetValue("match", "mode", 1);
 
-        MatchSettings fromSolo = MatchSettings.ReadFrom(solo, "match");
+        var fromSolo = MatchSettings.ReadFrom(solo, "match");
         AssertThat(fromSolo.Seats).IsEqual(MatchSeats.HostVsBot);
         AssertThat(fromSolo.StartingResources).IsEqual(StartingResourcesLevel.Plentiful);
         AssertThat(MatchSettings.ReadFrom(lan, "match").Seats).IsEqual(MatchSeats.HostVsGuest);

@@ -31,7 +31,7 @@ public sealed class AutoRearmTests
     public async Task WithAutoRearmOnARobotRearmsMidAttackMoveThenFinishesIt()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AutoRearmAttackMoveScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -80,7 +80,7 @@ public sealed class AutoRearmTests
     public async Task AnAutoRearmingRobotShowsARearmPathMarkerThenItsAttackMove()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AutoRearmPathMarkerScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -101,10 +101,12 @@ public sealed class AutoRearmTests
             AssertThat(RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, point).AllAccepted).IsTrue();
 
             for (int tick = 0; tick < MaxTicks && attacker.Combat.State != CombatRobotState.Rearming; tick++)
+            {
                 match.RunTicks(1);
+            }
 
             AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.Rearming);
-            PathMarkerRoute route = PathMarkerRoute.For(attacker);
+            var route = PathMarkerRoute.For(attacker);
             AssertThat(route.Markers.Count).IsGreaterEqual(2);
             AssertThat(route.Markers[0].Kind).IsEqual(PathMarkerKind.Rearm);
             AssertThat(route.Markers[0].Position.DistanceTo(factory.GlobalPosition)).IsLess(0.01f);
@@ -122,7 +124,7 @@ public sealed class AutoRearmTests
     public async Task TheToggleIsARecordedOrderInTheStateHashAndKeyframes()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AutoRearmRecordScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -173,7 +175,7 @@ public sealed class AutoRearmTests
     public async Task WithNoMunitionsFactoryAnAutoRearmRobotStopsAndDropsItsQueue()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AutoRearmNoFactoryScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -192,7 +194,10 @@ public sealed class AutoRearmTests
             AssertThat(RobotCommandService.EnqueueOrder(new[] { attacker }, MatchOrderKind.Move, null, after, match).AllAccepted).IsTrue();
 
             for (int tick = 0; tick < MaxTicks && attacker.CurrentAmmo > 0; tick++)
+            {
                 match.RunTicks(1);
+            }
+
             match.RunTicks(TickRate.TicksPerSecond * 3);
 
             AssertThat(attacker.CurrentAmmo).IsEqual(0);
@@ -213,7 +218,7 @@ public sealed class AutoRearmTests
     public async Task AnIdleRobotThatEmptiesItsMagazineRearmsOnlyWithAutoRearmOn()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AutoRearmIdleScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try

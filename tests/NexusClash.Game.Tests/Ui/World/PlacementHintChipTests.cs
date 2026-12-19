@@ -19,11 +19,11 @@ public sealed class PlacementHintChipTests
     [RequireGodotRuntime]
     public void PlacementHintChipIsTheAuthoredSceneWithNoStylingOverrides()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "PlacementHintSceneCanvas", 0);
         try
         {
-            PlacementHintChip chip = PlacementHintChip.Create(canvas);
+            var chip = PlacementHintChip.Create(canvas);
             AssertThat(chip.Panel.SceneFilePath).IsEqual(PlacementHintChip.ScenePath);
             AssertThat(chip.IsVisible).IsFalse();
             AssertThat(chip.Panel.AnchorLeft).IsEqualApprox(0.5f, 0.001f);

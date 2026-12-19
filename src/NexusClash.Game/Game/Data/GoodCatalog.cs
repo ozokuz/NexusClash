@@ -20,9 +20,9 @@ public static class GoodCatalog
         PackedScene? DepositScene,
         int DepositYield);
 
-    private static GoodCatalogResource? cachedCatalog;
-    private static GoodType[]? cachedAll;
-    private static Dictionary<GoodType, GoodEntry>? cachedByType;
+    private static GoodCatalogResource? _cachedCatalog;
+    private static GoodType[]? _cachedAll;
+    private static Dictionary<GoodType, GoodEntry>? _cachedByType;
 
     /// <summary>Every Good in display order (strip, cost rows).</summary>
     public static GoodType[] All
@@ -30,21 +30,23 @@ public static class GoodCatalog
         get
         {
             EnsureLoaded();
-            return cachedAll!;
+            return _cachedAll!;
         }
     }
 
     public static GoodDefinition? GetDefinition(GoodType good)
     {
         EnsureLoaded();
-        return cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.Definition : null;
+        return _cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.Definition : null;
     }
 
     internal static DepositDefinition? GetDepositDefinition(GoodType good)
     {
         EnsureLoaded();
-        if (!cachedByType!.TryGetValue(good, out GoodEntry entry) || entry.DepositScene == null)
+        if (!_cachedByType!.TryGetValue(good, out GoodEntry entry) || entry.DepositScene == null)
+        {
             return null;
+        }
 
         return new DepositDefinition(entry.DepositScene, entry.DepositYield);
     }
@@ -52,20 +54,20 @@ public static class GoodCatalog
     public static string GetDisplayName(GoodType good)
     {
         EnsureLoaded();
-        return cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.DisplayName : string.Empty;
+        return _cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.DisplayName : string.Empty;
     }
 
     /// <summary>What the Good is for, in one line.</summary>
     public static string GetUse(GoodType good)
     {
         EnsureLoaded();
-        return cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.Use : string.Empty;
+        return _cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.Use : string.Empty;
     }
 
     public static Texture2D? GetIcon(GoodType good)
     {
         EnsureLoaded();
-        return cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.Icon : null;
+        return _cachedByType!.TryGetValue(good, out GoodEntry entry) ? entry.Icon : null;
     }
 
     /// <summary>
@@ -88,24 +90,31 @@ public static class GoodCatalog
         }
 
         if (parts.Count == 0)
+        {
             return string.Empty;
+        }
+
         if (parts.Count == 1)
+        {
             return parts[0];
+        }
 
         return string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[^1];
     }
 
     public static void Reload()
     {
-        cachedCatalog = null;
-        cachedAll = null;
-        cachedByType = null;
+        _cachedCatalog = null;
+        _cachedAll = null;
+        _cachedByType = null;
     }
 
     private static void EnsureLoaded()
     {
-        if (cachedAll != null && cachedByType != null)
+        if (_cachedAll != null && _cachedByType != null)
+        {
             return;
+        }
 
         GoodCatalogResource catalog = ResourceLoader.Load<GoodCatalogResource>(DefaultCatalogPath)
             ?? throw new InvalidOperationException($"Failed to load GoodCatalogResource at {DefaultCatalogPath}.");
@@ -116,7 +125,9 @@ public static class GoodCatalog
         {
             GoodDefinition? def = catalog.Goods[i];
             if (def == null)
+            {
                 continue;
+            }
 
             order.Add(def.Type);
             byType[def.Type] = new GoodEntry(
@@ -129,8 +140,8 @@ public static class GoodCatalog
                 def.DepositYield);
         }
 
-        cachedCatalog = catalog;
-        cachedAll = order.ToArray();
-        cachedByType = byType;
+        _cachedCatalog = catalog;
+        _cachedAll = order.ToArray();
+        _cachedByType = byType;
     }
 }

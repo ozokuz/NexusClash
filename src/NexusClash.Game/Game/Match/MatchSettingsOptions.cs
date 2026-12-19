@@ -69,7 +69,9 @@ public static class MatchFormats
         foreach (SideId other in Sides(format))
         {
             if (AreAllies(format, side, other))
+            {
                 allies.Add(other);
+            }
         }
 
         return allies;
@@ -82,7 +84,9 @@ public static class MatchFormats
         foreach (SideId other in Sides(format))
         {
             if (!AreAllies(format, side, other))
+            {
                 enemies.Add(other);
+            }
         }
 
         return enemies;

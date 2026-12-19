@@ -170,7 +170,7 @@ public sealed record MatchSettings(
     /// </summary>
     private static MatchSeats ReadSeats(ConfigFile file, string section, MatchFormat format)
     {
-        MatchSeats fallback = MatchSeats.DefaultFor(format);
+        var fallback = MatchSeats.DefaultFor(format);
         if (!file.HasSectionKey(section, SeatsKey))
         {
             bool lan = format == MatchFormat.OneVsOne && ReadInt(file, section, LegacyModeKey, 0) == 1;
@@ -179,27 +179,35 @@ public sealed record MatchSettings(
 
         Variant value = file.GetValue(section, SeatsKey);
         if (value.VariantType != Variant.Type.PackedInt32Array)
+        {
             return fallback;
+        }
 
         int[] raw = value.AsInt32Array();
         if (raw.Length != MatchFormats.SideCount(format))
+        {
             return fallback;
+        }
 
-        SeatOccupant[] occupants = new SeatOccupant[raw.Length];
+        var occupants = new SeatOccupant[raw.Length];
         for (int i = 0; i < raw.Length; i++)
         {
             if (!TryReadLevel(raw[i], out occupants[i]))
+            {
                 return fallback;
+            }
         }
 
-        MatchSeats seats = MatchSeats.Of(occupants);
+        var seats = MatchSeats.Of(occupants);
         return seats.Problem.Length == 0 ? seats : fallback;
     }
 
     private static int ReadInt(ConfigFile file, string section, string key, int fallback)
     {
         if (!file.HasSectionKey(section, key))
+        {
             return fallback;
+        }
 
         Variant value = file.GetValue(section, key);
         return value.VariantType == Variant.Type.Int ? value.AsInt32() : fallback;
@@ -208,7 +216,9 @@ public sealed record MatchSettings(
     private static float ReadFloat(ConfigFile file, string section, string key, float fallback)
     {
         if (!file.HasSectionKey(section, key))
+        {
             return fallback;
+        }
 
         Variant value = file.GetValue(section, key);
         return value.VariantType is Variant.Type.Float or Variant.Type.Int ? value.AsSingle() : fallback;
@@ -217,7 +227,9 @@ public sealed record MatchSettings(
     private static bool ReadBool(ConfigFile file, string section, string key, bool fallback)
     {
         if (!file.HasSectionKey(section, key))
+        {
             return fallback;
+        }
 
         Variant value = file.GetValue(section, key);
         return value.VariantType == Variant.Type.Bool ? value.AsBool() : fallback;
@@ -226,11 +238,15 @@ public sealed record MatchSettings(
     private static T ReadLevel<T>(ConfigFile file, string section, string key, T fallback) where T : struct, Enum
     {
         if (!file.HasSectionKey(section, key))
+        {
             return fallback;
+        }
 
         Variant value = file.GetValue(section, key);
         if (value.VariantType != Variant.Type.Int)
+        {
             return fallback;
+        }
 
         return TryReadLevel(value.AsInt32(), out T level) ? level : fallback;
     }
@@ -240,7 +256,9 @@ public sealed record MatchSettings(
     {
         level = default;
         if (!Enum.IsDefined(typeof(T), raw))
+        {
             return false;
+        }
 
         level = (T)Enum.ToObject(typeof(T), raw);
         return true;

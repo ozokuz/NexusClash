@@ -21,21 +21,26 @@ public sealed class WatchReplayResultTests
 {
     private const string Folder = "user://test_replays_result/";
 
-    private Node3D? host;
+    private Node3D? _host;
 
     [BeforeTest]
     public void SetUp()
     {
         foreach (ReplayEntry entry in new ReplayLibrary(Folder).List())
+        {
             ReplayLibrary.Delete(entry.Path);
+        }
     }
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
     }
 
@@ -43,7 +48,7 @@ public sealed class WatchReplayResultTests
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsBot, MapSeed = seed });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         nav.ReplayRecorder!.Library = new ReplayLibrary(Folder);
         return nav;
     }

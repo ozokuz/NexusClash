@@ -21,86 +21,86 @@ public sealed class LanMatchSetupSessionTests
 {
     private const int TimeoutMs = 4000;
 
-    private static readonly MatchSettings chosen = new(StartingResourcesLevel.Plentiful, DepositYieldLevel.Poor) { Seats = MatchSeats.HostVsGuest };
+    private static readonly MatchSettings _chosen = new(StartingResourcesLevel.Plentiful, DepositYieldLevel.Poor) { Seats = MatchSeats.HostVsGuest };
 
-    private LanSession host = null!;
-    private LanSession? guest;
-    private Node3D? guestRoot;
-    private readonly List<string> loads = new();
+    private LanSession _host = null!;
+    private LanSession? _guest;
+    private Node3D? _guestRoot;
+    private readonly List<string> _loads = new();
 
     [BeforeTest]
     public void SetUp()
     {
-        host = LanSession.From(null)!;
-        loads.Clear();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
-        guest = LanTestHelper.CreateStandInSession(out Node3D created);
-        guestRoot = created;
+        _host = LanSession.From(null)!;
+        _loads.Clear();
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        _guest = LanTestHelper.CreateStandInSession(out Node3D created);
+        _guestRoot = created;
     }
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(guest, guestRoot);
-        host.ShutdownSession(silent: true);
+        LanTestHelper.FreeStandInSession(_guest, _guestRoot);
+        _host.ShutdownSession(silent: true);
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
     }
 
     private void Join(ushort port)
     {
-        AssertThat(host.StartHost(port)).IsTrue();
-        AssertThat(guest!.StartGuest($"127.0.0.1:{port}")).IsTrue();
-        bool joined = LanTestHelper.PumpUntil(() => guest.Phase == LanSessionPhase.InMatchSetup && host.HasGuest, TimeoutMs, host, guest);
+        AssertThat(_host.StartHost(port)).IsTrue();
+        AssertThat(_guest!.StartGuest($"127.0.0.1:{port}")).IsTrue();
+        bool joined = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.InMatchSetup && _host.HasGuest, TimeoutMs, _host, _guest);
         AssertThat(joined).IsTrue();
-        AssertThat(LanTestHelper.TakeSeat(host, guest, SideId.Orange)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(_host, _guest, SideId.Orange)).IsTrue();
     }
 
     [TestCase]
     public void GuestJoiningReceivesTheHostsSettingsWithoutLoadingTheArena()
     {
-        host.UpdateMatchSettings(chosen);
+        _host.UpdateMatchSettings(_chosen);
         Join(17841);
 
-        AssertThat(guest!.HostMatchSettings).IsEqual(chosen);
-        AssertThat(host.Phase).IsEqual(LanSessionPhase.InMatchSetup);
-        AssertThat(loads).IsEmpty();
+        AssertThat(_guest!.HostMatchSettings).IsEqual(_chosen);
+        AssertThat(_host.Phase).IsEqual(LanSessionPhase.InMatchSetup);
+        AssertThat(_loads).IsEmpty();
     }
 
     [TestCase]
     public void EveryHostChangeReachesTheGuest()
     {
-        host.UpdateMatchSettings(chosen);
+        _host.UpdateMatchSettings(_chosen);
         Join(17842);
 
-        MatchSettings changed = chosen with { DepositYield = DepositYieldLevel.Rich };
-        host.UpdateMatchSettings(changed);
-        bool updated = LanTestHelper.PumpUntil(() => guest!.HostMatchSettings == changed, TimeoutMs, host, guest!);
+        MatchSettings changed = _chosen with { DepositYield = DepositYieldLevel.Rich };
+        _host.UpdateMatchSettings(changed);
+        bool updated = LanTestHelper.PumpUntil(() => _guest!.HostMatchSettings == changed, TimeoutMs, _host, _guest!);
 
         AssertThat(updated).IsTrue();
-        AssertThat(loads).IsEmpty();
+        AssertThat(_loads).IsEmpty();
     }
 
     [TestCase]
     public void StartLoadsTheArenaForBothWithTheHostsSettings()
     {
-        host.UpdateMatchSettings(chosen);
+        _host.UpdateMatchSettings(_chosen);
         Join(17843);
 
-        host.BeginMatch();
-        AssertThat(loads).ContainsExactly(SceneRoutes.MatchSceneName);
-        AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(chosen);
-        AssertThat(host.Phase).IsEqual(LanSessionPhase.LoadingArena);
+        _host.BeginMatch();
+        AssertThat(_loads).ContainsExactly(SceneRoutes.MatchSceneName);
+        AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(_chosen);
+        AssertThat(_host.Phase).IsEqual(LanSessionPhase.LoadingArena);
 
-        bool guestLoading = LanTestHelper.PumpUntil(() => guest!.Phase == LanSessionPhase.LoadingArena, TimeoutMs, host, guest!);
+        bool guestLoading = LanTestHelper.PumpUntil(() => _guest!.Phase == LanSessionPhase.LoadingArena, TimeoutMs, _host, _guest!);
         AssertThat(guestLoading).IsTrue();
-        AssertThat(loads).ContainsExactly(SceneRoutes.MatchSceneName, SceneRoutes.MatchSceneName);
+        AssertThat(_loads).ContainsExactly(SceneRoutes.MatchSceneName, SceneRoutes.MatchSceneName);
     }
 
     [TestCase]
     public void GuestGeneratesTheHostsMapAtJoinAfterAChangeAndAtStart()
     {
-        MatchSettings obstacles = chosen with
+        MatchSettings obstacles = _chosen with
         {
             HiddenMap = true,
             MapSeed = 424243,
@@ -108,62 +108,62 @@ public sealed class LanMatchSetupSessionTests
             MatchPresetName = "Friday night",
             Map = TestMapSettings.Standard(MapShape.Rectangle, 104, 88) with { ObstacleDensity = 70, ObstacleBias = 85 }
         };
-        host.UpdateMatchSettings(obstacles);
+        _host.UpdateMatchSettings(obstacles);
         Join(17846);
 
-        AssertThat(guest!.HostMatchSettings).IsEqual(obstacles);
+        AssertThat(_guest!.HostMatchSettings).IsEqual(obstacles);
         AssertThat(GuestFingerprint()).IsEqual(Fingerprint(obstacles));
         AssertThat(Fingerprint(obstacles)).IsNotEqual(Fingerprint(obstacles with { Map = obstacles.Map with { ObstacleDensity = 0, ObstacleBias = 0 } }));
 
         MatchSettings changed = obstacles with { HiddenMap = false, Map = obstacles.Map with { ObstacleBias = 10 } };
-        host.UpdateMatchSettings(changed);
-        bool updated = LanTestHelper.PumpUntil(() => guest.HostMatchSettings == changed, TimeoutMs, host, guest);
+        _host.UpdateMatchSettings(changed);
+        bool updated = LanTestHelper.PumpUntil(() => _guest.HostMatchSettings == changed, TimeoutMs, _host, _guest);
         AssertThat(updated).IsTrue();
         AssertThat(GuestFingerprint()).IsEqual(Fingerprint(changed));
         AssertThat(Fingerprint(changed)).IsNotEqual(Fingerprint(obstacles));
 
-        host.BeginMatch();
+        _host.BeginMatch();
         SceneRoutes.ResetMatchSettingsForTesting();
-        bool guestLoading = LanTestHelper.PumpUntil(() => guest.Phase == LanSessionPhase.LoadingArena, TimeoutMs, host, guest);
+        bool guestLoading = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.LoadingArena, TimeoutMs, _host, _guest);
         AssertThat(guestLoading).IsTrue();
         AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(changed);
     }
 
-    private string GuestFingerprint() => Fingerprint(guest!.HostMatchSettings);
+    private string GuestFingerprint() => Fingerprint(_guest!.HostMatchSettings);
 
     private static string Fingerprint(MatchSettings settings)
     {
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         return MapGenerator.Generate(settings.Map, settings.MapSeed, rules).Map!.Fingerprint;
     }
 
     [TestCase]
     public void BeginMatchDoesNothingWithoutAGuest()
     {
-        AssertThat(host.StartHost(17844)).IsTrue();
-        host.BeginMatch();
+        AssertThat(_host.StartHost(17844)).IsTrue();
+        _host.BeginMatch();
 
-        AssertThat(loads).IsEmpty();
-        AssertThat(host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
+        AssertThat(_loads).IsEmpty();
+        AssertThat(_host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
     }
 
     [TestCase]
     public void AGuestJoinsAsASpectatorAndStartWaitsUntilItTakesTheOpenSeat()
     {
-        host.UpdateMatchSettings(chosen);
-        AssertThat(host.StartHost(17847)).IsTrue();
-        AssertThat(guest!.StartGuest("127.0.0.1:17847")).IsTrue();
-        bool joined = LanTestHelper.PumpUntil(() => guest.Phase == LanSessionPhase.InMatchSetup && host.Roster.Count == 1 && guest.Roster.Count == 1, TimeoutMs, host, guest);
+        _host.UpdateMatchSettings(_chosen);
+        AssertThat(_host.StartHost(17847)).IsTrue();
+        AssertThat(_guest!.StartGuest("127.0.0.1:17847")).IsTrue();
+        bool joined = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.InMatchSetup && _host.Roster.Count == 1 && _guest.Roster.Count == 1, TimeoutMs, _host, _guest);
 
         AssertThat(joined).IsTrue();
-        AssertThat(guest.LocalSeat).IsNull();
-        AssertThat(guest.LocalGuestNumber).IsEqual(1);
-        AssertThat(host.CanBeginMatch).IsFalse();
-        host.BeginMatch();
-        AssertThat(loads).IsEmpty();
+        AssertThat(_guest.LocalSeat).IsNull();
+        AssertThat(_guest.LocalGuestNumber).IsEqual(1);
+        AssertThat(_host.CanBeginMatch).IsFalse();
+        _host.BeginMatch();
+        AssertThat(_loads).IsEmpty();
 
-        AssertThat(LanTestHelper.TakeSeat(host, guest, SideId.Orange)).IsTrue();
-        AssertThat(host.CanBeginMatch).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(_host, _guest, SideId.Orange)).IsTrue();
+        AssertThat(_host.CanBeginMatch).IsTrue();
     }
 
     [TestCase]
@@ -171,11 +171,11 @@ public sealed class LanMatchSetupSessionTests
     {
         Join(17845);
 
-        guest!.ShutdownSession(silent: true);
-        bool waiting = LanTestHelper.PumpUntil(() => !host.HasGuest, TimeoutMs, host);
+        _guest!.ShutdownSession(silent: true);
+        bool waiting = LanTestHelper.PumpUntil(() => !_host.HasGuest, TimeoutMs, _host);
 
         AssertThat(waiting).IsTrue();
-        AssertThat(host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
-        AssertThat(host.IsListening).IsTrue();
+        AssertThat(_host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
+        AssertThat(_host.IsListening).IsTrue();
     }
 }

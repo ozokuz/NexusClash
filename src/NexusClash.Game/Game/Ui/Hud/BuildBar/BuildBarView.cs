@@ -25,24 +25,26 @@ public sealed partial class BuildBarView : Node
     private const float ReservedLeft = MinimapView.ScreenMargin + MinimapView.PanelSize + 12f;
     public const float ReservedRight = SelectionPanelView.ScreenMargin + SelectionPanelView.PanelWidth + 12f;
 
-    [Export] private UiPanel panel = null!;
-    [Export] private BuildCard[] cards = [];
+    [Export] private UiPanel _panel = null!;
+    [Export] private BuildCard[] _cards = [];
 
-    private Func<GoodAmounts?> availableProvider = () => null;
+    private Func<GoodAmounts?> _availableProvider = () => null;
 
     /// <summary>Raised when the player clicks a card.</summary>
     public event Action<BuildingType>? BuildingPicked;
 
-    public UiPanel Panel => panel;
-    public IReadOnlyList<BuildCard> Cards => cards;
+    public UiPanel Panel => _panel;
+    public IReadOnlyList<BuildCard> Cards => _cards;
     public float TopEdge => BottomOffset + CardHeight + Padding * 2f;
 
     public BuildCard? CardFor(BuildingType type)
     {
-        for (int i = 0; i < cards.Length; i++)
+        for (int i = 0; i < _cards.Length; i++)
         {
-            if (cards[i].Type == type)
-                return cards[i];
+            if (_cards[i].Type == type)
+            {
+                return _cards[i];
+            }
         }
 
         return null;
@@ -50,9 +52,9 @@ public sealed partial class BuildBarView : Node
 
     public override void _Ready()
     {
-        foreach (BuildCard card in cards)
+        foreach (BuildCard card in _cards)
         {
-            card.Bind(() => availableProvider());
+            card.Bind(() => _availableProvider());
         }
 
         Refresh(null, null, null);
@@ -65,7 +67,7 @@ public sealed partial class BuildBarView : Node
     /// <summary>Sets where the cards read the Stockpile for tooltips.</summary>
     public void SetAvailableProvider(Func<GoodAmounts?> available)
     {
-        availableProvider = available;
+        _availableProvider = available;
     }
 
     public override void _Process(double delta)
@@ -75,27 +77,29 @@ public sealed partial class BuildBarView : Node
 
     public void UpdateHorizontalPosition()
     {
-        if (!panel.IsInsideTree())
+        if (!_panel.IsInsideTree())
+        {
             return;
+        }
 
-        Viewport vp = panel.GetViewport();
+        Viewport vp = _panel.GetViewport();
         float canvasWidth = vp != null ? vp.GetVisibleRect().Size.X : UiKit.ReferenceResolution.X;
         float halfCanvas = canvasWidth * 0.5f;
-        float barWidth = panel.CustomMinimumSize.X;
+        float barWidth = _panel.CustomMinimumSize.X;
         float halfBar = barWidth * 0.5f;
         float centerX = Mathf.Min(0f, halfCanvas - ReservedRight - halfBar);
         centerX = Mathf.Max(centerX, -halfCanvas + ReservedLeft + halfBar);
 
-        panel.OffsetLeft = centerX - halfBar;
-        panel.OffsetRight = centerX + halfBar;
+        _panel.OffsetLeft = centerX - halfBar;
+        _panel.OffsetRight = centerX + halfBar;
     }
 
     public void Refresh(GoodAmounts? available, MatchConfig? config, BuildingType? activeType)
     {
-        MatchController? match = config != null ? MatchController.FindFor(panel) : null;
-        for (int i = 0; i < cards.Length; i++)
+        MatchController? match = config != null ? MatchController.FindFor(_panel) : null;
+        for (int i = 0; i < _cards.Length; i++)
         {
-            BuildCard card = cards[i];
+            BuildCard card = _cards[i];
             GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
             bool affordable = config == null || !available.HasValue
                 || string.IsNullOrEmpty(GoodCatalog.FormatMissing(cost, available.Value));
@@ -108,14 +112,16 @@ public sealed partial class BuildBarView : Node
     private static string? LimitWarning(MatchController? match, BuildingType type)
     {
         if (match == null || match.ControlledSide is not SideId side)
+        {
             return null;
+        }
 
         return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : null;
     }
 
     public static TooltipContent TooltipFor(BuildingType type, GoodAmounts? available, Node? context = null)
     {
-        MatchController? match = MatchController.FindFor(context);
+        var match = MatchController.FindFor(context);
         MatchConfig? config = match != null ? match.Config : null;
         TooltipContent content = new()
         {

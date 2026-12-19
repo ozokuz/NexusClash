@@ -15,7 +15,7 @@ namespace NexusClash.Systems.Combat;
 /// </summary>
 public static class CombatShotResolver
 {
-    private static readonly Random fallbackCosmeticRandom = new();
+    private static readonly Random _fallbackCosmeticRandom = new();
 
     /// <summary>
     /// True when a shot from <paramref name="shooterPos"/> to <paramref name="targetPos"/> climbs
@@ -44,7 +44,9 @@ public static class CombatShotResolver
         {
             float revealSeconds = match?.Config?.HighGroundRevealSeconds ?? 0f;
             if (revealSeconds > 0f)
+            {
                 match?.FogOfWar?.RevealEntityToSide(target.Side, shooter, revealSeconds);
+            }
         }
 
         float missChance = IsUphillCliffShot(terrain, shooterPos, targetPos)
@@ -52,7 +54,7 @@ public static class CombatShotResolver
             : 0f;
         bool missed = missChance > 0f && (missChance >= 1f || match!.Random.NextDouble() < missChance);
 
-        Vector3 endPos = missed ? ComputeMissEndpoint(muzzlePos, aimTargetPos, match?.CosmeticRandom ?? fallbackCosmeticRandom) : aimTargetPos;
+        Vector3 endPos = missed ? ComputeMissEndpoint(muzzlePos, aimTargetPos, match?.CosmeticRandom ?? _fallbackCosmeticRandom) : aimTargetPos;
         if (!missed)
         {
             target.TakeDamage(damage);
@@ -64,7 +66,7 @@ public static class CombatShotResolver
             NexusClashAudio.PlayCue(shooter, AudioCue.Shoot);
         }
 
-        LanSession? lan = LanSession.From(shooter);
+        var lan = LanSession.From(shooter);
         if (lan != null && lan.IsLanHost && match?.LanSync != null)
         {
             match.LanSync.NotifyHostCombatShot(shooter, target, muzzlePos, endPos, missed);
@@ -73,7 +75,7 @@ public static class CombatShotResolver
 
     private static Vector3 ComputeMissEndpoint(Vector3 muzzlePos, Vector3 aimTargetPos, Random cosmetic)
     {
-        Vector3 flatDir = new Vector3(aimTargetPos.X - muzzlePos.X, 0f, aimTargetPos.Z - muzzlePos.Z);
+        var flatDir = new Vector3(aimTargetPos.X - muzzlePos.X, 0f, aimTargetPos.Z - muzzlePos.Z);
         Vector3 lateral = flatDir.LengthSquared() > 1e-4f
             ? new Vector3(-flatDir.Z, 0f, flatDir.X).Normalized()
             : Vector3.Right;

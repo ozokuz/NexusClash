@@ -31,7 +31,9 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
     public bool Equals(TooltipContent? other)
     {
         if (other == null)
+        {
             return false;
+        }
 
         return Title == other.Title
             && Hotkey == other.Hotkey

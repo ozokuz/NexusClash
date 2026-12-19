@@ -11,8 +11,8 @@ namespace NexusClash.Systems.Lan;
 /// </summary>
 public sealed partial class LanSession
 {
-    private MatchSettings hostMatchSettings = MatchSettings.Default;
-    private string titleNotice = string.Empty;
+    private MatchSettings _hostMatchSettings = MatchSettings.Default;
+    private string _titleNotice = string.Empty;
 
     /// <summary>Raised on the Guest whenever the Host's Match settings arrive.</summary>
     public event Action<MatchSettings>? MatchSettingsReceived;
@@ -33,16 +33,16 @@ public sealed partial class LanSession
     /// Why the Guest's session ended, for the title menu to show ("Host closed the match"); empty
     /// when the player left on their own. Cleared by <see cref="TakeTitleNotice"/>.
     /// </summary>
-    public string TitleNotice => titleNotice;
+    public string TitleNotice => _titleNotice;
 
     /// <summary>
     /// The Host's Match settings: on the Host, the settings it last published; on the Guest, the
     /// settings it last received (for display only; the Host runs the match).
     /// </summary>
-    public MatchSettings HostMatchSettings => hostMatchSettings;
+    public MatchSettings HostMatchSettings => _hostMatchSettings;
 
     /// <summary>True on the Host in Match setup while Guests are connected and hold every Seat for a Guest.</summary>
-    public bool CanBeginMatch => IsHostWithGuest && phase == LanSessionPhase.InMatchSetup && AllGuestSeatsHeld;
+    public bool CanBeginMatch => IsHostWithGuest && _phase == LanSessionPhase.InMatchSetup && AllGuestSeatsHeld;
 
     /// <summary>
     /// Stores the Host's Match settings and sends them to the connected Guests; a Guest whose Seat
@@ -51,9 +51,11 @@ public sealed partial class LanSession
     public void UpdateMatchSettings(MatchSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        hostMatchSettings = settings;
+        _hostMatchSettings = settings;
         if (!IsLanHost)
+        {
             return;
+        }
 
         ReconcileGuestSeats();
         SendMatchSettingsToGuest();
@@ -67,24 +69,32 @@ public sealed partial class LanSession
     public void BeginMatch()
     {
         if (!CanBeginMatch)
+        {
             return;
+        }
 
-        hostArenaLoaded = false;
-        foreach (GuestSlot guest in guests.Values)
+        _hostArenaLoaded = false;
+        foreach (GuestSlot guest in _guests.Values)
+        {
             guest.ArenaLoaded = false;
-        seatsLeftDuringMatch.Clear();
-        matchEnded = false;
+        }
+
+        _seatsLeftDuringMatch.Clear();
+        _matchEnded = false;
         SetPhase(LanSessionPhase.LoadingArena, "Loading arena...");
         foreach (ulong guest in GuestPeerIds)
+        {
             SendEmptyMessage(LanMessages.LoadArena, (int)guest);
-        SceneRoutes.LoadMatchScene(hostMatchSettings);
+        }
+
+        SceneRoutes.LoadMatchScene(_hostMatchSettings);
     }
 
     /// <summary>Returns and clears <see cref="TitleNotice"/>.</summary>
     public string TakeTitleNotice()
     {
-        string notice = titleNotice;
-        titleNotice = string.Empty;
+        string notice = _titleNotice;
+        _titleNotice = string.Empty;
         return notice;
     }
 
@@ -95,8 +105,10 @@ public sealed partial class LanSession
     /// </summary>
     public void CloseMatch(MatchClosedReason reason, Action? onComplete = null)
     {
-        if (isLeaving)
+        if (_isLeaving)
+        {
             return;
+        }
 
         if (!IsLanHost || !HasGuest || !IsListening)
         {
@@ -117,8 +129,10 @@ public sealed partial class LanSession
     /// </summary>
     public void LeaveAsGuest(Action? onComplete = null)
     {
-        if (isLeaving)
+        if (_isLeaving)
+        {
             return;
+        }
 
         if (!IsConnectedClient)
         {
@@ -134,38 +148,52 @@ public sealed partial class LanSession
     private void SendMatchSettingsToGuest()
     {
         if (!IsLanHost || !HasGuest)
+        {
             return;
+        }
 
         using LanPacketWriter writer = new(16);
-        LanMessages.WriteMatchSettings(writer, hostMatchSettings);
+        LanMessages.WriteMatchSettings(writer, _hostMatchSettings);
         SendMessageToGuest(LanMessages.MatchSettingsUpdate, writer);
     }
 
     private void HandleMatchSettingsMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanGuest)
+        if (_mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         if (!LanMessages.TryReadMatchSettings(reader, out MatchSettings received))
         {
             // A Host without the join handshake sends its own, shorter settings as soon as we connect.
-            if (phase == LanSessionPhase.Connecting)
+            if (_phase == LanSessionPhase.Connecting)
+            {
                 EndJoin(LanBuildVersion.DescribePreHandshakeHost(BuildVersion));
+            }
             else
+            {
                 GD.PushWarning("LanSession: Ignored Match settings this build can't read.");
+            }
+
             return;
         }
 
-        hostMatchSettings = received;
-        if (phase == LanSessionPhase.Connecting)
+        _hostMatchSettings = received;
+        if (_phase == LanSessionPhase.Connecting)
+        {
             SetPhase(LanSessionPhase.InMatchSetup, "Joined the Host's Match setup.");
-        MatchSettingsReceived?.Invoke(hostMatchSettings);
+        }
+
+        MatchSettingsReceived?.Invoke(_hostMatchSettings);
     }
 
     private void HandleMatchClosedMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanGuest)
+        if (_mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         MatchClosedReason reason = LanMessages.ReadMatchClosed(reader);
         EndSessionWithTitleNotice(LanMessages.Describe(reason));
@@ -174,17 +202,19 @@ public sealed partial class LanSession
 
     private void HandleGuestLeaveMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanHost || !guests.ContainsKey((long)senderClientId))
-            return;
-
-        if (phase == LanSessionPhase.InMatchSetup)
+        if (_mode != MatchMode.LanHost || !_guests.ContainsKey((long)senderClientId))
         {
-            peer?.DisconnectPeer((int)senderClientId);
+            return;
+        }
+
+        if (_phase == LanSessionPhase.InMatchSetup)
+        {
+            _peer?.DisconnectPeer((int)senderClientId);
             RemoveGuest((long)senderClientId, GuestLeftReason.LeftMatchSetup, string.Empty);
         }
-        else if (phase == LanSessionPhase.OnResultScreen)
+        else if (_phase == LanSessionPhase.OnResultScreen)
         {
-            peer?.DisconnectPeer((int)senderClientId);
+            _peer?.DisconnectPeer((int)senderClientId);
             RemoveGuest((long)senderClientId, GuestLeftReason.LeftResultScreen, "Guest left.");
         }
     }
@@ -195,15 +225,20 @@ public sealed partial class LanSession
     /// </summary>
     public void ReturnToMatchSetup()
     {
-        if (!IsLanHost || phase != LanSessionPhase.OnResultScreen)
+        if (!IsLanHost || _phase != LanSessionPhase.OnResultScreen)
+        {
             return;
+        }
 
-        matchEnded = false;
-        hostArenaLoaded = false;
+        _matchEnded = false;
+        _hostArenaLoaded = false;
         if (HasGuest)
         {
             foreach (ulong guest in GuestPeerIds)
+            {
                 SendEmptyMessage(LanMessages.ReturnToMatchSetup, (int)guest);
+            }
+
             SetPhase(LanSessionPhase.InMatchSetup, "Back in Match setup.");
             SendRosterToGuests();
         }
@@ -217,10 +252,12 @@ public sealed partial class LanSession
 
     private void HandleReturnToMatchSetupMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanGuest || phase != LanSessionPhase.OnResultScreen)
+        if (_mode != MatchMode.LanGuest || _phase != LanSessionPhase.OnResultScreen)
+        {
             return;
+        }
 
-        matchEnded = false;
+        _matchEnded = false;
         SetPhase(LanSessionPhase.InMatchSetup, "Back in the Host's Match setup.");
         SceneRoutes.LoadTitleSceneWithMatchSetup();
     }
@@ -229,10 +266,10 @@ public sealed partial class LanSession
     private void EndSessionWithTitleNotice(string notice)
     {
         ShutdownSession(silent: true);
-        lastError = notice;
-        titleNotice = notice;
+        _lastError = notice;
+        _titleNotice = notice;
         SetPhase(LanSessionPhase.Idle, notice);
     }
 
-    private string WaitingForGuestStatus => $"Waiting for Guest on {hostAddressDisplay}...";
+    private string WaitingForGuestStatus => $"Waiting for Guest on {_hostAddressDisplay}...";
 }

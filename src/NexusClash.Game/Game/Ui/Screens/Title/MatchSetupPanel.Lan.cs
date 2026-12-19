@@ -12,13 +12,17 @@ public sealed partial class MatchSetupPanel
 {
     private void BindSession(LanSession? session)
     {
-        if (boundSession == session)
+        if (_boundSession == session)
+        {
             return;
+        }
 
         UnbindSession();
-        boundSession = session;
+        _boundSession = session;
         if (session == null)
+        {
             return;
+        }
 
         session.StateChanged += HandleSessionStateChanged;
         session.MatchSettingsReceived += HandleMatchSettingsReceived;
@@ -29,21 +33,25 @@ public sealed partial class MatchSetupPanel
 
     private void UnbindSession()
     {
-        if (boundSession == null)
+        if (_boundSession == null)
+        {
             return;
+        }
 
-        boundSession.StateChanged -= HandleSessionStateChanged;
-        boundSession.MatchSettingsReceived -= HandleMatchSettingsReceived;
-        boundSession.GuestLeft -= HandleGuestLeft;
-        boundSession.GuestTurnedAway -= HandleGuestTurnedAway;
-        boundSession.RosterChanged -= HandleRosterChanged;
-        boundSession = null;
+        _boundSession.StateChanged -= HandleSessionStateChanged;
+        _boundSession.MatchSettingsReceived -= HandleMatchSettingsReceived;
+        _boundSession.GuestLeft -= HandleGuestLeft;
+        _boundSession.GuestTurnedAway -= HandleGuestTurnedAway;
+        _boundSession.RosterChanged -= HandleRosterChanged;
+        _boundSession = null;
     }
 
     private void HandleSessionStateChanged(LanSessionPhase phase, string message)
     {
         if (!Visible)
+        {
             return;
+        }
 
         if (IsGuestView && phase == LanSessionPhase.Idle)
         {
@@ -52,7 +60,9 @@ public sealed partial class MatchSetupPanel
         }
 
         if (!IsGuestView && phase == LanSessionPhase.InMatchSetup)
+        {
             SetLanStatus(string.Empty, isError: false);
+        }
 
         RefreshPlayers();
     }
@@ -60,10 +70,15 @@ public sealed partial class MatchSetupPanel
     private void HandleGuestLeft(GuestLeftReason reason)
     {
         if (!Visible || IsGuestView)
+        {
             return;
+        }
 
-        if (pendingLeave != PendingLeave.None)
+        if (_pendingLeave != PendingLeave.None)
+        {
             DismissConfirm();
+        }
+
         SetLanStatus(reason == GuestLeftReason.Disconnected ? "Guest disconnected." : "Guest left Match setup.", isError: false);
         RefreshPlayers();
     }
@@ -71,13 +86,15 @@ public sealed partial class MatchSetupPanel
     private void HandleRosterChanged()
     {
         if (!Visible)
+        {
             return;
+        }
 
-        SideId viewing = boundSession?.LocalSeat ?? SideId.Cyan;
-        if (IsGuestView && preview.ViewingSide != viewing)
+        SideId viewing = _boundSession?.LocalSeat ?? SideId.Cyan;
+        if (IsGuestView && _preview.ViewingSide != viewing)
         {
             // The preview turns to the Seat the Guest took.
-            preview.ViewingSide = viewing;
+            _preview.ViewingSide = viewing;
             RefreshRows();
         }
 
@@ -87,7 +104,9 @@ public sealed partial class MatchSetupPanel
     private void HandleGuestTurnedAway(string notice)
     {
         if (!Visible || IsGuestView)
+        {
             return;
+        }
 
         SetLanStatus(notice, isError: false);
         RefreshPlayers();
@@ -96,28 +115,47 @@ public sealed partial class MatchSetupPanel
     private void HandleMatchSettingsReceived(MatchSettings received)
     {
         if (!IsGuestView || !Visible)
+        {
             return;
+        }
 
         MatchSettings previous = Settings;
         Settings = received;
         RefreshRows();
         if (previous.Format != received.Format)
-            formatRow.Highlight();
+        {
+            _formatRow.Highlight();
+        }
+
         for (int i = 0; i < received.Seats.Count; i++)
         {
-            SideId side = (SideId)i;
+            var side = (SideId)i;
             if (i >= previous.Seats.Count || previous.Seats[side] != received.Seats[side])
+            {
                 SeatRow(side).Highlight();
+            }
         }
         if (previous.StartingResources != received.StartingResources)
-            startingResourcesRow.Highlight();
+        {
+            _startingResourcesRow.Highlight();
+        }
+
         if (previous.DepositYield != received.DepositYield)
-            depositYieldRow.Highlight();
+        {
+            _depositYieldRow.Highlight();
+        }
+
         if (previous.HiddenMap != received.HiddenMap)
-            hiddenMapRow.Highlight();
+        {
+            _hiddenMapRow.Highlight();
+        }
+
         if (previous.MapSeed != received.MapSeed)
-            seedField.Highlight();
-        mapControls.HighlightChanges(previous.Map, received.Map);
+        {
+            _seedField.Highlight();
+        }
+
+        _mapControls.HighlightChanges(previous.Map, received.Map);
         HighlightPresetChanges(previous, received);
     }
 }

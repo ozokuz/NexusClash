@@ -19,20 +19,31 @@ public sealed partial class LanMatchSync
 
     public void SendMatchResultToGuest(SideId? winningSide, MatchEndReason reason)
     {
-        if (session == null || session.Mode != MatchMode.LanHost) return;
+        if (_session == null || _session.Mode != MatchMode.LanHost)
+        {
+            return;
+        }
+
         MatchResultsSentToGuest++;
 
         using LanPacketWriter writer = new(16);
         LanMessages.WriteMatchResult(writer, winningSide, reason);
         LastSentMatchResult = writer.ToArray();
-        if (!session.HasGuest) return;
+        if (!_session.HasGuest)
+        {
+            return;
+        }
 
-        session.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        _session.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
     }
 
     private void HandleMatchResultReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest) return;
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
+        {
+            return;
+        }
+
         LanMessages.ReadMatchResult(reader, out SideId? winningSide, out MatchEndReason reason);
         ApplyMatchResultOnGuest(winningSide, reason);
     }
@@ -41,14 +52,18 @@ public sealed partial class LanMatchSync
     {
         MatchResultsReceived++;
         LastReceivedWinningSide = winningSide;
-        match?.ApplyReplicatedMatchWinner(winningSide, reason);
+        _match?.ApplyReplicatedMatchWinner(winningSide, reason);
     }
 
     /// <summary>Sends the Guest's Surrender to the Host, which applies it and broadcasts the result.</summary>
     public void SendSurrenderToHost()
     {
-        if (session == null || session.Mode != MatchMode.LanGuest) return;
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
+        {
+            return;
+        }
+
         SurrendersSentToHost++;
-        session.SendMessageToHost(LanMessages.CmdSurrender, null);
+        _session.SendMessageToHost(LanMessages.CmdSurrender, null);
     }
 }

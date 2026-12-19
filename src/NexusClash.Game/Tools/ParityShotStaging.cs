@@ -73,7 +73,7 @@ public static class ParityShotStaging
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.
-    private static readonly Vector3[] neutralGroundCandidates =
+    private static readonly Vector3[] _neutralGroundCandidates =
     {
         new(-28f, 0f, -4f),
         new(4f, 0f, 24f),
@@ -94,7 +94,7 @@ public static class ParityShotStaging
             DirAccess.RemoveAbsolute(settingsPath);
         }
 
-        GameSettings? settings = GameSettings.From(null);
+        var settings = GameSettings.From(null);
         settings?.SetSettingsPathForTesting(settingsPath);
         settings?.Reload();
         settings?.SetFullscreen(false);
@@ -117,7 +117,9 @@ public static class ParityShotStaging
     public static void Settle(Node parent, string shotId)
     {
         if (!IsParityShot(shotId) || parent.GetChildCount() == 0)
+        {
             return;
+        }
 
         ParityUiStaging.Settle(parent.GetChild(0), shotId);
     }
@@ -247,7 +249,7 @@ public static class ParityShotStaging
 
     private static Vector3 FindNeutralGround(MatchController match)
     {
-        foreach (Vector3 candidate in neutralGroundCandidates)
+        foreach (Vector3 candidate in _neutralGroundCandidates)
         {
             bool clear = true;
             foreach (Deposit deposit in match.Deposits)
@@ -261,10 +263,12 @@ public static class ParityShotStaging
             }
 
             if (clear)
+            {
                 return candidate;
+            }
         }
 
-        return neutralGroundCandidates[0];
+        return _neutralGroundCandidates[0];
     }
 
     private static void StageRobotPair(

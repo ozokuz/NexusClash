@@ -23,7 +23,7 @@ public sealed class AlliedCombatTests
 {
     private static async Task<ArenaBuildResult> BuildTwoVsTwoAsync(ISceneRunner runner)
     {
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.Format = MatchFormat.TwoVsTwo;
         config.Seats = MatchSeats.DefaultFor(MatchFormat.TwoVsTwo);
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene(), config);

@@ -24,31 +24,34 @@ public sealed class SoloResultTests
 {
     private const string TestSettingsPath = "user://test_settings_solo_result_95.cfg";
 
-    private static readonly MatchSettings played = new(
+    private static readonly MatchSettings _played = new(
         StartingResourcesLevel.Plentiful,
         DepositYieldLevel.Rich);
 
-    private Node3D? host;
-    private IDisposable? isolatedSettings;
-    private readonly List<string> loads = new();
+    private Node3D? _host;
+    private IDisposable? _isolatedSettings;
+    private readonly List<string> _loads = new();
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
-        loads.Clear();
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _loads.Clear();
     }
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
 
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     /// <summary>Starts a Solo match built with <paramref name="settings"/>, as Match setup's Start would.</summary>
@@ -56,16 +59,16 @@ public sealed class SoloResultTests
     {
         SceneRoutes.UseMatchSettings(settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        _host = created;
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
         return nav;
     }
 
     /// <summary>Follows a captured scene load: frees the current scene and builds the next with the routed settings.</summary>
     private void FreeCurrentScene()
     {
-        host?.Free();
-        host = null;
+        _host?.Free();
+        _host = null;
     }
 
     private static int StartingWood(NavSceneRoot nav) =>
@@ -74,7 +77,7 @@ public sealed class SoloResultTests
     [TestCase]
     public void VictoryAndDefeatShowRestartBackToMatchSetupAndQuitToTitle()
     {
-        NavSceneRoot nav = StartMatch(played);
+        NavSceneRoot nav = StartMatch(_played);
         MatchFlowController flow = nav.MatchFlow!;
 
         nav.Arena!.MatchController.OrangeHq!.TakeDamage(nav.Arena.MatchController.OrangeHq.CurrentHp);
@@ -98,7 +101,7 @@ public sealed class SoloResultTests
     [TestCase]
     public void ResultRestartReplaysTheMatchWithTheSameSettings()
     {
-        NavSceneRoot nav = StartMatch(played);
+        NavSceneRoot nav = StartMatch(_played);
         AssertThat(StartingWood(nav)).IsEqual(80);
         MatchFlowController flow = nav.MatchFlow!;
 
@@ -108,51 +111,51 @@ public sealed class SoloResultTests
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Defeat);
 
         flow.DefeatRestartButton!.InvokeClick();
-        AssertThat(loads).ContainsExactly(new[] { SceneRoutes.MatchSceneName });
-        AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(played);
+        AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.MatchSceneName });
+        AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(_played);
 
         FreeCurrentScene();
         NavSceneRoot replay = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         AssertThat(StartingWood(replay)).IsEqual(80);
     }
 
     [TestCase]
     public void PauseRestartReplaysTheMatchWithTheSameSettings()
     {
-        NavSceneRoot nav = StartMatch(played);
+        NavSceneRoot nav = StartMatch(_played);
         MatchFlowController flow = nav.MatchFlow!;
 
         flow.PauseMatch();
         flow.PauseRestartButton!.InvokeClick();
         flow.ConfirmActionButton!.InvokeClick();
-        AssertThat(loads).ContainsExactly(new[] { SceneRoutes.MatchSceneName });
-        AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(played);
+        AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.MatchSceneName });
+        AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(_played);
 
         FreeCurrentScene();
         NavSceneRoot replay = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         AssertThat(StartingWood(replay)).IsEqual(80);
     }
 
     [TestCase]
     public void BackToMatchSetupOpensTitleWithMatchSetupOnTheLastSettings()
     {
-        NavSceneRoot nav = StartMatch(played);
+        NavSceneRoot nav = StartMatch(_played);
         MatchFlowController flow = nav.MatchFlow!;
         nav.Arena!.MatchController.OrangeHq!.TakeDamage(nav.Arena.MatchController.OrangeHq.CurrentHp);
 
         flow.VictoryBackToMatchSetupButton!.InvokeClick();
-        AssertThat(loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
+        AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
 
         FreeCurrentScene();
         TitleSceneRoot title = UiTestHelper.CreateTitleScene(out Node3D created);
-        host = created;
+        _host = created;
         MatchSetupPanel setup = title.TitleController.MatchSetup;
         AssertThat(title.TitleController.IsMatchSetupOpen).IsTrue();
         // Match setup names the presets the settings match.
-        AssertThat(setup.Settings with { MapSeed = played.MapSeed })
-            .IsEqual(played with { MapPresetName = "Standard", MatchPresetName = PresetLibrary.CustomName });
+        AssertThat(setup.Settings with { MapSeed = _played.MapSeed })
+            .IsEqual(_played with { MapPresetName = "Standard", MatchPresetName = PresetLibrary.CustomName });
         AssertThat(setup.StartingResourcesRow.SelectedIndex).IsEqual((int)StartingResourcesLevel.Plentiful);
         AssertThat(setup.DepositYieldRow.SelectedIndex).IsEqual((int)DepositYieldLevel.Rich);
 
@@ -161,23 +164,23 @@ public sealed class SoloResultTests
         AssertThat(title.TitleController.IsMatchSetupOpen).IsFalse();
         FreeCurrentScene();
         TitleSceneRoot again = UiTestHelper.CreateTitleScene(out Node3D createdAgain);
-        host = createdAgain;
+        _host = createdAgain;
         AssertThat(again.TitleController.IsMatchSetupOpen).IsFalse();
     }
 
     [TestCase]
     public void QuitToTitleFromResultOpensTheTitleMenu()
     {
-        NavSceneRoot nav = StartMatch(played);
+        NavSceneRoot nav = StartMatch(_played);
         MatchFlowController flow = nav.MatchFlow!;
         nav.Arena!.MatchController.OrangeHq!.TakeDamage(nav.Arena.MatchController.OrangeHq.CurrentHp);
 
         flow.VictoryQuitToTitleButton!.InvokeClick();
-        AssertThat(loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
+        AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
 
         FreeCurrentScene();
         TitleSceneRoot title = UiTestHelper.CreateTitleScene(out Node3D created);
-        host = created;
+        _host = created;
         AssertThat(title.TitleController.IsMatchSetupOpen).IsFalse();
     }
 }

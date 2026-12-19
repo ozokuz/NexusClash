@@ -9,10 +9,10 @@ public sealed partial class MatchController
     public IReadOnlyList<SideId> SideIds => Sides;
 
     /// <summary>The Robot cap of every Side: this match's, or the match rules' before it is configured.</summary>
-    public int MaxRobotsPerSide => config?.MaxRobotsPerSide ?? MatchConfigSnapshot.GetDefault().MaxRobotsPerSide;
+    public int MaxRobotsPerSide => _config?.MaxRobotsPerSide ?? MatchConfigSnapshot.GetDefault().MaxRobotsPerSide;
 
     /// <summary>How far a Resource station reaches for Deposits: this match's, or the match rules' before it is configured.</summary>
-    public float ResourceStationDepositRange => config?.ResourceStationDepositRange ?? MatchConfigSnapshot.GetDefault().ResourceStationDepositRange;
+    public float ResourceStationDepositRange => _config?.ResourceStationDepositRange ?? MatchConfigSnapshot.GetDefault().ResourceStationDepositRange;
 
     /// <summary>
     /// Resolves the MatchController for <paramref name="context"/> via the match_controller group,
@@ -24,7 +24,9 @@ public sealed partial class MatchController
             ? context.GetTree()
             : Engine.GetMainLoop() as SceneTree;
         if (tree == null)
+        {
             return null;
+        }
 
         Godot.Collections.Array<Node> controllers = tree.GetNodesInGroup(GroupName);
         MatchController? fallback = null;
@@ -33,11 +35,15 @@ public sealed partial class MatchController
             if (controllers[i] is not MatchController candidate
                 || !GodotObject.IsInstanceValid(candidate)
                 || candidate.IsQueuedForDeletion())
+            {
                 continue;
+            }
 
             fallback ??= candidate;
             if (context != null && GodotObject.IsInstanceValid(context) && SharesMatchScope(candidate, context))
+            {
                 return candidate;
+            }
         }
 
         return fallback;
@@ -46,7 +52,9 @@ public sealed partial class MatchController
     private static bool SharesMatchScope(MatchController candidate, Node context)
     {
         if (candidate == context)
+        {
             return true;
+        }
 
         Node? scope = candidate.GetParent();
         if (scope != null && scope.Name == "MatchSystems")

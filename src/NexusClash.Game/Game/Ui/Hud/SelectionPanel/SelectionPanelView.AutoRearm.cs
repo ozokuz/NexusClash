@@ -13,42 +13,54 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// </summary>
 public sealed partial class SelectionPanelView
 {
-    [Export] private UiButton autoRearmButton = null!;
+    [Export] private UiButton _autoRearmButton = null!;
 
     /// <summary>Raised when the player clicks the Auto-rearm button.</summary>
     public event Action? AutoRearmToggleRequested;
 
-    public UiButton AutoRearmButton => autoRearmButton;
+    public UiButton AutoRearmButton => _autoRearmButton;
 
     /// <summary>Shows the button for the selected Combat robots of the local player, read-only Spectators excepted.</summary>
     private void RefreshAutoRearmButton(IReadOnlyList<Robot>? robots)
     {
         int on = 0;
         int off = 0;
-        if (robots != null && side != null)
+        if (robots != null && _side != null)
         {
             foreach (Robot robot in robots)
             {
-                if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Combat == null || robot.Side != side.Side)
+                if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Combat == null || robot.Side != _side.Side)
+                {
                     continue;
+                }
 
-                if (robot.Combat.AutoRearm) on++;
-                else off++;
+                if (robot.Combat.AutoRearm)
+                {
+                    on++;
+                }
+                else
+                {
+                    off++;
+                }
             }
         }
 
-        UiKit.SetActive(autoRearmButton, on + off > 0);
+        UiKit.SetActive(_autoRearmButton, on + off > 0);
         if (on + off == 0)
+        {
             return;
+        }
 
-        autoRearmButton.Text = off == 0 ? "Auto-rearm: On" : on == 0 ? "Auto-rearm: Off" : "Auto-rearm: Some";
+        _autoRearmButton.Text = off == 0 ? "Auto-rearm: On" : on == 0 ? "Auto-rearm: Off" : "Auto-rearm: Some";
     }
 
     /// <summary>Connected to the Auto-rearm button in selection_panel.tscn.</summary>
     public void OnAutoRearmClicked()
     {
-        if (side == null)
+        if (_side == null)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         AutoRearmToggleRequested?.Invoke();

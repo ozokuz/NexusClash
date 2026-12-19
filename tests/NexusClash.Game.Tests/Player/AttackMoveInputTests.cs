@@ -73,7 +73,9 @@ public sealed class AttackMoveInputTests
             match.FogOfWar!.RefreshVisibility();
             minimap.RefreshNow(match);
             if (minimap.Size.X <= 0f || minimap.Size.Y <= 0f)
+            {
                 minimap.Size = new Vector2(MinimapView.PanelSize, MinimapView.PanelSize);
+            }
 
             Vector3 target = OpenGround.Near(match, combat.GlobalPosition + new Vector3(12f, 0f, 12f), 3f);
 

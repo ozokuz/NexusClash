@@ -6,9 +6,9 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="4"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/wood_accent.tres" id="5"]
 
-[node name="WoodStation" node_paths=PackedStringArray("sideMaterialSlots") instance=ExtResource("1")]
-buildingType = 1
-sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
+[node name="WoodStation" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_buildingType = 1
+_sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
 
 [node name="Body" type="MeshInstance3D" parent="OperationalVisuals" index="1"]
 transform = Transform3D(2.2, 0, 0, 0, 1.3, 0, 0, 0, 1.8, 0, 0.95, -0.25)

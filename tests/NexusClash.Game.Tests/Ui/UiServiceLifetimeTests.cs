@@ -25,7 +25,7 @@ public sealed class UiServiceLifetimeTests
     [RequireGodotRuntime]
     public void TooltipServiceIsTheProjectAutoload()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         AssertThat(GameProjectSettings.Get("autoload/" + TooltipService.AutoloadName).AsString())
             .IsEqual("*" + TooltipService.AutoloadPath);
 
@@ -33,7 +33,7 @@ public sealed class UiServiceLifetimeTests
         tree.Root.AddChild(host);
         try
         {
-            TooltipService? service = TooltipService.From(host);
+            var service = TooltipService.From(host);
             AssertThat(service).IsNotNull();
             AssertThat(service!.GetParent()).IsEqual(tree.Root);
             AssertThat(service.Name.ToString()).IsEqual(TooltipService.AutoloadName);
@@ -54,7 +54,7 @@ public sealed class UiServiceLifetimeTests
             .Where(type => type.Namespace != null && type.Namespace.StartsWith("NexusClash.Ui", StringComparison.Ordinal))
             .Where(type => type.GetMember("Instance", MemberTypes.Property | MemberTypes.Field,
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Length > 0
-                || type.GetField("instance", BindingFlags.Static | BindingFlags.NonPublic) != null)
+                || type.GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic) != null)
             .ToArray();
         AssertThat(offenders.Select(type => type.FullName).ToArray()).IsEmpty();
     }
@@ -63,14 +63,14 @@ public sealed class UiServiceLifetimeTests
     [RequireGodotRuntime]
     public void DialogsAreFoundInTheSceneThatOpenedThemAndLeaveWithIt()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "DialogScopeHost" };
         tree.Root.AddChild(host);
         try
         {
-            SettingsPanel settings = SettingsPanel.Ensure(host);
-            ControlsOverlay controls = ControlsOverlay.Ensure(host);
-            FieldGuideDialog guide = FieldGuideDialog.Ensure(host);
+            var settings = SettingsPanel.Ensure(host);
+            var controls = ControlsOverlay.Ensure(host);
+            var guide = FieldGuideDialog.Ensure(host);
 
             AssertThat(settings.GetParent()).IsEqual(host);
             AssertThat(SettingsPanel.Ensure(host)).IsEqual(settings);

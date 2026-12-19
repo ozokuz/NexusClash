@@ -17,7 +17,7 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class PresetLibraryTests
 {
-    private static readonly MapSettings islandMap = TestMapSettings.Standard(MapShape.Round, 112, 112)
+    private static readonly MapSettings _islandMap = TestMapSettings.Standard(MapShape.Round, 112, 112)
     with
     {
         ObstacleDensity = 30,
@@ -58,7 +58,7 @@ public sealed class PresetLibraryTests
     [TestCase]
     public void EveryBuiltInMapPresetGeneratesAValidMap()
     {
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         foreach (MapPreset preset in PresetLibrary.BuiltIn.MapPresets)
         {
             foreach (int seed in new[] { 1, 42, 9001 })
@@ -72,9 +72,9 @@ public sealed class PresetLibraryTests
     [TestCase]
     public void NeitherPresetHoldsFormatSeatsOrTheSeed()
     {
-        PresetLibrary library = PresetLibrary.BuiltIn.SaveMap("Island", islandMap);
+        PresetLibrary library = PresetLibrary.BuiltIn.SaveMap("Island", _islandMap);
         MatchSettings economy = Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island");
-        MatchSettings current = economy with { Seats = MatchSeats.HostVsGuest, MapSeed = 1234, Map = islandMap };
+        MatchSettings current = economy with { Seats = MatchSeats.HostVsGuest, MapSeed = 1234, Map = _islandMap };
         library = library.SaveMatch("Rush", current);
 
         MatchSettings other = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, MapSeed = 77 };
@@ -86,7 +86,7 @@ public sealed class PresetLibraryTests
         AssertThat(applied.StartingResources).IsEqual(StartingResourcesLevel.Plentiful);
         AssertThat(applied.DepositYield).IsEqual(DepositYieldLevel.Rich);
         AssertThat(applied.HiddenMap).IsTrue();
-        AssertThat(applied.Map).IsEqual(islandMap);
+        AssertThat(applied.Map).IsEqual(_islandMap);
         AssertThat(applied.MapPresetName).IsEqual("Island");
         AssertThat(applied.MatchPresetName).IsEqual("Rush");
     }
@@ -117,14 +117,14 @@ public sealed class PresetLibraryTests
     public void RenamingAMapPresetUpdatesTheMatchPresetsThatUseIt()
     {
         PresetLibrary library = PresetLibrary.BuiltIn
-            .SaveMap("Island", islandMap)
+            .SaveMap("Island", _islandMap)
             .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: false, "Island"))
             .SaveMatch("Slow", Economy(StartingResourcesLevel.Meager, DepositYieldLevel.Poor, hidden: true, "Maze"));
 
         PresetLibrary renamed = library.RenameMap("Island", "Atoll");
 
         AssertThat(renamed.FindMap("Island")).IsNull();
-        AssertThat(renamed.FindMap("Atoll")!.Map).IsEqual(islandMap);
+        AssertThat(renamed.FindMap("Atoll")!.Map).IsEqual(_islandMap);
         AssertThat(renamed.FindMatch("Rush")!.MapPresetName).IsEqual("Atoll");
         AssertThat(renamed.FindMatch("Slow")!.MapPresetName).IsEqual("Maze");
         AssertThat(renamed.NameProblem(PresetKind.Map, "Atoll", renaming: "Atoll")).IsEmpty();
@@ -139,7 +139,7 @@ public sealed class PresetLibraryTests
     public void DeletingAMapPresetNamesTheMatchPresetsUsingItAndFallsThemBackToStandard()
     {
         PresetLibrary library = PresetLibrary.BuiltIn
-            .SaveMap("Island", islandMap)
+            .SaveMap("Island", _islandMap)
             .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: false, "Island"))
             .SaveMatch("Calm", Economy(StartingResourcesLevel.Standard, DepositYieldLevel.Rich, hidden: false, "Island"))
             .SaveMatch("Slow", Economy(StartingResourcesLevel.Meager, DepositYieldLevel.Poor, hidden: true, "Maze"));
@@ -164,7 +164,7 @@ public sealed class PresetLibraryTests
     public void PresetNamesFollowTheSettingsAndChangingAnySettingMakesThemCustom()
     {
         PresetLibrary library = PresetLibrary.BuiltIn
-            .SaveMap("Island", islandMap)
+            .SaveMap("Island", _islandMap)
             .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: false, "Island"));
 
         MatchSettings rush = library.ApplyMatchPreset(MatchSettings.Default, "Rush");
@@ -174,7 +174,7 @@ public sealed class PresetLibraryTests
         AssertThat(economyChanged.MatchPresetName).IsEqual(PresetLibrary.CustomName);
         AssertThat(economyChanged.MapPresetName).IsEqual("Island");
 
-        MatchSettings mapChanged = library.WithPresetNames(rush with { Map = islandMap with { Width = 120 } });
+        MatchSettings mapChanged = library.WithPresetNames(rush with { Map = _islandMap with { Width = 120 } });
         AssertThat(mapChanged.MapPresetName).IsEqual(PresetLibrary.CustomName);
         AssertThat(mapChanged.MatchPresetName).IsEqual(PresetLibrary.CustomName);
 
@@ -214,7 +214,7 @@ public sealed class PresetLibraryTests
             AssertThat(standIn.Presets.MapPresets.Count).IsEqual(PresetLibrary.BuiltIn.MapPresets.Count);
 
             PresetLibrary saved = standIn.Presets
-                .SaveMap("Island", islandMap)
+                .SaveMap("Island", _islandMap)
                 .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island"));
             standIn.SetPresets(saved);
 
@@ -229,7 +229,7 @@ public sealed class PresetLibraryTests
             restarted.Reload();
             AssertThat(restarted.Presets.FindMatch("Rush")).IsNotNull();
 
-            using (FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
+            using (var file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
             {
                 file.StoreString(
                     "[map_preset_0]\nname=\"Standard\"\n" +
@@ -257,6 +257,8 @@ public sealed class PresetLibraryTests
     private static void DeleteIfExists(string path)
     {
         if (FileAccess.FileExists(path))
+        {
             DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(path));
+        }
     }
 }

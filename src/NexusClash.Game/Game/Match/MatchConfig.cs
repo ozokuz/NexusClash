@@ -19,14 +19,14 @@ public sealed partial class MatchConfig : Resource
 {
     public const string DefaultRulesPath = "res://Game/Match/match_rules.tres";
 
-    private static MatchRulesResource? cachedDefaultRules;
+    private static MatchRulesResource? _cachedDefaultRules;
 
-    private BuildingCatalogResource? buildingCatalogOverride;
-    private RobotCatalogResource? robotCatalogOverride;
-    private GoodCatalogResource? goodCatalogOverride;
-    private Dictionary<BuildingType, BuildingDefinition>? buildingDefinitionOverrides;
-    private Dictionary<RobotType, RobotDefinition>? robotDefinitionOverrides;
-    private Dictionary<GoodType, GoodDefinition>? goodDefinitionOverrides;
+    private BuildingCatalogResource? _buildingCatalogOverride;
+    private RobotCatalogResource? _robotCatalogOverride;
+    private GoodCatalogResource? _goodCatalogOverride;
+    private Dictionary<BuildingType, BuildingDefinition>? _buildingDefinitionOverrides;
+    private Dictionary<RobotType, RobotDefinition>? _robotDefinitionOverrides;
+    private Dictionary<GoodType, GoodDefinition>? _goodDefinitionOverrides;
 
     // Map: the generator's tuning, plus the Map settings and Map seed of this match (ADR 0008).
     public MapGenerationRules MapGeneration = null!;
@@ -186,14 +186,14 @@ public sealed partial class MatchConfig : Resource
 
     public static MatchRulesResource LoadDefaultRules()
     {
-        cachedDefaultRules ??= ResourceLoader.Load<MatchRulesResource>(DefaultRulesPath)
+        _cachedDefaultRules ??= ResourceLoader.Load<MatchRulesResource>(DefaultRulesPath)
             ?? throw new InvalidOperationException($"Failed to load MatchRulesResource at {DefaultRulesPath}.");
-        return cachedDefaultRules;
+        return _cachedDefaultRules;
     }
 
     public static void ReloadDefaults()
     {
-        cachedDefaultRules = null;
+        _cachedDefaultRules = null;
         MatchConfigSnapshot.Clear();
     }
 
@@ -277,10 +277,10 @@ public sealed partial class MatchConfig : Resource
 
     private void ApplyGoodDefinitions(GoodCatalogResource? catalog)
     {
-        goodCatalogOverride = catalog;
+        _goodCatalogOverride = catalog;
         if (catalog == null)
         {
-            goodDefinitionOverrides = null;
+            _goodDefinitionOverrides = null;
             return;
         }
 
@@ -294,7 +294,7 @@ public sealed partial class MatchConfig : Resource
             }
         }
 
-        goodDefinitionOverrides = defs;
+        _goodDefinitionOverrides = defs;
     }
 
     private void ApplyRecipes(MatchRulesResource rules)
@@ -303,7 +303,9 @@ public sealed partial class MatchConfig : Resource
         {
             FactoryRecipeDefinition? recipe = rules.AutomaticRecipes[i];
             if (recipe == null)
+            {
                 continue;
+            }
 
             if (recipe.FactoryType == BuildingType.MetalFactory)
             {
@@ -318,7 +320,7 @@ public sealed partial class MatchConfig : Resource
 
     private void ApplyBuildingDefinitions(BuildingCatalogResource? catalog)
     {
-        buildingCatalogOverride = catalog;
+        _buildingCatalogOverride = catalog;
         Dictionary<BuildingType, BuildingDefinition> defs = new();
         if (catalog != null)
         {
@@ -332,31 +334,52 @@ public sealed partial class MatchConfig : Resource
             }
         }
 
-        buildingDefinitionOverrides = catalog != null ? defs : null;
+        _buildingDefinitionOverrides = catalog != null ? defs : null;
 
         BuildingDefinition? Resolve(BuildingType type) =>
             defs.TryGetValue(type, out BuildingDefinition? def) ? def : BuildingCatalog.GetBuildingDefinition(type);
 
         BuildingDefinition? hq = Resolve(BuildingType.HQ);
-        if (hq != null) Hq = hq.ToBuildingTuning();
+        if (hq != null)
+        {
+            Hq = hq.ToBuildingTuning();
+        }
 
         BuildingDefinition? woodStation = Resolve(BuildingType.WoodStation);
-        if (woodStation != null) WoodStation = woodStation.ToBuildingTuning();
+        if (woodStation != null)
+        {
+            WoodStation = woodStation.ToBuildingTuning();
+        }
 
         BuildingDefinition? oreStation = Resolve(BuildingType.OreStation);
-        if (oreStation != null) OreStation = oreStation.ToBuildingTuning();
+        if (oreStation != null)
+        {
+            OreStation = oreStation.ToBuildingTuning();
+        }
 
         BuildingDefinition? crystalStation = Resolve(BuildingType.CrystalStation);
-        if (crystalStation != null) CrystalStation = crystalStation.ToBuildingTuning();
+        if (crystalStation != null)
+        {
+            CrystalStation = crystalStation.ToBuildingTuning();
+        }
 
         BuildingDefinition? metalFactory = Resolve(BuildingType.MetalFactory);
-        if (metalFactory != null) MetalFactory = metalFactory.ToBuildingTuning();
+        if (metalFactory != null)
+        {
+            MetalFactory = metalFactory.ToBuildingTuning();
+        }
 
         BuildingDefinition? robotFactory = Resolve(BuildingType.RobotFactory);
-        if (robotFactory != null) RobotFactory = robotFactory.ToBuildingTuning();
+        if (robotFactory != null)
+        {
+            RobotFactory = robotFactory.ToBuildingTuning();
+        }
 
         BuildingDefinition? munitionsFactory = Resolve(BuildingType.MunitionsFactory);
-        if (munitionsFactory != null) MunitionsFactory = munitionsFactory.ToBuildingTuning();
+        if (munitionsFactory != null)
+        {
+            MunitionsFactory = munitionsFactory.ToBuildingTuning();
+        }
 
         BuildingDefinition? turret = Resolve(BuildingType.Turret);
         if (turret != null)
@@ -370,7 +393,7 @@ public sealed partial class MatchConfig : Resource
 
     private void ApplyRobotDefinitions(RobotCatalogResource? catalog)
     {
-        robotCatalogOverride = catalog;
+        _robotCatalogOverride = catalog;
         Dictionary<RobotType, RobotDefinition> defs = new();
         if (catalog != null)
         {
@@ -384,7 +407,7 @@ public sealed partial class MatchConfig : Resource
             }
         }
 
-        robotDefinitionOverrides = catalog != null ? defs : null;
+        _robotDefinitionOverrides = catalog != null ? defs : null;
 
         RobotDefinition? Resolve(RobotType type) =>
             defs.TryGetValue(type, out RobotDefinition? def) ? def : BuildingCatalog.GetRobotDefinition(type);
@@ -424,8 +447,8 @@ public sealed partial class MatchConfig : Resource
 
     public BuildingDefinition? GetBuildingDefinition(BuildingType type)
     {
-        if (buildingDefinitionOverrides != null
-            && buildingDefinitionOverrides.TryGetValue(type, out BuildingDefinition? def))
+        if (_buildingDefinitionOverrides != null
+            && _buildingDefinitionOverrides.TryGetValue(type, out BuildingDefinition? def))
         {
             return def;
         }
@@ -435,8 +458,8 @@ public sealed partial class MatchConfig : Resource
 
     public RobotDefinition? GetRobotDefinition(RobotType type)
     {
-        if (robotDefinitionOverrides != null
-            && robotDefinitionOverrides.TryGetValue(type, out RobotDefinition? def))
+        if (_robotDefinitionOverrides != null
+            && _robotDefinitionOverrides.TryGetValue(type, out RobotDefinition? def))
         {
             return def;
         }
@@ -446,8 +469,8 @@ public sealed partial class MatchConfig : Resource
 
     public GoodDefinition? GetGoodDefinition(GoodType type)
     {
-        if (goodDefinitionOverrides != null
-            && goodDefinitionOverrides.TryGetValue(type, out GoodDefinition? def))
+        if (_goodDefinitionOverrides != null
+            && _goodDefinitionOverrides.TryGetValue(type, out GoodDefinition? def))
         {
             return def;
         }

@@ -94,9 +94,13 @@ public sealed class LanMenuAndDisconnectTests
             {
                 LanSession session = LanSession.From(null)!;
                 if (asHost)
+                {
                     AssertThat(session.StartHost(17802)).IsTrue();
+                }
                 else
+                {
                     AssertThat(session.StartGuest("127.0.0.1:17802")).IsTrue();
+                }
 
                 NavSceneRoot nav = UiTestHelper.CreateMatchScene(out hostRoot);
                 MatchController match = nav.Arena!.MatchController;

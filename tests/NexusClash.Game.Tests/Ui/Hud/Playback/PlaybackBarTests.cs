@@ -19,25 +19,30 @@ namespace NexusClash.Tests.Ui.Hud.Playback;
 [RequireGodotRuntime]
 public sealed class PlaybackBarTests
 {
-    private Node3D? host;
-    private bool lan;
+    private Node3D? _host;
+    private bool _lan;
 
     [AfterTest]
     public void TearDown()
     {
-        if (lan)
-            LanTestHelper.CleanupLanAndUi(host);
-        else if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
-        lan = false;
+        if (_lan)
+        {
+            LanTestHelper.CleanupLanAndUi(_host);
+        }
+        else if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
+        _lan = false;
     }
 
     private NavSceneRoot LoadMatch(MatchSeats seats)
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = seats });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         return nav;
     }
 
@@ -45,7 +50,10 @@ public sealed class PlaybackBarTests
     {
         List<string> labels = new();
         foreach (UiButton button in buttons)
+        {
             labels.Add(button.Text);
+        }
+
         return labels;
     }
 
@@ -102,9 +110,9 @@ public sealed class PlaybackBarTests
     public void TheBarIsHiddenWhenAGuestHoldsASeat()
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
-        lan = true;
+        _lan = true;
         NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out Node3D created);
-        host = created;
+        _host = created;
 
         AssertThat(nav.Hud!.PlaybackBar.IsShown).IsFalse();
         AssertThat(nav.MatchController.CanChangePlaybackSpeed).IsFalse();

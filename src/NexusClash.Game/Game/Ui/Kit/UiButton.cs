@@ -13,33 +13,33 @@ public sealed partial class UiButton : Button
     public const float PressOffset = 1f;
     public const float BadgeReserve = 30f;
 
-    [Export] private Control content = null!;
-    [Export] private Label label = null!;
-    [Export] private UiHotkeyBadge badge = null!;
-    [Export] private TextureRect iconRect = null!;
+    [Export] private Control _content = null!;
+    [Export] private Label _label = null!;
+    [Export] private UiHotkeyBadge _badge = null!;
+    [Export] private TextureRect _iconRect = null!;
 
-    private bool pressedVisual;
+    private bool _pressedVisual;
 
-    public Label Label => label;
-    public UiHotkeyBadge? Badge => badge.Visible ? badge : null;
-    public TextureRect? IconRect => iconRect.Visible ? iconRect : null;
-    public Control Content => content;
+    public Label Label => _label;
+    public UiHotkeyBadge? Badge => _badge.Visible ? _badge : null;
+    public TextureRect? IconRect => _iconRect.Visible ? _iconRect : null;
+    public Control Content => _content;
     public Color BaseColor => StyleColor("normal");
     public Color HoverColor => StyleColor("hover");
     public Color PressedColor => StyleColor("pressed");
     public Color BorderColor => GetThemeStylebox("normal") is StyleBoxFlat box ? box.BorderColor : Colors.Transparent;
     public int CornerRadius => GetThemeStylebox("normal") is StyleBoxFlat box ? box.CornerRadiusTopLeft : 0;
-    public bool IsPressedVisual => pressedVisual;
+    public bool IsPressedVisual => _pressedVisual;
 
     public new string Text
     {
-        get => label.Text;
+        get => _label.Text;
         set
         {
             string text = value ?? string.Empty;
-            if (label.Text != text)
+            if (_label.Text != text)
             {
-                label.Text = text;
+                _label.Text = text;
             }
         }
     }
@@ -56,23 +56,23 @@ public sealed partial class UiButton : Button
         ThemeTypeVariation = options.Variation;
         CustomMinimumSize = new Vector2(0f, options.Height);
 
-        label.ThemeTypeVariation = options.TextStyle.Variation;
-        label.HorizontalAlignment = options.TextStyle.Alignment;
-        label.Text = text ?? string.Empty;
+        _label.ThemeTypeVariation = options.TextStyle.Variation;
+        _label.HorizontalAlignment = options.TextStyle.Alignment;
+        _label.Text = text ?? string.Empty;
 
         float rightPad = options.Padding;
         bool hasHotkey = !string.IsNullOrEmpty(options.Hotkey);
-        badge.Visible = hasHotkey;
+        _badge.Visible = hasHotkey;
         if (hasHotkey)
         {
-            badge.Key = options.Hotkey!;
-            badge.OffsetRight = -options.Padding;
+            _badge.Key = options.Hotkey!;
+            _badge.OffsetRight = -options.Padding;
             rightPad += BadgeReserve;
         }
 
         float leftPad = hasHotkey ? Mathf.Max(options.Padding, rightPad) : options.Padding;
-        label.OffsetLeft = leftPad;
-        label.OffsetRight = -rightPad;
+        _label.OffsetLeft = leftPad;
+        _label.OffsetRight = -rightPad;
 
         if (onClick != null)
         {
@@ -83,30 +83,32 @@ public sealed partial class UiButton : Button
     /// <summary>Shows a centred icon instead of the label.</summary>
     public void ShowIcon(Texture2D? texture, float size, Color tint)
     {
-        label.Visible = false;
-        iconRect.Visible = true;
-        iconRect.Texture = texture;
-        iconRect.Modulate = tint;
-        iconRect.CustomMinimumSize = new Vector2(size, size);
-        iconRect.OffsetLeft = -size * 0.5f;
-        iconRect.OffsetRight = size * 0.5f;
-        iconRect.OffsetTop = -size * 0.5f;
-        iconRect.OffsetBottom = size * 0.5f;
+        _label.Visible = false;
+        _iconRect.Visible = true;
+        _iconRect.Texture = texture;
+        _iconRect.Modulate = tint;
+        _iconRect.CustomMinimumSize = new Vector2(size, size);
+        _iconRect.OffsetLeft = -size * 0.5f;
+        _iconRect.OffsetRight = size * 0.5f;
+        _iconRect.OffsetTop = -size * 0.5f;
+        _iconRect.OffsetBottom = size * 0.5f;
     }
 
     public void InvokeClick()
     {
         if (Disabled)
+        {
             return;
+        }
 
         EmitSignal(BaseButton.SignalName.Pressed);
     }
 
     public void SetPressedVisual(bool pressed)
     {
-        pressedVisual = pressed;
-        content.OffsetTop = pressed ? PressOffset : 0f;
-        content.OffsetBottom = pressed ? PressOffset : 0f;
+        _pressedVisual = pressed;
+        _content.OffsetTop = pressed ? PressOffset : 0f;
+        _content.OffsetBottom = pressed ? PressOffset : 0f;
     }
 
     public void SimulatePointerDown()

@@ -18,14 +18,14 @@ public sealed partial class NexusClashAudio : Node
     public const float ErrorMinInterval = 0.3f;
     public const float AlertMinInterval = 10f;
 
-    private AudioStreamPlayer[]? speakers;
-    private int nextSpeakerIndex;
-    private AudioStream?[]? clips;
-    private float libraryVolumeDb;
-    private readonly float[] lastPlayTimes = new float[CueCount];
-    private readonly Dictionary<AudioCue, int> playCounts = new(CueCount);
+    private AudioStreamPlayer[]? _speakers;
+    private int _nextSpeakerIndex;
+    private AudioStream?[]? _clips;
+    private float _libraryVolumeDb;
+    private readonly float[] _lastPlayTimes = new float[CueCount];
+    private readonly Dictionary<AudioCue, int> _playCounts = new(CueCount);
 
-    private Func<float>? clock;
+    private Func<float>? _clock;
 
     public event Action<AudioCue>? CuePlayed;
 
@@ -35,7 +35,7 @@ public sealed partial class NexusClashAudio : Node
     /// </summary>
     public void SetClockForTesting(Func<float>? testClock)
     {
-        clock = testClock;
+        _clock = testClock;
     }
 
     public override void _EnterTree()
@@ -67,25 +67,29 @@ public sealed partial class NexusClashAudio : Node
 
         int index = (int)cue;
         if (index < 0 || index >= CueCount)
-            return;
-
-        float now = clock != null ? clock() : (float)(Time.GetTicksMsec() / 1000.0);
-        float minInterval = GetMinimumInterval(cue);
-        if (minInterval > 0f && now - lastPlayTimes[index] < minInterval)
-            return;
-
-        lastPlayTimes[index] = now;
-        playCounts[cue] = GetPlayCount(cue) + 1;
-
-        if (speakers != null && clips != null && clips[index] != null && IsInsideTree())
         {
-            AudioStreamPlayer player = speakers[nextSpeakerIndex];
-            nextSpeakerIndex = (nextSpeakerIndex + 1) % speakers.Length;
+            return;
+        }
+
+        float now = _clock != null ? _clock() : (float)(Time.GetTicksMsec() / 1000.0);
+        float minInterval = GetMinimumInterval(cue);
+        if (minInterval > 0f && now - _lastPlayTimes[index] < minInterval)
+        {
+            return;
+        }
+
+        _lastPlayTimes[index] = now;
+        _playCounts[cue] = GetPlayCount(cue) + 1;
+
+        if (_speakers != null && _clips != null && _clips[index] != null && IsInsideTree())
+        {
+            AudioStreamPlayer player = _speakers[_nextSpeakerIndex];
+            _nextSpeakerIndex = (_nextSpeakerIndex + 1) % _speakers.Length;
             if (player != null && GodotObject.IsInstanceValid(player))
             {
                 float clamped = Mathf.Clamp(volumeScale, 0.0001f, 1f);
-                player.VolumeDb = Mathf.LinearToDb(clamped) + libraryVolumeDb;
-                player.Stream = clips[index];
+                player.VolumeDb = Mathf.LinearToDb(clamped) + _libraryVolumeDb;
+                player.Stream = _clips[index];
                 player.Play();
             }
         }
@@ -95,15 +99,15 @@ public sealed partial class NexusClashAudio : Node
 
     public int GetPlayCount(AudioCue cue)
     {
-        return playCounts.TryGetValue(cue, out int count) ? count : 0;
+        return _playCounts.TryGetValue(cue, out int count) ? count : 0;
     }
 
     public void ResetPlayCounts()
     {
-        playCounts.Clear();
-        for (int i = 0; i < lastPlayTimes.Length; i++)
+        _playCounts.Clear();
+        for (int i = 0; i < _lastPlayTimes.Length; i++)
         {
-            lastPlayTimes[i] = float.NegativeInfinity;
+            _lastPlayTimes[i] = float.NegativeInfinity;
         }
     }
 
@@ -111,14 +115,14 @@ public sealed partial class NexusClashAudio : Node
     {
         InitializeAudio();
         int index = (int)cue;
-        return clips != null && index >= 0 && index < clips.Length ? clips[index] : null;
+        return _clips != null && index >= 0 && index < _clips.Length ? _clips[index] : null;
     }
 
     private void InitializeAudio()
     {
-        if (speakers == null)
+        if (_speakers == null)
         {
-            speakers = new AudioStreamPlayer[PlayerPoolSize];
+            _speakers = new AudioStreamPlayer[PlayerPoolSize];
             for (int i = 0; i < PlayerPoolSize; i++)
             {
                 AudioStreamPlayer player = new()
@@ -128,26 +132,28 @@ public sealed partial class NexusClashAudio : Node
                     ProcessMode = ProcessModeEnum.Always
                 };
                 AddChild(player);
-                speakers[i] = player;
+                _speakers[i] = player;
             }
         }
 
-        if (clips == null)
+        if (_clips == null)
         {
             AudioCueLibrary? library = ResourceLoader.Load<AudioCueLibrary>(LibraryPath);
             if (library == null)
-                GD.PushError($"Failed to load AudioCueLibrary at {LibraryPath}.");
-
-            libraryVolumeDb = library?.VolumeDb ?? 0f;
-            clips = new AudioStream?[CueCount];
-            for (int i = 0; i < CueCount; i++)
             {
-                clips[i] = library?.Get((AudioCue)i);
+                GD.PushError($"Failed to load AudioCueLibrary at {LibraryPath}.");
             }
 
-            for (int i = 0; i < lastPlayTimes.Length; i++)
+            _libraryVolumeDb = library?.VolumeDb ?? 0f;
+            _clips = new AudioStream?[CueCount];
+            for (int i = 0; i < CueCount; i++)
             {
-                lastPlayTimes[i] = float.NegativeInfinity;
+                _clips[i] = library?.Get((AudioCue)i);
+            }
+
+            for (int i = 0; i < _lastPlayTimes.Length; i++)
+            {
+                _lastPlayTimes[i] = float.NegativeInfinity;
             }
         }
     }

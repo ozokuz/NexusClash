@@ -17,27 +17,27 @@ namespace NexusClash.Tests.Systems.Lan;
 [RequireGodotRuntime]
 public sealed class LanGuestPlacingsTests
 {
-    private static readonly MatchSettings freeForAll = MatchSettings.Default with
+    private static readonly MatchSettings _freeForAll = MatchSettings.Default with
     {
         Format = MatchFormat.FreeForAllThree,
         Seats = MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Guest, SeatOccupant.Guest),
         MapSeed = 5150,
     };
 
-    private Node3D? root;
+    private Node3D? _root;
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.CleanupLanAndUi(root);
-        root = null;
+        LanTestHelper.CleanupLanAndUi(_root);
+        _root = null;
     }
 
     [TestCase]
     public void AGuestHearsEachDefeatSoItsPlacingsMatchTheHosts()
     {
-        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out Node3D created, freeForAll, SideId.Lime);
-        root = created;
+        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out Node3D created, _freeForAll, SideId.Lime);
+        _root = created;
         MatchController match = nav.Arena!.MatchController;
 
         AssertThat(match.LocalSide).IsEqual(SideId.Lime);
@@ -63,8 +63,8 @@ public sealed class LanGuestPlacingsTests
     [TestCase]
     public void ASpectatingGuestControlsNothingAndSeesEveryStockpile()
     {
-        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out Node3D created, freeForAll, null);
-        root = created;
+        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out Node3D created, _freeForAll, null);
+        _root = created;
         MatchController match = nav.Arena!.MatchController;
 
         AssertThat(match.HoldsSeat).IsFalse();

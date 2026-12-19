@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 
-[node name="PauseScreen" type="Panel" node_paths=PackedStringArray("card", "heading", "detail", "resumeButton", "settingsButton", "controlsButton", "fieldGuideButton", "surrenderButton", "restartButton", "quitButton")]
+[node name="PauseScreen" type="Panel" node_paths=PackedStringArray("_card", "_heading", "_detail", "_resumeButton", "_settingsButton", "_controlsButton", "_fieldGuideButton", "_surrenderButton", "_restartButton", "_quitButton")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -15,16 +15,16 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Backdrop"
 script = ExtResource("1")
-card = NodePath("Center/Card")
-heading = NodePath("Center/Card/Margin/Content/Heading")
-detail = NodePath("Center/Card/Margin/Content/Detail")
-resumeButton = NodePath("Center/Card/Margin/Content/ResumeButton")
-settingsButton = NodePath("Center/Card/Margin/Content/SettingsButton")
-controlsButton = NodePath("Center/Card/Margin/Content/ControlsButton")
-fieldGuideButton = NodePath("Center/Card/Margin/Content/FieldGuideButton")
-surrenderButton = NodePath("Center/Card/Margin/Content/SurrenderButton")
-restartButton = NodePath("Center/Card/Margin/Content/RestartQuitRow/RestartButton")
-quitButton = NodePath("Center/Card/Margin/Content/RestartQuitRow/QuitToTitleButton")
+_card = NodePath("Center/Card")
+_heading = NodePath("Center/Card/Margin/Content/Heading")
+_detail = NodePath("Center/Card/Margin/Content/Detail")
+_resumeButton = NodePath("Center/Card/Margin/Content/ResumeButton")
+_settingsButton = NodePath("Center/Card/Margin/Content/SettingsButton")
+_controlsButton = NodePath("Center/Card/Margin/Content/ControlsButton")
+_fieldGuideButton = NodePath("Center/Card/Margin/Content/FieldGuideButton")
+_surrenderButton = NodePath("Center/Card/Margin/Content/SurrenderButton")
+_restartButton = NodePath("Center/Card/Margin/Content/RestartQuitRow/RestartButton")
+_quitButton = NodePath("Center/Card/Margin/Content/RestartQuitRow/QuitToTitleButton")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -35,12 +35,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Card" parent="Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+[node name="Card" parent="Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
-fixedWidth = 440.0
-topStrip = NodePath("TopStrip")
+_fixedWidth = 440.0
+_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Center/Card"]
 theme_override_constants/margin_left = 30

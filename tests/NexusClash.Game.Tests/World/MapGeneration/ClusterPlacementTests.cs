@@ -120,7 +120,9 @@ public sealed class ClusterPlacementTests
             AssertThat(b.Side).IsEqual(a.Side);
             AssertThat(b.Deposits.Count).IsEqual(a.Deposits.Count);
             for (int d = 0; d < a.Deposits.Count; d++)
+            {
                 AssertThat(b.Deposits[d]).IsEqual(a.Deposits[d]);
+            }
         }
     }
 
@@ -139,7 +141,7 @@ public sealed class ClusterPlacementTests
             CrystalPrefersHighGround = true
         };
 
-        MapTerrain terrain = MapTerrain.CreateFlat(96, 96);
+        var terrain = MapTerrain.CreateFlat(96, 96);
         MapDraft draft = new(settings, rules, terrain);
         MapRandom random = new(42);
         AssertThat(HqPlacement.TryPlace(draft, random, out _)).IsTrue();
@@ -159,7 +161,9 @@ public sealed class ClusterPlacementTests
         foreach (GeneratedCluster cluster in draft.Clusters)
         {
             if (cluster.Type != RawResourceType.Crystal)
+            {
                 continue;
+            }
 
             crystalClusters++;
             foreach (Vector3 deposit in cluster.Deposits)
@@ -186,7 +190,7 @@ public sealed class ClusterPlacementTests
             CrystalPrefersHighGround = true
         };
 
-        MapTerrain terrain = MapTerrain.CreateFlat(96, 96);
+        var terrain = MapTerrain.CreateFlat(96, 96);
         MapDraft draft = new(settings, rules, terrain);
         MapRandom random = new(99);
         AssertThat(HqPlacement.TryPlace(draft, random, out _)).IsTrue();
@@ -206,7 +210,9 @@ public sealed class ClusterPlacementTests
         foreach (GeneratedCluster cluster in draft.Clusters)
         {
             if (cluster.Type == RawResourceType.Crystal)
+            {
                 crystalClusters++;
+            }
         }
 
         AssertThat(crystalClusters).IsEqual(6);
@@ -276,8 +282,8 @@ public sealed class ClusterPlacementTests
         MapTerrain terrain = map.Terrain;
         terrain.TryWorldToCell(map.PlayerHq, out int px, out int pz);
         terrain.TryWorldToCell(map.OrangeHq, out int ox, out int oz);
-        GroundDistanceField fromPlayer = GroundDistanceField.From(terrain, terrain.Index(px, pz));
-        GroundDistanceField fromOrange = GroundDistanceField.From(terrain, terrain.Index(ox, oz));
+        var fromPlayer = GroundDistanceField.From(terrain, terrain.Index(px, pz));
+        var fromOrange = GroundDistanceField.From(terrain, terrain.Index(ox, oz));
 
         int totalWood = 0;
         int totalOre = 0;
@@ -290,22 +296,36 @@ public sealed class ClusterPlacementTests
         foreach (GeneratedCluster cluster in map.Clusters)
         {
             if (cluster.Type == RawResourceType.Wood)
+            {
                 totalWood++;
+            }
             else if (cluster.Type == RawResourceType.Ore)
+            {
                 totalOre++;
+            }
             else
+            {
                 totalCrystal++;
+            }
 
             if (cluster.Role == ClusterRole.Starter)
             {
                 if (cluster.Side == SideId.Cyan && cluster.Type == RawResourceType.Wood)
+                {
                     playerStarterWood++;
+                }
                 else if (cluster.Side == SideId.Cyan && cluster.Type == RawResourceType.Ore)
+                {
                     playerStarterOre++;
+                }
                 else if (cluster.Side == SideId.Orange && cluster.Type == RawResourceType.Wood)
+                {
                     orangeStarterWood++;
+                }
                 else if (cluster.Side == SideId.Orange && cluster.Type == RawResourceType.Ore)
+                {
                     orangeStarterOre++;
+                }
             }
 
             float nearestOwn = float.PositiveInfinity;
@@ -319,7 +339,9 @@ public sealed class ClusterPlacementTests
 
                 int cell = terrain.Index(dx, dz);
                 if (!fromPlayer.IsReachable(cell) || !fromOrange.IsReachable(cell))
+                {
                     problems.Add($"{label}: {cluster.Type} Deposit not reachable from both HQs.");
+                }
 
                 if (cluster.Role == ClusterRole.Starter && cluster.Side.HasValue)
                 {
@@ -329,11 +351,15 @@ public sealed class ClusterPlacementTests
             }
 
             if (cluster.Role == ClusterRole.Starter && nearestOwn > rules.StarterClusterMaxDistance + 2f)
+            {
                 problems.Add($"{label}: Starter {cluster.Type} for {cluster.Side} too far ({nearestOwn:0.0} m).");
+            }
         }
 
         if (totalWood != map.Settings.WoodClusters || totalOre != map.Settings.OreClusters || totalCrystal != map.Settings.CrystalClusters)
+        {
             problems.Add($"{label}: totals W={totalWood} O={totalOre} C={totalCrystal} != expected W={map.Settings.WoodClusters} O={map.Settings.OreClusters} C={map.Settings.CrystalClusters}.");
+        }
 
         int expected = map.Settings.StarterClustersPerSide;
         if (playerStarterWood != expected || playerStarterOre != expected
@@ -348,8 +374,8 @@ public sealed class ClusterPlacementTests
         MapTerrain terrain = map.Terrain;
         terrain.TryWorldToCell(map.PlayerHq, out int px, out int pz);
         terrain.TryWorldToCell(map.OrangeHq, out int ox, out int oz);
-        GroundDistanceField fromPlayer = GroundDistanceField.From(terrain, terrain.Index(px, pz));
-        GroundDistanceField fromOrange = GroundDistanceField.From(terrain, terrain.Index(ox, oz));
+        var fromPlayer = GroundDistanceField.From(terrain, terrain.Index(px, pz));
+        var fromOrange = GroundDistanceField.From(terrain, terrain.Index(ox, oz));
 
         double nearSum = 0.0;
         double asymSum = 0.0;
@@ -357,7 +383,9 @@ public sealed class ClusterPlacementTests
         foreach (GeneratedCluster cluster in map.Clusters)
         {
             if (cluster.Role != ClusterRole.Contested)
+            {
                 continue;
+            }
 
             foreach (Vector3 deposit in cluster.Deposits)
             {

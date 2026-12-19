@@ -59,7 +59,7 @@ public sealed class StockpileBarTests
             AssertThat(File.Exists(abs)).IsTrue();
         }
 
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "IconTestCanvas", 0);
         try
         {
@@ -81,7 +81,7 @@ public sealed class StockpileBarTests
     [RequireGodotRuntime]
     public void CostRowShowsAmountsRedShortagesAndRecipes()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "CostRowTestCanvas", 0);
         try
         {

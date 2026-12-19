@@ -17,7 +17,9 @@ internal static class ChamferDistance
     {
         int[] d = new int[cellsX * cellsZ];
         for (int i = 0; i < d.Length; i++)
+        {
             d[i] = isSource(i) ? 0 : int.MaxValue / 4;
+        }
 
         Relax(d, cellsX, cellsZ, borderIsSource);
         return d;
@@ -38,7 +40,9 @@ internal static class ChamferDistance
             {
                 int i = z * cellsX + x;
                 if (d[i] == 0)
+                {
                     continue;
+                }
 
                 int best = d[i];
                 best = Math.Min(best, At(x - 1, z) + straight);
@@ -55,7 +59,9 @@ internal static class ChamferDistance
             {
                 int i = z * cellsX + x;
                 if (d[i] == 0)
+                {
                     continue;
+                }
 
                 int best = d[i];
                 best = Math.Min(best, At(x + 1, z) + straight);

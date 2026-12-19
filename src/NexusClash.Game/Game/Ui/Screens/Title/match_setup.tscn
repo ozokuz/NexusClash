@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/host_address_row.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/lan_roster_view.tscn" id="17"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("cyanSeatLabel", "orangeSeatLabel", "opponentStatus", "opponentStatusText", "formatRow", "cyanSeatRow", "orangeSeatRow", "limePlayerRow", "magentaPlayerRow", "limeSeatLabel", "magentaSeatLabel", "limeSeatRow", "magentaSeatRow", "startingResourcesRow", "depositYieldRow", "startButton", "cancelButton", "hostAddressRow", "hostAddress", "copyAddressButton", "lanStatus", "confirmDialog", "hiddenMapRow", "mapControls", "seedField", "preview", "mapStatus", "matchPresetRow", "mapPresetRow", "nameDialog", "lanRoster")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -27,37 +27,37 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Backdrop"
 script = ExtResource("1")
-cyanSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/CyanRow/CyanSeat")
-orangeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OrangeSeat")
-opponentStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus")
-opponentStatusText = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus/Text")
-formatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/FormatRow")
-cyanSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow")
-orangeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow")
-limePlayerRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LimeRow")
-magentaPlayerRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow")
-limeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LimeRow/LimeSeat")
-magentaSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow/MagentaSeat")
-limeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow")
-magentaSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow")
-startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
-depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
-startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
-cancelButton = NodePath("Center/Card/Margin/Content/Actions/CancelButton")
-hostAddressRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow")
-hostAddress = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/AddressBox/Margin/Content/HostAddressText")
-copyAddressButton = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/CopyAddressButton")
-lanStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanStatus")
-confirmDialog = NodePath("ConfirmDialog")
-hiddenMapRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/HiddenMapRow")
-mapControls = NodePath("MapSettingsControls")
-seedField = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/SeedRow")
-preview = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Preview")
-mapStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MapStatus")
-matchPresetRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MatchPresetRow")
-mapPresetRow = NodePath("Center/Card/Margin/Content/Columns/MapSection/MapPresetRow")
-nameDialog = NodePath("PresetNameDialog")
-lanRoster = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanRoster")
+_cyanSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/CyanRow/CyanSeat")
+_orangeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OrangeSeat")
+_opponentStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus")
+_opponentStatusText = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus/Text")
+_formatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/FormatRow")
+_cyanSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow")
+_orangeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow")
+_limePlayerRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LimeRow")
+_magentaPlayerRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow")
+_limeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LimeRow/LimeSeat")
+_magentaSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow/MagentaSeat")
+_limeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow")
+_magentaSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow")
+_startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
+_depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
+_startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
+_cancelButton = NodePath("Center/Card/Margin/Content/Actions/CancelButton")
+_hostAddressRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow")
+_hostAddress = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/AddressBox/Margin/Content/HostAddressText")
+_copyAddressButton = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/CopyAddressButton")
+_lanStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanStatus")
+_confirmDialog = NodePath("ConfirmDialog")
+_hiddenMapRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/HiddenMapRow")
+_mapControls = NodePath("MapSettingsControls")
+_seedField = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/SeedRow")
+_preview = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Preview")
+_mapStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MapStatus")
+_matchPresetRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MatchPresetRow")
+_mapPresetRow = NodePath("Center/Card/Margin/Content/Columns/MapSection/MapPresetRow")
+_nameDialog = NodePath("PresetNameDialog")
+_lanRoster = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanRoster")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -68,12 +68,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Card" parent="Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+[node name="Card" parent="Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
 custom_minimum_size = Vector2(1200, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
-fixedWidth = 1200.0
-topStrip = NodePath("TopStrip")
+_fixedWidth = 1200.0
+_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Center/Card"]
 theme_override_constants/margin_left = 30
@@ -231,14 +231,14 @@ theme_type_variation = &"SectionCaptionLabel"
 text = "Map seed"
 vertical_alignment = 1
 
-[node name="SeedRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("seedEdit", "rerollButton", "copyButton")]
+[node name="SeedRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("_seedEdit", "_rerollButton", "_copyButton")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_constants/separation = 6
 script = ExtResource("12")
-seedEdit = NodePath("SeedEdit")
-rerollButton = NodePath("RerollButton")
-copyButton = NodePath("CopyButton")
+_seedEdit = NodePath("SeedEdit")
+_rerollButton = NodePath("RerollButton")
+_copyButton = NodePath("CopyButton")
 
 [node name="SeedEdit" type="LineEdit" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow"]
 custom_minimum_size = Vector2(0, 36)
@@ -263,12 +263,12 @@ layout_mode = 2
 [node name="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton/Content"]
 text = "Copy"
 
-[node name="Preview" type="Control" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("overlayLabel")]
+[node name="Preview" type="Control" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("_overlayLabel")]
 custom_minimum_size = Vector2(0, 224)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("13")
-overlayLabel = NodePath("Overlay")
+_overlayLabel = NodePath("Overlay")
 
 [node name="Overlay" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/Preview"]
 layout_mode = 1
@@ -526,21 +526,21 @@ theme_type_variation = &"PrimaryButton"
 theme_type_variation = &"ButtonLabelLarge"
 text = "Start"
 
-[node name="MapSettingsControls" type="Node" parent="." node_paths=PackedStringArray("shapeRow", "widthRow", "depthRow", "elevationLevelsRow", "elevationCoverageRow", "obstacleDensityRow", "obstacleBiasRow", "woodClustersRow", "oreClustersRow", "crystalClustersRow", "starterClustersRow", "clusterSpreadRow", "crystalHighGroundRow")]
+[node name="MapSettingsControls" type="Node" parent="." node_paths=PackedStringArray("_shapeRow", "_widthRow", "_depthRow", "_elevationLevelsRow", "_elevationCoverageRow", "_obstacleDensityRow", "_obstacleBiasRow", "_woodClustersRow", "_oreClustersRow", "_crystalClustersRow", "_starterClustersRow", "_clusterSpreadRow", "_crystalHighGroundRow")]
 script = ExtResource("11")
-shapeRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ShapeRow")
-widthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/WidthRow")
-depthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/DepthRow")
-elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationLevelsRow")
-elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationCoverageRow")
-obstacleDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleDensityRow")
-obstacleBiasRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleBiasRow")
-woodClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/WoodClustersRow")
-oreClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/OreClustersRow")
-crystalClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalClustersRow")
-starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/StarterClustersRow")
-clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterSpreadRow")
-crystalHighGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalHighGroundRow")
+_shapeRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ShapeRow")
+_widthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/WidthRow")
+_depthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/DepthRow")
+_elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationLevelsRow")
+_elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationCoverageRow")
+_obstacleDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleDensityRow")
+_obstacleBiasRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleBiasRow")
+_woodClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/WoodClustersRow")
+_oreClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/OreClustersRow")
+_crystalClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalClustersRow")
+_starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/StarterClustersRow")
+_clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterSpreadRow")
+_crystalHighGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalHighGroundRow")
 
 [node name="PresetNameDialog" parent="." instance=ExtResource("15")]
 

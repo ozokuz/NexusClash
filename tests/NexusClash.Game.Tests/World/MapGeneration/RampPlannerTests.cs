@@ -76,7 +76,7 @@ public sealed class RampPlannerTests
 
     private static MapTerrain Plateau(int side, int level)
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(MapSide, MapSide);
+        var terrain = MapTerrain.CreateFlat(MapSide, MapSide);
         Raise(terrain, side, level);
         return terrain;
     }
@@ -88,7 +88,9 @@ public sealed class RampPlannerTests
         for (int z = min; z < min + side; z++)
         {
             for (int x = min; x < min + side; x++)
+            {
                 terrain.SetLevel(terrain.Index(x, z), level);
+            }
         }
     }
 

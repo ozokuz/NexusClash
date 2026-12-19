@@ -15,24 +15,24 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public sealed partial class MatchSetupPanel
 {
-    [Export] private Control limePlayerRow = null!;
-    [Export] private Control magentaPlayerRow = null!;
-    [Export] private Label limeSeatLabel = null!;
-    [Export] private Label magentaSeatLabel = null!;
-    [Export] private MatchDropdownRow limeSeatRow = null!;
-    [Export] private MatchDropdownRow magentaSeatRow = null!;
+    [Export] private Control _limePlayerRow = null!;
+    [Export] private Control _magentaPlayerRow = null!;
+    [Export] private Label _limeSeatLabel = null!;
+    [Export] private Label _magentaSeatLabel = null!;
+    [Export] private MatchDropdownRow _limeSeatRow = null!;
+    [Export] private MatchDropdownRow _magentaSeatRow = null!;
 
     /// <summary>The Format row's choices, in item order.</summary>
-    private static readonly MatchFormat[] formatChoices =
+    private static readonly MatchFormat[] _formatChoices =
         [MatchFormat.OneVsOne, MatchFormat.TwoVsTwo, MatchFormat.FreeForAllThree, MatchFormat.FreeForAllFour];
 
     /// <summary>The Seat row of <paramref name="side"/>.</summary>
     public MatchDropdownRow SeatRow(SideId side) =>
-        new[] { cyanSeatRow, orangeSeatRow, limeSeatRow, magentaSeatRow }[(int)side];
+        new[] { _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow }[(int)side];
 
     /// <summary>Who holds <paramref name="side"/>'s Seat, as the player list shows it.</summary>
     public Label SeatLabel(SideId side) =>
-        new[] { cyanSeatLabel, orangeSeatLabel, limeSeatLabel, magentaSeatLabel }[(int)side];
+        new[] { _cyanSeatLabel, _orangeSeatLabel, _limeSeatLabel, _magentaSeatLabel }[(int)side];
 
     /// <summary>Who each Seat row offers, in item order: the Host first for Cyan, a Bot first for the others.</summary>
     public static SeatOccupant[] SeatChoices(SideId side) => side switch
@@ -44,9 +44,11 @@ public sealed partial class MatchSetupPanel
     /// <summary>Picks <paramref name="format"/> in the Format row, as the Host would.</summary>
     public void ChooseFormat(MatchFormat format)
     {
-        int index = Array.IndexOf(formatChoices, format);
+        int index = Array.IndexOf(_formatChoices, format);
         if (index >= 0)
-            formatRow.Pick(index);
+        {
+            _formatRow.Pick(index);
+        }
     }
 
     /// <summary>Picks <paramref name="occupant"/> in <paramref name="side"/>'s Seat row, as the Host would.</summary>
@@ -54,19 +56,26 @@ public sealed partial class MatchSetupPanel
     {
         int index = Array.IndexOf(SeatChoices(side), occupant);
         if (index >= 0)
+        {
             SeatRow(side).Pick(index);
+        }
     }
 
     private void OnFormatChosen(int index)
     {
-        if (IsGuestView || index < 0 || index >= formatChoices.Length || formatChoices[index] == Settings.Format)
+        if (IsGuestView || index < 0 || index >= _formatChoices.Length || _formatChoices[index] == Settings.Format)
+        {
             return;
+        }
 
         // Seats kept by the new Format keep who holds them; a Guest in a dropped Seat spectates.
-        MatchFormat format = formatChoices[index];
-        MatchSeats seats = MatchSeats.DefaultFor(format);
+        MatchFormat format = _formatChoices[index];
+        var seats = MatchSeats.DefaultFor(format);
         for (int i = 0; i < seats.Count && i < Settings.Seats.Count; i++)
+        {
             seats = seats.With((SideId)i, Settings.Seats[(SideId)i]);
+        }
+
         ChangeSeats(Settings with { Format = format, Seats = seats });
     }
 
@@ -78,16 +87,23 @@ public sealed partial class MatchSetupPanel
     private void OnSeatChosen(SideId side, int index)
     {
         if (IsGuestView || (int)side >= Settings.Seats.Count)
+        {
             return;
+        }
 
         SeatOccupant[] choices = SeatChoices(side);
         if (index < 0 || index >= choices.Length || choices[index] == Settings.Seats[side])
+        {
             return;
+        }
 
         MatchSeats seats = Settings.Seats.With(side, choices[index]);
         // The Host holds one Seat: picking it elsewhere puts a Bot in its old Seat.
         if (choices[index] == SeatOccupant.Host && Settings.Seats.HostSide is SideId old && old != side)
+        {
             seats = seats.With(old, SeatOccupant.Bot);
+        }
+
         if (seats.GuestSeatCount > MatchSeats.MaxGuestSeats)
         {
             RefreshRows();
@@ -124,7 +140,10 @@ public sealed partial class MatchSetupPanel
     private static MatchSeats WithoutGuest(MatchSeats seats)
     {
         foreach (SideId guest in seats.GuestSides)
+        {
             seats = seats.With(guest, SeatOccupant.Bot);
+        }
+
         return seats;
     }
 
@@ -134,14 +153,19 @@ public sealed partial class MatchSetupPanel
     /// </summary>
     private void OnGuestSeatChosen(int number, SideId? seat)
     {
-        LanSession? session = boundSession;
+        LanSession? session = _boundSession;
         if (session == null)
+        {
             return;
+        }
 
         if (IsGuestView)
         {
             if (number == session.LocalGuestNumber)
+            {
                 session.RequestSeat(seat);
+            }
+
             return;
         }
 
@@ -164,25 +188,29 @@ public sealed partial class MatchSetupPanel
     /// <summary>Selects the Format and each Seat's occupant, showing only the Seats the Format has.</summary>
     private void RefreshSeatRows()
     {
-        formatRow.Select(Array.IndexOf(formatChoices, Settings.Format));
+        _formatRow.Select(Array.IndexOf(_formatChoices, Settings.Format));
         foreach (SideId side in SideIds.All)
         {
             bool inFormat = (int)side < Settings.Seats.Count;
             SeatRow(side).Visible = inFormat;
             if (inFormat)
+            {
                 SeatRow(side).Select(Array.IndexOf(SeatChoices(side), Settings.Seats[side]));
+            }
         }
     }
 
     /// <summary>Names who holds each Seat in the player list, showing only the Seats the Format has.</summary>
     private void RefreshSeatLabels()
     {
-        limePlayerRow.Visible = Settings.Seats.Count > (int)SideId.Lime;
-        magentaPlayerRow.Visible = Settings.Seats.Count > (int)SideId.Magenta;
+        _limePlayerRow.Visible = Settings.Seats.Count > (int)SideId.Lime;
+        _magentaPlayerRow.Visible = Settings.Seats.Count > (int)SideId.Magenta;
         foreach (SideId side in SideIds.All)
         {
             if ((int)side < Settings.Seats.Count)
+            {
                 UiKit.SetText(SeatLabel(side), SeatName(side, Settings.Seats[side]));
+            }
         }
     }
 
@@ -197,9 +225,12 @@ public sealed partial class MatchSetupPanel
             case SeatOccupant.Host:
                 return IsGuestView ? "Host" : "Host (you)";
             case SeatOccupant.Guest:
-                if (boundSession?.GuestNumberIn(side) is not int number)
+                if (_boundSession?.GuestNumberIn(side) is not int number)
+                {
                     return "Open";
-                return IsGuestView && number == boundSession.LocalGuestNumber ? $"Guest {number} (you)" : $"Guest {number}";
+                }
+
+                return IsGuestView && number == _boundSession.LocalGuestNumber ? $"Guest {number} (you)" : $"Guest {number}";
             default:
                 return "Bot";
         }
@@ -207,7 +238,7 @@ public sealed partial class MatchSetupPanel
 
     private void ApplySeatTooltips()
     {
-        formatRow.SetDescriptions(index => MatchSettingsDescriptions.Format(formatChoices[index]));
+        _formatRow.SetDescriptions(index => MatchSettingsDescriptions.Format(_formatChoices[index]));
         foreach (SideId side in SideIds.All)
         {
             SideId seat = side;

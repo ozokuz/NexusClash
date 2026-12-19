@@ -196,12 +196,12 @@ public sealed class GameFlowTests
         settings.SetSettingsPathForTesting(tempPath);
         settings.Reload();
 
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "SettingsTestHost" };
         tree.Root.AddChild(host);
         try
         {
-            SettingsPanel panel = SettingsPanel.Ensure(host);
+            var panel = SettingsPanel.Ensure(host);
             panel.Open();
             AssertThat(panel.QualityButtons.Length).IsEqual(3);
 
@@ -239,7 +239,10 @@ public sealed class GameFlowTests
             settings.SetSettingsPathForTesting(null);
             settings.Reload();
             settings.ApplyAll();
-            if (File.Exists(tempPath)) File.Delete(tempPath);
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
+            }
         }
     }
 }

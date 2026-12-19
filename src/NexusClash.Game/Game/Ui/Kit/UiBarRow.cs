@@ -12,45 +12,45 @@ public sealed partial class UiBarRow : HBoxContainer
     public const float LeadSize = 18f;
     public const float BarHeight = 8f;
 
-    [Export] private TextureRect icon = null!;
-    [Export] private Label leadText = null!;
-    [Export] private Panel fillPanel = null!;
-    [Export] private Label valueText = null!;
+    [Export] private TextureRect _icon = null!;
+    [Export] private Label _leadText = null!;
+    [Export] private Panel _fillPanel = null!;
+    [Export] private Label _valueText = null!;
 
-    private float fraction;
+    private float _fraction;
 
-    public TextureRect Icon => icon;
-    public Label LeadLabel => leadText;
-    public Label ValueLabel => valueText;
-    public string ValueText => valueText.Text;
-    public float Fraction => fraction;
-    public Color FillColor => fillPanel.GetThemeStylebox("panel") is StyleBoxFlat box ? box.BgColor : Colors.Transparent;
+    public TextureRect Icon => _icon;
+    public Label LeadLabel => _leadText;
+    public Label ValueLabel => _valueText;
+    public string ValueText => _valueText.Text;
+    public float Fraction => _fraction;
+    public Color FillColor => _fillPanel.GetThemeStylebox("panel") is StyleBoxFlat box ? box.BgColor : Colors.Transparent;
 
     public void SetIcon(Texture2D? texture, Color tint)
     {
-        icon.Texture = texture;
-        icon.Modulate = tint;
-        icon.Visible = texture != null;
-        leadText.Visible = false;
+        _icon.Texture = texture;
+        _icon.Modulate = tint;
+        _icon.Visible = texture != null;
+        _leadText.Visible = false;
     }
 
     public void SetLeadText(string text)
     {
-        UiKit.SetText(leadText, text);
-        leadText.Visible = true;
-        icon.Visible = false;
+        UiKit.SetText(_leadText, text);
+        _leadText.Visible = true;
+        _icon.Visible = false;
     }
 
     public void Set(float value, string text, string fillVariation)
     {
-        fraction = Mathf.Clamp(value, 0f, 1f);
-        fillPanel.AnchorRight = fraction;
-        fillPanel.Visible = fraction > 0f;
-        if (fillPanel.ThemeTypeVariation != fillVariation)
+        _fraction = Mathf.Clamp(value, 0f, 1f);
+        _fillPanel.AnchorRight = _fraction;
+        _fillPanel.Visible = _fraction > 0f;
+        if (_fillPanel.ThemeTypeVariation != fillVariation)
         {
-            fillPanel.ThemeTypeVariation = fillVariation;
+            _fillPanel.ThemeTypeVariation = fillVariation;
         }
 
-        UiKit.SetText(valueText, text);
+        UiKit.SetText(_valueText, text);
     }
 }

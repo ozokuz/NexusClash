@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 
-[node name="DebugMenu" type="Control" node_paths=PackedStringArray("fullMapVisibilityButton", "status")]
+[node name="DebugMenu" type="Control" node_paths=PackedStringArray("_fullMapVisibilityButton", "_status")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -15,10 +15,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
-fullMapVisibilityButton = NodePath("Card/Margin/Content/FullMapVisibilityButton")
-status = NodePath("Card/Margin/Content/SpawnStatus")
+_fullMapVisibilityButton = NodePath("Card/Margin/Content/FullMapVisibilityButton")
+_status = NodePath("Card/Margin/Content/SpawnStatus")
 
-[node name="Card" parent="." node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+[node name="Card" parent="." node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 1
 anchors_preset = 6
@@ -31,8 +31,8 @@ offset_right = -28.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_type_variation = &"CardPanel"
-fixedWidth = 300.0
-topStrip = NodePath("TopStrip")
+_fixedWidth = 300.0
+_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Card"]
 theme_override_constants/margin_left = 30

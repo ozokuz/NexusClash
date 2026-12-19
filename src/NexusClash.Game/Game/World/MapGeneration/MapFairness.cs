@@ -49,7 +49,9 @@ public static class MapFairness
         IReadOnlyList<SideId> sides = draft.Sides;
         List<GroundDistanceField> walks = new(sides.Count);
         foreach (SideId side in sides)
+        {
             walks.Add(GroundDistanceField.From(draft.Terrain, draft.HqCell(side), SolidFootprints(draft, side)));
+        }
 
         bool hqsJoined = true;
         for (int i = 0; i < sides.Count; i++)
@@ -57,26 +59,40 @@ public static class MapFairness
             foreach (SideId other in sides)
             {
                 if (other != sides[i] && float.IsInfinity(Approach(draft, walks[i], draft.HqPosition(other), rules.HqFootprint)))
+                {
                     hqsJoined = false;
+                }
             }
         }
 
         bool reachable = EveryClusterReachable(draft, walks);
         List<SideFairness> measured = new(sides.Count);
         for (int i = 0; i < sides.Count; i++)
+        {
             measured.Add(Measure(draft, sides[i], walks[i]));
+        }
 
         string failure = string.Empty;
         if (!hqsJoined)
+        {
             failure = "The HQs aren't joined by ground.";
+        }
         else if (!reachable)
+        {
             failure = "A Cluster can't be reached from every HQ.";
+        }
         else if (!NearestGoodsWithinTolerance(measured, rules.NearestGoodTolerance, out RawResourceType unfair))
+        {
             failure = $"One side's nearest {unfair} is much further than another's.";
+        }
         else if (!WithinShare(measured.ConvertAll(m => (float)m.BuildableCells), rules.BuildableAreaTolerance))
+        {
             failure = "One HQ has much less room to build than another.";
+        }
         else if (!EnemyHqPairsWithinShare(measured, rules.Format, rules.EnemyHqDistanceTolerance))
+        {
             failure = "One side's enemy HQs are much closer than another's.";
+        }
 
         return new FairnessReport(measured, reachable, failure);
     }
@@ -92,13 +108,17 @@ public static class MapFairness
         foreach (GeneratedCluster cluster in draft.Clusters)
         {
             foreach (Vector3 deposit in cluster.Deposits)
+            {
                 solids.Add(Footprint(deposit, draft.Rules.DepositFootprint));
+            }
         }
 
         foreach (SideId side in draft.Sides)
         {
             if (side != own)
+            {
                 solids.Add(Footprint(draft.HqPosition(side), draft.Rules.HqFootprint));
+            }
         }
 
         return solids;
@@ -120,7 +140,9 @@ public static class MapFairness
                 foreach (GroundDistanceField walk in walks)
                 {
                     if (float.IsInfinity(Approach(draft, walk, deposit, draft.Rules.DepositFootprint)))
+                    {
                         return false;
+                    }
                 }
             }
         }
@@ -141,7 +163,9 @@ public static class MapFairness
             }
 
             if (float.IsInfinity(nearest) && float.IsInfinity(furthest))
+            {
                 continue;
+            }
 
             if (float.IsInfinity(furthest) || furthest - nearest > tolerance)
             {
@@ -182,7 +206,9 @@ public static class MapFairness
         for (int rank = 0; rank < ranks; rank++)
         {
             if (!WithinShare(sides.ConvertAll(side => side.EnemyHqDistances[rank]), tolerance))
+            {
                 return false;
+            }
         }
 
         return true;
@@ -192,7 +218,10 @@ public static class MapFairness
     {
         List<float> enemyHqs = new();
         foreach (SideId enemy in MatchFormats.EnemiesOf(draft.Rules.Format, side))
+        {
             enemyHqs.Add(draft.FieldFor(side).MetersAt(draft.HqCell(enemy)));
+        }
+
         enemyHqs.Sort();
 
         return new SideFairness(
@@ -210,10 +239,14 @@ public static class MapFairness
         foreach (GeneratedCluster cluster in draft.Clusters)
         {
             if (cluster.Type != type)
+            {
                 continue;
+            }
 
             foreach (Vector3 deposit in cluster.Deposits)
+            {
                 nearest = Math.Min(nearest, Approach(draft, field, deposit, draft.Rules.DepositFootprint));
+            }
         }
 
         return nearest;
@@ -227,7 +260,9 @@ public static class MapFairness
         Vector2 hqHalf = draft.Rules.HqFootprint * 0.5f + Vector2.One;
         List<Vector3> deposits = new();
         foreach (GeneratedCluster cluster in draft.Clusters)
+        {
             deposits.AddRange(cluster.Deposits);
+        }
 
         float depositSqr = draft.Rules.BuildableDepositClearance * draft.Rules.BuildableDepositClearance;
         int count = 0;
@@ -235,11 +270,15 @@ public static class MapFairness
         {
             int cost = field.CostAt(i);
             if (cost > radiusCost || terrain.FlatDistanceMeters(i) < draft.Rules.BuildableEdgeClearance)
+            {
                 continue;
+            }
 
             Vector3 centre = terrain.CellCenter(i);
             if (Math.Abs(centre.X - hq.X) < hqHalf.X && Math.Abs(centre.Z - hq.Z) < hqHalf.Y)
+            {
                 continue;
+            }
 
             bool nearDeposit = false;
             foreach (Vector3 deposit in deposits)
@@ -252,7 +291,9 @@ public static class MapFairness
             }
 
             if (!nearDeposit)
+            {
                 count++;
+            }
         }
 
         return count;

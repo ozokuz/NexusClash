@@ -55,18 +55,26 @@ internal static class AttackMoveTargeting
         ref float bestDistance)
     {
         if (priority > bestPriority)
+        {
             return;
+        }
 
         if (candidate == null || !GodotObject.IsInstanceValid(candidate) || !candidate.IsAlive || !candidate.IsInsideTree())
+        {
             return;
+        }
 
         float distance = candidate.GetHorizontalDistanceToEdge(myPos);
         if (distance > weaponRange + 0.05f || (priority == bestPriority && distance >= bestDistance))
+        {
             return;
+        }
 
         if (controller.FogOfWar != null && controller.FogOfWar.IsInitialized
             && !controller.FogOfWar.IsEntityVisibleTo(owner.Side, candidate))
+        {
             return;
+        }
 
         best = candidate;
         bestPriority = priority;

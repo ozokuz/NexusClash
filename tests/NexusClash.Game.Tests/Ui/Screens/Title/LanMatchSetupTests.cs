@@ -30,40 +30,40 @@ public sealed class LanMatchSetupTests
     private const string TestSettingsPath = "user://test_settings_lan_match_setup_94.cfg";
     private const int TimeoutMs = 4000;
 
-    private static readonly MatchSettings hostChoice = new(StartingResourcesLevel.Meager, DepositYieldLevel.Standard) { Seats = MatchSeats.HostVsGuest };
+    private static readonly MatchSettings _hostChoice = new(StartingResourcesLevel.Meager, DepositYieldLevel.Standard) { Seats = MatchSeats.HostVsGuest };
 
-    private Node3D? titleHost;
-    private LanSession? standIn;
-    private Node3D? standInRoot;
-    private IDisposable? isolatedSettings;
-    private readonly List<string> loads = new();
+    private Node3D? _titleHost;
+    private LanSession? _standIn;
+    private Node3D? _standInRoot;
+    private IDisposable? _isolatedSettings;
+    private readonly List<string> _loads = new();
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
-        loads.Clear();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
-        standIn = LanTestHelper.CreateStandInSession(out Node3D created);
-        standInRoot = created;
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _loads.Clear();
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
+        _standInRoot = created;
     }
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(standIn, standInRoot);
-        LanTestHelper.CleanupLanAndUi(titleHost);
-        titleHost = null;
+        LanTestHelper.FreeStandInSession(_standIn, _standInRoot);
+        LanTestHelper.CleanupLanAndUi(_titleHost);
+        _titleHost = null;
 
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     private TitleScreenController OpenTitle()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        titleHost = created;
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        _titleHost = created;
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
         return scene.TitleController;
     }
 
@@ -128,8 +128,8 @@ public sealed class LanMatchSetupTests
         MatchSetupPanel setup = HostInLanMode(title, 17852);
         setup.StartingResourcesRow.Pick(0);
 
-        AssertThat(standIn!.StartGuest("127.0.0.1:17852")).IsTrue();
-        bool joined = LanTestHelper.PumpUntil(() => standIn.Phase == LanSessionPhase.InMatchSetup, TimeoutMs, Session, standIn);
+        AssertThat(_standIn!.StartGuest("127.0.0.1:17852")).IsTrue();
+        bool joined = LanTestHelper.PumpUntil(() => _standIn.Phase == LanSessionPhase.InMatchSetup, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
 
         // The Guest joins as a Spectator; Start waits until it takes the open Seat.
@@ -139,21 +139,21 @@ public sealed class LanMatchSetupTests
         setup.Preview.WaitForMap();
         AssertThat(setup.StartButton.Interactable).IsFalse();
 
-        AssertThat(LanTestHelper.TakeSeat(Session, standIn, SideId.Orange)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(Session, _standIn, SideId.Orange)).IsTrue();
         AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Guest 1");
         AssertThat(setup.OpponentStatusLabel.Text).IsEqual("CONNECTED");
         AssertThat(setup.GuestList.RowFor(1)!.SelectedText).IsEqual("Orange Seat");
         AssertThat(setup.HostAddressLabel.IsVisibleInTree()).IsTrue();
         AssertThat(setup.StartButton.Interactable).IsTrue();
-        AssertThat(loads).IsEmpty();
-        AssertThat(standIn.HostMatchSettings).IsEqual(setup.Settings);
+        AssertThat(_loads).IsEmpty();
+        AssertThat(_standIn.HostMatchSettings).IsEqual(setup.Settings);
 
         setup.StartButton.InvokeClick();
-        AssertThat(loads).ContainsExactly(SceneRoutes.MatchSceneName);
+        AssertThat(_loads).ContainsExactly(SceneRoutes.MatchSceneName);
         AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(setup.Settings);
         AssertThat(SceneRoutes.CurrentMatchSettings.StartingResources).IsEqual(StartingResourcesLevel.Meager);
 
-        bool guestLoading = LanTestHelper.PumpUntil(() => standIn.Phase == LanSessionPhase.LoadingArena, TimeoutMs, Session, standIn);
+        bool guestLoading = LanTestHelper.PumpUntil(() => _standIn.Phase == LanSessionPhase.LoadingArena, TimeoutMs, Session, _standIn);
         AssertThat(guestLoading).IsTrue();
     }
 
@@ -192,21 +192,21 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void GuestSeesTheHostsSettingsReadOnlyAndLiveWithABriefHighlight()
     {
-        AssertThat(standIn!.StartHost(17854)).IsTrue();
-        standIn.UpdateMatchSettings(hostChoice);
+        AssertThat(_standIn!.StartHost(17854)).IsTrue();
+        _standIn.UpdateMatchSettings(_hostChoice);
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         title.JoinMatch.AddressInput.Text = "127.0.0.1:17854";
         title.JoinMatch.ConnectButton.InvokeClick();
-        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, standIn);
+        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
         AssertThat(title.JoinMatch.IsOpen).IsFalse();
-        AssertThat(loads).IsEmpty();
+        AssertThat(_loads).IsEmpty();
 
         MatchSetupPanel setup = title.MatchSetup;
         AssertThat(setup.IsGuestView).IsTrue();
-        AssertThat(setup.Settings).IsEqual(hostChoice);
+        AssertThat(setup.Settings).IsEqual(_hostChoice);
         AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Guest");
         AssertThat(setup.StartingResourcesRow.SelectedIndex).IsEqual((int)StartingResourcesLevel.Meager);
         AssertThat(setup.CyanSeatLabel.Text).IsEqual("Host");
@@ -217,7 +217,7 @@ public sealed class LanMatchSetupTests
         AssertThat(ownRow.NameLabel.Text).IsEqual("Guest 1 (you)");
         AssertThat(ownRow.Dropdown.Disabled).IsFalse();
         ownRow.Pick(2);
-        bool seated = LanTestHelper.PumpUntil(() => setup.OrangeSeatLabel.Text == "Guest 1 (you)", TimeoutMs, Session, standIn);
+        bool seated = LanTestHelper.PumpUntil(() => setup.OrangeSeatLabel.Text == "Guest 1 (you)", TimeoutMs, Session, _standIn);
         AssertThat(seated).IsTrue();
         AssertThat(Session.LocalSeat).IsEqual(SideId.Orange);
         AssertThat(setup.StartButton.Visible).IsFalse();
@@ -229,11 +229,11 @@ public sealed class LanMatchSetupTests
 
         // A click on a read-only row changes nothing.
         setup.DepositYieldRow.Pick(0);
-        AssertThat(setup.Settings).IsEqual(hostChoice);
+        AssertThat(setup.Settings).IsEqual(_hostChoice);
 
-        MatchSettings changed = hostChoice with { DepositYield = DepositYieldLevel.Rich };
-        standIn.UpdateMatchSettings(changed);
-        bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, standIn);
+        MatchSettings changed = _hostChoice with { DepositYield = DepositYieldLevel.Rich };
+        _standIn.UpdateMatchSettings(changed);
+        bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, _standIn);
         AssertThat(updated).IsTrue();
         AssertThat(setup.DepositYieldRow.SelectedIndex).IsEqual((int)DepositYieldLevel.Rich);
         AssertThat(setup.DepositYieldRow.IsHighlighted).IsTrue();
@@ -246,21 +246,21 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void GuestSeesTheMapSettingsSeedAndPreviewReadOnly()
     {
-        MatchSettings hostMap = hostChoice with
+        MatchSettings hostMap = _hostChoice with
         {
             MapSeed = 2468,
             Map = TestMapSettings.Standard(MapShape.Rectangle, 112, 80) with { WoodClusters = 10 }
         };
-        AssertThat(standIn!.StartHost(17855)).IsTrue();
-        standIn.UpdateMatchSettings(hostMap);
+        AssertThat(_standIn!.StartHost(17855)).IsTrue();
+        _standIn.UpdateMatchSettings(hostMap);
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         title.JoinMatch.AddressInput.Text = "127.0.0.1:17855";
         title.JoinMatch.ConnectButton.InvokeClick();
-        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, standIn);
+        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
-        AssertThat(LanTestHelper.TakeSeat(standIn, Session, SideId.Orange)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(_standIn, Session, SideId.Orange)).IsTrue();
 
         MatchSetupPanel setup = title.MatchSetup;
         MapSettingsControls map = setup.MapControls;
@@ -286,7 +286,7 @@ public sealed class LanMatchSetupTests
 
         // The Guest builds the Host's Map from the seed to draw it, turned for the Guest's side.
         setup.Preview.WaitForMap();
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         string hostFingerprint = MapGenerator.Generate(hostMap.Map, 2468, rules).Map!.Fingerprint;
         AssertThat(setup.Preview.IsShowingMap).IsTrue();
         AssertThat(setup.Preview.ViewingSide).IsEqual(SideId.Orange);
@@ -296,8 +296,8 @@ public sealed class LanMatchSetupTests
 
         // A Host change shows live with a highlight and a new preview.
         MatchSettings changed = hostMap with { MapSeed = 1357, Map = hostMap.Map with { WoodClusters = 8 } };
-        standIn.UpdateMatchSettings(changed);
-        bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, standIn);
+        _standIn.UpdateMatchSettings(changed);
+        bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, _standIn);
         AssertThat(updated).IsTrue();
         AssertThat(map.WoodClustersRow.NameLabel.Text).IsEqual("Wood Clusters 8");
         AssertThat(map.WoodClustersRow.IsHighlighted).IsTrue();
@@ -311,15 +311,15 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void JoinMatchOnAnotherVersionKeepsTheDialogOpenWithTheReason()
     {
-        AssertThat(standIn!.StartHost(17856)).IsTrue();
-        standIn.SetBuildVersionForTesting(new LanBuildVersion("9.9.9", MapGenerator.Version));
+        AssertThat(_standIn!.StartHost(17856)).IsTrue();
+        _standIn.SetBuildVersionForTesting(new LanBuildVersion("9.9.9", MapGenerator.Version));
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         JoinMatchDialog join = title.JoinMatch;
         join.AddressInput.Text = "127.0.0.1:17856";
         join.ConnectButton.InvokeClick();
-        bool rejected = LanTestHelper.PumpUntil(() => Session.Phase == LanSessionPhase.Idle, TimeoutMs, Session, standIn);
+        bool rejected = LanTestHelper.PumpUntil(() => Session.Phase == LanSessionPhase.Idle, TimeoutMs, Session, _standIn);
 
         AssertThat(rejected).IsTrue();
         AssertThat(join.IsOpen).IsTrue();
@@ -329,30 +329,30 @@ public sealed class LanMatchSetupTests
         AssertThat(join.StatusLabel.ThemeTypeVariation.ToString()).IsEqual(UiTextStyle.BodyError.Variation);
         AssertThat(join.ConnectButton.Interactable).IsTrue();
         AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
-        AssertThat(standIn.HasGuest).IsFalse();
-        AssertThat(standIn.Phase).IsEqual(LanSessionPhase.HostingWaiting);
-        AssertThat(loads).IsEmpty();
+        AssertThat(_standIn.HasGuest).IsFalse();
+        AssertThat(_standIn.Phase).IsEqual(LanSessionPhase.HostingWaiting);
+        AssertThat(_loads).IsEmpty();
     }
 
     [TestCase]
     public void GuestSeesHiddenMapAndTheObstacleSettingsLive()
     {
-        MatchSettings hostMap = hostChoice with
+        MatchSettings hostMap = _hostChoice with
         {
             HiddenMap = true,
             MapSeed = 8642,
             Map = TestMapSettings.Standard(MapShape.Square, 96, 96) with { ObstacleDensity = 40, ObstacleBias = 70 }
         };
-        AssertThat(standIn!.StartHost(17857)).IsTrue();
-        standIn.UpdateMatchSettings(hostMap);
+        AssertThat(_standIn!.StartHost(17857)).IsTrue();
+        _standIn.UpdateMatchSettings(hostMap);
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         title.JoinMatch.AddressInput.Text = "127.0.0.1:17857";
         title.JoinMatch.ConnectButton.InvokeClick();
-        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, standIn);
+        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
-        AssertThat(LanTestHelper.TakeSeat(standIn, Session, SideId.Orange)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(_standIn, Session, SideId.Orange)).IsTrue();
 
         MatchSetupPanel setup = title.MatchSetup;
         MapSettingsControls map = setup.MapControls;
@@ -366,8 +366,8 @@ public sealed class LanMatchSetupTests
 
         // Turning Hidden map off on the Host shows the Guest the Host's Map, obstacles included.
         MatchSettings changed = hostMap with { HiddenMap = false, Map = hostMap.Map with { ObstacleBias = 20 } };
-        standIn.UpdateMatchSettings(changed);
-        bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, standIn);
+        _standIn.UpdateMatchSettings(changed);
+        bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, _standIn);
         AssertThat(updated).IsTrue();
         AssertThat(setup.HiddenMapRow.IsOn).IsFalse();
         AssertThat(setup.HiddenMapRow.IsHighlighted).IsTrue();
@@ -376,7 +376,7 @@ public sealed class LanMatchSetupTests
         AssertThat(map.ObstacleDensityRow.IsHighlighted).IsFalse();
 
         setup.Preview.WaitForMap();
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         AssertThat(setup.Preview.IsShowingMap).IsTrue();
         AssertThat(setup.Preview.Map!.Fingerprint).IsEqual(MapGenerator.Generate(changed.Map, 8642, rules).Map!.Fingerprint);
     }
@@ -386,10 +386,10 @@ public sealed class LanMatchSetupTests
     {
         TitleScreenController title = OpenTitle();
         MatchSetupPanel setup = HostInLanMode(title, 17858);
-        standIn!.SetBuildVersionForTesting(new LanBuildVersion("1.0.0", MapGenerator.Version));
+        _standIn!.SetBuildVersionForTesting(new LanBuildVersion("1.0.0", MapGenerator.Version));
 
-        AssertThat(standIn.StartGuest("127.0.0.1:17858")).IsTrue();
-        bool rejected = LanTestHelper.PumpUntil(() => standIn.Phase == LanSessionPhase.Idle, TimeoutMs, Session, standIn);
+        AssertThat(_standIn.StartGuest("127.0.0.1:17858")).IsTrue();
+        bool rejected = LanTestHelper.PumpUntil(() => _standIn.Phase == LanSessionPhase.Idle, TimeoutMs, Session, _standIn);
 
         AssertThat(rejected).IsTrue();
         AssertThat(setup.LanStatusLabel.IsVisibleInTree()).IsTrue();

@@ -65,7 +65,9 @@ internal static class MatchSetup
     {
         int count = config != null ? Mathf.Max(0, config.StartingWorkers) : 0;
         if (count == 0 || hq == null)
+        {
             return;
+        }
 
         Vector3 hqPos = hq.IsInsideTree() ? hq.GlobalPosition : hq.Position;
         Building? enemyHq = match.GetHq(match.EnemiesOf(side)[0]);
@@ -99,7 +101,9 @@ internal static class MatchSetup
     {
         deposits.Clear();
         if (map == null || config == null || map.Clusters.Count == 0)
+        {
             return;
+        }
 
         Node3D container = depositsContainer ?? new Node3D { Name = "Deposits" };
         if (depositsContainer == null)
@@ -153,7 +157,9 @@ internal static class MatchSetup
     {
         seatedBots.Clear();
         if (orangeBot == null)
+        {
             return;
+        }
 
         bool orangeIsBot = enabled && seats[SideId.Orange] == SeatOccupant.Bot;
         orangeBot.SetBotEnabled(orangeIsBot);
@@ -164,14 +170,18 @@ internal static class MatchSetup
         }
 
         if (!enabled)
+        {
             return;
+        }
 
         // One Bot per Bot Seat: the scene authors Orange's, so the others join it for this match only.
         for (int i = 0; i < seats.Count; i++)
         {
-            SideId side = (SideId)i;
+            var side = (SideId)i;
             if (side == SideId.Orange || seats[side] != SeatOccupant.Bot)
+            {
                 continue;
+            }
 
             BotController bot = new() { Name = $"{side}BotController" };
             bot.ConfigureSide(side, match);

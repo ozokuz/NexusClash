@@ -26,7 +26,7 @@ public sealed class DialogScenesTests
         Node3D host = CreateHost();
         try
         {
-            SettingsPanel panel = SettingsPanel.Ensure(host);
+            var panel = SettingsPanel.Ensure(host);
             AssertThat(panel.SceneFilePath).IsEqual(DialogFolder + "Settings/settings_panel.tscn");
             AssertThat(panel.Card.Owner).IsEqual(panel);
             AssertThat(panel.DoneButton.Owner).IsEqual(panel);
@@ -48,7 +48,7 @@ public sealed class DialogScenesTests
         Node3D host = CreateHost();
         try
         {
-            ControlsOverlay overlay = ControlsOverlay.Ensure(host);
+            var overlay = ControlsOverlay.Ensure(host);
             AssertThat(overlay.SceneFilePath).IsEqual(DialogFolder + "Controls/controls_overlay.tscn");
             AssertThat(overlay.Card.Owner).IsEqual(overlay);
             AssertThat(overlay.CloseButton.Owner).IsEqual(overlay);
@@ -74,7 +74,7 @@ public sealed class DialogScenesTests
         try
         {
             FieldGuideDialog.Ensure(host).Open();
-            FieldGuideDialog? guide = FieldGuideDialog.Find(host);
+            var guide = FieldGuideDialog.Find(host);
             AssertThat(guide).IsNotNull();
             AssertThat(guide!.SceneFilePath).IsEqual(DialogFolder + "FieldGuide/field_guide.tscn");
             AssertThat(guide.Card.Owner).IsEqual(guide);
@@ -90,7 +90,7 @@ public sealed class DialogScenesTests
 
     private static Node3D CreateHost()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "DialogSceneHost" };
         tree.Root.AddChild(host);
         return host;

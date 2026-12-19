@@ -23,13 +23,13 @@ namespace NexusClash.Tests.World.MapGeneration;
 [RequireGodotRuntime]
 public sealed class GeneratedMapNavigationTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.CleanupLanAndUi(host);
-        host = null;
+        LanTestHelper.CleanupLanAndUi(_host);
+        _host = null;
     }
 
     [TestCase(MapShape.Square, 96, 96, 0, 0, 0, 0, 11)]
@@ -50,19 +50,21 @@ public sealed class GeneratedMapNavigationTests
             ObstacleDensity = density,
             ObstacleBias = bias
         };
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
+        var rules = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
         List<string> problems = new();
         int generated = 0;
         for (int seed = seedBase * 100; seed < seedBase * 100 + SeedsPerCase; seed++)
         {
             // Match setup keeps Start disabled for settings and a seed that make no Map.
             if (!MapGenerator.Generate(map, seed, rules).Succeeded)
+            {
                 continue;
+            }
 
             generated++;
             problems.AddRange(Unreachable(MatchSettings.Default with { Map = map, MapSeed = seed }));
-            LanTestHelper.CleanupLanAndUi(host);
-            host = null;
+            LanTestHelper.CleanupLanAndUi(_host);
+            _host = null;
         }
 
         AssertThat(generated).IsGreater(0);
@@ -74,7 +76,7 @@ public sealed class GeneratedMapNavigationTests
     private List<string> Unreachable(MatchSettings settings)
     {
         NexusClash.App.SceneRoutes.UseMatchSettings(settings);
-        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
         MatchController match = nav.MatchController;
         float reach = match.Config!.WorkerInteractionReach;
         List<string> problems = new();
@@ -83,12 +85,16 @@ public sealed class GeneratedMapNavigationTests
             Robot worker = FirstWorker(match, side);
             Building enemyHq = match.GetHq(side == SideId.Cyan ? SideId.Orange : SideId.Cyan)!;
             if (!RobotCommandService.TryFindInteractionPoint(worker.Mover, enemyHq, reach, out _, out _))
+            {
                 problems.Add($"Seed {settings.MapSeed}: {side} can't reach the other HQ.");
+            }
 
             foreach (Deposit deposit in match.Deposits)
             {
                 if (!RobotCommandService.TryFindInteractionPoint(worker.Mover, deposit, reach, out _, out _))
+                {
                     problems.Add($"Seed {settings.MapSeed}: {side} can't walk up to the {deposit.ResourceType} Deposit at {deposit.GlobalPosition}.");
+                }
             }
         }
 
@@ -100,7 +106,9 @@ public sealed class GeneratedMapNavigationTests
         foreach (Robot robot in match.GetRobots(side))
         {
             if (robot.Type == RobotType.Worker)
+            {
                 return robot;
+            }
         }
 
         throw new System.InvalidOperationException($"{side} has no Worker.");

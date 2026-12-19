@@ -18,28 +18,28 @@ public sealed partial class RobotFactory
         bool IsPaused);
 
     internal Keyframe CaptureKeyframe() => new(
-        waitingQueue.ToArray(),
-        hasActiveBuild,
-        activeRobotType,
-        buildDuration,
-        buildElapsed,
-        blockReason,
-        blockMessage,
-        reservationReleased,
-        isPaused);
+        _waitingQueue.ToArray(),
+        _hasActiveBuild,
+        _activeRobotType,
+        _buildDuration,
+        _buildElapsed,
+        _blockReason,
+        _blockMessage,
+        _reservationReleased,
+        _isPaused);
 
     internal void RestoreKeyframe(Keyframe keyframe)
     {
-        waitingQueue.Clear();
-        waitingQueue.AddRange(keyframe.WaitingQueue);
-        hasActiveBuild = keyframe.HasActiveBuild;
-        activeRobotType = keyframe.ActiveRobotType;
-        buildDuration = keyframe.BuildDuration;
-        buildElapsed = keyframe.BuildElapsed;
-        blockReason = keyframe.BlockReason;
-        blockMessage = keyframe.BlockMessage;
-        reservationReleased = keyframe.ReservationReleased;
-        isPaused = keyframe.IsPaused;
+        _waitingQueue.Clear();
+        _waitingQueue.AddRange(keyframe.WaitingQueue);
+        _hasActiveBuild = keyframe.HasActiveBuild;
+        _activeRobotType = keyframe.ActiveRobotType;
+        _buildDuration = keyframe.BuildDuration;
+        _buildElapsed = keyframe.BuildElapsed;
+        _blockReason = keyframe.BlockReason;
+        _blockMessage = keyframe.BlockMessage;
+        _reservationReleased = keyframe.ReservationReleased;
+        _isPaused = keyframe.IsPaused;
         ProductionChanged?.Invoke(this);
     }
 }

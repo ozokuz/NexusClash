@@ -12,20 +12,20 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private int orderRecordingSuppressed;
+    private int _orderRecordingSuppressed;
 
     /// <summary>Runs <paramref name="apply"/>, which gives orders that follow from ones already recorded, without recording them.</summary>
     public void ApplyWithoutRecording(Action apply)
     {
         ArgumentNullException.ThrowIfNull(apply);
-        orderRecordingSuppressed++;
+        _orderRecordingSuppressed++;
         try
         {
             apply();
         }
         finally
         {
-            orderRecordingSuppressed--;
+            _orderRecordingSuppressed--;
         }
     }
 

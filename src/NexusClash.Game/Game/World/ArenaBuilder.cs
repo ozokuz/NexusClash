@@ -63,7 +63,7 @@ public static class ArenaBuilder
         };
         arenaRoot.AddChild(navRegion);
 
-        MapGround ground = MapGround.Create(map.Terrain, groundMat);
+        var ground = MapGround.Create(map.Terrain, groundMat);
         ground.AddToGroup(NavSourceGroup);
         navRegion.AddChild(ground);
 
@@ -85,7 +85,7 @@ public static class ArenaBuilder
         List<Building> extraHqs = new();
         for (int i = 0; i < map.ExtraHqs.Count; i++)
         {
-            SideId side = (SideId)(i + 2);
+            var side = (SideId)(i + 2);
             extraHqs.Add(CreateHq($"{side}HQ", map.ExtraHqs[i], side, config, buildingsRoot));
         }
 
@@ -146,7 +146,9 @@ public static class ArenaBuilder
             fogOfWar,
             botController);
         foreach (Building hq in extraHqs)
+        {
             matchController.ConfigureHq(hq.Side, hq);
+        }
 
         BuildingPlacementController placementController = existingPlacementController ?? new BuildingPlacementController { Name = "BuildingPlacementController" };
         if (existingPlacementController == null)
@@ -201,7 +203,9 @@ public static class ArenaBuilder
     {
         MapGenerationResult result = MapGenerator.Generate(config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config));
         if (!result.Succeeded)
+        {
             throw new System.InvalidOperationException($"Map generation failed: {result.FailureReason}");
+        }
 
         return result.Map;
     }
@@ -230,7 +234,9 @@ public static class ArenaBuilder
     public static void RebakeNavigationSync(NavigationRegion3D? navRegion)
     {
         if (navRegion == null || !navRegion.IsInsideTree())
+        {
             return;
+        }
 
         NavigationMesh navMesh = CreateArenaNavigationMesh();
         NavigationMeshSourceGeometryData3D sourceGeometry = new();
@@ -242,10 +248,14 @@ public static class ArenaBuilder
         {
             Node node = sources[i];
             if (node == null || !GodotObject.IsInstanceValid(node) || !node.IsInsideTree() || node.IsQueuedForDeletion())
+            {
                 continue;
+            }
 
             if (arenaRoot != null && !arenaRoot.IsAncestorOf(node))
+            {
                 continue;
+            }
 
             if (node is MapGround ground)
             {
@@ -255,7 +265,7 @@ public static class ArenaBuilder
             {
                 Transform3D obsXform = regionInv * obstacle.GlobalTransform;
                 Vector3[] localVerts = obstacle.Vertices;
-                Vector3[] worldVerts = new Vector3[localVerts.Length];
+                var worldVerts = new Vector3[localVerts.Length];
                 for (int v = 0; v < localVerts.Length; v++)
                 {
                     worldVerts[v] = obsXform * localVerts[v];

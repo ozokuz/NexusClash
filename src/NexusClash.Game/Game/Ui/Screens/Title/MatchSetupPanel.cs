@@ -29,28 +29,28 @@ public sealed partial class MatchSetupPanel : Panel
     [Signal]
     public delegate void ClosedEventHandler();
 
-    [Export] private Label cyanSeatLabel = null!;
-    [Export] private Label orangeSeatLabel = null!;
-    [Export] private Control opponentStatus = null!;
-    [Export] private Label opponentStatusText = null!;
-    [Export] private Control hostAddressRow = null!;
-    [Export] private Label hostAddress = null!;
-    [Export] private UiButton copyAddressButton = null!;
-    [Export] private Label lanStatus = null!;
-    [Export] private MatchDropdownRow formatRow = null!;
-    [Export] private MatchDropdownRow cyanSeatRow = null!;
-    [Export] private MatchDropdownRow orangeSeatRow = null!;
-    [Export] private MatchDropdownRow startingResourcesRow = null!;
-    [Export] private MatchDropdownRow depositYieldRow = null!;
-    [Export] private MatchToggleRow hiddenMapRow = null!;
-    [Export] private MapSettingsControls mapControls = null!;
-    [Export] private MapSeedField seedField = null!;
-    [Export] private MapPreviewView preview = null!;
-    [Export] private Label mapStatus = null!;
-    [Export] private UiButton startButton = null!;
-    [Export] private UiButton cancelButton = null!;
-    [Export] private ConfirmDialog confirmDialog = null!;
-    [Export] private LanRosterView lanRoster = null!;
+    [Export] private Label _cyanSeatLabel = null!;
+    [Export] private Label _orangeSeatLabel = null!;
+    [Export] private Control _opponentStatus = null!;
+    [Export] private Label _opponentStatusText = null!;
+    [Export] private Control _hostAddressRow = null!;
+    [Export] private Label _hostAddress = null!;
+    [Export] private UiButton _copyAddressButton = null!;
+    [Export] private Label _lanStatus = null!;
+    [Export] private MatchDropdownRow _formatRow = null!;
+    [Export] private MatchDropdownRow _cyanSeatRow = null!;
+    [Export] private MatchDropdownRow _orangeSeatRow = null!;
+    [Export] private MatchDropdownRow _startingResourcesRow = null!;
+    [Export] private MatchDropdownRow _depositYieldRow = null!;
+    [Export] private MatchToggleRow _hiddenMapRow = null!;
+    [Export] private MapSettingsControls _mapControls = null!;
+    [Export] private MapSeedField _seedField = null!;
+    [Export] private MapPreviewView _preview = null!;
+    [Export] private Label _mapStatus = null!;
+    [Export] private UiButton _startButton = null!;
+    [Export] private UiButton _cancelButton = null!;
+    [Export] private ConfirmDialog _confirmDialog = null!;
+    [Export] private LanRosterView _lanRoster = null!;
 
     /// <summary>An action that would drop the connected player, awaiting confirmation.</summary>
     private enum PendingLeave
@@ -60,10 +60,10 @@ public sealed partial class MatchSetupPanel : Panel
         GuestLeave,
     }
 
-    private LanSession? boundSession;
-    private PendingLeave pendingLeave = PendingLeave.None;
-    private bool configured;
-    private string seedError = string.Empty;
+    private LanSession? _boundSession;
+    private PendingLeave _pendingLeave = PendingLeave.None;
+    private bool _configured;
+    private string _seedError = string.Empty;
 
     public bool IsOpen => Visible;
     /// <summary>True when this panel shows the Host's Match setup to the Guest, read-only.</summary>
@@ -72,51 +72,51 @@ public sealed partial class MatchSetupPanel : Panel
     /// True while Match setup runs over LAN: the Host is hosting, because a Seat waits for a Guest or
     /// Guests are connected to play or watch, or this is a Guest's view of the Host's Match setup.
     /// </summary>
-    public bool IsLan => IsGuestView || (boundSession != null && boundSession.IsLanHost);
+    public bool IsLan => IsGuestView || (_boundSession != null && _boundSession.IsLanHost);
     public MatchSettings Settings { get; private set; } = MatchSettings.Default;
     /// <summary>The port the Host listens on once a Guest is given a Seat.</summary>
     public ushort LanPort { get; set; } = LanSession.DefaultPort;
     public string LastCopiedHostAddress { get; private set; } = string.Empty;
     /// <summary>Who holds the Cyan Seat, as the player list shows it.</summary>
-    public Label CyanSeatLabel => cyanSeatLabel;
+    public Label CyanSeatLabel => _cyanSeatLabel;
     /// <summary>Who holds the Orange Seat, as the player list shows it.</summary>
-    public Label OrangeSeatLabel => orangeSeatLabel;
+    public Label OrangeSeatLabel => _orangeSeatLabel;
     /// <summary>The Guest's status chip in a LAN match: "WAITING" until the Guest joins, then "CONNECTED".</summary>
-    public Control OpponentStatusChip => opponentStatus;
-    public Label OpponentStatusLabel => opponentStatusText;
-    public Label HostAddressLabel => hostAddress;
-    public UiButton CopyAddressButton => copyAddressButton;
+    public Control OpponentStatusChip => _opponentStatus;
+    public Label OpponentStatusLabel => _opponentStatusText;
+    public Label HostAddressLabel => _hostAddress;
+    public UiButton CopyAddressButton => _copyAddressButton;
     /// <summary>The connected Guests, each with the Seat it holds or Spectate.</summary>
-    public LanRosterView GuestList => lanRoster;
-    public Label LanStatusLabel => lanStatus;
-    public MatchDropdownRow FormatRow => formatRow;
-    public MatchDropdownRow StartingResourcesRow => startingResourcesRow;
-    public MatchDropdownRow DepositYieldRow => depositYieldRow;
-    public MatchToggleRow HiddenMapRow => hiddenMapRow;
-    public MapSettingsControls MapControls => mapControls;
-    public MapSeedField SeedField => seedField;
-    public MapPreviewView Preview => preview;
+    public LanRosterView GuestList => _lanRoster;
+    public Label LanStatusLabel => _lanStatus;
+    public MatchDropdownRow FormatRow => _formatRow;
+    public MatchDropdownRow StartingResourcesRow => _startingResourcesRow;
+    public MatchDropdownRow DepositYieldRow => _depositYieldRow;
+    public MatchToggleRow HiddenMapRow => _hiddenMapRow;
+    public MapSettingsControls MapControls => _mapControls;
+    public MapSeedField SeedField => _seedField;
+    public MapPreviewView Preview => _preview;
     /// <summary>Why Start is unavailable: Seats that can't play, a bad seed or settings with no valid Map.</summary>
-    public Label MapStatusLabel => mapStatus;
+    public Label MapStatusLabel => _mapStatus;
     /// <summary>
     /// True when the current Map seed and Map settings are checked and give a valid Map, so the match
     /// may start. While the preview still generates (including under Hidden map) it is false.
     /// </summary>
-    public bool HasValidMap => seedError.Length == 0 && !preview.IsGenerating && preview.Map != null;
-    public UiButton StartButton => startButton;
-    public UiButton CancelButton => cancelButton;
+    public bool HasValidMap => _seedError.Length == 0 && !_preview.IsGenerating && _preview.Map != null;
+    public UiButton StartButton => _startButton;
+    public UiButton CancelButton => _cancelButton;
     /// <summary>The confirmation shown before an action that would drop the connected player or delete a preset.</summary>
-    public ConfirmDialog Confirm => confirmDialog;
+    public ConfirmDialog Confirm => _confirmDialog;
     /// <summary>True while the confirmation or the preset name dialog is open.</summary>
-    public bool IsConfirmOpen => confirmDialog.Visible || nameDialog.Visible;
+    public bool IsConfirmOpen => _confirmDialog.Visible || _nameDialog.Visible;
 
     public override void _Ready()
     {
-        mapControls.Changed += map => Choose(Settings with { Map = map }, click: false);
-        seedField.Edited += OnSeedEdited;
-        seedField.RerollRequested += RerollSeed;
-        preview.Updated += RefreshMapStatus;
-        lanRoster.SeatChosen += OnGuestSeatChosen;
+        _mapControls.Changed += map => Choose(Settings with { Map = map }, click: false);
+        _seedField.Edited += OnSeedEdited;
+        _seedField.RerollRequested += RerollSeed;
+        _preview.Updated += RefreshMapStatus;
+        _lanRoster.SeatChosen += OnGuestSeatChosen;
         ConnectPresetControls();
     }
 
@@ -142,28 +142,30 @@ public sealed partial class MatchSetupPanel : Panel
         SetLanStatus(string.Empty, isError: false);
         SetControlsReadOnly(false);
 
-        startButton.Visible = true;
-        cancelButton.Text = "Cancel";
+        _startButton.Visible = true;
+        _cancelButton.Text = "Cancel";
         BindSession(LanSession.From(this));
         if (Settings.Seats.HasGuest || IsLan)
+        {
             StartHosting();
+        }
 
-        ShowPanel(startButton);
+        ShowPanel(_startButton);
     }
 
     /// <summary>Opens the Host's Match setup on the Guest: read-only, following the Host's settings live.</summary>
     public void OpenAsGuest()
     {
         IsGuestView = true;
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         Settings = session?.HostMatchSettings ?? MatchSettings.Default;
         SetLanStatus(string.Empty, isError: false);
         SetControlsReadOnly(true);
 
-        startButton.Visible = false;
-        cancelButton.Text = "Leave";
+        _startButton.Visible = false;
+        _cancelButton.Text = "Leave";
         BindSession(session);
-        ShowPanel(cancelButton);
+        ShowPanel(_cancelButton);
     }
 
     /// <summary>
@@ -173,14 +175,18 @@ public sealed partial class MatchSetupPanel : Panel
     public void StartMatch()
     {
         if (IsGuestView)
+        {
             return;
+        }
 
         // Never start a match whose Map hasn't been checked for exactly these settings and seed.
         if (!HasValidMap || Settings.Seats.Problem.Length > 0)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (HostHasGuest || Settings.Seats.HasGuest)
         {
             if (session != null && session.CanBeginMatch)
@@ -199,7 +205,9 @@ public sealed partial class MatchSetupPanel : Panel
     public void Cancel()
     {
         if (!Visible)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (HostHasGuest)
@@ -208,7 +216,7 @@ public sealed partial class MatchSetupPanel : Panel
             return;
         }
 
-        if (IsGuestView && boundSession != null && boundSession.IsConnectedClient)
+        if (IsGuestView && _boundSession != null && _boundSession.IsConnectedClient)
         {
             AskToConfirm(PendingLeave.GuestLeave);
             return;
@@ -219,58 +227,69 @@ public sealed partial class MatchSetupPanel : Panel
 
     public void CopyHostAddress()
     {
-        if (string.IsNullOrEmpty(hostAddress.Text))
+        if (string.IsNullOrEmpty(_hostAddress.Text))
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        LastCopiedHostAddress = hostAddress.Text;
-        DisplayServer.ClipboardSet(hostAddress.Text);
-        copyAddressButton.Text = "Copied!";
+        LastCopiedHostAddress = _hostAddress.Text;
+        DisplayServer.ClipboardSet(_hostAddress.Text);
+        _copyAddressButton.Text = "Copied!";
     }
 
     private void ShowPanel(Control focus)
     {
-        if (!configured)
+        if (!_configured)
         {
-            MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
-            preview.SetRules(rules);
-            mapControls.ApplyLimits(rules);
-            mapRules = rules;
+            var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+            _preview.SetRules(rules);
+            _mapControls.ApplyLimits(rules);
+            _mapRules = rules;
             ApplyTooltips();
-            configured = true;
+            _configured = true;
         }
 
-        seedError = string.Empty;
-        seedField.Display(Settings.MapSeed);
-        preview.ViewingSide = (IsGuestView ? boundSession?.LocalSeat : Settings.Seats.HostSide) ?? SideId.Cyan;
+        _seedError = string.Empty;
+        _seedField.Display(Settings.MapSeed);
+        _preview.ViewingSide = (IsGuestView ? _boundSession?.LocalSeat : Settings.Seats.HostSide) ?? SideId.Cyan;
         RefreshRows();
         RefreshPlayers();
         Visible = true;
         if (focus.IsInsideTree())
+        {
             focus.GrabFocus();
+        }
     }
 
     private void Close(bool endSession)
     {
-        LanSession? session = boundSession;
+        LanSession? session = _boundSession;
         UnbindSession();
         DismissConfirm();
         Visible = false;
         if (endSession && session != null && session.IsLanHost)
+        {
             session.CloseMatch(MatchClosedReason.HostClosed);
+        }
         else if (endSession && session != null && session.IsLanGuest)
+        {
             session.LeaveAsGuest();
+        }
+
         EmitSignal(SignalName.Closed);
     }
 
     private void StartHosting()
     {
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (session == null)
+        {
             return;
+        }
 
         session.UpdateMatchSettings(Settings);
-        copyAddressButton.Text = "Copy Address";
+        _copyAddressButton.Text = "Copy Address";
         // Back to Match setup after a LAN match: the session is still hosting, perhaps with the Guest.
         if (session.IsLanHost && session.IsListening)
         {
@@ -289,18 +308,18 @@ public sealed partial class MatchSetupPanel : Panel
         SetLanStatus(session.LastError, isError: true);
     }
 
-    private bool HostHasGuest => !IsGuestView && boundSession != null && boundSession.IsHostWithGuest;
+    private bool HostHasGuest => !IsGuestView && _boundSession != null && _boundSession.IsHostWithGuest;
 
     private void AskToConfirm(PendingLeave leave)
     {
-        pendingLeave = leave;
+        _pendingLeave = leave;
         switch (leave)
         {
             case PendingLeave.HostCancel:
-                confirmDialog.OpenSendingGuestToTitle("Close the match?", "Close match");
+                _confirmDialog.OpenSendingGuestToTitle("Close the match?", "Close match");
                 break;
             case PendingLeave.GuestLeave:
-                confirmDialog.OpenLeavingAsGuest("Leave Match setup?", "Leave");
+                _confirmDialog.OpenLeavingAsGuest("Leave Match setup?", "Leave");
                 break;
         }
     }
@@ -308,8 +327,8 @@ public sealed partial class MatchSetupPanel : Panel
     /// <summary>Closes the confirmation or preset name dialog without doing anything.</summary>
     public void DismissConfirm()
     {
-        pendingLeave = PendingLeave.None;
-        confirmDialog.Visible = false;
+        _pendingLeave = PendingLeave.None;
+        _confirmDialog.Visible = false;
         DismissPresetDialogs();
     }
 
@@ -317,12 +336,16 @@ public sealed partial class MatchSetupPanel : Panel
     public void ConfirmPending()
     {
         if (ConfirmPresetDelete())
+        {
             return;
+        }
 
-        PendingLeave leave = pendingLeave;
+        PendingLeave leave = _pendingLeave;
         DismissConfirm();
         if (leave is PendingLeave.HostCancel or PendingLeave.GuestLeave)
+        {
             Close(endSession: true);
+        }
     }
 
     private void OnStartingResourcesChosen(int level) => Choose(Settings with { StartingResources = (StartingResourcesLevel)level });
@@ -332,9 +355,11 @@ public sealed partial class MatchSetupPanel : Panel
     private void OnSeedEdited()
     {
         if (IsGuestView)
+        {
             return;
+        }
 
-        if (!seedField.TryGetSeed(out int seed, out seedError))
+        if (!_seedField.TryGetSeed(out int seed, out _seedError))
         {
             RefreshMapStatus();
             return;
@@ -346,57 +371,70 @@ public sealed partial class MatchSetupPanel : Panel
     private void RerollSeed()
     {
         if (IsGuestView)
+        {
             return;
+        }
 
-        seedError = string.Empty;
+        _seedError = string.Empty;
         Choose(Settings.WithFreshMapSeed());
     }
 
     private void Choose(MatchSettings settings, bool click = true)
     {
         if (IsGuestView)
+        {
             return;
+        }
 
         if (click)
+        {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        }
+
         settings = Presets.WithPresetNames(settings);
         Settings = settings;
         GameSettings.From(this)?.SetMatchSettings(settings);
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (session != null && session.IsLanHost)
+        {
             session.UpdateMatchSettings(settings);
+        }
+
         RefreshRows();
     }
 
     private void RefreshRows()
     {
         RefreshSeatRows();
-        startingResourcesRow.Select((int)Settings.StartingResources);
-        depositYieldRow.Select((int)Settings.DepositYield);
-        hiddenMapRow.Display(Settings.HiddenMap);
-        mapControls.Display(Settings.Map);
+        _startingResourcesRow.Select((int)Settings.StartingResources);
+        _depositYieldRow.Select((int)Settings.DepositYield);
+        _hiddenMapRow.Display(Settings.HiddenMap);
+        _mapControls.Display(Settings.Map);
         // Leave what the Host is typing alone unless it names a different seed (a re-roll).
-        if (seedError.Length == 0 && (!seedField.TryGetSeed(out int typed, out _) || typed != Settings.MapSeed))
-            seedField.Display(Settings.MapSeed);
-        preview.Request(Settings.Map, Settings.MapSeed, Settings.HiddenMap, Settings.Format);
+        if (_seedError.Length == 0 && (!_seedField.TryGetSeed(out int typed, out _) || typed != Settings.MapSeed))
+        {
+            _seedField.Display(Settings.MapSeed);
+        }
+
+        _preview.Request(Settings.Map, Settings.MapSeed, Settings.HiddenMap, Settings.Format);
         RefreshPresetRows();
         RefreshMapStatus();
     }
 
     private void SetControlsReadOnly(bool readOnly)
     {
-        foreach (MatchDropdownRow row in new[] { formatRow, cyanSeatRow, orangeSeatRow, limeSeatRow, magentaSeatRow, startingResourcesRow, depositYieldRow })
+        foreach (MatchDropdownRow row in new[] { _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow, _startingResourcesRow, _depositYieldRow })
         {
             row.SetReadOnly(readOnly);
             row.ClearHighlight();
         }
 
-        hiddenMapRow.SetReadOnly(readOnly);
-        hiddenMapRow.ClearHighlight();
-        mapControls.SetReadOnly(readOnly);
-        mapControls.ClearHighlights();
-        seedField.SetReadOnly(readOnly);
-        seedField.ClearHighlight();
+        _hiddenMapRow.SetReadOnly(readOnly);
+        _hiddenMapRow.ClearHighlight();
+        _mapControls.SetReadOnly(readOnly);
+        _mapControls.ClearHighlights();
+        _seedField.SetReadOnly(readOnly);
+        _seedField.ClearHighlight();
         SetPresetControlsReadOnly(readOnly);
     }
 
@@ -405,78 +443,93 @@ public sealed partial class MatchSetupPanel : Panel
     {
         string seatProblem = Settings.Seats.Problem;
         string reason = seatProblem.Length > 0 ? seatProblem
-            : seedError.Length > 0 ? seedError
-            : preview.IsGenerating ? string.Empty : preview.FailureReason;
-        UiKit.SetStatusText(mapStatus, reason, isError: true);
-        mapStatus.Visible = reason.Length > 0;
+            : _seedError.Length > 0 ? _seedError
+            : _preview.IsGenerating ? string.Empty : _preview.FailureReason;
+        UiKit.SetStatusText(_mapStatus, reason, isError: true);
+        _mapStatus.Visible = reason.Length > 0;
         RefreshStartButton();
     }
 
     private void RefreshStartButton()
     {
-        LanSession? session = boundSession;
+        LanSession? session = _boundSession;
         bool lan = HostHasGuest || Settings.Seats.HasGuest;
         // Every Seat must be filled: a Guest's only once the Guest is connected.
-        startButton.Interactable = HasValidMap && Settings.Seats.Problem.Length == 0
+        _startButton.Interactable = HasValidMap && Settings.Seats.Problem.Length == 0
             && (!lan || (session != null && session.CanBeginMatch));
     }
 
     private void RefreshPlayers()
     {
-        LanSession? session = boundSession;
+        LanSession? session = _boundSession;
         RefreshSeatLabels();
         bool orangeIsGuests = Settings.Seats[SideId.Orange] == SeatOccupant.Guest;
         bool orangeHeld = session != null && session.GuestNumberIn(SideId.Orange) != null;
         if (session != null && session.IsLanMatch)
-            lanRoster.Display(session.Roster, Settings.Seats.Count, session.LocalGuestNumber, hostView: !IsGuestView);
+        {
+            _lanRoster.Display(session.Roster, Settings.Seats.Count, session.LocalGuestNumber, hostView: !IsGuestView);
+        }
         else
-            lanRoster.Visible = false;
+        {
+            _lanRoster.Visible = false;
+        }
 
         if (IsGuestView)
         {
             if (orangeIsGuests)
+            {
                 ShowOpponentStatus(orangeHeld);
+            }
             else
-                opponentStatus.Visible = false;
-            hostAddressRow.Visible = false;
+            {
+                _opponentStatus.Visible = false;
+            }
+
+            _hostAddressRow.Visible = false;
             return;
         }
 
         bool hosting = IsLan;
         if (orangeIsGuests)
+        {
             ShowOpponentStatus(hosting && orangeHeld);
+        }
         else
-            opponentStatus.Visible = false;
+        {
+            _opponentStatus.Visible = false;
+        }
 
         // The address shows while hosting, so more Guests can join to play or watch.
-        hostAddressRow.Visible = hosting;
+        _hostAddressRow.Visible = hosting;
         if (hosting)
-            UiKit.SetText(hostAddress, session!.HostAddressDisplay);
+        {
+            UiKit.SetText(_hostAddress, session!.HostAddressDisplay);
+        }
 
         RefreshStartButton();
     }
 
     private void ShowOpponentStatus(bool connected)
     {
-        UiKit.SetText(opponentStatusText, connected ? "CONNECTED" : "WAITING");
-        opponentStatusText.ThemeTypeVariation = (connected ? UiTextStyle.StatusChipProducing : UiTextStyle.StatusChipWaiting).Variation;
-        opponentStatus.ThemeTypeVariation = connected ? UiStyles.StatusChipProducing : UiStyles.StatusChipWaiting;
-        opponentStatus.Visible = true;
+        UiKit.SetText(_opponentStatusText, connected ? "CONNECTED" : "WAITING");
+        _opponentStatusText.ThemeTypeVariation = (connected ? UiTextStyle.StatusChipProducing : UiTextStyle.StatusChipWaiting).Variation;
+        _opponentStatus.ThemeTypeVariation = connected ? UiStyles.StatusChipProducing : UiStyles.StatusChipWaiting;
+        _opponentStatus.Visible = true;
     }
 
     private void SetLanStatus(string text, bool isError)
     {
-        UiKit.SetStatusText(lanStatus, text, isError);
-        lanStatus.Visible = !string.IsNullOrEmpty(text);
+        UiKit.SetStatusText(_lanStatus, text, isError);
+        _lanStatus.Visible = !string.IsNullOrEmpty(text);
     }
 
     private void ApplyTooltips()
     {
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
         ApplySeatTooltips();
-        startingResourcesRow.SetDescriptions(level => MatchSettingsDescriptions.StartingResources(rules, (StartingResourcesLevel)level));
-        depositYieldRow.SetDescriptions(level => MatchSettingsDescriptions.DepositYield(rules, (DepositYieldLevel)level));
-        hiddenMapRow.SetDescription(MatchSettingsDescriptions.HiddenMap);
-        mapControls.ApplyDescriptions();
+        _startingResourcesRow.SetDescriptions(level => MatchSettingsDescriptions.StartingResources(rules, (StartingResourcesLevel)level));
+        _depositYieldRow.SetDescriptions(level => MatchSettingsDescriptions.DepositYield(rules, (DepositYieldLevel)level));
+        _hiddenMapRow.SetDescription(MatchSettingsDescriptions.HiddenMap);
+        _mapControls.ApplyDescriptions();
     }
 }

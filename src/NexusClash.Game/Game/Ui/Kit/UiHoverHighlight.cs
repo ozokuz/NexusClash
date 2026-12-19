@@ -8,19 +8,19 @@ namespace NexusClash.Ui.Kit;
 /// </summary>
 public sealed class UiHoverHighlight
 {
-    private readonly Control owner;
+    private readonly Control _owner;
 
     public string Normal { get; }
     public string Hover { get; }
 
     public UiHoverHighlight(Control target, string normalVariation, string hoverVariation)
     {
-        owner = target;
+        _owner = target;
         Normal = normalVariation;
         Hover = hoverVariation;
-        owner.ThemeTypeVariation = Normal;
-        owner.MouseEntered += () => owner.ThemeTypeVariation = Hover;
-        owner.MouseExited += () => owner.ThemeTypeVariation = Normal;
-        owner.TreeExiting += () => owner.ThemeTypeVariation = Normal;
+        _owner.ThemeTypeVariation = Normal;
+        _owner.MouseEntered += () => _owner.ThemeTypeVariation = Hover;
+        _owner.MouseExited += () => _owner.ThemeTypeVariation = Normal;
+        _owner.TreeExiting += () => _owner.ThemeTypeVariation = Normal;
     }
 }

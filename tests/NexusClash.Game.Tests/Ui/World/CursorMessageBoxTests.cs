@@ -15,45 +15,45 @@ namespace NexusClash.Tests.Ui.World;
 [TestSuite]
 public sealed class CursorMessageBoxTests
 {
-    private static readonly Color flashBg = new(0.78431374f, 0.19607843f, 0.19607843f, 0.9490196f);
-    private static readonly Color restingBg = new(0.23529412f, 0.078431375f, 0.078431375f, 0.9490196f);
+    private static readonly Color _flashBg = new(0.78431374f, 0.19607843f, 0.19607843f, 0.9490196f);
+    private static readonly Color _restingBg = new(0.23529412f, 0.078431375f, 0.078431375f, 0.9490196f);
 
     [TestCase]
     [RequireGodotRuntime]
     public void RefusedClickFlashHoldsThenFadesToTheRestingColour()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "CursorFlashCanvas", 0);
         try
         {
-            CursorMessageBox box = CursorMessageBox.Create(canvas);
+            var box = CursorMessageBox.Create(canvas);
             box.Show("Blocked by Deposit", new Vector2(400f, 300f));
-            AssertThat(box.CurrentColor).IsEqual(restingBg);
+            AssertThat(box.CurrentColor).IsEqual(_restingBg);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
 
             box.Flash("Need 15 more Wood", new Vector2(400f, 300f));
             AssertThat(box.IsFlashing).IsTrue();
-            AssertThat(box.CurrentColor).IsEqual(flashBg);
+            AssertThat(box.CurrentColor).IsEqual(_flashBg);
 
             box.Tick(0.15f);
-            AssertThat(box.CurrentColor).IsEqual(flashBg);
+            AssertThat(box.CurrentColor).IsEqual(_flashBg);
 
             box.Tick(0.2f);
-            AssertColorApprox(box.CurrentColor, flashBg.Lerp(restingBg, 0.5f));
+            AssertColorApprox(box.CurrentColor, _flashBg.Lerp(_restingBg, 0.5f));
 
             box.Tick(0.2f);
             AssertThat(box.IsFlashing).IsFalse();
             AssertThat(box.IsVisible).IsTrue();
-            AssertThat(box.CurrentColor).IsEqual(restingBg);
+            AssertThat(box.CurrentColor).IsEqual(_restingBg);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
 
             box.Flash("Need 15 more Wood", new Vector2(400f, 300f));
             box.Tick(0.3f);
             box.Flash("Need 15 more Wood", new Vector2(400f, 300f));
-            AssertThat(box.CurrentColor).IsEqual(flashBg);
+            AssertThat(box.CurrentColor).IsEqual(_flashBg);
             box.HideNow();
             AssertThat(box.IsVisible).IsFalse();
-            AssertThat(box.CurrentColor).IsEqual(restingBg);
+            AssertThat(box.CurrentColor).IsEqual(_restingBg);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
         }
         finally
@@ -67,20 +67,20 @@ public sealed class CursorMessageBoxTests
     [RequireGodotRuntime]
     public void CursorMessageBoxIsTheAuthoredScene()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "CursorSceneCanvas", 0);
         try
         {
-            CursorMessageBox box = CursorMessageBox.Create(canvas);
+            var box = CursorMessageBox.Create(canvas);
             AssertThat(box.Panel.SceneFilePath).IsEqual("res://Game/Ui/World/cursor_message_box.tscn");
 
             // Each box owns its flash: a second box flashing leaves the first one's fade alone.
-            CursorMessageBox other = CursorMessageBox.Create(canvas, "OtherCursorMessage");
+            var other = CursorMessageBox.Create(canvas, "OtherCursorMessage");
             box.Flash("Blocked by Deposit", new Vector2(200f, 200f));
             box.Tick(0.35f);
             other.Flash("Need 15 more Wood", new Vector2(400f, 300f));
-            AssertColorApprox(box.CurrentColor, flashBg.Lerp(restingBg, 0.5f));
-            AssertThat(other.CurrentColor).IsEqual(flashBg);
+            AssertColorApprox(box.CurrentColor, _flashBg.Lerp(_restingBg, 0.5f));
+            AssertThat(other.CurrentColor).IsEqual(_flashBg);
         }
         finally
         {

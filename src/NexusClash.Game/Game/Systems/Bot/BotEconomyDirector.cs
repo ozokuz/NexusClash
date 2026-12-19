@@ -20,22 +20,22 @@ internal sealed partial class BotEconomyDirector
         public int BuilderCount;
     }
 
-    private readonly BotPlacementPlanner placement;
-    private readonly List<Robot> idleWorkersBuffer = new();
-    private readonly List<Robot> gatheringWorkersBuffer = new();
-    private readonly List<ConstructionSiteEntry> constructionSitesBuffer = new();
-    private BotOpeningStage openingStage = BotOpeningStage.WoodStation;
+    private readonly BotPlacementPlanner _placement;
+    private readonly List<Robot> _idleWorkersBuffer = new();
+    private readonly List<Robot> _gatheringWorkersBuffer = new();
+    private readonly List<ConstructionSiteEntry> _constructionSitesBuffer = new();
+    private BotOpeningStage _openingStage = BotOpeningStage.WoodStation;
 
     public BotEconomyDirector(BotPlacementPlanner placementPlanner)
     {
-        placement = placementPlanner;
+        _placement = placementPlanner;
     }
 
-    public BotOpeningStage OpeningStage => openingStage;
+    public BotOpeningStage OpeningStage => _openingStage;
 
     public void Reset()
     {
-        openingStage = BotOpeningStage.WoodStation;
+        _openingStage = BotOpeningStage.WoodStation;
     }
 
     public void TickEconomyAndConstruction(SideId controlledSide, MatchController controller, SideState side, bool hasFullReserve)
@@ -47,50 +47,52 @@ internal sealed partial class BotEconomyDirector
 
         if (!BotQueries.HasActiveOrBuildingStationServingDeposits(controller, side, BuildingType.WoodStation, RawResourceType.Wood))
         {
-            openingStage = BotOpeningStage.WoodStation;
-            placement.TryPlaceResourceStation(controlledSide, controller, side, BuildingType.WoodStation, RawResourceType.Wood);
+            _openingStage = BotOpeningStage.WoodStation;
+            _placement.TryPlaceResourceStation(controlledSide, controller, side, BuildingType.WoodStation, RawResourceType.Wood);
             return;
         }
 
         if (!BotQueries.HasActiveOrBuildingStationServingDeposits(controller, side, BuildingType.OreStation, RawResourceType.Ore))
         {
-            openingStage = BotOpeningStage.OreStation;
-            placement.TryPlaceResourceStation(controlledSide, controller, side, BuildingType.OreStation, RawResourceType.Ore);
+            _openingStage = BotOpeningStage.OreStation;
+            _placement.TryPlaceResourceStation(controlledSide, controller, side, BuildingType.OreStation, RawResourceType.Ore);
             return;
         }
 
         if (BotQueries.CountBuildings(side, BuildingType.MetalFactory) == 0)
         {
-            openingStage = BotOpeningStage.MetalFactory;
-            placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MetalFactory, ownHq);
+            _openingStage = BotOpeningStage.MetalFactory;
+            _placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MetalFactory, ownHq);
             return;
         }
 
         if (!BotQueries.HasActiveOrBuildingStationServingDeposits(controller, side, BuildingType.CrystalStation, RawResourceType.Crystal))
         {
-            openingStage = BotOpeningStage.CrystalStation;
-            placement.TryPlaceResourceStation(controlledSide, controller, side, BuildingType.CrystalStation, RawResourceType.Crystal);
+            _openingStage = BotOpeningStage.CrystalStation;
+            _placement.TryPlaceResourceStation(controlledSide, controller, side, BuildingType.CrystalStation, RawResourceType.Crystal);
             return;
         }
 
         if (BotQueries.CountBuildings(side, BuildingType.RobotFactory) == 0)
         {
-            openingStage = BotOpeningStage.RobotFactory;
-            placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.RobotFactory, ownHq);
+            _openingStage = BotOpeningStage.RobotFactory;
+            _placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.RobotFactory, ownHq);
             return;
         }
 
         if (BotQueries.CountBuildings(side, BuildingType.MunitionsFactory) == 0)
         {
-            openingStage = BotOpeningStage.MunitionsFactory;
-            placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MunitionsFactory, ownHq);
+            _openingStage = BotOpeningStage.MunitionsFactory;
+            _placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MunitionsFactory, ownHq);
             return;
         }
 
-        openingStage = BotOpeningStage.Complete;
+        _openingStage = BotOpeningStage.Complete;
 
         if (TickSecondHq(controlledSide, controller, side, hasFullReserve))
+        {
             return;
+        }
 
         int metalFactories = BotQueries.CountBuildings(side, BuildingType.MetalFactory);
         if (metalFactories < tuning.MaxMetalFactories
@@ -99,8 +101,10 @@ internal sealed partial class BotEconomyDirector
             && stockpile.Wood >= tuning.SecondMetalFactoryWoodThreshold
             && stockpile.Ore >= tuning.SecondMetalFactoryOreThreshold)
         {
-            if (placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MetalFactory, ownHq))
+            if (_placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MetalFactory, ownHq))
+            {
                 return;
+            }
         }
 
         int munitionsFactories = BotQueries.CountBuildings(side, BuildingType.MunitionsFactory);
@@ -111,8 +115,10 @@ internal sealed partial class BotEconomyDirector
             && stockpile.Wood >= tuning.SecondMunitionsFactoryWoodThreshold
             && stockpile.Ore >= tuning.SecondMunitionsFactoryOreThreshold)
         {
-            if (placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MunitionsFactory, ownHq))
+            if (_placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.MunitionsFactory, ownHq))
+            {
                 return;
+            }
         }
 
         int robotFactories = BotQueries.CountBuildings(side, BuildingType.RobotFactory);
@@ -121,7 +127,7 @@ internal sealed partial class BotEconomyDirector
             && stockpile.Crystal >= config.CombatRobotBuildCost.Crystal * tuning.SecondRobotFactoryCostMultiplier
             && stockpile.CanAfford(config.GetBuildingCost(BuildingType.RobotFactory)))
         {
-            placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.RobotFactory, ownHq);
+            _placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.RobotFactory, ownHq);
         }
     }
 
@@ -132,32 +138,36 @@ internal sealed partial class BotEconomyDirector
         Building? oreStation = BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.OreStation, RawResourceType.Ore);
         Building? crystalStation = BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.CrystalStation, RawResourceType.Crystal);
 
-        constructionSitesBuffer.Clear();
+        _constructionSitesBuffer.Clear();
         IReadOnlyList<Building> buildings = side.Buildings;
         for (int i = 0; i < buildings.Count; i++)
         {
             Building b = buildings[i];
             if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && b.IsUnderConstruction)
             {
-                constructionSitesBuffer.Add(new ConstructionSiteEntry { Site = b, BuilderCount = 0 });
+                _constructionSitesBuffer.Add(new ConstructionSiteEntry { Site = b, BuilderCount = 0 });
             }
         }
 
         int woodCount = 0;
         int oreCount = 0;
         int crystalCount = 0;
-        idleWorkersBuffer.Clear();
-        gatheringWorkersBuffer.Clear();
+        _idleWorkersBuffer.Clear();
+        _gatheringWorkersBuffer.Clear();
 
         IReadOnlyList<Robot> robots = side.Robots;
         for (int i = 0; i < robots.Count; i++)
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Type != RobotType.Worker || robot.Worker == null)
+            {
                 continue;
+            }
 
-            if (placement.IsActiveStationScout(robot))
+            if (_placement.IsActiveStationScout(robot))
+            {
                 continue;
+            }
 
             WorkerBehavior worker = robot.Worker;
             Building? assignedSite = worker.AssignedConstructionSite;
@@ -169,13 +179,13 @@ internal sealed partial class BotEconomyDirector
 
             if (activelyBuilding)
             {
-                for (int s = 0; s < constructionSitesBuffer.Count; s++)
+                for (int s = 0; s < _constructionSitesBuffer.Count; s++)
                 {
-                    if (constructionSitesBuffer[s].Site == assignedSite)
+                    if (_constructionSitesBuffer[s].Site == assignedSite)
                     {
-                        ConstructionSiteEntry entry = constructionSitesBuffer[s];
+                        ConstructionSiteEntry entry = _constructionSitesBuffer[s];
                         entry.BuilderCount++;
-                        constructionSitesBuffer[s] = entry;
+                        _constructionSitesBuffer[s] = entry;
                         break;
                     }
                 }
@@ -190,46 +200,50 @@ internal sealed partial class BotEconomyDirector
 
             if (!activelyWorking)
             {
-                idleWorkersBuffer.Add(robot);
+                _idleWorkersBuffer.Add(robot);
                 continue;
             }
 
-            gatheringWorkersBuffer.Add(robot);
+            _gatheringWorkersBuffer.Add(robot);
             IncrementStationCount(assigned!.Type, ref woodCount, ref oreCount, ref crystalCount);
         }
 
-        if (constructionSitesBuffer.Count > 0)
+        if (_constructionSitesBuffer.Count > 0)
         {
             AssignIdleWorkersToSites(maxPerSite: 1);
 
             bool hasAnyOperationalStation = woodStation != null || oreStation != null || crystalStation != null;
-            if (!hasAnyOperationalStation && idleWorkersBuffer.Count > 0)
+            if (!hasAnyOperationalStation && _idleWorkersBuffer.Count > 0)
             {
                 AssignIdleWorkersToSites(maxPerSite: 2);
             }
 
-            for (int s = 0; s < constructionSitesBuffer.Count; s++)
+            for (int s = 0; s < _constructionSitesBuffer.Count; s++)
             {
-                ConstructionSiteEntry entry = constructionSitesBuffer[s];
+                ConstructionSiteEntry entry = _constructionSitesBuffer[s];
                 if (entry.BuilderCount > 0)
+                {
                     continue;
+                }
 
                 Robot? donor = PickGatheringDonorForSite(entry.Site, side.Stockpile, woodCount, oreCount, crystalCount, tuning.MinDonorStationWorkers);
                 if (donor != null && RobotCommandService.IssueBuildOrder(donor, entry.Site).AnyAccepted)
                 {
                     entry.BuilderCount++;
-                    constructionSitesBuffer[s] = entry;
-                    gatheringWorkersBuffer.Remove(donor);
+                    _constructionSitesBuffer[s] = entry;
+                    _gatheringWorkersBuffer.Remove(donor);
                 }
             }
         }
 
-        for (int i = 0; i < idleWorkersBuffer.Count; i++)
+        for (int i = 0; i < _idleWorkersBuffer.Count; i++)
         {
-            Robot worker = idleWorkersBuffer[i];
+            Robot worker = _idleWorkersBuffer[i];
             WorkerBehavior? behavior = worker.Worker;
             if (behavior == null)
+            {
                 continue;
+            }
 
             if (behavior.HasCargo)
             {
@@ -263,18 +277,31 @@ internal sealed partial class BotEconomyDirector
         MatchConfig config = controller.Config!;
         BotTuningValues tuning = BotQueries.ResolveTuning(config);
         if (side.UsedRobotCap >= config.MaxRobotsPerSide)
+        {
             return;
+        }
 
         int liveWorkers = BotQueries.CountLiveRobots(side, RobotType.Worker);
         int queuedWorkers = BotQueries.CountQueuedOrBuildingRobots(side, RobotType.Worker);
         int totalWorkers = liveWorkers + queuedWorkers;
 
         int activeStationTypes = 0;
-        if (BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.WoodStation, RawResourceType.Wood) != null) activeStationTypes++;
-        if (BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.OreStation, RawResourceType.Ore) != null) activeStationTypes++;
-        if (BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.CrystalStation, RawResourceType.Crystal) != null) activeStationTypes++;
+        if (BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.WoodStation, RawResourceType.Wood) != null)
+        {
+            activeStationTypes++;
+        }
 
-        int desiredWorkers = openingStage == BotOpeningStage.Complete && hasFullReserve
+        if (BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.OreStation, RawResourceType.Ore) != null)
+        {
+            activeStationTypes++;
+        }
+
+        if (BotQueries.FindBestOperationalStationWithDeposits(controller, side, BuildingType.CrystalStation, RawResourceType.Crystal) != null)
+        {
+            activeStationTypes++;
+        }
+
+        int desiredWorkers = _openingStage == BotOpeningStage.Complete && hasFullReserve
             ? Mathf.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
             : Mathf.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
         desiredWorkers = Mathf.Min(desiredWorkers, tuning.MaxDesiredWorkers);
@@ -284,11 +311,15 @@ internal sealed partial class BotEconomyDirector
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsOperational || b.Type != BuildingType.RobotFactory || b.RobotFactory == null)
+            {
                 continue;
+            }
 
             RobotFactory factory = b.RobotFactory;
             if (factory.HasActiveBuild || factory.WaitingCount > 0)
+            {
                 continue;
+            }
 
             RobotType nextType = totalWorkers < desiredWorkers
                 ? RobotType.Worker
@@ -306,16 +337,16 @@ internal sealed partial class BotEconomyDirector
 
     private void AssignIdleWorkersToSites(int maxPerSite)
     {
-        for (int s = 0; s < constructionSitesBuffer.Count && idleWorkersBuffer.Count > 0; s++)
+        for (int s = 0; s < _constructionSitesBuffer.Count && _idleWorkersBuffer.Count > 0; s++)
         {
-            ConstructionSiteEntry entry = constructionSitesBuffer[s];
-            while (entry.BuilderCount < maxPerSite && idleWorkersBuffer.Count > 0)
+            ConstructionSiteEntry entry = _constructionSitesBuffer[s];
+            while (entry.BuilderCount < maxPerSite && _idleWorkersBuffer.Count > 0)
             {
                 int bestIdx = -1;
                 float bestSqr = float.MaxValue;
-                for (int i = 0; i < idleWorkersBuffer.Count; i++)
+                for (int i = 0; i < _idleWorkersBuffer.Count; i++)
                 {
-                    float sqr = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(idleWorkersBuffer[i]), BotQueries.GetWorldPosition(entry.Site));
+                    float sqr = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(_idleWorkersBuffer[i]), BotQueries.GetWorldPosition(entry.Site));
                     if (sqr < bestSqr)
                     {
                         bestSqr = sqr;
@@ -324,14 +355,16 @@ internal sealed partial class BotEconomyDirector
                 }
 
                 if (bestIdx < 0)
+                {
                     break;
+                }
 
-                Robot candidate = idleWorkersBuffer[bestIdx];
+                Robot candidate = _idleWorkersBuffer[bestIdx];
                 if (RobotCommandService.IssueBuildOrder(candidate, entry.Site).AnyAccepted)
                 {
                     entry.BuilderCount++;
-                    constructionSitesBuffer[s] = entry;
-                    idleWorkersBuffer.RemoveAt(bestIdx);
+                    _constructionSitesBuffer[s] = entry;
+                    _idleWorkersBuffer.RemoveAt(bestIdx);
                 }
                 else
                 {
@@ -347,11 +380,13 @@ internal sealed partial class BotEconomyDirector
         float bestScore = float.MaxValue;
         Vector3 sitePos = BotQueries.GetWorldPosition(site);
 
-        for (int i = 0; i < gatheringWorkersBuffer.Count; i++)
+        for (int i = 0; i < _gatheringWorkersBuffer.Count; i++)
         {
-            Robot candidate = gatheringWorkersBuffer[i];
+            Robot candidate = _gatheringWorkersBuffer[i];
             if (candidate == null || !GodotObject.IsInstanceValid(candidate) || !candidate.IsAlive || candidate.Worker == null)
+            {
                 continue;
+            }
 
             Building? station = candidate.Worker.AssignedStation;
             int stationWorkers = 1;
@@ -406,7 +441,9 @@ internal sealed partial class BotEconomyDirector
         int minDonorWorkers)
     {
         if (starvedStation == null || starvedCount > 0)
+        {
             return;
+        }
 
         BuildingType donorType;
         bool useA;
@@ -430,7 +467,9 @@ internal sealed partial class BotEconomyDirector
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.Worker || r.Worker == null)
+            {
                 continue;
+            }
 
             if (r.Worker.AssignedStation != null
                 && GodotObject.IsInstanceValid(r.Worker.AssignedStation)
@@ -440,7 +479,15 @@ internal sealed partial class BotEconomyDirector
                 if (RobotCommandService.IssueAssignWorkerOrder(r, starvedStation).AnyAccepted)
                 {
                     starvedCount++;
-                    if (useA) donorACount--; else donorBCount--;
+                    if (useA)
+                    {
+                        donorACount--;
+                    }
+                    else
+                    {
+                        donorBCount--;
+                    }
+
                     return;
                 }
             }
@@ -456,9 +503,20 @@ internal sealed partial class BotEconomyDirector
         int crystalCount,
         Stockpile? stockpile)
     {
-        if (crystalStation != null && crystalCount == 0) return crystalStation;
-        if (woodStation != null && woodCount == 0) return woodStation;
-        if (oreStation != null && oreCount == 0) return oreStation;
+        if (crystalStation != null && crystalCount == 0)
+        {
+            return crystalStation;
+        }
+
+        if (woodStation != null && woodCount == 0)
+        {
+            return woodStation;
+        }
+
+        if (oreStation != null && oreCount == 0)
+        {
+            return oreStation;
+        }
 
         Building? best = null;
         int bestCount = int.MaxValue;

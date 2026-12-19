@@ -16,7 +16,9 @@ internal static class ObstaclePlacement
     {
         failure = string.Empty;
         if (draft.Settings.ObstacleDensity == 0)
+        {
             return true;
+        }
 
         MapTerrain terrain = draft.Terrain;
         GroundDistanceField originalField = draft.FieldFor(SideId.Cyan);
@@ -46,7 +48,10 @@ internal static class ObstaclePlacement
             Math.Max(draft.Rules.BuildableAreaRadius + 1f, draft.Rules.HqFootprint.Length() / 2f));
         List<Vector3> hqs = new();
         foreach (SideId side in draft.Sides)
+        {
             hqs.Add(draft.HqPosition(side));
+        }
+
         int clearance = Math.Max(1, draft.Rules.ObstacleClearanceCells);
 
         foreach ((int cell, _) in candidates)
@@ -55,12 +60,16 @@ internal static class ObstaclePlacement
             Vector3 size = obstacleRandom.Pick(draft.Rules.ObstacleShapes);
             Rect2I footprint = FootprintAt(terrain, cell, size);
             if (!Fits(terrain, footprint, center.Y, clearance, hqs, hqClearance))
+            {
                 continue;
+            }
 
             BlockFootprint(terrain, footprint);
             draft.AddObstacle(new GeneratedObstacle(center, size));
             if (draft.Obstacles.Count == target)
+            {
                 break;
+            }
         }
 
         if (draft.Obstacles.Count < target)
@@ -86,7 +95,9 @@ internal static class ObstaclePlacement
         foreach (SideId side in draft.Sides)
         {
             foreach (SideId enemy in MatchFormats.EnemiesOf(draft.Rules.Format, side))
+            {
                 nearest = Math.Min(nearest, draft.FieldFor(side).CostAt(draft.HqCell(enemy)));
+            }
         }
 
         return nearest;
@@ -103,11 +114,15 @@ internal static class ObstaclePlacement
         foreach (SideId side in draft.Sides)
         {
             if (MatchFormats.AlliesOf(draft.Rules.Format, side)[0] != side)
+            {
                 continue;
+            }
 
             int team = int.MaxValue;
             foreach (SideId ally in MatchFormats.AlliesOf(draft.Rules.Format, side))
+            {
                 team = Math.Min(team, draft.FieldFor(ally).CostAt(cell));
+            }
 
             if (team < nearest)
             {
@@ -141,7 +156,9 @@ internal static class ObstaclePlacement
             for (int x = area.Position.X; x < area.End.X; x++)
             {
                 if (!terrain.IsWalkable(x, z) || terrain.GroundPoint(terrain.Index(x, z)).Y != height)
+                {
                     return false;
+                }
             }
         }
 
@@ -154,7 +171,9 @@ internal static class ObstaclePlacement
                 foreach (Vector3 hq in hqs)
                 {
                     if (HorizontalDistanceSquared(position, hq) < clearanceSquared)
+                    {
                         return false;
+                    }
                 }
             }
         }
@@ -174,7 +193,9 @@ internal static class ObstaclePlacement
         for (int z = footprint.Position.Y; z < footprint.End.Y; z++)
         {
             for (int x = footprint.Position.X; x < footprint.End.X; x++)
+            {
                 terrain.SetBlocked(terrain.Index(x, z), true);
+            }
         }
     }
 }

@@ -15,14 +15,17 @@ internal static class GameProjectFiles
 {
     private const string ReferenceMetadataKey = "GdUnit4.GodotProjectReference";
 
-    private static readonly Lazy<string> projectDir = new(FindProjectDir);
+    private static readonly Lazy<string> _projectDir = new(FindProjectDir);
 
     /// <summary>The absolute path of <paramref name="resPath"/> (a <c>res://</c> path) in the game project.</summary>
     public static string GlobalizePath(string resPath)
     {
         if (!resPath.StartsWith("res://", StringComparison.Ordinal))
+        {
             throw new ArgumentException($"'{resPath}' is not a res:// path.", nameof(resPath));
-        return Path.GetFullPath(Path.Combine(projectDir.Value, resPath["res://".Length..]));
+        }
+
+        return Path.GetFullPath(Path.Combine(_projectDir.Value, resPath["res://".Length..]));
     }
 
     private static string FindProjectDir()

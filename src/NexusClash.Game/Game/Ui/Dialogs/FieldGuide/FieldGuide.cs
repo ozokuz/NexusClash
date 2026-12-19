@@ -19,7 +19,7 @@ public sealed partial class FieldGuide : CanvasLayer
 
     public new event System.Action<bool>? VisibilityChanged;
 
-    private static readonly (string Title, string Body, string Image)[] pages =
+    private static readonly (string Title, string Body, string Image)[] _pages =
     {
         ("Objective and arena",
             "Objective: protect your HQ while building an economy and Combat robots to destroy the enemy HQ. "
@@ -68,32 +68,32 @@ public sealed partial class FieldGuide : CanvasLayer
             "Recovery")
     };
 
-    [Export] private Control screen = null!;
-    [Export] private UiPanel card = null!;
-    [Export] private Label title = null!;
-    [Export] private Label body = null!;
-    [Export] private Label pageCount = null!;
-    [Export] private TextureRect screenshot = null!;
-    [Export] private UiButton previous = null!;
-    [Export] private UiButton next = null!;
-    [Export] private UiButton closeButton = null!;
-    private int pageIndex;
+    [Export] private Control _screen = null!;
+    [Export] private UiPanel _card = null!;
+    [Export] private Label _title = null!;
+    [Export] private Label _body = null!;
+    [Export] private Label _pageCount = null!;
+    [Export] private TextureRect _screenshot = null!;
+    [Export] private UiButton _previous = null!;
+    [Export] private UiButton _next = null!;
+    [Export] private UiButton _closeButton = null!;
+    private int _pageIndex;
 
     /// <summary>The guide living in <paramref name="context"/>'s tree, if one was opened there.</summary>
     public static FieldGuide? Find(Node? context) => UiGroups.First<FieldGuide>(context, UiGroups.FieldGuide);
 
     public static bool IsOpenIn(Node? context) => Find(context)?.IsOpen == true;
 
-    public bool IsOpen => screen != null && screen.Visible;
-    public UiPanel Card => card;
-    public Label PageTitleLabel => title;
-    public Label PageBodyLabel => body;
-    public TextureRect ScreenshotRect => screenshot;
-    public UiButton PreviousButton => previous;
-    public UiButton NextButton => next;
-    public UiButton CloseButton => closeButton;
-    public int PageIndex => pageIndex;
-    public int PageCount => pages.Length;
+    public bool IsOpen => _screen != null && _screen.Visible;
+    public UiPanel Card => _card;
+    public Label PageTitleLabel => _title;
+    public Label PageBodyLabel => _body;
+    public TextureRect ScreenshotRect => _screenshot;
+    public UiButton PreviousButton => _previous;
+    public UiButton NextButton => _next;
+    public UiButton CloseButton => _closeButton;
+    public int PageIndex => _pageIndex;
+    public int PageCount => _pages.Length;
 
     /// <summary>Returns the scene's guide, instancing field_guide.tscn under <paramref name="parent"/> the first time.</summary>
     public static FieldGuide Ensure(Node parent) => UiGroups.Ensure<FieldGuide>(parent, UiGroups.FieldGuide, ScenePath);
@@ -101,10 +101,12 @@ public sealed partial class FieldGuide : CanvasLayer
     public void Open()
     {
         if (IsOpen)
+        {
             return;
+        }
 
         ShowPage(0);
-        screen.Visible = true;
+        _screen.Visible = true;
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         VisibilityChanged?.Invoke(true);
     }
@@ -112,9 +114,11 @@ public sealed partial class FieldGuide : CanvasLayer
     public void Close()
     {
         if (!IsOpen)
+        {
             return;
+        }
 
-        screen.Visible = false;
+        _screen.Visible = false;
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         VisibilityChanged?.Invoke(false);
     }
@@ -144,9 +148,11 @@ public sealed partial class FieldGuide : CanvasLayer
 
     private void MovePage(int direction)
     {
-        int index = pageIndex + direction;
-        if (index < 0 || index >= pages.Length)
+        int index = _pageIndex + direction;
+        if (index < 0 || index >= _pages.Length)
+        {
             return;
+        }
 
         ShowPage(index);
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
@@ -154,14 +160,14 @@ public sealed partial class FieldGuide : CanvasLayer
 
     private void ShowPage(int index)
     {
-        pageIndex = index;
-        (string pageTitle, string pageBody, string imageName) = pages[index];
-        title.Text = pageTitle;
-        body.Text = pageBody;
-        pageCount.Text = $"{index + 1} / {pages.Length}";
-        screenshot.Texture = UiIcons.LoadTexture(ImageFolder + imageName.ToSnakeCase() + ".png");
-        screenshot.Visible = screenshot.Texture != null;
-        previous.Interactable = index > 0;
-        next.Interactable = index < pages.Length - 1;
+        _pageIndex = index;
+        (string pageTitle, string pageBody, string imageName) = _pages[index];
+        _title.Text = pageTitle;
+        _body.Text = pageBody;
+        _pageCount.Text = $"{index + 1} / {_pages.Length}";
+        _screenshot.Texture = UiIcons.LoadTexture(ImageFolder + imageName.ToSnakeCase() + ".png");
+        _screenshot.Visible = _screenshot.Texture != null;
+        _previous.Interactable = index > 0;
+        _next.Interactable = index < _pages.Length - 1;
     }
 }

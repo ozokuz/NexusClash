@@ -16,11 +16,15 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new AutoRearmOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
+        }
 
-        AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(validatedRobots, enabled, match);
+        AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(_validatedRobots, enabled, match);
         if (sendFeedbackToGuest && !result.AnyAccepted)
-            sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Cannot change Auto-rearm" : result.FailureReason);
+        {
+            _sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Cannot change Auto-rearm" : result.FailureReason);
+        }
 
         return result;
     }

@@ -22,30 +22,30 @@ namespace NexusClash.Match;
 public sealed partial class NavSceneRoot : Node3D
 {
     [Export] public MatchRulesResource? MatchRules { get; set; }
-    [Export] private MatchController? matchController;
-    [Export] private FogOfWarSystem? fogOfWar;
-    [Export] private BotController? botController;
-    [Export] private BuildingPlacementController? placementController;
-    [Export] private HumanPlayerInput? playerInput;
-    [Export] private MatchFlowController? matchFlow;
-    [Export] private ArenaHudController? hud;
-    [Export] private ReplayRecorder? replayRecorder;
-    [Export] private ReplayPlayer? replayPlayer;
+    [Export] private MatchController? _matchController;
+    [Export] private FogOfWarSystem? _fogOfWar;
+    [Export] private BotController? _botController;
+    [Export] private BuildingPlacementController? _placementController;
+    [Export] private HumanPlayerInput? _playerInput;
+    [Export] private MatchFlowController? _matchFlow;
+    [Export] private ArenaHudController? _hud;
+    [Export] private ReplayRecorder? _replayRecorder;
+    [Export] private ReplayPlayer? _replayPlayer;
 
     public ArenaBuildResult? Arena { get; private set; }
 
     /// <summary>Why the Map couldn't be generated, when <see cref="Arena"/> stayed null; otherwise empty.</summary>
     public string MapFailureReason { get; private set; } = string.Empty;
-    public MatchController MatchController => matchController ?? Arena!.MatchController;
-    public FogOfWarSystem FogOfWar => fogOfWar ?? Arena!.FogOfWar;
-    public BotController BotController => botController ?? Arena!.BotController;
-    public BuildingPlacementController PlacementController => placementController ?? Arena!.PlacementController;
-    public HumanPlayerInput PlayerInput => playerInput ?? Arena!.PlayerInput;
+    public MatchController MatchController => _matchController ?? Arena!.MatchController;
+    public FogOfWarSystem FogOfWar => _fogOfWar ?? Arena!.FogOfWar;
+    public BotController BotController => _botController ?? Arena!.BotController;
+    public BuildingPlacementController PlacementController => _placementController ?? Arena!.PlacementController;
+    public HumanPlayerInput PlayerInput => _playerInput ?? Arena!.PlayerInput;
     public NexusClashAudio? Audio => NexusClashAudio.From(this);
-    public MatchFlowController? MatchFlow => matchFlow;
-    public ArenaHudController? Hud => hud;
-    public ReplayRecorder? ReplayRecorder => replayRecorder;
-    public ReplayPlayer? ReplayPlayer => replayPlayer;
+    public MatchFlowController? MatchFlow => _matchFlow;
+    public ArenaHudController? Hud => _hud;
+    public ReplayRecorder? ReplayRecorder => _replayRecorder;
+    public ReplayPlayer? ReplayPlayer => _replayPlayer;
 
     /// <summary>Instances nav_scene.tscn (the authored match scene <see cref="SceneRoutes"/> loads).</summary>
     public static NavSceneRoot Instantiate()
@@ -62,7 +62,9 @@ public sealed partial class NavSceneRoot : Node3D
     public void BuildMatchScene(bool initializeMatch = true)
     {
         if (Arena != null)
+        {
             return;
+        }
 
         Replay? replay = SceneRoutes.CurrentReplay;
         if (replay != null && ReplayPlayer.WhyUnplayable(replay) is { Length: > 0 } problem)
@@ -73,7 +75,7 @@ public sealed partial class NavSceneRoot : Node3D
 
         MatchSettings settings = replay?.PlaybackSettings ?? SceneRoutes.CurrentMatchSettings;
         MatchRulesResource rules = MatchRules ?? MatchConfig.LoadDefaultRules();
-        MatchConfig config = MatchConfig.FromRules(rules);
+        var config = MatchConfig.FromRules(rules);
         settings.ApplyTo(config, rules);
         MapGenerationResult generated = MapGenerator.Generate(config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config));
         if (!generated.Succeeded)
@@ -84,60 +86,70 @@ public sealed partial class NavSceneRoot : Node3D
             return;
         }
 
-        if (replay != null && matchController != null && replayPlayer != null)
-            replayPlayer.Load(replay, matchController);
+        if (replay != null && _matchController != null && _replayPlayer != null)
+        {
+            _replayPlayer.Load(replay, _matchController);
+        }
 
         Arena = ArenaBuilder.BuildArena(
             this,
             config: config,
             initializeMatch: initializeMatch,
-            existingMatchController: matchController,
-            existingFogOfWar: fogOfWar,
-            existingBotController: botController,
-            existingPlacementController: placementController,
-            existingPlayerInput: playerInput,
+            existingMatchController: _matchController,
+            existingFogOfWar: _fogOfWar,
+            existingBotController: _botController,
+            existingPlacementController: _placementController,
+            existingPlayerInput: _playerInput,
             map: generated.Map);
 
-        matchController = Arena.MatchController;
-        fogOfWar = Arena.FogOfWar;
-        botController = Arena.BotController;
-        placementController = Arena.PlacementController;
-        playerInput = Arena.PlayerInput;
+        _matchController = Arena.MatchController;
+        _fogOfWar = Arena.FogOfWar;
+        _botController = Arena.BotController;
+        _placementController = Arena.PlacementController;
+        _playerInput = Arena.PlayerInput;
 
-        if (matchFlow == null)
+        if (_matchFlow == null)
         {
-            matchFlow = MatchFlowController.Instantiate();
-            AddChild(matchFlow);
+            _matchFlow = MatchFlowController.Instantiate();
+            AddChild(_matchFlow);
         }
-        matchFlow.BindPlacementController(Arena.PlacementController);
-        matchFlow.BindMatch(Arena.MatchController);
+        _matchFlow.BindPlacementController(Arena.PlacementController);
+        _matchFlow.BindMatch(Arena.MatchController);
 
-        if (hud == null)
+        if (_hud == null)
         {
-            hud = ArenaHudController.Instantiate();
-            AddChild(hud);
+            _hud = ArenaHudController.Instantiate();
+            AddChild(_hud);
         }
-        hud.BindMatch(Arena.MatchController);
-        hud.BindMatchFlow(matchFlow);
+        _hud.BindMatch(Arena.MatchController);
+        _hud.BindMatchFlow(_matchFlow);
         if (Arena.MatchController.IsInitialized && Arena.MatchController.IsSpectating)
         {
-            hud.BindSpectating(Arena.MatchController);
+            _hud.BindSpectating(Arena.MatchController);
         }
         else if (Arena.MatchController.IsInitialized)
         {
-            hud.BindSideState(Arena.MatchController.GetSide(Arena.MatchController.LocalSide));
+            _hud.BindSideState(Arena.MatchController.GetSide(Arena.MatchController.LocalSide));
         }
         if (Arena.MatchController.IsInitialized)
-            hud.BindPlayback(Arena.MatchController);
-        if (replayPlayer != null && replayPlayer.IsPlaying)
-            hud.BindReplay(replayPlayer);
-        else
-            replayRecorder?.Begin(Arena.MatchController, settings);
-        matchFlow.BindReplayRecorder(replayRecorder);
-        hud.BindPlacementController(Arena.PlacementController);
-        hud.BindInput(Arena.PlayerInput);
+        {
+            _hud.BindPlayback(Arena.MatchController);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (_replayPlayer != null && _replayPlayer.IsPlaying)
+        {
+            _hud.BindReplay(_replayPlayer);
+        }
+        else
+        {
+            _replayRecorder?.Begin(Arena.MatchController, settings);
+        }
+
+        _matchFlow.BindReplayRecorder(_replayRecorder);
+        _hud.BindPlacementController(Arena.PlacementController);
+        _hud.BindInput(Arena.PlayerInput);
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch)
         {
             lan.NotifyLocalArenaLoaded();

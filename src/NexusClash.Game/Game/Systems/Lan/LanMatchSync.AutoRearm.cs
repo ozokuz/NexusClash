@@ -10,20 +10,32 @@ public sealed partial class LanMatchSync
 {
     public void SendSetAutoRearmToHost(IReadOnlyList<Robot> robots, bool enabled)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady) return;
-        if (!CollectRobotNetIds(robots, sendRobotIdBuffer)) return;
-        using LanPacketWriter writer = new(16 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteSetAutoRearm(writer, sendRobotIdBuffer, enabled);
-        session.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        {
+            return;
+        }
+
+        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        {
+            return;
+        }
+
+        using LanPacketWriter writer = new(16 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteSetAutoRearm(writer, _sendRobotIdBuffer, enabled);
+        _session.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
     }
 
     private void HandleSetAutoRearmReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (!TryGetCommandSide(senderClientId, out SideId side)) return;
-        LanMessages.ReadSetAutoRearm(reader, receivedRobotIds, out bool enabled);
-        ExecuteValidatedSetAutoRearmForSide(side, receivedRobotIds, enabled, sendFeedbackToGuest: true);
+        if (!TryGetCommandSide(senderClientId, out SideId side))
+        {
+            return;
+        }
+
+        LanMessages.ReadSetAutoRearm(reader, _receivedRobotIds, out bool enabled);
+        ExecuteValidatedSetAutoRearmForSide(side, _receivedRobotIds, enabled, sendFeedbackToGuest: true);
     }
 
     public AutoRearmOrderResult ExecuteValidatedSetAutoRearmForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, bool enabled, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteSetAutoRearm(match!, senderSide, robotNetIds, enabled, sendFeedbackToGuest);
+        _hostCommands.ExecuteSetAutoRearm(_match!, senderSide, robotNetIds, enabled, sendFeedbackToGuest);
 }

@@ -24,14 +24,14 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class CustomCatalogAndTuningTests
 {
-    private readonly List<Node> cleanupNodes = new();
+    private readonly List<Node> _cleanupNodes = new();
 
     [AfterTest]
     public void TearDown()
     {
-        for (int i = cleanupNodes.Count - 1; i >= 0; i--)
+        for (int i = _cleanupNodes.Count - 1; i >= 0; i--)
         {
-            Node node = cleanupNodes[i];
+            Node node = _cleanupNodes[i];
             if (GodotObject.IsInstanceValid(node))
             {
                 node.GetParent()?.RemoveChild(node);
@@ -39,14 +39,14 @@ public sealed class CustomCatalogAndTuningTests
             }
         }
 
-        cleanupNodes.Clear();
+        _cleanupNodes.Clear();
     }
 
     private Node3D CreateRoot(string name)
     {
         Node3D root = new() { Name = name };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
-        cleanupNodes.Add(root);
+        _cleanupNodes.Add(root);
         return root;
     }
 
@@ -59,25 +59,25 @@ public sealed class CustomCatalogAndTuningTests
         RobotDefinition defaultWorker = BuildingCatalog.GetRobotDefinition(RobotType.Worker)!;
         GoodDefinition defaultWood = GoodCatalog.GetDefinition(GoodType.Wood)!;
 
-        BuildingDefinition customTurret = (BuildingDefinition)defaultTurret.Duplicate();
+        var customTurret = (BuildingDefinition)defaultTurret.Duplicate();
         customTurret.DisplayName = "Heavy Custom Turret";
         customTurret.MaxHp = 345;
         customTurret.FootprintSize = new Vector2(5f, 4f);
 
-        RobotDefinition customWorker = (RobotDefinition)defaultWorker.Duplicate();
+        var customWorker = (RobotDefinition)defaultWorker.Duplicate();
         customWorker.DisplayName = "Custom Worker";
         customWorker.MaxHp = 111;
 
-        GoodDefinition customWood = (GoodDefinition)defaultWood.Duplicate();
+        var customWood = (GoodDefinition)defaultWood.Duplicate();
         customWood.DepositYield = 333;
 
-        MatchRulesResource customRules = (MatchRulesResource)defaultRules.Duplicate();
+        var customRules = (MatchRulesResource)defaultRules.Duplicate();
         customRules.BuildingCatalog = new BuildingCatalogResource { Buildings = [customTurret] };
         customRules.RobotCatalog = new RobotCatalogResource { Robots = [customWorker] };
         customRules.GoodCatalog = new GoodCatalogResource { Goods = [customWood] };
         customRules.StartingWorkers = 1;
 
-        MatchConfig config = MatchConfig.FromRules(customRules);
+        var config = MatchConfig.FromRules(customRules);
         config.MapSettings = MatchSettings.Default.Map with
         {
             WoodClusters = 2,
@@ -130,7 +130,7 @@ public sealed class CustomCatalogAndTuningTests
             ? turret.HitBody.GetChild(0) as CollisionShape3D
             : null;
         AssertThat(hitShape?.Shape is BoxShape3D).IsTrue();
-        BoxShape3D box = (BoxShape3D)hitShape!.Shape!;
+        var box = (BoxShape3D)hitShape!.Shape!;
         AssertThat(box.Size.X).IsEqualApprox(5f, 0.001f);
         AssertThat(box.Size.Z).IsEqualApprox(4f, 0.001f);
 
@@ -175,10 +175,10 @@ public sealed class CustomCatalogAndTuningTests
     [RequireGodotRuntime]
     public void MatchRulesOwnsResourceStationDepositRangeWithoutWoodStationOverwrite()
     {
-        MatchRulesResource customRules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        var customRules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         customRules.ResourceStationDepositRange = 17.5f;
 
-        MatchConfig config = MatchConfig.FromRules(customRules);
+        var config = MatchConfig.FromRules(customRules);
         AssertThat(config.ResourceStationDepositRange).IsEqualApprox(17.5f, 0.001f);
     }
 
@@ -186,7 +186,7 @@ public sealed class CustomCatalogAndTuningTests
     [RequireGodotRuntime]
     public void ConstructionSpeedCapAndPlacementClearancePadsFlowFromMatchRules()
     {
-        MatchRulesResource customRules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        var customRules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         AssertThat(customRules.ConstructionMaxSpeedMultiplier).IsEqualApprox(2f, 0.001f);
         AssertThat(customRules.ConstructionAdditionalBuilderDecay).IsEqualApprox(0.5f, 0.001f);
         AssertThat(customRules.PlacementBoundsMargin).IsEqualApprox(0.5f, 0.001f);
@@ -197,7 +197,7 @@ public sealed class CustomCatalogAndTuningTests
 
         customRules.ConstructionMaxSpeedMultiplier = 3f;
         customRules.ConstructionAdditionalBuilderDecay = 0.5f;
-        MatchConfig config = MatchConfig.FromRules(customRules);
+        var config = MatchConfig.FromRules(customRules);
 
         // 1 builder -> 1.0x; 2 builders -> 3 - (3 - 1) * 0.5 = 2.0x; 3 builders -> 3 - 2 * 0.25 = 2.5x
         AssertThat(Building.CalculateConstructionSpeedMultiplier(1, config)).IsEqualApprox(1f, 0.001f);

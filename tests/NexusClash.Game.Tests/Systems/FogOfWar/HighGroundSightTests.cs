@@ -35,7 +35,7 @@ public sealed class HighGroundSightTests
         try
         {
             GeneratedMap map = ElevationTestMaps.TwoLevelMap(withRamp: true);
-            MatchConfig config = MatchConfig.LoadDefault();
+            var config = MatchConfig.LoadDefault();
             AssertThat(config.UphillMissChance).IsGreater(0f);
             AssertThat(config.UphillMissChance).IsLess(1f);
             AssertThat(config.HighGroundRevealSeconds).IsEqualApprox(2f, 0.01f);
@@ -165,7 +165,7 @@ public sealed class HighGroundSightTests
         try
         {
             GeneratedMap map = ElevationTestMaps.TwoLevelMap(withRamp: true);
-            MatchConfig config = MatchConfig.LoadDefault();
+            var config = MatchConfig.LoadDefault();
             config.HighGroundRevealSeconds = 2f;
 
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, config, map);

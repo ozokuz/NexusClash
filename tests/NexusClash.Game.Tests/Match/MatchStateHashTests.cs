@@ -20,17 +20,20 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class MatchStateHashTests
 {
-    private ISceneRunner? runner;
-    private Node3D? root;
+    private ISceneRunner? _runner;
+    private Node3D? _root;
 
     [AfterTest]
     public void TearDown()
     {
         // The runner frees its own scene once the test ends.
-        if (root != null)
-            NavTestHelper.DisposeArenaRoot(root);
-        root = null;
-        runner = null;
+        if (_root != null)
+        {
+            NavTestHelper.DisposeArenaRoot(_root);
+        }
+
+        _root = null;
+        _runner = null;
     }
 
     [TestCase]
@@ -92,17 +95,17 @@ public sealed class MatchStateHashTests
     /// <summary>A Bot-less match on the default Map with the clock stopped and one extra Worker.</summary>
     private async Task<(MatchController Match, Robot Worker)> StageAsync()
     {
-        runner = ISceneRunner.Load(new Node3D { Name = "StateHashScene" });
-        root = new Node3D { Name = "StateHashRoot" };
-        runner.Scene().AddChild(root);
-        ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+        _runner = ISceneRunner.Load(new Node3D { Name = "StateHashScene" });
+        _root = new Node3D { Name = "StateHashRoot" };
+        _runner.Scene().AddChild(_root);
+        ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(_runner, _root);
         MatchController match = arena.MatchController;
         match.SetBotEnabled(false);
         match.InitializeMatch();
         match.SimulationSpeed = 0f;
         Vector3 start = OpenGround.Near(match, new Vector3(-16f, 0f, 0f), 4f);
         Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, start);
-        await runner.SimulateFrames(1);
+        await _runner.SimulateFrames(1);
         return (match, worker);
     }
 }

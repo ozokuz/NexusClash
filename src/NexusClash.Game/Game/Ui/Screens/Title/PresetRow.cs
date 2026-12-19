@@ -17,14 +17,14 @@ public sealed partial class PresetRow : VBoxContainer
     /// <summary>The row's name, such as "Map preset".</summary>
     [Export] public string OptionName { get; set; } = string.Empty;
 
-    [Export] private MatchDropdownRow dropdownRow = null!;
-    [Export] private Control actions = null!;
-    [Export] private UiButton saveAsButton = null!;
-    [Export] private UiButton renameButton = null!;
-    [Export] private UiButton deleteButton = null!;
+    [Export] private MatchDropdownRow _dropdownRow = null!;
+    [Export] private Control _actions = null!;
+    [Export] private UiButton _saveAsButton = null!;
+    [Export] private UiButton _renameButton = null!;
+    [Export] private UiButton _deleteButton = null!;
 
-    private string[] shownNames = [];
-    private string[] disabledReasons = [];
+    private string[] _shownNames = [];
+    private string[] _disabledReasons = [];
 
     /// <summary>Raised with a preset's name when the player picks it from the dropdown.</summary>
     public event Action<string>? PresetChosen;
@@ -33,21 +33,21 @@ public sealed partial class PresetRow : VBoxContainer
     public event Action? RenameRequested;
     public event Action? DeleteRequested;
 
-    public MatchDropdownRow DropdownRow => dropdownRow;
-    public UiButton SaveAsButton => saveAsButton;
-    public UiButton RenameButton => renameButton;
-    public UiButton DeleteButton => deleteButton;
+    public MatchDropdownRow DropdownRow => _dropdownRow;
+    public UiButton SaveAsButton => _saveAsButton;
+    public UiButton RenameButton => _renameButton;
+    public UiButton DeleteButton => _deleteButton;
     /// <summary>The preset name the dropdown shows.</summary>
-    public string SelectedName => dropdownRow.SelectedText;
+    public string SelectedName => _dropdownRow.SelectedText;
     /// <summary>The names listed in the dropdown, in order.</summary>
-    public IReadOnlyList<string> ItemNames => shownNames;
-    public bool IsReadOnly => dropdownRow.IsReadOnly;
+    public IReadOnlyList<string> ItemNames => _shownNames;
+    public bool IsReadOnly => _dropdownRow.IsReadOnly;
 
     public override void _Ready()
     {
-        dropdownRow.OptionName = OptionName;
-        dropdownRow.NameLabel.Text = OptionName;
-        dropdownRow.ItemChosen += OnItemChosen;
+        _dropdownRow.OptionName = OptionName;
+        _dropdownRow.NameLabel.Text = OptionName;
+        _dropdownRow.ItemChosen += OnItemChosen;
     }
 
     public void OnSaveAsPressed() => SaveAsRequested?.Invoke();
@@ -71,39 +71,44 @@ public sealed partial class PresetRow : VBoxContainer
             index = items.Count - 1;
         }
 
-        shownNames = [.. items];
-        disabledReasons = [.. shownNames.Select(name => disabledReason?.Invoke(name) ?? string.Empty)];
-        dropdownRow.SetItems(shownNames);
-        for (int i = 0; i < disabledReasons.Length; i++)
-            dropdownRow.SetItemDisabled(i, disabledReasons[i]);
-        dropdownRow.Select(index);
-        renameButton.Interactable = canEdit;
-        deleteButton.Interactable = canEdit;
+        _shownNames = [.. items];
+        _disabledReasons = [.. _shownNames.Select(name => disabledReason?.Invoke(name) ?? string.Empty)];
+        _dropdownRow.SetItems(_shownNames);
+        for (int i = 0; i < _disabledReasons.Length; i++)
+        {
+            _dropdownRow.SetItemDisabled(i, _disabledReasons[i]);
+        }
+
+        _dropdownRow.Select(index);
+        _renameButton.Interactable = canEdit;
+        _deleteButton.Interactable = canEdit;
     }
 
     /// <summary>Why the preset <paramref name="name"/> can't be picked now; empty when it can or isn't listed.</summary>
     public string DisabledReason(string name)
     {
-        int index = Array.IndexOf(shownNames, name);
-        return index >= 0 ? disabledReasons[index] : string.Empty;
+        int index = Array.IndexOf(_shownNames, name);
+        return index >= 0 ? _disabledReasons[index] : string.Empty;
     }
 
     /// <summary>Picks the preset <paramref name="name"/> as a player would from the open dropdown.</summary>
-    public void Pick(string name) => dropdownRow.Pick(Array.IndexOf(shownNames, name));
+    public void Pick(string name) => _dropdownRow.Pick(Array.IndexOf(_shownNames, name));
 
     /// <summary>The Guest's view: the dropdown can't be opened and the buttons are hidden.</summary>
     public void SetReadOnly(bool readOnly)
     {
-        dropdownRow.SetReadOnly(readOnly);
-        actions.Visible = !readOnly;
+        _dropdownRow.SetReadOnly(readOnly);
+        _actions.Visible = !readOnly;
     }
 
-    public void Highlight() => dropdownRow.Highlight();
-    public void ClearHighlight() => dropdownRow.ClearHighlight();
+    public void Highlight() => _dropdownRow.Highlight();
+    public void ClearHighlight() => _dropdownRow.ClearHighlight();
 
     private void OnItemChosen(int index)
     {
-        if (index >= 0 && index < shownNames.Length && disabledReasons[index].Length == 0)
-            PresetChosen?.Invoke(shownNames[index]);
+        if (index >= 0 && index < _shownNames.Length && _disabledReasons[index].Length == 0)
+        {
+            PresetChosen?.Invoke(_shownNames[index]);
+        }
     }
 }

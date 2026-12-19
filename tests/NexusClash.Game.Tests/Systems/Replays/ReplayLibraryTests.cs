@@ -26,7 +26,9 @@ public sealed class ReplayLibraryTests
     public void SetUp()
     {
         foreach (ReplayEntry entry in Library.List())
+        {
             ReplayLibrary.Delete(entry.Path);
+        }
     }
 
     [TestCase]
@@ -95,7 +97,9 @@ public sealed class ReplayLibraryTests
     {
         DateTime start = new(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
         for (int i = 0; i < 33; i++)
+        {
             Library.Save(Sample(start.AddMinutes(i)));
+        }
 
         IReadOnlyList<ReplayEntry> entries = Library.List();
 
@@ -111,7 +115,9 @@ public sealed class ReplayLibraryTests
         ReplayLibrary.SetKept(Library.Save(Sample(start)), true);
         ReplayLibrary.SetKept(Library.Save(Sample(start.AddMinutes(1))), true);
         for (int i = 2; i < 40; i++)
+        {
             Library.Save(Sample(start.AddMinutes(i)));
+        }
 
         IReadOnlyList<ReplayEntry> entries = Library.List();
 

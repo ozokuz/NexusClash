@@ -19,12 +19,16 @@ public static class UiGroups
     public static T? First<T>(Node? context, StringName group) where T : Node
     {
         if (context == null || !GodotObject.IsInstanceValid(context) || !context.IsInsideTree())
+        {
             return null;
+        }
 
         foreach (Node node in context.GetTree().GetNodesInGroup(group))
         {
             if (node is T match && GodotObject.IsInstanceValid(match) && !match.IsQueuedForDeletion())
+            {
                 return match;
+            }
         }
 
         return null;
@@ -57,7 +61,9 @@ public static class UiGroups
     {
         T? existing = First<T>(parent, group);
         if (existing != null)
+        {
             return existing;
+        }
 
         T node = UiKit.InstantiateScene<T>(scenePath);
         parent.AddChild(node);

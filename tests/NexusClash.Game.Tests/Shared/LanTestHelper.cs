@@ -34,7 +34,7 @@ internal static class LanTestHelper
 
     public static void CleanupLanAndUi(Node? host)
     {
-        LanSession? session = LanSession.From(host);
+        var session = LanSession.From(host);
         if (session != null && GodotObject.IsInstanceValid(session))
         {
             session.ShutdownSession(silent: true);
@@ -49,7 +49,7 @@ internal static class LanTestHelper
     /// <summary>Adds an isolated stand-in LanSession under a fresh host node in the running tree.</summary>
     public static LanSession CreateStandInSession(out Node3D standInHost)
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         standInHost = new Node3D { Name = "LanStandInHost" };
         tree.Root.AddChild(standInHost);
         LanSession standIn = new() { Name = "StandInLanSession" };
@@ -61,7 +61,10 @@ internal static class LanTestHelper
     public static void FreeStandInSession(LanSession? standIn, Node3D? standInHost)
     {
         if (standIn != null && GodotObject.IsInstanceValid(standIn))
+        {
             standIn.ShutdownSession(silent: true);
+        }
+
         if (standInHost != null && GodotObject.IsInstanceValid(standInHost))
         {
             standInHost.GetParent()?.RemoveChild(standInHost);
@@ -86,9 +89,15 @@ internal static class LanTestHelper
         while (Time.GetTicksMsec() < deadline)
         {
             foreach (LanSession session in sessions)
+            {
                 session._Process(stepSeconds);
+            }
+
             if (condition())
+            {
                 return true;
+            }
+
             OS.DelayMsec(5);
         }
 
@@ -158,7 +167,9 @@ internal static class LanTestHelper
     public static void WarpRobot(Robot robot, Vector3 position)
     {
         if (robot == null)
+        {
             return;
+        }
 
         if (robot.IsInsideTree())
         {
@@ -173,23 +184,36 @@ internal static class LanTestHelper
     public static bool AnyVisualVisible(Node root)
     {
         if (root == null || !GodotObject.IsInstanceValid(root))
+        {
             return false;
+        }
 
         if (root is Node3D n3 && !n3.Visible)
+        {
             return false;
+        }
 
         foreach (Node child in root.GetChildren())
         {
             if (child is WorldHealthBar)
+            {
                 continue;
+            }
+
             if (child.Name == "SelectionRing" || child.Name == "SelectionOutline")
+            {
                 continue;
+            }
 
             if (child is VisualInstance3D vis && vis.Visible)
+            {
                 return true;
+            }
 
             if (AnyVisualVisible(child))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -200,11 +224,15 @@ internal static class LanTestHelper
         foreach (Deposit d in match.Deposits)
         {
             if (d == null || d.IsDepleted)
+            {
                 continue;
+            }
 
             Vector3 pos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
             if (!fog.IsDepositVisibleTo(side, d) && !fog.IsPositionVisibleTo(side, pos))
+            {
                 return d;
+            }
         }
 
         return null;
@@ -222,7 +250,9 @@ internal static class LanTestHelper
                     : preferredOrigin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
                 PlacementValidationResult val = BuildingPlacementService.ValidatePlacement(side, type, candidate, match);
                 if (val.IsValid)
+                {
                     return val.PlacementPosition;
+                }
             }
         }
 
@@ -246,7 +276,9 @@ internal static class LanTestHelper
                     : preferredOrigin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
                 PlacementValidationResult val = BuildingPlacementService.ValidatePlacement(side, type, candidate, match);
                 if (!val.IsValid && val.Reason == expectedReason)
+                {
                     return val.PlacementPosition;
+                }
             }
         }
 
@@ -257,7 +289,9 @@ internal static class LanTestHelper
     {
         Vector3 spot = FindValidBuildSpot(match, side, type, preferredOrigin);
         if (!match.TryPlaceBuilding(side, type, spot, out Building? building, out PlacementValidationResult val))
+        {
             throw new InvalidOperationException($"Failed to place {side} {type}: {val.Reason} {val.Message}");
+        }
 
         building.CompleteConstruction();
         return building;
@@ -268,7 +302,9 @@ internal static class LanTestHelper
         for (int i = 0; i < ids.Count; i++)
         {
             if (ids[i] == target)
+            {
                 return true;
+            }
         }
         return false;
     }

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 
-[node name="ChangelogOverlay" type="Panel" node_paths=PackedStringArray("card", "releaseTitle", "notes", "closeButton")]
+[node name="ChangelogOverlay" type="Panel" node_paths=PackedStringArray("_card", "_releaseTitle", "_notes", "_closeButton")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -15,10 +15,10 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Backdrop"
 script = ExtResource("1")
-card = NodePath("Center/ChangelogCard")
-releaseTitle = NodePath("Center/ChangelogCard/Margin/Content/ReleaseTitle")
-notes = NodePath("Center/ChangelogCard/Margin/Content/ReleaseNotes")
-closeButton = NodePath("Center/ChangelogCard/Margin/Content/CloseButton")
+_card = NodePath("Center/ChangelogCard")
+_releaseTitle = NodePath("Center/ChangelogCard/Margin/Content/ReleaseTitle")
+_notes = NodePath("Center/ChangelogCard/Margin/Content/ReleaseNotes")
+_closeButton = NodePath("Center/ChangelogCard/Margin/Content/CloseButton")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -29,12 +29,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ChangelogCard" parent="Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+[node name="ChangelogCard" parent="Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
 custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
-fixedWidth = 820.0
-topStrip = NodePath("TopStrip")
+_fixedWidth = 820.0
+_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Center/ChangelogCard"]
 theme_override_constants/margin_left = 30

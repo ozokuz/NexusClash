@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/BuildingRemovalBar.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
 
-[node name="RemovalBar" type="VBoxContainer" node_paths=PackedStringArray("statusLabel", "deconstructButton", "demolishButton")]
+[node name="RemovalBar" type="VBoxContainer" node_paths=PackedStringArray("_statusLabel", "_deconstructButton", "_demolishButton")]
 theme_override_constants/separation = 6
 script = ExtResource("1")
-statusLabel = NodePath("Status")
-deconstructButton = NodePath("Buttons/DeconstructButton")
-demolishButton = NodePath("Buttons/DemolishButton")
-greyedOut = Color(1, 1, 1, 0.45)
+_statusLabel = NodePath("Status")
+_deconstructButton = NodePath("Buttons/DeconstructButton")
+_demolishButton = NodePath("Buttons/DemolishButton")
+_greyedOut = Color(1, 1, 1, 0.45)
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 2

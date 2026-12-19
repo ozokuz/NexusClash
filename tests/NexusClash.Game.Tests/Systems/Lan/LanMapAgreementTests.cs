@@ -17,7 +17,7 @@ namespace NexusClash.Tests.Systems.Lan;
 [RequireGodotRuntime]
 public sealed class LanMapAgreementTests
 {
-    private static readonly MatchSettings hostSettings = MatchSettings.Default with
+    private static readonly MatchSettings _hostSettings = MatchSettings.Default with
     {
         Seats = MatchSeats.HostVsGuest,
         Map = TestMapSettings.Standard(MapShape.Hourglass, 88, 120),
@@ -28,16 +28,16 @@ public sealed class LanMapAgreementTests
     public void GuestBuildsTheHostsMapFromTheReceivedSettings()
     {
         using LanPacketWriter writer = new();
-        LanMessages.WriteMatchSettings(writer, hostSettings);
+        LanMessages.WriteMatchSettings(writer, _hostSettings);
         using LanPacketReader reader = new(writer.ToArray());
         MatchSettings received = LanMessages.ReadMatchSettings(reader);
 
-        GeneratedMap hostMap = BuildMap(MatchMode.LanHost, hostSettings);
+        GeneratedMap hostMap = BuildMap(MatchMode.LanHost, _hostSettings);
         GeneratedMap guestMap = BuildMap(MatchMode.LanGuest, received);
-        GeneratedMap soloMap = BuildMap(MatchMode.Solo, hostSettings with { Seats = MatchSeats.HostVsBot });
+        GeneratedMap soloMap = BuildMap(MatchMode.Solo, _hostSettings with { Seats = MatchSeats.HostVsBot });
 
         AssertThat(received.MapSeed).IsEqual(90017);
-        AssertThat(received.Map).IsEqual(hostSettings.Map);
+        AssertThat(received.Map).IsEqual(_hostSettings.Map);
         AssertThat(guestMap.Fingerprint).IsEqual(hostMap.Fingerprint);
         AssertThat(guestMap.PlayerHq).IsEqual(hostMap.PlayerHq);
         AssertThat(guestMap.OrangeHq).IsEqual(hostMap.OrangeHq);

@@ -61,13 +61,17 @@ public sealed class BotOnElevatedMapTests
             orange.Stockpile.Add(GoodType.Ore, 2000);
             BotPlacementPlanner planner = new();
             for (int i = 0; i < 6; i++)
+            {
                 planner.TryPlaceNearHq(SideId.Orange, match, orange, BuildingType.Turret, match.OrangeHq);
+            }
 
             List<string> low = new();
             foreach (Building building in orange.Buildings)
             {
                 if (building.Type == BuildingType.Turret && building.GlobalPosition.Y < MapTerrain.LevelHeight - 0.1f)
+                {
                     low.Add(building.GlobalPosition.ToString());
+                }
             }
 
             AssertThat(BotTestHarness.CountBuildings(orange, BuildingType.Turret)).IsGreater(0);
@@ -82,11 +86,13 @@ public sealed class BotOnElevatedMapTests
         // The nearest Crystal sits on a level-1 strip 3 m wide, reached by its own Ramp: no Station
         // fits on its level. The next Crystal stands in the open, a little further from Orange and
         // in sight of the Worker WithArena posts at (20, 10).
-        MapTerrain terrain = MapTerrain.CreateFlat(64, 64);
+        var terrain = MapTerrain.CreateFlat(64, 64);
         for (int z = 32; z < terrain.CellsZ; z++)
         {
             for (int x = 30; x < 33; x++)
+            {
                 terrain.SetLevel(terrain.Index(x, z), 1);
+            }
         }
 
         terrain.AddRamp(new MapRamp(0, 30, 28, 3, 4, RampUphill.PlusZ));
@@ -123,7 +129,9 @@ public sealed class BotOnElevatedMapTests
         foreach (Building building in side.Buildings)
         {
             if (building.Type == BuildingType.CrystalStation)
+            {
                 return building;
+            }
         }
 
         throw new System.InvalidOperationException("No Crystal Station.");
@@ -134,7 +142,7 @@ public sealed class BotOnElevatedMapTests
     private static async Task WithArena(GeneratedMap map, System.Action<MatchController> check)
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "Bot_Elevated_Authored" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, MatchConfig.LoadDefault(), map);
         try
         {
@@ -145,7 +153,9 @@ public sealed class BotOnElevatedMapTests
             IReadOnlyList<Robot> robots = match.GetRobots(SideId.Orange);
             Vector3[] posts = { new(-4f, 0f, -14f), new(-4f, 0f, -24f), new(4f, MapTerrain.LevelHeight, -12f), new(20f, MapTerrain.LevelHeight, 10f) };
             for (int i = 0; i < robots.Count && i < posts.Length; i++)
+            {
                 robots[i].GlobalPosition = posts[i];
+            }
 
             match.FogOfWar!.RefreshVisibility();
             match.FogOfWar.ToggleFullMapReveal();
@@ -163,7 +173,7 @@ public sealed class BotOnElevatedMapTests
     [RequireGodotRuntime]
     public async Task TheBotGathersBuildsAndDestroysAPassiveHqOnAnElevatedMap(int seed)
     {
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.MapSettings = TestMapSettings.Standard(MapShape.Square, 112, 112) with
         {
             ElevationLevels = 2,
@@ -175,7 +185,7 @@ public sealed class BotOnElevatedMapTests
         GeneratedMap map = ArenaBuilder.GenerateMap(config);
 
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "Bot_Elevated" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, config, map);
         try
         {

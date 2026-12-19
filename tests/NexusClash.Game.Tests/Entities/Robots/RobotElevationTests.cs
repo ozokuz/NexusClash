@@ -40,7 +40,9 @@ public sealed class RobotElevationTests
             IReadOnlyList<Robot> orange = match.GetRobots(SideId.Orange);
             AssertThat(orange.Count).IsGreater(0);
             foreach (Robot robot in orange)
+            {
                 AssertThat(robot.GlobalPosition.Y).IsEqualApprox(map.Terrain.HeightAt(robot.GlobalPosition), 0.01f);
+            }
 
             Robot walker = match.GetRobots(SideId.Cyan)[0];
             Vector3 goal = new(14f, 0f, 4f);

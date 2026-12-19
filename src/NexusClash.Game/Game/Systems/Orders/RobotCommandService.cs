@@ -22,7 +22,9 @@ public static partial class RobotCommandService
     public static MoveOrderResult IssueMoveOrder(Robot? robot, Vector3 targetPosition, float stoppingDistance = 0.5f)
     {
         if (robot == null)
+        {
             return new MoveOrderResult(0, 0, "No Robot selected", Array.Empty<Vector3>());
+        }
 
         return IssueMoveOrder(new[] { robot }, targetPosition, -1f, stoppingDistance);
     }
@@ -56,11 +58,16 @@ public static partial class RobotCommandService
         Action<Robot, Vector3, Vector3[]?, float> start)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new MoveOrderResult(0, 0, "No Robots selected", Array.Empty<Vector3>());
+        }
 
-        MatchController? activeMatch = MatchController.FindFor(robots[0]);
+        var activeMatch = MatchController.FindFor(robots[0]);
         if (activeMatch != null && activeMatch.HasMatchEnded)
+        {
             return new MoveOrderResult(0, robots.Count, "Match has ended", Array.Empty<Vector3>());
+        }
+
         activeMatch?.RecordOrder(recordAs(robots, targetPosition, spacing, stoppingDistance));
 
         List<Robot> validRobots = new(robots.Count);
@@ -68,18 +75,24 @@ public static partial class RobotCommandService
         {
             Robot r = robots[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.Mover != null && !validRobots.Contains(r))
+            {
                 validRobots.Add(r);
+            }
         }
 
         if (validRobots.Count == 0)
+        {
             return new MoveOrderResult(0, 0, "No valid Robots selected", Array.Empty<Vector3>());
+        }
 
         // Single robot: validate directly against the requested target.
         if (validRobots.Count == 1)
         {
             Robot single = validRobots[0];
             if (!single.Mover!.TryValidateDestination(targetPosition, out Vector3 sampled, out Vector3[]? path))
+            {
                 return new MoveOrderResult(0, 1, "Destination unreachable", Array.Empty<Vector3>());
+            }
 
             start(single, sampled, path, stoppingDistance);
             return new MoveOrderResult(1, 0, string.Empty, new[] { sampled });
@@ -88,7 +101,9 @@ public static partial class RobotCommandService
         // Group move: first confirm the target area itself is near walkable navigation.
         MoveToTarget firstMover = validRobots[0].Mover!;
         if (!MoveToTarget.TrySampleNavMesh(firstMover.ResolveNavigationMap(), targetPosition, firstMover.GetSampleRadius(), out Vector3 anchor))
+        {
             return new MoveOrderResult(0, validRobots.Count, "Destination unreachable", Array.Empty<Vector3>());
+        }
 
         List<Vector3> candidateOffsets = OrderNavigationPoints.BuildGroupCandidateOffsets(
             validRobots.Count, GroupSpacing.Resolve(spacing, activeMatch));
@@ -120,7 +135,9 @@ public static partial class RobotCommandService
     public static AssignWorkerOrderResult IssueAssignWorkerOrder(Robot robot, Building station)
     {
         if (robot == null)
+        {
             return new AssignWorkerOrderResult(0, 0, "No Robot selected");
+        }
 
         return IssueAssignWorkerOrder(new[] { robot }, station);
     }
@@ -128,18 +145,27 @@ public static partial class RobotCommandService
     public static AssignWorkerOrderResult IssueAssignWorkerOrder(IReadOnlyList<Robot> robots, Building station)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new AssignWorkerOrderResult(0, 0, "No Robots selected");
+        }
 
-        MatchController? activeMatch = MatchController.FindFor(robots[0]);
+        var activeMatch = MatchController.FindFor(robots[0]);
         if (activeMatch != null && activeMatch.HasMatchEnded)
+        {
             return new AssignWorkerOrderResult(0, robots.Count, "Match has ended");
+        }
+
         activeMatch?.RecordOrder(MatchOrder.ForRobots(MatchOrderKind.AssignWorker, robots, station));
 
         if (station == null || !GodotObject.IsInstanceValid(station) || !station.IsAlive || !station.IsResourceStation)
+        {
             return new AssignWorkerOrderResult(0, robots.Count, "Not a Resource Station");
+        }
 
         if (station.IsUnderConstruction)
+        {
             return new AssignWorkerOrderResult(0, robots.Count, "Station under construction");
+        }
 
         int accepted = 0;
         int rejected = 0;
@@ -149,7 +175,9 @@ public static partial class RobotCommandService
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+            {
                 continue;
+            }
 
             if (robot.Type != RobotType.Worker || robot.Side != station.Side)
             {
@@ -193,7 +221,9 @@ public static partial class RobotCommandService
     public static BuildOrderResult IssueBuildOrder(Robot robot, Building site)
     {
         if (robot == null)
+        {
             return new BuildOrderResult(0, 0, "No Robot selected");
+        }
 
         return IssueBuildOrder(new[] { robot }, site);
     }
@@ -201,18 +231,27 @@ public static partial class RobotCommandService
     public static BuildOrderResult IssueBuildOrder(IReadOnlyList<Robot> robots, Building site)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new BuildOrderResult(0, 0, "No Robots selected");
+        }
 
-        MatchController? activeMatch = MatchController.FindFor(robots[0]);
+        var activeMatch = MatchController.FindFor(robots[0]);
         if (activeMatch != null && activeMatch.HasMatchEnded)
+        {
             return new BuildOrderResult(0, robots.Count, "Match has ended");
+        }
+
         activeMatch?.RecordOrder(MatchOrder.ForRobots(MatchOrderKind.Build, robots, site));
 
         if (site == null || !GodotObject.IsInstanceValid(site) || !site.IsAlive)
+        {
             return new BuildOrderResult(0, robots.Count, "Invalid Construction site");
+        }
 
         if (!site.IsUnderConstruction)
+        {
             return new BuildOrderResult(0, robots.Count, "Building already complete");
+        }
 
         int accepted = 0;
         int rejected = 0;
@@ -222,7 +261,9 @@ public static partial class RobotCommandService
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+            {
                 continue;
+            }
 
             if (robot.Type != RobotType.Worker)
             {
@@ -276,7 +317,9 @@ public static partial class RobotCommandService
     public static DeliverCargoOrderResult IssueDeliverCargoOrder(Robot robot, Building station)
     {
         if (robot == null)
+        {
             return new DeliverCargoOrderResult(0, 0, "No Robot selected");
+        }
 
         return IssueDeliverCargoOrder(new[] { robot }, station);
     }
@@ -284,18 +327,27 @@ public static partial class RobotCommandService
     public static DeliverCargoOrderResult IssueDeliverCargoOrder(IReadOnlyList<Robot> robots, Building station)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new DeliverCargoOrderResult(0, 0, "No Robots selected");
+        }
 
-        MatchController? activeMatch = MatchController.FindFor(robots[0]);
+        var activeMatch = MatchController.FindFor(robots[0]);
         if (activeMatch != null && activeMatch.HasMatchEnded)
+        {
             return new DeliverCargoOrderResult(0, robots.Count, "Match has ended");
+        }
+
         activeMatch?.RecordOrder(MatchOrder.ForRobots(MatchOrderKind.DeliverCargo, robots, station));
 
         if (station == null || !GodotObject.IsInstanceValid(station) || !station.IsAlive || !station.IsResourceStation)
+        {
             return new DeliverCargoOrderResult(0, robots.Count, "Not a Resource Station");
+        }
 
         if (station.IsUnderConstruction)
+        {
             return new DeliverCargoOrderResult(0, robots.Count, "Station under construction");
+        }
 
         int accepted = 0;
         int rejected = 0;
@@ -305,7 +357,9 @@ public static partial class RobotCommandService
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+            {
                 continue;
+            }
 
             if (robot.Type != RobotType.Worker || robot.Side != station.Side)
             {
@@ -349,7 +403,9 @@ public static partial class RobotCommandService
     public static AttackOrderResult IssueAttackOrder(Robot? robot, SideEntity? target, MatchController? match = null)
     {
         if (robot == null)
+        {
             return new AttackOrderResult(0, 0, "No Robot selected");
+        }
 
         return IssueAttackOrder(new[] { robot }, target, match);
     }
@@ -357,15 +413,22 @@ public static partial class RobotCommandService
     public static AttackOrderResult IssueAttackOrder(IReadOnlyList<Robot>? robots, SideEntity? target, MatchController? match = null)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new AttackOrderResult(0, 0, "No Robots selected");
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(robots[0]);
         if (controller != null && controller.HasMatchEnded)
+        {
             return new AttackOrderResult(0, robots.Count, "Match has ended");
+        }
+
         controller?.RecordOrder(MatchOrder.ForRobots(MatchOrderKind.Attack, robots, target));
 
         if (target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive || !target.IsInsideTree())
+        {
             return new AttackOrderResult(0, robots.Count, "Invalid target");
+        }
 
         int accepted = 0;
         int rejected = 0;
@@ -375,7 +438,9 @@ public static partial class RobotCommandService
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+            {
                 continue;
+            }
 
             if (MatchController.AreAllied(controller, robot.Side, target.Side))
             {
@@ -434,7 +499,9 @@ public static partial class RobotCommandService
     public static RearmOrderResult IssueRearmOrder(Robot? robot, Building? munitionsFactory = null, MatchController? match = null)
     {
         if (robot == null)
+        {
             return new RearmOrderResult(0, 0, "No Robot selected");
+        }
 
         return IssueRearmOrder(new[] { robot }, munitionsFactory, match);
     }
@@ -442,20 +509,29 @@ public static partial class RobotCommandService
     public static RearmOrderResult IssueRearmOrder(IReadOnlyList<Robot>? robots, Building? munitionsFactory = null, MatchController? match = null)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new RearmOrderResult(0, 0, "No Robots selected");
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(robots[0]);
         if (controller != null && controller.HasMatchEnded)
+        {
             return new RearmOrderResult(0, robots.Count, "Match has ended");
+        }
+
         controller?.RecordOrder(MatchOrder.ForRobots(MatchOrderKind.Rearm, robots, munitionsFactory));
 
         if (munitionsFactory != null)
         {
             if (!GodotObject.IsInstanceValid(munitionsFactory) || !munitionsFactory.IsAlive || munitionsFactory.Type != BuildingType.MunitionsFactory)
+            {
                 return new RearmOrderResult(0, robots.Count, "Not a Munitions Factory");
+            }
 
             if (munitionsFactory.IsUnderConstruction)
+            {
                 return new RearmOrderResult(0, robots.Count, "Munitions Factory under construction");
+            }
         }
 
         int accepted = 0;
@@ -467,7 +543,9 @@ public static partial class RobotCommandService
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+            {
                 continue;
+            }
 
             if (robot.Type != RobotType.CombatRobot || (munitionsFactory != null && robot.Side != munitionsFactory.Side))
             {

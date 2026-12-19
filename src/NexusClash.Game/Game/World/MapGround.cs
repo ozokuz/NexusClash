@@ -18,10 +18,10 @@ public sealed partial class MapGround : StaticBody3D
 
     private const float WallEpsilon = 0.001f;
 
-    private Vector3[] walkableFaces = [];
+    private Vector3[] _walkableFaces = [];
 
     /// <summary>Triangles (three vertices each, in local space) of walkable ground for navmesh baking.</summary>
-    public Vector3[] WalkableFaces => walkableFaces;
+    public Vector3[] WalkableFaces => _walkableFaces;
 
     public static MapGround Create(MapTerrain terrain, Material material)
     {
@@ -32,9 +32,11 @@ public sealed partial class MapGround : StaticBody3D
 
         AddLevelTops(terrain, faces, surface);
         foreach (MapRamp ramp in terrain.Ramps)
+        {
             AddRampTop(terrain, ramp, faces, surface);
+        }
 
-        ground.walkableFaces = faces.ToArray();
+        ground._walkableFaces = faces.ToArray();
         List<Vector3> solid = new(faces);
         AddWalls(terrain, solid, surface);
 
@@ -67,7 +69,9 @@ public sealed partial class MapGround : StaticBody3D
                 int start = x;
                 int level = terrain.LevelAt(terrain.Index(x, z));
                 while (x < terrain.CellsX && IsFlatTop(terrain, x, z) && terrain.LevelAt(terrain.Index(x, z)) == level)
+                {
                     x++;
+                }
 
                 float y = level * MapTerrain.LevelHeight;
                 float x0 = origin.X + start * cell;
@@ -111,7 +115,9 @@ public sealed partial class MapGround : StaticBody3D
             for (int x = 0; x < terrain.CellsX; x++)
             {
                 if (!terrain.IsInside(x, z))
+                {
                     continue;
+                }
 
                 float x0 = origin.X + x * cell;
                 float x1 = x0 + cell;
@@ -135,7 +141,9 @@ public sealed partial class MapGround : StaticBody3D
         float footA = neighbourInside ? CornerHeight(terrain, terrain.Index(nx, nz), a) : -EdgeDrop;
         float footB = neighbourInside ? CornerHeight(terrain, terrain.Index(nx, nz), b) : -EdgeDrop;
         if (topA <= footA + WallEpsilon && topB <= footB + WallEpsilon)
+        {
             return;
+        }
 
         footA = Math.Min(footA, topA);
         footB = Math.Min(footB, topB);
@@ -155,7 +163,9 @@ public sealed partial class MapGround : StaticBody3D
     {
         Vector3 normal = (c - a).Cross(b - a).Normalized();
         if (normal == Vector3.Zero)
+        {
             normal = (d - a).Cross(c - a).Normalized();
+        }
 
         Vector3[] triangles = { a, b, c, a, c, d };
         foreach (Vector3 vertex in triangles)

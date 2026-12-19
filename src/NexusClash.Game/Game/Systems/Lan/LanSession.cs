@@ -20,28 +20,28 @@ public sealed partial class LanSession : Node
     public const long HostPeerId = 1;
     private const float ConnectTimeoutSeconds = 10f;
 
-    private ENetMultiplayerPeer? peer;
-    private ENetMultiplayerPeer? pollingPeer;
-    private ENetMultiplayerPeer? retiredPeer;
-    private bool peerCallbacksBound;
-    private MultiplayerPeer.ConnectionStatus lastGuestStatus = MultiplayerPeer.ConnectionStatus.Disconnected;
-    private float connectElapsed;
+    private ENetMultiplayerPeer? _peer;
+    private ENetMultiplayerPeer? _pollingPeer;
+    private ENetMultiplayerPeer? _retiredPeer;
+    private bool _peerCallbacksBound;
+    private MultiplayerPeer.ConnectionStatus _lastGuestStatus = MultiplayerPeer.ConnectionStatus.Disconnected;
+    private float _connectElapsed;
 
-    private MatchMode mode = MatchMode.Solo;
-    private LanSessionPhase phase = LanSessionPhase.Idle;
-    private ushort hostPort = DefaultPort;
-    private string hostAddressDisplay = string.Empty;
-    private string statusMessage = string.Empty;
-    private string lastError = string.Empty;
+    private MatchMode _mode = MatchMode.Solo;
+    private LanSessionPhase _phase = LanSessionPhase.Idle;
+    private ushort _hostPort = DefaultPort;
+    private string _hostAddressDisplay = string.Empty;
+    private string _statusMessage = string.Empty;
+    private string _lastError = string.Empty;
 
-    private bool hostArenaLoaded;
-    private bool matchEnded;
-    private bool isLeaving;
-    private int leaveFlushFrames;
-    private float leaveFlushTimer;
-    private Action? pendingLeaveComplete;
+    private bool _hostArenaLoaded;
+    private bool _matchEnded;
+    private bool _isLeaving;
+    private int _leaveFlushFrames;
+    private float _leaveFlushTimer;
+    private Action? _pendingLeaveComplete;
 
-    private readonly Dictionary<string, Action<ulong, LanPacketReader>> messageHandlers = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Action<ulong, LanPacketReader>> _messageHandlers = new(StringComparer.Ordinal);
 
     public event Action<LanSessionPhase, string>? StateChanged;
     public event Action? MatchStarted;
@@ -67,29 +67,29 @@ public sealed partial class LanSession : Node
     /// <summary>Raised on the Guest when the Host reports Sides Defeated together.</summary>
     public event Action<ulong, LanPacketReader>? SidesDefeatedReceived;
 
-    public MatchMode Mode => mode;
-    public bool IsLanMatch => mode != MatchMode.Solo;
-    public bool IsLanHost => mode == MatchMode.LanHost;
-    public bool IsLanGuest => mode == MatchMode.LanGuest;
+    public MatchMode Mode => _mode;
+    public bool IsLanMatch => _mode != MatchMode.Solo;
+    public bool IsLanHost => _mode == MatchMode.LanHost;
+    public bool IsLanGuest => _mode == MatchMode.LanGuest;
     /// <summary>The Side the local player sees the match as: their Seat's, or Cyan while spectating.</summary>
     public SideId LocalSide => LocalSeat ?? SideId.Cyan;
-    public bool IsGameplayReady => !IsLanMatch || (phase == LanSessionPhase.Playing && !isLeaving);
-    public LanSessionPhase Phase => phase;
-    public ushort HostPort => hostPort;
-    public string HostAddressDisplay => hostAddressDisplay;
-    public string StatusMessage => statusMessage;
-    public string LastError => lastError;
+    public bool IsGameplayReady => !IsLanMatch || (_phase == LanSessionPhase.Playing && !_isLeaving);
+    public LanSessionPhase Phase => _phase;
+    public ushort HostPort => _hostPort;
+    public string HostAddressDisplay => _hostAddressDisplay;
+    public string StatusMessage => _statusMessage;
+    public string LastError => _lastError;
     /// <summary>True on the Host while at least one Guest is connected.</summary>
-    public bool HasGuest => guests.Count > 0;
+    public bool HasGuest => _guests.Count > 0;
     /// <summary>True on the Host while a Guest is connected.</summary>
     public bool IsHostWithGuest => IsLanHost && HasGuest;
     /// <summary>True in a LAN session after the match ended, while the players are on the result screen.</summary>
-    public bool IsOnResultScreen => IsLanMatch && phase == LanSessionPhase.OnResultScreen;
-    public ENetMultiplayerPeer? Peer => peer;
-    public bool IsListening => peer != null && peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected;
-    public bool IsConnectedClient => mode == MatchMode.LanGuest
-        && peer != null
-        && peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected;
+    public bool IsOnResultScreen => IsLanMatch && _phase == LanSessionPhase.OnResultScreen;
+    public ENetMultiplayerPeer? Peer => _peer;
+    public bool IsListening => _peer != null && _peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected;
+    public bool IsConnectedClient => _mode == MatchMode.LanGuest
+        && _peer != null
+        && _peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected;
 
     /// <summary>Resolves the app-lifetime LanSession autoload from the active SceneTree.</summary>
     public static LanSession? From(Node? context)
@@ -119,16 +119,18 @@ public sealed partial class LanSession : Node
         float dt = (float)delta;
         PollTransport(dt);
 
-        if (!isLeaving)
-            return;
-
-        leaveFlushFrames++;
-        leaveFlushTimer += dt;
-        if (leaveFlushFrames >= 2 && leaveFlushTimer >= 0.05f)
+        if (!_isLeaving)
         {
-            Action? onComplete = pendingLeaveComplete;
-            pendingLeaveComplete = null;
-            isLeaving = false;
+            return;
+        }
+
+        _leaveFlushFrames++;
+        _leaveFlushTimer += dt;
+        if (_leaveFlushFrames >= 2 && _leaveFlushTimer >= 0.05f)
+        {
+            Action? onComplete = _pendingLeaveComplete;
+            _pendingLeaveComplete = null;
+            _isLeaving = false;
             ShutdownSession(silent: true);
             onComplete?.Invoke();
         }
@@ -142,16 +144,16 @@ public sealed partial class LanSession : Node
     {
         ShutdownTransportOnly();
         ForgetRoster();
-        mode = testMode;
-        phase = testPhase;
-        matchEnded = false;
-        isLeaving = false;
-        hostMatchSettings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest };
+        _mode = testMode;
+        _phase = testPhase;
+        _matchEnded = false;
+        _isLeaving = false;
+        _hostMatchSettings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest };
         if (testMode == MatchMode.LanGuest)
         {
-            localGuestNumber = 1;
-            localSeat = guestSeat;
-            receivedRoster.Add(new LanRosterEntry(1, guestSeat));
+            _localGuestNumber = 1;
+            _localSeat = guestSeat;
+            _receivedRoster.Add(new LanRosterEntry(1, guestSeat));
         }
     }
 
@@ -161,45 +163,47 @@ public sealed partial class LanSession : Node
     /// </summary>
     public void NotifyMatchEnded()
     {
-        matchEnded = true;
-        if (IsLanMatch && (phase == LanSessionPhase.Playing || phase == LanSessionPhase.LoadingArena))
+        _matchEnded = true;
+        if (IsLanMatch && (_phase == LanSessionPhase.Playing || _phase == LanSessionPhase.LoadingArena))
+        {
             SetPhase(LanSessionPhase.OnResultScreen, "Match over.");
+        }
     }
 
     public bool StartHost(ushort port = DefaultPort)
     {
         ShutdownSession(silent: true);
 
-        hostPort = port == 0 ? DefaultPort : port;
+        _hostPort = port == 0 ? DefaultPort : port;
         string localIp = ResolveLocalLanIpv4();
-        hostAddressDisplay = FormatAddress(localIp, hostPort);
-        lastError = string.Empty;
-        titleNotice = string.Empty;
+        _hostAddressDisplay = FormatAddress(localIp, _hostPort);
+        _lastError = string.Empty;
+        _titleNotice = string.Empty;
         ForgetRoster();
-        matchEnded = false;
-        isLeaving = false;
-        leaveFlushFrames = 0;
-        leaveFlushTimer = 0f;
-        pendingLeaveComplete = null;
-        connectElapsed = 0f;
+        _matchEnded = false;
+        _isLeaving = false;
+        _leaveFlushFrames = 0;
+        _leaveFlushTimer = 0f;
+        _pendingLeaveComplete = null;
+        _connectElapsed = 0f;
 
-        peer = new ENetMultiplayerPeer();
-        Error err = peer.CreateServer(hostPort, maxClients: MaxGuests + 1);
+        _peer = new ENetMultiplayerPeer();
+        Error err = _peer.CreateServer(_hostPort, maxClients: MaxGuests + 1);
         if (err != Error.Ok)
         {
-            string msg = $"Could not start LAN host on port {hostPort}.";
+            string msg = $"Could not start LAN host on port {_hostPort}.";
             ShutdownSession(silent: true);
-            lastError = msg;
+            _lastError = msg;
             SetPhase(LanSessionPhase.Idle, msg);
             return false;
         }
 
-        peer.TransferMode = MultiplayerPeer.TransferModeEnum.Reliable;
-        peer.TransferChannel = 0;
+        _peer.TransferMode = MultiplayerPeer.TransferModeEnum.Reliable;
+        _peer.TransferChannel = 0;
         BindPeerCallbacks();
         RegisterMessageHandlers();
 
-        mode = MatchMode.LanHost;
+        _mode = MatchMode.LanHost;
         SetPhase(LanSessionPhase.HostingWaiting, WaitingForGuestStatus);
         return true;
     }
@@ -208,44 +212,44 @@ public sealed partial class LanSession : Node
     {
         if (!TryParseAddress(addressInput, out string ip, out ushort port, out string parseError))
         {
-            lastError = parseError;
+            _lastError = parseError;
             SetPhase(LanSessionPhase.Idle, parseError);
             return false;
         }
 
         ShutdownSession(silent: true);
 
-        hostPort = port;
-        hostAddressDisplay = FormatAddress(ip, port);
-        lastError = string.Empty;
-        titleNotice = string.Empty;
+        _hostPort = port;
+        _hostAddressDisplay = FormatAddress(ip, port);
+        _lastError = string.Empty;
+        _titleNotice = string.Empty;
         ForgetRoster();
-        matchEnded = false;
-        isLeaving = false;
-        leaveFlushFrames = 0;
-        leaveFlushTimer = 0f;
-        pendingLeaveComplete = null;
-        connectElapsed = 0f;
+        _matchEnded = false;
+        _isLeaving = false;
+        _leaveFlushFrames = 0;
+        _leaveFlushTimer = 0f;
+        _pendingLeaveComplete = null;
+        _connectElapsed = 0f;
 
-        peer = new ENetMultiplayerPeer();
-        Error err = peer.CreateClient(ip, port);
+        _peer = new ENetMultiplayerPeer();
+        Error err = _peer.CreateClient(ip, port);
         if (err != Error.Ok)
         {
-            string msg = $"Could not connect to {hostAddressDisplay}.";
+            string msg = $"Could not connect to {_hostAddressDisplay}.";
             ShutdownSession(silent: true);
-            lastError = msg;
+            _lastError = msg;
             SetPhase(LanSessionPhase.Idle, msg);
             return false;
         }
 
-        peer.TransferMode = MultiplayerPeer.TransferModeEnum.Reliable;
-        peer.TransferChannel = 0;
-        lastGuestStatus = peer.GetConnectionStatus();
+        _peer.TransferMode = MultiplayerPeer.TransferModeEnum.Reliable;
+        _peer.TransferChannel = 0;
+        _lastGuestStatus = _peer.GetConnectionStatus();
         BindPeerCallbacks();
         RegisterMessageHandlers();
 
-        mode = MatchMode.LanGuest;
-        SetPhase(LanSessionPhase.Connecting, $"Connecting to {hostAddressDisplay}...");
+        _mode = MatchMode.LanGuest;
+        SetPhase(LanSessionPhase.Connecting, $"Connecting to {_hostAddressDisplay}...");
         return true;
     }
 
@@ -262,17 +266,22 @@ public sealed partial class LanSession : Node
     /// </summary>
     public void LeaveMatch(Action? onComplete = null)
     {
-        if (isLeaving)
+        if (_isLeaving)
+        {
             return;
+        }
 
         bool sentLeaveNotice = false;
-        if (mode == MatchMode.LanHost && HasGuest && IsListening)
+        if (_mode == MatchMode.LanHost && HasGuest && IsListening)
         {
             foreach (ulong guest in GuestPeerIds)
+            {
                 SendReasonMessage(LanMessages.MatchLeave, (int)guest, "Host left the match.");
+            }
+
             sentLeaveNotice = true;
         }
-        else if (mode == MatchMode.LanGuest && IsConnectedClient)
+        else if (_mode == MatchMode.LanGuest && IsConnectedClient)
         {
             SendReasonMessage(LanMessages.MatchLeave, (int)HostPeerId, "Guest left the match.");
             sentLeaveNotice = true;
@@ -301,10 +310,10 @@ public sealed partial class LanSession : Node
             return;
         }
 
-        isLeaving = true;
-        leaveFlushFrames = 0;
-        leaveFlushTimer = 0f;
-        pendingLeaveComplete = onComplete;
+        _isLeaving = true;
+        _leaveFlushFrames = 0;
+        _leaveFlushTimer = 0f;
+        _pendingLeaveComplete = onComplete;
     }
 
     /// <summary>
@@ -313,8 +322,10 @@ public sealed partial class LanSession : Node
     /// </summary>
     public void SimulateConnectionInterruptedForTesting(string reason)
     {
-        if (mode == MatchMode.Solo)
+        if (_mode == MatchMode.Solo)
+        {
             return;
+        }
 
         InterruptConnection(reason, allowFromAnyLanPhase: true);
     }
@@ -323,38 +334,40 @@ public sealed partial class LanSession : Node
     {
         ShutdownTransportOnly();
 
-        mode = MatchMode.Solo;
+        _mode = MatchMode.Solo;
         ForgetRoster();
-        matchEnded = false;
-        isLeaving = false;
-        leaveFlushFrames = 0;
-        leaveFlushTimer = 0f;
-        pendingLeaveComplete = null;
-        connectElapsed = 0f;
+        _matchEnded = false;
+        _isLeaving = false;
+        _leaveFlushFrames = 0;
+        _leaveFlushTimer = 0f;
+        _pendingLeaveComplete = null;
+        _connectElapsed = 0f;
 
         if (!silent)
         {
-            lastError = string.Empty;
+            _lastError = string.Empty;
             SetPhase(LanSessionPhase.Idle, string.Empty);
         }
         else
         {
-            phase = LanSessionPhase.Idle;
-            statusMessage = string.Empty;
+            _phase = LanSessionPhase.Idle;
+            _statusMessage = string.Empty;
         }
     }
 
     public void NotifyLocalArenaLoaded()
     {
         if (!IsLanMatch)
-            return;
-
-        if (mode == MatchMode.LanHost)
         {
-            hostArenaLoaded = true;
+            return;
+        }
+
+        if (_mode == MatchMode.LanHost)
+        {
+            _hostArenaLoaded = true;
             TryBeginArenaPlay();
         }
-        else if (mode == MatchMode.LanGuest)
+        else if (_mode == MatchMode.LanGuest)
         {
             if (IsConnectedClient)
             {
@@ -366,27 +379,35 @@ public sealed partial class LanSession : Node
     /// <summary>On the Host, sends <paramref name="messageName"/> to every connected Guest.</summary>
     public void SendMessageToGuest(string messageName, LanPacketWriter? payloadWriter)
     {
-        if (mode != MatchMode.LanHost || !HasGuest || !IsListening)
+        if (_mode != MatchMode.LanHost || !HasGuest || !IsListening)
+        {
             return;
+        }
 
         byte[]? payload = payloadWriter?.ToArray();
-        foreach (long guest in guests.Keys)
+        foreach (long guest in _guests.Keys)
+        {
             SendNamedPacket((int)guest, messageName, payload);
+        }
     }
 
     /// <summary>On the Host, sends <paramref name="messageName"/> to the one Guest on <paramref name="guestPeerId"/>.</summary>
     public void SendMessageToGuest(ulong guestPeerId, string messageName, LanPacketWriter? payloadWriter)
     {
-        if (mode != MatchMode.LanHost || !guests.ContainsKey((long)guestPeerId) || !IsListening)
+        if (_mode != MatchMode.LanHost || !_guests.ContainsKey((long)guestPeerId) || !IsListening)
+        {
             return;
+        }
 
         SendNamedPacket((int)guestPeerId, messageName, payloadWriter?.ToArray());
     }
 
     public void SendMessageToHost(string messageName, LanPacketWriter? payloadWriter)
     {
-        if (mode != MatchMode.LanGuest || !IsConnectedClient)
+        if (_mode != MatchMode.LanGuest || !IsConnectedClient)
+        {
             return;
+        }
 
         SendNamedPacket((int)HostPeerId, messageName, payloadWriter?.ToArray());
     }

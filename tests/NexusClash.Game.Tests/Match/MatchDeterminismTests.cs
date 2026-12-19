@@ -49,7 +49,7 @@ public sealed class MatchDeterminismTests
     /// </summary>
     private static MatchSettings BotMatch(MatchFormat format)
     {
-        SeatOccupant[] bots = new SeatOccupant[MatchFormats.SideCount(format)];
+        var bots = new SeatOccupant[MatchFormats.SideCount(format)];
         Array.Fill(bots, SeatOccupant.Bot);
         return new MatchSettings(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich)
         {
@@ -82,7 +82,7 @@ public sealed class MatchDeterminismTests
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadMatchScene(settings);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "DeterminismScene" });
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         runner.Scene().AddChild(nav);
 
         try

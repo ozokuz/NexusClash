@@ -11,21 +11,21 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private float playbackSpeed = 1f;
-    private bool playbackPaused;
-    private bool playbackChangePending;
+    private float _playbackSpeed = 1f;
+    private bool _playbackPaused;
+    private bool _playbackChangePending;
 
     /// <summary>Raised when the playback speed or pause changes.</summary>
     public event Action? PlaybackChanged;
 
     /// <summary>The speed steps from the match rules, slowest first; 1 is normal.</summary>
-    public IReadOnlyList<float> PlaybackSpeeds => config?.PlaybackSpeeds ?? MatchConfigSnapshot.GetDefault().PlaybackSpeeds;
+    public IReadOnlyList<float> PlaybackSpeeds => _config?.PlaybackSpeeds ?? MatchConfigSnapshot.GetDefault().PlaybackSpeeds;
 
     /// <summary>The chosen speed step; it applies from the next frame.</summary>
-    public float PlaybackSpeed => playbackSpeed;
+    public float PlaybackSpeed => _playbackSpeed;
 
     /// <summary>True while the playback is paused; it applies from the next frame.</summary>
-    public bool IsPlaybackPaused => playbackPaused;
+    public bool IsPlaybackPaused => _playbackPaused;
 
     /// <summary>
     /// True when no human holds a Seat in a Solo match, so the match can be paused and sped up. A LAN
@@ -33,17 +33,19 @@ public sealed partial class MatchController
     /// in real time (ADR 0009).
     /// </summary>
     public bool CanChangePlaybackSpeed =>
-        config != null && !config.Seats.HasHuman && !(ActiveLanSession?.IsLanMatch ?? false);
+        _config != null && !_config.Seats.HasHuman && !(ActiveLanSession?.IsLanMatch ?? false);
 
     /// <summary>Chooses a speed step; false when a human holds a Seat or the speed isn't a step.</summary>
     public bool SetPlaybackSpeed(float speed)
     {
         if (!CanChangePlaybackSpeed || !ContainsStep(speed))
-            return false;
-
-        if (playbackSpeed != speed)
         {
-            playbackSpeed = speed;
+            return false;
+        }
+
+        if (_playbackSpeed != speed)
+        {
+            _playbackSpeed = speed;
             RequestPlaybackChange();
         }
         return true;
@@ -53,11 +55,13 @@ public sealed partial class MatchController
     public bool SetPlaybackPaused(bool paused)
     {
         if (!CanChangePlaybackSpeed)
-            return false;
-
-        if (playbackPaused != paused)
         {
-            playbackPaused = paused;
+            return false;
+        }
+
+        if (_playbackPaused != paused)
+        {
+            _playbackPaused = paused;
             RequestPlaybackChange();
         }
         return true;
@@ -68,24 +72,28 @@ public sealed partial class MatchController
         foreach (float step in PlaybackSpeeds)
         {
             if (step == speed)
+            {
                 return true;
+            }
         }
         return false;
     }
 
     private void RequestPlaybackChange()
     {
-        playbackChangePending = true;
+        _playbackChangePending = true;
         PlaybackChanged?.Invoke();
     }
 
     /// <summary>Called at the start of a frame, before the clock turns frame time into ticks.</summary>
     private void ApplyPendingPlayback()
     {
-        if (!playbackChangePending)
+        if (!_playbackChangePending)
+        {
             return;
+        }
 
-        playbackChangePending = false;
-        clock.Speed = playbackPaused ? 0f : playbackSpeed;
+        _playbackChangePending = false;
+        _clock.Speed = _playbackPaused ? 0f : _playbackSpeed;
     }
 }

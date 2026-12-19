@@ -11,8 +11,8 @@ public static class SideIds
     /// </summary>
     public const byte NoSideByte = 0xFF;
 
-    private static readonly SideId[] all = [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
+    private static readonly SideId[] _all = [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
 
     /// <summary>Every Side in Seat order: Cyan, Orange, Lime, Magenta.</summary>
-    public static IReadOnlyList<SideId> All => all;
+    public static IReadOnlyList<SideId> All => _all;
 }

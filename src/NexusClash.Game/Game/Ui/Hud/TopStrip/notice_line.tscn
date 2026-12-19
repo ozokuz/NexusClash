@@ -9,8 +9,8 @@ custom_minimum_size = Vector2(0, 32)
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"NoticePanel"
-maxWidth = 640.0
-minHeight = 32.0
+_maxWidth = 640.0
+_minHeight = 32.0
 
 [node name="Margin" parent="." index="0"]
 theme_override_constants/margin_left = 16
@@ -27,9 +27,9 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="NoticeLineLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("panel", "label")]
+[node name="NoticeLineLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_label")]
 unique_name_in_owner = true
 process_mode = 3
 script = ExtResource("2")
-panel = NodePath("..")
-label = NodePath("../Margin/Content/Text")
+_panel = NodePath("..")
+_label = NodePath("../Margin/Content/Text")

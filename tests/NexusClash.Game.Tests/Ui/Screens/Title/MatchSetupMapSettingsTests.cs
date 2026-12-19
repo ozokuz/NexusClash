@@ -20,41 +20,44 @@ public sealed class MatchSetupMapSettingsTests
 {
     private const string TestSettingsPath = "user://test_settings_match_setup_108.cfg";
 
-    private Node3D? host;
-    private TitleScreenController? title;
-    private Node3D? matchHost;
-    private IDisposable? isolatedSettings;
+    private Node3D? _host;
+    private TitleScreenController? _title;
+    private Node3D? _matchHost;
+    private IDisposable? _isolatedSettings;
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
     }
 
     [AfterTest]
     public void TearDown()
     {
-        if (matchHost != null && GodotObject.IsInstanceValid(matchHost))
+        if (_matchHost != null && GodotObject.IsInstanceValid(_matchHost))
         {
-            matchHost.GetParent()?.RemoveChild(matchHost);
-            matchHost.Free();
+            _matchHost.GetParent()?.RemoveChild(_matchHost);
+            _matchHost.Free();
         }
-        matchHost = null;
+        _matchHost = null;
 
-        if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     private MatchSetupPanel OpenSetup()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        host = created;
-        title = scene.TitleController;
-        title.CreateMatchButton.InvokeClick();
-        return title.MatchSetup;
+        _host = created;
+        _title = scene.TitleController;
+        _title.CreateMatchButton.InvokeClick();
+        return _title.MatchSetup;
     }
 
     private string? StartAndCaptureLoad(MatchSetupPanel setup)
@@ -75,10 +78,10 @@ public sealed class MatchSetupMapSettingsTests
 
     private MatchController LoadStartedMatch()
     {
-        matchHost = new Node3D { Name = "MapSettingsMatchHost" };
-        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(matchHost);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
-        matchHost.AddChild(nav);
+        _matchHost = new Node3D { Name = "MapSettingsMatchHost" };
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_matchHost);
+        var nav = NavSceneRoot.Instantiate();
+        _matchHost.AddChild(nav);
         return nav.MatchController;
     }
 
@@ -214,7 +217,7 @@ public sealed class MatchSetupMapSettingsTests
         // Match setup opens again with Hidden map still on, and a fresh seed.
         int seed = setup.Settings.MapSeed;
         setup.CancelButton.InvokeClick();
-        title!.CreateMatchButton.InvokeClick();
+        _title!.CreateMatchButton.InvokeClick();
         setup.Preview.WaitForMap();
         AssertThat(setup.Settings.HiddenMap).IsTrue();
         AssertThat(setup.Settings.MapSeed).IsNotEqual(seed);
@@ -337,7 +340,9 @@ public sealed class MatchSetupMapSettingsTests
     private static void AssertStartOnlyForTheCurrentMap(MatchSetupPanel setup)
     {
         if (!setup.StartButton.Interactable)
+        {
             return;
+        }
 
         GeneratedMap? map = setup.Preview.Map;
         AssertThat(map).OverrideFailureMessage("Start is available with no checked Map").IsNotNull();

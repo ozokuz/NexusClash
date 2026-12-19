@@ -61,7 +61,7 @@ public sealed class WorkerMeleeCombatTests
     public async Task WorkerMeleeAttackRulesAndFogOfWarWork()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "WorkerMeleeTestScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try

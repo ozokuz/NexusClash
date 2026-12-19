@@ -23,7 +23,7 @@ public sealed class DepositAndSpawnerTests
         Node3D root = new() { Name = "DepositUnitRoot" };
         try
         {
-            Deposit deposit = Deposit.Instantiate(RawResourceType.Wood);
+            var deposit = Deposit.Instantiate(RawResourceType.Wood);
             deposit.Position = new Vector3(4f, 0f, -2f);
             root.AddChild(deposit);
 
@@ -98,7 +98,10 @@ public sealed class DepositAndSpawnerTests
             IReadOnlyList<Deposit> deposits = arena.MatchController.Deposits;
             int expectedCount = 0;
             foreach (GeneratedCluster cluster in arena.Map.Clusters)
+            {
                 expectedCount += cluster.Deposits.Count;
+            }
+
             AssertThat(deposits.Count).IsGreater(0);
             AssertThat(deposits.Count).IsEqual(expectedCount);
 

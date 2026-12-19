@@ -38,7 +38,9 @@ internal static class MultiHqPlacement
         int count = draft.Rules.HqCount;
         List<int> picked = new() { HqPlacement.Farthest(SeparationFrom(random.Pick(candidates)), candidates) };
         while (picked.Count < count)
+        {
             picked.Add(HqPlacement.Farthest(NearestOf(picked, SeparationFrom), candidates));
+        }
 
         for (int round = 0; round < RefineRounds; round++)
         {
@@ -71,7 +73,9 @@ internal static class MultiHqPlacement
         Func<int, int> fromThird = separationFrom(third);
         List<int>[] halves = [new(), new()];
         foreach (int cell in candidates)
+        {
             halves[fromFirst(cell) <= fromThird(cell) ? 0 : 1].Add(cell);
+        }
 
         sites = [first, -1, third, -1];
         for (int round = 0; round <= RefineRounds; round++)
@@ -79,7 +83,9 @@ internal static class MultiHqPlacement
             for (int i = 0; i < sites.Length; i++)
             {
                 if (round == 0 && sites[i] >= 0)
+                {
                     continue;
+                }
 
                 int partner = sites[i ^ 1];
                 List<int> enemies = new();
@@ -87,13 +93,17 @@ internal static class MultiHqPlacement
                 foreach (int site in new[] { sites[enemyTeam], sites[enemyTeam + 1] })
                 {
                     if (site >= 0)
+                    {
                         enemies.Add(site);
+                    }
                 }
 
                 Func<int, int> fromPartner = separationFrom(partner);
                 List<int> spots = halves[i / 2].FindAll(cell => fromPartner(cell) >= allyCost);
                 if (spots.Count == 0)
+                {
                     return false;
+                }
 
                 Func<int, int> fromEnemies = NearestOf(enemies, separationFrom);
                 sites[i] = round == 0
@@ -116,7 +126,10 @@ internal static class MultiHqPlacement
             {
                 int cost = field(cell);
                 if (cost == GroundDistanceField.Unreachable)
+                {
                     return cost;
+                }
+
                 nearest = Math.Min(nearest, cost);
             }
 
@@ -133,7 +146,7 @@ internal static class MultiHqPlacement
         IReadOnlyList<SideId> sides = MatchFormats.Sides(draft.Rules.Format);
         for (int a = 0; a < sites.Length; a++)
         {
-            GroundDistanceField field = GroundDistanceField.From(draft.Terrain, sites[a]);
+            var field = GroundDistanceField.From(draft.Terrain, sites[a]);
             for (int b = a + 1; b < sites.Length; b++)
             {
                 float least = MatchFormats.AreAllies(draft.Rules.Format, sides[a], sides[b])
@@ -141,7 +154,9 @@ internal static class MultiHqPlacement
                     : draft.Rules.MinHqGroundDistance;
                 float meters = field.MetersAt(sites[b]);
                 if (float.IsInfinity(meters) || meters < least)
+                {
                     return false;
+                }
             }
         }
 

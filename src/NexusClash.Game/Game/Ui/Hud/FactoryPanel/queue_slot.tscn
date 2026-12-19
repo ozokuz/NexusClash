@@ -59,11 +59,11 @@ text = "×"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SlotLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("button", "icon", "moreText", "removeOverlay")]
+[node name="SlotLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("_button", "_icon", "_moreText", "_removeOverlay")]
 script = ExtResource("2")
-button = NodePath("..")
-icon = NodePath("../Content/Icon_Worker")
-moreText = NodePath("../Content/More")
-removeOverlay = NodePath("../RemoveOverlay")
+_button = NodePath("..")
+_icon = NodePath("../Content/Icon_Worker")
+_moreText = NodePath("../Content/More")
+_removeOverlay = NodePath("../RemoveOverlay")
 
 [connection signal="pressed" from="." to="SlotLogic" method="OnPressed"]

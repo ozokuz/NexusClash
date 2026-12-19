@@ -25,32 +25,32 @@ public sealed class MatchSetupPresetsTests
     private const string TestSettingsPath = "user://test_settings_match_setup_presets_109.cfg";
     private const int TimeoutMs = 4000;
 
-    private static readonly MapSettings islandMap = TestMapSettings.Standard(MapShape.Round, 112, 112) with { WoodClusters = 10 };
+    private static readonly MapSettings _islandMap = TestMapSettings.Standard(MapShape.Round, 112, 112) with { WoodClusters = 10 };
 
-    private Node3D? host;
-    private TitleScreenController? title;
-    private IDisposable? isolatedSettings;
-    private LanSession? standIn;
-    private Node3D? standInRoot;
-    private readonly List<string> loads = new();
+    private Node3D? _host;
+    private TitleScreenController? _title;
+    private IDisposable? _isolatedSettings;
+    private LanSession? _standIn;
+    private Node3D? _standInRoot;
+    private readonly List<string> _loads = new();
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
-        loads.Clear();
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _loads.Clear();
     }
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(standIn, standInRoot);
-        standIn = null;
-        standInRoot = null;
-        LanTestHelper.CleanupLanAndUi(host);
-        host = null;
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        LanTestHelper.FreeStandInSession(_standIn, _standInRoot);
+        _standIn = null;
+        _standInRoot = null;
+        LanTestHelper.CleanupLanAndUi(_host);
+        _host = null;
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     private static GameSettings Settings => GameSettings.From(null)!;
@@ -58,11 +58,11 @@ public sealed class MatchSetupPresetsTests
     private MatchSetupPanel OpenSetup()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        host = created;
-        title = scene.TitleController;
-        SceneRoutes.SetLoaderForTesting(loads.Add);
-        title.CreateMatchButton.InvokeClick();
-        return title.MatchSetup;
+        _host = created;
+        _title = scene.TitleController;
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        _title.CreateMatchButton.InvokeClick();
+        return _title.MatchSetup;
     }
 
     private static void EnterName(MatchSetupPanel setup, string name)
@@ -75,7 +75,7 @@ public sealed class MatchSetupPresetsTests
     private static void SaveIslandAndRush()
     {
         Settings.SetPresets(Settings.Presets
-            .SaveMap("Island", islandMap)
+            .SaveMap("Island", _islandMap)
             .SaveMatch("Rush", new MatchSettings(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich)
             {
                 MapPresetName = "Island"
@@ -140,7 +140,7 @@ public sealed class MatchSetupPresetsTests
 
         Settings.Reload();
         setup.CancelButton.InvokeClick();
-        title!.CreateMatchButton.InvokeClick();
+        _title!.CreateMatchButton.InvokeClick();
         AssertThat(setup.MapPresetRow.ItemNames.ToArray()).Contains("My maze");
         AssertThat(Settings.Presets.FindMap("My maze")!.Map).IsEqual(PresetLibrary.BuiltIn.FindMap("Maze")!.Map);
     }
@@ -227,7 +227,7 @@ public sealed class MatchSetupPresetsTests
         AssertThat(Settings.Presets.FindMap("Island")).IsNull();
         AssertThat(Settings.Presets.FindMatch("Rush")!.MapPresetName).IsEqual("Standard");
         // The Map settings stay as they were, now unsaved.
-        AssertThat(setup.Settings.Map).IsEqual(islandMap);
+        AssertThat(setup.Settings.Map).IsEqual(_islandMap);
         AssertThat(setup.MapPresetRow.SelectedName).IsEqual(PresetLibrary.CustomName);
 
         setup.MatchPresetRow.Pick("Rush");
@@ -256,9 +256,9 @@ public sealed class MatchSetupPresetsTests
     public void TheGuestSeesOnlyTheHostsPresetNamesReadOnly()
     {
         SaveIslandAndRush();
-        standIn = LanTestHelper.CreateStandInSession(out Node3D created);
-        standInRoot = created;
-        AssertThat(standIn.StartHost(17861)).IsTrue();
+        _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
+        _standInRoot = created;
+        AssertThat(_standIn.StartHost(17861)).IsTrue();
         MatchSettings hostChoice = new(StartingResourcesLevel.Meager, DepositYieldLevel.Standard)
         {
             Seats = MatchSeats.HostVsGuest,
@@ -266,17 +266,17 @@ public sealed class MatchSetupPresetsTests
             MapPresetName = "Highlands",
             MatchPresetName = PresetLibrary.CustomName,
         };
-        standIn.UpdateMatchSettings(hostChoice);
+        _standIn.UpdateMatchSettings(hostChoice);
 
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D titleHost);
-        host = titleHost;
-        title = scene.TitleController;
-        title.JoinMatchButton.InvokeClick();
-        title.JoinMatch.AddressInput.Text = "127.0.0.1:17861";
-        title.JoinMatch.ConnectButton.InvokeClick();
-        AssertThat(LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, LanSession.From(null)!, standIn)).IsTrue();
+        _host = titleHost;
+        _title = scene.TitleController;
+        _title.JoinMatchButton.InvokeClick();
+        _title.JoinMatch.AddressInput.Text = "127.0.0.1:17861";
+        _title.JoinMatch.ConnectButton.InvokeClick();
+        AssertThat(LanTestHelper.PumpUntil(() => _title.IsMatchSetupOpen, TimeoutMs, LanSession.From(null)!, _standIn)).IsTrue();
 
-        MatchSetupPanel setup = title.MatchSetup;
+        MatchSetupPanel setup = _title.MatchSetup;
         AssertThat(setup.IsGuestView).IsTrue();
         // Only the Host's choice is listed, never the Guest's own presets.
         AssertThat(setup.MapPresetRow.ItemNames.Count).IsEqual(1);
@@ -293,8 +293,8 @@ public sealed class MatchSetupPresetsTests
         setup.MapPresetRow.DropdownRow.Pick(0);
         AssertThat(setup.Settings).IsEqual(hostChoice);
         MatchSettings changed = hostChoice with { Map = MatchSettings.Default.Map, MapPresetName = "Standard", MatchPresetName = "Rush" };
-        standIn.UpdateMatchSettings(changed);
-        AssertThat(LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, LanSession.From(null)!, standIn)).IsTrue();
+        _standIn.UpdateMatchSettings(changed);
+        AssertThat(LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, LanSession.From(null)!, _standIn)).IsTrue();
         AssertThat(setup.MapPresetRow.SelectedName).IsEqual("Standard");
         AssertThat(setup.MapPresetRow.DropdownRow.IsHighlighted).IsTrue();
         AssertThat(setup.MatchPresetRow.DropdownRow.IsHighlighted).IsTrue();

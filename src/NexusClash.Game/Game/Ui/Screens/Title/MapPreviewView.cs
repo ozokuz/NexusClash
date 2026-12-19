@@ -19,51 +19,51 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public sealed partial class MapPreviewView : Control
 {
-    [Export] private Label overlayLabel = null!;
+    [Export] private Label _overlayLabel = null!;
 
     private readonly record struct PreviewRequest(MapSettings Map, int Seed, SideId ViewingSide, MatchFormat Format);
 
     private sealed record Rendered(PreviewRequest Request, MapGenerationResult Result, byte[]? Pixels, int TextureSide, int UpHeading);
 
-    private MapGenerationRules? rules;
-    private PreviewRequest? latest;
-    private Task<Rendered>? task;
-    private Rendered? shown;
-    private ImageTexture? texture;
-    private Image? image;
-    private bool hidden;
+    private MapGenerationRules? _rules;
+    private PreviewRequest? _latest;
+    private Task<Rendered>? _task;
+    private Rendered? _shown;
+    private ImageTexture? _texture;
+    private Image? _image;
+    private bool _hidden;
 
     /// <summary>Raised on the main thread when the latest request's Map (or failure) is ready.</summary>
     public event Action? Updated;
 
     /// <summary>The Map for the latest request, or null while it generates or when it failed.</summary>
-    public GeneratedMap? Map => IsGenerating ? null : shown?.Result.Map;
+    public GeneratedMap? Map => IsGenerating ? null : _shown?.Result.Map;
 
     /// <summary>Why the latest request has no Map; empty while generating or on success.</summary>
-    public string FailureReason => IsGenerating ? string.Empty : shown?.Result.FailureReason ?? string.Empty;
+    public string FailureReason => IsGenerating ? string.Empty : _shown?.Result.FailureReason ?? string.Empty;
 
     /// <summary>True until the latest request's result has arrived.</summary>
-    public bool IsGenerating => latest != null && (shown == null || shown.Request != latest.Value);
+    public bool IsGenerating => _latest != null && (_shown == null || _shown.Request != _latest.Value);
 
     /// <summary>True under Hidden map: the preview draws nothing of the Map.</summary>
-    public bool IsMapHidden => hidden;
+    public bool IsMapHidden => _hidden;
 
     /// <summary>True when the Map itself is on screen.</summary>
-    public bool IsShowingMap => !hidden && Map != null && texture != null;
+    public bool IsShowingMap => !_hidden && Map != null && _texture != null;
 
     /// <summary>The side looking at the preview; it is turned like that side's Minimap, to match its Start heading.</summary>
     public SideId ViewingSide { get; set; } = SideId.Cyan;
 
     /// <summary>The compass heading at the top of the shown Map, as on the viewing side's Minimap.</summary>
-    public int UpHeadingDegrees => shown?.UpHeading ?? MinimapTerrainShading.UpHeadingFor(StartHeading.Fallback);
+    public int UpHeadingDegrees => _shown?.UpHeading ?? MinimapTerrainShading.UpHeadingFor(StartHeading.Fallback);
 
     /// <summary>The drawn terrain, one pixel per Map cell along the longer side; null under Hidden map.</summary>
-    public Image? TerrainImage => IsShowingMap ? image : null;
+    public Image? TerrainImage => IsShowingMap ? _image : null;
 
     public void SetRules(MapGenerationRules generationRules)
     {
         ArgumentNullException.ThrowIfNull(generationRules);
-        rules = generationRules;
+        _rules = generationRules;
     }
 
     /// <summary>
@@ -73,18 +73,21 @@ public sealed partial class MapPreviewView : Control
     public void Request(MapSettings map, int seed, bool hideMap, MatchFormat format = MatchFormat.OneVsOne)
     {
         ArgumentNullException.ThrowIfNull(map);
-        hidden = hideMap;
+        _hidden = hideMap;
         PreviewRequest request = new(map, seed, ViewingSide, format);
-        if (latest == request)
+        if (_latest == request)
         {
             RefreshOverlay();
             QueueRedraw();
             return;
         }
 
-        latest = request;
-        if (task == null)
+        _latest = request;
+        if (_task == null)
+        {
             StartNext();
+        }
+
         RefreshOverlay();
         QueueRedraw();
     }
@@ -92,26 +95,30 @@ public sealed partial class MapPreviewView : Control
     /// <summary>Blocks until the latest request's Map (or failure) is ready and shown.</summary>
     public void WaitForMap()
     {
-        while (task != null)
+        while (_task != null)
         {
-            task.Wait();
+            _task.Wait();
             Collect();
         }
     }
 
     public override void _Process(double delta)
     {
-        if (task != null && task.IsCompleted)
+        if (_task != null && _task.IsCompleted)
+        {
             Collect();
+        }
     }
 
     public override void _Draw()
     {
-        if (!IsShowingMap || shown?.Result.Map is not GeneratedMap map)
+        if (!IsShowingMap || _shown?.Result.Map is not GeneratedMap map)
+        {
             return;
+        }
 
         Rect2 area = DrawArea();
-        DrawTextureRect(texture!, area, false);
+        DrawTextureRect(_texture!, area, false);
         (Vector2 areaMin, Vector2 areaSize) = MinimapTerrainShading.SquareArea(map.Size);
         float scale = area.Size.X / 96f;
         foreach (GeneratedCluster cluster in map.Clusters)
@@ -123,11 +130,16 @@ public sealed partial class MapPreviewView : Control
                 _ => "crystal"
             });
             foreach (Vector3 deposit in cluster.Deposits)
+            {
                 DrawCircle(ToLocal(deposit, area, areaMin, areaSize), Mathf.Max(1.6f, 1.2f * scale), tint);
+            }
         }
 
         foreach (Vector3 extraHq in map.ExtraHqs)
+        {
             DrawHq(extraHq, MapColor("enemy"), area, areaMin, areaSize, scale);
+        }
+
         DrawHq(map.GetHqPosition(SideId.Orange), MapColor("enemy"), area, areaMin, areaSize, scale);
         DrawHq(map.GetHqPosition(SideId.Cyan), MapColor("player"), area, areaMin, areaSize, scale);
     }
@@ -142,7 +154,7 @@ public sealed partial class MapPreviewView : Control
 
     private Vector2 ToLocal(Vector3 world, Rect2 area, Vector2 areaMin, Vector2 areaSize)
     {
-        Vector2 normalized = MinimapTerrainShading.WorldToNormalized(world, areaMin, areaSize, shown!.UpHeading);
+        Vector2 normalized = MinimapTerrainShading.WorldToNormalized(world, areaMin, areaSize, _shown!.UpHeading);
         return area.Position + new Vector2(normalized.X * area.Size.X, (1f - normalized.Y) * area.Size.Y);
     }
 
@@ -155,41 +167,49 @@ public sealed partial class MapPreviewView : Control
 
     private void StartNext()
     {
-        if (latest is not PreviewRequest request)
+        if (_latest is not PreviewRequest request)
+        {
             return;
+        }
 
         // Match setup sets the rules when it opens; a preview used alone draws with the shipped rules.
-        rules ??= MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
-        MapGenerationRules generationRules = rules;
-        TerrainColors terrainColors = TerrainColors.From(this);
-        task = Task.Run(() => Render(request, generationRules, terrainColors));
+        _rules ??= MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
+        MapGenerationRules generationRules = _rules;
+        var terrainColors = TerrainColors.From(this);
+        _task = Task.Run(() => Render(request, generationRules, terrainColors));
     }
 
     private void Collect()
     {
-        if (task == null)
+        if (_task == null)
+        {
             return;
+        }
 
-        Rendered rendered = task.Result;
-        task = null;
-        if (rendered.Request == latest)
+        Rendered rendered = _task.Result;
+        _task = null;
+        if (rendered.Request == _latest)
+        {
             Apply(rendered);
+        }
         else
+        {
             StartNext();
+        }
     }
 
     private void Apply(Rendered rendered)
     {
-        shown = rendered;
+        _shown = rendered;
         if (rendered.Pixels != null)
         {
-            image = Image.CreateFromData(rendered.TextureSide, rendered.TextureSide, false, Image.Format.Rgba8, rendered.Pixels);
-            texture = ImageTexture.CreateFromImage(image);
+            _image = Image.CreateFromData(rendered.TextureSide, rendered.TextureSide, false, Image.Format.Rgba8, rendered.Pixels);
+            _texture = ImageTexture.CreateFromImage(_image);
         }
         else
         {
-            image = null;
-            texture = null;
+            _image = null;
+            _texture = null;
         }
 
         RefreshOverlay();
@@ -199,12 +219,12 @@ public sealed partial class MapPreviewView : Control
 
     private void RefreshOverlay()
     {
-        string text = hidden ? "Hidden map"
+        string text = _hidden ? "Hidden map"
             : IsGenerating ? "Generating Map…"
             : Map == null ? "No Map"
             : string.Empty;
-        overlayLabel.Text = text;
-        overlayLabel.Visible = text.Length > 0;
+        _overlayLabel.Text = text;
+        _overlayLabel.Visible = text.Length > 0;
     }
 
     private Color MapColor(string name) => GetThemeColor(name, MinimapView.ThemeType);
@@ -213,7 +233,9 @@ public sealed partial class MapPreviewView : Control
     {
         MapGenerationResult result = MapGenerator.Generate(request.Map, request.Seed, rules with { Format = request.Format });
         if (!result.Succeeded)
+        {
             return new Rendered(request, result, null, 0, MinimapTerrainShading.UpHeadingFor(StartHeading.Fallback));
+        }
 
         MapTerrain terrain = result.Map.Terrain;
         int upHeading = MinimapTerrainShading.UpHeadingFor(StartHeading.For(result.Map, request.ViewingSide));

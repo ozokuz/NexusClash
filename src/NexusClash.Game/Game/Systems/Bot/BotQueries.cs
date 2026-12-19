@@ -17,7 +17,9 @@ internal static class BotQueries
     public static BotTuningValues ResolveTuning(MatchConfig? config)
     {
         if (config?.BotTuning != null)
+        {
             return config.BotTuning;
+        }
 
         return MatchConfigSnapshot.GetDefault().BotTuning;
     }
@@ -35,10 +37,14 @@ internal static class BotQueries
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive || b.Type != stationType)
+            {
                 continue;
+            }
 
             if (controller.CountDepositsInRange(GetWorldPosition(b), resourceType, range) > 0)
+            {
                 return true;
+            }
         }
 
         // If no matching Deposit remains anywhere on the map, don't block the rest of the tech tree.
@@ -57,10 +63,14 @@ internal static class BotQueries
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsOperational || b.Type != stationType)
+            {
                 continue;
+            }
 
             if (controller.CountDepositsInRange(GetWorldPosition(b), resourceType, range) > 0)
+            {
                 return b;
+            }
         }
 
         return null;
@@ -81,7 +91,9 @@ internal static class BotQueries
         {
             Building b = buildings[i];
             if (b != null && GodotObject.IsInstanceValid(b) && b.IsOperational && b.Type == stationType)
+            {
                 return b;
+            }
         }
 
         return null;
@@ -108,17 +120,23 @@ internal static class BotQueries
         List<(float Meters, Deposit Deposit)> found = new();
         IReadOnlyList<Deposit> deposits = controller.Deposits;
         if (deposits == null || side.HQ == null || !GodotObject.IsInstanceValid(side.HQ))
+        {
             return new List<Deposit>();
+        }
 
         for (int i = 0; i < deposits.Count; i++)
         {
             Deposit d = deposits[i];
             if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.ResourceType != resourceType)
+            {
                 continue;
+            }
 
             float meters = BotGroundPaths.ApproachFromHq(controller, side.HQ, GetWorldPosition(d), d.FootprintSize);
             if (!float.IsInfinity(meters))
+            {
                 found.Add((meters, d));
+            }
         }
 
         // Stable: equally near Deposits keep the order the match lists them in.
@@ -126,7 +144,9 @@ internal static class BotQueries
         foreach ((float _, Deposit deposit) in System.Linq.Enumerable.OrderBy(found, entry => entry.Meters))
         {
             if (nearest.Count >= max)
+            {
                 break;
+            }
 
             nearest.Add(deposit);
         }
@@ -187,7 +207,9 @@ internal static class BotQueries
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive || b.Type != BuildingType.RobotFactory || b.RobotFactory == null)
+            {
                 continue;
+            }
 
             RobotFactory rf = b.RobotFactory;
             if (rf.HasActiveBuild && rf.ActiveRobotType == type)
@@ -242,17 +264,23 @@ internal static class BotQueries
         {
             // An HQ destroyed earlier in this tick is only resolved as Defeated at its end.
             if (controller.IsDefeated(enemy))
+            {
                 continue;
+            }
 
             IReadOnlyList<Building> enemyHqs = controller.GetFinishedHqs(enemy);
             bool anyKnown = false;
             foreach (Building hq in enemyHqs)
+            {
                 anyKnown |= IsKnownEnemyHq(controller, side, hq);
+            }
 
             foreach (Building hq in enemyHqs)
             {
                 if (anyKnown && !IsKnownEnemyHq(controller, side, hq))
+                {
                     continue;
+                }
 
                 Vector3 hqPos = GetWorldPosition(hq);
                 float meters = hasOwnHq

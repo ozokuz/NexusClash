@@ -3,15 +3,15 @@
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiButton.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_hotkey_badge.tscn" id="2"]
 
-[node name="UiButton" type="Button" node_paths=PackedStringArray("content", "label", "badge", "iconRect")]
+[node name="UiButton" type="Button" node_paths=PackedStringArray("_content", "_label", "_badge", "_iconRect")]
 custom_minimum_size = Vector2(0, 44)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UiButton"
 script = ExtResource("1")
-content = NodePath("Content")
-label = NodePath("Content/Label")
-badge = NodePath("Content/HotkeyBadge")
-iconRect = NodePath("Content/Icon")
+_content = NodePath("Content")
+_label = NodePath("Content/Label")
+_badge = NodePath("Content/HotkeyBadge")
+_iconRect = NodePath("Content/Icon")
 
 [node name="Content" type="Control" parent="."]
 layout_mode = 1

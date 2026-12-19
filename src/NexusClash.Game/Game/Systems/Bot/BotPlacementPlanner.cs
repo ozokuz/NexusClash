@@ -17,11 +17,11 @@ namespace NexusClash.Systems.Bot;
 internal sealed partial class BotPlacementPlanner
 {
     private const int RingAngleSteps = 16;
-    private static readonly float[] nearHqRadii = { 7.5f, 10.5f, 13.5f, 17.0f, 21.0f, 25.0f };
+    private static readonly float[] _nearHqRadii = { 7.5f, 10.5f, 13.5f, 17.0f, 21.0f, 25.0f };
 
-    private readonly List<Robot> visibleEnemyRobotsBuffer = new();
-    private Robot? stationScoutWorker;
-    private Deposit? stationScoutTargetDeposit;
+    private readonly List<Robot> _visibleEnemyRobotsBuffer = new();
+    private Robot? _stationScoutWorker;
+    private Deposit? _stationScoutTargetDeposit;
 
     public void Reset()
     {
@@ -30,12 +30,14 @@ internal sealed partial class BotPlacementPlanner
 
     public bool IsActiveStationScout(Robot? robot)
     {
-        if (robot == null || stationScoutWorker != robot)
+        if (robot == null || _stationScoutWorker != robot)
+        {
             return false;
+        }
 
         if (!GodotObject.IsInstanceValid(robot) || !robot.IsAlive
-            || stationScoutTargetDeposit == null || !GodotObject.IsInstanceValid(stationScoutTargetDeposit)
-            || stationScoutTargetDeposit.IsDepleted)
+            || _stationScoutTargetDeposit == null || !GodotObject.IsInstanceValid(_stationScoutTargetDeposit)
+            || _stationScoutTargetDeposit.IsDepleted)
         {
             ClearStationScout();
             return false;
@@ -46,8 +48,8 @@ internal sealed partial class BotPlacementPlanner
 
     public void ClearStationScout()
     {
-        stationScoutWorker = null;
-        stationScoutTargetDeposit = null;
+        _stationScoutWorker = null;
+        _stationScoutTargetDeposit = null;
     }
 
     /// <summary>
@@ -65,7 +67,9 @@ internal sealed partial class BotPlacementPlanner
         MatchConfig config = controller.Config!;
         GoodAmounts cost = config.GetBuildingCost(stationType);
         if (!side.Stockpile.CanAfford(cost) || side.HQ == null)
+        {
             return false;
+        }
 
         Deposit? fogged = null;
         foreach (Deposit targetDeposit in BotQueries.NearestAvailableDeposits(controller, side, resourceType, StationDepositsTried))
@@ -73,18 +77,24 @@ internal sealed partial class BotPlacementPlanner
             if (TryFindStationSpot(controlledSide, controller, side, stationType, resourceType, targetDeposit, out Vector3 spot, out bool blockedByFog))
             {
                 bool placed = BuildingPlacementService.TryPlaceBuilding(controlledSide, stationType, spot, out _, out _, controller);
-                if (placed && stationScoutTargetDeposit == targetDeposit)
+                if (placed && _stationScoutTargetDeposit == targetDeposit)
+                {
                     ClearStationScout();
+                }
 
                 return placed;
             }
 
             if (blockedByFog)
+            {
                 fogged ??= targetDeposit;
+            }
         }
 
         if (fogged != null)
+        {
             DispatchStationScout(side, fogged, BotQueries.GetWorldPosition(side.HQ));
+        }
 
         return false;
     }
@@ -142,20 +152,28 @@ internal sealed partial class BotPlacementPlanner
                 }
 
                 if (IsSpotThreatenedByVisibleEnemy(controlledSide, controller, validation.PlacementPosition, tuning.PlacementThreatRadius))
+                {
                     continue;
+                }
 
                 // Workers shuttle between the station and its Deposits: keep it on their level, not
                 // across a Cliff, and somewhere the HQ's Workers can walk to.
                 if (BotGroundPaths.LevelAt(controller, validation.PlacementPosition) != depositLevel)
+                {
                     continue;
+                }
 
                 float hqMeters = BotGroundPaths.FromHq(controller, side.HQ!, validation.PlacementPosition);
                 if (float.IsInfinity(hqMeters))
+                {
                     continue;
+                }
 
                 int served = controller.CountDepositsInRange(validation.PlacementPosition, resourceType, maxStationRange);
                 if (served <= 0)
+                {
                     continue;
+                }
 
                 if (!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && hqMeters < bestHqMeters))
                 {
@@ -173,7 +191,9 @@ internal sealed partial class BotPlacementPlanner
     public bool TryPlaceNearHq(SideId controlledSide, MatchController controller, SideState side, BuildingType type, Building? ownHq)
     {
         if (ownHq == null || !GodotObject.IsInstanceValid(ownHq))
+        {
             return false;
+        }
 
         Vector3 hqPos = BotQueries.GetWorldPosition(ownHq);
         Vector3 toCenter = Vector3.Zero - hqPos;
@@ -182,7 +202,7 @@ internal sealed partial class BotPlacementPlanner
             ? Mathf.Atan2(toCenter.Z, toCenter.X)
             : 0f;
 
-        return TryPlaceOnRings(controlledSide, controller, side, type, ownHq, baseAngle, nearHqRadii, RingAngleSteps);
+        return TryPlaceOnRings(controlledSide, controller, side, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps);
     }
 
     /// <summary>
@@ -199,7 +219,9 @@ internal sealed partial class BotPlacementPlanner
         BotTuningValues tuning = BotQueries.ResolveTuning(config);
         GoodAmounts cost = config.GetBuildingCost(type);
         if (!side.Stockpile.CanAfford(cost))
+        {
             return false;
+        }
 
         Vector3 hqPos = BotQueries.GetWorldPosition(ownHq);
 
@@ -218,22 +240,32 @@ internal sealed partial class BotPlacementPlanner
 
                     PlacementValidationResult validation = BuildingPlacementService.ValidatePlacement(controlledSide, type, candidate, controller);
                     if (!validation.IsValid)
+                    {
                         continue;
+                    }
 
                     if (IsSpotThreatenedByVisibleEnemy(controlledSide, controller, validation.PlacementPosition, tuning.PlacementThreatRadius))
+                    {
                         continue;
+                    }
 
                     // Skip spots that are close as the crow flies but a long walk away, such as up a
                     // Cliff whose Ramp is on the far side.
                     if (!IsShortWalkFromHq(controller, ownHq, validation.PlacementPosition, tuning.MaxBuildDetourFactor))
+                    {
                         continue;
+                    }
 
                     Vector2 footprint = controller.Config != null ? controller.Config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type);
                     if (requireExtraSpacing && IsTooCloseToFriendlyBuilding(side, validation.PlacementPosition, footprint, tuning.PreferredBuildingSeparation))
+                    {
                         continue;
+                    }
 
                     if (BuildingPlacementService.TryPlaceBuilding(controlledSide, type, validation.PlacementPosition, out _, out _, controller))
+                    {
                         return true;
+                    }
                 }
             }
         }
@@ -250,7 +282,9 @@ internal sealed partial class BotPlacementPlanner
     private void DispatchStationScout(SideState side, Deposit targetDeposit, Vector3 hqPos)
     {
         if (side == null || targetDeposit == null || !GodotObject.IsInstanceValid(targetDeposit) || targetDeposit.IsDepleted)
+        {
             return;
+        }
 
         Vector3 depositPos = BotQueries.GetWorldPosition(targetDeposit);
         Vector3 towardHq = hqPos - depositPos;
@@ -259,17 +293,17 @@ internal sealed partial class BotPlacementPlanner
         Vector3 scoutGoal = targetDeposit.GetClosestEdgePoint(hqPos) + dir * 2.5f;
         scoutGoal.Y = 0f;
 
-        if (stationScoutWorker != null
-            && GodotObject.IsInstanceValid(stationScoutWorker)
-            && stationScoutWorker.IsAlive
-            && stationScoutWorker.Type == RobotType.Worker
-            && stationScoutTargetDeposit == targetDeposit)
+        if (_stationScoutWorker != null
+            && GodotObject.IsInstanceValid(_stationScoutWorker)
+            && _stationScoutWorker.IsAlive
+            && _stationScoutWorker.Type == RobotType.Worker
+            && _stationScoutTargetDeposit == targetDeposit)
         {
-            bool nearGoal = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(stationScoutWorker), scoutGoal) <= 3.5f * 3.5f;
-            bool moving = stationScoutWorker.Mover != null && stationScoutWorker.Mover.HasActivePath;
+            bool nearGoal = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(_stationScoutWorker), scoutGoal) <= 3.5f * 3.5f;
+            bool moving = _stationScoutWorker.Mover != null && _stationScoutWorker.Mover.HasActivePath;
             if (!nearGoal && !moving)
             {
-                RobotCommandService.IssueMoveOrder(stationScoutWorker, scoutGoal, 1.5f);
+                RobotCommandService.IssueMoveOrder(_stationScoutWorker, scoutGoal, 1.5f);
             }
             return;
         }
@@ -283,7 +317,9 @@ internal sealed partial class BotPlacementPlanner
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.Worker || r.Worker == null)
+            {
                 continue;
+            }
 
             bool isIdle = r.Worker.State == WorkerState.Idle
                 || r.Worker.AssignedStation == null
@@ -301,12 +337,14 @@ internal sealed partial class BotPlacementPlanner
         }
 
         if (bestWorker == null)
+        {
             return;
+        }
 
         if (RobotCommandService.IssueMoveOrder(bestWorker, scoutGoal, 1.5f).AnyAccepted)
         {
-            stationScoutWorker = bestWorker;
-            stationScoutTargetDeposit = targetDeposit;
+            _stationScoutWorker = bestWorker;
+            _stationScoutTargetDeposit = targetDeposit;
         }
     }
 
@@ -314,13 +352,15 @@ internal sealed partial class BotPlacementPlanner
     {
         FogOfWarSystem? fog = controller.FogOfWar;
         if (fog == null || !fog.IsInitialized)
-            return false;
-
-        fog.GetVisibleEnemyRobots(controlledSide, visibleEnemyRobotsBuffer);
-        float radiusSqr = radius * radius;
-        for (int i = 0; i < visibleEnemyRobotsBuffer.Count; i++)
         {
-            Robot enemy = visibleEnemyRobotsBuffer[i];
+            return false;
+        }
+
+        fog.GetVisibleEnemyRobots(controlledSide, _visibleEnemyRobotsBuffer);
+        float radiusSqr = radius * radius;
+        for (int i = 0; i < _visibleEnemyRobotsBuffer.Count; i++)
+        {
+            Robot enemy = _visibleEnemyRobotsBuffer[i];
             if (enemy != null && GodotObject.IsInstanceValid(enemy) && enemy.IsAlive && enemy.Type == RobotType.CombatRobot
                 && BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(enemy), worldPos) <= radiusSqr)
             {
@@ -341,7 +381,9 @@ internal sealed partial class BotPlacementPlanner
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive)
+            {
                 continue;
+            }
 
             Vector3 bPos = BotQueries.GetWorldPosition(b);
             float bHalfX = b.FootprintSize.X * 0.5f;

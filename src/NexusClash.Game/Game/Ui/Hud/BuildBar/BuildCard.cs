@@ -15,25 +15,25 @@ namespace NexusClash.Ui.Hud.BuildBar;
 /// </summary>
 public sealed partial class BuildCard : Node
 {
-    [Export] private BuildingType type;
-    [Export] private UiButton button = null!;
-    [Export] private TextureRect preview = null!;
-    [Export] private Label fallbackName = null!;
-    [Export] private UiHotkeyBadge badge = null!;
-    [Export] private UiCostRow costRow = null!;
-    [Export] private Panel ring = null!;
+    [Export] private BuildingType _type;
+    [Export] private UiButton _button = null!;
+    [Export] private TextureRect _preview = null!;
+    [Export] private Label _fallbackName = null!;
+    [Export] private UiHotkeyBadge _badge = null!;
+    [Export] private UiCostRow _costRow = null!;
+    [Export] private Panel _ring = null!;
 
     /// <summary>Emitted when the player clicks the card, carrying the BuildingType as an int for scene connections.</summary>
     [Signal]
     public delegate void PickedEventHandler(int buildingType);
 
-    public BuildingType Type => type;
-    public UiButton Button => button;
-    public TextureRect Preview => preview;
-    public Label? FallbackName => fallbackName.Visible ? fallbackName : null;
-    public UiHotkeyBadge Badge => badge;
-    public UiCostRow CostRow => costRow;
-    public Panel Ring => ring;
+    public BuildingType Type => _type;
+    public UiButton Button => _button;
+    public TextureRect Preview => _preview;
+    public Label? FallbackName => _fallbackName.Visible ? _fallbackName : null;
+    public UiHotkeyBadge Badge => _badge;
+    public UiCostRow CostRow => _costRow;
+    public Panel Ring => _ring;
     public UiTooltipTrigger Tooltip { get; private set; } = null!;
     public bool IsAffordable { get; private set; } = true;
     /// <summary>False while the Side already has as many of this building as it may (e.g. two HQs).</summary>
@@ -43,13 +43,13 @@ public sealed partial class BuildCard : Node
     /// <summary>Binds the preview, hotkey and tooltip of the card's building.</summary>
     public void Bind(Func<GoodAmounts?> available)
     {
-        Texture2D? texture = preview.Texture ?? BuildPreviewSet.Get(type);
-        preview.Texture = texture;
-        preview.Visible = texture != null;
-        fallbackName.Visible = texture == null;
-        fallbackName.Text = BuildingCatalog.GetDisplayName(type);
-        badge.Key = ControlBindings.KeyLabel(ControlBindings.PickBuildingKey(type));
-        Tooltip = UiKit.AddTooltip(button, () => BuildBarView.TooltipFor(type, available(), this));
+        Texture2D? texture = _preview.Texture ?? BuildPreviewSet.Get(_type);
+        _preview.Texture = texture;
+        _preview.Visible = texture != null;
+        _fallbackName.Visible = texture == null;
+        _fallbackName.Text = BuildingCatalog.GetDisplayName(_type);
+        _badge.Key = ControlBindings.KeyLabel(ControlBindings.PickBuildingKey(_type));
+        Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(_type, available(), this));
     }
 
     /// <summary>
@@ -62,21 +62,23 @@ public sealed partial class BuildCard : Node
         IsAvailable = withinLimit;
         IsActive = active;
         affordable = affordable && withinLimit;
-        costRow.SetTextState(affordable ? UiCostAmountState.Normal : UiCostAmountState.Muted);
-        costRow.SetCost(cost, available);
-        button.ThemeTypeVariation = Variation(affordable, active);
-        preview.Modulate = affordable ? Colors.White : UiTheme.Palette("preview_unaffordable");
-        fallbackName.ThemeTypeVariation = (affordable ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;
-        UiKit.SetActive(ring, active);
+        _costRow.SetTextState(affordable ? UiCostAmountState.Normal : UiCostAmountState.Muted);
+        _costRow.SetCost(cost, available);
+        _button.ThemeTypeVariation = Variation(affordable, active);
+        _preview.Modulate = affordable ? Colors.White : UiTheme.Palette("preview_unaffordable");
+        _fallbackName.ThemeTypeVariation = (affordable ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;
+        UiKit.SetActive(_ring, active);
     }
 
     /// <summary>Connected to the card button's pressed signal in build_card.tscn.</summary>
-    public void OnPressed() => EmitSignal(SignalName.Picked, (int)type);
+    public void OnPressed() => EmitSignal(SignalName.Picked, (int)_type);
 
     private static string Variation(bool affordable, bool active)
     {
         if (affordable)
+        {
             return active ? UiStyles.BuildCardActiveButton : UiStyles.BuildCardButton;
+        }
 
         return active ? UiStyles.BuildCardUnaffordableActiveButton : UiStyles.BuildCardUnaffordableButton;
     }

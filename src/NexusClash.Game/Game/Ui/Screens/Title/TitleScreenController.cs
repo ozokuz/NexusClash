@@ -23,51 +23,51 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public sealed partial class TitleScreenController : CanvasLayer
 {
-    [Export] private UiPanel card = null!;
-    [Export] private UiButton createMatchButton = null!;
-    [Export] private UiButton joinMatchButton = null!;
-    [Export] private UiButton replaysButton = null!;
-    [Export] private UiButton settingsButton = null!;
-    [Export] private UiButton controlsButton = null!;
-    [Export] private UiButton fieldGuideButton = null!;
-    [Export] private UiButton changelogButton = null!;
-    [Export] private UiButton quitButton = null!;
-    [Export] private Label footer = null!;
-    [Export] private Label notice = null!;
-    [Export] private JoinMatchDialog joinMatch = null!;
-    [Export] private MatchSetupPanel matchSetup = null!;
-    [Export] private ChangelogView changelog = null!;
-    [Export] private ReplaysView replays = null!;
-    [Export] private TitleCameraOrbit? cameraOrbit;
-    [Export] private SettingsPanel? settingsPanel;
-    [Export] private ControlsOverlay? controlsOverlay;
-    [Export] private FieldGuide? fieldGuide;
+    [Export] private UiPanel _card = null!;
+    [Export] private UiButton _createMatchButton = null!;
+    [Export] private UiButton _joinMatchButton = null!;
+    [Export] private UiButton _replaysButton = null!;
+    [Export] private UiButton _settingsButton = null!;
+    [Export] private UiButton _controlsButton = null!;
+    [Export] private UiButton _fieldGuideButton = null!;
+    [Export] private UiButton _changelogButton = null!;
+    [Export] private UiButton _quitButton = null!;
+    [Export] private Label _footer = null!;
+    [Export] private Label _notice = null!;
+    [Export] private JoinMatchDialog _joinMatch = null!;
+    [Export] private MatchSetupPanel _matchSetup = null!;
+    [Export] private ChangelogView _changelog = null!;
+    [Export] private ReplaysView _replays = null!;
+    [Export] private TitleCameraOrbit? _cameraOrbit;
+    [Export] private SettingsPanel? _settingsPanel;
+    [Export] private ControlsOverlay? _controlsOverlay;
+    [Export] private FieldGuide? _fieldGuide;
 
-    private Control? lastTitleSelection;
+    private Control? _lastTitleSelection;
 
-    public UiButton CreateMatchButton => createMatchButton;
-    public UiButton JoinMatchButton => joinMatchButton;
-    public UiButton ReplaysButton => replaysButton;
-    public UiButton SettingsButton => settingsButton;
-    public UiButton ControlsButton => controlsButton;
-    public UiButton FieldGuideButton => fieldGuideButton;
-    public UiButton ChangelogButton => changelogButton;
-    public UiButton QuitButton => quitButton;
-    public UiPanel Card => card;
+    public UiButton CreateMatchButton => _createMatchButton;
+    public UiButton JoinMatchButton => _joinMatchButton;
+    public UiButton ReplaysButton => _replaysButton;
+    public UiButton SettingsButton => _settingsButton;
+    public UiButton ControlsButton => _controlsButton;
+    public UiButton FieldGuideButton => _fieldGuideButton;
+    public UiButton ChangelogButton => _changelogButton;
+    public UiButton QuitButton => _quitButton;
+    public UiPanel Card => _card;
     /// <summary>Why the last LAN session ended, when the other player ended it; hidden otherwise.</summary>
-    public Label NoticeLabel => notice;
-    public ChangelogView Changelog => changelog;
-    public Control ChangelogOverlay => changelog;
-    public UiPanel ChangelogCard => changelog.Card;
-    public UiButton CloseChangelogButton => changelog.CloseButton;
-    public bool IsChangelogOpen => changelog.Visible;
-    public ReplaysView Replays => replays;
-    public bool IsReplaysOpen => replays.IsOpen;
-    public MatchSetupPanel MatchSetup => matchSetup;
-    public bool IsMatchSetupOpen => matchSetup.IsOpen;
-    public JoinMatchDialog JoinMatch => joinMatch;
-    public bool IsJoinMatchOpen => joinMatch.IsOpen;
-    public TitleCameraOrbit? CameraOrbit => cameraOrbit;
+    public Label NoticeLabel => _notice;
+    public ChangelogView Changelog => _changelog;
+    public Control ChangelogOverlay => _changelog;
+    public UiPanel ChangelogCard => _changelog.Card;
+    public UiButton CloseChangelogButton => _changelog.CloseButton;
+    public bool IsChangelogOpen => _changelog.Visible;
+    public ReplaysView Replays => _replays;
+    public bool IsReplaysOpen => _replays.IsOpen;
+    public MatchSetupPanel MatchSetup => _matchSetup;
+    public bool IsMatchSetupOpen => _matchSetup.IsOpen;
+    public JoinMatchDialog JoinMatch => _joinMatch;
+    public bool IsJoinMatchOpen => _joinMatch.IsOpen;
+    public TitleCameraOrbit? CameraOrbit => _cameraOrbit;
     private bool IsHelpOpen => SettingsPanel.IsOpenIn(this) || ControlsOverlay.IsOpenIn(this) || FieldGuide.IsOpenIn(this);
 
     public static string AppVersion =>
@@ -78,14 +78,14 @@ public sealed partial class TitleScreenController : CanvasLayer
         ProcessMode = ProcessModeEnum.Always;
         Engine.TimeScale = 1.0;
         GameSettings.From(this)?.ApplyAll();
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.Phase == LanSessionPhase.Interrupted)
         {
             lan.ShutdownSession(silent: true);
         }
 
-        footer.Text = $"v{AppVersion}  ·  School project  ·  F1 controls";
-        createMatchButton.GrabFocus();
+        _footer.Text = $"v{AppVersion}  ·  School project  ·  F1 controls";
+        _createMatchButton.GrabFocus();
         ShowSessionNotice();
         if (SceneRoutes.TakeOpenMatchSetupRequest())
         {
@@ -95,8 +95,8 @@ public sealed partial class TitleScreenController : CanvasLayer
                 return;
             }
 
-            lastTitleSelection = createMatchButton;
-            matchSetup.Open(SceneRoutes.CurrentMatchSettings);
+            _lastTitleSelection = _createMatchButton;
+            _matchSetup.Open(SceneRoutes.CurrentMatchSettings);
             UpdateTitleActionsInteractable();
         }
     }
@@ -104,11 +104,19 @@ public sealed partial class TitleScreenController : CanvasLayer
     public override void _ExitTree()
     {
         if (FieldGuide.Find(this) is FieldGuide guide)
+        {
             guide.VisibilityChanged -= HandleHelpOverlayChanged;
+        }
+
         if (SettingsPanel.Find(this) is SettingsPanel settings)
+        {
             settings.VisibilityChanged -= HandleHelpOverlayChanged;
+        }
+
         if (ControlsOverlay.Find(this) is ControlsOverlay controls)
+        {
             controls.VisibilityChanged -= HandleHelpOverlayChanged;
+        }
     }
 
     private void HandleHelpOverlayChanged(bool _)
@@ -119,10 +127,14 @@ public sealed partial class TitleScreenController : CanvasLayer
     public override void _UnhandledInput(InputEvent @event)
     {
         if (IsHelpOpen || ControlsOverlay.IsOpenOrJustClosedIn(this))
+        {
             return;
+        }
 
         if (@event is not InputEventKey key || !key.Pressed || key.Echo)
+        {
             return;
+        }
 
         if (IsChangelogOpen)
         {
@@ -148,16 +160,21 @@ public sealed partial class TitleScreenController : CanvasLayer
         {
             if (key.Keycode == Key.Escape)
             {
-                if (matchSetup.IsConfirmOpen)
-                    matchSetup.DismissConfirm();
+                if (_matchSetup.IsConfirmOpen)
+                {
+                    _matchSetup.DismissConfirm();
+                }
                 else
-                    matchSetup.Cancel();
+                {
+                    _matchSetup.Cancel();
+                }
+
                 GetViewport()?.SetInputAsHandled();
             }
             return;
         }
 
-        if (IsJoinMatchOpen && joinMatch.HandleKey(key))
+        if (IsJoinMatchOpen && _joinMatch.HandleKey(key))
         {
             GetViewport()?.SetInputAsHandled();
         }
@@ -167,8 +184,8 @@ public sealed partial class TitleScreenController : CanvasLayer
     public void OpenMatchSetup()
     {
         HideNotice();
-        lastTitleSelection = createMatchButton;
-        matchSetup.Open();
+        _lastTitleSelection = _createMatchButton;
+        _matchSetup.Open();
         UpdateTitleActionsInteractable();
     }
 
@@ -181,8 +198,8 @@ public sealed partial class TitleScreenController : CanvasLayer
     /// <summary>Shows the Host's Match setup on the Guest once Join Match has connected.</summary>
     public void OpenMatchSetupAsGuest()
     {
-        lastTitleSelection = joinMatchButton;
-        matchSetup.OpenAsGuest();
+        _lastTitleSelection = _joinMatchButton;
+        _matchSetup.OpenAsGuest();
         UpdateTitleActionsInteractable();
     }
 
@@ -190,8 +207,8 @@ public sealed partial class TitleScreenController : CanvasLayer
     public void OpenJoinMatch()
     {
         HideNotice();
-        lastTitleSelection = joinMatchButton;
-        joinMatch.Open();
+        _lastTitleSelection = _joinMatchButton;
+        _joinMatch.Open();
         UpdateTitleActionsInteractable();
     }
 
@@ -199,51 +216,53 @@ public sealed partial class TitleScreenController : CanvasLayer
     {
         string text = LanSession.From(this)?.TakeTitleNotice() ?? string.Empty;
         if (string.IsNullOrEmpty(text))
+        {
             return;
+        }
 
-        UiKit.SetText(notice, text);
-        notice.Visible = true;
+        UiKit.SetText(_notice, text);
+        _notice.Visible = true;
     }
 
     private void HideNotice()
     {
-        notice.Visible = false;
+        _notice.Visible = false;
     }
 
-    public void ConnectToHost() => joinMatch.Connect();
+    public void ConnectToHost() => _joinMatch.Connect();
 
     public void CancelJoinMatch()
     {
-        joinMatch.Cancel();
+        _joinMatch.Cancel();
         UpdateTitleActionsInteractable();
     }
 
     public void OpenSettings()
     {
-        lastTitleSelection = settingsButton;
-        (ResolveDialog(settingsPanel) ?? SettingsPanel.Ensure(GetParent())).Open();
+        _lastTitleSelection = _settingsButton;
+        (ResolveDialog(_settingsPanel) ?? SettingsPanel.Ensure(GetParent())).Open();
         UpdateTitleActionsInteractable();
     }
 
     public void OpenControls()
     {
-        lastTitleSelection = controlsButton;
-        (ResolveDialog(controlsOverlay) ?? ControlsOverlay.Ensure(GetParent())).Open();
+        _lastTitleSelection = _controlsButton;
+        (ResolveDialog(_controlsOverlay) ?? ControlsOverlay.Ensure(GetParent())).Open();
         UpdateTitleActionsInteractable();
     }
 
     public void OpenFieldGuide()
     {
-        lastTitleSelection = fieldGuideButton;
-        (ResolveDialog(fieldGuide) ?? FieldGuide.Ensure(GetParent())).Open();
+        _lastTitleSelection = _fieldGuideButton;
+        (ResolveDialog(_fieldGuide) ?? FieldGuide.Ensure(GetParent())).Open();
         UpdateTitleActionsInteractable();
     }
 
     public void OpenChangelog()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        lastTitleSelection = changelogButton;
-        changelog.Visible = true;
+        _lastTitleSelection = _changelogButton;
+        _changelog.Visible = true;
         UpdateTitleActionsInteractable();
         if (CloseChangelogButton.IsInsideTree())
         {
@@ -254,7 +273,7 @@ public sealed partial class TitleScreenController : CanvasLayer
     public void CloseChangelog()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        changelog.Visible = false;
+        _changelog.Visible = false;
         UpdateTitleActionsInteractable();
     }
 
@@ -263,17 +282,19 @@ public sealed partial class TitleScreenController : CanvasLayer
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         HideNotice();
-        lastTitleSelection = replaysButton;
-        replays.Open();
+        _lastTitleSelection = _replaysButton;
+        _replays.Open();
         UpdateTitleActionsInteractable();
-        if (replays.CloseButton.IsInsideTree())
-            replays.CloseButton.GrabFocus();
+        if (_replays.CloseButton.IsInsideTree())
+        {
+            _replays.CloseButton.GrabFocus();
+        }
     }
 
     public void CloseReplays()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        replays.Close();
+        _replays.Close();
         UpdateTitleActionsInteractable();
     }
 
@@ -291,9 +312,9 @@ public sealed partial class TitleScreenController : CanvasLayer
     /// </summary>
     public void EnsureTitleUi()
     {
-        SettingsPanel settings = ResolveDialog(settingsPanel) ?? SettingsPanel.Ensure(GetParent());
-        ControlsOverlay controls = ResolveDialog(controlsOverlay) ?? ControlsOverlay.Ensure(GetParent());
-        FieldGuide guide = ResolveDialog(fieldGuide) ?? FieldGuide.Ensure(GetParent());
+        SettingsPanel settings = ResolveDialog(_settingsPanel) ?? SettingsPanel.Ensure(GetParent());
+        ControlsOverlay controls = ResolveDialog(_controlsOverlay) ?? ControlsOverlay.Ensure(GetParent());
+        FieldGuide guide = ResolveDialog(_fieldGuide) ?? FieldGuide.Ensure(GetParent());
         settings.VisibilityChanged -= HandleHelpOverlayChanged;
         settings.VisibilityChanged += HandleHelpOverlayChanged;
         controls.VisibilityChanged -= HandleHelpOverlayChanged;
@@ -309,14 +330,14 @@ public sealed partial class TitleScreenController : CanvasLayer
     {
         return new[]
         {
-            createMatchButton,
-            joinMatchButton,
-            replaysButton,
-            settingsButton,
-            controlsButton,
-            fieldGuideButton,
-            changelogButton,
-            quitButton
+            _createMatchButton,
+            _joinMatchButton,
+            _replaysButton,
+            _settingsButton,
+            _controlsButton,
+            _fieldGuideButton,
+            _changelogButton,
+            _quitButton
         };
     }
 
@@ -337,20 +358,28 @@ public sealed partial class TitleScreenController : CanvasLayer
     /// </summary>
     private void SetCardShown(bool shown)
     {
-        if (card.Visible == shown)
+        if (_card.Visible == shown)
+        {
             return;
+        }
 
         // An overlay opened without a title button (F1 for Controls) returns to whatever had focus.
-        if (!shown && lastTitleSelection == null && GetViewport()?.GuiGetFocusOwner() is Control focused && card.IsAncestorOf(focused))
-            lastTitleSelection = focused;
+        if (!shown && _lastTitleSelection == null && GetViewport()?.GuiGetFocusOwner() is Control focused && _card.IsAncestorOf(focused))
+        {
+            _lastTitleSelection = focused;
+        }
 
-        card.Visible = shown;
+        _card.Visible = shown;
         if (!shown)
+        {
             return;
+        }
 
-        Control focus = lastTitleSelection != null && lastTitleSelection.IsInsideTree() ? lastTitleSelection : createMatchButton;
-        lastTitleSelection = null;
+        Control focus = _lastTitleSelection != null && _lastTitleSelection.IsInsideTree() ? _lastTitleSelection : _createMatchButton;
+        _lastTitleSelection = null;
         if (focus.IsInsideTree())
+        {
             focus.GrabFocus();
+        }
     }
 }

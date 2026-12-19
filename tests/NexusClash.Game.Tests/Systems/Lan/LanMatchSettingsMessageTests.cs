@@ -20,9 +20,13 @@ public sealed class LanMatchSettingsMessageTests
     {
         MatchSeats[] allSeats = [MatchSeats.HostVsBot, MatchSeats.HostVsGuest, MatchSeats.BotVsBot];
         for (int mode = 0; mode < allSeats.Length; mode++)
+        {
             foreach (StartingResourcesLevel starting in Enum.GetValues<StartingResourcesLevel>())
+            {
                 foreach (DepositYieldLevel yield in Enum.GetValues<DepositYieldLevel>())
+                {
                     foreach (MapShape shape in Enum.GetValues<MapShape>())
+                    {
                         yield return new MatchSettings(
                             starting,
                             yield,
@@ -46,6 +50,10 @@ public sealed class LanMatchSettingsMessageTests
                             MatchPresetName = allSeats[mode].HasGuest ? $"Friday night {(int)yield}" : string.Empty,
                             MapSeed = -1_000_003 * ((int)starting + 1) * (mode + 1)
                         };
+                    }
+                }
+            }
+        }
     }
 
     [TestCase]

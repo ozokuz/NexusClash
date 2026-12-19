@@ -11,51 +11,51 @@ public sealed partial class TooltipView : CanvasLayer
     public const float CostIconSize = 14f;
     public const int CostFontSize = 13;
 
-    [Export] private UiPanel panel = null!;
-    [Export] private HBoxContainer header = null!;
-    [Export] private Label title = null!;
-    [Export] private UiHotkeyBadge badge = null!;
-    [Export] private Label body = null!;
-    [Export] private UiCostRow cost = null!;
-    [Export] private Label warning = null!;
+    [Export] private UiPanel _panel = null!;
+    [Export] private HBoxContainer _header = null!;
+    [Export] private Label _title = null!;
+    [Export] private UiHotkeyBadge _badge = null!;
+    [Export] private Label _body = null!;
+    [Export] private UiCostRow _cost = null!;
+    [Export] private Label _warning = null!;
 
-    public UiPanel Panel => panel;
-    public Label Title => title;
-    public Label Body => body;
-    public Label Warning => warning;
+    public UiPanel Panel => _panel;
+    public Label Title => _title;
+    public Label Body => _body;
+    public Label Warning => _warning;
 
     /// <summary>Fills the parts of <paramref name="content"/> that are set and hides the rest.</summary>
     public void Apply(TooltipContent content)
     {
         bool hasTitle = !string.IsNullOrEmpty(content.Title);
         bool hasHotkey = !string.IsNullOrEmpty(content.Hotkey);
-        UiKit.SetActive(header, hasTitle || hasHotkey);
-        UiKit.SetText(title, content.Title);
-        UiKit.SetActive(title, hasTitle);
-        UiKit.SetActive(badge, hasHotkey);
+        UiKit.SetActive(_header, hasTitle || hasHotkey);
+        UiKit.SetText(_title, content.Title);
+        UiKit.SetActive(_title, hasTitle);
+        UiKit.SetActive(_badge, hasHotkey);
         if (hasHotkey)
         {
-            badge.Key = content.Hotkey!;
+            _badge.Key = content.Hotkey!;
         }
 
-        UiKit.SetText(body, content.Body);
-        UiKit.SetActive(body, !string.IsNullOrEmpty(content.Body));
+        UiKit.SetText(_body, content.Body);
+        UiKit.SetActive(_body, !string.IsNullOrEmpty(content.Body));
 
         bool hasCost = content.HasCost;
-        UiKit.SetActive(cost, hasCost);
+        UiKit.SetActive(_cost, hasCost);
         if (hasCost)
         {
-            cost.SetCost(content.Cost!.Value, content.Available);
+            _cost.SetCost(content.Cost!.Value, content.Available);
         }
 
-        UiKit.SetText(warning, content.Warning);
-        UiKit.SetActive(warning, !string.IsNullOrEmpty(content.Warning));
+        UiKit.SetText(_warning, content.Warning);
+        UiKit.SetActive(_warning, !string.IsNullOrEmpty(content.Warning));
     }
 
     /// <summary>Sizes the cost row; called once after the scene is instanced.</summary>
     public void ConfigureCost()
     {
-        cost.Configure(CostIconSize, CostFontSize);
-        cost.SetCost(default);
+        _cost.Configure(CostIconSize, CostFontSize);
+        _cost.SetCost(default);
     }
 }

@@ -7,11 +7,11 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/metal_accent.tres" id="5"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/RobotFactory/RobotFactory.cs" id="6"]
 
-[node name="RobotFactory" node_paths=PackedStringArray("sideMaterialSlots", "robotFactory") instance=ExtResource("1")]
-buildingType = 5
-footprintSize = Vector2(4, 4)
-sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
-robotFactory = NodePath("RobotFactory")
+[node name="RobotFactory" node_paths=PackedStringArray("_sideMaterialSlots", "_robotFactory") instance=ExtResource("1")]
+_buildingType = 5
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
+_robotFactory = NodePath("RobotFactory")
 
 [node name="Pad" type="MeshInstance3D" parent="OperationalVisuals" index="0"]
 transform = Transform3D(3.8, 0, 0, 0, 0.3, 0, 0, 0, 3.8, 0, 0.15, 0)
@@ -33,6 +33,6 @@ transform = Transform3D(3.3, 0, 0, 0, 0.28, 0, 0, 0, 0.45, 0, 2.3, 0.15)
 material_override = ExtResource("5")
 mesh = ExtResource("2")
 
-[node name="RobotFactory" type="Node" parent="." node_paths=PackedStringArray("building")]
+[node name="RobotFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
 script = ExtResource("6")
-building = NodePath("..")
+_building = NodePath("..")

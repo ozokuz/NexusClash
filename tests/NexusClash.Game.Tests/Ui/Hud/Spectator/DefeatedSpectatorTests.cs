@@ -17,14 +17,17 @@ namespace NexusClash.Tests.Ui.Hud.Spectator;
 [RequireGodotRuntime]
 public sealed class DefeatedSpectatorTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
     }
 
@@ -32,7 +35,7 @@ public sealed class DefeatedSpectatorTests
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Format = format, Seats = MatchSeats.DefaultFor(format) });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         SceneRoutes.SetLoaderForTesting(_ => { });
         return nav;
     }
@@ -52,7 +55,7 @@ public sealed class DefeatedSpectatorTests
         AssertThat(nav.MatchFlow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
         AssertThat(match.IsSpectating).IsTrue();
         AssertThat(match.ControlledSide).IsNull();
-        FogView team = FogView.Of(SideId.Cyan, SideId.Orange);
+        var team = FogView.Of(SideId.Cyan, SideId.Orange);
         AssertThat(fog.SpectatorView).IsEqual(team);
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(team);
         AssertThat(nav.Hud.SpectatorPanel.IsShown).IsTrue();

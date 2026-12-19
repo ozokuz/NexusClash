@@ -13,62 +13,74 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private readonly List<Robot> hashRobots = new();
-    private readonly List<Building> hashBuildings = new();
-    private readonly List<Deposit> hashDeposits = new();
+    private readonly List<Robot> _hashRobots = new();
+    private readonly List<Building> _hashBuildings = new();
+    private readonly List<Deposit> _hashDeposits = new();
 
     /// <summary>A hash of the whole simulation state as it stands after the last tick.</summary>
     public ulong ComputeStateHash()
     {
         StateHasher hasher = new();
-        hasher.Add(currentTick);
-        hasher.Add(random.State);
-        hasher.Add((int)result);
-        hasher.Add(winningSide.HasValue ? (int)winningSide.Value + 1 : 0);
-        hasher.Add((int)endReason);
-        hasher.Add(defeatGroups.Count);
-        foreach (List<SideId> group in defeatGroups)
+        hasher.Add(_currentTick);
+        hasher.Add(_random.State);
+        hasher.Add((int)_result);
+        hasher.Add(_winningSide.HasValue ? (int)_winningSide.Value + 1 : 0);
+        hasher.Add((int)_endReason);
+        hasher.Add(_defeatGroups.Count);
+        foreach (List<SideId> group in _defeatGroups)
         {
             hasher.Add(group.Count);
             foreach (SideId defeatedSide in group)
+            {
                 hasher.Add((int)defeatedSide);
+            }
         }
 
         foreach (SideId sideId in Sides)
         {
-            if (!sides.TryGetValue(sideId, out SideState? side))
+            if (!_sides.TryGetValue(sideId, out SideState? side))
+            {
                 continue;
+            }
 
             hasher.Add((int)sideId);
             side.AppendStateHash(hasher);
 
-            hashRobots.Clear();
+            _hashRobots.Clear();
             foreach (Robot robot in side.Robots)
             {
                 if (GodotObject.IsInstanceValid(robot))
-                    hashRobots.Add(robot);
+                {
+                    _hashRobots.Add(robot);
+                }
             }
-            hashRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-            foreach (Robot robot in hashRobots)
+            _hashRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
+            foreach (Robot robot in _hashRobots)
+            {
                 robot.AppendStateHash(hasher);
+            }
 
-            hashBuildings.Clear();
+            _hashBuildings.Clear();
             foreach (Building building in side.Buildings)
             {
                 if (GodotObject.IsInstanceValid(building))
-                    hashBuildings.Add(building);
+                {
+                    _hashBuildings.Add(building);
+                }
             }
-            hashBuildings.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-            foreach (Building building in hashBuildings)
+            _hashBuildings.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
+            foreach (Building building in _hashBuildings)
+            {
                 building.AppendStateHash(hasher);
+            }
         }
 
-        hashDeposits.Clear();
+        _hashDeposits.Clear();
         // Deposits stay listed when depleted and freed; NetId and Yield are plain fields, so a
         // freed Deposit hashes the same as one still waiting for the end of the frame.
-        hashDeposits.AddRange(deposits);
-        hashDeposits.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-        foreach (Deposit deposit in hashDeposits)
+        _hashDeposits.AddRange(_deposits);
+        _hashDeposits.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
+        foreach (Deposit deposit in _hashDeposits)
         {
             hasher.Add(deposit.NetId);
             hasher.Add(deposit.RemainingYield);

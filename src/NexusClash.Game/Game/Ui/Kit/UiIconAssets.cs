@@ -30,20 +30,22 @@ public static class UiIcons
 {
     public const string IconFolder = "res://Game/Ui/Kit/Icons";
 
-    private static readonly Dictionary<UiIcon, Texture2D> cache = new();
+    private static readonly Dictionary<UiIcon, Texture2D> _cache = new();
 
     public static string ResourcePathFor(UiIcon icon) => $"{IconFolder}/{icon.ToString().ToSnakeCase()}.png";
 
     public static Texture2D? Get(UiIcon icon)
     {
-        if (cache.TryGetValue(icon, out Texture2D? cached))
+        if (_cache.TryGetValue(icon, out Texture2D? cached))
+        {
             return cached;
+        }
 
         string path = ResourcePathFor(icon);
         Texture2D? tex = LoadTexture(path);
         if (tex != null)
         {
-            cache[icon] = tex;
+            _cache[icon] = tex;
         }
 
         return tex;
@@ -52,13 +54,17 @@ public static class UiIcons
     public static Texture2D? LoadTexture(string resPath)
     {
         if (string.IsNullOrEmpty(resPath))
+        {
             return null;
+        }
 
         if (ResourceLoader.Exists(resPath))
         {
             Texture2D? loaded = ResourceLoader.Load<Texture2D>(resPath);
             if (loaded != null)
+            {
                 return loaded;
+            }
         }
 
         string abs = ProjectSettings.GlobalizePath(resPath);
@@ -83,5 +89,5 @@ public static class UiIcons
 
     public static UiIcon ToIcon(GoodType good) => (UiIcon)(int)good;
 
-    public static void ClearCache() => cache.Clear();
+    public static void ClearCache() => _cache.Clear();
 }

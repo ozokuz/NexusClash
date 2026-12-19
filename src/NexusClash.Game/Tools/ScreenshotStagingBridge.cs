@@ -66,12 +66,12 @@ public sealed partial class ScreenshotStagingBridge : Node
 
         if (shotId == "title")
         {
-            TitleSceneRoot titleRoot = TitleSceneRoot.Instantiate();
+            var titleRoot = TitleSceneRoot.Instantiate();
             parent.AddChild(titleRoot);
             return titleRoot;
         }
 
-        NavSceneRoot navRoot = NavSceneRoot.Instantiate();
+        var navRoot = NavSceneRoot.Instantiate();
         parent.AddChild(navRoot);
         navRoot.BuildMatchScene(initializeMatch: true);
 

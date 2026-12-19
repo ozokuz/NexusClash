@@ -33,7 +33,9 @@ internal static class MapFingerprint
         Add(ref hash, terrain.CellsX);
         Add(ref hash, terrain.CellsZ);
         for (int i = 0; i < terrain.CellCount; i++)
+        {
             Add(ref hash, (terrain.IsInside(i) ? 1 : 0) | (terrain.IsBlocked(i) ? 2 : 0) | (terrain.LevelAt(i) << 2));
+        }
 
         Add(ref hash, terrain.Ramps.Count);
         foreach (MapRamp ramp in terrain.Ramps)
@@ -57,7 +59,10 @@ internal static class MapFingerprint
         Add(ref hash, map.OrangeHq);
         // Maps with two HQs keep the fingerprint they had before extra HQs existed.
         foreach (Vector3 hq in map.ExtraHqs)
+        {
             Add(ref hash, hq);
+        }
+
         Add(ref hash, map.Clusters.Count);
         foreach (GeneratedCluster cluster in map.Clusters)
         {
@@ -66,7 +71,9 @@ internal static class MapFingerprint
             Add(ref hash, cluster.Side.HasValue ? (int)cluster.Side.Value : -1);
             Add(ref hash, cluster.Deposits.Count);
             foreach (Vector3 deposit in cluster.Deposits)
+            {
                 Add(ref hash, deposit);
+            }
         }
 
         return hash.ToString("X16");

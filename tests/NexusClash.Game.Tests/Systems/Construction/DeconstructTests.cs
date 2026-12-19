@@ -35,7 +35,7 @@ public sealed class DeconstructTests
     private static async Task<(ISceneRunner Runner, Node3D Root, ArenaBuildResult Arena)> CreateArenaAsync()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "DeconstructTestScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
         arena.MatchController.InitializeMatch();
         arena.FogOfWar.ExploreWholeMap();

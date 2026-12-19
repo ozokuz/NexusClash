@@ -16,33 +16,37 @@ public sealed class SimulationClock
     /// <summary>Most ticks one frame may run; time beyond it is dropped so a stall can't snowball.</summary>
     public const int MaxTicksPerFrame = 64;
 
-    private double accumulatedSeconds;
+    private double _accumulatedSeconds;
 
     /// <summary>Simulated seconds per real second: 0 pauses, 1 is normal, 8 runs eight ticks per tick of time.</summary>
     public float Speed { get; set; } = 1f;
 
     /// <summary>How far drawing is into the next tick, from 0 (at the last tick) to just under 1.</summary>
-    public float InterpolationFraction => (float)(accumulatedSeconds / ExactTickSeconds);
+    public float InterpolationFraction => (float)(_accumulatedSeconds / ExactTickSeconds);
 
     /// <summary>Adds one frame's time and returns how many ticks to run now.</summary>
     public int Advance(double frameSeconds)
     {
         if (frameSeconds <= 0.0 || Speed <= 0f)
+        {
             return 0;
+        }
 
-        accumulatedSeconds += frameSeconds * Speed;
+        _accumulatedSeconds += frameSeconds * Speed;
         // A small epsilon keeps 1/144 s frames from losing a tick to rounding.
-        int ticks = (int)Math.Floor((accumulatedSeconds + 1e-9) / ExactTickSeconds);
+        int ticks = (int)Math.Floor((_accumulatedSeconds + 1e-9) / ExactTickSeconds);
         if (ticks <= 0)
+        {
             return 0;
+        }
 
         if (ticks > MaxTicksPerFrame)
         {
-            accumulatedSeconds = 0.0;
+            _accumulatedSeconds = 0.0;
             return MaxTicksPerFrame;
         }
 
-        accumulatedSeconds = Math.Max(0.0, accumulatedSeconds - ticks * ExactTickSeconds);
+        _accumulatedSeconds = Math.Max(0.0, _accumulatedSeconds - ticks * ExactTickSeconds);
         return ticks;
     }
 }

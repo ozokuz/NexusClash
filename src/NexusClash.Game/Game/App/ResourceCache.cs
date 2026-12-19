@@ -11,26 +11,26 @@ namespace NexusClash.App;
 /// </summary>
 public static class ResourceCache
 {
-    private static readonly Dictionary<string, Resource> cache = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, Resource> _cache = new(StringComparer.Ordinal);
 
     /// <summary>Loads and caches a Resource of type <typeparamref name="T"/> at <paramref name="path"/>.</summary>
     public static T Load<T>(string path) where T : Resource
     {
-        if (cache.TryGetValue(path, out Resource? existing) && existing is T typed && GodotObject.IsInstanceValid(typed))
+        if (_cache.TryGetValue(path, out Resource? existing) && existing is T typed && GodotObject.IsInstanceValid(typed))
         {
             return typed;
         }
 
         T loaded = ResourceLoader.Load<T>(path)
             ?? throw new InvalidOperationException($"Failed to load {typeof(T).Name} at {path}.");
-        cache[path] = loaded;
+        _cache[path] = loaded;
         return loaded;
     }
 
     /// <summary>Attempts to load and cache a Resource of type <typeparamref name="T"/> at <paramref name="path"/>.</summary>
     public static T? LoadOrNull<T>(string path) where T : Resource
     {
-        if (cache.TryGetValue(path, out Resource? existing) && existing is T typed && GodotObject.IsInstanceValid(typed))
+        if (_cache.TryGetValue(path, out Resource? existing) && existing is T typed && GodotObject.IsInstanceValid(typed))
         {
             return typed;
         }
@@ -38,7 +38,7 @@ public static class ResourceCache
         T? loaded = ResourceLoader.Load<T>(path);
         if (loaded != null)
         {
-            cache[path] = loaded;
+            _cache[path] = loaded;
         }
 
         return loaded;

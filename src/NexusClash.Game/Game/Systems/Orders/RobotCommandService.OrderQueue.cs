@@ -30,22 +30,31 @@ public static partial class RobotCommandService
         float stoppingDistance = 0.5f)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new QueueOrderResult(0, 0, "No Robots selected");
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(robots[0]);
         if (controller != null && controller.HasMatchEnded)
+        {
             return new QueueOrderResult(0, robots.Count, "Match has ended");
+        }
+
         controller?.RecordOrder(QueuedMatchOrder(kind, robots, target, point, spacing, stoppingDistance));
 
         List<Robot> validRobots = new(robots.Count);
         foreach (Robot robot in robots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Mover != null && !validRobots.Contains(robot))
+            {
                 validRobots.Add(robot);
+            }
         }
 
         if (validRobots.Count == 0)
+        {
             return new QueueOrderResult(0, 0, "No valid Robots selected");
+        }
 
         Vector3[] points = kind is MatchOrderKind.Move or MatchOrderKind.AttackMove
             ? QueuedMoveSlots(validRobots, point, spacing, controller)
@@ -87,7 +96,9 @@ public static partial class RobotCommandService
             {
                 rejected++;
                 if (!string.IsNullOrEmpty(reason))
+                {
                     lastFailure = reason;
+                }
             }
         }
 
@@ -120,7 +131,7 @@ public static partial class RobotCommandService
         void Run()
         {
             Robot[] one = [robot];
-            Building? building = entry.Target as Building;
+            var building = entry.Target as Building;
             switch (entry.Kind)
             {
                 case MatchOrderKind.Move:
@@ -158,9 +169,13 @@ public static partial class RobotCommandService
         }
 
         if (match != null)
+        {
             match.ApplyWithoutRecording(Run);
+        }
         else
+        {
             Run();
+        }
 
         reason = failure;
         return accepted;
@@ -181,11 +196,15 @@ public static partial class RobotCommandService
     {
         Vector3[] slots = FilledWith(target, robots.Count);
         if (robots.Count == 1)
+        {
             return slots;
+        }
 
         MoveToTarget firstMover = robots[0].Mover!;
         if (!MoveToTarget.TrySampleNavMesh(firstMover.ResolveNavigationMap(), target, firstMover.GetSampleRadius(), out Vector3 anchor))
+        {
             return slots;
+        }
 
         List<Vector3> offsets = OrderNavigationPoints.BuildGroupCandidateOffsets(robots.Count, GroupSpacing.Resolve(spacing, match));
         List<Vector3> claimed = new(robots.Count);
@@ -207,9 +226,12 @@ public static partial class RobotCommandService
 
     private static Vector3[] FilledWith(Vector3 point, int count)
     {
-        Vector3[] points = new Vector3[count];
+        var points = new Vector3[count];
         for (int i = 0; i < count; i++)
+        {
             points[i] = point;
+        }
+
         return points;
     }
 }

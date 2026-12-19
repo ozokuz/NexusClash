@@ -22,7 +22,7 @@ public sealed class MapElevationTests
     private const int SeedsPerShape = 8;
 
     // Raised ground leaves less room, so these are a little larger than the Flat validity maps.
-    private static readonly MapSettings[] shapes =
+    private static readonly MapSettings[] _shapes =
     {
         TestMapSettings.Standard(MapShape.Square, 120, 120),
         TestMapSettings.Standard(MapShape.Rectangle, 144, 104),
@@ -49,7 +49,9 @@ public sealed class MapElevationTests
             AssertThat(map.OrangeHq).IsEqual(before.OrangeHq);
             AssertThat(map.Clusters.Count).IsEqual(before.Clusters.Count);
             for (int c = 0; c < map.Clusters.Count; c++)
+            {
                 AssertThat(map.Clusters[c].Deposits).IsEqual(before.Clusters[c].Deposits);
+            }
 
             AssertThat(map.Terrain.Ramps.Count).IsEqual(0);
             AssertThat(map.Terrain.MaxLevel).IsEqual(0);
@@ -71,11 +73,15 @@ public sealed class MapElevationTests
             for (int i = 0; i < terrain.CellCount; i++)
             {
                 if (!terrain.IsInside(i))
+                {
                     continue;
+                }
 
                 inside++;
                 if (terrain.LevelAt(i) > 0 || terrain.IsRamp(i))
+                {
                     raised++;
+                }
             }
 
             float share = raised / (float)inside;
@@ -90,7 +96,7 @@ public sealed class MapElevationTests
     {
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
         List<string> problems = new();
-        foreach (MapSettings shape in shapes)
+        foreach (MapSettings shape in _shapes)
         {
             foreach (int levels in new[] { 1, 3 })
             {
@@ -107,7 +113,9 @@ public sealed class MapElevationTests
 
                     string? problem = FirstReachabilityProblem(result.Map);
                     if (problem != null)
+                    {
                         problems.Add($"{label}: {problem}");
+                    }
                 }
             }
         }
@@ -130,7 +138,9 @@ public sealed class MapElevationTests
                 int a = terrain.Index(x, z);
                 int b = terrain.Index(x + 1, z);
                 if (!terrain.IsWalkable(a) || !terrain.IsWalkable(b) || terrain.IsRamp(a) || terrain.IsRamp(b))
+                {
                     continue;
+                }
 
                 if (terrain.LevelAt(a) != terrain.LevelAt(b))
                 {
@@ -165,7 +175,7 @@ public sealed class MapElevationTests
     {
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
         Vector2 half = rules.HqFootprint * 0.5f;
-        foreach (MapSettings shape in shapes)
+        foreach (MapSettings shape in _shapes)
         {
             MapSettings settings = shape with { ElevationLevels = 3, ElevationCoverage = 40 };
             for (int seed = 1; seed <= 4; seed++)
@@ -212,7 +222,7 @@ public sealed class MapElevationTests
             }
 
             // Every Ramp still opens onto ground both HQs reach, and Crystal sits on High ground.
-            GroundDistanceField fromPlayer = GroundDistanceField.From(terrain, Cell(terrain, map.PlayerHq));
+            var fromPlayer = GroundDistanceField.From(terrain, Cell(terrain, map.PlayerHq));
             foreach (MapRamp ramp in terrain.Ramps)
             {
                 AssertThat(fromPlayer.IsReachable(Cell(terrain, ramp.BottomLanding(terrain)))).IsTrue();
@@ -222,14 +232,20 @@ public sealed class MapElevationTests
             foreach (GeneratedCluster cluster in map.Clusters)
             {
                 foreach (Vector3 deposit in cluster.Deposits)
+                {
                     AssertThat(deposit.Y).IsEqual(terrain.HeightAt(deposit));
+                }
 
                 if (cluster.Type != RawResourceType.Crystal)
+                {
                     continue;
+                }
 
                 crystal++;
                 if (terrain.LevelAt(cluster.Deposits[0]) > 0)
+                {
                     highCrystal++;
+                }
             }
 
             AssertThat(FirstReachabilityProblem(map)).IsNull();
@@ -256,14 +272,18 @@ public sealed class MapElevationTests
     private static string? FirstReachabilityProblem(GeneratedMap map)
     {
         MapTerrain terrain = map.Terrain;
-        GroundDistanceField fromPlayer = GroundDistanceField.From(terrain, Cell(terrain, map.PlayerHq));
+        var fromPlayer = GroundDistanceField.From(terrain, Cell(terrain, map.PlayerHq));
         if (!fromPlayer.IsReachable(Cell(terrain, map.OrangeHq)))
+        {
             return "the HQs aren't joined by ground.";
+        }
 
         for (int i = 0; i < terrain.CellCount; i++)
         {
             if (fromPlayer.HasRoomToStand(i) && !fromPlayer.IsReachable(i))
+            {
                 return $"level {terrain.LevelAt(i)} ground at cell ({terrain.XOf(i)}, {terrain.ZOf(i)}) can't be reached.";
+            }
         }
 
         foreach (GeneratedCluster cluster in map.Clusters)
@@ -271,7 +291,9 @@ public sealed class MapElevationTests
             foreach (Vector3 deposit in cluster.Deposits)
             {
                 if (!fromPlayer.IsReachable(Cell(terrain, deposit)))
+                {
                     return $"a {cluster.Type} Deposit can't be reached.";
+                }
             }
         }
 

@@ -61,7 +61,7 @@ public sealed class TuningResourceParityTests
         int MagazineCapacity,
         float InteractionReach);
 
-    private static readonly ExpectedGood[] expectedGoods =
+    private static readonly ExpectedGood[] _expectedGoods =
     {
         new(GoodType.Wood, "Wood", "Used in construction and as fuel in the Metal Factory."),
         new(GoodType.Ore, "Ore", "Used in construction and refined into Metal."),
@@ -70,7 +70,7 @@ public sealed class TuningResourceParityTests
         new(GoodType.Ammo, "Ammo", "Made from Metal. Consumed when Combat robots and Turrets fire.")
     };
 
-    private static readonly ExpectedBuilding[] expectedBuildings =
+    private static readonly ExpectedBuilding[] _expectedBuildings =
     {
         new(BuildingType.WoodStation, "Wood Station", "Workers deliver Wood from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, RawResourceType.Wood, false, false, 0, 0f, 0f),
         new(BuildingType.OreStation, "Ore Station", "Workers deliver Ore from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, RawResourceType.Ore, false, false, 0, 0f, 0f),
@@ -82,7 +82,7 @@ public sealed class TuningResourceParityTests
         new(BuildingType.HQ, "HQ", "Your starting building and storage. You may build one more; lose every HQ and you lose the match.", true, 120, 80, 40f, 800, 18f, 4f, 4f, false, RawResourceType.Wood, false, false, 0, 0f, 0f)
     };
 
-    private static readonly ExpectedRobot[] expectedRobots =
+    private static readonly ExpectedRobot[] _expectedRobots =
     {
         new(RobotType.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
         new(RobotType.CombatRobot, "Combat robot", "Shoots enemy Robots and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
@@ -94,11 +94,11 @@ public sealed class TuningResourceParityTests
     {
         GoodCatalogResource? catalog = ResourceLoader.Load<GoodCatalogResource>("res://Game/Data/good_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Goods.Length).IsEqual(expectedGoods.Length);
+        AssertThat(catalog!.Goods.Length).IsEqual(_expectedGoods.Length);
 
-        for (int i = 0; i < expectedGoods.Length; i++)
+        for (int i = 0; i < _expectedGoods.Length; i++)
         {
-            ExpectedGood expected = expectedGoods[i];
+            ExpectedGood expected = _expectedGoods[i];
             GoodDefinition def = catalog.Goods[i];
             AssertThat(def).IsNotNull();
             AssertThat(def.Type).IsEqual(expected.Type);
@@ -118,14 +118,14 @@ public sealed class TuningResourceParityTests
     {
         BuildingCatalogResource? catalog = ResourceLoader.Load<BuildingCatalogResource>("res://Game/Data/building_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Buildings.Length).IsEqual(expectedBuildings.Length);
+        AssertThat(catalog!.Buildings.Length).IsEqual(_expectedBuildings.Length);
 
         MatchConfig config = new();
         List<BuildingType> expectedBuildable = new();
 
-        for (int i = 0; i < expectedBuildings.Length; i++)
+        for (int i = 0; i < _expectedBuildings.Length; i++)
         {
-            ExpectedBuilding expected = expectedBuildings[i];
+            ExpectedBuilding expected = _expectedBuildings[i];
             BuildingDefinition def = catalog.Buildings[i];
             AssertThat(def).IsNotNull();
             AssertThat(def.Type).IsEqual(expected.Type);
@@ -185,13 +185,13 @@ public sealed class TuningResourceParityTests
     {
         RobotCatalogResource? catalog = ResourceLoader.Load<RobotCatalogResource>("res://Game/Data/robot_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Robots.Length).IsEqual(expectedRobots.Length);
+        AssertThat(catalog!.Robots.Length).IsEqual(_expectedRobots.Length);
 
         MatchConfig config = new();
 
-        for (int i = 0; i < expectedRobots.Length; i++)
+        for (int i = 0; i < _expectedRobots.Length; i++)
         {
-            ExpectedRobot expected = expectedRobots[i];
+            ExpectedRobot expected = _expectedRobots[i];
             RobotDefinition def = catalog.Robots[i];
             AssertThat(def).IsNotNull();
             AssertThat(def.Type).IsEqual(expected.Type);
@@ -328,7 +328,7 @@ public sealed class TuningResourceParityTests
     [RequireGodotRuntime]
     public void MapGeneratorTuningLivesInMatchRulesWithThePreviouslyHardCodedValues()
     {
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
+        var rules = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
 
         AssertThat(rules.HourglassWaistMin).IsEqual(0.3);
         AssertThat(rules.HourglassWaistMax).IsEqual(0.45);
@@ -361,8 +361,8 @@ public sealed class TuningResourceParityTests
     [RequireGodotRuntime]
     public void TheGeneratorsDepositFootprintAndReachMatchTheDepositsAndWorkersInTheGame()
     {
-        MatchConfig config = MatchConfig.LoadDefault();
-        MapGenerationRules rules = MapGenerationRules.FromConfig(config);
+        var config = MatchConfig.LoadDefault();
+        var rules = MapGenerationRules.FromConfig(config);
 
         AssertThat(rules.InteractionReach).IsEqual(config.WorkerInteractionReach);
         foreach (GoodType raw in new[] { GoodType.Wood, GoodType.Ore, GoodType.Crystal })

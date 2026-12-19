@@ -14,27 +14,30 @@ namespace NexusClash.Ui.Hud.Spectator;
 /// </summary>
 public sealed partial class SpectatorPanelView : Node
 {
-    [Export] private UiPanel panel = null!;
-    [Export] private OptionButton fogSwitcher = null!;
-    [Export] private VBoxContainer sideRowsRoot = null!;
-    [Export] private PackedScene sideRowScene = null!;
+    [Export] private UiPanel _panel = null!;
+    [Export] private OptionButton _fogSwitcher = null!;
+    [Export] private VBoxContainer _sideRowsRoot = null!;
+    [Export] private PackedScene _sideRowScene = null!;
 
-    private readonly List<SpectatorSideRow> sideRows = new();
-    private readonly List<FogView> fogChoices = new();
-    private FogOfWarSystem? fog;
+    private readonly List<SpectatorSideRow> _sideRows = new();
+    private readonly List<FogView> _fogChoices = new();
+    private FogOfWarSystem? _fog;
 
-    public UiPanel Panel => panel;
-    public bool IsShown => panel.IsVisibleInTree();
-    public IReadOnlyList<SpectatorSideRow> SideRows => sideRows;
-    public OptionButton FogSwitcher => fogSwitcher;
+    public UiPanel Panel => _panel;
+    public bool IsShown => _panel.IsVisibleInTree();
+    public IReadOnlyList<SpectatorSideRow> SideRows => _sideRows;
+    public OptionButton FogSwitcher => _fogSwitcher;
 
     public IReadOnlyList<string> FogChoiceNames
     {
         get
         {
             List<string> names = new();
-            for (int i = 0; i < fogChoices.Count; i++)
-                names.Add(fogChoices[i].Name);
+            for (int i = 0; i < _fogChoices.Count; i++)
+            {
+                names.Add(_fogChoices[i].Name);
+            }
+
             return names;
         }
     }
@@ -43,32 +46,38 @@ public sealed partial class SpectatorPanelView : Node
     public void Bind(MatchController match)
     {
         Unbind();
-        panel.Visible = match.IsSpectating;
+        _panel.Visible = match.IsSpectating;
         if (!match.IsSpectating)
+        {
             return;
+        }
 
         foreach (SideId side in match.SideIds)
         {
-            SpectatorSideRow row = sideRowScene.Instantiate<SpectatorSideRow>();
-            sideRowsRoot.AddChild(row);
+            SpectatorSideRow row = _sideRowScene.Instantiate<SpectatorSideRow>();
+            _sideRowsRoot.AddChild(row);
             row.Bind(match.GetSide(side), match.MaxRobotsPerSide);
-            sideRows.Add(row);
+            _sideRows.Add(row);
         }
 
-        fog = match.FogOfWar;
-        if (fog == null)
-            return;
-
-        fogSwitcher.Clear();
-        foreach (FogView view in fog.SpectatorViewChoices)
+        _fog = match.FogOfWar;
+        if (_fog == null)
         {
-            fogChoices.Add(view);
-            fogSwitcher.AddItem(view.Name);
+            return;
         }
 
-        fog.SpectatorViewChanged += ShowSelectedView;
-        if (fog.SpectatorView != null)
-            ShowSelectedView(fog.SpectatorView);
+        _fogSwitcher.Clear();
+        foreach (FogView view in _fog.SpectatorViewChoices)
+        {
+            _fogChoices.Add(view);
+            _fogSwitcher.AddItem(view.Name);
+        }
+
+        _fog.SpectatorViewChanged += ShowSelectedView;
+        if (_fog.SpectatorView != null)
+        {
+            ShowSelectedView(_fog.SpectatorView);
+        }
     }
 
     public override void _ExitTree() => Unbind();
@@ -76,14 +85,16 @@ public sealed partial class SpectatorPanelView : Node
     /// <summary>Connected to the fog switcher's item_selected in spectator_panel.tscn.</summary>
     public void SelectFogChoice(long index)
     {
-        if (fog != null && index >= 0 && index < fogChoices.Count)
-            fog.ShowSpectatorView(fogChoices[(int)index]);
+        if (_fog != null && index >= 0 && index < _fogChoices.Count)
+        {
+            _fog.ShowSpectatorView(_fogChoices[(int)index]);
+        }
     }
 
     /// <summary>Updates every Side's row now.</summary>
     public void RefreshNow()
     {
-        foreach (SpectatorSideRow row in sideRows)
+        foreach (SpectatorSideRow row in _sideRows)
         {
             row.Stockpile.Refresh();
             row.Refresh();
@@ -92,24 +103,29 @@ public sealed partial class SpectatorPanelView : Node
 
     private void ShowSelectedView(FogView view)
     {
-        int index = fogChoices.IndexOf(view);
-        if (index >= 0 && fogSwitcher.Selected != index)
-            fogSwitcher.Select(index);
+        int index = _fogChoices.IndexOf(view);
+        if (index >= 0 && _fogSwitcher.Selected != index)
+        {
+            _fogSwitcher.Select(index);
+        }
     }
 
     private void Unbind()
     {
-        if (fog != null)
-            fog.SpectatorViewChanged -= ShowSelectedView;
-        fog = null;
+        if (_fog != null)
+        {
+            _fog.SpectatorViewChanged -= ShowSelectedView;
+        }
 
-        foreach (SpectatorSideRow row in sideRows)
+        _fog = null;
+
+        foreach (SpectatorSideRow row in _sideRows)
         {
             row.GetParent()?.RemoveChild(row);
             row.QueueFree();
         }
 
-        sideRows.Clear();
-        fogChoices.Clear();
+        _sideRows.Clear();
+        _fogChoices.Clear();
     }
 }

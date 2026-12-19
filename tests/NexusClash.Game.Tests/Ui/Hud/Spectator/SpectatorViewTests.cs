@@ -28,25 +28,28 @@ namespace NexusClash.Tests.Ui.Hud.Spectator;
 [RequireGodotRuntime]
 public sealed class SpectatorViewTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
     }
 
-    private readonly List<string> loads = new();
+    private readonly List<string> _loads = new();
 
     private NavSceneRoot WatchBotVsBot()
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.BotVsBot });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
-        loads.Clear();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        _host = created;
+        _loads.Clear();
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
         return nav;
     }
 
@@ -73,14 +76,14 @@ public sealed class SpectatorViewTests
             Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
         });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         FogOfWarSystem fog = nav.FogOfWar;
         Robot cyanWorker = nav.MatchController.GetRobots(SideId.Cyan)[0];
         Robot orangeWorker = nav.MatchController.GetRobots(SideId.Orange)[0];
         Robot limeWorker = nav.MatchController.GetRobots(SideId.Lime)[0];
 
-        FogView cyanTeam = FogView.Of(SideId.Cyan, SideId.Orange);
-        FogView limeTeam = FogView.Of(SideId.Lime, SideId.Magenta);
+        var cyanTeam = FogView.Of(SideId.Cyan, SideId.Orange);
+        var limeTeam = FogView.Of(SideId.Lime, SideId.Magenta);
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(
             FogView.FullReveal, cyanTeam, limeTeam,
             FogView.Of(SideId.Cyan), FogView.Of(SideId.Orange), FogView.Of(SideId.Lime), FogView.Of(SideId.Magenta));
@@ -141,7 +144,9 @@ public sealed class SpectatorViewTests
             input.PerformBoxSelection(Vector2.Zero, screen, shiftHeld: false);
             AssertThat(selection.SelectedRobots.Count).IsGreater(0);
             foreach (Robot robot in selection.SelectedRobots)
+            {
                 AssertThat(robot.Side).IsEqual(side);
+            }
         }
 
         // Right-clicking with Orange's Workers selected moves nothing and attacks nothing.
@@ -149,7 +154,10 @@ public sealed class SpectatorViewTests
         input.HandleRightClickTarget(nav.Arena.Ground, Vector3.Zero, shiftHeld: false);
         input.HandleRightClickTarget(match.PlayerHq, match.PlayerHq!.GlobalPosition, shiftHeld: false);
         foreach (Robot robot in selected)
+        {
             AssertThat(robot.Mover!.IsMoving).IsFalse();
+        }
+
         AssertThat(input.IssueMoveOrderForLocalPlayer(selected, Vector3.Zero).AnyAccepted).IsFalse();
         AssertThat(input.IssueAssignWorkerOrderForLocalPlayer(selected, match.OrangeHq!).AnyAccepted).IsFalse();
         AssertThat(input.IssueBuildOrderForLocalPlayer(selected, match.OrangeHq!).AnyAccepted).IsFalse();
@@ -218,7 +226,7 @@ public sealed class SpectatorViewTests
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsBot });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
 
         AssertThat(nav.FogOfWar.SpectatorView).IsNull();
         AssertThat(nav.Hud!.SpectatorPanel.IsShown).IsFalse();
@@ -262,7 +270,7 @@ public sealed class SpectatorViewTests
 
         flow.PauseQuitButton!.InvokeClick();
         flow.ConfirmActionButton!.InvokeClick();
-        AssertThat(loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
+        AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
         AssertThat(nav.MatchController.HasMatchEnded).IsFalse();
     }
 }

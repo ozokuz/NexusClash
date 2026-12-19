@@ -50,19 +50,31 @@ public sealed class BuildingSceneTests
                 AssertThat(instance.GetNodeOrNull<Node3D>("HealthBarAnchor")).IsNotNull();
 
                 if (BuildingCatalog.IsAutomaticFactory(type))
+                {
                     AssertThat(instance.AutomaticFactory).IsNotNull();
+                }
                 else
+                {
                     AssertThat(instance.AutomaticFactory).IsNull();
+                }
 
                 if (BuildingCatalog.IsRobotFactory(type))
+                {
                     AssertThat(instance.RobotFactory).IsNotNull();
+                }
                 else
+                {
                     AssertThat(instance.RobotFactory).IsNull();
+                }
 
                 if (type == BuildingType.Turret)
+                {
                     AssertThat(instance.Turret).IsNotNull();
+                }
                 else
+                {
                     AssertThat(instance.Turret).IsNull();
+                }
             }
         }
         finally
@@ -130,7 +142,7 @@ public sealed class BuildingSceneTests
             {
                 Node3D? visual = bridge.BuildOperationalVisual(stage, typeName);
                 AssertThat(visual).IsNotNull();
-                Building? building = visual as Building;
+                var building = visual as Building;
                 AssertThat(building).IsNotNull();
                 AssertThat(building!.OperationalVisuals!.Visible).IsTrue();
                 AssertThat(building.ConstructionVisuals!.Visible).IsFalse();

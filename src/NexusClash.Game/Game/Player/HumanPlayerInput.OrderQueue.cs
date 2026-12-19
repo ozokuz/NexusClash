@@ -18,7 +18,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Gives the selected Robots the right-click Order of <paramref name="kind"/>, queued when <paramref name="queued"/>.</summary>
     private void IssueRightClickOrder(MatchOrderKind kind, SideEntity? target, Vector3 point, bool queued, Vector2? cursorPos)
     {
-        IReadOnlyList<Robot> robots = selection.SelectedRobots;
+        IReadOnlyList<Robot> robots = _selection.SelectedRobots;
         PingOrder(kind, target, point);
         if (queued)
         {
@@ -26,7 +26,7 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        Building? building = target as Building;
+        var building = target as Building;
         switch (kind)
         {
             case MatchOrderKind.Attack when target != null:
@@ -61,13 +61,20 @@ public sealed partial class HumanPlayerInput
         IReadOnlyList<Robot> robots, MatchOrderKind kind, SideEntity? target, Vector3 point, Vector2? cursorPos = null)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new QueueOrderResult(0, 0, "No Robots selected");
-        if (IsSpectating)
-            return new QueueOrderResult(0, robots.Count, SpectatingRefusal);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new QueueOrderResult(0, robots.Count, SpectatingRefusal);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new QueueOrderResult(0, robots.Count, "Match not ready");
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -99,9 +106,15 @@ public sealed partial class HumanPlayerInput
         foreach (Robot robot in robots)
         {
             if (!GodotObject.IsInstanceValid(robot))
+            {
                 continue;
+            }
+
             if (QueueableOrders.CanTake(robot.Type, kind, out string reason))
+            {
                 return true;
+            }
+
             refusal = reason;
         }
 

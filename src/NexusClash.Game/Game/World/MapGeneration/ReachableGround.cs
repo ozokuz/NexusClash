@@ -19,16 +19,18 @@ public static class ReachableGround
     public static GroundDistanceField FindPockets(MapTerrain terrain, out List<List<int>> pockets)
     {
         // Where a Robot has room to stand doesn't depend on where a field starts.
-        GroundDistanceField room = GroundDistanceField.From(terrain, 0);
+        var room = GroundDistanceField.From(terrain, 0);
         GroundDistanceField? main = null;
         int mainSize = -1;
         bool[] covered = new bool[terrain.CellCount];
         for (int cell = 0; cell < terrain.CellCount; cell++)
         {
             if (covered[cell] || !terrain.IsWalkable(cell) || !room.HasRoomToStand(cell))
+            {
                 continue;
+            }
 
-            GroundDistanceField field = GroundDistanceField.From(terrain, cell);
+            var field = GroundDistanceField.From(terrain, cell);
 
             int size = 0;
             for (int i = 0; i < terrain.CellCount; i++)
@@ -49,13 +51,17 @@ public static class ReachableGround
 
         pockets = new List<List<int>>();
         if (main == null)
+        {
             return room;
+        }
 
         bool[] grouped = new bool[terrain.CellCount];
         for (int cell = 0; cell < terrain.CellCount; cell++)
         {
             if (!grouped[cell] && IsPocketCell(terrain, main, cell))
+            {
                 pockets.Add(Group(terrain, main, cell, grouped));
+            }
         }
 
         return main;
@@ -85,7 +91,9 @@ public static class ReachableGround
             foreach (int cell in pocket)
             {
                 if (!draft.Terrain.IsRamp(cell))
+                {
                     draft.Terrain.SetInside(cell, false);
+                }
             }
         }
 
@@ -114,7 +122,9 @@ public static class ReachableGround
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     if (!terrain.InGrid(x + dx, z + dz))
+                    {
                         continue;
+                    }
 
                     int n = terrain.Index(x + dx, z + dz);
                     if (!grouped[n] && IsPocketCell(terrain, main, n))

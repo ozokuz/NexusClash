@@ -45,7 +45,7 @@ public static class DepositSpawner
         int index,
         int? yield = null)
     {
-        Deposit deposit = Deposit.Instantiate(type, definition, yield ?? definition.DepositYield);
+        var deposit = Deposit.Instantiate(type, definition, yield ?? definition.DepositYield);
         deposit.Name = $"Deposit_{type}_{index}";
         deposit.Position = position;
         deposit.SetAppearance(yRotationDegrees, scaleMultiplier);

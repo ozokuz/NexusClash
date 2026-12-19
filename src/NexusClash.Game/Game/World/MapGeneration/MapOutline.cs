@@ -71,14 +71,19 @@ public static class MapOutline
         {
             double r = 1.0;
             for (int k = 0; k < harmonics; k++)
+            {
                 r += amplitude[k] * Math.Cos((k + 2) * angle + phase[k]);
+            }
+
             return r;
         }
 
         // Scale so the widest point of the blob touches the Width × Depth box.
         double max = 0.0;
         for (int i = 0; i < 360; i++)
+        {
             max = Math.Max(max, Wobble(i * Math.PI / 180.0));
+        }
 
         return (u, v) =>
         {

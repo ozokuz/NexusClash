@@ -6,10 +6,13 @@ public sealed partial class Deposit
     internal void RestoreKeyframeYield(int remaining)
     {
         bool wasDepleted = IsDepleted;
-        remainingYield = Godot.Mathf.Clamp(remaining, 0, maxYield);
+        _remainingYield = Godot.Mathf.Clamp(remaining, 0, _maxYield);
         UpdateVisualScale();
         if (wasDepleted != IsDepleted)
+        {
             ApplyDepletedState(IsDepleted);
+        }
+
         Changed?.Invoke(this);
     }
 }

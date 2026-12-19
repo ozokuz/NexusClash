@@ -24,7 +24,9 @@ internal static class OrderNavigationPoints
         validPath = null;
 
         if (mover == null || mover.Body == null || target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive)
+        {
             return false;
+        }
 
         Vector3 center = target.IsInsideTree() ? target.GlobalPosition : target.Position;
         Vector3 moverPos = mover.Body.IsInsideTree() ? mover.Body.GlobalPosition : mover.Body.Position;
@@ -54,8 +56,8 @@ internal static class OrderNavigationPoints
         }
 
         const int angleSteps = 12;
-        Building? targetBuilding = target as Building;
-        Robot? targetRobot = target as Robot;
+        var targetBuilding = target as Building;
+        var targetRobot = target as Robot;
 
         for (int s = 0; s < standoffs.Length; s++)
         {
@@ -82,7 +84,9 @@ internal static class OrderNavigationPoints
 
                 Vector3 candidate = edgePoint + dir * standoff;
                 if (!mover.TryValidateDestination(candidate, out Vector3 sampled, out Vector3[]? path, sampleRadius))
+                {
                     continue;
+                }
 
                 if (target.GetHorizontalDistanceToEdge(sampled) <= weaponRange + 0.05f)
                 {
@@ -107,7 +111,9 @@ internal static class OrderNavigationPoints
         validPath = null;
 
         if (mover == null || target == null || !GodotObject.IsInstanceValid(target))
+        {
             return false;
+        }
 
         Vector3 center = target.IsInsideTree() ? target.GlobalPosition : target.Position;
         return TryFindInteractionPointAroundBox(
@@ -130,7 +136,9 @@ internal static class OrderNavigationPoints
         validPath = null;
 
         if (mover == null || target == null || !GodotObject.IsInstanceValid(target))
+        {
             return false;
+        }
 
         Vector3 center = target.IsInsideTree() ? target.GlobalPosition : target.Position;
         return TryFindInteractionPointAroundBox(
@@ -160,7 +168,9 @@ internal static class OrderNavigationPoints
         {
             Vector3 candidate = anchor + candidateOffsets[c];
             if (!mover.TryValidateDestination(candidate, out Vector3 sampled, out Vector3[]? path, sampleRadius))
+            {
                 continue;
+            }
 
             if (IsDistinctFromAll(sampled, claimedDestinations, minSepSqr))
             {
@@ -224,7 +234,9 @@ internal static class OrderNavigationPoints
         validPath = null;
 
         if (mover.Body == null)
+        {
             return false;
+        }
 
         float halfX = footprintSize.X * 0.5f;
         float halfZ = footprintSize.Y * 0.5f;
@@ -253,7 +265,9 @@ internal static class OrderNavigationPoints
                 Vector3 candidate = edgePoint + dir * standoff;
 
                 if (!mover.TryValidateDestination(candidate, out Vector3 sampled, out Vector3[]? path, sampleRadius))
+                {
                     continue;
+                }
 
                 Vector3 closestEdge = ClampToBoxEdge(sampled, center, halfX, halfZ);
                 Vector3 delta = sampled - closestEdge;
@@ -295,7 +309,9 @@ internal static class OrderNavigationPoints
             Vector3 delta = candidate - claimed[i];
             delta.Y = 0f;
             if (delta.LengthSquared() < minSepSqr)
+            {
                 return false;
+            }
         }
 
         return true;

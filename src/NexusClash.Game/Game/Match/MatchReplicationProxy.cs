@@ -63,7 +63,9 @@ internal static class MatchReplicationProxy
         int netId)
     {
         if (!netIds.RemoveRobot(netId, out Robot? robot) || robot == null || !GodotObject.IsInstanceValid(robot))
+        {
             return;
+        }
 
         if (sides.TryGetValue(robot.Side, out SideState? side))
         {
@@ -130,7 +132,9 @@ internal static class MatchReplicationProxy
         int netId)
     {
         if (!netIds.RemoveBuilding(netId, out Building? building) || building == null || !GodotObject.IsInstanceValid(building))
+        {
             return;
+        }
 
         if (sides.TryGetValue(building.Side, out SideState? side))
         {
@@ -172,7 +176,7 @@ internal static class MatchReplicationProxy
 
         GoodDefinition definition = config?.GetGoodDefinition(state.ResourceType.ToGoodType())
             ?? Deposit.GetGoodDefinition(state.ResourceType);
-        Deposit deposit = Deposit.Instantiate(state.ResourceType, definition);
+        var deposit = Deposit.Instantiate(state.ResourceType, definition);
         deposit.Name = $"Deposit_{state.ResourceType}_Net{state.NetId}";
         deposit.Position = state.Position;
         deposit.ConfigureProxy(state.MaxYield, state.Footprint);
@@ -191,7 +195,9 @@ internal static class MatchReplicationProxy
     public static void ConfigureHiddenEnemyHqOnGuest(Building? hq, SideId side, MatchConfig? config)
     {
         if (hq == null)
+        {
             return;
+        }
 
         hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, config);
         hq.SetNetworkProxyMode(true);

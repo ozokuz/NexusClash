@@ -27,7 +27,9 @@ public static class HqPlacement
         for (int i = 0; i < terrain.CellCount; i++)
         {
             if (terrain.IsWalkable(i) && terrain.EdgeDistanceCost(i) >= insetCost && terrain.FlatDistanceCost(i) >= flatCost)
+            {
                 candidates.Add(i);
+            }
         }
 
         int count = draft.Rules.HqCount;
@@ -95,9 +97,11 @@ public static class HqPlacement
     /// </summary>
     internal static Func<int, int> Separation(MapTerrain terrain, int from, bool elevated, int detourCapPercent)
     {
-        GroundDistanceField field = GroundDistanceField.From(terrain, from);
+        var field = GroundDistanceField.From(terrain, from);
         if (!elevated)
+        {
             return field.CostAt;
+        }
 
         int fx = terrain.XOf(from);
         int fz = terrain.ZOf(from);
@@ -105,7 +109,9 @@ public static class HqPlacement
         {
             int cost = field.CostAt(cell);
             if (cost == GroundDistanceField.Unreachable)
+            {
                 return cost;
+            }
 
             long dx = terrain.XOf(cell) - fx;
             long dz = terrain.ZOf(cell) - fz;
@@ -140,7 +146,9 @@ public static class HqPlacement
         {
             int cost = separation(cell);
             if (cost != GroundDistanceField.Unreachable && cost >= threshold)
+            {
                 nearlyFarthest.Add(cell);
+            }
         }
 
         return random.Pick(nearlyFarthest);

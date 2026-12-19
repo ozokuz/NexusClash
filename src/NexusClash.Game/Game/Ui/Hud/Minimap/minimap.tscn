@@ -12,7 +12,7 @@ offset_left = 14.0
 offset_top = -198.0
 offset_right = 198.0
 offset_bottom = -14.0
-fixedWidth = 184.0
+_fixedWidth = 184.0
 
 [node name="Terrain" type="TextureRect" parent="Content" index="0"]
 texture_filter = 1
@@ -23,9 +23,9 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Markers" type="Control" parent="Content" index="1" node_paths=PackedStringArray("terrainImage")]
+[node name="Markers" type="Control" parent="Content" index="1" node_paths=PackedStringArray("_terrainImage")]
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("2")
-terrainImage = NodePath("../Terrain")
+_terrainImage = NodePath("../Terrain")

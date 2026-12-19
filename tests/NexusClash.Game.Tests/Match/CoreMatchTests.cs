@@ -57,15 +57,15 @@ public sealed class CoreMatchTests
     [RequireGodotRuntime]
     public void NavSceneAuthorsMatchServicesAndIsolatesSimultaneousMatches()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D hostA = new() { Name = "MatchIsolationHostA" };
         Node3D hostB = new() { Name = "MatchIsolationHostB" };
         tree.Root.AddChild(hostA);
         tree.Root.AddChild(hostB);
         try
         {
-            NavSceneRoot navA = NavSceneRoot.Instantiate();
-            NavSceneRoot navB = NavSceneRoot.Instantiate();
+            var navA = NavSceneRoot.Instantiate();
+            var navB = NavSceneRoot.Instantiate();
 
             AssertThat(navA.MatchController).IsNotNull();
             AssertThat(navA.FogOfWar).IsNotNull();

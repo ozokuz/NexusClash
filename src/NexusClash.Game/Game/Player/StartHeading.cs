@@ -28,14 +28,20 @@ public static class StartHeading
     public static float ForLocalSide(MatchController match)
     {
         if (match.IsSpectating)
+        {
             return North;
+        }
 
         if (match.Map != null)
+        {
             return For(match.Map, match.LocalSide);
+        }
 
         Building? hq = match.LocalHq;
         if (hq != null && GodotObject.IsInstanceValid(hq))
+        {
             return FromHq(hq.IsInsideTree() ? hq.GlobalPosition : hq.Position);
+        }
 
         return Fallback;
     }
@@ -46,7 +52,9 @@ public static class StartHeading
         float dx = -hqPosition.X;
         float dz = -hqPosition.Z;
         if (dx * dx + dz * dz < 0.0001f)
+        {
             return Fallback;
+        }
 
         return Mathf.PosMod(Mathf.RadToDeg(Mathf.Atan2(dx, dz)), 360f);
     }

@@ -17,43 +17,43 @@ namespace NexusClash.Entities.Buildings.RobotFactory;
 /// </summary>
 public sealed partial class RobotFactory : Node
 {
-    private static readonly float[] spawnRingMargins = { 0.9f, 1.7f, 2.6f, 3.8f };
+    private static readonly float[] _spawnRingMargins = { 0.9f, 1.7f, 2.6f, 3.8f };
     private const int SpawnRingSteps = 16;
     private const float EndpointReachTolerance = 1.15f;
 
-    private readonly List<RobotType> waitingQueue = new();
+    private readonly List<RobotType> _waitingQueue = new();
 
-    [Export] private Building? building;
-    private bool hasActiveBuild;
-    private RobotType activeRobotType;
-    private float buildDuration;
-    private float buildElapsed;
-    private RobotProductionBlockReason blockReason;
-    private string blockMessage = string.Empty;
-    private bool reservationReleased;
-    private bool isPaused;
-    private MatchController? boundMatch;
+    [Export] private Building? _building;
+    private bool _hasActiveBuild;
+    private RobotType _activeRobotType;
+    private float _buildDuration;
+    private float _buildElapsed;
+    private RobotProductionBlockReason _blockReason;
+    private string _blockMessage = string.Empty;
+    private bool _reservationReleased;
+    private bool _isPaused;
+    private MatchController? _boundMatch;
 
     public event Action<RobotFactory>? ProductionChanged;
     public event Action<RobotFactory, Robot>? RobotSpawned;
 
-    public Building? Building => building ??= GetParentOrNull<Building>();
-    public bool HasActiveBuild => hasActiveBuild;
-    public RobotType ActiveRobotType => activeRobotType;
-    public float BuildDuration => buildDuration;
-    public float BuildElapsed => buildElapsed;
-    public float BuildProgress => !hasActiveBuild || buildDuration <= 0f ? 0f : Mathf.Clamp(buildElapsed / buildDuration, 0f, 1f);
-    public float RemainingSeconds => hasActiveBuild ? Mathf.Max(0f, buildDuration - buildElapsed) : 0f;
-    public IReadOnlyList<RobotType> WaitingQueue => waitingQueue;
-    public int WaitingCount => waitingQueue.Count;
-    public RobotProductionBlockReason BlockReason => blockReason;
-    public string BlockMessage => blockMessage;
+    public Building? Building => _building ??= GetParentOrNull<Building>();
+    public bool HasActiveBuild => _hasActiveBuild;
+    public RobotType ActiveRobotType => _activeRobotType;
+    public float BuildDuration => _buildDuration;
+    public float BuildElapsed => _buildElapsed;
+    public float BuildProgress => !_hasActiveBuild || _buildDuration <= 0f ? 0f : Mathf.Clamp(_buildElapsed / _buildDuration, 0f, 1f);
+    public float RemainingSeconds => _hasActiveBuild ? Mathf.Max(0f, _buildDuration - _buildElapsed) : 0f;
+    public IReadOnlyList<RobotType> WaitingQueue => _waitingQueue;
+    public int WaitingCount => _waitingQueue.Count;
+    public RobotProductionBlockReason BlockReason => _blockReason;
+    public string BlockMessage => _blockMessage;
 
     /// <summary>
     /// A paused Robot Factory holds its Production queue: the active build stops
     /// advancing and no waiting entry starts. Nothing is refunded.
     /// </summary>
-    public bool IsPaused => isPaused;
+    public bool IsPaused => _isPaused;
 
     /// <summary>
     /// Why the next queued robot cannot start ("Waiting for 3 Metal", "Robot cap
@@ -62,40 +62,55 @@ public sealed partial class RobotFactory : Node
     /// </summary>
     public string? GetWaitingReason(SideState? side, MatchConfig? config)
     {
-        if (isPaused || hasActiveBuild || waitingQueue.Count == 0 || config == null || side == null)
+        if (_isPaused || _hasActiveBuild || _waitingQueue.Count == 0 || config == null || side == null)
+        {
             return null;
+        }
 
         if (side.UsedRobotCap >= config.MaxRobotsPerSide)
+        {
             return "Robot cap reached";
+        }
 
-        string missing = GoodCatalog.FormatMissing(config.GetRobotBuildCost(waitingQueue[0]), side.Stockpile.Amounts);
+        string missing = GoodCatalog.FormatMissing(config.GetRobotBuildCost(_waitingQueue[0]), side.Stockpile.Amounts);
         return string.IsNullOrEmpty(missing) ? null : $"Waiting for {missing}";
     }
 
     /// <summary>Idle / Producing / Waiting / Paused, from the same live state as <see cref="GetWaitingReason"/>.</summary>
     public FactoryStatus GetStatus(SideState? side, MatchConfig? config)
     {
-        if (isPaused)
+        if (_isPaused)
+        {
             return FactoryStatus.Paused;
-        if (hasActiveBuild)
+        }
+
+        if (_hasActiveBuild)
+        {
             return FactoryStatus.Producing;
+        }
+
         if (GetWaitingReason(side, config) != null)
+        {
             return FactoryStatus.Waiting;
-        return waitingQueue.Count > 0 ? FactoryStatus.Producing : FactoryStatus.Idle;
+        }
+
+        return _waitingQueue.Count > 0 ? FactoryStatus.Producing : FactoryStatus.Idle;
     }
 
     public void SetPaused(bool paused, MatchController? match = null)
     {
-        if (isPaused == paused)
+        if (_isPaused == paused)
+        {
             return;
+        }
 
         RecordOrder(MatchOrderKind.PauseRobotFactory, paused ? 1 : 0, match);
-        isPaused = paused;
-        if (!isPaused)
+        _isPaused = paused;
+        if (!_isPaused)
         {
             Building? ownerBuilding = Building;
             MatchController? controller = ResolveMatch(match);
-            if (ownerBuilding != null && ownerBuilding.IsOperational && !hasActiveBuild && controller != null)
+            if (ownerBuilding != null && ownerBuilding.IsOperational && !_hasActiveBuild && controller != null)
             {
                 TryStartNextBuild(controller);
             }
@@ -107,39 +122,39 @@ public sealed partial class RobotFactory : Node
     /// <summary>Flips the paused state and returns the new value.</summary>
     public bool TogglePaused(MatchController? match = null)
     {
-        SetPaused(!isPaused, match);
-        return isPaused;
+        SetPaused(!_isPaused, match);
+        return _isPaused;
     }
 
     internal void BindToBuilding(Building? owner)
     {
-        if (building != null && building != owner)
+        if (_building != null && _building != owner)
         {
-            building.Destroyed -= HandleBuildingDestroyed;
+            _building.Destroyed -= HandleBuildingDestroyed;
         }
 
-        building = owner;
-        if (building != null)
+        _building = owner;
+        if (_building != null)
         {
-            building.Destroyed -= HandleBuildingDestroyed;
-            building.Destroyed += HandleBuildingDestroyed;
+            _building.Destroyed -= HandleBuildingDestroyed;
+            _building.Destroyed += HandleBuildingDestroyed;
         }
     }
 
     public override void _Ready()
     {
-        BindToBuilding(building ?? GetParentOrNull<Building>());
+        BindToBuilding(_building ?? GetParentOrNull<Building>());
     }
 
     public override void _ExitTree()
     {
-        if (building != null)
+        if (_building != null)
         {
-            building.Destroyed -= HandleBuildingDestroyed;
+            _building.Destroyed -= HandleBuildingDestroyed;
         }
 
         ReleaseReservationIfNeeded();
-        waitingQueue.Clear();
+        _waitingQueue.Clear();
     }
 
     internal void ApplyReplicatedState(
@@ -152,21 +167,21 @@ public sealed partial class RobotFactory : Node
         string message,
         IReadOnlyList<RobotType> waiting)
     {
-        isPaused = paused;
-        hasActiveBuild = activeBuild;
-        activeRobotType = activeType;
-        buildDuration = duration;
-        buildElapsed = elapsed;
-        blockReason = reason;
-        blockMessage = message ?? string.Empty;
-        reservationReleased = true;
+        _isPaused = paused;
+        _hasActiveBuild = activeBuild;
+        _activeRobotType = activeType;
+        _buildDuration = duration;
+        _buildElapsed = elapsed;
+        _blockReason = reason;
+        _blockMessage = message ?? string.Empty;
+        _reservationReleased = true;
 
-        waitingQueue.Clear();
+        _waitingQueue.Clear();
         if (waiting != null)
         {
             for (int i = 0; i < waiting.Count; i++)
             {
-                waitingQueue.Add(waiting[i]);
+                _waitingQueue.Add(waiting[i]);
             }
         }
 
@@ -177,13 +192,15 @@ public sealed partial class RobotFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsAlive)
+        {
             return false;
+        }
 
         RecordOrder(MatchOrderKind.EnqueueRobot, (int)type, match);
-        waitingQueue.Add(type);
+        _waitingQueue.Add(type);
 
         MatchController? controller = ResolveMatch(match);
-        if (ownerBuilding.IsOperational && !hasActiveBuild && controller != null)
+        if (ownerBuilding.IsOperational && !_hasActiveBuild && controller != null)
         {
             TryStartNextBuild(controller);
         }
@@ -194,20 +211,22 @@ public sealed partial class RobotFactory : Node
 
     public bool RemoveWaitingEntry(int waitingIndex, MatchController? match = null)
     {
-        if (waitingIndex < 0 || waitingIndex >= waitingQueue.Count)
+        if (waitingIndex < 0 || waitingIndex >= _waitingQueue.Count)
+        {
             return false;
+        }
 
         RecordOrder(MatchOrderKind.CancelWaitingRobot, waitingIndex, match);
-        waitingQueue.RemoveAt(waitingIndex);
+        _waitingQueue.RemoveAt(waitingIndex);
 
         MatchController? controller = ResolveMatch(match);
         Building? ownerBuilding = Building;
-        if (ownerBuilding != null && ownerBuilding.IsOperational && !hasActiveBuild && controller != null)
+        if (ownerBuilding != null && ownerBuilding.IsOperational && !_hasActiveBuild && controller != null)
         {
-            if (waitingQueue.Count == 0)
+            if (_waitingQueue.Count == 0)
             {
-                blockReason = RobotProductionBlockReason.None;
-                blockMessage = string.Empty;
+                _blockReason = RobotProductionBlockReason.None;
+                _blockMessage = string.Empty;
             }
             else
             {
@@ -223,35 +242,41 @@ public sealed partial class RobotFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsAlive)
-            return;
-
-        MatchController? controller = ResolveMatch(match);
-        if (controller == null || controller.Config == null || controller.HasMatchEnded)
-            return;
-
-        if (!ownerBuilding.IsOperational)
         {
-            blockReason = RobotProductionBlockReason.FactoryNotOperational;
-            blockMessage = "Under construction";
             return;
         }
 
-        if (isPaused)
+        MatchController? controller = ResolveMatch(match);
+        if (controller == null || controller.Config == null || controller.HasMatchEnded)
+        {
             return;
+        }
 
-        if (hasActiveBuild)
+        if (!ownerBuilding.IsOperational)
+        {
+            _blockReason = RobotProductionBlockReason.FactoryNotOperational;
+            _blockMessage = "Under construction";
+            return;
+        }
+
+        if (_isPaused)
+        {
+            return;
+        }
+
+        if (_hasActiveBuild)
         {
             if (deltaTime > 0f)
             {
-                buildElapsed += deltaTime;
-                if (buildElapsed >= buildDuration)
+                _buildElapsed += deltaTime;
+                if (_buildElapsed >= _buildDuration)
                 {
                     CompleteActiveBuild(controller);
                 }
             }
         }
 
-        if (!hasActiveBuild)
+        if (!_hasActiveBuild)
         {
             TryStartNextBuild(controller);
         }
@@ -262,50 +287,56 @@ public sealed partial class RobotFactory : Node
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsOperational)
         {
-            blockReason = RobotProductionBlockReason.FactoryNotOperational;
-            blockMessage = "Under construction";
+            _blockReason = RobotProductionBlockReason.FactoryNotOperational;
+            _blockMessage = "Under construction";
             return false;
         }
 
-        if (hasActiveBuild || isPaused)
-            return false;
-
-        if (waitingQueue.Count == 0)
+        if (_hasActiveBuild || _isPaused)
         {
-            blockReason = RobotProductionBlockReason.None;
-            blockMessage = string.Empty;
+            return false;
+        }
+
+        if (_waitingQueue.Count == 0)
+        {
+            _blockReason = RobotProductionBlockReason.None;
+            _blockMessage = string.Empty;
             return false;
         }
 
         MatchController? controller = ResolveMatch(match);
         if (controller == null || controller.Config == null)
+        {
             return false;
+        }
 
         SideState side = controller.GetSide(ownerBuilding.Side);
         if (side == null)
+        {
             return false;
+        }
 
-        RobotType nextType = waitingQueue[0];
+        RobotType nextType = _waitingQueue[0];
         GoodAmounts cost = controller.Config.GetRobotBuildCost(nextType);
         int maxRobots = controller.Config.MaxRobotsPerSide;
 
         if (!side.TryReserveRobotProduction(cost, maxRobots, out RobotProductionBlockReason reason))
         {
-            blockReason = reason;
-            blockMessage = reason == RobotProductionBlockReason.RobotCapReached
+            _blockReason = reason;
+            _blockMessage = reason == RobotProductionBlockReason.RobotCapReached
                 ? $"Robot cap reached ({side.UsedRobotCap}/{maxRobots})"
                 : BuildingCatalog.FormatShortage(cost, side.Stockpile);
             return false;
         }
 
-        waitingQueue.RemoveAt(0);
-        hasActiveBuild = true;
-        reservationReleased = false;
-        activeRobotType = nextType;
-        buildDuration = Mathf.Max(0.05f, controller.Config.GetRobotBuildSeconds(nextType));
-        buildElapsed = 0f;
-        blockReason = RobotProductionBlockReason.None;
-        blockMessage = string.Empty;
+        _waitingQueue.RemoveAt(0);
+        _hasActiveBuild = true;
+        _reservationReleased = false;
+        _activeRobotType = nextType;
+        _buildDuration = Mathf.Max(0.05f, controller.Config.GetRobotBuildSeconds(nextType));
+        _buildElapsed = 0f;
+        _blockReason = RobotProductionBlockReason.None;
+        _blockMessage = string.Empty;
 
         ProductionChanged?.Invoke(this);
         return true;
@@ -315,13 +346,15 @@ public sealed partial class RobotFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || controller == null)
+        {
             return;
+        }
 
-        RobotType completedType = activeRobotType;
-        hasActiveBuild = false;
-        buildElapsed = 0f;
-        buildDuration = 0f;
-        reservationReleased = true;
+        RobotType completedType = _activeRobotType;
+        _hasActiveBuild = false;
+        _buildElapsed = 0f;
+        _buildDuration = 0f;
+        _reservationReleased = true;
 
         TryFindReachableSpawnPoint(controller, out Vector3 spawnPos, out float spawnYaw);
         Robot spawned = controller.SpawnRobot(ownerBuilding.Side, completedType, spawnPos, spawnYaw, registerImmediately: false);
@@ -336,18 +369,20 @@ public sealed partial class RobotFactory : Node
     private void HandleBuildingDestroyed(Building destroyed)
     {
         ReleaseReservationIfNeeded();
-        waitingQueue.Clear();
+        _waitingQueue.Clear();
     }
 
     private void ReleaseReservationIfNeeded()
     {
-        if (!hasActiveBuild || reservationReleased)
+        if (!_hasActiveBuild || _reservationReleased)
+        {
             return;
+        }
 
-        reservationReleased = true;
-        hasActiveBuild = false;
+        _reservationReleased = true;
+        _hasActiveBuild = false;
 
-        MatchController? controller = boundMatch ?? MatchController.FindFor(this);
+        MatchController? controller = _boundMatch ?? MatchController.FindFor(this);
         Building? ownerBuilding = Building;
         if (controller != null && ownerBuilding != null)
         {
@@ -359,19 +394,21 @@ public sealed partial class RobotFactory : Node
     private void RecordOrder(MatchOrderKind kind, int value, MatchController? match)
     {
         if (Building is Building owner)
+        {
             ResolveMatch(match)?.RecordOrder(MatchOrder.ForBuilding(kind, owner, value));
+        }
     }
 
     private MatchController? ResolveMatch(MatchController? match)
     {
         if (match != null)
         {
-            boundMatch = match;
+            _boundMatch = match;
             return match;
         }
 
-        boundMatch ??= MatchController.FindFor(this);
-        return boundMatch;
+        _boundMatch ??= MatchController.FindFor(this);
+        return _boundMatch;
     }
 
     public bool TryFindReachableSpawnPoint(MatchController? controller, out Vector3 spawnPos, out float spawnYaw)
@@ -427,9 +464,9 @@ public sealed partial class RobotFactory : Node
             for (int pass = 0; pass < 2; pass++)
             {
                 bool requireRobotClearance = pass == 0;
-                for (int r = 0; r < spawnRingMargins.Length; r++)
+                for (int r = 0; r < _spawnRingMargins.Length; r++)
                 {
-                    float ringRadius = baseRadius + spawnRingMargins[r];
+                    float ringRadius = baseRadius + _spawnRingMargins[r];
                     for (int s = 0; s < SpawnRingSteps; s++)
                     {
                         int stepOffset = (s == 0) ? 0 : ((s % 2 == 1) ? (s + 1) / 2 : -(s / 2));
@@ -437,16 +474,24 @@ public sealed partial class RobotFactory : Node
                         Vector3 candidate = center + new Vector3(Mathf.Cos(angle) * ringRadius, 0f, Mathf.Sin(angle) * ringRadius);
 
                         if (!MoveToTarget.TrySampleNavMesh(mapRid, candidate, 1.8f, out Vector3 sampled))
+                        {
                             continue;
+                        }
 
                         if (IsInsideFootprint(sampled, center, halfX + 0.35f, halfZ + 0.35f))
+                        {
                             continue;
+                        }
 
                         if (requireRobotClearance && IsCrowdedByRobots(controller, sampled, 0.95f))
+                        {
                             continue;
+                        }
 
                         if (hasReference && !IsPathComplete(mapRid, sampled, referencePoint))
+                        {
                             continue;
+                        }
 
                         spawnPos = sampled;
                         Vector3 face = sampled - center;
@@ -482,7 +527,9 @@ public sealed partial class RobotFactory : Node
         {
             Rid regionMap = controller.NavigationRegion.GetNavigationMap();
             if (regionMap.IsValid)
+            {
                 return regionMap;
+            }
         }
 
         if (ownerBuilding != null && ownerBuilding.IsInsideTree())
@@ -497,7 +544,9 @@ public sealed partial class RobotFactory : Node
     {
         Vector3[] path = NavigationServer3D.MapGetPath(mapRid, from, to, optimize: true);
         if (path == null || path.Length == 0)
+        {
             return false;
+        }
 
         Vector3 endPoint = path[^1];
         Vector2 endDelta = new(endPoint.X - to.X, endPoint.Z - to.Z);
@@ -546,13 +595,17 @@ public sealed partial class RobotFactory : Node
     private static bool IsCrowdedByRobots(MatchController? controller, Vector3 point, float minDistance)
     {
         if (controller == null)
+        {
             return false;
+        }
 
         float minSqr = minDistance * minDistance;
         foreach (SideId side in controller.Sides)
         {
             if (IsCrowdedBySide(controller.GetRobots(side), point, minSqr))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -561,19 +614,25 @@ public sealed partial class RobotFactory : Node
     private static bool IsCrowdedBySide(IReadOnlyList<Robot> robots, Vector3 point, float minSqr)
     {
         if (robots == null)
+        {
             return false;
+        }
 
         for (int i = 0; i < robots.Count; i++)
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive)
+            {
                 continue;
+            }
 
             Vector3 rPos = r.IsInsideTree() ? r.GlobalPosition : r.Position;
             Vector3 delta = rPos - point;
             delta.Y = 0f;
             if (delta.LengthSquared() < minSqr)
+            {
                 return true;
+            }
         }
 
         return false;

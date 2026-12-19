@@ -70,7 +70,7 @@ public sealed class Replay
     {
         get
         {
-            SeatOccupant[] bots = new SeatOccupant[Header.Settings.Seats.Count];
+            var bots = new SeatOccupant[Header.Settings.Seats.Count];
             Array.Fill(bots, SeatOccupant.Bot);
             return Header.Settings with { Seats = MatchSeats.Of(bots) };
         }

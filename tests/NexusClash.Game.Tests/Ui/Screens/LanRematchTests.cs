@@ -26,57 +26,57 @@ public sealed class LanRematchTests
     private const string TestSettingsPath = "user://test_settings_lan_rematch_97.cfg";
     private const int TimeoutMs = 4000;
 
-    private Node3D? sceneHost;
-    private LanSession? standIn;
-    private Node3D? standInRoot;
-    private IDisposable? isolatedSettings;
-    private readonly List<string> loads = new();
+    private Node3D? _sceneHost;
+    private LanSession? _standIn;
+    private Node3D? _standInRoot;
+    private IDisposable? _isolatedSettings;
+    private readonly List<string> _loads = new();
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
-        loads.Clear();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
-        standIn = LanTestHelper.CreateStandInSession(out Node3D created);
-        standInRoot = created;
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _loads.Clear();
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
+        _standInRoot = created;
     }
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(standIn, standInRoot);
-        LanTestHelper.CleanupLanAndUi(sceneHost);
-        sceneHost = null;
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        LanTestHelper.FreeStandInSession(_standIn, _standInRoot);
+        LanTestHelper.CleanupLanAndUi(_sceneHost);
+        _sceneHost = null;
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     private static LanSession Session => LanSession.From(null)!;
 
     private void Pump(Func<bool> condition)
     {
-        bool reached = LanTestHelper.PumpUntil(condition, TimeoutMs, Session, standIn!);
+        bool reached = LanTestHelper.PumpUntil(condition, TimeoutMs, Session, _standIn!);
         AssertThat(reached).IsTrue();
     }
 
     /// <summary>Frees the current scene without resetting the routed Match settings, as a scene change would.</summary>
     private void FreeCurrentScene()
     {
-        if (sceneHost != null && GodotObject.IsInstanceValid(sceneHost))
+        if (_sceneHost != null && GodotObject.IsInstanceValid(_sceneHost))
         {
-            sceneHost.GetParent()?.RemoveChild(sceneHost);
-            sceneHost.Free();
+            _sceneHost.GetParent()?.RemoveChild(_sceneHost);
+            _sceneHost.Free();
         }
 
-        sceneHost = null;
+        _sceneHost = null;
     }
 
     private TitleScreenController OpenTitle()
     {
         FreeCurrentScene();
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        sceneHost = created;
+        _sceneHost = created;
         return scene.TitleController;
     }
 
@@ -84,8 +84,8 @@ public sealed class LanRematchTests
     {
         FreeCurrentScene();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        sceneHost = created;
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        _sceneHost = created;
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
         return nav.MatchFlow!;
     }
 
@@ -100,9 +100,9 @@ public sealed class LanRematchTests
         MatchSetupPanel setup = title.MatchSetup;
         setup.LanPort = port;
         setup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
-        AssertThat(standIn!.StartGuest($"127.0.0.1:{port}")).IsTrue();
-        Pump(() => standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest);
-        AssertThat(LanTestHelper.TakeSeat(Session, standIn, SideId.Orange)).IsTrue();
+        AssertThat(_standIn!.StartGuest($"127.0.0.1:{port}")).IsTrue();
+        Pump(() => _standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest);
+        AssertThat(LanTestHelper.TakeSeat(Session, _standIn, SideId.Orange)).IsTrue();
         return setup;
     }
 
@@ -111,11 +111,11 @@ public sealed class LanRematchTests
     {
         setup.Preview.WaitForMap();
         setup.StartButton.InvokeClick();
-        AssertThat(loads).Contains(SceneRoutes.MatchSceneName);
-        Pump(() => standIn!.Phase == LanSessionPhase.LoadingArena);
+        AssertThat(_loads).Contains(SceneRoutes.MatchSceneName);
+        Pump(() => _standIn!.Phase == LanSessionPhase.LoadingArena);
         MatchFlowController flow = OpenMatch();
-        standIn!.NotifyLocalArenaLoaded();
-        Pump(() => Session.Phase == LanSessionPhase.Playing && standIn.Phase == LanSessionPhase.Playing);
+        _standIn!.NotifyLocalArenaLoaded();
+        Pump(() => Session.Phase == LanSessionPhase.Playing && _standIn.Phase == LanSessionPhase.Playing);
         return flow;
     }
 
@@ -125,8 +125,8 @@ public sealed class LanRematchTests
         MatchFlowController flow = HostStartsMatch(HostWithGuest(port));
         MatchOf(flow).RecordAuthoritativeMatchWinner(SideId.Cyan, MatchEndReason.HqDestroyed);
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
-        Pump(() => standIn!.Phase == LanSessionPhase.OnResultScreen);
-        loads.Clear();
+        Pump(() => _standIn!.Phase == LanSessionPhase.OnResultScreen);
+        _loads.Clear();
         return flow;
     }
 
@@ -150,8 +150,8 @@ public sealed class LanRematchTests
         MatchSettings played = SceneRoutes.CurrentMatchSettings;
 
         flow.VictoryBackToMatchSetupButton!.InvokeClick();
-        AssertThat(loads).ContainsExactly(SceneRoutes.TitleSceneName);
-        Pump(() => standIn!.Phase == LanSessionPhase.InMatchSetup);
+        AssertThat(_loads).ContainsExactly(SceneRoutes.TitleSceneName);
+        Pump(() => _standIn!.Phase == LanSessionPhase.InMatchSetup);
 
         TitleScreenController title = OpenTitle();
         MatchSetupPanel setup = title.MatchSetup;
@@ -166,9 +166,9 @@ public sealed class LanRematchTests
         AssertThat(setup.StartButton.Interactable).IsTrue();
 
         setup.DepositYieldRow.Pick((int)DepositYieldLevel.Rich);
-        Pump(() => standIn!.HostMatchSettings.DepositYield == DepositYieldLevel.Rich);
+        Pump(() => _standIn!.HostMatchSettings.DepositYield == DepositYieldLevel.Rich);
 
-        loads.Clear();
+        _loads.Clear();
         MatchFlowController second = HostStartsMatch(setup);
         AssertThat(SceneRoutes.CurrentMatchSettings.DepositYield).IsEqual(DepositYieldLevel.Rich);
         AssertThat(second.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
@@ -179,7 +179,7 @@ public sealed class LanRematchTests
     {
         MatchFlowController flow = HostOnResultScreen(18073);
         MatchClosedReason? closedReason = null;
-        standIn!.MatchClosed += reason => closedReason = reason;
+        _standIn!.MatchClosed += reason => closedReason = reason;
 
         flow.VictoryQuitToTitleButton!.InvokeClick();
         AssertThat(flow.IsConfirmVisible).IsTrue();
@@ -191,15 +191,15 @@ public sealed class LanRematchTests
         AssertThat(flow.IsConfirmVisible).IsFalse();
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
         AssertThat(Session.HasGuest).IsTrue();
-        AssertThat(loads).IsEmpty();
+        AssertThat(_loads).IsEmpty();
 
         flow.VictoryQuitToTitleButton.InvokeClick();
         flow.ConfirmActionButton!.InvokeClick();
-        Pump(() => closedReason != null && loads.Contains(SceneRoutes.TitleSceneName));
+        Pump(() => closedReason != null && _loads.Contains(SceneRoutes.TitleSceneName));
 
         AssertThat(closedReason).IsEqual(MatchClosedReason.HostClosed);
         AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
-        AssertThat(standIn.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(_standIn.Mode).IsEqual(MatchMode.Solo);
     }
 
     [TestCase]
@@ -207,8 +207,8 @@ public sealed class LanRematchTests
     {
         HostOnResultScreen(18074);
 
-        standIn!.LeaveAsGuest();
-        Pump(() => loads.Contains(SceneRoutes.TitleSceneName) && standIn.Mode == MatchMode.Solo);
+        _standIn!.LeaveAsGuest();
+        Pump(() => _loads.Contains(SceneRoutes.TitleSceneName) && _standIn.Mode == MatchMode.Solo);
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.HostingWaiting);
 
         TitleScreenController title = OpenTitle();
@@ -220,9 +220,9 @@ public sealed class LanRematchTests
         AssertThat(setup.StartButton.Interactable).IsFalse();
         AssertThat(Session.IsListening).IsTrue();
 
-        AssertThat(standIn.StartGuest("127.0.0.1:18074")).IsTrue();
-        Pump(() => standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest);
-        AssertThat(LanTestHelper.TakeSeat(Session, standIn, SideId.Orange)).IsTrue();
+        AssertThat(_standIn.StartGuest("127.0.0.1:18074")).IsTrue();
+        Pump(() => _standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest);
+        AssertThat(LanTestHelper.TakeSeat(Session, _standIn, SideId.Orange)).IsTrue();
         AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Guest 1");
         setup.Preview.WaitForMap();
         AssertThat(setup.StartButton.Interactable).IsTrue();
@@ -233,37 +233,37 @@ public sealed class LanRematchTests
     {
         MatchFlowController flow = HostOnResultScreen(18075);
 
-        standIn!.ShutdownSession(silent: true);
+        _standIn!.ShutdownSession(silent: true);
         Pump(() => !Session.HasGuest);
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
         AssertThat(flow.IsInterruptedScreenVisible).IsFalse();
         AssertThat(flow.VictoryStatusText!.Visible).IsTrue();
         AssertThat(flow.VictoryStatusText.Text).IsEqual("Guest left.");
-        AssertThat(loads).IsEmpty();
+        AssertThat(_loads).IsEmpty();
 
         flow.VictoryQuitToTitleButton!.InvokeClick();
         AssertThat(flow.IsConfirmVisible).IsFalse();
-        AssertThat(loads).ContainsExactly(SceneRoutes.TitleSceneName);
+        AssertThat(_loads).ContainsExactly(SceneRoutes.TitleSceneName);
         AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
     }
 
     /// <summary>The title is the Guest of the stand-in Host and the match is being played.</summary>
     private MatchFlowController GuestInMatch(ushort port)
     {
-        standIn!.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
-        AssertThat(standIn.StartHost(port)).IsTrue();
+        _standIn!.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
+        AssertThat(_standIn.StartHost(port)).IsTrue();
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
         title.JoinMatch.ConnectButton.InvokeClick();
-        Pump(() => title.IsMatchSetupOpen && standIn.HasGuest);
-        AssertThat(LanTestHelper.TakeSeat(standIn, Session, SideId.Orange)).IsTrue();
+        Pump(() => title.IsMatchSetupOpen && _standIn.HasGuest);
+        AssertThat(LanTestHelper.TakeSeat(_standIn, Session, SideId.Orange)).IsTrue();
 
-        standIn.BeginMatch();
+        _standIn.BeginMatch();
         Pump(() => Session.Phase == LanSessionPhase.LoadingArena);
         MatchFlowController flow = OpenMatch();
-        standIn.NotifyLocalArenaLoaded();
-        Pump(() => Session.Phase == LanSessionPhase.Playing && standIn.Phase == LanSessionPhase.Playing);
+        _standIn.NotifyLocalArenaLoaded();
+        Pump(() => Session.Phase == LanSessionPhase.Playing && _standIn.Phase == LanSessionPhase.Playing);
         return flow;
     }
 
@@ -271,12 +271,12 @@ public sealed class LanRematchTests
     private MatchFlowController GuestOnResultScreen(ushort port)
     {
         MatchFlowController flow = GuestInMatch(port);
-        standIn!.NotifyMatchEnded();
+        _standIn!.NotifyMatchEnded();
         using LanPacketWriter writer = new(16);
         LanMessages.WriteMatchResult(writer, SideId.Cyan, MatchEndReason.HqDestroyed);
-        standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        _standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
         Pump(() => flow.CurrentScreen == MatchFlowScreen.Defeat);
-        loads.Clear();
+        _loads.Clear();
         return flow;
     }
 
@@ -293,11 +293,11 @@ public sealed class LanRematchTests
         AssertThat(flow.DefeatStatusText!.Visible).IsTrue();
         AssertThat(flow.DefeatStatusText.Text).IsEqual("Waiting for Host…");
 
-        standIn!.ReturnToMatchSetup();
+        _standIn!.ReturnToMatchSetup();
         Pump(() => Session.Phase == LanSessionPhase.InMatchSetup);
-        AssertThat(loads).Contains(SceneRoutes.TitleSceneName);
-        MatchSettings changed = standIn.HostMatchSettings with { DepositYield = DepositYieldLevel.Rich };
-        standIn.UpdateMatchSettings(changed);
+        AssertThat(_loads).Contains(SceneRoutes.TitleSceneName);
+        MatchSettings changed = _standIn.HostMatchSettings with { DepositYield = DepositYieldLevel.Rich };
+        _standIn.UpdateMatchSettings(changed);
 
         TitleScreenController title = OpenTitle();
         AssertThat(title.IsMatchSetupOpen).IsTrue();
@@ -312,7 +312,7 @@ public sealed class LanRematchTests
     {
         MatchFlowController flow = GuestOnResultScreen(18077);
         GuestLeftReason? hostToldGuestLeft = null;
-        standIn!.GuestLeft += reason => hostToldGuestLeft = reason;
+        _standIn!.GuestLeft += reason => hostToldGuestLeft = reason;
 
         flow.DefeatQuitToTitleButton!.InvokeClick();
         AssertThat(flow.IsConfirmVisible).IsTrue();
@@ -323,12 +323,12 @@ public sealed class LanRematchTests
 
         flow.DefeatQuitToTitleButton.InvokeClick();
         flow.ConfirmActionButton!.InvokeClick();
-        Pump(() => loads.Contains(SceneRoutes.TitleSceneName) && hostToldGuestLeft != null);
+        Pump(() => _loads.Contains(SceneRoutes.TitleSceneName) && hostToldGuestLeft != null);
         AssertThat(hostToldGuestLeft).IsEqual(GuestLeftReason.LeftResultScreen);
 
         AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
-        AssertThat(standIn.HasGuest).IsFalse();
-        AssertThat(standIn.IsListening).IsTrue();
+        AssertThat(_standIn.HasGuest).IsFalse();
+        AssertThat(_standIn.IsListening).IsTrue();
         AssertThat(Session.TitleNotice).IsEmpty();
     }
 
@@ -337,8 +337,8 @@ public sealed class LanRematchTests
     {
         GuestOnResultScreen(18078);
 
-        standIn!.CloseMatch(MatchClosedReason.HostClosed);
-        Pump(() => loads.Contains(SceneRoutes.TitleSceneName));
+        _standIn!.CloseMatch(MatchClosedReason.HostClosed);
+        Pump(() => _loads.Contains(SceneRoutes.TitleSceneName));
         AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
 
         TitleScreenController title = OpenTitle();
@@ -351,36 +351,36 @@ public sealed class LanRematchTests
     public void GuestResultScreenKeepsTheSurrenderReasonWhenTheHostQuitsMidMatch()
     {
         MatchFlowController flow = GuestInMatch(18081);
-        loads.Clear();
+        _loads.Clear();
 
         // The Host's mid-match Quit to title: Surrender broadcast, then the session leaves.
-        standIn!.NotifyMatchEnded();
+        _standIn!.NotifyMatchEnded();
         using LanPacketWriter writer = new(16);
         LanMessages.WriteMatchResult(writer, SideId.Orange, MatchEndReason.Surrendered);
-        standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
-        standIn.LeaveMatch();
+        _standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        _standIn.LeaveMatch();
         Pump(() => Session.Mode == MatchMode.Solo);
 
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
         AssertThat(flow.VictoryReasonText!.Text).IsEqual("Cyan surrendered");
         AssertThat(flow.VictoryStatusText!.Text).IsEqual("Host left.");
-        AssertThat(loads).IsEmpty();
+        AssertThat(_loads).IsEmpty();
     }
 
     [TestCase]
     public void AGuestDisconnectIsASurrenderButAHostDisconnectInterruptsTheGuest()
     {
         MatchFlowController hostFlow = HostStartsMatch(HostWithGuest(18079));
-        standIn!.ShutdownSession(silent: true);
+        _standIn!.ShutdownSession(silent: true);
         Pump(() => hostFlow.CurrentScreen == MatchFlowScreen.Victory);
         AssertThat(MatchOf(hostFlow).IsDefeated(SideId.Orange)).IsTrue();
         AssertThat(MatchOf(hostFlow).EndReason).IsEqual(MatchEndReason.Surrendered);
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.OnResultScreen);
 
         Session.ShutdownSession(silent: true);
-        loads.Clear();
+        _loads.Clear();
         MatchFlowController guestFlow = GuestInMatch(18080);
-        standIn.ShutdownSession(silent: true);
+        _standIn.ShutdownSession(silent: true);
         Pump(() => guestFlow.CurrentScreen == MatchFlowScreen.Interrupted);
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.Interrupted);
     }

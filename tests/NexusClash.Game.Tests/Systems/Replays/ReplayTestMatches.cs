@@ -30,7 +30,7 @@ public static class ReplayTestMatches
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadMatchScene(settings);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplayRecordScene" });
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         runner.Scene().AddChild(nav);
         try
         {
@@ -64,7 +64,7 @@ public static class ReplayTestMatches
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadReplay(replay);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplayPlaybackScene" });
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         runner.Scene().AddChild(nav);
         try
         {

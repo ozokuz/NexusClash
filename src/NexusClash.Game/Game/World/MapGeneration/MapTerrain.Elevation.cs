@@ -40,48 +40,54 @@ public sealed partial class MapTerrain
     /// <summary>The largest ledge the navmesh lets a Robot climb; anything taller is a wall.</summary>
     public const float AgentMaxClimb = 0.25f;
 
-    private readonly List<MapRamp> ramps = new();
-    private byte[]? levels;
-    private short[]? rampOf;
-    private int[]? flatDistance;
-    private int cachedMaxLevel = -1;
-    private float[]? cachedCellHeights;
+    private readonly List<MapRamp> _ramps = new();
+    private byte[]? _levels;
+    private short[]? _rampOf;
+    private int[]? _flatDistance;
+    private int _cachedMaxLevel = -1;
+    private float[]? _cachedCellHeights;
 
-    public IReadOnlyList<MapRamp> Ramps => ramps;
+    public IReadOnlyList<MapRamp> Ramps => _ramps;
 
     /// <summary>The highest Elevation level of any inside cell; 0 on a Flat Map.</summary>
     public int MaxLevel
     {
         get
         {
-            if (levels == null)
-                return 0;
-
-            if (cachedMaxLevel >= 0)
-                return cachedMaxLevel;
-
-            int max = 0;
-            for (int i = 0; i < levels.Length; i++)
+            if (_levels == null)
             {
-                if (inside[i] && levels[i] > max)
-                    max = levels[i];
+                return 0;
             }
 
-            cachedMaxLevel = max;
+            if (_cachedMaxLevel >= 0)
+            {
+                return _cachedMaxLevel;
+            }
+
+            int max = 0;
+            for (int i = 0; i < _levels.Length; i++)
+            {
+                if (_inside[i] && _levels[i] > max)
+                {
+                    max = _levels[i];
+                }
+            }
+
+            _cachedMaxLevel = max;
             return max;
         }
     }
 
-    public int LevelAt(int index) => levels == null ? 0 : levels[index];
+    public int LevelAt(int index) => _levels == null ? 0 : _levels[index];
 
     /// <summary>The Elevation level under <paramref name="world"/>; 0 off the grid. A Ramp counts as its low level.</summary>
     public int LevelAt(Vector3 world) => TryWorldToCell(world, out int x, out int z) ? LevelAt(Index(x, z)) : 0;
 
     /// <summary>True when <paramref name="high"/> stands on a higher Elevation level than <paramref name="low"/>.</summary>
-    public bool IsHighGroundOver(Vector3 high, Vector3 low) => levels != null && LevelAt(high) > LevelAt(low);
+    public bool IsHighGroundOver(Vector3 high, Vector3 low) => _levels != null && LevelAt(high) > LevelAt(low);
 
     /// <summary>Cached per-cell ground heights, or null on a flat map with no elevation levels.</summary>
-    internal float[]? CellHeightsIfElevated => levels == null ? null : EnsureCellHeights();
+    internal float[]? CellHeightsIfElevated => _levels == null ? null : EnsureCellHeights();
 
     /// <summary>
     /// True when <paramref name="to"/> stands on ground higher than <paramref name="from"/> and the
@@ -91,8 +97,10 @@ public sealed partial class MapTerrain
     /// </summary>
     public bool CrossesCliffUpward(Vector3 from, Vector3 to)
     {
-        if (levels == null)
+        if (_levels == null)
+        {
             return false;
+        }
 
         return CrossesCliffUpward(from, HeightAt(from), to);
     }
@@ -103,8 +111,10 @@ public sealed partial class MapTerrain
     /// </summary>
     internal bool CrossesCliffUpward(Vector3 from, float observerHeight, Vector3 to)
     {
-        if (levels == null || HeightAt(to) <= observerHeight + 0.01f)
+        if (_levels == null || HeightAt(to) <= observerHeight + 0.01f)
+        {
             return false;
+        }
 
         Vector2 origin = Origin;
         float fx = (from.X - origin.X) / CellSize;
@@ -124,8 +134,10 @@ public sealed partial class MapTerrain
     internal bool CrossesCliffUpwardToCell(Vector3 from, float observerHeight, int endX, int endZ, float[] heights)
     {
         int endIdx = endZ * CellsX + endX;
-        if (!inside[endIdx] || heights[endIdx] <= observerHeight + 0.01f)
+        if (!_inside[endIdx] || heights[endIdx] <= observerHeight + 0.01f)
+        {
             return false;
+        }
 
         Vector2 origin = Origin;
         float fx = (from.X - origin.X) / CellSize;
@@ -147,10 +159,12 @@ public sealed partial class MapTerrain
         int cx = Math.Clamp((int)Math.Floor(fx), 0, width - 1);
         int cz = Math.Clamp((int)Math.Floor(fz), 0, CellsZ - 1);
         if (cx == endX && cz == endZ)
+        {
             return false;
+        }
 
         int startIdx = cz * width + cx;
-        float prevHeight = inside[startIdx] ? heights[startIdx] : observerHeight;
+        float prevHeight = _inside[startIdx] ? heights[startIdx] : observerHeight;
 
         int stepX = endX > cx ? 1 : (endX < cx ? -1 : 0);
         int stepZ = endZ > cz ? 1 : (endZ < cz ? -1 : 0);
@@ -180,15 +194,21 @@ public sealed partial class MapTerrain
             }
 
             if ((uint)cx >= (uint)width || (uint)cz >= (uint)CellsZ)
+            {
                 continue;
+            }
 
             int idx = cz * width + cx;
-            if (!inside[idx])
+            if (!_inside[idx])
+            {
                 continue;
+            }
 
             float currHeight = heights[idx];
             if (currHeight - prevHeight > MaxStepHeight && currHeight > observerHeight + 0.01f)
+            {
                 return true;
+            }
 
             prevHeight = currHeight;
         }
@@ -199,42 +219,48 @@ public sealed partial class MapTerrain
     public void SetLevel(int index, int level)
     {
         if (level < 0 || level > byte.MaxValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(level));
+        }
 
-        levels ??= new byte[CellCount];
-        levels[index] = (byte)level;
+        _levels ??= new byte[CellCount];
+        _levels[index] = (byte)level;
         InvalidateDistances();
     }
 
-    public bool IsRamp(int index) => rampOf != null && rampOf[index] >= 0;
+    public bool IsRamp(int index) => _rampOf != null && _rampOf[index] >= 0;
 
     /// <summary>The Ramp covering cell <paramref name="index"/>, or null.</summary>
-    public MapRamp? RampAt(int index) => IsRamp(index) ? ramps[rampOf![index]] : null;
+    public MapRamp? RampAt(int index) => IsRamp(index) ? _ramps[_rampOf![index]] : null;
 
     /// <summary>Adds a Ramp; its cells take its low level.</summary>
     public void AddRamp(MapRamp ramp)
     {
         ArgumentNullException.ThrowIfNull(ramp);
         if (!InGrid(ramp.MinX, ramp.MinZ) || !InGrid(ramp.MinX + ramp.SizeX - 1, ramp.MinZ + ramp.SizeZ - 1))
-            throw new ArgumentOutOfRangeException(nameof(ramp), "A Ramp must lie inside the grid.");
-
-        if (LevelHeight / ramp.Length > MaxStepHeight)
-            throw new ArgumentOutOfRangeException(nameof(ramp), "A Ramp this short is too steep to walk.");
-
-        if (rampOf == null)
         {
-            rampOf = new short[CellCount];
-            Array.Fill(rampOf, (short)-1);
+            throw new ArgumentOutOfRangeException(nameof(ramp), "A Ramp must lie inside the grid.");
         }
 
-        short id = (short)ramps.Count;
-        ramps.Add(ramp);
+        if (LevelHeight / ramp.Length > MaxStepHeight)
+        {
+            throw new ArgumentOutOfRangeException(nameof(ramp), "A Ramp this short is too steep to walk.");
+        }
+
+        if (_rampOf == null)
+        {
+            _rampOf = new short[CellCount];
+            Array.Fill(_rampOf, (short)-1);
+        }
+
+        short id = (short)_ramps.Count;
+        _ramps.Add(ramp);
         for (int z = ramp.MinZ; z < ramp.MinZ + ramp.SizeZ; z++)
         {
             for (int x = ramp.MinX; x < ramp.MinX + ramp.SizeX; x++)
             {
                 int i = Index(x, z);
-                rampOf[i] = id;
+                _rampOf[i] = id;
                 SetLevel(i, ramp.LowLevel);
             }
         }
@@ -243,8 +269,8 @@ public sealed partial class MapTerrain
     /// <summary>Removes every Ramp, leaving their cells on their low level.</summary>
     public void ClearRamps()
     {
-        ramps.Clear();
-        rampOf = null;
+        _ramps.Clear();
+        _rampOf = null;
         InvalidateDistances();
     }
 
@@ -253,8 +279,10 @@ public sealed partial class MapTerrain
 
     private float[] EnsureCellHeights()
     {
-        if (cachedCellHeights != null)
-            return cachedCellHeights;
+        if (_cachedCellHeights != null)
+        {
+            return _cachedCellHeights;
+        }
 
         float[] heights = new float[CellCount];
         for (int i = 0; i < heights.Length; i++)
@@ -263,7 +291,7 @@ public sealed partial class MapTerrain
             heights[i] = ramp != null ? ramp.HeightAt(this, CellCenter(i)) : LevelAt(i) * LevelHeight;
         }
 
-        cachedCellHeights = heights;
+        _cachedCellHeights = heights;
         return heights;
     }
 
@@ -290,7 +318,9 @@ public sealed partial class MapTerrain
     public float HeightAt(Vector3 world)
     {
         if (!TryWorldToCell(world, out int x, out int z) || !IsInside(x, z))
+        {
             return 0f;
+        }
 
         return SurfaceHeight(Index(x, z), world);
     }
@@ -306,10 +336,14 @@ public sealed partial class MapTerrain
     public bool CanStep(int from, int to)
     {
         if (!IsWalkable(from) || !IsWalkable(to))
+        {
             return false;
+        }
 
-        if (levels == null)
+        if (_levels == null)
+        {
             return true;
+        }
 
         return Math.Abs(CellHeight(from) - CellHeight(to)) <= MaxStepHeight;
     }
@@ -321,8 +355,8 @@ public sealed partial class MapTerrain
     /// </summary>
     public int FlatDistanceCost(int index)
     {
-        flatDistance ??= ComputeFlatDistance();
-        return flatDistance[index];
+        _flatDistance ??= ComputeFlatDistance();
+        return _flatDistance[index];
     }
 
     /// <summary>Distance in metres from the cell to the nearest unwalkable ground, Ramp or Cliff.</summary>
@@ -338,11 +372,15 @@ public sealed partial class MapTerrain
             for (int x = minX; x <= maxX; x++)
             {
                 if (!IsWalkable(x, z))
+                {
                     return false;
+                }
 
                 int i = Index(x, z);
                 if (IsRamp(i) || (level >= 0 && LevelAt(i) != level))
+                {
                     return false;
+                }
 
                 level = LevelAt(i);
             }
@@ -354,8 +392,10 @@ public sealed partial class MapTerrain
     /// <summary>True when a Ramp cell lies within <paramref name="clearance"/> metres of the XZ rectangle.</summary>
     public bool IsNearRamp(Vector3 center, float halfX, float halfZ, float clearance)
     {
-        if (ramps.Count == 0)
+        if (_ramps.Count == 0)
+        {
             return false;
+        }
 
         CellRange(center, halfX + clearance, halfZ + clearance, out int minX, out int maxX, out int minZ, out int maxZ);
         for (int z = Math.Max(0, minZ); z <= Math.Min(CellsZ - 1, maxZ); z++)
@@ -363,7 +403,9 @@ public sealed partial class MapTerrain
             for (int x = Math.Max(0, minX); x <= Math.Min(CellsX - 1, maxX); x++)
             {
                 if (IsRamp(Index(x, z)))
+                {
                     return true;
+                }
             }
         }
 
@@ -379,7 +421,9 @@ public sealed partial class MapTerrain
         hit = Vector3.Zero;
         Vector3 dir = direction.Normalized();
         if (dir.Y >= -1e-4f)
+        {
             return false;
+        }
 
         // Nothing stands above the highest level: start the march where the ray comes down to it.
         float top = MaxLevel * LevelHeight;
@@ -397,9 +441,13 @@ public sealed partial class MapTerrain
                 {
                     Vector3 mid = (above + below) * 0.5f;
                     if (mid.Y <= HeightAt(mid))
+                    {
                         below = mid;
+                    }
                     else
+                    {
                         above = mid;
+                    }
                 }
 
                 hit = OnGround(below);
@@ -429,7 +477,7 @@ public sealed partial class MapTerrain
 
                 // A cell on a Cliff edge is one step from ground it can't build onto, like a cell
                 // beside unwalkable ground.
-                bool cliff = levels != null
+                bool cliff = _levels != null
                     && (AcrossCliff(i, x - 1, z) || AcrossCliff(i, x + 1, z) || AcrossCliff(i, x, z - 1) || AcrossCliff(i, x, z + 1));
                 d[i] = cliff ? straight : int.MaxValue / 4;
             }

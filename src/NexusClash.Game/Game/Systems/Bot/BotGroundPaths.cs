@@ -14,17 +14,21 @@ namespace NexusClash.Systems.Bot;
 /// </summary>
 internal static class BotGroundPaths
 {
-    private static readonly ConditionalWeakTable<Building, GroundDistanceField> fields = new();
+    private static readonly ConditionalWeakTable<Building, GroundDistanceField> _fields = new();
 
     /// <summary>Ground-path metres from <paramref name="hq"/> to <paramref name="point"/>; infinite when no path reaches it.</summary>
     public static float FromHq(MatchController controller, Building hq, Vector3 point)
     {
         MapTerrain? terrain = controller.Map?.Terrain;
         if (terrain == null)
+        {
             return BotQueries.HorizontalDistance(BotQueries.GetWorldPosition(hq), point);
+        }
 
         if (!terrain.TryWorldToCell(point, out int x, out int z))
+        {
             return float.PositiveInfinity;
+        }
 
         return FieldFor(terrain, hq).MetersAt(terrain.Index(x, z));
     }
@@ -37,7 +41,9 @@ internal static class BotGroundPaths
     {
         MapTerrain? terrain = controller.Map?.Terrain;
         if (terrain == null)
+        {
             return BotQueries.HorizontalDistance(BotQueries.GetWorldPosition(hq), center);
+        }
 
         return FieldFor(terrain, hq).ApproachMeters(center, footprint, controller.Config!.WorkerInteractionReach);
     }
@@ -47,7 +53,7 @@ internal static class BotGroundPaths
 
     private static GroundDistanceField FieldFor(MapTerrain terrain, Building hq)
     {
-        return fields.GetValue(hq, building =>
+        return _fields.GetValue(hq, building =>
         {
             terrain.TryWorldToCell(BotQueries.GetWorldPosition(building), out int x, out int z);
             return GroundDistanceField.From(terrain, terrain.Index(x, z));

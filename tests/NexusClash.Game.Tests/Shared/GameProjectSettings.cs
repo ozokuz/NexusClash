@@ -10,13 +10,13 @@ namespace NexusClash.Tests.Shared;
 /// </summary>
 internal static class GameProjectSettings
 {
-    private static readonly Lazy<ConfigFile> settings = new(LoadSettings);
+    private static readonly Lazy<ConfigFile> _settings = new(LoadSettings);
 
     /// <summary>The authored value of <paramref name="setting"/>, such as <c>gui/theme/custom</c>.</summary>
     public static Variant Get(string setting)
     {
         int split = setting.IndexOf('/', StringComparison.Ordinal);
-        return settings.Value.GetValue(setting[..split], setting[(split + 1)..]);
+        return _settings.Value.GetValue(setting[..split], setting[(split + 1)..]);
     }
 
     /// <summary>The project Theme the game sets in <c>gui/theme/custom</c>.</summary>
@@ -33,7 +33,10 @@ internal static class GameProjectSettings
         string path = GameProjectFiles.GlobalizePath("res://project.godot");
         Error error = file.Load(path);
         if (error != Error.Ok)
+        {
             throw new InvalidOperationException($"Could not read the game's project settings '{path}': {error}.");
+        }
+
         return file;
     }
 }

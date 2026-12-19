@@ -9,13 +9,13 @@ namespace NexusClash.Entities.Robots.CombatRobot;
 /// </summary>
 public sealed partial class CombatRobotLogic
 {
-    private bool autoRearm;
+    private bool _autoRearm;
 
     /// <summary>True when this robot goes to Rearm by itself once its Magazine runs empty.</summary>
-    public bool AutoRearm => autoRearm;
+    public bool AutoRearm => _autoRearm;
 
     /// <summary>Sets Auto-rearm; only the Auto-rearm Order (and a LAN Guest's snapshot) should call this.</summary>
-    internal void SetAutoRearm(bool enabled) => autoRearm = enabled;
+    internal void SetAutoRearm(bool enabled) => _autoRearm = enabled;
 
     /// <summary>
     /// The Magazine just ran empty during an Order or idle auto-fire. With Auto-rearm on the robot goes to
@@ -25,7 +25,7 @@ public sealed partial class CombatRobotLogic
     private void HandleEmptyMagazine(
         Robot owner, MoveToTarget? activeMover, SideEntity? targetToResume, bool resumeAttackMove, MatchController? controller)
     {
-        if (!autoRearm)
+        if (!_autoRearm)
         {
             owner.OrderQueue.Clear();
             StopAndWaitForNewOrder(activeMover, MagazineEmptyNote);
@@ -33,9 +33,13 @@ public sealed partial class CombatRobotLogic
         }
 
         if (resumeAttackMove)
-            owner.OrderQueue.Prepend(new QueuedOrder(MatchOrderKind.AttackMove, attackMovePoint, null, attackMoveStoppingDistance));
+        {
+            owner.OrderQueue.Prepend(new QueuedOrder(MatchOrderKind.AttackMove, _attackMovePoint, null, _attackMoveStoppingDistance));
+        }
 
         if (!BeginRearming(owner, activeMover, targetToResume, controller))
+        {
             owner.OrderQueue.Clear();
+        }
     }
 }

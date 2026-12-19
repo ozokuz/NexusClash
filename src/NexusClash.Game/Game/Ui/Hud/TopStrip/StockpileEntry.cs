@@ -10,13 +10,13 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// </summary>
 public sealed partial class StockpileEntry : PanelContainer
 {
-    [Export] private GoodType good;
-    [Export] private TextureRect icon = null!;
-    [Export] private Label amount = null!;
+    [Export] private GoodType _good;
+    [Export] private TextureRect _icon = null!;
+    [Export] private Label _amount = null!;
 
-    public GoodType Good => good;
-    public TextureRect Icon => icon;
-    public Label Amount => amount;
+    public GoodType Good => _good;
+    public TextureRect Icon => _icon;
+    public Label Amount => _amount;
 
     public override void _Ready()
     {

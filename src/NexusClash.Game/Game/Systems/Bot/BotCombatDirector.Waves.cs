@@ -16,37 +16,48 @@ namespace NexusClash.Systems.Bot;
 /// </summary>
 internal sealed partial class BotCombatDirector
 {
-    private readonly List<Robot> emptyMagazineBuffer = new();
+    private readonly List<Robot> _emptyMagazineBuffer = new();
 
     private void DriveAttackGroup(SideId controlledSide, MatchController controller, BotTuningValues tuning)
     {
         SideEntity? target = SelectAttackGroupTarget(controlledSide, controller, tuning);
         if (target == null)
+        {
             return;
+        }
 
         Vector3 destination = BotQueries.GetWorldPosition(target);
         float retargetSqr = tuning.WaveRetargetDistance * tuning.WaveRetargetDistance;
         bool canRearm = BotQueries.CountOperationalBuildings(controller.GetSide(controlledSide), BuildingType.MunitionsFactory) > 0;
-        groupMoveBuffer.Clear();
-        emptyMagazineBuffer.Clear();
-        for (int i = 0; i < attackGroup.Count; i++)
+        _groupMoveBuffer.Clear();
+        _emptyMagazineBuffer.Clear();
+        for (int i = 0; i < _attackGroup.Count; i++)
         {
-            Robot attacker = attackGroup[i];
+            Robot attacker = _attackGroup[i];
             if (attacker == null || !GodotObject.IsInstanceValid(attacker) || !attacker.IsAlive || attacker.Combat == null)
+            {
                 continue;
+            }
 
             CombatRobotLogic combat = attacker.Combat;
             if (BotQueries.IsRearming(combat))
+            {
                 continue;
+            }
 
             if (combat.State == CombatRobotState.Attacking && combat.ExplicitTarget == target)
+            {
                 continue;
+            }
 
             // It ran empty with no Munitions Factory to go to and stopped: Rearm it by Order once one stands.
             if (attacker.CurrentAmmo <= 0)
             {
                 if (canRearm && combat.State == CombatRobotState.Idle)
-                    emptyMagazineBuffer.Add(attacker);
+                {
+                    _emptyMagazineBuffer.Add(attacker);
+                }
+
                 continue;
             }
 
@@ -60,15 +71,21 @@ internal sealed partial class BotCombatDirector
 
             if (combat.State == CombatRobotState.AttackMoving
                 && BotQueries.HorizontalSqrDistance(combat.AttackMovePoint, destination) <= retargetSqr)
+            {
                 continue;
+            }
 
-            groupMoveBuffer.Add(attacker);
+            _groupMoveBuffer.Add(attacker);
         }
 
-        if (emptyMagazineBuffer.Count > 0)
-            RobotCommandService.IssueRearmOrder(emptyMagazineBuffer, null, controller);
+        if (_emptyMagazineBuffer.Count > 0)
+        {
+            RobotCommandService.IssueRearmOrder(_emptyMagazineBuffer, null, controller);
+        }
 
-        if (groupMoveBuffer.Count > 0)
-            RobotCommandService.IssueAttackMoveOrder(groupMoveBuffer, destination, stoppingDistance: tuning.WaveStoppingDistance);
+        if (_groupMoveBuffer.Count > 0)
+        {
+            RobotCommandService.IssueAttackMoveOrder(_groupMoveBuffer, destination, stoppingDistance: tuning.WaveStoppingDistance);
+        }
     }
 }

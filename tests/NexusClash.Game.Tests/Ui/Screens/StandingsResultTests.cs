@@ -17,14 +17,17 @@ namespace NexusClash.Tests.Ui.Screens;
 [RequireGodotRuntime]
 public sealed class StandingsResultTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
-        host = null;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
     }
 
@@ -32,7 +35,7 @@ public sealed class StandingsResultTests
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Format = format, Seats = seats });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         SceneRoutes.SetLoaderForTesting(_ => { });
         return nav;
     }

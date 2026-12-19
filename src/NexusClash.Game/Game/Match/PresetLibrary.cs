@@ -21,13 +21,13 @@ public sealed partial class PresetLibrary
     /// <summary>The longest name a preset may have.</summary>
     public const int MaxNameLength = 32;
 
-    private readonly MapPreset[] maps;
-    private readonly MatchPreset[] matches;
+    private readonly MapPreset[] _maps;
+    private readonly MatchPreset[] _matches;
 
     private PresetLibrary(IEnumerable<MapPreset> maps, IEnumerable<MatchPreset> matches)
     {
-        this.maps = [.. maps];
-        this.matches = [.. matches];
+        this._maps = [.. maps];
+        this._matches = [.. matches];
     }
 
     /// <summary>Only the built-in presets: the Map presets authored in match_rules.tres.</summary>
@@ -37,13 +37,13 @@ public sealed partial class PresetLibrary
     /// The Standard Map preset: the first built-in, holding the default Map settings. Match presets
     /// whose Map preset is gone fall back to it.
     /// </summary>
-    public MapPreset Standard => maps[0];
+    public MapPreset Standard => _maps[0];
 
-    public IReadOnlyList<MapPreset> MapPresets => maps;
-    public IReadOnlyList<MatchPreset> MatchPresets => matches;
+    public IReadOnlyList<MapPreset> MapPresets => _maps;
+    public IReadOnlyList<MatchPreset> MatchPresets => _matches;
 
-    public MapPreset? FindMap(string name) => maps.FirstOrDefault(p => SameName(p.Name, name));
-    public MatchPreset? FindMatch(string name) => matches.FirstOrDefault(p => SameName(p.Name, name));
+    public MapPreset? FindMap(string name) => _maps.FirstOrDefault(p => SameName(p.Name, name));
+    public MatchPreset? FindMatch(string name) => _matches.FirstOrDefault(p => SameName(p.Name, name));
 
     /// <summary>True for a saved preset the Host may rename or delete: one of their own.</summary>
     public bool CanEdit(PresetKind kind, string name) =>
@@ -57,15 +57,26 @@ public sealed partial class PresetLibrary
     {
         string trimmed = (name ?? string.Empty).Trim();
         if (trimmed.Length == 0)
+        {
             return "Enter a name.";
-        if (trimmed.Length > MaxNameLength)
-            return $"Use at most {MaxNameLength} characters.";
-        if (SameName(trimmed, CustomName))
-            return "That name is reserved.";
+        }
 
-        IEnumerable<string> taken = kind == PresetKind.Map ? maps.Select(p => p.Name) : matches.Select(p => p.Name);
+        if (trimmed.Length > MaxNameLength)
+        {
+            return $"Use at most {MaxNameLength} characters.";
+        }
+
+        if (SameName(trimmed, CustomName))
+        {
+            return "That name is reserved.";
+        }
+
+        IEnumerable<string> taken = kind == PresetKind.Map ? _maps.Select(p => p.Name) : _matches.Select(p => p.Name);
         if (taken.Any(n => SameName(n, trimmed) && (renaming == null || !SameName(n, renaming))))
+        {
             return $"A {(kind == PresetKind.Map ? "Map" : "Match")} preset named \"{trimmed}\" already exists.";
+        }
+
         return string.Empty;
     }
 
@@ -74,7 +85,7 @@ public sealed partial class PresetLibrary
     {
         ArgumentNullException.ThrowIfNull(map);
         string trimmed = RequireNewName(PresetKind.Map, name, renaming: null);
-        return new PresetLibrary(maps.Append(new MapPreset(trimmed, map, IsBuiltIn: false)), matches);
+        return new PresetLibrary(_maps.Append(new MapPreset(trimmed, map, IsBuiltIn: false)), _matches);
     }
 
     /// <summary>
@@ -88,7 +99,7 @@ public sealed partial class PresetLibrary
         MapPreset map = FindMap(settings.MapPresetName)
             ?? throw new InvalidOperationException("Save the Map settings as a Map preset first.");
         MatchPreset preset = new(trimmed, settings.StartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false);
-        return new PresetLibrary(maps, matches.Append(preset));
+        return new PresetLibrary(_maps, _matches.Append(preset));
     }
 
     /// <summary>Renames a custom Map preset, and the Match presets that use it follow.</summary>
@@ -97,8 +108,8 @@ public sealed partial class PresetLibrary
         MapPreset preset = RequireCustomMap(from);
         string trimmed = RequireNewName(PresetKind.Map, to, renaming: preset.Name);
         return new PresetLibrary(
-            maps.Select(p => p == preset ? p with { Name = trimmed } : p),
-            matches.Select(p => SameName(p.MapPresetName, preset.Name) ? p with { MapPresetName = trimmed } : p));
+            _maps.Select(p => p == preset ? p with { Name = trimmed } : p),
+            _matches.Select(p => SameName(p.MapPresetName, preset.Name) ? p with { MapPresetName = trimmed } : p));
     }
 
     /// <summary>Renames a custom Match preset.</summary>
@@ -106,27 +117,27 @@ public sealed partial class PresetLibrary
     {
         MatchPreset preset = RequireCustomMatch(from);
         string trimmed = RequireNewName(PresetKind.Match, to, renaming: preset.Name);
-        return new PresetLibrary(maps, matches.Select(p => p == preset ? p with { Name = trimmed } : p));
+        return new PresetLibrary(_maps, _matches.Select(p => p == preset ? p with { Name = trimmed } : p));
     }
 
     /// <summary>The Match presets that use the Map preset <paramref name="mapName"/>, in order.</summary>
     public IReadOnlyList<string> MatchPresetsUsing(string mapName) =>
-        [.. matches.Where(p => SameName(p.MapPresetName, mapName)).Select(p => p.Name)];
+        [.. _matches.Where(p => SameName(p.MapPresetName, mapName)).Select(p => p.Name)];
 
     /// <summary>Deletes a custom Map preset; the Match presets that used it fall back to Standard.</summary>
     public PresetLibrary DeleteMap(string name)
     {
         MapPreset preset = RequireCustomMap(name);
         return new PresetLibrary(
-            maps.Where(p => p != preset),
-            matches.Select(p => SameName(p.MapPresetName, preset.Name) ? p with { MapPresetName = Standard.Name } : p));
+            _maps.Where(p => p != preset),
+            _matches.Select(p => SameName(p.MapPresetName, preset.Name) ? p with { MapPresetName = Standard.Name } : p));
     }
 
     /// <summary>Deletes a custom Match preset.</summary>
     public PresetLibrary DeleteMatch(string name)
     {
         MatchPreset preset = RequireCustomMatch(name);
-        return new PresetLibrary(maps, matches.Where(p => p != preset));
+        return new PresetLibrary(_maps, _matches.Where(p => p != preset));
     }
 
     /// <summary><paramref name="settings"/> with the Map settings of the Map preset <paramref name="name"/>, and the preset names to match.</summary>
@@ -167,12 +178,12 @@ public sealed partial class PresetLibrary
         ArgumentNullException.ThrowIfNull(settings);
         MapPreset? map = FindMap(settings.MapPresetName) is { } named && named.Map == settings.Map
             ? named
-            : maps.FirstOrDefault(p => p.Map == settings.Map);
+            : _maps.FirstOrDefault(p => p.Map == settings.Map);
         string mapName = map?.Name ?? CustomName;
 
         MatchPreset? match = FindMatch(settings.MatchPresetName) is { } chosen && Matches(chosen, settings, map)
             ? chosen
-            : matches.FirstOrDefault(p => Matches(p, settings, map));
+            : _matches.FirstOrDefault(p => Matches(p, settings, map));
         return settings with { MapPresetName = mapName, MatchPresetName = match?.Name ?? CustomName };
     }
 
@@ -187,7 +198,10 @@ public sealed partial class PresetLibrary
     {
         string problem = NameProblem(kind, name, renaming);
         if (problem.Length > 0)
+        {
             throw new InvalidOperationException(problem);
+        }
+
         return name.Trim();
     }
 

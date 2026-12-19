@@ -9,7 +9,7 @@ namespace NexusClash.Player;
 /// <summary>The Auto-rearm toggle from the local player: the hotkey and the selection panel button.</summary>
 public sealed partial class HumanPlayerInput
 {
-    private readonly List<Robot> autoRearmBuffer = new();
+    private readonly List<Robot> _autoRearmBuffer = new();
 
     /// <summary>
     /// Toggles Auto-rearm on the selected Combat robots: on for all of them unless every one already has
@@ -17,32 +17,45 @@ public sealed partial class HumanPlayerInput
     /// </summary>
     public bool ToggleAutoRearmOnSelection()
     {
-        if (!selection.HasRobotSelection || IsSpectating)
-            return false;
-
-        autoRearmBuffer.Clear();
-        foreach (Robot robot in selection.SelectedRobots)
+        if (!_selection.HasRobotSelection || IsSpectating)
         {
-            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Combat != null && robot.Side == LocalSide)
-                autoRearmBuffer.Add(robot);
+            return false;
         }
 
-        if (autoRearmBuffer.Count == 0)
-            return false;
+        _autoRearmBuffer.Clear();
+        foreach (Robot robot in _selection.SelectedRobots)
+        {
+            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Combat != null && robot.Side == LocalSide)
+            {
+                _autoRearmBuffer.Add(robot);
+            }
+        }
 
-        return IssueSetAutoRearmOrderForLocalPlayer(autoRearmBuffer, RobotCommandService.AutoRearmToggleTarget(autoRearmBuffer)).AnyAccepted;
+        if (_autoRearmBuffer.Count == 0)
+        {
+            return false;
+        }
+
+        return IssueSetAutoRearmOrderForLocalPlayer(_autoRearmBuffer, RobotCommandService.AutoRearmToggleTarget(_autoRearmBuffer)).AnyAccepted;
     }
 
     public AutoRearmOrderResult IssueSetAutoRearmOrderForLocalPlayer(IReadOnlyList<Robot> robots, bool enabled)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new AutoRearmOrderResult(0, 0, "No Robots selected");
-        if (IsSpectating)
-            return new AutoRearmOrderResult(0, robots.Count, SpectatingRefusal);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new AutoRearmOrderResult(0, robots.Count, SpectatingRefusal);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new AutoRearmOrderResult(0, robots.Count, "Match not ready");
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -52,7 +65,9 @@ public sealed partial class HumanPlayerInput
 
         AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(robots, enabled, ActiveMatch);
         if (!result.AnyAccepted)
+        {
             OrderRefused?.Invoke(string.IsNullOrEmpty(result.FailureReason) ? "Cannot change Auto-rearm" : result.FailureReason);
+        }
 
         return result;
     }

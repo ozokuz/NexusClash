@@ -64,7 +64,9 @@ public static class BuildingPlacementService
         Vector3 pos = new(worldPosition.X, 0f, worldPosition.Z);
         MapTerrain? terrain = controller?.Map?.Terrain;
         if (terrain != null)
+        {
             pos = terrain.OnGround(pos);
+        }
 
         if (Array.IndexOf(BuildingCatalog.BuildableTypes, type) < 0)
         {
@@ -103,10 +105,14 @@ public static class BuildingPlacementService
         {
             float rampClearance = config.MapGeneration.RampBuildClearance;
             if (terrain.IsNearRamp(pos, halfX, halfZ, rampClearance))
+            {
                 return new PlacementValidationResult(false, PlacementFailureReason.NearRamp, "Too close to a Ramp", pos);
+            }
 
             if (!terrain.IsLevelArea(pos, halfX, halfZ))
+            {
                 return new PlacementValidationResult(false, PlacementFailureReason.UnbuildableGround, "Ground isn't level", pos);
+            }
         }
 
         // 2. Current friendly sight across the footprint (checked before entity/Deposit/terrain
@@ -172,7 +178,9 @@ public static class BuildingPlacementService
         validation = ValidatePlacement(side, type, worldPosition, controller);
 
         if (!validation.IsValid || controller == null || controller.Config == null)
+        {
             return false;
+        }
 
         MatchConfig config = controller.Config;
         GoodAmounts cost = config.GetBuildingCost(type);
@@ -214,22 +222,37 @@ public static class BuildingPlacementService
     {
         FogOfWarSystem? fog = controller != null ? controller.FogOfWar : null;
         if (fog == null || !fog.IsInitialized)
+        {
             return true;
+        }
 
         float insetX = Mathf.Max(0.1f, halfX - 0.15f);
         float insetZ = Mathf.Max(0.1f, halfZ - 0.15f);
 
         if (!fog.IsPositionVisibleTo(side, center))
+        {
             return false;
+        }
 
         if (!fog.IsPositionVisibleTo(side, center + new Vector3(insetX, 0f, insetZ)))
+        {
             return false;
+        }
+
         if (!fog.IsPositionVisibleTo(side, center + new Vector3(-insetX, 0f, insetZ)))
+        {
             return false;
+        }
+
         if (!fog.IsPositionVisibleTo(side, center + new Vector3(insetX, 0f, -insetZ)))
+        {
             return false;
+        }
+
         if (!fog.IsPositionVisibleTo(side, center + new Vector3(-insetX, 0f, -insetZ)))
+        {
             return false;
+        }
 
         return true;
     }
@@ -239,7 +262,9 @@ public static class BuildingPlacementService
         foreach (SideId side in controller.Sides)
         {
             if (OverlapsSideRobots(controller.GetRobots(side), center, halfX, halfZ, padding))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -248,13 +273,17 @@ public static class BuildingPlacementService
     private static bool OverlapsSideRobots(IReadOnlyList<Robot> robots, Vector3 center, float halfX, float halfZ, float padding)
     {
         if (robots == null)
+        {
             return false;
+        }
 
         for (int i = 0; i < robots.Count; i++)
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+            {
                 continue;
+            }
 
             float radius = robot.Mover != null && robot.Mover.Agent != null
                 ? robot.Mover.Agent.Radius
@@ -268,7 +297,9 @@ public static class BuildingPlacementService
             float dx = rPos.X - closestX;
             float dz = rPos.Z - closestZ;
             if ((dx * dx + dz * dz) <= r * r)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -279,7 +310,9 @@ public static class BuildingPlacementService
         foreach (SideId side in controller.Sides)
         {
             if (OverlapsSideBuildings(controller.GetBuildings(side), center, halfX, halfZ, padding))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -288,13 +321,17 @@ public static class BuildingPlacementService
     private static bool OverlapsSideBuildings(IReadOnlyList<Building> buildings, Vector3 center, float halfX, float halfZ, float padding)
     {
         if (buildings == null)
+        {
             return false;
+        }
 
         for (int i = 0; i < buildings.Count; i++)
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive)
+            {
                 continue;
+            }
 
             Vector3 bPos = b.IsInsideTree() ? b.GlobalPosition : b.Position;
             float bHalfX = b.FootprintSize.X * 0.5f;
@@ -314,13 +351,17 @@ public static class BuildingPlacementService
     {
         IReadOnlyList<Deposit> deposits = controller.Deposits;
         if (deposits == null)
+        {
             return false;
+        }
 
         for (int i = 0; i < deposits.Count; i++)
         {
             Deposit d = deposits[i];
             if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible)
+            {
                 continue;
+            }
 
             Vector3 dPos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
             float dHalfX = d.FootprintSize.X * 0.5f;
@@ -341,7 +382,9 @@ public static class BuildingPlacementService
         World3D? world = controller.NavigationRegion?.GetWorld3D() ?? controller.BuildingsContainer?.GetWorld3D();
         PhysicsDirectSpaceState3D? spaceState = world?.DirectSpaceState;
         if (spaceState == null)
+        {
             return false;
+        }
 
         BoxShape3D boxShape = new()
         {
@@ -359,16 +402,22 @@ public static class BuildingPlacementService
         Godot.Collections.Array<Godot.Collections.Dictionary> hits = spaceState.IntersectShape(query, maxResults: 32);
         for (int i = 0; i < hits.Count; i++)
         {
-            Node? col = hits[i]["collider"].AsGodotObject() as Node;
+            var col = hits[i]["collider"].AsGodotObject() as Node;
             if (col == null || !GodotObject.IsInstanceValid(col))
+            {
                 continue;
+            }
 
             // Ground surface sits below y = 0; skip it and known dynamic entities already checked above.
             if (col.Name == "Ground" || col is NavigationRegion3D)
+            {
                 continue;
+            }
 
             if (HasAncestor<Robot>(col) || HasAncestor<Building>(col) || HasAncestor<Deposit>(col))
+            {
                 continue;
+            }
 
             return true;
         }
@@ -380,26 +429,43 @@ public static class BuildingPlacementService
     {
         NavigationRegion3D? navRegion = controller.NavigationRegion;
         if (navRegion == null || !GodotObject.IsInstanceValid(navRegion) || !navRegion.IsInsideTree())
+        {
             return false;
+        }
 
         Rid mapRid = navRegion.GetNavigationMap();
         if (!mapRid.IsValid)
+        {
             return false;
+        }
 
         float insetX = Mathf.Max(0.1f, halfX - 0.15f);
         float insetZ = Mathf.Max(0.1f, halfZ - 0.15f);
 
         if (!IsPointOnWalkableNavMesh(mapRid, center))
+        {
             return false;
+        }
 
         if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(insetX, 0f, insetZ)))
+        {
             return false;
+        }
+
         if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(-insetX, 0f, insetZ)))
+        {
             return false;
+        }
+
         if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(insetX, 0f, -insetZ)))
+        {
             return false;
+        }
+
         if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(-insetX, 0f, -insetZ)))
+        {
             return false;
+        }
 
         return true;
     }
@@ -409,7 +475,9 @@ public static class BuildingPlacementService
         Vector3 hit = NavigationServer3D.MapGetClosestPoint(mapRid, point);
         float dy = Mathf.Abs(hit.Y - point.Y);
         if (dy > 0.75f)
+        {
             return false;
+        }
 
         float dx = hit.X - point.X;
         float dz = hit.Z - point.Z;
@@ -422,7 +490,10 @@ public static class BuildingPlacementService
         while (current != null)
         {
             if (current is T)
+            {
                 return true;
+            }
+
             current = current.GetParent();
         }
 
@@ -438,17 +509,23 @@ public static class BuildingPlacementService
         message = string.Empty;
         int limit = BuildingCatalog.GetMaxPerSide(type);
         if (limit <= 0 || !match.IsInitialized)
+        {
             return false;
+        }
 
         int count = 0;
         foreach (Building building in match.GetBuildings(side))
         {
             if (building.Type == type && GodotObject.IsInstanceValid(building) && building.IsAlive)
+            {
                 count++;
+            }
         }
 
         if (count < limit)
+        {
             return false;
+        }
 
         message = $"{BuildingCatalog.GetDisplayName(type)} limit reached ({limit})";
         return true;
@@ -457,7 +534,9 @@ public static class BuildingPlacementService
     private static string FormatCostShortage(GoodAmounts cost, Stockpile? stockpile)
     {
         if (stockpile == null)
+        {
             return "No Stockpile";
+        }
 
         // The missing amounts: "Need 12 more Ore", "Need 5 more Wood and 12 more Ore".
         string missing = GoodCatalog.FormatMissing(cost, stockpile.Amounts, "more ");

@@ -15,26 +15,28 @@ public sealed partial class MapTerrain
     /// <summary>The edge of one grid cell in metres.</summary>
     public const float CellSize = 1f;
 
-    private readonly bool[] inside;
-    private readonly bool[] blocked;
-    private int[]? edgeDistance;
+    private readonly bool[] _inside;
+    private readonly bool[] _blocked;
+    private int[]? _edgeDistance;
 
     public MapTerrain(int cellsX, int cellsZ)
     {
         if (cellsX <= 0 || cellsZ <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(cellsX), "A Map needs at least one cell on each side.");
+        }
 
         CellsX = cellsX;
         CellsZ = cellsZ;
-        inside = new bool[cellsX * cellsZ];
-        blocked = new bool[cellsX * cellsZ];
+        _inside = new bool[cellsX * cellsZ];
+        _blocked = new bool[cellsX * cellsZ];
     }
 
     /// <summary>A flat terrain where every cell is inside the outline: for authored test maps.</summary>
     public static MapTerrain CreateFlat(int width, int depth)
     {
         MapTerrain terrain = new(width, depth);
-        Array.Fill(terrain.inside, true);
+        Array.Fill(terrain._inside, true);
         return terrain;
     }
 
@@ -53,22 +55,22 @@ public sealed partial class MapTerrain
     public int ZOf(int index) => index / CellsX;
     public bool InGrid(int x, int z) => x >= 0 && z >= 0 && x < CellsX && z < CellsZ;
 
-    public bool IsInside(int index) => inside[index];
-    public bool IsInside(int x, int z) => InGrid(x, z) && inside[Index(x, z)];
-    public bool IsBlocked(int index) => blocked[index];
-    public bool IsWalkable(int index) => inside[index] && !blocked[index];
+    public bool IsInside(int index) => _inside[index];
+    public bool IsInside(int x, int z) => InGrid(x, z) && _inside[Index(x, z)];
+    public bool IsBlocked(int index) => _blocked[index];
+    public bool IsWalkable(int index) => _inside[index] && !_blocked[index];
     public bool IsWalkable(int x, int z) => InGrid(x, z) && IsWalkable(Index(x, z));
 
     public void SetInside(int index, bool value)
     {
-        inside[index] = value;
+        _inside[index] = value;
         InvalidateDistances();
     }
 
     /// <summary>Marks an inside cell as blocked ground, such as an Obstacle (#105).</summary>
     public void SetBlocked(int index, bool value)
     {
-        blocked[index] = value;
+        _blocked[index] = value;
         InvalidateDistances();
     }
 
@@ -103,7 +105,9 @@ public sealed partial class MapTerrain
             for (int x = minX; x <= maxX; x++)
             {
                 if (!IsWalkable(x, z))
+                {
                     return false;
+                }
             }
         }
 
@@ -116,8 +120,8 @@ public sealed partial class MapTerrain
     /// </summary>
     public int EdgeDistanceCost(int index)
     {
-        edgeDistance ??= ComputeEdgeDistance();
-        return edgeDistance[index];
+        _edgeDistance ??= ComputeEdgeDistance();
+        return _edgeDistance[index];
     }
 
     /// <summary>Distance in metres from the cell to the nearest unwalkable ground.</summary>
@@ -141,9 +145,9 @@ public sealed partial class MapTerrain
 
     private void InvalidateDistances()
     {
-        edgeDistance = null;
-        flatDistance = null;
-        cachedMaxLevel = -1;
-        cachedCellHeights = null;
+        _edgeDistance = null;
+        _flatDistance = null;
+        _cachedMaxLevel = -1;
+        _cachedCellHeights = null;
     }
 }

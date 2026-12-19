@@ -90,7 +90,10 @@ public sealed class TitleMenuTests
             List<Vector3> worldBefore = new();
             foreach (Node child in scene.Diorama.GetChildren())
             {
-                if (child is Node3D n3d) worldBefore.Add(n3d.GlobalPosition);
+                if (child is Node3D n3d)
+                {
+                    worldBefore.Add(n3d.GlobalPosition);
+                }
             }
 
             Vector3 camBefore = scene.MainCamera.GlobalPosition;

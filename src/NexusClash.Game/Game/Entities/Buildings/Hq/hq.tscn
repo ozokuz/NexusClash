@@ -5,10 +5,10 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="3"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/roof_ink.tres" id="4"]
 
-[node name="HQ" node_paths=PackedStringArray("sideMaterialSlots") instance=ExtResource("1")]
-buildingType = 0
-footprintSize = Vector2(4, 4)
-sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
+[node name="HQ" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_buildingType = 0
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
 
 [node name="HealthBarAnchor" parent="." index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)

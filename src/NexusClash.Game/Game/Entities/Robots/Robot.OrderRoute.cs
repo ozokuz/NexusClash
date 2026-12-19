@@ -8,7 +8,7 @@ namespace NexusClash.Entities.Robots;
 
 public sealed partial class Robot
 {
-    private RobotOrderRoute replicatedOrderRoute = RobotOrderRoute.None;
+    private RobotOrderRoute _replicatedOrderRoute = RobotOrderRoute.None;
 
     /// <summary>
     /// Where this Robot's Orders lead now. A LAN Guest's proxy answers with what the Host last sent
@@ -16,8 +16,10 @@ public sealed partial class Robot
     /// </summary>
     public RobotOrderRoute DescribeOrderRoute()
     {
-        if (isNetworkProxy)
-            return replicatedOrderRoute;
+        if (_isNetworkProxy)
+        {
+            return _replicatedOrderRoute;
+        }
 
         MoveToTarget? mover = Mover;
         Vector3? destination = mover != null && mover.IsMoving ? OnGround(mover.CurrentDestination) : null;
@@ -34,8 +36,10 @@ public sealed partial class Robot
     /// <summary>On a LAN Guest: the route the Host sent for this Robot of the Guest's own Side.</summary>
     public void ApplyReplicatedOrderRoute(RobotOrderRoute route)
     {
-        if (isNetworkProxy)
-            replicatedOrderRoute = route;
+        if (_isNetworkProxy)
+        {
+            _replicatedOrderRoute = route;
+        }
     }
 
     /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>
@@ -88,11 +92,15 @@ public sealed partial class Robot
         }
 
         if (IsPlaced(target))
+        {
             return new OrderPoint(kind, target!.GlobalPosition);
+        }
 
         MoveToTarget? mover = Mover;
         if (mover != null && mover.IsMoving)
+        {
             return new OrderPoint(kind, OnGround(mover.CurrentDestination));
+        }
 
         return null;
     }

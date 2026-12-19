@@ -28,37 +28,37 @@ public sealed partial class MinimapView : Control
     /// <summary>The theme type holding the minimap's terrain and marker colours.</summary>
     public const string ThemeType = "Minimap";
 
-    [Export] private TextureRect terrainImage = null!;
+    [Export] private TextureRect _terrainImage = null!;
 
-    private readonly Vector2[] cameraCorners = new Vector2[4];
-    private Image? terrainCpuImage;
-    private ImageTexture? terrainTexture;
-    private byte[]? terrainBytes;
-    private int[]? pixelFogCells;
-    private bool[]? pixelObstacles;
-    private float[]? pixelLift;
-    private bool[]? pixelCliffs;
-    private VisibilityState[]? lastPixelVisibility;
-    private VisibilityState[]? lastVisibility;
-    private int fogGridWidth;
-    private int fogGridHeight;
-    private MatchController? match;
-    private Vector2 fogMin;
-    private Vector2 fogSize;
+    private readonly Vector2[] _cameraCorners = new Vector2[4];
+    private Image? _terrainCpuImage;
+    private ImageTexture? _terrainTexture;
+    private byte[]? _terrainBytes;
+    private int[]? _pixelFogCells;
+    private bool[]? _pixelObstacles;
+    private float[]? _pixelLift;
+    private bool[]? _pixelCliffs;
+    private VisibilityState[]? _lastPixelVisibility;
+    private VisibilityState[]? _lastVisibility;
+    private int _fogGridWidth;
+    private int _fogGridHeight;
+    private MatchController? _match;
+    private Vector2 _fogMin;
+    private Vector2 _fogSize;
     // The square world area the Minimap shows: the Map bounds, letterboxed on the shorter side.
-    private Vector2 arenaMin;
-    private Vector2 arenaSize;
-    private Camera3D? gameplayCamera;
-    private RtsCameraController? cameraController;
-    private int terrainUpHeading = -1;
-    private int lastFogVisualVersion = -1;
+    private Vector2 _arenaMin;
+    private Vector2 _arenaSize;
+    private Camera3D? _gameplayCamera;
+    private RtsCameraController? _cameraController;
+    private int _terrainUpHeading = -1;
+    private int _lastFogVisualVersion = -1;
 
     /// <summary>The compass heading (0, 90, 180 or 270) at the top of the Minimap, from the local side's Start heading.</summary>
-    public int UpHeadingDegrees => MinimapTerrainShading.UpHeadingFor(match != null ? StartHeading.ForLocalSide(match) : StartHeading.Fallback);
-    public ImageTexture? TerrainTexture => terrainTexture;
+    public int UpHeadingDegrees => MinimapTerrainShading.UpHeadingFor(_match != null ? StartHeading.ForLocalSide(_match) : StartHeading.Fallback);
+    public ImageTexture? TerrainTexture => _terrainTexture;
 
     /// <summary>The CPU copy of the terrain texture, as last drawn. For verifiers.</summary>
-    public Image? TerrainImage => terrainCpuImage;
+    public Image? TerrainImage => _terrainCpuImage;
 
     public override void _Process(double delta)
     {
@@ -75,16 +75,20 @@ public sealed partial class MinimapView : Control
 
         if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
-            if (MatchFlowController.IsOverlayActiveIn(this) || cameraController == null || terrainTexture == null)
+            if (MatchFlowController.IsOverlayActiveIn(this) || _cameraController == null || _terrainTexture == null)
+            {
                 return;
+            }
 
             Vector2 size = Size;
             if (size.X <= 0f || size.Y <= 0f)
+            {
                 return;
+            }
 
             float u = Mathf.Clamp(mb.Position.X / size.X, 0f, 1f);
             float v = Mathf.Clamp(1f - mb.Position.Y / size.Y, 0f, 1f);
-            cameraController.CenterOn(NormalizedMapPointToWorld(new Vector2(u, v)));
+            _cameraController.CenterOn(NormalizedMapPointToWorld(new Vector2(u, v)));
             AcceptEvent();
         }
     }
@@ -92,25 +96,31 @@ public sealed partial class MinimapView : Control
     public void RefreshNow(MatchController? overrideMatch = null)
     {
         if (overrideMatch != null)
-            match = overrideMatch;
-        else if (match == null)
-            match = MatchController.FindFor(this);
-
-        if (match == null || match.FogOfWar == null || !match.FogOfWar.IsInitialized)
-            return;
-
-        if (gameplayCamera == null || !GodotObject.IsInstanceValid(gameplayCamera))
         {
-            gameplayCamera = GetViewport()?.GetCamera3D();
-            cameraController = gameplayCamera as RtsCameraController;
+            _match = overrideMatch;
+        }
+        else if (_match == null)
+        {
+            _match = MatchController.FindFor(this);
         }
 
-        FogOfWarSystem fog = match.FogOfWar;
-        Vector2 mapSize = match.MapSize;
+        if (_match == null || _match.FogOfWar == null || !_match.FogOfWar.IsInitialized)
+        {
+            return;
+        }
+
+        if (_gameplayCamera == null || !GodotObject.IsInstanceValid(_gameplayCamera))
+        {
+            _gameplayCamera = GetViewport()?.GetCamera3D();
+            _cameraController = _gameplayCamera as RtsCameraController;
+        }
+
+        FogOfWarSystem fog = _match.FogOfWar;
+        Vector2 mapSize = _match.MapSize;
         int upHeading = UpHeadingDegrees;
 
-        if (terrainTexture == null || fogGridWidth != fog.GridWidth || fogGridHeight != fog.GridHeight
-            || fogSize != mapSize || terrainUpHeading != upHeading)
+        if (_terrainTexture == null || _fogGridWidth != fog.GridWidth || _fogGridHeight != fog.GridHeight
+            || _fogSize != mapSize || _terrainUpHeading != upHeading)
         {
             InitializeTerrain(fog, mapSize, upHeading);
         }
@@ -121,25 +131,27 @@ public sealed partial class MinimapView : Control
 
     public Vector2 WorldToNormalizedMapPoint(Vector3 worldPosition)
     {
-        return MinimapTerrainShading.WorldToNormalized(worldPosition, arenaMin, arenaSize, terrainUpHeading);
+        return MinimapTerrainShading.WorldToNormalized(worldPosition, _arenaMin, _arenaSize, _terrainUpHeading);
     }
 
     public Vector3 NormalizedMapPointToWorld(Vector2 normalizedPoint)
     {
-        return MinimapTerrainShading.NormalizedToWorld(normalizedPoint, arenaMin, arenaSize, terrainUpHeading);
+        return MinimapTerrainShading.NormalizedToWorld(normalizedPoint, _arenaMin, _arenaSize, _terrainUpHeading);
     }
 
     public bool TryGetCameraOutlineNormalized(Vector2[] normalizedCorners)
     {
-        if (normalizedCorners == null || normalizedCorners.Length < 4 || gameplayCamera == null
-            || !GodotObject.IsInstanceValid(gameplayCamera) || arenaSize.X <= 0f || arenaSize.Y <= 0f)
+        if (normalizedCorners == null || normalizedCorners.Length < 4 || _gameplayCamera == null
+            || !GodotObject.IsInstanceValid(_gameplayCamera) || _arenaSize.X <= 0f || _arenaSize.Y <= 0f)
         {
             return false;
         }
 
-        Viewport vp = gameplayCamera.GetViewport();
+        Viewport vp = _gameplayCamera.GetViewport();
         if (vp == null)
+        {
             return false;
+        }
 
         Vector2 vpSize = vp.GetVisibleRect().Size;
         Vector2[] screenCorners =
@@ -152,12 +164,14 @@ public sealed partial class MinimapView : Control
 
         for (int i = 0; i < 4; i++)
         {
-            Vector3 origin = gameplayCamera.ProjectRayOrigin(screenCorners[i]);
-            Vector3 dir = gameplayCamera.ProjectRayNormal(screenCorners[i]);
-            Plane floor = new(Vector3.Up, cameraController?.FocusPoint.Y ?? 0f);
+            Vector3 origin = _gameplayCamera.ProjectRayOrigin(screenCorners[i]);
+            Vector3 dir = _gameplayCamera.ProjectRayNormal(screenCorners[i]);
+            Plane floor = new(Vector3.Up, _cameraController?.FocusPoint.Y ?? 0f);
             Vector3? hit = floor.IntersectsRay(origin, dir);
             if (!hit.HasValue)
+            {
                 return false;
+            }
 
             normalizedCorners[i] = WorldToNormalizedMapPoint(hit.Value);
         }
@@ -167,15 +181,19 @@ public sealed partial class MinimapView : Control
 
     public VisibilityState GetTerrainVisibilityAt(Vector3 worldPosition)
     {
-        if (lastVisibility == null || fogGridWidth <= 0 || fogGridHeight <= 0 || arenaSize.X <= 0f || arenaSize.Y <= 0f)
+        if (_lastVisibility == null || _fogGridWidth <= 0 || _fogGridHeight <= 0 || _arenaSize.X <= 0f || _arenaSize.Y <= 0f)
+        {
             return VisibilityState.Unexplored;
+        }
 
-        int cx = Mathf.FloorToInt((worldPosition.X - fogMin.X) / fogSize.X * fogGridWidth);
-        int cz = Mathf.FloorToInt((worldPosition.Z - fogMin.Y) / fogSize.Y * fogGridHeight);
-        if (cx < 0 || cx >= fogGridWidth || cz < 0 || cz >= fogGridHeight)
+        int cx = Mathf.FloorToInt((worldPosition.X - _fogMin.X) / _fogSize.X * _fogGridWidth);
+        int cz = Mathf.FloorToInt((worldPosition.Z - _fogMin.Y) / _fogSize.Y * _fogGridHeight);
+        if (cx < 0 || cx >= _fogGridWidth || cz < 0 || cz >= _fogGridHeight)
+        {
             return VisibilityState.Unexplored;
+        }
 
-        return lastVisibility[cz * fogGridWidth + cx];
+        return _lastVisibility[cz * _fogGridWidth + cx];
     }
 
     public bool IsEntityVisibleOnMinimap(SideEntity entity) => CanDraw(entity);
@@ -184,35 +202,37 @@ public sealed partial class MinimapView : Control
     public bool IsDepositDimmedOnMinimap(Deposit deposit)
     {
         if (!CanDrawDeposit(deposit))
+        {
             return false;
+        }
 
-        bool fullReveal = match != null && match.FogOfWar != null && match.FogOfWar.IsFullMapRevealEnabled;
+        bool fullReveal = _match != null && _match.FogOfWar != null && _match.FogOfWar.IsFullMapRevealEnabled;
         return !fullReveal && deposit.PlayerVisibility == VisibilityState.Explored;
     }
 
     private void InitializeTerrain(FogOfWarSystem fog, Vector2 mapSize, int upHeading)
     {
-        fogSize = mapSize;
-        fogMin = -mapSize * 0.5f;
-        (arenaMin, arenaSize) = MinimapTerrainShading.SquareArea(mapSize);
-        terrainUpHeading = upHeading;
-        lastFogVisualVersion = -1;
+        _fogSize = mapSize;
+        _fogMin = -mapSize * 0.5f;
+        (_arenaMin, _arenaSize) = MinimapTerrainShading.SquareArea(mapSize);
+        _terrainUpHeading = upHeading;
+        _lastFogVisualVersion = -1;
 
-        fogGridWidth = fog.GridWidth;
-        fogGridHeight = fog.GridHeight;
-        lastVisibility = new VisibilityState[fogGridWidth * fogGridHeight];
+        _fogGridWidth = fog.GridWidth;
+        _fogGridHeight = fog.GridHeight;
+        _lastVisibility = new VisibilityState[_fogGridWidth * _fogGridHeight];
 
         // One pixel per fog cell along the longer side. Pixel X follows u and pixel Y follows 1 - v.
-        int texSide = Mathf.Max(1, Mathf.Max(fogGridWidth, fogGridHeight));
+        int texSide = Mathf.Max(1, Mathf.Max(_fogGridWidth, _fogGridHeight));
         int pixelCount = texSide * texSide;
-        terrainBytes = new byte[pixelCount * 4];
-        pixelFogCells = new int[pixelCount];
-        pixelObstacles = new bool[pixelCount];
-        pixelLift = new float[pixelCount];
-        pixelCliffs = new bool[pixelCount];
-        lastPixelVisibility = new VisibilityState[pixelCount];
+        _terrainBytes = new byte[pixelCount * 4];
+        _pixelFogCells = new int[pixelCount];
+        _pixelObstacles = new bool[pixelCount];
+        _pixelLift = new float[pixelCount];
+        _pixelCliffs = new bool[pixelCount];
+        _lastPixelVisibility = new VisibilityState[pixelCount];
 
-        MapTerrain? terrain = match?.Map?.Terrain;
+        MapTerrain? terrain = _match?.Map?.Terrain;
         Color unexplored = MapColor("unexplored");
         Color outside = MapColor("outside");
         for (int py = 0; py < texSide; py++)
@@ -220,54 +240,62 @@ public sealed partial class MinimapView : Control
             for (int px = 0; px < texSide; px++)
             {
                 int pixel = py * texSide + px;
-                Vector3 world = MinimapTerrainShading.PixelToWorld(px, py, texSide, arenaMin, arenaSize, upHeading);
+                Vector3 world = MinimapTerrainShading.PixelToWorld(px, py, texSide, _arenaMin, _arenaSize, upHeading);
                 int cell = FogCellAt(world);
                 bool inside = cell >= 0 && (terrain == null || terrain.TryWorldToCell(world, out int tx, out int tz) && terrain.IsInside(tx, tz));
-                pixelFogCells[pixel] = inside ? cell : -1;
-                pixelObstacles[pixel] = inside && terrain != null && !terrain.IsWalkableAt(world);
+                _pixelFogCells[pixel] = inside ? cell : -1;
+                _pixelObstacles[pixel] = inside && terrain != null && !terrain.IsWalkableAt(world);
                 if (inside && terrain != null)
                 {
                     // Ramps shade smoothly between their levels; Cliff tops are drawn dark.
-                    pixelLift[pixel] = MinimapTerrainShading.Lift(terrain, world);
-                    pixelCliffs[pixel] = MinimapTerrainShading.IsCliffTop(terrain, world);
+                    _pixelLift[pixel] = MinimapTerrainShading.Lift(terrain, world);
+                    _pixelCliffs[pixel] = MinimapTerrainShading.IsCliffTop(terrain, world);
                 }
 
-                lastPixelVisibility[pixel] = VisibilityState.Unexplored;
+                _lastPixelVisibility[pixel] = VisibilityState.Unexplored;
                 WritePixel(pixel, inside ? unexplored : outside);
             }
         }
 
-        terrainCpuImage = Image.CreateFromData(texSide, texSide, false, Image.Format.Rgba8, terrainBytes);
-        terrainTexture = ImageTexture.CreateFromImage(terrainCpuImage);
-        terrainImage.Texture = terrainTexture;
-        terrainImage.Modulate = Colors.White;
+        _terrainCpuImage = Image.CreateFromData(texSide, texSide, false, Image.Format.Rgba8, _terrainBytes);
+        _terrainTexture = ImageTexture.CreateFromImage(_terrainCpuImage);
+        _terrainImage.Texture = _terrainTexture;
+        _terrainImage.Modulate = Colors.White;
     }
 
     private int FogCellAt(Vector3 world)
     {
-        if (fogSize.X <= 0f || fogSize.Y <= 0f)
+        if (_fogSize.X <= 0f || _fogSize.Y <= 0f)
+        {
             return -1;
+        }
 
-        int cx = Mathf.FloorToInt((world.X - fogMin.X) / fogSize.X * fogGridWidth);
-        int cz = Mathf.FloorToInt((world.Z - fogMin.Y) / fogSize.Y * fogGridHeight);
-        return cx < 0 || cx >= fogGridWidth || cz < 0 || cz >= fogGridHeight ? -1 : cz * fogGridWidth + cx;
+        int cx = Mathf.FloorToInt((world.X - _fogMin.X) / _fogSize.X * _fogGridWidth);
+        int cz = Mathf.FloorToInt((world.Z - _fogMin.Y) / _fogSize.Y * _fogGridHeight);
+        return cx < 0 || cx >= _fogGridWidth || cz < 0 || cz >= _fogGridHeight ? -1 : cz * _fogGridWidth + cx;
     }
 
     private void UpdateTerrain(FogOfWarSystem fog)
     {
-        if (terrainCpuImage == null || terrainTexture == null || terrainBytes == null
-            || pixelFogCells == null || pixelObstacles == null || pixelLift == null || pixelCliffs == null
-            || lastPixelVisibility == null || lastVisibility == null)
+        if (_terrainCpuImage == null || _terrainTexture == null || _terrainBytes == null
+            || _pixelFogCells == null || _pixelObstacles == null || _pixelLift == null || _pixelCliffs == null
+            || _lastPixelVisibility == null || _lastVisibility == null)
+        {
             return;
+        }
 
         int currentFogVersion = fog.VisualVersion;
-        if (currentFogVersion == lastFogVisualVersion)
+        if (currentFogVersion == _lastFogVisualVersion)
+        {
             return;
+        }
 
-        lastFogVisualVersion = currentFogVersion;
+        _lastFogVisualVersion = currentFogVersion;
 
-        for (int i = 0; i < lastVisibility.Length; i++)
-            lastVisibility[i] = fog.GetRenderedPlayerCell(i);
+        for (int i = 0; i < _lastVisibility.Length; i++)
+        {
+            _lastVisibility[i] = fog.GetRenderedPlayerCell(i);
+        }
 
         Color unexplored = MapColor("unexplored");
         Color exploredGround = MapColor("explored_ground");
@@ -275,19 +303,23 @@ public sealed partial class MinimapView : Control
         Color visibleGround = MapColor("visible_ground");
         Color visibleObstacle = MapColor("visible_obstacle");
         bool changed = false;
-        for (int pixel = 0; pixel < pixelFogCells.Length; pixel++)
+        for (int pixel = 0; pixel < _pixelFogCells.Length; pixel++)
         {
-            int cell = pixelFogCells[pixel];
+            int cell = _pixelFogCells[pixel];
             if (cell < 0)
+            {
                 continue;
+            }
 
-            VisibilityState visibility = lastVisibility[cell];
-            if (visibility == lastPixelVisibility[pixel])
+            VisibilityState visibility = _lastVisibility[cell];
+            if (visibility == _lastPixelVisibility[pixel])
+            {
                 continue;
+            }
 
             changed = true;
-            lastPixelVisibility[pixel] = visibility;
-            bool obstacle = pixelObstacles[pixel];
+            _lastPixelVisibility[pixel] = visibility;
+            bool obstacle = _pixelObstacles[pixel];
             Color col = visibility switch
             {
                 VisibilityState.Visible => obstacle ? visibleObstacle : visibleGround,
@@ -295,56 +327,66 @@ public sealed partial class MinimapView : Control
                 _ => unexplored
             };
             if (visibility != VisibilityState.Unexplored)
-                col = MinimapTerrainShading.Shade(col, pixelLift[pixel], pixelCliffs[pixel]);
+            {
+                col = MinimapTerrainShading.Shade(col, _pixelLift[pixel], _pixelCliffs[pixel]);
+            }
 
             WritePixel(pixel, col);
         }
 
         if (changed)
         {
-            int side = terrainCpuImage.GetWidth();
-            terrainCpuImage.SetData(side, side, false, Image.Format.Rgba8, terrainBytes);
-            terrainTexture.Update(terrainCpuImage);
+            int side = _terrainCpuImage.GetWidth();
+            _terrainCpuImage.SetData(side, side, false, Image.Format.Rgba8, _terrainBytes);
+            _terrainTexture.Update(_terrainCpuImage);
         }
     }
 
     private void WritePixel(int index, Color c)
     {
-        if (terrainBytes == null)
+        if (_terrainBytes == null)
+        {
             return;
+        }
 
         int o = index * 4;
-        terrainBytes[o] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.R * 255f), 0, 255);
-        terrainBytes[o + 1] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.G * 255f), 0, 255);
-        terrainBytes[o + 2] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.B * 255f), 0, 255);
-        terrainBytes[o + 3] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.A * 255f), 0, 255);
+        _terrainBytes[o] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.R * 255f), 0, 255);
+        _terrainBytes[o + 1] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.G * 255f), 0, 255);
+        _terrainBytes[o + 2] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.B * 255f), 0, 255);
+        _terrainBytes[o + 3] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.A * 255f), 0, 255);
     }
 
     public override void _Draw()
     {
-        if (match == null || terrainTexture == null)
+        if (_match == null || _terrainTexture == null)
+        {
             return;
+        }
 
         Vector2 size = Size;
         if (size.X <= 0f || size.Y <= 0f)
+        {
             return;
+        }
 
-        if (TryGetCameraOutlineNormalized(cameraCorners))
+        if (TryGetCameraOutlineNormalized(_cameraCorners))
         {
             Color outline = MapColor("camera_outline");
             for (int i = 0; i < 4; i++)
             {
-                Vector2 a = NormToLocal(cameraCorners[i], size);
-                Vector2 b = NormToLocal(cameraCorners[(i + 1) % 4], size);
+                Vector2 a = NormToLocal(_cameraCorners[i], size);
+                Vector2 b = NormToLocal(_cameraCorners[(i + 1) % 4], size);
                 DrawLine(a, b, outline, 1.5f, true);
             }
         }
 
-        bool fullReveal = match.FogOfWar!.IsFullMapRevealEnabled;
-        foreach (Deposit deposit in match.Deposits)
+        bool fullReveal = _match.FogOfWar!.IsFullMapRevealEnabled;
+        foreach (Deposit deposit in _match.Deposits)
         {
             if (!CanDrawDeposit(deposit))
+            {
                 continue;
+            }
 
             Vector3 pos = deposit.IsInsideTree() ? deposit.GlobalPosition : deposit.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
@@ -363,32 +405,43 @@ public sealed partial class MinimapView : Control
         }
 
         // The other Teams first, so the local Team draws on top.
-        SideId localSide = match.LocalSide;
-        foreach (SideId side in match.EnemiesOf(localSide))
+        SideId localSide = _match.LocalSide;
+        foreach (SideId side in _match.EnemiesOf(localSide))
+        {
             DrawSide(size, side, MapColor("enemy"));
-        foreach (SideId side in match.AlliesOf(localSide))
+        }
+
+        foreach (SideId side in _match.AlliesOf(localSide))
+        {
             DrawSide(size, side, MapColor("player"));
+        }
     }
 
     private void DrawSide(Vector2 size, SideId side, Color tint)
     {
-        if (match == null)
+        if (_match == null)
+        {
             return;
+        }
 
-        foreach (Building building in match.GetBuildings(side))
+        foreach (Building building in _match.GetBuildings(side))
         {
             if (!CanDraw(building))
+            {
                 continue;
+            }
 
             Vector3 pos = building.IsInsideTree() ? building.GlobalPosition : building.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
             DrawRect(new Rect2(pt - new Vector2(3.5f, 3.5f), new Vector2(7f, 7f)), tint, true);
         }
 
-        foreach (Robot robot in match.GetRobots(side))
+        foreach (Robot robot in _match.GetRobots(side))
         {
             if (!CanDraw(robot))
+            {
                 continue;
+            }
 
             Vector3 pos = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
