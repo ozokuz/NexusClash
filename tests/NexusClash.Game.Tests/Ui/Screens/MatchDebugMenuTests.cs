@@ -109,7 +109,7 @@ public sealed class MatchDebugMenuTests
         }
 
         OrderOutcome? answer = null;
-        match.Submit(MatchOrder.DebugDestroyRobot(match.LocalSide, robot), outcome => answer = outcome);
+        match.Submit(MatchOrder.DebugDestroy(match.LocalSide, robot), outcome => answer = outcome);
         AssertThat(answer.HasValue).IsTrue();
         AssertThat(answer!.Value.Rejection).IsEqual(OrderRejection.InvalidOrder);
         AssertThat(match.Simulation.TryGetRobot(robot, out _)).IsTrue();

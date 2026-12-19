@@ -17,6 +17,10 @@ public sealed partial class Match
     private float ResolveGroupSpacing(float requested) =>
         SimMath.Max(requested > 0f ? requested : Definitions.Rules.GroupDestinationSpacing, Definitions.Rules.MinimumGroupSpacing);
 
+    /// <summary>The stopping distance a Move or Attack-move uses: <paramref name="requested"/> when positive, else the rules' <see cref="MatchRulesRecord.MoveStoppingDistance"/>.</summary>
+    private float ResolveMoveStoppingDistance(float requested) =>
+        requested > 0f ? requested : Definitions.Rules.MoveStoppingDistance;
+
     /// <summary>
     /// A navmesh point within <paramref name="reach"/> of the edge of a footprint centred on
     /// <paramref name="center"/>, tried around it starting on Robot <paramref name="robot"/>'s side.

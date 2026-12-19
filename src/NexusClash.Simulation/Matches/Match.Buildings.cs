@@ -21,8 +21,6 @@ public sealed partial class Match
     private readonly List<BuildingState> _buildings = new();
     private readonly Dictionary<EntityId, BuildingState> _buildingsById = new();
     private readonly EntityId[] _startingHqs = new EntityId[SideIds.All.Count];
-    private readonly SortedDictionary<EntityId, NavObstacle> _terrainObstacles = new();
-    private int _nextTerrainObstacleKey = -1;
 
     /// <summary>Every building and Construction site in entity-id order; destroyed ones stay until <see cref="ApplyBuildingRemovals"/>.</summary>
     public IReadOnlyList<BuildingState> Buildings => _buildings;
@@ -52,34 +50,6 @@ public sealed partial class Match
         BuildingState building = CreateBuilding(side, Definitions.GetBuilding(definition), position, yaw, underConstruction);
         Pathfinder.ApplyChanges();
         return building.Id;
-    }
-
-    /// <summary>
-    /// Adds a static obstacle staged after the Map was made (tests and tool scenes stage rocks):
-    /// placement keeps clear of it and the navmesh is cut round it at once. Returns its key, below
-    /// zero, for <see cref="RemoveTerrainObstacle"/>. Staged terrain is set-up, like the Map: it is
-    /// neither keyframed nor hashed, and a restore keeps it.
-    /// </summary>
-    public EntityId AddTerrainObstacle(NavObstacle obstacle)
-    {
-        EntityId key = new(_nextTerrainObstacleKey--);
-        _terrainObstacles.Add(key, obstacle);
-        Pathfinder.SetObstacle(key, obstacle);
-        Pathfinder.ApplyChanges();
-        return key;
-    }
-
-    /// <summary>Takes the staged obstacle <paramref name="key"/> back out of placement and the navmesh at once; false when there is none.</summary>
-    public bool RemoveTerrainObstacle(EntityId key)
-    {
-        if (!_terrainObstacles.Remove(key))
-        {
-            return false;
-        }
-
-        Pathfinder.RemoveObstacle(key);
-        Pathfinder.ApplyChanges();
-        return true;
     }
 
     /// <summary>
@@ -181,8 +151,8 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>Stops a running Deconstruct at no cost; false when none was running.</summary>
-    public bool CancelDeconstruct(EntityId id)
+    /// <summary>Stops a running Deconstruct at no cost, as the CancelDeconstruct order does; false when none was running.</summary>
+    private bool CancelDeconstruct(EntityId id)
     {
         return _buildingsById.TryGetValue(id, out BuildingState? building) && building.CancelDeconstruct();
     }
@@ -292,14 +262,14 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Rebuilds the navmesh after a restore from the staged terrain, then every live building's and
+    /// Rebuilds the navmesh after a restore from the Map's terrain, then every live building's and
     /// undepleted Deposit's footprint under its id, and puts the navigation version back, so Robots
     /// repath exactly as they did when the keyframe was taken. Footprints that were waiting to leave
     /// the navmesh wait again.
     /// </summary>
     private void RestoreNavigation(int navigationVersion, List<EntityId> pendingRemovals)
     {
-        List<KeyValuePair<EntityId, NavObstacle>> obstacles = new(_terrainObstacles);
+        List<KeyValuePair<EntityId, NavObstacle>> obstacles = new();
         List<KeyValuePair<EntityId, NavObstacle>> removing = new();
         foreach (DepositState deposit in _deposits)
         {
@@ -476,7 +446,7 @@ public sealed partial class Match
         {
             foreach (EntityId id in Pathfinder.PendingRemovals)
             {
-                // Positive ids are the match's buildings and Deposits; staged terrain never waits.
+                // Positive ids are the match's buildings and Deposits, the only obstacles that leave the navmesh.
                 if (id.Value > 0)
                 {
                     pending.Add(id);

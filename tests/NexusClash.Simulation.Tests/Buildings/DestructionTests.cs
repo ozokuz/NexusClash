@@ -23,7 +23,8 @@ public sealed class DestructionTests
         BuildingState building = match.GetBuilding(station);
         Assert.True(building.IsAlive);
         Assert.Equal(150, building.Hp);
-        Assert.Equal(5f, building.UnderAttackRemaining);
+        // The Striker leaves in the tick after the last hit, which takes one tick off the window.
+        Assert.Equal(5f - TickRate.TickSeconds, building.UnderAttackRemaining, 4);
     }
 
     [Fact]

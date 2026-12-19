@@ -93,9 +93,6 @@ public sealed class RobotMover
         Stop(match);
     }
 
-    /// <summary>Takes moves again after <see cref="Disable"/>.</summary>
-    internal void Enable() => _navigationEnabled = true;
-
     internal void ResetPriority(Match match)
     {
         _avoidancePriority = MapAvoidancePriority(_isMoving

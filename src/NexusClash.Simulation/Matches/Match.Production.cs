@@ -34,8 +34,11 @@ public sealed partial class Match
         return count;
     }
 
-    /// <summary>Adds <paramref name="robot"/> to the back of Robot Factory <paramref name="factory"/>'s queue; false when it is no live Robot Factory.</summary>
-    public bool EnqueueRobot(EntityId factory, DefinitionId robot)
+    /// <summary>
+    /// Adds <paramref name="robot"/> to the back of Robot Factory <paramref name="factory"/>'s queue; false when it is
+    /// no live Robot Factory. The EnqueueRobot order checks the rest (the Robot type, a full queue) first.
+    /// </summary>
+    private bool EnqueueRobot(EntityId factory, DefinitionId robot)
     {
         if (!TryGetLiveFactory(factory, out BuildingState building, out RobotFactoryState queue))
         {

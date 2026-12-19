@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -14,7 +15,8 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// Damage dealt the way a match deals it: an enemy Combat robot spawns beside the target, takes an
 /// Attack order and fires whole ticks until it is done. Two test-only Combat robot definitions do the
 /// work: the Striker fires 1 damage every other tick, so it deals an exact amount, and the Wrecker destroys
-/// anything with one shot. Add them to a match's definitions with <see cref="WithAttackers"/>.
+/// anything with one shot. Once its damage is dealt, a Striker leaves the match through a debug destroy
+/// order, as the game's staging does with its shooters. Add them to a match's definitions with <see cref="WithAttackers"/>.
 /// </summary>
 internal static class TestDamage
 {
@@ -47,15 +49,15 @@ internal static class TestDamage
     /// <summary>
     /// Deals exactly <paramref name="amount"/> damage to Robot or building <paramref name="target"/>:
     /// a Striker of Side <paramref name="by"/> (the target's first enemy by default) spawns
-    /// <paramref name="from"/> (beside the target by default), attacks it with that many shots and
-    /// stands there afterwards with an empty Magazine. Returns the Striker.
+    /// <paramref name="from"/> (beside the target by default) and attacks it with that many shots, then
+    /// leaves the match (<see cref="RemoveStrikers"/>).
     /// </summary>
-    public static EntityId Deal(Match match, EntityId target, int amount, Vector3? from = null, SideId? by = null)
+    public static void Deal(Match match, EntityId target, int amount, Vector3? from = null, SideId? by = null)
     {
         EntityId striker = Spawn(match, Striker, target, from, by);
         Submit(match, striker, target, amount);
         AwaitShots(match, [(striker, target, amount)]);
-        return striker;
+        RemoveStrikers(match, [striker]);
     }
 
     /// <summary>
@@ -74,7 +76,8 @@ internal static class TestDamage
 
     /// <summary>
     /// Deals each amount to its target at the same time, a Striker of the target's first enemy beside
-    /// each, so a building hit early has no time to recover before the last hit lands.
+    /// each, so a building hit early has no time to recover before the last hit lands; then the
+    /// Strikers leave the match (<see cref="RemoveStrikers"/>).
     /// </summary>
     public static void DealAll(Match match, params (EntityId Target, int Amount)[] hits)
     {
@@ -85,6 +88,38 @@ internal static class TestDamage
         }
 
         AwaitShots(match, strikers);
+        RemoveStrikers(match, [.. strikers.Select(hit => hit.Striker)]);
+    }
+
+    /// <summary>
+    /// Destroys <paramref name="strikers"/> through their own Sides' debug destroy orders, all in one
+    /// tick, so no Robot a test did not ask for stays in the match. After the match has ended no
+    /// order applies, so they stay then.
+    /// </summary>
+    private static void RemoveStrikers(Match match, IReadOnlyList<EntityId> strikers)
+    {
+        if (match.Outcome.IsOver)
+        {
+            return;
+        }
+
+        int given = 0;
+        foreach (EntityId striker in strikers)
+        {
+            if (match.TryGetRobot(striker, out RobotState robot) && robot.IsAlive && !match.IsDefeated(robot.Side))
+            {
+                match.Submit(robot.Side, MatchOrder.DebugDestroy(robot.Side, striker));
+                given++;
+            }
+        }
+
+        if (given == 0)
+        {
+            return;
+        }
+
+        TickResult result = ScenarioKeyframes.Step(match);
+        Assert.All(result.Outcomes, outcome => Assert.True(outcome.Succeeded, $"A Striker's debug destroy was refused: {outcome.Rejection}."));
     }
 
     private static void AwaitShots(Match match, IReadOnlyList<(EntityId Striker, EntityId Target, int Amount)> strikers)

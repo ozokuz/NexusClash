@@ -111,27 +111,6 @@ public sealed partial class Match
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
     }
 
-    /// <summary>
-    /// Turns Robot <paramref name="robot"/>'s navigation off (it stops, finds no path and takes no
-    /// moves) or back on; a dead Robot's stays off.
-    /// </summary>
-    public void SetNavigationEnabled(EntityId robot, bool enabled)
-    {
-        if (!_robotsById.TryGetValue(robot, out RobotState? state))
-        {
-            return;
-        }
-
-        if (!enabled)
-        {
-            state.Mover.Disable(this);
-        }
-        else if (state.IsAlive)
-        {
-            state.Mover.Enable();
-        }
-    }
-
     /// <summary>True when the last Order Robot <paramref name="robot"/> will carry out never ends by itself (Assign to Station).</summary>
     internal bool EndsWithLoopingOrder(EntityId robot)
     {
@@ -257,9 +236,6 @@ public sealed partial class Match
 
 /// <summary>Where a move sends one Robot: the navmesh point and the path to it.</summary>
 public readonly record struct MoveSlot(Vector3 Destination, Vector3[] Path);
-
-/// <summary>What a group move did: the Robots that took it and where each goes, and how many could not get there.</summary>
-public sealed record GroupMoveOutcome(IReadOnlyList<EntityId> Accepted, IReadOnlyList<Vector3> Destinations, int Rejected);
 
 /// <summary>Why a Robot refused to queue an Order.</summary>
 public enum QueueRejection

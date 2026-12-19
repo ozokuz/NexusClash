@@ -36,20 +36,28 @@ public sealed class BuildingKeyframeTests
         match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-10f, 0f, -10f));
         TestDamage.QueueDestroy(match, wall, from: new Vector3(0f, 0f, 4f));
 
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        // The Side phase destroys the wall; the Bot step comes before the tick's removal point, so the
+        // keyframe taken there holds a footprint still waiting to leave the navmesh.
+        KeyframeAtBotStep capture = new();
+        match.Step([capture]);
+        SimulationKeyframe keyframe = Assert.IsType<SimulationKeyframe>(capture.Keyframe);
+        Assert.Contains(wall, capture.PendingRemovals);
         Match twin = new(match.Settings, match.Definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
         twin.RestoreKeyframe(keyframe);
 
-        // Until the next tick takes it out, the footprint still blocks paths in both.
-        NavPath around = match.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f));
-        Assert.True(around.Corners.Count > 2);
-        Assert.Equal(around.Corners, twin.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f)).Corners);
-        match.Step();
+        // Until its removal point, the footprint still blocks paths in the twin as it did in the match.
+        Assert.Equal(capture.PendingRemovals, twin.Pathfinder.PendingRemovals);
+        Assert.Equal(capture.Path, twin.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f)).Corners);
+        Assert.True(capture.Path.Count > 2);
+        Assert.Equal(capture.NavigationVersion, twin.Pathfinder.NavigationVersion);
         twin.Step();
 
+        Assert.False(twin.TryGetBuilding(wall, out _));
         Assert.False(match.TryGetBuilding(wall, out _));
         Assert.Equal(match.Pathfinder.NavigationVersion, twin.Pathfinder.NavigationVersion);
-        Assert.Equal(match.ComputeStateHash(), twin.ComputeStateHash());
+        Assert.Equal(
+            match.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f)).Corners,
+            twin.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f)).Corners);
     }
 
     [Fact]
@@ -118,5 +126,30 @@ public sealed class BuildingKeyframeTests
         }
 
         return EntityId.None;
+    }
+
+    /// <summary>An order source that gives no orders but, at the Bot step, keyframes the match and notes its navmesh.</summary>
+    private sealed class KeyframeAtBotStep : IOrderSource
+    {
+        public SimulationKeyframe? Keyframe { get; private set; }
+
+        public List<EntityId> PendingRemovals { get; } = new();
+
+        public IReadOnlyList<Vector3> Path { get; private set; } = [];
+
+        public int NavigationVersion { get; private set; }
+
+        public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
+        {
+            if (phase != MatchOrderPhase.Bots)
+            {
+                return;
+            }
+
+            Keyframe = match.CaptureKeyframe();
+            PendingRemovals.AddRange(match.Pathfinder.PendingRemovals);
+            Path = match.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f)).Corners;
+            NavigationVersion = match.Pathfinder.NavigationVersion;
+        }
     }
 }
