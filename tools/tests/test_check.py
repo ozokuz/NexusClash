@@ -24,10 +24,13 @@ class CheckCliTests(unittest.TestCase):
         self.check_script = self.root / "tools/check.py"
         shutil.copyfile(CHECK_SCRIPT, self.check_script)
         shutil.copyfile(GODOT_ENV_SCRIPT, self.root / "tools/godot_env.py")
-        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        # Hooks export GIT_DIR and friends; inheriting them would point `git init`
+        # at the real repository and mark it bare.
+        clean_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True, env=clean_env)
         self.bin = Path(temp.name) / "bin"
         self.bin.mkdir()
-        self.env = {**os.environ, "PATH": os.pathsep.join((str(self.bin), os.environ["PATH"]))}
+        self.env = {**clean_env, "PATH": os.pathsep.join((str(self.bin), clean_env["PATH"]))}
         self.game = self.root / "src/NexusClash.Game"
         self.game.mkdir(parents=True)
         (self.game / "project.godot").write_text("config_version=5\n", encoding="utf-8")
