@@ -6,7 +6,7 @@ namespace NexusClash.Tests.Shared;
 /// <summary>
 /// Lists the colour, font, font size and StyleBox overrides set on Controls in a subtree.
 /// The Theme resource is meant to be the only source of those, so a styled screen lists none.
-/// Every item name known to Godot's default theme or the project theme is checked, so an
+/// Every item name known to Godot's default theme or the game's project theme is checked, so an
 /// override is found even when the Control's own type does not use that item.
 /// </summary>
 internal static class ThemeOverrideScanner
@@ -57,7 +57,7 @@ internal static class ThemeOverrideScanner
         {
             ItemNames names = new();
             names.Add(ThemeDB.GetDefaultTheme());
-            names.Add(ThemeDB.GetProjectTheme());
+            names.Add(GameProjectSettings.LoadTheme());
             return names;
         }
 
