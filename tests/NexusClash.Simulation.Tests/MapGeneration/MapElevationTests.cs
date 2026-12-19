@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Tests.Shared;
@@ -89,7 +90,7 @@ public sealed class MapElevationTests
     public void EveryLevelClusterAndHqCanBeReachedOnRaisedMaps()
     {
         MapGenerationRules rules = TestMapRules.Shipped();
-        List<string> problems = new();
+        List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings shape in _shapes)
         {
             foreach (int levels in new[] { 1, 3 })
@@ -97,24 +98,25 @@ public sealed class MapElevationTests
                 MapSettings settings = shape with { ElevationLevels = levels, ElevationCoverage = 40 };
                 for (int seed = 1; seed <= SeedsPerShape; seed++)
                 {
-                    MapGenerationResult result = MapGenerator.Generate(settings, seed * 6007 + levels, rules);
-                    string label = $"{settings.Shape} L{levels} seed {seed * 6007 + levels}";
-                    if (!result.Succeeded)
-                    {
-                        problems.Add($"{label}: {result.FailureReason}");
-                        continue;
-                    }
-
-                    string? problem = FirstReachabilityProblem(result.Map);
-                    if (problem != null)
-                    {
-                        problems.Add($"{label}: {problem}");
-                    }
+                    maps.Add((settings, seed * 6007 + levels));
                 }
             }
         }
 
-        Assert.Equal(string.Empty, string.Join("\n", problems));
+        string?[] problems = ParallelWork.Run(maps, m =>
+        {
+            MapGenerationResult result = MapGenerator.Generate(m.Settings, m.Seed, rules);
+            string label = $"{m.Settings.Shape} L{m.Settings.ElevationLevels} seed {m.Seed}";
+            if (!result.Succeeded)
+            {
+                return $"{label}: {result.FailureReason}";
+            }
+
+            string? problem = FirstReachabilityProblem(result.Map);
+            return problem == null ? null : $"{label}: {problem}";
+        });
+
+        Assert.Equal(string.Empty, string.Join("\n", problems.Where(p => p != null)));
     }
 
     [Fact]
@@ -168,20 +170,24 @@ public sealed class MapElevationTests
     {
         MapGenerationRules rules = TestMapRules.Shipped();
         Vector2 half = rules.HqFootprint * 0.5f;
+        List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings shape in _shapes)
         {
-            MapSettings settings = shape with { ElevationLevels = 3, ElevationCoverage = 40 };
             for (int seed = 1; seed <= 4; seed++)
             {
-                MapGenerationResult result = MapGenerator.Generate(settings, seed * 31, rules);
-                Assert.Equal(string.Empty, result.FailureReason);
-                GeneratedMap map = result.Map!;
-                foreach (Vector3 hq in new[] { map.PlayerHq, map.OrangeHq })
-                {
-                    Assert.True(map.Terrain.IsLevelArea(hq, half.X, half.Y));
-                    Assert.False(map.Terrain.IsNearRamp(hq, half.X, half.Y, rules.RampBuildClearance));
-                    Assert.Equal(map.Terrain.HeightAt(hq), hq.Y);
-                }
+                maps.Add((shape with { ElevationLevels = 3, ElevationCoverage = 40 }, seed * 31));
+            }
+        }
+
+        foreach (MapGenerationResult result in ParallelWork.Run(maps, m => MapGenerator.Generate(m.Settings, m.Seed, rules)))
+        {
+            Assert.Equal(string.Empty, result.FailureReason);
+            GeneratedMap map = result.Map!;
+            foreach (Vector3 hq in new[] { map.PlayerHq, map.OrangeHq })
+            {
+                Assert.True(map.Terrain.IsLevelArea(hq, half.X, half.Y));
+                Assert.False(map.Terrain.IsNearRamp(hq, half.X, half.Y, rules.RampBuildClearance));
+                Assert.Equal(map.Terrain.HeightAt(hq), hq.Y);
             }
         }
     }
@@ -203,9 +209,9 @@ public sealed class MapElevationTests
         // most of it does, but across several Maps most Crystal sits high.
         int crystal = 0;
         int highCrystal = 0;
-        for (int seed = 1; seed <= 4; seed++)
+        foreach (MapGenerationResult result in ParallelWork.Run(new[] { 1, 2, 3, 4 }, seed => MapGenerator.Generate(settings, seed * 977, rules)))
         {
-            GeneratedMap map = MapGenerator.Generate(settings, seed * 977, rules).Map!;
+            GeneratedMap map = result.Map!;
             MapTerrain terrain = map.Terrain;
             Assert.True(map.Obstacles.Count > 0);
             foreach (GeneratedObstacle obstacle in map.Obstacles)

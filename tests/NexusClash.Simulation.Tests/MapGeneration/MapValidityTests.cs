@@ -27,20 +27,27 @@ public sealed class MapValidityTests
     public void EveryShapeGivesValidFairMapsAcrossManySeeds()
     {
         MapGenerationRules rules = TestMapRules.Shipped();
-        List<string> problems = new();
+        List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings settings in _shapes)
         {
             for (int seed = 1; seed <= SeedsPerShape; seed++)
             {
-                MapGenerationResult result = MapGenerator.Generate(settings, seed * 7919, rules);
-                if (!result.Succeeded)
-                {
-                    problems.Add($"{settings.Shape} seed {seed * 7919}: {result.FailureReason}");
-                    continue;
-                }
-
-                CheckMap(result.Map, rules, problems);
+                maps.Add((settings, seed * 7919));
             }
+        }
+
+        MapGenerationResult[] results = ParallelWork.Run(maps, m => MapGenerator.Generate(m.Settings, m.Seed, rules));
+        List<string> problems = new();
+        for (int i = 0; i < maps.Count; i++)
+        {
+            MapGenerationResult result = results[i];
+            if (!result.Succeeded)
+            {
+                problems.Add($"{maps[i].Settings.Shape} seed {maps[i].Seed}: {result.FailureReason}");
+                continue;
+            }
+
+            CheckMap(result.Map, rules, problems);
         }
 
         Assert.Equal(string.Empty, string.Join("\n", problems));
