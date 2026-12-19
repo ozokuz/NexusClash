@@ -10,7 +10,7 @@ public sealed partial class LanMatchSync
 {
     public void SendSetAutoRearmToHost(IReadOnlyList<Robot> robots, bool enabled)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }

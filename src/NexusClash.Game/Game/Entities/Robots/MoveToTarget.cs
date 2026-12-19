@@ -53,7 +53,7 @@ public sealed partial class MoveToTarget : Node
     public float Radius => State?.Radius ?? _radius;
     public float Height => State?.Height ?? _height;
 
-    /// <summary>False once the Robot died, while switched off, or for a LAN Guest's proxy: it finds no path and takes no moves.</summary>
+    /// <summary>False once the Robot died, while switched off, or for a LAN Guest's view of a Host Robot: it finds no path and takes no moves.</summary>
     public bool NavigationEnabled
     {
         get => Mover?.NavigationEnabled ?? false;

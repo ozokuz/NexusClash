@@ -168,7 +168,7 @@ public sealed partial class FogOfWarSystem
                 for (int i = 0; i < enemyRobots.Count; i++)
                 {
                     Robot r = enemyRobots[i];
-                    if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.Visible && r.IsNetworkProxy)
+                    if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.Visible && r.IsRemoteView)
                     {
                         changed |= StampCircleOnTextureBytes(GetWorldPosition(r), RevealFogHoleRadius);
                     }
@@ -178,7 +178,7 @@ public sealed partial class FogOfWarSystem
                 for (int i = 0; i < enemyBuildings.Count; i++)
                 {
                     Building b = enemyBuildings[i];
-                    if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && b.Visible && b.IsNetworkProxy)
+                    if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && b.Visible && b.IsRemoteView)
                     {
                         changed |= StampCircleOnTextureBytes(GetWorldPosition(b), RevealFogHoleRadius);
                     }

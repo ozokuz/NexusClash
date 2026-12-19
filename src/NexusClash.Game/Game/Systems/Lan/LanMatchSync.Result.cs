@@ -21,7 +21,7 @@ public sealed partial class LanMatchSync
 
     public void SendMatchResultToGuest(SideId? winningSide, MatchEndReason reason)
     {
-        if (_session == null || _session.Mode != MatchMode.LanHost)
+        if (_session == null || _session.Mode != NetworkRole.LanHost)
         {
             return;
         }
@@ -41,7 +41,7 @@ public sealed partial class LanMatchSync
 
     private void HandleMatchResultReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {
             return;
         }
@@ -60,7 +60,7 @@ public sealed partial class LanMatchSync
     /// <summary>Sends the Guest's Surrender to the Host, which applies it and broadcasts the result.</summary>
     public void SendSurrenderToHost()
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {
             return;
         }

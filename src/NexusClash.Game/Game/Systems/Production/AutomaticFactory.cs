@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Views;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Systems.Production;
@@ -13,7 +14,7 @@ namespace NexusClash.Systems.Production;
 /// The view of a Metal or Munitions Factory's cycle. The match owns it
 /// (<see cref="AutomaticFactoryState"/>): inputs taken from the Side's Goods when a cycle starts,
 /// the output deposited when it ends. Pausing is recorded for Replays and goes to the match. A LAN
-/// Guest's proxy shows the Host's replicated cycle.
+/// Guest's view shows the Host's cycle from its match view.
 /// </summary>
 public sealed partial class AutomaticFactory : Node
 {
@@ -31,7 +32,7 @@ public sealed partial class AutomaticFactory : Node
 
     public Building? Building => _building ??= GetParentOrNull<Building>();
 
-    /// <summary>The match's cycle of this factory; null while unbound (a LAN Guest's proxy) or once it left the match.</summary>
+    /// <summary>The match's cycle of this factory; null while unbound (a LAN Guest's view of a Host building) or once it left the match.</summary>
     public AutomaticFactoryState? State => Building?.BoundState?.AutomaticFactory;
 
     public bool IsPaused => State?.IsPaused ?? _isPaused;
@@ -107,14 +108,13 @@ public sealed partial class AutomaticFactory : Node
         _building ??= GetParentOrNull<Building>();
     }
 
-    /// <summary>Shows the Host's cycle on a LAN Guest's proxy.</summary>
-    internal void ApplyReplicatedState(bool paused, bool producing, float duration, float elapsed, string? reason)
+    /// <summary>Shows the cycle of a LAN Guest's view of the Host's automatic factory.</summary>
+    internal void ShowView(FactoryView view)
     {
-        _isPaused = paused;
-        _isProducing = producing;
-        _cycleDuration = duration;
-        _cycleElapsed = elapsed;
-        _blockReason = reason ?? string.Empty;
+        _isPaused = view.IsPaused;
+        _isProducing = view.IsProducing;
+        (_cycleDuration, _cycleElapsed) = ProductionStatusText.Timing(view.Progress, view.RemainingSeconds);
+        _blockReason = view.IsPaused ? "Paused" : ProductionStatusText.Format(view.Block, view.Missing);
         ProductionChanged?.Invoke(this);
     }
 

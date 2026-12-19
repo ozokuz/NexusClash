@@ -113,7 +113,7 @@ public sealed partial class BuildingRemovalBar : VBoxContainer
             return;
         }
 
-        if (!IsDemolishArmed && BuildingRemovalService.CanDemolish(_building, out _, allowNetworkProxy: true))
+        if (!IsDemolishArmed && BuildingRemovalService.CanDemolish(_building, out _, allowRemoteView: true))
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             _demolishArmedUntilMsec = Time.GetTicksMsec() + DemolishConfirmMilliseconds;

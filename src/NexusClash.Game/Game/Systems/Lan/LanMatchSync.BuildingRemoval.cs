@@ -9,7 +9,7 @@ public sealed partial class LanMatchSync
     /// <summary>On a Guest: sends a Deconstruct, cancel-Deconstruct or Demolish Order on <paramref name="building"/> to the Host.</summary>
     public void SendBuildingRemovalToHost(Building? building, BuildingRemovalAction action)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }

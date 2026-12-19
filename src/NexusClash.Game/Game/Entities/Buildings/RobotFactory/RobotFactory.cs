@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Production;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
@@ -18,7 +19,7 @@ namespace NexusClash.Entities.Buildings.RobotFactory;
 /// The view of a Robot Factory's Production queue. The match owns the queue
 /// (<see cref="RobotFactoryState"/>): one active build at a time, its Robot cap slot and cost taken
 /// when it starts, the finished Robot spawned on reachable navmesh next to the factory. Orders here
-/// are recorded for Replays and go to the match. A LAN Guest's proxy shows the Host's replicated queue.
+/// are recorded for Replays and go to the match. A LAN Guest's view shows the Host's queue from its match view.
 /// </summary>
 public sealed partial class RobotFactory : Node
 {
@@ -43,7 +44,7 @@ public sealed partial class RobotFactory : Node
 
     public Building? Building => _building ??= GetParentOrNull<Building>();
 
-    /// <summary>The match's queue of this factory; null while unbound (a LAN Guest's proxy) or once it left the match.</summary>
+    /// <summary>The match's queue of this factory; null while unbound (a LAN Guest's view of a Host building) or once it left the match.</summary>
     public RobotFactoryState? State => Building?.BoundState?.RobotFactory;
 
     public bool HasActiveBuild => State?.HasActiveBuild ?? _hasActiveBuild;
@@ -164,32 +165,19 @@ public sealed partial class RobotFactory : Node
         BindToBuilding(_building ?? GetParentOrNull<Building>());
     }
 
-    /// <summary>Shows the Host's queue on a LAN Guest's proxy.</summary>
-    internal void ApplyReplicatedState(
-        bool paused,
-        bool activeBuild,
-        RobotType activeType,
-        float duration,
-        float elapsed,
-        RobotProductionBlockReason reason,
-        string message,
-        IReadOnlyList<RobotType> waiting)
+    /// <summary>Shows the queue of a LAN Guest's view of the Host's Robot Factory.</summary>
+    internal void ShowView(FactoryView view)
     {
-        _isPaused = paused;
-        _hasActiveBuild = activeBuild;
-        _activeRobotType = activeType;
-        _buildDuration = duration;
-        _buildElapsed = elapsed;
-        _blockReason = reason;
-        _blockMessage = message ?? string.Empty;
-
+        _isPaused = view.IsPaused;
+        _hasActiveBuild = view.Active.HasValue;
+        _activeRobotType = view.Active is DefinitionId active ? DefinitionIds.RobotTypeOf(active) : default;
+        (_buildDuration, _buildElapsed) = ProductionStatusText.Timing(view.Progress, view.RemainingSeconds);
+        _blockReason = ProductionStatusText.ReasonOf(view.Block);
+        _blockMessage = ProductionStatusText.Format(view.Block, view.Missing);
         _waitingQueue.Clear();
-        if (waiting != null)
+        foreach (DefinitionId waiting in view.Waiting)
         {
-            for (int i = 0; i < waiting.Count; i++)
-            {
-                _waitingQueue.Add(waiting[i]);
-            }
+            _waitingQueue.Add(DefinitionIds.RobotTypeOf(waiting));
         }
 
         ProductionChanged?.Invoke(this);

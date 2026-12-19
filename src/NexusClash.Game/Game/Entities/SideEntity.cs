@@ -100,10 +100,11 @@ public abstract partial class SideEntity : Node3D
         _netId = id;
     }
 
-    internal void ApplyReplicatedHealth(int replicatedCurrentHp, int replicatedMaxHp)
+    /// <summary>Shows health from a LAN Guest's view of the Host's entity.</summary>
+    internal void ShowHealth(int currentHp, int maxHp)
     {
-        _maxHp = Mathf.Max(1, replicatedMaxHp);
-        int clamped = Mathf.Clamp(replicatedCurrentHp, 0, _maxHp);
+        _maxHp = Mathf.Max(1, maxHp);
+        int clamped = Mathf.Clamp(currentHp, 0, _maxHp);
         bool changed = _currentHp != clamped;
         _currentHp = clamped;
         _hasDied = _currentHp <= 0;

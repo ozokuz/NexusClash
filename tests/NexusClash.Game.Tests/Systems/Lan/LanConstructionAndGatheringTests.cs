@@ -34,7 +34,7 @@ public sealed class LanConstructionAndGatheringTests
         Node3D? hostRoot = null;
         try
         {
-            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController match = nav.Arena!.MatchController;
             match.FogOfWar!.RefreshVisibility();
             BuildingPlacementController placement = nav.Arena.PlacementController;
@@ -90,7 +90,7 @@ public sealed class LanConstructionAndGatheringTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
@@ -155,7 +155,7 @@ public sealed class LanConstructionAndGatheringTests
             hostRoot = null;
 
             // Phase B: Replay on Guest
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanMatchSync guestSync = guestMatch.LanSync!;
             BuildingPlacementController guestPlacement = guestNav.Arena.PlacementController;
@@ -172,7 +172,7 @@ public sealed class LanConstructionAndGatheringTests
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapSite);
             AssertThat(guestMatch.TryGetBuildingByNetId(stationNetId, out Building? proxySite)).IsTrue();
-            AssertThat(proxySite!.IsNetworkProxy).IsTrue();
+            AssertThat(proxySite!.IsRemoteView).IsTrue();
             AssertThat(proxySite.IsUnderConstruction).IsTrue();
             AssertThat(proxySite.NavObstacle == null || !proxySite.NavObstacle.BlocksNavigation).IsTrue();
 
@@ -194,7 +194,7 @@ public sealed class LanConstructionAndGatheringTests
         Node3D? hostRoot = null;
         try
         {
-            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController match = nav.Arena!.MatchController;
             match.FogOfWar!.RefreshVisibility();
             LanMatchSync sync = match.LanSync!;

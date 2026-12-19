@@ -9,7 +9,7 @@ public sealed partial class LanSession
 
     private void HandleAttackMoveOrderMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode == MatchMode.LanHost)
+        if (_mode == NetworkRole.LanHost)
         {
             AttackMoveOrderReceived?.Invoke(senderClientId, reader);
         }

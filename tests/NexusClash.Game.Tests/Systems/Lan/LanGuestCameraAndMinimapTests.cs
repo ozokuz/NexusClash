@@ -30,7 +30,7 @@ public sealed class LanGuestCameraAndMinimapTests
         Node3D? hostRoot = null;
         try
         {
-            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out hostRoot);
+            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out hostRoot);
             MatchController match = nav.Arena!.MatchController;
             RtsCameraController cam = nav.Arena.CameraController;
             cam.InitializeForMatch(match);
@@ -72,12 +72,12 @@ public sealed class LanGuestCameraAndMinimapTests
     [RequireGodotRuntime]
     public void SoloAndHostCameraParity()
     {
-        foreach (MatchMode mode in new[] { MatchMode.Solo, MatchMode.LanHost })
+        foreach (NetworkRole mode in new[] { NetworkRole.Solo, NetworkRole.LanHost })
         {
             Node3D? hostRoot = null;
             try
             {
-                NavSceneRoot nav = mode == MatchMode.Solo
+                NavSceneRoot nav = mode == NetworkRole.Solo
                     ? UiTestHelper.CreateMatchScene(out hostRoot)
                     : LanTestHelper.CreateLanMatchScene(mode, out hostRoot);
 
@@ -111,7 +111,7 @@ public sealed class LanGuestCameraAndMinimapTests
         Node3D? hostRoot = null;
         try
         {
-            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out hostRoot);
+            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out hostRoot);
             MatchController match = nav.Arena!.MatchController;
             RtsCameraController cam = nav.Arena.CameraController;
             cam.InitializeForMatch(match);
@@ -167,12 +167,12 @@ public sealed class LanGuestCameraAndMinimapTests
     [RequireGodotRuntime]
     public void MinimapOrientationMatchesCameraWithoutMirroring()
     {
-        foreach (MatchMode mode in new[] { MatchMode.Solo, MatchMode.LanHost, MatchMode.LanGuest })
+        foreach (NetworkRole mode in new[] { NetworkRole.Solo, NetworkRole.LanHost, NetworkRole.LanGuest })
         {
             Node3D? hostRoot = null;
             try
             {
-                NavSceneRoot nav = mode == MatchMode.Solo
+                NavSceneRoot nav = mode == NetworkRole.Solo
                     ? UiTestHelper.CreateMatchScene(out hostRoot)
                     : LanTestHelper.CreateLanMatchScene(mode, out hostRoot);
 

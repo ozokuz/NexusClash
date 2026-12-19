@@ -31,7 +31,7 @@ public sealed partial class LanSession
 
     private void HandlePeerConnected(long peerId)
     {
-        if (_mode == MatchMode.LanHost)
+        if (_mode == NetworkRole.LanHost)
         {
             if (peerId == HostPeerId)
             {
@@ -48,7 +48,7 @@ public sealed partial class LanSession
             _peer?.GetPeer((int)peerId)?.SetTimeout(32, 3000, 5000);
             _joiningGuests[peerId] = 0f;
         }
-        else if (_mode == MatchMode.LanGuest)
+        else if (_mode == NetworkRole.LanGuest)
         {
             if (peerId == HostPeerId && _phase == LanSessionPhase.Connecting)
             {
@@ -66,7 +66,7 @@ public sealed partial class LanSession
 
     private void HandleJoinRequestMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanHost || !_joiningGuests.Remove((long)senderClientId))
+        if (_mode != NetworkRole.LanHost || !_joiningGuests.Remove((long)senderClientId))
         {
             return;
         }
@@ -123,7 +123,7 @@ public sealed partial class LanSession
 
     private void HandleJoinRejectedMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanGuest || _phase != LanSessionPhase.Connecting)
+        if (_mode != NetworkRole.LanGuest || _phase != LanSessionPhase.Connecting)
         {
             return;
         }

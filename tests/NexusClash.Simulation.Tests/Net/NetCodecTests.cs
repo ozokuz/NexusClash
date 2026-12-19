@@ -35,7 +35,7 @@ public sealed class NetCodecTests
             MatchView view = Observer.Observe(runner.Match, viewer);
             IReadOnlyList<TickEvent> seen = Observer.FilterEvents(events, null, view);
 
-            MatchSnapshot decoded = MatchSnapshot.Decode(MatchSnapshot.Encode(view, [.. seen]));
+            var decoded = MatchSnapshot.Decode(MatchSnapshot.Encode(view, [.. seen]));
 
             Assert.Equal(view with { Fog = null }, decoded.View);
             Assert.Equal(seen, decoded.Events);
@@ -117,12 +117,12 @@ public sealed class NetCodecTests
     [Fact]
     public void TheHandshakeRoundTripsAndCarriesBothVersions()
     {
-        Handshake handshake = Handshake.Current("1.2.3");
+        var handshake = Handshake.Current("1.2.3");
         using PacketWriter writer = new();
         handshake.Write(writer);
         using PacketReader reader = new(writer.ToArray());
 
-        Handshake decoded = Handshake.Read(reader);
+        var decoded = Handshake.Read(reader);
 
         Assert.Equal(handshake, decoded);
         Assert.Equal(SimulationVersion.Current, decoded.SimulationVersion);

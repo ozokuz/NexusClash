@@ -397,9 +397,9 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            if (!guestRobots[0].IsNetworkProxy)
+            if (!guestRobots[0].IsRemoteView)
             {
-                Fail("Guest Workers must run as network proxies.");
+                Fail("Guest Workers must be views of the Host's.");
                 return;
             }
 
@@ -561,8 +561,8 @@ public sealed partial class LanLoopbackTestDriver : Node
             if (GetTree()?.CurrentScene is TitleSceneRoot && _stepElapsed >= 0.3f)
             {
                 var lan = LanSession.From(this);
-                MatchMode currentMode = lan != null ? lan.Mode : MatchMode.Solo;
-                if (currentMode != MatchMode.Solo)
+                NetworkRole currentMode = lan != null ? lan.Mode : NetworkRole.Solo;
+                if (currentMode != NetworkRole.Solo)
                 {
                     Fail($"Guest LanSession not reset to Solo after Leave Match (mode={currentMode}).");
                     return;

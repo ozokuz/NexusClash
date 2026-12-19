@@ -11,7 +11,7 @@ public sealed partial class LanMatchSync
 {
     public void SendAttackMoveOrderToHost(IReadOnlyList<Robot> robots, Vector3 targetPoint)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }

@@ -6,7 +6,7 @@ namespace NexusClash.Match;
 /// <summary>
 /// The local viewer's <see cref="MatchView"/>: taken once after every tick, after a keyframe
 /// restore and after an order applied between ticks. The minimap, the Path markers and the
-/// selection read it; a LAN Guest, which does not run the simulation yet, has none.
+/// selection read it. A LAN Guest runs no simulation: its view is the one the Host last sent.
 /// </summary>
 public sealed partial class MatchController
 {
@@ -18,13 +18,18 @@ public sealed partial class MatchController
     /// <summary>Who the local player watches as: their Side's Team, or a spectator once they hold no Seat or are Defeated.</summary>
     public Viewer LocalViewer => IsSpectating ? Viewer.Spectator : Viewer.Of(_fogOfWar?.LocalViewerSide ?? LocalSide);
 
-    /// <summary>What the local viewer may know of the match as of the last tick; null on a LAN Guest or before the match starts.</summary>
+    /// <summary>What the local viewer may know of the match as of the last tick; null before the match starts (or, on a LAN Guest, before the Host's first view).</summary>
     public MatchView? LastView => _lastView;
 
     /// <summary>Takes a new <see cref="LastView"/> from the simulation and raises <see cref="ViewUpdated"/>.</summary>
     internal void RefreshView()
     {
-        if (_simulation == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
+        if (ActiveLanSession != null && ActiveLanSession.IsLanGuest)
+        {
+            return;
+        }
+
+        if (_simulation == null)
         {
             _lastView = null;
             return;

@@ -54,6 +54,20 @@ public static class DefinitionIds
         _ => throw new ArgumentOutOfRangeException(nameof(building), building, null),
     });
 
+    /// <summary>The building type with id <paramref name="id"/>.</summary>
+    public static BuildingType BuildingTypeOf(DefinitionId id) => id.Value switch
+    {
+        "hq" => BuildingType.HQ,
+        "wood_station" => BuildingType.WoodStation,
+        "ore_station" => BuildingType.OreStation,
+        "crystal_station" => BuildingType.CrystalStation,
+        "metal_factory" => BuildingType.MetalFactory,
+        "robot_factory" => BuildingType.RobotFactory,
+        "munitions_factory" => BuildingType.MunitionsFactory,
+        "turret" => BuildingType.Turret,
+        _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
+    };
+
     /// <summary>The non-zero amounts in <paramref name="amounts"/>, in Good order.</summary>
     public static ValueList<GoodAmount> AmountsOf(GoodAmounts amounts)
     {

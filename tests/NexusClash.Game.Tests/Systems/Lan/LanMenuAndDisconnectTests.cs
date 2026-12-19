@@ -74,7 +74,7 @@ public sealed class LanMenuAndDisconnectTests
             flow.ConfirmActionButton!.EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(loads.Count).IsEqual(1);
             AssertThat(loads[0]).IsEqual(SceneRoutes.TitleSceneName);
-            AssertThat(session.Mode).IsEqual(MatchMode.Solo);
+            AssertThat(session.Mode).IsEqual(NetworkRole.Solo);
             AssertThat(session.Phase).IsEqual(LanSessionPhase.Idle);
         }
         finally
@@ -129,7 +129,7 @@ public sealed class LanMenuAndDisconnectTests
                 flow.InterruptedReturnButton.EmitSignal(BaseButton.SignalName.Pressed);
                 AssertThat(loads.Count).IsEqual(1);
                 AssertThat(loads[0]).IsEqual(SceneRoutes.TitleSceneName);
-                AssertThat(session.Mode).IsEqual(MatchMode.Solo);
+                AssertThat(session.Mode).IsEqual(NetworkRole.Solo);
                 AssertThat(session.Phase).IsEqual(LanSessionPhase.Idle);
             }
             finally

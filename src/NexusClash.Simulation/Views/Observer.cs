@@ -397,6 +397,7 @@ public static class Observer
             match.CountActiveBuilders(building.Id),
             robotFactory,
             automatic,
-            building.Turret?.OutOfAmmo ?? false);
+            building.Turret?.OutOfAmmo ?? false,
+            building.UnderAttackRemaining);
     }
 }

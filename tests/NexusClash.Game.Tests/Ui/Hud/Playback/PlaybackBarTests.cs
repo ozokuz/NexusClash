@@ -111,7 +111,7 @@ public sealed class PlaybackBarTests
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
         _lan = true;
-        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out Node3D created);
+        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out Node3D created);
         _host = created;
 
         AssertThat(nav.Hud!.PlaybackBar.IsShown).IsFalse();

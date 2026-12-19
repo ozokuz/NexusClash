@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Robots;
@@ -67,25 +68,25 @@ public static class MatchViewCodec
         SideId? viewerSide = reader.ReadOptionalSide();
         Viewer viewer = viewerSide is SideId side ? Viewer.Of(side) : Viewer.Spectator;
 
-        SideView[] sides = new SideView[reader.ReadCount()];
+        var sides = new SideView[reader.ReadCount()];
         for (int i = 0; i < sides.Length; i++)
         {
             sides[i] = ReadSide(reader);
         }
 
-        RobotView[] robots = new RobotView[reader.ReadCount()];
+        var robots = new RobotView[reader.ReadCount()];
         for (int i = 0; i < robots.Length; i++)
         {
             robots[i] = ReadRobot(reader);
         }
 
-        BuildingView[] buildings = new BuildingView[reader.ReadCount()];
+        var buildings = new BuildingView[reader.ReadCount()];
         for (int i = 0; i < buildings.Length; i++)
         {
             buildings[i] = ReadBuilding(reader);
         }
 
-        DepositView[] deposits = new DepositView[reader.ReadCount()];
+        var deposits = new DepositView[reader.ReadCount()];
         for (int i = 0; i < deposits.Length; i++)
         {
             deposits[i] = new DepositView(
@@ -129,10 +130,10 @@ public static class MatchViewCodec
         int? winner = ReadOptionalInt(reader);
         bool isDraw = reader.ReadBool();
         MatchEndReason reason = reader.ReadEnum<MatchEndReason>();
-        ValueList<SideId>[] groups = new ValueList<SideId>[reader.ReadCount()];
+        var groups = new ValueList<SideId>[reader.ReadCount()];
         for (int i = 0; i < groups.Length; i++)
         {
-            SideId[] group = new SideId[reader.ReadCount()];
+            var group = new SideId[reader.ReadCount()];
             for (int j = 0; j < group.Length; j++)
             {
                 group[j] = reader.ReadSide();
@@ -222,7 +223,7 @@ public static class MatchViewCodec
 
     private static RobotView ReadRobot(PacketReader reader)
     {
-        var id = reader.ReadEntityId();
+        EntityId id = reader.ReadEntityId();
         SideId side = reader.ReadSide();
         DefinitionId definition = reader.ReadDefinitionId();
         bool isWorker = reader.ReadBool();
@@ -248,13 +249,13 @@ public static class MatchViewCodec
             {
                 RoutePoint? current = ReadOptionalPoint(reader);
                 Vector3? destination = reader.ReadBool() ? reader.ReadVector3() : null;
-                Vector3[] path = new Vector3[reader.ReadCount()];
+                var path = new Vector3[reader.ReadCount()];
                 for (int i = 0; i < path.Length; i++)
                 {
                     path[i] = reader.ReadVector3();
                 }
 
-                RoutePoint[] queuedPoints = new RoutePoint[reader.ReadCount()];
+                var queuedPoints = new RoutePoint[reader.ReadCount()];
                 for (int i = 0; i < queuedPoints.Length; i++)
                 {
                     queuedPoints[i] = new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3());
@@ -291,12 +292,13 @@ public static class MatchViewCodec
             WriteFactory(writer, detail.RobotFactory);
             WriteFactory(writer, detail.AutomaticFactory);
             writer.Write(detail.TurretOutOfAmmo);
+            writer.Write(detail.UnderAttackSeconds);
         }
     }
 
     private static BuildingView ReadBuilding(PacketReader reader)
     {
-        var id = reader.ReadEntityId();
+        EntityId id = reader.ReadEntityId();
         SideId side = reader.ReadSide();
         DefinitionId definition = reader.ReadDefinitionId();
         Vector3 position = reader.ReadVector3();
@@ -312,7 +314,7 @@ public static class MatchViewCodec
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
-            detail = new BuildingDetail(reader.ReadInt32(), ReadFactory(reader), ReadFactory(reader), reader.ReadBool());
+            detail = new BuildingDetail(reader.ReadInt32(), ReadFactory(reader), ReadFactory(reader), reader.ReadBool(), reader.ReadSingle());
         }
 
         return new BuildingView(
@@ -355,7 +357,7 @@ public static class MatchViewCodec
             return null;
         }
 
-        DefinitionId[] waiting = new DefinitionId[reader.ReadCount()];
+        var waiting = new DefinitionId[reader.ReadCount()];
         for (int i = 0; i < waiting.Length; i++)
         {
             waiting[i] = reader.ReadDefinitionId();

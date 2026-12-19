@@ -29,7 +29,7 @@ public sealed class LanSurrenderTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
             MatchFlowController hostFlow = hostNav.MatchFlow!;
@@ -52,7 +52,7 @@ public sealed class LanSurrenderTests
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             MatchFlowController guestFlow = guestNav.MatchFlow!;
             LanTestHelper.ApplySerializedMatchResult(guestMatch.LanSync!, resultBytes);
@@ -77,7 +77,7 @@ public sealed class LanSurrenderTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanMatchSync guestSync = guestMatch.LanSync!;
             MatchFlowController guestFlow = guestNav.MatchFlow!;
@@ -93,7 +93,7 @@ public sealed class LanSurrenderTests
             LanTestHelper.CleanupLanAndUi(guestRoot);
             guestRoot = null;
 
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
             MatchFlowController hostFlow = hostNav.MatchFlow!;
@@ -107,7 +107,7 @@ public sealed class LanSurrenderTests
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
-            guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedMatchResult(guestMatch.LanSync!, resultBytes);
             AssertThat(guestMatch.Result).IsEqual(MatchResult.Defeat);
@@ -129,7 +129,7 @@ public sealed class LanSurrenderTests
             Node3D? root = null;
             try
             {
-                NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(asHost ? MatchMode.LanHost : MatchMode.LanGuest, out root);
+                NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(asHost ? NetworkRole.LanHost : NetworkRole.LanGuest, out root);
                 MatchController match = nav.Arena!.MatchController;
                 LanMatchSync sync = match.LanSync!;
                 MatchFlowController flow = nav.MatchFlow!;
@@ -156,7 +156,7 @@ public sealed class LanSurrenderTests
                 }
 
                 AssertThat(loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
-                AssertThat(session.Mode).IsEqual(MatchMode.Solo);
+                AssertThat(session.Mode).IsEqual(NetworkRole.Solo);
             }
             finally
             {
@@ -173,7 +173,7 @@ public sealed class LanSurrenderTests
         Node3D? hostRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanSession session = LanSession.From(hostRoot)!;
 

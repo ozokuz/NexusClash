@@ -56,7 +56,7 @@ public sealed class LanJoinVersionTests
         AssertThat(_guest.LastError).IsEqual(
             "Host is running a different version: v2.0.0 (Map generator 4). You have v1.9.0 (Map generator 4).");
         AssertThat(_guest.StatusMessage).IsEqual(_guest.LastError);
-        AssertThat(_guest.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(_guest.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(_guest.HostMatchSettings).IsEqual(MatchSettings.Default);
         AssertThat(_host.HasGuest).IsFalse();
         AssertThat(_host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
@@ -90,7 +90,7 @@ public sealed class LanJoinVersionTests
         AssertThat(_guest.LastError).IsEqual(
             $"Host is running an older version without the version check. You have {_guest.BuildVersion}.");
         AssertThat(_guest.StatusMessage).IsEqual(_guest.LastError);
-        AssertThat(_guest.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(_guest.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(_guest.HostMatchSettings).IsEqual(MatchSettings.Default);
     }
 

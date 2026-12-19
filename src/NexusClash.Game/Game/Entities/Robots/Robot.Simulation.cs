@@ -135,7 +135,7 @@ public sealed partial class Robot
 
     public override void TakeDamage(int amount)
     {
-        if (_simulation == null || _isNetworkProxy)
+        if (_simulation == null || _isRemoteView)
         {
             base.TakeDamage(amount);
             return;
@@ -152,7 +152,7 @@ public sealed partial class Robot
 
     public override int Heal(int amount)
     {
-        if (_simulation == null || _isNetworkProxy)
+        if (_simulation == null || _isRemoteView)
         {
             return base.Heal(amount);
         }

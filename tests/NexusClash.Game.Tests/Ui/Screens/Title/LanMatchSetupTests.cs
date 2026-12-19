@@ -115,7 +115,7 @@ public sealed class LanMatchSetupTests
         AssertThat(setup.LastCopiedHostAddress).IsEqual(Session.HostAddressDisplay);
 
         setup.ChooseSeat(SideId.Orange, SeatOccupant.Bot);
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(Session.IsListening).IsFalse();
         AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Bot");
         AssertThat(setup.HostAddressLabel.IsVisibleInTree()).IsFalse();
@@ -171,7 +171,7 @@ public sealed class LanMatchSetupTests
         join.AddressInput.Text = "invalid-addr";
         join.ConnectButton.InvokeClick();
         AssertThat(join.IsOpen).IsTrue();
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(join.StatusLabel.Text).IsEqual(Session.LastError);
         AssertThat(join.StatusLabel.ThemeTypeVariation.ToString()).IsEqual(UiTextStyle.BodyError.Variation);
 
@@ -330,7 +330,7 @@ public sealed class LanMatchSetupTests
             $"Host is running a different version: v9.9.9 (Map generator {MapGenerator.Version}). You have {LanBuildVersion.Current}.");
         AssertThat(join.StatusLabel.ThemeTypeVariation.ToString()).IsEqual(UiTextStyle.BodyError.Variation);
         AssertThat(join.ConnectButton.Interactable).IsTrue();
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(_standIn.HasGuest).IsFalse();
         AssertThat(_standIn.Phase).IsEqual(LanSessionPhase.HostingWaiting);
         AssertThat(_loads).IsEmpty();

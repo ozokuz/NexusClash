@@ -191,7 +191,7 @@ public sealed partial class MatchController
         {
             foreach (Robot robot in side.Robots)
             {
-                if (GodotObject.IsInstanceValid(robot) && !robot.IsNetworkProxy)
+                if (GodotObject.IsInstanceValid(robot) && !robot.IsRemoteView)
                 {
                     robot.Mover?.InterpolateDrawing(fraction);
                 }

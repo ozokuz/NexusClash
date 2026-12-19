@@ -211,12 +211,12 @@ public sealed partial class ScreenshotStagingBridge : Node
         {
             Robot w = workers[0];
             w.GlobalPosition = woodStation.GlobalPosition + new Vector3(2.8f, 0f, 0.6f);
-            w.Worker?.ApplyReplicatedState(
+            w.Worker?.Stage(
                 WorkerState.MovingToStation,
                 RawResourceType.Wood,
                 1,
                 woodStation,
-                replicatedOneTimeDelivery: true);
+                oneTimeDelivery: true);
             arena.PlayerInput.Selection.SelectSingleRobot(w);
         }
     }

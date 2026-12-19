@@ -25,7 +25,7 @@ public sealed partial class MatchController
     /// </summary>
     private void BindBuilding(Building building)
     {
-        if (_simulation == null || building.IsBound || building.IsNetworkProxy)
+        if (_simulation == null || building.IsBound || building.IsRemoteView)
         {
             return;
         }

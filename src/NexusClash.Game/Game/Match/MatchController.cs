@@ -410,47 +410,6 @@ public sealed partial class MatchController : Node
             this, _netIds, _sides, _config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
     }
 
-    internal Robot SpawnReplicatedRobotProxy(int netId, SideId side, RobotType type, Vector3 worldPosition, float yawRadians)
-    {
-        if (!_initialized)
-        {
-            InitializeMatch();
-        }
-
-        return MatchReplicationProxy.SpawnRobotProxy(
-            this, _netIds, _sides, _config, _robotsContainer, _fogOfWar, netId, side, type, worldPosition, yawRadians);
-    }
-
-    internal void DespawnReplicatedRobotProxy(int netId)
-    {
-        MatchReplicationProxy.DespawnRobotProxy(_netIds, _sides, netId);
-    }
-
-    internal void CollectRobotNetIdsNotIn(HashSet<int> keepIds, List<int> outRemove)
-    {
-        _netIds.CollectRobotNetIdsNotIn(keepIds, outRemove);
-    }
-
-    internal void ApplyReplicatedBuildingProxy(LanBuildingState state)
-    {
-        MatchReplicationProxy.ApplyBuildingProxy(this, _netIds, _sides, _config, _hqs, _buildingsContainer, state);
-    }
-
-    internal void DespawnOrHideReplicatedBuildingProxy(int netId)
-    {
-        MatchReplicationProxy.DespawnOrHideBuildingProxy(_netIds, _sides, netId);
-    }
-
-    internal void CollectBuildingNetIdsNotIn(HashSet<int> keepIds, List<int> outRemove)
-    {
-        _netIds.CollectBuildingNetIdsNotIn(keepIds, outRemove);
-    }
-
-    internal void ApplyReplicatedDepositProxy(LanDepositState state)
-    {
-        MatchReplicationProxy.ApplyDepositProxy(this, _netIds, _config, _deposits, ref _depositsContainer, _fogOfWar, state);
-    }
-
     public bool TryPlaceBuilding(
         SideId side,
         BuildingType type,

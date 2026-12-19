@@ -292,7 +292,7 @@ public static class ParityShotStaging
                 side, type, spot + right * (halfGap * sign), yaw, arena.Config, container);
             if (cargo.HasValue && robot.Worker != null)
             {
-                robot.Worker.ApplyReplicatedState(WorkerState.MovingToStation, cargo.Value, robot.Worker.CarryCapacity, null);
+                robot.Worker.Stage(WorkerState.MovingToStation, cargo.Value, robot.Worker.CarryCapacity);
             }
         }
     }
@@ -321,10 +321,10 @@ public static class ParityShotStaging
             switch (look)
             {
                 case ConstructionLook.Half:
-                    building.ApplyReplicatedState(building.MaxHp, building.MaxHp, underConstruction: true, progress: 0.5f);
+                    building.StageConstruction(0.5f);
                     break;
                 case ConstructionLook.Damaged:
-                    building.ApplyReplicatedState(building.MaxHp, building.MaxHp, underConstruction: true, progress: 0.5f);
+                    building.StageConstruction(0.5f);
                     building.TakeDamage(Mathf.RoundToInt(building.MaxHp * 0.55f));
                     break;
             }

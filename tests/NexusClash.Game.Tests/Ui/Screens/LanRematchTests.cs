@@ -200,8 +200,8 @@ public sealed class LanRematchTests
         Pump(() => closedReason != null && _loads.Contains(SceneRoutes.TitleSceneName));
 
         AssertThat(closedReason).IsEqual(MatchClosedReason.HostClosed);
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
-        AssertThat(_standIn.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
+        AssertThat(_standIn.Mode).IsEqual(NetworkRole.Solo);
     }
 
     [TestCase]
@@ -210,7 +210,7 @@ public sealed class LanRematchTests
         HostOnResultScreen(18074);
 
         _standIn!.LeaveAsGuest();
-        Pump(() => _loads.Contains(SceneRoutes.TitleSceneName) && _standIn.Mode == MatchMode.Solo);
+        Pump(() => _loads.Contains(SceneRoutes.TitleSceneName) && _standIn.Mode == NetworkRole.Solo);
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.HostingWaiting);
 
         TitleScreenController title = OpenTitle();
@@ -246,7 +246,7 @@ public sealed class LanRematchTests
         flow.VictoryQuitToTitleButton!.InvokeClick();
         AssertThat(flow.IsConfirmVisible).IsFalse();
         AssertThat(_loads).ContainsExactly(SceneRoutes.TitleSceneName);
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
     }
 
     /// <summary>The title is the Guest of the stand-in Host and the match is being played.</summary>
@@ -328,7 +328,7 @@ public sealed class LanRematchTests
         Pump(() => _loads.Contains(SceneRoutes.TitleSceneName) && hostToldGuestLeft != null);
         AssertThat(hostToldGuestLeft).IsEqual(GuestLeftReason.LeftResultScreen);
 
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(_standIn.HasGuest).IsFalse();
         AssertThat(_standIn.IsListening).IsTrue();
         AssertThat(Session.TitleNotice).IsEmpty();
@@ -341,7 +341,7 @@ public sealed class LanRematchTests
 
         _standIn!.CloseMatch(MatchClosedReason.HostClosed);
         Pump(() => _loads.Contains(SceneRoutes.TitleSceneName));
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
 
         TitleScreenController title = OpenTitle();
         AssertThat(title.IsMatchSetupOpen).IsFalse();
@@ -361,7 +361,7 @@ public sealed class LanRematchTests
         LanMessages.WriteMatchResult(writer, SideId.Orange, MatchEndReason.Surrendered);
         _standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
         _standIn.LeaveMatch();
-        Pump(() => Session.Mode == MatchMode.Solo);
+        Pump(() => Session.Mode == NetworkRole.Solo);
 
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
         AssertThat(flow.VictoryReasonText!.Text).IsEqual("Cyan surrendered");

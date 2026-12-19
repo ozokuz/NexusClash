@@ -2,6 +2,8 @@ using GdUnit4;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
@@ -39,7 +41,7 @@ public sealed class LanGuestPlacingsTests
     [TestCase]
     public void AGuestHearsEachDefeatSoItsPlacingsMatchTheHosts()
     {
-        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out Node3D created, _freeForAll, SideId.Lime);
+        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out Node3D created, _freeForAll, SideId.Lime);
         _root = created;
         MatchController match = nav.Arena!.MatchController;
 
@@ -66,7 +68,7 @@ public sealed class LanGuestPlacingsTests
     [TestCase]
     public void ASpectatingGuestControlsNothingAndSeesEveryStockpile()
     {
-        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out Node3D created, _freeForAll, null);
+        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out Node3D created, _freeForAll, null);
         _root = created;
         MatchController match = nav.Arena!.MatchController;
 
@@ -75,10 +77,20 @@ public sealed class LanGuestPlacingsTests
         AssertThat(match.ControlledSide).IsNull();
         AssertThat(match.FogOfWar!.SpectatorView).IsNotNull();
 
-        LanStateSnapshot snapshot = new() { Sequence = 1 };
-        snapshot.SideStockpiles.Add(new LanSideStockpileState(SideId.Cyan, new GoodAmounts(1, 2, 3, 4, 5), 0));
-        snapshot.SideStockpiles.Add(new LanSideStockpileState(SideId.Lime, new GoodAmounts(9, 8, 7, 6, 5), 1));
-        LanStateSnapshot decoded = RoundTrip(snapshot);
+        MatchView view = new(
+            1,
+            0,
+            Viewer.Spectator,
+            [
+                new SideView(SideId.Cyan, new TeamId(0), false, new GoodAmounts(1, 2, 3, 4, 5), 0, 50),
+                new SideView(SideId.Lime, new TeamId(2), false, new GoodAmounts(9, 8, 7, 6, 5), 1, 50),
+            ],
+            [],
+            [],
+            [],
+            null,
+            MatchOutcome.Ongoing);
+        var decoded = MatchSnapshot.Decode(MatchSnapshot.Encode(view, []));
         match.LanSync!.ApplyGuestSnapshot(decoded);
 
         AssertThat(match.GoodsOf(SideId.Cyan)).IsEqual(new GoodAmounts(1, 2, 3, 4, 5));
@@ -86,15 +98,5 @@ public sealed class LanGuestPlacingsTests
 
         match.LanSync.ApplyMatchResultOnGuest(SideId.Orange, MatchEndReason.HqDestroyed);
         AssertThat(match.Result).IsEqual(MatchResult.Spectated);
-    }
-
-    private static LanStateSnapshot RoundTrip(LanStateSnapshot snapshot)
-    {
-        using LanPacketWriter writer = new(256);
-        LanMessages.WriteStateSnapshot(writer, snapshot);
-        LanStateSnapshot decoded = new();
-        using LanPacketReader reader = new(writer.ToArray());
-        LanMessages.ReadStateSnapshot(reader, decoded);
-        return decoded;
     }
 }

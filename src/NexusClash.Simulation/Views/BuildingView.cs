@@ -32,7 +32,8 @@ public sealed record BuildingDetail(
     int Builders,
     FactoryView? RobotFactory,
     FactoryView? AutomaticFactory,
-    bool TurretOutOfAmmo);
+    bool TurretOutOfAmmo,
+    float UnderAttackSeconds);
 
 /// <summary>
 /// A factory's production: a Robot Factory's queue (<see cref="Waiting"/>, the build in progress)

@@ -10,7 +10,7 @@ public sealed partial class LanSession
 
     private void HandleBuildingRemovalMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode == MatchMode.LanHost)
+        if (_mode == NetworkRole.LanHost)
         {
             BuildingRemovalReceived?.Invoke(senderClientId, reader);
         }

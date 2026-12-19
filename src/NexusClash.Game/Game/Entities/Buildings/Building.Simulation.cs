@@ -111,7 +111,7 @@ public sealed partial class Building
     /// </summary>
     public void RunSimulationSeconds(float seconds, MatchController match)
     {
-        if (_simulation == null || _isNetworkProxy || !IsAlive || seconds <= 0f)
+        if (_simulation == null || _isRemoteView || !IsAlive || seconds <= 0f)
         {
             return;
         }

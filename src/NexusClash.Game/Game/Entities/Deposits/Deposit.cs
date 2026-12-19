@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -28,7 +29,7 @@ public sealed partial class Deposit : Node3D
     [Export] private CollisionShape3D _hitShape = null!;
     [Export] private NavigationFootprint? _navObstacle;
 
-    // What the view last drew (or, unbound, was configured or replicated with); the match holds the real Yield.
+    // What the view last drew (or, unbound, was configured with or shown from a LAN Guest's match view); the match holds the real Yield.
     private RawResourceType _resourceType;
     private int _maxYield;
     private int _remainingYield;
@@ -129,18 +130,23 @@ public sealed partial class Deposit : Node3D
         _prop.Scale = Vector3.One * Mathf.Clamp(scaleMultiplier, 0.75f, 1.25f);
     }
 
-    internal void ConfigureProxy(int replicatedMax, Vector2 footprint)
+    /// <summary>
+    /// Makes this node a LAN Guest's view of the Host's Deposit: its hit box stays centred on the
+    /// ground and it carves no navigation, as no match runs behind it.
+    /// </summary>
+    internal void BecomeRemoteView(DepositView view)
     {
-        // Guest Deposits kept their hit box centered on the ground and did not carve navigation.
         if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
         {
             _navObstacle.Free();
         }
+
         _navObstacle = null;
         _hitBody.Position = Vector3.Zero;
         var shape = (BoxShape3D)_hitShape.Shape!;
-        _hitShape.Shape = new BoxShape3D { Size = new Vector3(footprint.X, shape.Size.Y, footprint.Y) };
-        Configure(_resourceType, replicatedMax, footprint);
+        _hitShape.Shape = new BoxShape3D { Size = new Vector3(_footprintSize.X, shape.Size.Y, _footprintSize.Y) };
+        Configure(_resourceType, view.MaxYield, _footprintSize);
+        ShowView(view);
     }
 
     internal void SetNetId(int id)
@@ -174,9 +180,10 @@ public sealed partial class Deposit : Node3D
         ShowYield(state.RemainingYield);
     }
 
-    internal void ApplyReplicatedYield(int replicatedRemaining)
+    /// <summary>Shows the Yield of a LAN Guest's view of the Host's Deposit.</summary>
+    internal void ShowView(DepositView view)
     {
-        ShowYield(Mathf.Clamp(replicatedRemaining, 0, _maxYield));
+        ShowYield(Mathf.Clamp(view.Yield, 0, _maxYield));
     }
 
     /// <summary>

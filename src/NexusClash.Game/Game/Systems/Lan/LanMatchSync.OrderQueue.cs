@@ -14,7 +14,7 @@ public sealed partial class LanMatchSync
 {
     public void SendQueuedOrderToHost(IReadOnlyList<Robot> robots, MatchOrderKind kind, SideEntity? target, Vector3 point)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
