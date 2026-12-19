@@ -69,10 +69,10 @@ public sealed partial class Match
 
         if (!worker.Mover.IsMoving && job.RepathCooldown <= 0f)
         {
-            job.RepathCooldown = RepathSeconds;
+            job.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
             if (TryFindInteractionPoint(worker, deposit.Position, Settings.DepositFootprint, reach, out Vector3 point, out Vector3[]? path))
             {
-                worker.Mover.TryMoveToValidated(this, point, path, WorkerStopDistance);
+                worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
             }
             else
             {
@@ -161,10 +161,10 @@ public sealed partial class Match
 
         if (!worker.Mover.IsMoving && job.RepathCooldown <= 0f)
         {
-            job.RepathCooldown = RepathSeconds;
+            job.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
             if (TryFindInteractionPoint(worker, station.Position, station.Footprint, reach, out Vector3 point, out Vector3[]? path))
             {
-                worker.Mover.TryMoveToValidated(this, point, path, WorkerStopDistance);
+                worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
             }
             else if (job.IsOneTimeDelivery || !job.StationAfterUnload.IsNone)
             {
@@ -243,7 +243,7 @@ public sealed partial class Match
         }
         else
         {
-            worker.Mover.TryMoveToValidated(this, point, path, WorkerStopDistance);
+            worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
         }
     }
 
@@ -260,7 +260,7 @@ public sealed partial class Match
         if (TryFindInteractionPoint(worker, station.Position, station.Footprint, InteractionReachOf(worker), out Vector3 point, out Vector3[]? path))
         {
             job.State = WorkerState.MovingToStation;
-            worker.Mover.TryMoveToValidated(this, point, path, WorkerStopDistance);
+            worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
         }
         else
         {
@@ -297,7 +297,7 @@ public sealed partial class Match
         {
             job.Deposit = deposit;
             job.State = WorkerState.MovingToDeposit;
-            worker.Mover.TryMoveToValidated(this, point, path, WorkerStopDistance);
+            worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
         }
         else
         {
@@ -357,10 +357,10 @@ public sealed partial class Match
 
         if (!worker.Mover.IsMoving && job.RepathCooldown <= 0f)
         {
-            job.RepathCooldown = RepathSeconds;
+            job.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
             if (TryFindInteractionPoint(worker, site.Position, site.Footprint, reach, out Vector3 point, out Vector3[]? path))
             {
-                worker.Mover.TryMoveToValidated(this, point, path, WorkerStopDistance);
+                worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
             }
             else
             {
@@ -443,10 +443,10 @@ public sealed partial class Match
 
         if (!worker.Mover.IsMoving || job.RepathCooldown <= 0f)
         {
-            job.RepathCooldown = RepathSeconds;
+            job.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
             if (TryFindAttackPoint(worker, target, meleeRange, out Vector3 point, out Vector3[]? path))
             {
-                worker.Mover.TryMoveToValidated(this, point, path, MeleeStopDistance);
+                worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.MeleeStopDistance);
             }
             else
             {

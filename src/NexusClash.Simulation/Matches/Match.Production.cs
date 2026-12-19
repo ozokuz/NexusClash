@@ -6,7 +6,6 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Robots;
-using System.Collections.Immutable;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -17,11 +16,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private static readonly ImmutableArray<float> _spawnRingMargins = [0.9f, 1.7f, 2.6f, 3.8f];
-    private const int SpawnRingSteps = 16;
-    private const float EndpointReachTolerance = 1.15f;
-    private const float MinimumProductionSeconds = 0.05f;
-
     private readonly int[] _reservedRobotSlots = new int[SideIds.All.Count];
 
 
@@ -179,7 +173,7 @@ public sealed partial class Match
         }
 
         _reservedRobotSlots[(int)building.Side]++;
-        queue.StartNext(SimMath.Max(MinimumProductionSeconds, next.BuildSeconds));
+        queue.StartNext(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, next.BuildSeconds));
     }
 
     private void CompleteRobotBuild(BuildingState building, RobotFactoryState queue)
@@ -236,7 +230,7 @@ public sealed partial class Match
             return false;
         }
 
-        cycle.Start(SimMath.Max(MinimumProductionSeconds, recipe.CycleSeconds));
+        cycle.Start(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, recipe.CycleSeconds));
         return true;
     }
 
@@ -307,13 +301,13 @@ public sealed partial class Match
         // Pass 1 keeps clear of Robots; pass 2 allows crowding when the ring is full.
         for (int pass = 0; pass < 2; pass++)
         {
-            for (int r = 0; r < _spawnRingMargins.Length; r++)
+            for (int r = 0; r < Definitions.Rules.SpawnRingMargins.Count; r++)
             {
-                float ringRadius = baseRadius + _spawnRingMargins[r];
-                for (int s = 0; s < SpawnRingSteps; s++)
+                float ringRadius = baseRadius + Definitions.Rules.SpawnRingMargins[r];
+                for (int s = 0; s < Definitions.Rules.SpawnRingSteps; s++)
                 {
                     int stepOffset = s == 0 ? 0 : (s % 2 == 1 ? (s + 1) / 2 : -(s / 2));
-                    float angle = baseAngle + stepOffset * (float)(SimMath.Pi * 2.0 / SpawnRingSteps);
+                    float angle = baseAngle + stepOffset * (float)(SimMath.Pi * 2.0 / Definitions.Rules.SpawnRingSteps);
                     Vector3 candidate = center + new Vector3((float)SimMath.Cos(angle) * ringRadius, 0f, (float)SimMath.Sin(angle) * ringRadius);
                     if (!TrySampleNavMesh(candidate, 1.8f, out Vector3 sampled)
                         || IsInsideRect(sampled, center, halfX + 0.35f, halfZ + 0.35f)
@@ -372,7 +366,7 @@ public sealed partial class Match
     private bool IsPathComplete(Vector3 from, Vector3 to)
     {
         Vector3[] path = FindPath(from, to);
-        return path.Length > 0 && RobotMover.FlatDistance(path[^1], to) <= EndpointReachTolerance;
+        return path.Length > 0 && RobotMover.FlatDistance(path[^1], to) <= Definitions.Rules.PathEndpointTolerance;
     }
 
     private bool IsCrowdedByRobots(Vector3 point, float minDistance)
