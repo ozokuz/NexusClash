@@ -26,8 +26,11 @@ using NexusClash.Simulation.Replays;
 namespace NexusClash.Match;
 
 /// <summary>
-/// Port of Unity's MatchController (Slice 1: match setup, HQ registration, opening roster,
-/// robot spawning, and navigation sync, see MatchController.Navigation.cs).
+/// The thin adapter between Godot and the match (ADR 0011): it builds the match from its config,
+/// drives the real-time clock that runs the <see cref="Simulation.Runner.MatchRunner"/>, feeds it
+/// tagged orders from input and LAN, and passes the outcomes and the local viewer's
+/// <see cref="MatchView"/> on. Drawing lives in the view syncs: <see cref="HostViewSync"/> where the
+/// match runs here, <see cref="GuestViewSync"/> on a LAN Guest; both fill <see cref="MatchViewNodes"/>.
 /// </summary>
 public sealed partial class MatchController : Node
 {
@@ -39,19 +42,20 @@ public sealed partial class MatchController : Node
     private MatchConfig? _config;
     private LanSession? _subscribedLanSession;
     private bool _botEnabledForMatch = true;
-    private readonly Dictionary<SideId, Building> _hqs = new();
-    private Node3D? _buildingsContainer;
-    private Node3D? _depositsContainer;
-    private Node3D? _robotsContainer;
     private GeneratedMap? _map;
 
-    private readonly Dictionary<SideId, SideState> _sides = new();
     private readonly Dictionary<SideId, MatchBot> _seatedBots = new();
-    private readonly List<Deposit> _deposits = new();
-    private readonly EntityViews _views = new();
+    private readonly MatchViewNodes _nodes;
+    private HostViewSync? _hostViews;
+    private GuestViewSync? _guestViews;
     private bool _initialized;
     private string _interruptedReason = string.Empty;
     private SideId? _localSideOverride;
+
+    public MatchController()
+    {
+        _nodes = new MatchViewNodes(this);
+    }
 
     public event Action<MatchResult>? MatchEnded;
     /// <summary>An HQ of a Side the local viewer is Team with was hit: its Side, the HQ and the damage.</summary>
@@ -103,18 +107,18 @@ public sealed partial class MatchController : Node
         if (_simulation != null)
         {
             EntityId id = _simulation.StartingHqOf(side);
-            if (!id.IsNone && _views.TryGetBuilding(id, out Building? hq) && hq != null)
+            if (!id.IsNone && _nodes.Entities.TryGetBuilding(id, out Building? hq))
             {
                 return hq;
             }
         }
 
-        return _hqs.GetValueOrDefault(side);
+        return _nodes.SceneHqs.GetValueOrDefault(side);
     }
 
-    public Node3D? BuildingsContainer => _buildingsContainer;
-    public Node3D? DepositsContainer => _depositsContainer;
-    public Node3D? RobotsContainer => _robotsContainer;
+    public Node3D? BuildingsContainer => _nodes.BuildingsContainer;
+    public Node3D? DepositsContainer => _nodes.DepositsContainer;
+    public Node3D? RobotsContainer => _nodes.RobotsContainer;
     public bool IsInitialized => _initialized;
 
     /// <summary>What the match's end means for the local Seat (or Spectator): None until it ends.</summary>
@@ -126,7 +130,7 @@ public sealed partial class MatchController : Node
 
     /// <summary>True once the match is over or the session Interrupted it.</summary>
     public bool HasMatchEnded => _interrupted || Outcome.IsOver;
-    public IReadOnlyList<Deposit> Deposits => _deposits;
+    public IReadOnlyList<Deposit> Deposits => _nodes.Deposits;
 
     /// <summary>The match RNG for gameplay draws: the simulation's, seeded from the Map seed when the match initializes.</summary>
     public MatchRandom Random => _simulation?.Random ?? new MatchRandom(0);
@@ -159,29 +163,8 @@ public sealed partial class MatchController : Node
         }
     }
 
-    public int CountDepositsInRange(Vector3 center, RawResourceType resourceType, float range)
-    {
-        float rangeSqr = range * range;
-        int count = 0;
-        for (int i = 0; i < _deposits.Count; i++)
-        {
-            Deposit d = _deposits[i];
-            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.ResourceType != resourceType)
-            {
-                continue;
-            }
-
-            Vector3 pos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
-            Vector3 delta = pos - center;
-            delta.Y = 0f;
-            if (delta.LengthSquared() <= rangeSqr)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
+    public int CountDepositsInRange(Vector3 center, RawResourceType resourceType, float range) =>
+        _nodes.CountDepositsInRange(center, resourceType, range);
 
     public int CountDepositsServing(Building? station)
     {
@@ -206,20 +189,20 @@ public sealed partial class MatchController : Node
     {
         _config = matchConfig ?? MatchConfig.LoadDefault();
         _fogOfWar = fogOfWarSystem ?? _fogOfWar;
-        _hqs.Clear();
+        _nodes.SceneHqs.Clear();
         if (playerHqBuilding != null)
         {
-            _hqs[SideId.Cyan] = playerHqBuilding;
+            _nodes.SceneHqs[SideId.Cyan] = playerHqBuilding;
         }
 
         if (orangeHqBuilding != null)
         {
-            _hqs[SideId.Orange] = orangeHqBuilding;
+            _nodes.SceneHqs[SideId.Orange] = orangeHqBuilding;
         }
 
-        _buildingsContainer = buildingsRoot;
-        _depositsContainer = depositsRoot;
-        _robotsContainer = robotsRoot;
+        _nodes.BuildingsContainer = buildingsRoot;
+        _nodes.DepositsContainer = depositsRoot;
+        _nodes.RobotsContainer = robotsRoot;
         _map = generatedMap;
         _pathfinder = generatedMap != null ? new DotRecastPathfinder(generatedMap.Terrain) : null;
     }
@@ -227,7 +210,7 @@ public sealed partial class MatchController : Node
     /// <summary>Sets the scene HQ of <paramref name="side"/>, for Sides after Orange; call after <see cref="ConfigureReferences"/>.</summary>
     public void ConfigureHq(SideId side, Building hq)
     {
-        _hqs[side] = hq;
+        _nodes.SceneHqs[side] = hq;
     }
 
     public void SetLocalSide(SideId side)
@@ -254,11 +237,6 @@ public sealed partial class MatchController : Node
 
     public override void _ExitTree()
     {
-        foreach (Building hq in _hqs.Values)
-        {
-            UnsubscribeHq(hq);
-        }
-
         UnsubscribeLanSession();
     }
 
@@ -269,7 +247,7 @@ public sealed partial class MatchController : Node
             InitializeMatch();
         }
 
-        return _sides[side];
+        return _nodes.Sides[side];
     }
 
     /// <summary>
@@ -327,12 +305,12 @@ public sealed partial class MatchController : Node
         }
 
         GetSide(building.Side);
-        BindBuilding(building);
-        ListView(building);
+        _hostViews?.Bind(building);
+        _nodes.List(building);
         GetSide(building.Side).RegisterBuilding(building);
         if (building.Type == BuildingType.HQ)
         {
-            RegisterHq(building);
+            _hostViews?.RegisterHq(building);
         }
 
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
@@ -346,12 +324,12 @@ public sealed partial class MatchController : Node
 
     public void UnregisterBuilding(Building? building)
     {
-        if (building == null || !_sides.TryGetValue(building.Side, out SideState? side))
+        if (building == null || !_nodes.Sides.TryGetValue(building.Side, out SideState? side))
         {
             return;
         }
 
-        _views.Remove(building);
+        _nodes.Entities.Remove(building);
         side.UnregisterBuilding(building);
     }
 
@@ -363,47 +341,34 @@ public sealed partial class MatchController : Node
         }
 
         KeepOnGround(robot);
-        BindRobot(robot);
-        ListView(robot);
+        _hostViews?.Bind(robot);
+        _nodes.List(robot);
         GetSide(robot.Side).RegisterRobot(robot);
     }
 
     public void UnregisterRobot(Robot? robot)
     {
-        if (robot == null || !_sides.TryGetValue(robot.Side, out SideState? side))
+        if (robot == null || !_nodes.Sides.TryGetValue(robot.Side, out SideState? side))
         {
             return;
         }
 
-        _views.Remove(robot);
+        _nodes.Entities.Remove(robot);
         side.UnregisterRobot(robot);
-        RemoveRobotOf(robot);
+        _hostViews?.Release(robot);
     }
 
     /// <summary>The live node drawing Robot <paramref name="id"/>.</summary>
-    public bool TryGetRobot(EntityId id, [NotNullWhen(true)] out Robot? robot) => _views.TryGetRobot(id, out robot);
+    public bool TryGetRobot(EntityId id, [NotNullWhen(true)] out Robot? robot) => _nodes.Entities.TryGetRobot(id, out robot);
 
     /// <summary>The live node drawing building <paramref name="id"/>.</summary>
-    public bool TryGetBuilding(EntityId id, [NotNullWhen(true)] out Building? building) => _views.TryGetBuilding(id, out building);
+    public bool TryGetBuilding(EntityId id, [NotNullWhen(true)] out Building? building) => _nodes.Entities.TryGetBuilding(id, out building);
 
     /// <summary>The live node drawing Deposit <paramref name="id"/>.</summary>
-    public bool TryGetDeposit(EntityId id, [NotNullWhen(true)] out Deposit? deposit) => _views.TryGetDeposit(id, out deposit);
+    public bool TryGetDeposit(EntityId id, [NotNullWhen(true)] out Deposit? deposit) => _nodes.Entities.TryGetDeposit(id, out deposit);
 
     /// <summary>The live node drawing Robot or building <paramref name="id"/>.</summary>
-    public bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SideEntity? entity) => _views.TryGetEntity(id, out entity);
-
-    /// <summary>Lists a node that draws an entity of the match under its id.</summary>
-    private void ListView(SideEntity entity)
-    {
-        if (entity is Robot robot && !robot.Id.IsNone)
-        {
-            _views.Add(robot);
-        }
-        else if (entity is Building building && !building.Id.IsNone)
-        {
-            _views.Add(building);
-        }
-    }
+    public bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SideEntity? entity) => _nodes.Entities.TryGetEntity(id, out entity);
 
     public Robot SpawnRobot(
         SideId side,
@@ -417,8 +382,7 @@ public sealed partial class MatchController : Node
             InitializeMatch();
         }
 
-        Robot robot = MatchSetup.SpawnRobot(
-            this, _views, _sides, Config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
+        Robot robot = MatchSetup.SpawnRobot(this, _nodes, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
         // A Robot staged between ticks sees and is seen at once.
         if (_inTick || _simulation == null)
         {
@@ -464,9 +428,8 @@ public sealed partial class MatchController : Node
         _initialized = true;
         _interrupted = false;
         _interruptedReason = string.Empty;
-        _views.Clear();
-        _config ??= MatchConfig.LoadDefault();
-        Definitions = _config.BuildDefinitions();
+        _nodes.Entities.Clear();
+        Definitions = Config.BuildDefinitions();
 
         LanSession? lan = ActiveLanSession;
         if (lan != null && lan.IsLanGuest)
@@ -477,10 +440,11 @@ public sealed partial class MatchController : Node
         }
 
         CreateSimulation();
+        _hostViews = new HostViewSync(this, _nodes, _simulation!);
 
         foreach (SideId side in Sides)
         {
-            _sides[side] = new SideState(side, _simulation);
+            _nodes.Sides[side] = new SideState(side, _simulation);
         }
 
         foreach (SideId side in Sides)
@@ -488,14 +452,14 @@ public sealed partial class MatchController : Node
             ConfigureAndRegisterHq(GetHq(side), side);
         }
 
-        SpawnDeposits();
+        MatchSetup.SpawnDeposits(_simulation!, _map, Config, _nodes);
 
         // The match made the opening Workers: each gets its view.
         foreach (NexusClash.Simulation.Robots.RobotState worker in _simulation!.Robots)
         {
-            if (!_views.TryGetRobot(worker.Id, out _))
+            if (!_nodes.Entities.TryGetRobot(worker.Id, out _))
             {
-                SpawnRobotView(worker);
+                _hostViews.SpawnRobotView(worker);
             }
         }
 
@@ -503,7 +467,7 @@ public sealed partial class MatchController : Node
         _fogOfWar?.Initialize(this);
 
         // Bots play the Bot Seats; over LAN the Guests hold the Guest Seats or spectate.
-        MatchSetup.SeatBots(_config.Seats, _botEnabledForMatch, _seatedBots);
+        MatchSetup.SeatBots(Config.Seats, _botEnabledForMatch, _seatedBots);
         CreateRunner();
         if (lan != null && lan.IsLanHost)
         {
@@ -522,35 +486,8 @@ public sealed partial class MatchController : Node
         }
 
         hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, Config);
-        BindBuilding(hq);
-        ListView(hq);
-        _sides[side].RegisterBuilding(hq);
-        SubscribeHq(hq);
-    }
-
-    private void SubscribeHq(Building? hq)
-    {
-        if (hq == null)
-        {
-            return;
-        }
-
-
-    }
-
-    private void UnsubscribeHq(Building? hq)
-    {
-        if (hq == null)
-        {
-            return;
-        }
-
-
-    }
-
-    private void SpawnDeposits()
-    {
-        MatchSetup.SpawnDeposits(
-            this, _simulation!, _map, Config, _views, _deposits, ref _depositsContainer);
+        _hostViews!.Bind(hq);
+        _nodes.List(hq);
+        _nodes.Sides[side].RegisterBuilding(hq);
     }
 }

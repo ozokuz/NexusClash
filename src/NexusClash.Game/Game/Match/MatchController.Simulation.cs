@@ -24,9 +24,6 @@ public sealed partial class MatchController
     private readonly SimulationClock _clock = new();
     private MatchRunner? _runner;
 
-    /// <summary>True while the views play the tick that just ran: what they show the match already did.</summary>
-    private bool _showingTick;
-
     /// <summary>What the last tick the match ran closed, or null before the first.</summary>
     public TickResult? LastTick { get; private set; }
 
@@ -58,7 +55,7 @@ public sealed partial class MatchController
 
         ApplyPendingPlayback();
         RunTicks(_clock.Advance(delta));
-        InterpolateDrawing(_clock.InterpolationFraction);
+        _hostViews?.Interpolate(_clock.InterpolationFraction);
     }
 
     /// <summary>Runs <paramref name="count"/> simulation ticks now, back to back.</summary>
@@ -122,7 +119,7 @@ public sealed partial class MatchController
             return;
         }
 
-        BeginRobotViewTick();
+        _hostViews?.BeginTick();
         TickResult result;
         _inTick = true;
         try
@@ -138,114 +135,13 @@ public sealed partial class MatchController
         AnswerOrders(result);
 
         // Hits and deaths play first, as the tick dealt them; then every view redraws where the tick left it.
-        _showingTick = true;
-        try
-        {
-            foreach (TickEvent tickEvent in result.Events)
-            {
-                if (tickEvent is RobotProduced produced && _simulation!.TryGetRobot(produced.Robot, out _))
-                {
-                    OnRobotProduced(produced.Factory, produced.Robot);
-                }
-            }
-
-            PlayTickEvents(result.Events);
-            TakeView();
-            SyncBuildingViews(result.Events);
-            SyncRobotViews();
-        }
-        finally
-        {
-            _showingTick = false;
-        }
-
+        _hostViews!.ShowProducedRobots(result.Events);
+        PlayTickEvents(result.Events);
+        TakeView();
+        _hostViews.DrawTick(result.Events, _lastView, EffectsSuppressed);
         NotifyRobotCapChanges();
-        ReconcileDepositViews();
+        _hostViews.DrawDeposits();
         PublishView();
         TickCompleted?.Invoke(this);
-    }
-
-    /// <summary>Redraws every view after <see cref="MatchStaging"/> changed the match between ticks.</summary>
-    internal void RedrawStaged()
-    {
-        if (_inTick || _simulation == null)
-        {
-            return;
-        }
-
-        _simulation.Fog.Refresh();
-        TakeView();
-        SyncBuildingViews([]);
-        SyncRobotViews();
-        PublishView();
-    }
-
-    /// <summary>
-    /// Redraws every building view from the match: construction, Deconstruct and HP. A view whose
-    /// building left the match dies when <paramref name="events"/> destroyed it, else leaves.
-    /// </summary>
-    private void SyncBuildingViews(IReadOnlyList<TickEvent> events)
-    {
-        HashSet<EntityId> destroyed = new();
-        foreach (TickEvent tickEvent in events)
-        {
-            if (tickEvent is EntityDestroyed gone)
-            {
-                destroyed.Add(gone.Entity);
-            }
-        }
-
-        List<Building> views = new();
-        foreach (SideState side in _sides.Values)
-        {
-            views.AddRange(side.Buildings);
-        }
-
-        foreach (BuildingState state in _simulation!.Buildings)
-        {
-            // A Construction site an order placed this tick gets its view now.
-            if (state.IsAlive && !_views.TryGetBuilding(state.Id, out _))
-            {
-                SpawnBuildingView(state);
-            }
-        }
-
-        foreach (Building view in views)
-        {
-            if (!GodotObject.IsInstanceValid(view) || !view.IsBound || view.IsRemoteView || !view.IsInsideTree())
-            {
-                continue;
-            }
-
-            if (_simulation!.TryGetBuilding(view.Id, out BuildingState state))
-            {
-                // Only what the local viewer sees now redraws: a building out of sight, or one its
-                // Team only remembers, keeps how it was last seen.
-                if (!state.IsAlive || IsSeenNow(view.Id))
-                {
-                    view.SyncView(state);
-                }
-            }
-            else
-            {
-                view.SyncGone(destroyed.Contains(view.Id) && !EffectsSuppressed);
-            }
-        }
-    }
-
-    private bool IsSeenNow(EntityId id) => _lastView == null || _lastView.Sees(id);
-
-    private void InterpolateDrawing(float fraction)
-    {
-        foreach (SideState side in _sides.Values)
-        {
-            foreach (Robot robot in side.Robots)
-            {
-                if (GodotObject.IsInstanceValid(robot) && !robot.IsRemoteView)
-                {
-                    robot.Mover?.InterpolateDrawing(fraction);
-                }
-            }
-        }
     }
 }

@@ -16,7 +16,6 @@ namespace NexusClash.Match;
 public sealed partial class MatchController
 {
     private SimulationMatch? _simulation;
-    private int _drawnViewEpoch;
 
     /// <summary>The simulation of this match, built when it initializes; null before that.</summary>
     public SimulationMatch? Simulation => _simulation;
@@ -42,6 +41,5 @@ public sealed partial class MatchController
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
         _simulation = new SimulationMatch(StartSettings(), Definitions!, pathfinder);
         AddStagedTerrainObstacles(_simulation);
-        _drawnViewEpoch = _simulation.ViewEpoch;
     }
 }

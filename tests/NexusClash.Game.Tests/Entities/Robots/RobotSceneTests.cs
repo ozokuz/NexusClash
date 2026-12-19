@@ -147,7 +147,7 @@ public sealed class RobotSceneTests
             AssertThat(soloCombat.IsRemoteView).IsFalse();
 
             // LAN Guest proxy spawn
-            Robot proxyCombat = match.ShowGuestRobot(TestViews.Robot(999, SideId.Orange, RobotType.CombatRobot, new Vector3(18f, 0f, 18f)));
+            Robot proxyCombat = match.GuestViews.ShowRobot(TestViews.Robot(999, SideId.Orange, RobotType.CombatRobot, new Vector3(18f, 0f, 18f)));
             AssertThat(proxyCombat.Definition).IsNotNull();
             AssertThat(proxyCombat.Definition!.Type).IsEqual(RobotType.CombatRobot);
             AssertThat(proxyCombat.IsRemoteView).IsTrue();

@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Entities;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
+
+namespace NexusClash.Match;
+
+/// <summary>
+/// The nodes that draw one match: Robot, building and Deposit views by entity id, each Side's list
+/// of its views, the scene's starting HQs, and the containers new views go under. The Host's (and a
+/// Replay's) <see cref="HostViewSync"/> and a LAN Guest's <see cref="GuestViewSync"/> fill the same nodes.
+/// </summary>
+internal sealed class MatchViewNodes
+{
+    private readonly Node _owner;
+
+    public MatchViewNodes(Node owner)
+    {
+        _owner = owner;
+    }
+
+    /// <summary>The views by entity id.</summary>
+    public EntityViews Entities { get; } = new();
+
+    /// <summary>Each Side's Robot and building views, by Side.</summary>
+    public Dictionary<SideId, SideState> Sides { get; } = new();
+
+    /// <summary>Every Deposit view, in the order they were made.</summary>
+    public List<Deposit> Deposits { get; } = new();
+
+    /// <summary>The HQ node the scene placed for each Side: it draws that Side's starting HQ.</summary>
+    public Dictionary<SideId, Building> SceneHqs { get; } = new();
+
+    public Node3D? BuildingsContainer { get; set; }
+    public Node3D? DepositsContainer { get; set; }
+    public Node3D? RobotsContainer { get; set; }
+
+    /// <summary>Where a new Robot view goes: the Robots container, or the match's node without one.</summary>
+    public Node RobotParent => RobotsContainer ?? _owner;
+
+    /// <summary>Where a new building view goes: the buildings container, or the match's node without one.</summary>
+    public Node BuildingParent => BuildingsContainer ?? _owner;
+
+    /// <summary>The Deposits container, made under the match's node the first time it is needed.</summary>
+    public Node3D EnsureDepositsContainer()
+    {
+        if (DepositsContainer == null)
+        {
+            DepositsContainer = new Node3D { Name = "Deposits" };
+            _owner.AddChild(DepositsContainer);
+        }
+
+        return DepositsContainer;
+    }
+
+    /// <summary>Lists a node that draws an entity of the match under its id.</summary>
+    public void List(SideEntity entity)
+    {
+        if (entity is Robot robot && !robot.Id.IsNone)
+        {
+            Entities.Add(robot);
+        }
+        else if (entity is Building building && !building.Id.IsNone)
+        {
+            Entities.Add(building);
+        }
+    }
+
+    /// <summary>Lists <paramref name="robot"/> by id and with its Side.</summary>
+    public void Add(Robot robot)
+    {
+        Entities.Add(robot);
+        Sides[robot.Side].RegisterRobot(robot);
+    }
+
+    /// <summary>Lists <paramref name="building"/> by id and with its Side.</summary>
+    public void Add(Building building)
+    {
+        Entities.Add(building);
+        Sides[building.Side].RegisterBuilding(building);
+    }
+
+    /// <summary>Stops listing <paramref name="robot"/> with its Side.</summary>
+    public void Unregister(Robot robot)
+    {
+        if (Sides.TryGetValue(robot.Side, out SideState? side))
+        {
+            side.UnregisterRobot(robot);
+        }
+    }
+
+    /// <summary>Stops listing <paramref name="building"/> with its Side.</summary>
+    public void Unregister(Building building)
+    {
+        if (Sides.TryGetValue(building.Side, out SideState? side))
+        {
+            side.UnregisterBuilding(building);
+        }
+    }
+
+    /// <summary>Every live Robot view of every Side, the match's and remote ones alike.</summary>
+    public IEnumerable<Robot> AllRobots()
+    {
+        foreach (SideState side in Sides.Values)
+        {
+            foreach (Robot robot in side.Robots)
+            {
+                if (GodotObject.IsInstanceValid(robot))
+                {
+                    yield return robot;
+                }
+            }
+        }
+    }
+
+    /// <summary>The live HQ views of <paramref name="side"/> (finished or not), in the order they were registered.</summary>
+    public IEnumerable<Building> LiveHqsOf(SideId side)
+    {
+        if (!Sides.TryGetValue(side, out SideState? state))
+        {
+            yield break;
+        }
+
+        foreach (Building building in state.Buildings)
+        {
+            if (building.Type == BuildingType.HQ && GodotObject.IsInstanceValid(building) && building.IsAlive)
+            {
+                yield return building;
+            }
+        }
+    }
+
+    /// <summary>How many visible, undepleted Deposits of <paramref name="resourceType"/> lie within <paramref name="range"/> of <paramref name="center"/>.</summary>
+    public int CountDepositsInRange(Vector3 center, RawResourceType resourceType, float range)
+    {
+        float rangeSqr = range * range;
+        int count = 0;
+        foreach (Deposit d in Deposits)
+        {
+            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.ResourceType != resourceType)
+            {
+                continue;
+            }
+
+            Vector3 pos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
+            Vector3 delta = pos - center;
+            delta.Y = 0f;
+            if (delta.LengthSquared() <= rangeSqr)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>Puts <paramref name="node"/> at <paramref name="position"/> facing <paramref name="yaw"/>, in or out of the tree.</summary>
+    public static void Place(Node3D node, Vector3 position, float yaw)
+    {
+        if (node.IsInsideTree())
+        {
+            node.GlobalPosition = position;
+            node.GlobalRotation = new Vector3(0f, yaw, 0f);
+        }
+        else
+        {
+            node.Position = position;
+            node.Rotation = new Vector3(0f, yaw, 0f);
+        }
+    }
+}

@@ -18,10 +18,7 @@ internal static class MatchSetup
 {
     public static Robot SpawnRobot(
         MatchController match,
-        EntityViews views,
-        Dictionary<SideId, SideState> sides,
-        MatchConfig config,
-        Node3D? robotsContainer,
+        MatchViewNodes nodes,
         Systems.FogOfWar.FogOfWarSystem? fogOfWar,
         SideId side,
         RobotType type,
@@ -29,26 +26,21 @@ internal static class MatchSetup
         float yawRadians,
         bool registerImmediately)
     {
-        Node parent = robotsContainer ?? (Node)match;
         Vector3 spawnPos = match.OnGround(worldPosition);
         if (match.TrySampleNavigation(spawnPos, 6f, out Vector3 sampled))
         {
             spawnPos = match.OnGround(sampled);
         }
 
-        Robot robot = ArenaBuilder.CreateRobotNode(side, type, spawnPos, yawRadians, config, parent);
+        Robot robot = ArenaBuilder.CreateRobotNode(side, type, spawnPos, yawRadians, match.Config, nodes.RobotParent);
         match.KeepOnGround(robot);
-        robot.Name = $"{side}_{type}_{sides[side].Robots.Count + 1}";
+        robot.Name = $"{side}_{type}_{nodes.Sides[side].Robots.Count + 1}";
 
         match.BindRobot(robot);
-        if (!robot.Id.IsNone)
-        {
-            views.Add(robot);
-        }
-
+        nodes.List(robot);
         if (registerImmediately)
         {
-            sides[side].RegisterRobot(robot);
+            nodes.Sides[side].RegisterRobot(robot);
         }
 
         if (fogOfWar != null && fogOfWar.IsInitialized)
@@ -63,34 +55,24 @@ internal static class MatchSetup
     }
 
     public static void SpawnDeposits(
-        MatchController match,
         NexusClash.Simulation.Matches.Match simulation,
         GeneratedMap? map,
         MatchConfig config,
-        EntityViews views,
-        List<Deposit> deposits,
-        ref Node3D? depositsContainer)
+        MatchViewNodes nodes)
     {
-        deposits.Clear();
-        if (map == null || config == null || map.Clusters.Count == 0)
+        nodes.Deposits.Clear();
+        if (map == null || map.Clusters.Count == 0)
         {
             return;
         }
 
-        Node3D container = depositsContainer ?? new Node3D { Name = "Deposits" };
-        if (depositsContainer == null)
-        {
-            match.AddChild(container);
-            depositsContainer = container;
-        }
-
-        List<Deposit> spawned = DepositSpawner.SpawnViews(simulation, map, config, container);
+        List<Deposit> spawned = DepositSpawner.SpawnViews(simulation, map, config, nodes.EnsureDepositsContainer());
         for (int i = 0; i < spawned.Count; i++)
         {
-            views.Add(spawned[i]);
+            nodes.Entities.Add(spawned[i]);
         }
 
-        deposits.AddRange(spawned);
+        nodes.Deposits.AddRange(spawned);
     }
 
     /// <summary>Has a Bot play every Seat a Bot holds, unless Bots are off for the match. Fills <paramref name="seatedBots"/> by Side.</summary>
