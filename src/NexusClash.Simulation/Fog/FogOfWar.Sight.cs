@@ -128,12 +128,16 @@ public sealed partial class FogOfWar
             && IsVisible(viewer, center + new Vector3(-insetX, 0f, -insetZ));
     }
 
-    /// <summary>True when <paramref name="viewer"/>'s Team has found enemy building <paramref name="building"/> (or sees it now); its own Team's always.</summary>
+    /// <summary>
+    /// True when <paramref name="viewer"/>'s Team knows of building <paramref name="building"/>, as its
+    /// MatchView shows it: its own Team's live buildings, enemy ones it sees now, and enemy ones it
+    /// remembers, even one destroyed since out of its sight (until it sees the spot empty).
+    /// </summary>
     public bool HasDiscovered(SideId viewer, EntityId building)
     {
         if (!_match.TryGetBuilding(building, out BuildingState state) || !state.IsAlive)
         {
-            return false;
+            return Enabled && TeamOf(viewer).HasDiscoveredBuilding(building);
         }
 
         return AreAllies(state.Side, viewer) || TeamOf(viewer).HasDiscoveredBuilding(building) || IsVisibleTo(viewer, building);

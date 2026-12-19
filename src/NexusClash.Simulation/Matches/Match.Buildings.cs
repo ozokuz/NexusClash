@@ -96,6 +96,12 @@ public sealed partial class Match
             return check.Rejection;
         }
 
+        PlacementRejection room = CheckPhysicalRoom(definition, check.Position);
+        if (room != PlacementRejection.None)
+        {
+            return room;
+        }
+
         BuildingRecord record = Definitions.GetBuilding(definition);
         if (!Goods.TryCharge(side, GoodsContext.At(check.Position), GoodAmounts.From(record.Cost)))
         {
