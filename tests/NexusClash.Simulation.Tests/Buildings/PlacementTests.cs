@@ -136,6 +136,24 @@ public sealed class PlacementTests
     }
 
     [Fact]
+    public void AHiddenBuildingJustPastTheFootprintDoesNotChangeThePlaceOrdersAnswer()
+    {
+        // The hidden Station's navmesh cut reaches past its edge toward the footprint; the order must
+        // still answer as the placing Side's view does, never with unbuildable ground.
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500));
+        Vector3 worker = new(-12f, 0f, 0f);
+        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
+        Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
+        EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.Station, center + new Vector3(3.2f, 0f, 0f));
+        match.Fog.Refresh();
+
+        Assert.False(match.Fog.HasDiscovered(SideId.Cyan, enemy));
+        Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, center).Rejection);
+    }
+
+    [Fact]
     public void ADepletedDepositNoLongerBlocks()
     {
         Match match = TestMatches.OnFlatGround();
