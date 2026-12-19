@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Systems.Goods;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
 
@@ -34,4 +35,13 @@ public sealed partial class FactoryRecipeDefinition : Resource
             CycleSeconds = CycleSeconds
         };
     }
+
+    public FactoryRecipeRecord ToRecord() => new()
+    {
+        Factory = DefinitionIds.Of(FactoryType),
+        OutputGood = DefinitionIds.Of(OutputGood),
+        OutputAmount = OutputAmount,
+        Inputs = DefinitionIds.AmountsOf(ToFactoryRecipeTuning().InputCost),
+        CycleSeconds = CycleSeconds,
+    };
 }

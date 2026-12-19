@@ -1,5 +1,9 @@
+using System;
+using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 using NexusClash.World.MapGeneration;
 
@@ -84,6 +88,23 @@ public sealed partial class MatchRulesResource : Resource
 
     [Export] public float[] DepositYieldMultipliers { get; set; } = [0.6f, 1f, 1.5f];
 
+    /// <summary>The construction speed cap with several builders; 2 when none is authored.</summary>
+    public float EffectiveConstructionMaxSpeedMultiplier => ConstructionMaxSpeedMultiplier > 0f ? ConstructionMaxSpeedMultiplier : 2f;
+
+    /// <summary>How much each additional builder adds; 0.5 when none is authored.</summary>
+    public float EffectiveConstructionAdditionalBuilderDecay => ConstructionAdditionalBuilderDecay > 0f ? ConstructionAdditionalBuilderDecay : 0.5f;
+
+    public float EffectiveUphillMissChance => Mathf.Clamp(UphillMissChance, 0f, 1f);
+
+    public float EffectiveHighGroundRevealSeconds => Mathf.Max(0f, HighGroundRevealSeconds);
+
+    /// <summary>The positive authored playback speeds plus 1, slowest first.</summary>
+    public IReadOnlyList<float> GetPlaybackSpeeds()
+    {
+        SortedSet<float> steps = new(Array.FindAll(PlaybackSpeeds, s => s > 0f)) { 1f };
+        return Array.AsReadOnly([.. steps]);
+    }
+
     public float GetStartingResourcesMultiplier(StartingResourcesLevel level) => PickLevel(StartingResourcesMultipliers, (int)level, 1f);
 
     public float GetDepositYieldMultiplier(DepositYieldLevel level) => PickLevel(DepositYieldMultipliers, (int)level, 1f);
@@ -105,6 +126,53 @@ public sealed partial class MatchRulesResource : Resource
             metal: MatchSettings.Scale(start.Metal, multiplier),
             ammo: MatchSettings.Scale(start.Ammo, multiplier));
     }
+
+    /// <summary>
+    /// The match rules as a simulation record, with the same fallbacks the match config applies.
+    /// Catalogs, recipes, Bot tuning and the Map generator's tuning convert separately.
+    /// </summary>
+    public MatchRulesRecord ToRecord() => new()
+    {
+        StartingWorkers = StartingWorkers,
+        MaxRobotsPerSide = MaxRobotsPerSide,
+        StartingStockpile = DefinitionIds.AmountsOf(GetStartingStockpile()),
+        MovingAvoidancePriority = MovingAvoidancePriority,
+        IdleAvoidancePriority = IdleAvoidancePriority,
+        GroupDestinationSpacing = GroupDestinationSpacing,
+        AvoidanceNeighbourDistance = AvoidanceNeighbourDistance,
+        AvoidanceTimeHorizon = AvoidanceTimeHorizon,
+        AvoidanceSideStepWeight = AvoidanceSideStepWeight,
+        AvoidanceSeparationWeight = AvoidanceSeparationWeight,
+        WaypointReachDistance = WaypointReachDistance,
+        FallbackRobotRadius = FallbackRobotRadius,
+        ResourceStationDepositRange = ResourceStationDepositRange,
+        ConstructionSiteSightRange = ConstructionSiteSightRange,
+        ConstructionMaxSpeedMultiplier = EffectiveConstructionMaxSpeedMultiplier,
+        ConstructionAdditionalBuilderDecay = EffectiveConstructionAdditionalBuilderDecay,
+        PlacementBoundsMargin = PlacementBoundsMargin,
+        PlacementRobotClearancePadding = PlacementRobotClearancePadding,
+        PlacementBuildingClearancePadding = PlacementBuildingClearancePadding,
+        PlacementDepositClearancePadding = PlacementDepositClearancePadding,
+        PlacementObstacleClearancePadding = PlacementObstacleClearancePadding,
+        RecoveryDelaySeconds = RecoveryDelaySeconds,
+        BuildingRegenFractionPerSecond = BuildingRegenFractionPerSecond,
+        RobotHqHealPerSecond = RobotHqHealPerSecond,
+        DeconstructRefundFraction = DeconstructRefundFraction,
+        DeconstructDurationFraction = DeconstructDurationFraction,
+        RemovalUnderAttackSeconds = RemovalUnderAttackSeconds,
+        RobotHqHealRange = RobotHqHealRange,
+        UphillMissChance = EffectiveUphillMissChance,
+        HighGroundRevealSeconds = EffectiveHighGroundRevealSeconds,
+        PlaybackSpeeds = ValueList.Create<float>([.. GetPlaybackSpeeds()]),
+        ClusterDeposits =
+        [
+            new ClusterDepositCount(DefinitionIds.Of(GoodType.Wood), WoodDepositsPerClusterMin, WoodDepositsPerClusterMax),
+            new ClusterDepositCount(DefinitionIds.Of(GoodType.Ore), OreDepositsPerClusterMin, OreDepositsPerClusterMax),
+            new ClusterDepositCount(DefinitionIds.Of(GoodType.Crystal), CrystalDepositsPerClusterMin, CrystalDepositsPerClusterMax),
+        ],
+        StartingResourcesMultipliers = ValueList.Create<float>(StartingResourcesMultipliers),
+        DepositYieldMultipliers = ValueList.Create<float>(DepositYieldMultipliers),
+    };
 
     public GoodAmounts GetStartingStockpile()
     {

@@ -1,0 +1,381 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Systems.Goods;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Data;
+
+/// <summary>
+/// Each editor-authored definition Resource, and the match rules, converts to the plain definition
+/// record the simulation reads, keyed by a stable id.
+/// </summary>
+[TestSuite]
+public sealed class DefinitionRecordConversionTests
+{
+    private static readonly DefinitionId _wood = new("wood");
+    private static readonly DefinitionId _ore = new("ore");
+    private static readonly DefinitionId _crystal = new("crystal");
+    private static readonly DefinitionId _metal = new("metal");
+    private static readonly DefinitionId _ammo = new("ammo");
+
+    [TestCase]
+    public void EveryTypeHasItsOwnStableId()
+    {
+        AssertThat(DefinitionIds.Of(GoodType.Wood).Value).IsEqual("wood");
+        AssertThat(DefinitionIds.Of(GoodType.Ammo).Value).IsEqual("ammo");
+        AssertThat(DefinitionIds.Of(RawResourceType.Crystal).Value).IsEqual("crystal");
+        AssertThat(DefinitionIds.Of(RobotType.Worker).Value).IsEqual("worker");
+        AssertThat(DefinitionIds.Of(RobotType.CombatRobot).Value).IsEqual("combat_robot");
+        AssertThat(DefinitionIds.Of(BuildingType.HQ).Value).IsEqual("hq");
+        AssertThat(DefinitionIds.Of(BuildingType.MunitionsFactory).Value).IsEqual("munitions_factory");
+
+        AssertDistinct(Enum.GetValues<GoodType>().Select(DefinitionIds.Of));
+        AssertDistinct(Enum.GetValues<RobotType>().Select(DefinitionIds.Of));
+        AssertDistinct(Enum.GetValues<BuildingType>().Select(DefinitionIds.Of));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void AGoodConvertsToItsRecord()
+    {
+        GoodDefinition good = new() { Type = GoodType.Ore, DisplayName = "Ore", DepositYield = 180 };
+
+        AssertThat(good.ToRecord()).IsEqual(new GoodRecord { Id = _ore, DepositYield = 180 });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ARobotConvertsToItsRecord()
+    {
+        RobotDefinition robot = new()
+        {
+            Type = RobotType.CombatRobot,
+            DisplayName = "Combat robot",
+            CrystalCost = 4,
+            MetalCost = 8,
+            BuildSeconds = 24f,
+            MaxHp = 120,
+            Speed = 3f,
+            SightRange = 12f,
+            CarryCapacity = 1,
+            FillSeconds = 2f,
+            UnloadSeconds = 0.5f,
+            WeaponDamage = 10,
+            AttackInterval = 1f,
+            AttackRange = 7f,
+            MagazineCapacity = 24,
+            InteractionReach = 1.25f,
+        };
+
+        AssertThat(robot.ToRecord()).IsEqual(new RobotRecord
+        {
+            Id = new DefinitionId("combat_robot"),
+            BuildCost = [new GoodAmount(_crystal, 4), new GoodAmount(_metal, 8)],
+            BuildSeconds = 24f,
+            MaxHp = 120,
+            Speed = 3f,
+            SightRange = 12f,
+            CarryCapacity = 1,
+            FillSeconds = 2f,
+            UnloadSeconds = 0.5f,
+            WeaponDamage = 10,
+            AttackInterval = 1f,
+            AttackRange = 7f,
+            MagazineCapacity = 24,
+            InteractionReach = 1.25f,
+        });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ABuildingConvertsToItsRecord()
+    {
+        BuildingDefinition turret = new()
+        {
+            Type = BuildingType.Turret,
+            Buildable = true,
+            MaxPerSide = 3,
+            WoodCost = 30,
+            OreCost = 20,
+            ConstructionSeconds = 10f,
+            MaxHp = 200,
+            SightRange = 12f,
+            FootprintSize = new Vector2(2.5f, 3f),
+            WeaponDamage = 12,
+            ShotInterval = 1.2f,
+            WeaponRange = 9f,
+        };
+
+        AssertThat(turret.ToRecord()).IsEqual(new BuildingRecord
+        {
+            Id = new DefinitionId("turret"),
+            Buildable = true,
+            MaxPerSide = 3,
+            Cost = [new GoodAmount(_wood, 30), new GoodAmount(_ore, 20)],
+            ConstructionSeconds = 10f,
+            MaxHp = 200,
+            SightRange = 12f,
+            FootprintWidth = 2.5f,
+            FootprintDepth = 3f,
+            WeaponDamage = 12,
+            ShotInterval = 1.2f,
+            WeaponRange = 9f,
+        });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ABuildingRecordNamesTheGoodItGathersAndTheFactoryRolesItPlays()
+    {
+        BuildingDefinition station = new()
+        {
+            Type = BuildingType.CrystalStation,
+            IsResourceStation = true,
+            StationResourceType = RawResourceType.Crystal,
+        };
+        BuildingDefinition factory = new() { Type = BuildingType.MetalFactory, IsAutomaticFactory = true };
+        BuildingDefinition robotFactory = new() { Type = BuildingType.RobotFactory, IsRobotFactory = true };
+
+        AssertThat(station.ToRecord().StationGood).IsEqual(_crystal);
+        AssertThat(factory.ToRecord().StationGood).IsNull();
+        AssertThat(factory.ToRecord().IsAutomaticFactory).IsTrue();
+        AssertThat(robotFactory.ToRecord().IsRobotFactory).IsTrue();
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void AFactoryRecipeConvertsToItsRecord()
+    {
+        FactoryRecipeDefinition recipe = new()
+        {
+            FactoryType = BuildingType.MunitionsFactory,
+            OutputGood = GoodType.Ammo,
+            OutputAmount = 12,
+            InputMetal = 1,
+            InputCrystal = 2,
+            CycleSeconds = 6f,
+        };
+
+        AssertThat(recipe.ToRecord()).IsEqual(new FactoryRecipeRecord
+        {
+            Factory = new DefinitionId("munitions_factory"),
+            OutputGood = _ammo,
+            OutputAmount = 12,
+            Inputs = [new GoodAmount(_crystal, 2), new GoodAmount(_metal, 1)],
+            CycleSeconds = 6f,
+        });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void BotTuningConvertsToItsRecord()
+    {
+        BotTuningDefinition tuning = new()
+        {
+            ReserveCount = 2,
+            DecisionInterval = 0.25f,
+            MaxBuildDetourFactor = 1.6f,
+            SecondHqRingCount = 5,
+            WaveStoppingDistance = 2f,
+        };
+
+        BotTuningRecord record = tuning.ToRecord();
+
+        AssertThat(record.ReserveCount).IsEqual(2);
+        AssertThat(record.DecisionInterval).IsEqual(0.25f);
+        AssertThat(record.MaxBuildDetourFactor).IsEqual(1.6f);
+        AssertThat(record.SecondHqRingCount).IsEqual(5);
+        AssertThat(record.WaveStoppingDistance).IsEqual(2f);
+        AssertThat(record).IsEqual(ExpectedBotTuningRecordFromValues(tuning.ToValues()));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void MatchRulesConvertToTheirRecord()
+    {
+        MatchRulesResource rules = new()
+        {
+            StartingWorkers = 4,
+            MaxRobotsPerSide = 60,
+            StartingWood = 150,
+            StartingCrystal = 10,
+            WaypointReachDistance = 0.4f,
+            ConstructionMaxSpeedMultiplier = 3f,
+            DeconstructRefundFraction = 0.5f,
+            UphillMissChance = 0.25f,
+            PlaybackSpeeds = [2f, 4f],
+            WoodDepositsPerClusterMin = 3,
+            WoodDepositsPerClusterMax = 5,
+            OreDepositsPerClusterMin = 2,
+            OreDepositsPerClusterMax = 4,
+            CrystalDepositsPerClusterMin = 1,
+            CrystalDepositsPerClusterMax = 2,
+            StartingResourcesMultipliers = [0.5f, 1f, 2f],
+            DepositYieldMultipliers = [0.6f, 1f, 1.5f],
+        };
+
+        MatchRulesRecord record = rules.ToRecord();
+
+        AssertThat(record.StartingWorkers).IsEqual(4);
+        AssertThat(record.MaxRobotsPerSide).IsEqual(60);
+        AssertThat(record.StartingStockpile).IsEqual(Amounts(new GoodAmount(_wood, 150), new GoodAmount(_crystal, 10)));
+        AssertThat(record.WaypointReachDistance).IsEqual(0.4f);
+        AssertThat(record.ConstructionMaxSpeedMultiplier).IsEqual(3f);
+        AssertThat(record.DeconstructRefundFraction).IsEqual(0.5f);
+        AssertThat(record.UphillMissChance).IsEqual(0.25f);
+        AssertThat(record.PlaybackSpeeds).IsEqual(Floats(1f, 2f, 4f));
+        AssertThat(record.ClusterDeposits).IsEqual(ValueList.Create<ClusterDepositCount>(
+        [
+            new ClusterDepositCount(_wood, 3, 5),
+            new ClusterDepositCount(_ore, 2, 4),
+            new ClusterDepositCount(_crystal, 1, 2),
+        ]));
+        AssertThat(record.StartingResourcesMultipliers).IsEqual(Floats(0.5f, 1f, 2f));
+        AssertThat(record.DepositYieldMultipliers).IsEqual(Floats(0.6f, 1f, 1.5f));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void MatchRulesRecordKeepsTheDefaultsTheMatchConfigFallsBackTo()
+    {
+        MatchRulesResource rules = new()
+        {
+            ConstructionMaxSpeedMultiplier = 0f,
+            ConstructionAdditionalBuilderDecay = 0f,
+            UphillMissChance = 1.5f,
+            HighGroundRevealSeconds = -1f,
+            PlaybackSpeeds = [0f, -2f],
+        };
+
+        MatchRulesRecord record = rules.ToRecord();
+
+        AssertThat(record.ConstructionMaxSpeedMultiplier).IsEqual(2f);
+        AssertThat(record.ConstructionAdditionalBuilderDecay).IsEqual(0.5f);
+        AssertThat(record.UphillMissChance).IsEqual(1f);
+        AssertThat(record.HighGroundRevealSeconds).IsEqual(0f);
+        AssertThat(record.PlaybackSpeeds).IsEqual(Floats(1f));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TheAuthoredDefinitionsAgreeWithTheMatchConfig()
+    {
+        var config = MatchConfig.LoadDefault();
+
+        MatchDefinitions definitions = config.BuildDefinitions();
+
+        AssertThat(definitions.Goods.Select(g => g.Id.Value).ToArray())
+            .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo" });
+        AssertThat(definitions.GetGood(_wood).DepositYield)
+            .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(GoodType.Wood), 1f));
+
+        RobotRecord worker = definitions.GetRobot(DefinitionIds.Of(RobotType.Worker));
+        AssertThat(worker.MaxHp).IsEqual(config.WorkerMaxHp);
+        AssertThat(worker.Speed).IsEqual(config.WorkerSpeed);
+        AssertThat(worker.CarryCapacity).IsEqual(config.WorkerCarryCapacity);
+        AssertThat(worker.BuildSeconds).IsEqual(config.WorkerBuildSeconds);
+        RobotRecord combat = definitions.GetRobot(DefinitionIds.Of(RobotType.CombatRobot));
+        AssertThat(combat.MagazineCapacity).IsEqual(config.CombatRobotMagazineCapacity);
+        AssertThat(combat.AttackRange).IsEqual(config.CombatRobotRange);
+        AssertThat(combat.BuildCost).IsEqual(Amounts(
+            new GoodAmount(_crystal, config.CombatRobotBuildCost.Crystal),
+            new GoodAmount(_metal, config.CombatRobotBuildCost.Metal)));
+
+        foreach (BuildingType type in Enum.GetValues<BuildingType>())
+        {
+            BuildingRecord building = definitions.GetBuilding(DefinitionIds.Of(type));
+            BuildingTuning tuning = config.GetBuildingTuning(type);
+            AssertThat(building.MaxHp).IsEqual(tuning.MaxHp);
+            AssertThat(building.ConstructionSeconds).IsEqual(tuning.ConstructionSeconds);
+            AssertThat(building.SightRange).IsEqual(tuning.SightRange);
+            AssertThat(building.FootprintWidth).IsEqual(config.GetBuildingFootprint(type).X);
+            AssertThat(building.MaxPerSide).IsEqual(BuildingCatalog.GetMaxPerSide(type));
+        }
+
+        AssertThat(definitions.GetBuilding(DefinitionIds.Of(BuildingType.Turret)).WeaponRange).IsEqual(config.TurretRange);
+
+        AssertThat(definitions.TryGetRecipe(DefinitionIds.Of(BuildingType.MetalFactory), out FactoryRecipeRecord? metal)).IsTrue();
+        AssertThat(metal!.OutputAmount).IsEqual(config.MetalRecipe.OutputAmount);
+        AssertThat(metal.CycleSeconds).IsEqual(config.MetalRecipe.CycleSeconds);
+        AssertThat(definitions.TryGetRecipe(DefinitionIds.Of(BuildingType.MunitionsFactory), out FactoryRecipeRecord? ammo)).IsTrue();
+        AssertThat(ammo!.OutputGood).IsEqual(_ammo);
+
+        AssertThat(definitions.Rules.StartingWorkers).IsEqual(config.StartingWorkers);
+        AssertThat(definitions.Rules.MaxRobotsPerSide).IsEqual(config.MaxRobotsPerSide);
+        AssertThat(definitions.Rules.ResourceStationDepositRange).IsEqual(config.ResourceStationDepositRange);
+        AssertThat(definitions.Rules.UphillMissChance).IsEqual(config.UphillMissChance);
+        AssertThat(definitions.Rules.PlaybackSpeeds.ToArray()).IsEqual(config.PlaybackSpeeds.ToArray());
+        AssertThat(definitions.BotTuning).IsEqual(ExpectedBotTuningRecordFromValues(config.BotTuning));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void AMatchConfigBuiltFromOtherRulesConvertsThoseRules()
+    {
+        var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        rules.StartingWorkers = 7;
+        rules.BotTuning = new BotTuningDefinition { ReserveCount = 9 };
+
+        MatchDefinitions definitions = MatchConfig.FromRules(rules).BuildDefinitions();
+
+        AssertThat(definitions.Rules.StartingWorkers).IsEqual(7);
+        AssertThat(definitions.BotTuning.ReserveCount).IsEqual(9);
+    }
+
+    private static void AssertDistinct(IEnumerable<DefinitionId> ids)
+    {
+        DefinitionId[] all = ids.ToArray();
+        AssertThat(all.Distinct().Count()).IsEqual(all.Length);
+    }
+
+    private static ValueList<GoodAmount> Amounts(params GoodAmount[] amounts) => ValueList.Create<GoodAmount>(amounts);
+
+    private static ValueList<float> Floats(params float[] values) => ValueList.Create<float>(values);
+
+    private static BotTuningRecord ExpectedBotTuningRecordFromValues(BotTuningValues v) => new()
+    {
+        ReserveCount = v.ReserveCount,
+        AttackLaunchCount = v.AttackLaunchCount,
+        FallbackLaunchCount = v.FallbackLaunchCount,
+        FallbackWaitSeconds = v.FallbackWaitSeconds,
+        DecisionInterval = v.DecisionInterval,
+        HqDefenseRadius = v.HqDefenseRadius,
+        LocalThreatRadius = v.LocalThreatRadius,
+        RouteTargetRadius = v.RouteTargetRadius,
+        ThreatClearGraceSeconds = v.ThreatClearGraceSeconds,
+        RallyDistanceFromHq = v.RallyDistanceFromHq,
+        RallyArrivalTolerance = v.RallyArrivalTolerance,
+        RegroupRadius = v.RegroupRadius,
+        PreferredBuildingSeparation = v.PreferredBuildingSeparation,
+        PlacementThreatRadius = v.PlacementThreatRadius,
+        MaxBuildDetourFactor = v.MaxBuildDetourFactor,
+        MaxMetalFactories = v.MaxMetalFactories,
+        SecondMetalFactoryWoodThreshold = v.SecondMetalFactoryWoodThreshold,
+        SecondMetalFactoryOreThreshold = v.SecondMetalFactoryOreThreshold,
+        MaxMunitionsFactories = v.MaxMunitionsFactories,
+        SecondMunitionsFactoryMetalThreshold = v.SecondMunitionsFactoryMetalThreshold,
+        SecondMunitionsFactoryWoodThreshold = v.SecondMunitionsFactoryWoodThreshold,
+        SecondMunitionsFactoryOreThreshold = v.SecondMunitionsFactoryOreThreshold,
+        MaxRobotFactories = v.MaxRobotFactories,
+        SecondRobotFactoryCostMultiplier = v.SecondRobotFactoryCostMultiplier,
+        MinDonorStationWorkers = v.MinDonorStationWorkers,
+        OpeningDesiredWorkersMin = v.OpeningDesiredWorkersMin,
+        PostOpeningDesiredWorkersMin = v.PostOpeningDesiredWorkersMin,
+        MaxDesiredWorkers = v.MaxDesiredWorkers,
+        WaveRetargetDistance = v.WaveRetargetDistance,
+        SecondHqMinWorkers = v.SecondHqMinWorkers,
+        SecondHqMinDistance = v.SecondHqMinDistance,
+        SecondHqRingCount = v.SecondHqRingCount,
+        SecondHqRingStep = v.SecondHqRingStep,
+        WaveStoppingDistance = v.WaveStoppingDistance,
+    };
+}

@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
 
@@ -139,4 +140,42 @@ public sealed partial class BotTuningDefinition : Resource
             WaveStoppingDistance = WaveStoppingDistance
         };
     }
+
+    public BotTuningRecord ToRecord() => new()
+    {
+        ReserveCount = ReserveCount,
+        AttackLaunchCount = AttackLaunchCount,
+        FallbackLaunchCount = FallbackLaunchCount,
+        FallbackWaitSeconds = FallbackWaitSeconds,
+        DecisionInterval = DecisionInterval,
+        HqDefenseRadius = HqDefenseRadius,
+        LocalThreatRadius = LocalThreatRadius,
+        RouteTargetRadius = RouteTargetRadius,
+        ThreatClearGraceSeconds = ThreatClearGraceSeconds,
+        RallyDistanceFromHq = RallyDistanceFromHq,
+        RallyArrivalTolerance = RallyArrivalTolerance,
+        RegroupRadius = RegroupRadius,
+        PreferredBuildingSeparation = PreferredBuildingSeparation,
+        PlacementThreatRadius = PlacementThreatRadius,
+        MaxBuildDetourFactor = MaxBuildDetourFactor,
+        MaxMetalFactories = MaxMetalFactories,
+        SecondMetalFactoryWoodThreshold = SecondMetalFactoryWoodThreshold,
+        SecondMetalFactoryOreThreshold = SecondMetalFactoryOreThreshold,
+        MaxMunitionsFactories = MaxMunitionsFactories,
+        SecondMunitionsFactoryMetalThreshold = SecondMunitionsFactoryMetalThreshold,
+        SecondMunitionsFactoryWoodThreshold = SecondMunitionsFactoryWoodThreshold,
+        SecondMunitionsFactoryOreThreshold = SecondMunitionsFactoryOreThreshold,
+        MaxRobotFactories = MaxRobotFactories,
+        SecondRobotFactoryCostMultiplier = SecondRobotFactoryCostMultiplier,
+        MinDonorStationWorkers = MinDonorStationWorkers,
+        OpeningDesiredWorkersMin = OpeningDesiredWorkersMin,
+        PostOpeningDesiredWorkersMin = PostOpeningDesiredWorkersMin,
+        MaxDesiredWorkers = MaxDesiredWorkers,
+        WaveRetargetDistance = WaveRetargetDistance,
+        SecondHqMinWorkers = SecondHqMinWorkers,
+        SecondHqMinDistance = SecondHqMinDistance,
+        SecondHqRingCount = SecondHqRingCount,
+        SecondHqRingStep = SecondHqRingStep,
+        WaveStoppingDistance = WaveStoppingDistance,
+    };
 }

@@ -1,0 +1,20 @@
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>A Robot's gameplay values: build cost and time, HP, movement, sight, gathering and combat.</summary>
+public sealed record RobotRecord
+{
+    public required DefinitionId Id { get; init; }
+    public ValueList<GoodAmount> BuildCost { get; init; } = [];
+    public float BuildSeconds { get; init; }
+    public int MaxHp { get; init; }
+    public float Speed { get; init; }
+    public float SightRange { get; init; }
+    public int CarryCapacity { get; init; }
+    public float FillSeconds { get; init; }
+    public float UnloadSeconds { get; init; }
+    public int WeaponDamage { get; init; }
+    public float AttackInterval { get; init; }
+    public float AttackRange { get; init; }
+    public int MagazineCapacity { get; init; }
+    public float InteractionReach { get; init; }
+}
