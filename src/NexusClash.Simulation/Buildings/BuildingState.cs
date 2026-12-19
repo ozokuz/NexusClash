@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
@@ -10,7 +11,7 @@ namespace NexusClash.Simulation.Buildings;
 /// <summary>
 /// A building or Construction site in a <see cref="Match"/>: its Side, definition, place, HP and
 /// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Robot id),
-/// a running Deconstruct and its factory production. Turret behaviour still lives on the game's nodes.
+/// a running Deconstruct, its factory production and a Turret's weapon.
 /// </summary>
 public sealed class BuildingState
 {
@@ -54,7 +55,11 @@ public sealed class BuildingState
         _isUnderConstruction = _constructionDuration > 0f;
         RobotFactory = record.IsRobotFactory ? new RobotFactoryState() : null;
         AutomaticFactory = record.IsAutomaticFactory ? new AutomaticFactoryState() : null;
+        Turret = record.WeaponDamage > 0 ? new TurretState() : null;
     }
+
+    /// <summary>A Turret's weapon; null for a building without one.</summary>
+    public TurretState? Turret { get; private set; }
 
     public EntityId Id => _id;
     public SideId Side => _side;
@@ -299,6 +304,14 @@ public sealed class BuildingState
         walker.Walk(ref _deconstructDuration);
         walker.Walk(ref _deconstructElapsed);
         walker.Walk(ref _underAttackRemaining);
+        bool hasTurret = Turret != null;
+        walker.Walk(ref hasTurret);
+        if (walker.IsReading)
+        {
+            Turret = hasTurret ? new TurretState() : null;
+        }
+
+        Turret?.Walk(walker);
 
         WalkFactories(walker);
         int builderCount = _builders.Count;

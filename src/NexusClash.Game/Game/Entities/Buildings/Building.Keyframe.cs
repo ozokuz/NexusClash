@@ -1,5 +1,4 @@
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.Turret;
 using NexusClash.Match;
 using NexusClash.Simulation.Buildings;
 
@@ -8,20 +7,18 @@ namespace NexusClash.Entities.Buildings;
 public sealed partial class Building
 {
     /// <summary>
-    /// A building's node in a keyframe (ADR 0009): what the view shows and the part it still runs
-    /// (Turret). The simulation's match keyframes the building and its factory production.
+    /// A building's node in a keyframe (ADR 0009): what the view shows. The simulation's match
+    /// keyframes the building, its Turret and its factory production.
     /// </summary>
     internal sealed record Keyframe(
         EntityKeyframe Entity,
         BuildingType Type,
-        float OperationalSightRange,
-        TurretBehavior.Keyframe? Turret);
+        float OperationalSightRange);
 
     internal Keyframe CaptureKeyframe(MatchController match) => new(
         CaptureEntityKeyframe(),
         _buildingType,
-        _operationalSightRange,
-        _turretBehavior?.CaptureKeyframe(match));
+        _operationalSightRange);
 
     /// <summary>
     /// Puts this view back to <paramref name="keyframe"/> and redraws it from its restored building.
@@ -32,11 +29,6 @@ public sealed partial class Building
         RestoreEntityKeyframe(keyframe.Entity);
         _operationalSightRange = keyframe.OperationalSightRange;
         _destructionNotified = false;
-        if (keyframe.Turret != null)
-        {
-            _turretBehavior?.RestoreKeyframe(keyframe.Turret, match);
-        }
-
         if (BoundState is BuildingState state)
         {
             // Flip the drawn flag so the sync below always redraws sight and visuals for the restored state.

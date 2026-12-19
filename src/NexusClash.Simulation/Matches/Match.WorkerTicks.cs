@@ -431,7 +431,7 @@ public sealed partial class Match
             if (job.MeleeCooldown <= 0f)
             {
                 job.MeleeCooldown = SimMath.Max(0.05f, record.AttackInterval);
-                Damage(job.AttackTarget, SimMath.Max(1, record.WeaponDamage));
+                DealDamage(job.AttackTarget, SimMath.Max(1, record.WeaponDamage), worker.Id);
                 if (!TryGetTarget(job.AttackTarget, out _))
                 {
                     return false;
@@ -455,22 +455,5 @@ public sealed partial class Match
         }
 
         return true;
-    }
-
-    /// <summary>Deals damage to a Robot or building: through the game's node when it has the Robot parts, else directly.</summary>
-    private void Damage(EntityId target, int amount)
-    {
-        if (RobotParts != null)
-        {
-            RobotParts.DealDamage(target, amount);
-        }
-        else if (_robotsById.ContainsKey(target))
-        {
-            DamageRobot(target, amount);
-        }
-        else
-        {
-            DamageBuilding(target, amount);
-        }
     }
 }

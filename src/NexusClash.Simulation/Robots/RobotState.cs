@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Movement;
@@ -7,8 +8,8 @@ namespace NexusClash.Simulation.Robots;
 
 /// <summary>
 /// A Robot in a <see cref="Match"/>: its Side, definition, place and facing, HP and recovery at an
-/// HQ, its movement, its Order queue and, for a Worker, its <see cref="WorkerJob"/>. Combat robot
-/// behaviour (targeting, firing, rearming) still lives on the game's node, keyed by this id (#17).
+/// HQ, its movement, its Order queue and, for a Worker, its <see cref="WorkerJob"/>; for a Combat
+/// robot, its <see cref="CombatState"/>.
 /// </summary>
 public sealed class RobotState
 {
@@ -48,6 +49,7 @@ public sealed class RobotState
         _maxHp = SimMath.Max(1, record.MaxHp);
         _hp = _maxHp;
         Worker = _isWorker ? new WorkerJob() : null;
+        Combat = _isWorker ? null : new CombatState(record);
     }
 
     public EntityId Id => _id;
@@ -88,6 +90,9 @@ public sealed class RobotState
 
     /// <summary>A Worker's Order and cargo; null for a Combat robot.</summary>
     public WorkerJob? Worker { get; private set; }
+
+    /// <summary>A Combat robot's weapon, Magazine and Orders; null for a Worker.</summary>
+    public CombatState? Combat { get; private set; }
 
     /// <summary>The nearest point of its circle to <paramref name="from"/>, at its own height.</summary>
     public Vector3 ClosestEdgePoint(Vector3 from)
@@ -202,8 +207,10 @@ public sealed class RobotState
         if (walker.IsReading)
         {
             Worker = _isWorker ? new WorkerJob() : null;
+            Combat = _isWorker ? null : new CombatState();
         }
 
         Worker?.Walk(walker);
+        Combat?.Walk(walker);
     }
 }

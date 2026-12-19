@@ -27,10 +27,10 @@ internal static class TestMatches
 
     /// <summary>
     /// Wood, Ore and Crystal with their Deposit yields; an HQ, a Wood Station (50 Wood, 10 s) and a
-    /// Turret (at most one per Side), an Ore Station; a Robot Factory, a Metal Factory (2 Ore → 1 Metal,
-    /// 4 s) and a Munitions Factory (1 Metal + 1 Crystal → 5 Ammo, 5 s); the Worker (30 Wood, 2 s) and the
-    /// Combat robot (40 Ore + 10 Metal, 3 s); a Robot cap of 6; the shipped construction, placement,
-    /// recovery, movement and avoidance rules.
+    /// Turret (at most one per Side, 12 damage every 1.2 s within 9 m), an Ore Station; a Robot Factory, a
+    /// Metal Factory (2 Ore → 1 Metal, 4 s) and a Munitions Factory (1 Metal + 1 Crystal → 5 Ammo, 5 s); the
+    /// Worker (30 Wood, 2 s) and the Combat robot (40 Ore + 10 Metal, 3 s); a Robot cap of 6; the shipped
+    /// construction, placement, recovery, movement and avoidance rules.
     /// </summary>
     public static MatchDefinitions Definitions() => new(
         new MatchRulesRecord
@@ -89,12 +89,13 @@ internal static class TestMatches
             new BuildingRecord { Id = OreStation, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
                 StationGood = new DefinitionId("ore"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
             new BuildingRecord { Id = Turret, Buildable = true, MaxPerSide = 1, MaxHp = 300, ConstructionSeconds = 8f, FootprintWidth = 2f, FootprintDepth = 2f,
-                Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)] },
+                Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)],
+                WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f },
             new BuildingRecord { Id = RobotFactory, IsRobotFactory = true, Buildable = true, MaxHp = 600, ConstructionSeconds = 20f,
                 FootprintWidth = 4f, FootprintDepth = 4f, Cost = [new GoodAmount(new DefinitionId("wood"), 100)] },
             new BuildingRecord { Id = MetalFactory, IsAutomaticFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
                 FootprintWidth = 3f, FootprintDepth = 3f, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
-            new BuildingRecord { Id = MunitionsFactory, IsAutomaticFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
+            new BuildingRecord { Id = MunitionsFactory, IsAutomaticFactory = true, IsMunitionsFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
                 FootprintWidth = 3f, FootprintDepth = 3f, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
         ],
         recipes:

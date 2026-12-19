@@ -1,612 +1,278 @@
-using System.Collections.Generic;
 using System;
 using Godot;
-using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
-using NexusClash.Systems.Combat;
-using NexusClash.Simulation.Goods;
-using NexusClash.Systems.Goods;
-using NexusClash.Systems.Orders;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
+using NexusClash.World;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Entities.Robots.CombatRobot;
 
 /// <summary>
-/// Shared Combat robot controller for both both sides.
-/// Handles idle auto-targeting (enemy Combat robots only), explicit attack orders
-/// (any enemy Robot, Building, or Construction site), target-edge weapon range,
-/// Magazine consumption, shot cooldowns, Munitions Factory rearming, and order overrides.
-/// Ported 1:1 from Unity's CombatRobotLogic.
+/// The Combat robot part of a Robot view: it reads the match's <see cref="CombatState"/> for this
+/// Robot and forwards Attack, Rearm, Attack-move and Auto-rearm to the match, turning refusals into
+/// the UI's text. A LAN Guest's proxy is unbound and shows the state the Host sent.
 /// </summary>
 public sealed partial class CombatRobotLogic : Node
 {
+    public const string MagazineEmptyNote = "Magazine empty";
+
     public static float RearmInteractionReach => MatchConfigSnapshot.GetDefault().CombatRobotRearmReach;
 
     [Export] private Robot _robot = null!;
     [Export] private MoveToTarget _mover = null!;
 
-    private CombatRobotState _state = CombatRobotState.Idle;
-    private int _magazineCapacity;
-    private int _currentAmmo;
-    private int _damagePerShot;
-    private float _shotInterval;
-    private float _weaponRange;
-    private float _rearmInteractionReach;
-
-    private float _shotCooldown;
-    private float _repathCooldown;
-
-    private SideEntity? _explicitTarget;
-    private SideEntity? _resumeAttackTarget;
-    private Building? _rearmFactory;
-    private string _lastStatusNote = string.Empty;
+    private CombatRobotState _proxyState = CombatRobotState.Idle;
+    private int _proxyAmmo;
+    private int _proxyCapacity;
+    private string _proxyNote = string.Empty;
+    private bool _proxyAutoRearm;
+    private int _lastSyncedAmmo = -1;
 
     public event Action<CombatRobotLogic>? AmmoChanged;
 
-    private Robot? OwnerRobot => _robot;
-    private MoveToTarget? OwnerMover => _mover;
+    private CombatState? Bound => _robot != null && !_robot.IsNetworkProxy ? _robot.SimulationState?.Combat : null;
 
-    public CombatRobotState State => _state;
-    public int MagazineCapacity => _magazineCapacity;
-    public int CurrentAmmo => _currentAmmo;
-    public bool IsMagazineFull => _currentAmmo >= _magazineCapacity;
-    public int DamagePerShot => _damagePerShot;
-    public float ShotInterval => _shotInterval;
-    public float WeaponRange => _weaponRange;
-    public float ShotCooldown => _shotCooldown;
-    public SideEntity? ExplicitTarget => _explicitTarget;
-    public SideEntity? ResumeAttackTarget => _resumeAttackTarget;
-    public Building? RearmFactory => _rearmFactory;
-    public string LastStatusNote => _lastStatusNote;
+    private SimulationMatch? Simulation => _robot?.Simulation;
 
-    private float ActiveRearmReach => _rearmInteractionReach > 0f ? _rearmInteractionReach : RearmInteractionReach;
+    public CombatRobotState State => Bound is CombatState combat ? (CombatRobotState)combat.Order : _proxyState;
+    public int MagazineCapacity => Bound?.MagazineCapacity ?? (_proxyCapacity > 0 ? _proxyCapacity : MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
+    public int CurrentAmmo => Bound?.Ammo ?? _proxyAmmo;
+    public bool IsMagazineFull => CurrentAmmo >= MagazineCapacity;
+    public int DamagePerShot => Bound?.DamagePerShot ?? MatchConfigSnapshot.GetDefault().CombatRobotDamage;
+    public float ShotInterval => Bound?.ShotInterval ?? MatchConfigSnapshot.GetDefault().CombatRobotShotInterval;
+    public float WeaponRange => Bound?.WeaponRange ?? MatchConfigSnapshot.GetDefault().CombatRobotRange;
+    public float ShotCooldown => Bound?.ShotCooldown ?? 0f;
+    public bool AutoRearm => Bound?.AutoRearm ?? _proxyAutoRearm;
+
+    /// <summary>The live target of its Attack Order; null with none or once the target is destroyed.</summary>
+    public SideEntity? ExplicitTarget => Bound is CombatState { Target.IsLive: true } combat ? Resolve<SideEntity>(combat.Target.Id) : null;
+
+    public SideEntity? ResumeAttackTarget => Bound is CombatState combat ? Resolve<SideEntity>(combat.ResumeTarget) : null;
+    public Building? RearmFactory => Bound is CombatState combat ? Resolve<Building>(combat.RearmStation) : null;
+    public string LastStatusNote => Bound is CombatState combat ? FormatStop(combat.Stop) : _proxyNote;
+
+    /// <summary>The point this robot's Attack-move heads for; meaningful while <see cref="State"/> is <see cref="CombatRobotState.AttackMoving"/>.</summary>
+    public Vector3 AttackMovePoint => Bound?.AttackMovePoint.ToGodot() ?? Vector3.Zero;
+
+    public string ActivityLabel => State switch
+    {
+        CombatRobotState.Attacking => ExplicitTarget is SideEntity target ? $"Attacking {target.DisplayName}" : "Attacking",
+        CombatRobotState.Rearming => "Rearming",
+        CombatRobotState.WaitingForAmmo => "Waiting for Ammo",
+        CombatRobotState.Moving => "Moving",
+        CombatRobotState.AttackMoving => "Attack-moving",
+        _ => _mover != null && _mover.IsMoving ? "Moving" : "Idle",
+    };
+
+    /// <summary>The status note shown for <paramref name="stop"/>.</summary>
+    public static string FormatStop(CombatStop stop) => stop switch
+    {
+        CombatStop.MagazineEmpty => MagazineEmptyNote,
+        CombatStop.WaitingForAmmo => "Waiting for Ammo",
+        CombatStop.NoReachableMunitionsFactory => "No reachable Munitions Factory",
+        CombatStop.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
+        _ => string.Empty,
+    };
+
+    /// <summary>The UI text for a refused Attack or Rearm Order.</summary>
+    public static string FormatRejection(CombatOrderRejection rejection, bool rearm) => rejection switch
+    {
+        CombatOrderRejection.None => string.Empty,
+        CombatOrderRejection.NotACombatRobot => rearm ? "Only Combat robots can rearm" : "Only Combat robots can attack",
+        CombatOrderRejection.MatchEnded => "Match has ended",
+        CombatOrderRejection.InvalidTarget => "Invalid target",
+        CombatOrderRejection.FriendlyTarget => "Cannot attack friendly entity",
+        CombatOrderRejection.TargetNotVisible => "Target not visible",
+        CombatOrderRejection.TargetUnreachable => "Target unreachable",
+        CombatOrderRejection.MagazineEmpty => MagazineEmptyNote,
+        CombatOrderRejection.MagazineFull => "Magazine already full",
+        CombatOrderRejection.NotAMunitionsFactory => "Not a Munitions Factory",
+        CombatOrderRejection.EnemyMunitionsFactory => "Cannot rearm at enemy building",
+        CombatOrderRejection.MunitionsFactoryUnderConstruction => "Munitions Factory under construction",
+        CombatOrderRejection.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
+        CombatOrderRejection.NoReachableMunitionsFactory => "No reachable Munitions Factory",
+        _ => rearm ? "Cannot rearm" : "Cannot attack target",
+    };
 
     public bool IsAutoFiring(MatchController? match = null)
     {
-        Robot? owner = OwnerRobot;
-        if (owner == null || !owner.IsAlive || owner.IsNetworkProxy)
-        {
-            return false;
-        }
-
-        if (_state != CombatRobotState.Idle || _currentAmmo <= 0)
-        {
-            return false;
-        }
-
         MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller == null || controller.HasMatchEnded)
-        {
-            return false;
-        }
-
-        return CombatRobotTargeting.FindNearestEnemyCombatRobotInRange(owner, controller, _weaponRange) != null;
+        return _robot != null && _robot.IsAlive && !_robot.IsNetworkProxy && _robot.IsBound
+            && (controller == null || !controller.HasMatchEnded) && Simulation!.IsAutoFiring(_robot.Id);
     }
 
-    public string ActivityLabel => CombatRobotTargeting.FormatActivityLabel(_state, _explicitTarget, OwnerMover);
-
-    public override void _Ready()
-    {
-        if (_magazineCapacity <= 0)
-        {
-            ApplyDefaultsFromDefinition();
-        }
-    }
-
+    /// <summary>Kept for the Robot's set-up: a bound Combat robot's weapon comes from the match, which starts it with an empty Magazine.</summary>
     public void Configure(MatchConfig? config)
     {
-        if (config != null)
-        {
-            _magazineCapacity = Mathf.Max(1, config.CombatRobotMagazineCapacity);
-            _damagePerShot = Mathf.Max(1, config.CombatRobotDamage);
-            _shotInterval = Mathf.Max(0.05f, config.CombatRobotShotInterval);
-            _weaponRange = Mathf.Max(0.5f, config.CombatRobotRange);
-            _rearmInteractionReach = config.CombatRobotRearmReach > 0f ? config.CombatRobotRearmReach : RearmInteractionReach;
-        }
-        else
-        {
-            ApplyDefaultsFromDefinition();
-        }
-
-        // Spec: Combat robots start with empty 24-Ammo Magazines.
-        _currentAmmo = 0;
-        _shotCooldown = 0f;
-        _repathCooldown = 0f;
-        _state = CombatRobotState.Idle;
-        _explicitTarget = null;
-        _resumeAttackTarget = null;
-        _rearmFactory = null;
-        _lastStatusNote = string.Empty;
-        _autoRearm = false;
+        _proxyState = CombatRobotState.Idle;
+        _proxyAmmo = 0;
+        _proxyCapacity = Mathf.Max(1, config?.CombatRobotMagazineCapacity ?? MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
+        _proxyNote = string.Empty;
+        _proxyAutoRearm = false;
         AmmoChanged?.Invoke(this);
     }
 
     public void SetAmmoForTesting(int amount)
     {
-        _currentAmmo = Mathf.Clamp(amount, 0, _magazineCapacity);
-        AmmoChanged?.Invoke(this);
+        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
+        {
+            Simulation!.SetAmmo(_robot.Id, amount);
+        }
+        else
+        {
+            _proxyAmmo = Mathf.Clamp(amount, 0, MagazineCapacity);
+        }
+
+        NotifyAmmo();
     }
 
-    internal void ApplyReplicatedState(
-        CombatRobotState replicatedState,
-        int replicatedAmmo,
-        int replicatedCapacity,
-        string statusNote)
+    internal void ApplyReplicatedState(CombatRobotState replicatedState, int replicatedAmmo, int replicatedCapacity, string statusNote)
     {
         if (replicatedCapacity > 0)
         {
-            _magazineCapacity = replicatedCapacity;
+            _proxyCapacity = replicatedCapacity;
         }
 
-        int clampedAmmo = Mathf.Clamp(replicatedAmmo, 0, Mathf.Max(0, _magazineCapacity));
-        bool ammoChanged = _currentAmmo != clampedAmmo;
-        _currentAmmo = clampedAmmo;
-        _state = replicatedState;
-        _lastStatusNote = statusNote ?? string.Empty;
-        if (ammoChanged)
-        {
-            AmmoChanged?.Invoke(this);
-        }
+        _proxyAmmo = Mathf.Clamp(replicatedAmmo, 0, Mathf.Max(0, _proxyCapacity));
+        _proxyState = replicatedState;
+        _proxyNote = statusNote ?? string.Empty;
+        NotifyAmmo();
     }
 
+    /// <summary>The Robot view redrew from the match: raises <see cref="AmmoChanged"/> when the Magazine changed.</summary>
+    internal void ObserveSync() => NotifyAmmo();
+
+    /// <summary>Runs this robot's combat alone in the match, <paramref name="deltaTime"/> long (tests and staging), then plays its events.</summary>
     public void TickCombat(float deltaTime, MatchController? match = null)
     {
-        Robot? owner = OwnerRobot;
-        MoveToTarget? activeMover = OwnerMover;
-        if (owner == null || !owner.IsAlive || owner.IsNetworkProxy)
+        if (_robot == null || !_robot.IsAlive || _robot.IsNetworkProxy || !_robot.IsBound)
         {
             return;
         }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller != null && controller.HasMatchEnded)
+        _robot.AdoptStagedPose();
+        Simulation!.TickCombat(_robot.Id, controller != null && controller.HasMatchEnded, deltaTime);
+        controller?.PlayTickEvents();
+        if (_robot.SimulationState is RobotState state)
         {
-            return;
-        }
-
-        if (deltaTime > 0f)
-        {
-            if (_shotCooldown > 0f)
-            {
-                _shotCooldown = Mathf.Max(0f, _shotCooldown - deltaTime);
-            }
-
-            if (_repathCooldown > 0f)
-            {
-                _repathCooldown = Mathf.Max(0f, _repathCooldown - deltaTime);
-            }
-        }
-
-        switch (_state)
-        {
-            case CombatRobotState.Idle:
-                TickIdle(owner, controller);
-                break;
-            case CombatRobotState.Moving:
-                TickMoving(activeMover);
-                break;
-            case CombatRobotState.Attacking:
-                TickAttacking(owner, activeMover, controller);
-                break;
-            case CombatRobotState.Rearming:
-                TickRearming(owner, activeMover, controller);
-                break;
-            case CombatRobotState.WaitingForAmmo:
-                TickWaitingForAmmo(owner, activeMover, controller);
-                break;
-            case CombatRobotState.AttackMoving:
-                TickAttackMoving(owner, activeMover, controller);
-                break;
+            _robot.SyncView(state);
         }
     }
 
     public void CancelOrdersForMoveOrder()
     {
-        _explicitTarget = null;
-        _resumeAttackTarget = null;
-        _rearmFactory = null;
-        _lastStatusNote = string.Empty;
-        _state = CombatRobotState.Moving;
+        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
+        {
+            Simulation!.CancelCombatOrders(_robot.Id);
+        }
     }
 
     public bool TryIssueAttackOrder(SideEntity? target, out string failureReason, MatchController? match = null)
     {
-        Robot? owner = OwnerRobot;
-        MoveToTarget? activeMover = OwnerMover;
+        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsNetworkProxy)
+        {
+            failureReason = FormatRejection(CombatOrderRejection.NotACombatRobot, rearm: false);
+            return false;
+        }
+
+        if (target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive || !target.IsInsideTree())
+        {
+            failureReason = FormatRejection(CombatOrderRejection.InvalidTarget, rearm: false);
+            return false;
+        }
+
         MatchController? controller = match ?? MatchController.FindFor(this);
-
-        if (!CombatRobotTargeting.TryResolveAttackOrderTarget(
-            owner, activeMover, target, controller, _weaponRange, out bool inRange, out Vector3 attackPoint, out Vector3[]? attackPath, out failureReason))
-        {
-            return false;
-        }
-
-        if (_currentAmmo <= 0 && !_autoRearm)
-        {
-            failureReason = MagazineEmptyNote;
-            return false;
-        }
-
-        // Valid attack order overrides any previous order (including an in-progress rearm trip).
-        _rearmFactory = null;
-        _resumeAttackTarget = null;
-        _lastStatusNote = string.Empty;
-
-        if (_currentAmmo <= 0)
-        {
-            _explicitTarget = null;
-            BeginRearming(owner!, activeMover!, target, controller);
-            return true;
-        }
-
-        _explicitTarget = target;
-        _state = CombatRobotState.Attacking;
-
-        if (inRange)
-        {
-            activeMover!.Stop();
-        }
-        else if (attackPath != null)
-        {
-            activeMover!.TryMoveToValidated(attackPoint, attackPath, 0.2f);
-        }
-
-        return true;
+        _robot.AdoptStagedPose();
+        CombatOrderRejection rejection = Simulation!.Attack(_robot.Id, new EntityId(target.NetId), controller != null && controller.HasMatchEnded);
+        controller?.PlayTickEvents();
+        failureReason = FormatRejection(rejection, rearm: false);
+        return rejection == CombatOrderRejection.None;
     }
 
     public bool TryBeginRearm(MatchController? match = null)
     {
-        Robot? owner = OwnerRobot;
-        MoveToTarget? activeMover = OwnerMover;
-        if (owner == null || activeMover == null)
+        if (_robot == null || !_robot.IsBound || _robot.IsNetworkProxy)
         {
             return false;
         }
 
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        return BeginRearming(owner, activeMover, _explicitTarget, controller);
+        _robot.AdoptStagedPose();
+        bool started = Simulation!.BeginRearm(_robot.Id);
+        (match ?? MatchController.FindFor(this))?.PlayTickEvents();
+        return started;
     }
 
     public bool TryIssueRearmOrder(Building? targetFactory, out string failureReason, MatchController? match = null)
     {
-        Robot? owner = OwnerRobot;
-        MoveToTarget? activeMover = OwnerMover;
+        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsNetworkProxy)
+        {
+            failureReason = FormatRejection(CombatOrderRejection.NotACombatRobot, rearm: true);
+            return false;
+        }
+
+        if (targetFactory != null && (!GodotObject.IsInstanceValid(targetFactory) || !targetFactory.IsAlive))
+        {
+            failureReason = FormatRejection(CombatOrderRejection.NotAMunitionsFactory, rearm: true);
+            return false;
+        }
+
         MatchController? controller = match ?? MatchController.FindFor(this);
+        _robot.AdoptStagedPose();
+        EntityId station = targetFactory != null ? new EntityId(targetFactory.NetId) : EntityId.None;
+        CombatOrderRejection rejection = Simulation!.Rearm(_robot.Id, station, controller != null && controller.HasMatchEnded);
+        controller?.PlayTickEvents();
+        NotifyAmmo();
+        failureReason = FormatRejection(rejection, rearm: true);
+        return rejection == CombatOrderRejection.None;
+    }
 
-        if (!CombatRobotTargeting.TryResolveRearmOrderTarget(
-            owner, activeMover, controller, targetFactory, IsMagazineFull, ActiveRearmReach,
-            out Building? chosenFactory, out bool inReach, out Vector3 point, out Vector3[]? path, out failureReason))
+    /// <summary>Starts an Attack-move to <paramref name="destination"/>; the mover is already walking there.</summary>
+    public void BeginAttackMove(Vector3 destination, float stoppingDistance)
+    {
+        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
         {
-            return false;
+            Simulation!.BeginAttackMove(_robot.Id, destination.ToNumerics(), stoppingDistance);
         }
+    }
 
-        _explicitTarget = null;
-        _resumeAttackTarget = null;
-        _rearmFactory = chosenFactory;
-        _lastStatusNote = string.Empty;
-        _state = CombatRobotState.Rearming;
-
-        if (inReach)
+    /// <summary>Sets Auto-rearm; only the Auto-rearm Order (and a LAN Guest's snapshot) should call this.</summary>
+    internal void SetAutoRearm(bool enabled)
+    {
+        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
         {
-            activeMover!.Stop();
-            TryReloadAtFactory(owner!, activeMover, controller);
+            Simulation!.SetAutoRearm(_robot.Id, enabled);
         }
         else
         {
-            activeMover!.TryMoveToValidated(point, path, 0.2f);
-        }
-
-        return true;
-    }
-
-    private void TickIdle(Robot owner, MatchController? controller)
-    {
-        if (controller == null)
-        {
-            return;
-        }
-
-        // Spec: Idle Combat robots automatically target enemy Combat robots in range.
-        Robot? autoTarget = CombatRobotTargeting.FindNearestEnemyCombatRobotInRange(owner, controller, _weaponRange);
-        if (autoTarget == null)
-        {
-            return;
-        }
-
-        if (_currentAmmo <= 0)
-        {
-            if (_autoRearm)
-            {
-                BeginRearming(owner, OwnerMover, null, controller);
-            }
-
-            return;
-        }
-
-        CombatRobotTargeting.FaceTarget(owner, CombatRobotTargeting.GetEntityWorldPosition(autoTarget));
-        if (_shotCooldown <= 0f)
-        {
-            FireShot(owner, autoTarget, controller);
-            if (_currentAmmo <= 0)
-            {
-                HandleEmptyMagazine(owner, OwnerMover, null, resumeAttackMove: false, controller);
-            }
+            _proxyAutoRearm = enabled;
         }
     }
 
-    private void TickMoving(MoveToTarget? activeMover)
+    private void NotifyAmmo()
     {
-        if (activeMover == null || !activeMover.IsMoving || activeMover.HasReachedDestination())
+        int ammo = CurrentAmmo;
+        if (ammo != _lastSyncedAmmo)
         {
-            _state = CombatRobotState.Idle;
-        }
-    }
-
-    private void TickAttacking(Robot owner, MoveToTarget? activeMover, MatchController? controller)
-    {
-        if (_explicitTarget == null || !GodotObject.IsInstanceValid(_explicitTarget) || !_explicitTarget.IsAlive || !_explicitTarget.IsInsideTree())
-        {
-            _explicitTarget = null;
-            activeMover?.Stop();
-            _state = CombatRobotState.Idle;
-            return;
-        }
-
-        if (controller != null && controller.FogOfWar != null && controller.FogOfWar.IsInitialized
-            && !controller.FogOfWar.CanSideTargetEntity(owner.Side, _explicitTarget))
-        {
-            _explicitTarget = null;
-            activeMover?.Stop();
-            _state = CombatRobotState.Idle;
-            return;
-        }
-
-        if (_currentAmmo <= 0)
-        {
-            SideEntity pending = _explicitTarget;
-            _explicitTarget = null;
-            HandleEmptyMagazine(owner, activeMover, pending, resumeAttackMove: false, controller);
-            return;
-        }
-
-        Vector3 myPos = CombatRobotTargeting.GetRobotWorldPosition(owner);
-        float distToEdge = _explicitTarget.GetHorizontalDistanceToEdge(myPos);
-        if (distToEdge <= _weaponRange + 0.05f)
-        {
-            if (activeMover != null && activeMover.IsMoving)
-            {
-                activeMover.Stop();
-            }
-
-            CombatRobotTargeting.FaceTarget(owner, CombatRobotTargeting.GetEntityWorldPosition(_explicitTarget));
-            if (_shotCooldown <= 0f)
-            {
-                SideEntity targetBeforeShot = _explicitTarget;
-                FireShot(owner, targetBeforeShot, controller);
-
-                bool targetStillAlive = targetBeforeShot != null && GodotObject.IsInstanceValid(targetBeforeShot) && targetBeforeShot.IsAlive;
-                if (_currentAmmo <= 0)
-                {
-                    _explicitTarget = null;
-                    HandleEmptyMagazine(owner, activeMover, targetStillAlive ? targetBeforeShot : null, resumeAttackMove: false, controller);
-                }
-                else if (!targetStillAlive)
-                {
-                    _explicitTarget = null;
-                    _state = CombatRobotState.Idle;
-                }
-            }
-            return;
-        }
-
-        if (activeMover != null && (!activeMover.IsMoving || _repathCooldown <= 0f))
-        {
-            _repathCooldown = 0.35f;
-            if (RobotCommandService.TryFindAttackPoint(activeMover, _explicitTarget, _weaponRange, out Vector3 point, out Vector3[]? path))
-            {
-                activeMover.TryMoveToValidated(point, path, 0.2f);
-            }
-            else
-            {
-                _explicitTarget = null;
-                activeMover.Stop();
-                _state = CombatRobotState.Idle;
-            }
-        }
-    }
-
-    private void TickRearming(Robot owner, MoveToTarget? activeMover, MatchController? controller)
-    {
-        if (controller == null)
-        {
-            StopAndWaitForNewOrder(activeMover, "No MatchController");
-            return;
-        }
-
-        if (_rearmFactory == null || !GodotObject.IsInstanceValid(_rearmFactory) || !_rearmFactory.IsOperational)
-        {
-            if (!TrySelectAndMoveToMunitionsFactory(owner, activeMover, controller))
-            {
-                StopAndWaitForNewOrder(activeMover, "No reachable Munitions Factory");
-            }
-            return;
-        }
-
-        Vector3 myPos = CombatRobotTargeting.GetRobotWorldPosition(owner);
-        float reach = ActiveRearmReach;
-        if (_rearmFactory.GetHorizontalDistanceToEdge(myPos) <= reach + 0.15f)
-        {
-            activeMover?.Stop();
-            TryReloadAtFactory(owner, activeMover, controller);
-            return;
-        }
-
-        if (activeMover != null && !activeMover.IsMoving && _repathCooldown <= 0f)
-        {
-            _repathCooldown = 0.35f;
-            if (RobotCommandService.TryFindInteractionPoint(activeMover, _rearmFactory, reach, out Vector3 point, out Vector3[]? path))
-            {
-                activeMover.TryMoveToValidated(point, path, 0.2f);
-            }
-            else if (!TrySelectAndMoveToMunitionsFactory(owner, activeMover, controller))
-            {
-                StopAndWaitForNewOrder(activeMover, "Munitions Factory unreachable");
-            }
-        }
-    }
-
-    private void TickWaitingForAmmo(Robot owner, MoveToTarget? activeMover, MatchController? controller)
-    {
-        if (controller == null)
-        {
-            StopAndWaitForNewOrder(activeMover, "No MatchController");
-            return;
-        }
-
-        if (_rearmFactory == null || !GodotObject.IsInstanceValid(_rearmFactory) || !_rearmFactory.IsOperational)
-        {
-            if (!TrySelectAndMoveToMunitionsFactory(owner, activeMover, controller))
-            {
-                StopAndWaitForNewOrder(activeMover, "No reachable Munitions Factory");
-            }
-            return;
-        }
-
-        if (IsRearmSatisfied())
-        {
-            ResumeAfterRearm(activeMover, controller);
-            return;
-        }
-
-        if (controller.Goods.Available(owner.Side, GoodsContexts.At(owner)).Ammo > 0)
-        {
-            TryReloadAtFactory(owner, activeMover, controller);
-        }
-    }
-
-    private void ApplyDefaultsFromDefinition()
-    {
-        var defaults = MatchConfigSnapshot.GetDefault();
-        _magazineCapacity = Mathf.Max(1, defaults.CombatRobotMagazineCapacity);
-        _damagePerShot = Mathf.Max(1, defaults.CombatRobotDamage);
-        _shotInterval = Mathf.Max(0.05f, defaults.CombatRobotShotInterval);
-        _weaponRange = Mathf.Max(0.5f, defaults.CombatRobotRange);
-        _rearmInteractionReach = defaults.CombatRobotRearmReach;
-    }
-
-    private bool IsRearmSatisfied()
-    {
-        bool hasPendingAttack = _resumeAttackTarget != null
-            && GodotObject.IsInstanceValid(_resumeAttackTarget)
-            && _resumeAttackTarget.IsAlive
-            && _resumeAttackTarget.IsInsideTree();
-        return hasPendingAttack ? _currentAmmo > 0 : _currentAmmo >= _magazineCapacity;
-    }
-
-    private bool BeginRearming(Robot owner, MoveToTarget? activeMover, SideEntity? targetToResume, MatchController? controller)
-    {
-        _resumeAttackTarget = targetToResume != null && GodotObject.IsInstanceValid(targetToResume) && targetToResume.IsAlive
-            ? targetToResume
-            : null;
-        _explicitTarget = null;
-
-        if (controller == null || !TrySelectAndMoveToMunitionsFactory(owner, activeMover, controller))
-        {
-            StopAndWaitForNewOrder(activeMover, "No reachable Munitions Factory");
-            return false;
-        }
-
-        return true;
-    }
-
-    private bool TrySelectAndMoveToMunitionsFactory(Robot owner, MoveToTarget? activeMover, MatchController controller)
-    {
-        _rearmFactory = null;
-        if (!CombatRobotTargeting.TryFindNearestReachableMunitionsFactory(
-            owner, activeMover, controller, ActiveRearmReach, out Building? candidate, out bool inReach, out Vector3 point, out Vector3[]? path))
-        {
-            return false;
-        }
-
-        _rearmFactory = candidate;
-        _state = CombatRobotState.Rearming;
-        _lastStatusNote = string.Empty;
-
-        if (inReach)
-        {
-            activeMover?.Stop();
-            TryReloadAtFactory(owner, activeMover, controller);
-        }
-        else
-        {
-            activeMover?.TryMoveToValidated(point, path, 0.2f);
-        }
-
-        return true;
-    }
-
-    private void TryReloadAtFactory(Robot owner, MoveToTarget? activeMover, MatchController? controller)
-    {
-        int taken = CombatRobotTargeting.SpendReloadAmmo(owner, controller, _magazineCapacity, _currentAmmo);
-        if (taken > 0)
-        {
-            _currentAmmo += taken;
+            _lastSyncedAmmo = ammo;
             AmmoChanged?.Invoke(this);
         }
-
-        if (IsRearmSatisfied())
-        {
-            ResumeAfterRearm(activeMover, controller);
-        }
-        else
-        {
-            _state = CombatRobotState.WaitingForAmmo;
-            _lastStatusNote = "Waiting for Ammo";
-            activeMover?.Stop();
-        }
     }
 
-    private void ResumeAfterRearm(MoveToTarget? activeMover, MatchController? controller)
+    private T? Resolve<T>(EntityId id)
+        where T : SideEntity
     {
-        SideEntity? pending = _resumeAttackTarget;
-        _rearmFactory = null;
-        _resumeAttackTarget = null;
-        _lastStatusNote = string.Empty;
-
-        if (pending != null && GodotObject.IsInstanceValid(pending) && pending.IsAlive && pending.IsInsideTree())
+        if (id.IsNone)
         {
-            if (TryIssueAttackOrder(pending, out _, controller))
-            {
-                return;
-            }
+            return null;
         }
 
-        _state = CombatRobotState.Idle;
-        activeMover?.Stop();
-    }
-
-    private void StopAndWaitForNewOrder(MoveToTarget? activeMover, string reason)
-    {
-        _rearmFactory = null;
-        _explicitTarget = null;
-        _resumeAttackTarget = null;
-        _lastStatusNote = reason;
-        _state = CombatRobotState.Idle;
-        activeMover?.Stop();
-        MatchController.FindFor(_robot ?? (Node)this)?.NotifyCombatRobotStoppedWithNote(this, reason);
-    }
-
-    private void FireShot(Robot owner, SideEntity target, MatchController? controller)
-    {
-        if (_currentAmmo <= 0 || target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive)
-        {
-            return;
-        }
-
-        _currentAmmo--;
-        _shotCooldown = _shotInterval;
-        AmmoChanged?.Invoke(this);
-        CombatRobotTargeting.ApplyShotEffects(owner, target, _damagePerShot, controller);
+        var controller = MatchController.FindFor(this);
+        return controller != null && controller.TryGetEntityByNetId(id.Value, out SideEntity? entity) && entity is T typed
+            && GodotObject.IsInstanceValid(typed) && typed.IsAlive ? typed : null;
     }
 }

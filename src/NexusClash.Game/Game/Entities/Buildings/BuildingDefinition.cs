@@ -66,6 +66,7 @@ public sealed partial class BuildingDefinition : Resource
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = Type == BuildingType.HQ,
         IsRobotFactory = IsRobotFactory,
+        IsMunitionsFactory = Type == BuildingType.MunitionsFactory,
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,
         WeaponRange = WeaponRange,

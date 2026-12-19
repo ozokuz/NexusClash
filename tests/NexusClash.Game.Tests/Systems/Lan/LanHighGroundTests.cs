@@ -37,9 +37,11 @@ public sealed class LanHighGroundTests
         try
         {
             GeneratedMap map = ElevationTestMaps.TwoLevelMap(withRamp: true);
-            var hostConfig = MatchConfig.LoadDefault();
-            hostConfig.HighGroundRevealSeconds = 2f;
-            hostConfig.UphillMissChance = 1f;
+            // The match reads its rules from the rules Resource, so tune a copy of it.
+            var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+            rules.HighGroundRevealSeconds = 2f;
+            rules.UphillMissChance = 1f;
+            var hostConfig = MatchConfig.FromRules(rules);
 
             LanSession session = LanSession.From(null)!;
             session.ConfigureModeForTesting(MatchMode.LanHost, LanSessionPhase.Playing);
