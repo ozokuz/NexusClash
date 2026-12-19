@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Replays;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Systems.Replays;
@@ -50,7 +51,7 @@ public sealed class ReplayPlaybackTests
         AssertThat(replay.Hashes.Count).IsEqual(MatchSeconds);
         AssertThat(CountOrders(replay, SideId.Cyan)).IsGreater(5);
         AssertThat(CountOrders(replay, SideId.Orange)).IsGreater(5);
-        foreach (RecordedOrder order in replay.Orders)
+        foreach (AppliedOrder order in replay.Orders)
         {
             AssertThat(order.Phase).IsEqual(MatchOrderPhase.Bots);
         }
@@ -67,11 +68,11 @@ public sealed class ReplayPlaybackTests
     public async Task ATamperedReplayStopsAsOutOfSyncAtTheFirstDifference()
     {
         Replay replay = await RecordedBotMatchAsync();
-        List<RecordedOrder> orders = new(replay.Orders);
+        List<AppliedOrder> orders = new(replay.Orders);
         int moved = orders.FindIndex(o => o.Order.Kind == MatchOrderKind.Move);
         AssertThat(moved).IsGreaterEqual(0);
-        RecordedOrder original = orders[moved];
-        orders[moved] = original with { Order = original.Order with { Point = original.Order.Point + new Vector3(6f, 0f, 6f) } };
+        AppliedOrder original = orders[moved];
+        orders[moved] = original with { Order = original.Order with { Point = original.Order.Point + new System.Numerics.Vector3(6f, 0f, 6f) } };
         Replay tampered = new(replay.Header, orders, replay.HashIntervalTicks, replay.Hashes);
 
         ReplayTestMatches.Outcome outcome = await ReplayTestMatches.PlayToOutcomeAsync(tampered);
@@ -188,7 +189,7 @@ public sealed class ReplayPlaybackTests
     private static int CountOrders(Replay replay, SideId side)
     {
         int count = 0;
-        foreach (RecordedOrder order in replay.Orders)
+        foreach (AppliedOrder order in replay.Orders)
         {
             if (order.Order.Side == side)
             {
@@ -208,7 +209,7 @@ public sealed class ReplayPlaybackTests
         long length = seconds * TickRate.TicksPerSecond;
         return new Replay(
             replay.Header with { LengthTicks = length },
-            new List<RecordedOrder>(replay.Orders).FindAll(o => o.Tick < length),
+            new List<AppliedOrder>(replay.Orders).FindAll(o => o.Tick < length),
             replay.HashIntervalTicks,
             new List<StateHashEntry>(replay.Hashes).FindAll(h => h.Tick <= length));
     }

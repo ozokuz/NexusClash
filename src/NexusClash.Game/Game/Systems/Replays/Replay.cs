@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Match;
 using NexusClash.Systems.Lan;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Systems.Replays;
@@ -66,7 +67,7 @@ public sealed record ReplayHeader(
 /// </summary>
 public sealed class Replay
 {
-    public Replay(ReplayHeader header, IReadOnlyList<RecordedOrder> orders, int hashIntervalTicks, IReadOnlyList<StateHashEntry> hashes)
+    public Replay(ReplayHeader header, IReadOnlyList<AppliedOrder> orders, int hashIntervalTicks, IReadOnlyList<StateHashEntry> hashes)
     {
         ArgumentNullException.ThrowIfNull(header);
         ArgumentNullException.ThrowIfNull(orders);
@@ -81,7 +82,7 @@ public sealed class Replay
     public ReplayHeader Header { get; }
 
     /// <summary>Every order in the order it was applied.</summary>
-    public IReadOnlyList<RecordedOrder> Orders { get; }
+    public IReadOnlyList<AppliedOrder> Orders { get; }
 
     public int HashIntervalTicks { get; }
 

@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
 

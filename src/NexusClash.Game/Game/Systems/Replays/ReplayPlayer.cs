@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Systems.Lan;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Systems.Replays;
 
@@ -197,7 +198,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         // Orders are kept in the order they applied, which is by tick and then phase.
         while (_nextOrder < _replay.Orders.Count)
         {
-            RecordedOrder recorded = _replay.Orders[_nextOrder];
+            AppliedOrder recorded = _replay.Orders[_nextOrder];
             if (recorded.Tick > target.CurrentTick || (recorded.Tick == target.CurrentTick && recorded.Phase > phase))
             {
                 break;

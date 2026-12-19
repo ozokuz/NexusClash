@@ -1,17 +1,18 @@
 using NexusClash.Data;
-using NexusClash.Match;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Systems.Orders;
 
 /// <summary>
-/// Which Order kinds can join an Order queue, and which Robot types can take each: the one
-/// definition the player's input, the LAN Host and the Order queue share, with their refusals.
+/// Which Order kinds can join an Order queue, and which Robot types can take each: a local UI hint
+/// the player's input reads before giving an order (a LAN Guest has no match to ask). The match
+/// checks queued orders itself.
 /// </summary>
 public static class QueueableOrders
 {
-    public const string NotQueueableRefusal = "That order can't be queued";
-    public const string WorkersOnlyRefusal = "Only Workers can take that order";
-    public const string CombatRobotsOnlyRefusal = "Only Combat robots can rearm";
+    public const string NotQueueableRefusal = OrderRejectionText.NotQueueable;
+    public const string WorkersOnlyRefusal = OrderRejectionText.WorkersOnly;
+    public const string CombatRobotsOnlyRefusal = OrderRejectionText.CombatRobotsOnlyRearm;
 
     /// <summary>True for an Order kind that can be queued at all.</summary>
     public static bool IsQueueable(MatchOrderKind kind) => kind is MatchOrderKind.Move or MatchOrderKind.AttackMove

@@ -15,6 +15,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Construction;
 
@@ -246,10 +247,10 @@ public sealed class DeconstructTests
 
             AssertThat(BuildingRemovalService.TryDeconstruct(factory, match, out _)).IsTrue();
             AssertThat(BuildingRemovalService.TryDemolish(match.PlayerHq, match, out _)).IsFalse();
-            AssertThat(recorded.Count).IsEqual(2);
+            // The refused Demolish changed nothing, so it is not recorded.
+            AssertThat(recorded.Count).IsEqual(1);
             AssertThat(recorded[0].Kind).IsEqual(MatchOrderKind.Deconstruct);
             AssertThat(recorded[0].Target).IsEqual(factory.NetId);
-            AssertThat(recorded[1].Kind).IsEqual(MatchOrderKind.Demolish);
 
             match.RunTicks(TicksFor(2f));
             factory.TakeDamage(1);
@@ -268,11 +269,11 @@ public sealed class DeconstructTests
             AssertThat(match.ComputeStateHash()).IsEqual(hashAfter);
 
             Building turret = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.Turret, match.PlayerHq.GlobalPosition + new Vector3(-12f, 0f, 0f));
-            match.ApplyOrder(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, turret, 0));
+            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.Deconstruct, turret, 0));
             AssertThat(turret.IsDeconstructing).IsTrue();
-            match.ApplyOrder(MatchOrder.ForBuilding(MatchOrderKind.CancelDeconstruct, turret, 0));
+            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.CancelDeconstruct, turret, 0));
             AssertThat(turret.IsDeconstructing).IsFalse();
-            match.ApplyOrder(MatchOrder.ForBuilding(MatchOrderKind.Demolish, turret, 0));
+            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.Demolish, turret, 0));
             AssertThat(turret.IsAlive).IsFalse();
         }
         finally

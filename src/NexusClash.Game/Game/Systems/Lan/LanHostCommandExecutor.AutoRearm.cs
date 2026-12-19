@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Orders;
 
 namespace NexusClash.Systems.Lan;
@@ -16,17 +16,8 @@ internal sealed partial class LanHostCommandExecutor
         bool enabled,
         bool sendFeedbackToGuest)
     {
-        if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
-        {
-            return new AutoRearmOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
-        }
-
-        AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(_validatedRobots, enabled, match);
-        if (sendFeedbackToGuest && !result.AnyAccepted)
-        {
-            _sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Cannot change Auto-rearm" : result.FailureReason);
-        }
-
-        return result;
+        var order = MatchOrder.SetAutoRearm(senderSide, [.. robotNetIds ?? []], enabled);
+        OrderOutcome outcome = SubmitAndReport(match, senderSide, order, null, LanFeedbackChannel.Notice, sendFeedbackToGuest, out string reason);
+        return new AutoRearmOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 }

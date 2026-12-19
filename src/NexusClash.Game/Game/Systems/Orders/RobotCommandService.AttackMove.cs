@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Robots;
@@ -18,17 +17,5 @@ public static partial class RobotCommandService
         Vector3 targetPosition,
         float spacing = -1f,
         float stoppingDistance = 0.5f) =>
-        IssueGroupMove(robots, targetPosition, spacing, stoppingDistance, MatchOrder.AttackMove, StartAttackMove);
-
-    private static void StartAttackMove(Robot robot, Vector3 destination, Vector3[]? path, float stoppingDistance)
-    {
-        ReplaceOrders(robot);
-        robot.Worker?.CancelAssignmentForMoveOrder();
-        robot.Mover!.TryMoveToValidated(destination, path, stoppingDistance);
-        if (robot.Combat != null)
-        {
-            robot.Combat.CancelOrdersForMoveOrder();
-            robot.Combat.BeginAttackMove(destination, stoppingDistance);
-        }
-    }
+        IssueGroupMove(robots, targetPosition, spacing, stoppingDistance, MatchOrders.AttackMove);
 }

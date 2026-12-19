@@ -1,5 +1,6 @@
 using NexusClash.App;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
 using NexusClash.Systems.Lan;
 
@@ -44,9 +45,7 @@ public sealed partial class MatchController
             return;
         }
 
-        RecordOrder(MatchOrder.Surrender(side));
-        _simulation?.Surrender(side);
-        PlayTickEvents();
+        Submit(MatchOrder.Surrender(side));
     }
 
     /// <summary>On the LAN Guest, records Sides the Host reports Defeated together, so placings and the Spectator view follow the Host.</summary>

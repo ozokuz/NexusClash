@@ -44,6 +44,7 @@ public sealed partial class MatchController
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
         _simulation = new SimulationMatch(settings, Definitions!, pathfinder);
         _simulation.Fog.UnboundSight = this;
+        _simulation.OrderApplied += OnOrderApplied;
         _netIds.UseAllocator(() => _simulation.AllocateEntityId().Value);
         _simulation.RobotProduced += OnRobotProduced;
         foreach (NavObstacle obstacle in _terrainObstacles)

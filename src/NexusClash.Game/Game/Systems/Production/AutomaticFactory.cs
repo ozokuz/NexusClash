@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
@@ -24,6 +25,9 @@ public sealed partial class AutomaticFactory : Node
     private string _blockReason = string.Empty;
 
     public event Action<AutomaticFactory>? ProductionChanged;
+
+    /// <summary>Raises <see cref="ProductionChanged"/> after an order changed this factory.</summary>
+    internal void NotifyProductionChanged() => ProductionChanged?.Invoke(this);
 
     public Building? Building => _building ??= GetParentOrNull<Building>();
 
@@ -116,14 +120,12 @@ public sealed partial class AutomaticFactory : Node
 
     public void SetPaused(bool paused)
     {
-        if (IsPaused == paused || Building is not Building owner || owner.Simulation is not SimulationMatch simulation)
+        if (IsPaused == paused || Building is not Building owner || owner.Simulation is not SimulationMatch)
         {
             return;
         }
 
-        MatchController.FindFor(this)?.RecordOrder(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, owner, paused ? 1 : 0));
-        simulation.SetFactoryPaused(owner.Id, paused);
-        ProductionChanged?.Invoke(this);
+        MatchController.FindFor(this)?.Submit(MatchOrders.ForBuilding(MatchOrderKind.PauseAutomaticFactory, owner, paused ? 1 : 0));
     }
 
     public void TogglePaused()

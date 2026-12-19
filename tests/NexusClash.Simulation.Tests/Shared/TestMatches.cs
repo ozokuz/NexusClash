@@ -3,6 +3,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Tests.Shared;
@@ -129,6 +130,10 @@ internal static class TestMatches
         };
         return new Match(settings, Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }
+
+    /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> near <paramref name="at"/>.</summary>
+    public static OrderOutcome Place(Match match, SideId side, DefinitionId building, System.Numerics.Vector3 at, uint tag = 0) =>
+        match.Submit(side, MatchOrder.PlaceBuilding(side, OrderDefinitions.BuildingNumberOf(building), at), new OrderTag(tag));
 
     /// <summary>The Goods <paramref name="side"/> holds, side-wide.</summary>
     public static GoodAmounts GoodsOf(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide);

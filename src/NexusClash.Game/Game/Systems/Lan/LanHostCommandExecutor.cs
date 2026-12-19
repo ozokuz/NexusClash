@@ -1,23 +1,26 @@
-using NexusClash.Simulation.Buildings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Orders;
+using NexusClash.World;
 
 namespace NexusClash.Systems.Lan;
 
-/// <summary>Validates ownership and executes Guest commands authoritatively on the LAN Host.</summary>
+/// <summary>
+/// Runs a Guest's commands on the LAN Host. The Host only authenticates which Side the Guest plays
+/// (<c>senderSide</c>); every rule check is the match's, through <see cref="MatchController.Submit(SideId, MatchOrder, OrderTag)"/>.
+/// Refusals go back to the Guest worded from the outcome.
+/// </summary>
 internal sealed partial class LanHostCommandExecutor
 {
-    private readonly List<Robot> _validatedRobots = new();
     private readonly Action<LanFeedbackChannel, string> _sendFeedback;
     private readonly Action<bool, PlacementRejection, string, Vector3, bool> _sendPlacementOutcome;
     private readonly Action _sendSnapshot;
@@ -37,24 +40,8 @@ internal sealed partial class LanHostCommandExecutor
         SideId senderSide,
         IReadOnlyList<int> robotNetIds,
         Vector3 targetPoint,
-        bool sendFeedbackToGuest)
-    {
-        if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
-        {
-            return new MoveOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError, Array.Empty<Vector3>());
-        }
-
-        float spacing = GroupSpacing.Configured(match);
-        MoveOrderResult result = RobotCommandService.IssueMoveOrder(_validatedRobots, targetPoint, spacing);
-
-        if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
-        {
-            string message = string.IsNullOrEmpty(result.FailureReason) ? "Destination unreachable" : result.FailureReason;
-            _sendFeedback(LanFeedbackChannel.Notice, message);
-        }
-
-        return result;
-    }
+        bool sendFeedbackToGuest) =>
+        ExecuteGroupMove(MatchOrderKind.Move, match, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
 
     public bool ExecutePlaceBuilding(
         MatchController match,
@@ -82,423 +69,112 @@ internal sealed partial class LanHostCommandExecutor
     }
 
     public AssignWorkerOrderResult ExecuteAssignWorker(
-        MatchController match,
-        SideId senderSide,
-        IReadOnlyList<int> robotNetIds,
-        int stationNetId,
-        bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest)
     {
-        if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
-        {
-            return new AssignWorkerOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
-        }
-
-        if (!match.TryGetBuildingByNetId(stationNetId, out Building? station) || station == null || !station.IsAlive)
-        {
-            const string reason = "Invalid Resource Station";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new AssignWorkerOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        if (station.Side != senderSide)
-        {
-            const string reason = "Cannot assign to enemy building";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new AssignWorkerOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        AssignWorkerOrderResult result = RobotCommandService.IssueAssignWorkerOrder(_validatedRobots, station);
-        if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
-        {
-            string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot assign Workers" : result.FailureReason;
-            _sendFeedback(LanFeedbackChannel.Notice, message);
-        }
-
-        return result;
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.AssignWorker, match, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest, out string reason);
+        return new AssignWorkerOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
     public BuildOrderResult ExecuteBuildOrder(
-        MatchController match,
-        SideId senderSide,
-        IReadOnlyList<int> robotNetIds,
-        int siteNetId,
-        bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int siteNetId, bool sendFeedbackToGuest)
     {
-        if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
-        {
-            return new BuildOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
-        }
-
-        if (!match.TryGetBuildingByNetId(siteNetId, out Building? site) || site == null || !site.IsAlive)
-        {
-            const string reason = "Invalid Construction site";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new BuildOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        if (site.Side != senderSide)
-        {
-            const string reason = "Cannot build enemy building";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new BuildOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        BuildOrderResult result = RobotCommandService.IssueBuildOrder(_validatedRobots, site);
-        if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
-        {
-            string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot build site" : result.FailureReason;
-            _sendFeedback(LanFeedbackChannel.Notice, message);
-        }
-
-        return result;
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.Build, match, senderSide, robotNetIds, siteNetId, sendFeedbackToGuest, out string reason);
+        return new BuildOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
     public DeliverCargoOrderResult ExecuteDeliverCargo(
-        MatchController match,
-        SideId senderSide,
-        IReadOnlyList<int> robotNetIds,
-        int stationNetId,
-        bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest)
     {
-        if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
-        {
-            return new DeliverCargoOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
-        }
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.DeliverCargo, match, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest, out string reason);
+        return new DeliverCargoOrderResult(outcome.Accepted, outcome.Refused, reason);
+    }
 
-        if (!match.TryGetBuildingByNetId(stationNetId, out Building? station) || station == null || !station.IsAlive)
-        {
-            const string reason = "Invalid Resource Station";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
+    public AttackOrderResult ExecuteAttackOrder(
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int targetNetId, bool sendFeedbackToGuest)
+    {
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.Attack, match, senderSide, robotNetIds, targetNetId, sendFeedbackToGuest, out string reason);
+        return new AttackOrderResult(outcome.Accepted, outcome.Refused, reason);
+    }
 
-            return new DeliverCargoOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        if (station.Side != senderSide)
-        {
-            const string reason = "Cannot deliver to enemy building";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new DeliverCargoOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        DeliverCargoOrderResult result = RobotCommandService.IssueDeliverCargoOrder(_validatedRobots, station);
-        if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
-        {
-            string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot deliver cargo" : result.FailureReason;
-            _sendFeedback(LanFeedbackChannel.Notice, message);
-        }
-
-        return result;
+    public RearmOrderResult ExecuteRearmOrder(
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int munitionsFactoryNetId, bool sendFeedbackToGuest)
+    {
+        OrderOutcome outcome = SubmitForRobots(
+            MatchOrderKind.Rearm, match, senderSide, robotNetIds, Math.Max(0, munitionsFactoryNetId), sendFeedbackToGuest, out string reason);
+        return new RearmOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
     public bool ExecuteToggleFactoryPause(MatchController match, SideId senderSide, int buildingNetId, bool sendFeedbackToGuest)
     {
-        if (!TryValidateOwnedOperationalFactory(match, senderSide, buildingNetId, requireRobotFactory: false, out Building? building, out string error))
-        {
-            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, error);
-            }
-
-            return false;
-        }
-
-        if (building!.IsAutomaticFactory && building.AutomaticFactory != null)
-        {
-            building.AutomaticFactory.TogglePaused();
-        }
-        else if (building.IsRobotFactory && building.RobotFactory != null)
-        {
-            building.RobotFactory.TogglePaused(match);
-        }
-        else
-        {
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, "Invalid Factory");
-            }
-
-            return false;
-        }
-
-        if (sendFeedbackToGuest)
-        {
-            _sendSnapshot();
-        }
-
-        return true;
+        match.TryGetBuildingByNetId(buildingNetId, out Building? building);
+        bool automatic = building != null && building.IsAutomaticFactory && building.AutomaticFactory != null;
+        bool paused = automatic ? building!.AutomaticFactory!.IsPaused : building?.RobotFactory?.IsPaused ?? false;
+        MatchOrderKind kind = automatic ? MatchOrderKind.PauseAutomaticFactory : MatchOrderKind.PauseRobotFactory;
+        return SubmitForBuilding(kind, match, senderSide, buildingNetId, paused ? 0 : 1, sendFeedbackToGuest);
     }
 
-    public bool ExecuteRobotFactoryEnqueue(MatchController match, SideId senderSide, int buildingNetId, RobotType robotType, bool sendFeedbackToGuest)
+    public bool ExecuteRobotFactoryEnqueue(MatchController match, SideId senderSide, int buildingNetId, RobotType robotType, bool sendFeedbackToGuest) =>
+        SubmitForBuilding(MatchOrderKind.EnqueueRobot, match, senderSide, buildingNetId, (int)robotType, sendFeedbackToGuest);
+
+    public bool ExecuteRobotFactoryCancelWaiting(MatchController match, SideId senderSide, int buildingNetId, int waitingIndex, bool sendFeedbackToGuest) =>
+        SubmitForBuilding(MatchOrderKind.CancelWaitingRobot, match, senderSide, buildingNetId, waitingIndex, sendFeedbackToGuest);
+
+    private MoveOrderResult ExecuteGroupMove(
+        MatchOrderKind kind, MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, Vector3 targetPoint, bool sendFeedbackToGuest)
     {
-        if (robotType != RobotType.Worker && robotType != RobotType.CombatRobot)
-        {
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, "Invalid Robot type");
-            }
-
-            return false;
-        }
-
-        if (!TryValidateOwnedOperationalFactory(match, senderSide, buildingNetId, requireRobotFactory: true, out Building? building, out string error))
-        {
-            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, error);
-            }
-
-            return false;
-        }
-
-        bool accepted = building!.RobotFactory!.EnqueueRobot(robotType, match);
-        if (accepted && sendFeedbackToGuest)
-        {
-            _sendSnapshot();
-        }
-
-        return accepted;
+        var order = MatchOrder.GroupMove(
+            kind, senderSide, [.. robotNetIds ?? []], targetPoint.ToNumerics(), GroupSpacing.Configured(match), 0.5f);
+        OrderOutcome outcome = SubmitAndReport(match, senderSide, order, null, LanFeedbackChannel.Notice, sendFeedbackToGuest, out string reason);
+        return new MoveOrderResult(outcome.Accepted, outcome.Refused, reason, Array.Empty<Vector3>());
     }
 
-    public bool ExecuteRobotFactoryCancelWaiting(MatchController match, SideId senderSide, int buildingNetId, int waitingIndex, bool sendFeedbackToGuest)
-    {
-        if (!TryValidateOwnedOperationalFactory(match, senderSide, buildingNetId, requireRobotFactory: true, out Building? building, out string error))
-        {
-            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, error);
-            }
-
-            return false;
-        }
-
-        bool removed = building!.RobotFactory!.RemoveWaitingEntry(waitingIndex, match);
-        if (removed && sendFeedbackToGuest)
-        {
-            _sendSnapshot();
-        }
-
-        return removed;
-    }
-
-    public AttackOrderResult ExecuteAttackOrder(
-        MatchController match,
-        SideId senderSide,
-        IReadOnlyList<int> robotNetIds,
-        int targetNetId,
-        bool sendFeedbackToGuest)
-    {
-        if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
-        {
-            return new AttackOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
-        }
-
-        if (!match.TryGetEntityByNetId(targetNetId, out SideEntity? target) || target == null || !target.IsAlive)
-        {
-            const string reason = "Invalid target";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new AttackOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        if (target.Side == senderSide)
-        {
-            const string reason = "Cannot attack friendly entity";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new AttackOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        if (match.FogOfWar != null && match.FogOfWar.IsInitialized && !match.FogOfWar.CanSideTargetEntity(senderSide, target))
-        {
-            const string reason = "Target not visible";
-            if (sendFeedbackToGuest)
-            {
-                _sendFeedback(LanFeedbackChannel.Notice, reason);
-            }
-
-            return new AttackOrderResult(0, _validatedRobots.Count, reason);
-        }
-
-        AttackOrderResult result = RobotCommandService.IssueAttackOrder(_validatedRobots, target, match);
-        if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
-        {
-            string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot attack target" : result.FailureReason;
-            _sendFeedback(LanFeedbackChannel.Notice, message);
-        }
-
-        return result;
-    }
-
-    public RearmOrderResult ExecuteRearmOrder(
-        MatchController match,
-        SideId senderSide,
-        IReadOnlyList<int> robotNetIds,
-        int munitionsFactoryNetId,
-        bool sendFeedbackToGuest)
-    {
-        if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
-        {
-            return new RearmOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
-        }
-
-        Building? targetFactory = null;
-        if (munitionsFactoryNetId > 0)
-        {
-            if (!match.TryGetBuildingByNetId(munitionsFactoryNetId, out targetFactory)
-                || targetFactory == null || !targetFactory.IsAlive || targetFactory.Type != BuildingType.MunitionsFactory)
-            {
-                const string reason = "Not a Munitions Factory";
-                if (sendFeedbackToGuest)
-                {
-                    _sendFeedback(LanFeedbackChannel.Notice, reason);
-                }
-
-                return new RearmOrderResult(0, _validatedRobots.Count, reason);
-            }
-
-            if (targetFactory.Side != senderSide)
-            {
-                const string reason = "Cannot rearm at enemy building";
-                if (sendFeedbackToGuest)
-                {
-                    _sendFeedback(LanFeedbackChannel.Notice, reason);
-                }
-
-                return new RearmOrderResult(0, _validatedRobots.Count, reason);
-            }
-        }
-
-        RearmOrderResult result = RobotCommandService.IssueRearmOrder(_validatedRobots, targetFactory, match);
-        if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
-        {
-            string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot rearm" : result.FailureReason;
-            _sendFeedback(LanFeedbackChannel.Notice, message);
-        }
-
-        return result;
-    }
-
-    private bool ValidateOwnedRobots(
+    private OrderOutcome SubmitForRobots(
+        MatchOrderKind kind,
         MatchController match,
         SideId senderSide,
         IReadOnlyList<int>? robotNetIds,
+        int targetNetId,
         bool sendFeedbackToGuest,
-        out int unauthorizedCount,
-        out string failureReason)
+        out string reason)
     {
-        _validatedRobots.Clear();
-        unauthorizedCount = 0;
-        failureReason = string.Empty;
-
-        if (robotNetIds != null)
-        {
-            for (int i = 0; i < robotNetIds.Count; i++)
-            {
-                if (match.TryGetRobotByNetId(robotNetIds[i], out Robot? robot)
-                    && robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive)
-                {
-                    if (robot.Side == senderSide)
-                    {
-                        if (!_validatedRobots.Contains(robot))
-                        {
-                            _validatedRobots.Add(robot);
-                        }
-                    }
-                    else
-                    {
-                        unauthorizedCount++;
-                    }
-                }
-            }
-        }
-
-        if (_validatedRobots.Count > 0)
-        {
-            return true;
-        }
-
-        failureReason = unauthorizedCount > 0 ? "Cannot command enemy Robots" : "No valid Robots selected";
-        if (sendFeedbackToGuest)
-        {
-            _sendFeedback(LanFeedbackChannel.Notice, failureReason);
-        }
-
-        return false;
+        match.TryGetBuildingByNetId(targetNetId, out Building? target);
+        var order = MatchOrder.ForRobots(kind, senderSide, [.. robotNetIds ?? []], targetNetId);
+        return SubmitAndReport(match, senderSide, order, target, LanFeedbackChannel.Notice, sendFeedbackToGuest, out reason);
     }
 
-    private static bool TryValidateOwnedOperationalFactory(
+    private bool SubmitForBuilding(MatchOrderKind kind, MatchController match, SideId senderSide, int buildingNetId, int value, bool sendFeedbackToGuest)
+    {
+        match.TryGetBuildingByNetId(buildingNetId, out Building? building);
+        var order = MatchOrder.ForBuilding(kind, senderSide, buildingNetId, value);
+        LanFeedbackChannel channel = kind is MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish
+            ? LanFeedbackChannel.Cursor
+            : LanFeedbackChannel.Notice;
+        OrderOutcome outcome = SubmitAndReport(match, senderSide, order, building, channel, sendFeedbackToGuest, out _);
+        if (outcome.Applied && sendFeedbackToGuest)
+        {
+            _sendSnapshot();
+        }
+
+        return outcome.Applied;
+    }
+
+    /// <summary>Submits <paramref name="order"/> as <paramref name="senderSide"/>'s and tells the Guest what was refused.</summary>
+    private OrderOutcome SubmitAndReport(
         MatchController match,
         SideId senderSide,
-        int buildingNetId,
-        bool requireRobotFactory,
-        out Building? building,
-        out string error)
+        MatchOrder order,
+        Building? target,
+        LanFeedbackChannel channel,
+        bool sendFeedbackToGuest,
+        out string reason)
     {
-        building = null;
-        error = string.Empty;
-
-        if (!match.TryGetBuildingByNetId(buildingNetId, out Building? candidate) || candidate == null || !candidate.IsAlive)
+        OrderOutcome outcome = match.Submit(senderSide, order);
+        reason = OrderRejectionText.Format(outcome, target, order.IsQueued);
+        if (sendFeedbackToGuest && reason.Length > 0)
         {
-            error = "Invalid Factory";
-            return false;
+            _sendFeedback(channel, reason);
         }
 
-        if (candidate.Side != senderSide)
-        {
-            error = "Cannot control enemy Factory";
-            return false;
-        }
-
-        if (!candidate.IsOperational)
-        {
-            error = "Factory not operational";
-            return false;
-        }
-
-        if (requireRobotFactory)
-        {
-            if (!candidate.IsRobotFactory || candidate.RobotFactory == null)
-            {
-                error = "Invalid Robot Factory";
-                return false;
-            }
-        }
-        else if (!candidate.IsFactory)
-        {
-            error = "Invalid Factory";
-            return false;
-        }
-
-        building = candidate;
-        return true;
+        return outcome;
     }
 }

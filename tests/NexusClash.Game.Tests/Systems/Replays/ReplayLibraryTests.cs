@@ -8,6 +8,8 @@ using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Replays;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
+using NexusClash.World;
 using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Systems.Replays;
@@ -45,13 +47,13 @@ public sealed class ReplayLibraryTests
         AssertThat(loaded.HashIntervalTicks).IsEqual(30);
         AssertThat(loaded.Hashes).ContainsExactly(new StateHashEntry(30, 0xDEADBEEFCAFEUL), new StateHashEntry(60, 7UL));
         AssertThat(loaded.Orders.Count).IsEqual(2);
-        RecordedOrder move = loaded.Orders[0];
+        AppliedOrder move = loaded.Orders[0];
         AssertThat(move.Tick).IsEqual(12L);
         AssertThat(move.Phase).IsEqual(MatchOrderPhase.Bots);
         AssertThat(move.Order.Kind).IsEqual(MatchOrderKind.Move);
         AssertThat(move.Order.Side).IsEqual(SideId.Lime);
         AssertThat(move.Order.Robots).ContainsExactly(5, 9);
-        AssertThat(move.Order.Point).IsEqual(new Vector3(1.25f, 0.5f, -3f));
+        AssertThat(move.Order.Point.ToGodot()).IsEqual(new Vector3(1.25f, 0.5f, -3f));
         AssertThat(move.Order.Spacing).IsEqual(-1f);
         AssertThat(move.Order.StoppingDistance).IsEqual(1.5f);
         AssertThat(loaded.Orders[1].Tick).IsEqual(40L);
@@ -153,9 +155,9 @@ public sealed class ReplayLibraryTests
         {
             SidesKnowingEnemyHqs = [SideId.Lime, SideId.Magenta],
         };
-        List<RecordedOrder> orders =
+        List<AppliedOrder> orders =
         [
-            new(12, MatchOrderPhase.Bots, new MatchOrder(MatchOrderKind.Move, SideId.Lime, [5, 9], 0, new Vector3(1.25f, 0.5f, -3f), -1f, 1.5f)),
+            new(12, MatchOrderPhase.Bots, new MatchOrder(MatchOrderKind.Move, SideId.Lime, [5, 9], 0, new System.Numerics.Vector3(1.25f, 0.5f, -3f), -1f, 1.5f)),
             new(40, MatchOrderPhase.BetweenTicks, MatchOrder.Surrender(SideId.Orange)),
         ];
         return new Replay(header, orders, 30, [new StateHashEntry(30, 0xDEADBEEFCAFEUL), new StateHashEntry(60, 7UL)]);

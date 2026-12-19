@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Buildings;
@@ -85,7 +86,7 @@ public sealed class BuildingKeyframeTests
             float angle = attempt * 0.7f + ring;
             float distance = 6f + (attempt % 8);
             Vector3 at = hq + new Vector3(System.MathF.Cos(angle) * distance, 0f, System.MathF.Sin(angle) * distance);
-            OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(attempt, side, TestMatches.Station, at));
+            OrderOutcome outcome = TestMatches.Place(match, side, TestMatches.Station, at, (uint)attempt);
             if (outcome.Succeeded)
             {
                 return outcome.Created;

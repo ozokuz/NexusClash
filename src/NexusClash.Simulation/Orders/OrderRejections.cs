@@ -1,0 +1,78 @@
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Orders;
+
+/// <summary>The <see cref="OrderRejection"/> for each reason a part of the match gives for refusing an order.</summary>
+public static class OrderRejections
+{
+    public static OrderRejection From(WorkerOrderRejection rejection) => rejection switch
+    {
+        WorkerOrderRejection.None => OrderRejection.None,
+        WorkerOrderRejection.NotAWorker => OrderRejection.NotAWorker,
+        WorkerOrderRejection.InvalidStation or WorkerOrderRejection.NotAStation => OrderRejection.NotAStation,
+        WorkerOrderRejection.EnemyStation or WorkerOrderRejection.EnemyConstructionSite => OrderRejection.NotOwned,
+        WorkerOrderRejection.StationUnderConstruction => OrderRejection.StationUnderConstruction,
+        WorkerOrderRejection.NoCargo => OrderRejection.NoCargo,
+        WorkerOrderRejection.CargoMismatch => OrderRejection.CargoMismatch,
+        WorkerOrderRejection.StationUnreachable => OrderRejection.StationUnreachable,
+        WorkerOrderRejection.NoCargoStation => OrderRejection.NoCargoStation,
+        WorkerOrderRejection.NoReachableDeposit => OrderRejection.NoReachableDeposit,
+        WorkerOrderRejection.InvalidConstructionSite => OrderRejection.InvalidConstructionSite,
+        WorkerOrderRejection.AlreadyComplete => OrderRejection.AlreadyComplete,
+        WorkerOrderRejection.ConstructionSiteUnreachable => OrderRejection.ConstructionSiteUnreachable,
+        WorkerOrderRejection.MatchEnded => OrderRejection.MatchEnded,
+        WorkerOrderRejection.InvalidTarget => OrderRejection.InvalidTarget,
+        WorkerOrderRejection.FriendlyTarget => OrderRejection.FriendlyTarget,
+        WorkerOrderRejection.TargetNotVisible => OrderRejection.TargetNotVisible,
+        WorkerOrderRejection.TargetUnreachable => OrderRejection.TargetUnreachable,
+        _ => OrderRejection.InvalidOrder,
+    };
+
+    public static OrderRejection From(CombatOrderRejection rejection) => rejection switch
+    {
+        CombatOrderRejection.None => OrderRejection.None,
+        CombatOrderRejection.NotACombatRobot => OrderRejection.NotACombatRobot,
+        CombatOrderRejection.MatchEnded => OrderRejection.MatchEnded,
+        CombatOrderRejection.InvalidTarget => OrderRejection.InvalidTarget,
+        CombatOrderRejection.FriendlyTarget => OrderRejection.FriendlyTarget,
+        CombatOrderRejection.TargetNotVisible => OrderRejection.TargetNotVisible,
+        CombatOrderRejection.TargetUnreachable => OrderRejection.TargetUnreachable,
+        CombatOrderRejection.MagazineEmpty => OrderRejection.MagazineEmpty,
+        CombatOrderRejection.MagazineFull => OrderRejection.MagazineFull,
+        CombatOrderRejection.NotAMunitionsFactory => OrderRejection.NotAMunitionsFactory,
+        CombatOrderRejection.EnemyMunitionsFactory => OrderRejection.NotOwned,
+        CombatOrderRejection.MunitionsFactoryUnderConstruction => OrderRejection.MunitionsFactoryUnderConstruction,
+        CombatOrderRejection.MunitionsFactoryUnreachable => OrderRejection.MunitionsFactoryUnreachable,
+        CombatOrderRejection.NoReachableMunitionsFactory => OrderRejection.NoReachableMunitionsFactory,
+        _ => OrderRejection.InvalidOrder,
+    };
+
+    public static OrderRejection From(QueueRejection rejection) => rejection switch
+    {
+        QueueRejection.None => OrderRejection.None,
+        QueueRejection.AfterLoopingOrder => OrderRejection.AfterLoopingOrder,
+        QueueRejection.WorkersOnly => OrderRejection.NotAWorker,
+        QueueRejection.CombatRobotsOnly => OrderRejection.NotACombatRobot,
+        _ => OrderRejection.NotQueueable,
+    };
+
+    public static OrderRejection From(PlacementRejection rejection) => rejection switch
+    {
+        PlacementRejection.None => OrderRejection.None,
+        PlacementRejection.MatchEnded => OrderRejection.MatchEnded,
+        PlacementRejection.InsufficientResources => OrderRejection.NotAffordable,
+        _ => (OrderRejection)(70 + (int)rejection),
+    };
+
+    /// <summary>The placement reason behind <paramref name="rejection"/>, for the placement UI; <see cref="PlacementRejection.None"/> when it is none.</summary>
+    public static PlacementRejection ToPlacement(OrderRejection rejection) => rejection switch
+    {
+        OrderRejection.MatchEnded => PlacementRejection.MatchEnded,
+        OrderRejection.NotAffordable => PlacementRejection.InsufficientResources,
+        >= OrderRejection.InvalidBuildingType and <= OrderRejection.BuildingLimitReached => (PlacementRejection)((int)rejection - 70),
+        _ => PlacementRejection.None,
+    };
+}
