@@ -153,8 +153,8 @@ public static class Observer
     /// The events of a tick <paramref name="after"/>'s viewer may know, judged by what it saw during
     /// the tick: an entity counts as seen when it was in <paramref name="before"/> (the view taken
     /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
-    /// unseen shooter at a seen target keeps only its target end (<see cref="ShotFired.Shooter"/>
-    /// none, origin moved to the target point); a destroyed entity plays only when it was seen, so
+    /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
+    /// target end and the target's Side; a destroyed entity plays only when it was seen, so
     /// leaving sight never looks like a destruction. Combat stops are only for the Robot's own Team.
     /// </summary>
     public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
@@ -162,7 +162,14 @@ public static class Observer
         System.ArgumentNullException.ThrowIfNull(after);
         SideId? viewer = after.Viewer.Side;
         TeamId? team = viewer is SideId side ? after.SideOf(side)?.Team : null;
-        return Filter(events, after.Viewer, before, after.Epoch, after.Sees, owner => after.SideOf(owner)?.Team == team);
+        return Filter(
+            events,
+            after.Viewer,
+            before,
+            after.Epoch,
+            after.Sees,
+            owner => after.SideOf(owner)?.Team == team,
+            id => SideIn(after, id) ?? (before != null && before.Epoch == after.Epoch ? SideIn(before, id) : null));
     }
 
     /// <summary>
@@ -177,7 +184,7 @@ public static class Observer
         MatchFormat format = match.Settings.Format;
         if (viewer.Side is not SideId side)
         {
-            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true);
+            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true, static _ => null);
         }
 
         return Filter(
@@ -186,7 +193,28 @@ public static class Observer
             before,
             match.ViewEpoch,
             id => match.Fog.IsVisibleTo(side, id),
-            owner => MatchFormats.AreAllies(format, owner, side));
+            owner => MatchFormats.AreAllies(format, owner, side),
+            id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));
+    }
+
+    private static SideId? SideIn(MatchView view, EntityId id)
+    {
+        if (view.TryGetRobot(id, out RobotView robot))
+        {
+            return robot.Side;
+        }
+
+        return view.TryGetBuilding(id, out BuildingView building) ? building.Side : null;
+    }
+
+    private static SideId? SideIn(Match match, EntityId id)
+    {
+        if (match.TryGetRobot(id, out RobotState robot))
+        {
+            return robot.Side;
+        }
+
+        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : null;
     }
 
     private static List<TickEvent> Filter(
@@ -195,7 +223,8 @@ public static class Observer
         MatchView? before,
         int epoch,
         System.Func<EntityId, bool> seesNow,
-        System.Func<SideId, bool> isTeam)
+        System.Func<SideId, bool> isTeam,
+        System.Func<EntityId, SideId?> sideOf)
     {
         System.ArgumentNullException.ThrowIfNull(events);
         List<TickEvent> visible = new();
@@ -215,9 +244,9 @@ public static class Observer
                     {
                         visible.Add(shot);
                     }
-                    else if (Saw(shot.Target))
+                    else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
                     {
-                        visible.Add(shot with { Shooter = EntityId.None, Position = shot.TargetPoint });
+                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Hit));
                     }
 
                     break;
@@ -269,7 +298,58 @@ public static class Observer
             combat?.MagazineCapacity ?? 0,
             combat?.AutoRearm ?? false,
             robot.Queue.Count,
-            withRoute ? RouteOf(match, robot, viewer) : null);
+            withRoute ? RouteOf(match, robot, viewer) : null,
+            ActivityOf(match, robot, viewer));
+    }
+
+    /// <summary>What <paramref name="robot"/> is doing and on what, naming only what the viewer may know.</summary>
+    private static RobotActivity ActivityOf(Match match, RobotState robot, SideId? viewer)
+    {
+        DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
+        if (robot.Worker is WorkerJob worker)
+        {
+            RawResourceType? depositGood = match.TryGetDeposit(worker.Deposit, out DepositState deposit) ? deposit.Good : null;
+            return worker.State switch
+            {
+                WorkerState.MovingToDeposit => new RobotActivity(RobotActivityKind.MovingToDeposit, null, depositGood),
+                WorkerState.Gathering => new RobotActivity(RobotActivityKind.Gathering, null, depositGood),
+                WorkerState.MovingToStation => worker.IsOneTimeDelivery
+                    ? new RobotActivity(RobotActivityKind.DeliveringCargo, Subject(worker.Station), worker.CargoType)
+                    : new RobotActivity(RobotActivityKind.ReturningCargo, Subject(worker.Station)),
+                WorkerState.Unloading => new RobotActivity(RobotActivityKind.Unloading, Subject(worker.Station)),
+                WorkerState.MovingToConstructionSite => new RobotActivity(RobotActivityKind.MovingToBuild, Subject(worker.ConstructionSite)),
+                WorkerState.Building => new RobotActivity(RobotActivityKind.Building, Subject(worker.ConstructionSite)),
+                WorkerState.Attacking => new RobotActivity(RobotActivityKind.Attacking, Subject(worker.AttackTarget)),
+                _ => new RobotActivity(robot.Mover.IsMoving ? RobotActivityKind.Moving : RobotActivityKind.Idle),
+            };
+        }
+
+        if (robot.Combat is CombatState combat)
+        {
+            return combat.Order switch
+            {
+                CombatOrder.Attacking => new RobotActivity(
+                    RobotActivityKind.Attacking,
+                    combat.Target.IsLive ? Subject(combat.Target.Id) : null),
+                CombatOrder.Rearming => new RobotActivity(RobotActivityKind.Rearming),
+                CombatOrder.WaitingForAmmo => new RobotActivity(RobotActivityKind.WaitingForAmmo),
+                CombatOrder.Moving => new RobotActivity(RobotActivityKind.Moving),
+                CombatOrder.AttackMoving => new RobotActivity(RobotActivityKind.AttackMoving),
+                _ => new RobotActivity(robot.Mover.IsMoving ? RobotActivityKind.Moving : RobotActivityKind.Idle),
+            };
+        }
+
+        return new RobotActivity(robot.Mover.IsMoving ? RobotActivityKind.Moving : RobotActivityKind.Idle);
+    }
+
+    private static DefinitionId? DefinitionOf(Match match, EntityId id)
+    {
+        if (match.TryGetRobot(id, out RobotState robot))
+        {
+            return robot.Definition;
+        }
+
+        return match.TryGetBuilding(id, out BuildingState building) ? building.Definition : null;
     }
 
     private static RouteView RouteOf(Match match, RobotState robot, SideId? viewer)
@@ -393,10 +473,22 @@ public static class Observer
                 cycle.Missing);
         }
 
+        TurretView? turret = null;
+        if (building.Turret is TurretState weapon)
+        {
+            DefinitionId? target = !weapon.Target.IsNone && match.TryGetRobot(weapon.Target, out RobotState aimed) && aimed.IsAlive
+                ? aimed.Definition
+                : null;
+            turret = new TurretView(
+                weapon.OutOfAmmo,
+                match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position)).Ammo,
+                target);
+        }
+
         return new BuildingDetail(
             match.CountActiveBuilders(building.Id),
             robotFactory,
             automatic,
-            building.Turret?.OutOfAmmo ?? false);
+            turret);
     }
 }
