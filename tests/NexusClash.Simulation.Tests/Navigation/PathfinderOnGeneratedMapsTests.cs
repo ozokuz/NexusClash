@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Tests.Shared;
@@ -77,5 +81,71 @@ public sealed class PathfinderOnGeneratedMapsTests
         }
 
         Assert.Empty(problems);
+    }
+
+    /// <summary>
+    /// On generated Maps of every Shape, with Elevation, Ramps and dense Obstacles, a Worker of each
+    /// Side finds an interaction point at the other HQ and at every Deposit, the way a Worker order does.
+    /// </summary>
+    [Theory]
+    [InlineData(MapShape.Square, 96, 96, 0, 0, 0, 0, 11)]
+    [InlineData(MapShape.Round, 96, 96, 0, 0, 45, 40, 12)]
+    [InlineData(MapShape.Hourglass, 112, 112, 0, 0, 70, 80, 13)]
+    [InlineData(MapShape.Irregular, 112, 112, 1, 35, 30, 50, 14)]
+    [InlineData(MapShape.Rectangle, 128, 96, 2, 40, 15, 0, 15)]
+    [InlineData(MapShape.Square, 112, 112, 2, 40, 70, 80, 16)]
+    [InlineData(MapShape.Round, 112, 112, 2, 50, 40, 60, 17)]
+    [InlineData(MapShape.Hourglass, 128, 128, 1, 40, 50, 100, 18)]
+    public void WorkersReachTheOtherHqAndEveryDeposit(MapShape shape, int width, int depth, int levels, int coverage, int density, int bias, int seedBase)
+    {
+        MapSettings settings = TestMapSettings.Standard(shape, width, depth) with
+        {
+            ElevationLevels = levels,
+            ElevationCoverage = coverage,
+            ObstacleDensity = density,
+            ObstacleBias = bias,
+        };
+        int[] seeds = Enumerable.Range(seedBase * 100, SeedsPerCase).ToArray();
+        List<string>?[] found = ParallelWork.Run(seeds, seed => Unreachable(settings, seed));
+
+        Assert.Contains(found, problems => problems != null);
+        Assert.Empty(found.Where(problems => problems != null).SelectMany(problems => problems!));
+    }
+
+    private const int SeedsPerCase = 5;
+
+    /// <summary>What a Worker of either Side can't reach on the Map from <paramref name="seed"/>; null when the seed makes no Map.</summary>
+    private static List<string>? Unreachable(MapSettings settings, int seed)
+    {
+        MapGenerationResult result = MapGenerator.Generate(settings, seed, TestMapRules.Shipped());
+        if (!result.Succeeded)
+        {
+            return null;
+        }
+
+        MatchStartSettings start = new(MatchFormat.OneVsOne, seed) { Map = result.Map };
+        Match match = new(start, ShippedDefinitions.Create(), new DotRecastPathfinder(result.Map.Terrain));
+        List<string> problems = new();
+        foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
+        {
+            BotMatches.SpawnOpeningWorkers(match, side);
+            RobotState worker = match.Robots.First(robot => robot.Side == side);
+            float reach = match.Definitions.GetRobot(worker.Definition).InteractionReach;
+            BuildingState enemyHq = match.GetBuilding(match.StartingHqOf(side == SideId.Cyan ? SideId.Orange : SideId.Cyan));
+            if (!match.TryFindInteractionPoint(worker.Id, enemyHq.Position, enemyHq.Footprint, reach, out _, out _))
+            {
+                problems.Add($"Seed {seed}: {side} can't reach the other HQ.");
+            }
+
+            foreach (DepositState deposit in match.Deposits)
+            {
+                if (!match.TryFindInteractionPoint(worker.Id, deposit.Position, start.DepositFootprint, reach, out _, out _))
+                {
+                    problems.Add($"Seed {seed}: {side} can't walk up to the {deposit.Good} Deposit at {deposit.Position}.");
+                }
+            }
+        }
+
+        return problems;
     }
 }

@@ -230,12 +230,6 @@ public sealed partial class Match
         return deposit;
     }
 
-    /// <summary>
-    /// Takes the next entity id for an entity the game still makes itself (a LAN Guest's proxies,
-    /// until #24), so its NetId never clashes with a match entity's.
-    /// </summary>
-    public EntityId AllocateEntityId() => AllocateId();
-
     private EntityId AllocateId() => new(_nextEntityId++);
 
     /// <summary>One Deposit's Yield of <paramref name="good"/> under the Deposit yield multiplier, rounded down.</summary>

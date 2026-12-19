@@ -32,11 +32,11 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        LanMessages.ReadBuildingRemoval(reader, out int buildingNetId, out BuildingRemovalAction action);
-        ExecuteValidatedBuildingRemovalForSide(side, buildingNetId, action, sendFeedbackToGuest: true);
+        LanMessages.ReadBuildingRemoval(reader, out int buildingId, out BuildingRemovalAction action);
+        ExecuteValidatedBuildingRemovalForSide(side, buildingId, action, sendFeedbackToGuest: true);
     }
 
     /// <summary>On the Host: applies a Guest's removal Order if <paramref name="senderSide"/> owns the building.</summary>
-    public bool ExecuteValidatedBuildingRemovalForSide(SideId senderSide, int buildingNetId, BuildingRemovalAction action, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteBuildingRemoval(_match!, senderSide, buildingNetId, action, sendFeedbackToGuest);
+    public bool ExecuteValidatedBuildingRemovalForSide(SideId senderSide, int buildingId, BuildingRemovalAction action, bool sendFeedbackToGuest) =>
+        _hostCommands.ExecuteBuildingRemoval(_match!, senderSide, buildingId, action, sendFeedbackToGuest);
 }

@@ -52,8 +52,8 @@ public sealed class LanBuildingRemovalTests
             hostMatch.RunTicks(TickRate.TicksPerSecond);
             guestTurret.TakeDamage(1);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
-            int guestFactoryNetId = guestFactory.Id.Value;
-            int guestTurretNetId = guestTurret.Id.Value;
+            int guestFactoryId = guestFactory.Id.Value;
+            int guestTurretId = guestTurret.Id.Value;
 
             AssertThat(hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestFactory.Id.Value, BuildingRemovalAction.CancelDeconstruct, sendFeedbackToGuest: false)).IsTrue();
             AssertThat(guestFactory.IsOperational).IsTrue();
@@ -67,11 +67,11 @@ public sealed class LanBuildingRemovalTests
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
 
-            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestFactoryNetId), out Building? factoryProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestFactoryId), out Building? factoryProxy)).IsTrue();
             AssertThat(factoryProxy!.IsDeconstructing).IsTrue();
             AssertThat(factoryProxy.IsOperational).IsFalse();
             AssertThat(factoryProxy.DeconstructProgress).IsGreater(0.1f);
-            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestTurretNetId), out Building? turretProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestTurretId), out Building? turretProxy)).IsTrue();
             AssertThat(turretProxy!.IsUnderAttack).IsTrue();
             AssertThat(turretProxy.UnderAttackSecondsRemaining).IsGreater(4f);
         }
@@ -96,7 +96,7 @@ public sealed class LanBuildingRemovalTests
             hostMatch.SetGoods(SideId.Orange, new GoodAmounts(500, 500));
             Building guestTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Orange, BuildingType.Turret,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-2f, 0f, -6f));
-            int guestTurretNetId = guestTurret.Id.Value;
+            int guestTurretId = guestTurret.Id.Value;
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostMatch.LanSync!);
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
@@ -104,7 +104,7 @@ public sealed class LanBuildingRemovalTests
             NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
-            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestTurretNetId), out Building? turretProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(guestTurretId), out Building? turretProxy)).IsTrue();
 
             BuildingRemovalBar bar = guestNav.Hud!.SelectionView.RemovalBar;
             bar.Refresh(turretProxy, true, guestMatch);

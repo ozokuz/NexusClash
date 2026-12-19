@@ -27,10 +27,10 @@ public sealed class RobotAvoidanceTests
         CrowdRun again = RunCrossingCrowds(reverseInsertion: false);
         CrowdRun reversed = RunCrossingCrowds(reverseInsertion: true);
 
-        foreach ((int netId, Vector2 position) in inOrder.Positions)
+        foreach ((int robotId, Vector2 position) in inOrder.Positions)
         {
-            Assert.Equal(position, again.Positions[netId]);
-            Assert.Equal(position, reversed.Positions[netId]);
+            Assert.Equal(position, again.Positions[robotId]);
+            Assert.Equal(position, reversed.Positions[robotId]);
         }
     }
 

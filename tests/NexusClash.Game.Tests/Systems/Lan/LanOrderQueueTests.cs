@@ -40,20 +40,20 @@ public sealed class LanOrderQueueTests
                 bytes = writer.ToArray();
             }
 
-            List<int> netIds = new();
+            List<int> robotIds = new();
             using (PacketReader reader = new(bytes))
             {
-                LanMessages.ReadQueuedOrder(reader, out MatchOrderKind kind, netIds, out int targetNetId, out Vector3 point);
+                LanMessages.ReadQueuedOrder(reader, out MatchOrderKind kind, robotIds, out int targetId, out Vector3 point);
                 AssertThat(kind).IsEqual(MatchOrderKind.Move);
-                AssertThat(netIds).ContainsExactly(guestWorker.Id.Value);
-                AssertThat(targetNetId).IsEqual(0);
+                AssertThat(robotIds).ContainsExactly(guestWorker.Id.Value);
+                AssertThat(targetId).IsEqual(0);
                 AssertThat(point).IsEqual(points[1]);
             }
 
             // The first queued Order starts at once on an idle Robot; the next one waits its turn.
-            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, netIds, 0, points[0], false).AllAccepted).IsTrue();
+            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[0], false).AllAccepted).IsTrue();
             AssertThat(guestWorker.Mover!.IsMoving).IsTrue();
-            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, netIds, 0, points[1], false).AllAccepted).IsTrue();
+            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[1], false).AllAccepted).IsTrue();
             AssertThat(guestWorker.OrderQueue.Count).IsEqual(1);
 
             // A Guest can't queue Orders for the Host's Robots.
@@ -78,7 +78,7 @@ public sealed class LanOrderQueueTests
         {
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
-            int workerNetId = hostMatch.GetRobots(SideId.Orange)[0].Id.Value;
+            int workerId = hostMatch.GetRobots(SideId.Orange)[0].Id.Value;
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostMatch.LanSync!);
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
@@ -86,7 +86,7 @@ public sealed class LanOrderQueueTests
             NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
-            AssertThat(guestMatch.TryGetRobot(new EntityId(workerNetId), out Robot? worker)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(workerId), out Robot? worker)).IsTrue();
 
             QueueOrderResult result = guestNav.Arena.PlayerInput.IssueQueuedOrderForLocalPlayer(
                 [worker!], MatchOrderKind.Rearm, null, worker!.GlobalPosition, Vector2.Zero);

@@ -43,35 +43,35 @@ public static partial class LanMessages
     /// <summary>Host → every Guest when the match ends: the Replay file the Host recorded (ADR 0009).</summary>
     public const string ReplayFile = "NexusClash.ReplayFile";
 
-    private static void WriteRobotNetIds(PacketWriter writer, IReadOnlyList<int>? robotNetIds)
+    private static void WriteRobotIds(PacketWriter writer, IReadOnlyList<int>? robotIds)
     {
-        int count = robotNetIds != null ? robotNetIds.Count : 0;
+        int count = robotIds != null ? robotIds.Count : 0;
         writer.Write(count);
         for (int i = 0; i < count; i++)
         {
-            writer.Write(robotNetIds![i]);
+            writer.Write(robotIds![i]);
         }
     }
 
-    private static void ReadRobotNetIds(PacketReader reader, List<int> robotNetIds)
+    private static void ReadRobotIds(PacketReader reader, List<int> robotIds)
     {
-        robotNetIds.Clear();
+        robotIds.Clear();
         int count = reader.ReadInt32();
         for (int i = 0; i < count; i++)
         {
-            robotNetIds.Add(reader.ReadInt32());
+            robotIds.Add(reader.ReadInt32());
         }
     }
 
-    public static void WriteMoveOrder(PacketWriter writer, IReadOnlyList<int> robotNetIds, Vector3 targetPoint)
+    public static void WriteMoveOrder(PacketWriter writer, IReadOnlyList<int> robotIds, Vector3 targetPoint)
     {
-        WriteRobotNetIds(writer, robotNetIds);
+        WriteRobotIds(writer, robotIds);
         writer.Write(targetPoint);
     }
 
-    public static void ReadMoveOrder(PacketReader reader, List<int> robotNetIds, out Vector3 targetPoint)
+    public static void ReadMoveOrder(PacketReader reader, List<int> robotIds, out Vector3 targetPoint)
     {
-        ReadRobotNetIds(reader, robotNetIds);
+        ReadRobotIds(reader, robotIds);
         targetPoint = reader.ReadGodotVector3();
     }
 
@@ -119,98 +119,98 @@ public static partial class LanMessages
         keepPlacing = reader.ReadBool();
     }
 
-    public static void WriteAssignWorker(PacketWriter writer, IReadOnlyList<int> robotNetIds, int stationNetId)
+    public static void WriteAssignWorker(PacketWriter writer, IReadOnlyList<int> robotIds, int stationId)
     {
-        WriteRobotNetIds(writer, robotNetIds);
-        writer.Write(stationNetId);
+        WriteRobotIds(writer, robotIds);
+        writer.Write(stationId);
     }
 
-    public static void ReadAssignWorker(PacketReader reader, List<int> robotNetIds, out int stationNetId)
+    public static void ReadAssignWorker(PacketReader reader, List<int> robotIds, out int stationId)
     {
-        ReadRobotNetIds(reader, robotNetIds);
-        stationNetId = reader.ReadInt32();
+        ReadRobotIds(reader, robotIds);
+        stationId = reader.ReadInt32();
     }
 
-    public static void WriteBuildOrder(PacketWriter writer, IReadOnlyList<int> robotNetIds, int siteNetId)
+    public static void WriteBuildOrder(PacketWriter writer, IReadOnlyList<int> robotIds, int siteId)
     {
-        WriteRobotNetIds(writer, robotNetIds);
-        writer.Write(siteNetId);
+        WriteRobotIds(writer, robotIds);
+        writer.Write(siteId);
     }
 
-    public static void ReadBuildOrder(PacketReader reader, List<int> robotNetIds, out int siteNetId)
+    public static void ReadBuildOrder(PacketReader reader, List<int> robotIds, out int siteId)
     {
-        ReadRobotNetIds(reader, robotNetIds);
-        siteNetId = reader.ReadInt32();
+        ReadRobotIds(reader, robotIds);
+        siteId = reader.ReadInt32();
     }
 
-    public static void WriteDeliverCargo(PacketWriter writer, IReadOnlyList<int> robotNetIds, int stationNetId)
+    public static void WriteDeliverCargo(PacketWriter writer, IReadOnlyList<int> robotIds, int stationId)
     {
-        WriteRobotNetIds(writer, robotNetIds);
-        writer.Write(stationNetId);
+        WriteRobotIds(writer, robotIds);
+        writer.Write(stationId);
     }
 
-    public static void ReadDeliverCargo(PacketReader reader, List<int> robotNetIds, out int stationNetId)
+    public static void ReadDeliverCargo(PacketReader reader, List<int> robotIds, out int stationId)
     {
-        ReadRobotNetIds(reader, robotNetIds);
-        stationNetId = reader.ReadInt32();
+        ReadRobotIds(reader, robotIds);
+        stationId = reader.ReadInt32();
     }
 
-    public static void WriteToggleFactoryPause(PacketWriter writer, int buildingNetId)
+    public static void WriteToggleFactoryPause(PacketWriter writer, int buildingId)
     {
-        writer.Write(buildingNetId);
+        writer.Write(buildingId);
     }
 
-    public static void ReadToggleFactoryPause(PacketReader reader, out int buildingNetId)
+    public static void ReadToggleFactoryPause(PacketReader reader, out int buildingId)
     {
-        buildingNetId = reader.ReadInt32();
+        buildingId = reader.ReadInt32();
     }
 
-    public static void WriteRobotFactoryEnqueue(PacketWriter writer, int buildingNetId, RobotType robotType)
+    public static void WriteRobotFactoryEnqueue(PacketWriter writer, int buildingId, RobotType robotType)
     {
-        writer.Write(buildingNetId);
+        writer.Write(buildingId);
         writer.Write((byte)robotType);
     }
 
-    public static void ReadRobotFactoryEnqueue(PacketReader reader, out int buildingNetId, out RobotType robotType)
+    public static void ReadRobotFactoryEnqueue(PacketReader reader, out int buildingId, out RobotType robotType)
     {
-        buildingNetId = reader.ReadInt32();
+        buildingId = reader.ReadInt32();
         robotType = (RobotType)reader.ReadByte();
     }
 
-    public static void WriteRobotFactoryCancelWaiting(PacketWriter writer, int buildingNetId, int waitingIndex)
+    public static void WriteRobotFactoryCancelWaiting(PacketWriter writer, int buildingId, int waitingIndex)
     {
-        writer.Write(buildingNetId);
+        writer.Write(buildingId);
         writer.Write(waitingIndex);
     }
 
-    public static void ReadRobotFactoryCancelWaiting(PacketReader reader, out int buildingNetId, out int waitingIndex)
+    public static void ReadRobotFactoryCancelWaiting(PacketReader reader, out int buildingId, out int waitingIndex)
     {
-        buildingNetId = reader.ReadInt32();
+        buildingId = reader.ReadInt32();
         waitingIndex = reader.ReadInt32();
     }
 
-    public static void WriteAttackOrder(PacketWriter writer, IReadOnlyList<int> robotNetIds, int targetNetId)
+    public static void WriteAttackOrder(PacketWriter writer, IReadOnlyList<int> robotIds, int targetId)
     {
-        WriteRobotNetIds(writer, robotNetIds);
-        writer.Write(targetNetId);
+        WriteRobotIds(writer, robotIds);
+        writer.Write(targetId);
     }
 
-    public static void ReadAttackOrder(PacketReader reader, List<int> robotNetIds, out int targetNetId)
+    public static void ReadAttackOrder(PacketReader reader, List<int> robotIds, out int targetId)
     {
-        ReadRobotNetIds(reader, robotNetIds);
-        targetNetId = reader.ReadInt32();
+        ReadRobotIds(reader, robotIds);
+        targetId = reader.ReadInt32();
     }
 
-    public static void WriteRearmOrder(PacketWriter writer, IReadOnlyList<int> robotNetIds, int munitionsFactoryNetId)
+    public static void WriteRearmOrder(PacketWriter writer, IReadOnlyList<int> robotIds, int munitionsFactoryId)
     {
-        WriteRobotNetIds(writer, robotNetIds);
-        writer.Write(munitionsFactoryNetId);
+        WriteRobotIds(writer, robotIds);
+        writer.Write(munitionsFactoryId);
     }
 
-    public static void ReadRearmOrder(PacketReader reader, List<int> robotNetIds, out int munitionsFactoryNetId)
+    public static void ReadRearmOrder(PacketReader reader, List<int> robotIds, out int munitionsFactoryId)
     {
-        ReadRobotNetIds(reader, robotNetIds);
-        munitionsFactoryNetId = reader.ReadInt32();
+        ReadRobotIds(reader, robotIds);
+        munitionsFactoryId = reader.ReadInt32();
     }
 
     public static void WriteHqDamagedAlert(PacketWriter writer, int damage)

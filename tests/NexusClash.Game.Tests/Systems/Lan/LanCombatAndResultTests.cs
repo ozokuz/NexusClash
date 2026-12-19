@@ -106,8 +106,8 @@ public sealed class LanCombatAndResultTests
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(23);
             AssertThat(hostSync.CombatShotsSentToGuest).IsEqual(shotsBeforeTurret + 1);
 
-            int guestCombatNetId = guestCombat.Id.Value;
-            int hostCombatNetId = hostCombat.Id.Value;
+            int guestCombatId = guestCombat.Id.Value;
+            int hostCombatId = hostCombat.Id.Value;
             int expectedGuestAmmo = guestCombat.CurrentAmmo;
             int expectedGuestHp = guestCombat.CurrentHp;
             byte[] snapBytes = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -121,8 +121,8 @@ public sealed class LanCombatAndResultTests
             LanMatchSync guestSync = guestMatch.LanSync!;
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapBytes);
 
-            AssertThat(guestMatch.TryGetRobot(new EntityId(guestCombatNetId), out Robot? guestProxy)).IsTrue();
-            AssertThat(guestMatch.TryGetRobot(new EntityId(hostCombatNetId), out Robot? hostProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(guestCombatId), out Robot? guestProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(hostCombatId), out Robot? hostProxy)).IsTrue();
             AssertThat(guestProxy!.CurrentAmmo).IsEqual(expectedGuestAmmo);
             AssertThat(guestProxy.CurrentHp).IsEqual(expectedGuestHp);
             AssertThat(hostProxy!.CurrentAmmo).IsEqual(0); // Enemy ammo never leaked

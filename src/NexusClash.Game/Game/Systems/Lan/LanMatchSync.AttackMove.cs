@@ -17,7 +17,7 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (!CollectRobotIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
@@ -38,6 +38,6 @@ public sealed partial class LanMatchSync
         ExecuteValidatedAttackMoveOrderForSide(side, _receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
     }
 
-    public MoveOrderResult ExecuteValidatedAttackMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteAttackMoveOrder(_match!, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
+    public MoveOrderResult ExecuteValidatedAttackMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
+        _hostCommands.ExecuteAttackMoveOrder(_match!, senderSide, robotIds, targetPoint, sendFeedbackToGuest);
 }

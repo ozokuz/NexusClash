@@ -13,8 +13,8 @@ internal sealed partial class LanHostCommandExecutor
     public MoveOrderResult ExecuteAttackMoveOrder(
         MatchController match,
         SideId senderSide,
-        IReadOnlyList<int> robotNetIds,
+        IReadOnlyList<int> robotIds,
         Vector3 targetPoint,
         bool sendFeedbackToGuest) =>
-        ExecuteGroupMove(MatchOrderKind.AttackMove, match, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
+        ExecuteGroupMove(MatchOrderKind.AttackMove, match, senderSide, robotIds, targetPoint, sendFeedbackToGuest);
 }

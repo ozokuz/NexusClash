@@ -8,7 +8,7 @@ namespace NexusClash.Systems.Lan;
 /// <summary>Executes a Guest's Deconstruct, cancel-Deconstruct or Demolish Order on the Host.</summary>
 internal sealed partial class LanHostCommandExecutor
 {
-    public bool ExecuteBuildingRemoval(MatchController match, SideId senderSide, int buildingNetId, BuildingRemovalAction action, bool sendFeedbackToGuest)
+    public bool ExecuteBuildingRemoval(MatchController match, SideId senderSide, int buildingId, BuildingRemovalAction action, bool sendFeedbackToGuest)
     {
         MatchOrderKind kind = action switch
         {
@@ -17,6 +17,6 @@ internal sealed partial class LanHostCommandExecutor
             BuildingRemovalAction.Demolish => MatchOrderKind.Demolish,
             _ => (MatchOrderKind)0,
         };
-        return SubmitForBuilding(kind, match, senderSide, buildingNetId, 0, sendFeedbackToGuest);
+        return SubmitForBuilding(kind, match, senderSide, buildingId, 0, sendFeedbackToGuest);
     }
 }

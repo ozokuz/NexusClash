@@ -11,14 +11,14 @@ namespace NexusClash.Tests.Systems.Lan;
 
 /// <summary>
 /// A Side travels over LAN as one byte that never changes, its Seat number less one, and each
-/// Side's HQ has a fixed net ID, its Seat number, the same on every machine.
+/// Side's HQ has a fixed EntityId, its Seat number, the same on every machine.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class SideOnTheWireTests
 {
     [TestCase]
-    public void EachSideIsAStableByteAndItsHqAFixedNetId()
+    public void EachSideIsAStableByteAndItsHqAFixedId()
     {
         SideId[] seats = [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
         for (int i = 0; i < seats.Length; i++)

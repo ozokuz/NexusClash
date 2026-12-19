@@ -68,9 +68,9 @@ public sealed class BotDuelOrdersTests
 
                 if (order.Kind != MatchOrderKind.SetAutoRearm)
                 {
-                    foreach (int netId in order.Robots)
+                    foreach (int robotId in order.Robots)
                     {
-                        lastOrderOfRobot[netId] = order.Kind;
+                        lastOrderOfRobot[robotId] = order.Kind;
                     }
                 }
             };

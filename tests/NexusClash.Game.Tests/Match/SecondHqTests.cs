@@ -20,8 +20,8 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Tests.Match;
 
 /// <summary>
-/// A Side may build one more HQ: it is Defeated only when it has no finished HQ left, and an HQ
-/// Construction site doesn't count.
+/// A Side may build one more HQ: the game refuses a third, picks it with B then 8, and a LAN Guest
+/// draws the second HQ as its own building. The HQ rules themselves are covered by the simulation tests.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -43,57 +43,6 @@ public sealed class SecondHqTests
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene());
         arena.MatchController.InitializeMatch();
         return arena;
-    }
-
-    [TestCase]
-    public async Task DestroyingTheStartingHqDoesNotDefeatASideWithASecondFinishedHq()
-    {
-        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
-        ArenaBuildResult arena = await StartArenaAsync(runner);
-        try
-        {
-            MatchController match = arena.MatchController;
-            Building startingHq = match.PlayerHq!;
-            Building secondHq = AddHq(arena, SideId.Cyan, startingHq.GlobalPosition + new Vector3(12f, 0f, 0f), finished: true);
-
-            AssertThat(match.CountFinishedHqs(SideId.Cyan)).IsEqual(2);
-            startingHq.TakeDamage(startingHq.CurrentHp);
-
-            AssertThat(match.IsDefeated(SideId.Cyan)).IsFalse();
-            AssertThat(match.HasMatchEnded).IsFalse();
-            AssertThat(match.CountFinishedHqs(SideId.Cyan)).IsEqual(1);
-
-            secondHq.TakeDamage(secondHq.CurrentHp);
-
-            AssertThat(match.IsDefeated(SideId.Cyan)).IsTrue();
-            AssertThat(match.HasMatchEnded).IsTrue();
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(arena.ArenaRoot);
-        }
-    }
-    [TestCase]
-    public async Task AnHqConstructionSiteDoesNotKeepASideInTheMatch()
-    {
-        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
-        ArenaBuildResult arena = await StartArenaAsync(runner);
-        try
-        {
-            MatchController match = arena.MatchController;
-            Building startingHq = match.PlayerHq!;
-            AddHq(arena, SideId.Cyan, startingHq.GlobalPosition + new Vector3(12f, 0f, 0f), finished: false);
-
-            AssertThat(match.CountHqsAndSites(SideId.Cyan)).IsEqual(2);
-            AssertThat(match.CountFinishedHqs(SideId.Cyan)).IsEqual(1);
-            startingHq.TakeDamage(startingHq.CurrentHp);
-
-            AssertThat(match.IsDefeated(SideId.Cyan)).IsTrue();
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(arena.ArenaRoot);
-        }
     }
 
     [TestCase]
@@ -155,31 +104,7 @@ public sealed class SecondHqTests
         }
     }
     [TestCase]
-    public async Task IdleRobotsRecoverHealthBesideEitherFinishedHq()
-    {
-        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
-        ArenaBuildResult arena = await StartArenaAsync(runner);
-        try
-        {
-            MatchController match = arena.MatchController;
-            Vector3 toward = match.OrangeHq!.GlobalPosition - match.PlayerHq!.GlobalPosition;
-            Building secondHq = AddHq(arena, SideId.Cyan, match.PlayerHq.GlobalPosition + (toward.Normalized() * 30f), finished: false);
-            Vector3 beside = OpenGround.Near(match, secondHq.GlobalPosition + new Vector3(4f, 0f, 0f), 6f);
-            Robot robot = match.SpawnRobot(SideId.Cyan, RobotType.Worker, beside);
-
-            AssertThat(robot.IsWithinOwnHqHealRange(match)).IsFalse();
-
-            secondHq.CompleteConstruction();
-
-            AssertThat(robot.IsWithinOwnHqHealRange(match)).IsTrue();
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(arena.ArenaRoot);
-        }
-    }
-    [TestCase]
-    public async Task ASecondHqGetsItsOwnNetIdAndReplicatesAsItsOwnBuilding()
+    public async Task ASecondHqGetsItsOwnEntityIdAndReplicatesAsItsOwnBuilding()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
         ArenaBuildResult arena = await StartArenaAsync(runner);
@@ -209,35 +134,6 @@ public sealed class SecondHqTests
             match.HideGuestBuilding(new EntityId(950));
             AssertThat(match.TryGetBuilding(new EntityId(950), out _)).IsFalse();
             AssertThat(proxy!.IsQueuedForDeletion()).IsTrue();
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(arena.ArenaRoot);
-        }
-    }
-    [TestCase]
-    public async Task LosingTheOtherHqCancelsARunningHqDeconstruct()
-    {
-        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
-        ArenaBuildResult arena = await StartArenaAsync(runner);
-        try
-        {
-            MatchController match = arena.MatchController;
-            Building startingHq = match.PlayerHq!;
-            Building secondHq = AddHq(arena, SideId.Cyan, startingHq.GlobalPosition + new Vector3(12f, 0f, 0f), finished: true);
-            AssertThat(BuildingRemovalService.TryDeconstruct(startingHq, match, out string reason)).IsTrue();
-            AssertThat(reason).IsEmpty();
-            match.RunTicks(TickRate.TicksPerSecond);
-
-            // An HQ may be Deconstructed only while another finished HQ stays, so losing it cancels the Deconstruct.
-            secondHq.TakeDamage(secondHq.CurrentHp);
-            AssertThat(startingHq.IsDeconstructing).IsFalse();
-            AssertThat(startingHq.IsOperational).IsTrue();
-
-            match.RunTicks(Mathf.CeilToInt(60f * TickRate.TicksPerSecond));
-
-            AssertThat(GodotObject.IsInstanceValid(startingHq) && startingHq.IsAlive).IsTrue();
-            AssertThat(match.IsDefeated(SideId.Cyan)).IsFalse();
         }
         finally
         {

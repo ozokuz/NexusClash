@@ -146,7 +146,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(guestStation.IsUnderConstruction).IsTrue();
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostInitial)).IsTrue();
 
-            int stationNetId = guestStation.Id.Value;
+            int stationId = guestStation.Id.Value;
             byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementRejection.None, "", accVal.PlacementPosition, false);
             byte[] snapSite = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
@@ -173,7 +173,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(guestSync.LastPlacementAccepted).IsTrue();
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapSite);
-            AssertThat(guestMatch.TryGetBuilding(new EntityId(stationNetId), out Building? proxySite)).IsTrue();
+            AssertThat(guestMatch.TryGetBuilding(new EntityId(stationId), out Building? proxySite)).IsTrue();
             AssertThat(proxySite!.IsRemoteView).IsTrue();
             AssertThat(proxySite.IsUnderConstruction).IsTrue();
             AssertThat(proxySite.NavObstacle == null || !proxySite.NavObstacle.BlocksNavigation).IsTrue();

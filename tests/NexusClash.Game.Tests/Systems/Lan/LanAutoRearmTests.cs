@@ -124,8 +124,8 @@ public sealed class LanAutoRearmTests
             AutoRearmOrderResult result = hostSync.ExecuteValidatedSetAutoRearmForSide(SideId.Orange, new[] { on.Id.Value }, true, false);
             AssertThat(result.AllAccepted).IsTrue();
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
-            int onNetId = on.Id.Value;
-            int offNetId = off.Id.Value;
+            int onId = on.Id.Value;
+            int offId = off.Id.Value;
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
@@ -133,8 +133,8 @@ public sealed class LanAutoRearmTests
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
 
-            AssertThat(guestMatch.TryGetRobot(new EntityId(onNetId), out Robot? proxyOn)).IsTrue();
-            AssertThat(guestMatch.TryGetRobot(new EntityId(offNetId), out Robot? proxyOff)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(onId), out Robot? proxyOn)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(new EntityId(offId), out Robot? proxyOff)).IsTrue();
             AssertThat(proxyOn!.Combat!.AutoRearm).IsTrue();
             AssertThat(proxyOff!.Combat!.AutoRearm).IsFalse();
         }

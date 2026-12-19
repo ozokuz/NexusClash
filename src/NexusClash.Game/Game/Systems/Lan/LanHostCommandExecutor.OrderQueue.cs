@@ -17,13 +17,13 @@ internal sealed partial class LanHostCommandExecutor
         MatchController match,
         SideId senderSide,
         MatchOrderKind kind,
-        IReadOnlyList<int> robotNetIds,
-        int targetNetId,
+        IReadOnlyList<int> robotIds,
+        int targetId,
         Vector3 point,
         bool sendFeedbackToGuest)
     {
-        match.TryGetBuilding(new EntityId(targetNetId), out Building? target);
-        MatchOrder order = MatchOrder.ForRobots(kind, senderSide, [.. robotNetIds ?? []], targetNetId) with
+        match.TryGetBuilding(new EntityId(targetId), out Building? target);
+        MatchOrder order = MatchOrder.ForRobots(kind, senderSide, [.. robotIds ?? []], targetId) with
         {
             Point = point.ToNumerics(),
             Spacing = GroupSpacing.Configured(match),

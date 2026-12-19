@@ -55,7 +55,7 @@ internal static class BotMatches
     }
 
     /// <summary>The game's opening Workers: on an arc round the HQ, facing the first enemy's HQ.</summary>
-    private static void SpawnOpeningWorkers(Match match, SideId side)
+    public static void SpawnOpeningWorkers(Match match, SideId side)
     {
         int count = match.Definitions.Rules.StartingWorkers;
         BuildingState hq = match.GetBuilding(match.StartingHqOf(side));

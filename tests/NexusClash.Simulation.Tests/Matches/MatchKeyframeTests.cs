@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Matches;
@@ -42,6 +45,26 @@ public sealed class MatchKeyframeTests
         hashes.Add(match.ComputeStateHash());
 
         Assert.Equal(4, hashes.Count);
+    }
+
+    [Fact]
+    public void HashChangesWithDamageGoodsAndAMoveOrderBeforeTheRobotMoves()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+        HashSet<ulong> hashes = [match.ComputeStateHash()];
+        Assert.Equal(match.ComputeStateHash(), match.ComputeStateHash());
+
+        match.DamageRobot(worker, 1);
+        hashes.Add(match.ComputeStateHash());
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, GoodType.Ore, 1);
+        hashes.Add(match.ComputeStateHash());
+        Assert.True(OrderTestMatches.Move(match, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f)).Succeeded);
+        hashes.Add(match.ComputeStateHash());
+        TestMatches.RunTicks(match, 1);
+        hashes.Add(match.ComputeStateHash());
+
+        Assert.Equal(5, hashes.Count);
     }
 
     [Fact]

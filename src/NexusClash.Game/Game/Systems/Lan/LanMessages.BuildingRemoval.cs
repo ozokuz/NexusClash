@@ -8,15 +8,15 @@ public static partial class LanMessages
     /// <summary>A Guest's Deconstruct, cancel-Deconstruct or Demolish Order on one of its buildings.</summary>
     public const string CmdBuildingRemoval = "NexusClash.CmdBuildingRemoval";
 
-    public static void WriteBuildingRemoval(PacketWriter writer, int buildingNetId, BuildingRemovalAction action)
+    public static void WriteBuildingRemoval(PacketWriter writer, int buildingId, BuildingRemovalAction action)
     {
-        writer.Write(buildingNetId);
+        writer.Write(buildingId);
         writer.Write((byte)action);
     }
 
-    public static void ReadBuildingRemoval(PacketReader reader, out int buildingNetId, out BuildingRemovalAction action)
+    public static void ReadBuildingRemoval(PacketReader reader, out int buildingId, out BuildingRemovalAction action)
     {
-        buildingNetId = reader.ReadInt32();
+        buildingId = reader.ReadInt32();
         action = (BuildingRemovalAction)reader.ReadByte();
     }
 }
