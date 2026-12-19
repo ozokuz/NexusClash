@@ -72,7 +72,7 @@ public sealed class BotOnElevatedMapTests
     {
         // The nearest Crystal by the walk sits on a level-1 strip 3 m wide reached by its own Ramp:
         // no Station fits on its level. The next Crystal stands in the open, further from Orange.
-        MapTerrain terrain = MapTerrain.CreateFlat(64, 64);
+        var terrain = MapTerrain.CreateFlat(64, 64);
         for (int z = 32; z < terrain.CellsZ; z++)
         {
             for (int x = 30; x < 33; x++)

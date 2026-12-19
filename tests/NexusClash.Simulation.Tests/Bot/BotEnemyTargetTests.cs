@@ -81,7 +81,7 @@ public sealed class BotEnemyTargetTests
         };
         Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
         Vector3 hq = match.GetBuilding(match.StartingHqOf(botSide)).Position;
-        Vector3 inward = Vector3.Normalize(new Vector3(-hq.X, 0f, -hq.Z));
+        var inward = Vector3.Normalize(new Vector3(-hq.X, 0f, -hq.Z));
         for (int i = 0; i < 6; i++)
         {
             Vector3 offset = (inward * (5f + (i / 3 * 1.5f))) + (new Vector3(inward.Z, 0f, -inward.X) * ((i % 3) - 1) * 1.5f);
