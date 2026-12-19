@@ -16,8 +16,8 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Match;
 
 /// <summary>
-/// A Guest draws each Robot between the last two snapshots it received, by their ticks, and draws
-/// one the Host teleported in its new place at once.
+/// A Guest draws each Robot between the last two snapshots it received, by their ticks, and after
+/// the Host restored the match (a new view epoch) draws it in its new place at once.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -25,10 +25,10 @@ public sealed class GuestInterpolationTests
 {
     private const int RobotId = 500;
 
-    private static MatchSnapshot Snapshot(long tick, Vector3 at, long teleportedAtTick = 0)
+    private static MatchSnapshot Snapshot(long tick, Vector3 at, int epoch = 0)
     {
-        RobotView robot = TestViews.Robot(RobotId, SideId.Orange, RobotType.Worker, at) with { TeleportedAtTick = teleportedAtTick };
-        var view = new MatchView(tick, 0, Viewer.Of(SideId.Orange), [], [robot], [], [], null, MatchOutcome.Ongoing);
+        RobotView robot = TestViews.Robot(RobotId, SideId.Orange, RobotType.Worker, at);
+        var view = new MatchView(tick, epoch, Viewer.Of(SideId.Orange), [], [robot], [], [], null, MatchOutcome.Ongoing);
         return new MatchSnapshot(view, []);
     }
 
@@ -39,7 +39,7 @@ public sealed class GuestInterpolationTests
     }
 
     [TestCase]
-    public void RobotsMoveBetweenTheLastTwoSnapshotsAndATeleportedOneJumps()
+    public void RobotsMoveBetweenTheLastTwoSnapshotsAndJumpAfterARestore()
     {
         Node3D? guestRoot = null;
         try
@@ -68,9 +68,9 @@ public sealed class GuestInterpolationTests
             guest.InterpolateGuestViews(tick);
             AssertDrawnAt(robot!, c.Lerp(d, 0.5f));
 
-            // Teleported since the last snapshot, it is drawn in its new place at once.
+            // After a restore it is drawn in its new place at once.
             Vector3 e = d + new Vector3(0f, 0f, 1f);
-            guest.ShowGuestSnapshot(Snapshot(15, e, teleportedAtTick: 15));
+            guest.ShowGuestSnapshot(Snapshot(15, e, epoch: 1));
             guest.InterpolateGuestViews(0f);
             AssertDrawnAt(robot!, e);
         }

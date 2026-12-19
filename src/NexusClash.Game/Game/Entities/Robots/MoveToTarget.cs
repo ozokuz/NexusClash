@@ -56,7 +56,7 @@ public sealed partial class MoveToTarget : Node
         _hasPreviousTransform = true;
     }
 
-    /// <summary>Draws the body next frame where the simulation put it, without sliding from where it was (a teleport or restore).</summary>
+    /// <summary>Draws the body next frame where the simulation put it, without sliding from where it was (after a restore).</summary>
     public void ForgetPreviousTransform() => _hasPreviousTransform = false;
 
     /// <summary>

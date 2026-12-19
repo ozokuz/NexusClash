@@ -39,19 +39,6 @@ public sealed class ObserverTests
     }
 
     [Fact]
-    public void ARobotThatWalksIsNotStampedAsTeleported()
-    {
-        Match match = TestMatches.OnFlatGround();
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        TestMatches.RunTicks(match, 5);
-        Assert.True(TestOrders.Move(match, [robot], _west + new Vector3(6f, 0f, 0f)).Applied);
-        TestMatches.RunTicks(match, 5);
-
-        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView walked));
-        Assert.Equal(0, walked.TeleportedAtTick);
-    }
-
-    [Fact]
     public void OnlyTheViewersOwnSideKnowsItsGoodsAndRobotCount()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);

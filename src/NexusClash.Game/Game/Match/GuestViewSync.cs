@@ -110,7 +110,7 @@ internal sealed class GuestViewSync
 
         CollectDestroyed(events);
         _buildings.Show(view, _destroyed);
-        ShowRobots(view, previousTick, sameTick, jump || !inTree);
+        ShowRobots(view, sameTick, jump || !inTree);
         _nodes.ShowReservations(view);
         ShowDeposits(view);
     }
@@ -204,7 +204,7 @@ internal sealed class GuestViewSync
         }
     }
 
-    private void ShowRobots(MatchView view, long previousTick, bool sameTick, bool jump)
+    private void ShowRobots(MatchView view, bool sameTick, bool jump)
     {
         _shown.Clear();
         foreach (RobotView shown in view.Robots)
@@ -220,9 +220,8 @@ internal sealed class GuestViewSync
             }
 
             robot.ShowView(shown);
-            // Teleported at or after the snapshot before (which may have been taken before the
-            // teleport, in the same tick), or the views resync: no slide from where it was.
-            if (jump || shown.TeleportedAtTick >= previousTick || !_poses.TryGetValue(id, out GuestPose last))
+            // The views resync (a restore): no slide from where it was.
+            if (jump || !_poses.TryGetValue(id, out GuestPose last))
             {
                 MatchViewNodes.Place(robot, to, shown.Yaw);
                 _poses[id] = new GuestPose(to, shown.Yaw, to, shown.Yaw);
