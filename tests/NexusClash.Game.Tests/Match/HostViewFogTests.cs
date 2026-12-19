@@ -30,6 +30,10 @@ public sealed class HostViewFogTests
         {
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
             MatchController match = arena.MatchController;
+
+            // Orange's Bot would order the enemy about once its decision interval falls inside the
+            // test's ticks, which depends on how many ticks the frame below ran.
+            match.SetBotEnabled(false);
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
