@@ -13,58 +13,17 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Orders;
 
+/// <summary>
+/// Move orders from the command service reach the match, an unreachable one is named, and Robots
+/// walk as frames advance. Movement, slots and avoidance are simulation tests (MoveTests,
+/// RobotAvoidanceTests).
+/// </summary>
 [TestSuite]
 public sealed class RobotMovementAndOrdersTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void AvoidancePriorityMapsUnityLowerIsHigherToGodotHigherIsHigher()
-    {
-        float moving = MoveToTarget.MapUnityAvoidancePriority(MoveToTarget.DefaultMovingPriority);
-        float idle = MoveToTarget.MapUnityAvoidancePriority(MoveToTarget.DefaultIdlePriority);
-
-        AssertThat(moving).IsEqualApprox(0.60f, 0.001f);
-        AssertThat(idle).IsEqualApprox(0.40f, 0.001f);
-        AssertThat(moving).IsGreater(idle);
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public async Task MatchInitializeSpawnsOpeningWorkersWithAvoidanceAndIdlePriority()
-    {
-        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
-        Node3D root = new() { Name = "OpeningRosterRoot" };
-        runner.Scene().AddChild(root);
-
-        try
-        {
-            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
-            arena.MatchController.InitializeMatch();
-
-            IReadOnlyList<Robot> playerWorkers = arena.MatchController.GetRobots(SideId.Cyan);
-            IReadOnlyList<Robot> orangeWorkers = arena.MatchController.GetRobots(SideId.Orange);
-
-            AssertThat(playerWorkers.Count).IsEqual(4);
-            AssertThat(orangeWorkers.Count).IsEqual(4);
-
-            float expectedIdlePriority = MoveToTarget.MapUnityAvoidancePriority(arena.Config.IdleAvoidancePriority);
-            for (int i = 0; i < playerWorkers.Count; i++)
-            {
-                Robot r = playerWorkers[i];
-                AssertThat(r.Side).IsEqual(SideId.Cyan);
-                AssertThat(r.Type).IsEqual(RobotType.Worker);
-                AssertThat(r.Mover!.AvoidancePriority).IsEqualApprox(expectedIdlePriority, 0.001f);
-            }
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(root);
-        }
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public async Task SingleAndGroupMoveOrdersValidateReachabilityAndAssignDistinctSlots()
+    public async Task MoveOrdersReachTheMatchAndAnUnreachableOneIsNamed()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "OrdersRoot" };
@@ -78,8 +37,6 @@ public sealed class RobotMovementAndOrdersTests
 
             IReadOnlyList<Robot> workers = arena.MatchController.GetRobots(SideId.Cyan);
             Robot first = workers[0];
-            float expectedMoving = MoveToTarget.MapUnityAvoidancePriority(arena.Config.MovingAvoidancePriority);
-            float expectedIdle = MoveToTarget.MapUnityAvoidancePriority(arena.Config.IdleAvoidancePriority);
 
             // Unreachable target outside the arena must be rejected.
             string? refusal = null;
@@ -90,7 +47,6 @@ public sealed class RobotMovementAndOrdersTests
             AssertThat(bad.Refused).IsEqual(1);
             AssertThat(refusal).IsEqual("Destination unreachable");
             AssertThat(first.Mover!.IsMoving).IsFalse();
-            AssertThat(first.Mover.AvoidancePriority).IsEqualApprox(expectedIdle, 0.001f);
 
             // Group move for all 4 opening Workers to a walkable point near center.
             MoveOrderResult groupResult = RobotCommandService.IssueMoveOrder(workers, new Vector3(-20f, 0f, -20f), arena.Config.GroupDestinationSpacing);
@@ -98,23 +54,10 @@ public sealed class RobotMovementAndOrdersTests
             AssertThat(groupResult.AcceptedCount).IsEqual(4);
             arena.MatchController.RunTicks(1);
 
-            // Every robot must have moving priority and pairwise distinct slots.
-            for (int i = 0; i < workers.Count; i++)
+            foreach (Robot worker in workers)
             {
-                AssertThat(workers[i].Mover!.IsMoving).IsTrue();
-                AssertThat(workers[i].Mover!.AvoidancePriority).IsEqualApprox(expectedMoving, 0.001f);
-                for (int j = i + 1; j < workers.Count; j++)
-                {
-                    Vector3 delta = workers[i].Mover!.CurrentDestination - workers[j].Mover!.CurrentDestination;
-                    delta.Y = 0f;
-                    AssertThat(delta.Length()).IsGreaterEqual(0.84f);
-                }
+                AssertThat(worker.Mover!.IsMoving).IsTrue();
             }
-
-            // Stopping a robot returns it to idle priority.
-            first.Mover.Stop();
-            AssertThat(first.Mover!.IsMoving).IsFalse();
-            AssertThat(first.Mover.AvoidancePriority).IsEqualApprox(expectedIdle, 0.001f);
         }
         finally
         {

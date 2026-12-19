@@ -20,8 +20,9 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Tests.Match;
 
 /// <summary>
-/// A Side may build one more HQ: the game refuses a third, picks it with B then 8, and a LAN Guest
-/// draws the second HQ as its own building. The HQ rules themselves are covered by the simulation tests.
+/// A Side may build one more HQ: placement does not begin for a third, B then 8 picks it, and a LAN
+/// Guest draws the second HQ as its own building. The HQ rules themselves are covered by the simulation
+/// tests (PlacementTests, HqDestructionVictoryTests).
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -46,7 +47,7 @@ public sealed class SecondHqTests
     }
 
     [TestCase]
-    public async Task AThirdHqCannotBePlaced()
+    public async Task HqPlacementDoesNotBeginOnceASideHoldsTwoHqs()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
         ArenaBuildResult arena = await StartArenaAsync(runner);
@@ -55,23 +56,13 @@ public sealed class SecondHqTests
             MatchController match = arena.MatchController;
             match.AddGoods(SideId.Cyan, GoodType.Wood, 1000);
             match.AddGoods(SideId.Cyan, GoodType.Ore, 1000);
-            arena.FogOfWar.ExploreWholeMap();
-            arena.FogOfWar.ToggleFullMapReveal();
-            Vector3 spot = OpenGround.Near(match, match.PlayerHq!.GlobalPosition + new Vector3(-14f, 0f, 0f), 14f);
-
-            PlacementValidationResult second = BuildingPlacementService.ValidatePlacement(SideId.Cyan, BuildingType.HQ, spot, match);
-            AssertThat(second.Reason).IsNotEqual(PlacementRejection.BuildingLimitReached);
-            AssertThat(second.Reason).IsNotEqual(PlacementRejection.InvalidBuildingType);
-
-            AddHq(arena, SideId.Cyan, match.PlayerHq.GlobalPosition + new Vector3(14f, 0f, 0f), finished: false);
-            PlacementValidationResult third = BuildingPlacementService.ValidatePlacement(SideId.Cyan, BuildingType.HQ, spot, match);
-
-            AssertThat(third.IsValid).IsFalse();
-            AssertThat(third.Reason).IsEqual(PlacementRejection.BuildingLimitReached);
-            AssertThat(BuildingPlacementService.TryPlaceBuilding(SideId.Cyan, BuildingType.HQ, spot, out _, match)).IsFalse();
-            AssertThat(match.CountHqsAndSites(SideId.Cyan)).IsEqual(2);
-
             arena.PlacementController.BeginPlacement(BuildingType.HQ);
+            AssertThat(arena.PlacementController.IsPlacing).IsTrue();
+            arena.PlacementController.CancelPlacement();
+
+            AddHq(arena, SideId.Cyan, match.PlayerHq!.GlobalPosition + new Vector3(14f, 0f, 0f), finished: false);
+            arena.PlacementController.BeginPlacement(BuildingType.HQ);
+
             AssertThat(arena.PlacementController.IsPlacing).IsFalse();
         }
         finally

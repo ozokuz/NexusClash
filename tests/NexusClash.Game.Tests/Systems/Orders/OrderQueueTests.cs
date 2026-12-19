@@ -19,17 +19,17 @@ using NexusClash.Simulation.Robots;
 namespace NexusClash.Tests.Systems.Orders;
 
 /// <summary>
-/// The Order queue (#137): Shift plus an order gesture appends to each selected Robot's queue, a plain
-/// order replaces the current Order and clears the queue, and nothing can follow a looping Order.
+/// The Order queue's input (#137): Shift plus an order gesture appends to each selected Robot's queue,
+/// a plain order replaces the current Order and clears the queue, and a refused queued Order is named
+/// at the cursor. How queued Orders play out is covered by the simulation tests (QueuedOrderTests,
+/// OrderQueueTests).
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class OrderQueueTests
 {
-    private const int MaxTicks = 60 * TickRate.TicksPerSecond;
-
     [TestCase]
-    public async Task ShiftRightClickAtThreeGroundPointsMakesARobotVisitThemInOrder()
+    public async Task ShiftRightClickAtThreeGroundPointsQueuesTheLastTwo()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "OrderQueueRoot" };
@@ -52,10 +52,9 @@ public sealed class OrderQueueTests
             }
             match.RunTicks(1);
 
+            // The first click is the current Order, the other two wait in the queue.
             AssertThat(worker.OrderQueue.Count).IsEqual(2);
-            List<int> visited = RunUntilIdleRecordingVisits(match, worker, points);
-            AssertThat(visited).ContainsExactly(0, 1, 2);
-            AssertThat(worker.OrderQueue.Count).IsEqual(0);
+            AssertThat(worker.Mover!.IsMoving).IsTrue();
         }
         finally
         {
@@ -89,9 +88,6 @@ public sealed class OrderQueueTests
             input.HandleRightClickTarget(root, points[2], shiftHeld: false);
             match.RunTicks(1);
             AssertThat(worker.OrderQueue.Count).IsEqual(0);
-
-            List<int> visited = RunUntilIdleRecordingVisits(match, worker, points);
-            AssertThat(visited).ContainsExactly(2);
         }
         finally
         {
@@ -189,32 +185,6 @@ public sealed class OrderQueueTests
         Vector3 second = OpenGround.Near(match, first + new Vector3(0f, 0f, 6f), 1.5f);
         Vector3 third = OpenGround.Near(match, second + new Vector3(-6f, 0f, 0f), 1.5f);
         return [first, second, third];
-    }
-
-    /// <summary>Ticks until <paramref name="robot"/> has no Order left, listing the points it stopped near, in order.</summary>
-    internal static List<int> RunUntilIdleRecordingVisits(MatchController match, Robot robot, Vector3[] points)
-    {
-        List<int> visited = new();
-        for (int tick = 0; tick < MaxTicks; tick++)
-        {
-            match.RunTicks(1);
-            for (int i = 0; i < points.Length; i++)
-            {
-                Vector3 delta = robot.GlobalPosition - points[i];
-                delta.Y = 0f;
-                if (delta.Length() < 1f && (visited.Count == 0 || visited[^1] != i))
-                {
-                    visited.Add(i);
-                }
-            }
-
-            if (!robot.Mover!.IsMoving && robot.OrderQueue.Count == 0 && tick > 5)
-            {
-                break;
-            }
-        }
-
-        return visited;
     }
 
     private static Vector3 NearestWoodDeposit(MatchController match)

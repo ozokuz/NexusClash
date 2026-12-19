@@ -3,7 +3,10 @@ using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Fog;
@@ -81,6 +84,49 @@ public sealed class FogOfWarTests
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
         Assert.Equal(VisibilityState.Visible, match.Fog.CellAt(SideId.Cyan, _west));
         Assert.Equal(VisibilityState.Unexplored, match.Fog.CellAt(enemySide, _east));
+    }
+
+    [Fact]
+    public void AConstructionSiteSeesOnlyItsShortSiteRangeUntilItIsFinished()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.Station, _west, underConstruction: true);
+        // 6 m from the site's centre: 4 m past its edge, beyond the 3 m site range, within the Station's 8 m.
+        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _west + new Vector3(6f, 0f, 0f));
+        TestMatches.RunTicks(match, 1);
+        Assert.False(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(enemy));
+
+        EntityId builder = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west + new Vector3(-3f, 0f, 0f));
+        Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.Build, SideId.Cyan, [builder], site).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 20f));
+        match.PlaceRobot(builder, new Vector3(-14f, 0f, -14f), 0f);
+        TestMatches.RunTicks(match, 1);
+
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(enemy));
+    }
+
+    [Fact]
+    public void WhatAnAllyExploredAndFoundStaysKnownToTheWholeTeam()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.TwoVsTwo);
+        SideId ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[1];
+        SideId enemySide = MatchFormats.EnemiesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[0];
+        EntityId station = match.AddBuilding(enemySide, TestMatches.OreStation, _east);
+        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId scout = match.SpawnRobot(ally, TestMatches.Worker, _east + new Vector3(-4f, 0f, 0f));
+        TestMatches.RunTicks(match, 1);
+
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(station));
+        Assert.True(match.Fog.CanTarget(SideId.Cyan, station));
+
+        match.DamageRobot(scout, match.GetRobot(scout).Hp);
+        TestMatches.RunTicks(match, 1);
+
+        MatchView cyan = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        Assert.True(cyan.TryGetBuilding(station, out BuildingView remembered));
+        Assert.True(remembered.IsRemembered);
+        Assert.Equal(VisibilityState.Explored, match.Fog.CellAt(SideId.Cyan, _east));
+        Assert.True(match.Fog.HasDiscovered(ally, station));
     }
 
     [Fact]
