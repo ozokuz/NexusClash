@@ -26,15 +26,40 @@ class CheckCliTests(unittest.TestCase):
         shutil.copyfile(CHECK_SCRIPT, self.check_script)
         shutil.copyfile(GODOT_ENV_SCRIPT, self.root / "tools/godot_env.py")
         shutil.copyfile(RUN_TESTS_SCRIPT, self.root / "tools/run_tests.py")
-        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        # Hooks export GIT_DIR and friends; inheriting them would point `git init`
+        # at the real repository and mark it bare.
+        clean_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True, env=clean_env)
         self.bin = Path(temp.name) / "bin"
         self.bin.mkdir()
-        self.env = {**os.environ, "PATH": os.pathsep.join((str(self.bin), os.environ["PATH"]))}
+        self.env = {**clean_env, "PATH": os.pathsep.join((str(self.bin), clean_env["PATH"]))}
         self.env.pop("GODOT_BIN", None)
         self.game = self.root / "src/NexusClash.Game"
         self.game.mkdir(parents=True)
+        (self.game / "project.godot").write_text("config_version=5\n", encoding="utf-8")
+        self.write_csproj(self.game, "NexusClash", sdk="Godot.NET.Sdk/4.7.2")
         self.stub("dotnet")
         self.stub("ruff")
+
+    def write_csproj(self, project: Path, root_namespace: str | None = None, sdk: str = "") -> None:
+        project.mkdir(parents=True, exist_ok=True)
+        root = f"<RootNamespace>{root_namespace}</RootNamespace>" if root_namespace else ""
+        (project / f"{project.name}.csproj").write_text(
+            f'<Project Sdk="{sdk or "Microsoft.NET.Sdk"}">\n'
+            f"  <PropertyGroup>{root}</PropertyGroup>\n</Project>\n",
+            encoding="utf-8",
+        )
+
+    def write_cs(self, path: Path, namespace: str, body: str = "") -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            f"namespace {namespace};\n\n"
+            + (
+                body
+                or f"/// <summary>A sample.</summary>\npublic sealed class {path.stem}\n{{\n}}\n"
+            ),
+            encoding="utf-8",
+        )
 
     def stub(self, name: str, exit_status: int = 0) -> None:
         stub = self.bin / name
@@ -59,7 +84,9 @@ class CheckCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(
-            f"dotnet format NexusClash.slnx --verify-no-changes in {self.root}", result.stdout
+            "dotnet format NexusClash.slnx --verify-no-changes "
+            f"--exclude-diagnostics IDE0007 IDE0011 IDE1006 in {self.root}",
+            result.stdout,
         )
         self.assertIn(f"ruff check . in {self.root}", result.stdout)
 
@@ -114,8 +141,10 @@ class CheckCliTests(unittest.TestCase):
     def test_new_oversized_files_fail_the_check(self) -> None:
         for folder in ("game", "tests"):
             (self.game / folder).mkdir()
-            (self.game / folder / "Oversized.cs").write_text("// line\n" * 600 + "// last")
-            (self.game / folder / "AtLimit.cs").write_text("// line\n" * 600)
+            namespace = "NexusClash.Tests" if folder == "tests" else "NexusClash"
+            header = f"namespace {namespace};\n"
+            (self.game / folder / "Oversized.cs").write_text(header + "// line\n" * 599 + "// last")
+            (self.game / folder / "AtLimit.cs").write_text(header + "// line\n" * 599)
         (self.root / ".gitignore").write_text("Generated.cs\n")
         (self.game / "game/Generated.cs").write_text("// line\n" * 601)
         (self.game / "game/texture.png").write_bytes(b"\0\n" * 601)
@@ -140,7 +169,9 @@ class CheckCliTests(unittest.TestCase):
             encoding="utf-8",
         )
         (self.game / "game/world").mkdir(parents=True)
-        (self.game / "game/world/ArenaBuilding.cs").write_text("// line\n" * 623)
+        (self.game / "game/world/ArenaBuilding.cs").write_text(
+            "namespace NexusClash.World;\n" + "// line\n" * 622
+        )
 
         result = self.run_check()
 
@@ -161,6 +192,52 @@ class CheckCliTests(unittest.TestCase):
         self.assertIn("folder name 'BadFolder' must be snake_case", result.stdout)
         self.assertIn("bad_script.cs: C# filename must be PascalCase", result.stdout)
         self.assertIn("BadScene.tscn: asset filename must be snake_case", result.stdout)
+
+    def test_plain_projects_need_pascal_case_folders_matching_namespaces(self) -> None:
+        simulation = self.root / "src/NexusClash.Simulation"
+        self.write_csproj(simulation)
+        self.write_cs(simulation / "Combat/Shot.cs", "NexusClash.Simulation.Combat")
+        self.write_cs(simulation / "Combat/Wrong.cs", "NexusClash.Simulation.Fighting")
+        self.write_cs(simulation / "map_generation/Map.cs", "NexusClash.Simulation.MapGeneration")
+        tests = self.root / "tests/NexusClash.Simulation.Tests"
+        self.write_csproj(tests)
+        self.write_cs(tests / "Combat/ShotTests.cs", "NexusClash.Simulation.Tests.Combat")
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(
+            "src/NexusClash.Simulation/map_generation: folder name 'map_generation' "
+            "must be PascalCase",
+            result.stdout,
+        )
+        self.assertIn(
+            "src/NexusClash.Simulation/Combat/Wrong.cs: namespace 'NexusClash.Simulation.Fighting'"
+            " must be 'NexusClash.Simulation.Combat'",
+            result.stdout,
+        )
+        self.assertNotIn("Shot.cs", result.stdout)
+        self.assertNotIn("Map.cs", result.stdout)
+        self.assertNotIn("ShotTests.cs", result.stdout)
+
+    def test_xml_summaries_are_required_outside_test_projects(self) -> None:
+        bare = "public sealed class {0}\n{{\n}}\n"
+        simulation = self.root / "src/NexusClash.Simulation"
+        self.write_csproj(simulation)
+        self.write_cs(simulation / "Match.cs", "NexusClash.Simulation", bare.format("Match"))
+        tests = self.root / "tests/NexusClash.Simulation.Tests"
+        self.write_csproj(tests)
+        self.write_cs(
+            tests / "MatchTests.cs", "NexusClash.Simulation.Tests", bare.format("MatchTests")
+        )
+        self.write_cs(self.game / "tests/HudTests.cs", "NexusClash.Tests", bare.format("HudTests"))
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("Match.cs:3: type 'Match' is missing an XML <summary>", result.stdout)
+        self.assertNotIn("MatchTests", result.stdout)
+        self.assertNotIn("HudTests", result.stdout)
 
     def test_csharp_standards_catch_unsealed_getnode_and_missing_summary(self) -> None:
         (self.game / "game/match").mkdir(parents=True)
