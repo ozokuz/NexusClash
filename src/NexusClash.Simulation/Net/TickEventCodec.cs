@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Victory;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>Writes and reads <see cref="TickEvent"/>s, a kind byte before each.</summary>
+public static class TickEventCodec
+{
+    private enum Kind : byte
+    {
+        ShotFired = 1,
+        EntityDamaged = 2,
+        EntityDestroyed = 3,
+        CombatStopped = 4,
+        SideDefeated = 5,
+        MatchEnded = 6,
+        UnseenShot = 7,
+        ConstructionFinished = 8,
+        HqDamaged = 9,
+        RobotProduced = 10,
+    }
+
+    public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
+    {
+        System.ArgumentNullException.ThrowIfNull(writer);
+        System.ArgumentNullException.ThrowIfNull(events);
+        writer.WriteCount(events.Count);
+        foreach (TickEvent tickEvent in events)
+        {
+            Write(writer, tickEvent);
+        }
+    }
+
+    public static List<TickEvent> ReadAll(PacketReader reader)
+    {
+        System.ArgumentNullException.ThrowIfNull(reader);
+        int count = reader.ReadCount();
+        List<TickEvent> events = new(count);
+        for (int i = 0; i < count; i++)
+        {
+            events.Add(Read(reader));
+        }
+
+        return events;
+    }
+
+    public static void Write(PacketWriter writer, TickEvent tickEvent)
+    {
+        System.ArgumentNullException.ThrowIfNull(writer);
+        System.ArgumentNullException.ThrowIfNull(tickEvent);
+        writer.Write((byte)KindOf(tickEvent));
+        writer.Write(tickEvent.Tick);
+        writer.Write(tickEvent.Side);
+        writer.Write(tickEvent.Position);
+        switch (tickEvent)
+        {
+            case ShotFired shot:
+                writer.Write(shot.Shooter);
+                writer.Write(shot.Target);
+                writer.Write(shot.TargetPoint);
+                writer.Write(shot.Hit);
+                break;
+            case UnseenShot unseen:
+                writer.Write(unseen.Target);
+                writer.Write(unseen.Hit);
+                break;
+            case EntityDamaged damaged:
+                writer.Write(damaged.Target);
+                writer.Write(damaged.Source);
+                writer.Write(damaged.Amount);
+                writer.Write(damaged.HpAfter);
+                break;
+            case EntityDestroyed destroyed:
+                writer.Write(destroyed.Entity);
+                break;
+            case CombatStopped stopped:
+                writer.Write(stopped.Robot);
+                writer.Write((byte)stopped.Reason);
+                break;
+            case SideDefeated defeated:
+                writer.Write(defeated.Placing);
+                writer.Write((byte)defeated.Reason);
+                break;
+            case MatchEnded ended:
+                MatchViewCodec.WriteOutcome(writer, ended.Outcome);
+                break;
+            case ConstructionFinished finished:
+                writer.Write(finished.Building);
+                break;
+            case HqDamaged hq:
+                writer.Write(hq.Hq);
+                writer.Write(hq.Amount);
+                break;
+            case RobotProduced produced:
+                writer.Write(produced.Factory);
+                writer.Write(produced.Robot);
+                break;
+        }
+    }
+
+    public static TickEvent Read(PacketReader reader)
+    {
+        System.ArgumentNullException.ThrowIfNull(reader);
+        Kind kind = reader.ReadEnum<Kind>();
+        long tick = reader.ReadInt64();
+        SideId side = reader.ReadSide();
+        System.Numerics.Vector3 position = reader.ReadVector3();
+        return kind switch
+        {
+            Kind.ShotFired => new ShotFired(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadBool()),
+            Kind.UnseenShot => new UnseenShot(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
+            Kind.EntityDamaged => new EntityDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt32()),
+            Kind.EntityDestroyed => new EntityDestroyed(tick, side, position, reader.ReadEntityId()),
+            Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
+            Kind.SideDefeated => new SideDefeated(tick, side, position, reader.ReadInt32(), reader.ReadEnum<MatchEndReason>()),
+            Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),
+            Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
+            Kind.RobotProduced => new RobotProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
+            _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),
+        };
+    }
+
+    private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
+    {
+        ShotFired => Kind.ShotFired,
+        UnseenShot => Kind.UnseenShot,
+        EntityDamaged => Kind.EntityDamaged,
+        EntityDestroyed => Kind.EntityDestroyed,
+        CombatStopped => Kind.CombatStopped,
+        SideDefeated => Kind.SideDefeated,
+        MatchEnded => Kind.MatchEnded,
+        ConstructionFinished => Kind.ConstructionFinished,
+        HqDamaged => Kind.HqDamaged,
+        RobotProduced => Kind.RobotProduced,
+        _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
+    };
+}

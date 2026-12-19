@@ -1,0 +1,72 @@
+using Godot;
+
+namespace NexusClash.Ui.Kit;
+
+/// <summary>
+/// Finds UI services through scene-tree groups instead of static instances: a dialog or the
+/// match flow joins its group when it enters the tree and leaves it when its scene is freed,
+/// so a lookup only ever sees the one living in the current tree.
+/// </summary>
+public static class UiGroups
+{
+    public static readonly StringName TooltipService = "ui_tooltip_service";
+    public static readonly StringName SettingsPanel = "ui_settings_panel";
+    public static readonly StringName ControlsOverlay = "ui_controls_overlay";
+    public static readonly StringName FieldGuide = "ui_field_guide";
+    public static readonly StringName MatchFlow = "ui_match_flow";
+
+    /// <summary>The first live <typeparamref name="T"/> in <paramref name="group"/> of <paramref name="context"/>'s tree.</summary>
+    public static T? First<T>(Node? context, StringName group) where T : Node
+    {
+        if (context == null || !GodotObject.IsInstanceValid(context) || !context.IsInsideTree())
+        {
+            return null;
+        }
+
+        foreach (Node node in context.GetTree().GetNodesInGroup(group))
+        {
+            if (node is T match && GodotObject.IsInstanceValid(match) && !match.IsQueuedForDeletion())
+            {
+                return match;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Joins <paramref name="group"/> unless another live member already holds it, in which case
+    /// <paramref name="node"/> frees itself and false is returned.
+    /// </summary>
+    public static bool JoinAsOnly(Node node, StringName group)
+    {
+        foreach (Node other in node.GetTree().GetNodesInGroup(group))
+        {
+            if (other != node && GodotObject.IsInstanceValid(other) && !other.IsQueuedForDeletion())
+            {
+                node.QueueFree();
+                return false;
+            }
+        }
+
+        node.AddToGroup(group);
+        return true;
+    }
+
+    /// <summary>
+    /// Instances <paramref name="scenePath"/> under <paramref name="parent"/> unless the tree
+    /// already holds a live member of <paramref name="group"/>.
+    /// </summary>
+    public static T Ensure<T>(Node parent, StringName group, string scenePath) where T : Node
+    {
+        T? existing = First<T>(parent, group);
+        if (existing != null)
+        {
+            return existing;
+        }
+
+        T node = UiKit.InstantiateScene<T>(scenePath);
+        parent.AddChild(node);
+        return node;
+    }
+}

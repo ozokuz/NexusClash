@@ -1,0 +1,349 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Fog;
+
+/// <summary>
+/// The match's Fog of war: one <see cref="TeamFog"/> per Team on a grid of one-metre cells over the
+/// Map. Each <see cref="Tick"/> counts the timed reveals down, then works out what each Team sees
+/// from its Sides' live Robots and buildings (a cliff blocks sight uphill), downgrading cells it no
+/// longer sees to Explored, and records the Deposits (with their Yield) and enemy buildings it sees.
+/// Sight questions (<see cref="IsVisible"/>, <see cref="IsVisibleTo"/>, <see cref="CanTarget"/>)
+/// are answered from where things stand now, edge to edge, not from the grid.
+/// </summary>
+public sealed partial class FogOfWar
+{
+    /// <summary>How far past its sight range a source still sees, so things right on the edge count.</summary>
+    private const float SightSlack = 0.05f;
+
+    private readonly Match _match;
+    private readonly TeamFog[] _teams;
+    private readonly TeamFog?[] _teamOfSide = new TeamFog?[SideIds.All.Count];
+    private readonly HashSet<SideId> _sidesKnowingEnemyHqs;
+    private readonly List<SightSource> _sources = new();
+    private readonly List<EntityId> _forgotten = new();
+    private readonly Dictionary<TeamId, BuildingSightCache> _buildingSight = new();
+    private VisibilityState[]? _scratch;
+
+    internal FogOfWar(Match match)
+    {
+        _match = match;
+        Enabled = match.Settings.FogOfWar;
+        Vector2 size = match.Map?.Size ?? match.Settings.MapSize;
+        (Width, Height, Origin) = SightStamp.GridFor(size);
+        _sidesKnowingEnemyHqs = new HashSet<SideId>(match.Settings.SidesKnowingEnemyHqs);
+
+        List<TeamFog> teams = new();
+        foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+        {
+            IReadOnlyList<SideId> allies = MatchFormats.AlliesOf(match.Settings.Format, side);
+            if (allies[0] != side)
+            {
+                continue;
+            }
+
+            TeamFog team = new(MatchFormats.TeamOf(match.Settings.Format, side), allies, Width * Height);
+            teams.Add(team);
+            foreach (SideId ally in allies)
+            {
+                _teamOfSide[(int)ally] = team;
+            }
+        }
+
+        _teams = [.. teams];
+    }
+
+    /// <summary>The one-metre cell size of the fog grid.</summary>
+    public const float CellSize = MapTerrain.CellSize;
+
+    /// <summary>False when the match plays without Fog of war: everything is seen and nothing changes.</summary>
+    public bool Enabled { get; }
+
+    /// <summary>The fog grid over a Map of <paramref name="mapSize"/> metres (X by Z): cells across, cells down and the corner of cell (0, 0).</summary>
+    public static (int Width, int Height, Vector2 Origin) GridFor(Vector2 mapSize) => SightStamp.GridFor(mapSize);
+
+    /// <summary>Cells across the Map (X).</summary>
+    public int Width { get; }
+
+    /// <summary>Cells down the Map (Z).</summary>
+    public int Height { get; }
+
+    /// <summary>The Map's corner at cell (0, 0), in world X and Z.</summary>
+    public Vector2 Origin { get; }
+
+    /// <summary>Every Team's fog, in Team order.</summary>
+    public IReadOnlyList<TeamFog> Teams => _teams;
+
+    /// <summary>The fog <paramref name="side"/>'s Team shares.</summary>
+    public TeamFog TeamOf(SideId side) =>
+        _teamOfSide[(int)side] ?? throw new ArgumentOutOfRangeException(nameof(side), side, "The Side does not play this match.");
+
+    /// <summary>True when <paramref name="side"/> knows where the enemy starting HQs are from the start (a Bot's Side).</summary>
+    public bool KnowsEnemyHqs(SideId side) => _sidesKnowingEnemyHqs.Contains(side);
+
+    /// <summary>The grid cell holding <paramref name="position"/>; false when it is off the Map.</summary>
+    public bool TryGetCell(Vector3 position, out int x, out int z)
+    {
+        x = (int)SimMath.Floor((position.X - Origin.X) / CellSize);
+        z = (int)SimMath.Floor((position.Z - Origin.Y) / CellSize);
+        return x >= 0 && x < Width && z >= 0 && z < Height;
+    }
+
+    /// <summary>The index of cell (<paramref name="x"/>, <paramref name="z"/>) in <see cref="TeamFog.Cells"/>.</summary>
+    public int CellIndex(int x, int z) => z * Width + x;
+
+    /// <summary>What <paramref name="side"/>'s Team has of <paramref name="position"/>'s cell: Unexplored off the Map.</summary>
+    public VisibilityState CellAt(SideId side, Vector3 position)
+    {
+        if (!Enabled)
+        {
+            return VisibilityState.Visible;
+        }
+
+        return TryGetCell(position, out int x, out int z) ? TeamOf(side).Cells[CellIndex(x, z)] : VisibilityState.Unexplored;
+    }
+
+    /// <summary>Counts the timed reveals down by <paramref name="seconds"/>, then works out what every Team sees (<see cref="Refresh"/>).</summary>
+    public void Tick(float seconds)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        if (seconds > 0f)
+        {
+            foreach (TeamFog team in _teams)
+            {
+                AdvanceReveals(team, seconds);
+            }
+        }
+
+        Refresh();
+    }
+
+    /// <summary>
+    /// Works out what every Team sees now and what it remembers, without counting reveals down. The
+    /// tick does it; staging and tests call it after moving things outside a tick.
+    /// </summary>
+    public void Refresh()
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        foreach (TeamFog team in _teams)
+        {
+            RefreshTeam(team);
+        }
+    }
+
+    /// <summary>
+    /// Shows <paramref name="target"/> to <paramref name="viewer"/>'s Team for <paramref name="seconds"/>
+    /// whatever its sight (a shot from below the cliff gives the shooter away). A longer reveal already
+    /// running stays.
+    /// </summary>
+    public void Reveal(SideId viewer, EntityId target, float seconds)
+    {
+        if (!Enabled || seconds <= 0f || !TryGetSide(target, out SideId targetSide) || AreAllies(targetSide, viewer))
+        {
+            return;
+        }
+
+        SortedDictionary<EntityId, float> reveals = TeamOf(viewer).MutableReveals;
+        reveals[target] = reveals.TryGetValue(target, out float existing) ? SimMath.Max(existing, seconds) : seconds;
+    }
+
+    /// <summary>Marks every cell <paramref name="side"/>'s Team has not seen Explored and finds every Deposit for it (a debug command).</summary>
+    public void ExploreAll(SideId side)
+    {
+        TeamFog team = TeamOf(side);
+        VisibilityState[] cells = team.MutableCells;
+        for (int i = 0; i < cells.Length; i++)
+        {
+            if (cells[i] == VisibilityState.Unexplored)
+            {
+                cells[i] = VisibilityState.Explored;
+            }
+        }
+
+        foreach (DepositState deposit in _match.Deposits)
+        {
+            if (!deposit.IsDepleted)
+            {
+                team.MutableDiscoveredDeposits.Add(deposit.Id);
+                team.MutableLastSeenYields[deposit.Id] = deposit.RemainingYield;
+            }
+        }
+    }
+
+    /// <summary>Gives each Side that knows the enemy starting HQs those HQs as found buildings; the match calls it once its HQs stand.</summary>
+    internal void DiscoverKnownEnemyHqs()
+    {
+        foreach (SideId side in _sidesKnowingEnemyHqs)
+        {
+            if (_teamOfSide[(int)side] is not TeamFog team)
+            {
+                continue;
+            }
+
+            foreach (SideId enemy in MatchFormats.EnemiesOf(_match.Settings.Format, side))
+            {
+                EntityId hq = _match.StartingHqOf(enemy);
+                if (!hq.IsNone && _match.TryGetBuilding(hq, out BuildingState state))
+                {
+                    team.MutableDiscoveredBuildings[hq] = Remember(state);
+                }
+            }
+        }
+    }
+
+    internal void Walk(IStateWalker walker)
+    {
+        foreach (TeamFog team in _teams)
+        {
+            team.Walk(walker);
+        }
+    }
+
+    private void RefreshTeam(TeamFog team)
+    {
+        VisibilityState[] cells = team.MutableCells;
+        for (int i = 0; i < cells.Length; i++)
+        {
+            if (cells[i] == VisibilityState.Visible)
+            {
+                cells[i] = VisibilityState.Explored;
+            }
+        }
+
+        StampBuildingSight(team, cells);
+        _sources.Clear();
+        AddRobotSources(team.Sides, _sources);
+        foreach (SightSource source in _sources)
+        {
+            StampCircle(cells, source.Position, source.Range);
+        }
+
+        SideId viewer = team.Sides[0];
+        foreach (DepositState deposit in _match.Deposits)
+        {
+            if (!deposit.IsDepleted && IsDepositVisible(viewer, deposit.Id))
+            {
+                team.MutableDiscoveredDeposits.Add(deposit.Id);
+                team.MutableLastSeenYields[deposit.Id] = deposit.RemainingYield;
+            }
+            else if (deposit.IsDepleted && team.MutableDiscoveredDeposits.Contains(deposit.Id) && IsVisible(viewer, deposit.Position))
+            {
+                // A found Deposit seen empty is remembered empty, so its memory never shows the old yield again.
+                team.MutableLastSeenYields[deposit.Id] = 0;
+            }
+        }
+
+        // A found building gone from the match stays remembered until the Team sees its spot empty.
+        SortedDictionary<EntityId, RememberedBuilding> discovered = team.MutableDiscoveredBuildings;
+        _forgotten.Clear();
+        foreach (KeyValuePair<EntityId, RememberedBuilding> pair in discovered)
+        {
+            bool alive = _match.TryGetBuilding(pair.Key, out BuildingState building) && building.IsAlive;
+            if (!alive && IsVisible(viewer, pair.Value.Position))
+            {
+                _forgotten.Add(pair.Key);
+            }
+        }
+
+        foreach (EntityId id in _forgotten)
+        {
+            discovered.Remove(id);
+        }
+
+        foreach (BuildingState building in _match.Buildings)
+        {
+            if (building.IsAlive && !AreAllies(building.Side, viewer) && IsVisibleTo(viewer, building.Id))
+            {
+                discovered[building.Id] = Remember(building);
+            }
+        }
+    }
+
+    private static RememberedBuilding Remember(BuildingState building) =>
+        new(building.Side, building.Definition, building.Position, building.Yaw, building.Footprint, building.MaxHp);
+
+    private void AdvanceReveals(TeamFog team, float seconds)
+    {
+        SortedDictionary<EntityId, float> reveals = team.MutableReveals;
+        if (reveals.Count == 0)
+        {
+            return;
+        }
+
+        EntityId[] ids = [.. reveals.Keys];
+        foreach (EntityId id in ids)
+        {
+            float remaining = reveals[id] - seconds;
+            if (remaining <= 0f || !IsAlive(id))
+            {
+                reveals.Remove(id);
+            }
+            else
+            {
+                reveals[id] = remaining;
+            }
+        }
+    }
+
+    private bool AreAllies(SideId a, SideId b) => MatchFormats.AreAllies(_match.Settings.Format, a, b);
+
+    private bool IsAlive(EntityId id)
+    {
+        if (_match.TryGetRobot(id, out RobotState robot))
+        {
+            return robot.IsAlive;
+        }
+
+        return _match.TryGetBuilding(id, out BuildingState building) && building.IsAlive;
+    }
+
+    private bool TryGetSide(EntityId id, out SideId side)
+    {
+        if (_match.TryGetRobot(id, out RobotState robot) && robot.IsAlive)
+        {
+            side = robot.Side;
+            return true;
+        }
+
+        if (_match.TryGetBuilding(id, out BuildingState building) && building.IsAlive)
+        {
+            side = building.Side;
+            return true;
+        }
+
+        side = default;
+        return false;
+    }
+
+    private bool IsOnTeam(IReadOnlyList<SideId> sides, SideId side)
+    {
+        for (int i = 0; i < sides.Count; i++)
+        {
+            if (sides[i] == side)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private sealed class BuildingSightCache
+    {
+        public ulong Fingerprint;
+        public int[] VisibleCells = [];
+    }
+}

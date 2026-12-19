@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/IdleFinder/IdleFinderView.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/worker.png" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/combat_robot.png" id="4"]
+
+[node name="IdleFinder" type="HBoxContainer"]
+offset_left = 14.0
+offset_top = 64.0
+offset_right = 14.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "IDLE"
+vertical_alignment = 1
+
+[node name="Idle_Worker" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(76, 38)
+layout_mode = 2
+theme_type_variation = &"GroupTileButton"
+
+[node name="Label" parent="Idle_Worker/Content" index="1"]
+visible = false
+
+[node name="Row" type="HBoxContainer" parent="Idle_Worker/Content" index="3"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="RobotIcon" type="TextureRect" parent="Idle_Worker/Content/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Idle_Worker/Content/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GroupCountLabel"
+text = "0"
+vertical_alignment = 1
+
+[node name="Idle_CombatRobot" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(76, 38)
+layout_mode = 2
+theme_type_variation = &"GroupTileButton"
+
+[node name="Label" parent="Idle_CombatRobot/Content" index="1"]
+visible = false
+
+[node name="Row" type="HBoxContainer" parent="Idle_CombatRobot/Content" index="3"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="RobotIcon" type="TextureRect" parent="Idle_CombatRobot/Content/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Idle_CombatRobot/Content/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GroupCountLabel"
+text = "0"
+vertical_alignment = 1
+
+[node name="IdleFinderLogic" type="Node" parent="." node_paths=PackedStringArray("_root", "_workerButton", "_combatButton", "_workerCount", "_combatCount")]
+unique_name_in_owner = true
+script = ExtResource("1")
+_root = NodePath("..")
+_workerButton = NodePath("../Idle_Worker")
+_combatButton = NodePath("../Idle_CombatRobot")
+_workerCount = NodePath("../Idle_Worker/Content/Row/Count")
+_combatCount = NodePath("../Idle_CombatRobot/Content/Row/Count")
+
+[connection signal="pressed" from="Idle_Worker" to="IdleFinderLogic" method="OnWorkerPressed"]
+[connection signal="pressed" from="Idle_CombatRobot" to="IdleFinderLogic" method="OnCombatPressed"]
+
+[editable path="Idle_Worker"]
+[editable path="Idle_CombatRobot"]

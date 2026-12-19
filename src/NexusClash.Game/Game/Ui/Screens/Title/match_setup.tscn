@@ -1,0 +1,571 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/MatchSetupPanel.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Pause/confirm_dialog.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_dropdown_row.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_slider_row.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_toggle_row.tscn" id="10"]
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/MapSettingsControls.cs" id="11"]
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/MapSeedField.cs" id="12"]
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/MapPreviewView.cs" id="13"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/preset_row.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/preset_name_dialog.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/host_address_row.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/lan_roster_view.tscn" id="17"]
+
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Backdrop"
+script = ExtResource("1")
+_cyanSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/CyanRow/CyanSeat")
+_orangeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OrangeSeat")
+_opponentStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus")
+_opponentStatusText = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus/Text")
+_formatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/FormatRow")
+_cyanSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow")
+_orangeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow")
+_limePlayerRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LimeRow")
+_magentaPlayerRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow")
+_limeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LimeRow/LimeSeat")
+_magentaSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow/MagentaSeat")
+_limeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow")
+_magentaSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow")
+_startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
+_depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
+_startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
+_cancelButton = NodePath("Center/Card/Margin/Content/Actions/CancelButton")
+_hostAddressRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow")
+_hostAddress = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/AddressBox/Margin/Content/HostAddressText")
+_copyAddressButton = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/CopyAddressButton")
+_lanStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanStatus")
+_confirmDialog = NodePath("ConfirmDialog")
+_hiddenMapRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/HiddenMapRow")
+_mapControls = NodePath("MapSettingsControls")
+_seedField = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/SeedRow")
+_preview = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Preview")
+_mapStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MapStatus")
+_matchPresetRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MatchPresetRow")
+_mapPresetRow = NodePath("Center/Card/Margin/Content/Columns/MapSection/MapPresetRow")
+_nameDialog = NodePath("PresetNameDialog")
+_lanRoster = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanRoster")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" parent="Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+_fixedWidth = 1200.0
+_topStrip = NodePath("TopStrip")
+
+[node name="Margin" parent="Center/Card"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" parent="Center/Card/Margin"]
+theme_override_constants/separation = 12
+
+[node name="TopStrip" parent="Center/Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[node name="Heading" type="Label" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HeadingAccentLabel"
+text = "Match setup"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Columns" type="HBoxContainer" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="PlayersSection" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Players"
+vertical_alignment = 1
+
+[node name="CyanRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Swatch" type="Panel" parent="Center/Card/Margin/Content/Columns/PlayersSection/CyanRow"]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TopStripPlayer"
+
+[node name="CyanSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/CyanRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Heading2PlayerLabel"
+text = "Host (you)"
+vertical_alignment = 1
+
+[node name="OrangeRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Swatch" type="Panel" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow"]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TopStripEnemy"
+
+[node name="OrangeSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Heading2EnemyLabel"
+text = "Bot"
+vertical_alignment = 1
+
+[node name="OpponentStatus" type="PanelContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"StatusChipWaiting"
+
+[node name="Text" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StatusChipWaitingLabel"
+text = "WAITING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LimeRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Swatch" type="ColorRect" parent="Center/Card/Margin/Content/Columns/PlayersSection/LimeRow"]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.5176471, 0.8, 0.08627451, 1)
+
+[node name="LimeSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/LimeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Heading2Label"
+vertical_alignment = 1
+
+[node name="MagentaRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Swatch" type="ColorRect" parent="Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow"]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.8392157, 0.2509804, 0.7294118, 1)
+
+[node name="MagentaSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Heading2Label"
+vertical_alignment = 1
+
+[node name="HostAddressRow" parent="Center/Card/Margin/Content/Columns/PlayersSection" instance=ExtResource("16")]
+visible = false
+layout_mode = 2
+
+[node name="LanRoster" parent="Center/Card/Margin/Content/Columns/PlayersSection" instance=ExtResource("17")]
+layout_mode = 2
+
+[node name="LanStatus" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="MapCaption" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Map seed"
+vertical_alignment = 1
+
+[node name="SeedRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("_seedEdit", "_rerollButton", "_copyButton")]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_constants/separation = 6
+script = ExtResource("12")
+_seedEdit = NodePath("SeedEdit")
+_rerollButton = NodePath("RerollButton")
+_copyButton = NodePath("CopyButton")
+
+[node name="SeedEdit" type="LineEdit" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiLineEdit"
+placeholder_text = "Map seed"
+max_length = 11
+select_all_on_focus = true
+
+[node name="RerollButton" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" instance=ExtResource("5")]
+custom_minimum_size = Vector2(84, 36)
+layout_mode = 2
+
+[node name="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton/Content"]
+text = "Re-roll"
+
+[node name="CopyButton" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" instance=ExtResource("5")]
+custom_minimum_size = Vector2(76, 36)
+layout_mode = 2
+
+[node name="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton/Content"]
+text = "Copy"
+
+[node name="Preview" type="Control" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("_overlayLabel")]
+custom_minimum_size = Vector2(0, 224)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("13")
+_overlayLabel = NodePath("Overlay")
+
+[node name="Overlay" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/Preview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"LeadMutedLabel"
+text = "Generating Map…"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MapStatus" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyErrorLabel"
+autowrap_mode = 3
+
+[node name="ColumnDivider" type="Panel" parent="Center/Card/Margin/Content/Columns"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Divider"
+
+[node name="SettingsSection" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/SettingsSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Match"
+vertical_alignment = 1
+
+[node name="MatchPresetRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("14")]
+layout_mode = 2
+OptionName = "Match preset"
+
+[node name="FormatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Format"
+ItemNames = PackedStringArray("1v1", "2v2", "FFA (3)", "FFA (4)")
+
+[node name="CyanSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Cyan Seat"
+ItemNames = PackedStringArray("Host", "Bot", "Guest")
+
+[node name="OrangeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Orange Seat"
+ItemNames = PackedStringArray("Bot", "Guest", "Host")
+
+[node name="LimeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Lime Seat"
+ItemNames = PackedStringArray("Bot", "Guest", "Host")
+
+[node name="MagentaSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Magenta Seat"
+ItemNames = PackedStringArray("Bot", "Guest", "Host")
+
+[node name="StartingResourcesRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Starting resources"
+ItemNames = PackedStringArray("Meager", "Standard", "Plentiful")
+
+[node name="DepositYieldRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Deposit yield"
+ItemNames = PackedStringArray("Poor", "Standard", "Rich")
+
+[node name="HiddenMapRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("10")]
+layout_mode = 2
+OptionName = "Hidden map"
+
+[node name="MapCaption" type="Label" parent="Center/Card/Margin/Content/Columns/SettingsSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Map"
+vertical_alignment = 1
+
+[node name="ShapeRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Shape"
+ItemNames = PackedStringArray("Square", "Rectangle", "Round", "Hourglass", "Irregular")
+
+[node name="WidthRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Width"
+ValueSuffix = " m"
+MinValue = 48
+MaxValue = 192
+Step = 8
+
+[node name="DepthRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Depth"
+ValueSuffix = " m"
+MinValue = 48
+MaxValue = 192
+Step = 8
+
+[node name="ElevationLevelsRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Elevation levels"
+ItemNames = PackedStringArray("Flat", "1 level", "2 levels", "3 levels")
+
+[node name="ElevationCoverageRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Raised ground"
+ValueSuffix = "%"
+MinValue = 0
+MaxValue = 60
+Step = 5
+
+[node name="ColumnDivider2" type="Panel" parent="Center/Card/Margin/Content/Columns"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Divider"
+
+[node name="MapSection" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="MapPresetCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Presets"
+vertical_alignment = 1
+
+[node name="MapPresetRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("14")]
+layout_mode = 2
+OptionName = "Map preset"
+
+[node name="ObstaclesCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Obstacles"
+vertical_alignment = 1
+
+[node name="ObstacleDensityRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Obstacle density"
+ValueSuffix = "%"
+MinValue = 0
+MaxValue = 100
+Step = 5
+
+[node name="ObstacleBiasRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Obstacle bias"
+ValueSuffix = "%"
+MinValue = 0
+MaxValue = 100
+Step = 5
+
+[node name="ClustersCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "Clusters"
+vertical_alignment = 1
+
+[node name="WoodClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Wood Clusters"
+ValueSuffix = ""
+MinValue = 0
+MaxValue = 24
+Step = 1
+
+[node name="OreClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Ore Clusters"
+ValueSuffix = ""
+MinValue = 0
+MaxValue = 24
+Step = 1
+
+[node name="CrystalClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Crystal Clusters"
+ValueSuffix = ""
+MinValue = 0
+MaxValue = 12
+Step = 1
+
+[node name="StarterClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Starter Clusters"
+ValueSuffix = ""
+MinValue = 0
+MaxValue = 4
+Step = 1
+
+[node name="ClusterSpreadRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Cluster spread"
+ValueSuffix = "%"
+MinValue = 0
+MaxValue = 100
+Step = 10
+
+[node name="CrystalHighGroundRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Crystal on"
+ItemNames = PackedStringArray("Anywhere", "High ground")
+
+[node name="Actions" type="HBoxContainer" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="CancelButton" parent="Center/Card/Margin/Content/Actions" instance=ExtResource("5")]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+
+[node name="HotkeyBadge" parent="Center/Card/Margin/Content/Actions/CancelButton/Content"]
+visible = true
+
+[node name="Key" parent="Center/Card/Margin/Content/Actions/CancelButton/Content/HotkeyBadge"]
+text = "Esc"
+
+[node name="Label" parent="Center/Card/Margin/Content/Actions/CancelButton/Content"]
+text = "Cancel"
+offset_left = 40.0
+offset_right = -40.0
+
+[node name="Spacer" type="Control" parent="Center/Card/Margin/Content/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="StartButton" parent="Center/Card/Margin/Content/Actions" instance=ExtResource("5")]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Label" parent="Center/Card/Margin/Content/Actions/StartButton/Content"]
+theme_type_variation = &"ButtonLabelLarge"
+text = "Start"
+
+[node name="MapSettingsControls" type="Node" parent="." node_paths=PackedStringArray("_shapeRow", "_widthRow", "_depthRow", "_elevationLevelsRow", "_elevationCoverageRow", "_obstacleDensityRow", "_obstacleBiasRow", "_woodClustersRow", "_oreClustersRow", "_crystalClustersRow", "_starterClustersRow", "_clusterSpreadRow", "_crystalHighGroundRow")]
+script = ExtResource("11")
+_shapeRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ShapeRow")
+_widthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/WidthRow")
+_depthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/DepthRow")
+_elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationLevelsRow")
+_elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationCoverageRow")
+_obstacleDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleDensityRow")
+_obstacleBiasRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleBiasRow")
+_woodClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/WoodClustersRow")
+_oreClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/OreClustersRow")
+_crystalClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalClustersRow")
+_starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/StarterClustersRow")
+_clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterSpreadRow")
+_crystalHighGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalHighGroundRow")
+
+[node name="PresetNameDialog" parent="." instance=ExtResource("15")]
+
+[node name="ConfirmDialog" parent="." instance=ExtResource("7")]
+
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow" to="." method="OnCyanSeatChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow" to="." method="OnOrangeSeatChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow" to="." method="OnLimeSeatChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" to="." method="OnMagentaSeatChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/FormatRow" to="." method="OnFormatChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow" to="." method="OnStartingResourcesChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]
+[connection signal="ToggleChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/HiddenMapRow" to="." method="OnHiddenMapChosen"]
+[connection signal="text_changed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/SeedEdit" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnSeedTextChanged"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnRerollPressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnCopyPressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Actions/StartButton" to="." method="StartMatch"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Actions/CancelButton" to="." method="Cancel"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/CopyAddressButton" to="." method="CopyHostAddress"]
+
+[connection signal="CancelRequested" from="ConfirmDialog" to="." method="DismissConfirm"]
+[connection signal="ConfirmRequested" from="ConfirmDialog" to="." method="ConfirmPending"]
+
+[editable path="Center/Card"]
+[editable path="Center/Card/Margin/Content/Actions/CancelButton"]
+[editable path="Center/Card/Margin/Content/Actions/StartButton"]
+[editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton"]
+[editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton"]

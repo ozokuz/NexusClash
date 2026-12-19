@@ -1,0 +1,47 @@
+using Godot;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+using NexusClash.World;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
+
+namespace NexusClash.Match;
+
+/// <summary>
+/// The simulation's <see cref="SimulationMatch"/> behind this controller: built from the Match
+/// settings, the definition records and the match's pathfinder when the match initializes, then
+/// ticked inside the controller's own tick.
+/// </summary>
+public sealed partial class MatchController
+{
+    private SimulationMatch? _simulation;
+
+    /// <summary>The pathfinder built from the Map's terrain (ADR 0012), handed to the simulation; null without a Map.</summary>
+    private IPathfinder? _pathfinder;
+
+    /// <summary>The simulation of this match, built when it initializes; null before that.</summary>
+    public SimulationMatch? Simulation => _simulation;
+
+    /// <summary>The settings the match starts from: the Match settings, the Map and who knows the enemy HQs.</summary>
+    internal MatchStartSettings StartSettings() => new(_config!.Format, _map?.Seed ?? _config.MapSeed)
+    {
+        Map = _map,
+        DepositYieldMultiplier = _config.DepositYieldMultiplier,
+        StartingStockpile = _config.StartingStockpile,
+        StartingWorkers = Mathf.Max(0, _config.StartingWorkers),
+        RampBuildClearance = _config.MapGeneration.RampBuildClearance,
+        DepositFootprint = _config.MapGeneration.DepositFootprint,
+        FogOfWar = _fogOfWar != null,
+        MapSize = MapSize.ToNumerics(),
+        SidesKnowingEnemyHqs = SidesKnowingEnemyHqs(),
+    };
+
+    /// <summary>Builds the match from the Match settings, definition records and the match's pathfinder.</summary>
+    private void CreateSimulation()
+    {
+        // A match without a Map has no pathfinder; nothing paths on this stand-in.
+        IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
+        _simulation = new SimulationMatch(StartSettings(), Definitions!, pathfinder);
+    }
+}

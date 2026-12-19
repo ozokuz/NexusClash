@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Replays;
+using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Victory;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Replays;
+
+/// <summary>
+/// A Bot duel recorded, written to bytes and read back plays again to the same state hashes through
+/// its final tick; a tampered order goes out of sync at its tick; seeking backward and forward lands
+/// on the hashes of an uninterrupted run.
+/// </summary>
+public sealed class ReplayRoundTripTests
+{
+    private const int Seed = 4242;
+    private const int Seconds = 75;
+
+    [Fact]
+    public void ADecodedReplayPlaysToTheRecordedHashesThroughItsFinalTick()
+    {
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(Record()));
+        ReplayPlayback playback = new(replay, BotMatches.CreateMatch(Seed));
+
+        playback.PlayToEnd();
+
+        Assert.False(playback.IsOutOfSync);
+        Assert.Equal(replay.Header.LengthTicks, playback.Match.Tick);
+        Assert.Equal(replay.Hashes.Count, playback.VerifiedHashCount);
+        Assert.Equal(replay.Header.LengthTicks, replay.Hashes[^1].Tick);
+    }
+
+    [Fact]
+    public void AMatchEndedByASurrenderReplaysToTheSameEndAndItsFinalHash()
+    {
+        MatchRunner runner = BotMatches.Create(Seed);
+        runner.Run((5 * TickRate.TicksPerSecond) + 3);
+        runner.Match.Submit(SideId.Cyan, MatchOrder.Surrender(SideId.Cyan));
+
+        TickResult ended = runner.Step();
+
+        Assert.Contains(ended.Events, e => e is MatchEnded);
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(runner.Recorder!.Finish(Header(runner.Match.Tick))));
+        Assert.Equal(runner.Match.Tick, replay.Hashes[^1].Tick);
+        Assert.Equal(runner.Match.ComputeStateHash(), replay.Hashes[^1].Hash);
+
+        ReplayPlayback playback = new(replay, BotMatches.CreateMatch(Seed));
+        playback.PlayToEnd();
+
+        Assert.False(playback.IsOutOfSync);
+        Assert.Equal(replay.Hashes.Count, playback.VerifiedHashCount);
+        Assert.True(playback.Match.Outcome.IsOver);
+        Assert.Equal(runner.Match.Outcome.WinningTeam, playback.Match.Outcome.WinningTeam);
+        Assert.Equal(MatchEndReason.Surrendered, playback.Match.Outcome.EndReason);
+    }
+
+    [Fact]
+    public void AMatchEndedInsideATickRecordsTheHashAfterThatTick()
+    {
+        MatchRunner runner = BotMatches.Create(Seed, withAttackers: true);
+        runner.Run(7);
+        TestDamage.QueueDestroy(runner.Match, runner.Match.StartingHqOf(SideId.Orange));
+
+        TickResult ended = runner.Step();
+
+        Assert.Contains(ended.Events, e => e is MatchEnded);
+        Assert.Equal(new StateHashEntry(runner.Match.Tick, runner.Match.ComputeStateHash()), runner.Recorder!.Hashes.Entries[^1]);
+    }
+
+    [Fact]
+    public void ATamperedOrderGoesOutOfSyncAtTheFirstHashAfterIt()
+    {
+        Replay recorded = Record();
+        int index = recorded.Orders.Count / 2;
+        AppliedOrder original = recorded.Orders[index];
+        List<AppliedOrder> orders = [.. recorded.Orders];
+        orders.RemoveAt(index);
+        Replay tampered = new(recorded.Header, orders, recorded.HashIntervalTicks, recorded.Hashes);
+        ReplayPlayback playback = new(tampered, BotMatches.CreateMatch(Seed));
+
+        playback.PlayToEnd();
+
+        Assert.True(playback.IsOutOfSync);
+        long expected = ((original.Tick / recorded.HashIntervalTicks) + 1) * recorded.HashIntervalTicks;
+        Assert.Equal(expected, playback.OutOfSyncTick);
+    }
+
+    [Fact]
+    public void SeekingBackThenForwardEqualsAnUninterruptedRun()
+    {
+        Replay replay = Record();
+        ReplayPlayback straight = new(replay, BotMatches.CreateMatch(Seed));
+        long target = replay.Header.LengthTicks - 50;
+        straight.SeekTo(target);
+        ulong expected = straight.Match.ComputeStateHash();
+
+        ReplayPlayback seeking = new(replay, BotMatches.CreateMatch(Seed));
+        seeking.SeekTo(replay.Header.LengthTicks);
+        Assert.True(seeking.SeekTo(40 * TickRate.TicksPerSecond + 7));
+        Assert.Equal(40 * TickRate.TicksPerSecond + 7, seeking.Match.Tick);
+        Assert.True(seeking.SeekTo(target));
+
+        Assert.False(seeking.IsOutOfSync);
+        Assert.Equal(target, seeking.Match.Tick);
+        Assert.Equal(expected, seeking.Match.ComputeStateHash());
+    }
+
+    [Fact]
+    public void TheCodecRoundTripsEveryField()
+    {
+        MatchOrder order = new(
+            MatchOrderKind.AttackMove, SideId.Lime, [new(3), new(9)], new EntityId(12), new System.Numerics.Vector3(1.5f, -2f, 3.25f), 1.6f, 2f, 7,
+            new DefinitionId("turret"));
+        ReplayHeader header = new(
+            SimulationVersion.Current, MapGenerator.Version, "1.2.3+sim9", 638_000_000_000_000_000L, [1, 2, 3], 900, true, SideId.Orange,
+            MatchEndReason.HqDestroyed, Kept: true);
+        Replay replay = new(header, [new AppliedOrder(5, MatchOrderPhase.Bots, order)], 30, [new StateHashEntry(30, 0xDEADBEEFUL)]);
+
+        Replay decoded = ReplayCodec.Decode(ReplayCodec.Encode(replay));
+
+        Assert.Equal(header with { Settings = decoded.Header.Settings }, decoded.Header);
+        Assert.Equal(header.Settings, decoded.Header.Settings);
+        AppliedOrder read = Assert.Single(decoded.Orders);
+        Assert.Equal(5, read.Tick);
+        Assert.Equal(MatchOrderPhase.Bots, read.Phase);
+        Assert.Equal(order with { Robots = read.Order.Robots }, read.Order);
+        Assert.Equal(order.Robots, read.Order.Robots);
+        Assert.Equal(replay.Hashes, decoded.Hashes);
+        Assert.Equal(header with { Settings = decoded.Header.Settings }, ReplayCodec.DecodeHeader(ReplayCodec.Encode(replay)) with { Settings = decoded.Header.Settings });
+    }
+
+    [Fact]
+    public void BytesThatAreNotAReplayAreRejected()
+    {
+        byte[] bytes = ReplayCodec.Encode(Record(seconds: 2));
+
+        Assert.Throws<InvalidDataException>(() => ReplayCodec.Decode(bytes[..^5]));
+        Assert.Throws<InvalidDataException>(() => ReplayCodec.Decode([1, 2, 3, 4, 5, 6, 7, 8]));
+    }
+
+    [Fact]
+    public void ACountLongerThanTheBytesLeftIsRejectedBeforeAnythingIsAllocated()
+    {
+        const int marker = 0x5EED_1234;
+        MatchOrder order = new(MatchOrderKind.Move, SideId.Cyan, [new EntityId(marker)], EntityId.None, System.Numerics.Vector3.Zero, 1f, 0.5f, 0);
+        Replay replay = Record(seconds: 1);
+        replay = new Replay(replay.Header, [new AppliedOrder(1, MatchOrderPhase.Bots, order)], replay.HashIntervalTicks, replay.Hashes);
+        byte[] bytes = ReplayCodec.Encode(replay);
+        int at = IndexOf(bytes, System.BitConverter.GetBytes(marker));
+        System.BitConverter.GetBytes(40_000_000).CopyTo(bytes, at - 4);
+
+        long before = System.GC.GetAllocatedBytesForCurrentThread();
+        Assert.Throws<InvalidDataException>(() => ReplayCodec.Decode(bytes));
+        Assert.True(System.GC.GetAllocatedBytesForCurrentThread() - before < 1_000_000);
+    }
+
+    private static int IndexOf(byte[] haystack, byte[] needle)
+    {
+        for (int i = 0; i + needle.Length <= haystack.Length; i++)
+        {
+            if (haystack.AsSpan(i, needle.Length).SequenceEqual(needle))
+            {
+                return i;
+            }
+        }
+
+        throw new System.InvalidOperationException("Marker not found.");
+    }
+
+    [Fact]
+    public void AReplayFromAnotherSimulationVersionIsNotPlayed()
+    {
+        Replay replay = Record(seconds: 2);
+        Replay older = replay.WithHeader(replay.Header with { SimulationVersion = SimulationVersion.Current - 1 });
+        Replay otherMaps = replay.WithHeader(replay.Header with { MapGeneratorVersion = MapGenerator.Version + 1 });
+
+        Assert.True(replay.Header.IsPlayable);
+        Assert.False(older.Header.IsPlayable);
+        Assert.Throws<InvalidOperationException>(() => new ReplayPlayback(older, BotMatches.CreateMatch(Seed)));
+        Assert.Throws<InvalidOperationException>(() => new ReplayPlayback(otherMaps, BotMatches.CreateMatch(Seed)));
+    }
+
+    /// <summary>A Bot duel recorded for <paramref name="seconds"/>, with the hash after its final tick.</summary>
+    private static Replay Record(int seconds = Seconds)
+    {
+        MatchRunner runner = BotMatches.Create(Seed);
+        ReplayRecorder recorder = runner.Recorder!;
+        runner.Run(seconds * TickRate.TicksPerSecond - 3);
+        recorder.RecordFinalHash();
+        Assert.NotEmpty(recorder.Orders);
+        return recorder.Finish(Header(runner.Match.Tick));
+    }
+
+    private static ReplayHeader Header(long lengthTicks) =>
+        new(SimulationVersion.Current, MapGenerator.Version, "test", 0, [], lengthTicks, false, null, MatchEndReason.None);
+}

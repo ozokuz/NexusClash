@@ -1,0 +1,49 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://bl4pe8vnr71wc" path="res://Game/Ui/World/WorldHealthBar.cs" id="1"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_bar"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bg"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.05490196, 0.08627451, 0.11764706, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fill_high"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.24313726, 0.8392157, 0.49411765, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fill_mid"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.9254902, 0.7607843, 0.22745098, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fill_low"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.9098039, 0.28235295, 0.25882354, 1)
+
+[node name="WorldHealthBar" type="Node3D" node_paths=PackedStringArray("_barRoot", "_backgroundMesh", "_fillMesh")]
+script = ExtResource("1")
+_barRoot = NodePath("BarVisuals")
+_backgroundMesh = NodePath("BarVisuals/Background")
+_fillMesh = NodePath("BarVisuals/Fill")
+_fillHighMaterial = SubResource("StandardMaterial3D_fill_high")
+_fillMidMaterial = SubResource("StandardMaterial3D_fill_mid")
+_fillLowMaterial = SubResource("StandardMaterial3D_fill_low")
+
+[node name="BarVisuals" type="Node3D" parent="."]
+visible = false
+
+[node name="Background" type="MeshInstance3D" parent="BarVisuals"]
+transform = Transform3D(1.4, 0, 0, 0, 0.26, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_bg")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_bar")
+
+[node name="Fill" type="MeshInstance3D" parent="BarVisuals"]
+transform = Transform3D(1.3, 0, 0, 0, 0.16, 0, 0, 0, 1, 0, 0, 0.01)
+material_override = SubResource("StandardMaterial3D_fill_high")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_bar")

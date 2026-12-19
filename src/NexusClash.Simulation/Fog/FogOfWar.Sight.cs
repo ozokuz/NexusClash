@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Fog;
+
+/// <summary>Sight: who sees what from where, and the cells each Team's sight covers.</summary>
+public sealed partial class FogOfWar
+{
+    /// <summary>True when <paramref name="viewer"/>'s Team sees <paramref name="position"/> now.</summary>
+    public bool IsVisible(SideId viewer, Vector3 position)
+    {
+        if (!Enabled)
+        {
+            return true;
+        }
+
+        List<SightSource> sources = TeamSources(viewer);
+        foreach (SightSource source in sources)
+        {
+            if (WithinRange(source, position, source.Range) && HasLineOfSight(source.Position, position))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// True when <paramref name="viewer"/>'s Team sees Robot or building <paramref name="target"/>
+    /// now: its own Team's always, an enemy when a timed reveal shows it or a sight source reaches
+    /// its edge with nothing uphill in the way.
+    /// </summary>
+    public bool IsVisibleTo(SideId viewer, EntityId target)
+    {
+        Vector3 center;
+        Func<Vector3, Vector3> edge;
+        if (_match.TryGetRobot(target, out RobotState robot) && robot.IsAlive)
+        {
+            if (!Enabled || AreAllies(robot.Side, viewer))
+            {
+                return true;
+            }
+
+            center = robot.Position;
+            edge = robot.ClosestEdgePoint;
+        }
+        else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
+        {
+            if (!Enabled || AreAllies(building.Side, viewer))
+            {
+                return true;
+            }
+
+            center = building.Position;
+            Vector2 half = building.Footprint * 0.5f;
+            edge = from => ClampToRect(from, center, half);
+        }
+        else
+        {
+            return false;
+        }
+
+        if (TeamOf(viewer).Reveals.TryGetValue(target, out float remaining) && remaining > 0f)
+        {
+            return true;
+        }
+
+        return AnySourceSees(viewer, center, edge);
+    }
+
+    /// <summary>True when <paramref name="viewer"/>'s Team sees Deposit <paramref name="deposit"/> now (any part of its footprint).</summary>
+    public bool IsDepositVisible(SideId viewer, EntityId deposit)
+    {
+        if (!_match.TryGetDeposit(deposit, out DepositState state) || state.IsDepleted)
+        {
+            return false;
+        }
+
+        if (!Enabled)
+        {
+            return true;
+        }
+
+        Vector3 center = state.Position;
+        Vector2 half = _match.Settings.DepositFootprint * 0.5f;
+        return AnySourceSees(viewer, center, from => ClampToRect(from, center, half));
+    }
+
+    /// <summary>
+    /// True when <paramref name="attacker"/> may target Robot or building <paramref name="target"/>:
+    /// an enemy it sees, or an enemy starting HQ when its Side knows where those are.
+    /// </summary>
+    public bool CanTarget(SideId attacker, EntityId target)
+    {
+        if (!TryGetSide(target, out SideId targetSide) || AreAllies(targetSide, attacker))
+        {
+            return false;
+        }
+
+        if (IsVisibleTo(attacker, target))
+        {
+            return true;
+        }
+
+        return KnowsEnemyHqs(attacker) && _match.StartingHqOf(targetSide) == target;
+    }
+
+    /// <summary>True when <paramref name="viewer"/>'s Team sees the footprint's centre and its four corners, a little inside.</summary>
+    public bool IsFootprintVisible(SideId viewer, Vector3 center, float halfX, float halfZ)
+    {
+        if (!Enabled)
+        {
+            return true;
+        }
+
+        float insetX = SimMath.Max(0.1f, halfX - 0.15f);
+        float insetZ = SimMath.Max(0.1f, halfZ - 0.15f);
+        return IsVisible(viewer, center)
+            && IsVisible(viewer, center + new Vector3(insetX, 0f, insetZ))
+            && IsVisible(viewer, center + new Vector3(-insetX, 0f, insetZ))
+            && IsVisible(viewer, center + new Vector3(insetX, 0f, -insetZ))
+            && IsVisible(viewer, center + new Vector3(-insetX, 0f, -insetZ));
+    }
+
+    /// <summary>
+    /// True when <paramref name="viewer"/>'s Team knows of building <paramref name="building"/>, as its
+    /// MatchView shows it: its own Team's live buildings, enemy ones it sees now, and enemy ones it
+    /// remembers, even one destroyed since out of its sight (until it sees the spot empty).
+    /// </summary>
+    public bool HasDiscovered(SideId viewer, EntityId building)
+    {
+        if (!_match.TryGetBuilding(building, out BuildingState state) || !state.IsAlive)
+        {
+            return Enabled && TeamOf(viewer).HasDiscoveredBuilding(building);
+        }
+
+        return AreAllies(state.Side, viewer) || TeamOf(viewer).HasDiscoveredBuilding(building) || IsVisibleTo(viewer, building);
+    }
+
+    private bool AnySourceSees(SideId viewer, Vector3 center, Func<Vector3, Vector3> edge)
+    {
+        List<SightSource> sources = TeamSources(viewer);
+        foreach (SightSource source in sources)
+        {
+            if (WithinRange(source, edge(source.Position), source.Range) && HasLineOfSight(source.Position, center))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Robots, then buildings.</summary>
+    private List<SightSource> TeamSources(SideId viewer)
+    {
+        IReadOnlyList<SideId> sides = TeamOf(viewer).Sides;
+        _sources.Clear();
+        AddRobotSources(sides, _sources);
+        foreach (BuildingState building in _match.Buildings)
+        {
+            if (building.IsAlive && IsOnTeam(sides, building.Side))
+            {
+                _sources.Add(new SightSource(building.Position, SightRangeOf(building)));
+            }
+        }
+
+        return _sources;
+    }
+
+    private void AddRobotSources(IReadOnlyList<SideId> sides, List<SightSource> sources)
+    {
+        foreach (RobotState robot in _match.Robots)
+        {
+            if (robot.IsAlive && IsOnTeam(sides, robot.Side))
+            {
+                sources.Add(new SightSource(robot.Position, _match.Definitions.GetRobot(robot.Definition).SightRange));
+            }
+        }
+    }
+
+    private float SightRangeOf(BuildingState building) => building.IsUnderConstruction
+        ? _match.Definitions.Rules.ConstructionSiteSightRange
+        : _match.Definitions.GetBuilding(building.Definition).SightRange;
+
+    private bool HasLineOfSight(Vector3 eyes, Vector3 target)
+    {
+        MapTerrain? terrain = _match.Map?.Terrain;
+        return terrain == null || !terrain.CrossesCliffUpward(eyes, target);
+    }
+
+    private static bool WithinRange(SightSource source, Vector3 point, float range)
+    {
+        float dx = source.Position.X - point.X;
+        float dz = source.Position.Z - point.Z;
+        float r = range + SightSlack;
+        return dx * dx + dz * dz <= r * r;
+    }
+
+    private static Vector3 ClampToRect(Vector3 from, Vector3 center, Vector2 half) => new(
+        SimMath.Clamp(from.X, center.X - half.X, center.X + half.X),
+        center.Y,
+        SimMath.Clamp(from.Z, center.Z - half.Y, center.Z + half.Y));
+
+    /// <summary>Stamps the Team's building sight, worked out again only when one of its buildings or their sight changed.</summary>
+    private void StampBuildingSight(TeamFog team, VisibilityState[] cells)
+    {
+        ulong fingerprint = 14695981039346656037UL;
+        const ulong prime = 1099511628211UL;
+        foreach (BuildingState building in _match.Buildings)
+        {
+            if (!building.IsAlive || !IsOnTeam(team.Sides, building.Side))
+            {
+                continue;
+            }
+
+            fingerprint = (fingerprint ^ (uint)building.Id.Value) * prime;
+            fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(SightRangeOf(building))) * prime;
+            fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.X)) * prime;
+            fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.Z)) * prime;
+        }
+
+        if (!_buildingSight.TryGetValue(team.Team, out BuildingSightCache? cache))
+        {
+            cache = new BuildingSightCache { Fingerprint = ~fingerprint };
+            _buildingSight[team.Team] = cache;
+        }
+
+        if (cache.Fingerprint != fingerprint)
+        {
+            if (_scratch == null || _scratch.Length != cells.Length)
+            {
+                _scratch = new VisibilityState[cells.Length];
+            }
+            else
+            {
+                Array.Clear(_scratch);
+            }
+
+            foreach (BuildingState building in _match.Buildings)
+            {
+                if (building.IsAlive && IsOnTeam(team.Sides, building.Side))
+                {
+                    StampCircle(_scratch, building.Position, SightRangeOf(building));
+                }
+            }
+
+            List<int> visible = new();
+            for (int i = 0; i < _scratch.Length; i++)
+            {
+                if (_scratch[i] == VisibilityState.Visible)
+                {
+                    visible.Add(i);
+                }
+            }
+
+            cache.VisibleCells = [.. visible];
+            cache.Fingerprint = fingerprint;
+        }
+
+        foreach (int index in cache.VisibleCells)
+        {
+            cells[index] = VisibilityState.Visible;
+        }
+    }
+
+    private void StampCircle(VisibilityState[] grid, Vector3 center, float radius) =>
+        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius);
+}

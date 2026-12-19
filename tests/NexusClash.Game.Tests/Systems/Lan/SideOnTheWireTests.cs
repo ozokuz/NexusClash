@@ -1,0 +1,43 @@
+using GdUnit4;
+using Godot;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Systems.Lan;
+using static GdUnit4.Assertions;
+using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
+
+namespace NexusClash.Tests.Systems.Lan;
+
+/// <summary>
+/// A Side travels over LAN as one byte that never changes, its Seat number less one, and each
+/// Side's HQ has a fixed EntityId, its Seat number, the same on every machine.
+/// </summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class SideOnTheWireTests
+{
+    [TestCase]
+    public void EachSideIsAStableByteAndItsHqAFixedId()
+    {
+        SideId[] seats = [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
+        for (int i = 0; i < seats.Length; i++)
+        {
+            AssertThat((byte)seats[i]).IsEqual((byte)i);
+        }
+    }
+
+    [TestCase]
+    public void MatchSettingsWithEveryFormatRoundTrip()
+    {
+        foreach (MatchFormat format in new[] { MatchFormat.OneVsOne, MatchFormat.TwoVsTwo, MatchFormat.FreeForAllThree, MatchFormat.FreeForAllFour })
+        {
+            MatchSettings settings = MatchSettings.Default with { Format = format, Seats = MatchSeats.DefaultFor(format) };
+            using PacketWriter writer = new();
+            LanMessages.WriteMatchSettings(writer, settings);
+            using PacketReader reader = new(writer.ToArray());
+
+            AssertThat(LanMessages.ReadMatchSettings(reader)).IsEqual(settings);
+        }
+    }
+}

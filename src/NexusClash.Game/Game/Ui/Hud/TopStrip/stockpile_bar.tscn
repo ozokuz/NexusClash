@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_entry.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/StockpileBarView.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/robot.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/wood.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/ore.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/crystal.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/metal.png" id="13"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/ammo.png" id="14"]
+
+[node name="StockpileBar" instance=ExtResource("1")]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 14.0
+offset_bottom = 14.0
+grow_horizontal = 2
+theme_type_variation = &"PillPanel"
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="Content" parent="Margin" index="0"]
+theme_override_constants/separation = 6
+
+[node name="Good_Wood" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+_good = 0
+
+[node name="Icon" parent="Margin/Content/Good_Wood/Row" index="0"]
+texture = ExtResource("10")
+
+[node name="Good_Ore" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+_good = 1
+
+[node name="Icon" parent="Margin/Content/Good_Ore/Row" index="0"]
+texture = ExtResource("11")
+
+[node name="Good_Crystal" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+_good = 2
+
+[node name="Icon" parent="Margin/Content/Good_Crystal/Row" index="0"]
+texture = ExtResource("12")
+
+[node name="Good_Metal" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+_good = 3
+
+[node name="Icon" parent="Margin/Content/Good_Metal/Row" index="0"]
+texture = ExtResource("13")
+
+[node name="Good_Ammo" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+_good = 4
+
+[node name="Icon" parent="Margin/Content/Good_Ammo/Row" index="0"]
+texture = ExtResource("14")
+
+[node name="Divider" type="Panel" parent="Margin/Content"]
+custom_minimum_size = Vector2(1, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Divider"
+
+[node name="RobotCap" type="PanelContainer" parent="Margin/Content"]
+layout_mode = 2
+theme_type_variation = &"StockpileEntry"
+
+[node name="Row" type="HBoxContainer" parent="Margin/Content/RobotCap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Icon_Robot" type="TextureRect" parent="Margin/Content/RobotCap/Row"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Numbers" type="HBoxContainer" parent="Margin/Content/RobotCap/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Used" type="Label" parent="Margin/Content/RobotCap/Row/Numbers"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StockpileAmountLabel"
+text = "0"
+vertical_alignment = 1
+
+[node name="Cap" type="Label" parent="Margin/Content/RobotCap/Row/Numbers"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StockpileCapLabel"
+text = "/24"
+vertical_alignment = 1
+
+[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_robotCapEntry", "_robotCapUsed", "_robotCapMax")]
+script = ExtResource("3")
+_panel = NodePath("..")
+_robotCapEntry = NodePath("../Margin/Content/RobotCap")
+_robotCapUsed = NodePath("../Margin/Content/RobotCap/Row/Numbers/Used")
+_robotCapMax = NodePath("../Margin/Content/RobotCap/Row/Numbers/Cap")
+
+[editable path="Margin/Content/Good_Wood"]
+[editable path="Margin/Content/Good_Ore"]
+[editable path="Margin/Content/Good_Crystal"]
+[editable path="Margin/Content/Good_Metal"]
+[editable path="Margin/Content/Good_Ammo"]

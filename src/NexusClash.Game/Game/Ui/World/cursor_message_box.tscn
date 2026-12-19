@@ -1,0 +1,90 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
+[ext_resource type="Script" uid="uid://djev8caw7fjxn" path="res://Game/Ui/World/CursorMessageBox.cs" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_flash"]
+resource_local_to_scene = true
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.78431374, 0.19607843, 0.19607843, 0.9490196)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9372549, 0.3529412, 0.3529412, 0.69803923)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Animation" id="Animation_error_flash"]
+resource_local_to_scene = true
+resource_name = "error_flash"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:theme_override_styles/panel")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("StyleBoxFlat_flash"), null]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:theme_override_styles/panel:bg_color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(0.78431374, 0.19607843, 0.19607843, 0.9490196), Color(0.78431374, 0.19607843, 0.19607843, 0.9490196), Color(0.23529412, 0.078431375, 0.078431375, 0.9490196)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_flash"]
+resource_local_to_scene = true
+_data = {
+&"error_flash": SubResource("Animation_error_flash")
+}
+
+[node name="CursorMessage" instance=ExtResource("1")]
+mouse_filter = 2
+theme_type_variation = &"ErrorPanel"
+_maxWidth = 320.0
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 7
+
+[node name="Text" type="Label" parent="Margin/Content" index="0"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"ErrorMessageLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CursorMessageLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_label", "_flashPlayer")]
+unique_name_in_owner = true
+process_mode = 3
+script = ExtResource("2")
+_panel = NodePath("..")
+_label = NodePath("../Margin/Content/Text")
+_flashPlayer = NodePath("../FlashPlayer")
+
+[node name="FlashPlayer" type="AnimationPlayer" parent="." index="2"]
+process_mode = 3
+callback_mode_process = 2
+libraries = {
+&"": SubResource("AnimationLibrary_flash")
+}

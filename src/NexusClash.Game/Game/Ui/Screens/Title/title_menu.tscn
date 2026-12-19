@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/TitleScreenController.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/join_match.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/changelog.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_setup.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Replays/replays.tscn" id="8"]
+
+[node name="TitleCanvas" type="CanvasLayer" node_paths=PackedStringArray("_createMatchButton", "_joinMatchButton", "_replaysButton", "_settingsButton", "_controlsButton", "_fieldGuideButton", "_changelogButton", "_quitButton", "_card", "_footer", "_notice", "_joinMatch", "_matchSetup", "_changelog", "_replays")]
+process_mode = 3
+script = ExtResource("1")
+_createMatchButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/CreateMatchButton")
+_joinMatchButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/JoinMatchButton")
+_replaysButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ReplaysButton")
+_settingsButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/SettingsButton")
+_controlsButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ControlsButton")
+_fieldGuideButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/FieldGuideButton")
+_changelogButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ChangelogButton")
+_quitButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/QuitButton")
+_card = NodePath("TitleScreenRoot/Center/Card")
+_footer = NodePath("TitleScreenRoot/Center/Card/Margin/Content/Footer")
+_notice = NodePath("TitleScreenRoot/Center/Card/Margin/Content/Notice")
+_joinMatch = NodePath("JoinMatchOverlay")
+_matchSetup = NodePath("MatchSetupOverlay")
+_changelog = NodePath("ChangelogOverlay")
+_replays = NodePath("ReplaysOverlay")
+
+[node name="TitleScreenRoot" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"TitleBackdrop"
+
+[node name="Center" type="CenterContainer" parent="TitleScreenRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" parent="TitleScreenRoot/Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+_fixedWidth = 480.0
+_topStrip = NodePath("TopStrip")
+
+[node name="Margin" parent="TitleScreenRoot/Center/Card"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 31
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" parent="TitleScreenRoot/Center/Card/Margin"]
+theme_override_constants/separation = 10
+
+[node name="TopStrip" parent="TitleScreenRoot/Center/Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[node name="Title" type="Label" parent="TitleScreenRoot/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HeadingAccentLabel"
+text = "NexusClash"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Subtitle" type="Label" parent="TitleScreenRoot/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LeadMutedLabel"
+text = "Gather resources, build factories, and destroy the enemy HQ."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="TitleScreenRoot/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CreateMatchButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+focus_neighbor_bottom = NodePath("../JoinMatchButton")
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/CreateMatchButton/Content"]
+theme_type_variation = &"ButtonLabelLarge"
+text = "Create Match"
+
+[node name="JoinMatchButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../CreateMatchButton")
+focus_neighbor_bottom = NodePath("../ReplaysButton")
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/JoinMatchButton/Content"]
+text = "Join Match"
+
+[node name="ReplaysButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../JoinMatchButton")
+focus_neighbor_bottom = NodePath("../SettingsButton")
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/ReplaysButton/Content"]
+text = "Replays"
+
+[node name="SettingsButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../ReplaysButton")
+focus_neighbor_bottom = NodePath("../ControlsButton")
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/SettingsButton/Content"]
+text = "Settings"
+
+[node name="ControlsButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../SettingsButton")
+focus_neighbor_bottom = NodePath("../FieldGuideButton")
+
+[node name="HotkeyBadge" parent="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton/Content"]
+visible = true
+
+[node name="Key" parent="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton/Content/HotkeyBadge"]
+text = "F1"
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton/Content"]
+text = "Controls"
+offset_left = 40.0
+offset_right = -40.0
+
+[node name="FieldGuideButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../ControlsButton")
+focus_neighbor_bottom = NodePath("../ChangelogButton")
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/FieldGuideButton/Content"]
+text = "Field Guide"
+
+[node name="ChangelogButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../FieldGuideButton")
+focus_neighbor_bottom = NodePath("../QuitButton")
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/ChangelogButton/Content"]
+text = "Changelog"
+
+[node name="QuitButton" parent="TitleScreenRoot/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../ChangelogButton")
+
+[node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/QuitButton/Content"]
+text = "Quit"
+
+[node name="Notice" type="Label" parent="TitleScreenRoot/Center/Card/Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyErrorLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer2" type="Control" parent="TitleScreenRoot/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Footer" type="Label" parent="TitleScreenRoot/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionMutedLabel"
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="JoinMatchOverlay" parent="." instance=ExtResource("5")]
+
+[node name="MatchSetupOverlay" parent="." instance=ExtResource("7")]
+
+[node name="ChangelogOverlay" parent="." instance=ExtResource("6")]
+
+[node name="ReplaysOverlay" parent="." instance=ExtResource("8")]
+
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/CreateMatchButton" to="." method="OpenMatchSetup"]
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/JoinMatchButton" to="." method="OpenJoinMatch"]
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/ReplaysButton" to="." method="OpenReplays"]
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/SettingsButton" to="." method="OpenSettings"]
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton" to="." method="OpenControls"]
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/FieldGuideButton" to="." method="OpenFieldGuide"]
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/ChangelogButton" to="." method="OpenChangelog"]
+[connection signal="pressed" from="TitleScreenRoot/Center/Card/Margin/Content/QuitButton" to="." method="QuitGame"]
+[connection signal="CancelRequested" from="JoinMatchOverlay" to="." method="CancelJoinMatch"]
+[connection signal="ConnectRequested" from="JoinMatchOverlay" to="." method="ConnectToHost"]
+[connection signal="Joined" from="JoinMatchOverlay" to="." method="OpenMatchSetupAsGuest"]
+[connection signal="Closed" from="MatchSetupOverlay" to="." method="OnMatchSetupClosed"]
+[connection signal="CloseRequested" from="ChangelogOverlay" to="." method="CloseChangelog"]
+[connection signal="CloseRequested" from="ReplaysOverlay" to="." method="CloseReplays"]
+
+[editable path="TitleScreenRoot/Center/Card"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/CreateMatchButton"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/JoinMatchButton"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/ReplaysButton"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/SettingsButton"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/FieldGuideButton"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/ChangelogButton"]
+[editable path="TitleScreenRoot/Center/Card/Margin/Content/QuitButton"]

@@ -1,0 +1,273 @@
+using System;
+using Godot;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World.MapGeneration;
+
+namespace NexusClash.Match;
+
+/// <summary>
+/// The Host's Match settings: Format and Seats, economy options, Hidden map, the Map settings and the Map seed.
+/// Applied to a <see cref="MatchConfig"/> built from the match rules, equally for both sides.
+/// </summary>
+/// <param name="Map">
+/// The Shape, size, Elevation and Cluster rules of the generated Map. Supplying it never loads the
+/// match rules; the constructor without it takes the Standard Map preset's (authored in match_rules.tres).
+/// </param>
+public sealed record MatchSettings(
+    StartingResourcesLevel StartingResources,
+    DepositYieldLevel DepositYield,
+    MapSettings Map)
+{
+    /// <summary>These options on the Standard Map preset's Map settings (authored in match_rules.tres).</summary>
+    public MatchSettings(
+        StartingResourcesLevel startingResources,
+        DepositYieldLevel depositYield)
+        : this(startingResources, depositYield, MatchConfig.DefaultMapPresets()[0].Map)
+    {
+    }
+
+    /// <summary>The selected Map preset name shown in Match setup.</summary>
+    public string MapPresetName { get; init; } = string.Empty;
+
+    /// <summary>The selected Match preset name shown in Match setup.</summary>
+    public string MatchPresetName { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 1v1 with the Host against a Bot and every option on its middle level, on the Standard Map
+    /// preset's Map settings (authored in match_rules.tres).
+    /// </summary>
+    public static MatchSettings Default => new(
+        StartingResourcesLevel.Standard,
+        DepositYieldLevel.Standard);
+
+    /// <summary>How many Sides the match has and how they form Teams.</summary>
+    public MatchFormat Format { get; init; } = MatchFormat.OneVsOne;
+
+    /// <summary>Who holds each Side's Seat: the Host, a Guest or a Bot.</summary>
+    public MatchSeats Seats { get; init; } = MatchSeats.HostVsBot;
+
+    /// <summary>Hidden map: Match setup keeps the Map preview from both players; the Map seed stays visible.</summary>
+    public bool HiddenMap { get; init; }
+
+    /// <summary>
+    /// The Map seed: with the Map settings it decides the whole Map. Not saved with the settings;
+    /// Match setup draws a fresh one each time it opens (<see cref="WithFreshMapSeed"/>).
+    /// </summary>
+    public int MapSeed { get; init; }
+
+    /// <summary>These settings with a newly drawn Map seed.</summary>
+    public MatchSettings WithFreshMapSeed()
+    {
+        return this with { MapSeed = (int)(System.Random.Shared.NextInt64() & int.MaxValue) };
+    }
+
+    /// <summary>Overwrites the settings-driven fields of <paramref name="config"/> from <paramref name="rules"/>.</summary>
+    public void ApplyTo(MatchConfig config, MatchRulesResource rules)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(rules);
+
+        config.StartingStockpile = rules.GetStartingStockpile(StartingResources);
+        config.DepositYieldMultiplier = rules.GetDepositYieldMultiplier(DepositYield);
+        config.MapSettings = Map;
+        config.MapSeed = MapSeed;
+        config.Format = Format;
+        config.Seats = Seats;
+    }
+
+    /// <summary>Stores these settings in <paramref name="section"/> of <paramref name="file"/>.</summary>
+    public void WriteTo(ConfigFile file, string section)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        file.SetValue(section, FormatKey, (int)Format);
+        file.SetValue(section, SeatsKey, Array.ConvertAll(Seats.ToArray(), occupant => (int)occupant));
+        file.SetValue(section, StartingResourcesKey, (int)StartingResources);
+        file.SetValue(section, DepositYieldKey, (int)DepositYield);
+        file.SetValue(section, HiddenMapKey, HiddenMap);
+        WriteMap(file, section, Map);
+    }
+
+    /// <summary>Reads settings saved by <see cref="WriteTo"/>; any missing or invalid value falls back to its default.</summary>
+    public static MatchSettings ReadFrom(ConfigFile file, string section)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        MatchFormat format = ReadLevel(file, section, FormatKey, MatchFormat.OneVsOne);
+        return new MatchSettings(
+            ReadLevel(file, section, StartingResourcesKey, Default.StartingResources),
+            ReadLevel(file, section, DepositYieldKey, Default.DepositYield))
+        {
+            Format = format,
+            Seats = ReadSeats(file, section, format),
+            HiddenMap = ReadBool(file, section, HiddenMapKey, Default.HiddenMap),
+            Map = ReadMap(file, section)
+        };
+    }
+
+    /// <summary>Stores the Map settings alone in <paramref name="section"/> of <paramref name="file"/>.</summary>
+    internal static void WriteMap(ConfigFile file, string section, MapSettings map)
+    {
+        file.SetValue(section, MapShapeKey, (int)map.Shape);
+        file.SetValue(section, MapWidthKey, map.Width);
+        file.SetValue(section, MapDepthKey, map.Depth);
+        file.SetValue(section, MapWoodClustersKey, map.WoodClusters);
+        file.SetValue(section, MapOreClustersKey, map.OreClusters);
+        file.SetValue(section, MapCrystalClustersKey, map.CrystalClusters);
+        file.SetValue(section, MapStarterClustersPerSideKey, map.StarterClustersPerSide);
+        file.SetValue(section, MapClusterSpreadKey, map.ClusterSpread);
+        file.SetValue(section, MapCrystalPrefersHighGroundKey, map.CrystalPrefersHighGround);
+        file.SetValue(section, MapElevationLevelsKey, map.ElevationLevels);
+        file.SetValue(section, MapElevationCoverageKey, map.ElevationCoverage);
+        file.SetValue(section, MapObstacleDensityKey, map.ObstacleDensity);
+        file.SetValue(section, MapObstacleBiasKey, map.ObstacleBias);
+    }
+
+    /// <summary>Reads Map settings saved by <see cref="WriteMap"/>; any missing or invalid value falls back to its default.</summary>
+    internal static MapSettings ReadMap(ConfigFile file, string section)
+    {
+        MapSettings fallback = Default.Map;
+        return new MapSettings(
+            ReadLevel(file, section, MapShapeKey, fallback.Shape),
+            ReadInt(file, section, MapWidthKey, fallback.Width),
+            ReadInt(file, section, MapDepthKey, fallback.Depth))
+        {
+            WoodClusters = ReadInt(file, section, MapWoodClustersKey, fallback.WoodClusters),
+            OreClusters = ReadInt(file, section, MapOreClustersKey, fallback.OreClusters),
+            CrystalClusters = ReadInt(file, section, MapCrystalClustersKey, fallback.CrystalClusters),
+            StarterClustersPerSide = ReadInt(file, section, MapStarterClustersPerSideKey, fallback.StarterClustersPerSide),
+            ClusterSpread = ReadFloat(file, section, MapClusterSpreadKey, fallback.ClusterSpread),
+            CrystalPrefersHighGround = ReadBool(file, section, MapCrystalPrefersHighGroundKey, fallback.CrystalPrefersHighGround),
+            ElevationLevels = ReadInt(file, section, MapElevationLevelsKey, fallback.ElevationLevels),
+            ElevationCoverage = ReadInt(file, section, MapElevationCoverageKey, fallback.ElevationCoverage),
+            ObstacleDensity = ReadInt(file, section, MapObstacleDensityKey, fallback.ObstacleDensity),
+            ObstacleBias = ReadInt(file, section, MapObstacleBiasKey, fallback.ObstacleBias)
+        };
+    }
+
+    private const string FormatKey = "format";
+    private const string SeatsKey = "seats";
+    // Settings saved before Format and Seats held a Mode instead: 0 Solo, 1 LAN.
+    private const string LegacyModeKey = "mode";
+    private const string StartingResourcesKey = "starting_resources";
+    private const string DepositYieldKey = "deposit_yield";
+    private const string HiddenMapKey = "hidden_map";
+    private const string MapShapeKey = "map_shape";
+    private const string MapWidthKey = "map_width";
+    private const string MapDepthKey = "map_depth";
+    private const string MapWoodClustersKey = "map_wood_clusters";
+    private const string MapOreClustersKey = "map_ore_clusters";
+    private const string MapCrystalClustersKey = "map_crystal_clusters";
+    private const string MapStarterClustersPerSideKey = "map_starter_clusters_per_side";
+    private const string MapClusterSpreadKey = "map_cluster_spread";
+    private const string MapCrystalPrefersHighGroundKey = "map_crystal_prefers_high_ground";
+    private const string MapElevationLevelsKey = "map_elevation_levels";
+    private const string MapElevationCoverageKey = "map_elevation_coverage";
+    private const string MapObstacleDensityKey = "map_obstacle_density";
+    private const string MapObstacleBiasKey = "map_obstacle_bias";
+
+    /// <summary>
+    /// Reads the Seats saved by <see cref="WriteTo"/>, or derives them from a saved Mode; Seats that
+    /// don't fit <paramref name="format"/> or can't start a match fall back to its default Seats.
+    /// </summary>
+    private static MatchSeats ReadSeats(ConfigFile file, string section, MatchFormat format)
+    {
+        var fallback = MatchSeats.DefaultFor(format);
+        if (!file.HasSectionKey(section, SeatsKey))
+        {
+            bool lan = format == MatchFormat.OneVsOne && ReadInt(file, section, LegacyModeKey, 0) == 1;
+            return lan ? MatchSeats.HostVsGuest : fallback;
+        }
+
+        Variant value = file.GetValue(section, SeatsKey);
+        if (value.VariantType != Variant.Type.PackedInt32Array)
+        {
+            return fallback;
+        }
+
+        int[] raw = value.AsInt32Array();
+        if (raw.Length != MatchFormats.SideCount(format))
+        {
+            return fallback;
+        }
+
+        var occupants = new SeatOccupant[raw.Length];
+        for (int i = 0; i < raw.Length; i++)
+        {
+            if (!TryReadLevel(raw[i], out occupants[i]))
+            {
+                return fallback;
+            }
+        }
+
+        var seats = MatchSeats.Of(occupants);
+        return seats.Problem.Length == 0 ? seats : fallback;
+    }
+
+    private static int ReadInt(ConfigFile file, string section, string key, int fallback)
+    {
+        if (!file.HasSectionKey(section, key))
+        {
+            return fallback;
+        }
+
+        Variant value = file.GetValue(section, key);
+        return value.VariantType == Variant.Type.Int ? value.AsInt32() : fallback;
+    }
+
+    private static float ReadFloat(ConfigFile file, string section, string key, float fallback)
+    {
+        if (!file.HasSectionKey(section, key))
+        {
+            return fallback;
+        }
+
+        Variant value = file.GetValue(section, key);
+        return value.VariantType is Variant.Type.Float or Variant.Type.Int ? value.AsSingle() : fallback;
+    }
+
+    private static bool ReadBool(ConfigFile file, string section, string key, bool fallback)
+    {
+        if (!file.HasSectionKey(section, key))
+        {
+            return fallback;
+        }
+
+        Variant value = file.GetValue(section, key);
+        return value.VariantType == Variant.Type.Bool ? value.AsBool() : fallback;
+    }
+
+    private static T ReadLevel<T>(ConfigFile file, string section, string key, T fallback) where T : struct, Enum
+    {
+        if (!file.HasSectionKey(section, key))
+        {
+            return fallback;
+        }
+
+        Variant value = file.GetValue(section, key);
+        if (value.VariantType != Variant.Type.Int)
+        {
+            return fallback;
+        }
+
+        return TryReadLevel(value.AsInt32(), out T level) ? level : fallback;
+    }
+
+    /// <summary>Turns a stored or received number back into a level; false when no level has that value.</summary>
+    public static bool TryReadLevel<T>(int raw, out T level) where T : struct, Enum
+    {
+        level = default;
+        if (!Enum.IsDefined(typeof(T), raw))
+        {
+            return false;
+        }
+
+        level = (T)Enum.ToObject(typeof(T), raw);
+        return true;
+    }
+
+    /// <summary>Multiplies and rounds down, ignoring float noise just below a whole number.</summary>
+    internal static int Scale(int amount, float multiplier)
+    {
+        return (int)Math.Floor(amount * (double)multiplier + 1e-4);
+    }
+}

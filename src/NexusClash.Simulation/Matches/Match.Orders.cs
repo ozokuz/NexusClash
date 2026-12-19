@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The one way in for orders (ADR 0009): local input and LAN Guests (through the Host, which only says
+/// which Side a peer controls) queue through <see cref="Submit"/>; Bots and Replays give theirs as
+/// order sources inside the tick. Every order is checked (the match has not ended, the issuer is not
+/// Defeated, owns every Robot and building it names, sees its target, can afford it, may place there)
+/// when it applies, and answered with a tagged <see cref="OrderOutcome"/>. Applied orders and every outcome are collected for the tick's
+/// <see cref="TickResult"/>. Orders a Robot later takes off its own queue follow from the queued
+/// order already applied, so they are never submitted again.
+/// </summary>
+public sealed partial class Match
+{
+    private readonly List<AppliedOrder> _appliedOrders = new();
+    private readonly List<OrderOutcome> _orderOutcomes = new();
+
+    /// <summary>
+    /// Checks <paramref name="order"/> from <paramref name="issuer"/> and, when accepted, applies it now,
+    /// stamped with the tick running and the phase being run.
+    /// </summary>
+    private OrderOutcome Apply(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = ValidateIssuer(issuer, order);
+        OrderOutcome outcome = rejection != OrderRejection.None
+            ? OrderOutcome.Refuse(tag, order.Kind, rejection, order.Robots.Count)
+            : ValidateAndApply(issuer, order, tag);
+        _orderOutcomes.Add(outcome);
+        if (outcome.Applied)
+        {
+            _appliedOrders.Add(new AppliedOrder(_tick, _phase, order));
+        }
+
+        return outcome;
+    }
+
+    /// <summary>
+    /// Whether Surrender <paramref name="order"/> from <paramref name="issuer"/> would be accepted if it
+    /// applied now. A rule query that changes nothing: the LAN Host runs the tick a Guest's Surrender
+    /// applies in at once only when this is true, so a refused one cannot make the Host tick.
+    /// </summary>
+    public bool WouldAcceptSurrender(SideId issuer, MatchOrder order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+
+        // A queued order goes to the Robots' Order queues, which refuse a Surrender.
+        return order.Kind == MatchOrderKind.Surrender && !order.IsQueued && ValidateIssuer(issuer, order) == OrderRejection.None;
+    }
+
+    private OrderRejection ValidateIssuer(SideId issuer, MatchOrder order)
+    {
+        if (_outcome.IsOver)
+        {
+            return OrderRejection.MatchEnded;
+        }
+
+        if (order.Side != issuer)
+        {
+            return OrderRejection.NotOwned;
+        }
+
+        if (!HasSaneNumbers(order))
+        {
+            return OrderRejection.InvalidOrder;
+        }
+
+        return IsDefeated(issuer) ? OrderRejection.SideDefeated : OrderRejection.None;
+    }
+
+    /// <summary>
+    /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
+    /// a spacing or stopping distance longer than the map): orders from the wire are checked here, not by the network layer.
+    /// </summary>
+    private bool HasSaneNumbers(MatchOrder order)
+    {
+        Vector2 size = Map?.Size ?? Settings.MapSize;
+        float reach = SimMath.Max(size.X, size.Y);
+        Vector3 point = order.Point;
+        return float.IsFinite(point.X) && float.IsFinite(point.Y) && float.IsFinite(point.Z)
+            && SimMath.Abs(point.X) <= size.X * 0.5f && SimMath.Abs(point.Z) <= size.Y * 0.5f
+            && float.IsFinite(order.Spacing) && SimMath.Abs(order.Spacing) <= reach
+            && float.IsFinite(order.StoppingDistance) && SimMath.Abs(order.StoppingDistance) <= reach;
+    }
+
+    private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        if (order.IsQueued)
+        {
+            return SubmitQueued(issuer, order, tag);
+        }
+
+        return order.Kind switch
+        {
+            MatchOrderKind.Move or MatchOrderKind.AttackMove => SubmitGroupMove(issuer, order, tag),
+            MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build => SubmitWorkerOrder(issuer, order, tag),
+            MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
+            MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
+            MatchOrderKind.SetAutoRearm => SubmitSetAutoRearm(issuer, order, tag),
+            MatchOrderKind.PlaceBuilding => SubmitPlaceBuilding(issuer, order, tag),
+            MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot
+                or MatchOrderKind.PauseRobotFactory or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
+            MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
+
+            MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
+            _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
+            _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),
+        };
+    }
+
+    private OrderOutcome SubmitSurrender(SideId issuer, OrderTag tag)
+    {
+        Surrender(issuer);
+        return new OrderOutcome(tag, MatchOrderKind.Surrender, OrderRejection.None, Accepted: 1);
+    }
+
+    /// <summary>
+    /// The live Robots <paramref name="order"/> names, each once, in order; <see cref="OrderRejection.NotOwned"/>
+    /// when any of them is another Side's Robot the issuer sees, <see cref="OrderRejection.NoRobots"/> when none is left.
+    /// Dead, unknown and unseen ids are skipped: a Robot may die between the order and its tick.
+    /// </summary>
+    private OrderRejection ResolveOwnRobots(SideId issuer, MatchOrder order, out List<RobotState> robots)
+    {
+        robots = new List<RobotState>(order.Robots.Count);
+        HashSet<EntityId> named = new(order.Robots.Count);
+        foreach (EntityId id in order.Robots)
+        {
+            // A Robot the issuer can't see counts as no Robot, so the answer never tells what the fog hides.
+            if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive
+                || (robot.Side != issuer && !Fog.IsVisibleTo(issuer, robot.Id)))
+            {
+                continue;
+            }
+
+            if (robot.Side != issuer)
+            {
+                return OrderRejection.NotOwned;
+            }
+
+            // The set only answers "named before?"; the list keeps the order's own order.
+            if (named.Add(robot.Id))
+            {
+                robots.Add(robot);
+            }
+        }
+
+        return robots.Count > 0 ? OrderRejection.None : OrderRejection.NoRobots;
+    }
+
+    /// <summary>Counts each Robot's answer into one outcome: the last refusal is the reason given.</summary>
+    private sealed class RobotTally(OrderTag tag, MatchOrderKind kind)
+    {
+        private int _accepted;
+        private int _refused;
+        private OrderRejection _last;
+
+        public void Accept() => _accepted++;
+
+        public void Refuse(OrderRejection rejection)
+        {
+            _refused++;
+            _last = rejection;
+        }
+
+        public void Add(OrderRejection rejection)
+        {
+            if (rejection == OrderRejection.None)
+            {
+                Accept();
+            }
+            else
+            {
+                Refuse(rejection);
+            }
+        }
+
+        public OrderOutcome Outcome() => new(tag, kind, _last, EntityId.None, _accepted, _refused);
+    }
+}

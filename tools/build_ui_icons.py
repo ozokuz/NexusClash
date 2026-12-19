@@ -1,5 +1,5 @@
 """Draws the flat UI icons (goods, Robot cap, pause/play, arrow) into PNGs in
-game/ui/kit/icons/.
+src/NexusClash.Game/Game/Ui/Kit/Icons/.
 
 Ported 1:1 from Unity's Assets/NexusClash/Editor/UiIconBuilder.cs.
 Shapes follow the HUD prototype's 20x20 SVG icons.
@@ -11,11 +11,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from godot_env import GAME_PROJECT
 from PIL import Image
 
 SIZE = 64
 SAMPLES = 5
-ICON_DIR = Path(__file__).resolve().parent.parent / "game" / "ui" / "kit" / "icons"
+ICON_DIR = Path(__file__).resolve().parent.parent / GAME_PROJECT / "Game" / "Ui" / "Kit" / "Icons"
 
 Color = tuple[float, float, float]
 

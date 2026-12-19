@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Navigation;
+
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Shared;
+
+/// <summary>Builds matches for tests from Match settings, definition records and a pathfinder, as the game does.</summary>
+internal static class TestMatches
+{
+    public const int WoodYield = 300;
+    public const int OreYield = 200;
+    public const int CrystalYield = 100;
+
+    public static readonly DefinitionId Hq = new("hq");
+    public static readonly DefinitionId Station = new("wood_station");
+    public static readonly DefinitionId Turret = new("turret");
+    public static readonly DefinitionId OreStation = new("ore_station");
+    public static readonly DefinitionId Worker = new("worker");
+    public static readonly DefinitionId CombatRobot = new("combat_robot");
+
+    /// <summary>A Combat robot fast enough to outrun every other Robot and too tough to fall on the way: for leaving sight.</summary>
+    public static readonly DefinitionId Runner = new("test_runner");
+    public static readonly DefinitionId RobotFactory = new("robot_factory");
+    public static readonly DefinitionId MetalFactory = new("metal_factory");
+    public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
+    public const int MaxRobotsPerSide = 6;
+    public const int MaxWaitingRobots = 4;
+
+    /// <summary>
+    /// Wood, Ore and Crystal with their Deposit yields; an HQ, a Wood Station (50 Wood, 10 s) and a
+    /// Turret (at most one per Side, 12 damage every 1.2 s within 9 m), an Ore Station; a Robot Factory, a
+    /// Metal Factory (2 Ore → 1 Metal, 4 s) and a Munitions Factory (1 Metal + 1 Crystal → 5 Ammo, 5 s); the
+    /// Worker (30 Wood, 2 s) and the Combat robot (40 Ore + 10 Metal, 3 s); a Robot cap of 6 and 4 Robots waiting per Robot Factory; the shipped
+    /// construction, placement, recovery, movement and avoidance rules; the test Runner; and the test Striker and Wrecker (<see cref="TestDamage"/>).
+    /// </summary>
+    public static MatchDefinitions Definitions() => TestDamage.WithAttackers(new(
+        new MatchRulesRecord
+        {
+            StartingStockpile = [new GoodAmount(new DefinitionId("wood"), 200), new GoodAmount(new DefinitionId("ore"), 100)],
+            MaxRobotsPerSide = MaxRobotsPerSide,
+            MaxWaitingRobots = MaxWaitingRobots,
+            ConstructionMaxSpeedMultiplier = 2f,
+            ConstructionAdditionalBuilderDecay = 0.5f,
+            PlacementBoundsMargin = 0.5f,
+            PlacementRobotClearancePadding = 0.2f,
+            PlacementBuildingClearancePadding = 0.5f,
+            PlacementDepositClearancePadding = 0.3f,
+            PlacementObstacleClearancePadding = 0.2f,
+            RecoveryDelaySeconds = 5f,
+            BuildingRegenFractionPerSecond = 0.02f,
+            DeconstructRefundFraction = 0.5f,
+            DeconstructDurationFraction = 0.5f,
+            RemovalUnderAttackSeconds = 5f,
+            MovingAvoidancePriority = 40,
+            IdleAvoidancePriority = 60,
+            GroupDestinationSpacing = 1.6f,
+            AvoidanceNeighbourDistance = 4f,
+            AvoidanceTimeHorizon = 1.5f,
+            AvoidanceSideStepWeight = 2f,
+            AvoidanceSeparationWeight = 1f,
+            WaypointReachDistance = 0.5f,
+            FallbackRobotRadius = 0.45f,
+            ResourceStationDepositRange = 12f,
+            RobotHqHealPerSecond = 5f,
+            RobotHqHealRange = 8f,
+            ConstructionSiteSightRange = 3f,
+            OpeningWorkerSpacing = 2.5f,
+            OpeningWorkerSampleDistance = 6f,
+            CombatRepathSeconds = 0.35f,
+            CombatStoppingDistance = 0.2f,
+            MoveStoppingDistance = 0.5f,
+            WeaponRangeTolerance = 0.05f,
+            RearmReachTolerance = 0.15f,
+            WorkerStopDistance = 0.25f,
+            MeleeStopDistance = 0.2f,
+            WorkerRepathSeconds = 0.35f,
+            PathEndpointTolerance = 1.15f,
+            MinimumProductionSeconds = 0.05f,
+            SpawnRingMargins = [0.9f, 1.7f, 2.6f, 3.8f],
+            SpawnRingSteps = 16,
+            MinimumGroupSpacing = 1.2f,
+            OrderPointSeparation = 0.85f,
+            OrderPointRings = 5,
+            OrderPointAngleSteps = 12,
+        },
+        new BotTuningRecord(),
+        goods:
+        [
+            new GoodRecord { Id = new DefinitionId("wood"), DepositYield = WoodYield },
+            new GoodRecord { Id = new DefinitionId("ore"), DepositYield = OreYield },
+            new GoodRecord { Id = new DefinitionId("crystal"), DepositYield = CrystalYield },
+            new GoodRecord { Id = new DefinitionId("metal") },
+            new GoodRecord { Id = new DefinitionId("ammo") },
+        ],
+        robots:
+        [
+            new RobotRecord { Id = Worker, IsWorker = true, BuildCost = [new GoodAmount(new DefinitionId("wood"), 30)], BuildSeconds = 2f, MaxHp = 80, Speed = 3.5f, SightRange = 10f, CarryCapacity = 10, FillSeconds = 8f,
+                UnloadSeconds = 1f, WeaponDamage = 5, AttackInterval = 1f, AttackRange = 1.25f, InteractionReach = 1.25f, Radius = 0.45f },
+            new RobotRecord { Id = CombatRobot, BuildSeconds = 3f,
+                BuildCost = [new GoodAmount(new DefinitionId("ore"), 40), new GoodAmount(new DefinitionId("metal"), 10)], MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
+                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f },
+            new RobotRecord { Id = Runner, MaxHp = 1_000_000, Speed = 12f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
+                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f },
+        ],
+        buildings:
+        [
+            new BuildingRecord { Id = Hq, IsHq = true, MaxPerSide = 2, Buildable = true, MaxHp = 1000, SightRange = 14f, ConstructionSeconds = 60f, FootprintWidth = 4f, FootprintDepth = 4f,
+                Cost = [new GoodAmount(new DefinitionId("wood"), 150), new GoodAmount(new DefinitionId("ore"), 100)] },
+            new BuildingRecord { Id = Station, Buildable = true, MaxHp = 200, SightRange = 8f, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
+                StationGood = new DefinitionId("wood"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
+            new BuildingRecord { Id = OreStation, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
+                StationGood = new DefinitionId("ore"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
+            new BuildingRecord { Id = Turret, Buildable = true, MaxPerSide = 1, MaxHp = 300, ConstructionSeconds = 8f, FootprintWidth = 2f, FootprintDepth = 2f,
+                Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)],
+                WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f },
+            new BuildingRecord { Id = RobotFactory, IsRobotFactory = true, Buildable = true, MaxHp = 600, ConstructionSeconds = 20f,
+                FootprintWidth = 4f, FootprintDepth = 4f, Cost = [new GoodAmount(new DefinitionId("wood"), 100)] },
+            new BuildingRecord { Id = MetalFactory, IsAutomaticFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
+                FootprintWidth = 3f, FootprintDepth = 3f, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
+            new BuildingRecord { Id = MunitionsFactory, IsAutomaticFactory = true, IsMunitionsFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
+                FootprintWidth = 3f, FootprintDepth = 3f, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
+        ],
+        recipes:
+        [
+            new FactoryRecipeRecord { Factory = MetalFactory, OutputGood = new DefinitionId("metal"), OutputAmount = 1, CycleSeconds = 4f,
+                Inputs = [new GoodAmount(new DefinitionId("ore"), 2)] },
+            new FactoryRecipeRecord { Factory = MunitionsFactory, OutputGood = new DefinitionId("ammo"), OutputAmount = 5, CycleSeconds = 5f,
+                Inputs = [new GoodAmount(new DefinitionId("metal"), 1), new GoodAmount(new DefinitionId("crystal"), 1)] },
+        ]));
+
+    /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
+    public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)
+    {
+        MapGenerationResult result = MapGenerator.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped());
+        GeneratedMap map = result.Map!;
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { Map = map, DepositYieldMultiplier = depositYieldMultiplier, FogOfWar = fogOfWar };
+        return new Match(settings, Definitions(), new DotRecastPathfinder(map.Terrain));
+    }
+
+    /// <summary>
+    /// A match (1v1 unless <paramref name="format"/> says otherwise) with no generated Map, on 32 m of
+    /// flat ground, holding no Deposits until a test adds some; without Fog of war unless <paramref name="fogOfWar"/>.
+    /// </summary>
+    public static Match OnFlatGround(int seed = 7, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne, IReadOnlyList<SideId>? sidesKnowingEnemyHqs = null)
+    {
+        MatchStartSettings settings = new(format, seed)
+        {
+            FogOfWar = fogOfWar,
+            MapSize = new System.Numerics.Vector2(32f, 32f),
+            SidesKnowingEnemyHqs = sidesKnowingEnemyHqs ?? [],
+        };
+        return new Match(settings, Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+    }
+
+    /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> near <paramref name="at"/>.</summary>
+    public static OrderOutcome Place(Match match, SideId side, DefinitionId building, System.Numerics.Vector3 at, uint tag = 0) =>
+        Order(match, side, MatchOrder.PlaceBuilding(side, building, at), new OrderTag(tag));
+
+    /// <summary>Queues <paramref name="order"/> from <paramref name="issuer"/>, runs the tick it applies in, and returns its outcome.</summary>
+    public static OrderOutcome Order(Match match, SideId issuer, MatchOrder order, OrderTag tag = default)
+    {
+        match.Submit(issuer, order, tag);
+        TickResult result = ScenarioKeyframes.Step(match);
+        return result.Outcomes[0];
+    }
+
+    /// <summary>Sets <paramref name="side"/>'s side-wide Goods to <paramref name="amounts"/> through the match's Goods.</summary>
+    public static void SetGoods(Match match, SideId side, GoodAmounts amounts)
+    {
+        Assert.True(match.Goods.TryCharge(side, GoodsContext.SideWide, GoodsOf(match, side)));
+        match.Goods.Deposit(side, GoodsContext.SideWide, amounts);
+    }
+
+    /// <summary>The finished, standing HQs <paramref name="side"/> has.</summary>
+    public static int FinishedHqsOf(Match match, SideId side) => match.Buildings.Count(building =>
+        building.Side == side && building.IsAlive && !building.IsUnderConstruction && match.Definitions.GetBuilding(building.Definition).IsHq);
+
+    /// <summary>The Goods <paramref name="side"/> holds, side-wide.</summary>
+    public static GoodAmounts GoodsOf(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide);
+
+    /// <summary>Runs <paramref name="ticks"/> whole ticks through the one tick path, checking keyframes on the way.</summary>
+    public static void RunTicks(Match match, int ticks)
+    {
+        for (int i = 0; i < ticks; i++)
+        {
+            ScenarioKeyframes.Step(match);
+        }
+    }
+
+    /// <summary>Runs whole ticks until <paramref name="done"/> holds or <paramref name="maxSeconds"/> pass; true when it held.</summary>
+    public static bool RunUntil(Match match, System.Func<bool> done, float maxSeconds)
+    {
+        int ticks = (int)(maxSeconds * TickRate.TicksPerSecond);
+        for (int i = 0; i < ticks; i++)
+        {
+            if (done())
+            {
+                return true;
+            }
+
+            RunTicks(match, 1);
+        }
+
+        return done();
+    }
+}

@@ -1,0 +1,38 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/roof_ink.tres" id="3"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="4"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/metal_accent.tres" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RobotFactory/RobotFactory.cs" id="6"]
+
+[node name="RobotFactory" node_paths=PackedStringArray("_sideMaterialSlots", "_robotFactory") instance=ExtResource("1")]
+_buildingType = 5
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
+_robotFactory = NodePath("RobotFactory")
+
+[node name="Pad" type="MeshInstance3D" parent="OperationalVisuals" index="0"]
+transform = Transform3D(3.8, 0, 0, 0, 0.3, 0, 0, 0, 3.8, 0, 0.15, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="Hall" type="MeshInstance3D" parent="OperationalVisuals" index="1"]
+transform = Transform3D(3.45, 0, 0, 0, 1.9, 0, 0, 0, 2.9, 0, 1.25, -0.25)
+material_override = ExtResource("4")
+mesh = ExtResource("2")
+
+[node name="AssemblyBay" type="MeshInstance3D" parent="OperationalVisuals" index="2"]
+transform = Transform3D(2.65, 0, 0, 0, 1.3, 0, 0, 0, 0.75, 0, 0.95, 1.12)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="GantryBeam" type="MeshInstance3D" parent="OperationalVisuals" index="3"]
+transform = Transform3D(3.3, 0, 0, 0, 0.28, 0, 0, 0, 0.45, 0, 2.3, 0.15)
+material_override = ExtResource("5")
+mesh = ExtResource("2")
+
+[node name="RobotFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
+script = ExtResource("6")
+_building = NodePath("..")

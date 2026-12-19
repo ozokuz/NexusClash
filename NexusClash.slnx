@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/NexusClash.Game/NexusClash.Game.csproj" />
+    <Project Path="src/NexusClash.Simulation/NexusClash.Simulation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj" />
+    <Project Path="tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj" />
+  </Folder>
+</Solution>

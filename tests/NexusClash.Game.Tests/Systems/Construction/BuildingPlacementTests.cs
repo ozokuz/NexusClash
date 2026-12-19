@@ -1,0 +1,202 @@
+using NexusClash.Simulation.Buildings;
+using System.Threading.Tasks;
+using System;
+using GdUnit4;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Robots;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
+using NexusClash.Systems.Goods;
+using NexusClash.Tests.Shared;
+using NexusClash.World;
+using static GdUnit4.Assertions;
+using NexusClash.Simulation.Navigation;
+
+namespace NexusClash.Tests.Systems.Construction;
+
+/// <summary>
+/// Building placement input: hotkeys pick, toggle and cancel placement, and the preview shows valid,
+/// blocked and waiting-for-Goods spots with cursor feedback. The placement rules themselves are
+/// simulation tests (PlacementTests).
+/// </summary>
+[TestSuite]
+public sealed class BuildingPlacementTests
+{
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task PlacementHotkeysOneThroughSevenSelectToggleAndSwitchBuildings()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementHotkeysScene" });
+        Node3D root = new() { Name = "PlacementHotkeysRoot" };
+        runner.Scene().AddChild(root);
+
+        try
+        {
+            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+            MatchController match = arena.MatchController;
+            HumanPlayerInput input = arena.PlayerInput;
+            BuildingPlacementController placement = arena.PlacementController;
+            match.InitializeMatch();
+            await runner.SimulateFrames(1);
+
+            AssertThat(placement).IsNotNull();
+            AssertThat(placement.IsPlacing).IsFalse();
+
+            // B then 1-8 selects each buildable building type in catalog order (the HQ last).
+            BuildingType[] expected = BuildingCatalog.BuildableTypes;
+            AssertThat(expected.Length).IsEqual(8);
+            for (int i = 0; i < expected.Length; i++)
+            {
+                input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
+                bool handled = input.HandleHotkey(ControlBindings.PickBuilding[i], shiftHeld: false, match);
+                AssertThat(handled).IsTrue();
+                AssertThat(placement.IsPlacing).IsTrue();
+                AssertThat(placement.ActiveBuildingType).IsEqual(expected[i]);
+                AssertThat(placement.PreviewObject).IsNotNull();
+            }
+
+            // Pressing the currently active hotkey again toggles placement off.
+            input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
+            bool toggledOff = input.HandleHotkey(ControlBindings.PickBuilding[^1], shiftHeld: false, match);
+            AssertThat(toggledOff).IsTrue();
+            AssertThat(placement.IsPlacing).IsFalse();
+            AssertThat(placement.PreviewObject).IsNull();
+
+            // Escape cancels placement.
+            input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
+            input.HandleHotkey(ControlBindings.PickBuilding[0], shiftHeld: false, match);
+            AssertThat(placement.IsPlacing).IsTrue();
+            placement._UnhandledInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+            AssertThat(placement.IsPlacing).IsFalse();
+
+            // Right-click cancels placement.
+            input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
+            input.HandleHotkey(ControlBindings.PickBuilding[3], shiftHeld: false, match);
+            AssertThat(placement.IsPlacing).IsTrue();
+            placement._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
+            AssertThat(placement.IsPlacing).IsFalse();
+
+            // A Side with one HQ may begin placing a second.
+            placement.BeginPlacement(BuildingType.HQ);
+            AssertThat(placement.IsPlacing).IsTrue();
+        }
+        finally
+        {
+            NavTestHelper.DisposeArenaRoot(root);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task PlacementControllerPreviewStatesShiftKeepPlacingAndCursorRefusalFeedback()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementControllerScene" });
+        Node3D root = new() { Name = "PlacementControllerRoot" };
+        runner.Scene().AddChild(root);
+
+        try
+        {
+            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+            MatchController match = arena.MatchController;
+            BuildingPlacementController placement = arena.PlacementController;
+            match.InitializeMatch();
+            await runner.SimulateFrames(1);
+
+            SideState playerSide = match.GetSide(SideId.Cyan);
+            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
+
+            string lastCursorMessage = string.Empty;
+            string lastRefusalMessage = string.Empty;
+            int cursorHideCount = 0;
+            placement.CursorMessageShown += (msg, _) => lastCursorMessage = msg;
+            placement.CursorMessageHidden += _ => cursorHideCount++;
+            placement.PlacementRefusedAtCursor += (msg, _) => lastRefusalMessage = msg;
+
+            placement.BeginPlacement(BuildingType.Turret);
+            AssertThat(placement.IsPlacing).IsTrue();
+
+            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, new Vector3(-24f, 0f, -24f), includeCost: true);
+
+            // Valid open spot -> Valid state, preview visible, no cursor message.
+            placement.UpdatePreviewAt(openSpot, new Vector2(400f, 300f));
+            AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.Valid);
+            AssertThat(placement.PreviewObject!.Visible).IsTrue();
+            AssertThat(placement.IsWaitingForGoods).IsFalse();
+
+            // Blocked spot (Player HQ) -> Invalid state + cursor message.
+            placement.UpdatePreviewAt(match.PlayerHq!.GlobalPosition, new Vector2(420f, 310f));
+            AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.Invalid);
+            AssertThat(lastCursorMessage.Contains("building", StringComparison.OrdinalIgnoreCase)).IsTrue();
+
+            // Shift-confirm (keepPlacing = true) on open spot -> places building and stays in placement mode.
+            int buildingsBefore = match.GetBuildings(SideId.Cyan).Count;
+            bool shiftPlaced = placement.TryConfirmPlacementAt(openSpot, new Vector2(400f, 300f), keepPlacing: true);
+            AssertThat(shiftPlaced).IsTrue();
+            match.RunTicks(1);
+            AssertThat(match.GetBuildings(SideId.Cyan).Count).IsEqual(buildingsBefore + 1);
+            AssertThat(placement.IsPlacing).IsTrue();
+
+            // Clicking the exact same spot again refuses, preserves Stockpile, keeps preview active, emits refusal.
+            GoodAmounts stockpileBeforeRefusal = match.GoodsOf(playerSide.Side);
+            lastRefusalMessage = string.Empty;
+            bool refused = placement.TryConfirmPlacementAt(openSpot, new Vector2(400f, 300f), keepPlacing: false);
+            AssertThat(refused).IsFalse();
+            AssertThat(placement.IsPlacing).IsTrue();
+            AssertThat(match.GoodsOf(playerSide.Side).Equals(stockpileBeforeRefusal)).IsTrue();
+            AssertThat(lastRefusalMessage.Contains("building", StringComparison.OrdinalIgnoreCase)).IsTrue();
+
+            // Drain stockpile -> open spot shows WaitingForGoods (amber) and IsWaitingForGoods == true.
+            Vector3 secondSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, openSpot + new Vector3(6f, 0f, 0f), includeCost: true);
+            match.TrySpendGoods(playerSide.Side, match.GoodsOf(playerSide.Side));
+            placement.UpdatePreviewAt(secondSpot, new Vector2(450f, 300f));
+            AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.WaitingForGoods);
+            AssertThat(placement.IsWaitingForGoods).IsTrue();
+            AssertThat(string.IsNullOrEmpty(placement.MissingGoods)).IsFalse();
+
+            // Restore stockpile and normal confirm (keepPlacing = false) -> places building and exits placement mode.
+            match.AddGoods(playerSide.Side, GoodType.Wood, 100);
+            match.AddGoods(playerSide.Side, GoodType.Ore, 100);
+            bool normalPlaced = placement.TryConfirmPlacementAt(secondSpot, new Vector2(450f, 300f), keepPlacing: false);
+            AssertThat(normalPlaced).IsTrue();
+            AssertThat(placement.IsPlacing).IsFalse();
+            AssertThat(placement.PreviewObject).IsNull();
+            AssertThat(cursorHideCount).IsGreater(0);
+        }
+        finally
+        {
+            NavTestHelper.DisposeArenaRoot(root);
+        }
+    }
+
+    private static Vector3 FindValidSpotNear(
+        MatchController match,
+        SideId side,
+        BuildingType type,
+        Vector3 preferred,
+        bool includeCost)
+    {
+        for (float radius = 0f; radius <= 12f; radius += 1.5f)
+        {
+            int steps = radius <= 0f ? 1 : 12;
+            for (int step = 0; step < steps; step++)
+            {
+                float angle = step * Mathf.Pi * 2f / steps;
+                Vector3 pos = preferred + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                PlacementValidationResult res = BuildingPlacementService.ValidatePlacement(side, type, pos, match);
+                if (res.IsValid || (!includeCost && res.Reason == PlacementRejection.InsufficientResources))
+                {
+                    return pos;
+                }
+            }
+        }
+
+        return preferred;
+    }
+}

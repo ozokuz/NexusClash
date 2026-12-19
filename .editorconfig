@@ -1,37 +1,56 @@
 root = true
 
-[*.cs]
-csharp_style_namespace_declarations = file_scoped
-csharp_style_var_for_built_in_types = false
-csharp_style_var_when_type_is_apparent = false
-csharp_style_var_elsewhere = false
+# C# style follows the .NET runtime conventions. See CODING_STANDARDS.md, "C# style".
+# Style rules are errors: `dotnet format --verify-no-changes` (run by tools/check.py) fails on them.
 
-dotnet_diagnostic.IDE0161.severity = warning
-dotnet_diagnostic.IDE0008.severity = warning
-dotnet_diagnostic.IDE1006.severity = warning
-dotnet_diagnostic.IDE0011.severity = none
+[*.cs]
+# File-scoped namespaces.
+csharp_style_namespace_declarations = file_scoped:error
+dotnet_diagnostic.IDE0161.severity = error
+
+# `var` when the type is apparent (IDE0007); explicit types otherwise, built-in types included.
+csharp_style_var_for_built_in_types = false:error
+csharp_style_var_when_type_is_apparent = true:error
+csharp_style_var_elsewhere = false:error
+dotnet_diagnostic.IDE0007.severity = error
+dotnet_diagnostic.IDE0008.severity = error
+
+# Braces always, even around single-line bodies.
+csharp_prefer_braces = true:error
+dotnet_diagnostic.IDE0011.severity = error
+
+# Kept from the previous standards:
+# - Seal classes by default: CA1852 seals types nobody derives from; tools/check.py also requires
+#   every class to be sealed, abstract or static.
+# - Nullable warnings are errors: Directory.Build.props sets <Nullable> and WarningsAsErrors=nullable.
+# - XML <summary> on top-level types outside tests: enforced by tools/check.py.
+dotnet_diagnostic.CA1852.severity = error
+
+# Naming (IDE1006): private fields are `_camelCase`.
+dotnet_diagnostic.IDE1006.severity = error
 
 dotnet_naming_rule.constants_are_pascal_case.symbols = constants
 dotnet_naming_rule.constants_are_pascal_case.style = pascal_case
-dotnet_naming_rule.constants_are_pascal_case.severity = warning
+dotnet_naming_rule.constants_are_pascal_case.severity = error
+
+dotnet_naming_rule.private_fields_are_underscore_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_are_underscore_camel_case.style = underscore_camel_case
+dotnet_naming_rule.private_fields_are_underscore_camel_case.severity = error
 
 dotnet_naming_rule.public_members_are_pascal_case.symbols = public_members
 dotnet_naming_rule.public_members_are_pascal_case.style = pascal_case
-dotnet_naming_rule.public_members_are_pascal_case.severity = warning
-
-dotnet_naming_rule.private_fields_are_camel_case.symbols = private_fields
-dotnet_naming_rule.private_fields_are_camel_case.style = camel_case
-dotnet_naming_rule.private_fields_are_camel_case.severity = warning
+dotnet_naming_rule.public_members_are_pascal_case.severity = error
 
 dotnet_naming_symbols.constants.applicable_kinds = field
 dotnet_naming_symbols.constants.applicable_accessibilities = *
 dotnet_naming_symbols.constants.required_modifiers = const
 
-dotnet_naming_symbols.public_members.applicable_kinds = class, struct, interface, enum, delegate, field, property, method, event
-dotnet_naming_symbols.public_members.applicable_accessibilities = public
-
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 
+dotnet_naming_symbols.public_members.applicable_kinds = class, struct, interface, enum, delegate, field, property, method, event
+dotnet_naming_symbols.public_members.applicable_accessibilities = public
+
 dotnet_naming_style.pascal_case.capitalization = pascal_case
-dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _

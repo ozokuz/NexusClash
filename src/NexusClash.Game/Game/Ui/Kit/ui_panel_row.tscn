@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="1"]
+
+[node name="UiPanel" type="PanelContainer" node_paths=PackedStringArray("_content", "_contentMargin")]
+theme_type_variation = &"HudPanel"
+script = ExtResource("1")
+_content = NodePath("Margin/Content")
+_contentMargin = NodePath("Margin")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Content" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6

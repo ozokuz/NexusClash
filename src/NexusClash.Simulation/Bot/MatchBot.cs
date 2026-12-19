@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Bot;
+
+/// <summary>
+/// The single-difficulty Bot: an order source for one Side that plays by the same placement,
+/// Stockpile, production, order and sight rules as a player, since every order it gives goes through
+/// <see cref="Match.Submit"/>. It acts in the tick's Bot step: it answers damage to its HQs every
+/// tick and decides once its decision interval has passed. Its own state (Reserve, wave, timers,
+/// ground-path fields) is not match state: neither keyframed nor hashed.
+/// </summary>
+public sealed class MatchBot : IOrderSource
+{
+    private readonly float _decisionInterval;
+    private readonly BotGroundPaths _paths = new();
+    private readonly BotPlacementPlanner _placement = new();
+    private readonly BotEconomyDirector _economy;
+    private readonly BotCombatDirector _combat = new();
+    private readonly List<EntityId> _autoRearmOffRobots = new();
+    private float _decisionAccumulator;
+
+    /// <summary>A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's.</summary>
+    public MatchBot(SideId side, float decisionInterval = 0f)
+    {
+        Side = side;
+        _decisionInterval = decisionInterval;
+        _economy = new BotEconomyDirector(_placement);
+    }
+
+    public SideId Side { get; }
+
+    /// <summary>False stops the Bot deciding; it gives no orders until enabled again.</summary>
+    public bool Enabled { get; set; } = true;
+
+    public IReadOnlyList<EntityId> ReserveRobots => _combat.ReserveRobots;
+    public IReadOnlyList<EntityId> AttackGroup => _combat.AttackGroup;
+
+    /// <summary>Match time the Bot has decided over, in seconds.</summary>
+    public float MatchElapsedSeconds { get; private set; }
+    public float FirstAttackLaunchSeconds => _combat.FirstAttackLaunchSeconds;
+    public int LaunchCount => _combat.LaunchCount;
+    public bool FallbackTimerRunning => _combat.FallbackTimerRunning;
+    public float FallbackTimerElapsed => _combat.FallbackTimerElapsed;
+    public bool IsHqRecallActive => _combat.IsHqRecallActive;
+    public bool IsAwaitingRegroup => _combat.IsAwaitingRegroup;
+    public BotOpeningStage OpeningStage => _economy.OpeningStage;
+
+    /// <summary>True when every Reserve slot holds a fully loaded Combat robot.</summary>
+    public bool HasFullReserve(Match match) => _combat.HasFullReserve(World(match, new RefusingSink()));
+
+    /// <summary>Forgets everything the Bot decided so far.</summary>
+    public void Reset()
+    {
+        _decisionAccumulator = 0f;
+        MatchElapsedSeconds = 0f;
+        _placement.Reset();
+        _economy.Reset();
+        _combat.Reset();
+        _paths.Clear();
+    }
+
+    public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        ArgumentNullException.ThrowIfNull(sink);
+        if (phase != MatchOrderPhase.Bots || !Enabled || match.Outcome.IsOver || match.IsDefeated(Side))
+        {
+            return;
+        }
+
+        BotWorld w = World(match, sink);
+        AnswerHqDamage(w);
+
+        _decisionAccumulator += TickRate.TickSeconds;
+        float configured = _decisionInterval > 0f ? _decisionInterval : w.Tuning.DecisionInterval;
+        if (_decisionAccumulator >= SimMath.Max(0.05f, configured))
+        {
+            float step = _decisionAccumulator;
+            _decisionAccumulator = 0f;
+            Decide(w, step);
+        }
+    }
+
+    /// <summary>Makes one decision now over <paramref name="deltaTime"/> seconds, whatever the interval; for tests.</summary>
+    public void Decide(Match match, IOrderSink sink, float deltaTime)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        ArgumentNullException.ThrowIfNull(sink);
+        if (Enabled && !match.Outcome.IsOver)
+        {
+            Decide(World(match, sink), deltaTime);
+        }
+    }
+
+    /// <summary>
+    /// Answers damage to the Bot's HQ <paramref name="hq"/> now: what the Bot does for a shot at it,
+    /// for damage dealt outside a shot, which raises no tick event.
+    /// </summary>
+    public void HearHqDamaged(Match match, IOrderSink sink, EntityId hq)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        ArgumentNullException.ThrowIfNull(sink);
+        BotWorld w = World(match, sink);
+        if (Enabled && !match.Outcome.IsOver && w.Building(hq) is BuildingState building && building.Side == Side && building.Definition == BotDefinitions.Hq)
+        {
+            _combat.OnHqDamaged(w, building, MatchElapsedSeconds);
+        }
+    }
+
+    private BotWorld World(Match match, IOrderSink sink) => new(match, Side, sink, _paths);
+
+    private void Decide(BotWorld w, float deltaTime)
+    {
+        if (deltaTime > 0f)
+        {
+            MatchElapsedSeconds += deltaTime;
+            _combat.AdvanceTimers(deltaTime);
+        }
+
+        if (w.Hq is not { IsAlive: true })
+        {
+            return;
+        }
+
+        _combat.PruneDead(w);
+        KeepAutoRearmOn(w);
+        _economy.DeconstructDepletedStations(w);
+        _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
+        _economy.TickWorkers(w);
+        _economy.TickRobotProduction(w, _combat.HasFullReserve(w));
+        _combat.TickCombatAndDefense(w, deltaTime, MatchElapsedSeconds);
+    }
+
+    /// <summary>Damage to one of its HQs since the last tick recalls the Bot's Robots to it: the last HQ hit, once.</summary>
+    private void AnswerHqDamage(BotWorld w)
+    {
+        BuildingState? damagedHq = null;
+        foreach (TickEvent tickEvent in w.Match.TickEvents)
+        {
+            if (tickEvent is EntityDamaged { Amount: > 0 } damaged
+                && damaged.Side == Side
+                && w.Building(damaged.Target) is BuildingState building
+                && building.Definition == BotDefinitions.Hq)
+            {
+                damagedHq = building;
+            }
+        }
+
+        if (damagedHq != null)
+        {
+            _combat.OnHqDamaged(w, damagedHq, MatchElapsedSeconds);
+        }
+    }
+
+    /// <summary>Turns Auto-rearm on, in one Order, for every live Combat robot of the Side that has it off.</summary>
+    private void KeepAutoRearmOn(BotWorld w)
+    {
+        _autoRearmOffRobots.Clear();
+        foreach (RobotState robot in w.Robots)
+        {
+            if (robot.IsAlive && robot.Combat is { AutoRearm: false })
+            {
+                _autoRearmOffRobots.Add(robot.Id);
+            }
+        }
+
+        if (_autoRearmOffRobots.Count > 0)
+        {
+            w.SetAutoRearm(_autoRearmOffRobots);
+        }
+    }
+
+    /// <summary>A sink for queries that give no orders.</summary>
+    private sealed class RefusingSink : IOrderSink
+    {
+        public OrderOutcome Submit(SideId issuer, MatchOrder order) => OrderOutcome.Refuse(OrderTag.None, order.Kind, OrderRejection.None, 0);
+    }
+}

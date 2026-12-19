@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/MatchToggleRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="MatchToggleRow" type="HBoxContainer" node_paths=PackedStringArray("_nameLabel", "_toggle", "_knob")]
+custom_minimum_size = Vector2(0, 34)
+mouse_filter = 2
+theme_override_constants/separation = 12
+script = ExtResource("1")
+_nameLabel = NodePath("Name")
+_toggle = NodePath("Toggle")
+_knob = NodePath("Toggle/Knob")
+
+[node name="Name" type="Label" parent="."]
+custom_minimum_size = Vector2(170, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Toggle" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(46, 26)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_type_variation = &"ToggleButton"
+
+[node name="Label" parent="Toggle/Content" index="1"]
+visible = false
+offset_left = 0.0
+offset_right = 0.0
+
+[node name="Knob" type="Panel" parent="Toggle"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 22.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_type_variation = &"ToggleKnob"
+
+[connection signal="pressed" from="Toggle" to="." method="OnTogglePressed"]
+
+[editable path="Toggle"]

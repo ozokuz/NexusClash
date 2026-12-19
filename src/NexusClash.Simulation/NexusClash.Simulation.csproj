@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The match simulation (ADR 0011): a plain C# library with no Godot reference.
+    Target framework, language version, nullable and warnings-as-errors come from Directory.Build.props.
+    GodotBan.targets fails the build if Godot is referenced in any way.
+  -->
+  <PropertyGroup>
+    <RootNamespace>NexusClash.Simulation</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pathfinding (ADR 0012). Only the simulation references DotRecast; the game reaches it through IPathfinder. -->
+    <PackageReference Include="DotRecast.Core" />
+    <PackageReference Include="DotRecast.Recast" />
+    <PackageReference Include="DotRecast.Detour" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NexusClash.Simulation.Tests" />
+  </ItemGroup>
+
+  <Import Project="GodotBan.targets" />
+</Project>

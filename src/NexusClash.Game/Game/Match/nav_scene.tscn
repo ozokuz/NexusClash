@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Match/NavSceneRoot.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Systems/FogOfWar/FogOfWarSystem.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Match/MatchController.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Systems/Construction/BuildingPlacementController.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Player/HumanPlayerInput.cs" id="6"]
+[ext_resource type="Script" path="res://Game/Systems/Lan/LanMatchSync.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/match_flow.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/hud.tscn" id="9"]
+[ext_resource type="Script" path="res://Game/Systems/Replays/ReplayRecorder.cs" id="10"]
+[ext_resource type="Script" path="res://Game/Systems/Replays/ReplayPlayer.cs" id="11"]
+[ext_resource type="PackedScene" path="res://Game/Ui/World/path_markers.tscn" id="12"]
+
+[node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
+script = ExtResource("1")
+_matchController = NodePath("MatchSystems/MatchController")
+_fogOfWar = NodePath("MatchSystems/FogOfWarSystem")
+_placementController = NodePath("MatchSystems/BuildingPlacementController")
+_playerInput = NodePath("MatchSystems/HumanPlayerInput")
+_matchFlow = NodePath("MatchFlowController")
+_hud = NodePath("ArenaHudController")
+_replayRecorder = NodePath("MatchSystems/ReplayRecorder")
+_replayPlayer = NodePath("MatchSystems/ReplayPlayer")
+
+[node name="MatchSystems" type="Node3D" parent="."]
+
+[node name="FogOfWarSystem" type="Node3D" parent="MatchSystems" node_paths=PackedStringArray("_match") groups=["match_fog_of_war"]]
+script = ExtResource("2")
+_match = NodePath("../MatchController")
+
+[node name="MatchController" type="Node" parent="MatchSystems" node_paths=PackedStringArray("_fogOfWar", "_lanSync") groups=["match_controller"]]
+script = ExtResource("4")
+_fogOfWar = NodePath("../FogOfWarSystem")
+_lanSync = NodePath("LanMatchSync")
+
+[node name="LanMatchSync" type="Node" parent="MatchSystems/MatchController"]
+script = ExtResource("7")
+
+[node name="BuildingPlacementController" type="Node" parent="MatchSystems" node_paths=PackedStringArray("_matchController")]
+script = ExtResource("5")
+_matchController = NodePath("../MatchController")
+
+[node name="HumanPlayerInput" type="Node" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_placementController")]
+script = ExtResource("6")
+_matchController = NodePath("../MatchController")
+_placementController = NodePath("../BuildingPlacementController")
+
+[node name="ReplayRecorder" type="Node" parent="MatchSystems"]
+script = ExtResource("10")
+
+[node name="ReplayPlayer" type="Node" parent="MatchSystems"]
+script = ExtResource("11")
+
+[node name="PathMarkers" parent="MatchSystems" node_paths=PackedStringArray("_playerInput", "_matchController") instance=ExtResource("12")]
+_playerInput = NodePath("../HumanPlayerInput")
+_matchController = NodePath("../MatchController")
+
+[node name="MatchFlowController" parent="." instance=ExtResource("8")]
+
+[node name="ArenaHudController" parent="." instance=ExtResource("9")]

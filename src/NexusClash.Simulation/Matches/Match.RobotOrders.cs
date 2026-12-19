@@ -1,0 +1,250 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Robot Orders: moves (one Robot straight to the point, a group spread over distinct reachable
+/// slots), Stop, and the Order queue a Robot works through once its current Order is done.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>
+    /// Where each of <paramref name="robots"/> would go for a move to <paramref name="point"/>: one
+    /// Robot straight there, a group spread over distinct reachable slots; null for a Robot that
+    /// can't get there. Changes nothing.
+    /// </summary>
+    private IReadOnlyList<MoveSlot?> PlanMove(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
+    {
+        var slots = new MoveSlot?[robots.Count];
+        if (robots.Count == 0)
+        {
+            return slots;
+        }
+
+        if (robots.Count == 1)
+        {
+            if (TryValidateDestination(robots[0], point, out Vector3 sampled, out Vector3[]? path))
+            {
+                slots[0] = new MoveSlot(sampled, path!);
+            }
+
+            return slots;
+        }
+
+        if (!_robotsById.TryGetValue(robots[0], out RobotState? first)
+            || !TrySampleNavMesh(point, first.Mover.SampleRadius, out Vector3 anchor))
+        {
+            return slots;
+        }
+
+        List<Vector3> offsets = GroupCandidateOffsets(robots.Count, ResolveGroupSpacing(spacing));
+        List<Vector3> claimed = new(robots.Count);
+        for (int i = 0; i < robots.Count; i++)
+        {
+            if (TryFindDistinctReachableSlot(robots[i], anchor, offsets, claimed, out Vector3 destination, out Vector3[]? path))
+            {
+                slots[i] = new MoveSlot(destination, path!);
+                claimed.Add(destination);
+            }
+        }
+
+        return slots;
+    }
+
+    /// <summary>
+    /// The spot each of <paramref name="robots"/> takes for a queued move to <paramref name="point"/>,
+    /// as a group move would spread them; the navmesh point (or <paramref name="point"/>) for a Robot with no slot.
+    /// </summary>
+    private Vector3[] QueuedMoveSlots(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
+    {
+        var slots = new Vector3[robots.Count];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i] = point;
+        }
+
+        if (robots.Count <= 1 || !_robotsById.TryGetValue(robots[0], out RobotState? first)
+            || !TrySampleNavMesh(point, first.Mover.SampleRadius, out Vector3 anchor))
+        {
+            return slots;
+        }
+
+        List<Vector3> offsets = GroupCandidateOffsets(robots.Count, ResolveGroupSpacing(spacing));
+        List<Vector3> claimed = new(robots.Count);
+        for (int i = 0; i < robots.Count; i++)
+        {
+            if (TryFindDistinctReachableSlot(robots[i], anchor, offsets, claimed, out Vector3 slot, out _))
+            {
+                claimed.Add(slot);
+                slots[i] = slot;
+            }
+            else
+            {
+                slots[i] = anchor;
+            }
+        }
+
+        return slots;
+    }
+
+    /// <summary>Sends Robot <paramref name="robot"/> along a validated path, replacing its Order and queue (a Move).</summary>
+    private void StartMove(EntityId robot, Vector3 destination, Vector3[]? path, float stoppingDistance)
+    {
+        if (!_robotsById.TryGetValue(robot, out RobotState? state))
+        {
+            return;
+        }
+
+        state.Queue.Clear();
+        if (state.Worker != null)
+        {
+            ClearWorkerOrder(state);
+        }
+
+        if (state.Combat != null)
+        {
+            CancelCombatOrders(state.Combat);
+        }
+        state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
+    }
+
+    /// <summary>True when the last Order Robot <paramref name="robot"/> will carry out never ends by itself (Assign to Station).</summary>
+    internal bool EndsWithLoopingOrder(EntityId robot)
+    {
+        if (!_robotsById.TryGetValue(robot, out RobotState? state))
+        {
+            return false;
+        }
+
+        QueuedOrder? last = state.Queue.Last;
+        return last != null ? last.Value.IsLooping : state.Worker != null && state.Worker.IsOnLoopingOrder;
+    }
+
+    /// <summary>Whether Robot <paramref name="robot"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
+    private QueueRejection CanQueue(EntityId robot, RobotOrderKind kind)
+    {
+        if (!_robotsById.TryGetValue(robot, out RobotState? state))
+        {
+            return QueueRejection.NotQueueable;
+        }
+
+        return kind switch
+        {
+            RobotOrderKind.Move or RobotOrderKind.AttackMove or RobotOrderKind.Attack => QueueRejection.None,
+            RobotOrderKind.AssignWorker or RobotOrderKind.Build or RobotOrderKind.DeliverCargo
+                => state.IsWorker ? QueueRejection.None : QueueRejection.WorkersOnly,
+            RobotOrderKind.Rearm => state.IsWorker ? QueueRejection.CombatRobotsOnly : QueueRejection.None,
+            _ => QueueRejection.NotQueueable,
+        };
+    }
+
+    /// <summary>
+    /// Appends <paramref name="order"/> to Robot <paramref name="robot"/>'s queue. The caller starts
+    /// it at once instead when the Robot has no current Order and an empty queue (<see cref="StartQueuedOrder"/>).
+    /// </summary>
+    private QueueRejection Enqueue(EntityId robot, QueuedOrder order)
+    {
+        if (!_robotsById.TryGetValue(robot, out RobotState? state) || !state.IsAlive)
+        {
+            return QueueRejection.NotQueueable;
+        }
+
+        if (EndsWithLoopingOrder(robot))
+        {
+            return QueueRejection.AfterLoopingOrder;
+        }
+
+        QueueRejection rejection = CanQueue(robot, order.Kind);
+        if (rejection == QueueRejection.None)
+        {
+            state.Queue.Append(order);
+        }
+
+        return rejection;
+    }
+
+    /// <summary>
+    /// Starts <paramref name="order"/> for Robot <paramref name="robot"/> as its current Order, keeping
+    /// its queue; false when the Order no longer applies (its target is gone or out of reach).
+    /// </summary>
+    private bool StartQueuedOrder(EntityId robot, QueuedOrder order)
+    {
+        if (!_robotsById.TryGetValue(robot, out RobotState? state) || !state.IsAlive)
+        {
+            return false;
+        }
+
+        QueuedOrder[] rest = state.Queue.TakeAll();
+        bool started = RunQueuedOrder(state, order);
+        state.Queue.Restore(rest);
+        return started;
+    }
+
+    /// <summary>Takes queued Orders off the queue and starts them until one is under way or the queue is empty.</summary>
+    private void TickOrderQueue(RobotState robot)
+    {
+        while (robot.IsAlive && !HasCurrentOrder(robot) && robot.Queue.TryTakeNext(out QueuedOrder next))
+        {
+            // The Order paths clear a Robot's queue when they take a new Order; keep the rest of it.
+            QueuedOrder[] rest = robot.Queue.TakeAll();
+            RunQueuedOrder(robot, next);
+            robot.Queue.Restore(rest);
+        }
+    }
+
+    private bool RunQueuedOrder(RobotState robot, QueuedOrder order)
+    {
+        EntityId id = robot.Id;
+        switch (order.Kind)
+        {
+            case RobotOrderKind.Move:
+                if (TryValidateDestination(id, order.Point, out Vector3 sampled, out Vector3[]? path))
+                {
+                    StartMove(id, sampled, path, order.StoppingDistance);
+                    return true;
+                }
+
+                return false;
+            case RobotOrderKind.AssignWorker:
+                return AssignWorker(id, order.Target) == WorkerOrderRejection.None;
+            case RobotOrderKind.Build:
+                return Build(id, order.Target) == WorkerOrderRejection.None;
+            case RobotOrderKind.DeliverCargo:
+                return DeliverCargo(id, order.Target) == WorkerOrderRejection.None;
+            case RobotOrderKind.Attack when robot.IsWorker:
+                return WorkerAttack(id, order.Target) == WorkerOrderRejection.None;
+            case RobotOrderKind.Attack:
+                return Attack(id, order.Target) == CombatOrderRejection.None;
+            case RobotOrderKind.Rearm:
+                return Rearm(id, order.Target) == CombatOrderRejection.None;
+            case RobotOrderKind.AttackMove:
+                if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath))
+                {
+                    StartAttackMove(id, attackPoint, attackPath, order.StoppingDistance);
+                    return true;
+                }
+
+                return false;
+            default:
+                return false;
+        }
+    }
+}
+
+/// <summary>Where a move sends one Robot: the navmesh point and the path to it.</summary>
+public readonly record struct MoveSlot(Vector3 Destination, Vector3[] Path);
+
+/// <summary>Why a Robot refused to queue an Order.</summary>
+public enum QueueRejection
+{
+    None = 0,
+    NotQueueable,
+
+    /// <summary>Its last Order (Assign to Station) never ends, so nothing can follow it.</summary>
+    AfterLoopingOrder,
+    WorkersOnly,
+    CombatRobotsOnly,
+}

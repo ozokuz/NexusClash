@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RobotCatalogResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Data/RobotCatalogResource.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Entities/Robots/Worker/worker.tres" id="2"]
+[ext_resource type="Resource" path="res://Game/Entities/Robots/CombatRobot/combat_robot.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+Robots = Array[Resource]([ExtResource("2"), ExtResource("3")])

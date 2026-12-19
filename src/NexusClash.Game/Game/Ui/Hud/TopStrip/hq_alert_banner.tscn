@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
+
+[node name="HqAlertBanner" instance=ExtResource("1")]
+visible = false
+custom_minimum_size = Vector2(0, 36)
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 64.0
+offset_bottom = 64.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"AlertPanel"
+_minHeight = 36.0
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 7
+
+[node name="AlertText" type="Label" parent="Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"AlertLabel"
+text = "HQ under attack!"
+horizontal_alignment = 1
+vertical_alignment = 1

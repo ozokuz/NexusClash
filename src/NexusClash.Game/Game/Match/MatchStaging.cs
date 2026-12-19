@@ -1,0 +1,397 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Entities;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Robots;
+using NexusClash.Data;
+using NexusClash.World;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
+
+namespace NexusClash.Match;
+
+/// <summary>
+/// Sets up a match between ticks for screenshots and tests: every change goes into the match through
+/// its staging calls, then the views redraw from it. Views never write the match themselves, and
+/// play code never stages: it orders.
+/// </summary>
+public static class MatchStaging
+{
+    private const int MostShooters = 100;
+    private const float ShooterSpacing = 1.2f;
+    private const float NearestShooter = 1.5f;
+    private const float FarthestShooter = 6f;
+    private const float WalkSeconds = 60f;
+
+    /// <summary>
+    /// Deals <paramref name="amount"/> damage to <paramref name="entity"/> the way play does: Combat
+    /// robots of its first standing enemy Side spawn around it and shoot it through an Attack order, so
+    /// a building also counts as under attack. The amount must be whole shots of a Combat robot. Once
+    /// the shots land, the shooters' own debug orders destroy them, so no Robot staging made stays in
+    /// the match. Where the match takes no debug orders (a LAN match, a playing Replay) or no order at
+    /// all (it has ended), they stay and are returned, so a test can send them off. Bots hold still
+    /// meanwhile. A view outside any match only shows the hit.
+    /// </summary>
+    public static IReadOnlyList<Robot> Damage(SideEntity entity, int amount)
+    {
+        if (!IsBound(entity))
+        {
+            entity.ShowUnboundHit(amount);
+            return [];
+        }
+
+        return Damage(ControllerOf(entity), entity.Id, amount);
+    }
+
+    /// <summary>Deals <paramref name="amount"/> damage to Robot or building <paramref name="target"/> of <paramref name="match"/>, as <see cref="Damage(SideEntity, int)"/> does.</summary>
+    public static IReadOnlyList<Robot> Damage(MatchController match, EntityId target, int amount)
+    {
+        int damage = ShotDamage(match);
+        if (amount <= 0 || amount % damage != 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), amount, $"Staged damage comes in whole Combat robot shots of {damage}.");
+        }
+
+        return WithBotsHeld(match, () => Shoot(match, [(target, amount / damage)]));
+    }
+
+    /// <summary>
+    /// Destroys <paramref name="entities"/> all in the same tick, running ticks until that tick ran, so
+    /// the match has removed them and judged what their loss means (Sides losing their last HQs
+    /// together share a placing). Each owner's debug destroy order destroys its entity, so no Robot is
+    /// left behind even when the loss ends the match. Where the match takes no debug orders (a LAN
+    /// match, a playing Replay), Combat robots shoot them as <see cref="Damage(SideEntity, int)"/> does,
+    /// and those that end the match stay, since no order applies after it.
+    /// </summary>
+    public static void Destroy(params SideEntity[] entities)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(entities.Length);
+        MatchController match = ControllerOf(entities[0]);
+        SimulationMatch simulation = SimulationOf(match);
+        int damage = ShotDamage(match);
+        if (match.AllowsDebugOrders)
+        {
+            WithBotsHeld(match, () => DestroyByOwners(match, simulation, entities));
+        }
+        else
+        {
+            WithBotsHeld(match, () => Shoot(match, [.. entities.Select(entity => (entity.Id, (HpOf(simulation, entity.Id) + damage - 1) / damage))]));
+        }
+
+        foreach (SideEntity entity in entities)
+        {
+            if (HpOf(simulation, entity.Id) > 0)
+            {
+                throw new InvalidOperationException($"Staging did not destroy {entity.Name}.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Walks <paramref name="robot"/> to <paramref name="position"/> through a Move order, running
+    /// ticks until it stops, Bots holding still: the match has no other way to put a Robot somewhere.
+    /// </summary>
+    public static void WalkRobot(Robot robot, Vector3 position)
+    {
+        MatchController match = ControllerOf(robot);
+        SimulationMatch simulation = SimulationOf(match);
+        RobotState state = simulation.GetRobot(robot.Id);
+        WithBotsHeld(match, () =>
+        {
+            OrderOutcome? outcome = null;
+            match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, state.Side, [robot.Id], position.ToNumerics(), -1f, 0f), answer => outcome = answer);
+            match.RunTicks(1);
+            if (outcome is not { Succeeded: true })
+            {
+                throw new InvalidOperationException($"{robot.Name} cannot walk to {position}: {outcome?.Rejection}.");
+            }
+
+            int ticks = (int)(WalkSeconds * TickRate.TicksPerSecond);
+            for (int i = 0; i < ticks && simulation.TryGetRobot(robot.Id, out RobotState walking) && walking.Mover.IsMoving; i++)
+            {
+                match.RunTicks(1);
+            }
+
+            return robot;
+        });
+    }
+
+    /// <summary>Fills Combat robot <paramref name="robot"/>'s Magazine with <paramref name="ammo"/>.</summary>
+    public static void SetAmmo(Robot robot, int ammo)
+    {
+        MatchController match = ControllerOf(robot);
+        SimulationOf(match).SetAmmo(robot.Id, ammo);
+        match.RedrawStaged();
+    }
+
+    /// <summary>Gives Worker <paramref name="robot"/> <paramref name="amount"/> of <paramref name="cargo"/> to carry.</summary>
+    public static void SetCargo(Robot robot, RawResourceType cargo, int amount)
+    {
+        MatchController match = ControllerOf(robot);
+        SimulationOf(match).SetWorkerCargo(robot.Id, cargo, amount);
+        match.RedrawStaged();
+    }
+
+    /// <summary>Finishes Construction site <paramref name="site"/> at once.</summary>
+    public static void FinishConstruction(Building site)
+    {
+        if (!site.IsBound)
+        {
+            site.ShowUnboundFinished();
+            return;
+        }
+
+        FinishConstruction(ControllerOf(site), site.Id);
+    }
+
+    /// <summary>Finishes Construction site <paramref name="site"/> of <paramref name="match"/> at once, whether or not its viewer sees it.</summary>
+    public static void FinishConstruction(MatchController match, EntityId site)
+    {
+        SimulationOf(match).FinishConstruction(site);
+        match.RedrawStaged();
+    }
+
+    /// <summary>Sets <paramref name="side"/>'s side-wide Goods to <paramref name="amounts"/>.</summary>
+    public static void SetGoods(MatchController match, SideId side, GoodAmounts amounts)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        if (!match.IsInitialized)
+        {
+            match.InitializeMatch();
+        }
+
+        ILogistics goods = SimulationOf(match).Goods;
+        goods.TryCharge(side, GoodsContext.SideWide, goods.Available(side, GoodsContext.SideWide));
+        goods.Deposit(side, GoodsContext.SideWide, amounts);
+        match.RedrawStaged();
+    }
+
+    /// <summary>Gives each entity's owner a debug destroy order for it through the match's order path, and runs the one tick they apply in.</summary>
+    private static bool DestroyByOwners(MatchController match, SimulationMatch simulation, IReadOnlyList<SideEntity> entities)
+    {
+        List<OrderOutcome> outcomes = [];
+        foreach (SideEntity entity in entities)
+        {
+            match.Submit(MatchOrder.DebugDestroy(SideOf(simulation, entity.Id, out _, out _), entity.Id), outcomes.Add);
+        }
+
+        match.RunTicks(1);
+        string refusals = string.Join(", ", outcomes.Where(outcome => !outcome.Succeeded).Select(outcome => outcome.Rejection));
+        if (refusals.Length > 0)
+        {
+            throw new InvalidOperationException($"Staging could not destroy {entities.Count} entities: {refusals}.");
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Fires each target's shots at it: for each, shooters of its first standing enemy Side spawn
+    /// around it with empty Magazines (one a shot, up to <see cref="MostShooters"/>, so most volleys
+    /// land in one tick), a tick runs so
+    /// they see it, then each takes its share of the shots and an Attack order, and ticks run until
+    /// every shot has landed or every target is gone. Then the shooters are destroyed where the match
+    /// allows it (<see cref="RemoveShooters"/>). Returns the shooters still in the match.
+    /// </summary>
+    private static List<Robot> Shoot(MatchController match, IReadOnlyList<(EntityId Target, int Shots)> targets)
+    {
+        SimulationMatch simulation = SimulationOf(match);
+        List<(EntityId Target, int Shots, SideId Enemy, List<Robot> Shooters)> volleys = [];
+        foreach ((EntityId target, int shots) in targets)
+        {
+            SideId side = SideOf(simulation, target, out System.Numerics.Vector3 center, out float halfSize);
+            SideId enemy = MatchFormats.EnemiesOf(simulation.Settings.Format, side).First(other => !simulation.IsDefeated(other));
+            List<Robot> shooters = [];
+            foreach (System.Numerics.Vector3 spot in ShooterSpots(simulation, center, halfSize, Math.Min(shots, MostShooters)))
+            {
+                shooters.Add(match.SpawnRobot(enemy, RobotType.CombatRobot, spot.ToGodot()));
+            }
+
+            if (shooters.Count == 0)
+            {
+                throw new InvalidOperationException($"No ground around {target} to shoot it from.");
+            }
+
+            volleys.Add((target, shots, enemy, shooters));
+        }
+
+        match.RunTicks(1);
+        int most = 0;
+        List<OrderOutcome> outcomes = [];
+        foreach ((EntityId target, int shots, SideId enemy, List<Robot> shooters) in volleys)
+        {
+            for (int i = 0; i < shooters.Count; i++)
+            {
+                simulation.SetAmmo(shooters[i].Id, (shots / shooters.Count) + (i < shots % shooters.Count ? 1 : 0));
+            }
+
+            most = Math.Max(most, (shots + shooters.Count - 1) / shooters.Count);
+            var attack = MatchOrder.ForRobots(MatchOrderKind.Attack, enemy, [.. shooters.Select(shooter => shooter.Id)], target);
+            if (match.IsPlayingRecordedOrders)
+            {
+                // A playing Replay refuses play's orders; staging wrecks it on purpose, through the match's own queue.
+                simulation.Submit(enemy, attack);
+            }
+            else
+            {
+                match.Submit(attack, outcomes.Add);
+            }
+        }
+
+        List<Robot> all = [.. volleys.SelectMany(volley => volley.Shooters)];
+        float interval = simulation.Definitions.GetRobot(DefinitionIds.Of(RobotType.CombatRobot)).AttackInterval;
+        int ticks = (int)((most + 3) * interval * TickRate.TicksPerSecond);
+        for (int i = 0; i <= ticks; i++)
+        {
+            match.RunTicks(1);
+            bool targetsGone = volleys.TrueForAll(volley => HpOf(simulation, volley.Target) <= 0);
+            bool shotsFired = all.TrueForAll(shooter => !simulation.TryGetRobot(shooter.Id, out RobotState state) || state.Combat!.Ammo == 0);
+            if (targetsGone || shotsFired)
+            {
+                RemoveShooters(match, all);
+                return [.. all.Where(shooter => simulation.TryGetRobot(shooter.Id, out RobotState state) && state.IsAlive)];
+            }
+        }
+
+        string refusals = string.Join(", ", outcomes.Where(outcome => !outcome.Succeeded).Select(outcome => outcome.Rejection));
+        throw new InvalidOperationException($"Staging's shooters did not land their shots{(refusals.Length > 0 ? $": {refusals}" : string.Empty)}.");
+    }
+
+    /// <summary>
+    /// Destroys staging's <paramref name="shooters"/> through their own Sides' debug orders, given
+    /// through the match's order path, in one tick with effects held back, so they leave without a
+    /// death on screen. A match that takes no debug orders (a LAN match, a playing Replay) or has
+    /// ended keeps them.
+    /// </summary>
+    private static void RemoveShooters(MatchController match, IReadOnlyList<Robot> shooters)
+    {
+        SimulationMatch simulation = SimulationOf(match);
+        if (!match.AllowsDebugOrders || simulation.Outcome.IsOver)
+        {
+            return;
+        }
+
+        List<OrderOutcome> outcomes = [];
+        int given = 0;
+        foreach (Robot shooter in shooters)
+        {
+            if (simulation.TryGetRobot(shooter.Id, out RobotState state) && state.IsAlive)
+            {
+                match.Submit(MatchOrder.DebugDestroy(state.Side, shooter.Id), outcomes.Add);
+                given++;
+            }
+        }
+
+        if (given == 0)
+        {
+            return;
+        }
+
+        bool suppressed = match.EffectsSuppressed;
+        match.EffectsSuppressed = true;
+        try
+        {
+            match.RunTicks(1);
+        }
+        finally
+        {
+            match.EffectsSuppressed = suppressed;
+        }
+
+        if (shooters.Any(shooter => simulation.TryGetRobot(shooter.Id, out RobotState state) && state.IsAlive))
+        {
+            string refusals = string.Join(", ", outcomes.Where(outcome => !outcome.Succeeded).Select(outcome => outcome.Rejection));
+            throw new InvalidOperationException($"Staging could not remove its shooters: {refusals}.");
+        }
+    }
+
+    /// <summary>
+    /// Up to <paramref name="count"/> navmesh spots <see cref="ShooterSpacing"/> apart in rings around
+    /// the target, nearest first, all well within a Combat robot's range of its edge.
+    /// </summary>
+    private static List<System.Numerics.Vector3> ShooterSpots(SimulationMatch simulation, System.Numerics.Vector3 center, float halfSize, int count)
+    {
+        List<System.Numerics.Vector3> spots = [];
+        for (float ring = halfSize + NearestShooter; ring <= halfSize + FarthestShooter && spots.Count < count; ring += ShooterSpacing)
+        {
+            int steps = Math.Max(6, (int)(MathF.Tau * ring / ShooterSpacing));
+            for (int i = 0; i < steps && spots.Count < count; i++)
+            {
+                float angle = i * MathF.Tau / steps;
+                System.Numerics.Vector3 probe = center + (new System.Numerics.Vector3(MathF.Cos(angle), 0f, MathF.Sin(angle)) * ring);
+                if (simulation.TrySampleNavMesh(probe, 0.4f, out System.Numerics.Vector3 spot)
+                    && spots.TrueForAll(taken => System.Numerics.Vector3.Distance(taken, spot) >= ShooterSpacing * 0.9f))
+                {
+                    spots.Add(spot);
+                }
+            }
+        }
+
+        return spots;
+    }
+
+    /// <summary>Runs <paramref name="staging"/> with the match's Bots held still, so they don't order the Robots staging moves.</summary>
+    private static T WithBotsHeld<T>(MatchController match, Func<T> staging)
+    {
+        bool enabled = match.IsBotEnabled;
+        match.SetBotEnabled(false);
+        try
+        {
+            return staging();
+        }
+        finally
+        {
+            match.SetBotEnabled(enabled);
+        }
+    }
+
+    private static int ShotDamage(MatchController match) =>
+        SimulationOf(match).Definitions.GetRobot(DefinitionIds.Of(RobotType.CombatRobot)).WeaponDamage;
+
+    /// <summary>The HP Robot or building <paramref name="id"/> has; 0 once it is gone.</summary>
+    private static int HpOf(SimulationMatch simulation, EntityId id)
+    {
+        if (simulation.TryGetRobot(id, out RobotState robot))
+        {
+            return robot.IsAlive ? robot.Hp : 0;
+        }
+
+        return simulation.TryGetBuilding(id, out BuildingState building) && building.IsAlive ? building.Hp : 0;
+    }
+
+    private static SideId SideOf(SimulationMatch simulation, EntityId id, out System.Numerics.Vector3 center, out float halfSize)
+    {
+        if (simulation.TryGetRobot(id, out RobotState robot))
+        {
+            center = robot.Position;
+            halfSize = 0.5f;
+            return robot.Side;
+        }
+
+        BuildingState building = simulation.GetBuilding(id);
+        center = building.Position;
+        halfSize = MathF.Max(building.Footprint.X, building.Footprint.Y) * 0.5f;
+        return building.Side;
+    }
+
+    /// <summary>False for a view outside any match (screenshot previews, scene tests): staging only redraws it.</summary>
+    private static bool IsBound(SideEntity entity) => entity switch
+    {
+        Robot robot => robot.IsBound,
+        Building building => building.IsBound,
+        _ => false,
+    };
+
+    private static MatchController ControllerOf(SideEntity entity) =>
+        MatchController.FindFor(entity) ?? throw new InvalidOperationException($"{entity.Name} is in no match.");
+
+    private static SimulationMatch SimulationOf(MatchController match) =>
+        match.Simulation ?? throw new InvalidOperationException("Staging needs a match that runs its simulation.");
+}

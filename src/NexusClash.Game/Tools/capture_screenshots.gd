@@ -1,0 +1,206 @@
+extends Node
+
+## Screenshot capture tool scene.
+##
+## Default run: captures the Field Guide pages into res://Game/Ui/Dialogs/FieldGuide
+## (plus the reference views when --ref-dir=<dir> is given; --only-refs skips the Field Guide).
+##
+## Parity run (--set=parity): captures the parity shot set (entities, HUD, screens and dialogs)
+## at a fixed 1280x720, UI scale 100% and default quality into --out-dir=<dir>
+## (default res://build/parity). --shots=a,b limits the run to the named shots.
+
+const FIELD_GUIDE_DIR := "res://Game/Ui/Dialogs/FieldGuide"
+const PARITY_DEFAULT_OUT_DIR := "res://build/parity"
+const CAPTURE_SIZE := Vector2i(1280, 720)
+const MAX_RESIZE_FRAMES := 120
+
+var _parity := false
+
+
+func _ready() -> void:
+	call_deferred("_capture_all")
+
+
+func _capture_all() -> void:
+	var args := OS.get_cmdline_user_args()
+	var ref_dir := ""
+	var skip_field_guide := false
+	var shot_set := ""
+	var out_dir := ""
+	var only_shots: Array[String] = []
+	for arg in args:
+		if arg.begins_with("--ref-dir="):
+			ref_dir = arg.substr("--ref-dir=".length())
+		elif arg == "--only-refs":
+			skip_field_guide = true
+		elif arg.begins_with("--set="):
+			shot_set = arg.substr("--set=".length())
+		elif arg.begins_with("--out-dir="):
+			out_dir = arg.substr("--out-dir=".length())
+		elif arg.begins_with("--shots="):
+			for shot in arg.substr("--shots=".length()).split(",", false):
+				only_shots.append(shot.strip_edges())
+
+	if shot_set != "" and shot_set != "parity":
+		push_error("[ScreenshotCapture] Unknown shot set: %s (known: parity)" % shot_set)
+		get_tree().quit(2)
+		return
+
+	var cs_script := load("res://Tools/ScreenshotStagingBridge.cs")
+	if cs_script == null:
+		push_error("[ScreenshotCapture] Failed to load ScreenshotStagingBridge.cs")
+		get_tree().quit(1)
+		return
+
+	var bridge: Node = cs_script.new()
+	add_child(bridge)
+
+	var stage := Node.new()
+	stage.name = "CaptureStage"
+	add_child(stage)
+
+	if shot_set == "parity":
+		var ok := await _capture_parity(bridge, stage, out_dir, only_shots)
+		get_tree().quit(0 if ok else 1)
+		return
+
+	var fg_dir_abs := ProjectSettings.globalize_path(FIELD_GUIDE_DIR)
+	DirAccess.make_dir_recursive_absolute(fg_dir_abs)
+
+	if not skip_field_guide:
+		var fg_shots: Array = bridge.call("GetFieldGuideShots")
+		for shot_id in fg_shots:
+			var out_path := "%s/%s.png" % [fg_dir_abs, str(shot_id).to_snake_case()]
+			var ok := await _capture_one(bridge, stage, str(shot_id), out_path)
+			if not ok:
+				get_tree().quit(1)
+				return
+
+	if ref_dir != "":
+		DirAccess.make_dir_recursive_absolute(ref_dir)
+		var ref_shots: Array = bridge.call("GetReferenceShots")
+		for shot_id in ref_shots:
+			var out_path := "%s/%s.png" % [ref_dir, shot_id]
+			var ok := await _capture_one(bridge, stage, str(shot_id), out_path)
+			if not ok:
+				get_tree().quit(1)
+				return
+
+	print("[NexusClash] Screenshot capture completed.")
+	get_tree().quit(0)
+
+
+func _capture_parity(bridge: Node, stage: Node, out_dir: String, only_shots: Array[String]) -> bool:
+	_parity = true
+	var dir := out_dir if out_dir != "" else PARITY_DEFAULT_OUT_DIR
+	if dir.begins_with("res://") or dir.begins_with("user://"):
+		dir = ProjectSettings.globalize_path(dir)
+	elif dir.is_relative_path():
+		dir = ProjectSettings.globalize_path("res://").path_join(dir)
+	DirAccess.make_dir_recursive_absolute(dir)
+	# Keep Godot from importing the captured PNGs when the folder sits inside the project.
+	_ensure_gdignore(dir)
+
+	var settings_path := ProjectSettings.globalize_path("user://parity_settings.cfg")
+	bridge.call("PrepareParityCapture", settings_path)
+	# Stage the first shot at the fixed size too, not at whatever size the window manager opened.
+	await _settle_window_size()
+
+	var all_shots: Array = bridge.call("GetParityShots")
+	for wanted in only_shots:
+		if not all_shots.has(wanted):
+			push_error("[ScreenshotCapture] Unknown parity shot: %s" % wanted)
+			return false
+
+	var count := 0
+	for shot_id in all_shots:
+		if not only_shots.is_empty() and not only_shots.has(str(shot_id)):
+			continue
+		var out_path := "%s/%s.png" % [dir, shot_id]
+		var ok := await _capture_one(bridge, stage, str(shot_id), out_path)
+		if not ok:
+			return false
+		count += 1
+
+	print("[NexusClash] Parity capture completed: %d shots -> %s" % [count, dir])
+	return true
+
+
+func _ensure_gdignore(dir: String) -> void:
+	var project_root := ProjectSettings.globalize_path("res://").simplify_path()
+	var current := dir.simplify_path()
+	while current.begins_with(project_root) and current.length() > project_root.length():
+		if current.get_base_dir().simplify_path() == project_root:
+			var marker := current.path_join(".gdignore")
+			if not FileAccess.file_exists(marker):
+				FileAccess.open(marker, FileAccess.WRITE).close()
+			return
+		current = current.get_base_dir()
+
+
+# A tiling window manager (e.g. Hyprland, i3, sway) may tile the window to any size and ignore
+# resize requests, so the parity run renders the root viewport at a fixed 1280x720 through the
+# viewport stretch mode, whatever size the window ends up. This only applies to the capture run.
+func _lock_capture_viewport() -> void:
+	var root := get_tree().root
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	root.content_scale_size = CAPTURE_SIZE
+	root.content_scale_factor = 1.0
+
+
+# Ask for the fixed window size and wait briefly for it; the locked viewport keeps the render
+# at the fixed size even when the window manager refuses the request.
+func _settle_window_size() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	_lock_capture_viewport()
+	var frames := 0
+	while get_viewport().get_visible_rect().size != Vector2(CAPTURE_SIZE) and frames < MAX_RESIZE_FRAMES:
+		DisplayServer.window_set_size(CAPTURE_SIZE)
+		await get_tree().process_frame
+		frames += 1
+
+
+func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) -> bool:
+	bridge.call("TeardownShot", stage)
+	for child in stage.get_children():
+		stage.remove_child(child)
+		child.free()
+
+	await get_tree().process_frame
+
+	var staged: Node = bridge.call("StageShot", stage, shot_id)
+	if staged == null:
+		push_error("[ScreenshotCapture] Failed to stage shot: %s" % shot_id)
+		return false
+
+	# Ensure saved display settings (e.g. fullscreen, UI scale) never alter the 1280x720 capture viewport
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_size(CAPTURE_SIZE)
+	get_tree().root.content_scale_factor = 1.0
+
+	if _parity:
+		await _settle_window_size()
+		# Shots that need laid-out UI (tooltips, cursor messages) finish staging here.
+		for _i in range(2):
+			await get_tree().process_frame
+		bridge.call("SettleShot", stage, shot_id)
+
+	# Wait several frames for UI layout, shadows, fog texture upload, and SSAO to settle
+	for _i in range(6):
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+
+	var img := get_viewport().get_texture().get_image()
+	if _parity and img.get_size() != CAPTURE_SIZE:
+		push_error("[ScreenshotCapture] %s captured at %dx%d, expected %dx%d" % [
+			shot_id, img.get_width(), img.get_height(), CAPTURE_SIZE.x, CAPTURE_SIZE.y])
+		return false
+
+	var err := img.save_png(out_path)
+	if err != OK:
+		push_error("[ScreenshotCapture] Failed to save %s (err %d)" % [out_path, err])
+		return false
+
+	print("[NexusClash] Captured %s -> %s (%dx%d)" % [shot_id, out_path, img.get_width(), img.get_height()])
+	return true

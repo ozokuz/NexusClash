@@ -1,0 +1,66 @@
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Victory;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>Something that happened in a tick, for views to play: the tick, where it happened and whose it was.</summary>
+public abstract record TickEvent(long Tick, SideId Side, Vector3 Position);
+
+/// <summary>
+/// <paramref name="Shooter"/> (a Combat robot or Turret of <paramref name="Side"/>) fired from its
+/// muzzle at <paramref name="Position"/> at <paramref name="Target"/>, aiming at
+/// <paramref name="TargetPoint"/>; <paramref name="Hit"/> is false for an uphill miss.
+/// </summary>
+public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, bool Hit)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// A shot from a shooter the viewer did not see came in at <paramref name="Target"/> of
+/// <paramref name="Side"/> (the target's Side), aimed at <paramref name="Position"/>;
+/// <paramref name="Hit"/> is false for a miss. The fog filter turns such a <see cref="ShotFired"/>
+/// into this, so nothing of the shooter (who it is, where it stands, whose it is) reaches the viewer.
+/// </summary>
+public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, bool Hit)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Target"/> of <paramref name="Side"/> took <paramref name="Amount"/> damage from <paramref name="Source"/>, leaving <paramref name="HpAfter"/>.</summary>
+public sealed record EntityDamaged(long Tick, SideId Side, Vector3 Position, EntityId Target, EntityId Source, int Amount, int HpAfter)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>A dead Robot or building of <paramref name="Side"/> left the match at the tick's removal point.</summary>
+public sealed record EntityDestroyed(long Tick, SideId Side, Vector3 Position, EntityId Entity)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Combat robot <paramref name="Robot"/> stopped its Order and waits for a new one, for <paramref name="Reason"/>.</summary>
+public sealed record CombatStopped(long Tick, SideId Side, Vector3 Position, EntityId Robot, CombatStop Reason)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// <paramref name="Side"/> was Defeated with <paramref name="Placing"/> (1 is first place; Sides Defeated
+/// together share it) for <paramref name="Reason"/>. Everything it had was destroyed just before.
+/// </summary>
+public sealed record SideDefeated(long Tick, SideId Side, Vector3 Position, int Placing, MatchEndReason Reason)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// The match ended with <paramref name="Outcome"/>. <paramref name="Side"/> is the winning Team's
+/// first Side, or in a Draw the first Side of the last to fall.
+/// </summary>
+public sealed record MatchEnded(long Tick, SideId Side, Vector3 Position, MatchOutcome Outcome)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
+public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// HQ <paramref name="Hq"/> of <paramref name="Side"/> took <paramref name="Amount"/> damage: the alert
+/// its own Team gets whether or not it sees the attacker.
+/// </summary>
+public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Robot Factory <paramref name="Factory"/> of <paramref name="Side"/> finished <paramref name="Robot"/>, which now stands beside it.</summary>
+public sealed record RobotProduced(long Tick, SideId Side, Vector3 Position, EntityId Factory, EntityId Robot)
+    : TickEvent(Tick, Side, Position);

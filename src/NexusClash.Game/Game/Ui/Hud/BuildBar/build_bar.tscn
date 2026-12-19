@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/BuildBar/build_card.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/BuildBar/BuildBarView.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/wood_station.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/ore_station.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/crystal_station.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/metal_factory.png" id="13"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/robot_factory.png" id="14"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/munitions_factory.png" id="15"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/turret.png" id="16"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hq.png" id="17"]
+
+[node name="BuildBar" instance=ExtResource("1")]
+custom_minimum_size = Vector2(764, 118)
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -382.0
+offset_top = -132.0
+offset_right = 382.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"BuildBarPanel"
+_fixedWidth = 764.0
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Content" parent="Margin" index="0"]
+theme_override_constants/separation = 8
+
+[node name="BuildBtn_WoodStation" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_WoodStation" index="2"]
+_type = 1
+
+[node name="BuildBtn_OreStation" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Preview" parent="Margin/Content/BuildBtn_OreStation/Content" index="3"]
+texture = ExtResource("11")
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_OreStation" index="2"]
+_type = 2
+
+[node name="BuildBtn_CrystalStation" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Preview" parent="Margin/Content/BuildBtn_CrystalStation/Content" index="3"]
+texture = ExtResource("12")
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_CrystalStation" index="2"]
+_type = 3
+
+[node name="BuildBtn_MetalFactory" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Preview" parent="Margin/Content/BuildBtn_MetalFactory/Content" index="3"]
+texture = ExtResource("13")
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_MetalFactory" index="2"]
+_type = 4
+
+[node name="BuildBtn_RobotFactory" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Preview" parent="Margin/Content/BuildBtn_RobotFactory/Content" index="3"]
+texture = ExtResource("14")
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_RobotFactory" index="2"]
+_type = 5
+
+[node name="BuildBtn_MunitionsFactory" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Preview" parent="Margin/Content/BuildBtn_MunitionsFactory/Content" index="3"]
+texture = ExtResource("15")
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_MunitionsFactory" index="2"]
+_type = 6
+
+[node name="BuildBtn_Turret" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Preview" parent="Margin/Content/BuildBtn_Turret/Content" index="3"]
+texture = ExtResource("16")
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_Turret" index="2"]
+_type = 7
+
+[node name="BuildBtn_HQ" parent="Margin/Content" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Preview" parent="Margin/Content/BuildBtn_HQ/Content" index="3"]
+texture = ExtResource("17")
+
+[node name="CardLogic" parent="Margin/Content/BuildBtn_HQ" index="2"]
+_type = 0
+
+[node name="BuildBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_cards")]
+script = ExtResource("3")
+_panel = NodePath("..")
+_cards = [NodePath("../Margin/Content/BuildBtn_WoodStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_OreStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_CrystalStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_MetalFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_RobotFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_MunitionsFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_Turret/CardLogic"), NodePath("../Margin/Content/BuildBtn_HQ/CardLogic")]
+
+[connection signal="Picked" from="Margin/Content/BuildBtn_WoodStation/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+[connection signal="Picked" from="Margin/Content/BuildBtn_OreStation/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+[connection signal="Picked" from="Margin/Content/BuildBtn_CrystalStation/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+[connection signal="Picked" from="Margin/Content/BuildBtn_MetalFactory/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+[connection signal="Picked" from="Margin/Content/BuildBtn_RobotFactory/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+[connection signal="Picked" from="Margin/Content/BuildBtn_MunitionsFactory/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+[connection signal="Picked" from="Margin/Content/BuildBtn_Turret/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+[connection signal="Picked" from="Margin/Content/BuildBtn_HQ/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
+
+[editable path="Margin/Content/BuildBtn_WoodStation"]
+[editable path="Margin/Content/BuildBtn_OreStation"]
+[editable path="Margin/Content/BuildBtn_CrystalStation"]
+[editable path="Margin/Content/BuildBtn_MetalFactory"]
+[editable path="Margin/Content/BuildBtn_RobotFactory"]
+[editable path="Margin/Content/BuildBtn_MunitionsFactory"]
+[editable path="Margin/Content/BuildBtn_Turret"]
+[editable path="Margin/Content/BuildBtn_HQ"]

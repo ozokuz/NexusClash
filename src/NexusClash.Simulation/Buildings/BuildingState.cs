@@ -1,0 +1,358 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Production;
+
+namespace NexusClash.Simulation.Buildings;
+
+/// <summary>
+/// A building or Construction site in a <see cref="Match"/>: its Side, definition, place, HP and
+/// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Robot id),
+/// a running Deconstruct, its factory production and a Turret's weapon.
+/// </summary>
+public sealed class BuildingState
+{
+    private const float HealRoundingEpsilon = 0.0001f;
+
+    private readonly SortedSet<EntityId> _builders = new();
+    private EntityId _id;
+    private SideId _side;
+    private DefinitionId _definition;
+    private Vector3 _position;
+    private float _yaw;
+    private Vector2 _footprint;
+    private int _maxHp;
+    private int _hp;
+    private float _secondsSinceLastDamage;
+    private float _healRemainder;
+    private bool _isRemoved;
+    private bool _isUnderConstruction;
+    private float _constructionDuration;
+    private float _constructionElapsed;
+    private bool _isDeconstructing;
+    private float _deconstructDuration;
+    private float _deconstructElapsed;
+    private float _underAttackRemaining;
+
+    internal BuildingState()
+    {
+    }
+
+    internal BuildingState(EntityId id, SideId side, BuildingRecord record, Vector3 position, float yaw, bool underConstruction)
+    {
+        _id = id;
+        _side = side;
+        _definition = record.Id;
+        _position = position;
+        _yaw = yaw;
+        _footprint = new Vector2(record.FootprintWidth, record.FootprintDepth);
+        _maxHp = SimMath.Max(1, record.MaxHp);
+        _hp = _maxHp;
+        _constructionDuration = underConstruction ? SimMath.Max(0f, record.ConstructionSeconds) : 0f;
+        _isUnderConstruction = _constructionDuration > 0f;
+        RobotFactory = record.IsRobotFactory ? new RobotFactoryState() : null;
+        AutomaticFactory = record.IsAutomaticFactory ? new AutomaticFactoryState() : null;
+        Turret = record.WeaponDamage > 0 ? new TurretState() : null;
+    }
+
+    /// <summary>A Turret's weapon; null for a building without one.</summary>
+    public TurretState? Turret { get; private set; }
+
+    public EntityId Id => _id;
+    public SideId Side => _side;
+    public DefinitionId Definition => _definition;
+
+    /// <summary>The centre of the footprint on the ground.</summary>
+    public Vector3 Position => _position;
+
+    /// <summary>The turn about the vertical axis, in radians.</summary>
+    public float Yaw => _yaw;
+
+    /// <summary>The footprint, X by Z in metres.</summary>
+    public Vector2 Footprint => _footprint;
+
+    public int MaxHp => _maxHp;
+    public int Hp => _hp;
+    public float SecondsSinceLastDamage => _secondsSinceLastDamage;
+    public float HealRemainder => _healRemainder;
+
+    /// <summary>True until the building is destroyed or taken out of the match by a Deconstruct.</summary>
+    public bool IsAlive => _hp > 0 && !_isRemoved;
+
+    /// <summary>True once its HP reached zero.</summary>
+    public bool IsDestroyed => _hp <= 0;
+
+    /// <summary>True once a Deconstruct took it out of the match (it did not die).</summary>
+    public bool IsRemoved => _isRemoved;
+
+    public bool IsDamaged => IsAlive && _hp < _maxHp;
+    public bool IsUnderConstruction => _isUnderConstruction;
+    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing;
+    public float ConstructionDuration => _constructionDuration;
+    public float ConstructionElapsed => _constructionElapsed;
+    public float ConstructionProgress => _constructionDuration <= 0f ? 1f : SimMath.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);
+
+    /// <summary>The Robots assigned to build this Construction site, by id.</summary>
+    public IReadOnlyCollection<EntityId> Builders => _builders;
+
+    public bool IsDeconstructing => _isDeconstructing;
+    public float DeconstructDuration => _deconstructDuration;
+    public float DeconstructElapsed => _deconstructElapsed;
+    public float DeconstructProgress => _deconstructDuration <= 0f ? 0f : SimMath.Clamp(_deconstructElapsed / _deconstructDuration, 0f, 1f);
+
+    /// <summary>Seconds left until enemy damage no longer blocks a Deconstruct or Demolish; 0 when not under attack.</summary>
+    public float UnderAttackRemaining => _underAttackRemaining;
+
+    /// <summary>The Production queue of a Robot Factory; null for any other building.</summary>
+    public RobotFactoryState? RobotFactory { get; private set; }
+
+    /// <summary>The cycle of an automatic factory; null for any other building.</summary>
+    public AutomaticFactoryState? AutomaticFactory { get; private set; }
+
+    /// <summary>The hole the footprint cuts in the navmesh.</summary>
+    public NavObstacle Obstacle => new(_position, _footprint, _yaw);
+
+    /// <summary>How fast construction goes with <paramref name="activeBuilders"/> at work: 0 with none, then towards the rules' maximum.</summary>
+    public static float ConstructionSpeedMultiplier(int activeBuilders, MatchRulesRecord rules)
+    {
+        if (activeBuilders <= 0)
+        {
+            return 0f;
+        }
+
+        float max = rules.ConstructionMaxSpeedMultiplier;
+        return max - (max - 1f) * (float)SimMath.Pow(rules.ConstructionAdditionalBuilderDecay, activeBuilders - 1);
+    }
+
+    internal bool AddBuilder(EntityId robot) => _isUnderConstruction && IsAlive && _builders.Add(robot);
+
+    internal bool RemoveBuilder(EntityId robot) => _builders.Remove(robot);
+
+    /// <summary>Takes <paramref name="amount"/> HP; opens the under-attack window. True when this hit destroyed it.</summary>
+    internal bool TakeDamage(int amount, float underAttackSeconds)
+    {
+        if (amount <= 0 || !IsAlive)
+        {
+            return false;
+        }
+
+        _underAttackRemaining = SimMath.Max(_underAttackRemaining, underAttackSeconds);
+        _hp = SimMath.Max(0, _hp - amount);
+        _secondsSinceLastDamage = 0f;
+        _healRemainder = 0f;
+        if (_hp > 0)
+        {
+            return false;
+        }
+
+        _builders.Clear();
+        _isDeconstructing = false;
+        return true;
+    }
+
+    /// <summary>Advances construction by one tick with <paramref name="activeBuilders"/> at work; true when it finished.</summary>
+    internal bool AdvanceConstruction(float tickSeconds, int activeBuilders, MatchRulesRecord rules)
+    {
+        if (!_isUnderConstruction || _isDeconstructing || !IsAlive || tickSeconds <= 0f || activeBuilders <= 0)
+        {
+            return false;
+        }
+
+        _constructionElapsed += tickSeconds * ConstructionSpeedMultiplier(activeBuilders, rules);
+        return _constructionElapsed >= _constructionDuration && FinishConstruction();
+    }
+
+    internal bool FinishConstruction()
+    {
+        if (!_isUnderConstruction || !IsAlive)
+        {
+            return false;
+        }
+
+        _isUnderConstruction = false;
+        _constructionElapsed = _constructionDuration;
+        _builders.Clear();
+        return true;
+    }
+
+    /// <summary>Recovers HP after the recovery delay, as a share of max HP per second; a Construction site doesn't.</summary>
+    internal void AdvanceRecovery(float tickSeconds, MatchRulesRecord rules)
+    {
+        if (!IsAlive || tickSeconds <= 0f)
+        {
+            return;
+        }
+
+        float eligible = AdvanceRecoveryTimer(tickSeconds, rules.RecoveryDelaySeconds);
+        float regen = rules.BuildingRegenFractionPerSecond;
+        if (_isUnderConstruction || !IsDamaged || eligible <= 0f || regen <= 0f)
+        {
+            if (_isUnderConstruction || !IsDamaged)
+            {
+                _healRemainder = 0f;
+            }
+
+            return;
+        }
+
+        _healRemainder += _maxHp * regen * eligible;
+        int whole = (int)SimMath.Floor(_healRemainder + HealRoundingEpsilon);
+        if (whole <= 0)
+        {
+            return;
+        }
+
+        _healRemainder = SimMath.Max(0f, _healRemainder - whole);
+        _hp = SimMath.Min(_maxHp, _hp + whole);
+        if (_hp >= _maxHp)
+        {
+            _healRemainder = 0f;
+        }
+    }
+
+    /// <summary>Counts down the under-attack window and, unless it was open, advances a running Deconstruct; true when the Deconstruct finished.</summary>
+    internal bool AdvanceDeconstruct(float tickSeconds, bool matchEnded)
+    {
+        if (!IsAlive)
+        {
+            return false;
+        }
+
+        bool wasUnderAttack = _underAttackRemaining > 0f;
+        if (wasUnderAttack)
+        {
+            _underAttackRemaining = SimMath.Max(0f, _underAttackRemaining - tickSeconds);
+        }
+
+        if (!_isDeconstructing || wasUnderAttack || matchEnded)
+        {
+            return false;
+        }
+
+        _deconstructElapsed += tickSeconds;
+        return _deconstructElapsed >= _deconstructDuration;
+    }
+
+    internal void StartDeconstruct(float duration)
+    {
+        _isDeconstructing = true;
+        _deconstructElapsed = 0f;
+        _deconstructDuration = duration;
+    }
+
+    internal bool CancelDeconstruct()
+    {
+        if (!_isDeconstructing)
+        {
+            return false;
+        }
+
+        _isDeconstructing = false;
+        _deconstructElapsed = 0f;
+        _deconstructDuration = 0f;
+        return true;
+    }
+
+    internal void MarkRemoved()
+    {
+        _isDeconstructing = false;
+        _isRemoved = true;
+        _builders.Clear();
+    }
+
+    private float AdvanceRecoveryTimer(float tickSeconds, float delaySeconds)
+    {
+        float previous = _secondsSinceLastDamage;
+        _secondsSinceLastDamage += tickSeconds;
+        float required = SimMath.Max(0f, delaySeconds);
+        if (_secondsSinceLastDamage < required)
+        {
+            _healRemainder = 0f;
+            return 0f;
+        }
+
+        return previous >= required ? tickSeconds : SimMath.Max(0f, _secondsSinceLastDamage - required);
+    }
+
+    /// <summary>Visits every field, for the keyframe and the state hash alike.</summary>
+    internal void Walk(IStateWalker walker)
+    {
+        int id = _id.Value;
+        walker.Walk(ref id);
+        _id = new EntityId(id);
+        int side = (int)_side;
+        walker.Walk(ref side);
+        _side = (SideId)side;
+        walker.Walk(ref _definition);
+        walker.Walk(ref _position);
+        walker.Walk(ref _yaw);
+        Vector3 footprint = new(_footprint.X, 0f, _footprint.Y);
+        walker.Walk(ref footprint);
+        _footprint = new Vector2(footprint.X, footprint.Z);
+        walker.Walk(ref _maxHp);
+        walker.Walk(ref _hp);
+        walker.Walk(ref _secondsSinceLastDamage);
+        walker.Walk(ref _healRemainder);
+        walker.Walk(ref _isRemoved);
+        walker.Walk(ref _isUnderConstruction);
+        walker.Walk(ref _constructionDuration);
+        walker.Walk(ref _constructionElapsed);
+        walker.Walk(ref _isDeconstructing);
+        walker.Walk(ref _deconstructDuration);
+        walker.Walk(ref _deconstructElapsed);
+        walker.Walk(ref _underAttackRemaining);
+        bool hasTurret = Turret != null;
+        walker.Walk(ref hasTurret);
+        if (walker.IsReading)
+        {
+            Turret = hasTurret ? new TurretState() : null;
+        }
+
+        Turret?.Walk(walker);
+
+        WalkFactories(walker);
+        int builderCount = _builders.Count;
+        walker.Walk(ref builderCount);
+        if (walker.IsReading)
+        {
+            _builders.Clear();
+            for (int i = 0; i < builderCount; i++)
+            {
+                int builder = 0;
+                walker.Walk(ref builder);
+                _builders.Add(new EntityId(builder));
+            }
+
+            return;
+        }
+
+        foreach (EntityId builder in _builders)
+        {
+            int value = builder.Value;
+            walker.Walk(ref value);
+        }
+    }
+
+    private void WalkFactories(IStateWalker walker)
+    {
+        bool hasRobotFactory = RobotFactory != null;
+        walker.Walk(ref hasRobotFactory);
+        if (walker.IsReading)
+        {
+            RobotFactory = hasRobotFactory ? new RobotFactoryState() : null;
+        }
+
+        RobotFactory?.Walk(walker);
+        bool hasAutomaticFactory = AutomaticFactory != null;
+        walker.Walk(ref hasAutomaticFactory);
+        if (walker.IsReading)
+        {
+            AutomaticFactory = hasAutomaticFactory ? new AutomaticFactoryState() : null;
+        }
+
+        AutomaticFactory?.Walk(walker);
+    }
+}

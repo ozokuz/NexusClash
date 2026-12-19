@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using Godot;
+using NexusClash.App;
+using NexusClash.Entities;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
+using NexusClash.Entities.Robots.CombatRobot;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+using NexusClash.Systems.Combat;
+
+namespace NexusClash.Match;
+
+/// <summary>
+/// Plays the match's tick events on the views, filtered to what the local viewer saw
+/// (<see cref="Observer"/>): shots become tracers and audio (<see cref="CombatEffects"/>; the LAN
+/// Host keeps every event for its Guests' snapshots), hits show on their target's view, and a Combat robot that stopped
+/// reports why. Defeats and the match's end play last (<see cref="PlayDefeats"/>, <see cref="PlayMatchEnded"/>).
+/// </summary>
+public sealed partial class MatchController
+{
+    /// <summary>
+    /// True while ticks run only to reach a point (a Replay seek's fast-forward): their shots, hits
+    /// and deaths play no effects, and the views just redraw where the ticks left them.
+    /// </summary>
+    public bool EffectsSuppressed { get; set; }
+
+    /// <summary>Drops every running effect, tracers and sounds, so nothing from before a seek plays on.</summary>
+    public void ClearRunningEffects()
+    {
+        if (IsInsideTree())
+        {
+            CombatTracer.ClearAll(GetTree());
+        }
+
+        NexusClashAudio.From(this)?.StopAll();
+    }
+
+    /// <summary>
+    /// Plays the events of the tick that just ran, filtered to what the local viewer saw, and
+    /// returns them: the views draw deaths from them too.
+    /// </summary>
+    private List<TickEvent> PlayTickEvents(IReadOnlyList<TickEvent> events)
+    {
+        if (_simulation == null || events.Count == 0)
+        {
+            return [];
+        }
+
+        // Only what the local viewer saw during the tick plays: a hidden shooter's shot keeps
+        // its target end, and an entity that left sight plays no destruction.
+        LanSync?.CollectHostTickEvents(events);
+        List<TickEvent> seen = [.. Observer.FilterEvents(events, _lastView, _simulation, LocalViewer)];
+        PlayViewedEvents(seen);
+        return seen;
+    }
+
+    /// <summary>
+    /// Plays the events the local viewer saw, the same on a Host, a LAN Guest (from the Host's
+    /// snapshot) and a Replay: the moments, then the defeats and the match's end.
+    /// </summary>
+    private void PlayViewedEvents(IEnumerable<TickEvent> seen)
+    {
+        List<SideDefeated> defeats = new();
+        bool ended = false;
+        foreach (TickEvent tickEvent in seen)
+        {
+            switch (tickEvent)
+            {
+                case SideDefeated defeated:
+                    defeats.Add(defeated);
+                    break;
+                case NexusClash.Simulation.Matches.MatchEnded:
+                    ended = true;
+                    break;
+                default:
+                    if (!EffectsSuppressed)
+                    {
+                        PlayEvent(tickEvent);
+                    }
+
+                    break;
+            }
+        }
+
+        PlayDefeats(defeats);
+        if (ended)
+        {
+            PlayMatchEnded();
+        }
+    }
+
+    /// <summary>
+    /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
+    /// shots, hits, a Combat robot's stop note, a finished construction and the HQ alert. Destructions play as their views
+    /// go; defeats and the end play on their own.
+    /// </summary>
+    private void PlayEvent(TickEvent tickEvent)
+    {
+        switch (tickEvent)
+        {
+            case ShotFired shot:
+                CombatEffects.Play(this, shot);
+                break;
+            case UnseenShot unseen:
+                CombatEffects.Play(unseen);
+                break;
+            case EntityDamaged damaged:
+                if (_nodes.Entities.TryGetEntity(damaged.Target, out SideEntity? target))
+                {
+                    target.ShowHit(damaged.HpAfter, damaged.Amount);
+                }
+
+                break;
+            case CombatStopped stopped:
+                if (_nodes.Entities.TryGetRobot(stopped.Robot, out Robot? robot) && robot.Combat != null)
+                {
+                    NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
+                }
+
+                break;
+            case ConstructionFinished finished:
+                if (_nodes.Entities.TryGetBuilding(finished.Building, out Building? building))
+                {
+                    building.ShowConstructionFinished();
+                }
+
+                break;
+            case Simulation.Matches.HqDamaged alert:
+                HqDamaged?.Invoke(alert.Side, alert.Hq, alert.Amount);
+                break;
+        }
+    }
+}

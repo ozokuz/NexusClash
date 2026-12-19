@@ -1,0 +1,69 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiBarRow.cs" id="1"]
+[ext_resource type="Texture2D" uid="uid://b6fkknboj3me2" path="res://Game/Ui/Kit/Icons/robot.png" id="2"]
+
+[node name="BarRow" type="HBoxContainer" node_paths=PackedStringArray("_icon", "_leadText", "_fillPanel", "_valueText")]
+custom_minimum_size = Vector2(0, 18)
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1")
+_icon = NodePath("Lead/Icon_Robot")
+_leadText = NodePath("Lead/LeadText")
+_fillPanel = NodePath("Track/Fill")
+_valueText = NodePath("Value")
+
+[node name="Lead" type="Control" parent="."]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon_Robot" type="TextureRect" parent="Lead"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LeadText" type="Label" parent="Lead"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarLeadLabel"
+vertical_alignment = 1
+
+[node name="Track" type="Panel" parent="."]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"BarTrack"
+
+[node name="Fill" type="Panel" parent="Track"]
+visible = false
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarFillGreen"
+
+[node name="Value" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BarValueLabel"
+horizontal_alignment = 2
+vertical_alignment = 1

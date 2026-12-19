@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
+
+namespace NexusClash.Systems.Lan;
+
+/// <summary>
+/// The Host's per-Guest routing (ADR 0010): a Guest's orders apply to the Side of its Seat, and
+/// Spectators or Defeated players give none; each Guest's snapshot follows its view: its
+/// Team's while its Side or an ally still plays, everything otherwise. A seated Guest who leaves
+/// surrenders.
+/// </summary>
+public sealed partial class LanMatchSync
+{
+    /// <summary>
+    /// The view the Guest on <paramref name="guestPeerId"/> gets: its Seat's Side while that Side or an
+    /// ally still plays, or null (everything) for a Spectator.
+    /// </summary>
+    public SideId? ViewerOf(ulong guestPeerId)
+    {
+        if (_session == null || _match == null || _session.SeatOf(guestPeerId) is not SideId seat)
+        {
+            return null;
+        }
+
+        return !_match.IsDefeated(seat) || _match.HasStandingAlly(seat) ? seat : null;
+    }
+
+    /// <summary>
+    /// The Side the Guest on <paramref name="senderClientId"/> orders for: its Seat's; none for a
+    /// Spectator or before the match plays. Whether that Side may still give orders (the match over,
+    /// the Side Defeated) is the match's to answer, and the Guest hears the outcome.
+    /// </summary>
+    private bool TryGetCommandSide(ulong senderClientId, out SideId side)
+    {
+        side = default;
+        if (_match == null || _session == null || _session.Mode != NetworkRole.LanHost
+            || (!_session.IsGameplayReady && !_match.HasMatchEnded) || _session.SeatOf(senderClientId) is not SideId seat)
+        {
+            return false;
+        }
+
+        side = seat;
+        return true;
+    }
+
+    /// <summary>Applies a seated Guest's Surrender, or its leaving mid-match, on the Host: its Side is Defeated.</summary>
+    public void ApplySurrenderFromGuest(SideId side)
+    {
+        if (_session == null || _session.Mode != NetworkRole.LanHost)
+        {
+            return;
+        }
+
+        _match?.Surrender(side);
+    }
+
+    /// <summary>Seats whose Guests left while the arena loaded surrender once the match is up.</summary>
+    private void SurrenderSeatsLeftDuringMatch()
+    {
+        if (_session == null)
+        {
+            return;
+        }
+
+        foreach (SideId side in new List<SideId>(_session.SeatsLeftDuringMatch))
+        {
+            ApplySurrenderFromGuest(side);
+        }
+    }
+}

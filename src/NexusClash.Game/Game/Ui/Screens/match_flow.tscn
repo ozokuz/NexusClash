@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/MatchFlowController.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Pause/pause_menu.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Pause/confirm_dialog.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Result/victory_screen.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Result/defeat_screen.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Result/interrupted_screen.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/match_debug_menu.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_overlay.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Settings/settings_panel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/FieldGuide/field_guide.tscn" id="10"]
+
+[node name="MatchFlowController" type="CanvasLayer" node_paths=PackedStringArray("_pauseMenu", "_confirmDialog", "_victoryScreen", "_defeatScreen", "_interruptedScreen", "_debugMenu", "_controlsOverlay", "_settingsPanel", "_fieldGuide")]
+process_mode = 3
+layer = 50
+script = ExtResource("1")
+_pauseMenu = NodePath("PauseScreen")
+_confirmDialog = NodePath("ConfirmScreen")
+_victoryScreen = NodePath("VictoryScreen")
+_defeatScreen = NodePath("DefeatScreen")
+_interruptedScreen = NodePath("InterruptedScreen")
+_debugMenu = NodePath("DebugMenu")
+_controlsOverlay = NodePath("ControlsOverlay")
+_settingsPanel = NodePath("SettingsPanel")
+_fieldGuide = NodePath("FieldGuide")
+
+[node name="PauseScreen" parent="." node_paths=PackedStringArray("_confirmDialog") instance=ExtResource("2")]
+_confirmDialog = NodePath("../ConfirmScreen")
+
+[node name="ConfirmScreen" parent="." instance=ExtResource("3")]
+
+[node name="VictoryScreen" parent="." instance=ExtResource("4")]
+
+[node name="DefeatScreen" parent="." instance=ExtResource("5")]
+
+[node name="InterruptedScreen" parent="." instance=ExtResource("6")]
+
+[node name="DebugMenu" parent="." instance=ExtResource("7")]
+
+[node name="ControlsOverlay" parent="." instance=ExtResource("8")]
+
+[node name="SettingsPanel" parent="." instance=ExtResource("9")]
+
+[node name="FieldGuide" parent="." instance=ExtResource("10")]
+
+[connection signal="ResumeRequested" from="PauseScreen" to="." method="ResumeMatch"]
+[connection signal="SettingsRequested" from="PauseScreen" to="." method="OpenSettings"]
+[connection signal="ControlsRequested" from="PauseScreen" to="." method="OpenControls"]
+[connection signal="FieldGuideRequested" from="PauseScreen" to="." method="OpenFieldGuide"]
+[connection signal="RestartRequested" from="PauseScreen" to="." method="RequestRestart"]
+[connection signal="QuitRequested" from="PauseScreen" to="." method="RequestQuitToTitle"]
+[connection signal="RestartConfirmed" from="PauseScreen" to="." method="RestartMatch"]
+[connection signal="QuitToTitleConfirmed" from="PauseScreen" to="." method="ConfirmQuitToTitle"]
+[connection signal="SurrenderRequested" from="PauseScreen" to="." method="RequestSurrender"]
+[connection signal="SurrenderConfirmed" from="PauseScreen" to="." method="SurrenderMatch"]
+[connection signal="RestartRequested" from="VictoryScreen" to="." method="RestartMatch"]
+[connection signal="BackToMatchSetupRequested" from="VictoryScreen" to="." method="BackToMatchSetup"]
+[connection signal="WatchReplayRequested" from="VictoryScreen" to="." method="WatchReplay"]
+[connection signal="QuitToTitleRequested" from="VictoryScreen" to="." method="LeaveResultScreen"]
+[connection signal="RestartRequested" from="DefeatScreen" to="." method="RestartMatch"]
+[connection signal="BackToMatchSetupRequested" from="DefeatScreen" to="." method="BackToMatchSetup"]
+[connection signal="WatchReplayRequested" from="DefeatScreen" to="." method="WatchReplay"]
+[connection signal="QuitToTitleRequested" from="DefeatScreen" to="." method="LeaveResultScreen"]
+[connection signal="ReturnToTitleRequested" from="InterruptedScreen" to="." method="QuitToTitle"]
+[connection signal="CancelRequested" from="ConfirmScreen" to="." method="CancelConfirm"]
+[connection signal="ConfirmRequested" from="ConfirmScreen" to="." method="ConfirmPendingAction"]
+[connection signal="CloseRequested" from="DebugMenu" to="." method="CloseDebugMenu"]

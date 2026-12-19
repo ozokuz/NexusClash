@@ -16,11 +16,30 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Project
 
-A science-fantasy RTS and colony-logistics game built with **Godot 4.7.2 .NET (C#)**, evolved from the [RoboClash](https://git.nrth.xyz/ozoku/RoboClash) codebase with a clean git history. See [docs/vision.md](docs/vision.md) for the NexusClash design direction (multi-mode structure, asymmetric factions, environments, logistics, and v1 vertical slice). Units move on Godot's navigation mesh.
+A science-fantasy RTS and colony-logistics game built with **Godot 4.7.2 .NET (C#)**, evolved from the [RoboClash](https://git.nrth.xyz/ozoku/RoboClash) codebase with a clean git history. See [docs/vision.md](docs/vision.md) for the NexusClash design direction (multi-mode structure, asymmetric factions, environments, logistics, and v1 vertical slice). The match simulation is a Godot-free C# library with DotRecast pathfinding ([ADR 0011](docs/adr/0011-simulation-is-a-plain-csharp-library.md), [ADR 0012](docs/adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)).
+
+### Repo layout
+
+```text
+NexusClash.slnx           solution
+Directory.Build.props     shared build settings: net10.0, latest C#, nullable, warnings as errors
+Directory.Packages.props  central package versions
+global.json               pinned .NET SDK (the Godot.NET.Sdk version sits in the csproj)
+src/NexusClash.Game/      the Godot project: project.godot, NexusClash.Game.csproj, export_presets.cfg
+  Game/                   game features (res://Game/)
+  Tools/                  Godot tool scenes and their C# bridges (res://Tools/)
+src/NexusClash.Simulation/  the match simulation: plain C#, no Godot (the build fails if Godot is referenced)
+tests/NexusClash.Simulation.Tests/  xUnit v3 tests for the simulation, no Godot needed
+tests/NexusClash.Game.Tests/  Godot-backed gdUnit4 tests: their own Godot project referencing the game
+tools/                    Python tooling run with uv, plus tools/tests/
+docs/                     spec, vision, ADRs, agent docs
+```
+
+Open the Godot editor on `src/NexusClash.Game` (`godot --path src/NexusClash.Game`). All `res://` paths are relative to that folder. Exports go to `builds/` at the repo root.
 
 ### Coding standards
 
-Game features live in `game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR. The entry point is [tools/check.py](tools/check.py).
+Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR; it also runs the xUnit suite, and the gdUnit4 suite when `GODOT_BIN` is set (`--no-godot-tests` skips it). The entry point is [tools/check.py](tools/check.py).
 
 ### Tooling
 
@@ -37,16 +56,18 @@ Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** exe
 
 ### Tests
 
-C# tests mirror `game/` under `tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and the full headless suite before opening a PR (`tools/run_tests.py` wraps `dotnet test` and prints `godot.log` on failure):
+Simulation tests are xUnit v3 in `tests/NexusClash.Simulation.Tests/` and need no Godot. Godot-backed C# tests live in `tests/NexusClash.Game.Tests`, a separate Godot project that references the game csproj. gdUnit4's multi-project support mounts the game into the test project's `res://` at test time, so game scenes and Resources load by their usual `res://` and `uid://` paths while the game assembly carries no test code. Tests mirror `Game/` (`tests/NexusClash.Game.Tests/Match/` for `Game/Match/`), with helpers in `Shared/`; a test file must not share a `res://` path with a game file. Godot reads some settings only at engine start: the window size comes from the test project's own `project.godot`, which repeats it, the test-project autoload `Shared/GameThemeInstaller.cs` applies the game's theme, and tests that check the game's configuration read its `project.godot` through `Shared/GameProjectSettings.cs`. Run targeted tests during iteration and both suites before opening a PR (`tools/run_tests.py` wraps `dotnet test`, runs both suites, and prints `godot.log` when the gdUnit4 suite fails; `--suite simulation|godot` picks one). Without `--filter` it runs the gdUnit4 suite as four parallel `dotnet test --no-build` shards after one build, each with its own Godot user-data folder under `TestResults/gdunit-shards/`, and prints a failing shard's output and `godot.log`; all tests that open ENet ports share one shard:
 
 ```sh
+uv run tools/run_tests.py --suite simulation
 uv run tools/run_tests.py --filter "FullyQualifiedName~HudSceneTests"
 uv run tools/run_tests.py
 ```
 
-Or run GdUnit4 directly:
+Or run `dotnet test` directly (the solution runs both suites):
 
 ```sh
-dotnet test NexusClash.sln --settings .runsettings --filter "FullyQualifiedName~HudSceneTests"
-dotnet test NexusClash.sln --settings .runsettings
+dotnet test tests/NexusClash.Simulation.Tests
+dotnet test NexusClash.slnx --settings .runsettings --filter "FullyQualifiedName~HudSceneTests"
+dotnet test NexusClash.slnx --settings .runsettings
 ```

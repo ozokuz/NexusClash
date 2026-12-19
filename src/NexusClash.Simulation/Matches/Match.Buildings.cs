@@ -1,0 +1,504 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The match's buildings and Construction sites: placement (a side-effect-free check and an order),
+/// construction, damage, recovery and Deconstruct. Each live footprint is an obstacle in the
+/// pathfinder under the building's entity id. Removed buildings leave the list at the next
+/// <see cref="ApplyBuildingRemovals"/>, which also applies the tick's navmesh changes (depleted
+/// Deposits included) once.
+/// </summary>
+public sealed partial class Match
+{
+    private readonly List<BuildingState> _buildings = new();
+    private readonly Dictionary<EntityId, BuildingState> _buildingsById = new();
+    private readonly EntityId[] _startingHqs = new EntityId[SideIds.All.Count];
+
+    /// <summary>Every building and Construction site in entity-id order; destroyed ones stay until <see cref="ApplyBuildingRemovals"/>.</summary>
+    public IReadOnlyList<BuildingState> Buildings => _buildings;
+
+    public bool TryGetBuilding(EntityId id, out BuildingState building)
+    {
+        return _buildingsById.TryGetValue(id, out building!);
+    }
+
+    public BuildingState GetBuilding(EntityId id)
+    {
+        return _buildingsById.TryGetValue(id, out BuildingState? building)
+            ? building
+            : throw new KeyNotFoundException($"The match has no building {id}.");
+    }
+
+    /// <summary>The HQ <paramref name="side"/> started with; <see cref="EntityId.None"/> when it has none.</summary>
+    public EntityId StartingHqOf(SideId side) => _startingHqs[(int)side];
+
+    /// <summary>
+    /// Adds a building of <paramref name="definition"/> outright, finished or as a fresh Construction
+    /// site: a Side's first HQ becomes its starting HQ. The match places the Map's HQs itself; the
+    /// game adds HQs of a match without a Map, and tests stage buildings with it.
+    /// </summary>
+    public EntityId AddBuilding(SideId side, DefinitionId definition, Vector3 position, float yaw = 0f, bool underConstruction = false)
+    {
+        BuildingState building = CreateBuilding(side, Definitions.GetBuilding(definition), position, yaw, underConstruction);
+        Pathfinder.ApplyChanges();
+        return building.Id;
+    }
+
+    /// <summary>
+    /// Starts a Construction site of <paramref name="definition"/> for <paramref name="side"/> near
+    /// <paramref name="center"/> when <see cref="CheckPlacement"/> accepts it, charging its cost to the
+    /// Side's Goods there. Orders reach it through <see cref="Submit"/>.
+    /// </summary>
+    private PlacementRejection PlaceSite(SideId side, DefinitionId definition, Vector3 center, out EntityId created)
+    {
+        created = EntityId.None;
+        PlacementCheck check = CheckPlacement(side, definition, center);
+        if (!check.IsValid)
+        {
+            return check.Rejection;
+        }
+
+        PlacementRejection room = CheckPhysicalRoom(definition, check.Position);
+        if (room != PlacementRejection.None)
+        {
+            return room;
+        }
+
+        BuildingRecord record = Definitions.GetBuilding(definition);
+        if (!Goods.TryCharge(side, GoodsContext.At(check.Position), GoodAmounts.From(record.Cost)))
+        {
+            return PlacementRejection.InsufficientResources;
+        }
+
+        BuildingState site = CreateBuilding(side, record, check.Position, 0f, underConstruction: true);
+        Pathfinder.ApplyChanges();
+        created = site.Id;
+        return PlacementRejection.None;
+    }
+
+    /// <summary>Assigns Robot <paramref name="robot"/> to build <paramref name="site"/>; false when it isn't a live Construction site.</summary>
+    private bool AssignBuilder(EntityId site, EntityId robot)
+    {
+        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.AddBuilder(robot);
+    }
+
+    /// <summary>Finishes Construction site <paramref name="site"/> at once (staging and tests); false when it isn't one.</summary>
+    public bool FinishConstruction(EntityId site)
+    {
+        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.FinishConstruction();
+    }
+
+    /// <summary>Takes Robot <paramref name="robot"/> off <paramref name="site"/>; the progress stays (ADR 0003).</summary>
+    private bool ReleaseBuilder(EntityId site, EntityId robot)
+    {
+        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.RemoveBuilder(robot);
+    }
+
+    /// <summary>
+    /// Deals <paramref name="amount"/> damage to building <paramref name="id"/> at once and opens its
+    /// under-attack window. True when the hit destroyed it: its footprint leaves the navmesh at the
+    /// next <see cref="ApplyBuildingRemovals"/>.
+    /// </summary>
+    private bool DamageBuilding(EntityId id, int amount)
+    {
+        if (!_buildingsById.TryGetValue(id, out BuildingState? building)
+            || !building.TakeDamage(amount, Definitions.Rules.RemovalUnderAttackSeconds))
+        {
+            return false;
+        }
+
+        ReleaseFootprint(building);
+        return true;
+    }
+
+    /// <summary>
+    /// Starts taking building <paramref name="id"/> apart over a share of its construction time (a
+    /// Construction site: of its progress). A site with no progress is removed at once with its full
+    /// cost back. The game checks the Deconstruct is allowed first. True when the building was removed now.
+    /// </summary>
+    private bool BeginDeconstruct(EntityId id)
+    {
+        if (!_buildingsById.TryGetValue(id, out BuildingState? building) || building.IsDeconstructing || !building.IsAlive)
+        {
+            return false;
+        }
+
+        MatchRulesRecord rules = Definitions.Rules;
+        if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
+        {
+            Refund(building, 1f);
+            Remove(building);
+            return true;
+        }
+
+        float full = SimMath.Max(0f, Definitions.GetBuilding(building.Definition).ConstructionSeconds);
+        float duration = (building.IsUnderConstruction ? building.ConstructionElapsed : full) * rules.DeconstructDurationFraction;
+        building.StartDeconstruct(duration);
+        if (duration > 0f)
+        {
+            return false;
+        }
+
+        CompleteDeconstruct(building);
+        return true;
+    }
+
+    /// <summary>Stops a running Deconstruct at no cost, as the CancelDeconstruct order does; false when none was running.</summary>
+    private bool CancelDeconstruct(EntityId id)
+    {
+        return _buildingsById.TryGetValue(id, out BuildingState? building) && building.CancelDeconstruct();
+    }
+
+    /// <summary>
+    /// Runs one tick of <paramref name="side"/>'s buildings in entity-id order: Deconstruct, then
+    /// construction, then recovery, then factory production, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
+    /// recovery (until the match result moves in, #19).
+    /// </summary>
+    private void TickBuildingsOf(SideId side, bool matchEnded)
+    {
+        // Ticking may add buildings (a factory part never does today); walk a copy of the ids.
+        foreach (EntityId id in BuildingIdsOf(side))
+        {
+            BuildingState building = _buildingsById[id];
+            if (building.IsAlive)
+            {
+                TickBuilding(id, matchEnded);
+                if (building.Turret != null)
+                {
+                    TickTurret(building, building.Turret, matchEnded);
+                }
+
+            }
+        }
+    }
+
+    /// <summary>
+    /// Runs one tick of building <paramref name="id"/> alone: Deconstruct, then construction, then
+    /// recovery, then its factory production. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
+    /// </summary>
+    private void TickBuilding(EntityId id, bool matchEnded)
+    {
+        if (!_buildingsById.TryGetValue(id, out BuildingState? building) || !building.IsAlive)
+        {
+            return;
+        }
+
+        float tickSeconds = TickRate.TickSeconds;
+        MatchRulesRecord rules = Definitions.Rules;
+        if (building.AdvanceDeconstruct(tickSeconds, matchEnded))
+        {
+            CompleteDeconstruct(building);
+        }
+
+        if (!building.IsAlive || matchEnded)
+        {
+            return;
+        }
+
+        if (building.IsUnderConstruction && !building.IsDeconstructing)
+        {
+            if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
+            {
+                ReleaseBuildersOf(building.Id);
+                _tickEvents.Add(new ConstructionFinished(_tick, building.Side, building.Position, building.Id));
+            }
+        }
+
+        building.AdvanceRecovery(tickSeconds, rules);
+        TickProduction(building);
+    }
+
+    /// <summary>
+    /// Drops destroyed and removed buildings from <see cref="Buildings"/> and applies the navmesh
+    /// changes their footprints made, once, in entity-id order; each destroyed one leaves with an
+    /// <see cref="EntityDestroyed"/> event. The movement phase ends with it; the game also calls it
+    /// right after a building goes outside a tick.
+    /// </summary>
+    private void ApplyBuildingRemovals()
+    {
+        int kept = 0;
+        for (int i = 0; i < _buildings.Count; i++)
+        {
+            BuildingState building = _buildings[i];
+            if (building.IsAlive)
+            {
+                _buildings[kept++] = building;
+                continue;
+            }
+
+            _buildingsById.Remove(building.Id);
+            if (building.IsDestroyed)
+            {
+                _tickEvents.Add(new EntityDestroyed(_tick, building.Side, building.Position, building.Id));
+            }
+        }
+
+        _buildings.RemoveRange(kept, _buildings.Count - kept);
+        // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together.
+        Pathfinder.ApplyChanges();
+    }
+
+    /// <summary>The number of finished, live HQs <paramref name="side"/> has: a Side with none is Defeated.</summary>
+    internal int CountFinishedHqs(SideId side)
+    {
+        int count = 0;
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && building.IsAlive && !building.IsUnderConstruction && IsHq(building))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Rebuilds the navmesh after a restore from the Map's terrain, then every live building's and
+    /// undepleted Deposit's footprint under its id, and puts the navigation version back, so Robots
+    /// repath exactly as they did when the keyframe was taken. Footprints that were waiting to leave
+    /// the navmesh wait again.
+    /// </summary>
+    private void RestoreNavigation(int navigationVersion, List<EntityId> pendingRemovals)
+    {
+        List<KeyValuePair<EntityId, NavObstacle>> obstacles = new();
+        List<KeyValuePair<EntityId, NavObstacle>> removing = new();
+        foreach (DepositState deposit in _deposits)
+        {
+            KeyValuePair<EntityId, NavObstacle> entry = new(deposit.Id, ObstacleOf(deposit));
+            if (!deposit.IsDepleted)
+            {
+                obstacles.Add(entry);
+            }
+            else if (pendingRemovals.Contains(deposit.Id))
+            {
+                removing.Add(entry);
+            }
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            KeyValuePair<EntityId, NavObstacle> entry = new(building.Id, building.Obstacle);
+            if (building.IsAlive)
+            {
+                obstacles.Add(entry);
+            }
+            else if (pendingRemovals.Contains(building.Id))
+            {
+                removing.Add(entry);
+            }
+        }
+
+        Pathfinder.Restore(obstacles, removing, navigationVersion);
+    }
+
+    private bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
+
+    private List<EntityId> BuildingIdsOf(SideId side)
+    {
+        List<EntityId> ids = new();
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side)
+            {
+                ids.Add(building.Id);
+            }
+        }
+
+        return ids;
+    }
+
+    /// <summary>How many Workers stand at Construction site <paramref name="site"/> building it now.</summary>
+    internal int CountActiveBuilders(EntityId site) =>
+        _buildingsById.TryGetValue(site, out BuildingState? state) ? CountActiveBuilders(state) : 0;
+
+    private int CountActiveBuilders(BuildingState site)
+    {
+        int active = 0;
+        foreach (EntityId robot in site.Builders)
+        {
+            if (IsActivelyBuilding(robot, site.Id))
+            {
+                active++;
+            }
+        }
+
+        return active;
+    }
+
+    private BuildingState CreateBuilding(SideId side, BuildingRecord record, Vector3 position, float yaw, bool underConstruction)
+    {
+        BuildingState building = new(AllocateId(), side, record, position, yaw, underConstruction);
+        _buildings.Add(building);
+        _buildingsById.Add(building.Id, building);
+        if (record.IsHq && _startingHqs[(int)side].IsNone)
+        {
+            _startingHqs[(int)side] = building.Id;
+            // Null while the constructor places the Map's HQs; it then discovers them itself.
+            Fog?.DiscoverKnownEnemyHqs();
+        }
+
+        Pathfinder.SetObstacle(building.Id, building.Obstacle);
+        return building;
+    }
+
+    private void CompleteDeconstruct(BuildingState building)
+    {
+        Refund(building, Definitions.Rules.DeconstructRefundFraction);
+        Remove(building);
+    }
+
+    private void Remove(BuildingState building)
+    {
+        building.MarkRemoved();
+        ReleaseFootprint(building);
+    }
+
+    private void ReleaseFootprint(BuildingState building)
+    {
+        NoteHqLost(building);
+        if (IsHq(building) && !building.IsUnderConstruction)
+        {
+            CancelHqDeconstructsWithoutAnotherHq(building.Side);
+        }
+
+        Pathfinder.RemoveObstacle(building.Id);
+        EndProduction(building);
+    }
+
+    /// <summary>
+    /// An HQ may be Deconstructed only while its Side has another finished HQ: once that one is lost,
+    /// every running HQ Deconstruct of <paramref name="side"/> is cancelled at no cost.
+    /// </summary>
+    private void CancelHqDeconstructsWithoutAnotherHq(SideId side)
+    {
+        foreach (BuildingState other in _buildings)
+        {
+            if (other.Side == side && other.IsAlive && other.IsDeconstructing && IsHq(other) && !HasAnotherStandingHq(other))
+            {
+                other.CancelDeconstruct();
+            }
+        }
+    }
+
+    /// <summary>Puts <paramref name="fraction"/> of the building's cost, each Good rounded down, back into its Side's Goods there.</summary>
+    private void Refund(BuildingState building, float fraction)
+    {
+        var cost = GoodAmounts.From(Definitions.GetBuilding(building.Definition).Cost);
+        GoodAmounts refund = new(
+            RoundDown(cost.Wood * fraction),
+            RoundDown(cost.Ore * fraction),
+            RoundDown(cost.Crystal * fraction),
+            RoundDown(cost.Metal * fraction),
+            RoundDown(cost.Ammo * fraction));
+
+        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), refund);
+    }
+
+    private static int RoundDown(float value) => (int)SimMath.Floor(value);
+
+    private void SpawnHqs(GeneratedMap map)
+    {
+        BuildingRecord? hq = null;
+        foreach (BuildingRecord record in Definitions.Buildings)
+        {
+            if (record.IsHq)
+            {
+                hq = record;
+                break;
+            }
+        }
+
+        if (hq == null)
+        {
+            return;
+        }
+
+        IReadOnlyList<SideId> sides = MatchFormats.Sides(Settings.Format);
+        for (int i = 0; i < sides.Count && i < map.HqCount; i++)
+        {
+            Vector3 position = i switch
+            {
+                0 => map.PlayerHq,
+                1 => map.OrangeHq,
+                _ => map.ExtraHqs[i - 2],
+            };
+            CreateBuilding(sides[i], hq, position, 0f, underConstruction: false);
+        }
+    }
+
+    /// <summary>
+    /// The buildings whose footprints were taken out of the navmesh but wait for the next
+    /// <see cref="ApplyBuildingRemovals"/> (or other rebuild), in id order: until then paths still go round them.
+    /// </summary>
+    private List<EntityId> WalkPendingRemovals(IStateWalker walker)
+    {
+        List<EntityId> pending = new();
+        if (!walker.IsReading)
+        {
+            foreach (EntityId id in Pathfinder.PendingRemovals)
+            {
+                // Positive ids are the match's buildings and Deposits, the only obstacles that leave the navmesh.
+                if (id.Value > 0)
+                {
+                    pending.Add(id);
+                }
+            }
+        }
+
+        int count = pending.Count;
+        walker.Walk(ref count);
+        for (int i = 0; i < count; i++)
+        {
+            int id = walker.IsReading ? 0 : pending[i].Value;
+            walker.Walk(ref id);
+            if (walker.IsReading)
+            {
+                pending.Add(new EntityId(id));
+            }
+        }
+
+        return pending;
+    }
+
+    private void WalkBuildings(IStateWalker walker, int navigationVersion, List<EntityId> pendingRemovals)
+    {
+        for (int i = 0; i < _startingHqs.Length; i++)
+        {
+            int hq = _startingHqs[i].Value;
+            walker.Walk(ref hq);
+            _startingHqs[i] = new EntityId(hq);
+        }
+
+        int count = _buildings.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
+        {
+            _buildings.Clear();
+            _buildingsById.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                BuildingState building = new();
+                building.Walk(walker);
+                _buildings.Add(building);
+                _buildingsById.Add(building.Id, building);
+            }
+
+            RestoreNavigation(navigationVersion, pendingRemovals);
+            return;
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            building.Walk(walker);
+        }
+    }
+}

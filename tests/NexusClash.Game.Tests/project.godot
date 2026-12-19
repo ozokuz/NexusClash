@@ -1,0 +1,33 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="NexusClash.Game.Tests"
+; gdUnit4 keeps the test project's application settings; the game reads its version from here.
+config/version="2.0.0"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+
+[autoload]
+
+; gdUnit4 adds this after mounting the game: it applies the game's gui/theme/custom, a startup-only setting.
+GameThemeInstaller="*res://Shared/GameThemeInstaller.cs"
+
+[display]
+
+; Godot reads these at engine start, before gdUnit4 mounts the game, so they repeat the game's.
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="NexusClash.Game.Tests"

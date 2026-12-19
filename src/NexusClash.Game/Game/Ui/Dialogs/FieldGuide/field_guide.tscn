@@ -1,0 +1,157 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Dialogs/FieldGuide/FieldGuide.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+
+[node name="FieldGuide" type="CanvasLayer" node_paths=PackedStringArray("_screen", "_card", "_title", "_body", "_pageCount", "_screenshot", "_previous", "_next", "_closeButton")]
+process_mode = 3
+layer = 58
+script = ExtResource("1")
+_screen = NodePath("FieldGuideScreen")
+_card = NodePath("FieldGuideScreen/Center/Card")
+_title = NodePath("FieldGuideScreen/Center/Card/Margin/Content/PageContent/PageCopy/PageTitle")
+_body = NodePath("FieldGuideScreen/Center/Card/Margin/Content/PageContent/PageCopy/PageBody")
+_pageCount = NodePath("FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/PageCount")
+_screenshot = NodePath("FieldGuideScreen/Center/Card/Margin/Content/PageContent/Screenshot")
+_previous = NodePath("FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/PreviousButton")
+_next = NodePath("FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/NextButton")
+_closeButton = NodePath("FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/CloseButton")
+
+[node name="FieldGuideScreen" type="Panel" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Backdrop"
+
+[node name="Center" type="CenterContainer" parent="FieldGuideScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="FieldGuideScreen/Center" node_paths=PackedStringArray("_content", "_contentMargin", "_topStrip")]
+custom_minimum_size = Vector2(1056, 0)
+layout_mode = 2
+theme_type_variation = &"OpaqueCardPanel"
+script = ExtResource("2")
+_content = NodePath("Margin/Content")
+_contentMargin = NodePath("Margin")
+_topStrip = NodePath("TopStrip")
+_fixedWidth = 1056.0
+
+[node name="Margin" type="MarginContainer" parent="FieldGuideScreen/Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 27
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="FieldGuideScreen/Center/Card/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Heading" type="Label" parent="FieldGuideScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2AccentLabel"
+text = "Field Guide"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PageContent" type="HBoxContainer" parent="FieldGuideScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Screenshot" type="TextureRect" parent="FieldGuideScreen/Center/Card/Margin/Content/PageContent"]
+custom_minimum_size = Vector2(552, 310.5)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PageCopy" type="VBoxContainer" parent="FieldGuideScreen/Center/Card/Margin/Content/PageContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="PageTitle" type="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageContent/PageCopy"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PageTitleLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PageBody" type="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageContent/PageCopy"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PageBodyLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PageNavigation" type="HBoxContainer" parent="FieldGuideScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PreviousButton" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation" instance=ExtResource("4")]
+custom_minimum_size = Vector2(112, 44)
+layout_mode = 2
+
+[node name="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/PreviousButton/Content" index="1"]
+text = "Previous"
+
+[node name="PageCount" type="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation"]
+custom_minimum_size = Vector2(72, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation" instance=ExtResource("4")]
+custom_minimum_size = Vector2(112, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/NextButton/Content" index="1"]
+text = "Next"
+
+[node name="Spacer" type="Control" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CloseButton" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation" instance=ExtResource("4")]
+custom_minimum_size = Vector2(128, 44)
+layout_mode = 2
+
+[node name="HotkeyBadge" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/CloseButton/Content" index="0"]
+visible = true
+
+[node name="Key" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/CloseButton/Content/HotkeyBadge" index="0"]
+text = "Esc"
+
+[node name="Label" parent="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/CloseButton/Content" index="1"]
+offset_left = 40.0
+offset_right = -40.0
+text = "Close"
+
+[node name="TopStrip" parent="FieldGuideScreen/Center/Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[connection signal="pressed" from="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/PreviousButton" to="." method="OnPreviousPressed"]
+[connection signal="pressed" from="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/NextButton" to="." method="OnNextPressed"]
+[connection signal="pressed" from="FieldGuideScreen/Center/Card/Margin/Content/PageNavigation/CloseButton" to="." method="OnClosePressed"]
