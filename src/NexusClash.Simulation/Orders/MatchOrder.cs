@@ -63,6 +63,10 @@ public sealed record MatchOrder(
     public static MatchOrder DebugSpawnRobot(SideId side, EntityId building, DefinitionId robot) =>
         new(MatchOrderKind.DebugSpawnRobot, side, Array.Empty<EntityId>(), building, Definition: robot);
 
+    /// <summary>Debug: <paramref name="side"/>'s own Robot <paramref name="robot"/> is destroyed, as a fatal hit destroys it.</summary>
+    public static MatchOrder DebugDestroyRobot(SideId side, EntityId robot) =>
+        new(MatchOrderKind.DebugDestroyRobot, side, Array.Empty<EntityId>(), robot);
+
     /// <summary>Debug: <paramref name="side"/>'s Team has explored the whole Map and found every Deposit.</summary>
     public static MatchOrder DebugExploreMap(SideId side) => new(MatchOrderKind.DebugExploreMap, side, Array.Empty<EntityId>());
 

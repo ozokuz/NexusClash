@@ -4,9 +4,11 @@ using GdUnit4;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Robots;
+using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Tests.Systems.Replays;
 using NexusClash.Ui.Screens;
@@ -72,10 +74,45 @@ public sealed class MatchDebugMenuTests
             AssertThat(answer!.Value.Rejection).IsEqual(OrderRejection.InvalidOrder);
             AssertThat(match.AllowsDebugOrders).IsFalse();
             AssertThat(match.GiveDebugOrder(MatchOrder.DebugAddGoods(SideId.Cyan, 50)).HasValue).IsFalse();
+            AssertDestroyRefused(match);
             inspected = true;
         });
 
         AssertThat(inspected).IsTrue();
+    }
+
+    [TestCase]
+    public void ALanMatchRefusesTheDebugDestroy()
+    {
+        NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out Node3D hostRoot);
+        try
+        {
+            AssertDestroyRefused(hostNav.Arena!.MatchController);
+        }
+        finally
+        {
+            LanTestHelper.CleanupLanAndUi(hostRoot);
+        }
+    }
+
+    /// <summary>A debug destroy of the local Side's first Robot is refused at once, and the Robot stays.</summary>
+    private static void AssertDestroyRefused(MatchController match)
+    {
+        EntityId robot = EntityId.None;
+        foreach (RobotState state in match.Simulation!.Robots)
+        {
+            if (state.IsAlive && state.Side == match.LocalSide)
+            {
+                robot = state.Id;
+                break;
+            }
+        }
+
+        OrderOutcome? answer = null;
+        match.Submit(MatchOrder.DebugDestroyRobot(match.LocalSide, robot), outcome => answer = outcome);
+        AssertThat(answer.HasValue).IsTrue();
+        AssertThat(answer!.Value.Rejection).IsEqual(OrderRejection.InvalidOrder);
+        AssertThat(match.Simulation.TryGetRobot(robot, out _)).IsTrue();
     }
 
     private static int RobotsOf(MatchController match)

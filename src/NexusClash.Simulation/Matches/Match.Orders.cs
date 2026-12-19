@@ -41,7 +41,8 @@ public sealed partial class Match
 
     private OrderRejection ValidateIssuer(SideId issuer, MatchOrder order)
     {
-        if (_outcome.IsOver)
+        // Past the end only a debug destroy still applies: staging clears the Robots it made to end a match.
+        if (_outcome.IsOver && order.Kind != MatchOrderKind.DebugDestroyRobot)
         {
             return OrderRejection.MatchEnded;
         }
@@ -94,7 +95,7 @@ public sealed partial class Match
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
-            MatchOrderKind.DebugSpawnRobot or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods => SubmitDebugOrder(issuer, order, tag),
+            _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),
         };
     }
