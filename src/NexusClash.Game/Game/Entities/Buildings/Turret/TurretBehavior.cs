@@ -54,7 +54,7 @@ public sealed partial class TurretBehavior : Node
         }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
-        int ammo = controller != null ? controller.Goods.Available(owner.Side, GoodsContexts.At(owner)).Ammo : 0;
+        int ammo = controller != null ? controller.GoodsAt(owner.Side, GoodsContexts.At(owner)).Ammo : 0;
         if (ammo <= 0)
         {
             return "No Ammo in Stockpile";

@@ -21,27 +21,25 @@ public sealed partial class MatchController
     /// <summary>The simulation of this match, built when it initializes; null before that.</summary>
     public SimulationMatch? Simulation => _simulation;
 
-    /// <summary>
-    /// Builds the match from the Match settings, definition records and the match's pathfinder.
-    /// A LAN Guest's match holds no Deposits: the Host sends them.
-    /// </summary>
-    private void CreateSimulation(bool lanGuest)
+    /// <summary>The settings the match starts from: the Match settings, the Map and who knows the enemy HQs.</summary>
+    internal MatchStartSettings StartSettings() => new(_config!.Format, _map?.Seed ?? _config.MapSeed)
     {
-        MatchStartSettings settings = new(_config!.Format, _map?.Seed ?? _config.MapSeed)
-        {
-            Map = lanGuest ? null : _map,
-            DepositYieldMultiplier = _config.DepositYieldMultiplier,
-            // The Guest never receives another Side's Stockpile; its own arrives in the Host's first snapshot.
-            StartingStockpile = lanGuest ? default(GoodAmounts) : _config.StartingStockpile,
-            StartingWorkers = Mathf.Max(0, _config.StartingWorkers),
-            RampBuildClearance = _config.MapGeneration.RampBuildClearance,
-            FogOfWar = _fogOfWar != null,
-            MapSize = MapSize.ToNumerics(),
-            SidesKnowingEnemyHqs = SidesKnowingEnemyHqs(),
-        };
+        Map = _map,
+        DepositYieldMultiplier = _config.DepositYieldMultiplier,
+        StartingStockpile = _config.StartingStockpile,
+        StartingWorkers = Mathf.Max(0, _config.StartingWorkers),
+        RampBuildClearance = _config.MapGeneration.RampBuildClearance,
+        FogOfWar = _fogOfWar != null,
+        MapSize = MapSize.ToNumerics(),
+        SidesKnowingEnemyHqs = SidesKnowingEnemyHqs(),
+    };
+
+    /// <summary>Builds the match from the Match settings, definition records and the match's pathfinder.</summary>
+    private void CreateSimulation()
+    {
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
-        _simulation = new SimulationMatch(settings, Definitions!, pathfinder);
+        _simulation = new SimulationMatch(StartSettings(), Definitions!, pathfinder);
         foreach (NavObstacle obstacle in _terrainObstacles)
         {
             _simulation.AddTerrainObstacle(obstacle);

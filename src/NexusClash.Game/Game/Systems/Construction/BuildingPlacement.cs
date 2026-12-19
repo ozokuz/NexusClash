@@ -9,6 +9,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
@@ -52,8 +53,26 @@ public static class BuildingPlacementService
             return new PlacementValidationResult(false, PlacementRejection.UnbuildableGround, "Match not initialized", flat);
         }
 
-        SimulationOf(controller, out Simulation.Matches.Match simulation);
-        PlacementCheck check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics());
+        if (!controller.IsInitialized)
+        {
+            controller.InitializeMatch();
+        }
+
+        PlacementCheck check;
+        if (controller.Simulation is Simulation.Matches.Match simulation)
+        {
+            check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics());
+        }
+        else if (controller.LastView is MatchView view)
+        {
+            // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
+            check = PlacementPreview.Check(view, controller.Definitions!, controller.StartSettings(), side, DefinitionIds.Of(type), flat.ToNumerics());
+        }
+        else
+        {
+            return new PlacementValidationResult(false, PlacementRejection.InFogOfWar, "Waiting for the Host", flat);
+        }
+
         PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
             ? PlacementRejection.MatchEnded
             : check.Rejection;
@@ -142,18 +161,8 @@ public static class BuildingPlacementService
 
         GoodsContext at = GoodsContexts.At(position);
         string message = PlacementRejectionText.Format(
-            rejection, type, controller.Config!.GetBuildingCost(type), controller.Goods.Available(side, at));
+            rejection, type, controller.Config!.GetBuildingCost(type), controller.GoodsAt(side, at));
         return new PlacementValidationResult(false, rejection, message, position);
-    }
-
-    private static void SimulationOf(MatchController controller, out Simulation.Matches.Match simulation)
-    {
-        if (!controller.IsInitialized)
-        {
-            controller.InitializeMatch();
-        }
-
-        simulation = controller.Simulation!;
     }
 }
 

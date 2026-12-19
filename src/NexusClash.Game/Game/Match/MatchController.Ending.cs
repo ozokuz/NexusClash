@@ -16,9 +16,6 @@ public sealed partial class MatchController
 {
     private bool _interrupted;
 
-    /// <summary>The LAN Guest's outcome, from the Host's views and result messages; null off a Guest.</summary>
-    private MatchOutcome? _guestOutcome;
-
     /// <summary>
     /// The Side whose defeat ended the match (the one that surrendered, when the match ended by
     /// Surrender), or null before the end.
@@ -54,56 +51,6 @@ public sealed partial class MatchController
         }
     }
 
-    /// <summary>On the LAN Guest, records Sides the Host reports Defeated together, so placings and the Spectator view follow the Host.</summary>
-    public void ApplyReplicatedDefeat(System.Collections.Generic.IReadOnlyList<SideId> sidesTogether, MatchEndReason reason = MatchEndReason.HqDestroyed)
-    {
-        MatchOutcome before = Outcome;
-        List<SideId> fallen = new();
-        foreach (SideId side in sidesTogether)
-        {
-            if (!before.IsDefeated(side))
-            {
-                fallen.Add(side);
-            }
-        }
-
-        if (before.IsOver || fallen.Count == 0)
-        {
-            return;
-        }
-
-        int standing = 0;
-        foreach (SideId side in Sides)
-        {
-            if (!before.IsDefeated(side) && !fallen.Contains(side))
-            {
-                standing++;
-            }
-        }
-
-        _guestOutcome = before with { DefeatGroups = [.. before.DefeatGroups, [.. fallen]] };
-        List<Simulation.Matches.SideDefeated> defeats = new();
-        foreach (SideId side in fallen)
-        {
-            defeats.Add(new Simulation.Matches.SideDefeated(CurrentTick, side, System.Numerics.Vector3.Zero, standing + 1, reason));
-        }
-
-        PlayDefeats(defeats);
-    }
-
-    /// <summary>Applies the Host's result on the LAN Guest; a null <paramref name="winner"/> is a Draw.</summary>
-    public void ApplyReplicatedMatchWinner(SideId? winner, MatchEndReason reason)
-    {
-        if (HasMatchEnded)
-        {
-            return;
-        }
-
-        TeamId? team = winner is SideId won ? TeamOf(won) : null;
-        _guestOutcome = Outcome with { IsOver = true, WinningTeam = team, IsDraw = team == null, EndReason = reason, FinalTick = CurrentTick };
-        PlayMatchEnded();
-    }
-
     public void RecordMatchInterrupted(string reason)
     {
         if (HasMatchEnded)
@@ -120,15 +67,20 @@ public sealed partial class MatchController
         AnnounceMatchEnd();
     }
 
-    /// <summary>The match's victory rule ended it: the LAN Host tells its Guests, then the end plays here.</summary>
+    /// <summary>
+    /// The match's victory rule ended it: the end plays here. The LAN Host sends its Guests the
+    /// snapshot of the ending tick at once, before the session leaves play, so each Guest plays the
+    /// same end from its events.
+    /// </summary>
     private void PlayMatchEnded()
     {
         LanSession? lan = ActiveLanSession;
-        lan?.NotifyMatchEnded();
         if (lan != null && lan.IsLanHost && _lanSync != null)
         {
-            _lanSync.SendMatchResultToGuest(WinningSide, EndReason);
+            _lanSync.SendSnapshotToGuest();
         }
+
+        lan?.NotifyMatchEnded();
 
         AnnounceMatchEnd();
     }

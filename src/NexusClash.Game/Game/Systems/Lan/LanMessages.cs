@@ -34,7 +34,6 @@ public static partial class LanMessages
     public const string CmdAttackOrder = "NexusClash.CmdAttackOrder";
     public const string CmdRearmOrder = "NexusClash.CmdRearmOrder";
     public const string CmdAttackMoveOrder = "NexusClash.CmdAttackMoveOrder";
-    public const string MatchResultEvent = "NexusClash.MatchResultEvent";
     public const string CommandFeedback = "NexusClash.CommandFeedback";
     public const string MatchLeave = "NexusClash.MatchLeave";
     public const string CmdSurrender = "NexusClash.CmdSurrender";
@@ -210,19 +209,6 @@ public static partial class LanMessages
     {
         ReadRobotIds(reader, robotIds);
         munitionsFactoryId = reader.ReadInt32();
-    }
-
-    public static void WriteMatchResult(PacketWriter writer, SideId? winningSide, MatchEndReason reason)
-    {
-        writer.Write(winningSide is SideId winner ? (byte)winner : SideIds.NoSideByte);
-        writer.Write((byte)reason);
-    }
-
-    public static void ReadMatchResult(PacketReader reader, out SideId? winningSide, out MatchEndReason reason)
-    {
-        byte winner = reader.ReadByte();
-        winningSide = winner == SideIds.NoSideByte ? null : (SideId)winner;
-        reason = (MatchEndReason)reader.ReadByte();
     }
 
     public static void WriteCommandFeedback(PacketWriter writer, LanFeedbackChannel channel, string? message)

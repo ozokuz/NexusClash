@@ -47,8 +47,7 @@ public sealed class LanSurrenderTests
             AssertThat(hostMatch.Result).IsEqual(MatchResult.Defeat);
             AssertThat(hostFlow.CurrentScreen).IsEqual(MatchFlowScreen.Defeat);
             AssertThat(hostFlow.DefeatReasonText!.Text).IsEqual("Cyan surrendered");
-            AssertThat(hostSync.MatchResultsSentToGuest).IsEqual(1);
-            byte[] resultBytes = hostSync.LastSentMatchResult;
+            byte[] resultBytes = LanTestHelper.SerializeLastTickForGuest(hostMatch);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
@@ -56,7 +55,7 @@ public sealed class LanSurrenderTests
             NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             MatchFlowController guestFlow = guestNav.MatchFlow!;
-            LanTestHelper.ApplySerializedMatchResult(guestMatch.LanSync!, resultBytes);
+            LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, resultBytes);
 
             AssertThat(guestMatch.Result).IsEqual(MatchResult.Victory);
             AssertThat(guestMatch.EndReason).IsEqual(MatchEndReason.Surrendered);
@@ -102,15 +101,14 @@ public sealed class LanSurrenderTests
             hostSync.ApplySurrenderFromGuest(SideId.Orange);
             AssertThat(hostMatch.Result).IsEqual(MatchResult.Victory);
             AssertThat(hostFlow.VictoryReasonText!.Text).IsEqual("Orange surrendered");
-            AssertThat(hostSync.MatchResultsSentToGuest).IsEqual(1);
-            byte[] resultBytes = hostSync.LastSentMatchResult;
+            byte[] resultBytes = LanTestHelper.SerializeLastTickForGuest(hostMatch);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
             guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             guestMatch = guestNav.Arena!.MatchController;
-            LanTestHelper.ApplySerializedMatchResult(guestMatch.LanSync!, resultBytes);
+            LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, resultBytes);
             AssertThat(guestMatch.Result).IsEqual(MatchResult.Defeat);
             AssertThat(guestNav.MatchFlow!.DefeatReasonText!.Text).IsEqual("Orange surrendered");
         }
@@ -151,7 +149,6 @@ public sealed class LanSurrenderTests
                 {
                     AssertThat(match.Result).IsEqual(MatchResult.Defeat);
                     AssertThat(match.EndReason).IsEqual(MatchEndReason.Surrendered);
-                    AssertThat(sync.MatchResultsSentToGuest).IsEqual(1);
                 }
                 else
                 {

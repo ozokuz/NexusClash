@@ -60,12 +60,9 @@ public sealed partial class LanSession : Node
     public event Action<ulong, PacketReader>? RobotFactoryCancelWaitingReceived;
     public event Action<ulong, PacketReader>? AttackOrderReceived;
     public event Action<ulong, PacketReader>? RearmOrderReceived;
-    public event Action<ulong, PacketReader>? MatchResultReceived;
     public event Action<ulong, PacketReader>? CommandFeedbackReceived;
     /// <summary>Raised on the Host when a seated Guest surrenders, with that Guest's Side.</summary>
     public event Action<SideId>? SurrenderReceived;
-    /// <summary>Raised on the Guest when the Host reports Sides Defeated together.</summary>
-    public event Action<ulong, PacketReader>? SidesDefeatedReceived;
 
     public NetworkRole Mode => _mode;
     public bool IsLanMatch => _mode != NetworkRole.Solo;

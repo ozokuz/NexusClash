@@ -4,6 +4,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
@@ -90,6 +91,21 @@ public static class MatchStaging
 
         MatchController match = ControllerOf(site);
         SimulationOf(match).FinishConstruction(site.Id);
+        match.RedrawStaged();
+    }
+
+    /// <summary>Sets <paramref name="side"/>'s side-wide Goods to <paramref name="amounts"/>.</summary>
+    public static void SetGoods(MatchController match, SideId side, GoodAmounts amounts)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        if (!match.IsInitialized)
+        {
+            match.InitializeMatch();
+        }
+
+        ILogistics goods = SimulationOf(match).Goods;
+        goods.TryCharge(side, GoodsContext.SideWide, goods.Available(side, GoodsContext.SideWide));
+        goods.Deposit(side, GoodsContext.SideWide, amounts);
         match.RedrawStaged();
     }
 

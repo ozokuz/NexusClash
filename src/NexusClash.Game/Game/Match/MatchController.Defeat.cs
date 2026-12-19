@@ -21,7 +21,7 @@ public sealed partial class MatchController
     public event Action<SideId>? SideDefeated;
 
     /// <summary>The match's outcome: the Defeated Sides and, once it is over, who won. The same for every viewer.</summary>
-    public MatchOutcome Outcome => _guestOutcome ?? _simulation?.Outcome ?? MatchOutcome.Ongoing;
+    public MatchOutcome Outcome => _simulation?.Outcome ?? _lastView?.Outcome ?? MatchOutcome.Ongoing;
 
     /// <summary>True once <paramref name="side"/> is out of the match.</summary>
     public bool IsDefeated(SideId side) => Outcome.IsDefeated(side);
@@ -126,10 +126,7 @@ public sealed partial class MatchController
         return false;
     }
 
-    /// <summary>
-    /// Plays the match's Defeat events: the Spectator view follows, <see cref="SideDefeated"/> is
-    /// raised per Side, and the LAN Host tells its Guests about each group Defeated together.
-    /// </summary>
+    /// <summary>Plays the match's Defeat events: the Spectator view follows and <see cref="SideDefeated"/> is raised per Side.</summary>
     private void PlayDefeats(List<NexusClash.Simulation.Matches.SideDefeated> defeats)
     {
         if (defeats.Count == 0)
@@ -141,22 +138,6 @@ public sealed partial class MatchController
         foreach (NexusClash.Simulation.Matches.SideDefeated defeat in defeats)
         {
             SideDefeated?.Invoke(defeat.Side);
-        }
-
-        if (ActiveLanSession == null || !ActiveLanSession.IsLanHost || _lanSync == null)
-        {
-            return;
-        }
-
-        List<SideId> group = new();
-        for (int i = 0; i < defeats.Count; i++)
-        {
-            group.Add(defeats[i].Side);
-            if (i + 1 == defeats.Count || defeats[i + 1].Placing != defeats[i].Placing)
-            {
-                _lanSync.SendSidesDefeatedToGuests(group, defeats[i].Reason);
-                group = new();
-            }
         }
     }
 

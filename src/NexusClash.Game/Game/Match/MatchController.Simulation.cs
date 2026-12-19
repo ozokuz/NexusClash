@@ -37,7 +37,7 @@ public sealed partial class MatchController
     public event Action<MatchController>? TickCompleted;
 
     /// <summary>How many simulation ticks the match has run.</summary>
-    public long CurrentTick => _simulation?.Tick ?? 0;
+    public long CurrentTick => _simulation?.Tick ?? _lastView?.Tick ?? 0;
 
     /// <summary>Simulated match time: <see cref="CurrentTick"/> whole ticks.</summary>
     public float ElapsedSeconds => TickRate.SecondsOf(CurrentTick);

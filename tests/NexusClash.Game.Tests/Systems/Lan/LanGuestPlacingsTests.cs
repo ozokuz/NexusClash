@@ -2,6 +2,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Goods;
@@ -15,7 +16,7 @@ namespace NexusClash.Tests.Systems.Lan;
 
 /// <summary>
 /// A LAN Guest's own match (ADR 0010): it plays the Seat it took, or spectates without one; it
-/// hears each defeat from the Host, so its placings match the Host's results screen, and a
+/// plays each defeat and the end from the Host's snapshots, so its placings match the Host's results screen, and a
 /// Spectator's snapshot carries every Side's Stockpile.
 /// </summary>
 [TestSuite]
@@ -49,13 +50,25 @@ public sealed class LanGuestPlacingsTests
         AssertThat(match.IsSpectating).IsFalse();
         AssertThat(match.LocalHq).IsNotNull();
 
-        match.ApplyReplicatedDefeat([SideId.Orange]);
+        MatchOutcome orangeOut = MatchOutcome.Ongoing with { DefeatGroups = [[SideId.Orange]] };
+        match.LanSync!.ApplyGuestSnapshot(LanTestHelper.OutcomeSnapshot(
+            Viewer.Of(SideId.Lime), 10, orangeOut, new SideDefeated(10, SideId.Orange, default, 3, MatchEndReason.HqDestroyed)));
         AssertThat(match.IsDefeated(SideId.Orange)).IsTrue();
         AssertThat(match.HasMatchEnded).IsFalse();
 
-        match.ApplyReplicatedDefeat([SideId.Lime]);
+        MatchOutcome over = orangeOut with
+        {
+            IsOver = true,
+            WinningTeam = match.TeamOf(SideId.Cyan),
+            EndReason = MatchEndReason.HqDestroyed,
+            DefeatGroups = [[SideId.Orange], [SideId.Lime]],
+            FinalTick = 20,
+        };
+        match.LanSync.ApplyGuestSnapshot(LanTestHelper.OutcomeSnapshot(
+            Viewer.Spectator, 20, over,
+            new SideDefeated(20, SideId.Lime, default, 2, MatchEndReason.HqDestroyed),
+            new MatchEnded(20, SideId.Lime, default, over)));
         AssertThat(match.IsSpectating).IsTrue();
-        match.LanSync!.ApplyMatchResultOnGuest(SideId.Cyan, MatchEndReason.HqDestroyed);
 
         AssertThat(match.Result).IsEqual(MatchResult.Defeat);
         AssertThat(match.Placings.Count).IsEqual(3);
@@ -96,7 +109,15 @@ public sealed class LanGuestPlacingsTests
         AssertThat(match.GoodsOf(SideId.Cyan)).IsEqual(new GoodAmounts(1, 2, 3, 4, 5));
         AssertThat(match.GoodsOf(SideId.Lime)).IsEqual(new GoodAmounts(9, 8, 7, 6, 5));
 
-        match.LanSync.ApplyMatchResultOnGuest(SideId.Orange, MatchEndReason.HqDestroyed);
+        MatchOutcome over = MatchOutcome.Ongoing with
+        {
+            IsOver = true,
+            WinningTeam = match.TeamOf(SideId.Orange),
+            EndReason = MatchEndReason.HqDestroyed,
+            DefeatGroups = [[SideId.Cyan, SideId.Lime]],
+            FinalTick = 5,
+        };
+        match.LanSync.ApplyGuestSnapshot(LanTestHelper.OutcomeSnapshot(Viewer.Spectator, 5, over, new MatchEnded(5, SideId.Cyan, default, over)));
         AssertThat(match.Result).IsEqual(MatchResult.Spectated);
     }
 }

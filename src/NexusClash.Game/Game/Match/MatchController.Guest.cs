@@ -88,13 +88,8 @@ public sealed partial class MatchController
         ShowGuestSides(view);
         ShowGuestDeposits(view);
         _lastView = view;
-        if (_guestOutcome == null || view.Outcome.IsOver || view.Outcome.DefeatGroups.Count > _guestOutcome.DefeatGroups.Count)
-        {
-            _guestOutcome = view.Outcome;
-        }
-
         _fogOfWar?.Redraw();
-        PlayGuestEvents(snapshot.Events);
+        PlayViewedEvents(snapshot.Events);
         ViewUpdated?.Invoke(view);
     }
 
@@ -149,12 +144,11 @@ public sealed partial class MatchController
     {
         foreach (SideView side in view.Sides)
         {
-            if (side.Goods is not GoodAmounts goods || !_sides.TryGetValue(side.Side, out SideState? state))
+            if (side.RobotCount == null || !_sides.TryGetValue(side.Side, out SideState? state))
             {
                 continue;
             }
 
-            OverwriteGoods(side.Side, goods);
             state.SetReplicatedReservedRobotSlots(Mathf.Max(0, (side.RobotCount ?? 0) - state.LiveRobotCount));
         }
     }
@@ -379,15 +373,6 @@ public sealed partial class MatchController
         Node3D container = new() { Name = "Deposits" };
         AddChild(container);
         return container;
-    }
-
-    /// <summary>Plays the moments the Host saw this Guest see, as the Host plays its own; defeats and the end come in their own messages.</summary>
-    private void PlayGuestEvents(IReadOnlyList<TickEvent> events)
-    {
-        foreach (TickEvent tickEvent in events)
-        {
-            PlayEvent(tickEvent);
-        }
     }
 
     /// <summary>The entities this snapshot's events say were destroyed (not just out of sight now).</summary>

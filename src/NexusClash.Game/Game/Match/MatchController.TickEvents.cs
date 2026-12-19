@@ -43,13 +43,21 @@ public sealed partial class MatchController
             return;
         }
 
-        List<SideDefeated> defeats = new();
-        bool ended = false;
         // Only what the local viewer saw during the tick plays: a hidden shooter's shot keeps
         // its target end, and an entity that left sight plays no destruction.
         LanSync?.CollectHostTickEvents(events);
+        PlayViewedEvents(Observer.FilterEvents(events, _lastView, _simulation, LocalViewer));
+    }
 
-        foreach (TickEvent tickEvent in Observer.FilterEvents(events, _lastView, _simulation, LocalViewer))
+    /// <summary>
+    /// Plays the events the local viewer saw, the same on a Host, a LAN Guest (from the Host's
+    /// snapshot) and a Replay: the moments, then the defeats and the match's end.
+    /// </summary>
+    private void PlayViewedEvents(IEnumerable<TickEvent> seen)
+    {
+        List<SideDefeated> defeats = new();
+        bool ended = false;
+        foreach (TickEvent tickEvent in seen)
         {
             switch (tickEvent)
             {
