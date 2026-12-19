@@ -26,7 +26,7 @@ public sealed class MatchDebugMenuTests
     public void TheDebugToolsGiveOrdersForTheLocalSideThatTheReplayRecords()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
-        MatchDebugMenu menu = MatchDebugMenu.Instantiate();
+        var menu = MatchDebugMenu.Instantiate();
         try
         {
             MatchController match = nav.MatchController;
