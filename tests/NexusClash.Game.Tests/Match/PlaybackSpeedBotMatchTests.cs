@@ -43,7 +43,10 @@ public sealed class PlaybackSpeedBotMatchTests
         AssertThat(eightTimes.RobotPositions.Count).IsEqual(normal.RobotPositions.Count);
         // Avoidance resolves inside the tick (#128), so every Robot stands exactly where it did.
         for (int i = 0; i < normal.RobotPositions.Count; i++)
+        {
             AssertThat(eightTimes.RobotPositions[i] == normal.RobotPositions[i]).IsTrue();
+        }
+
         AssertThat(eightTimes.StateHash).IsEqual(normal.StateHash);
     }
 
@@ -58,7 +61,7 @@ public sealed class PlaybackSpeedBotMatchTests
 
         try
         {
-            NavSceneRoot nav = NavSceneRoot.Instantiate();
+            var nav = NavSceneRoot.Instantiate();
             host.AddChild(nav);
             MatchController match = nav.MatchController;
             match.InitializeMatch();
@@ -95,7 +98,10 @@ public sealed class PlaybackSpeedBotMatchTests
 
             List<string> buildings = new();
             foreach (Building building in state.Buildings)
+            {
                 buildings.Add($"{building.Type}@{Round(building.GlobalPosition)} hp {building.CurrentHp}");
+            }
+
             buildings.Sort();
             text.Append(" buildings ").AppendJoin(", ", buildings).Append('\n');
 

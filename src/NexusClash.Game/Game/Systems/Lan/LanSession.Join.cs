@@ -34,7 +34,9 @@ public sealed partial class LanSession
         if (mode == MatchMode.LanHost)
         {
             if (peerId == HostPeerId)
+            {
                 return;
+            }
 
             // At most MaxGuests at once; one joining outside Match setup is told why after its version.
             if (guests.Count + joiningGuests.Count >= MaxGuests)
@@ -49,7 +51,9 @@ public sealed partial class LanSession
         else if (mode == MatchMode.LanGuest)
         {
             if (peerId == HostPeerId && phase == LanSessionPhase.Connecting)
+            {
                 SetPhase(LanSessionPhase.Connecting, "Connected to Host. Joining Match setup...");
+            }
         }
     }
 
@@ -63,7 +67,9 @@ public sealed partial class LanSession
     private void HandleJoinRequestMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanHost || !joiningGuests.Remove((long)senderClientId))
+        {
             return;
+        }
 
         LanBuildVersion guestVersion = LanMessages.ReadJoinRequest(reader);
         if (!IsInMatchSetup)
@@ -98,10 +104,15 @@ public sealed partial class LanSession
         LanMessages.WriteReason(writer, reason);
         SendNamedPacket((int)clientId, LanMessages.JoinRejected, writer.ToArray());
         if (matchClosed != null)
+        {
             SendNamedPacket((int)clientId, LanMessages.MatchClosed, matchClosed);
+        }
+
         peer?.GetPeer((int)clientId)?.PeerDisconnectLater();
         if (guests.Count == 0 && IsInMatchSetup)
+        {
             SetPhase(LanSessionPhase.HostingWaiting, WaitingForGuestStatus);
+        }
     }
 
     /// <summary>Why a Guest connecting after the Host pressed Start is turned away.</summary>
@@ -113,7 +124,9 @@ public sealed partial class LanSession
     private void HandleJoinRejectedMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanGuest || phase != LanSessionPhase.Connecting)
+        {
             return;
+        }
 
         LanMessages.ReadReason(reader, out string reason);
         EndJoin(reason);
@@ -135,18 +148,24 @@ public sealed partial class LanSession
     private void TickJoiningGuest(float dt)
     {
         if (joiningGuests.Count == 0)
+        {
             return;
+        }
 
         long overdue = 0;
         foreach (long joining in new List<long>(joiningGuests.Keys))
         {
             joiningGuests[joining] += dt;
             if (overdue == 0 && joiningGuests[joining] >= JoinRequestTimeoutSeconds)
+            {
                 overdue = joining;
+            }
         }
 
         if (overdue == 0)
+        {
             return;
+        }
 
         ulong clientId = (ulong)overdue;
         joiningGuests.Remove(overdue);

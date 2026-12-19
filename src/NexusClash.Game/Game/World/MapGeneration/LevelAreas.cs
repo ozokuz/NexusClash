@@ -27,7 +27,9 @@ internal sealed class LevelAreas
         for (int start = 0; start < terrain.CellCount; start++)
         {
             if (areas.areaOf[start] >= 0 || !IsAreaCell(terrain, start))
+            {
                 continue;
+            }
 
             int id = areas.cells.Count;
             int level = terrain.LevelAt(start);
@@ -94,11 +96,15 @@ internal sealed class LevelAreas
     private void Tally(MapTerrain terrain, int area, Dictionary<int, int> counts, int x, int z)
     {
         if (!terrain.InGrid(x, z))
+        {
             return;
+        }
 
         int other = areaOf[terrain.Index(x, z)];
         if (other < 0 || other == area)
+        {
             return;
+        }
 
         int level = levels[other];
         counts[level] = counts.GetValueOrDefault(level) + 1;
@@ -109,11 +115,15 @@ internal sealed class LevelAreas
     private static void Visit(MapTerrain terrain, LevelAreas areas, Stack<int> open, int id, int level, int x, int z)
     {
         if (!terrain.InGrid(x, z))
+        {
             return;
+        }
 
         int n = terrain.Index(x, z);
         if (areas.areaOf[n] >= 0 || !IsAreaCell(terrain, n) || terrain.LevelAt(n) != level)
+        {
             return;
+        }
 
         areas.areaOf[n] = id;
         open.Push(n);

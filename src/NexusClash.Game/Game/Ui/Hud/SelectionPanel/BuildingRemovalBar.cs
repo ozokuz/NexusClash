@@ -51,7 +51,9 @@ public sealed partial class BuildingRemovalBar : VBoxContainer
         }
 
         if (target != building)
+        {
             demolishArmedUntilMsec = 0;
+        }
 
         building = target;
         match = matchController;
@@ -96,7 +98,9 @@ public sealed partial class BuildingRemovalBar : VBoxContainer
     public void OnDeconstructPressed()
     {
         if (building == null)
+        {
             return;
+        }
 
         Give(building.IsDeconstructing ? BuildingRemovalAction.CancelDeconstruct : BuildingRemovalAction.Deconstruct);
     }
@@ -105,7 +109,9 @@ public sealed partial class BuildingRemovalBar : VBoxContainer
     public void OnDemolishPressed()
     {
         if (building == null)
+        {
             return;
+        }
 
         if (!IsDemolishArmed && BuildingRemovalService.CanDemolish(building, out _, allowNetworkProxy: true))
         {
@@ -124,9 +130,11 @@ public sealed partial class BuildingRemovalBar : VBoxContainer
     private void Give(BuildingRemovalAction action)
     {
         Building target = building!;
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return;
+        }
 
         if (lan != null && lan.IsLanGuest)
         {

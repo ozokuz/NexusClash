@@ -16,7 +16,7 @@ public sealed class GameSettingsTests
     [RequireGodotRuntime]
     public void GameSettingsPersistsAndReloadsFromConfigFile()
     {
-        GameSettings? settings = GameSettings.From(null);
+        var settings = GameSettings.From(null);
         AssertThat(settings).IsNotNull();
         AssertThat(settings!.IsInsideTree()).IsTrue();
         AssertThat(settings.Name.ToString()).IsEqual(GameSettings.AutoloadName);
@@ -72,7 +72,7 @@ public sealed class GameSettingsTests
     [RequireGodotRuntime]
     public void GameSettingsStandInIsIsolatedFromAutoload()
     {
-        GameSettings? autoload = GameSettings.From(null);
+        var autoload = GameSettings.From(null);
         AssertThat(autoload).IsNotNull();
 
         string standInPath = "user://test_settings_standin_70.cfg";
@@ -110,13 +110,13 @@ public sealed class GameSettingsTests
     [RequireGodotRuntime]
     public void NexusClashAudioAutoloadCoexistsWithIsolatedStandIn()
     {
-        NexusClashAudio? autoload = NexusClashAudio.From(null);
+        var autoload = NexusClashAudio.From(null);
         AssertThat(autoload).IsNotNull();
         AssertThat(autoload!.IsInsideTree()).IsTrue();
         AssertThat(autoload.Name.ToString()).IsEqual(NexusClashAudio.AutoloadName);
 
         autoload.ResetPlayCounts();
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "AudioStandInHost" };
         tree.Root.AddChild(host);
         NexusClashAudio standIn = new() { Name = "StandInAudio" };
@@ -193,14 +193,14 @@ public sealed class GameSettingsTests
                 restarted.Free();
             }
 
-            using (FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
+            using (var file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
             {
                 file.StoreString("[match_settings\nnot a config file ===");
             }
             standIn.Reload();
             AssertThat(standIn.MatchSettings).IsEqual(MatchSettings.Default);
 
-            using (FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
+            using (var file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
             {
                 file.StoreString("[match_settings]\nstarting_resources=99\ndeposit_yield=\"rich\"\nmap_shape=99\n");
             }

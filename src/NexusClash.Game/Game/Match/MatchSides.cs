@@ -44,7 +44,9 @@ public sealed class SideState
     public void RegisterBuilding(Building building)
     {
         if (building == null || buildings.Contains(building))
+        {
             return;
+        }
 
         buildings.Add(building);
         if (building.Type == BuildingType.HQ && (HQ == null || !GodotObject.IsInstanceValid(HQ) || !HQ.IsAlive))
@@ -56,7 +58,9 @@ public sealed class SideState
     public void UnregisterBuilding(Building building)
     {
         if (building == null)
+        {
             return;
+        }
 
         buildings.Remove(building);
         if (HQ == building)
@@ -69,7 +73,9 @@ public sealed class SideState
     public void RegisterRobot(Robot robot)
     {
         if (robot == null || robots.Contains(robot))
+        {
             return;
+        }
 
         robots.Add(robot);
         RobotCapChanged?.Invoke(this);
@@ -78,7 +84,9 @@ public sealed class SideState
     public void UnregisterRobot(Robot robot)
     {
         if (robot == null)
+        {
             return;
+        }
 
         if (robots.Remove(robot))
         {
@@ -157,7 +165,9 @@ public sealed class SideState
     public void ReleaseRobotReservation()
     {
         if (reservedRobotSlots <= 0)
+        {
             return;
+        }
 
         reservedRobotSlots--;
         RobotCapChanged?.Invoke(this);
@@ -167,7 +177,9 @@ public sealed class SideState
     {
         int clamped = count < 0 ? 0 : count;
         if (reservedRobotSlots == clamped)
+        {
             return;
+        }
 
         reservedRobotSlots = clamped;
         RobotCapChanged?.Invoke(this);

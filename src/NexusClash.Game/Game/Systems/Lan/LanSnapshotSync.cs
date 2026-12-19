@@ -93,9 +93,14 @@ internal sealed partial class LanSnapshotSync
             AddRobotsToSnapshot(match, target, side, fog, always ? null : viewer, details);
             AddBuildingsToSnapshot(match, target, side, fog, always ? null : viewer);
             if (details)
+            {
                 AddFactoriesToSnapshot(match, target, side);
+            }
+
             if (viewer == side)
+            {
                 AddOrderRoutesToSnapshot(match, target, side);
+            }
         }
 
         int viewerKey = viewer is SideId key ? (int)key : -1;
@@ -110,7 +115,9 @@ internal sealed partial class LanSnapshotSync
         {
             Deposit d = deposits[i];
             if (d == null || !GodotObject.IsInstanceValid(d) || d.NetId <= 0)
+            {
                 continue;
+            }
 
             Vector3 dPos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
             bool inCurrentSight = viewer is not SideId sighted
@@ -153,7 +160,9 @@ internal sealed partial class LanSnapshotSync
     public void SendSnapshotsToGuests(MatchController? match, LanSession? session, Func<ulong, SideId?> viewerOf)
     {
         if (match == null || session == null || session.Mode != MatchMode.LanHost || !session.HasGuest)
+        {
             return;
+        }
 
         payloadByViewer.Clear();
         foreach (ulong guest in session.GuestPeerIds)
@@ -185,11 +194,15 @@ internal sealed partial class LanSnapshotSync
     public void HandleStateSnapshotReceived(MatchController? match, LanSession? session, LanPacketReader reader, bool isInsideTree)
     {
         if (match == null || session == null || session.Mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         LanMessages.ReadStateSnapshot(reader, snapshotBuffer);
         if (snapshotBuffer.Sequence <= lastAppliedSequence)
+        {
             return;
+        }
 
         lastAppliedSequence = snapshotBuffer.Sequence;
         ApplyGuestSnapshot(match, snapshotBuffer, isInsideTree);
@@ -229,13 +242,17 @@ internal sealed partial class LanSnapshotSync
     public void UpdateProxyRobotInterpolation(MatchController match, float dt)
     {
         if (dt <= 0f || proxyRobotPoses.Count == 0)
+        {
             return;
+        }
 
         float t = Mathf.Clamp(dt * ProxyPositionLerpSpeed, 0f, 1f);
         foreach (KeyValuePair<int, ProxyRobotPose> kv in proxyRobotPoses)
         {
             if (!match.TryGetRobotByNetId(kv.Key, out Robot? robot) || robot == null || !GodotObject.IsInstanceValid(robot))
+            {
                 continue;
+            }
 
             Vector3 currentPos = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
             Vector3 pos = currentPos.Lerp(kv.Value.TargetPosition, t);
@@ -263,10 +280,14 @@ internal sealed partial class LanSnapshotSync
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.NetId <= 0)
+            {
                 continue;
+            }
 
             if (sightOf is SideId viewing && (fog == null || !fog.IsEntityVisibleTo(viewing, r)))
+            {
                 continue;
+            }
 
             WorkerBehavior? worker = r.Type == RobotType.Worker ? r.Worker : null;
             bool isGuestOwned = details;
@@ -312,10 +333,14 @@ internal sealed partial class LanSnapshotSync
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive || b.NetId <= 0)
+            {
                 continue;
+            }
 
             if (sightOf is SideId viewing && (fog == null || !fog.IsEntityVisibleTo(viewing, b)))
+            {
                 continue;
+            }
 
             Vector3 pos = b.IsInsideTree() ? b.GlobalPosition : b.Position;
             target.Buildings.Add(new LanBuildingState
@@ -344,7 +369,9 @@ internal sealed partial class LanSnapshotSync
         {
             Building b = guestBuildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive || b.NetId <= 0 || b.Side != side)
+            {
                 continue;
+            }
 
             if (b.IsAutomaticFactory && b.AutomaticFactory != null)
             {
@@ -417,9 +444,17 @@ internal sealed partial class LanSnapshotSync
                 if (s.Type == RobotType.Worker)
                 {
                     Building? assignedStation = null;
-                    if (s.AssignedStationNetId > 0) match.TryGetBuildingByNetId(s.AssignedStationNetId, out assignedStation);
+                    if (s.AssignedStationNetId > 0)
+                    {
+                        match.TryGetBuildingByNetId(s.AssignedStationNetId, out assignedStation);
+                    }
+
                     Building? assignedSite = null;
-                    if (s.AssignedConstructionSiteNetId > 0) match.TryGetBuildingByNetId(s.AssignedConstructionSiteNetId, out assignedSite);
+                    if (s.AssignedConstructionSiteNetId > 0)
+                    {
+                        match.TryGetBuildingByNetId(s.AssignedConstructionSiteNetId, out assignedSite);
+                    }
+
                     robot.ApplyReplicatedWorkerState(s.WorkerState, s.CargoType, s.CargoAmount, assignedStation, s.IsOneTimeDelivery, assignedSite);
                 }
                 else if (s.Type == RobotType.CombatRobot)
@@ -482,7 +517,9 @@ internal sealed partial class LanSnapshotSync
 
             match.ApplyReplicatedBuildingProxy(s);
             if (match.TryGetBuildingByNetId(s.NetId, out Building? proxy) && proxy != null)
+            {
                 proxy.ApplyReplicatedRemovalState(s.IsDeconstructing, s.DeconstructProgress, s.UnderAttackSecondsRemaining);
+            }
         }
 
         LastReceivedEnemyBuildingCount = enemyBuildingCount;

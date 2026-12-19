@@ -19,15 +19,19 @@ internal static class ElevationTestMaps
     /// </summary>
     public static GeneratedMap TwoLevelMap(bool withRamp, Vector3? orangeHq = null, GeneratedCluster[]? clusters = null)
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(64, 64);
+        var terrain = MapTerrain.CreateFlat(64, 64);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             for (int x = 32; x < terrain.CellsX; x++)
+            {
                 terrain.SetLevel(terrain.Index(x, z), 1);
+            }
         }
 
         if (withRamp)
+        {
             terrain.AddRamp(new MapRamp(0, RampMinX, RampMinZ, 4, 5, RampUphill.PlusX));
+        }
 
         Vector3 playerHq = terrain.OnGround(new Vector3(-20f, 0f, -20f));
         Vector3 orange = terrain.OnGround(orangeHq ?? new Vector3(20f, 0f, -20f));
@@ -41,7 +45,7 @@ internal static class ElevationTestMaps
     /// </summary>
     public static GeneratedMap RidgeMap()
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(64, 64);
+        var terrain = MapTerrain.CreateFlat(64, 64);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             terrain.SetLevel(terrain.Index(30, z), 1);

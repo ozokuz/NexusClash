@@ -33,7 +33,10 @@ internal static class GameProjectSettings
         string path = GameProjectFiles.GlobalizePath("res://project.godot");
         Error error = file.Load(path);
         if (error != Error.Ok)
+        {
             throw new InvalidOperationException($"Could not read the game's project settings '{path}': {error}.");
+        }
+
         return file;
     }
 }

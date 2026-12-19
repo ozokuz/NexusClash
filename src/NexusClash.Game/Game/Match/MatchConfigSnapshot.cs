@@ -95,10 +95,12 @@ internal sealed class MatchConfigSnapshot
     public static MatchConfigSnapshot GetDefault()
     {
         if (cached != null)
+        {
             return cached;
+        }
 
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
-        MatchConfig hydrated = MatchConfig.FromRules(rules);
+        var hydrated = MatchConfig.FromRules(rules);
         cached = FromConfig(hydrated);
         return cached;
     }

@@ -22,7 +22,7 @@ public sealed class ArenaAndNavigationRebakeTests
 
         try
         {
-            MatchConfig config = MatchConfig.LoadDefault();
+            var config = MatchConfig.LoadDefault();
             config.MapSettings = TestMapSettings.Standard(MapShape.Round, 96, 96);
             config.MapSeed = 77;
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, config);
@@ -74,7 +74,7 @@ public sealed class ArenaAndNavigationRebakeTests
 
         try
         {
-            MatchConfig config = MatchConfig.LoadDefault();
+            var config = MatchConfig.LoadDefault();
             config.MapSettings = MatchSettings.Default.Map with { ObstacleDensity = 100, ObstacleBias = 100 };
             config.MapSeed = 17;
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, config);
@@ -87,7 +87,7 @@ public sealed class ArenaAndNavigationRebakeTests
                 Vector3 closest = NavigationServer3D.MapGetClosestPoint(navMap, center);
                 AssertThat(new Vector2(closest.X - center.X, closest.Z - center.Z).Length()).IsGreater(1.4f);
 
-                PhysicsRayQueryParameters3D ray = PhysicsRayQueryParameters3D.Create(
+                var ray = PhysicsRayQueryParameters3D.Create(
                     center + Vector3.Up * (obstacle.Size.Y + 1f), center - Vector3.Up);
                 Godot.Collections.Dictionary hit = space.IntersectRay(ray);
                 AssertThat(hit.ContainsKey("position")).IsTrue();

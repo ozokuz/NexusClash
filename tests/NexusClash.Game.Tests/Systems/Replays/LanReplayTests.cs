@@ -42,7 +42,9 @@ public sealed class LanReplayTests
     {
         SceneRoutes.SetLoaderForTesting(_ => { });
         foreach (ReplayEntry entry in new ReplayLibrary(GuestReplays).List())
+        {
             ReplayLibrary.Delete(entry.Path);
+        }
     }
 
     [AfterTest]
@@ -51,7 +53,10 @@ public sealed class LanReplayTests
         LanTestHelper.FreeStandInSession(guest, guestRoot);
         guest = null;
         if (sceneHost != null && GodotObject.IsInstanceValid(sceneHost))
+        {
             LanTestHelper.CleanupLanAndUi(sceneHost);
+        }
+
         sceneHost = null;
         Host.ShutdownSession(silent: true);
         SceneRoutes.SetLoaderForTesting(null);

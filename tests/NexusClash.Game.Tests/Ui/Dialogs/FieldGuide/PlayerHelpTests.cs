@@ -47,7 +47,9 @@ public sealed class PlayerHelpTests
                 allCopy += pageTitle + "\n" + body + "\n";
 
                 if (!guide.NextButton.Interactable)
+                {
                     break;
+                }
 
                 guide.NextButton.InvokeClick();
             }

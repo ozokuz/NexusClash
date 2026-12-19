@@ -28,7 +28,9 @@ public static class ReplayCodec
 
         writer.Write(replay.Orders.Count);
         foreach (RecordedOrder recorded in replay.Orders)
+        {
             WriteOrder(writer, recorded);
+        }
 
         writer.Write(replay.HashIntervalTicks);
         writer.Write(replay.Hashes.Count);
@@ -49,18 +51,28 @@ public static class ReplayCodec
             int orderCount = ReadCount(reader);
             List<RecordedOrder> orders = new(orderCount);
             for (int i = 0; i < orderCount; i++)
+            {
                 orders.Add(ReadOrder(reader));
+            }
 
             int interval = reader.ReadInt32();
             if (interval < 1)
+            {
                 throw new InvalidDataException($"Hash interval {interval} is not a tick count.");
+            }
+
             int hashCount = ReadCount(reader);
             List<StateHashEntry> hashes = new(hashCount);
             for (int i = 0; i < hashCount; i++)
+            {
                 hashes.Add(new StateHashEntry(reader.ReadInt64(), reader.ReadUInt64()));
+            }
 
             if (reader.HasRemaining)
+            {
                 throw new InvalidDataException("Unexpected bytes after the state hashes.");
+            }
+
             return new Replay(header, orders, interval, hashes);
         });
     }
@@ -75,18 +87,28 @@ public static class ReplayCodec
         {
             using LanPacketReader reader = new(bytes);
             if (reader.ReadUInt32() != Magic)
+            {
                 throw new InvalidDataException("Not a Replay file.");
+            }
+
             int format = reader.ReadInt32();
             if (format != FormatNumber)
+            {
                 throw new InvalidDataException($"Replay file format {format} is not supported.");
+            }
 
             int headerLength = ReadCount(reader);
             int headerStart = 12;
             if (headerStart + headerLength > bytes.Length)
+            {
                 throw new InvalidDataException("The Replay header is cut short.");
+            }
+
             ReplayHeader header;
             using (LanPacketReader headerReader = new(bytes, headerStart, headerLength))
+            {
                 header = ReadHeader(headerReader);
+            }
 
             using LanPacketReader body = new(bytes, headerStart + headerLength, bytes.Length - headerStart - headerLength);
             return readBody(body, header);
@@ -142,7 +164,10 @@ public static class ReplayCodec
         writer.Write((byte)order.Side);
         writer.Write(order.Robots.Count);
         foreach (int netId in order.Robots)
+        {
             writer.Write(netId);
+        }
+
         writer.Write(order.Target);
         writer.Write(order.Point);
         writer.Write(order.Spacing);
@@ -159,7 +184,10 @@ public static class ReplayCodec
         int robotCount = ReadCount(reader);
         int[] robots = new int[robotCount];
         for (int i = 0; i < robotCount; i++)
+        {
             robots[i] = reader.ReadInt32();
+        }
+
         MatchOrder order = new(kind, side, robots, reader.ReadInt32(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         return new RecordedOrder(tick, phase, order);
     }
@@ -168,15 +196,21 @@ public static class ReplayCodec
     {
         int count = reader.ReadInt32();
         if (count < 0 || count > 50_000_000)
+        {
             throw new InvalidDataException($"{count} is not a count.");
+        }
+
         return count;
     }
 
     private static T ReadEnum<T>(byte raw) where T : struct, Enum
     {
-        T value = (T)Enum.ToObject(typeof(T), raw);
+        var value = (T)Enum.ToObject(typeof(T), raw);
         if (!Enum.IsDefined(value))
+        {
             throw new InvalidDataException($"Unknown {typeof(T).Name} value {raw}.");
+        }
+
         return value;
     }
 }

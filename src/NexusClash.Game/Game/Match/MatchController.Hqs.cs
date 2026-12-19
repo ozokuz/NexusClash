@@ -22,7 +22,9 @@ public sealed partial class MatchController
         foreach (Building hq in LiveHqsOf(side))
         {
             if (!hq.IsUnderConstruction)
+            {
                 count++;
+            }
         }
 
         return count;
@@ -33,7 +35,10 @@ public sealed partial class MatchController
     {
         int count = 0;
         foreach (Building _ in LiveHqsOf(side))
+        {
             count++;
+        }
+
         return count;
     }
 
@@ -44,7 +49,9 @@ public sealed partial class MatchController
         foreach (Building hq in LiveHqsOf(side))
         {
             if (!hq.IsUnderConstruction)
+            {
                 finished.Add(hq);
+            }
         }
 
         return finished;
@@ -78,7 +85,9 @@ public sealed partial class MatchController
         foreach (Building other in LiveHqsOf(hq.Side))
         {
             if (other != hq && !other.IsUnderConstruction && !other.IsDeconstructing)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -87,12 +96,16 @@ public sealed partial class MatchController
     private IEnumerable<Building> LiveHqsOf(SideId side)
     {
         if (!sides.TryGetValue(side, out SideState? state))
+        {
             yield break;
+        }
 
         foreach (Building building in state.Buildings)
         {
             if (building.Type == BuildingType.HQ && GodotObject.IsInstanceValid(building) && building.IsAlive)
+            {
                 yield return building;
+            }
         }
     }
 
@@ -111,12 +124,16 @@ public sealed partial class MatchController
     private void CancelHqDeconstructsWithoutAnotherHq(SideId side)
     {
         if (ActiveLanSession != null && ActiveLanSession.IsLanGuest)
+        {
             return;
+        }
 
         foreach (Building hq in GetFinishedHqs(side))
         {
             if (hq.IsDeconstructing && !HasAnotherStandingHq(hq))
+            {
                 hq.CancelDeconstruct();
+            }
         }
     }
 
@@ -130,7 +147,10 @@ public sealed partial class MatchController
         {
             Building? previous = GetHq(hq.Side);
             if (previous != hq)
+            {
                 UnsubscribeHq(previous);
+            }
+
             hqs[hq.Side] = hq;
         }
 

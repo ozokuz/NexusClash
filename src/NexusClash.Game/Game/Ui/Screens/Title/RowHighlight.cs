@@ -32,7 +32,9 @@ internal sealed class RowHighlight
     public void Process(CanvasItem row, double delta)
     {
         if (remaining <= 0)
+        {
             return;
+        }
 
         remaining = Math.Max(0, remaining - delta);
         row.Modulate = Colors.White.Lerp(tint, (float)(remaining / Seconds));

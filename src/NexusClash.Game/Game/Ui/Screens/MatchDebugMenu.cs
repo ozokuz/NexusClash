@@ -68,7 +68,9 @@ public sealed partial class MatchDebugMenu : Control
     public void OnAddGoodsPressed()
     {
         if (boundMatch == null)
+        {
             return;
+        }
 
         Stockpile stockpile = boundMatch.GetStockpile(SideId.Cyan);
         foreach (GoodType good in GoodCatalog.All)
@@ -98,7 +100,9 @@ public sealed partial class MatchDebugMenu : Control
     private void SpawnRobot(RobotType type)
     {
         if (boundMatch == null)
+        {
             return;
+        }
 
         Building? hq = boundMatch.PlayerHq;
         if (hq == null || !hq.IsAlive || !RobotFactory.TryFindHqSpawnPoint(boundMatch, hq, out Vector3 position, out float yRotation))

@@ -18,10 +18,14 @@ public sealed partial class HumanPlayerInput
     public void HandleMinimapOrder(Vector3 worldPoint, bool attackMove, bool queued = false)
     {
         if (!selection.HasRobotSelection || IsSpectating)
+        {
             return;
+        }
 
         if (ActiveMatch?.Map?.Terrain is { } terrain)
+        {
             worldPoint = terrain.OnGround(worldPoint);
+        }
 
         IssueRightClickOrder(attackMove ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, worldPoint, queued, null);
     }
@@ -29,13 +33,20 @@ public sealed partial class HumanPlayerInput
     public MoveOrderResult IssueAttackMoveOrderForLocalPlayer(IReadOnlyList<Robot> robots, Vector3 worldPoint)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new MoveOrderResult(0, 0, "No Robots selected", Array.Empty<Vector3>());
-        if (IsSpectating)
-            return new MoveOrderResult(0, robots.Count, SpectatingRefusal, Array.Empty<Vector3>());
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new MoveOrderResult(0, robots.Count, SpectatingRefusal, Array.Empty<Vector3>());
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new MoveOrderResult(0, robots.Count, "Match not ready", Array.Empty<Vector3>());
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -47,7 +58,9 @@ public sealed partial class HumanPlayerInput
 
         MoveOrderResult result = RobotCommandService.IssueAttackMoveOrder(robots, worldPoint, spacing);
         if (!result.AnyAccepted || result.RejectedCount > 0)
+        {
             OrderRefused?.Invoke(string.IsNullOrEmpty(result.FailureReason) ? "Destination unreachable" : result.FailureReason);
+        }
 
         return result;
     }

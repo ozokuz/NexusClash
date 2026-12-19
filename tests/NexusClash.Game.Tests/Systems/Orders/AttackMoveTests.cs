@@ -32,7 +32,7 @@ public sealed class AttackMoveTests
     public async Task AttackMoveDestroysEnemiesByPriorityThenReachesThePoint()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AttackMoveScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -90,7 +90,7 @@ public sealed class AttackMoveTests
     public async Task CombatRobotWithoutAutoRearmStopsWhenItsMagazineEmpties()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AttackMoveEmptyScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -113,7 +113,9 @@ public sealed class AttackMoveTests
 
             bool wentToRearm = false;
             for (int tick = 0; tick < MaxTicks && attacker.CurrentAmmo > 0; tick++)
+            {
                 match.RunTicks(1);
+            }
 
             for (int tick = 0; tick < TickRate.TicksPerSecond * 5; tick++)
             {
@@ -140,7 +142,7 @@ public sealed class AttackMoveTests
     public async Task AttackMoveIsRecordedAndReappliesFromTheRecord()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AttackMoveRecordScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -179,7 +181,7 @@ public sealed class AttackMoveTests
     public async Task AQueuedAttackMoveStartsWhenTheCurrentOrderIsDone()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AttackMoveQueueScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -196,7 +198,9 @@ public sealed class AttackMoveTests
             AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Moving);
 
             for (int tick = 0; tick < MaxTicks && attacker.Combat.State != CombatRobotState.AttackMoving; tick++)
+            {
                 match.RunTicks(1);
+            }
 
             AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.AttackMoving);
             AssertThat(attacker.OrderQueue.Count).IsEqual(0);

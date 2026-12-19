@@ -109,9 +109,15 @@ public sealed partial class MapSettingsControls : Node
     public void SetReadOnly(bool readOnly)
     {
         foreach (MatchDropdownRow row in Dropdowns)
+        {
             row.SetReadOnly(readOnly);
+        }
+
         foreach (MatchSliderRow row in Sliders)
+        {
             row.SetReadOnly(readOnly);
+        }
+
         depthRow.SetInactive(Shown.Shape == MapShape.Square);
     }
 
@@ -136,9 +142,14 @@ public sealed partial class MapSettingsControls : Node
     public void ClearHighlights()
     {
         foreach (MatchDropdownRow row in Dropdowns)
+        {
             row.ClearHighlight();
+        }
+
         foreach (MatchSliderRow row in Sliders)
+        {
             row.ClearHighlight();
+        }
     }
 
     /// <summary>Adds a tooltip to every Map setting saying what it does.</summary>
@@ -162,7 +173,9 @@ public sealed partial class MapSettingsControls : Node
     private void Choose(MapSettings map)
     {
         if (map == shown)
+        {
             return;
+        }
 
         Display(map);
         Changed?.Invoke(map);
@@ -171,12 +184,16 @@ public sealed partial class MapSettingsControls : Node
     private static void HighlightIf(MatchDropdownRow row, bool changed)
     {
         if (changed)
+        {
             row.Highlight();
+        }
     }
 
     private static void HighlightIf(MatchSliderRow row, bool changed)
     {
         if (changed)
+        {
             row.Highlight();
+        }
     }
 }

@@ -26,7 +26,10 @@ public sealed class FogView : IEquatable<FogView>
     {
         ArgumentNullException.ThrowIfNull(sides);
         if (sides.Length == 0)
+        {
             throw new ArgumentException("A Side view needs at least one Side.", nameof(sides));
+        }
+
         return new FogView([.. sides.Distinct().Order()]);
     }
 
@@ -42,11 +45,16 @@ public sealed class FogView : IEquatable<FogView>
         {
             IReadOnlyList<SideId> team = MatchFormats.AlliesOf(format, side);
             if (team.Count > 1 && team[0] == side)
+            {
                 choices.Add(Of([.. team]));
+            }
         }
 
         foreach (SideId side in matchSides)
+        {
             choices.Add(Of(side));
+        }
+
         return choices;
     }
 
@@ -67,7 +75,10 @@ public sealed class FogView : IEquatable<FogView>
     {
         HashCode hash = new();
         foreach (SideId side in sides)
+        {
             hash.Add(side);
+        }
+
         return hash.ToHashCode();
     }
 

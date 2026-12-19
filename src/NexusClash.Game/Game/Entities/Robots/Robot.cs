@@ -54,7 +54,9 @@ public sealed partial class Robot : SideEntity
             {
                 RobotActivity mapped = MapWorkerActivity(Worker.State);
                 if (mapped != RobotActivity.Idle)
+                {
                     return mapped;
+                }
             }
             else if (robotType == RobotType.CombatRobot && Combat != null)
             {
@@ -97,19 +99,27 @@ public sealed partial class Robot : SideEntity
             if (isNetworkProxy)
             {
                 if (robotType == RobotType.Worker && Worker != null && Worker.State != WorkerState.Idle)
+                {
                     return Worker.ActivityLabel;
+                }
 
                 if (robotType == RobotType.CombatRobot && Combat != null && Combat.State != CombatRobotState.Idle)
+                {
                     return Combat.ActivityLabel;
+                }
 
                 return proxyIsMoving ? "Moving" : "Idle";
             }
 
             if (robotType == RobotType.Worker && Worker != null)
+            {
                 return Worker.ActivityLabel;
+            }
 
             if (robotType == RobotType.CombatRobot && Combat != null)
+            {
                 return Combat.ActivityLabel;
+            }
 
             return Mover != null && Mover.IsMoving ? "Moving" : "Idle";
         }
@@ -130,7 +140,9 @@ public sealed partial class Robot : SideEntity
         Node parent)
     {
         if (definition.Scene == null)
+        {
             throw new InvalidOperationException($"RobotDefinition '{definition.DisplayName}' ({definition.Type}) has no Scene assigned.");
+        }
 
         Robot robot = definition.Scene.Instantiate<Robot>();
         robot.Name = $"{side}_{definition.Type}";
@@ -158,7 +170,7 @@ public sealed partial class Robot : SideEntity
             }
             else
             {
-                MatchConfigSnapshot defaults = MatchConfigSnapshot.GetDefault();
+                var defaults = MatchConfigSnapshot.GetDefault();
                 moveSpeed = robotType == RobotType.Worker ? defaults.WorkerSpeed : defaults.CombatRobotSpeed;
             }
         }
@@ -172,7 +184,9 @@ public sealed partial class Robot : SideEntity
     public void TickSimulation(float tickSeconds, MatchController match)
     {
         if (isNetworkProxy)
+        {
             return;
+        }
 
         mover?.BeginTick();
         TickHqHealing(tickSeconds, match);
@@ -196,18 +210,24 @@ public sealed partial class Robot : SideEntity
     public bool IsWithinOwnHqHealRange(MatchController? match = null)
     {
         if (!IsAlive)
+        {
             return false;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller == null)
+        {
             return false;
+        }
 
         float healRange = controller.Config != null ? controller.Config.RobotHqHealRange : MatchConfigSnapshot.GetDefault().RobotHqHealRange;
         Vector3 pos = IsInsideTree() ? GlobalPosition : Position;
         foreach (Building ownHq in controller.GetFinishedHqs(Side))
         {
             if (ownHq.IsOperational && ownHq.GetHorizontalDistanceToEdge(pos) <= healRange + 0.001f)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -216,16 +236,24 @@ public sealed partial class Robot : SideEntity
     public bool IsIdleForHealing(MatchController? match = null)
     {
         if (!IsAlive || isNetworkProxy)
+        {
             return false;
+        }
 
         if (Activity != RobotActivity.Idle)
+        {
             return false;
+        }
 
         if (Mover != null && Mover.IsMoving)
+        {
             return false;
+        }
 
         if (robotType == RobotType.CombatRobot && Combat != null && Combat.IsAutoFiring(match))
+        {
             return false;
+        }
 
         return true;
     }
@@ -233,11 +261,15 @@ public sealed partial class Robot : SideEntity
     public void TickHqHealing(float deltaTime, MatchController? match = null)
     {
         if (!IsAlive || isNetworkProxy || deltaTime <= 0f)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller != null && controller.HasMatchEnded)
+        {
             return;
+        }
 
         MatchConfig? config = controller?.Config;
         MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
@@ -305,7 +337,9 @@ public sealed partial class Robot : SideEntity
     {
         isNetworkProxy = proxy;
         if (!proxy)
+        {
             return;
+        }
 
         MoveToTarget? targetMover = Mover;
         if (targetMover != null)
@@ -340,7 +374,9 @@ public sealed partial class Robot : SideEntity
         Building? assignedConstructionSite = null)
     {
         if (robotType != RobotType.Worker || Worker == null)
+        {
             return;
+        }
 
         Worker.ApplyReplicatedState(workerState, cargoType, cargoAmount, assignedStation, isOneTimeDelivery, assignedConstructionSite);
     }
@@ -352,7 +388,9 @@ public sealed partial class Robot : SideEntity
         string statusNote)
     {
         if (robotType != RobotType.CombatRobot || Combat == null)
+        {
             return;
+        }
 
         if (magazineCapacityValue > 0)
         {
@@ -402,7 +440,9 @@ public sealed partial class Robot : SideEntity
     private void NotifyDestroyedOnce()
     {
         if (destructionNotified)
+        {
             return;
+        }
 
         destructionNotified = true;
         MatchController.FindFor(this)?.UnregisterRobot(this);
@@ -416,7 +456,9 @@ public sealed partial class Robot : SideEntity
     public void ApplySideMaterial(Material? material)
     {
         if (material == null)
+        {
             return;
+        }
 
         for (int i = 0; i < sideColorMeshes.Length; i++)
         {

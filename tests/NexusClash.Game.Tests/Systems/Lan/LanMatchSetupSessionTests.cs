@@ -133,7 +133,7 @@ public sealed class LanMatchSetupSessionTests
 
     private static string Fingerprint(MatchSettings settings)
     {
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         return MapGenerator.Generate(settings.Map, settings.MapSeed, rules).Map!.Fingerprint;
     }
 

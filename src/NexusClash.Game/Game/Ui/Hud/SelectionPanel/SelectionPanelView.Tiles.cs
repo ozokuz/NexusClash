@@ -17,7 +17,9 @@ public sealed partial class SelectionPanelView
     private void OnRobotTileClicked(Robot robot, bool shiftHeld)
     {
         if (selection == null || robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (shiftHeld)

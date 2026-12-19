@@ -22,7 +22,9 @@ public sealed partial class MapTerrain
     public MapTerrain(int cellsX, int cellsZ)
     {
         if (cellsX <= 0 || cellsZ <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(cellsX), "A Map needs at least one cell on each side.");
+        }
 
         CellsX = cellsX;
         CellsZ = cellsZ;
@@ -103,7 +105,9 @@ public sealed partial class MapTerrain
             for (int x = minX; x <= maxX; x++)
             {
                 if (!IsWalkable(x, z))
+                {
                     return false;
+                }
             }
         }
 

@@ -38,7 +38,9 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new MoveOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError, Array.Empty<Vector3>());
+        }
 
         float spacing = GroupSpacing.Configured(match);
         MoveOrderResult result = RobotCommandService.IssueMoveOrder(validatedRobots, targetPoint, spacing);
@@ -68,7 +70,10 @@ internal sealed partial class LanHostCommandExecutor
         if (sendOutcomeToGuest)
         {
             sendPlacementOutcome(accepted, validation.Reason, validation.Message, validation.PlacementPosition, keepPlacing);
-            if (accepted) sendSnapshot();
+            if (accepted)
+            {
+                sendSnapshot();
+            }
         }
 
         return accepted;
@@ -82,19 +87,29 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new AssignWorkerOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
+        }
 
         if (!match.TryGetBuildingByNetId(stationNetId, out Building? station) || station == null || !station.IsAlive)
         {
             const string reason = "Invalid Resource Station";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new AssignWorkerOrderResult(0, validatedRobots.Count, reason);
         }
 
         if (station.Side != senderSide)
         {
             const string reason = "Cannot assign to enemy building";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new AssignWorkerOrderResult(0, validatedRobots.Count, reason);
         }
 
@@ -116,19 +131,29 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new BuildOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
+        }
 
         if (!match.TryGetBuildingByNetId(siteNetId, out Building? site) || site == null || !site.IsAlive)
         {
             const string reason = "Invalid Construction site";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new BuildOrderResult(0, validatedRobots.Count, reason);
         }
 
         if (site.Side != senderSide)
         {
             const string reason = "Cannot build enemy building";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new BuildOrderResult(0, validatedRobots.Count, reason);
         }
 
@@ -150,19 +175,29 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new DeliverCargoOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
+        }
 
         if (!match.TryGetBuildingByNetId(stationNetId, out Building? station) || station == null || !station.IsAlive)
         {
             const string reason = "Invalid Resource Station";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new DeliverCargoOrderResult(0, validatedRobots.Count, reason);
         }
 
         if (station.Side != senderSide)
         {
             const string reason = "Cannot deliver to enemy building";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new DeliverCargoOrderResult(0, validatedRobots.Count, reason);
         }
 
@@ -180,7 +215,11 @@ internal sealed partial class LanHostCommandExecutor
     {
         if (!TryValidateOwnedOperationalFactory(match, senderSide, buildingNetId, requireRobotFactory: false, out Building? building, out string error))
         {
-            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error)) sendFeedback(LanFeedbackChannel.Notice, error);
+            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
+            {
+                sendFeedback(LanFeedbackChannel.Notice, error);
+            }
+
             return false;
         }
 
@@ -194,11 +233,19 @@ internal sealed partial class LanHostCommandExecutor
         }
         else
         {
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, "Invalid Factory");
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, "Invalid Factory");
+            }
+
             return false;
         }
 
-        if (sendFeedbackToGuest) sendSnapshot();
+        if (sendFeedbackToGuest)
+        {
+            sendSnapshot();
+        }
+
         return true;
     }
 
@@ -206,18 +253,30 @@ internal sealed partial class LanHostCommandExecutor
     {
         if (robotType != RobotType.Worker && robotType != RobotType.CombatRobot)
         {
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, "Invalid Robot type");
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, "Invalid Robot type");
+            }
+
             return false;
         }
 
         if (!TryValidateOwnedOperationalFactory(match, senderSide, buildingNetId, requireRobotFactory: true, out Building? building, out string error))
         {
-            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error)) sendFeedback(LanFeedbackChannel.Notice, error);
+            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
+            {
+                sendFeedback(LanFeedbackChannel.Notice, error);
+            }
+
             return false;
         }
 
         bool accepted = building!.RobotFactory!.EnqueueRobot(robotType, match);
-        if (accepted && sendFeedbackToGuest) sendSnapshot();
+        if (accepted && sendFeedbackToGuest)
+        {
+            sendSnapshot();
+        }
+
         return accepted;
     }
 
@@ -225,12 +284,20 @@ internal sealed partial class LanHostCommandExecutor
     {
         if (!TryValidateOwnedOperationalFactory(match, senderSide, buildingNetId, requireRobotFactory: true, out Building? building, out string error))
         {
-            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error)) sendFeedback(LanFeedbackChannel.Notice, error);
+            if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
+            {
+                sendFeedback(LanFeedbackChannel.Notice, error);
+            }
+
             return false;
         }
 
         bool removed = building!.RobotFactory!.RemoveWaitingEntry(waitingIndex, match);
-        if (removed && sendFeedbackToGuest) sendSnapshot();
+        if (removed && sendFeedbackToGuest)
+        {
+            sendSnapshot();
+        }
+
         return removed;
     }
 
@@ -242,26 +309,40 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new AttackOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
+        }
 
         if (!match.TryGetEntityByNetId(targetNetId, out SideEntity? target) || target == null || !target.IsAlive)
         {
             const string reason = "Invalid target";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new AttackOrderResult(0, validatedRobots.Count, reason);
         }
 
         if (target.Side == senderSide)
         {
             const string reason = "Cannot attack friendly entity";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new AttackOrderResult(0, validatedRobots.Count, reason);
         }
 
         if (match.FogOfWar != null && match.FogOfWar.IsInitialized && !match.FogOfWar.CanSideTargetEntity(senderSide, target))
         {
             const string reason = "Target not visible";
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Notice, reason);
+            }
+
             return new AttackOrderResult(0, validatedRobots.Count, reason);
         }
 
@@ -283,7 +364,9 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new RearmOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
+        }
 
         Building? targetFactory = null;
         if (munitionsFactoryNetId > 0)
@@ -292,14 +375,22 @@ internal sealed partial class LanHostCommandExecutor
                 || targetFactory == null || !targetFactory.IsAlive || targetFactory.Type != BuildingType.MunitionsFactory)
             {
                 const string reason = "Not a Munitions Factory";
-                if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+                if (sendFeedbackToGuest)
+                {
+                    sendFeedback(LanFeedbackChannel.Notice, reason);
+                }
+
                 return new RearmOrderResult(0, validatedRobots.Count, reason);
             }
 
             if (targetFactory.Side != senderSide)
             {
                 const string reason = "Cannot rearm at enemy building";
-                if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+                if (sendFeedbackToGuest)
+                {
+                    sendFeedback(LanFeedbackChannel.Notice, reason);
+                }
+
                 return new RearmOrderResult(0, validatedRobots.Count, reason);
             }
         }
@@ -335,7 +426,10 @@ internal sealed partial class LanHostCommandExecutor
                 {
                     if (robot.Side == senderSide)
                     {
-                        if (!validatedRobots.Contains(robot)) validatedRobots.Add(robot);
+                        if (!validatedRobots.Contains(robot))
+                        {
+                            validatedRobots.Add(robot);
+                        }
                     }
                     else
                     {
@@ -346,10 +440,16 @@ internal sealed partial class LanHostCommandExecutor
         }
 
         if (validatedRobots.Count > 0)
+        {
             return true;
+        }
 
         failureReason = unauthorizedCount > 0 ? "Cannot command enemy Robots" : "No valid Robots selected";
-        if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, failureReason);
+        if (sendFeedbackToGuest)
+        {
+            sendFeedback(LanFeedbackChannel.Notice, failureReason);
+        }
+
         return false;
     }
 

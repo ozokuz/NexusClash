@@ -8,7 +8,9 @@ public sealed partial class ArenaHudController
     private void BindMinimapOrders()
     {
         if (minimapView == null)
+        {
             return;
+        }
 
         minimapView.OrderRequested -= IssueMinimapOrder;
         minimapView.OrderRequested += IssueMinimapOrder;

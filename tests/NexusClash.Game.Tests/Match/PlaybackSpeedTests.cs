@@ -38,7 +38,7 @@ public sealed class PlaybackSpeedTests
 
         host = new Node3D { Name = "PlaybackSpeedHost" };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         host.AddChild(nav);
         nav.MatchController.InitializeMatch();
         return nav.MatchController;

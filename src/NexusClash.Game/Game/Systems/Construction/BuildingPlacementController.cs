@@ -54,13 +54,17 @@ public sealed partial class BuildingPlacementController : Node
         get
         {
             if (!isPlacing)
+            {
                 return string.Empty;
+            }
 
             MatchController? match = ActiveMatch;
             SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
             Stockpile? stockpile = match != null ? match.GetStockpile(localSide) : null;
             if (match == null || match.Config == null || stockpile == null)
+            {
                 return string.Empty;
+            }
 
             return GoodCatalog.FormatMissing(match.Config.GetBuildingCost(activeBuildingType), stockpile.Amounts);
         }
@@ -100,11 +104,15 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         if (!isPlacing || mainCamera == null || !IsInsideTree())
+        {
             return;
+        }
 
         Viewport? viewport = GetViewport();
         if (viewport == null)
+        {
             return;
+        }
 
         bool overHud = viewport.GuiGetHoveredControl() != null;
         if (overHud)
@@ -134,7 +142,9 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         if (!isPlacing)
+        {
             return;
+        }
 
         if (@event is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo)
         {
@@ -159,7 +169,9 @@ public sealed partial class BuildingPlacementController : Node
             {
                 Viewport? viewport = GetViewport();
                 if (viewport != null && viewport.GuiGetHoveredControl() != null)
+                {
                     return;
+                }
 
                 if (mainCamera != null)
                 {
@@ -176,7 +188,9 @@ public sealed partial class BuildingPlacementController : Node
         {
             Viewport? viewport = GetViewport();
             if (viewport != null && viewport.GuiGetHoveredControl() != null)
+            {
                 return;
+            }
 
             UpdatePreviewAtScreenPoint(mouseMotion.Position);
         }
@@ -185,11 +199,15 @@ public sealed partial class BuildingPlacementController : Node
     public void BeginPlacement(BuildingType type)
     {
         if (Array.IndexOf(BuildingCatalog.BuildableTypes, type) < 0)
+        {
             return;
+        }
 
         MatchController? match = ActiveMatch;
         if (match != null && (match.HasMatchEnded || match.IsSpectating))
+        {
             return;
+        }
 
         if (match?.ControlledSide is SideId side
             && BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string limitMessage))
@@ -234,7 +252,9 @@ public sealed partial class BuildingPlacementController : Node
     public bool TryCancelPlacement()
     {
         if (!isPlacing)
+        {
             return false;
+        }
 
         CancelPlacement();
         return true;
@@ -243,7 +263,9 @@ public sealed partial class BuildingPlacementController : Node
     public void CancelPlacement()
     {
         if (!isPlacing && previewObject == null)
+        {
             return;
+        }
 
         isPlacing = false;
         hasGroundPoint = false;
@@ -255,7 +277,9 @@ public sealed partial class BuildingPlacementController : Node
     private void UpdatePreviewAtScreenPoint(Vector2 screenPos)
     {
         if (mainCamera == null || !mainCamera.IsInsideTree())
+        {
             return;
+        }
 
         if (!PlayerWorldPicking.TryIntersectGround(mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
@@ -313,7 +337,9 @@ public sealed partial class BuildingPlacementController : Node
     public void UpdatePreviewAt(Vector3 groundPoint, Vector2 screenPos)
     {
         if (!isPlacing)
+        {
             return;
+        }
 
         UpdatePreviewAtGroundPoint(groundPoint, screenPos);
     }
@@ -326,7 +352,9 @@ public sealed partial class BuildingPlacementController : Node
     public bool TryConfirmPlacementAt(Vector3 groundPoint, Vector2 screenPos, bool keepPlacing = false)
     {
         if (!isPlacing)
+        {
             return false;
+        }
 
         UpdatePreviewAtGroundPoint(groundPoint, screenPos);
         return TryConfirmPlacement(screenPos, keepPlacing);
@@ -340,9 +368,11 @@ public sealed partial class BuildingPlacementController : Node
             return false;
         }
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return false;
+        }
 
         MatchController? match = ActiveMatch;
         if (lan != null && lan.IsLanGuest)
@@ -402,7 +432,9 @@ public sealed partial class BuildingPlacementController : Node
         if (accepted)
         {
             if (!isPlacing)
+            {
                 return;
+            }
 
             NexusClashAudio.PlayCue(this, AudioCue.Build);
             if (keepPlacing)
@@ -417,7 +449,9 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         if (!isPlacing)
+        {
             return;
+        }
 
         lastValidation = new PlacementValidationResult(false, reason, message ?? string.Empty, placementPosition);
         previewState = reason == PlacementFailureReason.InsufficientResources

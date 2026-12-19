@@ -38,7 +38,10 @@ public sealed partial class MapSeedField : HBoxContainer
     {
         string text = Format(seed);
         if (seedEdit.Text != text)
+        {
             seedEdit.Text = text;
+        }
+
         copyButton.Text = "Copy";
     }
 
@@ -74,7 +77,9 @@ public sealed partial class MapSeedField : HBoxContainer
     private void OnSeedTextChanged(string text)
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         copyButton.Text = "Copy";
         Edited?.Invoke();
@@ -83,7 +88,9 @@ public sealed partial class MapSeedField : HBoxContainer
     private void OnRerollPressed()
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         RerollRequested?.Invoke();
     }
@@ -92,7 +99,9 @@ public sealed partial class MapSeedField : HBoxContainer
     {
         string text = seedEdit.Text.Trim();
         if (text.Length == 0)
+        {
             return;
+        }
 
         LastCopiedSeed = text;
         DisplayServer.ClipboardSet(text);

@@ -89,7 +89,9 @@ public sealed record MatchOrder(
         foreach (Robot robot in robots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot))
+            {
                 return robot.Side;
+            }
         }
 
         return SideId.Cyan;
@@ -102,7 +104,9 @@ public sealed record MatchOrder(
         foreach (Robot robot in robots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot))
+            {
                 ids.Add(robot.NetId);
+            }
         }
 
         return [.. ids];

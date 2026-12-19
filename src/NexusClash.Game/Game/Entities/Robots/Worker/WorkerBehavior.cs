@@ -51,11 +51,15 @@ public sealed partial class WorkerBehavior : Node
     public bool IsActivelyBuilding(Building? site)
     {
         if (site == null || !GodotObject.IsInstanceValid(site) || !site.IsAlive || !site.IsUnderConstruction)
+        {
             return false;
+        }
 
         Robot? owner = OwnerRobot;
         if (owner == null || !owner.IsAlive || owner.Side != site.Side)
+        {
             return false;
+        }
 
         return state == WorkerState.Building
             && assignedConstructionSite == site
@@ -85,16 +89,27 @@ public sealed partial class WorkerBehavior : Node
     {
         Robot? owner = OwnerRobot;
         if (owner == null || !owner.IsAlive || owner.IsNetworkProxy)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller != null && controller.HasMatchEnded)
+        {
             return;
+        }
 
         if (deltaTime > 0f)
         {
-            if (meleeCooldown > 0f) meleeCooldown = Mathf.Max(0f, meleeCooldown - deltaTime);
-            if (repathCooldown > 0f) repathCooldown -= deltaTime;
+            if (meleeCooldown > 0f)
+            {
+                meleeCooldown = Mathf.Max(0f, meleeCooldown - deltaTime);
+            }
+
+            if (repathCooldown > 0f)
+            {
+                repathCooldown -= deltaTime;
+            }
         }
 
         switch (state)
@@ -115,7 +130,9 @@ public sealed partial class WorkerBehavior : Node
         if (!WorkerOrderPlanner.TryValidateStationOrder(
             owner, station, cargoAmount, cargoType, requireCargo: false,
             out RawResourceType stationResourceType, out bool alreadyInReach, out Vector3 stationPoint, out Vector3[]? stationPath, out failureReason))
+        {
             return false;
+        }
 
         MoveToTarget mover = owner!.Mover!;
 
@@ -155,7 +172,9 @@ public sealed partial class WorkerBehavior : Node
         Robot? owner = OwnerRobot;
         if (!WorkerOrderPlanner.TryValidateConstructionOrder(
             owner, site, out bool alreadyInReach, out Vector3 sitePoint, out Vector3[]? sitePath, out failureReason))
+        {
             return false;
+        }
 
         MoveToTarget mover = owner!.Mover!;
         ClearActiveOrderFieldsPreservingCargo();
@@ -180,7 +199,9 @@ public sealed partial class WorkerBehavior : Node
         if (!WorkerOrderPlanner.TryValidateStationOrder(
             owner, station, cargoAmount, cargoType, requireCargo: true,
             out _, out bool alreadyInReach, out Vector3 stationPoint, out Vector3[]? stationPath, out failureReason))
+        {
             return false;
+        }
 
         MoveToTarget mover = owner!.Mover!;
         ClearActiveOrderFieldsPreservingCargo();
@@ -195,15 +216,24 @@ public sealed partial class WorkerBehavior : Node
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (!WorkerOrderPlanner.TryValidateAttackOrder(
             owner, target, controller, out bool inRange, out Vector3 attackPoint, out Vector3[]? attackPath, out failureReason))
+        {
             return false;
+        }
 
         MoveToTarget mover = owner!.Mover!;
         ClearActiveOrderFieldsPreservingCargo();
         attackTarget = target;
         state = WorkerState.Attacking;
 
-        if (inRange) mover.Stop();
-        else if (attackPath != null) mover.TryMoveToValidated(attackPoint, attackPath, 0.2f);
+        if (inRange)
+        {
+            mover.Stop();
+        }
+        else if (attackPath != null)
+        {
+            mover.TryMoveToValidated(attackPoint, attackPath, 0.2f);
+        }
+
         return true;
     }
 
@@ -254,7 +284,9 @@ public sealed partial class WorkerBehavior : Node
 
         Robot? owner = OwnerRobot;
         if (owner == null || owner.Mover == null)
+        {
             return;
+        }
 
         float reach = InteractionReach;
         if (WorkerOrderPlanner.IsWithinReach(owner, targetDeposit.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), reach))
@@ -299,14 +331,19 @@ public sealed partial class WorkerBehavior : Node
             return;
         }
 
-        if (deltaTime > 0f) gatherUnitTimer += deltaTime;
+        if (deltaTime > 0f)
+        {
+            gatherUnitTimer += deltaTime;
+        }
 
         while (gatherUnitTimer >= secondsPerUnit && cargoAmount < capacity && !targetDeposit.IsDepleted)
         {
             gatherUnitTimer -= secondsPerUnit;
             int extracted = targetDeposit.Extract(1);
             if (extracted <= 0)
+            {
                 break;
+            }
 
             cargoType = targetDeposit.ResourceType;
             cargoAmount += extracted;
@@ -320,8 +357,14 @@ public sealed partial class WorkerBehavior : Node
 
         if (targetDeposit.IsDepleted)
         {
-            if (cargoAmount > 0) StartMovingToStation();
-            else TryMoveToNextDepositOrIdle();
+            if (cargoAmount > 0)
+            {
+                StartMovingToStation();
+            }
+            else
+            {
+                TryMoveToNextDepositOrIdle();
+            }
         }
     }
 
@@ -331,7 +374,9 @@ public sealed partial class WorkerBehavior : Node
 
         Robot? owner = OwnerRobot;
         if (owner == null || owner.Mover == null)
+        {
             return;
+        }
 
         float reach = InteractionReach;
         if (WorkerOrderPlanner.IsWithinReach(owner, assignedStation!.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), reach))
@@ -366,14 +411,23 @@ public sealed partial class WorkerBehavior : Node
         if (!IsAssignedStationStanding()) { HandleStationLost(); return; }
 
         // A Station being Deconstructed takes no deliveries: the Worker waits at it with its cargo.
-        if (assignedStation!.IsDeconstructing) return;
+        if (assignedStation!.IsDeconstructing)
+        {
+            return;
+        }
 
         MatchController? activeMatch = controller ?? MatchController.FindFor(this);
         float unloadSeconds = WorkerOrderPlanner.GetUnloadSeconds(activeMatch);
 
-        if (deltaTime > 0f) unloadTimer += deltaTime;
+        if (deltaTime > 0f)
+        {
+            unloadTimer += deltaTime;
+        }
+
         if (unloadTimer < unloadSeconds)
+        {
             return;
+        }
 
         Robot? owner = OwnerRobot;
         if (owner != null
@@ -417,8 +471,14 @@ public sealed partial class WorkerBehavior : Node
     {
         SetAssignedStation(station);
         state = alreadyInReach ? WorkerState.Unloading : WorkerState.MovingToStation;
-        if (alreadyInReach) mover.Stop();
-        else mover.TryMoveToValidated(point, path, 0.25f);
+        if (alreadyInReach)
+        {
+            mover.Stop();
+        }
+        else
+        {
+            mover.TryMoveToValidated(point, path, 0.25f);
+        }
     }
 
     private void StartMovingToStation()
@@ -427,7 +487,9 @@ public sealed partial class WorkerBehavior : Node
 
         Robot? owner = OwnerRobot;
         if (owner == null || owner.Mover == null)
+        {
             return;
+        }
 
         if (RobotCommandService.TryFindInteractionPoint(owner.Mover, assignedStation, InteractionReach, out Vector3 point, out Vector3[]? path))
         {
@@ -466,7 +528,9 @@ public sealed partial class WorkerBehavior : Node
 
         Robot? owner = OwnerRobot;
         if (owner == null || owner.Mover == null)
+        {
             return;
+        }
 
         if (WorkerOrderPlanner.TryFindReachableDeposit(owner, assignedStation, stationResourceType, out Deposit? deposit, out Vector3 point, out Vector3[]? path))
         {
@@ -493,11 +557,16 @@ public sealed partial class WorkerBehavior : Node
     private void SetAssignedStation(Building? station)
     {
         if (assignedStation == station)
+        {
             return;
+        }
 
         UnsubscribeFromStation();
         assignedStation = station;
-        if (assignedStation != null) assignedStation.Destroyed += OnAssignedStationDestroyed;
+        if (assignedStation != null)
+        {
+            assignedStation.Destroyed += OnAssignedStationDestroyed;
+        }
     }
 
     private void UnsubscribeFromStation()
@@ -510,7 +579,10 @@ public sealed partial class WorkerBehavior : Node
 
     private void OnAssignedStationDestroyed(Building destroyedStation)
     {
-        if (destroyedStation == assignedStation) HandleStationLost();
+        if (destroyedStation == assignedStation)
+        {
+            HandleStationLost();
+        }
     }
 
     private void HandleStationLost()
@@ -572,7 +644,10 @@ public sealed partial class WorkerBehavior : Node
 
     private void OnAssignedConstructionSiteEnded(Building site)
     {
-        if (site == assignedConstructionSite) HandleConstructionEnded();
+        if (site == assignedConstructionSite)
+        {
+            HandleConstructionEnded();
+        }
     }
 
     private void HandleConstructionEnded()

@@ -42,7 +42,7 @@ public sealed class MatchSettingsInMatchTests
 
         host = new Node3D { Name = "MatchSettingsHost" };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         host.AddChild(nav);
         return nav;
     }
@@ -137,7 +137,9 @@ public sealed class MatchSettingsInMatchTests
         foreach (GeneratedCluster cluster in map.Clusters)
         {
             if (cluster.Role == role && cluster.Side == side && cluster.Type == type)
+            {
                 count++;
+            }
         }
         return count;
     }
@@ -148,7 +150,9 @@ public sealed class MatchSettingsInMatchTests
         foreach (Deposit deposit in deposits)
         {
             if (deposit.ResourceType != RawResourceType.Crystal)
+            {
                 count++;
+            }
         }
         return count;
     }

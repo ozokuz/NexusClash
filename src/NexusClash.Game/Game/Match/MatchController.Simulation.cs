@@ -40,7 +40,9 @@ public sealed partial class MatchController
     public override void _Process(double delta)
     {
         if (!initialized)
+        {
             return;
+        }
 
         ApplyPendingPlayback();
         RunTicks(clock.Advance(delta));
@@ -51,16 +53,22 @@ public sealed partial class MatchController
     public void RunTicks(int count)
     {
         if (!initialized)
+        {
             InitializeMatch();
+        }
 
         if (count <= 0 || simulationHalted)
+        {
             return;
+        }
 
         fogOfWar?.BeginTickBatch();
         try
         {
             for (int i = 0; i < count && !simulationHalted; i++)
+            {
                 RunTick();
+            }
         }
         finally
         {
@@ -117,14 +125,18 @@ public sealed partial class MatchController
         foreach (SideId sideId in Sides)
         {
             if (!sides.TryGetValue(sideId, out SideState? side))
+            {
                 continue;
+            }
 
             tickRobots.Clear();
             tickRobots.AddRange(side.Robots);
             foreach (Robot robot in tickRobots)
             {
                 if (GodotObject.IsInstanceValid(robot) && robot.IsInsideTree())
+                {
                     robot.TickSimulation(dt, this);
+                }
             }
 
             tickBuildings.Clear();
@@ -132,7 +144,9 @@ public sealed partial class MatchController
             foreach (Building building in tickBuildings)
             {
                 if (GodotObject.IsInstanceValid(building) && building.IsInsideTree())
+                {
                     building.TickSimulation(dt, this);
+                }
             }
         }
     }
@@ -158,7 +172,10 @@ public sealed partial class MatchController
         foreach (SideId side in Sides)
         {
             if (!seatedBots.TryGetValue(side, out BotController? bot) || !GodotObject.IsInstanceValid(bot))
+            {
                 continue;
+            }
+
             if (IsDefeated(side))
             {
                 sceneBotSeated |= bot == botController;
@@ -170,7 +187,9 @@ public sealed partial class MatchController
         }
 
         if (!sceneBotSeated && botController != null && GodotObject.IsInstanceValid(botController))
+        {
             botController.AdvanceTick(dt, this);
+        }
     }
 
     private void InterpolateDrawing(float fraction)
@@ -180,7 +199,9 @@ public sealed partial class MatchController
             foreach (Robot robot in side.Robots)
             {
                 if (GodotObject.IsInstanceValid(robot) && !robot.IsNetworkProxy)
+                {
                     robot.Mover?.InterpolateDrawing(fraction);
+                }
             }
         }
     }

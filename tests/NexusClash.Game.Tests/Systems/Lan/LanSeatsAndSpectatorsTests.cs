@@ -45,7 +45,10 @@ public sealed class LanSeatsAndSpectatorsTests
     public void TearDown()
     {
         foreach ((LanSession session, Node3D root) in guests)
+        {
             LanTestHelper.FreeStandInSession(session, root);
+        }
+
         guests.Clear();
         LanTestHelper.CleanupLanAndUi(sceneHost);
         sceneHost = null;
@@ -58,7 +61,10 @@ public sealed class LanSeatsAndSpectatorsTests
     {
         List<LanSession> all = [Host];
         foreach ((LanSession session, _) in guests)
+        {
             all.Add(session);
+        }
+
         return [.. all];
     }
 
@@ -80,12 +86,17 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(Host.StartHost(18541)).IsTrue();
 
         for (int i = 0; i < LanSession.MaxGuests; i++)
+        {
             Join(18541);
+        }
 
         AssertThat(Host.GuestCount).IsEqual(7);
         AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Roster.Count == 7))).IsTrue();
         foreach (LanRosterEntry entry in Host.Roster)
+        {
             AssertThat(entry.Seat).IsNull();
+        }
+
         AssertThat(guests[6].Session.LocalGuestNumber).IsEqual(7);
 
         LanSession eighth = LanTestHelper.CreateStandInSession(out Node3D root);
@@ -147,7 +158,10 @@ public sealed class LanSeatsAndSpectatorsTests
         sceneHost = created;
         MatchController match = nav.Arena!.MatchController;
         foreach ((LanSession session, _) in guests)
+        {
             session.NotifyLocalArenaLoaded();
+        }
+
         AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.Playing))).IsTrue();
 
         AssertThat(match.LocalSide).IsEqual(SideId.Cyan);
@@ -218,12 +232,18 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.LoadingArena))).IsTrue();
         Host.NotifyLocalArenaLoaded();
         foreach ((LanSession session, _) in guests)
+        {
             session.NotifyLocalArenaLoaded();
+        }
+
         AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.Playing))).IsTrue();
 
         Host.NotifyMatchEnded();
         foreach ((LanSession session, _) in guests)
+        {
             session.NotifyMatchEnded();
+        }
+
         Host.ReturnToMatchSetup();
 
         AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.InMatchSetup))).IsTrue();
@@ -305,7 +325,9 @@ public sealed class LanSeatsAndSpectatorsTests
             foreach (Robot robot in match.GetRobots(side))
             {
                 if (robot.IsAlive && robot.NetId > 0)
+                {
                     count++;
+                }
             }
         }
 
@@ -321,7 +343,9 @@ public sealed class LanSeatsAndSpectatorsTests
         FogOfWarSystem fog = match.FogOfWar!;
         HashSet<int> sent = new();
         foreach (LanRobotState robot in view.Robots)
+        {
             sent.Add(robot.NetId);
+        }
 
         int allies = 0;
         foreach (SideId other in match.Sides)
@@ -329,7 +353,9 @@ public sealed class LanSeatsAndSpectatorsTests
             foreach (Robot robot in match.GetRobots(other))
             {
                 if (!robot.IsAlive || robot.NetId <= 0)
+                {
                     continue;
+                }
 
                 if (match.AreAllies(other, side))
                 {

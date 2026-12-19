@@ -33,9 +33,13 @@ public sealed partial class CombatRobotLogic
         }
 
         if (resumeAttackMove)
+        {
             owner.OrderQueue.Prepend(new QueuedOrder(MatchOrderKind.AttackMove, attackMovePoint, null, attackMoveStoppingDistance));
+        }
 
         if (!BeginRearming(owner, activeMover, targetToResume, controller))
+        {
             owner.OrderQueue.Clear();
+        }
     }
 }

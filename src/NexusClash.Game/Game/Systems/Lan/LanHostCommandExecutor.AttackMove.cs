@@ -17,13 +17,17 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new MoveOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError, Array.Empty<Vector3>());
+        }
 
         float spacing = GroupSpacing.Configured(match);
         MoveOrderResult result = RobotCommandService.IssueAttackMoveOrder(validatedRobots, targetPoint, spacing);
 
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
+        {
             sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Destination unreachable" : result.FailureReason);
+        }
 
         return result;
     }

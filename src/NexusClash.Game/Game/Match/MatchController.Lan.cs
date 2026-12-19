@@ -15,7 +15,9 @@ public sealed partial class MatchController
     {
         // The Guest never receives another Side's Stockpile; its own arrives in the Host's first snapshot.
         foreach (SideId side in Sides)
+        {
             sides[side] = new SideState(side, default);
+        }
 
         foreach (SideId side in Sides)
         {
@@ -50,18 +52,27 @@ public sealed partial class MatchController
         foreach (SideId side in Sides)
         {
             if (!defeated.Contains(side) && Contains(sidesTogether, side))
+            {
                 group.Add(side);
+            }
         }
 
         if (group.Count == 0)
+        {
             return;
+        }
 
         defeatGroups.Add(group);
         foreach (SideId side in group)
+        {
             defeated.Add(side);
+        }
+
         fogOfWar?.FollowSpectating();
         foreach (SideId side in group)
+        {
             SideDefeated?.Invoke(side);
+        }
     }
 
     private void DisableBotControllerForLan() => MatchSetup.DisableBotForLan(botController, ref botEnabledForMatch);
@@ -73,7 +84,9 @@ public sealed partial class MatchController
         UnsubscribeLanSession();
         subscribedLanSession = LanSession.From(this);
         if (subscribedLanSession == null)
+        {
             return;
+        }
 
         subscribedLanSession.ConnectionInterrupted += HandleLanConnectionInterrupted;
         if (subscribedLanSession.Phase == LanSessionPhase.Interrupted)

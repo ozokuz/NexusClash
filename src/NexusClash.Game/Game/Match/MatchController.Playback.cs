@@ -39,7 +39,9 @@ public sealed partial class MatchController
     public bool SetPlaybackSpeed(float speed)
     {
         if (!CanChangePlaybackSpeed || !ContainsStep(speed))
+        {
             return false;
+        }
 
         if (playbackSpeed != speed)
         {
@@ -53,7 +55,9 @@ public sealed partial class MatchController
     public bool SetPlaybackPaused(bool paused)
     {
         if (!CanChangePlaybackSpeed)
+        {
             return false;
+        }
 
         if (playbackPaused != paused)
         {
@@ -68,7 +72,9 @@ public sealed partial class MatchController
         foreach (float step in PlaybackSpeeds)
         {
             if (step == speed)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -83,7 +89,9 @@ public sealed partial class MatchController
     private void ApplyPendingPlayback()
     {
         if (!playbackChangePending)
+        {
             return;
+        }
 
         playbackChangePending = false;
         clock.Speed = playbackPaused ? 0f : playbackSpeed;

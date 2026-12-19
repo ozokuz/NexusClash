@@ -210,7 +210,9 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         };
 
         if (config == null)
+        {
             return content;
+        }
 
         GoodAmounts cost = config.GetRobotBuildCost(type);
         content.Body = $"{content.Body}\n{config.GetRobotBuildSeconds(type):0}s to build. Goods are taken when the build starts.";
@@ -239,10 +241,14 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     {
         FactoryQueueSlot slot = slots[index];
         if (slot.MoreCount > 0)
+        {
             return new TooltipContent { Title = $"{slot.MoreCount} more queued" };
+        }
 
         if (!slot.IsFull)
+        {
             return null;
+        }
 
         return new TooltipContent
         {
@@ -254,7 +260,9 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     public TooltipContent? RingTooltip()
     {
         if (factory == null)
+        {
             return null;
+        }
 
         if (factory.HasActiveBuild)
         {
@@ -268,10 +276,14 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         }
 
         if (factory.IsPaused)
+        {
             return new TooltipContent { Title = "Paused", Body = "Production paused. Press P to resume." };
+        }
 
         if (!string.IsNullOrEmpty(waitingReason))
+        {
             return new TooltipContent { Title = "Waiting", Body = waitingReason };
+        }
 
         return new TooltipContent { Title = "Idle", Body = "Queue a robot with Z or X." };
     }
@@ -306,11 +318,15 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     {
         RobotFactory? target = ControllableFactory();
         if (target == null)
+        {
             return;
+        }
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)
@@ -328,11 +344,15 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     {
         RobotFactory? target = ControllableFactory();
         if (target == null || !slots[index].IsFull)
+        {
             return;
+        }
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)
@@ -350,11 +370,15 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     {
         RobotFactory? target = ControllableFactory();
         if (target == null)
+        {
             return;
+        }
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)

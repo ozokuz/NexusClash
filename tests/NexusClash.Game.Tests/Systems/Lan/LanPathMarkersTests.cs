@@ -47,7 +47,7 @@ public sealed class LanPathMarkersTests
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
             AssertThat(guestMatch.TryGetRobotByNetId(workerNetId, out Robot? proxy)).IsTrue();
 
-            PathMarkers markers = PathMarkers.Instantiate();
+            var markers = PathMarkers.Instantiate();
             guestRoot.AddChild(markers);
             markers.Bind(input, guestMatch);
             input.Selection.SelectSingleRobot(proxy!);

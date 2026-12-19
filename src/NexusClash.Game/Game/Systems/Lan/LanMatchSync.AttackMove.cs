@@ -11,8 +11,16 @@ public sealed partial class LanMatchSync
 {
     public void SendAttackMoveOrderToHost(IReadOnlyList<Robot> robots, Vector3 targetPoint)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady) return;
-        if (!CollectRobotNetIds(robots, sendRobotIdBuffer)) return;
+        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        {
+            return;
+        }
+
+        if (!CollectRobotNetIds(robots, sendRobotIdBuffer))
+        {
+            return;
+        }
+
         using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
         LanMessages.WriteMoveOrder(writer, sendRobotIdBuffer, targetPoint);
         session.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
@@ -20,7 +28,11 @@ public sealed partial class LanMatchSync
 
     private void HandleAttackMoveOrderReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (!TryGetCommandSide(senderClientId, out SideId side)) return;
+        if (!TryGetCommandSide(senderClientId, out SideId side))
+        {
+            return;
+        }
+
         LanMessages.ReadMoveOrder(reader, receivedRobotIds, out Vector3 targetPoint);
         ExecuteValidatedAttackMoveOrderForSide(side, receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
     }

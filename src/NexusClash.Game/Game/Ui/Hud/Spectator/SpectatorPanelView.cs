@@ -34,7 +34,10 @@ public sealed partial class SpectatorPanelView : Node
         {
             List<string> names = new();
             for (int i = 0; i < fogChoices.Count; i++)
+            {
                 names.Add(fogChoices[i].Name);
+            }
+
             return names;
         }
     }
@@ -45,7 +48,9 @@ public sealed partial class SpectatorPanelView : Node
         Unbind();
         panel.Visible = match.IsSpectating;
         if (!match.IsSpectating)
+        {
             return;
+        }
 
         foreach (SideId side in match.SideIds)
         {
@@ -57,7 +62,9 @@ public sealed partial class SpectatorPanelView : Node
 
         fog = match.FogOfWar;
         if (fog == null)
+        {
             return;
+        }
 
         fogSwitcher.Clear();
         foreach (FogView view in fog.SpectatorViewChoices)
@@ -68,7 +75,9 @@ public sealed partial class SpectatorPanelView : Node
 
         fog.SpectatorViewChanged += ShowSelectedView;
         if (fog.SpectatorView != null)
+        {
             ShowSelectedView(fog.SpectatorView);
+        }
     }
 
     public override void _ExitTree() => Unbind();
@@ -77,7 +86,9 @@ public sealed partial class SpectatorPanelView : Node
     public void SelectFogChoice(long index)
     {
         if (fog != null && index >= 0 && index < fogChoices.Count)
+        {
             fog.ShowSpectatorView(fogChoices[(int)index]);
+        }
     }
 
     /// <summary>Updates every Side's row now.</summary>
@@ -94,13 +105,18 @@ public sealed partial class SpectatorPanelView : Node
     {
         int index = fogChoices.IndexOf(view);
         if (index >= 0 && fogSwitcher.Selected != index)
+        {
             fogSwitcher.Select(index);
+        }
     }
 
     private void Unbind()
     {
         if (fog != null)
+        {
             fog.SpectatorViewChanged -= ShowSelectedView;
+        }
+
         fog = null;
 
         foreach (SpectatorSideRow row in sideRows)

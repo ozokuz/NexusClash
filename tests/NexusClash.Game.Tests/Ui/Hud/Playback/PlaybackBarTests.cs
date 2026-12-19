@@ -26,9 +26,14 @@ public sealed class PlaybackBarTests
     public void TearDown()
     {
         if (lan)
+        {
             LanTestHelper.CleanupLanAndUi(host);
+        }
         else if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
         lan = false;
     }
@@ -45,7 +50,10 @@ public sealed class PlaybackBarTests
     {
         List<string> labels = new();
         foreach (UiButton button in buttons)
+        {
             labels.Add(button.Text);
+        }
+
         return labels;
     }
 

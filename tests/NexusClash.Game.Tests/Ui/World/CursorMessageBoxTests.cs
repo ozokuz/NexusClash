@@ -22,11 +22,11 @@ public sealed class CursorMessageBoxTests
     [RequireGodotRuntime]
     public void RefusedClickFlashHoldsThenFadesToTheRestingColour()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "CursorFlashCanvas", 0);
         try
         {
-            CursorMessageBox box = CursorMessageBox.Create(canvas);
+            var box = CursorMessageBox.Create(canvas);
             box.Show("Blocked by Deposit", new Vector2(400f, 300f));
             AssertThat(box.CurrentColor).IsEqual(restingBg);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
@@ -67,15 +67,15 @@ public sealed class CursorMessageBoxTests
     [RequireGodotRuntime]
     public void CursorMessageBoxIsTheAuthoredScene()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "CursorSceneCanvas", 0);
         try
         {
-            CursorMessageBox box = CursorMessageBox.Create(canvas);
+            var box = CursorMessageBox.Create(canvas);
             AssertThat(box.Panel.SceneFilePath).IsEqual("res://Game/Ui/World/cursor_message_box.tscn");
 
             // Each box owns its flash: a second box flashing leaves the first one's fade alone.
-            CursorMessageBox other = CursorMessageBox.Create(canvas, "OtherCursorMessage");
+            var other = CursorMessageBox.Create(canvas, "OtherCursorMessage");
             box.Flash("Blocked by Deposit", new Vector2(200f, 200f));
             box.Tick(0.35f);
             other.Flash("Need 15 more Wood", new Vector2(400f, 300f));

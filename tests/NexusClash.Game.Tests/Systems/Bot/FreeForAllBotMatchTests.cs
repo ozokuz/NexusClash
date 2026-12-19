@@ -26,7 +26,7 @@ public sealed class FreeForAllBotMatchTests
     public async Task AnFfaFourBotMatchEndsWithASingleWinner()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "FfaFourBotMatch" });
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.Format = MatchFormat.FreeForAllFour;
         config.Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot);
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene(), config);
@@ -36,7 +36,7 @@ public sealed class FreeForAllBotMatchTests
             match.InitializeMatch();
             match.SimulationSpeed = 0f; // Driven by RunTicks below, many ticks per frame.
 
-            Stopwatch wall = Stopwatch.StartNew();
+            var wall = Stopwatch.StartNew();
             int maxTicks = Mathf.CeilToInt(MaxMatchMinutes * 60f * TickRate.TicksPerSecond);
             while (!match.HasMatchEnded && match.CurrentTick < maxTicks)
             {
@@ -55,7 +55,9 @@ public sealed class FreeForAllBotMatchTests
             {
                 Building? hq = match.GetHq(side);
                 if (hq != null && GodotObject.IsInstanceValid(hq) && hq.IsAlive)
+                {
                     standing++;
+                }
             }
 
             AssertThat(standing).IsEqual(1);

@@ -65,14 +65,20 @@ public sealed partial class CombatRobotLogic : Node
     {
         Robot? owner = OwnerRobot;
         if (owner == null || !owner.IsAlive || owner.IsNetworkProxy)
+        {
             return false;
+        }
 
         if (state != CombatRobotState.Idle || currentAmmo <= 0)
+        {
             return false;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller == null || controller.HasMatchEnded)
+        {
             return false;
+        }
 
         return CombatRobotTargeting.FindNearestEnemyCombatRobotInRange(owner, controller, weaponRange) != null;
     }
@@ -148,11 +154,15 @@ public sealed partial class CombatRobotLogic : Node
         Robot? owner = OwnerRobot;
         MoveToTarget? activeMover = OwnerMover;
         if (owner == null || !owner.IsAlive || owner.IsNetworkProxy)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller != null && controller.HasMatchEnded)
+        {
             return;
+        }
 
         if (deltaTime > 0f)
         {
@@ -207,7 +217,9 @@ public sealed partial class CombatRobotLogic : Node
 
         if (!CombatRobotTargeting.TryResolveAttackOrderTarget(
             owner, activeMover, target, controller, weaponRange, out bool inRange, out Vector3 attackPoint, out Vector3[]? attackPath, out failureReason))
+        {
             return false;
+        }
 
         if (currentAmmo <= 0 && !autoRearm)
         {
@@ -230,8 +242,15 @@ public sealed partial class CombatRobotLogic : Node
         explicitTarget = target;
         state = CombatRobotState.Attacking;
 
-        if (inRange) activeMover!.Stop();
-        else if (attackPath != null) activeMover!.TryMoveToValidated(attackPoint, attackPath, 0.2f);
+        if (inRange)
+        {
+            activeMover!.Stop();
+        }
+        else if (attackPath != null)
+        {
+            activeMover!.TryMoveToValidated(attackPoint, attackPath, 0.2f);
+        }
+
         return true;
     }
 
@@ -240,7 +259,9 @@ public sealed partial class CombatRobotLogic : Node
         Robot? owner = OwnerRobot;
         MoveToTarget? activeMover = OwnerMover;
         if (owner == null || activeMover == null)
+        {
             return false;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         return BeginRearming(owner, activeMover, explicitTarget, controller);
@@ -255,7 +276,9 @@ public sealed partial class CombatRobotLogic : Node
         if (!CombatRobotTargeting.TryResolveRearmOrderTarget(
             owner, activeMover, controller, targetFactory, IsMagazineFull, ActiveRearmReach,
             out Building? chosenFactory, out bool inReach, out Vector3 point, out Vector3[]? path, out failureReason))
+        {
             return false;
+        }
 
         explicitTarget = null;
         resumeAttackTarget = null;
@@ -279,17 +302,24 @@ public sealed partial class CombatRobotLogic : Node
     private void TickIdle(Robot owner, MatchController? controller)
     {
         if (controller == null)
+        {
             return;
+        }
 
         // Spec: Idle Combat robots automatically target enemy Combat robots in range.
         Robot? autoTarget = CombatRobotTargeting.FindNearestEnemyCombatRobotInRange(owner, controller, weaponRange);
         if (autoTarget == null)
+        {
             return;
+        }
 
         if (currentAmmo <= 0)
         {
             if (autoRearm)
+            {
                 BeginRearming(owner, OwnerMover, null, controller);
+            }
+
             return;
         }
 
@@ -298,7 +328,9 @@ public sealed partial class CombatRobotLogic : Node
         {
             FireShot(owner, autoTarget, controller);
             if (currentAmmo <= 0)
+            {
                 HandleEmptyMagazine(owner, OwnerMover, null, resumeAttackMove: false, controller);
+            }
         }
     }
 
@@ -455,7 +487,7 @@ public sealed partial class CombatRobotLogic : Node
 
     private void ApplyDefaultsFromDefinition()
     {
-        MatchConfigSnapshot defaults = MatchConfigSnapshot.GetDefault();
+        var defaults = MatchConfigSnapshot.GetDefault();
         magazineCapacity = Mathf.Max(1, defaults.CombatRobotMagazineCapacity);
         damagePerShot = Mathf.Max(1, defaults.CombatRobotDamage);
         shotInterval = Mathf.Max(0.05f, defaults.CombatRobotShotInterval);
@@ -493,7 +525,9 @@ public sealed partial class CombatRobotLogic : Node
         rearmFactory = null;
         if (!CombatRobotTargeting.TryFindNearestReachableMunitionsFactory(
             owner, activeMover, controller, ActiveRearmReach, out Building? candidate, out bool inReach, out Vector3 point, out Vector3[]? path))
+        {
             return false;
+        }
 
         rearmFactory = candidate;
         state = CombatRobotState.Rearming;
@@ -521,7 +555,10 @@ public sealed partial class CombatRobotLogic : Node
             AmmoChanged?.Invoke(this);
         }
 
-        if (IsRearmSatisfied()) ResumeAfterRearm(activeMover, controller);
+        if (IsRearmSatisfied())
+        {
+            ResumeAfterRearm(activeMover, controller);
+        }
         else
         {
             state = CombatRobotState.WaitingForAmmo;
@@ -563,7 +600,9 @@ public sealed partial class CombatRobotLogic : Node
     private void FireShot(Robot owner, SideEntity target, MatchController? controller)
     {
         if (currentAmmo <= 0 || target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive)
+        {
             return;
+        }
 
         currentAmmo--;
         shotCooldown = shotInterval;

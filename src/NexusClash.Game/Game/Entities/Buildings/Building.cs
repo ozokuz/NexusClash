@@ -73,7 +73,9 @@ public sealed partial class Building : SideEntity
         get
         {
             if (!isUnderConstruction)
+            {
                 return 0f;
+            }
 
             float remainingBase = Mathf.Max(0f, constructionDuration - constructionElapsed);
             float mult = ConstructionSpeedMultiplier;
@@ -84,7 +86,9 @@ public sealed partial class Building : SideEntity
     public static float CalculateConstructionSpeedMultiplier(int activeBuilderCount, MatchConfig? config = null)
     {
         if (activeBuilderCount <= 0)
+        {
             return 0f;
+        }
 
         MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
         float maxMult = config != null ? config.ConstructionMaxSpeedMultiplier : defaults!.ConstructionMaxSpeedMultiplier;
@@ -129,7 +133,9 @@ public sealed partial class Building : SideEntity
         destructionNotified = false;
 
         if (selectionOutline != null && GodotObject.IsInstanceValid(selectionOutline))
+        {
             SetSelectionIndicator(selectionOutline);
+        }
 
         ApplyFootprintGeometry(footprintSize);
         constructionVisuals?.ApplyFootprint(footprintSize);
@@ -159,14 +165,22 @@ public sealed partial class Building : SideEntity
             ? footprint
             : (config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type));
         if (operational != null)
+        {
             operationalVisuals = operational;
+        }
+
         if (construction is ConstructionSiteVisuals siteVisuals)
+        {
             constructionVisuals = siteVisuals;
+        }
+
         destructionNotified = false;
 
         Node3D? activeOutline = selectionOutlineOverride ?? selectionOutline;
         if (activeOutline != null && GodotObject.IsInstanceValid(activeOutline))
+        {
             SetSelectionIndicator(activeOutline);
+        }
 
         ApplyFootprintGeometry(footprintSize);
         constructionVisuals?.ApplyFootprint(footprintSize);
@@ -224,14 +238,16 @@ public sealed partial class Building : SideEntity
     public void CompleteConstruction()
     {
         if (!isUnderConstruction)
+        {
             return;
+        }
 
         isUnderConstruction = false;
         constructionElapsed = constructionDuration;
         replicatedActiveBuilderCount = 0;
         SetSightRange(operationalSightRange);
         ApplyVisualState();
-        MatchController? match = MatchController.FindFor(this);
+        var match = MatchController.FindFor(this);
         SideId? controlledSide = match != null ? match.ControlledSide : SideId.Cyan;
         if (Side == controlledSide)
         {
@@ -247,11 +263,15 @@ public sealed partial class Building : SideEntity
     public void TickSimulation(float tickSeconds, MatchController match)
     {
         if (isNetworkProxy)
+        {
             return;
+        }
 
         TickDeconstruct(tickSeconds, match);
         if (!IsAlive)
+        {
             return;
+        }
 
         TickConstruction(tickSeconds, match);
         TickRegeneration(tickSeconds, match);
@@ -263,11 +283,15 @@ public sealed partial class Building : SideEntity
     public void TickRegeneration(float deltaTime, MatchController? match = null)
     {
         if (!IsAlive || isNetworkProxy || deltaTime <= 0f)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller != null && controller.HasMatchEnded)
+        {
             return;
+        }
 
         MatchConfig? config = controller?.Config;
         MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
@@ -291,15 +315,21 @@ public sealed partial class Building : SideEntity
     public void TickConstruction(float deltaTime, MatchController? match = null)
     {
         if (!isUnderConstruction || isDeconstructing || !IsAlive || deltaTime <= 0f)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller != null && controller.HasMatchEnded)
+        {
             return;
+        }
 
         int activeBuilders = GetActiveBuilderCount();
         if (activeBuilders <= 0)
+        {
             return;
+        }
 
         float speedMultiplier = CalculateConstructionSpeedMultiplier(activeBuilders, controller?.Config);
         constructionElapsed += deltaTime * speedMultiplier;
@@ -314,7 +344,9 @@ public sealed partial class Building : SideEntity
     internal void RegisterBuilder(WorkerBehavior worker)
     {
         if (worker == null || assignedBuilders.Contains(worker))
+        {
             return;
+        }
 
         assignedBuilders.Add(worker);
     }
@@ -322,7 +354,9 @@ public sealed partial class Building : SideEntity
     internal void UnregisterBuilder(WorkerBehavior worker)
     {
         if (worker == null)
+        {
             return;
+        }
 
         assignedBuilders.Remove(worker);
     }
@@ -330,10 +364,14 @@ public sealed partial class Building : SideEntity
     private int GetActiveBuilderCount()
     {
         if (!isUnderConstruction || !IsAlive)
+        {
             return 0;
+        }
 
         if (isNetworkProxy)
+        {
             return replicatedActiveBuilderCount;
+        }
 
         int active = 0;
         for (int i = assignedBuilders.Count - 1; i >= 0; i--)
@@ -358,7 +396,9 @@ public sealed partial class Building : SideEntity
     {
         isNetworkProxy = proxy;
         if (!proxy)
+        {
             return;
+        }
 
         NavigationObstacle3D? obstacle = NavObstacle;
         if (obstacle != null)
@@ -518,7 +558,9 @@ public sealed partial class Building : SideEntity
     private void NotifyDestroyedOnce()
     {
         if (destructionNotified)
+        {
             return;
+        }
 
         destructionNotified = true;
         MatchController.FindFor(this)?.UnregisterBuilding(this);
@@ -533,7 +575,9 @@ public sealed partial class Building : SideEntity
     private BuildingTuning ResolveTuning(BuildingType type, MatchConfig? config)
     {
         if (config != null)
+        {
             return config.GetBuildingTuning(type);
+        }
 
         return Definition != null ? Definition.ToBuildingTuning() : GetDefaultBuildingTuning(type);
     }

@@ -62,7 +62,9 @@ public sealed partial class NavSceneRoot : Node3D
     public void BuildMatchScene(bool initializeMatch = true)
     {
         if (Arena != null)
+        {
             return;
+        }
 
         Replay? replay = SceneRoutes.CurrentReplay;
         if (replay != null && ReplayPlayer.WhyUnplayable(replay) is { Length: > 0 } problem)
@@ -73,7 +75,7 @@ public sealed partial class NavSceneRoot : Node3D
 
         MatchSettings settings = replay?.PlaybackSettings ?? SceneRoutes.CurrentMatchSettings;
         MatchRulesResource rules = MatchRules ?? MatchConfig.LoadDefaultRules();
-        MatchConfig config = MatchConfig.FromRules(rules);
+        var config = MatchConfig.FromRules(rules);
         settings.ApplyTo(config, rules);
         MapGenerationResult generated = MapGenerator.Generate(config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config));
         if (!generated.Succeeded)
@@ -85,7 +87,9 @@ public sealed partial class NavSceneRoot : Node3D
         }
 
         if (replay != null && matchController != null && replayPlayer != null)
+        {
             replayPlayer.Load(replay, matchController);
+        }
 
         Arena = ArenaBuilder.BuildArena(
             this,
@@ -128,16 +132,24 @@ public sealed partial class NavSceneRoot : Node3D
             hud.BindSideState(Arena.MatchController.GetSide(Arena.MatchController.LocalSide));
         }
         if (Arena.MatchController.IsInitialized)
+        {
             hud.BindPlayback(Arena.MatchController);
+        }
+
         if (replayPlayer != null && replayPlayer.IsPlaying)
+        {
             hud.BindReplay(replayPlayer);
+        }
         else
+        {
             replayRecorder?.Begin(Arena.MatchController, settings);
+        }
+
         matchFlow.BindReplayRecorder(replayRecorder);
         hud.BindPlacementController(Arena.PlacementController);
         hud.BindInput(Arena.PlayerInput);
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch)
         {
             lan.NotifyLocalArenaLoaded();

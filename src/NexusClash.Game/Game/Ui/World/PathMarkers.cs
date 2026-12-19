@@ -45,7 +45,10 @@ public sealed partial class PathMarkers : Node3D
         {
             List<PathMarker> showing = new(pings.Count);
             foreach ((PathMarker marker, float _) in pings)
+            {
                 showing.Add(marker);
+            }
+
             return showing;
         }
     }
@@ -60,13 +63,17 @@ public sealed partial class PathMarkers : Node3D
         playerInput = input;
         matchController = match;
         if (IsInsideTree())
+        {
             playerInput.OrderPinged += OnOrderPinged;
+        }
     }
 
     public override void _EnterTree()
     {
         if (playerInput != null)
+        {
             playerInput.OrderPinged += OnOrderPinged;
+        }
     }
 
     public override void _ExitTree() => Unbind();
@@ -89,17 +96,23 @@ public sealed partial class PathMarkers : Node3D
     {
         routes.Clear();
         if (playerInput == null || matchController == null || matchController.IsSpectating)
+        {
             return;
+        }
 
         SideId side = matchController.LocalSide;
         foreach (Robot robot in playerInput.Selection.SelectedRobots)
         {
             if (!GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Side != side)
+            {
                 continue;
+            }
 
-            PathMarkerRoute route = PathMarkerRoute.For(robot);
+            var route = PathMarkerRoute.For(robot);
             if (!route.IsEmpty)
+            {
                 routes.Add(route);
+            }
         }
     }
 
@@ -110,9 +123,13 @@ public sealed partial class PathMarkers : Node3D
         {
             float remaining = pings[i].Remaining - seconds;
             if (remaining <= 0f)
+            {
                 pings.RemoveAt(i);
+            }
             else
+            {
                 pings[i] = (pings[i].Marker, remaining);
+            }
         }
     }
 
@@ -128,7 +145,9 @@ public sealed partial class PathMarkers : Node3D
     private void OnOrderPinged(MatchOrderKind kind, Vector3 point)
     {
         if (matchController != null && matchController.IsSpectating)
+        {
             return;
+        }
 
         pings.Add((new PathMarker(point, PathMarkerKinds.ForOrder(kind)), pingSeconds));
     }
@@ -136,17 +155,23 @@ public sealed partial class PathMarkers : Node3D
     private void Unbind()
     {
         if (playerInput != null)
+        {
             playerInput.OrderPinged -= OnOrderPinged;
+        }
     }
 
     private void Draw()
     {
         if (mesh == null)
+        {
             return;
+        }
 
         mesh.ClearSurfaces();
         if (routes.Count == 0 && pings.Count == 0)
+        {
             return;
+        }
 
         mesh.SurfaceBegin(Mesh.PrimitiveType.Lines);
         foreach (PathMarkerRoute route in routes)
@@ -155,7 +180,9 @@ public sealed partial class PathMarkers : Node3D
             AddPolyline(route.CurrentPath, lineColor);
             AddPolyline(route.QueuedChain, new Color(moveColor, queuedLineAlpha));
             foreach (PathMarker marker in route.Markers)
+            {
                 AddDiamond(marker.Position, markerSize, ColorOf(marker.Kind));
+            }
         }
 
         foreach ((PathMarker marker, float remaining) in pings)
@@ -171,7 +198,9 @@ public sealed partial class PathMarkers : Node3D
     private void AddPolyline(IReadOnlyList<Vector3> points, Color color)
     {
         for (int i = 1; i < points.Count; i++)
+        {
             AddSegment(points[i - 1], points[i], color);
+        }
     }
 
     private void AddDiamond(Vector3 center, float size, Color color)

@@ -87,7 +87,9 @@ public sealed partial class MatchSliderRow : HBoxContainer
     private void Configure()
     {
         if (configured)
+        {
             return;
+        }
 
         configured = true;
         slider.MinValue = MinValue;
@@ -106,7 +108,9 @@ public sealed partial class MatchSliderRow : HBoxContainer
     {
         RefreshLabel();
         if (IsReadOnly)
+        {
             return;
+        }
 
         EmitSignal(SignalName.ValueChosen, Value);
     }

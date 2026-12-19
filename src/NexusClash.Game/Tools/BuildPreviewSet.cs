@@ -23,7 +23,9 @@ public static class BuildPreviewSet
     public static Texture2D? Get(BuildingType type)
     {
         if (cache.TryGetValue(type, out Texture2D? cached))
+        {
             return cached;
+        }
 
         Texture2D? tex = BuildingCatalog.GetPreviewIcon(type) ?? UiIcons.LoadTexture(ResourcePathFor(type));
         if (tex != null)

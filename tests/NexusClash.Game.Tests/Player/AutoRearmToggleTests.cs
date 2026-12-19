@@ -29,7 +29,9 @@ public sealed class AutoRearmToggleTests
         foreach (ControlsSection section in ControlBindings.Sections)
         {
             foreach (ControlsEntry entry in section.Entries)
+            {
                 listed |= entry.Description.Contains("Auto-rearm") && entry.Keys.Contains("T");
+            }
         }
 
         AssertThat(listed).IsTrue();
@@ -119,7 +121,9 @@ public sealed class AutoRearmToggleTests
         {
             RobotTile tile = panel.Tiles.Tile(i);
             if (tile.Robot == robot)
+            {
                 return tile;
+            }
         }
 
         throw new System.InvalidOperationException($"No tile for {robot.Name}");

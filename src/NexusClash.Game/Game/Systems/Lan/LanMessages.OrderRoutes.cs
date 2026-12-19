@@ -17,13 +17,21 @@ public static partial class LanMessages
             writer.Write(entry.RobotNetId);
             writer.Write(route.Current != null);
             if (route.Current is OrderPoint current)
+            {
                 WriteOrderPoint(writer, current);
+            }
+
             writer.Write(route.Destination != null);
             if (route.Destination is Vector3 destination)
+            {
                 writer.Write(destination);
+            }
+
             writer.Write(route.Queued.Count);
             foreach (OrderPoint queued in route.Queued)
+            {
                 WriteOrderPoint(writer, queued);
+            }
         }
     }
 
@@ -38,7 +46,10 @@ public static partial class LanMessages
             int queuedCount = reader.ReadInt32();
             List<OrderPoint> queued = new(queuedCount);
             for (int q = 0; q < queuedCount; q++)
+            {
                 queued.Add(ReadOrderPoint(reader));
+            }
+
             routes.Add(new LanRobotOrderRoute(netId, new RobotOrderRoute(current, destination, queued)));
         }
     }

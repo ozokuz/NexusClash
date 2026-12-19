@@ -39,9 +39,11 @@ public sealed partial class ReplayRecorder : Node
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(matchSettings);
         Stop();
-        LanSession? lan = LanSession.From(target);
+        var lan = LanSession.From(target);
         if (target.IsPlayingRecordedOrders || (lan != null && lan.IsLanGuest))
+        {
             return;
+        }
 
         match = target;
         settings = matchSettings;
@@ -56,7 +58,9 @@ public sealed partial class ReplayRecorder : Node
     public Replay? Snapshot()
     {
         if (match == null || settings == null)
+        {
             return null;
+        }
 
         long length = match.CurrentTick + (match.IsInTick ? 1 : 0);
         ReplayHeader header = new(
@@ -80,7 +84,9 @@ public sealed partial class ReplayRecorder : Node
         MatchController? ended = match;
         Stop();
         if (replay == null || ended == null)
+        {
             return;
+        }
 
         try
         {
@@ -91,12 +97,16 @@ public sealed partial class ReplayRecorder : Node
             GD.PushWarning($"Could not save the Replay: {ex.Message}");
         }
 
-        LanSession? lan = LanSession.From(ended);
+        var lan = LanSession.From(ended);
         if (lan != null && lan.IsLanHost)
+        {
             lan.SendReplayToGuests(replay);
+        }
 
         if (Saved != null)
+        {
             ReplaySaved?.Invoke(Saved);
+        }
     }
 
     private void Stop()

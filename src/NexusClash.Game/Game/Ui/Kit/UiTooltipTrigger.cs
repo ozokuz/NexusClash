@@ -19,7 +19,9 @@ public sealed partial class UiTooltipTrigger : Node
     public void AttachTo(Control control)
     {
         if (target == control)
+        {
             return;
+        }
 
         target = control;
         if (target != null)

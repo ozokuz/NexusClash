@@ -84,12 +84,12 @@ public sealed class CatalogResourceLifecycleTests
         int defaultMaxRobots = defaultRules.MaxRobotsPerSide;
         int defaultStartingWorkers = defaultRules.StartingWorkers;
 
-        MatchConfig mutableDefault = MatchConfig.LoadDefault();
+        var mutableDefault = MatchConfig.LoadDefault();
         mutableDefault.MaxRobotsPerSide = 3;
         mutableDefault.StartingWorkers = 1;
         mutableDefault.BotReserveCount = 11;
 
-        MatchConfig freshDefault = MatchConfig.LoadDefault();
+        var freshDefault = MatchConfig.LoadDefault();
         AssertThat(freshDefault.MaxRobotsPerSide).IsEqual(defaultMaxRobots);
         AssertThat(freshDefault.StartingWorkers).IsEqual(defaultStartingWorkers);
         AssertThat(freshDefault.BotReserveCount).IsEqual(defaultRules.BotTuning!.ReserveCount);
@@ -106,12 +106,12 @@ public sealed class CatalogResourceLifecycleTests
             BotTuning = defaultRules.BotTuning
         };
 
-        MatchConfig fromCustom = MatchConfig.FromRules(customRules);
+        var fromCustom = MatchConfig.FromRules(customRules);
         AssertThat(fromCustom.MaxRobotsPerSide).IsEqual(7);
         AssertThat(fromCustom.StartingWorkers).IsEqual(2);
         AssertThat(fromCustom.MapGeneration.RetryBudget).IsEqual(3);
 
-        MatchConfig afterCustom = MatchConfig.LoadDefault();
+        var afterCustom = MatchConfig.LoadDefault();
         AssertThat(afterCustom.MaxRobotsPerSide).IsEqual(defaultMaxRobots);
         AssertThat(afterCustom.StartingWorkers).IsEqual(defaultStartingWorkers);
         AssertThat(ReferenceEquals(defaultRules, MatchConfig.LoadDefaultRules())).IsTrue();
@@ -141,18 +141,25 @@ public sealed class CatalogResourceLifecycleTests
             BuildingType type = allBuildingTypes[i];
             BuildingDefinition? def = BuildingCatalog.GetBuildingDefinition(type);
             if (def == null || !GodotObject.IsInstanceValid(def))
+            {
                 throw new InvalidOperationException($"BuildingDefinition invalid for {type}.");
+            }
+
             _ = def.DisplayName;
 
             PackedScene? scene = BuildingCatalog.GetBuildingScene(type);
             if (scene == null || !GodotObject.IsInstanceValid(scene))
+            {
                 throw new InvalidOperationException($"BuildingScene invalid for {type}.");
+            }
 
             if (type != BuildingType.HQ)
             {
                 Texture2D? preview = BuildingCatalog.GetPreviewIcon(type);
                 if (preview == null || !GodotObject.IsInstanceValid(preview))
+                {
                     throw new InvalidOperationException($"PreviewIcon invalid for {type}.");
+                }
             }
         }
 
@@ -161,12 +168,17 @@ public sealed class CatalogResourceLifecycleTests
             RobotType type = allRobotTypes[i];
             RobotDefinition? def = BuildingCatalog.GetRobotDefinition(type);
             if (def == null || !GodotObject.IsInstanceValid(def))
+            {
                 throw new InvalidOperationException($"RobotDefinition invalid for {type}.");
+            }
+
             _ = def.DisplayName;
 
             Texture2D? icon = BuildingCatalog.GetRobotIcon(type);
             if (icon == null || !GodotObject.IsInstanceValid(icon))
+            {
                 throw new InvalidOperationException($"RobotIcon invalid for {type}.");
+            }
         }
 
         for (int i = 0; i < allGoodTypes.Length; i++)
@@ -174,24 +186,34 @@ public sealed class CatalogResourceLifecycleTests
             GoodType good = allGoodTypes[i];
             GoodDefinition? def = GoodCatalog.GetDefinition(good);
             if (def == null || !GodotObject.IsInstanceValid(def))
+            {
                 throw new InvalidOperationException($"GoodDefinition invalid for {good}.");
+            }
+
             _ = def.DisplayName;
 
             Texture2D? icon = GoodCatalog.GetIcon(good);
             if (icon == null || !GodotObject.IsInstanceValid(icon))
+            {
                 throw new InvalidOperationException($"GoodIcon invalid for {good}.");
+            }
 
             if (good is GoodType.Wood or GoodType.Ore or GoodType.Crystal)
             {
                 DepositDefinition? deposit = GoodCatalog.GetDepositDefinition(good);
                 if (deposit == null || !GodotObject.IsInstanceValid(deposit.Value.Scene))
+                {
                     throw new InvalidOperationException($"DepositDefinition invalid for {good}.");
+                }
             }
         }
 
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
         if (!GodotObject.IsInstanceValid(rules))
+        {
             throw new InvalidOperationException("MatchRulesResource invalid.");
+        }
+
         _ = rules.StartingWorkers;
     }
 }

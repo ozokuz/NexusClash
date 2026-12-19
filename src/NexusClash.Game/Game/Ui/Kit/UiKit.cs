@@ -65,7 +65,9 @@ public static class UiKit
     {
         SetText(label, value);
         if (label != null && GodotObject.IsInstanceValid(label))
+        {
             label.ThemeTypeVariation = (isError ? UiTextStyle.BodyError : UiTextStyle.BodyMuted).Variation;
+        }
     }
 
     // ------------------------------------------------------------------
@@ -328,7 +330,9 @@ public static class UiKit
         for (int i = 0; i < childCount; i++)
         {
             if (target.GetChild(i) is UiTooltipTrigger existing && GodotObject.IsInstanceValid(existing))
+            {
                 return existing;
+            }
         }
 
         UiTooltipTrigger trigger = new() { Name = "TooltipTrigger" };

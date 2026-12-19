@@ -75,7 +75,10 @@ public sealed partial class PresetRow : VBoxContainer
         disabledReasons = [.. shownNames.Select(name => disabledReason?.Invoke(name) ?? string.Empty)];
         dropdownRow.SetItems(shownNames);
         for (int i = 0; i < disabledReasons.Length; i++)
+        {
             dropdownRow.SetItemDisabled(i, disabledReasons[i]);
+        }
+
         dropdownRow.Select(index);
         renameButton.Interactable = canEdit;
         deleteButton.Interactable = canEdit;
@@ -104,6 +107,8 @@ public sealed partial class PresetRow : VBoxContainer
     private void OnItemChosen(int index)
     {
         if (index >= 0 && index < shownNames.Length && disabledReasons[index].Length == 0)
+        {
             PresetChosen?.Invoke(shownNames[index]);
+        }
     }
 }

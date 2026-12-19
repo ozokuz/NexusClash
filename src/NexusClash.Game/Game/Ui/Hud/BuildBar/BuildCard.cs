@@ -76,7 +76,9 @@ public sealed partial class BuildCard : Node
     private static string Variation(bool affordable, bool active)
     {
         if (affordable)
+        {
             return active ? UiStyles.BuildCardActiveButton : UiStyles.BuildCardButton;
+        }
 
         return active ? UiStyles.BuildCardUnaffordableActiveButton : UiStyles.BuildCardUnaffordableButton;
     }

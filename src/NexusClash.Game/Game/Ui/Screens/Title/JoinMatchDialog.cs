@@ -49,7 +49,9 @@ public sealed partial class JoinMatchDialog : Panel
         BindSession(LanSession.From(this));
         SetStatus("Enter IPv4 address (e.g. 192.168.1.10:7777).", isError: false);
         if (addressInput.IsInsideTree())
+        {
             addressInput.GrabFocus();
+        }
     }
 
     /// <summary>Connects to the entered Host address and returns what was entered.</summary>
@@ -57,9 +59,11 @@ public sealed partial class JoinMatchDialog : Panel
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         string entered = addressInput.Text;
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (session == null)
+        {
             return entered;
+        }
 
         BindSession(session);
         if (session.StartGuest(entered))
@@ -81,9 +85,12 @@ public sealed partial class JoinMatchDialog : Panel
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         UnbindSession();
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (session != null && session.IsLanMatch)
+        {
             session.CancelJoin();
+        }
+
         Visible = false;
     }
 
@@ -117,12 +124,16 @@ public sealed partial class JoinMatchDialog : Panel
     private void BindSession(LanSession? session)
     {
         if (boundSession == session)
+        {
             return;
+        }
 
         UnbindSession();
         boundSession = session;
         if (boundSession != null)
+        {
             boundSession.StateChanged += HandleSessionStateChanged;
+        }
     }
 
     private void UnbindSession()
@@ -137,7 +148,9 @@ public sealed partial class JoinMatchDialog : Panel
     private void HandleSessionStateChanged(LanSessionPhase phase, string message)
     {
         if (!IsOpen)
+        {
             return;
+        }
 
         if (phase == LanSessionPhase.InMatchSetup)
         {
@@ -152,7 +165,9 @@ public sealed partial class JoinMatchDialog : Panel
             && !string.IsNullOrEmpty(boundSession.LastError);
 
         if (hasError)
+        {
             connectButton.Interactable = true;
+        }
 
         SetStatus(message, isError: hasError || phase == LanSessionPhase.Interrupted);
     }

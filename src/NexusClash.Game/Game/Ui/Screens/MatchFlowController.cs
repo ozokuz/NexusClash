@@ -110,7 +110,9 @@ public sealed partial class MatchFlowController : CanvasLayer
         ProcessMode = ProcessModeEnum.Always;
         Layer = SortingOrder;
         if (!UiGroups.JoinAsOnly(this, UiGroups.MatchFlow))
+        {
             return;
+        }
 
         joined = true;
         Engine.TimeScale = 1.0;
@@ -120,11 +122,20 @@ public sealed partial class MatchFlowController : CanvasLayer
     {
         BindSession(LanSession.From(this));
         if (settingsPanel != null)
+        {
             settingsPanel.VisibilityChanged += HandleHelpDialogChanged;
+        }
+
         if (controlsOverlay != null)
+        {
             controlsOverlay.VisibilityChanged += HandleHelpDialogChanged;
+        }
+
         if (fieldGuide != null)
+        {
             fieldGuide.VisibilityChanged += HandleHelpDialogChanged;
+        }
+
         SetScreen(MatchFlowScreen.Playing, applyTimeScale: true);
     }
 
@@ -133,11 +144,19 @@ public sealed partial class MatchFlowController : CanvasLayer
         UnbindSession();
         UnbindReplayRecorder();
         if (settingsPanel != null)
+        {
             settingsPanel.VisibilityChanged -= HandleHelpDialogChanged;
+        }
+
         if (controlsOverlay != null)
+        {
             controlsOverlay.VisibilityChanged -= HandleHelpDialogChanged;
+        }
+
         if (fieldGuide != null)
+        {
             fieldGuide.VisibilityChanged -= HandleHelpDialogChanged;
+        }
 
         if (boundMatch != null)
         {
@@ -171,7 +190,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void BindMatch(MatchController match)
     {
         if (boundMatch == match)
+        {
             return;
+        }
 
         if (boundMatch != null)
         {
@@ -221,7 +242,9 @@ public sealed partial class MatchFlowController : CanvasLayer
         }
 
         if (DismissConfirm())
+        {
             return;
+        }
 
         if (currentScreen == MatchFlowScreen.Victory
             || currentScreen == MatchFlowScreen.Defeat
@@ -231,7 +254,9 @@ public sealed partial class MatchFlowController : CanvasLayer
         }
 
         if (boundMatch != null && boundMatch.HasMatchEnded)
+        {
             return;
+        }
 
         if (currentScreen == MatchFlowScreen.Playing
             && placementController != null
@@ -255,10 +280,14 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void PauseMatch()
     {
         if (currentScreen != MatchFlowScreen.Playing)
+        {
             return;
+        }
 
         if (boundMatch != null && boundMatch.HasMatchEnded)
+        {
             return;
+        }
 
         if (placementController != null && placementController.IsPlacing)
         {
@@ -272,7 +301,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void ResumeMatch()
     {
         if (currentScreen != MatchFlowScreen.Paused)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         SetScreen(MatchFlowScreen.Playing, applyTimeScale: true);
@@ -290,7 +321,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void RequestRestart()
     {
         if (IsLanMatch)
+        {
             return;
+        }
 
         ShowConfirm(MatchFlowConfirm.Restart);
     }
@@ -305,7 +338,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void SurrenderMatch()
     {
         if (boundMatch?.ControlledSide is not SideId side)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         boundMatch.Surrender(side);
@@ -331,8 +366,11 @@ public sealed partial class MatchFlowController : CanvasLayer
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (boundMatch?.ControlledSide is SideId side)
+        {
             boundMatch.Surrender(side);
-        LanSession? lan = LanSession.From(this);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null)
         {
             lan.LeaveMatch(SceneRoutes.LoadTitleScene);
@@ -361,7 +399,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     private bool DismissConfirm()
     {
         if (!leaveSessionPending)
+        {
             return pauseMenu.CancelConfirm();
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         HideLeaveSessionConfirm();
@@ -380,7 +420,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void HandleControlsOverlayChanged(bool open)
     {
         if (currentScreen != MatchFlowScreen.Playing)
+        {
             return;
+        }
 
         if (open && placementController != null && placementController.IsPlacing)
         {
@@ -397,7 +439,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void RestartMatch()
     {
         if (IsLanMatch)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         SceneRoutes.LoadMatchScene();
@@ -411,10 +455,12 @@ public sealed partial class MatchFlowController : CanvasLayer
     {
         ResultScreenRole role = CurrentRole;
         if (role == ResultScreenRole.LanGuest || (role == ResultScreenRole.LanHost && !IsOnResultScreen))
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (role == ResultScreenRole.LanHost && lan != null && lan.IsLanHost && lan.IsOnResultScreen)
         {
             lan.ReturnToMatchSetup();
@@ -434,7 +480,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void ToggleDebugMenu()
     {
         if (IsLanMatch)
+        {
             return;
+        }
 
         if (IsDebugMenuOpen)
         {
@@ -470,7 +518,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     private void ShowConfirm(MatchFlowConfirm action)
     {
         if (currentScreen != MatchFlowScreen.Paused)
+        {
             return;
+        }
 
         pauseMenu.ShowConfirm(action);
     }

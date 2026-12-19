@@ -18,7 +18,9 @@ internal static class BotTestHarness
     public static void StepSimulation(MatchController match, BotController? bot, BotController? playerBot, float dt)
     {
         if (match.HasMatchEnded)
+        {
             return;
+        }
 
         StepSimulation(match, new[] { bot, playerBot }, dt);
     }
@@ -27,15 +29,21 @@ internal static class BotTestHarness
     public static void StepSimulation(MatchController match, IEnumerable<BotController?> bots, float dt)
     {
         if (match.HasMatchEnded)
+        {
             return;
+        }
 
         foreach (SideId side in match.Sides)
+        {
             StepSideEntities(match, side, dt);
+        }
 
         match.FogOfWar?.RefreshVisibility();
 
         foreach (BotController? bot in bots)
+        {
             bot?.TickBot(dt, match);
+        }
     }
 
     public static Building CreateOperationalBuilding(
@@ -66,7 +74,9 @@ internal static class BotTestHarness
         {
             Building b = side.Buildings[i];
             if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && b.Type == type)
+            {
                 count++;
+            }
         }
         return count;
     }
@@ -77,7 +87,9 @@ internal static class BotTestHarness
         {
             Building b = side.Buildings[i];
             if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && b.Type == type)
+            {
                 return b;
+            }
         }
         return null;
     }
@@ -89,7 +101,9 @@ internal static class BotTestHarness
         {
             Robot r = side.Robots[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.Type == type)
+            {
                 count++;
+            }
         }
         return count;
     }
@@ -101,9 +115,15 @@ internal static class BotTestHarness
         {
             Robot r = side.Robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.Worker || r.Worker == null)
+            {
                 continue;
+            }
 
-            if (sb.Length > 0) sb.Append(", ");
+            if (sb.Length > 0)
+            {
+                sb.Append(", ");
+            }
+
             string st = r.Worker.AssignedStation != null ? r.Worker.AssignedStation.Type.ToString() : "None";
             sb.Append($"{r.Worker.State}({st},cargo={r.Worker.CargoAmount})");
         }
@@ -117,9 +137,15 @@ internal static class BotTestHarness
         {
             Building b = side.Buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b))
+            {
                 continue;
+            }
 
-            if (sb.Length > 0) sb.Append(", ");
+            if (sb.Length > 0)
+            {
+                sb.Append(", ");
+            }
+
             sb.Append($"{b.Type}(op={b.IsOperational},uc={b.IsUnderConstruction})");
         }
         return sb.ToString();
@@ -127,7 +153,11 @@ internal static class BotTestHarness
 
     public static string FormatTime(float seconds)
     {
-        if (seconds < 0f) return "n/a";
+        if (seconds < 0f)
+        {
+            return "n/a";
+        }
+
         int mins = Mathf.FloorToInt(seconds / 60f);
         float secs = seconds - mins * 60f;
         return $"{mins}m {secs:00.0}s ({seconds:0.0}s)";
@@ -141,7 +171,9 @@ internal static class BotTestHarness
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive)
+            {
                 continue;
+            }
 
             if (b.IsUnderConstruction)
             {
@@ -166,7 +198,9 @@ internal static class BotTestHarness
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive)
+            {
                 continue;
+            }
 
             StepRobotNavMovement(r, mapRid, dt);
 
@@ -187,7 +221,9 @@ internal static class BotTestHarness
     {
         MoveToTarget? mover = robot.Mover;
         if (mover == null || !mover.IsMoving || !mover.NavigationEnabled)
+        {
             return;
+        }
 
         NavigationAgent3D? agent = mover.Agent;
         Vector3 target = mover.CurrentDestination;
@@ -220,7 +256,9 @@ internal static class BotTestHarness
                 seg.Y = 0f;
                 float segLen = seg.Length();
                 if (segLen <= 0.0001f)
+                {
                     continue;
+                }
 
                 if (segLen <= remainingStep)
                 {

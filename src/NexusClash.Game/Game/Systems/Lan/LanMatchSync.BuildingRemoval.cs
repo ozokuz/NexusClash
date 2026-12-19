@@ -9,8 +9,16 @@ public sealed partial class LanMatchSync
     /// <summary>On a Guest: sends a Deconstruct, cancel-Deconstruct or Demolish Order on <paramref name="building"/> to the Host.</summary>
     public void SendBuildingRemovalToHost(Building? building, BuildingRemovalAction action)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady) return;
-        if (building == null || building.NetId <= 0) return;
+        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        {
+            return;
+        }
+
+        if (building == null || building.NetId <= 0)
+        {
+            return;
+        }
+
         using LanPacketWriter writer = new(16);
         LanMessages.WriteBuildingRemoval(writer, building.NetId, action);
         session.SendMessageToHost(LanMessages.CmdBuildingRemoval, writer);
@@ -18,7 +26,11 @@ public sealed partial class LanMatchSync
 
     private void HandleBuildingRemovalReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (!TryGetCommandSide(senderClientId, out SideId side)) return;
+        if (!TryGetCommandSide(senderClientId, out SideId side))
+        {
+            return;
+        }
+
         LanMessages.ReadBuildingRemoval(reader, out int buildingNetId, out BuildingRemovalAction action);
         ExecuteValidatedBuildingRemovalForSide(side, buildingNetId, action, sendFeedbackToGuest: true);
     }

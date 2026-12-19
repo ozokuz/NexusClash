@@ -90,7 +90,9 @@ public sealed partial class MatchSetupPanel
     {
         MapPreset? preset = Presets.FindMap(name);
         if (preset == null || mapRules == null)
+        {
             return string.Empty;
+        }
 
         return (mapRules with { Format = Settings.Format }).SizeProblem(preset.Map);
     }
@@ -107,21 +109,30 @@ public sealed partial class MatchSetupPanel
     private void HighlightPresetChanges(MatchSettings previous, MatchSettings received)
     {
         if (previous.MapPresetName != received.MapPresetName)
+        {
             mapPresetRow.Highlight();
+        }
+
         if (previous.MatchPresetName != received.MatchPresetName)
+        {
             matchPresetRow.Highlight();
+        }
     }
 
     private void OnMapPresetChosen(string name)
     {
         if (!IsGuestView && Presets.FindMap(name) != null)
+        {
             Choose(Presets.ApplyMapPreset(Settings, name));
+        }
     }
 
     private void OnMatchPresetChosen(string name)
     {
         if (!IsGuestView && Presets.FindMatch(name) != null)
+        {
             Choose(Presets.ApplyMatchPreset(Settings, name));
+        }
     }
 
     private void SaveMatchPresetAs()
@@ -133,7 +144,9 @@ public sealed partial class MatchSetupPanel
     private void AskForName(NamePrompt prompt)
     {
         if (IsGuestView)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         namePrompt = prompt;
@@ -154,7 +167,10 @@ public sealed partial class MatchSetupPanel
     private static string CopyName(string name)
     {
         if (name.Length == 0 || name == PresetLibrary.CustomName)
+        {
             return string.Empty;
+        }
+
         string copy = $"{name} copy";
         return copy.Length <= PresetLibrary.MaxNameLength ? copy : string.Empty;
     }
@@ -163,7 +179,9 @@ public sealed partial class MatchSetupPanel
     {
         NamePrompt prompt = namePrompt;
         if (prompt == NamePrompt.None || IsGuestView)
+        {
             return;
+        }
 
         PresetKind kind = prompt is NamePrompt.SaveMatch or NamePrompt.RenameMatch ? PresetKind.Match : PresetKind.Map;
         string? renaming = prompt switch
@@ -189,7 +207,10 @@ public sealed partial class MatchSetupPanel
                 StorePresets(presets.SaveMap(name, Settings.Map));
                 Choose(Settings with { MapPresetName = name });
                 if (prompt == NamePrompt.SaveMapBeforeMatch)
+                {
                     AskForName(NamePrompt.SaveMatch);
+                }
+
                 break;
             case NamePrompt.SaveMatch:
                 StorePresets(presets.SaveMatch(name, Settings));
@@ -209,7 +230,9 @@ public sealed partial class MatchSetupPanel
     private void AskToDeletePreset(PresetKind kind, string name)
     {
         if (IsGuestView || !Presets.CanEdit(kind, name))
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         pendingPresetDelete = (kind, name);
@@ -232,7 +255,9 @@ public sealed partial class MatchSetupPanel
     private bool ConfirmPresetDelete()
     {
         if (pendingPresetDelete is not { } pending)
+        {
             return false;
+        }
 
         DismissConfirm();
         PresetLibrary presets = Presets;
@@ -250,10 +275,14 @@ public sealed partial class MatchSetupPanel
 
     private void StorePresets(PresetLibrary presets)
     {
-        GameSettings? settings = GameSettings.From(this);
+        var settings = GameSettings.From(this);
         if (settings != null)
+        {
             settings.SetPresets(presets);
+        }
         else
+        {
             localPresets = presets;
+        }
     }
 }

@@ -102,7 +102,9 @@ public sealed partial class BotController : Node
     public void AdvanceTick(float tickSeconds, MatchController match)
     {
         if (!botEnabled || !match.IsInitialized || match.HasMatchEnded || tickSeconds <= 0f)
+        {
             return;
+        }
 
         if (!subscribedToMatch)
         {
@@ -114,7 +116,9 @@ public sealed partial class BotController : Node
             Building hq = pendingHqDamage;
             pendingHqDamage = null;
             if (GodotObject.IsInstanceValid(hq))
+            {
                 combat.OnHqDamaged(controlledSide, match, hq, matchElapsedSeconds);
+            }
         }
 
         decisionAccumulator += tickSeconds;
@@ -133,11 +137,15 @@ public sealed partial class BotController : Node
     public void TickBot(float deltaTime, MatchController? match = null)
     {
         if (!botEnabled)
+        {
             return;
+        }
 
         MatchController? controller = match ?? boundMatch ?? MatchController.FindFor(this);
         if (controller == null || !controller.IsInitialized || controller.Config == null || controller.HasMatchEnded)
+        {
             return;
+        }
 
         if (boundMatch != controller || !subscribedToMatch)
         {
@@ -152,7 +160,9 @@ public sealed partial class BotController : Node
 
         SideState side = controller.GetSide(controlledSide);
         if (side == null || side.HQ == null || !GodotObject.IsInstanceValid(side.HQ) || !side.HQ.IsAlive)
+        {
             return;
+        }
 
         combat.PruneDead();
         KeepAutoRearmOn(controller, side, autoRearmOffRobots);
@@ -166,10 +176,14 @@ public sealed partial class BotController : Node
     private void BindMatch(MatchController? match)
     {
         if (match == null)
+        {
             return;
+        }
 
         if (boundMatch == match && subscribedToMatch)
+        {
             return;
+        }
 
         UnbindMatch();
         boundMatch = match;
@@ -190,11 +204,15 @@ public sealed partial class BotController : Node
     private void HandleHqDamaged(Building hq, int damage)
     {
         if (!botEnabled || hq == null || !GodotObject.IsInstanceValid(hq) || hq.Side != controlledSide || damage <= 0)
+        {
             return;
+        }
 
         MatchController? controller = boundMatch ?? MatchController.FindFor(this);
         if (controller == null || controller.HasMatchEnded)
+        {
             return;
+        }
 
         // Damage lands while the tick advances Robots and buildings; the Bot answers in its own step
         // of the same tick, so every Bot order is recorded in the Bot step (ADR 0009).

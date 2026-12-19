@@ -12,8 +12,16 @@ public sealed partial class LanMatchSync
 {
     public void SendQueuedOrderToHost(IReadOnlyList<Robot> robots, MatchOrderKind kind, SideEntity? target, Vector3 point)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady) return;
-        if (!CollectRobotNetIds(robots, sendRobotIdBuffer)) return;
+        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        {
+            return;
+        }
+
+        if (!CollectRobotNetIds(robots, sendRobotIdBuffer))
+        {
+            return;
+        }
+
         int targetNetId = target != null && GodotObject.IsInstanceValid(target) && target.NetId > 0 ? target.NetId : 0;
         using LanPacketWriter writer = new(48 + sendRobotIdBuffer.Count * 4);
         LanMessages.WriteQueuedOrder(writer, kind, sendRobotIdBuffer, targetNetId, point);
@@ -22,7 +30,11 @@ public sealed partial class LanMatchSync
 
     private void HandleQueuedOrderReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (!TryGetCommandSide(senderClientId, out SideId side)) return;
+        if (!TryGetCommandSide(senderClientId, out SideId side))
+        {
+            return;
+        }
+
         LanMessages.ReadQueuedOrder(reader, out MatchOrderKind kind, receivedRobotIds, out int targetNetId, out Vector3 point);
         ExecuteValidatedQueuedOrderForSide(side, kind, receivedRobotIds, targetNetId, point, sendFeedbackToGuest: true);
     }

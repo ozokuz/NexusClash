@@ -68,7 +68,9 @@ public static class BuildingPlacementPreview
     public static void SetPreviewState(MeshInstance3D[]? renderers, PlacementPreviewState state)
     {
         if (renderers == null)
+        {
             return;
+        }
 
         StandardMaterial3D mat = GetPreviewMaterial(state);
         for (int i = 0; i < renderers.Length; i++)
@@ -131,7 +133,9 @@ public static class BuildingPlacementPreview
     private static StandardMaterial3D GetTransparentMaterial(string key, Color color)
     {
         if (materialCache.TryGetValue(key, out StandardMaterial3D? cached) && cached != null)
+        {
             return cached;
+        }
 
         StandardMaterial3D mat = new()
         {

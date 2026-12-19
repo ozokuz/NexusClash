@@ -36,7 +36,10 @@ public sealed class MatchSetupTests
     {
         SceneRoutes.ResetMatchSettingsForTesting();
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
 
         isolatedSettings?.Dispose();

@@ -28,7 +28,10 @@ public sealed partial class LanMatchSync
     public SideId? ViewerOf(ulong guestPeerId)
     {
         if (session == null || match == null || session.SeatOf(guestPeerId) is not SideId seat)
+        {
             return null;
+        }
+
         return !match.IsDefeated(seat) || match.HasStandingAlly(seat) ? seat : null;
     }
 
@@ -38,7 +41,9 @@ public sealed partial class LanMatchSync
         side = default;
         if (match == null || session == null || session.Mode != MatchMode.LanHost || !session.IsGameplayReady
             || match.HasMatchEnded || session.SeatOf(senderClientId) is not SideId seat || match.IsDefeated(seat))
+        {
             return false;
+        }
 
         side = seat;
         commandPeer = senderClientId;
@@ -48,7 +53,11 @@ public sealed partial class LanMatchSync
     /// <summary>Applies a seated Guest's Surrender, or its leaving mid-match, on the Host: its Side is Defeated.</summary>
     public void ApplySurrenderFromGuest(SideId side)
     {
-        if (session == null || session.Mode != MatchMode.LanHost) return;
+        if (session == null || session.Mode != MatchMode.LanHost)
+        {
+            return;
+        }
+
         match?.Surrender(side);
     }
 
@@ -56,16 +65,24 @@ public sealed partial class LanMatchSync
     private void SurrenderSeatsLeftDuringMatch()
     {
         if (session == null)
+        {
             return;
+        }
 
         foreach (SideId side in new List<SideId>(session.SeatsLeftDuringMatch))
+        {
             ApplySurrenderFromGuest(side);
+        }
     }
 
     /// <summary>Tells every Guest that <paramref name="sides"/> were Defeated together.</summary>
     public void SendSidesDefeatedToGuests(IReadOnlyList<SideId> sides, MatchEndReason reason)
     {
-        if (session == null || session.Mode != MatchMode.LanHost) return;
+        if (session == null || session.Mode != MatchMode.LanHost)
+        {
+            return;
+        }
+
         DefeatsSentToGuests++;
         using LanPacketWriter writer = new(16);
         LanMessages.WriteSidesDefeated(writer, sides, reason);
@@ -74,7 +91,11 @@ public sealed partial class LanMatchSync
 
     private void HandleSidesDefeatedReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest) return;
+        if (session == null || session.Mode != MatchMode.LanGuest)
+        {
+            return;
+        }
+
         LanMessages.ReadSidesDefeated(reader, receivedDefeatedSides, out _);
         match?.ApplyReplicatedDefeat(receivedDefeatedSides);
     }
@@ -82,30 +103,69 @@ public sealed partial class LanMatchSync
     /// <summary>True when the Guest viewing as <paramref name="viewer"/> (everything with null) should see this shot.</summary>
     public bool ShouldReplicateShotToGuest(SideEntity? shooter, SideEntity? target, Vector3 startPos, Vector3 endPos, SideId? viewer = SideId.Orange)
     {
-        if (viewer is not SideId v || match == null) return true;
-        if (shooter != null && match.AreAllies(shooter.Side, v)) return true;
-        if (target != null && match.AreAllies(target.Side, v)) return true;
+        if (viewer is not SideId v || match == null)
+        {
+            return true;
+        }
+
+        if (shooter != null && match.AreAllies(shooter.Side, v))
+        {
+            return true;
+        }
+
+        if (target != null && match.AreAllies(target.Side, v))
+        {
+            return true;
+        }
 
         FogOfWarSystem? fog = match.FogOfWar;
-        if (fog == null || !fog.IsInitialized) return false;
-        if (shooter != null && shooter.IsAlive && fog.IsEntityVisibleTo(v, shooter)) return true;
-        if (target != null && target.IsAlive && fog.IsEntityVisibleTo(v, target)) return true;
+        if (fog == null || !fog.IsInitialized)
+        {
+            return false;
+        }
+
+        if (shooter != null && shooter.IsAlive && fog.IsEntityVisibleTo(v, shooter))
+        {
+            return true;
+        }
+
+        if (target != null && target.IsAlive && fog.IsEntityVisibleTo(v, target))
+        {
+            return true;
+        }
+
         return fog.IsPositionVisibleTo(v, startPos) || fog.IsPositionVisibleTo(v, endPos);
     }
 
     private bool IsShooterVisibleTo(SideId? viewer, SideEntity? shooter, Vector3 startPos)
     {
-        if (viewer is not SideId v || match == null) return true;
-        if (shooter != null && match.AreAllies(shooter.Side, v)) return true;
+        if (viewer is not SideId v || match == null)
+        {
+            return true;
+        }
+
+        if (shooter != null && match.AreAllies(shooter.Side, v))
+        {
+            return true;
+        }
+
         FogOfWarSystem? fog = match.FogOfWar;
-        if (fog == null || !fog.IsInitialized) return false;
+        if (fog == null || !fog.IsInitialized)
+        {
+            return false;
+        }
+
         return shooter != null && shooter.IsAlive ? fog.IsEntityVisibleTo(v, shooter) : fog.IsPositionVisibleTo(v, startPos);
     }
 
     /// <summary>Sends a Host shot to each Guest that sees it, starting it at the target when the shooter is hidden from that Guest.</summary>
     public void NotifyHostCombatShot(SideEntity? shooter, SideEntity? target, Vector3 startPos, Vector3 endPos, bool isMiss = false)
     {
-        if (session == null || session.Mode != MatchMode.LanHost) return;
+        if (session == null || session.Mode != MatchMode.LanHost)
+        {
+            return;
+        }
+
         SideId shooterSide = shooter != null ? shooter.Side : SideId.Cyan;
 
         // Diagnostics follow the 1v1 Guest's (Orange's) view, as before several Guests could join.
@@ -120,7 +180,11 @@ public sealed partial class LanMatchSync
         foreach (ulong guest in session.GuestPeerIds)
         {
             SideId? viewer = ViewerOf(guest);
-            if (!ShouldReplicateShotToGuest(shooter, target, startPos, endPos, viewer)) continue;
+            if (!ShouldReplicateShotToGuest(shooter, target, startPos, endPos, viewer))
+            {
+                continue;
+            }
+
             Vector3 replicatedStartPos = IsShooterVisibleTo(viewer, shooter, startPos) ? startPos : endPos;
             using LanPacketWriter writer = new(48);
             LanMessages.WriteCombatShotEvent(writer, replicatedStartPos, endPos, shooterSide, isMiss);

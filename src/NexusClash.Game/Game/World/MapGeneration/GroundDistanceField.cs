@@ -65,7 +65,9 @@ public sealed class GroundDistanceField
         while (open.TryDequeue(out int corner, out int current))
         {
             if (current != cost[corner])
+            {
                 continue;
+            }
 
             int x = corner % cornersX;
             int z = corner / cornersX;
@@ -74,14 +76,20 @@ public sealed class GroundDistanceField
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     if (dx == 0 && dz == 0)
+                    {
                         continue;
+                    }
 
                     if (!field.IsClear(x + dx, z + dz))
+                    {
                         continue;
+                    }
 
                     bool diagonal = dx != 0 && dz != 0;
                     if (diagonal && (!field.IsClear(x + dx, z) || !field.IsClear(x, z + dz)))
+                    {
                         continue;
+                    }
 
                     int n = (z + dz) * cornersX + x + dx;
                     int next = current + (diagonal ? DiagonalCost : StraightCost);
@@ -121,7 +129,9 @@ public sealed class GroundDistanceField
         for (int dz = 0; dz <= 1; dz++)
         {
             for (int dx = 0; dx <= 1; dx++)
+            {
                 best = Math.Min(best, cost[(z + dz) * cornersX + x + dx]);
+            }
         }
 
         return best == Unreachable ? Unreachable : best + CornerToCentreCost;
@@ -151,12 +161,16 @@ public sealed class GroundDistanceField
             {
                 int corner = z * cornersX + x;
                 if (cost[corner] >= best)
+                {
                     continue;
+                }
 
                 float gapX = Math.Max(0f, Math.Abs(origin.X + x * MapTerrain.CellSize - center.X) - half.X);
                 float gapZ = Math.Max(0f, Math.Abs(origin.Y + z * MapTerrain.CellSize - center.Z) - half.Y);
                 if (gapX * gapX + gapZ * gapZ <= reach * reach)
+                {
                     best = cost[corner];
+                }
             }
         }
 
@@ -173,7 +187,9 @@ public sealed class GroundDistanceField
         for (int corner = 0; corner < cost.Length; corner++)
         {
             if (clear[corner] && earlier.cost[corner] != Unreachable && cost[corner] == Unreachable)
+            {
                 return false;
+            }
         }
 
         return true;
@@ -193,7 +209,9 @@ public sealed class GroundDistanceField
     private void Seed(int sourceCell, PriorityQueue<int, int> open)
     {
         if (!terrain.IsWalkable(sourceCell))
+        {
             return;
+        }
 
         int[] walked = new int[terrain.CellCount];
         Array.Fill(walked, Unreachable);
@@ -203,10 +221,14 @@ public sealed class GroundDistanceField
         while (cells.TryDequeue(out int cell, out int current))
         {
             if (current != walked[cell])
+            {
                 continue;
+            }
 
             if (SeedCorners(cell, current + CornerToCentreCost, open))
+            {
                 return;
+            }
 
             int x = terrain.XOf(cell);
             int z = terrain.ZOf(cell);
@@ -215,11 +237,15 @@ public sealed class GroundDistanceField
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     if ((dx == 0 && dz == 0) || !terrain.InGrid(x + dx, z + dz))
+                    {
                         continue;
+                    }
 
                     int n = terrain.Index(x + dx, z + dz);
                     if (!terrain.CanStep(cell, n))
+                    {
                         continue;
+                    }
 
                     int next = current + (dx != 0 && dz != 0 ? DiagonalCost : StraightCost);
                     if (next < walked[n])
@@ -270,7 +296,9 @@ public sealed class GroundDistanceField
         if (solidFootprints != null)
         {
             foreach (Rect2 footprint in solidFootprints)
+            {
                 BlockFootprint(clear, cornersX, cornersZ, origin, footprint);
+            }
         }
 
         return clear;
@@ -287,7 +315,9 @@ public sealed class GroundDistanceField
             {
                 int cell = terrain.Index(x + dx, z + dz);
                 if (!terrain.IsWalkable(cell))
+                {
                     return false;
+                }
 
                 float height = terrain.SurfaceHeight(cell, point);
                 low = Math.Min(low, height);
@@ -309,13 +339,17 @@ public sealed class GroundDistanceField
         {
             float worldZ = origin.Y + z * MapTerrain.CellSize;
             if (worldZ <= footprint.Position.Y || worldZ >= footprint.End.Y)
+            {
                 continue;
+            }
 
             for (int x = minX; x <= maxX; x++)
             {
                 float worldX = origin.X + x * MapTerrain.CellSize;
                 if (worldX > footprint.Position.X && worldX < footprint.End.X)
+                {
                     clear[z * cornersX + x] = false;
+                }
             }
         }
     }

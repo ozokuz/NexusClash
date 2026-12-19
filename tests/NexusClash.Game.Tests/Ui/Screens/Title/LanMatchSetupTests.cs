@@ -286,7 +286,7 @@ public sealed class LanMatchSetupTests
 
         // The Guest builds the Host's Map from the seed to draw it, turned for the Guest's side.
         setup.Preview.WaitForMap();
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         string hostFingerprint = MapGenerator.Generate(hostMap.Map, 2468, rules).Map!.Fingerprint;
         AssertThat(setup.Preview.IsShowingMap).IsTrue();
         AssertThat(setup.Preview.ViewingSide).IsEqual(SideId.Orange);
@@ -376,7 +376,7 @@ public sealed class LanMatchSetupTests
         AssertThat(map.ObstacleDensityRow.IsHighlighted).IsFalse();
 
         setup.Preview.WaitForMap();
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         AssertThat(setup.Preview.IsShowingMap).IsTrue();
         AssertThat(setup.Preview.Map!.Fingerprint).IsEqual(MapGenerator.Generate(changed.Map, 8642, rules).Map!.Fingerprint);
     }

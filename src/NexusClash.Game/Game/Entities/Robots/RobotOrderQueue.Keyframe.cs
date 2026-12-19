@@ -14,7 +14,7 @@ public sealed partial class RobotOrderQueue
 
     internal Keyframe CaptureKeyframe(MatchController match)
     {
-        KeyframeEntry[] captured = new KeyframeEntry[entries.Count];
+        var captured = new KeyframeEntry[entries.Count];
         for (int i = 0; i < entries.Count; i++)
         {
             QueuedOrder entry = entries[i];
@@ -28,6 +28,8 @@ public sealed partial class RobotOrderQueue
     {
         entries.Clear();
         foreach (KeyframeEntry entry in keyframe.Entries)
+        {
             entries.Add(new QueuedOrder(entry.Kind, entry.Point, match.Resolve<SideEntity>(entry.Target), entry.StoppingDistance));
+        }
     }
 }

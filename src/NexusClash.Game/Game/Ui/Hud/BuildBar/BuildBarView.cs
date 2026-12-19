@@ -42,7 +42,9 @@ public sealed partial class BuildBarView : Node
         for (int i = 0; i < cards.Length; i++)
         {
             if (cards[i].Type == type)
+            {
                 return cards[i];
+            }
         }
 
         return null;
@@ -76,7 +78,9 @@ public sealed partial class BuildBarView : Node
     public void UpdateHorizontalPosition()
     {
         if (!panel.IsInsideTree())
+        {
             return;
+        }
 
         Viewport vp = panel.GetViewport();
         float canvasWidth = vp != null ? vp.GetVisibleRect().Size.X : UiKit.ReferenceResolution.X;
@@ -108,14 +112,16 @@ public sealed partial class BuildBarView : Node
     private static string? LimitWarning(MatchController? match, BuildingType type)
     {
         if (match == null || match.ControlledSide is not SideId side)
+        {
             return null;
+        }
 
         return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : null;
     }
 
     public static TooltipContent TooltipFor(BuildingType type, GoodAmounts? available, Node? context = null)
     {
-        MatchController? match = MatchController.FindFor(context);
+        var match = MatchController.FindFor(context);
         MatchConfig? config = match != null ? match.Config : null;
         TooltipContent content = new()
         {

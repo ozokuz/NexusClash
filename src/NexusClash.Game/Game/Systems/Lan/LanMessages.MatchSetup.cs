@@ -72,7 +72,10 @@ public static partial class LanMessages
         SeatOccupant[] seats = settings.Seats.ToArray();
         writer.Write((byte)seats.Length);
         foreach (SeatOccupant occupant in seats)
+        {
             writer.Write((byte)occupant);
+        }
+
         writer.Write((byte)settings.StartingResources);
         writer.Write((byte)settings.DepositYield);
         writer.Write(settings.HiddenMap);
@@ -127,10 +130,16 @@ public static partial class LanMessages
         MatchFormat format = ReadLevel<MatchFormat>(reader);
         int seatCount = reader.ReadByte();
         if (seatCount != MatchFormats.SideCount(format))
+        {
             throw new InvalidDataException($"{seatCount} Seats don't fit Format {format}.");
-        SeatOccupant[] seats = new SeatOccupant[seatCount];
+        }
+
+        var seats = new SeatOccupant[seatCount];
         for (int i = 0; i < seatCount; i++)
+        {
             seats[i] = ReadLevel<SeatOccupant>(reader);
+        }
+
         StartingResourcesLevel startingResources = ReadLevel<StartingResourcesLevel>(reader);
         DepositYieldLevel depositYield = ReadLevel<DepositYieldLevel>(reader);
         bool hiddenMap = reader.ReadBool();
@@ -170,7 +179,10 @@ public static partial class LanMessages
     {
         int raw = reader.ReadByte();
         if (!MatchSettings.TryReadLevel(raw, out T level))
+        {
             throw new InvalidDataException($"Unknown {typeof(T).Name} value {raw}.");
+        }
+
         return level;
     }
 }

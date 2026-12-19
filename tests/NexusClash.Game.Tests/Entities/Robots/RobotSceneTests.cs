@@ -103,10 +103,10 @@ public sealed class RobotSceneTests
             AssertThat(selectionRing.Visible).IsFalse();
 
             // Side colour material overrides differ between Player and Orange and are shared per side
-            StandardMaterial3D? playerWorkerMat = playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
-            StandardMaterial3D? orangeWorkerMat = orangeWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
-            StandardMaterial3D? playerCombatMat = playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
-            StandardMaterial3D? orangeCombatMat = orangeCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+            var playerWorkerMat = playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+            var orangeWorkerMat = orangeWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+            var playerCombatMat = playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+            var orangeCombatMat = orangeCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
 
             AssertThat(playerWorkerMat).IsNotNull();
             AssertThat(orangeWorkerMat).IsNotNull();
@@ -154,7 +154,7 @@ public sealed class RobotSceneTests
             AssertThat(proxyCombat.Definition).IsNotNull();
             AssertThat(proxyCombat.Definition!.Type).IsEqual(RobotType.CombatRobot);
             AssertThat(proxyCombat.IsNetworkProxy).IsTrue();
-            StandardMaterial3D? proxyMat = proxyCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+            var proxyMat = proxyCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
             AssertThat(proxyMat).IsNotNull();
             AssertThat(proxyMat!.AlbedoColor).IsEqual(Color.Color8(234, 112, 52, 255));
         }

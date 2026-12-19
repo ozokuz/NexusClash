@@ -81,6 +81,8 @@ public sealed partial class LanRosterView : VBoxContainer
     private void OnPicked(int rowIndex, int choice)
     {
         if (rowIndex < rowNumbers.Count && choice >= 0 && choice < choices.Length)
+        {
             SeatChosen?.Invoke(rowNumbers[rowIndex], choices[choice]);
+        }
     }
 }

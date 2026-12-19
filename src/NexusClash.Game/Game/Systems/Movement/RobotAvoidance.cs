@@ -29,7 +29,10 @@ public sealed class RobotAvoidance
     public RobotAvoidance(AvoidanceTuning tuning)
     {
         if (tuning.NeighbourDistance <= 0f || tuning.TimeHorizon <= 0f)
+        {
             throw new ArgumentOutOfRangeException(nameof(tuning), "Avoidance needs a positive neighbour distance and time horizon.");
+        }
+
         this.tuning = tuning;
     }
 
@@ -53,7 +56,9 @@ public sealed class RobotAvoidance
     public void Resolve(float tickSeconds)
     {
         if (tickSeconds <= 0f)
+        {
             return;
+        }
 
         agents.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
         if (nextVelocity.Length < agents.Count)
@@ -65,10 +70,14 @@ public sealed class RobotAvoidance
 
         BuildGrid();
         for (int i = 0; i < agents.Count; i++)
+        {
             nextVelocity[i] = agents[i].IsMoving ? ResolveVelocity(i, tickSeconds) : ResolveShove(i, tickSeconds);
+        }
 
         for (int i = 0; i < agents.Count; i++)
+        {
             agents[i].Velocity = nextVelocity[i];
+        }
     }
 
     /// <summary>Buckets agents into square cells one neighbour distance wide, ascending NetId per cell.</summary>
@@ -109,12 +118,16 @@ public sealed class RobotAvoidance
         }
 
         for (int c = 0; c < cellCount; c++)
+        {
             cellStart[c + 1] += cellStart[c];
+        }
 
         // A counting sort: filling in ascending agent index keeps each cell in ascending NetId.
         Array.Copy(cellStart, cellFill, cellCount);
         for (int i = 0; i < agents.Count; i++)
+        {
             cellAgents[cellFill[agentCell[i]]++] = i;
+        }
     }
 
     private (int X, int Z) CellOf(Vector2 position)
@@ -139,7 +152,9 @@ public sealed class RobotAvoidance
                 {
                     int j = cellAgents[k];
                     if (j != index)
+                    {
                         steer += SteerAway(self, agents[j], tickSeconds);
+                    }
                 }
             }
         }
@@ -165,7 +180,9 @@ public sealed class RobotAvoidance
                 {
                     int j = cellAgents[k];
                     if (j != index)
+                    {
                         shove += Overlap(self, agents[j], tickSeconds);
+                    }
                 }
             }
         }
@@ -180,7 +197,9 @@ public sealed class RobotAvoidance
         float distance = offset.Length();
         float minDistance = self.Radius + other.Radius;
         if (distance >= minDistance)
+        {
             return Vector2.Zero;
+        }
 
         Vector2 away = distance > TieEpsilon ? offset / distance : TieBreakDirection(self.NetId, other.NetId);
         return away * ((minDistance - distance) / tickSeconds) * YieldShare(self, other) * tuning.SeparationWeight;
@@ -192,7 +211,9 @@ public sealed class RobotAvoidance
         Vector2 offset = self.Position - other.Position;
         float distance = offset.Length();
         if (distance > tuning.NeighbourDistance)
+        {
             return Vector2.Zero;
+        }
 
         float share = YieldShare(self, other);
         float minDistance = self.Radius + other.Radius;
@@ -206,16 +227,22 @@ public sealed class RobotAvoidance
         Vector2 relativeVelocity = self.Velocity - other.Velocity;
         float closingSpeedSquared = relativeVelocity.LengthSquared();
         if (closingSpeedSquared < 1e-6f)
+        {
             return Vector2.Zero;
+        }
 
         float timeToClosest = -offset.Dot(relativeVelocity) / closingSpeedSquared;
         if (timeToClosest <= 0f || timeToClosest > tuning.TimeHorizon)
+        {
             return Vector2.Zero;
+        }
 
         Vector2 closest = offset + relativeVelocity * timeToClosest;
         float missBy = closest.Length();
         if (missBy >= minDistance)
+        {
             return Vector2.Zero;
+        }
 
         // On course to touch within the horizon: sidestep away from the predicted contact, harder
         // the sooner and the deeper it is.
@@ -232,7 +259,9 @@ public sealed class RobotAvoidance
     private static float YieldShare(AvoidanceAgent self, AvoidanceAgent other)
     {
         if (self.IsMoving && !other.IsMoving)
+        {
             return 1f;
+        }
 
         float total = self.Priority + other.Priority;
         return total > 0f ? other.Priority / total : 0.5f;
@@ -248,7 +277,10 @@ public sealed class RobotAvoidance
     private static Vector2 RightOf(Vector2 heading, int selfId, int otherId)
     {
         if (heading == Vector2.Zero)
+        {
             return TieBreakDirection(selfId, otherId);
+        }
+
         return new Vector2(heading.Y, -heading.X);
     }
 }

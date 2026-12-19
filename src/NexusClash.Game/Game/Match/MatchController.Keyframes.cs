@@ -25,9 +25,14 @@ public sealed partial class MatchController
     public MatchKeyframe CaptureKeyframe()
     {
         if (inTick)
+        {
             throw new InvalidOperationException("A keyframe can only be taken between ticks.");
+        }
+
         if (!initialized)
+        {
             InitializeMatch();
+        }
 
         List<MatchKeyframe.SideKeyframe> sideFrames = new();
         List<Robot> liveRobots = new();
@@ -35,7 +40,9 @@ public sealed partial class MatchController
         foreach (SideId sideId in Sides)
         {
             if (!sides.TryGetValue(sideId, out SideState? side))
+            {
                 continue;
+            }
 
             List<int> robotIds = new();
             foreach (Robot robot in side.Robots)
@@ -68,7 +75,9 @@ public sealed partial class MatchController
 
         List<(int, int)> depositFrames = new();
         foreach (Deposit deposit in deposits)
+        {
             depositFrames.Add((deposit.NetId, deposit.RemainingYield));
+        }
 
         List<SideId[]> groups = defeatGroups.ConvertAll(static group => group.ToArray());
         return new MatchKeyframe(
@@ -85,29 +94,46 @@ public sealed partial class MatchController
     {
         ArgumentNullException.ThrowIfNull(keyframe);
         if (inTick)
+        {
             throw new InvalidOperationException("A keyframe can only be restored between ticks.");
+        }
+
         if (!initialized)
+        {
             InitializeMatch();
+        }
 
         HashSet<int> keptRobots = new();
         foreach (Robot.Keyframe robot in keyframe.Robots)
+        {
             keptRobots.Add(robot.Entity.NetId);
+        }
+
         HashSet<int> keptBuildings = new();
         foreach (Building.Keyframe building in keyframe.Buildings)
+        {
             keptBuildings.Add(building.Entity.NetId);
+        }
 
         // Let go first: removing a Robot or building below runs its exit, which touches others.
         foreach (Robot robot in AllLive(static side => side.Robots))
+        {
             robot.ReleaseForKeyframe();
+        }
+
         foreach (Robot robot in AllLive(static side => side.Robots))
         {
             if (!keptRobots.Contains(robot.NetId))
+            {
                 RemoveForKeyframe(robot);
+            }
         }
         foreach (Building building in AllLive(static side => side.Buildings))
         {
             if (!keptBuildings.Contains(building.NetId))
+            {
                 RemoveForKeyframe(building);
+            }
         }
 
         Dictionary<int, Building> buildingsById = new();
@@ -121,18 +147,27 @@ public sealed partial class MatchController
 
         Dictionary<int, Robot> robotsById = new();
         foreach (Robot.Keyframe frame in keyframe.Robots)
+        {
             robotsById[frame.Entity.NetId] = FindOrSpawnRobot(frame);
+        }
 
         foreach ((int netId, int remaining) in keyframe.Deposits)
         {
             if (netIds.TryGetDeposit(netId, out Deposit? deposit) && deposit != null)
+            {
                 deposit.RestoreKeyframeYield(remaining);
+            }
         }
 
         foreach (Building.Keyframe frame in keyframe.Buildings)
+        {
             buildingsById[frame.Entity.NetId].RestoreKeyframe(frame, this);
+        }
+
         foreach (Robot.Keyframe frame in keyframe.Robots)
+        {
             robotsById[frame.Entity.NetId].RestoreKeyframe(frame, this);
+        }
 
         foreach (MatchKeyframe.SideKeyframe frame in keyframe.Sides)
         {
@@ -164,7 +199,9 @@ public sealed partial class MatchController
         RebakeNavigationSync();
         navigationVersion = keyframe.NavigationVersion;
         if (keyframe.Fog != null && fogOfWar != null && fogOfWar.IsInitialized)
+        {
             fogOfWar.RestoreKeyframe(keyframe.Fog, this);
+        }
 
         KeyframeRestored?.Invoke(keyframe);
     }
@@ -173,7 +210,10 @@ public sealed partial class MatchController
     internal KeyframeRef RefOf(SideEntity? entity)
     {
         if (entity == null)
+        {
             return default;
+        }
+
         return netIds.TryGetEntity(entity.NetId, out SideEntity? mapped) && mapped == entity && entity.IsAlive
             ? new KeyframeRef(entity.NetId, null)
             : new KeyframeRef(0, entity);
@@ -183,7 +223,10 @@ public sealed partial class MatchController
     internal KeyframeRef RefOf(Deposit? deposit)
     {
         if (deposit == null)
+        {
             return default;
+        }
+
         return netIds.TryGetDeposit(deposit.NetId, out Deposit? mapped) && mapped == deposit
             ? new KeyframeRef(deposit.NetId, null)
             : new KeyframeRef(0, deposit);
@@ -193,11 +236,20 @@ public sealed partial class MatchController
     internal T? Resolve<T>(KeyframeRef reference) where T : GodotObject
     {
         if (reference.Gone != null)
+        {
             return reference.Gone as T;
+        }
+
         if (reference.NetId == 0)
+        {
             return null;
+        }
+
         if (netIds.TryGetEntity(reference.NetId, out SideEntity? entity))
+        {
             return entity as T;
+        }
+
         return netIds.TryGetDeposit(reference.NetId, out Deposit? deposit) ? deposit as T : null;
     }
 
@@ -213,7 +265,9 @@ public sealed partial class MatchController
             foreach (T entity in listOf(side))
             {
                 if (IsLive(entity))
+                {
                     all.Add(entity);
+                }
             }
         }
 
@@ -231,7 +285,9 @@ public sealed partial class MatchController
     {
         int netId = frame.Entity.NetId;
         if (netIds.TryGetRobot(netId, out Robot? existing) && existing != null && IsLive(existing))
+        {
             return existing;
+        }
 
         Node parent = robotsContainer ?? (Node)this;
         Robot robot = ArenaBuilder.CreateRobotNode(frame.Entity.Side, frame.Type, frame.Entity.Position, frame.Entity.Rotation.Y, config, parent);
@@ -246,7 +302,9 @@ public sealed partial class MatchController
     {
         int netId = frame.Entity.NetId;
         if (netIds.TryGetBuilding(netId, out Building? existing) && existing != null && IsLive(existing))
+        {
             return existing;
+        }
 
         Node parent = buildingsContainer ?? (Node)this;
         Building building = ArenaBuilder.CreateBuildingNode(
@@ -260,7 +318,9 @@ public sealed partial class MatchController
         building.SetNetId(netId);
         netIds.SetBuilding(netId, building);
         if (frame.Type == BuildingType.HQ)
+        {
             RegisterHq(building);
+        }
 
         return building;
     }

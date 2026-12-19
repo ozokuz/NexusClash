@@ -48,11 +48,15 @@ public sealed partial class RobotTileGrid : VBoxContainer
             {
                 Robot r = robots[i];
                 if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || (r.Type == RobotType.CombatRobot) != (type == RobotType.CombatRobot))
+                {
                     continue;
+                }
 
                 alive++;
                 if (shown.Count >= MaxTiles)
+                {
                     continue;
+                }
 
                 bool isWorker = pass == 0;
                 RobotTile tile = TileAt(isWorker ? workerPool : combatPool, isWorker ? workerTiles : combatTiles, isWorker ? workers++ : combat++);

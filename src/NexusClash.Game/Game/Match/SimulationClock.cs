@@ -28,13 +28,17 @@ public sealed class SimulationClock
     public int Advance(double frameSeconds)
     {
         if (frameSeconds <= 0.0 || Speed <= 0f)
+        {
             return 0;
+        }
 
         accumulatedSeconds += frameSeconds * Speed;
         // A small epsilon keeps 1/144 s frames from losing a tick to rounding.
         int ticks = (int)Math.Floor((accumulatedSeconds + 1e-9) / ExactTickSeconds);
         if (ticks <= 0)
+        {
             return 0;
+        }
 
         if (ticks > MaxTicksPerFrame)
         {

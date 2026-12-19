@@ -65,17 +65,25 @@ public sealed class MultiSideMapTests
                     foreach (SideId other in MatchFormats.Sides(MatchFormat.TwoVsTwo))
                     {
                         if (other == side)
+                        {
                             continue;
+                        }
 
                         float meters = field.MetersAt(CellOf(map, map.GetHqPosition(other)));
                         if (MatchFormats.AreAllies(MatchFormat.TwoVsTwo, side, other))
+                        {
                             ally = Math.Min(ally, meters);
+                        }
                         else
+                        {
                             enemy = Math.Min(enemy, meters);
+                        }
                     }
 
                     if (ally >= enemy)
+                    {
                         problems.Add($"{settings.Shape} seed {map.Seed}: {side}'s ally is {ally} m away, its nearest enemy {enemy} m.");
+                    }
                 }
             }
         }
@@ -166,7 +174,10 @@ public sealed class MultiSideMapTests
             }
 
             if (map.Terrain.EdgeDistanceMeters(CellOf(map, hq)) < rules.HqEdgeInset)
+            {
                 problems.Add($"{label}: {side}'s HQ sits closer than {rules.HqEdgeInset} m to the edge.");
+            }
+
             fields[side] = FieldFrom(map, hq);
         }
 
@@ -176,18 +187,24 @@ public sealed class MultiSideMapTests
             {
                 float meters = fields[side].MetersAt(CellOf(map, map.GetHqPosition(enemy)));
                 if (float.IsInfinity(meters) || meters < rules.MinHqGroundDistance)
+                {
                     problems.Add($"{label}: {side} and {enemy} HQs {meters} m apart by ground.");
+                }
             }
 
             int starters = 0;
             foreach (GeneratedCluster cluster in map.Clusters)
             {
                 if (cluster.Role == ClusterRole.Starter && cluster.Side == side)
+                {
                     starters++;
+                }
             }
 
             if (starters != map.Settings.StarterClustersPerSide * 2)
+            {
                 problems.Add($"{label}: {side} has {starters} Starter Clusters.");
+            }
         }
 
         foreach (RawResourceType type in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
@@ -200,13 +217,18 @@ public sealed class MultiSideMapTests
                 foreach (GeneratedCluster cluster in map.Clusters)
                 {
                     if (cluster.Type != type)
+                    {
                         continue;
+                    }
 
                     foreach (Vector3 deposit in cluster.Deposits)
                     {
                         int cell = CellOf(map, deposit);
                         if (!fields[side].IsReachable(cell))
+                        {
                             problems.Add($"{label}: a {type} Deposit can't be reached from {side}'s HQ.");
+                        }
+
                         nearest = Math.Min(nearest, fields[side].MetersAt(cell));
                     }
                 }
@@ -217,13 +239,17 @@ public sealed class MultiSideMapTests
 
             // The fairness checks measure to a Deposit's edge; this raster check to its cell is a little looser.
             if (furthestOfAll - nearestOfAll > rules.NearestGoodTolerance + 2f)
+            {
                 problems.Add($"{label}: nearest {type} ranges from {nearestOfAll} m to {furthestOfAll} m across the Sides.");
+            }
         }
 
         CheckEnemyHqPairs(map, format, rules, fields, label, problems);
 
         if (map.Fairness == null || !map.Fairness.Passed || map.Fairness.Sides.Count != sides.Count)
+        {
             problems.Add($"{label}: fairness report missing, failed or not for every Side.");
+        }
     }
 
     /// <summary>
@@ -240,12 +266,18 @@ public sealed class MultiSideMapTests
         {
             List<float> distances = new();
             foreach (SideId enemy in MatchFormats.EnemiesOf(format, side))
+            {
                 distances.Add(fields[side].MetersAt(CellOf(map, map.GetHqPosition(enemy))));
+            }
+
             distances.Sort();
             for (int rank = 0; rank < distances.Count; rank++)
             {
                 if (byRank.Count <= rank)
+                {
                     byRank.Add(new List<float>());
+                }
+
                 byRank[rank].Add(distances[rank]);
             }
         }
@@ -262,7 +294,9 @@ public sealed class MultiSideMapTests
             }
 
             if (shortest < longest * (1f - rules.EnemyHqDistanceTolerance))
+            {
                 problems.Add($"{label}: enemy HQ pair {rank + 1} ranges from {shortest} m to {longest} m across the Sides.");
+            }
         }
     }
 

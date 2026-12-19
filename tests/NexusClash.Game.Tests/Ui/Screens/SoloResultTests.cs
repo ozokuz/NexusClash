@@ -43,7 +43,10 @@ public sealed class SoloResultTests
     public void TearDown()
     {
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
 

@@ -22,7 +22,9 @@ internal sealed partial class BotCombatDirector
     {
         SideEntity? target = SelectAttackGroupTarget(controlledSide, controller, tuning);
         if (target == null)
+        {
             return;
+        }
 
         Vector3 destination = BotQueries.GetWorldPosition(target);
         float retargetSqr = tuning.WaveRetargetDistance * tuning.WaveRetargetDistance;
@@ -33,20 +35,29 @@ internal sealed partial class BotCombatDirector
         {
             Robot attacker = attackGroup[i];
             if (attacker == null || !GodotObject.IsInstanceValid(attacker) || !attacker.IsAlive || attacker.Combat == null)
+            {
                 continue;
+            }
 
             CombatRobotLogic combat = attacker.Combat;
             if (BotQueries.IsRearming(combat))
+            {
                 continue;
+            }
 
             if (combat.State == CombatRobotState.Attacking && combat.ExplicitTarget == target)
+            {
                 continue;
+            }
 
             // It ran empty with no Munitions Factory to go to and stopped: Rearm it by Order once one stands.
             if (attacker.CurrentAmmo <= 0)
             {
                 if (canRearm && combat.State == CombatRobotState.Idle)
+                {
                     emptyMagazineBuffer.Add(attacker);
+                }
+
                 continue;
             }
 
@@ -60,15 +71,21 @@ internal sealed partial class BotCombatDirector
 
             if (combat.State == CombatRobotState.AttackMoving
                 && BotQueries.HorizontalSqrDistance(combat.AttackMovePoint, destination) <= retargetSqr)
+            {
                 continue;
+            }
 
             groupMoveBuffer.Add(attacker);
         }
 
         if (emptyMagazineBuffer.Count > 0)
+        {
             RobotCommandService.IssueRearmOrder(emptyMagazineBuffer, null, controller);
+        }
 
         if (groupMoveBuffer.Count > 0)
+        {
             RobotCommandService.IssueAttackMoveOrder(groupMoveBuffer, destination, stoppingDistance: tuning.WaveStoppingDistance);
+        }
     }
 }

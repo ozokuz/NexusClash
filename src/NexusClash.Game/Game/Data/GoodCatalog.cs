@@ -44,7 +44,9 @@ public static class GoodCatalog
     {
         EnsureLoaded();
         if (!cachedByType!.TryGetValue(good, out GoodEntry entry) || entry.DepositScene == null)
+        {
             return null;
+        }
 
         return new DepositDefinition(entry.DepositScene, entry.DepositYield);
     }
@@ -88,9 +90,14 @@ public static class GoodCatalog
         }
 
         if (parts.Count == 0)
+        {
             return string.Empty;
+        }
+
         if (parts.Count == 1)
+        {
             return parts[0];
+        }
 
         return string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[^1];
     }
@@ -105,7 +112,9 @@ public static class GoodCatalog
     private static void EnsureLoaded()
     {
         if (cachedAll != null && cachedByType != null)
+        {
             return;
+        }
 
         GoodCatalogResource catalog = ResourceLoader.Load<GoodCatalogResource>(DefaultCatalogPath)
             ?? throw new InvalidOperationException($"Failed to load GoodCatalogResource at {DefaultCatalogPath}.");
@@ -116,7 +125,9 @@ public static class GoodCatalog
         {
             GoodDefinition? def = catalog.Goods[i];
             if (def == null)
+            {
                 continue;
+            }
 
             order.Add(def.Type);
             byType[def.Type] = new GoodEntry(

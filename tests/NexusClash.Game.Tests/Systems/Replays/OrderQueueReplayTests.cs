@@ -38,7 +38,9 @@ public sealed class OrderQueueReplayTests
         foreach (RecordedOrder recorded in replay.Orders)
         {
             if (recorded.Order.IsQueued)
+            {
                 queuedRecorded++;
+            }
         }
 
         AssertThat(queuedRecorded).IsEqual(QueuedOrders);
@@ -46,7 +48,7 @@ public sealed class OrderQueueReplayTests
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadReplay(replay);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "OrderQueueReplayScene" });
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         runner.Scene().AddChild(nav);
         try
         {
@@ -77,7 +79,7 @@ public sealed class OrderQueueReplayTests
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { MapSeed = 4129 });
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "OrderQueueRecordScene" });
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         runner.Scene().AddChild(nav);
         try
         {
@@ -90,13 +92,18 @@ public sealed class OrderQueueReplayTests
             nav.PlayerInput.Selection.SelectSingleRobot(worker);
             Vector3[] points = OrderQueueTests.ThreePointsNear(match, worker.GlobalPosition);
             for (int i = 0; i < QueuedOrders; i++)
+            {
                 nav.PlayerInput.HandleRightClickTarget(nav, points[i % points.Length], shiftHeld: true);
+            }
 
             while (match.CurrentTick < MatchSeconds * Second && !match.HasMatchEnded)
             {
                 match.RunTicks(30);
                 if (match.CurrentTick == 30 * Second)
+                {
                     AssertThat(worker.OrderQueue.Count).IsGreater(0);
+                }
+
                 await runner.SimulateFrames(1);
             }
 
@@ -112,7 +119,10 @@ public sealed class OrderQueueReplayTests
     {
         player.SeekTo(tick);
         for (int frame = 0; frame < 200 && player.IsSeeking; frame++)
+        {
             await runner.SimulateFrames(1);
+        }
+
         AssertThat(player.IsSeeking).IsFalse();
     }
 }

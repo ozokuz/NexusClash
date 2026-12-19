@@ -18,7 +18,7 @@ public sealed class MatchSettingsTests
     private static MatchConfig Apply(MatchSettings settings)
     {
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
-        MatchConfig config = MatchConfig.FromRules(rules);
+        var config = MatchConfig.FromRules(rules);
         settings.ApplyTo(config, rules);
         return config;
     }
@@ -42,13 +42,13 @@ public sealed class MatchSettingsTests
     [TestCase]
     public void MeagerStartingResourcesRoundOddAmountsDown()
     {
-        MatchRulesResource rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         rules.StartingWood = 41;
         rules.StartingOre = 21;
         rules.StartingCrystal = 7;
         rules.StartingMetal = 3;
         rules.StartingAmmo = 25;
-        MatchConfig config = MatchConfig.FromRules(rules);
+        var config = MatchConfig.FromRules(rules);
 
         (MatchSettings.Default with { StartingResources = StartingResourcesLevel.Meager }).ApplyTo(config, rules);
 

@@ -20,11 +20,15 @@ public sealed partial class HumanPlayerInput
     {
         match ??= ActiveMatch;
         if (match == null || match.IsSpectating)
+        {
             return false;
+        }
 
         IdleRobots.Collect(match, LocalSide, type, idleRobotBuffer);
         if (idleRobotBuffer.Count == 0)
+        {
             return false;
+        }
 
         selection.ReplaceWithRobots(idleRobotBuffer);
         return true;
@@ -35,7 +39,9 @@ public sealed partial class HumanPlayerInput
     {
         IdleRobots.Collect(match, LocalSide, null, idleRobotBuffer);
         if (idleRobotBuffer.Count == 0)
+        {
             return false;
+        }
 
         Robot next = idleRobotBuffer[NextIdleIndex(match)];
         lastCycledIdleRobot = next;
@@ -55,17 +61,23 @@ public sealed partial class HumanPlayerInput
     private int NextIdleIndex(MatchController match)
     {
         if (lastCycledIdleRobot == null || !GodotObject.IsInstanceValid(lastCycledIdleRobot))
+        {
             return 0;
+        }
 
         IReadOnlyList<Robot> robots = match.GetRobots(LocalSide);
         int lastPosition = IndexOf(robots, lastCycledIdleRobot);
         if (lastPosition < 0)
+        {
             return 0;
+        }
 
         for (int i = 0; i < idleRobotBuffer.Count; i++)
         {
             if (IndexOf(robots, idleRobotBuffer[i]) > lastPosition)
+            {
                 return i;
+            }
         }
 
         return 0;
@@ -76,7 +88,9 @@ public sealed partial class HumanPlayerInput
         for (int i = 0; i < robots.Count; i++)
         {
             if (robots[i] == robot)
+            {
                 return i;
+            }
         }
 
         return -1;

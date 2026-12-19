@@ -26,23 +26,31 @@ public sealed partial class MatchController
         foreach (SideId sideId in Sides)
         {
             if (!sides.TryGetValue(sideId, out SideState? side))
+            {
                 continue;
+            }
 
             foreach (Robot robot in side.Robots)
             {
                 if (GodotObject.IsInstanceValid(robot) && robot.IsInsideTree() && robot.IsAlive
                     && !robot.IsNetworkProxy && robot.Mover != null)
+                {
                     movingRobots.Add(robot);
+                }
             }
         }
 
         movingRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
         avoidance.Clear();
         foreach (Robot robot in movingRobots)
+        {
             avoidance.Add(robot.Mover!.PrepareAvoidance(robot.NetId, navigationVersion));
+        }
 
         avoidance.Resolve(dt);
         foreach (Robot robot in movingRobots)
+        {
             robot.Mover!.ApplyAvoidedMovement(dt);
+        }
     }
 }

@@ -26,7 +26,9 @@ public sealed partial class PresetLibrary
         foreach (MapPreset preset in maps)
         {
             if (preset.IsBuiltIn)
+            {
                 continue;
+            }
 
             string section = MapSectionPrefix + index++;
             file.SetValue(section, NameKey, preset.Name);
@@ -37,7 +39,9 @@ public sealed partial class PresetLibrary
         foreach (MatchPreset preset in matches)
         {
             if (preset.IsBuiltIn)
+            {
                 continue;
+            }
 
             string section = MatchSectionPrefix + index++;
             file.SetValue(section, NameKey, preset.Name);
@@ -58,7 +62,9 @@ public sealed partial class PresetLibrary
             string section = MapSectionPrefix + i;
             string name = ReadString(file, section, NameKey);
             if (library.NameProblem(PresetKind.Map, name).Length == 0)
+            {
                 library = library.SaveMap(name, MatchSettings.ReadMap(file, section));
+            }
         }
 
         for (int i = 0; file.HasSection(MatchSectionPrefix + i); i++)
@@ -66,7 +72,9 @@ public sealed partial class PresetLibrary
             string section = MatchSectionPrefix + i;
             string name = ReadString(file, section, NameKey);
             if (library.NameProblem(PresetKind.Match, name).Length > 0)
+            {
                 continue;
+            }
 
             string mapName = library.FindMap(ReadString(file, section, MapPresetKey))?.Name ?? library.Standard.Name;
             MatchSettings settings = new(

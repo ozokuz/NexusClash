@@ -81,7 +81,7 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void ANewGuestOnAHostWithoutTheVersionCheckIsToldWhyInsteadOfReadingItsSettings()
     {
-        using PreHandshakeLanPeer oldHost = PreHandshakeLanPeer.Host(17864);
+        using var oldHost = PreHandshakeLanPeer.Host(17864);
         AssertThat(guest!.StartGuest("127.0.0.1:17864")).IsTrue();
 
         bool rejected = PumpWith(oldHost, () => guest.Phase == LanSessionPhase.Idle, guest);
@@ -97,7 +97,7 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void TheJoinMatchDialogExplainsAHostWithoutTheVersionCheck()
     {
-        using PreHandshakeLanPeer oldHost = PreHandshakeLanPeer.Host(17866);
+        using var oldHost = PreHandshakeLanPeer.Host(17866);
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D titleHost);
         try
         {
@@ -125,7 +125,7 @@ public sealed class LanJoinVersionTests
         string? hostNotice = null;
         host.GuestTurnedAway += notice => hostNotice = notice;
         AssertThat(host.StartHost(17865)).IsTrue();
-        using PreHandshakeLanPeer oldGuest = PreHandshakeLanPeer.Guest(17865);
+        using var oldGuest = PreHandshakeLanPeer.Guest(17865);
 
         // The old Guest never sends its version; once the join wait runs out the Host answers with
         // the one closing message that build understands, then drops it.
@@ -149,7 +149,10 @@ public sealed class LanJoinVersionTests
             old.Poll();
             session._Process(stepSeconds);
             if (condition())
+            {
                 return true;
+            }
+
             OS.DelayMsec(5);
         }
 

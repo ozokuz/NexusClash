@@ -15,10 +15,14 @@ public sealed partial class FogOfWarSystem
     public VisibilityState GetPlayerVisibilityAt(Vector3 worldPosition)
     {
         if (!initialized || playerGrid == null)
+        {
             return VisibilityState.Visible;
+        }
 
         if (!WorldToCell(worldPosition, out int cx, out int cz))
+        {
             return VisibilityState.Unexplored;
+        }
 
         return playerGrid[cz * gridWidth + cx];
     }
@@ -44,10 +48,14 @@ public sealed partial class FogOfWarSystem
     public VisibilityState GetDepositPlayerVisibility(Deposit? deposit)
     {
         if (!initialized || deposit == null || !GodotObject.IsInstanceValid(deposit))
+        {
             return VisibilityState.Unexplored;
+        }
 
         if (IsDepositVisibleTo(LocalViewerSide, deposit))
+        {
             return VisibilityState.Visible;
+        }
 
         return playerDiscoveredDeposits.Contains(deposit)
             ? VisibilityState.Explored
@@ -57,12 +65,16 @@ public sealed partial class FogOfWarSystem
     public bool IsPositionVisibleTo(SideId viewingSide, Vector3 worldPosition)
     {
         if (match == null)
+        {
             return true;
+        }
 
         foreach (SideId ally in AlliesOf(viewingSide))
         {
             if (IsPositionVisibleToSide(ally, worldPosition))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -78,16 +90,24 @@ public sealed partial class FogOfWarSystem
     public bool IsEntityVisibleTo(SideId viewingSide, SideEntity? target)
     {
         if (target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive || !target.Visible)
+        {
             return false;
+        }
 
         if (MatchController.AreAllied(match, target.Side, viewingSide))
+        {
             return true;
+        }
 
         if (match == null)
+        {
             return true;
+        }
 
         if (IsEntityTemporarilyRevealedTo(viewingSide, target))
+        {
             return true;
+        }
 
         // On a seated LAN Guest, the Host filters enemy proxies for its Team via LanStateSnapshot
         // (including timed High-ground reveals), so any live visible enemy proxy is visible.
@@ -101,7 +121,9 @@ public sealed partial class FogOfWarSystem
         foreach (SideId ally in AlliesOf(viewingSide))
         {
             if (IsEntityInSightOfSide(ally, target))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -117,15 +139,21 @@ public sealed partial class FogOfWarSystem
     public bool IsDepositVisibleTo(SideId viewingSide, Deposit? deposit)
     {
         if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsDepleted)
+        {
             return false;
+        }
 
         if (match == null)
+        {
             return true;
+        }
 
         foreach (SideId ally in AlliesOf(viewingSide))
         {
             if (IsDepositInSightOfSide(ally, deposit))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -148,7 +176,9 @@ public sealed partial class FogOfWarSystem
         {
             Robot r = robots[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && sees(this, target, GetWorldPosition(r), r.SightRange))
+            {
                 return true;
+            }
         }
 
         IReadOnlyList<Building> buildings = match.GetBuildings(viewingSide);
@@ -156,7 +186,9 @@ public sealed partial class FogOfWarSystem
         {
             Building b = buildings[i];
             if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && sees(this, target, GetWorldPosition(b), b.SightRange))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -165,19 +197,27 @@ public sealed partial class FogOfWarSystem
     public bool CanSideTargetEntity(SideId attackerSide, SideEntity? target)
     {
         if (target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive || !target.Visible)
+        {
             return false;
+        }
 
         if (MatchController.AreAllied(match, target.Side, attackerSide))
+        {
             return false;
+        }
 
         if (IsEntityVisibleTo(attackerSide, target))
+        {
             return true;
+        }
 
         // Spec: The Bot knows the enemy starting HQ locations and can advance/attack toward them.
         // In LAN matches, neither side uses the Bot and Guest must not target Host HQ outside sight.
         if (!isLanMatch && match != null && !IsLocalTeam(attackerSide)
             && target is Building { Type: Data.BuildingType.HQ } hq && target == match.GetHq(hq.Side))
+        {
             return true;
+        }
 
         return false;
     }
@@ -197,14 +237,20 @@ public sealed partial class FogOfWarSystem
     public bool HasSideDiscoveredBuilding(SideId viewingSide, Building? building)
     {
         if (building == null || !GodotObject.IsInstanceValid(building) || !building.IsAlive)
+        {
             return false;
+        }
 
         if (MatchController.AreAllied(match, building.Side, viewingSide))
+        {
             return true;
+        }
 
         HashSet<Building> discovered = GetDiscoveredBuildingsSet(viewingSide);
         if (discovered.Contains(building))
+        {
             return true;
+        }
 
         if (IsEntityVisibleTo(viewingSide, building))
         {
@@ -219,7 +265,9 @@ public sealed partial class FogOfWarSystem
     {
         results.Clear();
         if (match == null)
+        {
             return;
+        }
 
         foreach (SideId enemySide in match.EnemiesOf(viewingSide))
         {
@@ -239,7 +287,9 @@ public sealed partial class FogOfWarSystem
     {
         results.Clear();
         if (match == null)
+        {
             return;
+        }
 
         HashSet<Building> discovered = GetDiscoveredBuildingsSet(viewingSide);
         foreach (SideId enemySide in match.EnemiesOf(viewingSide))
@@ -285,7 +335,9 @@ public sealed partial class FogOfWarSystem
     {
         if (entity == null || !GodotObject.IsInstanceValid(entity) || !entity.IsAlive
             || MatchController.AreAllied(match, entity.Side, viewingSide) || durationSeconds <= 0f)
+        {
             return;
+        }
 
         Dictionary<SideEntity, float> revealed = GetRevealedEnemiesMap(viewingSide);
         revealed[entity] = revealed.TryGetValue(entity, out float existing)
@@ -293,14 +345,18 @@ public sealed partial class FogOfWarSystem
             : durationSeconds;
 
         if (initialized && (match == null || !match.IsInTick))
+        {
             RefreshVisibility();
+        }
     }
 
     /// <summary>True when <paramref name="entity"/> currently has an active timed reveal for <paramref name="viewingSide"/>.</summary>
     public bool IsEntityTemporarilyRevealedTo(SideId viewingSide, SideEntity? entity)
     {
         if (entity == null || !GodotObject.IsInstanceValid(entity) || !entity.IsAlive)
+        {
             return false;
+        }
 
         Dictionary<SideEntity, float> revealed = GetRevealedEnemiesMap(viewingSide);
         return revealed.TryGetValue(entity, out float remaining) && remaining > 0f;
@@ -309,20 +365,28 @@ public sealed partial class FogOfWarSystem
     private void AdvanceReveals(float deltaSeconds)
     {
         if (deltaSeconds <= 0f)
+        {
             return;
+        }
 
         foreach (Dictionary<SideEntity, float> revealed in revealedEnemies.Values)
+        {
             AdvanceRevealMap(revealed, deltaSeconds);
+        }
     }
 
     private void AdvanceRevealMap(Dictionary<SideEntity, float> map, float deltaSeconds)
     {
         if (map.Count == 0)
+        {
             return;
+        }
 
         revealPruneBuffer.Clear();
         foreach (SideEntity entity in map.Keys)
+        {
             revealPruneBuffer.Add(entity);
+        }
 
         for (int i = 0; i < revealPruneBuffer.Count; i++)
         {
@@ -335,9 +399,13 @@ public sealed partial class FogOfWarSystem
 
             float remaining = map[entity] - deltaSeconds;
             if (remaining <= 0f)
+            {
                 map.Remove(entity);
+            }
             else
+            {
                 map[entity] = remaining;
+            }
         }
     }
 
@@ -372,7 +440,9 @@ public sealed partial class FogOfWarSystem
     private void UpdateSideBuildingDiscovery(SideId viewingSide)
     {
         if (match == null)
+        {
             return;
+        }
 
         HashSet<Building> discovered = GetDiscoveredBuildingsSet(viewingSide);
         foreach (SideId enemySide in match.EnemiesOf(viewingSide))
@@ -382,7 +452,9 @@ public sealed partial class FogOfWarSystem
             {
                 Building b = enemyBuildings[i];
                 if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive || discovered.Contains(b))
+                {
                     continue;
+                }
 
                 if (IsEntityVisibleTo(viewingSide, b))
                 {

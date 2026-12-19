@@ -64,7 +64,9 @@ public sealed partial class FogOfWarSystem
     {
         deferTextureUpload = false;
         if (textureUploadPending)
+        {
             UploadFogTextureNow();
+        }
     }
 
     private void UploadFogTexture()
@@ -83,7 +85,9 @@ public sealed partial class FogOfWarSystem
         textureUploadPending = false;
         bool fullRevealActive = IsFullMapRevealEnabled || (spectatorView?.IsFullReveal ?? false);
         if (fogVolumeMesh != null && GodotObject.IsInstanceValid(fogVolumeMesh))
+        {
             fogVolumeMesh.Visible = !fullRevealActive;
+        }
 
         if (fogImage == null || fogTexture == null || playerGrid == null || textureBytes == null)
         {
@@ -113,7 +117,9 @@ public sealed partial class FogOfWarSystem
             if (!spectatorView.IsFullReveal)
             {
                 for (int i = 0; i < spectatorView.Sides.Count; i++)
+                {
                     changed |= StampRevealedEnemyHolesOnTexture(spectatorView.Sides[i]);
+                }
             }
         }
         else if (!IsFullMapRevealEnabled)
@@ -122,7 +128,9 @@ public sealed partial class FogOfWarSystem
         }
 
         if (!changed)
+        {
             return;
+        }
 
         fogImage.SetData(gridWidth, gridHeight, useMipmaps: false, Image.Format.R8, textureBytes);
         fogTexture.Update(fogImage);
@@ -133,7 +141,9 @@ public sealed partial class FogOfWarSystem
     private bool StampRevealedEnemyHolesOnTexture(SideId localSide)
     {
         if (textureBytes == null)
+        {
             return false;
+        }
 
         bool changed = false;
         Dictionary<SideEntity, float> revealed = GetRevealedEnemiesMap(localSide);
@@ -141,7 +151,9 @@ public sealed partial class FogOfWarSystem
         {
             SideEntity entity = pair.Key;
             if (pair.Value <= 0f || entity == null || !GodotObject.IsInstanceValid(entity) || !entity.IsAlive)
+            {
                 continue;
+            }
 
             changed |= StampCircleOnTextureBytes(GetWorldPosition(entity), RevealFogHoleRadius);
         }
@@ -155,7 +167,9 @@ public sealed partial class FogOfWarSystem
                 {
                     Robot r = enemyRobots[i];
                     if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.Visible && r.IsNetworkProxy)
+                    {
                         changed |= StampCircleOnTextureBytes(GetWorldPosition(r), RevealFogHoleRadius);
+                    }
                 }
 
                 IReadOnlyList<Building> enemyBuildings = match.GetBuildings(enemy);
@@ -163,7 +177,9 @@ public sealed partial class FogOfWarSystem
                 {
                     Building b = enemyBuildings[i];
                     if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && b.Visible && b.IsNetworkProxy)
+                    {
                         changed |= StampCircleOnTextureBytes(GetWorldPosition(b), RevealFogHoleRadius);
+                    }
                 }
             }
         }
@@ -174,7 +190,9 @@ public sealed partial class FogOfWarSystem
     private bool StampCircleOnTextureBytes(Vector3 worldCenter, float radius)
     {
         if (textureBytes == null || radius <= 0f)
+        {
             return false;
+        }
 
         bool changed = false;
         float radiusSqr = radius * radius;

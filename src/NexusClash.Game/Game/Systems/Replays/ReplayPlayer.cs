@@ -80,13 +80,20 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         ArgumentNullException.ThrowIfNull(recorded);
         string problem = WhyUnplayable(recorded);
         if (problem.Length > 0)
+        {
             return problem;
+        }
 
-        LanSession? lan = LanSession.From(context);
+        var lan = LanSession.From(context);
         if (lan != null && lan.IsLanMatch)
+        {
             lan.LeaveMatch(() => SceneRoutes.LoadReplay(recorded));
+        }
         else
+        {
             SceneRoutes.LoadReplay(recorded);
+        }
+
         return string.Empty;
     }
 
@@ -101,9 +108,14 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         ArgumentNullException.ThrowIfNull(target);
         string problem = WhyUnplayable(recorded);
         if (problem.Length > 0)
+        {
             throw new InvalidOperationException(problem);
+        }
+
         if (target.IsInitialized)
+        {
             throw new InvalidOperationException("A Replay must be loaded before its match initializes.");
+        }
 
         Unload();
         replay = recorded;
@@ -120,7 +132,9 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     public bool SeekTo(long tick)
     {
         if (match == null || replay == null || IsOutOfSync)
+        {
             return false;
+        }
 
         long target = Math.Clamp(tick, 0, LengthTicks);
         if (target == match.CurrentTick)
@@ -131,7 +145,9 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
 
         MatchKeyframe? start = LatestKeyframeAtOrBefore(target);
         if (start != null && (target < match.CurrentTick || start.Tick > match.CurrentTick))
+        {
             Restore(start);
+        }
 
         seekTarget = target > match.CurrentTick ? target : null;
         return true;
@@ -141,13 +157,20 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     public void AdvanceSeek()
     {
         if (match == null || seekTarget is not long target)
+        {
             return;
+        }
 
         long remaining = target - match.CurrentTick;
         if (remaining > 0 && !match.IsSimulationHalted)
+        {
             match.RunTicks((int)Math.Min(remaining, SeekTicksPerFrame));
+        }
+
         if (match.CurrentTick >= target || match.IsSimulationHalted)
+        {
             seekTarget = null;
+        }
     }
 
     /// <summary>Plays the Replay again from the start: reloads the match scene with it.</summary>
@@ -160,17 +183,23 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     void IMatchOrderFeed.FeedOrders(MatchController target, MatchOrderPhase phase)
     {
         if (replay == null)
+        {
             return;
+        }
 
         if (phase == MatchOrderPhase.BetweenTicks)
+        {
             TakeKeyframeIfDue(target);
+        }
 
         // Orders are kept in the order they applied, which is by tick and then phase.
         while (nextOrder < replay.Orders.Count)
         {
             RecordedOrder recorded = replay.Orders[nextOrder];
             if (recorded.Tick > target.CurrentTick || (recorded.Tick == target.CurrentTick && recorded.Phase > phase))
+            {
                 break;
+            }
 
             nextOrder++;
             target.ApplyOrder(recorded.Order);
@@ -180,10 +209,14 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     private void OnTickCompleted(MatchController target)
     {
         if (replay == null)
+        {
             return;
+        }
 
         while (nextHash < replay.Hashes.Count && replay.Hashes[nextHash].Tick < target.CurrentTick)
+        {
             nextHash++;
+        }
 
         if (nextHash < replay.Hashes.Count && replay.Hashes[nextHash].Tick == target.CurrentTick)
         {
@@ -202,14 +235,18 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         }
 
         if (target.CurrentTick >= LengthTicks)
+        {
             target.HaltSimulation();
+        }
     }
 
     private void TakeKeyframeIfDue(MatchController target)
     {
         long tick = target.CurrentTick;
         if (tick % KeyframeIntervalTicks != 0 || (keyframes.Count > 0 && keyframes[^1].Tick >= tick))
+        {
             return;
+        }
 
         keyframes.Add(target.CaptureKeyframe());
     }
@@ -219,7 +256,9 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         for (int i = keyframes.Count - 1; i >= 0; i--)
         {
             if (keyframes[i].Tick <= tick)
+            {
                 return keyframes[i];
+            }
         }
 
         return null;
@@ -229,23 +268,34 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     private void Restore(MatchKeyframe keyframe)
     {
         if (match == null || replay == null)
+        {
             return;
+        }
 
         match.RestoreKeyframe(keyframe);
         // The keyframe is taken before its tick's orders apply and after its hash was checked.
         nextOrder = 0;
         while (nextOrder < replay.Orders.Count && replay.Orders[nextOrder].Tick < keyframe.Tick)
+        {
             nextOrder++;
+        }
+
         nextHash = 0;
         while (nextHash < replay.Hashes.Count && replay.Hashes[nextHash].Tick <= keyframe.Tick)
+        {
             nextHash++;
+        }
+
         VerifiedHashCount = nextHash;
     }
 
     private void Unload()
     {
         if (match != null)
+        {
             match.TickCompleted -= OnTickCompleted;
+        }
+
         match = null;
         replay = null;
         nextOrder = 0;

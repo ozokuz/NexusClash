@@ -38,7 +38,9 @@ public sealed partial class StockpileBarView : Node
         foreach (Node child in panel.Content.GetChildren())
         {
             if (child is not StockpileEntry entry)
+            {
                 continue;
+            }
 
             GoodType good = entry.Good;
             amounts[good] = entry.Amount;
@@ -81,7 +83,9 @@ public sealed partial class StockpileBarView : Node
     public void Refresh()
     {
         if (side == null)
+        {
             return;
+        }
 
         Stockpile stockpile = side.Stockpile;
         for (int i = 0; i < GoodCatalog.All.Length; i++)

@@ -310,7 +310,7 @@ public static partial class LanMessages
         int count = reader.ReadByte();
         for (int i = 0; i < count; i++)
         {
-            SideId side = (SideId)reader.ReadByte();
+            var side = (SideId)reader.ReadByte();
             GoodAmounts amounts = new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
             stockpiles.Add(new LanSideStockpileState(side, amounts, reader.ReadInt32()));
         }

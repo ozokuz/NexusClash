@@ -18,11 +18,15 @@ internal sealed partial class LanSnapshotSync
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.NetId <= 0)
+            {
                 continue;
+            }
 
             RobotOrderRoute route = robot.DescribeOrderRoute();
             if (!route.IsEmpty)
+            {
                 target.GuestOrderRoutes.Add(new LanRobotOrderRoute(robot.NetId, route));
+            }
         }
     }
 
@@ -30,16 +34,22 @@ internal sealed partial class LanSnapshotSync
     private static void ApplyOrderRoutesOnGuest(MatchController match, List<LanRobotOrderRoute> routes)
     {
         if (!match.HoldsSeat)
+        {
             return;
+        }
 
         Dictionary<int, RobotOrderRoute> byNetId = new(routes.Count);
         foreach (LanRobotOrderRoute entry in routes)
+        {
             byNetId[entry.RobotNetId] = entry.Route;
+        }
 
         foreach (Robot robot in match.GetRobots(match.LocalSide))
         {
             if (GodotObject.IsInstanceValid(robot))
+            {
                 robot.ApplyReplicatedOrderRoute(byNetId.TryGetValue(robot.NetId, out RobotOrderRoute? route) ? route : RobotOrderRoute.None);
+            }
         }
     }
 }

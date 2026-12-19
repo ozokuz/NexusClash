@@ -60,12 +60,12 @@ public sealed class LanJoinAndMovementTests
     [RequireGodotRuntime]
     public void LanSessionAutoloadCoexistsWithIsolatedStandIn()
     {
-        LanSession? autoload = LanSession.From(null);
+        var autoload = LanSession.From(null);
         AssertThat(autoload).IsNotNull();
         AssertThat(autoload!.IsInsideTree()).IsTrue();
         AssertThat(autoload.Name.ToString()).IsEqual(LanSession.AutoloadName);
 
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "LanStandInHost" };
         tree.Root.AddChild(host);
         LanSession standIn = new() { Name = "StandInLanSession" };
@@ -216,12 +216,26 @@ public sealed class LanJoinAndMovementTests
             int guestRobots = 0, enemyRobots = 0;
             foreach (LanRobotState r in snap.Robots)
             {
-                if (r.Side == SideId.Orange) guestRobots++; else enemyRobots++;
+                if (r.Side == SideId.Orange)
+                {
+                    guestRobots++;
+                }
+                else
+                {
+                    enemyRobots++;
+                }
             }
             int guestBuildings = 0, enemyBuildings = 0;
             foreach (LanBuildingState b in snap.Buildings)
             {
-                if (b.Side == SideId.Orange) guestBuildings++; else enemyBuildings++;
+                if (b.Side == SideId.Orange)
+                {
+                    guestBuildings++;
+                }
+                else
+                {
+                    enemyBuildings++;
+                }
             }
 
             AssertThat(guestRobots).IsEqual(4);
@@ -238,7 +252,10 @@ public sealed class LanJoinAndMovementTests
             int visibleEnemies = 0;
             foreach (LanRobotState r in snap.Robots)
             {
-                if (r.Side == SideId.Cyan) visibleEnemies++;
+                if (r.Side == SideId.Cyan)
+                {
+                    visibleEnemies++;
+                }
             }
             AssertThat(visibleEnemies).IsEqual(1);
 
@@ -247,7 +264,10 @@ public sealed class LanJoinAndMovementTests
             visibleEnemies = 0;
             foreach (LanRobotState r in snap.Robots)
             {
-                if (r.Side == SideId.Cyan) visibleEnemies++;
+                if (r.Side == SideId.Cyan)
+                {
+                    visibleEnemies++;
+                }
             }
             AssertThat(visibleEnemies).IsEqual(0);
 

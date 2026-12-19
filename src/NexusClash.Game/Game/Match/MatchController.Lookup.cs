@@ -24,7 +24,9 @@ public sealed partial class MatchController
             ? context.GetTree()
             : Engine.GetMainLoop() as SceneTree;
         if (tree == null)
+        {
             return null;
+        }
 
         Godot.Collections.Array<Node> controllers = tree.GetNodesInGroup(GroupName);
         MatchController? fallback = null;
@@ -33,11 +35,15 @@ public sealed partial class MatchController
             if (controllers[i] is not MatchController candidate
                 || !GodotObject.IsInstanceValid(candidate)
                 || candidate.IsQueuedForDeletion())
+            {
                 continue;
+            }
 
             fallback ??= candidate;
             if (context != null && GodotObject.IsInstanceValid(context) && SharesMatchScope(candidate, context))
+            {
                 return candidate;
+            }
         }
 
         return fallback;
@@ -46,7 +52,9 @@ public sealed partial class MatchController
     private static bool SharesMatchScope(MatchController candidate, Node context)
     {
         if (candidate == context)
+        {
             return true;
+        }
 
         Node? scope = candidate.GetParent();
         if (scope != null && scope.Name == "MatchSystems")

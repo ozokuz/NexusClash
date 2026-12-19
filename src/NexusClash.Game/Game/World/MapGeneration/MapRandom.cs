@@ -22,7 +22,9 @@ public sealed class MapRandom
     public static int DeriveAttemptSeed(int mapSeed, int attempt)
     {
         if (attempt == 0)
+        {
             return mapSeed;
+        }
 
         ulong z = ((ulong)(uint)mapSeed << 32) ^ (uint)attempt;
         z = Mix(z + 0x9E3779B97F4A7C15UL);
@@ -45,7 +47,9 @@ public sealed class MapRandom
     public int Next(int minInclusive, int maxExclusive)
     {
         if (maxExclusive <= minInclusive)
+        {
             return minInclusive;
+        }
 
         ulong range = (ulong)((long)maxExclusive - minInclusive);
         return (int)(minInclusive + (long)(NextUInt64() % range));
@@ -66,7 +70,9 @@ public sealed class MapRandom
     public T Pick<T>(System.Collections.Generic.IReadOnlyList<T> items)
     {
         if (items.Count == 0)
+        {
             throw new ArgumentException("Cannot pick from an empty list.", nameof(items));
+        }
 
         return items[Next(0, items.Count)];
     }

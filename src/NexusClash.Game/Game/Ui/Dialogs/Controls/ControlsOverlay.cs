@@ -84,7 +84,7 @@ public sealed partial class ControlsOverlay : CanvasLayer
 
     public bool HandleToggleKey()
     {
-        MatchFlowController? flow = MatchFlowController.Find(this);
+        var flow = MatchFlowController.Find(this);
         if (!isOpen && flow != null
             && (flow.CurrentScreen == MatchFlowScreen.Victory
                 || flow.CurrentScreen == MatchFlowScreen.Defeat
@@ -104,7 +104,9 @@ public sealed partial class ControlsOverlay : CanvasLayer
     private void SetOpen(bool open)
     {
         if (isOpen == open)
+        {
             return;
+        }
 
         isOpen = open;
         if (!open)

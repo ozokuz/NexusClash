@@ -28,7 +28,7 @@ public static class ParityUiStaging
 
     public static NavSceneRoot BuildMatch(Node parent)
     {
-        NavSceneRoot navRoot = NavSceneRoot.Instantiate();
+        var navRoot = NavSceneRoot.Instantiate();
         parent.AddChild(navRoot);
         navRoot.BuildMatchScene(initializeMatch: true);
 
@@ -103,7 +103,9 @@ public static class ParityUiStaging
                     Building? factory = PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
                     side.Stockpile.Reset(new GoodAmounts(140, 100, 20, 24, 24));
                     if (factory?.RobotFactory == null)
+                    {
                         break;
+                    }
 
                     factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
                     factory.RobotFactory.EnqueueRobot(RobotType.CombatRobot, match);
@@ -166,7 +168,9 @@ public static class ParityUiStaging
         }
 
         if (staged is not NavSceneRoot navRoot)
+        {
             return;
+        }
 
         ArenaBuildResult arena = navRoot.Arena!;
         ArenaHudController hud = navRoot.Hud!;
@@ -207,7 +211,7 @@ public static class ParityUiStaging
 
     private static Node StageTitle(Node parent, string shotId)
     {
-        TitleSceneRoot titleRoot = TitleSceneRoot.Instantiate();
+        var titleRoot = TitleSceneRoot.Instantiate();
         parent.AddChild(titleRoot);
         TitleScreenController title = titleRoot.TitleController;
 
@@ -240,7 +244,9 @@ public static class ParityUiStaging
     private static void PinHostAddressText(TitleScreenController title)
     {
         if (title?.MatchSetup == null)
+        {
             return;
+        }
 
         UiKit.SetText(title.MatchSetup.HostAddressLabel, FixedHostAddress);
     }
@@ -330,7 +336,9 @@ public static class ParityUiStaging
                 Vector3 candidate = preferred + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * ring;
                 PlacementValidationResult check = BuildingPlacementService.ValidatePlacement(SideId.Cyan, type, candidate, match);
                 if (check.IsValid)
+                {
                     return check.PlacementPosition;
+                }
             }
         }
 

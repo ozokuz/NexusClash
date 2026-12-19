@@ -64,7 +64,9 @@ public sealed partial class MatchToggleRow : HBoxContainer
     private void OnTogglePressed()
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         Display(!IsOn);
         EmitSignal(SignalName.ToggleChosen, IsOn);

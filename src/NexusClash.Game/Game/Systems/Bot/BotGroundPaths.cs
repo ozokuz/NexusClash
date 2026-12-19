@@ -21,10 +21,14 @@ internal static class BotGroundPaths
     {
         MapTerrain? terrain = controller.Map?.Terrain;
         if (terrain == null)
+        {
             return BotQueries.HorizontalDistance(BotQueries.GetWorldPosition(hq), point);
+        }
 
         if (!terrain.TryWorldToCell(point, out int x, out int z))
+        {
             return float.PositiveInfinity;
+        }
 
         return FieldFor(terrain, hq).MetersAt(terrain.Index(x, z));
     }
@@ -37,7 +41,9 @@ internal static class BotGroundPaths
     {
         MapTerrain? terrain = controller.Map?.Terrain;
         if (terrain == null)
+        {
             return BotQueries.HorizontalDistance(BotQueries.GetWorldPosition(hq), center);
+        }
 
         return FieldFor(terrain, hq).ApproachMeters(center, footprint, controller.Config!.WorkerInteractionReach);
     }

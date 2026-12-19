@@ -65,7 +65,9 @@ public sealed partial class IdleFinderView : Node
     {
         untilRefresh -= (float)delta;
         if (untilRefresh > 0f)
+        {
             return;
+        }
 
         Refresh();
     }
@@ -77,7 +79,9 @@ public sealed partial class IdleFinderView : Node
         bool shown = match != null && input != null && match.IsInitialized && !match.IsSpectating && !match.HasMatchEnded;
         UiKit.SetActive(root, shown);
         if (!shown)
+        {
             return;
+        }
 
         SetCount(RobotType.Worker, IdleRobots.Count(match!, match!.LocalSide, RobotType.Worker));
         SetCount(RobotType.CombatRobot, IdleRobots.Count(match, match.LocalSide, RobotType.CombatRobot));

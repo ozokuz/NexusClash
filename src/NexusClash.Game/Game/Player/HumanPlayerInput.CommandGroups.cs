@@ -33,7 +33,9 @@ public sealed partial class HumanPlayerInput
         if (shiftHeld)
         {
             if (selected.Count == 0)
+            {
                 return false;
+            }
 
             commandGroups.Add(index, selected);
             return true;
@@ -41,7 +43,9 @@ public sealed partial class HumanPlayerInput
 
         IReadOnlyList<Robot> group = commandGroups.Get(index);
         if (group.Count == 0)
+        {
             return false;
+        }
 
         ulong now = Time.GetTicksMsec();
         bool isDoubleTap = index == lastRecalledGroup && now - lastRecallMsec <= (ulong)(doubleTapSeconds * 1000f);

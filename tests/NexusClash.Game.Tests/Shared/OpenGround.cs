@@ -42,7 +42,9 @@ internal static class OpenGround
     private static bool IsOpen(MatchController match, GeneratedMap map, Vector3 center, float clearance)
     {
         if (!match.IsAreaInsideMap(center, clearance, clearance))
+        {
             return false;
+        }
 
         for (float dx = -clearance; dx <= clearance; dx += 1f)
         {
@@ -50,14 +52,18 @@ internal static class OpenGround
             {
                 Vector3 point = center + new Vector3(dx, 0f, dz);
                 if (!map.Terrain.IsWalkableAt(point) || map.Terrain.HeightAt(point) != 0f)
+                {
                     return false;
+                }
             }
         }
 
         foreach (Deposit deposit in match.Deposits)
         {
             if (deposit.GlobalPosition.DistanceTo(center) < clearance)
+            {
                 return false;
+            }
         }
 
         float sqr = clearance * clearance;

@@ -12,14 +12,20 @@ public sealed partial class Robot
     public bool IsIdle(MatchController? match = null)
     {
         if (!IsAlive || OrderQueue.Count > 0)
+        {
             return false;
+        }
 
         // A LAN Guest's Robots are proxies: only their replicated activity is known.
         if (isNetworkProxy ? Activity != RobotActivity.Idle : HasCurrentOrder)
+        {
             return false;
+        }
 
         if (!isNetworkProxy && Combat != null && Combat.IsAutoFiring(match))
+        {
             return false;
+        }
 
         return !IsRecoveringAtHq(match);
     }

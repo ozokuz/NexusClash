@@ -41,7 +41,7 @@ public sealed class TeamMatchTests
 
         host = new Node3D { Name = "TeamMatchHost" };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         host.AddChild(nav);
         return nav.MatchController;
     }
@@ -62,7 +62,10 @@ public sealed class TeamMatchTests
             AssertThat(hq.IsAlive).IsTrue();
             AssertThat(hqNetIds.Add(hq.NetId)).IsTrue();
             foreach (Vector3 other in hqPositions)
+            {
                 AssertThat(hq.GlobalPosition.DistanceTo(other)).IsGreater(10f);
+            }
+
             hqPositions.Add(hq.GlobalPosition);
 
             AssertThat(match.GetRobots(side).Count).IsGreater(0);

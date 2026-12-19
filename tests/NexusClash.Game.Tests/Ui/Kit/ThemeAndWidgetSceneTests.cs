@@ -70,7 +70,7 @@ public sealed class ThemeAndWidgetSceneTests
     [RequireGodotRuntime]
     public void KitWidgetsAreAuthoredScenesStyledOnlyByTheTheme()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "WidgetSceneCanvas", 0);
         try
         {
@@ -118,7 +118,7 @@ public sealed class ThemeAndWidgetSceneTests
     [RequireGodotRuntime]
     public void TooltipIsTheAuthoredTooltipScene()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "TooltipSceneCanvas", 0);
         try
         {

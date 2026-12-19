@@ -41,7 +41,7 @@ public sealed class BotTests
     public async Task OpeningEconomyTechTreeRecoveryAndFirstAttackWork()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "Bot_OpeningScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -158,8 +158,15 @@ public sealed class BotTests
             for (int step = 0; step < 600 && !(replacedWood && replacedMetal); step++)
             {
                 StepSimulation(match, bot, null, 0.25f);
-                if (CountBuildings(orangeSide, BuildingType.WoodStation) > 0) replacedWood = true;
-                if (CountBuildings(orangeSide, BuildingType.MetalFactory) > 0) replacedMetal = true;
+                if (CountBuildings(orangeSide, BuildingType.WoodStation) > 0)
+                {
+                    replacedWood = true;
+                }
+
+                if (CountBuildings(orangeSide, BuildingType.MetalFactory) > 0)
+                {
+                    replacedMetal = true;
+                }
             }
 
             AssertThat(replacedWood)
@@ -175,7 +182,9 @@ public sealed class BotTests
                 StepSimulation(match, bot, null, 0.25f);
                 Building? ws = FindFirstBuilding(orangeSide, BuildingType.WoodStation);
                 if (ws != null && ws.IsOperational)
+                {
                     break;
+                }
             }
             StepSimulation(match, bot, null, 0.25f);
 
@@ -212,7 +221,7 @@ public sealed class BotTests
     public async Task ReserveAndNormalOrFallbackLaunchThresholdsWork()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "Bot_ThresholdsScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         MatchConfig config = new()
         {
             StartingWorkers = 0,
@@ -295,7 +304,7 @@ public sealed class BotTests
     public async Task ThreatPrioritiesLocalSightDefenseAndRearmRecallWork()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "Bot_CombatRecallScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         MatchConfig config = new()
         {
             StartingWorkers = 0,
@@ -411,7 +420,7 @@ public sealed class BotTests
     public async Task BotCanBeDisabledForLanMatches()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "Bot_LanDisableScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -468,7 +477,7 @@ public sealed class BotTests
         float maxMatchSeconds)
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = playerHasBot ? "Bot_Contested" : "Bot_Uncontested" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -503,7 +512,9 @@ public sealed class BotTests
             {
                 Deposit d = match.Deposits[i];
                 if (d != null && GodotObject.IsInstanceValid(d) && d.ResourceType == RawResourceType.Crystal)
+                {
                     remainingCrystal += d.RemainingYield;
+                }
             }
 
             SideState orangeSide = match.GetSide(SideId.Orange);

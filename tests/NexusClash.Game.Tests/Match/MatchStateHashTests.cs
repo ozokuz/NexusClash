@@ -28,7 +28,10 @@ public sealed class MatchStateHashTests
     {
         // The runner frees its own scene once the test ends.
         if (root != null)
+        {
             NavTestHelper.DisposeArenaRoot(root);
+        }
+
         root = null;
         runner = null;
     }

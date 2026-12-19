@@ -34,7 +34,10 @@ public sealed partial class MatchController
         {
             List<SideId> order = new();
             foreach (List<SideId> group in defeatGroups)
+            {
                 order.AddRange(group);
+            }
+
             return order;
         }
     }
@@ -52,13 +55,21 @@ public sealed partial class MatchController
             foreach (SideId side in Sides)
             {
                 if (!defeated.Contains(side))
+                {
                     standing.Add(side);
+                }
             }
 
             if (standing.Count > 0)
+            {
                 placings.Add(standing);
+            }
+
             for (int i = defeatGroups.Count - 1; i >= 0; i--)
+            {
                 placings.Add(defeatGroups[i]);
+            }
+
             return placings;
         }
     }
@@ -75,7 +86,9 @@ public sealed partial class MatchController
         foreach (SideId ally in AlliesOf(side))
         {
             if (ally != side && !defeated.Contains(ally))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -88,20 +101,29 @@ public sealed partial class MatchController
         foreach (SideId side in Sides)
         {
             if (!defeated.Contains(side) && Contains(sidesTogether, side))
+            {
                 group.Add(side);
+            }
         }
 
         if (group.Count == 0)
+        {
             return;
+        }
 
         defeatGroups.Add(group);
         foreach (SideId side in group)
+        {
             defeated.Add(side);
+        }
+
         BeginNavigationRebakeBatch();
         try
         {
             foreach (SideId side in group)
+            {
                 DestroyEverythingOf(side);
+            }
         }
         finally
         {
@@ -109,10 +131,15 @@ public sealed partial class MatchController
         }
         fogOfWar?.FollowSpectating();
         foreach (SideId side in group)
+        {
             SideDefeated?.Invoke(side);
+        }
 
         if (ActiveLanSession != null && ActiveLanSession.IsLanHost)
+        {
             lanSync?.SendSidesDefeatedToGuests(group, reason);
+        }
+
         ResolveLastTeamStanding(reason);
     }
 
@@ -123,7 +150,9 @@ public sealed partial class MatchController
         foreach (SideId side in Sides)
         {
             if (defeated.Contains(side))
+            {
                 continue;
+            }
 
             if (standing == null)
             {
@@ -137,41 +166,62 @@ public sealed partial class MatchController
         }
 
         if (standing == null)
+        {
             RecordAuthoritativeMatchDraw(reason);
+        }
         else
+        {
             RecordAuthoritativeMatchWinner(firstStanding, reason);
+        }
     }
 
     private void DestroyEverythingOf(SideId side)
     {
         if (!sides.TryGetValue(side, out SideState? state))
+        {
             return;
+        }
 
         List<SideEntity> doomed = new();
         foreach (Robot robot in state.Robots)
+        {
             doomed.Add(robot);
+        }
+
         foreach (Building building in state.Buildings)
+        {
             doomed.Add(building);
+        }
+
         foreach (SideEntity entity in doomed)
         {
             if (GodotObject.IsInstanceValid(entity) && entity.IsAlive)
+            {
                 entity.TakeDamage(entity.CurrentHp);
+            }
         }
     }
 
     private void HandleHqDied(SideEntity entity)
     {
         if (entity is Building lostHq)
+        {
             CancelHqDeconstructsWithoutAnotherHq(lostHq.Side);
+        }
 
         if (HasMatchEnded || (ActiveLanSession != null && ActiveLanSession.IsLanGuest) || entity is not Building hq
             || defeated.Contains(hq.Side) || CountFinishedHqs(hq.Side) > 0)
+        {
             return;
+        }
 
         if (runningTick)
         {
             if (!pendingHqDefeats.Contains(hq.Side))
+            {
                 pendingHqDefeats.Add(hq.Side);
+            }
+
             return;
         }
 
@@ -182,12 +232,16 @@ public sealed partial class MatchController
     private void ResolveHqDefeatsOfTick()
     {
         if (pendingHqDefeats.Count == 0)
+        {
             return;
+        }
 
         List<SideId> fallen = new(pendingHqDefeats);
         pendingHqDefeats.Clear();
         if (!HasMatchEnded)
+        {
             DefeatSides(fallen, MatchEndReason.HqDestroyed);
+        }
     }
 
     private void ResetDefeats()
@@ -202,7 +256,9 @@ public sealed partial class MatchController
         for (int i = 0; i < list.Count; i++)
         {
             if (list[i] == side)
+            {
                 return true;
+            }
         }
 
         return false;

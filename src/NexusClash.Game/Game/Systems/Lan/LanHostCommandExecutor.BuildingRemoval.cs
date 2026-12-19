@@ -10,23 +10,39 @@ internal sealed partial class LanHostCommandExecutor
     {
         if (!match.TryGetBuildingByNetId(buildingNetId, out Building? building) || building == null || !building.IsAlive)
         {
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Cursor, BuildingRemovalService.BuildingGoneReason);
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Cursor, BuildingRemovalService.BuildingGoneReason);
+            }
+
             return false;
         }
 
         if (building.Side != senderSide)
         {
-            if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Cursor, "Cannot control an enemy building");
+            if (sendFeedbackToGuest)
+            {
+                sendFeedback(LanFeedbackChannel.Cursor, "Cannot control an enemy building");
+            }
+
             return false;
         }
 
         if (!BuildingRemovalService.TryApply(action, building, match, out string reason))
         {
-            if (sendFeedbackToGuest && !string.IsNullOrEmpty(reason)) sendFeedback(LanFeedbackChannel.Cursor, reason);
+            if (sendFeedbackToGuest && !string.IsNullOrEmpty(reason))
+            {
+                sendFeedback(LanFeedbackChannel.Cursor, reason);
+            }
+
             return false;
         }
 
-        if (sendFeedbackToGuest) sendSnapshot();
+        if (sendFeedbackToGuest)
+        {
+            sendSnapshot();
+        }
+
         return true;
     }
 }

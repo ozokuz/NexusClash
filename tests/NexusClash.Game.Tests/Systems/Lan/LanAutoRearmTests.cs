@@ -44,7 +44,10 @@ public sealed class LanAutoRearmTests
         LanTestHelper.FreeStandInSession(guest, guestRoot);
         guest = null;
         if (sceneHost != null && GodotObject.IsInstanceValid(sceneHost))
+        {
             LanTestHelper.CleanupLanAndUi(sceneHost);
+        }
+
         sceneHost = null;
         Host.ShutdownSession(silent: true);
         SceneRoutes.SetLoaderForTesting(null);

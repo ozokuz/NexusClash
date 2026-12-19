@@ -85,7 +85,7 @@ public sealed partial class RobotTile : Button
         if (worker != null)
         {
             int carry = worker.CarryCapacity;
-            GoodType good = worker.CargoType.ToGoodType();
+            var good = worker.CargoType.ToGoodType();
             cargoFraction = SetFill(cargoFill, carry > 0 ? worker.CargoAmount / (float)carry : 0f, UiStyles.BarFill(good));
         }
 

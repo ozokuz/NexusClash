@@ -63,7 +63,9 @@ public sealed partial class WorldHealthBar : Node3D
         }
 
         if (!isVisible || barRoot == null || !IsInsideTree())
+        {
             return;
+        }
 
         Camera3D? cam = GetViewport()?.GetCamera3D();
         if (cam != null && GodotObject.IsInstanceValid(cam))
@@ -88,7 +90,9 @@ public sealed partial class WorldHealthBar : Node3D
         }
 
         if (barRoot == null || !GodotObject.IsInstanceValid(barRoot))
+        {
             return;
+        }
 
         barWidth = Mathf.Max(0.9f, owner.HealthBarWidth);
         barRoot.Visible = true;
@@ -115,7 +119,9 @@ public sealed partial class WorldHealthBar : Node3D
     private SideEntity? ResolveEntity()
     {
         if (entity != null && GodotObject.IsInstanceValid(entity))
+        {
             return entity;
+        }
 
         Node? current = GetParent();
         while (current != null)
@@ -144,10 +150,14 @@ public sealed partial class WorldHealthBar : Node3D
     private StandardMaterial3D GetFillMaterial(float fraction)
     {
         if (fraction > 0.55f)
+        {
             return fillHighMaterial;
+        }
 
         if (fraction > 0.25f)
+        {
             return fillMidMaterial;
+        }
 
         return fillLowMaterial;
     }

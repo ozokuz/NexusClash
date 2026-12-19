@@ -39,11 +39,20 @@ public sealed partial class Robot
         magazineCapacity = keyframe.MagazineCapacity;
         destructionNotified = false;
         if (keyframe.Mover != null)
+        {
             mover?.RestoreKeyframe(keyframe.Mover);
+        }
+
         if (keyframe.Worker != null)
+        {
             workerBehavior?.RestoreKeyframe(keyframe.Worker, match);
+        }
+
         if (keyframe.Combat != null)
+        {
             combatLogic?.RestoreKeyframe(keyframe.Combat, match);
+        }
+
         OrderQueue.RestoreKeyframe(keyframe.OrderQueue, match);
     }
 }

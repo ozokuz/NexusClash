@@ -101,7 +101,9 @@ public sealed class SelectionManager
     public void ToggleRobot(Robot robot)
     {
         if (robot == null)
+        {
             return;
+        }
 
         if (selectedBuilding != null)
         {
@@ -149,7 +151,9 @@ public sealed class SelectionManager
     public void AddRobots(IReadOnlyList<Robot> robots)
     {
         if (robots == null || robots.Count == 0)
+        {
             return;
+        }
 
         bool changed = false;
 

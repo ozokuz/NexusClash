@@ -31,9 +31,15 @@ public sealed partial class FogOfWarSystem
         get
         {
             if (match == null || spectatorView == null)
+            {
                 return Array.Empty<FogView>();
+            }
+
             if (match.HoldsSeat && match.HasStandingAlly(match.LocalSide))
+            {
                 return [FogView.Of([.. match.AlliesOf(match.LocalSide)])];
+            }
+
             return FogView.ChoicesFor(match.Format);
         }
     }
@@ -46,7 +52,9 @@ public sealed partial class FogOfWarSystem
     {
         ArgumentNullException.ThrowIfNull(view);
         if (spectatorView == null || spectatorView.Equals(view) || !ContainsView(SpectatorViewChoices, view))
+        {
             return;
+        }
 
         spectatorView = view;
         RefreshVisibility();
@@ -60,14 +68,21 @@ public sealed partial class FogOfWarSystem
     public bool IsPositionInLocalView(Vector3 worldPosition)
     {
         if (spectatorView == null)
+        {
             return IsPositionVisibleTo(LocalViewerSide, worldPosition);
+        }
+
         if (spectatorView.IsFullReveal)
+        {
             return true;
+        }
 
         for (int i = 0; i < spectatorView.Sides.Count; i++)
         {
             if (IsPositionVisibleTo(spectatorView.Sides[i], worldPosition))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -86,12 +101,17 @@ public sealed partial class FogOfWarSystem
     internal void FollowSpectating()
     {
         if (!initialized || match == null || !match.IsSpectating)
+        {
             return;
+        }
 
         if (spectatorView == null && playerGrid != null)
         {
             foreach (SideId ally in match.AlliesOf(match.LocalSide))
+            {
                 sideGrids[ally] = (VisibilityState[])playerGrid.Clone();
+            }
+
             spectatorView = FogView.FullReveal;
         }
 
@@ -107,7 +127,9 @@ public sealed partial class FogOfWarSystem
         for (int i = 0; i < views.Count; i++)
         {
             if (views[i].Equals(view))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -116,13 +138,17 @@ public sealed partial class FogOfWarSystem
     private void RefreshSpectatorVisibility()
     {
         if (match == null || playerGrid == null || spectatorView == null)
+        {
             return;
+        }
 
         IReadOnlyList<SideId> allSides = match.SideIds;
         for (int i = 0; i < allSides.Count; i++)
         {
             if (IsFirstOfTeam(allSides[i]))
+            {
                 RefreshTeamGrid(allSides[i]);
+            }
         }
 
         ComposeViewedGrid(spectatorView);
@@ -133,7 +159,9 @@ public sealed partial class FogOfWarSystem
         {
             Deposit deposit = deposits[i];
             if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsDepleted)
+            {
                 continue;
+            }
 
             VisibilityState state = fullReveal || IsDepositSeenByView(deposit)
                 ? VisibilityState.Visible
@@ -148,11 +176,16 @@ public sealed partial class FogOfWarSystem
             SideId side = allSides[i];
             ApplySpectatorEntityVisibility(side);
             if (IsFirstOfTeam(side))
+            {
                 UpdateSideBuildingDiscovery(side);
+            }
         }
 
         foreach (HashSet<Building> discovered in discoveredEnemyBuildings.Values)
+        {
             PruneDeadDiscoveredBuildings(discovered);
+        }
+
         UploadFogTexture();
     }
 
@@ -167,20 +200,27 @@ public sealed partial class FogOfWarSystem
         for (int i = 0; i < grid.Length; i++)
         {
             if (grid[i] == VisibilityState.Visible)
+            {
                 grid[i] = VisibilityState.Explored;
+            }
         }
 
         // Sight and Exploration are shared per Team: stamp once and share the grid across allies.
         IReadOnlyList<SideId> allies = AlliesOf(leaderSide);
         for (int i = 0; i < allies.Count; i++)
+        {
             sideGrids[allies[i]] = grid;
+        }
+
         StampTeamVision(grid, leaderSide);
     }
 
     private void ComposeViewedGrid(FogView view)
     {
         if (playerGrid == null)
+        {
             return;
+        }
 
         if (view.IsFullReveal)
         {
@@ -192,12 +232,16 @@ public sealed partial class FogOfWarSystem
         for (int s = 0; s < view.Sides.Count; s++)
         {
             if (!sideGrids.TryGetValue(view.Sides[s], out VisibilityState[]? grid))
+            {
                 continue;
+            }
 
             for (int i = 0; i < playerGrid.Length; i++)
             {
                 if (grid[i] > playerGrid[i])
+                {
                     playerGrid[i] = grid[i];
+                }
             }
         }
     }
@@ -205,7 +249,9 @@ public sealed partial class FogOfWarSystem
     private void ApplySpectatorEntityVisibility(SideId side)
     {
         if (match == null || spectatorView == null)
+        {
             return;
+        }
 
         bool always = spectatorView.IsFullReveal || Contains(spectatorView.Sides, side);
         IReadOnlyList<Robot> robots = match.GetRobots(side);
@@ -213,7 +259,9 @@ public sealed partial class FogOfWarSystem
         {
             Robot r = robots[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive)
+            {
                 r.SetVisibleToPlayer(always || IsSeenByView(r));
+            }
         }
 
         IReadOnlyList<Building> buildings = match.GetBuildings(side);
@@ -221,7 +269,9 @@ public sealed partial class FogOfWarSystem
         {
             Building b = buildings[i];
             if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive)
+            {
                 b.SetVisibleToPlayer(always || IsSeenByView(b));
+            }
         }
     }
 
@@ -231,7 +281,9 @@ public sealed partial class FogOfWarSystem
         for (int i = 0; i < viewers.Count; i++)
         {
             if (IsEntityVisibleTo(viewers[i], entity))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -243,7 +295,9 @@ public sealed partial class FogOfWarSystem
         for (int i = 0; i < viewers.Count; i++)
         {
             if (IsDepositVisibleTo(viewers[i], deposit))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -254,7 +308,9 @@ public sealed partial class FogOfWarSystem
         for (int i = 0; i < sides.Count; i++)
         {
             if (sides[i] == side)
+            {
                 return true;
+            }
         }
 
         return false;

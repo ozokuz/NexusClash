@@ -30,21 +30,31 @@ internal sealed partial class BotEconomyDirector
         {
             Building b = buildings[i];
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive || b.IsDeconstructing)
+            {
                 continue;
+            }
 
             if (!b.TryGetStationResourceType(out RawResourceType resource))
+            {
                 continue;
+            }
 
             if (controller.CountDepositsInRange(BotQueries.GetWorldPosition(b), resource, range) > 0)
+            {
                 continue;
+            }
 
             if (BuildingRemovalService.CanDeconstruct(b, controller, out _))
+            {
                 depletedStationsBuffer.Add(b);
+            }
         }
 
         // Deconstructing can free a building at once (a site with no progress), so act on a copy.
         for (int i = 0; i < depletedStationsBuffer.Count; i++)
+        {
             BuildingRemovalService.TryDeconstruct(depletedStationsBuffer[i], controller, out _);
+        }
     }
 
     /// <summary>
@@ -55,13 +65,19 @@ internal sealed partial class BotEconomyDirector
     private bool TickSecondHq(SideId controlledSide, MatchController controller, SideState side, bool hasFullReserve)
     {
         if (!hasFullReserve || !IsEconomyEstablished(controller, side))
+        {
             return false;
+        }
 
         if (controller.CountHqsAndSites(controlledSide) >= BuildingCatalog.GetMaxPerSide(BuildingType.HQ))
+        {
             return false;
+        }
 
         if (placement.TryPlaceSecondHq(controlledSide, controller, side, side.HQ))
+        {
             return true;
+        }
 
         // Save up while it can't afford the HQ yet; a refused spot shouldn't stall the rest of the build.
         return !side.Stockpile.CanAfford(controller.Config!.GetBuildingCost(BuildingType.HQ));

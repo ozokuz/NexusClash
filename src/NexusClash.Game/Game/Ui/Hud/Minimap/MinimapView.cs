@@ -76,11 +76,15 @@ public sealed partial class MinimapView : Control
         if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
             if (MatchFlowController.IsOverlayActiveIn(this) || cameraController == null || terrainTexture == null)
+            {
                 return;
+            }
 
             Vector2 size = Size;
             if (size.X <= 0f || size.Y <= 0f)
+            {
                 return;
+            }
 
             float u = Mathf.Clamp(mb.Position.X / size.X, 0f, 1f);
             float v = Mathf.Clamp(1f - mb.Position.Y / size.Y, 0f, 1f);
@@ -92,12 +96,18 @@ public sealed partial class MinimapView : Control
     public void RefreshNow(MatchController? overrideMatch = null)
     {
         if (overrideMatch != null)
+        {
             match = overrideMatch;
+        }
         else if (match == null)
+        {
             match = MatchController.FindFor(this);
+        }
 
         if (match == null || match.FogOfWar == null || !match.FogOfWar.IsInitialized)
+        {
             return;
+        }
 
         if (gameplayCamera == null || !GodotObject.IsInstanceValid(gameplayCamera))
         {
@@ -139,7 +149,9 @@ public sealed partial class MinimapView : Control
 
         Viewport vp = gameplayCamera.GetViewport();
         if (vp == null)
+        {
             return false;
+        }
 
         Vector2 vpSize = vp.GetVisibleRect().Size;
         Vector2[] screenCorners =
@@ -157,7 +169,9 @@ public sealed partial class MinimapView : Control
             Plane floor = new(Vector3.Up, cameraController?.FocusPoint.Y ?? 0f);
             Vector3? hit = floor.IntersectsRay(origin, dir);
             if (!hit.HasValue)
+            {
                 return false;
+            }
 
             normalizedCorners[i] = WorldToNormalizedMapPoint(hit.Value);
         }
@@ -168,12 +182,16 @@ public sealed partial class MinimapView : Control
     public VisibilityState GetTerrainVisibilityAt(Vector3 worldPosition)
     {
         if (lastVisibility == null || fogGridWidth <= 0 || fogGridHeight <= 0 || arenaSize.X <= 0f || arenaSize.Y <= 0f)
+        {
             return VisibilityState.Unexplored;
+        }
 
         int cx = Mathf.FloorToInt((worldPosition.X - fogMin.X) / fogSize.X * fogGridWidth);
         int cz = Mathf.FloorToInt((worldPosition.Z - fogMin.Y) / fogSize.Y * fogGridHeight);
         if (cx < 0 || cx >= fogGridWidth || cz < 0 || cz >= fogGridHeight)
+        {
             return VisibilityState.Unexplored;
+        }
 
         return lastVisibility[cz * fogGridWidth + cx];
     }
@@ -184,7 +202,9 @@ public sealed partial class MinimapView : Control
     public bool IsDepositDimmedOnMinimap(Deposit deposit)
     {
         if (!CanDrawDeposit(deposit))
+        {
             return false;
+        }
 
         bool fullReveal = match != null && match.FogOfWar != null && match.FogOfWar.IsFullMapRevealEnabled;
         return !fullReveal && deposit.PlayerVisibility == VisibilityState.Explored;
@@ -246,7 +266,9 @@ public sealed partial class MinimapView : Control
     private int FogCellAt(Vector3 world)
     {
         if (fogSize.X <= 0f || fogSize.Y <= 0f)
+        {
             return -1;
+        }
 
         int cx = Mathf.FloorToInt((world.X - fogMin.X) / fogSize.X * fogGridWidth);
         int cz = Mathf.FloorToInt((world.Z - fogMin.Y) / fogSize.Y * fogGridHeight);
@@ -258,16 +280,22 @@ public sealed partial class MinimapView : Control
         if (terrainCpuImage == null || terrainTexture == null || terrainBytes == null
             || pixelFogCells == null || pixelObstacles == null || pixelLift == null || pixelCliffs == null
             || lastPixelVisibility == null || lastVisibility == null)
+        {
             return;
+        }
 
         int currentFogVersion = fog.VisualVersion;
         if (currentFogVersion == lastFogVisualVersion)
+        {
             return;
+        }
 
         lastFogVisualVersion = currentFogVersion;
 
         for (int i = 0; i < lastVisibility.Length; i++)
+        {
             lastVisibility[i] = fog.GetRenderedPlayerCell(i);
+        }
 
         Color unexplored = MapColor("unexplored");
         Color exploredGround = MapColor("explored_ground");
@@ -279,11 +307,15 @@ public sealed partial class MinimapView : Control
         {
             int cell = pixelFogCells[pixel];
             if (cell < 0)
+            {
                 continue;
+            }
 
             VisibilityState visibility = lastVisibility[cell];
             if (visibility == lastPixelVisibility[pixel])
+            {
                 continue;
+            }
 
             changed = true;
             lastPixelVisibility[pixel] = visibility;
@@ -295,7 +327,9 @@ public sealed partial class MinimapView : Control
                 _ => unexplored
             };
             if (visibility != VisibilityState.Unexplored)
+            {
                 col = MinimapTerrainShading.Shade(col, pixelLift[pixel], pixelCliffs[pixel]);
+            }
 
             WritePixel(pixel, col);
         }
@@ -311,7 +345,9 @@ public sealed partial class MinimapView : Control
     private void WritePixel(int index, Color c)
     {
         if (terrainBytes == null)
+        {
             return;
+        }
 
         int o = index * 4;
         terrainBytes[o] = (byte)Mathf.Clamp(Mathf.RoundToInt(c.R * 255f), 0, 255);
@@ -323,11 +359,15 @@ public sealed partial class MinimapView : Control
     public override void _Draw()
     {
         if (match == null || terrainTexture == null)
+        {
             return;
+        }
 
         Vector2 size = Size;
         if (size.X <= 0f || size.Y <= 0f)
+        {
             return;
+        }
 
         if (TryGetCameraOutlineNormalized(cameraCorners))
         {
@@ -344,7 +384,9 @@ public sealed partial class MinimapView : Control
         foreach (Deposit deposit in match.Deposits)
         {
             if (!CanDrawDeposit(deposit))
+            {
                 continue;
+            }
 
             Vector3 pos = deposit.IsInsideTree() ? deposit.GlobalPosition : deposit.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
@@ -365,20 +407,29 @@ public sealed partial class MinimapView : Control
         // The other Teams first, so the local Team draws on top.
         SideId localSide = match.LocalSide;
         foreach (SideId side in match.EnemiesOf(localSide))
+        {
             DrawSide(size, side, MapColor("enemy"));
+        }
+
         foreach (SideId side in match.AlliesOf(localSide))
+        {
             DrawSide(size, side, MapColor("player"));
+        }
     }
 
     private void DrawSide(Vector2 size, SideId side, Color tint)
     {
         if (match == null)
+        {
             return;
+        }
 
         foreach (Building building in match.GetBuildings(side))
         {
             if (!CanDraw(building))
+            {
                 continue;
+            }
 
             Vector3 pos = building.IsInsideTree() ? building.GlobalPosition : building.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
@@ -388,7 +439,9 @@ public sealed partial class MinimapView : Control
         foreach (Robot robot in match.GetRobots(side))
         {
             if (!CanDraw(robot))
+            {
                 continue;
+            }
 
             Vector3 pos = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);

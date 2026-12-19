@@ -34,7 +34,10 @@ public sealed class ReplaysScreenTests
     public void SetUp()
     {
         foreach (ReplayEntry entry in Library.List())
+        {
             ReplayLibrary.Delete(entry.Path);
+        }
+
         isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_replays_screen.cfg");
     }
 
@@ -42,7 +45,10 @@ public sealed class ReplaysScreenTests
     public void TearDown()
     {
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
         isolated?.Dispose();
         isolated = null;

@@ -120,7 +120,9 @@ public sealed partial class LanSession : Node
         PollTransport(dt);
 
         if (!isLeaving)
+        {
             return;
+        }
 
         leaveFlushFrames++;
         leaveFlushTimer += dt;
@@ -163,7 +165,9 @@ public sealed partial class LanSession : Node
     {
         matchEnded = true;
         if (IsLanMatch && (phase == LanSessionPhase.Playing || phase == LanSessionPhase.LoadingArena))
+        {
             SetPhase(LanSessionPhase.OnResultScreen, "Match over.");
+        }
     }
 
     public bool StartHost(ushort port = DefaultPort)
@@ -263,13 +267,18 @@ public sealed partial class LanSession : Node
     public void LeaveMatch(Action? onComplete = null)
     {
         if (isLeaving)
+        {
             return;
+        }
 
         bool sentLeaveNotice = false;
         if (mode == MatchMode.LanHost && HasGuest && IsListening)
         {
             foreach (ulong guest in GuestPeerIds)
+            {
                 SendReasonMessage(LanMessages.MatchLeave, (int)guest, "Host left the match.");
+            }
+
             sentLeaveNotice = true;
         }
         else if (mode == MatchMode.LanGuest && IsConnectedClient)
@@ -314,7 +323,9 @@ public sealed partial class LanSession : Node
     public void SimulateConnectionInterruptedForTesting(string reason)
     {
         if (mode == MatchMode.Solo)
+        {
             return;
+        }
 
         InterruptConnection(reason, allowFromAnyLanPhase: true);
     }
@@ -347,7 +358,9 @@ public sealed partial class LanSession : Node
     public void NotifyLocalArenaLoaded()
     {
         if (!IsLanMatch)
+        {
             return;
+        }
 
         if (mode == MatchMode.LanHost)
         {
@@ -367,18 +380,24 @@ public sealed partial class LanSession : Node
     public void SendMessageToGuest(string messageName, LanPacketWriter? payloadWriter)
     {
         if (mode != MatchMode.LanHost || !HasGuest || !IsListening)
+        {
             return;
+        }
 
         byte[]? payload = payloadWriter?.ToArray();
         foreach (long guest in guests.Keys)
+        {
             SendNamedPacket((int)guest, messageName, payload);
+        }
     }
 
     /// <summary>On the Host, sends <paramref name="messageName"/> to the one Guest on <paramref name="guestPeerId"/>.</summary>
     public void SendMessageToGuest(ulong guestPeerId, string messageName, LanPacketWriter? payloadWriter)
     {
         if (mode != MatchMode.LanHost || !guests.ContainsKey((long)guestPeerId) || !IsListening)
+        {
             return;
+        }
 
         SendNamedPacket((int)guestPeerId, messageName, payloadWriter?.ToArray());
     }
@@ -386,7 +405,9 @@ public sealed partial class LanSession : Node
     public void SendMessageToHost(string messageName, LanPacketWriter? payloadWriter)
     {
         if (mode != MatchMode.LanGuest || !IsConnectedClient)
+        {
             return;
+        }
 
         SendNamedPacket((int)HostPeerId, messageName, payloadWriter?.ToArray());
     }

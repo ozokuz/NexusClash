@@ -22,12 +22,16 @@ public static partial class ClusterPlacement
         {
             int own = fields[side].CostAt(cell);
             if (own < minCost || own > maxCost)
+            {
                 return false;
+            }
 
             for (int other = 0; other < fields.Count; other++)
             {
                 if (other != side && (long)own * 3 >= (long)fields[other].CostAt(cell) * 2)
+                {
                     return false;
+                }
             }
 
             return true;
@@ -45,17 +49,23 @@ public static partial class ClusterPlacement
                 foreach (GeneratedCluster cluster in draft.Clusters)
                 {
                     if (cluster.Type != type)
+                    {
                         continue;
+                    }
 
                     foreach (Vector3 deposit in cluster.Deposits)
                     {
                         if (terrain.TryWorldToCell(deposit, out int x, out int z))
+                        {
                             nearest = Math.Min(nearest, fields[side].CostAt(terrain.Index(x, z)));
+                        }
                     }
                 }
 
                 if (nearest != int.MaxValue && fields[side].CostAt(cell) < nearest)
+                {
                     return true;
+                }
             }
 
             return false;
@@ -82,7 +92,9 @@ public static partial class ClusterPlacement
             for (int other = 0; other < fields.Count; other++)
             {
                 if (other != side)
+                {
                     nearest = Math.Min(nearest, fields[other].CostAt(cell));
+                }
             }
 
             return nearest;
@@ -100,7 +112,9 @@ public static partial class ClusterPlacement
             foreach (int cell in candidates)
             {
                 if (IsStarterSpotFor(0, cell, minCost, maxCost))
+                {
                     firstOptions.Add(cell);
+                }
             }
 
             firstOptions = Spaced(firstOptions);
@@ -115,12 +129,17 @@ public static partial class ClusterPlacement
                         ? Math.Abs(fields[owner].CostAt(cell) - target)
                         : int.MaxValue, set);
                     if (next < 0)
+                    {
                         break;
+                    }
+
                     set.Add(next);
                 }
 
                 if (set.Count == fields.Count && TryAddSet(type, ClusterRole.Starter, set))
+                {
                     return true;
+                }
             }
 
             return false;
@@ -131,13 +150,17 @@ public static partial class ClusterPlacement
             for (int placed = 0; placed + fields.Count <= count; placed += fields.Count)
             {
                 if (!TryPlaceContestedSet(type, preferHighGround))
+                {
                     return false;
+                }
             }
 
             for (int single = 0; single < count % fields.Count; single++)
             {
                 if (!TryPlaceContestedSingle(type, preferHighGround))
+                {
                     return false;
+                }
             }
 
             return true;
@@ -148,9 +171,14 @@ public static partial class ClusterPlacement
             if (preferHighGround)
             {
                 if (TryPlaceContestedSetFrom(type, highGroundCandidates, highGroundCandidates))
+                {
                     return true;
+                }
+
                 if (TryPlaceContestedSetFrom(type, highGroundCandidates, candidates))
+                {
                     return true;
+                }
             }
 
             return TryPlaceContestedSetFrom(type, candidates, candidates);
@@ -167,7 +195,7 @@ public static partial class ClusterPlacement
         private bool TryPlaceContestedSetFrom(RawResourceType type, List<int> firstPool, List<int> secondPool)
         {
             int count = fields.Count;
-            List<int>?[] options = new List<int>?[count];
+            var options = new List<int>?[count];
             double[][] weights = new double[count][];
             double[] totals = new double[count];
             for (int attempt = 0; attempt < MaxPairAttempts; attempt++)
@@ -183,7 +211,10 @@ public static partial class ClusterPlacement
                 if (templateOptions.Count == 0)
                 {
                     if (count == 2)
+                    {
                         return false;
+                    }
+
                     continue;
                 }
 
@@ -195,12 +226,16 @@ public static partial class ClusterPlacement
                 for (int side = 0; side < count && partners.Count > 0; side++)
                 {
                     if (side == template)
+                    {
                         continue;
+                    }
 
                     int owner = side;
                     int next = BestMatch(secondPool, cell => ContestedMismatch(owner, cell, toOwn, toOther), partners);
                     if (next < 0)
+                    {
                         partners.Clear();
+                    }
                     else
                     {
                         set[side] = next;
@@ -209,7 +244,9 @@ public static partial class ClusterPlacement
                 }
 
                 if (partners.Count == count && TryAddSet(type, ClusterRole.Contested, [.. set]))
+                {
                     return true;
+                }
             }
 
             return false;
@@ -218,7 +255,9 @@ public static partial class ClusterPlacement
         private bool TryPlaceContestedSingle(RawResourceType type, bool preferHighGround)
         {
             if (preferHighGround && TryPlaceContestedSingleFrom(type, highGroundCandidates))
+            {
                 return true;
+            }
 
             return TryPlaceContestedSingleFrom(type, candidates);
         }
@@ -234,7 +273,9 @@ public static partial class ClusterPlacement
         {
             List<int> spaced = Spaced(pool);
             if (fields.Count > 2)
+            {
                 spaced = spaced.FindAll(cell => !IsNearerThanNearest(type, cell));
+            }
 
             int[] spreads = new int[spaced.Count];
             int leastSpread = int.MaxValue;
@@ -257,7 +298,9 @@ public static partial class ClusterPlacement
             for (int i = 0; i < spaced.Count; i++)
             {
                 if (spreads[i] <= threshold)
+                {
                     middle.Add(spaced[i]);
+                }
             }
 
             for (int attempt = 0; attempt < MaxPairAttempts && middle.Count > 0; attempt++)
@@ -265,7 +308,9 @@ public static partial class ClusterPlacement
                 int cell = random.Pick(middle);
                 List<Vector3> positions = Scatter(type, cell, RollDepositCount(type), null);
                 if (positions.Count == 0 || !HasStationRoom(positions, null))
+                {
                     continue;
+                }
 
                 Commit(new GeneratedCluster(type, ClusterRole.Contested, null, positions), cell);
                 return true;
@@ -309,7 +354,9 @@ public static partial class ClusterPlacement
             {
                 cumulative += weights[i];
                 if (pick <= cumulative)
+                {
                     return options[i];
+                }
             }
 
             return options[^1];
@@ -328,11 +375,15 @@ public static partial class ClusterPlacement
             {
                 int s = score(cell);
                 if (s >= bestScore)
+                {
                     continue;
+                }
 
                 Vector3 centre = terrain.CellCenter(cell);
                 if (IsNearPartner(centre, partners, minPartnerSqr) || !IsSpaced(centre))
+                {
                     continue;
+                }
 
                 best = cell;
                 bestScore = s;
@@ -346,7 +397,9 @@ public static partial class ClusterPlacement
             foreach (int partner in partners)
             {
                 if (centre.DistanceSquaredTo(terrain.CellCenter(partner)) < minSqr)
+                {
                     return true;
+                }
             }
 
             return false;
@@ -367,12 +420,19 @@ public static partial class ClusterPlacement
 
             int equal = int.MaxValue;
             foreach (List<Vector3> positions in scattered)
+            {
                 equal = Math.Min(equal, positions.Count);
+            }
+
             if (equal == 0)
+            {
                 return false;
+            }
 
             foreach (List<Vector3> positions in scattered)
+            {
                 positions.RemoveRange(equal, positions.Count - equal);
+            }
 
             for (int i = 0; i < scattered.Count; i++)
             {
@@ -380,15 +440,21 @@ public static partial class ClusterPlacement
                 for (int j = 0; j < scattered.Count; j++)
                 {
                     if (j != i)
+                    {
                         others.AddRange(scattered[j]);
+                    }
                 }
 
                 if (!HasStationRoom(scattered[i], others))
+                {
                     return false;
+                }
             }
 
             for (int i = 0; i < cells.Count; i++)
+            {
                 Commit(new GeneratedCluster(type, role, role == ClusterRole.Starter ? sides[i] : null, scattered[i]), cells[i]);
+            }
 
             return true;
         }

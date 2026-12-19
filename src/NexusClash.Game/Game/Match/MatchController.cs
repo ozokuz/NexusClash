@@ -138,7 +138,9 @@ public sealed partial class MatchController : Node
     public void KeepOnGround(Robot robot)
     {
         if (robot.Mover != null)
+        {
             robot.Mover.GroundHeight = GroundHeightAt;
+        }
     }
 
     public int CountDepositsInRange(Vector3 center, RawResourceType resourceType, float range)
@@ -149,7 +151,9 @@ public sealed partial class MatchController : Node
         {
             Deposit d = deposits[i];
             if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.ResourceType != resourceType)
+            {
                 continue;
+            }
 
             Vector3 pos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
             Vector3 delta = pos - center;
@@ -166,7 +170,9 @@ public sealed partial class MatchController : Node
     public int CountDepositsServing(Building? station)
     {
         if (station == null || !station.TryGetStationResourceType(out RawResourceType resourceType))
+        {
             return 0;
+        }
 
         Vector3 center = station.IsInsideTree() ? station.GlobalPosition : station.Position;
         return CountDepositsInRange(center, resourceType, ResourceStationDepositRange);
@@ -190,9 +196,15 @@ public sealed partial class MatchController : Node
         botController = boundBotController ?? botController;
         hqs.Clear();
         if (playerHqBuilding != null)
+        {
             hqs[SideId.Cyan] = playerHqBuilding;
+        }
+
         if (orangeHqBuilding != null)
+        {
             hqs[SideId.Orange] = orangeHqBuilding;
+        }
+
         buildingsContainer = buildingsRoot;
         depositsContainer = depositsRoot;
         robotsContainer = robotsRoot;
@@ -215,7 +227,9 @@ public sealed partial class MatchController : Node
         botEnabledForMatch = enabled;
         botController?.SetBotEnabled(enabled);
         foreach (BotController bot in seatedBots.Values)
+        {
             bot.SetBotEnabled(enabled);
+        }
     }
 
     public override void _EnterTree()
@@ -229,7 +243,10 @@ public sealed partial class MatchController : Node
     public override void _ExitTree()
     {
         foreach (Building hq in hqs.Values)
+        {
             UnsubscribeHq(hq);
+        }
+
         UnsubscribeLanSession();
     }
 
@@ -261,12 +278,16 @@ public sealed partial class MatchController : Node
     public void RegisterBuilding(Building? building)
     {
         if (building == null)
+        {
             return;
+        }
 
         netIds.AssignBuildingNetIdIfNeeded(building);
         GetSide(building.Side).RegisterBuilding(building);
         if (building.Type == BuildingType.HQ)
+        {
             RegisterHq(building);
+        }
 
         if (fogOfWar != null && fogOfWar.IsInitialized)
         {
@@ -280,7 +301,9 @@ public sealed partial class MatchController : Node
     public void UnregisterBuilding(Building? building)
     {
         if (building == null || !sides.TryGetValue(building.Side, out SideState? side))
+        {
             return;
+        }
 
         netIds.UnregisterBuildingIfMatches(building);
         side.UnregisterBuilding(building);
@@ -289,7 +312,9 @@ public sealed partial class MatchController : Node
     public void RegisterRobot(Robot? robot)
     {
         if (robot == null)
+        {
             return;
+        }
 
         netIds.AssignRobotNetIdIfNeeded(robot);
         KeepOnGround(robot);
@@ -299,7 +324,9 @@ public sealed partial class MatchController : Node
     public void UnregisterRobot(Robot? robot)
     {
         if (robot == null || !sides.TryGetValue(robot.Side, out SideState? side))
+        {
             return;
+        }
 
         netIds.UnregisterRobotIfMatches(robot);
         side.UnregisterRobot(robot);
@@ -308,7 +335,9 @@ public sealed partial class MatchController : Node
     public void RegisterDeposit(Deposit? deposit)
     {
         if (deposit == null)
+        {
             return;
+        }
 
         netIds.AssignDepositNetIdIfNeeded(deposit);
         if (!deposits.Contains(deposit))
@@ -444,7 +473,9 @@ public sealed partial class MatchController : Node
     public void InitializeMatch()
     {
         if (initialized)
+        {
             return;
+        }
 
         initialized = true;
         result = MatchResult.None;
@@ -464,15 +495,21 @@ public sealed partial class MatchController : Node
         }
 
         foreach (SideId side in Sides)
+        {
             sides[side] = new SideState(side, config.StartingStockpile);
+        }
 
         foreach (SideId side in Sides)
+        {
             ConfigureAndRegisterHq(GetHq(side), side);
+        }
 
         SpawnDeposits();
 
         foreach (SideId side in Sides)
+        {
             SpawnOpeningWorkers(side, GetHq(side));
+        }
 
         fogOfWar?.SetLanMatch(lan != null && lan.IsLanMatch);
         fogOfWar?.Initialize(this);
@@ -489,7 +526,9 @@ public sealed partial class MatchController : Node
     public void NotifyReplicatedHqDamaged(SideId side, int amount)
     {
         if (HasMatchEnded)
+        {
             return;
+        }
 
         Building? hq = GetHq(side);
         if (hq != null)
@@ -501,7 +540,9 @@ public sealed partial class MatchController : Node
     private void ConfigureAndRegisterHq(Building? hq, SideId side)
     {
         if (hq == null)
+        {
             return;
+        }
 
         hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, config);
         netIds.AssignBuildingNetIdIfNeeded(hq);
@@ -512,7 +553,9 @@ public sealed partial class MatchController : Node
     private void SubscribeHq(Building? hq)
     {
         if (hq == null)
+        {
             return;
+        }
 
         hq.Damaged -= HandleHqDamaged;
         hq.Died -= HandleHqDied;
@@ -525,7 +568,9 @@ public sealed partial class MatchController : Node
     private void UnsubscribeHq(Building? hq)
     {
         if (hq == null)
+        {
             return;
+        }
 
         hq.Damaged -= HandleHqDamaged;
         hq.Died -= HandleHqDied;
@@ -535,7 +580,9 @@ public sealed partial class MatchController : Node
     private void HandleHqDamaged(SideEntity entity, int amount)
     {
         if (HasMatchEnded || entity is not Building hq)
+        {
             return;
+        }
 
         HqDamaged?.Invoke(hq, amount);
     }

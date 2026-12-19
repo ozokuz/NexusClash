@@ -29,7 +29,7 @@ public sealed class TwoVsTwoBotMatchTests
     public async Task ATwoVsTwoBotMatchRunsAndAlliesNeverTargetEachOther()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TwoVsTwoBotMatch" });
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.Format = MatchFormat.TwoVsTwo;
         config.Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot);
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, (Node3D)runner.Scene(), config);
@@ -57,7 +57,10 @@ public sealed class TwoVsTwoBotMatchTests
             {
                 // A Defeated Side has nothing left; every other Side has built.
                 if (!match.IsDefeated(side))
+                {
                     AssertThat(match.GetSide(side).Buildings.Count).IsGreater(1);
+                }
+
                 launches += match.BotFor(side)!.LaunchCount;
             }
 
@@ -76,7 +79,9 @@ public sealed class TwoVsTwoBotMatchTests
             foreach (Robot robot in match.GetRobots(side))
             {
                 if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+                {
                     continue;
+                }
 
                 AssertNotAllied(match, robot, robot.Combat?.ExplicitTarget);
                 AssertNotAllied(match, robot, robot.Combat?.ResumeAttackTarget);
@@ -86,7 +91,9 @@ public sealed class TwoVsTwoBotMatchTests
             foreach (Building building in match.GetBuildings(side))
             {
                 if (building != null && GodotObject.IsInstanceValid(building) && building.Type == BuildingType.Turret)
+                {
                     AssertNotAllied(match, building, building.Turret?.CurrentTarget);
+                }
             }
         }
     }
@@ -94,7 +101,9 @@ public sealed class TwoVsTwoBotMatchTests
     private static void AssertNotAllied(MatchController match, SideEntity attacker, SideEntity? target)
     {
         if (target == null || !GodotObject.IsInstanceValid(target))
+        {
             return;
+        }
 
         AssertThat(match.AreAllies(attacker.Side, target.Side))
             .OverrideFailureMessage($"{attacker.Name} ({attacker.Side}) targets ally {target.Name} ({target.Side})")

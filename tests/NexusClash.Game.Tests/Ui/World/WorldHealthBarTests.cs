@@ -26,7 +26,7 @@ public sealed class WorldHealthBarTests
     [RequireGodotRuntime]
     public void EntityScenesInstanceWorldHealthBarAtHealthBarAnchor()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "WorldHealthBarAnchorHost" };
         tree.Root.AddChild(host);
         try
@@ -78,7 +78,7 @@ public sealed class WorldHealthBarTests
     [RequireGodotRuntime]
     public void HealthBarAnchorHeightFillThresholdsAndFogVisibilityMatchBehavior()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         Node3D host = new() { Name = "WorldHealthBarBehaviorHost" };
         tree.Root.AddChild(host);
         try
@@ -134,7 +134,7 @@ public sealed class WorldHealthBarTests
 
     private static void AssertFillColor(MeshInstance3D fill, Color expected)
     {
-        StandardMaterial3D? material = fill.MaterialOverride as StandardMaterial3D;
+        var material = fill.MaterialOverride as StandardMaterial3D;
         AssertThat(material).IsNotNull();
         AssertThat(material!.ShadingMode).IsEqual(BaseMaterial3D.ShadingModeEnum.Unshaded);
         AssertThat(material.CullMode).IsEqual(BaseMaterial3D.CullModeEnum.Disabled);

@@ -20,7 +20,9 @@ public sealed partial class RtsCameraController
     private Building? PickNearerOrOtherHq(MatchController? match)
     {
         if (match == null || match.ControlledSide is not SideId side || !match.IsInitialized)
+        {
             return null;
+        }
 
         IReadOnlyList<Building> finished = match.GetFinishedHqs(side);
         Building? pick = null;
@@ -28,7 +30,9 @@ public sealed partial class RtsCameraController
         {
             int index = IndexOf(finished, lastCenteredHq!);
             if (index >= 0)
+            {
                 pick = finished[(index + 1) % finished.Count];
+            }
         }
 
         pick ??= match.NearestFinishedHq(side, focusPoint);
@@ -39,7 +43,9 @@ public sealed partial class RtsCameraController
     private bool IsStillCenteredOn(Building? hq)
     {
         if (hq == null || !GodotObject.IsInstanceValid(hq) || !hq.IsInsideTree())
+        {
             return false;
+        }
 
         Vector3 hqFocus = ClampFocus(new Vector3(hq.GlobalPosition.X, 0f, hq.GlobalPosition.Z));
         return hqFocus.DistanceSquaredTo(focusPoint) < 0.01f;
@@ -50,7 +56,9 @@ public sealed partial class RtsCameraController
         for (int i = 0; i < list.Count; i++)
         {
             if (list[i] == building)
+            {
                 return i;
+            }
         }
 
         return -1;

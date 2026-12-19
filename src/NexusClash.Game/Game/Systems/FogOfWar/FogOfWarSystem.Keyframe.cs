@@ -24,11 +24,15 @@ public sealed partial class FogOfWarSystem
     {
         Dictionary<SideId, VisibilityState[]> grids = new();
         foreach (KeyValuePair<SideId, VisibilityState[]> pair in sideGrids)
+        {
             grids[pair.Key] = (VisibilityState[])pair.Value.Clone();
+        }
 
         List<int> deposits = new();
         foreach (Deposit deposit in playerDiscoveredDeposits)
+        {
             deposits.Add(deposit.NetId);
+        }
 
         Dictionary<TeamId, int[]> buildings = new();
         foreach (KeyValuePair<TeamId, HashSet<Building>> pair in discoveredEnemyBuildings)
@@ -37,7 +41,9 @@ public sealed partial class FogOfWarSystem
             foreach (Building building in pair.Value)
             {
                 if (GodotObject.IsInstanceValid(building) && building.IsAlive)
+                {
                     ids.Add(building.NetId);
+                }
             }
             buildings[pair.Key] = ids.ToArray();
         }
@@ -49,7 +55,9 @@ public sealed partial class FogOfWarSystem
             foreach (KeyValuePair<SideEntity, float> reveal in pair.Value)
             {
                 if (GodotObject.IsInstanceValid(reveal.Key) && reveal.Key.IsAlive)
+                {
                     entries.Add((reveal.Key.NetId, reveal.Value));
+                }
             }
             reveals[pair.Key] = entries.ToArray();
         }
@@ -61,17 +69,23 @@ public sealed partial class FogOfWarSystem
     internal void RestoreKeyframe(Keyframe keyframe, MatchController controller)
     {
         if (keyframe.PlayerGrid != null && playerGrid != null && keyframe.PlayerGrid.Length == playerGrid.Length)
+        {
             keyframe.PlayerGrid.CopyTo(playerGrid, 0);
+        }
 
         sideGrids.Clear();
         foreach (KeyValuePair<SideId, VisibilityState[]> pair in keyframe.SideGrids)
+        {
             sideGrids[pair.Key] = (VisibilityState[])pair.Value.Clone();
+        }
 
         playerDiscoveredDeposits.Clear();
         foreach (int netId in keyframe.DiscoveredDeposits)
         {
             if (controller.TryGetDepositByNetId(netId, out Deposit? deposit) && deposit != null)
+            {
                 playerDiscoveredDeposits.Add(deposit);
+            }
         }
 
         discoveredEnemyBuildings.Clear();
@@ -81,7 +95,9 @@ public sealed partial class FogOfWarSystem
             foreach (int netId in pair.Value)
             {
                 if (controller.TryGetBuildingByNetId(netId, out Building? building) && building != null)
+                {
                     set.Add(building);
+                }
             }
             discoveredEnemyBuildings[pair.Key] = set;
         }
@@ -93,7 +109,9 @@ public sealed partial class FogOfWarSystem
             foreach ((int netId, float seconds) in pair.Value)
             {
                 if (controller.TryGetEntityByNetId(netId, out SideEntity? entity) && entity != null)
+                {
                     revealed[entity] = seconds;
+                }
             }
             revealedEnemies[pair.Key] = revealed;
         }

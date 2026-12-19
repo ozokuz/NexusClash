@@ -142,7 +142,9 @@ public sealed partial class UiPanel : PanelContainer
         {
             Node child = node.GetChild(i);
             if (child is Control ctrl && !ctrl.Visible)
+            {
                 continue;
+            }
 
             if (child is Label lbl)
             {
@@ -197,7 +199,9 @@ public sealed partial class UiPanel : PanelContainer
         Vector2 styleMin = panelStyle != null ? panelStyle.GetMinimumSize() : Vector2.Zero;
         Control root = (Control?)contentMargin ?? content;
         if (root == null)
+        {
             return styleMin;
+        }
 
         return MeasureControlNaturalSize(root) + styleMin;
     }
@@ -205,7 +209,9 @@ public sealed partial class UiPanel : PanelContainer
     private static Vector2 MeasureControlNaturalSize(Control ctrl)
     {
         if (ctrl == null || !ctrl.Visible)
+        {
             return Vector2.Zero;
+        }
 
         if (ctrl is Label lbl)
         {
@@ -254,7 +260,9 @@ public sealed partial class UiPanel : PanelContainer
                 }
             }
             if (vis > 1)
+            {
                 totalH += (vis - 1) * sep;
+            }
 
             return new Vector2(
                 Mathf.Max(maxW, vbox.CustomMinimumSize.X),
@@ -279,7 +287,9 @@ public sealed partial class UiPanel : PanelContainer
                 }
             }
             if (vis > 1)
+            {
                 totalW += (vis - 1) * sep;
+            }
 
             return new Vector2(
                 Mathf.Max(totalW, hbox.CustomMinimumSize.X),
@@ -294,10 +304,14 @@ public sealed partial class UiPanel : PanelContainer
         Font font = lbl.GetThemeFont("font");
         int fontSize = lbl.GetThemeFontSize("font_size");
         if (font == null || fontSize <= 0)
+        {
             return lbl.GetCombinedMinimumSize();
+        }
 
         if (string.IsNullOrEmpty(lbl.Text))
+        {
             return new Vector2(0f, Mathf.Ceil(font.GetHeight(fontSize)));
+        }
 
         if (maxLineWidth <= 0f && !lbl.Text.Contains('\n'))
         {

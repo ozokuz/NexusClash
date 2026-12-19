@@ -23,7 +23,10 @@ public sealed class DefeatedSpectatorTests
     public void TearDown()
     {
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
     }
@@ -52,7 +55,7 @@ public sealed class DefeatedSpectatorTests
         AssertThat(nav.MatchFlow.CurrentScreen).IsEqual(MatchFlowScreen.Playing);
         AssertThat(match.IsSpectating).IsTrue();
         AssertThat(match.ControlledSide).IsNull();
-        FogView team = FogView.Of(SideId.Cyan, SideId.Orange);
+        var team = FogView.Of(SideId.Cyan, SideId.Orange);
         AssertThat(fog.SpectatorView).IsEqual(team);
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(team);
         AssertThat(nav.Hud.SpectatorPanel.IsShown).IsTrue();

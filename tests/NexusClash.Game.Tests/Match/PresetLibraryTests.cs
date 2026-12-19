@@ -58,7 +58,7 @@ public sealed class PresetLibraryTests
     [TestCase]
     public void EveryBuiltInMapPresetGeneratesAValidMap()
     {
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+        var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
         foreach (MapPreset preset in PresetLibrary.BuiltIn.MapPresets)
         {
             foreach (int seed in new[] { 1, 42, 9001 })
@@ -229,7 +229,7 @@ public sealed class PresetLibraryTests
             restarted.Reload();
             AssertThat(restarted.Presets.FindMatch("Rush")).IsNotNull();
 
-            using (FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
+            using (var file = FileAccess.Open(path, FileAccess.ModeFlags.Write))
             {
                 file.StoreString(
                     "[map_preset_0]\nname=\"Standard\"\n" +
@@ -257,6 +257,8 @@ public sealed class PresetLibraryTests
     private static void DeleteIfExists(string path)
     {
         if (FileAccess.FileExists(path))
+        {
             DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(path));
+        }
     }
 }

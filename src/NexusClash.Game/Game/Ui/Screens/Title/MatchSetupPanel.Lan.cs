@@ -13,12 +13,16 @@ public sealed partial class MatchSetupPanel
     private void BindSession(LanSession? session)
     {
         if (boundSession == session)
+        {
             return;
+        }
 
         UnbindSession();
         boundSession = session;
         if (session == null)
+        {
             return;
+        }
 
         session.StateChanged += HandleSessionStateChanged;
         session.MatchSettingsReceived += HandleMatchSettingsReceived;
@@ -30,7 +34,9 @@ public sealed partial class MatchSetupPanel
     private void UnbindSession()
     {
         if (boundSession == null)
+        {
             return;
+        }
 
         boundSession.StateChanged -= HandleSessionStateChanged;
         boundSession.MatchSettingsReceived -= HandleMatchSettingsReceived;
@@ -43,7 +49,9 @@ public sealed partial class MatchSetupPanel
     private void HandleSessionStateChanged(LanSessionPhase phase, string message)
     {
         if (!Visible)
+        {
             return;
+        }
 
         if (IsGuestView && phase == LanSessionPhase.Idle)
         {
@@ -52,7 +60,9 @@ public sealed partial class MatchSetupPanel
         }
 
         if (!IsGuestView && phase == LanSessionPhase.InMatchSetup)
+        {
             SetLanStatus(string.Empty, isError: false);
+        }
 
         RefreshPlayers();
     }
@@ -60,10 +70,15 @@ public sealed partial class MatchSetupPanel
     private void HandleGuestLeft(GuestLeftReason reason)
     {
         if (!Visible || IsGuestView)
+        {
             return;
+        }
 
         if (pendingLeave != PendingLeave.None)
+        {
             DismissConfirm();
+        }
+
         SetLanStatus(reason == GuestLeftReason.Disconnected ? "Guest disconnected." : "Guest left Match setup.", isError: false);
         RefreshPlayers();
     }
@@ -71,7 +86,9 @@ public sealed partial class MatchSetupPanel
     private void HandleRosterChanged()
     {
         if (!Visible)
+        {
             return;
+        }
 
         SideId viewing = boundSession?.LocalSeat ?? SideId.Cyan;
         if (IsGuestView && preview.ViewingSide != viewing)
@@ -87,7 +104,9 @@ public sealed partial class MatchSetupPanel
     private void HandleGuestTurnedAway(string notice)
     {
         if (!Visible || IsGuestView)
+        {
             return;
+        }
 
         SetLanStatus(notice, isError: false);
         RefreshPlayers();
@@ -96,27 +115,46 @@ public sealed partial class MatchSetupPanel
     private void HandleMatchSettingsReceived(MatchSettings received)
     {
         if (!IsGuestView || !Visible)
+        {
             return;
+        }
 
         MatchSettings previous = Settings;
         Settings = received;
         RefreshRows();
         if (previous.Format != received.Format)
+        {
             formatRow.Highlight();
+        }
+
         for (int i = 0; i < received.Seats.Count; i++)
         {
-            SideId side = (SideId)i;
+            var side = (SideId)i;
             if (i >= previous.Seats.Count || previous.Seats[side] != received.Seats[side])
+            {
                 SeatRow(side).Highlight();
+            }
         }
         if (previous.StartingResources != received.StartingResources)
+        {
             startingResourcesRow.Highlight();
+        }
+
         if (previous.DepositYield != received.DepositYield)
+        {
             depositYieldRow.Highlight();
+        }
+
         if (previous.HiddenMap != received.HiddenMap)
+        {
             hiddenMapRow.Highlight();
+        }
+
         if (previous.MapSeed != received.MapSeed)
+        {
             seedField.Highlight();
+        }
+
         mapControls.HighlightChanges(previous.Map, received.Map);
         HighlightPresetChanges(previous, received);
     }

@@ -18,17 +18,23 @@ public sealed partial class HumanPlayerInput
     public bool ToggleAutoRearmOnSelection()
     {
         if (!selection.HasRobotSelection || IsSpectating)
+        {
             return false;
+        }
 
         autoRearmBuffer.Clear();
         foreach (Robot robot in selection.SelectedRobots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Combat != null && robot.Side == LocalSide)
+            {
                 autoRearmBuffer.Add(robot);
+            }
         }
 
         if (autoRearmBuffer.Count == 0)
+        {
             return false;
+        }
 
         return IssueSetAutoRearmOrderForLocalPlayer(autoRearmBuffer, RobotCommandService.AutoRearmToggleTarget(autoRearmBuffer)).AnyAccepted;
     }
@@ -36,13 +42,20 @@ public sealed partial class HumanPlayerInput
     public AutoRearmOrderResult IssueSetAutoRearmOrderForLocalPlayer(IReadOnlyList<Robot> robots, bool enabled)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new AutoRearmOrderResult(0, 0, "No Robots selected");
-        if (IsSpectating)
-            return new AutoRearmOrderResult(0, robots.Count, SpectatingRefusal);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new AutoRearmOrderResult(0, robots.Count, SpectatingRefusal);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new AutoRearmOrderResult(0, robots.Count, "Match not ready");
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -52,7 +65,9 @@ public sealed partial class HumanPlayerInput
 
         AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(robots, enabled, ActiveMatch);
         if (!result.AnyAccepted)
+        {
             OrderRefused?.Invoke(string.IsNullOrEmpty(result.FailureReason) ? "Cannot change Auto-rearm" : result.FailureReason);
+        }
 
         return result;
     }

@@ -42,10 +42,14 @@ public static class MapGenerator
 
         string rulesProblem = rules.Problem();
         if (rulesProblem.Length > 0)
+        {
             return MapGenerationResult.Failure(rulesProblem, 0);
+        }
 
         if (!AreSettingsInRange(settings, rules, out string rangeFailure))
+        {
             return MapGenerationResult.Failure(rangeFailure, 0);
+        }
 
         string lastFailure = string.Empty;
         int budget = Math.Max(1, rules.RetryBudget);
@@ -54,7 +58,9 @@ public static class MapGenerator
             MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
             GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, out lastFailure);
             if (map != null)
+            {
                 return MapGenerationResult.Success(map, attempt + 1);
+            }
         }
 
         return MapGenerationResult.Failure($"No valid Map in {budget} tries. {lastFailure}", budget);
@@ -72,13 +78,17 @@ public static class MapGenerator
         foreach (Stage stage in stages)
         {
             if (!stage(draft, random, out failure))
+            {
                 return null;
+            }
         }
 
         FairnessReport fairness = MapFairness.Evaluate(draft);
         failure = fairness.Failure;
         if (!fairness.Passed)
+        {
             return null;
+        }
 
         return new GeneratedMap(
             settings,

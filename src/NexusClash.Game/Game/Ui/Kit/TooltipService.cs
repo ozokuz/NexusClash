@@ -57,7 +57,9 @@ public sealed partial class TooltipService : Node
     {
         ProcessMode = ProcessModeEnum.Always;
         if (!UiGroups.JoinAsOnly(this, UiGroups.TooltipService))
+        {
             return;
+        }
 
         lastTicksUsec = Time.GetTicksUsec();
         EnsureView();
@@ -87,7 +89,9 @@ public sealed partial class TooltipService : Node
     public void BeginHover(UiTooltipTrigger trigger)
     {
         if (trigger == null || trigger == hovered)
+        {
             return;
+        }
 
         if (hovered != null && GodotObject.IsInstanceValid(hovered) && hovered.IsTargetActive
             && trigger.Target != null && hovered.Target != null && trigger.Target.IsAncestorOf(hovered.Target))
@@ -103,7 +107,9 @@ public sealed partial class TooltipService : Node
     public void EndHover(UiTooltipTrigger trigger)
     {
         if (trigger == null || trigger != hovered)
+        {
             return;
+        }
 
         hovered = null;
         hoverSeconds = 0f;
@@ -224,7 +230,9 @@ public sealed partial class TooltipService : Node
     private void EnsureView()
     {
         if (view != null && GodotObject.IsInstanceValid(view))
+        {
             return;
+        }
 
         view = UiKit.InstantiateScene<TooltipView>(ScenePath);
         AddChild(view);

@@ -78,7 +78,7 @@ public sealed partial class TitleScreenController : CanvasLayer
         ProcessMode = ProcessModeEnum.Always;
         Engine.TimeScale = 1.0;
         GameSettings.From(this)?.ApplyAll();
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.Phase == LanSessionPhase.Interrupted)
         {
             lan.ShutdownSession(silent: true);
@@ -104,11 +104,19 @@ public sealed partial class TitleScreenController : CanvasLayer
     public override void _ExitTree()
     {
         if (FieldGuide.Find(this) is FieldGuide guide)
+        {
             guide.VisibilityChanged -= HandleHelpOverlayChanged;
+        }
+
         if (SettingsPanel.Find(this) is SettingsPanel settings)
+        {
             settings.VisibilityChanged -= HandleHelpOverlayChanged;
+        }
+
         if (ControlsOverlay.Find(this) is ControlsOverlay controls)
+        {
             controls.VisibilityChanged -= HandleHelpOverlayChanged;
+        }
     }
 
     private void HandleHelpOverlayChanged(bool _)
@@ -119,10 +127,14 @@ public sealed partial class TitleScreenController : CanvasLayer
     public override void _UnhandledInput(InputEvent @event)
     {
         if (IsHelpOpen || ControlsOverlay.IsOpenOrJustClosedIn(this))
+        {
             return;
+        }
 
         if (@event is not InputEventKey key || !key.Pressed || key.Echo)
+        {
             return;
+        }
 
         if (IsChangelogOpen)
         {
@@ -149,9 +161,14 @@ public sealed partial class TitleScreenController : CanvasLayer
             if (key.Keycode == Key.Escape)
             {
                 if (matchSetup.IsConfirmOpen)
+                {
                     matchSetup.DismissConfirm();
+                }
                 else
+                {
                     matchSetup.Cancel();
+                }
+
                 GetViewport()?.SetInputAsHandled();
             }
             return;
@@ -199,7 +216,9 @@ public sealed partial class TitleScreenController : CanvasLayer
     {
         string text = LanSession.From(this)?.TakeTitleNotice() ?? string.Empty;
         if (string.IsNullOrEmpty(text))
+        {
             return;
+        }
 
         UiKit.SetText(notice, text);
         notice.Visible = true;
@@ -267,7 +286,9 @@ public sealed partial class TitleScreenController : CanvasLayer
         replays.Open();
         UpdateTitleActionsInteractable();
         if (replays.CloseButton.IsInsideTree())
+        {
             replays.CloseButton.GrabFocus();
+        }
     }
 
     public void CloseReplays()
@@ -338,19 +359,27 @@ public sealed partial class TitleScreenController : CanvasLayer
     private void SetCardShown(bool shown)
     {
         if (card.Visible == shown)
+        {
             return;
+        }
 
         // An overlay opened without a title button (F1 for Controls) returns to whatever had focus.
         if (!shown && lastTitleSelection == null && GetViewport()?.GuiGetFocusOwner() is Control focused && card.IsAncestorOf(focused))
+        {
             lastTitleSelection = focused;
+        }
 
         card.Visible = shown;
         if (!shown)
+        {
             return;
+        }
 
         Control focus = lastTitleSelection != null && lastTitleSelection.IsInsideTree() ? lastTitleSelection : createMatchButton;
         lastTitleSelection = null;
         if (focus.IsInsideTree())
+        {
             focus.GrabFocus();
+        }
     }
 }

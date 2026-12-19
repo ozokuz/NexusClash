@@ -72,7 +72,9 @@ public sealed class MapDraft
     {
         hqFields = new GroundDistanceField[hqCells.Length];
         for (int i = 0; i < hqCells.Length; i++)
+        {
             hqFields[i] = GroundDistanceField.From(Terrain, hqCells[i]);
+        }
     }
 
     public void AddCluster(GeneratedCluster cluster) => clusters.Add(cluster);

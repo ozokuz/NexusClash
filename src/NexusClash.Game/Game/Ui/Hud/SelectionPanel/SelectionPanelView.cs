@@ -281,7 +281,9 @@ public sealed partial class SelectionPanelView : Node
         }
 
         if (combat)
+        {
             activity = $"{activity}\n{AutoRearmNote(robot)}";
+        }
 
         UiKit.SetText(detailsText, activity);
         SetHp(robot.CurrentHp, robot.MaxHp);
@@ -289,7 +291,7 @@ public sealed partial class SelectionPanelView : Node
         if (worker)
         {
             WorkerBehavior w = robot.Worker!;
-            GoodType good = w.CargoType.ToGoodType();
+            var good = w.CargoType.ToGoodType();
             cargoBar.SetIcon(UiIcons.Good(good), w.HasCargo ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             cargoBar.Set(w.CarryCapacity > 0 ? w.CargoAmount / (float)w.CarryCapacity : 0f,
                 $"Cargo {w.CargoAmount}/{w.CarryCapacity}", UiStyles.BarFill(good));
@@ -311,10 +313,18 @@ public sealed partial class SelectionPanelView : Node
         {
             Robot r = robots[i];
             if (r == null || !r.IsAlive)
+            {
                 continue;
+            }
 
-            if (r.Type == RobotType.CombatRobot) combat++;
-            else workers++;
+            if (r.Type == RobotType.CombatRobot)
+            {
+                combat++;
+            }
+            else
+            {
+                workers++;
+            }
         }
 
         ResetSections(false, false, false, true, false, false, false, true);
@@ -351,11 +361,15 @@ public sealed partial class SelectionPanelView : Node
         SideId? controlledSide = match != null ? match.ControlledSide : SideId.Cyan;
         Building? selected = selection != null ? selection.SelectedBuilding : null;
         if (selected == null || !selected.IsOperational || selected.Side != controlledSide)
+        {
             return;
+        }
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)
@@ -371,7 +385,9 @@ public sealed partial class SelectionPanelView : Node
     private void OnGroupClicked(RobotType type)
     {
         if (selection == null)
+        {
             return;
+        }
 
         List<Robot> only = new();
         IReadOnlyList<Robot> robots = selection.SelectedRobots;
@@ -384,7 +400,9 @@ public sealed partial class SelectionPanelView : Node
         }
 
         if (only.Count == 0)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         selection.ReplaceWithRobots(only);

@@ -116,7 +116,9 @@ public abstract partial class SideEntity : Node3D
     public void SetVisibleToPlayer(bool visible)
     {
         if (visibilityInitialized && isVisibleToPlayer == visible)
+        {
             return;
+        }
 
         visibilityInitialized = true;
         isVisibleToPlayer = visible;
@@ -127,7 +129,9 @@ public abstract partial class SideEntity : Node3D
     protected void ReapplyPlayerVisibility()
     {
         if (!visibilityInitialized)
+        {
             return;
+        }
 
         ApplyPlayerVisibilityToVisuals(this, isVisibleToPlayer);
     }
@@ -137,7 +141,9 @@ public abstract partial class SideEntity : Node3D
         foreach (Node child in root.GetChildren())
         {
             if (child == selectionIndicator || child == worldHealthBar)
+            {
                 continue;
+            }
 
             if (child is VisualInstance3D visual)
             {
@@ -165,7 +171,9 @@ public abstract partial class SideEntity : Node3D
     public virtual void TakeDamage(int amount)
     {
         if (amount <= 0 || !IsAlive)
+        {
             return;
+        }
 
         currentHp = Mathf.Max(0, currentHp - amount);
         secondsSinceLastDamage = 0f;
@@ -195,7 +203,9 @@ public abstract partial class SideEntity : Node3D
     public int Heal(int amount)
     {
         if (amount <= 0 || !IsAlive || currentHp >= maxHp)
+        {
             return 0;
+        }
 
         int before = currentHp;
         currentHp = Mathf.Min(maxHp, currentHp + amount);
@@ -217,7 +227,9 @@ public abstract partial class SideEntity : Node3D
     protected float AdvanceRecoveryTimer(float deltaTime, float delaySeconds)
     {
         if (!IsAlive || deltaTime <= 0f)
+        {
             return 0f;
+        }
 
         float previous = secondsSinceLastDamage;
         secondsSinceLastDamage += deltaTime;
@@ -245,7 +257,9 @@ public abstract partial class SideEntity : Node3D
         healRemainder += hpDelta;
         int wholeHp = Mathf.FloorToInt(healRemainder + HealRoundingEpsilon);
         if (wholeHp <= 0)
+        {
             return 0;
+        }
 
         healRemainder = Mathf.Max(0f, healRemainder - wholeHp);
         return Heal(wholeHp);
@@ -260,11 +274,15 @@ public abstract partial class SideEntity : Node3D
     protected void MarkRemoved()
     {
         if (hasDied)
+        {
             return;
+        }
 
         hasDied = true;
         if (isSelected)
+        {
             SetSelected(false);
+        }
 
         RefreshHealthBar();
     }
@@ -303,7 +321,9 @@ public abstract partial class SideEntity : Node3D
         if (worldHealthBar == null || !GodotObject.IsInstanceValid(worldHealthBar))
         {
             if (!IsAlive || !isVisibleToPlayer || (!isSelected && !IsDamaged))
+            {
                 return;
+            }
 
             worldHealthBar = WorldHealthBar.Create(this);
         }

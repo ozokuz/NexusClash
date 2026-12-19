@@ -57,10 +57,14 @@ public sealed partial class AutomaticFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsAlive)
+        {
             return "Destroyed";
+        }
 
         if (ownerBuilding.IsUnderConstruction)
+        {
             return "Under construction";
+        }
 
         if (isPaused)
         {
@@ -76,7 +80,9 @@ public sealed partial class AutomaticFactory : Node
         }
 
         if (!string.IsNullOrEmpty(blockReason))
+        {
             return $"Waiting: {blockReason}";
+        }
 
         return "Idle";
     }
@@ -99,10 +105,15 @@ public sealed partial class AutomaticFactory : Node
     public void SetPaused(bool paused)
     {
         if (isPaused == paused)
+        {
             return;
+        }
 
         if (Building is Building owner)
+        {
             MatchController.FindFor(this)?.RecordOrder(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, owner, paused ? 1 : 0));
+        }
+
         isPaused = paused;
         if (isPaused)
         {
@@ -126,14 +137,20 @@ public sealed partial class AutomaticFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsOperational)
+        {
             return;
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         if (controller == null || controller.Config == null || controller.HasMatchEnded)
+        {
             return;
+        }
 
         if (!controller.Config.TryGetAutomaticRecipe(ownerBuilding.Type, out FactoryRecipeTuning recipe))
+        {
             return;
+        }
 
         if (isPaused)
         {
@@ -145,11 +162,15 @@ public sealed partial class AutomaticFactory : Node
         {
             TryStartCycle(controller);
             if (!isProducing)
+            {
                 return;
+            }
         }
 
         if (deltaTime <= 0f)
+        {
             return;
+        }
 
         cycleElapsed += deltaTime;
         if (cycleElapsed >= cycleDuration)
@@ -173,17 +194,25 @@ public sealed partial class AutomaticFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsOperational || isPaused || isProducing)
+        {
             return false;
+        }
 
         if (controller == null || controller.Config == null)
+        {
             return false;
+        }
 
         if (!controller.Config.TryGetAutomaticRecipe(ownerBuilding.Type, out FactoryRecipeTuning recipe))
+        {
             return false;
+        }
 
         Stockpile stockpile = controller.GetStockpile(ownerBuilding.Side);
         if (stockpile == null)
+        {
             return false;
+        }
 
         if (!stockpile.TrySpend(recipe.InputCost))
         {

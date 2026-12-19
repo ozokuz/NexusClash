@@ -39,7 +39,10 @@ public sealed class MatchSetupFormatsTests
         SceneRoutes.ResetMatchSettingsForTesting();
         LanSession.From(null)?.ShutdownSession(silent: true);
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
 
         isolatedSettings?.Dispose();

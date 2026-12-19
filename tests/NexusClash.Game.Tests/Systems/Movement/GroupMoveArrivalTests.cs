@@ -41,7 +41,10 @@ public sealed class GroupMoveArrivalTests
             // Past the HQ, from its west side to its east side.
             List<Robot> aroundHq = new();
             for (int i = 0; i < 6; i++)
+            {
                 aroundHq.Add(Spawn(match, cyanHq + new Vector3(-6f, 0f, -1.5f + i * 0.9f)));
+            }
+
             RobotCommandService.IssueMoveOrder(aroundHq, OpenGround.Near(match, cyanHq + new Vector3(7f, 0f, 0f), 0.6f));
             match.RunTicks(TickRate.TicksPerSecond * SettleSeconds);
             AssertAllStopped(aroundHq, "around the HQ");
@@ -49,7 +52,10 @@ public sealed class GroupMoveArrivalTests
             // A bigger group across the map, the opening Workers included.
             List<Robot> acrossMap = new(match.GetRobots(SideId.Cyan));
             for (int i = 0; i < 10; i++)
+            {
                 acrossMap.Add(Spawn(match, cyanHq + new Vector3(4f + (i % 5) * 1.2f, 0f, 4f + (i / 5) * 1.2f)));
+            }
+
             RobotCommandService.IssueMoveOrder(acrossMap, cyanHq.Lerp(orangeHq, 0.75f));
             match.RunTicks(TickRate.TicksPerSecond * SettleSeconds * 2);
             AssertAllStopped(acrossMap, "across the map");

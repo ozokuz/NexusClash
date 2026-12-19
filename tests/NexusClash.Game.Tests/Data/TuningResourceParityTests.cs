@@ -328,7 +328,7 @@ public sealed class TuningResourceParityTests
     [RequireGodotRuntime]
     public void MapGeneratorTuningLivesInMatchRulesWithThePreviouslyHardCodedValues()
     {
-        MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
+        var rules = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
 
         AssertThat(rules.HourglassWaistMin).IsEqual(0.3);
         AssertThat(rules.HourglassWaistMax).IsEqual(0.45);
@@ -361,8 +361,8 @@ public sealed class TuningResourceParityTests
     [RequireGodotRuntime]
     public void TheGeneratorsDepositFootprintAndReachMatchTheDepositsAndWorkersInTheGame()
     {
-        MatchConfig config = MatchConfig.LoadDefault();
-        MapGenerationRules rules = MapGenerationRules.FromConfig(config);
+        var config = MatchConfig.LoadDefault();
+        var rules = MapGenerationRules.FromConfig(config);
 
         AssertThat(rules.InteractionReach).IsEqual(config.WorkerInteractionReach);
         foreach (GoodType raw in new[] { GoodType.Wood, GoodType.Ore, GoodType.Crystal })

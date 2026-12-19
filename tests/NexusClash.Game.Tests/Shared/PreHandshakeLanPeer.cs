@@ -43,7 +43,10 @@ internal sealed class PreHandshakeLanPeer : IDisposable
     {
         PreHandshakeLanPeer host = new(isHost: true);
         if (host.peer.CreateServer(port, maxClients: 2) != Error.Ok)
+        {
             throw new InvalidOperationException($"Could not listen on {port}.");
+        }
+
         return host;
     }
 
@@ -51,7 +54,10 @@ internal sealed class PreHandshakeLanPeer : IDisposable
     {
         PreHandshakeLanPeer guest = new(isHost: false);
         if (guest.peer.CreateClient("127.0.0.1", port) != Error.Ok)
+        {
             throw new InvalidOperationException($"Could not connect to {port}.");
+        }
+
         return guest;
     }
 
@@ -59,7 +65,9 @@ internal sealed class PreHandshakeLanPeer : IDisposable
     public void Poll()
     {
         if (peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected)
+        {
             return;
+        }
 
         peer.Poll();
         while (peer.GetAvailablePacketCount() > 0)
@@ -70,7 +78,9 @@ internal sealed class PreHandshakeLanPeer : IDisposable
             int length = reader.ReadInt32();
             Received.Add(name);
             if (name == MatchClosedMessage && length > 0)
+            {
                 TitleNotice = reader.ReadByte() == 1 ? "Host switched to Solo" : "Host closed the match";
+            }
         }
     }
 
@@ -78,14 +88,19 @@ internal sealed class PreHandshakeLanPeer : IDisposable
     {
         peer.PeerConnected -= OnPeerConnected;
         if (peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected)
+        {
             peer.Close();
+        }
+
         peer.Dispose();
     }
 
     private void OnPeerConnected(long peerId)
     {
         if (!isHost)
+        {
             return;
+        }
 
         // Solo, Standard, Standard, then the retired Home, Neutral and Crystal Cluster levels.
         byte[] payload = [0, 1, 1, 1, 1, 1];

@@ -67,7 +67,9 @@ public static partial class LanMessages
         writer.Write((byte)reason);
         writer.Write((byte)sides.Count);
         foreach (SideId side in sides)
+        {
             writer.Write((byte)side);
+        }
     }
 
     public static void ReadSidesDefeated(LanPacketReader reader, List<SideId> sides, out MatchEndReason reason)
@@ -78,7 +80,9 @@ public static partial class LanMessages
         reason = (MatchEndReason)reader.ReadByte();
         int count = reader.ReadByte();
         for (int i = 0; i < count; i++)
+        {
             sides.Add((SideId)reader.ReadByte());
+        }
     }
 
     private static void WriteSeat(LanPacketWriter writer, SideId? seat) => writer.Write(seat is SideId side ? (byte)side : NoSeat);

@@ -46,7 +46,9 @@ public sealed partial class MatchSetupPanel
     {
         int index = Array.IndexOf(formatChoices, format);
         if (index >= 0)
+        {
             formatRow.Pick(index);
+        }
     }
 
     /// <summary>Picks <paramref name="occupant"/> in <paramref name="side"/>'s Seat row, as the Host would.</summary>
@@ -54,19 +56,26 @@ public sealed partial class MatchSetupPanel
     {
         int index = Array.IndexOf(SeatChoices(side), occupant);
         if (index >= 0)
+        {
             SeatRow(side).Pick(index);
+        }
     }
 
     private void OnFormatChosen(int index)
     {
         if (IsGuestView || index < 0 || index >= formatChoices.Length || formatChoices[index] == Settings.Format)
+        {
             return;
+        }
 
         // Seats kept by the new Format keep who holds them; a Guest in a dropped Seat spectates.
         MatchFormat format = formatChoices[index];
-        MatchSeats seats = MatchSeats.DefaultFor(format);
+        var seats = MatchSeats.DefaultFor(format);
         for (int i = 0; i < seats.Count && i < Settings.Seats.Count; i++)
+        {
             seats = seats.With((SideId)i, Settings.Seats[(SideId)i]);
+        }
+
         ChangeSeats(Settings with { Format = format, Seats = seats });
     }
 
@@ -78,16 +87,23 @@ public sealed partial class MatchSetupPanel
     private void OnSeatChosen(SideId side, int index)
     {
         if (IsGuestView || (int)side >= Settings.Seats.Count)
+        {
             return;
+        }
 
         SeatOccupant[] choices = SeatChoices(side);
         if (index < 0 || index >= choices.Length || choices[index] == Settings.Seats[side])
+        {
             return;
+        }
 
         MatchSeats seats = Settings.Seats.With(side, choices[index]);
         // The Host holds one Seat: picking it elsewhere puts a Bot in its old Seat.
         if (choices[index] == SeatOccupant.Host && Settings.Seats.HostSide is SideId old && old != side)
+        {
             seats = seats.With(old, SeatOccupant.Bot);
+        }
+
         if (seats.GuestSeatCount > MatchSeats.MaxGuestSeats)
         {
             RefreshRows();
@@ -124,7 +140,10 @@ public sealed partial class MatchSetupPanel
     private static MatchSeats WithoutGuest(MatchSeats seats)
     {
         foreach (SideId guest in seats.GuestSides)
+        {
             seats = seats.With(guest, SeatOccupant.Bot);
+        }
+
         return seats;
     }
 
@@ -136,12 +155,17 @@ public sealed partial class MatchSetupPanel
     {
         LanSession? session = boundSession;
         if (session == null)
+        {
             return;
+        }
 
         if (IsGuestView)
         {
             if (number == session.LocalGuestNumber)
+            {
                 session.RequestSeat(seat);
+            }
+
             return;
         }
 
@@ -170,7 +194,9 @@ public sealed partial class MatchSetupPanel
             bool inFormat = (int)side < Settings.Seats.Count;
             SeatRow(side).Visible = inFormat;
             if (inFormat)
+            {
                 SeatRow(side).Select(Array.IndexOf(SeatChoices(side), Settings.Seats[side]));
+            }
         }
     }
 
@@ -182,7 +208,9 @@ public sealed partial class MatchSetupPanel
         foreach (SideId side in SideIds.All)
         {
             if ((int)side < Settings.Seats.Count)
+            {
                 UiKit.SetText(SeatLabel(side), SeatName(side, Settings.Seats[side]));
+            }
         }
     }
 
@@ -198,7 +226,10 @@ public sealed partial class MatchSetupPanel
                 return IsGuestView ? "Host" : "Host (you)";
             case SeatOccupant.Guest:
                 if (boundSession?.GuestNumberIn(side) is not int number)
+                {
                     return "Open";
+                }
+
                 return IsGuestView && number == boundSession.LocalGuestNumber ? $"Guest {number} (you)" : $"Guest {number}";
             default:
                 return "Bot";

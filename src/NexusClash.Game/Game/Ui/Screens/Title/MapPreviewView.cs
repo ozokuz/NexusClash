@@ -84,7 +84,10 @@ public sealed partial class MapPreviewView : Control
 
         latest = request;
         if (task == null)
+        {
             StartNext();
+        }
+
         RefreshOverlay();
         QueueRedraw();
     }
@@ -102,13 +105,17 @@ public sealed partial class MapPreviewView : Control
     public override void _Process(double delta)
     {
         if (task != null && task.IsCompleted)
+        {
             Collect();
+        }
     }
 
     public override void _Draw()
     {
         if (!IsShowingMap || shown?.Result.Map is not GeneratedMap map)
+        {
             return;
+        }
 
         Rect2 area = DrawArea();
         DrawTextureRect(texture!, area, false);
@@ -123,11 +130,16 @@ public sealed partial class MapPreviewView : Control
                 _ => "crystal"
             });
             foreach (Vector3 deposit in cluster.Deposits)
+            {
                 DrawCircle(ToLocal(deposit, area, areaMin, areaSize), Mathf.Max(1.6f, 1.2f * scale), tint);
+            }
         }
 
         foreach (Vector3 extraHq in map.ExtraHqs)
+        {
             DrawHq(extraHq, MapColor("enemy"), area, areaMin, areaSize, scale);
+        }
+
         DrawHq(map.GetHqPosition(SideId.Orange), MapColor("enemy"), area, areaMin, areaSize, scale);
         DrawHq(map.GetHqPosition(SideId.Cyan), MapColor("player"), area, areaMin, areaSize, scale);
     }
@@ -156,26 +168,34 @@ public sealed partial class MapPreviewView : Control
     private void StartNext()
     {
         if (latest is not PreviewRequest request)
+        {
             return;
+        }
 
         // Match setup sets the rules when it opens; a preview used alone draws with the shipped rules.
         rules ??= MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
         MapGenerationRules generationRules = rules;
-        TerrainColors terrainColors = TerrainColors.From(this);
+        var terrainColors = TerrainColors.From(this);
         task = Task.Run(() => Render(request, generationRules, terrainColors));
     }
 
     private void Collect()
     {
         if (task == null)
+        {
             return;
+        }
 
         Rendered rendered = task.Result;
         task = null;
         if (rendered.Request == latest)
+        {
             Apply(rendered);
+        }
         else
+        {
             StartNext();
+        }
     }
 
     private void Apply(Rendered rendered)
@@ -213,7 +233,9 @@ public sealed partial class MapPreviewView : Control
     {
         MapGenerationResult result = MapGenerator.Generate(request.Map, request.Seed, rules with { Format = request.Format });
         if (!result.Succeeded)
+        {
             return new Rendered(request, result, null, 0, MinimapTerrainShading.UpHeadingFor(StartHeading.Fallback));
+        }
 
         MapTerrain terrain = result.Map.Terrain;
         int upHeading = MinimapTerrainShading.UpHeadingFor(StartHeading.For(result.Map, request.ViewingSide));

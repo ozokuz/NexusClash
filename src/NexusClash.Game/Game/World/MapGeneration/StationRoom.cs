@@ -22,7 +22,9 @@ internal static class StationRoom
         Func<int, bool> reachable)
     {
         if (cluster.Count == 0)
+        {
             return false;
+        }
 
         int level = terrain.LevelAt(cluster[0]);
         float halfX = rules.StationFootprint.X * 0.5f;
@@ -32,14 +34,18 @@ internal static class StationRoom
         foreach (Vector3 deposit in cluster)
         {
             if (!terrain.TryWorldToCell(deposit, out int dx, out int dz))
+            {
                 continue;
+            }
 
             for (int z = dz - reachCells; z <= dz + reachCells; z++)
             {
                 for (int x = dx - reachCells; x <= dx + reachCells; x++)
                 {
                     if (!terrain.InGrid(x, z))
+                    {
                         continue;
+                    }
 
                     int cell = terrain.Index(x, z);
                     Vector3 centre = terrain.CellCenter(cell);
@@ -71,7 +77,9 @@ internal static class StationRoom
         foreach (Vector3 deposit in deposits)
         {
             if (Math.Abs(deposit.X - centre.X) < gapX && Math.Abs(deposit.Z - centre.Z) < gapZ)
+            {
                 return false;
+            }
         }
 
         return true;

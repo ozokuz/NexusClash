@@ -40,7 +40,9 @@ public sealed class WorkerStationOrdersTests
         {
             Deposit d = all[i];
             if (d == null || d.IsDepleted || !d.Visible || d.ResourceType != type)
+            {
                 continue;
+            }
 
             Vector3 delta = d.GlobalPosition - near;
             delta.Y = 0f;

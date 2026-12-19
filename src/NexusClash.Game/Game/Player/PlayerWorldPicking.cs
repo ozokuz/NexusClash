@@ -24,7 +24,9 @@ internal static class PlayerWorldPicking
         bool shiftHeld)
     {
         if (mainCamera == null)
+        {
             return;
+        }
 
         if (TryRaycastWorld(mainCamera, screenPos, out Node? hitNode, out _) && hitNode != null)
         {
@@ -74,7 +76,9 @@ internal static class PlayerWorldPicking
         bool shiftHeld)
     {
         if (mainCamera == null)
+        {
             return;
+        }
 
         Rect2 selectionRect = BuildScreenRect(startScreenPos, endScreenPos);
         boxCandidates.Clear();
@@ -89,11 +93,15 @@ internal static class PlayerWorldPicking
             {
                 Robot robot = sideRobots[i];
                 if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || !IsSelectable(robot, selectableSide))
+                {
                     continue;
+                }
 
                 Vector3 worldCenter = (robot.IsInsideTree() ? robot.GlobalPosition : robot.Position) + Vector3.Up * 0.6f;
                 if (mainCamera.IsPositionBehind(worldCenter))
+                {
                     continue;
+                }
 
                 Vector2 projected = mainCamera.UnprojectPosition(worldCenter);
                 if (selectionRect.HasPoint(projected))
@@ -132,7 +140,9 @@ internal static class PlayerWorldPicking
         }
 
         if (combatRobotBuffer.Count == 0)
+        {
             return false;
+        }
 
         if (addToSelection)
         {
@@ -156,18 +166,24 @@ internal static class PlayerWorldPicking
         hitPoint = Vector3.Zero;
 
         if (mainCamera == null || !mainCamera.IsInsideTree())
+        {
             return false;
+        }
 
         PhysicsDirectSpaceState3D? spaceState = mainCamera.GetWorld3D()?.DirectSpaceState;
         if (spaceState == null)
+        {
             return false;
+        }
 
         Vector3 from = mainCamera.ProjectRayOrigin(screenPos);
         Vector3 to = from + mainCamera.ProjectRayNormal(screenPos) * 500f;
-        PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to);
+        var query = PhysicsRayQueryParameters3D.Create(from, to);
         Godot.Collections.Dictionary hit = spaceState.IntersectRay(query);
         if (hit.Count == 0)
+        {
             return false;
+        }
 
         hitPoint = (Vector3)hit["position"];
         hitNode = hit["collider"].AsGodotObject() as Node;
@@ -182,17 +198,23 @@ internal static class PlayerWorldPicking
     {
         groundPoint = Vector3.Zero;
         if (mainCamera == null)
+        {
             return false;
+        }
 
         Vector3 origin = mainCamera.ProjectRayOrigin(screenPos);
         Vector3 dir = mainCamera.ProjectRayNormal(screenPos);
         if (terrain != null)
+        {
             return terrain.TryIntersectRay(origin, dir, out groundPoint);
+        }
 
         Plane groundPlane = new(Vector3.Up, 0f);
         Vector3? hit = groundPlane.IntersectsRay(origin, dir);
         if (!hit.HasValue)
+        {
             return false;
+        }
 
         groundPoint = hit.Value;
         return true;
@@ -211,7 +233,10 @@ internal static class PlayerWorldPicking
         while (current != null)
         {
             if (current is T match)
+            {
                 return match;
+            }
+
             current = current.GetParent();
         }
         return null;

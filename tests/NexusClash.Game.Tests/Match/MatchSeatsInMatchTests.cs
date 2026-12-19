@@ -40,7 +40,7 @@ public sealed class MatchSeatsInMatchTests
 
         host = new Node3D { Name = "MatchSeatsHost" };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         host.AddChild(nav);
         return nav.MatchController;
     }
@@ -100,7 +100,7 @@ public sealed class MatchSeatsInMatchTests
     public void ASpectatingHostCannotGiveOrdersOrPlaceBuildings()
     {
         MatchController match = LoadMatch(MatchSeats.BotVsBot);
-        NavSceneRoot nav = (NavSceneRoot)host!.GetChild(0);
+        var nav = (NavSceneRoot)host!.GetChild(0);
         HumanPlayerInput input = nav.PlayerInput;
 
         AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, shiftHeld: false, match)).IsFalse();

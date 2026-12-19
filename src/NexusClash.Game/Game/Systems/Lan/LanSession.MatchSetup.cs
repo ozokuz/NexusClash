@@ -53,7 +53,9 @@ public sealed partial class LanSession
         ArgumentNullException.ThrowIfNull(settings);
         hostMatchSettings = settings;
         if (!IsLanHost)
+        {
             return;
+        }
 
         ReconcileGuestSeats();
         SendMatchSettingsToGuest();
@@ -67,16 +69,24 @@ public sealed partial class LanSession
     public void BeginMatch()
     {
         if (!CanBeginMatch)
+        {
             return;
+        }
 
         hostArenaLoaded = false;
         foreach (GuestSlot guest in guests.Values)
+        {
             guest.ArenaLoaded = false;
+        }
+
         seatsLeftDuringMatch.Clear();
         matchEnded = false;
         SetPhase(LanSessionPhase.LoadingArena, "Loading arena...");
         foreach (ulong guest in GuestPeerIds)
+        {
             SendEmptyMessage(LanMessages.LoadArena, (int)guest);
+        }
+
         SceneRoutes.LoadMatchScene(hostMatchSettings);
     }
 
@@ -96,7 +106,9 @@ public sealed partial class LanSession
     public void CloseMatch(MatchClosedReason reason, Action? onComplete = null)
     {
         if (isLeaving)
+        {
             return;
+        }
 
         if (!IsLanHost || !HasGuest || !IsListening)
         {
@@ -118,7 +130,9 @@ public sealed partial class LanSession
     public void LeaveAsGuest(Action? onComplete = null)
     {
         if (isLeaving)
+        {
             return;
+        }
 
         if (!IsConnectedClient)
         {
@@ -134,7 +148,9 @@ public sealed partial class LanSession
     private void SendMatchSettingsToGuest()
     {
         if (!IsLanHost || !HasGuest)
+        {
             return;
+        }
 
         using LanPacketWriter writer = new(16);
         LanMessages.WriteMatchSettings(writer, hostMatchSettings);
@@ -144,28 +160,40 @@ public sealed partial class LanSession
     private void HandleMatchSettingsMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         if (!LanMessages.TryReadMatchSettings(reader, out MatchSettings received))
         {
             // A Host without the join handshake sends its own, shorter settings as soon as we connect.
             if (phase == LanSessionPhase.Connecting)
+            {
                 EndJoin(LanBuildVersion.DescribePreHandshakeHost(BuildVersion));
+            }
             else
+            {
                 GD.PushWarning("LanSession: Ignored Match settings this build can't read.");
+            }
+
             return;
         }
 
         hostMatchSettings = received;
         if (phase == LanSessionPhase.Connecting)
+        {
             SetPhase(LanSessionPhase.InMatchSetup, "Joined the Host's Match setup.");
+        }
+
         MatchSettingsReceived?.Invoke(hostMatchSettings);
     }
 
     private void HandleMatchClosedMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         MatchClosedReason reason = LanMessages.ReadMatchClosed(reader);
         EndSessionWithTitleNotice(LanMessages.Describe(reason));
@@ -175,7 +203,9 @@ public sealed partial class LanSession
     private void HandleGuestLeaveMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanHost || !guests.ContainsKey((long)senderClientId))
+        {
             return;
+        }
 
         if (phase == LanSessionPhase.InMatchSetup)
         {
@@ -196,14 +226,19 @@ public sealed partial class LanSession
     public void ReturnToMatchSetup()
     {
         if (!IsLanHost || phase != LanSessionPhase.OnResultScreen)
+        {
             return;
+        }
 
         matchEnded = false;
         hostArenaLoaded = false;
         if (HasGuest)
         {
             foreach (ulong guest in GuestPeerIds)
+            {
                 SendEmptyMessage(LanMessages.ReturnToMatchSetup, (int)guest);
+            }
+
             SetPhase(LanSessionPhase.InMatchSetup, "Back in Match setup.");
             SendRosterToGuests();
         }
@@ -218,7 +253,9 @@ public sealed partial class LanSession
     private void HandleReturnToMatchSetupMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanGuest || phase != LanSessionPhase.OnResultScreen)
+        {
             return;
+        }
 
         matchEnded = false;
         SetPhase(LanSessionPhase.InMatchSetup, "Back in the Host's Match setup.");

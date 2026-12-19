@@ -31,7 +31,9 @@ public sealed class HudSceneTests
         for (int i = 0; i < state.GetNodeCount(); i++)
         {
             if (state.GetNodePath(i, true).ToString() == "./ArenaHUD")
+            {
                 panels.Add(state.GetNodeName(i));
+            }
         }
 
         AssertThat(panels).ContainsExactly(
@@ -47,12 +49,12 @@ public sealed class HudSceneTests
         try
         {
             ArenaHudController hud = nav.Hud!;
-            SceneTree tree = (SceneTree)Engine.GetMainLoop();
+            var tree = (SceneTree)Engine.GetMainLoop();
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
 
             Control buttons = hud.TopLeftButtons;
-            Control idle = (Control)hud.HudRoot.FindChild("IdleFinder", true, false);
+            var idle = (Control)hud.HudRoot.FindChild("IdleFinder", true, false);
             Control hint = hud.PlacementHint.Panel;
             float hudWidth = hud.HudRoot.Size.X;
 
@@ -80,7 +82,7 @@ public sealed class HudSceneTests
         try
         {
             ArenaHudController hud = nav.Hud!;
-            SceneTree tree = (SceneTree)Engine.GetMainLoop();
+            var tree = (SceneTree)Engine.GetMainLoop();
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
 
@@ -91,7 +93,9 @@ public sealed class HudSceneTests
             foreach (string name in staticPanelNames)
             {
                 if (hud.HudRoot.FindChild(name, true, false) is not Control panel || !panel.IsVisibleInTree())
+                {
                     continue;
+                }
 
                 Rect2 rect = panel.GetGlobalRect();
                 AssertThat(rect.Size.X).IsGreater(0f);
@@ -130,7 +134,7 @@ public sealed class HudSceneTests
             MatchFlowController flow = nav.MatchFlow!;
             MatchController match = nav.MatchController;
             match.SimulationSpeed = 0f;
-            Label timer = (Label)hud.HudRoot.FindChild("MatchTimerText");
+            var timer = (Label)hud.HudRoot.FindChild("MatchTimerText");
             AssertThat(timer.Text).IsEqual("00:00");
 
             // Frame time alone (a stopped or paused clock) leaves the timer where it is.
@@ -166,7 +170,9 @@ public sealed class HudSceneTests
             foreach (Node child in hud.StockpileBar.Panel.Content.GetChildren())
             {
                 if (child is StockpileEntry entry)
+                {
                     goods.Add(entry.Good);
+                }
             }
 
             AssertThat(goods).ContainsExactly(GoodCatalog.All);

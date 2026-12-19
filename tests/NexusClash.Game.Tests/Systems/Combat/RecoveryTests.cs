@@ -66,7 +66,7 @@ public sealed class RecoveryTests
     public async Task BuildingRegenerationRespectsDelayFractionalAccumulationAndConstructionSites()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "BuildingRecoveryTestScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -194,7 +194,7 @@ public sealed class RecoveryTests
     public async Task IdleRobotHqHealingRespectsRangeDelayOwnHqAndBusyStates()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "RobotRecoveryTestScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try

@@ -171,9 +171,11 @@ internal static class WorkerOrderPlanner
         stationPoint = Vector3.Zero;
         stationPath = null;
 
-        MatchController? match = MatchController.FindFor(owner);
+        var match = MatchController.FindFor(owner);
         if (match == null)
+        {
             return false;
+        }
 
         Vector3 robotPos = GetRobotWorldPosition(owner);
         float closestDistance = float.PositiveInfinity;
@@ -181,12 +183,16 @@ internal static class WorkerOrderPlanner
         {
             if (!GodotObject.IsInstanceValid(candidate) || !candidate.IsOperational
                 || !candidate.TryGetStationResourceType(out RawResourceType resourceType) || resourceType != cargoType)
+            {
                 continue;
+            }
 
             float distance = candidate.GetHorizontalDistanceToEdge(robotPos);
             if (distance >= closestDistance || !TryFindStationApproach(
                 owner, mover, candidate, out bool inReach, out Vector3 point, out Vector3[]? path))
+            {
                 continue;
+            }
 
             closestDistance = distance;
             station = candidate;
@@ -355,9 +361,11 @@ internal static class WorkerOrderPlanner
         chosenPoint = Vector3.Zero;
         chosenPath = null;
 
-        MatchController? match = MatchController.FindFor(owner);
+        var match = MatchController.FindFor(owner);
         if (match == null || match.Deposits == null || station == null || owner == null || owner.Mover == null)
+        {
             return false;
+        }
 
         float maxRange = GetDepositRange(match);
         float maxRangeSqr = maxRange * maxRange;
@@ -370,7 +378,9 @@ internal static class WorkerOrderPlanner
         {
             Deposit d = allDeposits[i];
             if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.ResourceType != resourceType)
+            {
                 continue;
+            }
 
             Vector3 depPos = d.IsInsideTree() ? d.GlobalPosition : d.Position;
             Vector3 delta = depPos - stationPos;
@@ -382,7 +392,9 @@ internal static class WorkerOrderPlanner
         }
 
         if (candidates.Count == 0)
+        {
             return false;
+        }
 
         candidates.Sort((a, b) =>
         {
@@ -456,10 +468,14 @@ internal static class WorkerOrderPlanner
         ref float repathCooldown)
     {
         if (site == null || !GodotObject.IsInstanceValid(site) || !site.IsAlive || !site.IsUnderConstruction)
+        {
             return false;
+        }
 
         if (owner == null || owner.Mover == null)
+        {
             return true;
+        }
 
         float reach = GetInteractionReach();
         if (IsWithinReach(owner, site.GetClosestEdgePoint(GetRobotWorldPosition(owner)), reach))
@@ -493,20 +509,29 @@ internal static class WorkerOrderPlanner
         ref float repathCooldown)
     {
         if (attackTarget == null || !GodotObject.IsInstanceValid(attackTarget) || !attackTarget.IsAlive || !attackTarget.IsInsideTree())
+        {
             return false;
+        }
 
         if (owner == null)
+        {
             return true;
+        }
 
         if (controller != null && controller.FogOfWar != null && controller.FogOfWar.IsInitialized
             && !controller.FogOfWar.CanSideTargetEntity(owner.Side, attackTarget))
+        {
             return false;
+        }
 
         Vector3 robotPos = GetRobotWorldPosition(owner);
         float meleeRange = GetMeleeRange(controller);
         if (attackTarget.GetHorizontalDistanceToEdge(robotPos) <= meleeRange + 0.15f)
         {
-            if (owner.Mover != null && owner.Mover.IsMoving) owner.Mover.Stop();
+            if (owner.Mover != null && owner.Mover.IsMoving)
+            {
+                owner.Mover.Stop();
+            }
 
             Vector3 targetPos = attackTarget.IsInsideTree() ? attackTarget.GlobalPosition : attackTarget.Position;
             FaceTarget(owner, targetPos);
@@ -515,7 +540,9 @@ internal static class WorkerOrderPlanner
                 meleeCooldown = GetMeleeInterval(controller);
                 attackTarget.TakeDamage(GetMeleeDamage(controller));
                 if (!GodotObject.IsInstanceValid(attackTarget) || !attackTarget.IsAlive)
+                {
                     return false;
+                }
             }
             return true;
         }
@@ -556,7 +583,9 @@ internal static class WorkerOrderPlanner
     public static bool IsWithinReach(Robot? owner, Vector3 closestEdgePoint, float reach)
     {
         if (owner == null)
+        {
             return false;
+        }
 
         Vector3 pos = GetRobotWorldPosition(owner);
         Vector3 delta = pos - closestEdgePoint;

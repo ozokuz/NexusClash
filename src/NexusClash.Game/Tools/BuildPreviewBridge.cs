@@ -25,12 +25,16 @@ public sealed partial class BuildPreviewBridge : Node
     public Node3D? BuildOperationalVisual(Node3D parent, string typeName)
     {
         if (!Enum.TryParse(typeName, out BuildingType type))
+        {
             return null;
+        }
 
         BuildingDefinition? definition = BuildingCatalog.GetBuildingDefinition(type);
         PackedScene? scene = definition?.Scene ?? BuildingCatalog.GetBuildingScene(type);
         if (scene == null)
+        {
             return null;
+        }
 
         Building building = scene.Instantiate<Building>();
         building.Definition = definition;

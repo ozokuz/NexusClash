@@ -58,6 +58,8 @@ public sealed partial class MoveToTarget
         avoidanceAgent.IsMoving = false;
         hasPreviousTransform = false;
         if (visuals != null)
+        {
             visuals.Transform = Transform3D.Identity;
+        }
     }
 }

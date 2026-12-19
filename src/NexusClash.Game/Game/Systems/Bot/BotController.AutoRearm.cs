@@ -18,10 +18,14 @@ public sealed partial class BotController
         foreach (Robot robot in side.Robots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Combat != null && !robot.Combat.AutoRearm)
+            {
                 scratch.Add(robot);
+            }
         }
 
         if (scratch.Count > 0)
+        {
             RobotCommandService.IssueSetAutoRearmOrder(scratch, true, controller);
+        }
     }
 }

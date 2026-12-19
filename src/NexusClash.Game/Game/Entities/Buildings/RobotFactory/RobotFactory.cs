@@ -63,10 +63,14 @@ public sealed partial class RobotFactory : Node
     public string? GetWaitingReason(SideState? side, MatchConfig? config)
     {
         if (isPaused || hasActiveBuild || waitingQueue.Count == 0 || config == null || side == null)
+        {
             return null;
+        }
 
         if (side.UsedRobotCap >= config.MaxRobotsPerSide)
+        {
             return "Robot cap reached";
+        }
 
         string missing = GoodCatalog.FormatMissing(config.GetRobotBuildCost(waitingQueue[0]), side.Stockpile.Amounts);
         return string.IsNullOrEmpty(missing) ? null : $"Waiting for {missing}";
@@ -76,18 +80,29 @@ public sealed partial class RobotFactory : Node
     public FactoryStatus GetStatus(SideState? side, MatchConfig? config)
     {
         if (isPaused)
+        {
             return FactoryStatus.Paused;
+        }
+
         if (hasActiveBuild)
+        {
             return FactoryStatus.Producing;
+        }
+
         if (GetWaitingReason(side, config) != null)
+        {
             return FactoryStatus.Waiting;
+        }
+
         return waitingQueue.Count > 0 ? FactoryStatus.Producing : FactoryStatus.Idle;
     }
 
     public void SetPaused(bool paused, MatchController? match = null)
     {
         if (isPaused == paused)
+        {
             return;
+        }
 
         RecordOrder(MatchOrderKind.PauseRobotFactory, paused ? 1 : 0, match);
         isPaused = paused;
@@ -177,7 +192,9 @@ public sealed partial class RobotFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsAlive)
+        {
             return false;
+        }
 
         RecordOrder(MatchOrderKind.EnqueueRobot, (int)type, match);
         waitingQueue.Add(type);
@@ -195,7 +212,9 @@ public sealed partial class RobotFactory : Node
     public bool RemoveWaitingEntry(int waitingIndex, MatchController? match = null)
     {
         if (waitingIndex < 0 || waitingIndex >= waitingQueue.Count)
+        {
             return false;
+        }
 
         RecordOrder(MatchOrderKind.CancelWaitingRobot, waitingIndex, match);
         waitingQueue.RemoveAt(waitingIndex);
@@ -223,11 +242,15 @@ public sealed partial class RobotFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || !ownerBuilding.IsAlive)
+        {
             return;
+        }
 
         MatchController? controller = ResolveMatch(match);
         if (controller == null || controller.Config == null || controller.HasMatchEnded)
+        {
             return;
+        }
 
         if (!ownerBuilding.IsOperational)
         {
@@ -237,7 +260,9 @@ public sealed partial class RobotFactory : Node
         }
 
         if (isPaused)
+        {
             return;
+        }
 
         if (hasActiveBuild)
         {
@@ -268,7 +293,9 @@ public sealed partial class RobotFactory : Node
         }
 
         if (hasActiveBuild || isPaused)
+        {
             return false;
+        }
 
         if (waitingQueue.Count == 0)
         {
@@ -279,11 +306,15 @@ public sealed partial class RobotFactory : Node
 
         MatchController? controller = ResolveMatch(match);
         if (controller == null || controller.Config == null)
+        {
             return false;
+        }
 
         SideState side = controller.GetSide(ownerBuilding.Side);
         if (side == null)
+        {
             return false;
+        }
 
         RobotType nextType = waitingQueue[0];
         GoodAmounts cost = controller.Config.GetRobotBuildCost(nextType);
@@ -315,7 +346,9 @@ public sealed partial class RobotFactory : Node
     {
         Building? ownerBuilding = Building;
         if (ownerBuilding == null || controller == null)
+        {
             return;
+        }
 
         RobotType completedType = activeRobotType;
         hasActiveBuild = false;
@@ -342,7 +375,9 @@ public sealed partial class RobotFactory : Node
     private void ReleaseReservationIfNeeded()
     {
         if (!hasActiveBuild || reservationReleased)
+        {
             return;
+        }
 
         reservationReleased = true;
         hasActiveBuild = false;
@@ -359,7 +394,9 @@ public sealed partial class RobotFactory : Node
     private void RecordOrder(MatchOrderKind kind, int value, MatchController? match)
     {
         if (Building is Building owner)
+        {
             ResolveMatch(match)?.RecordOrder(MatchOrder.ForBuilding(kind, owner, value));
+        }
     }
 
     private MatchController? ResolveMatch(MatchController? match)
@@ -437,16 +474,24 @@ public sealed partial class RobotFactory : Node
                         Vector3 candidate = center + new Vector3(Mathf.Cos(angle) * ringRadius, 0f, Mathf.Sin(angle) * ringRadius);
 
                         if (!MoveToTarget.TrySampleNavMesh(mapRid, candidate, 1.8f, out Vector3 sampled))
+                        {
                             continue;
+                        }
 
                         if (IsInsideFootprint(sampled, center, halfX + 0.35f, halfZ + 0.35f))
+                        {
                             continue;
+                        }
 
                         if (requireRobotClearance && IsCrowdedByRobots(controller, sampled, 0.95f))
+                        {
                             continue;
+                        }
 
                         if (hasReference && !IsPathComplete(mapRid, sampled, referencePoint))
+                        {
                             continue;
+                        }
 
                         spawnPos = sampled;
                         Vector3 face = sampled - center;
@@ -482,7 +527,9 @@ public sealed partial class RobotFactory : Node
         {
             Rid regionMap = controller.NavigationRegion.GetNavigationMap();
             if (regionMap.IsValid)
+            {
                 return regionMap;
+            }
         }
 
         if (ownerBuilding != null && ownerBuilding.IsInsideTree())
@@ -497,7 +544,9 @@ public sealed partial class RobotFactory : Node
     {
         Vector3[] path = NavigationServer3D.MapGetPath(mapRid, from, to, optimize: true);
         if (path == null || path.Length == 0)
+        {
             return false;
+        }
 
         Vector3 endPoint = path[^1];
         Vector2 endDelta = new(endPoint.X - to.X, endPoint.Z - to.Z);
@@ -546,13 +595,17 @@ public sealed partial class RobotFactory : Node
     private static bool IsCrowdedByRobots(MatchController? controller, Vector3 point, float minDistance)
     {
         if (controller == null)
+        {
             return false;
+        }
 
         float minSqr = minDistance * minDistance;
         foreach (SideId side in controller.Sides)
         {
             if (IsCrowdedBySide(controller.GetRobots(side), point, minSqr))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -561,19 +614,25 @@ public sealed partial class RobotFactory : Node
     private static bool IsCrowdedBySide(IReadOnlyList<Robot> robots, Vector3 point, float minSqr)
     {
         if (robots == null)
+        {
             return false;
+        }
 
         for (int i = 0; i < robots.Count; i++)
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive)
+            {
                 continue;
+            }
 
             Vector3 rPos = r.IsInsideTree() ? r.GlobalPosition : r.Position;
             Vector3 delta = rPos - point;
             delta.Y = 0f;
             if (delta.LengthSquared() < minSqr)
+            {
                 return true;
+            }
         }
 
         return false;

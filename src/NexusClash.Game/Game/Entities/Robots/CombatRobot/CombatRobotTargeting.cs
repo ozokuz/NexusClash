@@ -30,7 +30,9 @@ internal static class CombatRobotTargeting
         attackPath = null;
 
         if (!ValidateAttackTarget(owner, activeMover, target, controller, out failureReason))
+        {
             return false;
+        }
 
         Vector3 myPos = GetRobotWorldPosition(owner!);
         attackPoint = myPos;
@@ -148,7 +150,9 @@ internal static class CombatRobotTargeting
         if (targetFactory != null)
         {
             if (!ValidateExplicitRearmFactory(owner, targetFactory, out failureReason))
+            {
                 return false;
+            }
 
             bool inReach = targetFactory.GetHorizontalDistanceToEdge(myPos) <= reach + 0.15f;
             if (!inReach && !RobotCommandService.TryFindInteractionPoint(activeMover, targetFactory, reach, out interactionPoint, out interactionPath))
@@ -213,11 +217,15 @@ internal static class CombatRobotTargeting
         interactionPath = null;
 
         if (controller == null || activeMover == null)
+        {
             return false;
+        }
 
         IReadOnlyList<Building> buildings = controller.GetBuildings(owner.Side);
         if (buildings == null || buildings.Count == 0)
+        {
             return false;
+        }
 
         List<Building> candidates = new();
         for (int i = 0; i < buildings.Count; i++)
@@ -230,7 +238,9 @@ internal static class CombatRobotTargeting
         }
 
         if (candidates.Count == 0)
+        {
             return false;
+        }
 
         Vector3 myPos = GetRobotWorldPosition(owner);
         candidates.Sort((a, b) =>
@@ -276,18 +286,26 @@ internal static class CombatRobotTargeting
             {
                 Robot candidate = enemyRobots[i];
                 if (candidate == null || !GodotObject.IsInstanceValid(candidate) || !candidate.IsAlive || !candidate.IsInsideTree())
+                {
                     continue;
+                }
 
                 if (candidate.Type != RobotType.CombatRobot)
+                {
                     continue;
+                }
 
                 float dist = candidate.GetHorizontalDistanceToEdge(myPos);
                 if (dist > weaponRange + 0.05f || dist >= bestDist)
+                {
                     continue;
+                }
 
                 if (controller.FogOfWar != null && controller.FogOfWar.IsInitialized
                     && !controller.FogOfWar.IsEntityVisibleTo(owner.Side, candidate))
+                {
                     continue;
+                }
 
                 bestDist = dist;
                 nearest = candidate;
@@ -317,7 +335,9 @@ internal static class CombatRobotTargeting
         Stockpile? stockpile = controller?.GetStockpile(owner.Side);
         int needed = Mathf.Max(0, magazineCapacity - currentAmmo);
         if (stockpile == null || needed <= 0 || stockpile.Ammo <= 0)
+        {
             return 0;
+        }
 
         int take = Mathf.Min(needed, stockpile.Ammo);
         return take > 0 && stockpile.TrySpend(new GoodAmounts(0, 0, 0, 0, take)) ? take : 0;

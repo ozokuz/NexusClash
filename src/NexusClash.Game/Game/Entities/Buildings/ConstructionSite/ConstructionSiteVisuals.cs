@@ -49,7 +49,9 @@ public sealed partial class ConstructionSiteVisuals : Node3D
     public void ApplySideMaterial(StandardMaterial3D? sideMaterial)
     {
         if (sideMaterial == null || core == null || !GodotObject.IsInstanceValid(core))
+        {
             return;
+        }
 
         core.MaterialOverride = sideMaterial;
     }
@@ -58,7 +60,9 @@ public sealed partial class ConstructionSiteVisuals : Node3D
     public void SetProgress(float progress)
     {
         if (core == null || !GodotObject.IsInstanceValid(core))
+        {
             return;
+        }
 
         float clamped = Mathf.Clamp(progress, 0f, 1f);
         float height = Mathf.Lerp(CoreMinHeight, CoreMaxHeight, clamped);
@@ -71,7 +75,9 @@ public sealed partial class ConstructionSiteVisuals : Node3D
     private static void SetPostPosition(MeshInstance3D? post, float x, float z)
     {
         if (post == null || !GodotObject.IsInstanceValid(post))
+        {
             return;
+        }
 
         post.Position = new Vector3(x, 0.85f, z);
     }

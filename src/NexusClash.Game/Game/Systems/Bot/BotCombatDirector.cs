@@ -147,7 +147,9 @@ internal sealed partial class BotCombatDirector
         {
             Robot attacker = attackGroup[i];
             if (attacker == null || !GodotObject.IsInstanceValid(attacker) || !attacker.IsAlive)
+            {
                 continue;
+            }
 
             if (!TryIssueRecallAttackOrder(attacker, hqThreat, controller))
             {
@@ -161,7 +163,9 @@ internal sealed partial class BotCombatDirector
         {
             Robot defender = reserveRobots[i];
             if (defender == null || !GodotObject.IsInstanceValid(defender) || !defender.IsAlive)
+            {
                 continue;
+            }
 
             if (!TryIssueRecallAttackOrder(defender, hqThreat, controller))
             {
@@ -178,7 +182,9 @@ internal sealed partial class BotCombatDirector
     private static bool TryIssueRecallAttackOrder(Robot robot, SideEntity? threat, MatchController controller)
     {
         if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Combat == null || threat == null || robot.CurrentAmmo <= 0)
+        {
             return false;
+        }
 
         return RobotCommandService.IssueAttackOrder(robot, threat, controller).AnyAccepted;
     }
@@ -186,7 +192,9 @@ internal sealed partial class BotCombatDirector
     private void AssignReserveSlots(SideState side, int requiredReserve)
     {
         if (requiredReserve <= 0)
+        {
             return;
+        }
 
         List<Robot> candidates = new();
         IReadOnlyList<Robot> robots = side.Robots;
@@ -194,10 +202,14 @@ internal sealed partial class BotCombatDirector
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.CombatRobot)
+            {
                 continue;
+            }
 
             if (reserveRobots.Contains(r) || attackGroup.Contains(r))
+            {
                 continue;
+            }
 
             candidates.Add(r);
         }
@@ -218,11 +230,15 @@ internal sealed partial class BotCombatDirector
         for (int i = 0; i < reserveRobots.Count && candidateIndex < candidates.Count; i++)
         {
             if (BotQueries.IsFullyLoaded(reserveRobots[i]))
+            {
                 continue;
+            }
 
             Robot replacement = candidates[candidateIndex];
             if (!BotQueries.IsFullyLoaded(replacement))
+            {
                 break;
+            }
 
             reserveRobots[i] = replacement;
             candidateIndex++;
@@ -240,14 +256,20 @@ internal sealed partial class BotCombatDirector
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Type != RobotType.CombatRobot || robot.Combat == null)
+            {
                 continue;
+            }
 
             if (attackGroup.Contains(robot))
+            {
                 continue;
+            }
 
             CombatRobotLogic combat = robot.Combat;
             if (BotQueries.IsRearming(combat))
+            {
                 continue;
+            }
 
             if (hqThreat != null && robot.CurrentAmmo > 0)
             {
@@ -297,7 +319,9 @@ internal sealed partial class BotCombatDirector
                 Robot res = reserveRobots[i];
                 if (res != null && GodotObject.IsInstanceValid(res) && res.IsAlive
                     && BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(res), hqRallyPoint) > regroupRadiusSqr)
+                {
                     return false;
+                }
             }
         }
 
@@ -307,16 +331,24 @@ internal sealed partial class BotCombatDirector
         {
             Robot r = robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.CombatRobot || r.Combat == null)
+            {
                 continue;
+            }
 
             if (reserveRobots.Contains(r) || attackGroup.Contains(r))
+            {
                 continue;
+            }
 
             if (BotQueries.IsRearming(r.Combat) || !BotQueries.IsFullyLoaded(r))
+            {
                 continue;
+            }
 
             if (awaitingRegroup && BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(r), hqRallyPoint) > regroupRadiusSqr)
+            {
                 continue;
+            }
 
             readyAttackersBuffer.Add(r);
         }
@@ -331,7 +363,9 @@ internal sealed partial class BotCombatDirector
             && readyAttackersBuffer.Count >= fallbackThreshold;
 
         if (!normalReady && !fallbackReady)
+        {
             return false;
+        }
 
         for (int i = 0; i < readyAttackersBuffer.Count; i++)
         {
@@ -368,11 +402,15 @@ internal sealed partial class BotCombatDirector
             {
                 Robot enemy = visibleEnemyRobotsBuffer[i];
                 if (enemy == null || !GodotObject.IsInstanceValid(enemy) || !enemy.IsAlive || enemy.Type != RobotType.CombatRobot)
+                {
                     continue;
+                }
 
                 Vector3 enemyPos = BotQueries.GetWorldPosition(enemy);
                 if (!IsNearAnyAttacker(enemyPos, tuning.LocalThreatRadius))
+                {
                     continue;
+                }
 
                 float distSqr = BotQueries.HorizontalSqrDistance(enemyPos, groupCentroid);
                 if (distSqr < bestThreatDistSqr)
@@ -386,11 +424,15 @@ internal sealed partial class BotCombatDirector
             {
                 Building enemyBuilding = visibleEnemyBuildingsBuffer[i];
                 if (enemyBuilding == null || !GodotObject.IsInstanceValid(enemyBuilding) || !enemyBuilding.IsAlive || enemyBuilding.Type != BuildingType.Turret)
+                {
                     continue;
+                }
 
                 Vector3 buildingPos = BotQueries.GetWorldPosition(enemyBuilding);
                 if (!IsNearAnyAttacker(buildingPos, tuning.LocalThreatRadius))
+                {
                     continue;
+                }
 
                 float distSqr = BotQueries.HorizontalSqrDistance(buildingPos, groupCentroid);
                 if (distSqr < bestThreatDistSqr)
@@ -401,7 +443,9 @@ internal sealed partial class BotCombatDirector
             }
 
             if (bestThreat != null)
+            {
                 return bestThreat;
+            }
 
             if (enemyHq != null
                 && GodotObject.IsInstanceValid(enemyHq)
@@ -419,14 +463,20 @@ internal sealed partial class BotCombatDirector
             {
                 Building enemyBuilding = visibleEnemyBuildingsBuffer[i];
                 if (enemyBuilding == null || !GodotObject.IsInstanceValid(enemyBuilding) || !enemyBuilding.IsOperational)
+                {
                     continue;
+                }
 
                 if (!enemyBuilding.IsResourceStation && !enemyBuilding.IsFactory)
+                {
                     continue;
+                }
 
                 Vector3 buildingPos = BotQueries.GetWorldPosition(enemyBuilding);
                 if (!IsNearAnyAttacker(buildingPos, tuning.RouteTargetRadius))
+                {
                     continue;
+                }
 
                 float distSqr = BotQueries.HorizontalSqrDistance(buildingPos, groupCentroid);
                 if (distSqr < bestInfraDistSqr)
@@ -437,7 +487,9 @@ internal sealed partial class BotCombatDirector
             }
 
             if (bestInfra != null)
+            {
                 return bestInfra;
+            }
         }
 
         return enemyHq != null && GodotObject.IsInstanceValid(enemyHq) && enemyHq.IsAlive ? enemyHq : null;
@@ -446,7 +498,9 @@ internal sealed partial class BotCombatDirector
     private SideEntity? FindHighestPriorityHqThreat(SideId controlledSide, MatchController controller, Building? ownHq, float hqDefenseRadius)
     {
         if (controller == null || ownHq == null || !GodotObject.IsInstanceValid(ownHq) || controller.FogOfWar == null || !controller.FogOfWar.IsInitialized)
+        {
             return null;
+        }
 
         FogOfWarSystem fog = controller.FogOfWar;
         Vector3 hqPos = BotQueries.GetWorldPosition(ownHq);
@@ -464,11 +518,15 @@ internal sealed partial class BotCombatDirector
         {
             Robot enemy = visibleEnemyRobotsBuffer[i];
             if (enemy == null || !GodotObject.IsInstanceValid(enemy) || !enemy.IsAlive)
+            {
                 continue;
+            }
 
             float distSqr = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(enemy), hqPos);
             if (distSqr > maxDistSqr)
+            {
                 continue;
+            }
 
             if (enemy.Type == RobotType.CombatRobot)
             {
@@ -485,7 +543,9 @@ internal sealed partial class BotCombatDirector
         {
             Building enemyBuilding = visibleEnemyBuildingsBuffer[i];
             if (enemyBuilding == null || !GodotObject.IsInstanceValid(enemyBuilding) || !enemyBuilding.IsAlive || enemyBuilding.Type != BuildingType.Turret)
+            {
                 continue;
+            }
 
             float distSqr = BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(enemyBuilding), hqPos);
             if (distSqr <= maxDistSqr && distSqr < bestCombatDistSqr)
@@ -506,20 +566,26 @@ internal sealed partial class BotCombatDirector
         {
             Robot r = attackGroup[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || (r.Combat != null && BotQueries.IsRearming(r.Combat)))
+            {
                 continue;
+            }
 
             sum += BotQueries.GetWorldPosition(r);
             count++;
         }
 
         if (count > 0)
+        {
             return sum / count;
+        }
 
         for (int i = 0; i < attackGroup.Count; i++)
         {
             Robot r = attackGroup[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive)
+            {
                 return BotQueries.GetWorldPosition(r);
+            }
         }
 
         return Vector3.Zero;
@@ -532,10 +598,14 @@ internal sealed partial class BotCombatDirector
         {
             Robot r = attackGroup[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || (r.Combat != null && BotQueries.IsRearming(r.Combat)))
+            {
                 continue;
+            }
 
             if (BotQueries.HorizontalSqrDistance(BotQueries.GetWorldPosition(r), worldPos) <= radiusSqr)
+            {
                 return true;
+            }
         }
 
         return false;

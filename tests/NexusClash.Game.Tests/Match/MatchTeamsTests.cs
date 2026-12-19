@@ -41,7 +41,9 @@ public sealed class MatchTeamsTests
             foreach (SideId a in MatchFormats.Sides(format))
             {
                 foreach (SideId b in MatchFormats.Sides(format))
+                {
                     AssertThat(MatchFormats.AreAllies(format, a, b)).IsEqual(a == b);
+                }
             }
         }
     }

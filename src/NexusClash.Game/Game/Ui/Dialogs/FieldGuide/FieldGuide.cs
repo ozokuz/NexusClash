@@ -101,7 +101,9 @@ public sealed partial class FieldGuide : CanvasLayer
     public void Open()
     {
         if (IsOpen)
+        {
             return;
+        }
 
         ShowPage(0);
         screen.Visible = true;
@@ -112,7 +114,9 @@ public sealed partial class FieldGuide : CanvasLayer
     public void Close()
     {
         if (!IsOpen)
+        {
             return;
+        }
 
         screen.Visible = false;
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
@@ -146,7 +150,9 @@ public sealed partial class FieldGuide : CanvasLayer
     {
         int index = pageIndex + direction;
         if (index < 0 || index >= pages.Length)
+        {
             return;
+        }
 
         ShowPage(index);
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);

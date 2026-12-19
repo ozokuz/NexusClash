@@ -48,7 +48,9 @@ public sealed partial class CombatRobotLogic
             if (activeMover != null
                 && activeMover.TryValidateDestination(attackMovePoint, out Vector3 sampled, out Vector3[]? path)
                 && activeMover.TryMoveToValidated(sampled, path, attackMoveStoppingDistance))
+            {
                 return;
+            }
 
             activeMover?.Stop();
             state = CombatRobotState.Idle;
@@ -56,7 +58,9 @@ public sealed partial class CombatRobotLogic
         }
 
         if (activeMover == null || !activeMover.IsMoving || activeMover.HasReachedDestination())
+        {
             state = CombatRobotState.Idle;
+        }
     }
 
     private void EngageOnAttackMove(Robot owner, MoveToTarget? activeMover, SideEntity target, MatchController? controller)
@@ -68,16 +72,22 @@ public sealed partial class CombatRobotLogic
         }
 
         if (activeMover != null && activeMover.IsMoving)
+        {
             activeMover.Stop();
+        }
 
         attackMoveHalted = true;
         CombatRobotTargeting.FaceTarget(owner, CombatRobotTargeting.GetEntityWorldPosition(target));
         if (shotCooldown > 0f)
+        {
             return;
+        }
 
         FireShot(owner, target, controller);
         if (currentAmmo <= 0)
+        {
             StopAttackMoveWithEmptyMagazine(owner, activeMover, controller);
+        }
     }
 
     /// <summary>

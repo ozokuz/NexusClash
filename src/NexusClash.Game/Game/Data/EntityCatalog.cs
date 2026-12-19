@@ -162,7 +162,9 @@ public static class BuildingCatalog
     public static string FormatShortage(GoodAmounts cost, Stockpile? stockpile)
     {
         if (stockpile == null)
+        {
             return "Missing Stockpile";
+        }
 
         GoodType[] order = GoodCatalog.All;
         List<string> missing = new(order.Length);
@@ -205,7 +207,9 @@ public static class BuildingCatalog
     private static void EnsureBuildingsLoaded()
     {
         if (cachedBuildableTypes != null && cachedBuildingsByType != null)
+        {
             return;
+        }
 
         BuildingCatalogResource catalog = ResourceLoader.Load<BuildingCatalogResource>(DefaultBuildingCatalogPath)
             ?? throw new InvalidOperationException($"Failed to load BuildingCatalogResource at {DefaultBuildingCatalogPath}.");
@@ -216,7 +220,9 @@ public static class BuildingCatalog
         {
             BuildingDefinition? def = catalog.Buildings[i];
             if (def == null)
+            {
                 continue;
+            }
 
             byType[def.Type] = new BuildingEntry(
                 def.Type,
@@ -246,7 +252,9 @@ public static class BuildingCatalog
     private static void EnsureRobotsLoaded()
     {
         if (cachedRobotsByType != null)
+        {
             return;
+        }
 
         RobotCatalogResource catalog = ResourceLoader.Load<RobotCatalogResource>(DefaultRobotCatalogPath)
             ?? throw new InvalidOperationException($"Failed to load RobotCatalogResource at {DefaultRobotCatalogPath}.");
@@ -256,7 +264,9 @@ public static class BuildingCatalog
         {
             RobotDefinition? def = catalog.Robots[i];
             if (def == null)
+            {
                 continue;
+            }
 
             byType[def.Type] = new RobotEntry(
                 def.Type,

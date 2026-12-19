@@ -146,7 +146,9 @@ public sealed partial class MatchSetupPanel : Panel
         cancelButton.Text = "Cancel";
         BindSession(LanSession.From(this));
         if (Settings.Seats.HasGuest || IsLan)
+        {
             StartHosting();
+        }
 
         ShowPanel(startButton);
     }
@@ -155,7 +157,7 @@ public sealed partial class MatchSetupPanel : Panel
     public void OpenAsGuest()
     {
         IsGuestView = true;
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         Settings = session?.HostMatchSettings ?? MatchSettings.Default;
         SetLanStatus(string.Empty, isError: false);
         SetControlsReadOnly(true);
@@ -173,14 +175,18 @@ public sealed partial class MatchSetupPanel : Panel
     public void StartMatch()
     {
         if (IsGuestView)
+        {
             return;
+        }
 
         // Never start a match whose Map hasn't been checked for exactly these settings and seed.
         if (!HasValidMap || Settings.Seats.Problem.Length > 0)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (HostHasGuest || Settings.Seats.HasGuest)
         {
             if (session != null && session.CanBeginMatch)
@@ -199,7 +205,9 @@ public sealed partial class MatchSetupPanel : Panel
     public void Cancel()
     {
         if (!Visible)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (HostHasGuest)
@@ -220,7 +228,9 @@ public sealed partial class MatchSetupPanel : Panel
     public void CopyHostAddress()
     {
         if (string.IsNullOrEmpty(hostAddress.Text))
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         LastCopiedHostAddress = hostAddress.Text;
@@ -232,7 +242,7 @@ public sealed partial class MatchSetupPanel : Panel
     {
         if (!configured)
         {
-            MapGenerationRules rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+            var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
             preview.SetRules(rules);
             mapControls.ApplyLimits(rules);
             mapRules = rules;
@@ -247,7 +257,9 @@ public sealed partial class MatchSetupPanel : Panel
         RefreshPlayers();
         Visible = true;
         if (focus.IsInsideTree())
+        {
             focus.GrabFocus();
+        }
     }
 
     private void Close(bool endSession)
@@ -257,17 +269,24 @@ public sealed partial class MatchSetupPanel : Panel
         DismissConfirm();
         Visible = false;
         if (endSession && session != null && session.IsLanHost)
+        {
             session.CloseMatch(MatchClosedReason.HostClosed);
+        }
         else if (endSession && session != null && session.IsLanGuest)
+        {
             session.LeaveAsGuest();
+        }
+
         EmitSignal(SignalName.Closed);
     }
 
     private void StartHosting()
     {
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (session == null)
+        {
             return;
+        }
 
         session.UpdateMatchSettings(Settings);
         copyAddressButton.Text = "Copy Address";
@@ -317,12 +336,16 @@ public sealed partial class MatchSetupPanel : Panel
     public void ConfirmPending()
     {
         if (ConfirmPresetDelete())
+        {
             return;
+        }
 
         PendingLeave leave = pendingLeave;
         DismissConfirm();
         if (leave is PendingLeave.HostCancel or PendingLeave.GuestLeave)
+        {
             Close(endSession: true);
+        }
     }
 
     private void OnStartingResourcesChosen(int level) => Choose(Settings with { StartingResources = (StartingResourcesLevel)level });
@@ -332,7 +355,9 @@ public sealed partial class MatchSetupPanel : Panel
     private void OnSeedEdited()
     {
         if (IsGuestView)
+        {
             return;
+        }
 
         if (!seedField.TryGetSeed(out int seed, out seedError))
         {
@@ -346,7 +371,9 @@ public sealed partial class MatchSetupPanel : Panel
     private void RerollSeed()
     {
         if (IsGuestView)
+        {
             return;
+        }
 
         seedError = string.Empty;
         Choose(Settings.WithFreshMapSeed());
@@ -355,16 +382,24 @@ public sealed partial class MatchSetupPanel : Panel
     private void Choose(MatchSettings settings, bool click = true)
     {
         if (IsGuestView)
+        {
             return;
+        }
 
         if (click)
+        {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        }
+
         settings = Presets.WithPresetNames(settings);
         Settings = settings;
         GameSettings.From(this)?.SetMatchSettings(settings);
-        LanSession? session = LanSession.From(this);
+        var session = LanSession.From(this);
         if (session != null && session.IsLanHost)
+        {
             session.UpdateMatchSettings(settings);
+        }
+
         RefreshRows();
     }
 
@@ -377,7 +412,10 @@ public sealed partial class MatchSetupPanel : Panel
         mapControls.Display(Settings.Map);
         // Leave what the Host is typing alone unless it names a different seed (a re-roll).
         if (seedError.Length == 0 && (!seedField.TryGetSeed(out int typed, out _) || typed != Settings.MapSeed))
+        {
             seedField.Display(Settings.MapSeed);
+        }
+
         preview.Request(Settings.Map, Settings.MapSeed, Settings.HiddenMap, Settings.Format);
         RefreshPresetRows();
         RefreshMapStatus();
@@ -428,30 +466,45 @@ public sealed partial class MatchSetupPanel : Panel
         bool orangeIsGuests = Settings.Seats[SideId.Orange] == SeatOccupant.Guest;
         bool orangeHeld = session != null && session.GuestNumberIn(SideId.Orange) != null;
         if (session != null && session.IsLanMatch)
+        {
             lanRoster.Display(session.Roster, Settings.Seats.Count, session.LocalGuestNumber, hostView: !IsGuestView);
+        }
         else
+        {
             lanRoster.Visible = false;
+        }
 
         if (IsGuestView)
         {
             if (orangeIsGuests)
+            {
                 ShowOpponentStatus(orangeHeld);
+            }
             else
+            {
                 opponentStatus.Visible = false;
+            }
+
             hostAddressRow.Visible = false;
             return;
         }
 
         bool hosting = IsLan;
         if (orangeIsGuests)
+        {
             ShowOpponentStatus(hosting && orangeHeld);
+        }
         else
+        {
             opponentStatus.Visible = false;
+        }
 
         // The address shows while hosting, so more Guests can join to play or watch.
         hostAddressRow.Visible = hosting;
         if (hosting)
+        {
             UiKit.SetText(hostAddress, session!.HostAddressDisplay);
+        }
 
         RefreshStartButton();
     }

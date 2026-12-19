@@ -37,7 +37,9 @@ public sealed partial class SpectatorSideRow : HBoxContainer
     public void Refresh()
     {
         if (side == null)
+        {
             return;
+        }
 
         int count = side.Buildings.Count;
         UiKit.SetText(buildingsLabel, count == 1 ? "1 building" : $"{count} buildings");

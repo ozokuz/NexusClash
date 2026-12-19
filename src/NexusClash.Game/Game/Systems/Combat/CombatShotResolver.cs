@@ -44,7 +44,9 @@ public static class CombatShotResolver
         {
             float revealSeconds = match?.Config?.HighGroundRevealSeconds ?? 0f;
             if (revealSeconds > 0f)
+            {
                 match?.FogOfWar?.RevealEntityToSide(target.Side, shooter, revealSeconds);
+            }
         }
 
         float missChance = IsUphillCliffShot(terrain, shooterPos, targetPos)
@@ -64,7 +66,7 @@ public static class CombatShotResolver
             NexusClashAudio.PlayCue(shooter, AudioCue.Shoot);
         }
 
-        LanSession? lan = LanSession.From(shooter);
+        var lan = LanSession.From(shooter);
         if (lan != null && lan.IsLanHost && match?.LanSync != null)
         {
             match.LanSync.NotifyHostCombatShot(shooter, target, muzzlePos, endPos, missed);
@@ -73,7 +75,7 @@ public static class CombatShotResolver
 
     private static Vector3 ComputeMissEndpoint(Vector3 muzzlePos, Vector3 aimTargetPos, Random cosmetic)
     {
-        Vector3 flatDir = new Vector3(aimTargetPos.X - muzzlePos.X, 0f, aimTargetPos.Z - muzzlePos.Z);
+        var flatDir = new Vector3(aimTargetPos.X - muzzlePos.X, 0f, aimTargetPos.Z - muzzlePos.Z);
         Vector3 lateral = flatDir.LengthSquared() > 1e-4f
             ? new Vector3(-flatDir.Z, 0f, flatDir.X).Normalized()
             : Vector3.Right;

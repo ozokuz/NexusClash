@@ -6,7 +6,9 @@ public sealed partial class ArenaHudController
     private void BindAutoRearmToggle()
     {
         if (selectionView == null)
+        {
             return;
+        }
 
         selectionView.AutoRearmToggleRequested -= ToggleAutoRearm;
         selectionView.AutoRearmToggleRequested += ToggleAutoRearm;

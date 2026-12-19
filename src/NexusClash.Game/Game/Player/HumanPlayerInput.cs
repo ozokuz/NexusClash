@@ -83,12 +83,16 @@ public sealed partial class HumanPlayerInput : Node
     public override void _UnhandledInput(InputEvent @event)
     {
         if (MatchFlowController.IsOverlayActiveIn(this) || (ActiveMatch != null && ActiveMatch.HasMatchEnded))
+        {
             return;
+        }
 
         // A Spectator only selects, to read info cards: no hotkeys and no right-click orders.
         if (IsSpectating && @event is not InputEventMouseMotion
             && !(@event is InputEventMouseButton { ButtonIndex: MouseButton.Left }))
+        {
             return;
+        }
 
         if (@event is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo)
         {
@@ -132,17 +136,23 @@ public sealed partial class HumanPlayerInput : Node
     public bool HandleHotkey(Key key, bool shiftHeld, MatchController? match = null, bool ctrlHeld = false)
     {
         if (MatchFlowController.IsOverlayActiveIn(this))
+        {
             return false;
+        }
 
         match ??= ActiveMatch;
         if (match == null || match.HasMatchEnded || match.IsSpectating)
+        {
             return false;
+        }
 
         // B arms only the very next key: a digit then picks a building instead of a Command group.
         bool buildMenuArmed = isBuildMenuArmed;
         isBuildMenuArmed = false;
         if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, out BuildingType building))
+        {
             return PickBuilding(building);
+        }
 
         switch (key)
         {
@@ -172,24 +182,32 @@ public sealed partial class HumanPlayerInput : Node
     private RobotFactory? GetSelectedPlayerRobotFactory()
     {
         if (selection.HasRobotSelection)
+        {
             return null;
+        }
 
         Building? building = selection.SelectedBuilding;
         if (building == null || !building.IsAlive || !building.IsOperational || building.Side != SelectableSide)
+        {
             return null;
+        }
 
         return building.RobotFactory;
     }
 
     private bool QueueRobotOnSelectedFactory(RobotType type, MatchController match)
     {
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return false;
+        }
 
         RobotFactory? factory = GetSelectedPlayerRobotFactory();
         if (factory == null)
+        {
             return false;
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -202,13 +220,17 @@ public sealed partial class HumanPlayerInput : Node
 
     private bool TogglePauseOnSelectedFactory(MatchController match)
     {
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return false;
+        }
 
         RobotFactory? factory = GetSelectedPlayerRobotFactory();
         if (factory == null)
+        {
             return false;
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -224,7 +246,9 @@ public sealed partial class HumanPlayerInput : Node
     private bool PickBuilding(BuildingType type)
     {
         if (placementController == null)
+        {
             return false;
+        }
 
         bool wasPlacingThis = placementController.IsPlacing && placementController.ActiveBuildingType == type;
         placementController.BeginPlacement(type);
@@ -242,7 +266,9 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (!isPointerDownForSelection)
+        {
             return;
+        }
 
         isPointerDownForSelection = false;
         SelectionBoxHidden?.Invoke();
@@ -261,7 +287,9 @@ public sealed partial class HumanPlayerInput : Node
     public void HandleLeftMouseMotion(Vector2 screenPos)
     {
         if (!isPointerDownForSelection)
+        {
             return;
+        }
 
         if (!isBoxDragging && (screenPos - dragStartScreenPos).LengthSquared() >= dragThresholdPixels * dragThresholdPixels)
         {
@@ -281,7 +309,9 @@ public sealed partial class HumanPlayerInput : Node
     public void HandleRightMouseClick(Vector2 screenPos, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false)
     {
         if (!selection.HasRobotSelection || mainCamera == null || IsSpectating)
+        {
             return;
+        }
 
         if (PlayerWorldPicking.TryRaycastWorld(mainCamera, screenPos, out Node? hitNode, out Vector3 hitPoint) && hitNode != null)
         {
@@ -302,7 +332,9 @@ public sealed partial class HumanPlayerInput : Node
         Node? hitNode, Vector3 hitPoint, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false, Vector2? cursorPos = null)
     {
         if (hitNode == null || !selection.HasRobotSelection || IsSpectating)
+        {
             return;
+        }
 
         // Ctrl Attack-moves to a point: whatever the ray hit stands in for the ground under it.
         if (ctrlHeld)
@@ -345,13 +377,20 @@ public sealed partial class HumanPlayerInput : Node
     public MoveOrderResult IssueMoveOrderForLocalPlayer(IReadOnlyList<Robot> robots, Vector3 worldPoint)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new MoveOrderResult(0, 0, "No Robots selected", Array.Empty<Vector3>());
-        if (IsSpectating)
-            return new MoveOrderResult(0, robots.Count, SpectatingRefusal, Array.Empty<Vector3>());
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new MoveOrderResult(0, robots.Count, SpectatingRefusal, Array.Empty<Vector3>());
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new MoveOrderResult(0, robots.Count, "Match not ready", Array.Empty<Vector3>());
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -388,13 +427,20 @@ public sealed partial class HumanPlayerInput : Node
     public AssignWorkerOrderResult IssueAssignWorkerOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building station)
     {
         if (robots == null || robots.Count == 0 || station == null)
+        {
             return new AssignWorkerOrderResult(0, 0, "Cannot assign Workers");
-        if (IsSpectating)
-            return new AssignWorkerOrderResult(0, robots.Count, SpectatingRefusal);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new AssignWorkerOrderResult(0, robots.Count, SpectatingRefusal);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new AssignWorkerOrderResult(0, robots.Count, "Match not ready");
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -417,13 +463,20 @@ public sealed partial class HumanPlayerInput : Node
     public BuildOrderResult IssueBuildOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building site)
     {
         if (robots == null || robots.Count == 0 || site == null)
+        {
             return new BuildOrderResult(0, 0, "Cannot build site");
-        if (IsSpectating)
-            return new BuildOrderResult(0, robots.Count, SpectatingRefusal);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new BuildOrderResult(0, robots.Count, SpectatingRefusal);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new BuildOrderResult(0, robots.Count, "Match not ready");
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -446,13 +499,20 @@ public sealed partial class HumanPlayerInput : Node
     public DeliverCargoOrderResult IssueDeliverCargoOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building station)
     {
         if (robots == null || robots.Count == 0 || station == null)
+        {
             return new DeliverCargoOrderResult(0, 0, "Cannot deliver cargo");
-        if (IsSpectating)
-            return new DeliverCargoOrderResult(0, robots.Count, SpectatingRefusal);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new DeliverCargoOrderResult(0, robots.Count, SpectatingRefusal);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new DeliverCargoOrderResult(0, robots.Count, "Match not ready");
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -475,13 +535,20 @@ public sealed partial class HumanPlayerInput : Node
     public AttackOrderResult IssueAttackOrderForLocalPlayer(IReadOnlyList<Robot> robots, SideEntity target, MatchController? match = null)
     {
         if (robots == null || robots.Count == 0 || target == null)
+        {
             return new AttackOrderResult(0, 0, "Cannot attack target");
-        if (IsSpectating)
-            return new AttackOrderResult(0, robots.Count, SpectatingRefusal);
+        }
 
-        LanSession? lan = LanSession.From(this);
+        if (IsSpectating)
+        {
+            return new AttackOrderResult(0, robots.Count, SpectatingRefusal);
+        }
+
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return new AttackOrderResult(0, robots.Count, "Match not ready");
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -504,11 +571,15 @@ public sealed partial class HumanPlayerInput : Node
     public bool IssueRearmOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building? munitionsFactory, MatchController? match = null)
     {
         if (robots == null || robots.Count == 0 || IsSpectating)
+        {
             return false;
+        }
 
-        LanSession? lan = LanSession.From(this);
+        var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
+        {
             return false;
+        }
 
         if (lan != null && lan.IsLanGuest)
         {
@@ -531,7 +602,9 @@ public sealed partial class HumanPlayerInput : Node
     private bool RearmSelectedCombatRobots(MatchController match, bool queued)
     {
         if (!selection.HasRobotSelection)
+        {
             return false;
+        }
 
         IReadOnlyList<Robot> selected = selection.SelectedRobots;
         bool hasCombatRobot = false;
@@ -546,7 +619,9 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (!hasCombatRobot)
+        {
             return false;
+        }
 
         return queued
             ? IssueQueuedOrderForLocalPlayer(selected, MatchOrderKind.Rearm, null, Vector3.Zero).AnyAccepted
@@ -556,11 +631,15 @@ public sealed partial class HumanPlayerInput : Node
     private bool IsEnemyVisibleToPlayer(SideEntity enemy)
     {
         if (enemy == null || !GodotObject.IsInstanceValid(enemy) || !enemy.IsAlive)
+        {
             return false;
+        }
 
         FogOfWarSystem? fog = ActiveMatch?.FogOfWar ?? FogOfWarSystem.FindFor(this);
         if (fog != null && fog.IsInitialized)
+        {
             return fog.IsEntityVisibleTo(LocalSide, enemy);
+        }
 
         return enemy.IsVisibleToPlayer;
     }

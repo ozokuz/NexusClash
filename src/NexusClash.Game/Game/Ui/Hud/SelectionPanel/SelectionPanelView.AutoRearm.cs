@@ -30,16 +30,26 @@ public sealed partial class SelectionPanelView
             foreach (Robot robot in robots)
             {
                 if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Combat == null || robot.Side != side.Side)
+                {
                     continue;
+                }
 
-                if (robot.Combat.AutoRearm) on++;
-                else off++;
+                if (robot.Combat.AutoRearm)
+                {
+                    on++;
+                }
+                else
+                {
+                    off++;
+                }
             }
         }
 
         UiKit.SetActive(autoRearmButton, on + off > 0);
         if (on + off == 0)
+        {
             return;
+        }
 
         autoRearmButton.Text = off == 0 ? "Auto-rearm: On" : on == 0 ? "Auto-rearm: Off" : "Auto-rearm: Some";
     }
@@ -48,7 +58,9 @@ public sealed partial class SelectionPanelView
     public void OnAutoRearmClicked()
     {
         if (side == null)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         AutoRearmToggleRequested?.Invoke();

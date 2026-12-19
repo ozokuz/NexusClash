@@ -67,7 +67,9 @@ public sealed partial class PlaybackBarView : Node
     public void OnRestartPressed()
     {
         if (replay == null)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         ReplayPlayer.Restart();
@@ -81,14 +83,19 @@ public sealed partial class PlaybackBarView : Node
     {
         draggingTimeline = false;
         if (replay != null && valueChanged)
+        {
             replay.SeekTo((long)timeline.Value);
+        }
+
         RefreshReplay();
     }
 
     public override void _Process(double delta)
     {
         if (replay != null && !draggingTimeline)
+        {
             RefreshReplay();
+        }
     }
 
     /// <summary>"1:05 / 12:30", match time played and the Replay's length.</summary>
@@ -104,7 +111,9 @@ public sealed partial class PlaybackBarView : Node
     private void RefreshReplay()
     {
         if (replay == null)
+        {
             return;
+        }
 
         timeline.SetValueNoSignal(replay.CurrentTick);
         timeLabel.Text = TimeText(replay.CurrentTick, replay.LengthTicks);
@@ -115,7 +124,10 @@ public sealed partial class PlaybackBarView : Node
     private void UnbindReplay()
     {
         if (replay != null)
+        {
             replay.OutOfSync -= ShowOutOfSync;
+        }
+
         replay = null;
         replayControls.Visible = false;
         replayStatus.Visible = false;
@@ -127,7 +139,9 @@ public sealed partial class PlaybackBarView : Node
         Unbind();
         panel.Visible = target.CanChangePlaybackSpeed;
         if (!panel.Visible)
+        {
             return;
+        }
 
         match = target;
         foreach (float speed in target.PlaybackSpeeds)
@@ -165,7 +179,9 @@ public sealed partial class PlaybackBarView : Node
     public void OnPausePressed()
     {
         if (match == null)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         match.SetPlaybackPaused(!match.IsPlaybackPaused);
@@ -174,7 +190,9 @@ public sealed partial class PlaybackBarView : Node
     private void SelectSpeed(float speed)
     {
         if (match == null)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         match.SetPlaybackSpeed(speed);
@@ -183,10 +201,14 @@ public sealed partial class PlaybackBarView : Node
     private void Refresh()
     {
         if (match == null)
+        {
             return;
+        }
 
         if (pauseButton.IconRect is TextureRect icon)
+        {
             icon.Texture = UiIcons.Get(match.IsPlaybackPaused ? UiIcon.Play : UiIcon.Pause);
+        }
 
         IReadOnlyList<float> speeds = match.PlaybackSpeeds;
         for (int i = 0; i < speedButtons.Count; i++)
@@ -200,7 +222,10 @@ public sealed partial class PlaybackBarView : Node
     private void Unbind()
     {
         if (match != null)
+        {
             match.PlaybackChanged -= Refresh;
+        }
+
         match = null;
 
         foreach (UiButton button in speedButtons)

@@ -34,7 +34,10 @@ public sealed class SpectatorViewTests
     public void TearDown()
     {
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
     }
 
@@ -79,8 +82,8 @@ public sealed class SpectatorViewTests
         Robot orangeWorker = nav.MatchController.GetRobots(SideId.Orange)[0];
         Robot limeWorker = nav.MatchController.GetRobots(SideId.Lime)[0];
 
-        FogView cyanTeam = FogView.Of(SideId.Cyan, SideId.Orange);
-        FogView limeTeam = FogView.Of(SideId.Lime, SideId.Magenta);
+        var cyanTeam = FogView.Of(SideId.Cyan, SideId.Orange);
+        var limeTeam = FogView.Of(SideId.Lime, SideId.Magenta);
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(
             FogView.FullReveal, cyanTeam, limeTeam,
             FogView.Of(SideId.Cyan), FogView.Of(SideId.Orange), FogView.Of(SideId.Lime), FogView.Of(SideId.Magenta));
@@ -141,7 +144,9 @@ public sealed class SpectatorViewTests
             input.PerformBoxSelection(Vector2.Zero, screen, shiftHeld: false);
             AssertThat(selection.SelectedRobots.Count).IsGreater(0);
             foreach (Robot robot in selection.SelectedRobots)
+            {
                 AssertThat(robot.Side).IsEqual(side);
+            }
         }
 
         // Right-clicking with Orange's Workers selected moves nothing and attacks nothing.
@@ -149,7 +154,10 @@ public sealed class SpectatorViewTests
         input.HandleRightClickTarget(nav.Arena.Ground, Vector3.Zero, shiftHeld: false);
         input.HandleRightClickTarget(match.PlayerHq, match.PlayerHq!.GlobalPosition, shiftHeld: false);
         foreach (Robot robot in selected)
+        {
             AssertThat(robot.Mover!.IsMoving).IsFalse();
+        }
+
         AssertThat(input.IssueMoveOrderForLocalPlayer(selected, Vector3.Zero).AnyAccepted).IsFalse();
         AssertThat(input.IssueAssignWorkerOrderForLocalPlayer(selected, match.OrangeHq!).AnyAccepted).IsFalse();
         AssertThat(input.IssueBuildOrderForLocalPlayer(selected, match.OrangeHq!).AnyAccepted).IsFalse();

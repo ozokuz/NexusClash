@@ -35,7 +35,9 @@ public sealed partial class RtsCameraController
     {
         focus = Vector3.Zero;
         if (selection == null)
+        {
             return false;
+        }
 
         IReadOnlyList<Robot> robots = selection.SelectedRobots;
         int count = 0;
@@ -44,7 +46,10 @@ public sealed partial class RtsCameraController
         {
             Robot robot = robots[i];
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || !robot.IsInsideTree())
+            {
                 continue;
+            }
+
             sum += robot.GlobalPosition;
             count++;
         }

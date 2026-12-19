@@ -36,7 +36,9 @@ internal sealed class MatchNetIdRegistry
     public void AssignRobotNetIdIfNeeded(Robot? robot)
     {
         if (robot == null)
+        {
             return;
+        }
 
         if (robot.NetId <= 0)
         {
@@ -49,7 +51,9 @@ internal sealed class MatchNetIdRegistry
     public void AssignBuildingNetIdIfNeeded(Building? building)
     {
         if (building == null)
+        {
             return;
+        }
 
         if (building.NetId <= 0)
         {
@@ -68,7 +72,9 @@ internal sealed class MatchNetIdRegistry
     public void AssignDepositNetIdIfNeeded(Deposit? deposit)
     {
         if (deposit == null)
+        {
             return;
+        }
 
         if (deposit.NetId <= 0)
         {

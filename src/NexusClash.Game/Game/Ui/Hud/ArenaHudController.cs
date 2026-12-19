@@ -156,7 +156,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         int elapsedSeconds = (int)(matchFlow?.MatchElapsedSeconds ?? 0f);
         if (elapsedSeconds == displayedMatchSeconds)
+        {
             return;
+        }
 
         displayedMatchSeconds = elapsedSeconds;
         matchTimerText.Text = $"{elapsedSeconds / 60:00}:{elapsedSeconds % 60:00}";
@@ -165,7 +167,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void BindMatch(MatchController match)
     {
         if (boundMatch == match)
+        {
             return;
+        }
 
         if (boundMatch != null)
         {
@@ -221,7 +225,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     private void HandleSideDefeated(SideId side)
     {
         if (boundMatch != null && boundMatch.HoldsSeat && boundMatch.IsSpectating && !boundMatch.HasMatchEnded)
+        {
             BindSpectating(boundMatch);
+        }
     }
 
     /// <summary>Shows the playback bar when no human holds a Seat of <paramref name="match"/>; hides it otherwise.</summary>
@@ -248,7 +254,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void BindSelection(SelectionManager selection)
     {
         if (selectionManager == selection)
+        {
             return;
+        }
 
         if (selectionManager != null)
         {
@@ -267,7 +275,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void BindInput(HumanPlayerInput input)
     {
         if (boundInput == input)
+        {
             return;
+        }
 
         if (boundInput != null)
         {
@@ -295,7 +305,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void BindPlacementController(BuildingPlacementController controller)
     {
         if (placementController == controller)
+        {
             return;
+        }
 
         if (placementController != null)
         {
@@ -320,7 +332,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void ShowHqUnderAttackAlert()
     {
         if (hqAlertPanel == null || hqAlertText == null)
+        {
             return;
+        }
 
         hqAlertText.Text = "HQ under attack!";
         hqAlertPanel.Visible = true;
@@ -333,7 +347,9 @@ public sealed partial class ArenaHudController : CanvasLayer
         TooltipService.From(this)?.SetBlocked(TooltipService.BlockDragSelect, true);
 
         if (selectionBox == null)
+        {
             return;
+        }
 
         Vector2 min = new(Mathf.Min(startScreenPos.X, currentScreenPos.X), Mathf.Min(startScreenPos.Y, currentScreenPos.Y));
         Vector2 max = new(Mathf.Max(startScreenPos.X, currentScreenPos.X), Mathf.Max(startScreenPos.Y, currentScreenPos.Y));
@@ -360,10 +376,18 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void HideCursorMessage(bool immediate = false)
     {
         if (cursorMessage == null)
+        {
             return;
+        }
 
-        if (immediate) cursorMessage.HideNow();
-        else cursorMessage.Hide();
+        if (immediate)
+        {
+            cursorMessage.HideNow();
+        }
+        else
+        {
+            cursorMessage.Hide();
+        }
     }
 
     public void RefuseAtCursor(string message, Vector2 screenPos)
@@ -483,7 +507,9 @@ public sealed partial class ArenaHudController : CanvasLayer
     private void HandleCombatRobotStopped(CombatRobotLogic combat, string note)
     {
         if (!GodotObject.IsInstanceValid(this))
+        {
             return;
+        }
 
         Robot? robot = combat?.GetParent<Robot>();
         SideId? controlledSide = boundMatch != null ? boundMatch.ControlledSide : SideId.Cyan;

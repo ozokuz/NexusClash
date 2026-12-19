@@ -69,7 +69,9 @@ public sealed partial class Deposit : Node3D
     public static Deposit Instantiate(RawResourceType type, GoodDefinition definition, int totalYield)
     {
         if (definition.DepositScene == null)
+        {
             throw new InvalidOperationException($"Missing DepositScene on GoodDefinition for {type}.");
+        }
 
         Deposit deposit = definition.DepositScene.Instantiate<Deposit>();
         deposit.Definition = definition;
@@ -114,7 +116,7 @@ public sealed partial class Deposit : Node3D
         }
         navObstacle = null;
         hitBody.Position = Vector3.Zero;
-        BoxShape3D shape = (BoxShape3D)hitShape.Shape!;
+        var shape = (BoxShape3D)hitShape.Shape!;
         hitShape.Shape = new BoxShape3D { Size = new Vector3(footprint.X, shape.Size.Y, footprint.Y) };
         Configure(resourceType, replicatedMax, footprint);
     }
@@ -128,7 +130,9 @@ public sealed partial class Deposit : Node3D
     {
         int clamped = Mathf.Clamp(replicatedRemaining, 0, maxYield);
         if (remainingYield == clamped)
+        {
             return;
+        }
 
         remainingYield = clamped;
         UpdateVisualScale();
@@ -143,7 +147,9 @@ public sealed partial class Deposit : Node3D
     public int Extract(int requestedAmount)
     {
         if (requestedAmount <= 0 || remainingYield <= 0)
+        {
             return 0;
+        }
 
         int extracted = Mathf.Min(requestedAmount, remainingYield);
         remainingYield -= extracted;
@@ -162,7 +168,9 @@ public sealed partial class Deposit : Node3D
     public void SetPlayerVisibility(VisibilityState state, bool reveal = false)
     {
         if (visibilityInitialized && playerVisibility == state && revealToPlayer == reveal)
+        {
             return;
+        }
 
         visibilityInitialized = true;
         playerVisibility = state;
@@ -188,7 +196,9 @@ public sealed partial class Deposit : Node3D
     private void UpdateVisualScale()
     {
         if (visualRoot == null || !GodotObject.IsInstanceValid(visualRoot) || maxYield <= 0)
+        {
             return;
+        }
 
         float ratio = Mathf.Clamp(remainingYield / (float)maxYield, 0f, 1f);
         float scale = Mathf.Lerp(0.55f, 1f, ratio);

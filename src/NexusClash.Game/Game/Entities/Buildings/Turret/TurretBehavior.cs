@@ -39,20 +39,28 @@ public sealed partial class TurretBehavior : Node
     {
         Building? owner = Building;
         if (owner == null || !owner.IsAlive)
+        {
             return "Destroyed";
+        }
 
         if (owner.IsUnderConstruction)
+        {
             return "Under construction";
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         Stockpile? stockpile = controller?.GetStockpile(owner.Side);
         int ammo = stockpile != null ? stockpile.Ammo : 0;
 
         if (ammo <= 0)
+        {
             return "No Ammo in Stockpile";
+        }
 
         if (currentTarget != null && GodotObject.IsInstanceValid(currentTarget) && currentTarget.IsAlive)
+        {
             return $"Firing at {currentTarget.DisplayName}  •  Stockpile Ammo: {ammo}";
+        }
 
         return $"Ready  •  Stockpile Ammo: {ammo}";
     }
@@ -95,13 +103,17 @@ public sealed partial class TurretBehavior : Node
         outOfAmmo = stockpile == null || stockpile.Ammo <= 0;
 
         if (target == null)
+        {
             return;
+        }
 
         Vector3 targetPos = target.IsInsideTree() ? target.GlobalPosition : target.Position;
         AimVisualsAt(owner, targetPos);
 
         if (outOfAmmo || shotCooldown > 0f || stockpile == null)
+        {
             return;
+        }
 
         if (!stockpile.TrySpend(new GoodAmounts(0, 0, 0, 0, 1)))
         {
@@ -131,15 +143,21 @@ public sealed partial class TurretBehavior : Node
             {
                 Robot candidate = enemyRobots[i];
                 if (candidate == null || !GodotObject.IsInstanceValid(candidate) || !candidate.IsAlive || !candidate.IsInsideTree())
+                {
                     continue;
+                }
 
                 float dist = candidate.GetHorizontalDistanceToEdge(myPos);
                 if (dist > range + 0.05f || dist >= bestDist)
+                {
                     continue;
+                }
 
                 if (controller.FogOfWar != null && controller.FogOfWar.IsInitialized
                     && !controller.FogOfWar.IsEntityVisibleTo(mySide, candidate))
+                {
                     continue;
+                }
 
                 bestDist = dist;
                 nearest = candidate;
@@ -155,7 +173,9 @@ public sealed partial class TurretBehavior : Node
         Vector3 dir = targetWorldPos - ownerPos;
         dir.Y = 0f;
         if (dir.LengthSquared() < 0.001f)
+        {
             return;
+        }
 
         if (turretHead != null && GodotObject.IsInstanceValid(turretHead))
         {

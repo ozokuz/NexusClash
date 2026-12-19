@@ -303,7 +303,9 @@ public sealed partial class MatchConfig : Resource
         {
             FactoryRecipeDefinition? recipe = rules.AutomaticRecipes[i];
             if (recipe == null)
+            {
                 continue;
+            }
 
             if (recipe.FactoryType == BuildingType.MetalFactory)
             {
@@ -338,25 +340,46 @@ public sealed partial class MatchConfig : Resource
             defs.TryGetValue(type, out BuildingDefinition? def) ? def : BuildingCatalog.GetBuildingDefinition(type);
 
         BuildingDefinition? hq = Resolve(BuildingType.HQ);
-        if (hq != null) Hq = hq.ToBuildingTuning();
+        if (hq != null)
+        {
+            Hq = hq.ToBuildingTuning();
+        }
 
         BuildingDefinition? woodStation = Resolve(BuildingType.WoodStation);
-        if (woodStation != null) WoodStation = woodStation.ToBuildingTuning();
+        if (woodStation != null)
+        {
+            WoodStation = woodStation.ToBuildingTuning();
+        }
 
         BuildingDefinition? oreStation = Resolve(BuildingType.OreStation);
-        if (oreStation != null) OreStation = oreStation.ToBuildingTuning();
+        if (oreStation != null)
+        {
+            OreStation = oreStation.ToBuildingTuning();
+        }
 
         BuildingDefinition? crystalStation = Resolve(BuildingType.CrystalStation);
-        if (crystalStation != null) CrystalStation = crystalStation.ToBuildingTuning();
+        if (crystalStation != null)
+        {
+            CrystalStation = crystalStation.ToBuildingTuning();
+        }
 
         BuildingDefinition? metalFactory = Resolve(BuildingType.MetalFactory);
-        if (metalFactory != null) MetalFactory = metalFactory.ToBuildingTuning();
+        if (metalFactory != null)
+        {
+            MetalFactory = metalFactory.ToBuildingTuning();
+        }
 
         BuildingDefinition? robotFactory = Resolve(BuildingType.RobotFactory);
-        if (robotFactory != null) RobotFactory = robotFactory.ToBuildingTuning();
+        if (robotFactory != null)
+        {
+            RobotFactory = robotFactory.ToBuildingTuning();
+        }
 
         BuildingDefinition? munitionsFactory = Resolve(BuildingType.MunitionsFactory);
-        if (munitionsFactory != null) MunitionsFactory = munitionsFactory.ToBuildingTuning();
+        if (munitionsFactory != null)
+        {
+            MunitionsFactory = munitionsFactory.ToBuildingTuning();
+        }
 
         BuildingDefinition? turret = Resolve(BuildingType.Turret);
         if (turret != null)

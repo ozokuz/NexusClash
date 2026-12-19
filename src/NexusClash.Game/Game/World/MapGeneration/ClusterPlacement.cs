@@ -41,28 +41,40 @@ public static partial class ClusterPlacement
         for (int i = 0; i < starters; i++)
         {
             if (!placement.TryPlaceStarterSet(RawResourceType.Wood))
+            {
                 return Fail("No room for every Starter Wood Cluster.", out failure);
+            }
         }
 
         for (int i = 0; i < starters; i++)
         {
             if (!placement.TryPlaceStarterSet(RawResourceType.Ore))
+            {
                 return Fail("No room for every Starter Ore Cluster.", out failure);
+            }
         }
 
         bool preferHighGround = settings.CrystalPrefersHighGround && placement.HasHighGround;
         if (!placement.TryPlaceRemaining(RawResourceType.Crystal, remainingCrystal, preferHighGround))
+        {
             return Fail("No room for every Crystal Cluster.", out failure);
+        }
 
         if (!placement.TryPlaceRemaining(RawResourceType.Wood, remainingWood, preferHighGround: false))
+        {
             return Fail("No room for every Wood Cluster.", out failure);
+        }
 
         if (!placement.TryPlaceRemaining(RawResourceType.Ore, remainingOre, preferHighGround: false))
+        {
             return Fail("No room for every Ore Cluster.", out failure);
+        }
 
         // A later Cluster's Deposits can take the room an earlier Cluster left for its Station.
         if (!placement.EveryClusterHasStationRoom())
+        {
             return Fail("A Cluster has no room for its Resource Station.", out failure);
+        }
 
         failure = string.Empty;
         return true;
@@ -119,9 +131,14 @@ public static partial class ClusterPlacement
                 candidates.Add(i);
                 int elevation = draft.CellElevation(i);
                 if (elevation < minElevation)
+                {
                     minElevation = elevation;
+                }
+
                 if (elevation > maxElevation)
+                {
                     maxElevation = elevation;
+                }
             }
 
             if (candidates.Count > 0 && maxElevation > minElevation)
@@ -130,7 +147,9 @@ public static partial class ClusterPlacement
                 foreach (int cell in candidates)
                 {
                     if (draft.CellElevation(cell) > baseElevation)
+                    {
                         highGroundCandidates.Add(cell);
+                    }
                 }
             }
         }
@@ -142,7 +161,9 @@ public static partial class ClusterPlacement
             foreach (GeneratedCluster cluster in draft.Clusters)
             {
                 if (!HasStationRoom(cluster.Deposits, null))
+                {
                     return false;
+                }
             }
 
             return true;
@@ -153,7 +174,9 @@ public static partial class ClusterPlacement
             List<Vector3> all = new(deposits);
             all.AddRange(cluster);
             if (pending != null)
+            {
                 all.AddRange(pending);
+            }
 
             return StationRoom.Exists(terrain, rules, cluster, all, IsReachableFromEveryHq);
         }
@@ -163,7 +186,9 @@ public static partial class ClusterPlacement
             foreach (GroundDistanceField field in fields)
             {
                 if (!field.IsReachable(cell))
+                {
                     return false;
+                }
             }
 
             return true;
@@ -177,7 +202,9 @@ public static partial class ClusterPlacement
             // Spacing above works on the base plane; the Map's Deposits stand on the ground.
             List<Vector3> grounded = new(cluster.Deposits.Count);
             foreach (Vector3 deposit in cluster.Deposits)
+            {
                 grounded.Add(terrain.OnGround(deposit));
+            }
 
             draft.AddCluster(cluster with { Deposits = grounded });
         }
@@ -194,7 +221,9 @@ public static partial class ClusterPlacement
             foreach (int cell in cells)
             {
                 if (IsSpaced(terrain.CellCenter(cell)))
+                {
                     spaced.Add(cell);
+                }
             }
 
             return spaced;
@@ -206,7 +235,9 @@ public static partial class ClusterPlacement
             foreach (Vector3 other in centres)
             {
                 if (centre.DistanceSquaredTo(other) < minSqr)
+                {
                     return false;
+                }
             }
 
             return true;
@@ -220,7 +251,9 @@ public static partial class ClusterPlacement
                 Vector3 hq = draft.HqPosition(side);
                 hq.Y = position.Y;
                 if (position.DistanceSquaredTo(hq) < sqr)
+                {
                     return true;
+                }
             }
 
             return false;
@@ -241,7 +274,9 @@ public static partial class ClusterPlacement
                         ? Offset(anchor, attempt == 0 ? 0.0 : Math.Sqrt(random.NextDouble()) * Math.Min(1.5, radius * 0.35))
                         : Offset(placed[random.Next(0, placed.Count)], random.Range(rules.DepositStepMin, rules.DepositStepMax));
                     if (slot > 0 && candidate.DistanceSquaredTo(anchor) > radius * radius)
+                    {
                         candidate = Offset(anchor, Math.Sqrt(random.NextDouble()) * radius);
+                    }
 
                     if (IsDepositValid(candidate, anchorElevation, placed, pending))
                     {
@@ -251,7 +286,9 @@ public static partial class ClusterPlacement
                 }
 
                 if (!found)
+                {
                     break;
+                }
             }
 
             return placed;
@@ -266,7 +303,9 @@ public static partial class ClusterPlacement
         private bool IsDepositValid(Vector3 position, int anchorElevation, List<Vector3> sameCluster, List<Vector3>? pending)
         {
             if (!terrain.TryWorldToCell(position, out int x, out int z))
+            {
                 return false;
+            }
 
             int cell = terrain.Index(x, z);
             if (!terrain.IsWalkable(cell) || terrain.FlatDistanceMeters(cell) < rules.DepositCliffClearance
@@ -288,7 +327,9 @@ public static partial class ClusterPlacement
             foreach (Vector3 other in others)
             {
                 if (position.DistanceSquaredTo(other) < sqr)
+                {
                     return true;
+                }
             }
 
             return false;

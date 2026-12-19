@@ -24,7 +24,9 @@ public static class BuildingRemovalService
         MatchController? controller = Resolve(building, match);
         RecordOrder(controller, MatchOrderKind.Deconstruct, building);
         if (!CanDeconstruct(building, controller, out failureReason) || controller == null)
+        {
             return false;
+        }
 
         building!.BeginDeconstruct(controller);
         return true;
@@ -58,7 +60,9 @@ public static class BuildingRemovalService
         MatchController? controller = Resolve(building, match);
         RecordOrder(controller, MatchOrderKind.Demolish, building);
         if (!CanDemolish(building, out failureReason))
+        {
             return false;
+        }
 
         building!.DestroyBuilding();
         return true;
@@ -154,6 +158,8 @@ public static class BuildingRemovalService
     private static void RecordOrder(MatchController? controller, MatchOrderKind kind, Building? building)
     {
         if (controller != null && building != null && GodotObject.IsInstanceValid(building))
+        {
             controller.RecordOrder(MatchOrder.ForBuilding(kind, building, 0));
+        }
     }
 }

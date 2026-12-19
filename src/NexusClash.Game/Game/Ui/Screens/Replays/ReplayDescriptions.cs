@@ -46,7 +46,7 @@ public static class ReplayDescriptions
     /// <summary>"m:ss", or "h:mm:ss" from an hour on.</summary>
     public static string Length(float seconds)
     {
-        TimeSpan length = TimeSpan.FromSeconds(Math.Max(0, Math.Floor(seconds)));
+        var length = TimeSpan.FromSeconds(Math.Max(0, Math.Floor(seconds)));
         return length.TotalHours >= 1
             ? length.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)
             : length.ToString(@"m\:ss", CultureInfo.InvariantCulture);
@@ -56,7 +56,10 @@ public static class ReplayDescriptions
     public static string Winner(ReplayHeader header)
     {
         if (!header.Finished)
+        {
             return "Unfinished";
+        }
+
         return header.Winner is SideId winner
             ? MatchStandings.WinnerLine(MatchFormats.AlliesOf(header.Settings.Format, winner))
             : MatchStandings.WinnerLine([]);

@@ -68,18 +68,24 @@ public sealed partial class ReplayRow : HBoxContainer
     public void OnWatchPressed()
     {
         if (entry != null && !IsGreyedOut)
+        {
             WatchRequested?.Invoke(entry);
+        }
     }
 
     public void OnDeletePressed()
     {
         if (entry != null)
+        {
             DeleteRequested?.Invoke(entry);
+        }
     }
 
     private void OnKeptChosen(bool kept)
     {
         if (entry != null)
+        {
             KeptChosen?.Invoke(entry, kept);
+        }
     }
 }

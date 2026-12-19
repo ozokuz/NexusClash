@@ -26,7 +26,9 @@ public static class MapDebugOverrides
         {
             string[] parts = arg.Split('=', 2);
             if (parts.Length != 2)
+            {
                 continue;
+            }
 
             string value = parts[1];
             switch (parts[0])

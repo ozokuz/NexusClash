@@ -50,7 +50,9 @@ public sealed class ReplayPlaybackTests
         AssertThat(CountOrders(replay, SideId.Cyan)).IsGreater(5);
         AssertThat(CountOrders(replay, SideId.Orange)).IsGreater(5);
         foreach (RecordedOrder order in replay.Orders)
+        {
             AssertThat(order.Phase).IsEqual(MatchOrderPhase.Bots);
+        }
 
         ReplayTestMatches.Outcome outcome = await ReplayTestMatches.PlayToOutcomeAsync(replay, ticksPerFrame: 45);
 
@@ -96,7 +98,10 @@ public sealed class ReplayPlaybackTests
             AssertThat(match.IsSpectating).IsTrue();
             AssertThat(match.FogOfWar!.SpectatorView!.IsFullReveal).IsTrue();
             foreach (SideId side in match.SideIds)
+            {
                 AssertThat(match.BotFor(side) == null || !match.BotFor(side)!.BotEnabled).IsTrue();
+            }
+
             AssertThat(nav.ReplayRecorder!.IsRecording).IsFalse();
             AssertThat(match.CanChangePlaybackSpeed).IsTrue();
             AssertThat(nav.Hud!.PlaybackBar.IsShown).IsTrue();
@@ -115,7 +120,7 @@ public sealed class ReplayPlaybackTests
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadReplay(replay);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplaySeekScene" });
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         runner.Scene().AddChild(nav);
         MatchController match = nav.MatchController;
         ReplayPlayer player = nav.ReplayPlayer!;
@@ -125,7 +130,9 @@ public sealed class ReplayPlaybackTests
         long target = 40 * TickRate.TicksPerSecond;
         AssertThat(player.SeekTo(target)).IsTrue();
         for (int frame = 0; frame < 10 && player.IsSeeking; frame++)
+        {
             await runner.SimulateFrames(1);
+        }
 
         AssertThat(player.IsSeeking).IsFalse();
         AssertThat(match.CurrentTick).IsEqual(target);
@@ -133,7 +140,10 @@ public sealed class ReplayPlaybackTests
         AssertThat(player.SeekTo(target)).IsFalse();
         AssertThat(player.SeekTo(replay.Header.LengthTicks * 2)).IsTrue();
         for (int frame = 0; frame < 10 && player.IsSeeking; frame++)
+        {
             await runner.SimulateFrames(1);
+        }
+
         AssertThat(match.CurrentTick).IsEqual(replay.Header.LengthTicks);
         AssertThat(player.IsOutOfSync).IsFalse();
     }
@@ -180,7 +190,9 @@ public sealed class ReplayPlaybackTests
         foreach (RecordedOrder order in replay.Orders)
         {
             if (order.Order.Side == side)
+            {
                 count++;
+            }
         }
 
         return count;

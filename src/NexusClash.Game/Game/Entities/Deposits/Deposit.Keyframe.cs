@@ -9,7 +9,10 @@ public sealed partial class Deposit
         remainingYield = Godot.Mathf.Clamp(remaining, 0, maxYield);
         UpdateVisualScale();
         if (wasDepleted != IsDepleted)
+        {
             ApplyDepletedState(IsDepleted);
+        }
+
         Changed?.Invoke(this);
     }
 }

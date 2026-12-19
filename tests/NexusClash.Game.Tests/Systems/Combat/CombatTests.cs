@@ -46,7 +46,9 @@ public sealed class CombatTests
         for (int i = 0; i < side.Buildings.Count; i++)
         {
             if (side.Buildings[i] == target)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -56,7 +58,9 @@ public sealed class CombatTests
         for (int i = 0; i < side.Robots.Count; i++)
         {
             if (side.Robots[i] == target)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -66,7 +70,7 @@ public sealed class CombatTests
     public async Task CombatRearmingTurretAndTracerRulesWork()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "CombatTestScene" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try
@@ -363,7 +367,7 @@ public sealed class CombatTests
             AssertThat(handledR).IsTrue();
 
             // 7. CombatTracer spawns a primitive MeshInstance3D beam and cleans up after lifetime
-            CombatTracer? tracer = CombatTracer.Spawn(basePos + Vector3.Up, basePos + new Vector3(4f, 1f, 0f), SideId.Cyan, arena.BuildingsRoot);
+            var tracer = CombatTracer.Spawn(basePos + Vector3.Up, basePos + new Vector3(4f, 1f, 0f), SideId.Cyan, arena.BuildingsRoot);
             AssertThat(tracer).IsNotNull();
             MeshInstance3D? beam = tracer!.GetNodeOrNull<MeshInstance3D>("Beam");
             AssertThat(beam).IsNotNull();
@@ -395,7 +399,7 @@ public sealed class CombatTests
     private static async Task VerifyHqDestructionResultAsync(bool destroyOrangeHqFirst)
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = $"HqResultScene_{destroyOrangeHqFirst}" });
-        Node3D root = (Node3D)runner.Scene();
+        var root = (Node3D)runner.Scene();
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
 
         try

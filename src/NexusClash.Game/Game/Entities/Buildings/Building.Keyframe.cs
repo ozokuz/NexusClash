@@ -48,13 +48,24 @@ public sealed partial class Building
         destructionNotified = false;
         assignedBuilders.Clear();
         if (keyframe.AutomaticFactory != null)
+        {
             automaticFactory?.RestoreKeyframe(keyframe.AutomaticFactory);
+        }
+
         if (keyframe.RobotFactory != null)
+        {
             robotFactory?.RestoreKeyframe(keyframe.RobotFactory);
+        }
+
         if (keyframe.Turret != null)
+        {
             turretBehavior?.RestoreKeyframe(keyframe.Turret, match);
+        }
+
         ApplyVisualState();
         if (isUnderConstruction)
+        {
             UpdateConstructionVisualProgress();
+        }
     }
 }

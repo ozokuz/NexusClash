@@ -49,7 +49,9 @@ public sealed class ReplayLibrary
         string stem = "replay-" + replay.Header.RecordedAtUtc.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         string path = System.IO.Path.Combine(GlobalDirectory, stem + FileExtension);
         for (int i = 2; File.Exists(path); i++)
+        {
             path = System.IO.Path.Combine(GlobalDirectory, $"{stem}-{i}{FileExtension}");
+        }
 
         File.WriteAllBytes(path, ReplayCodec.Encode(replay));
         Prune();
@@ -67,7 +69,9 @@ public sealed class ReplayLibrary
         for (int i = NewestKeptCount; i < entries.Count; i++)
         {
             if (!entries[i].Header.Kept && Delete(entries[i].Path))
+            {
                 deleted++;
+            }
         }
 
         return deleted;
@@ -78,7 +82,9 @@ public sealed class ReplayLibrary
     {
         List<ReplayEntry> entries = new();
         if (!System.IO.Directory.Exists(GlobalDirectory))
+        {
             return entries;
+        }
 
         foreach (string path in System.IO.Directory.GetFiles(GlobalDirectory, "*" + FileExtension))
         {
@@ -110,7 +116,10 @@ public sealed class ReplayLibrary
     {
         string global = ProjectSettings.GlobalizePath(path);
         if (!File.Exists(global))
+        {
             return false;
+        }
+
         File.Delete(global);
         return true;
     }

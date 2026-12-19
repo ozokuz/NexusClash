@@ -225,7 +225,9 @@ public sealed partial class GameSettings : Node
     {
         int masterIdx = AudioServer.GetBusIndex("Master");
         if (masterIdx < 0)
+        {
             return;
+        }
 
         if (masterVolume <= 0.0001f)
         {
@@ -241,7 +243,9 @@ public sealed partial class GameSettings : Node
     private void ApplyUiScale()
     {
         if (Engine.IsEditorHint())
+        {
             return;
+        }
 
         SceneTree? tree = IsInsideTree() ? GetTree() : Engine.GetMainLoop() as SceneTree;
         if (tree?.Root != null)
@@ -258,7 +262,9 @@ public sealed partial class GameSettings : Node
     private void ApplyFullscreen()
     {
         if (DisplayServer.GetName() == "headless" || Engine.IsEditorHint())
+        {
             return;
+        }
 
         DisplayServer.WindowMode targetMode = fullscreen
             ? DisplayServer.WindowMode.Fullscreen

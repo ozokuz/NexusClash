@@ -106,7 +106,9 @@ public sealed class MapGroundElevationTests
         {
             int steps = Math.Max(1, (int)(path[i - 1].DistanceTo(path[i]) / 0.25f));
             for (int s = 0; s <= steps; s++)
+            {
                 visit(path[i - 1].Lerp(path[i], s / (float)steps));
+            }
         }
     }
 

@@ -22,7 +22,9 @@ public sealed partial class MatchController
     public void Surrender(SideId side)
     {
         if (HasMatchEnded || IsDefeated(side))
+        {
             return;
+        }
 
         LanSession? lan = ActiveLanSession;
         if (lan != null && lan.IsLanGuest)
@@ -43,7 +45,9 @@ public sealed partial class MatchController
     private void RecordAuthoritativeOutcome(SideId? winner, MatchEndReason reason)
     {
         if (HasMatchEnded)
+        {
             return;
+        }
 
         LanSession? lan = ActiveLanSession;
         lan?.NotifyMatchEnded();
@@ -59,7 +63,9 @@ public sealed partial class MatchController
     public void ApplyReplicatedMatchWinner(SideId? winner, MatchEndReason reason)
     {
         if (HasMatchEnded)
+        {
             return;
+        }
 
         ActiveLanSession?.NotifyMatchEnded();
         RecordWinner(winner, reason);
@@ -68,7 +74,9 @@ public sealed partial class MatchController
     public void RecordMatchResult(MatchResult outcome)
     {
         if (outcome == MatchResult.None || HasMatchEnded)
+        {
             return;
+        }
 
         result = outcome;
         StopAllRobotsOnMatchEnd();
@@ -91,7 +99,9 @@ public sealed partial class MatchController
     public void RecordMatchInterrupted(string reason)
     {
         if (HasMatchEnded)
+        {
             return;
+        }
 
         interruptedReason = string.IsNullOrEmpty(reason)
             ? "Connection to the other player was lost."

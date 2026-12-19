@@ -13,7 +13,9 @@ public sealed partial class LanSession
     private void SendNamedPacket(int targetPeerId, string messageName, byte[]? payload)
     {
         if (peer == null || peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected)
+        {
             return;
+        }
 
         using LanPacketWriter envelope = new(32 + (payload != null ? payload.Length : 0));
         envelope.Write(messageName);
@@ -42,7 +44,9 @@ public sealed partial class LanSession
     private void PollTransport(float dt)
     {
         if (peer == null)
+        {
             return;
+        }
 
         // A peer Godot already closed (the other side left) must not be polled again.
         if (peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected)
@@ -62,10 +66,14 @@ public sealed partial class LanSession
         }
 
         if (peer == null)
+        {
             return;
+        }
 
         if (mode == MatchMode.LanHost)
+        {
             TickJoiningGuest(dt);
+        }
 
         if (mode == MatchMode.LanGuest)
         {
@@ -107,7 +115,9 @@ public sealed partial class LanSession
             int senderPeerId = peer.GetPacketPeer();
             byte[] rawPacket = peer.GetPacket();
             if (rawPacket == null || rawPacket.Length == 0)
+            {
                 continue;
+            }
 
             DispatchRawPacket((ulong)senderPeerId, rawPacket);
         }
@@ -121,11 +131,15 @@ public sealed partial class LanSession
             string messageName = envelope.ReadString();
             int payloadLength = envelope.ReadInt32();
             if (!messageHandlers.TryGetValue(messageName, out Action<ulong, LanPacketReader>? handler))
+            {
                 return;
+            }
 
             int headerBytes = rawPacket.Length - payloadLength;
             if (payloadLength < 0 || headerBytes < 0 || headerBytes > rawPacket.Length)
+            {
                 return;
+            }
 
             using LanPacketReader payloadReader = new(rawPacket, headerBytes, payloadLength);
             handler(senderClientId, payloadReader);
@@ -139,7 +153,9 @@ public sealed partial class LanSession
     private void BindPeerCallbacks()
     {
         if (peer == null || peerCallbacksBound)
+        {
             return;
+        }
 
         peer.PeerConnected += HandlePeerConnected;
         peer.PeerDisconnected += HandlePeerDisconnected;
@@ -149,7 +165,9 @@ public sealed partial class LanSession
     private void UnbindPeerCallbacks()
     {
         if (peer == null || !peerCallbacksBound)
+        {
             return;
+        }
 
         peer.PeerConnected -= HandlePeerConnected;
         peer.PeerDisconnected -= HandlePeerDisconnected;
@@ -166,7 +184,9 @@ public sealed partial class LanSession
             retiredPeer = peer;
             peer = null;
             if (pollingPeer == null)
+            {
                 CloseRetiredPeer();
+            }
         }
         lastGuestStatus = MultiplayerPeer.ConnectionStatus.Disconnected;
     }
@@ -174,10 +194,15 @@ public sealed partial class LanSession
     private void CloseRetiredPeer()
     {
         if (retiredPeer == null)
+        {
             return;
+        }
 
         if (retiredPeer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected)
+        {
             retiredPeer.Close();
+        }
+
         retiredPeer.Dispose();
         retiredPeer = null;
     }
@@ -225,12 +250,16 @@ public sealed partial class LanSession
     private void HandlePeerDisconnected(long peerId)
     {
         if (isLeaving)
+        {
             return;
+        }
 
         if (mode == MatchMode.LanHost)
         {
             if (ForgetJoiningGuest(peerId))
+            {
                 return;
+            }
 
             // A Guest dropping never ends the match (ADR 0010); a seated one surrenders.
             RemoveGuest(peerId, GuestLeftReason.Disconnected, "Guest disconnected.");
@@ -248,7 +277,9 @@ public sealed partial class LanSession
     {
         // A deliberate leave is already shutting down; the Host dropping us must not cancel its completion.
         if (isLeaving)
+        {
             return;
+        }
 
         if (phase == LanSessionPhase.Connecting)
         {
@@ -280,23 +311,33 @@ public sealed partial class LanSession
             // On the result screen the match already ended with its reason (a mid-match Quit to
             // title is a Surrender); the Host leaving afterwards is just status, like "Guest left.".
             if (phase == LanSessionPhase.OnResultScreen)
+            {
                 EndSessionWithTitleNotice("Host left.");
+            }
             else
+            {
                 InterruptConnection(string.IsNullOrEmpty(reason) ? "Host left the match." : reason);
+            }
         }
     }
 
     private void InterruptConnection(string reason, bool allowFromAnyLanPhase = false)
     {
-        MatchController? activeMatch = MatchController.FindFor(this);
+        var activeMatch = MatchController.FindFor(this);
         if (isLeaving || matchEnded || (activeMatch != null && activeMatch.HasMatchEnded))
+        {
             return;
+        }
 
         if (!allowFromAnyLanPhase && phase != LanSessionPhase.LoadingArena && phase != LanSessionPhase.Playing)
+        {
             return;
+        }
 
         if (phase == LanSessionPhase.Interrupted)
+        {
             return;
+        }
 
         string finalReason = string.IsNullOrEmpty(reason) ? "Connection lost." : reason;
         ForgetRoster();
@@ -312,7 +353,9 @@ public sealed partial class LanSession
     private void HandleLoadArenaMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         SetPhase(LanSessionPhase.LoadingArena, "Loading arena...");
         // The Host runs the match (ADR 0001); its settings are applied here only so the Guest's
@@ -323,7 +366,9 @@ public sealed partial class LanSession
     private void HandleArenaReadyMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanHost || !guests.TryGetValue((long)senderClientId, out GuestSlot? guest))
+        {
             return;
+        }
 
         guest.ArenaLoaded = true;
         TryBeginArenaPlay();
@@ -332,7 +377,9 @@ public sealed partial class LanSession
     private void HandleMatchStartMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         SetPhase(LanSessionPhase.Playing, "Match started.");
         MatchStarted?.Invoke();
@@ -340,78 +387,122 @@ public sealed partial class LanSession
 
     private void HandleStateSnapshotMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanGuest) StateSnapshotReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanGuest)
+        {
+            StateSnapshotReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleMoveOrderMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) MoveOrderReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            MoveOrderReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandlePlaceBuildingMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) PlaceBuildingReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            PlaceBuildingReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandlePlacementOutcomeMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanGuest) PlacementOutcomeReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanGuest)
+        {
+            PlacementOutcomeReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleAssignWorkerMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) AssignWorkerReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            AssignWorkerReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleBuildOrderMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) BuildOrderReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            BuildOrderReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleDeliverCargoMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) DeliverCargoReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            DeliverCargoReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleToggleFactoryPauseMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) ToggleFactoryPauseReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            ToggleFactoryPauseReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleRobotFactoryEnqueueMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) RobotFactoryEnqueueReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            RobotFactoryEnqueueReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleRobotFactoryCancelWaitingMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) RobotFactoryCancelWaitingReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            RobotFactoryCancelWaitingReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleAttackOrderMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) AttackOrderReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            AttackOrderReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleRearmOrderMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost) RearmOrderReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanHost)
+        {
+            RearmOrderReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleCombatShotEventMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanGuest) CombatShotEventReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanGuest)
+        {
+            CombatShotEventReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleHqDamagedAlertMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanGuest) HqDamagedAlertReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanGuest)
+        {
+            HqDamagedAlertReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleMatchResultMessage(ulong senderClientId, LanPacketReader reader)
     {
         if (mode != MatchMode.LanGuest)
+        {
             return;
+        }
 
         NotifyMatchEnded();
         MatchResultReceived?.Invoke(senderClientId, reader);
@@ -419,43 +510,63 @@ public sealed partial class LanSession
 
     private void HandleSurrenderMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanHost && SeatOf(senderClientId) is SideId side) SurrenderReceived?.Invoke(side);
+        if (mode == MatchMode.LanHost && SeatOf(senderClientId) is SideId side)
+        {
+            SurrenderReceived?.Invoke(side);
+        }
     }
 
     private void HandleSidesDefeatedMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanGuest) SidesDefeatedReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanGuest)
+        {
+            SidesDefeatedReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void HandleCommandFeedbackMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode == MatchMode.LanGuest) CommandFeedbackReceived?.Invoke(senderClientId, reader);
+        if (mode == MatchMode.LanGuest)
+        {
+            CommandFeedbackReceived?.Invoke(senderClientId, reader);
+        }
     }
 
     private void TryBeginArenaPlay()
     {
         if (mode != MatchMode.LanHost || phase != LanSessionPhase.LoadingArena)
+        {
             return;
+        }
 
         if (!hostArenaLoaded)
+        {
             return;
+        }
 
         foreach (GuestSlot guest in guests.Values)
         {
             if (!guest.ArenaLoaded)
+            {
                 return;
+            }
         }
 
         SetPhase(LanSessionPhase.Playing, "Match started.");
         foreach (ulong guest in GuestPeerIds)
+        {
             SendEmptyMessage(LanMessages.MatchStart, (int)guest);
+        }
+
         MatchStarted?.Invoke();
     }
 
     private void SendEmptyMessage(string messageName, int targetPeerId)
     {
         if (!IsListening)
+        {
             return;
+        }
 
         using LanPacketWriter writer = new(4);
         writer.Write((byte)1);
@@ -465,7 +576,9 @@ public sealed partial class LanSession
     private void SendReasonMessage(string messageName, int targetPeerId, string reason)
     {
         if (!IsListening)
+        {
             return;
+        }
 
         using LanPacketWriter writer = new(128);
         LanMessages.WriteReason(writer, reason);
@@ -534,36 +647,49 @@ public sealed partial class LanSession
             foreach (NetworkInterface ni in NetworkInterface.GetAllNetworkInterfaces())
             {
                 if (ni.OperationalStatus != OperationalStatus.Up)
+                {
                     continue;
+                }
+
                 if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback
                     || ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel)
+                {
                     continue;
+                }
 
                 IPInterfaceProperties props = ni.GetIPProperties();
                 foreach (UnicastIPAddressInformation unicast in props.UnicastAddresses)
                 {
                     IPAddress addr = unicast.Address;
                     if (addr.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(addr))
+                    {
                         continue;
+                    }
 
                     byte[] bytes = addr.GetAddressBytes();
                     // Skip link-local 169.254.x.x if a real LAN address exists.
                     if (bytes[0] == 169 && bytes[1] == 254)
+                    {
                         continue;
+                    }
 
                     bool isPrivateLan = bytes[0] == 192 && bytes[1] == 168
                         || bytes[0] == 10
                         || (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31);
 
                     if (isPrivateLan)
+                    {
                         return addr.ToString();
+                    }
 
                     fallback ??= addr.ToString();
                 }
             }
 
             if (!string.IsNullOrEmpty(fallback))
+            {
                 return fallback;
+            }
         }
         catch (Exception)
         {

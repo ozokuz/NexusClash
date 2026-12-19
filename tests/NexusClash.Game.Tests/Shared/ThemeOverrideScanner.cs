@@ -13,7 +13,7 @@ internal static class ThemeOverrideScanner
 {
     public static List<string> FindStylingOverrides(Node root)
     {
-        ItemNames names = ItemNames.Collect();
+        var names = ItemNames.Collect();
         List<string> found = new();
         Collect(root, names, found);
         return found;
@@ -64,7 +64,9 @@ internal static class ThemeOverrideScanner
         private void Add(Theme? theme)
         {
             if (theme == null)
+            {
                 return;
+            }
 
             foreach (string type in theme.GetTypeList())
             {

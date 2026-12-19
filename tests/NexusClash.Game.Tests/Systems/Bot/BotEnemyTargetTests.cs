@@ -79,7 +79,7 @@ public sealed class BotEnemyTargetTests
             twoLevels.Settings, twoLevels.Seed, twoLevels.Attempt, twoLevels.Terrain,
             twoLevels.PlayerHq, twoLevels.OrangeHq, twoLevels.Clusters,
             extraHqs: new[] { twoLevels.Terrain.OnGround(limeHq) });
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         config.Format = MatchFormat.FreeForAllThree;
         config.Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot);
 

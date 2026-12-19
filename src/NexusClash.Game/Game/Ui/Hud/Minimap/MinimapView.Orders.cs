@@ -13,11 +13,15 @@ public sealed partial class MinimapView
     private void HandleOrderClick(InputEventMouseButton click)
     {
         if (MatchFlowController.IsOverlayActiveIn(this) || terrainTexture == null)
+        {
             return;
+        }
 
         Vector2 size = Size;
         if (size.X <= 0f || size.Y <= 0f)
+        {
             return;
+        }
 
         float u = Mathf.Clamp(click.Position.X / size.X, 0f, 1f);
         float v = Mathf.Clamp(1f - click.Position.Y / size.Y, 0f, 1f);

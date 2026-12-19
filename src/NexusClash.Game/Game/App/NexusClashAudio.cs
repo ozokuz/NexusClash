@@ -67,12 +67,16 @@ public sealed partial class NexusClashAudio : Node
 
         int index = (int)cue;
         if (index < 0 || index >= CueCount)
+        {
             return;
+        }
 
         float now = clock != null ? clock() : (float)(Time.GetTicksMsec() / 1000.0);
         float minInterval = GetMinimumInterval(cue);
         if (minInterval > 0f && now - lastPlayTimes[index] < minInterval)
+        {
             return;
+        }
 
         lastPlayTimes[index] = now;
         playCounts[cue] = GetPlayCount(cue) + 1;
@@ -136,7 +140,9 @@ public sealed partial class NexusClashAudio : Node
         {
             AudioCueLibrary? library = ResourceLoader.Load<AudioCueLibrary>(LibraryPath);
             if (library == null)
+            {
                 GD.PushError($"Failed to load AudioCueLibrary at {LibraryPath}.");
+            }
 
             libraryVolumeDb = library?.VolumeDb ?? 0f;
             clips = new AudioStream?[CueCount];

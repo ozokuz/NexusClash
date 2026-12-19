@@ -31,13 +31,17 @@ public sealed partial class MatchController
         {
             hasher.Add(group.Count);
             foreach (SideId defeatedSide in group)
+            {
                 hasher.Add((int)defeatedSide);
+            }
         }
 
         foreach (SideId sideId in Sides)
         {
             if (!sides.TryGetValue(sideId, out SideState? side))
+            {
                 continue;
+            }
 
             hasher.Add((int)sideId);
             side.AppendStateHash(hasher);
@@ -46,21 +50,29 @@ public sealed partial class MatchController
             foreach (Robot robot in side.Robots)
             {
                 if (GodotObject.IsInstanceValid(robot))
+                {
                     hashRobots.Add(robot);
+                }
             }
             hashRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
             foreach (Robot robot in hashRobots)
+            {
                 robot.AppendStateHash(hasher);
+            }
 
             hashBuildings.Clear();
             foreach (Building building in side.Buildings)
             {
                 if (GodotObject.IsInstanceValid(building))
+                {
                     hashBuildings.Add(building);
+                }
             }
             hashBuildings.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
             foreach (Building building in hashBuildings)
+            {
                 building.AppendStateHash(hasher);
+            }
         }
 
         hashDeposits.Clear();

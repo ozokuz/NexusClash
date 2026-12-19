@@ -21,7 +21,10 @@ internal static class GameProjectFiles
     public static string GlobalizePath(string resPath)
     {
         if (!resPath.StartsWith("res://", StringComparison.Ordinal))
+        {
             throw new ArgumentException($"'{resPath}' is not a res:// path.", nameof(resPath));
+        }
+
         return Path.GetFullPath(Path.Combine(projectDir.Value, resPath["res://".Length..]));
     }
 

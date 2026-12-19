@@ -97,7 +97,9 @@ public sealed partial class UiButton : Button
     public void InvokeClick()
     {
         if (Disabled)
+        {
             return;
+        }
 
         EmitSignal(BaseButton.SignalName.Pressed);
     }

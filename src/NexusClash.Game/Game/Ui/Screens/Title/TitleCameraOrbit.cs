@@ -52,7 +52,9 @@ public sealed partial class TitleCameraOrbit : Node
     {
         EnsureInitialized();
         if (targetCamera == null || !GodotObject.IsInstanceValid(targetCamera))
+        {
             return;
+        }
 
         yawDeg = Mathf.PosMod(yawDeg + degreesPerSecond * seconds, 360f);
         Apply();
@@ -72,7 +74,9 @@ public sealed partial class TitleCameraOrbit : Node
     private void Apply()
     {
         if (targetCamera == null)
+        {
             return;
+        }
 
         Vector3 pos = PositionFor(focus, distance, pitchDeg, yawDeg);
         if (targetCamera.IsInsideTree())
@@ -92,11 +96,15 @@ public sealed partial class TitleCameraOrbit : Node
     private void EnsureInitialized()
     {
         if (initialized)
+        {
             return;
+        }
 
         targetCamera ??= GetParentOrNull<Camera3D>();
         if (targetCamera == null)
+        {
             return;
+        }
 
         initialized = true;
 

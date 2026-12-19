@@ -85,7 +85,7 @@ public sealed class NavigationAndStressTests
 
             // Profile one synchronous bake on the full 96x96 arena with 20 buildings.
             uint iterBeforeBake = NavigationServer3D.MapGetIterationId(mapRid);
-            Stopwatch singleBakeWatch = Stopwatch.StartNew();
+            var singleBakeWatch = Stopwatch.StartNew();
             ArenaBuilder.RebakeNavigationSync(arena.NavigationRegion);
             singleBakeWatch.Stop();
             double singleBakeMs = singleBakeWatch.Elapsed.TotalMilliseconds;
@@ -102,7 +102,7 @@ public sealed class NavigationAndStressTests
             await runner.SimulateFrames(1);
 
             // 4. Issue group move orders for both sides across the arena and profile pathfinding.
-            Stopwatch moveOrderWatch = Stopwatch.StartNew();
+            var moveOrderWatch = Stopwatch.StartNew();
             MoveOrderResult playerMove = RobotCommandService.IssueMoveOrder(
                 match.GetRobots(SideId.Cyan),
                 new Vector3(12f, 0f, 12f),
@@ -130,7 +130,7 @@ public sealed class NavigationAndStressTests
             AssertThat(movingPriorityOk).IsGreaterEqual(40);
 
             // Step simulation frames under 100-agent / 20-building load.
-            Stopwatch simWatch = Stopwatch.StartNew();
+            var simWatch = Stopwatch.StartNew();
             await runner.SimulateFrames(15);
             simWatch.Stop();
 
@@ -183,7 +183,9 @@ public sealed class NavigationAndStressTests
                 pos.Y = 0f;
 
                 if (Mathf.Abs(pos.X) > 42f || Mathf.Abs(pos.Z) > 42f)
+                {
                     continue;
+                }
 
                 bool overlaps = false;
                 for (int o = 0; o < occupiedCenters.Count; o++)
@@ -195,7 +197,9 @@ public sealed class NavigationAndStressTests
                     }
                 }
                 if (overlaps)
+                {
                     continue;
+                }
 
                 Building placed = ArenaBuilder.CreateBuildingNode(
                     $"{side}_{type}_{seed}",
@@ -230,10 +234,14 @@ public sealed class NavigationAndStressTests
             index++;
 
             if (Mathf.Abs(candidate.X) > 44f || Mathf.Abs(candidate.Z) > 44f)
+            {
                 continue;
+            }
 
             if (!MoveToTarget.TrySampleNavMesh(mapRid, candidate, 3f, out Vector3 snapped))
+            {
                 continue;
+            }
 
             RobotType type = (index % 2 == 0) ? RobotType.CombatRobot : RobotType.Worker;
             match.SpawnRobot(side, type, snapped, yaw);

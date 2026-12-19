@@ -60,7 +60,9 @@ public sealed partial class SettingsPanel : CanvasLayer
     public override void _EnterTree()
     {
         if (!UiGroups.JoinAsOnly(this, UiGroups.SettingsPanel))
+        {
             return;
+        }
 
         joined = true;
         subscribedSettings = GameSettings.From(this);
@@ -74,7 +76,9 @@ public sealed partial class SettingsPanel : CanvasLayer
     public override void _ExitTree()
     {
         if (!joined)
+        {
             return;
+        }
 
         joined = false;
         if (subscribedSettings != null)
@@ -87,12 +91,16 @@ public sealed partial class SettingsPanel : CanvasLayer
     public override void _UnhandledInput(InputEvent @event)
     {
         if (!isOpen || MatchFlowController.Find(this) != null)
+        {
             return;
+        }
 
         if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape)
         {
             if (ControlsOverlay.Find(this) is ControlsOverlay controls && (controls.IsOpen || controls.ClosedThisFrame))
+            {
                 return;
+            }
 
             Close();
             GetViewport()?.SetInputAsHandled();
@@ -105,7 +113,9 @@ public sealed partial class SettingsPanel : CanvasLayer
     private void SetOpen(bool open)
     {
         if (isOpen == open)
+        {
             return;
+        }
 
         isOpen = open;
         if (open)
@@ -162,7 +172,9 @@ public sealed partial class SettingsPanel : CanvasLayer
     private void OnVolumeChanged(double percent)
     {
         if (refreshing)
+        {
             return;
+        }
 
         (subscribedSettings ?? GameSettings.From(this))?.SetMasterVolume((float)(percent / 100.0));
         RefreshControls();
@@ -171,7 +183,9 @@ public sealed partial class SettingsPanel : CanvasLayer
     private void OnUiScaleChanged(double percent)
     {
         if (refreshing)
+        {
             return;
+        }
 
         (subscribedSettings ?? GameSettings.From(this))?.SetUiScale((float)(percent / 100.0));
         RefreshControls();

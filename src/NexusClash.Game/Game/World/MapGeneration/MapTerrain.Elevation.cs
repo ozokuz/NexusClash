@@ -55,16 +55,22 @@ public sealed partial class MapTerrain
         get
         {
             if (levels == null)
+            {
                 return 0;
+            }
 
             if (cachedMaxLevel >= 0)
+            {
                 return cachedMaxLevel;
+            }
 
             int max = 0;
             for (int i = 0; i < levels.Length; i++)
             {
                 if (inside[i] && levels[i] > max)
+                {
                     max = levels[i];
+                }
             }
 
             cachedMaxLevel = max;
@@ -92,7 +98,9 @@ public sealed partial class MapTerrain
     public bool CrossesCliffUpward(Vector3 from, Vector3 to)
     {
         if (levels == null)
+        {
             return false;
+        }
 
         return CrossesCliffUpward(from, HeightAt(from), to);
     }
@@ -104,7 +112,9 @@ public sealed partial class MapTerrain
     internal bool CrossesCliffUpward(Vector3 from, float observerHeight, Vector3 to)
     {
         if (levels == null || HeightAt(to) <= observerHeight + 0.01f)
+        {
             return false;
+        }
 
         Vector2 origin = Origin;
         float fx = (from.X - origin.X) / CellSize;
@@ -125,7 +135,9 @@ public sealed partial class MapTerrain
     {
         int endIdx = endZ * CellsX + endX;
         if (!inside[endIdx] || heights[endIdx] <= observerHeight + 0.01f)
+        {
             return false;
+        }
 
         Vector2 origin = Origin;
         float fx = (from.X - origin.X) / CellSize;
@@ -147,7 +159,9 @@ public sealed partial class MapTerrain
         int cx = Math.Clamp((int)Math.Floor(fx), 0, width - 1);
         int cz = Math.Clamp((int)Math.Floor(fz), 0, CellsZ - 1);
         if (cx == endX && cz == endZ)
+        {
             return false;
+        }
 
         int startIdx = cz * width + cx;
         float prevHeight = inside[startIdx] ? heights[startIdx] : observerHeight;
@@ -180,15 +194,21 @@ public sealed partial class MapTerrain
             }
 
             if ((uint)cx >= (uint)width || (uint)cz >= (uint)CellsZ)
+            {
                 continue;
+            }
 
             int idx = cz * width + cx;
             if (!inside[idx])
+            {
                 continue;
+            }
 
             float currHeight = heights[idx];
             if (currHeight - prevHeight > MaxStepHeight && currHeight > observerHeight + 0.01f)
+            {
                 return true;
+            }
 
             prevHeight = currHeight;
         }
@@ -199,7 +219,9 @@ public sealed partial class MapTerrain
     public void SetLevel(int index, int level)
     {
         if (level < 0 || level > byte.MaxValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(level));
+        }
 
         levels ??= new byte[CellCount];
         levels[index] = (byte)level;
@@ -216,10 +238,14 @@ public sealed partial class MapTerrain
     {
         ArgumentNullException.ThrowIfNull(ramp);
         if (!InGrid(ramp.MinX, ramp.MinZ) || !InGrid(ramp.MinX + ramp.SizeX - 1, ramp.MinZ + ramp.SizeZ - 1))
+        {
             throw new ArgumentOutOfRangeException(nameof(ramp), "A Ramp must lie inside the grid.");
+        }
 
         if (LevelHeight / ramp.Length > MaxStepHeight)
+        {
             throw new ArgumentOutOfRangeException(nameof(ramp), "A Ramp this short is too steep to walk.");
+        }
 
         if (rampOf == null)
         {
@@ -254,7 +280,9 @@ public sealed partial class MapTerrain
     private float[] EnsureCellHeights()
     {
         if (cachedCellHeights != null)
+        {
             return cachedCellHeights;
+        }
 
         float[] heights = new float[CellCount];
         for (int i = 0; i < heights.Length; i++)
@@ -290,7 +318,9 @@ public sealed partial class MapTerrain
     public float HeightAt(Vector3 world)
     {
         if (!TryWorldToCell(world, out int x, out int z) || !IsInside(x, z))
+        {
             return 0f;
+        }
 
         return SurfaceHeight(Index(x, z), world);
     }
@@ -306,10 +336,14 @@ public sealed partial class MapTerrain
     public bool CanStep(int from, int to)
     {
         if (!IsWalkable(from) || !IsWalkable(to))
+        {
             return false;
+        }
 
         if (levels == null)
+        {
             return true;
+        }
 
         return Math.Abs(CellHeight(from) - CellHeight(to)) <= MaxStepHeight;
     }
@@ -338,11 +372,15 @@ public sealed partial class MapTerrain
             for (int x = minX; x <= maxX; x++)
             {
                 if (!IsWalkable(x, z))
+                {
                     return false;
+                }
 
                 int i = Index(x, z);
                 if (IsRamp(i) || (level >= 0 && LevelAt(i) != level))
+                {
                     return false;
+                }
 
                 level = LevelAt(i);
             }
@@ -355,7 +393,9 @@ public sealed partial class MapTerrain
     public bool IsNearRamp(Vector3 center, float halfX, float halfZ, float clearance)
     {
         if (ramps.Count == 0)
+        {
             return false;
+        }
 
         CellRange(center, halfX + clearance, halfZ + clearance, out int minX, out int maxX, out int minZ, out int maxZ);
         for (int z = Math.Max(0, minZ); z <= Math.Min(CellsZ - 1, maxZ); z++)
@@ -363,7 +403,9 @@ public sealed partial class MapTerrain
             for (int x = Math.Max(0, minX); x <= Math.Min(CellsX - 1, maxX); x++)
             {
                 if (IsRamp(Index(x, z)))
+                {
                     return true;
+                }
             }
         }
 
@@ -379,7 +421,9 @@ public sealed partial class MapTerrain
         hit = Vector3.Zero;
         Vector3 dir = direction.Normalized();
         if (dir.Y >= -1e-4f)
+        {
             return false;
+        }
 
         // Nothing stands above the highest level: start the march where the ray comes down to it.
         float top = MaxLevel * LevelHeight;
@@ -397,9 +441,13 @@ public sealed partial class MapTerrain
                 {
                     Vector3 mid = (above + below) * 0.5f;
                     if (mid.Y <= HeightAt(mid))
+                    {
                         below = mid;
+                    }
                     else
+                    {
                         above = mid;
+                    }
                 }
 
                 hit = OnGround(below);

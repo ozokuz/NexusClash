@@ -49,7 +49,9 @@ public sealed partial class NoticeLine : Node
     public void Show(string message)
     {
         if (string.IsNullOrEmpty(message))
+        {
             return;
+        }
 
         if (IsVisible && label.Text == message)
         {
@@ -90,7 +92,9 @@ public sealed partial class NoticeLine : Node
     public void Tick(float unscaledDeltaTime)
     {
         if (!IsVisible)
+        {
             return;
+        }
 
         remainingSeconds -= unscaledDeltaTime;
         if (remainingSeconds <= 0f)

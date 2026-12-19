@@ -218,7 +218,10 @@ public sealed class LanPacketReader : IDisposable
     {
         byte[] bytes = reader.ReadBytes(count);
         if (bytes.Length != count)
+        {
             throw new EndOfStreamException();
+        }
+
         return bytes;
     }
 

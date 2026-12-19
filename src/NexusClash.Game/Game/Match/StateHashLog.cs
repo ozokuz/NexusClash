@@ -42,7 +42,10 @@ public sealed class StateHashLog
     public void Detach()
     {
         if (attached != null)
+        {
             attached.TickCompleted -= OnTickCompleted;
+        }
+
         attached = null;
     }
 
@@ -60,7 +63,9 @@ public sealed class StateHashLog
         for (int i = 0; i < count; i++)
         {
             if (entries[i] != other.entries[i])
+            {
                 return entries[i];
+            }
         }
 
         return null;
@@ -69,6 +74,8 @@ public sealed class StateHashLog
     private void OnTickCompleted(MatchController match)
     {
         if (match.CurrentTick % IntervalTicks == 0)
+        {
             Record(match.CurrentTick, match.ComputeStateHash());
+        }
     }
 }

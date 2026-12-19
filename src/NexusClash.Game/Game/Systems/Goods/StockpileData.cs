@@ -73,7 +73,9 @@ public sealed class Stockpile
     public void Add(GoodType good, int amount)
     {
         if (amount <= 0)
+        {
             return;
+        }
 
         counts[(int)good] += amount;
         Changed?.Invoke(this);
@@ -91,7 +93,9 @@ public sealed class Stockpile
     public bool TrySpend(GoodAmounts cost)
     {
         if (!CanAfford(cost))
+        {
             return false;
+        }
 
         counts[(int)GoodType.Wood] -= cost.Wood;
         counts[(int)GoodType.Ore] -= cost.Ore;

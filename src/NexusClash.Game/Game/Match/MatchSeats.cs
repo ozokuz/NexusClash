@@ -38,7 +38,7 @@ public sealed class MatchSeats : IEquatable<MatchSeats>
     /// <summary>The default Seats of <paramref name="format"/>: the Host in the first Seat, Bots in the rest.</summary>
     public static MatchSeats DefaultFor(MatchFormat format)
     {
-        SeatOccupant[] seats = new SeatOccupant[MatchFormats.SideCount(format)];
+        var seats = new SeatOccupant[MatchFormats.SideCount(format)];
         Array.Fill(seats, SeatOccupant.Bot);
         seats[0] = SeatOccupant.Host;
         return new MatchSeats(seats);
@@ -77,7 +77,9 @@ public sealed class MatchSeats : IEquatable<MatchSeats>
             for (int i = 0; i < occupants.Length; i++)
             {
                 if (occupants[i] == SeatOccupant.Guest)
+                {
                     sides.Add((SideId)i);
+                }
             }
 
             return sides;
@@ -90,9 +92,15 @@ public sealed class MatchSeats : IEquatable<MatchSeats>
         get
         {
             if (occupants.Count(o => o == SeatOccupant.Host) > 1)
+            {
                 return "The Host can hold only one Seat.";
+            }
+
             if (GuestSeatCount > MaxGuestSeats)
+            {
                 return "At most three Guests can hold Seats.";
+            }
+
             return string.Empty;
         }
     }
@@ -116,7 +124,10 @@ public sealed class MatchSeats : IEquatable<MatchSeats>
     {
         HashCode hash = new();
         foreach (SeatOccupant occupant in occupants)
+        {
             hash.Add(occupant);
+        }
+
         return hash.ToHashCode();
     }
 

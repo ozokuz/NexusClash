@@ -42,7 +42,10 @@ public sealed class MatchSetupMapSettingsTests
         matchHost = null;
 
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
         isolatedSettings?.Dispose();
         isolatedSettings = null;
@@ -77,7 +80,7 @@ public sealed class MatchSetupMapSettingsTests
     {
         matchHost = new Node3D { Name = "MapSettingsMatchHost" };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(matchHost);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         matchHost.AddChild(nav);
         return nav.MatchController;
     }
@@ -337,7 +340,9 @@ public sealed class MatchSetupMapSettingsTests
     private static void AssertStartOnlyForTheCurrentMap(MatchSetupPanel setup)
     {
         if (!setup.StartButton.Interactable)
+        {
             return;
+        }
 
         GeneratedMap? map = setup.Preview.Map;
         AssertThat(map).OverrideFailureMessage("Start is available with no checked Map").IsNotNull();

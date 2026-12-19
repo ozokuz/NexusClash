@@ -87,7 +87,9 @@ public sealed partial class PauseMenu : Panel
     public void ShowConfirm(MatchFlowConfirm action)
     {
         if (action == MatchFlowConfirm.None)
+        {
             return;
+        }
 
         pendingConfirm = action;
         confirmDialog.Open(action, isLanMatch);
@@ -104,7 +106,9 @@ public sealed partial class PauseMenu : Panel
     public bool CancelConfirm()
     {
         if (pendingConfirm == MatchFlowConfirm.None)
+        {
             return false;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         HideConfirm();

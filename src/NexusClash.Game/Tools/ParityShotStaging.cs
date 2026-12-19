@@ -94,7 +94,7 @@ public static class ParityShotStaging
             DirAccess.RemoveAbsolute(settingsPath);
         }
 
-        GameSettings? settings = GameSettings.From(null);
+        var settings = GameSettings.From(null);
         settings?.SetSettingsPathForTesting(settingsPath);
         settings?.Reload();
         settings?.SetFullscreen(false);
@@ -117,7 +117,9 @@ public static class ParityShotStaging
     public static void Settle(Node parent, string shotId)
     {
         if (!IsParityShot(shotId) || parent.GetChildCount() == 0)
+        {
             return;
+        }
 
         ParityUiStaging.Settle(parent.GetChild(0), shotId);
     }
@@ -261,7 +263,9 @@ public static class ParityShotStaging
             }
 
             if (clear)
+            {
                 return candidate;
+            }
         }
 
         return neutralGroundCandidates[0];

@@ -47,7 +47,9 @@ public sealed partial class ReplaysView : Panel
         Refresh();
         Visible = true;
         if (closeButton.IsInsideTree())
+        {
             closeButton.GrabFocus();
+        }
     }
 
     public void Close() => Visible = false;
@@ -118,7 +120,9 @@ public sealed partial class ReplaysView : Panel
 
         Refresh();
         if (closeButton.IsInsideTree())
+        {
             closeButton.GrabFocus();
+        }
     }
 
     private void SetStatus(string text)

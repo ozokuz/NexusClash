@@ -53,7 +53,7 @@ public sealed class SceneAuthoringAndWiringTests
     [TestCase]
     public void NavSceneAuthorsHudMatchFlowAndLanSync()
     {
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         cleanupNodes.Add(nav);
 
         // Authored in nav_scene.tscn before _Ready runs
@@ -75,7 +75,7 @@ public sealed class SceneAuthoringAndWiringTests
     [TestCase]
     public void HudAuthorsPlacementHintAndHonorsBuildCardPreviewAndSignal()
     {
-        ArenaHudController hud = ArenaHudController.Instantiate();
+        var hud = ArenaHudController.Instantiate();
         cleanupNodes.Add(hud);
 
         // PlacementHint is authored in hud.tscn before _Ready runs
@@ -88,7 +88,7 @@ public sealed class SceneAuthoringAndWiringTests
 
         // Authored preview texture on BuildCard is preserved (not overwritten)
         BuildCard turretCard = hud.BuildBar.CardFor(BuildingType.Turret)!;
-        ImageTexture customTex = ImageTexture.CreateFromImage(Image.CreateEmpty(4, 4, false, Image.Format.Rgba8));
+        var customTex = ImageTexture.CreateFromImage(Image.CreateEmpty(4, 4, false, Image.Format.Rgba8));
         turretCard.Preview.Texture = customTex;
         turretCard.Bind(() => null);
         AssertThat(turretCard.Preview.Texture).IsSame(customTex);
@@ -103,7 +103,7 @@ public sealed class SceneAuthoringAndWiringTests
     [TestCase]
     public void TitleAndMatchFlowAuthorDialogsAndDebugMenuScene()
     {
-        TitleSceneRoot title = TitleSceneRoot.Instantiate();
+        var title = TitleSceneRoot.Instantiate();
         Node3D titleRoot = CreateRoot("TitleAuthoringRoot");
         titleRoot.AddChild(title);
 
@@ -114,7 +114,7 @@ public sealed class SceneAuthoringAndWiringTests
         titleRoot.RemoveChild(title);
         title.Free();
 
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         Node3D matchRoot = CreateRoot("MatchFlowAuthoringRoot");
         matchRoot.AddChild(nav);
 

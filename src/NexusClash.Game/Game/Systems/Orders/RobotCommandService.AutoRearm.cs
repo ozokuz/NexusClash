@@ -17,11 +17,16 @@ public static partial class RobotCommandService
     public static AutoRearmOrderResult IssueSetAutoRearmOrder(IReadOnlyList<Robot>? robots, bool enabled, MatchController? match = null)
     {
         if (robots == null || robots.Count == 0)
+        {
             return new AutoRearmOrderResult(0, 0, "No Robots selected");
+        }
 
         MatchController? controller = match ?? MatchController.FindFor(robots[0]);
         if (controller != null && controller.HasMatchEnded)
+        {
             return new AutoRearmOrderResult(0, robots.Count, "Match has ended");
+        }
+
         controller?.RecordOrder(MatchOrder.SetAutoRearm(robots, enabled));
 
         int accepted = 0;
@@ -30,7 +35,9 @@ public static partial class RobotCommandService
         foreach (Robot robot in robots)
         {
             if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || !seen.Add(robot))
+            {
                 continue;
+            }
 
             if (robot.Combat == null)
             {
@@ -55,7 +62,9 @@ public static partial class RobotCommandService
         foreach (Robot robot in robots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot) && robot.Combat != null && !robot.Combat.AutoRearm)
+            {
                 return true;
+            }
         }
 
         return false;

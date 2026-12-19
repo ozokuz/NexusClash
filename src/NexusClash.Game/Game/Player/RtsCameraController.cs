@@ -164,7 +164,9 @@ public sealed partial class RtsCameraController : Camera3D
     public void ApplyPanDelta(Vector2 inputDirection, float deltaTime)
     {
         if (inputDirection.LengthSquared() <= 0.0001f || deltaTime <= 0f)
+        {
             return;
+        }
 
         Vector3 lookDir = ComputeLookDirection();
         Vector3 forward = new Vector3(lookDir.X, 0f, lookDir.Z).Normalized();
@@ -181,7 +183,9 @@ public sealed partial class RtsCameraController : Camera3D
     public void ApplyRotationDelta(float degrees)
     {
         if (Mathf.Abs(degrees) <= 0.0001f)
+        {
             return;
+        }
 
         headingDegrees = Mathf.PosMod(headingDegrees + degrees, 360f);
         ApplyTransform();
@@ -197,7 +201,9 @@ public sealed partial class RtsCameraController : Camera3D
     public void ApplyZoomDelta(float scrollUnits)
     {
         if (Mathf.Abs(scrollUnits) <= 0.0001f)
+        {
             return;
+        }
 
         EnsureCameraConfigured();
         currentZoomDistance = Mathf.Clamp(currentZoomDistance - scrollUnits * zoomSpeed, minZoomDistance, maxZoomDistance);
@@ -211,7 +217,9 @@ public sealed partial class RtsCameraController : Camera3D
     public Vector2 ComputeEdgePanDirection(Vector2 mousePosition, Vector2 viewportSize)
     {
         if (!edgePanEnabled || viewportSize.X <= 0f || viewportSize.Y <= 0f)
+        {
             return Vector2.Zero;
+        }
 
         if (mousePosition.X < 0f || mousePosition.Y < 0f
             || mousePosition.X > viewportSize.X || mousePosition.Y > viewportSize.Y)
@@ -222,11 +230,23 @@ public sealed partial class RtsCameraController : Camera3D
         float x = 0f;
         float y = 0f;
 
-        if (mousePosition.X <= edgePanMarginPixels) x -= 1f;
-        else if (mousePosition.X >= viewportSize.X - edgePanMarginPixels) x += 1f;
+        if (mousePosition.X <= edgePanMarginPixels)
+        {
+            x -= 1f;
+        }
+        else if (mousePosition.X >= viewportSize.X - edgePanMarginPixels)
+        {
+            x += 1f;
+        }
 
-        if (mousePosition.Y <= edgePanMarginPixels) y += 1f;
-        else if (mousePosition.Y >= viewportSize.Y - edgePanMarginPixels) y -= 1f;
+        if (mousePosition.Y <= edgePanMarginPixels)
+        {
+            y += 1f;
+        }
+        else if (mousePosition.Y >= viewportSize.Y - edgePanMarginPixels)
+        {
+            y -= 1f;
+        }
 
         return new Vector2(x, y);
     }
@@ -258,10 +278,14 @@ public sealed partial class RtsCameraController : Camera3D
     {
         float turn = Input.GetAxis(ControlBindings.ActionCameraRotateRight, ControlBindings.ActionCameraRotateLeft);
         if (Mathf.Abs(turn) > 0.0001f)
+        {
             ApplyRotationDelta(turn * rotateSpeedDegrees * deltaTime);
+        }
 
         if (Input.IsActionJustPressed(ControlBindings.ActionCameraResetHeading))
+        {
             ResetHeading();
+        }
     }
 
     private void HandleCenterOnHq()
@@ -294,10 +318,14 @@ public sealed partial class RtsCameraController : Camera3D
     private float ResolveStartHeading()
     {
         if (activeMatch != null)
+        {
             return StartHeading.ForLocalSide(activeMatch);
+        }
 
         if (playerHqNode != null && GodotObject.IsInstanceValid(playerHqNode))
+        {
             return StartHeading.FromHq(playerHqNode.IsInsideTree() ? playerHqNode.GlobalPosition : playerHqNode.Position);
+        }
 
         return StartHeading.Fallback;
     }
@@ -318,7 +346,7 @@ public sealed partial class RtsCameraController : Camera3D
         EnsureCameraConfigured();
         Vector3 lookDir = ComputeLookDirection();
         Vector3 camPos = focusPoint - lookDir * currentZoomDistance;
-        Basis camBasis = Basis.LookingAt(lookDir, Vector3.Up);
+        var camBasis = Basis.LookingAt(lookDir, Vector3.Up);
         if (IsInsideTree())
         {
             GlobalTransform = new Transform3D(camBasis, camPos);

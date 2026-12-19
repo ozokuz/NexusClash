@@ -29,7 +29,9 @@ public sealed partial class Robot
         {
             QueuedOrder? last = OrderQueue.Last;
             if (last != null)
+            {
                 return last.Value.IsLooping;
+            }
 
             return Worker != null && Worker.IsOnLoopingOrder;
         }
@@ -39,7 +41,9 @@ public sealed partial class Robot
     private void TickOrderQueue(MatchController match)
     {
         if (OrderQueue.Count == 0 || HasCurrentOrder || !IsAlive)
+        {
             return;
+        }
 
         RobotCommandService.StartNextQueuedOrder(this, match);
     }

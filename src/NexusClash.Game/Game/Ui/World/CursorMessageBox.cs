@@ -75,7 +75,9 @@ public sealed partial class CursorMessageBox : Node
     {
         Show(message, screenPointer);
         if (!IsVisible)
+        {
             return;
+        }
 
         flashPlayer.Stop();
         flashPlayer.Play(FlashAnimation);
@@ -115,7 +117,9 @@ public sealed partial class CursorMessageBox : Node
     public void Tick(float unscaledDeltaTime)
     {
         if (!flashPlayer.IsPlaying())
+        {
             return;
+        }
 
         flashPlayer.Advance(unscaledDeltaTime);
         if (!flashPlayer.IsPlaying() && hideWhenFlashEnds)
@@ -127,7 +131,9 @@ public sealed partial class CursorMessageBox : Node
     private void EndFlash()
     {
         if (!flashPlayer.IsPlaying())
+        {
             return;
+        }
 
         // Run to the end so the animation's last keys restore the themed panel.
         flashPlayer.Advance(flashPlayer.CurrentAnimationLength - flashPlayer.CurrentAnimationPosition);

@@ -50,7 +50,9 @@ public sealed class BotDepletedStationTests
             {
                 if (deposit.ResourceType == RawResourceType.Wood
                     && FlatDistance(deposit.GlobalPosition, station.GlobalPosition) <= range)
+                {
                     deposit.Extract(deposit.RemainingYield);
+                }
             }
 
             bool removed = false;
@@ -78,7 +80,9 @@ public sealed class BotDepletedStationTests
         foreach (Building b in side.Buildings)
         {
             if (b != null && GodotObject.IsInstanceValid(b) && b.IsOperational && b.Type == type)
+            {
                 return b;
+            }
         }
 
         return null;

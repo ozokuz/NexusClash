@@ -69,7 +69,7 @@ public sealed class UiKitTests
     [RequireGodotRuntime]
     public void PanelAndButtonStylingUsesRoundedStyleBoxAndHoverPressColors()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "VerifyUiKitCanvas", 0);
         try
         {
@@ -109,7 +109,7 @@ public sealed class UiKitTests
     [RequireGodotRuntime]
     public void TooltipDelayContentAndBlockersWork()
     {
-        SceneTree tree = (SceneTree)Engine.GetMainLoop();
+        var tree = (SceneTree)Engine.GetMainLoop();
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "VerifyTooltipCanvas", 0);
         try
         {
@@ -171,12 +171,12 @@ public sealed class UiKitTests
     [RequireGodotRuntime]
     public async Task AutoSizedPanelsTooltipsCursorMessageAndFullscreenToggleHaveExpectedSizes()
     {
-        ISceneRunner runner = ISceneRunner.Load(new Node { Name = "UiSizesTestScene" });
+        var runner = ISceneRunner.Load(new Node { Name = "UiSizesTestScene" });
         CanvasLayer canvas = UiKit.Canvas(runner.Scene(), "UiSizesCanvas", 10);
         try
         {
             // 1. CursorMessageBox ("Blocked by Deposit") must be a wide single-line pill, not 1-char vertical.
-            CursorMessageBox cursor = CursorMessageBox.Create(canvas);
+            var cursor = CursorMessageBox.Create(canvas);
             cursor.Show("Blocked by Deposit", new Vector2(500f, 400f));
             await runner.SimulateFrames(2);
             AssertThat(cursor.Panel.Size.X).IsGreater(100f);
@@ -184,7 +184,7 @@ public sealed class UiKitTests
             AssertThat(cursor.Panel.Size.Y).IsLess(50f);
 
             // 2. NoticeLine must size horizontally rather than collapsing to 1-char width.
-            NoticeLine notice = NoticeLine.Create(canvas);
+            var notice = NoticeLine.Create(canvas);
             notice.Show("Deliver Wood cargo first");
             await runner.SimulateFrames(2);
             AssertThat(notice.Panel.Size.X).IsGreater(120f);
@@ -209,7 +209,7 @@ public sealed class UiKitTests
             tip.EndHover(trigger);
 
             // 4. SettingsPanel Fullscreen toggle stays 46x26 (not stretched to 36px row height) with direct knob child.
-            SettingsPanel settings = SettingsPanel.Ensure(runner.Scene());
+            var settings = SettingsPanel.Ensure(runner.Scene());
             settings.Open();
             await runner.SimulateFrames(2);
             AssertThat(settings.FullscreenToggle.Size.X).IsEqualApprox(46f, 1f);

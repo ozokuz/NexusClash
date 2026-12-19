@@ -36,7 +36,9 @@ public sealed partial class Building
     public override void TakeDamage(int amount)
     {
         if (amount > 0 && IsAlive && !isNetworkProxy)
+        {
             underAttackRemaining = Mathf.Max(underAttackRemaining, GetUnderAttackSeconds(MatchController.FindFor(this)));
+        }
 
         base.TakeDamage(amount);
     }
@@ -49,7 +51,9 @@ public sealed partial class Building
     internal void BeginDeconstruct(MatchController match)
     {
         if (isDeconstructing || !IsAlive)
+        {
             return;
+        }
 
         if (isUnderConstruction && constructionElapsed <= 0f)
         {
@@ -66,7 +70,9 @@ public sealed partial class Building
         deconstructDuration = (isUnderConstruction ? constructionElapsed : fullConstructionSeconds) * durationFraction;
         ApplyVisualState();
         if (deconstructDuration <= 0f)
+        {
             CompleteDeconstruct(match);
+        }
     }
 
     /// <summary>
@@ -76,7 +82,9 @@ public sealed partial class Building
     internal void CancelDeconstruct()
     {
         if (!isDeconstructing)
+        {
             return;
+        }
 
         isDeconstructing = false;
         deconstructElapsed = 0f;
@@ -88,7 +96,9 @@ public sealed partial class Building
     internal void ApplyReplicatedRemovalState(bool deconstructing, float progress, float underAttackSeconds)
     {
         if (!isNetworkProxy)
+        {
             return;
+        }
 
         bool changed = isDeconstructing != deconstructing;
         isDeconstructing = deconstructing;
@@ -96,24 +106,34 @@ public sealed partial class Building
         deconstructElapsed = deconstructing ? Mathf.Clamp(progress, 0f, 1f) : 0f;
         underAttackRemaining = Mathf.Max(0f, underAttackSeconds);
         if (changed)
+        {
             ApplyVisualState();
+        }
     }
 
     private void TickDeconstruct(float tickSeconds, MatchController match)
     {
         if (!IsAlive)
+        {
             return;
+        }
 
         bool wasUnderAttack = underAttackRemaining > 0f;
         if (wasUnderAttack)
+        {
             underAttackRemaining = Mathf.Max(0f, underAttackRemaining - tickSeconds);
+        }
 
         if (!isDeconstructing || wasUnderAttack || match.HasMatchEnded)
+        {
             return;
+        }
 
         deconstructElapsed += tickSeconds;
         if (deconstructElapsed >= deconstructDuration)
+        {
             CompleteDeconstruct(match);
+        }
     }
 
     private void CompleteDeconstruct(MatchController match)

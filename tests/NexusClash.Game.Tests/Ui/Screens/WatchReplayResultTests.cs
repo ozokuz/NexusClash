@@ -27,14 +27,19 @@ public sealed class WatchReplayResultTests
     public void SetUp()
     {
         foreach (ReplayEntry entry in new ReplayLibrary(Folder).List())
+        {
             ReplayLibrary.Delete(entry.Path);
+        }
     }
 
     [AfterTest]
     public void TearDown()
     {
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
     }

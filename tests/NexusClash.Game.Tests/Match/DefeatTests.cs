@@ -41,7 +41,7 @@ public sealed class DefeatTests
 
         host = new Node3D { Name = "DefeatHost" };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         host.AddChild(nav);
         return nav.MatchController;
     }
@@ -58,7 +58,9 @@ public sealed class DefeatTests
         foreach (Robot robot in match.GetRobots(side))
         {
             if (GodotObject.IsInstanceValid(robot) && robot.IsAlive)
+            {
                 count++;
+            }
         }
 
         return count;
@@ -70,7 +72,9 @@ public sealed class DefeatTests
         foreach (Building building in match.GetBuildings(side))
         {
             if (GodotObject.IsInstanceValid(building) && building.IsAlive)
+            {
                 count++;
+            }
         }
 
         return count;
@@ -167,7 +171,9 @@ public sealed class DefeatTests
         orangeHq.TakeDamage(orangeHq.CurrentHp - 1);
 
         for (int i = 0; i < 600 && !match.HasMatchEnded; i++)
+        {
             match.RunTicks(1);
+        }
 
         AssertThat(cyanHq.IsAlive).IsFalse();
         AssertThat(orangeHq.IsAlive).IsFalse();
@@ -197,7 +203,9 @@ public sealed class DefeatTests
         orangeHq.TakeDamage(orangeHq.CurrentHp - 1);
 
         for (int i = 0; i < 600 && !match.HasMatchEnded; i++)
+        {
             match.RunTicks(1);
+        }
 
         AssertThat(match.Result).IsEqual(MatchResult.Defeat);
         AssertThat(match.WinningSides).ContainsExactly(SideId.Lime);

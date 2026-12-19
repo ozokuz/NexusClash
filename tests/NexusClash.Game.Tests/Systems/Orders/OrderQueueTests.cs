@@ -45,7 +45,9 @@ public sealed class OrderQueueTests
             Vector3[] points = ThreePointsNear(match, worker.GlobalPosition);
 
             foreach (Vector3 point in points)
+            {
                 input.HandleRightClickTarget(root, point, shiftHeld: true);
+            }
 
             AssertThat(worker.OrderQueue.Count).IsEqual(2);
             List<int> visited = RunUntilIdleRecordingVisits(match, worker, points);
@@ -190,11 +192,15 @@ public sealed class OrderQueueTests
                 Vector3 delta = robot.GlobalPosition - points[i];
                 delta.Y = 0f;
                 if (delta.Length() < 1f && (visited.Count == 0 || visited[^1] != i))
+                {
                     visited.Add(i);
+                }
             }
 
             if (!robot.Mover!.IsMoving && robot.OrderQueue.Count == 0 && tick > 5)
+            {
                 break;
+            }
         }
 
         return visited;
@@ -208,7 +214,10 @@ public sealed class OrderQueueTests
         foreach (NexusClash.Entities.Deposits.Deposit deposit in match.Deposits)
         {
             if (deposit.ResourceType != RawResourceType.Wood || deposit.IsDepleted)
+            {
                 continue;
+            }
+
             float distance = deposit.GlobalPosition.DistanceSquaredTo(hq);
             if (distance < bestDistance)
             {

@@ -23,7 +23,10 @@ public sealed class StandingsResultTests
     public void TearDown()
     {
         if (host != null)
+        {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
         host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
     }

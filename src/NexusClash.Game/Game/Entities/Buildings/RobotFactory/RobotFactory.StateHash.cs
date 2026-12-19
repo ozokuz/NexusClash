@@ -17,6 +17,8 @@ public sealed partial class RobotFactory
         hasher.Add(reservationReleased);
         hasher.Add(waitingQueue.Count);
         foreach (RobotType queued in waitingQueue)
+        {
             hasher.Add((int)queued);
+        }
     }
 }

@@ -33,7 +33,7 @@ public sealed class HighGroundAccuracyTests
         try
         {
             GeneratedMap map = ElevationTestMaps.TwoLevelMap(withRamp: true);
-            MatchConfig config = MatchConfig.LoadDefault();
+            var config = MatchConfig.LoadDefault();
             config.UphillMissChance = 0.35f;
             config.CombatRobotDamage = 1;
             config.TurretDamage = 1;
@@ -74,7 +74,9 @@ public sealed class HighGroundAccuracyTests
                 totalAmmoSpent += ammoSpent;
 
                 if (highTarget.CurrentHp < hpBefore)
+                {
                     robotHits++;
+                }
             }
 
             int robotMisses = robotShots - robotHits;
@@ -104,7 +106,9 @@ public sealed class HighGroundAccuracyTests
                 int hpBefore = highTurretTarget.CurrentHp;
                 lowTurret.Turret!.TickTurret(0.1f, match);
                 if (highTurretTarget.CurrentHp < hpBefore)
+                {
                     turretHits++;
+                }
             }
 
             int turretMisses = turretShots - turretHits;
@@ -132,7 +136,7 @@ public sealed class HighGroundAccuracyTests
         try
         {
             GeneratedMap map = ElevationTestMaps.TwoLevelMap(withRamp: true);
-            MatchConfig config = MatchConfig.LoadDefault();
+            var config = MatchConfig.LoadDefault();
             config.UphillMissChance = 1f;
             config.CombatRobotDamage = 1;
             config.CombatRobotShotInterval = 0.05f;
@@ -191,7 +195,7 @@ public sealed class HighGroundAccuracyTests
         try
         {
             GeneratedMap map = ElevationTestMaps.TwoLevelMap(withRamp: true);
-            MatchConfig config = MatchConfig.LoadDefault();
+            var config = MatchConfig.LoadDefault();
             config.MapSeed = mapSeed;
             config.UphillMissChance = 0.5f;
             config.CombatRobotDamage = 1;

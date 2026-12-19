@@ -20,14 +20,20 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest)
     {
         if (!ValidateOwnedRobots(match, senderSide, robotNetIds, sendFeedbackToGuest, out int unauthorizedCount, out string ownershipError))
+        {
             return new QueueOrderResult(0, Mathf.Max(1, unauthorizedCount), ownershipError);
+        }
 
         if (!QueueableOrders.IsQueueable(kind))
+        {
             return Refuse(QueueableOrders.NotQueueableRefusal, sendFeedbackToGuest);
+        }
 
         SideEntity? target = null;
         if (targetNetId > 0 && (!match.TryGetEntityByNetId(targetNetId, out target) || target == null || !target.IsAlive))
+        {
             return Refuse("Invalid target", sendFeedbackToGuest);
+        }
 
         string targetError = kind switch
         {
@@ -42,19 +48,27 @@ internal sealed partial class LanHostCommandExecutor
             _ => string.Empty,
         };
         if (targetError.Length > 0)
+        {
             return Refuse(targetError, sendFeedbackToGuest);
+        }
 
         float spacing = GroupSpacing.Configured(match);
         QueueOrderResult result = RobotCommandService.EnqueueOrder(validatedRobots, kind, target, point, match, spacing);
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
+        {
             sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Cannot queue order" : result.FailureReason);
+        }
 
         return result;
     }
 
     private QueueOrderResult Refuse(string reason, bool sendFeedbackToGuest)
     {
-        if (sendFeedbackToGuest) sendFeedback(LanFeedbackChannel.Notice, reason);
+        if (sendFeedbackToGuest)
+        {
+            sendFeedback(LanFeedbackChannel.Notice, reason);
+        }
+
         return new QueueOrderResult(0, validatedRobots.Count, reason);
     }
 }

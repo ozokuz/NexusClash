@@ -53,10 +53,14 @@ public sealed partial class MatchController
     public void RecordOrder(MatchOrder order)
     {
         if (OrderRecorded == null || HasMatchEnded || orderRecordingSuppressed > 0)
+        {
             return;
+        }
 
         if (inTick && !inBotStep)
+        {
             GD.PushWarning($"{order.Kind} order given inside a tick outside the Bot step; a Replay can't place it exactly.");
+        }
 
         OrderRecorded.Invoke(new RecordedOrder(currentTick, inBotStep ? MatchOrderPhase.Bots : MatchOrderPhase.BetweenTicks, order));
     }
@@ -67,7 +71,7 @@ public sealed partial class MatchController
         ArgumentNullException.ThrowIfNull(order);
         List<Robot> robots = ResolveRobots(order.Robots);
         TryGetEntityByNetId(order.Target, out SideEntity? target);
-        Building? building = target as Building;
+        var building = target as Building;
         if (order.IsQueued)
         {
             ApplyQueuedOrder(order, robots, target);
@@ -136,7 +140,9 @@ public sealed partial class MatchController
         foreach (int netId in netIds)
         {
             if (TryGetRobotByNetId(netId, out Robot? robot) && robot != null)
+            {
                 robots.Add(robot);
+            }
         }
 
         return robots;

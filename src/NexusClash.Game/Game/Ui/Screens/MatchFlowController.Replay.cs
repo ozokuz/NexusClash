@@ -24,11 +24,15 @@ public sealed partial class MatchFlowController
         UnbindReplayRecorder();
         boundRecorder = recorder;
         if (recorder == null)
+        {
             return;
+        }
 
         recorder.ReplaySaved += OfferReplay;
         if (recorder.Saved != null)
+        {
             OfferReplay(recorder.Saved);
+        }
     }
 
     /// <summary>Shows Watch Replay for <paramref name="entry"/>, or hides it when null.</summary>
@@ -43,7 +47,9 @@ public sealed partial class MatchFlowController
     public void WatchReplay()
     {
         if (OfferedReplay is not ReplayEntry entry || !IsOnResultScreen)
+        {
             return;
+        }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         HideLeaveSessionConfirm();
@@ -58,7 +64,9 @@ public sealed partial class MatchFlowController
         }
 
         if (problem.Length == 0)
+        {
             return;
+        }
 
         GD.PushWarning($"Could not watch the Replay: {problem}");
         OfferReplay(null);
@@ -67,7 +75,10 @@ public sealed partial class MatchFlowController
     private void UnbindReplayRecorder()
     {
         if (boundRecorder != null)
+        {
             boundRecorder.ReplaySaved -= OfferReplay;
+        }
+
         boundRecorder = null;
     }
 }

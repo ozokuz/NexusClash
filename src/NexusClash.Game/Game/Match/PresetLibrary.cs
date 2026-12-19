@@ -57,15 +57,26 @@ public sealed partial class PresetLibrary
     {
         string trimmed = (name ?? string.Empty).Trim();
         if (trimmed.Length == 0)
+        {
             return "Enter a name.";
+        }
+
         if (trimmed.Length > MaxNameLength)
+        {
             return $"Use at most {MaxNameLength} characters.";
+        }
+
         if (SameName(trimmed, CustomName))
+        {
             return "That name is reserved.";
+        }
 
         IEnumerable<string> taken = kind == PresetKind.Map ? maps.Select(p => p.Name) : matches.Select(p => p.Name);
         if (taken.Any(n => SameName(n, trimmed) && (renaming == null || !SameName(n, renaming))))
+        {
             return $"A {(kind == PresetKind.Map ? "Map" : "Match")} preset named \"{trimmed}\" already exists.";
+        }
+
         return string.Empty;
     }
 
@@ -187,7 +198,10 @@ public sealed partial class PresetLibrary
     {
         string problem = NameProblem(kind, name, renaming);
         if (problem.Length > 0)
+        {
             throw new InvalidOperationException(problem);
+        }
+
         return name.Trim();
     }
 

@@ -93,9 +93,16 @@ public sealed partial class MoveToTarget : Node
     {
         if (movingAvoidancePriority < 0 || idleAvoidancePriority < 0)
         {
-            MatchConfigSnapshot defaults = MatchConfigSnapshot.GetDefault();
-            if (movingAvoidancePriority < 0) movingAvoidancePriority = defaults.MovingAvoidancePriority;
-            if (idleAvoidancePriority < 0) idleAvoidancePriority = defaults.IdleAvoidancePriority;
+            var defaults = MatchConfigSnapshot.GetDefault();
+            if (movingAvoidancePriority < 0)
+            {
+                movingAvoidancePriority = defaults.MovingAvoidancePriority;
+            }
+
+            if (idleAvoidancePriority < 0)
+            {
+                idleAvoidancePriority = defaults.IdleAvoidancePriority;
+            }
         }
         ConfigureAgent();
     }
@@ -104,7 +111,9 @@ public sealed partial class MoveToTarget : Node
     public void BeginTick()
     {
         if (Body == null || !Body.IsInsideTree())
+        {
             return;
+        }
 
         previousTransform = Body.GlobalTransform;
         hasPreviousTransform = true;
@@ -117,7 +126,9 @@ public sealed partial class MoveToTarget : Node
     public void InterpolateDrawing(float fraction)
     {
         if (visuals == null || Body == null || !Body.IsInsideTree())
+        {
             return;
+        }
 
         if (!hasPreviousTransform)
         {
@@ -145,12 +156,16 @@ public sealed partial class MoveToTarget : Node
         avoidanceAgent.PreferredVelocity = Vector2.Zero;
         avoidanceAgent.IsMoving = false;
         if (Body == null || !Body.IsInsideTree())
+        {
             return avoidanceAgent;
+        }
 
         Vector3 position = Body.GlobalPosition;
         avoidanceAgent.Position = new Vector2(position.X, position.Z);
         if (!navigationEnabled || !isMoving)
+        {
             return avoidanceAgent;
+        }
 
         if (HasReachedDestination())
         {
@@ -159,10 +174,14 @@ public sealed partial class MoveToTarget : Node
         }
 
         if (navigationVersion != pathNavigationVersion)
+        {
             Repath(navigationVersion);
+        }
 
         while (waypointIndex < path.Length && FlatDistance(path[waypointIndex], position) <= WaypointReachDistance)
+        {
             waypointIndex++;
+        }
 
         Vector3 next = waypointIndex < path.Length ? path[waypointIndex] : currentDestination;
         Vector2 toNext = new(next.X - position.X, next.Z - position.Z);
@@ -207,7 +226,9 @@ public sealed partial class MoveToTarget : Node
         hasher.Add(waypointIndex);
         hasher.Add(path.Length);
         foreach (Vector3 point in path)
+        {
             hasher.Add(point);
+        }
     }
 
     private void Repath(int navigationVersion)
@@ -215,7 +236,9 @@ public sealed partial class MoveToTarget : Node
         pathNavigationVersion = navigationVersion;
         Rid mapRid = ResolveNavigationMap();
         if (Body == null || !mapRid.IsValid)
+        {
             return;
+        }
 
         Vector3 start = NavigationServer3D.MapGetClosestPoint(mapRid, Body.GlobalPosition);
         Vector3[] fresh = NavigationServer3D.MapGetPath(mapRid, start, currentDestination, optimize: true);
@@ -240,16 +263,24 @@ public sealed partial class MoveToTarget : Node
     private void ApplyMovementStep(Vector3 velocity, float dt, bool keepOnNavigationMesh)
     {
         if (Body == null || dt <= 0f)
+        {
             return;
+        }
 
         Vector3 flatVel = new(velocity.X, 0f, velocity.Z);
         if (flatVel.LengthSquared() > 0.0001f)
         {
             Vector3 nextPos = Body.GlobalPosition + flatVel * dt;
             if (keepOnNavigationMesh)
+            {
                 nextPos = ClampToNavigationMesh(nextPos);
+            }
+
             if (GroundHeight != null)
+            {
                 nextPos.Y = GroundHeight(nextPos);
+            }
+
             Body.GlobalPosition = nextPos;
 
             float targetYaw = Mathf.Atan2(flatVel.X, flatVel.Z);
@@ -261,7 +292,9 @@ public sealed partial class MoveToTarget : Node
         }
 
         if (HasReachedDestination())
+        {
             StopAtDestination();
+        }
     }
 
     /// <summary>
@@ -271,11 +304,16 @@ public sealed partial class MoveToTarget : Node
     private void ApplyShove(Vector2 shove, float tickSeconds)
     {
         if (Body == null || tickSeconds <= 0f || shove.LengthSquared() <= 0.0001f)
+        {
             return;
+        }
 
         Vector3 nextPos = ClampToNavigationMesh(Body.GlobalPosition + new Vector3(shove.X, 0f, shove.Y) * tickSeconds);
         if (GroundHeight != null)
+        {
             nextPos.Y = GroundHeight(nextPos);
+        }
+
         Body.GlobalPosition = nextPos;
     }
 
@@ -284,11 +322,15 @@ public sealed partial class MoveToTarget : Node
     {
         Rid mapRid = ResolveNavigationMap();
         if (!mapRid.IsValid)
+        {
             return position;
+        }
 
         Vector3 closest = NavigationServer3D.MapGetClosestPoint(mapRid, position);
         if (closest == Vector3.Zero && position.LengthSquared() > 0.0001f)
+        {
             return position;
+        }
 
         return new Vector3(closest.X, position.Y, closest.Z);
     }
@@ -297,7 +339,9 @@ public sealed partial class MoveToTarget : Node
     {
         NavigationAgent3D? navAgent = Agent;
         if (navAgent == null)
+        {
             return;
+        }
 
         // The match resolves avoidance in its tick; the navigation server's own would answer
         // asynchronously once per physics frame (ADR 0009, spike #127).
@@ -342,7 +386,9 @@ public sealed partial class MoveToTarget : Node
         {
             Rid agentMap = navAgent.GetNavigationMap();
             if (agentMap.IsValid)
+            {
                 return agentMap;
+            }
         }
 
         Node3D? parentBody = Body;
@@ -366,33 +412,47 @@ public sealed partial class MoveToTarget : Node
         Node3D? parentBody = Body;
         NavigationAgent3D? navAgent = Agent;
         if (!navigationEnabled || parentBody == null || navAgent == null)
+        {
             return false;
+        }
 
         Rid mapRid = ResolveNavigationMap();
         if (!mapRid.IsValid)
+        {
             return false;
+        }
 
         // A destination picked on (or given at) the wrong height would snap to whatever level's
         // navmesh lies closest in 3D; put it on the ground first.
         if (GroundHeight != null)
+        {
             targetPosition.Y = GroundHeight(targetPosition);
+        }
 
         float sampleRadius = maxSampleDistance > 0f ? maxSampleDistance : GetSampleRadius();
         if (!TrySampleNavMesh(mapRid, targetPosition, sampleRadius, out Vector3 snappedTarget))
+        {
             return false;
+        }
 
         Vector3 startPos = parentBody.IsInsideTree() ? parentBody.GlobalPosition : parentBody.Position;
         if (!TrySampleNavMesh(mapRid, startPos, Mathf.Max(sampleRadius, 3f), out Vector3 snappedStart))
+        {
             return false;
+        }
 
         Vector3[] path = NavigationServer3D.MapGetPath(mapRid, snappedStart, snappedTarget, optimize: true);
         if (path == null || path.Length == 0)
+        {
             return false;
+        }
 
         Vector3 endPoint = path[^1];
         Vector2 endDelta = new(endPoint.X - snappedTarget.X, endPoint.Z - snappedTarget.Z);
         if (endDelta.Length() > EndpointReachTolerance)
+        {
             return false;
+        }
 
         sampledDestination = snappedTarget;
         validPath = path;
@@ -403,21 +463,27 @@ public sealed partial class MoveToTarget : Node
     {
         sampledPosition = targetPosition;
         if (!mapRid.IsValid)
+        {
             return false;
+        }
 
         Vector3 closest = NavigationServer3D.MapGetClosestPoint(mapRid, targetPosition);
         // Empty navmesh returns Vector3.Zero; guard against false positive at origin when map has no regions.
         Vector2 flatDelta = new(closest.X - targetPosition.X, closest.Z - targetPosition.Z);
         float verticalDelta = Mathf.Abs(closest.Y - targetPosition.Y);
         if (flatDelta.Length() > maxSampleDistance || verticalDelta > Mathf.Max(maxSampleDistance, 2.5f))
+        {
             return false;
+        }
 
         // Also ensure the map actually has a polygon (a point on an empty map has closest == Zero and MapGetPath is empty).
         if (closest == Vector3.Zero && targetPosition.LengthSquared() < 0.0001f)
         {
             Vector3[] probe = NavigationServer3D.MapGetPath(mapRid, closest, closest, optimize: false);
             if (probe == null || probe.Length == 0)
+            {
                 return false;
+            }
         }
 
         sampledPosition = closest;
@@ -427,7 +493,9 @@ public sealed partial class MoveToTarget : Node
     public bool TryMoveTo(Vector3 targetPosition, float stopDistance = 0.5f, float maxSampleDistance = -1f)
     {
         if (!TryValidateDestination(targetPosition, out Vector3 sampledDestination, out Vector3[]? validPath, maxSampleDistance))
+        {
             return false;
+        }
 
         ApplyValidatedPath(sampledDestination, validPath, stopDistance);
         return true;
@@ -436,11 +504,15 @@ public sealed partial class MoveToTarget : Node
     public bool TryMoveToValidated(Vector3 sampledDestination, Vector3[]? validPath, float stopDistance = 0.5f)
     {
         if (validPath == null || validPath.Length == 0)
+        {
             return false;
+        }
 
         NavigationAgent3D? navAgent = Agent;
         if (navAgent == null)
+        {
             return false;
+        }
 
         ApplyValidatedPath(sampledDestination, validPath, stopDistance);
         return true;
@@ -458,7 +530,9 @@ public sealed partial class MoveToTarget : Node
     public bool HasReachedDestination()
     {
         if (!isMoving || Body == null)
+        {
             return true;
+        }
 
         Vector3 pos = Body.IsInsideTree() ? Body.GlobalPosition : Body.Position;
         Vector2 delta = new(currentDestination.X - pos.X, currentDestination.Z - pos.Z);

@@ -140,17 +140,21 @@ public sealed class MapValidityTests
             return;
         }
 
-        GroundDistanceField fromPlayer = GroundDistanceField.From(terrain, terrain.Index(px, pz));
-        GroundDistanceField fromOrange = GroundDistanceField.From(terrain, terrain.Index(ox, oz));
+        var fromPlayer = GroundDistanceField.From(terrain, terrain.Index(px, pz));
+        var fromOrange = GroundDistanceField.From(terrain, terrain.Index(ox, oz));
         float hqDistance = fromPlayer.MetersAt(terrain.Index(ox, oz));
         if (float.IsInfinity(hqDistance) || hqDistance < rules.MinHqGroundDistance)
+        {
             problems.Add($"{label}: HQs {hqDistance} m apart by ground.");
+        }
 
         foreach (Vector3 hq in new[] { map.PlayerHq, map.OrangeHq })
         {
             terrain.TryWorldToCell(hq, out int hx, out int hz);
             if (terrain.EdgeDistanceMeters(terrain.Index(hx, hz)) < rules.HqEdgeInset)
+            {
                 problems.Add($"{label}: an HQ sits closer than {rules.HqEdgeInset} m to the edge.");
+            }
         }
 
         Dictionary<RawResourceType, float> playerNearest = new();
@@ -162,7 +166,9 @@ public sealed class MapValidityTests
                 terrain.TryWorldToCell(deposit, out int dx, out int dz);
                 int cell = terrain.Index(dx, dz);
                 if (!terrain.IsWalkable(cell) || !fromPlayer.IsReachable(cell) || !fromOrange.IsReachable(cell))
+                {
                     problems.Add($"{label}: a {cluster.Type} Deposit can't be reached from both HQs.");
+                }
 
                 playerNearest[cluster.Type] = Math.Min(playerNearest.GetValueOrDefault(cluster.Type, float.MaxValue), fromPlayer.MetersAt(cell));
                 orangeNearest[cluster.Type] = Math.Min(orangeNearest.GetValueOrDefault(cluster.Type, float.MaxValue), fromOrange.MetersAt(cell));
@@ -178,17 +184,23 @@ public sealed class MapValidityTests
             }
 
             if (Math.Abs(playerNearest[type] - orangeNearest[type]) > rules.NearestGoodTolerance)
+            {
                 problems.Add($"{label}: nearest {type} {playerNearest[type]} m vs {orangeNearest[type]} m.");
+            }
         }
 
         int playerStarters = CountStarters(map, SideId.Cyan);
         int orangeStarters = CountStarters(map, SideId.Orange);
         int expectedStarters = map.Settings.StarterClustersPerSide * 2;
         if (playerStarters != expectedStarters || orangeStarters != expectedStarters)
+        {
             problems.Add($"{label}: Starter Clusters {playerStarters} vs {orangeStarters}, expected {expectedStarters} each.");
+        }
 
         if (map.Fairness == null || !map.Fairness.Passed)
+        {
             problems.Add($"{label}: fairness report missing or failed.");
+        }
     }
 
     private static int CountStarters(GeneratedMap map, SideId side)
@@ -197,7 +209,9 @@ public sealed class MapValidityTests
         foreach (GeneratedCluster cluster in map.Clusters)
         {
             if (cluster.Role == ClusterRole.Starter && cluster.Side == side)
+            {
                 count++;
+            }
         }
 
         return count;
@@ -209,7 +223,9 @@ public sealed class MapValidityTests
         for (float x = -terrain.Size.X * 0.5f + 0.5f; x < terrain.Size.X * 0.5f; x += 1f)
         {
             if (terrain.IsWalkableAt(new Vector3(x, 0f, z)))
+            {
                 count++;
+            }
         }
 
         return count;

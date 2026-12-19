@@ -37,7 +37,11 @@ public sealed class HotkeysTests
             titles.Add(section.Title);
             foreach (ControlsEntry entry in section.Entries)
             {
-                foreach (string k in entry.Keys) keys.Add(k);
+                foreach (string k in entry.Keys)
+                {
+                    keys.Add(k);
+                }
+
                 AssertThat(string.IsNullOrEmpty(entry.Description)).IsFalse();
             }
         }
@@ -95,7 +99,7 @@ public sealed class HotkeysTests
             flow.ResumeMatch();
 
             // Ignored while Controls overlay is open
-            ControlsOverlay overlay = ControlsOverlay.Ensure(host);
+            var overlay = ControlsOverlay.Ensure(host);
             overlay.Open();
             AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsFalse();
             overlay.Close();

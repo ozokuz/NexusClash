@@ -41,8 +41,8 @@ public sealed class MapObstacleTests
             Vector2 halfHq = rules.HqFootprint / 2f;
             AssertThat(terrain.IsAreaWalkable(map.PlayerHq, halfHq.X, halfHq.Y)).IsTrue();
             AssertThat(terrain.IsAreaWalkable(map.OrangeHq, halfHq.X, halfHq.Y)).IsTrue();
-            GroundDistanceField fromPlayer = GroundDistanceField.From(terrain, CellAt(terrain, map.PlayerHq));
-            GroundDistanceField fromOrange = GroundDistanceField.From(terrain, CellAt(terrain, map.OrangeHq));
+            var fromPlayer = GroundDistanceField.From(terrain, CellAt(terrain, map.PlayerHq));
+            var fromOrange = GroundDistanceField.From(terrain, CellAt(terrain, map.OrangeHq));
             AssertThat(fromPlayer.IsReachable(CellAt(terrain, map.OrangeHq))).IsTrue();
             foreach (GeneratedCluster cluster in map.Clusters)
             {
@@ -97,9 +97,13 @@ public sealed class MapObstacleTests
         {
             int clearance = (lower + upper) / 2;
             if (HasCrossing(map, clearance))
+            {
                 lower = clearance;
+            }
             else
+            {
                 upper = clearance;
+            }
         }
 
         return lower;
@@ -121,23 +125,31 @@ public sealed class MapObstacleTests
         while (queue.TryDequeue(out int cell))
         {
             if (cell == goal)
+            {
                 return true;
+            }
 
             foreach (Vector2I step in steps)
             {
                 int x = terrain.XOf(cell) + step.X;
                 int z = terrain.ZOf(cell) + step.Y;
                 if (!terrain.IsWalkable(x, z))
+                {
                     continue;
+                }
 
                 int next = terrain.Index(x, z);
                 if (visited[next])
+                {
                     continue;
+                }
 
                 visited[next] = true;
                 bool inMiddle = Math.Abs((terrain.CellCenter(next) - midpoint).Dot(axis)) <= centralBand;
                 if (!inMiddle || terrain.EdgeDistanceMeters(next) >= clearance)
+                {
                     queue.Enqueue(next);
+                }
             }
         }
 

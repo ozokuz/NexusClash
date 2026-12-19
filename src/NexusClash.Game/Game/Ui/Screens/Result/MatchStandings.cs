@@ -20,7 +20,9 @@ public static class MatchStandings
     public static string WinnerLine(IReadOnlyList<SideId> winningSides)
     {
         if (winningSides.Count == 0)
+        {
             return "Draw";
+        }
 
         string names = string.Join(" + ", winningSides.Select(SideNames.Of));
         return winningSides.Count == 1 ? $"{names} wins" : $"{names} win";

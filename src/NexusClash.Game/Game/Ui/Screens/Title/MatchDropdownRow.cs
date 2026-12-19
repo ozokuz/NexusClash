@@ -60,7 +60,9 @@ public sealed partial class MatchDropdownRow : HBoxContainer
     public void Pick(int index)
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         Select(index);
         dropdown.EmitSignal(OptionButton.SignalName.ItemSelected, (long)dropdown.Selected);
@@ -93,9 +95,14 @@ public sealed partial class MatchDropdownRow : HBoxContainer
         describe = description;
         PopupMenu popup = dropdown.GetPopup();
         for (int i = 0; i < dropdown.ItemCount; i++)
+        {
             popup.SetItemTooltip(i, description(i).Body);
+        }
+
         if (first)
+        {
             UiKit.AddTooltip(dropdown, () => describe!(Math.Max(0, dropdown.Selected)));
+        }
     }
 
     /// <summary>Briefly tints the row to draw attention to a change made elsewhere.</summary>
@@ -107,22 +114,31 @@ public sealed partial class MatchDropdownRow : HBoxContainer
     private void Populate()
     {
         if (populated)
+        {
             return;
+        }
 
         populated = true;
         nameLabel.Text = OptionName;
         dropdown.Clear();
         foreach (string item in ItemNames)
+        {
             dropdown.AddItem(item);
+        }
+
         dropdown.GetPopup().ThemeTypeVariation = UiStyles.SettingsDropdownPopup;
         if (dropdown.ItemCount > 0)
+        {
             dropdown.Select(0);
+        }
     }
 
     private void OnItemSelected(long index)
     {
         if (IsReadOnly)
+        {
             return;
+        }
 
         EmitSignal(SignalName.ItemChosen, (int)index);
     }

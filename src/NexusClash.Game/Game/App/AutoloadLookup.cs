@@ -16,7 +16,9 @@ public static class AutoloadLookup
             : Engine.GetMainLoop() as SceneTree;
         Window? root = tree?.Root;
         if (root == null)
+        {
             return null;
+        }
 
         int childCount = root.GetChildCount();
         for (int i = 0; i < childCount; i++)

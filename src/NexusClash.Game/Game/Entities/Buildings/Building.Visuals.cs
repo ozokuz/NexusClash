@@ -10,7 +10,9 @@ public sealed partial class Building
     {
         StandardMaterial3D? mat = (sidePalette ?? SidePaletteResource.Default).Of(ownerSide).BuildingMaterial;
         if (mat == null)
+        {
             return;
+        }
 
         for (int i = 0; i < sideMaterialSlots.Length; i++)
         {
@@ -65,7 +67,9 @@ public sealed partial class Building
     private void ApplyFootprintGeometry(Vector2 footprint)
     {
         if (footprint.X <= 0.01f || footprint.Y <= 0.01f)
+        {
             return;
+        }
 
         CollisionShape3D? shapeNode = hitShape;
         if (shapeNode == null && hitBody != null && GodotObject.IsInstanceValid(hitBody))
@@ -112,6 +116,8 @@ public sealed partial class Building
     private void UpdateConstructionVisualProgress()
     {
         if (constructionVisuals != null && GodotObject.IsInstanceValid(constructionVisuals))
+        {
             constructionVisuals.SetProgress(ConstructionProgress);
+        }
     }
 }

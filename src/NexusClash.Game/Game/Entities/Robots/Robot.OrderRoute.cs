@@ -17,7 +17,9 @@ public sealed partial class Robot
     public RobotOrderRoute DescribeOrderRoute()
     {
         if (isNetworkProxy)
+        {
             return replicatedOrderRoute;
+        }
 
         MoveToTarget? mover = Mover;
         Vector3? destination = mover != null && mover.IsMoving ? OnGround(mover.CurrentDestination) : null;
@@ -35,7 +37,9 @@ public sealed partial class Robot
     public void ApplyReplicatedOrderRoute(RobotOrderRoute route)
     {
         if (isNetworkProxy)
+        {
             replicatedOrderRoute = route;
+        }
     }
 
     /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>
@@ -88,11 +92,15 @@ public sealed partial class Robot
         }
 
         if (IsPlaced(target))
+        {
             return new OrderPoint(kind, target!.GlobalPosition);
+        }
 
         MoveToTarget? mover = Mover;
         if (mover != null && mover.IsMoving)
+        {
             return new OrderPoint(kind, OnGround(mover.CurrentDestination));
+        }
 
         return null;
     }

@@ -36,7 +36,7 @@ public sealed class LanHighGroundTests
         try
         {
             GeneratedMap map = ElevationTestMaps.TwoLevelMap(withRamp: true);
-            MatchConfig hostConfig = MatchConfig.LoadDefault();
+            var hostConfig = MatchConfig.LoadDefault();
             hostConfig.HighGroundRevealSeconds = 2f;
             hostConfig.UphillMissChance = 1f;
 
@@ -139,15 +139,21 @@ public sealed class LanHighGroundTests
         }
         finally
         {
-            LanSession? session = LanSession.From(null);
+            var session = LanSession.From(null);
             if (session != null && GodotObject.IsInstanceValid(session))
+            {
                 session.ShutdownSession(silent: true);
+            }
 
             if (GodotObject.IsInstanceValid(hostRunner.Scene()))
+            {
                 hostRunner.Scene().QueueFree();
+            }
 
             if (guestRunner != null && GodotObject.IsInstanceValid(guestRunner.Scene()))
+            {
                 guestRunner.Scene().QueueFree();
+            }
         }
     }
 }
