@@ -295,6 +295,15 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(Pump(() => spectatorView != null)).IsTrue();
         AssertThat(spectatorView!.Robots.Count).IsEqual(CountRobots(match));
         AssertThat(StockpilesIn(spectatorView)).IsEqual(2);
+
+        // A Spectator gives no orders: the Host refuses one under its tag, so the Spectator hears an outcome.
+        OrderOutcome? answer = null;
+        spectator.OrderOutcomeReceived += (_, reader) => answer = OrderOutcomeCodec.Read(reader);
+        LanTestHelper.SendOrder(spectator, MatchOrder.Surrender(SideId.Orange), tag: 7);
+        AssertThat(Pump(() => answer != null)).IsTrue();
+        AssertThat(answer!.Value.Tag.Value).IsEqual(7u);
+        AssertThat(answer.Value.Applied).IsFalse();
+        AssertThat(match.IsDefeated(SideId.Orange)).IsFalse();
     }
 
     [TestCase]
