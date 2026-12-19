@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Systems.Lan;
 

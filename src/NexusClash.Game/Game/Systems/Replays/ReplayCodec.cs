@@ -4,6 +4,7 @@ using System.IO;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Systems.Replays;
 

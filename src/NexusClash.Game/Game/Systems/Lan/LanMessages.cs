@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Systems.Lan;
 

@@ -12,6 +12,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens.Replays;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Ui.Screens.Replays;
 

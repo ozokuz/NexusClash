@@ -367,6 +367,7 @@ public sealed partial class Match
 
     private void ReleaseFootprint(BuildingState building)
     {
+        NoteHqLost(building);
         Pathfinder.RemoveObstacle(building.Id.Value);
         _removalsPending = true;
         EndProduction(building);

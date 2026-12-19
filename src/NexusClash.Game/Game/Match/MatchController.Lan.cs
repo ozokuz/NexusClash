@@ -44,39 +44,6 @@ public sealed partial class MatchController
         SubscribeLanSession();
     }
 
-    /// <summary>
-    /// On the LAN Guest, records Sides the Host reports Defeated together, so placings and the
-    /// Spectator view follow the Host. Their Robots and buildings vanish with the next snapshot.
-    /// </summary>
-    public void ApplyReplicatedDefeat(IReadOnlyList<SideId> sidesTogether)
-    {
-        List<SideId> group = new();
-        foreach (SideId side in Sides)
-        {
-            if (!_defeated.Contains(side) && Contains(sidesTogether, side))
-            {
-                group.Add(side);
-            }
-        }
-
-        if (group.Count == 0)
-        {
-            return;
-        }
-
-        _defeatGroups.Add(group);
-        foreach (SideId side in group)
-        {
-            _defeated.Add(side);
-        }
-
-        _fogOfWar?.FollowSpectating();
-        foreach (SideId side in group)
-        {
-            SideDefeated?.Invoke(side);
-        }
-    }
-
     private void DisableBotControllerForLan() => MatchSetup.DisableBotForLan(_botController, ref _botEnabledForMatch);
 
     private void EnsureLanSync() => _lanSync = MatchSetup.EnsureLanSync(this, _lanSync);

@@ -10,7 +10,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The fixed simulation tick (ADR 0009): the match's Side phase (each Side in Seat order, its
-/// Robots by entity id then its buildings), HQ defeats, the Bot, the match's movement phase and
+/// Robots by entity id then its buildings, then the victory rule), the Bot, the match's movement phase and
 /// Fog of war, a whole tick at a time, then ticks the simulation's match and reconciles the Deposit views against it. Frames only decide how many ticks run and how
 /// far drawing is between the last two.
 /// </summary>
@@ -96,7 +96,7 @@ public sealed partial class MatchController
                 try
                 {
                     // Sides in Seat order: each Robot by entity id (healing, queue, Worker or combat),
-                    // then each building; then destroyed buildings leave the match and the navmesh.
+                    // then each building; then the victory rule Defeats Sides and may end the match.
                     _simulation!.RunSidePhase(HasMatchEnded, AfterBuildingTick);
                     PlayTickEvents();
                 }
@@ -105,7 +105,6 @@ public sealed partial class MatchController
                     _runningTick = false;
                 }
 
-                ResolveHqDefeatsOfTick();
                 TickBots(dt);
 
                 // Every Robot moves at once, steering around each other; dead Robots then leave the match.
