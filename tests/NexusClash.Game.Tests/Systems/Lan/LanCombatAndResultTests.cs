@@ -15,6 +15,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Matches;
+using NexusClash.World;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -49,7 +50,7 @@ public sealed class LanCombatAndResultTests
 
             Building hostMunitions = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.MunitionsFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
-            Building guestMunitions = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Orange, BuildingType.MunitionsFactory,
+            EntityId guestMunitions = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.MunitionsFactory,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
             Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.Turret,
                 hostMatch.PlayerHq.GlobalPosition + new Vector3(10f, 0f, 6f));
@@ -66,14 +67,14 @@ public sealed class LanCombatAndResultTests
             // 2. Ownership rejection
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [hostCombat.Id], guestCombat.Id)).Applied).IsFalse();
             // 3. Friendly-fire rejection
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [guestCombat.Id], guestMunitions.Id)).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [guestCombat.Id], guestMunitions)).Applied).IsFalse();
 
             // 4. Rearm validation
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [guestCombat.Id], hostMunitions.Id)).Applied).IsFalse();
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [hostCombat.Id], EntityId.None)).Applied).IsFalse();
 
             // 6. Valid rearm fills empty magazine from Guest's 24 opening Ammo
-            LanTestHelper.WarpRobot(guestCombat, guestMunitions.GlobalPosition + new Vector3(-2.4f, 0f, 0f));
+            LanTestHelper.WarpRobot(guestCombat, hostMatch.Simulation!.GetBuilding(guestMunitions).Position.ToGodot() + new Vector3(-2.4f, 0f, 0f));
             AssertThat(guestCombat.SimulationState!.Combat!.Ammo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(24);
             OrderOutcome validRearmOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [guestCombat.Id], EntityId.None));

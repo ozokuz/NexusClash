@@ -24,11 +24,9 @@ namespace NexusClash.Match;
 /// </summary>
 internal sealed class GuestViewSync
 {
-    /// <summary>How far from a Side's scene HQ a Host HQ may stand and still be drawn by it.</summary>
-    private const float SceneHqMatchDistance = 0.5f;
-
     private readonly MatchController _match;
     private readonly MatchViewNodes _nodes;
+    private readonly BuildingViewSync _buildings;
     private readonly Dictionary<EntityId, GuestPose> _poses = new();
     private readonly HashSet<EntityId> _shown = new();
     private readonly List<EntityId> _gone = new();
@@ -47,6 +45,7 @@ internal sealed class GuestViewSync
     {
         _match = match;
         _nodes = nodes;
+        _buildings = new BuildingViewSync(match, nodes, static (building, _) => building.BecomeRemoteView());
     }
 
     /// <summary>
@@ -82,7 +81,7 @@ internal sealed class GuestViewSync
             }
             else
             {
-                HideSceneHq(hq);
+                BuildingViewSync.HideSceneHq(hq);
             }
         }
 
@@ -110,7 +109,7 @@ internal sealed class GuestViewSync
         _viewTick = view.Tick;
 
         CollectDestroyed(events);
-        ShowBuildings(view);
+        _buildings.Show(view, _destroyed);
         ShowRobots(view, previousTick, sameTick, jump || !inTree);
         _nodes.ShowReservations(view);
         ShowDeposits(view);
@@ -276,123 +275,11 @@ internal sealed class GuestViewSync
         return robot;
     }
 
-    private void ShowBuildings(MatchView view)
-    {
-        _shown.Clear();
-        foreach (BuildingView shown in view.Buildings)
-        {
-            // A remembered enemy building is out of sight: like the Host's own fog, the world hides
-            // it (the minimap still draws it from the view).
-            if (shown.IsRemembered)
-            {
-                continue;
-            }
-
-            _shown.Add(shown.Id);
-            ShowBuilding(shown);
-        }
-
-        CollectNotShown(_nodes.Entities.BuildingIds);
-        foreach (EntityId id in _gone)
-        {
-            HideBuilding(id);
-        }
-    }
-
     /// <summary>Draws the Host's building <paramref name="shown"/> on this Guest, making its view the first time.</summary>
-    public Building ShowBuilding(BuildingView shown)
-    {
-        Building building = BuildingFor(shown);
-        building.ShowView(shown);
-        return building;
-    }
-
-    private Building BuildingFor(BuildingView shown)
-    {
-        EntityId id = shown.Id;
-        if (_nodes.Entities.TryGetBuilding(id, out Building? existing))
-        {
-            return existing;
-        }
-
-        BuildingType type = DefinitionIds.BuildingTypeOf(shown.Definition);
-        if (type == BuildingType.HQ
-            && _nodes.SceneHqs.GetValueOrDefault(shown.Side) is Building sceneHq && GodotObject.IsInstanceValid(sceneHq)
-            && IsSceneHqOf(sceneHq, shown))
-        {
-            // The scene's HQ draws the starting HQ: it comes back into view when scouted.
-            sceneHq.Visible = true;
-            SetHitBodyEnabled(sceneHq, true);
-            sceneHq.SetId(id);
-            _nodes.Add(sceneHq);
-            return sceneHq;
-        }
-
-        Building building = ArenaBuilder.CreateBuildingNode(
-            $"{shown.Side}_{type}_{id.Value}", shown.Position.ToGodot(), shown.Side, type, _match.Config, _nodes.BuildingParent, startUnderConstruction: true);
-        building.BecomeRemoteView();
-        building.SetId(id);
-        _nodes.Add(building);
-        return building;
-    }
-
-    /// <summary>
-    /// Whether the Host's HQ <paramref name="shown"/> is the starting HQ <paramref name="sceneHq"/>
-    /// draws: the one standing where the Map put the scene HQ. The scene HQ keeps the first id it draws.
-    /// </summary>
-    private static bool IsSceneHqOf(Building sceneHq, BuildingView shown)
-    {
-        if (!sceneHq.Id.IsNone)
-        {
-            return sceneHq.Id == shown.Id;
-        }
-
-        Vector3 at = shown.Position.ToGodot();
-        Vector3 scene = sceneHq.IsInsideTree() ? sceneHq.GlobalPosition : sceneHq.Position;
-        return new Vector2(at.X - scene.X, at.Z - scene.Z).Length() <= SceneHqMatchDistance;
-    }
+    public Building ShowBuilding(BuildingView shown) => _buildings.Show(shown);
 
     /// <summary>Takes away the view of the Host's building <paramref name="id"/>; a starting HQ's scene view only hides.</summary>
-    public void HideBuilding(EntityId id)
-    {
-        if (!_nodes.Entities.RemoveBuilding(id, out Building? building) || !GodotObject.IsInstanceValid(building))
-        {
-            return;
-        }
-
-        _nodes.Unregister(building);
-        if (_destroyed.Contains(id))
-        {
-            building.ShowDestroyed();
-            return;
-        }
-
-        if (building == _nodes.SceneHqs.GetValueOrDefault(building.Side))
-        {
-            // Keep the scene HQ so it can come back cleanly if scouted again.
-            HideSceneHq(building);
-            return;
-        }
-
-        building.QueueFree();
-    }
-
-    /// <summary>Hides a scene HQ the Guest has not seen (or no longer has) in a view from the Host.</summary>
-    private static void HideSceneHq(Building hq)
-    {
-        hq.SetVisibleToPlayer(false);
-        hq.Visible = false;
-        SetHitBodyEnabled(hq, false);
-    }
-
-    private static void SetHitBodyEnabled(Building building, bool enabled)
-    {
-        if (building.HitBody != null && GodotObject.IsInstanceValid(building.HitBody))
-        {
-            building.HitBody.CollisionLayer = enabled ? 1u : 0u;
-            building.HitBody.CollisionMask = enabled ? 1u : 0u;
-        }
-    }
+    public void HideBuilding(EntityId id) => _buildings.Hide(id, _destroyed.Contains(id));
 
     private void ShowDeposits(MatchView view)
     {

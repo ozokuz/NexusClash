@@ -134,17 +134,17 @@ public sealed class LanConstructionAndGatheringTests
                 hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, validGuestSpot));
             AssertThat(acceptedOutcome.Succeeded).IsTrue();
             hostMatch.RunTicks(1);
-            Building? guestStation = LanTestHelper.LastBuildingOf(hostMatch, SideId.Orange, BuildingType.WoodStation);
-            AssertThat(guestStation).IsNotNull();
-            AssertThat(guestStation!.Side).IsEqual(SideId.Orange);
-            AssertThat(guestStation.IsUnderConstruction).IsTrue();
-            AssertThat(acceptedOutcome.Created).IsEqual(guestStation.Id);
+            EntityId guestStation = acceptedOutcome.Created;
+            AssertThat(hostMatch.Simulation!.TryGetBuilding(guestStation, out NexusClash.Simulation.Buildings.BuildingState stationState)).IsTrue();
+            AssertThat(stationState.Side).IsEqual(SideId.Orange);
+            AssertThat(stationState.Definition).IsEqual(DefinitionIds.Of(BuildingType.WoodStation));
+            AssertThat(stationState.IsUnderConstruction).IsTrue();
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostInitial)).IsTrue();
 
-            int stationId = guestStation.Id.Value;
+            int stationId = guestStation.Value;
             byte[] snapSite = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
-            MatchStaging.FinishConstruction(guestStation);
+            MatchStaging.FinishConstruction(hostMatch, guestStation);
             byte[] snapCompleted = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);
@@ -201,7 +201,7 @@ public sealed class LanConstructionAndGatheringTests
 
             Building hostStation = LanTestHelper.PlaceOperationalBuilding(match, SideId.Cyan, BuildingType.WoodStation,
                 match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
-            Building guestStation = LanTestHelper.PlaceOperationalBuilding(match, SideId.Orange, BuildingType.WoodStation,
+            EntityId guestStation = LanTestHelper.PlaceOperational(match, SideId.Orange, BuildingType.WoodStation,
                 match.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
 
             Robot hostWorker = match.GetRobots(SideId.Cyan)[0];
@@ -209,7 +209,7 @@ public sealed class LanConstructionAndGatheringTests
 
             // Guest cannot assign Host's Worker
             OrderOutcome badWorkerOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
-                MatchOrderKind.AssignWorker, SideId.Orange, [hostWorker.Id], guestStation.Id));
+                MatchOrderKind.AssignWorker, SideId.Orange, [hostWorker.Id], guestStation));
             AssertThat(badWorkerOutcome.Applied).IsFalse();
 
             // Guest cannot assign to Host's Station

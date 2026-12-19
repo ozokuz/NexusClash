@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -52,6 +53,8 @@ public sealed class FogOfWarTests
             match.RegisterBuilding(centerOrangeBuilding);
             Building centerOrangeSite = ArenaBuilder.CreateBuildingNode("CenterOrangeSite", new Vector3(4f, 0f, -4f), SideId.Orange, BuildingType.WoodStation, config, arena.BuildingsRoot, startUnderConstruction: true);
             match.RegisterBuilding(centerOrangeSite);
+            EntityId buildingId = centerOrangeBuilding.Id;
+            EntityId siteId = centerOrangeSite.Id;
             fog.RefreshVisibility();
 
             // Unexplored: nothing there is drawn.
@@ -62,15 +65,13 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerDeposit)).IsFalse();
             AssertThat(centerOrangeRobot.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeRobot)).IsFalse();
-            AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsFalse();
-            AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
+            AssertThat(match.TryGetBuilding(buildingId, out _)).IsFalse();
+            AssertThat(match.TryGetBuilding(siteId, out _)).IsFalse();
 
-            // A site finished out of sight stays undrawn, and drawn as it was last seen.
-            MatchStaging.FinishConstruction(centerOrangeSite);
-            AssertThat(centerOrangeSite.BoundState!.IsUnderConstruction).IsFalse();
-            AssertThat(centerOrangeSite.IsUnderConstruction).IsTrue();
-            AssertThat(centerOrangeSite.IsVisibleToPlayer).IsFalse();
-            AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
+            // A site finished out of sight still has no node.
+            MatchStaging.FinishConstruction(match, siteId);
+            AssertThat(match.Simulation!.GetBuilding(siteId).IsUnderConstruction).IsFalse();
+            AssertThat(match.TryGetBuilding(siteId, out _)).IsFalse();
 
             // In sight: drawn.
             Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, Vector3.Zero);
@@ -81,8 +82,9 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
             AssertThat(centerOrangeRobot.IsVisibleToPlayer).IsTrue();
             AssertThat(AnyVisualVisible(centerOrangeRobot)).IsTrue();
-            AssertThat(centerOrangeBuilding.IsVisibleToPlayer).IsTrue();
-            AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsTrue();
+            AssertThat(match.TryGetBuilding(buildingId, out Building? seenBuilding)).IsTrue();
+            AssertThat(seenBuilding!.IsVisibleToPlayer).IsTrue();
+            AssertThat(AnyVisualVisible(seenBuilding)).IsTrue();
 
             // Out of sight again: the found Deposit stays drawn, the enemy Robot and building do not.
             MatchStaging.WalkRobot(scout, new Vector3(-40f, 0f, -40f));
@@ -93,8 +95,7 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
             AssertThat(centerOrangeRobot.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeRobot)).IsFalse();
-            AssertThat(centerOrangeBuilding.IsVisibleToPlayer).IsFalse();
-            AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsFalse();
+            AssertThat(match.TryGetBuilding(buildingId, out _)).IsFalse();
         }
         finally
         {
