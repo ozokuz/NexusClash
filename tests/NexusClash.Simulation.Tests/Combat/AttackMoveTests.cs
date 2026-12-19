@@ -1,3 +1,8 @@
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Orders;
+using System.Linq;
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
@@ -67,4 +72,87 @@ public sealed class AttackMoveTests
         Assert.Equal(RobotOrderKind.AttackMove, next.Kind);
         Assert.Equal(10f, next.Point.X, 0.5f);
     }
+
+    [Fact]
+    public void AnAttackMoveOrderKillsWhatItMeetsByPriorityThenReachesThePointAndAWorkerOnlyWalks()
+    {
+        Match match = TestMatches.OnFlatGround();
+        Vector3 at = new(4f, 0f, 0f);
+        Vector3 point = new(-8f, 0f, 0f);
+        EntityId attacker = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, at);
+        match.SetAmmo(attacker, 24);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, at + new Vector3(-1.5f, 0f, 0f));
+        // All four within weapon range at once, the lowest priority nearest: only priority decides the order.
+        EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, at + new Vector3(0f, 0f, 4.5f));
+        EntityId enemyWorker = match.SpawnRobot(SideId.Orange, TestMatches.Worker, at + new Vector3(3f, 0f, 0f));
+        EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, at + new Vector3(0f, 0f, -5f));
+        EntityId enemyCombat = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, at + new Vector3(5.5f, 0f, 1f));
+        foreach (EntityId robot in new[] { enemyWorker, enemyCombat })
+        {
+            match.DamageRobot(robot, match.GetRobot(robot).Hp - 1);
+        }
+
+        foreach (EntityId building in new[] { station, turret })
+        {
+            match.DamageBuilding(building, match.GetBuilding(building).Hp - 1);
+        }
+
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [attacker.Value, worker.Value], point, -1f, 0.5f));
+
+        List<EntityId> deaths = new();
+        bool workerAttacked = false;
+        for (int tick = 0; tick < 40 * TickRate.TicksPerSecond; tick++)
+        {
+            TickResult result = ScenarioKeyframes.Step(match);
+            Assert.All(result.Outcomes, outcome => Assert.Equal(2, outcome.Accepted));
+            deaths.AddRange(result.Events.OfType<EntityDestroyed>().Select(destroyed => destroyed.Entity));
+            workerAttacked |= match.GetRobot(worker).Worker!.State == WorkerState.Attacking;
+            if (deaths.Count == 4 && match.GetRobot(attacker).Combat!.Order == CombatOrder.Idle && !IsMoving(match, worker))
+            {
+                break;
+            }
+        }
+
+        Assert.Equal([enemyCombat, turret, enemyWorker, station], deaths);
+        Assert.True(Vector3.Distance(match.GetRobot(attacker).Position, point) <= 2.5f);
+        Assert.True(Vector3.Distance(match.GetRobot(worker).Position, point) <= 2.5f);
+        Assert.False(workerAttacked);
+        Assert.Equal(match.GetRobot(worker).MaxHp, match.GetRobot(worker).Hp);
+    }
+
+    [Fact]
+    public void WithoutAutoRearmAnAttackMoveStopsWhereItsMagazineEmptiesWithANote()
+    {
+        Match match = TestMatches.OnFlatGround();
+        Vector3 at = new(-8f, 0f, 0f);
+        Vector3 point = at + new Vector3(12f, 0f, 0f);
+        CombatTestMatches.AddAmmo(match, SideId.Cyan, 100);
+        match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, at + new Vector3(-6f, 0f, 6f));
+        EntityId attacker = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, at);
+        match.SetAmmo(attacker, 2);
+        EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, at + new Vector3(8f, 0f, 3f));
+
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [attacker.Value], point, -1f, 0.5f));
+        List<TickEvent> events = new();
+        bool wentToRearm = false;
+        for (int tick = 0; tick < 25 * TickRate.TicksPerSecond; tick++)
+        {
+            TickResult result = ScenarioKeyframes.Step(match);
+            Assert.All(result.Outcomes, outcome => Assert.True(outcome.Succeeded));
+            events.AddRange(result.Events);
+            wentToRearm |= match.GetRobot(attacker).Combat!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
+        }
+
+        RobotState robot = match.GetRobot(attacker);
+        Assert.Equal(0, robot.Combat!.Ammo);
+        Assert.Equal(2, events.OfType<EntityDamaged>().Count(damaged => damaged.Target == station && damaged.Source == attacker));
+        Assert.False(wentToRearm);
+        Assert.Equal(CombatOrder.Idle, robot.Combat.Order);
+        Assert.False(IsMoving(match, attacker));
+        Assert.True(Vector3.Distance(robot.Position, point) > 2.5f);
+        Assert.Contains(events.OfType<CombatStopped>(), stopped => stopped.Robot == attacker && stopped.Reason == CombatStop.MagazineEmpty);
+    }
+
+    private static bool IsMoving(Match match, EntityId robot) =>
+        Observer.Observe(match, Viewer.Spectator).TryGetRobot(robot, out RobotView view) && view.IsMoving;
 }

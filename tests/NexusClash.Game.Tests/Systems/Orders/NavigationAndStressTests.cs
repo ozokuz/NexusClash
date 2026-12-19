@@ -16,6 +16,11 @@ using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Systems.Orders;
 
+/// <summary>
+/// The game under load: 100 Robot views and 20 building views bound to the match, a group move for
+/// each Side from the command service, and frames stepping. Pathfinding and avoidance rules are
+/// simulation tests (PathfinderTests, RobotAvoidanceTests).
+/// </summary>
 [TestSuite]
 public sealed class NavigationAndStressTests
 {
@@ -34,13 +39,6 @@ public sealed class NavigationAndStressTests
             MatchController match = arena.MatchController;
             match.InitializeMatch();
             await runner.SimulateFrames(1);
-
-            float expectedIdlePriority = MoveToTarget.MapUnityAvoidancePriority(MoveToTarget.DefaultIdlePriority);
-            float expectedMovingPriority = MoveToTarget.MapUnityAvoidancePriority(MoveToTarget.DefaultMovingPriority);
-
-            // 1. Verify opening Workers on both sides start with the idle avoidance priority.
-            VerifySideAgents(match.GetRobots(SideId.Cyan), expectedIdlePriority);
-            VerifySideAgents(match.GetRobots(SideId.Orange), expectedIdlePriority);
 
             // 2. Place 18 more buildings (total 20 buildings including PlayerHQ + OrangeHQ) with navigation footprints.
             BuildingType[] types =
@@ -72,18 +70,15 @@ public sealed class NavigationAndStressTests
 
             AssertThat(placedCount).IsEqual(20);
 
-            // Verify every building's footprint is in the pathfinder, under its entity id.
+            // Every building node is bound to its match building.
             foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
             {
                 IReadOnlyList<Building> buildings = match.GetBuildings(side);
                 for (int i = 0; i < buildings.Count; i++)
                 {
                     AssertThat(buildings[i].IsBound).IsTrue();
-                    AssertThat(mapRid.Obstacles.ContainsKey(buildings[i].Id.Value)).IsTrue();
                 }
             }
-
-            AssertThat(mapRid.Obstacles.Count).IsGreaterEqual(20);
 
             // Profile one full navmesh rebuild of the arena with 20 buildings (as a keyframe restore does).
             var singleBakeWatch = Stopwatch.StartNew();
@@ -116,18 +111,13 @@ public sealed class NavigationAndStressTests
 
             match.RunTicks(1);
 
-            // Verify moving agents switched avoidance priority to mapped moving priority (0.60).
-            int movingPriorityOk = 0;
-            IReadOnlyList<Robot> playerRobots = match.GetRobots(SideId.Cyan);
-            for (int i = 0; i < playerRobots.Count; i++)
+            int moving = 0;
+            foreach (Robot robot in match.GetRobots(SideId.Cyan))
             {
-                if (playerRobots[i].Mover!.IsMoving
-                    && Mathf.Abs(playerRobots[i].Mover!.AvoidancePriority - expectedMovingPriority) < 0.001f)
-                {
-                    movingPriorityOk++;
-                }
+                moving += robot.Mover!.IsMoving ? 1 : 0;
             }
-            AssertThat(movingPriorityOk).IsGreaterEqual(40);
+
+            AssertThat(moving).IsGreaterEqual(40);
 
             // Step simulation frames under 100-agent / 20-building load.
             var simWatch = Stopwatch.StartNew();
@@ -143,17 +133,6 @@ public sealed class NavigationAndStressTests
         finally
         {
             NavTestHelper.DisposeArenaRoot(root);
-        }
-    }
-
-    private static void VerifySideAgents(IReadOnlyList<Robot> robots, float expectedIdlePriority)
-    {
-        AssertThat(robots.Count).IsGreater(0);
-        for (int i = 0; i < robots.Count; i++)
-        {
-            Robot r = robots[i];
-            AssertThat(r.Mover).IsNotNull();
-            AssertThat(r.Mover!.AvoidancePriority).IsEqualApprox(expectedIdlePriority, 0.001f);
         }
     }
 
