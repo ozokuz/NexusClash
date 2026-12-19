@@ -256,7 +256,7 @@ public static class MatchStaging
                 continue;
             }
 
-            MatchOrder destroy = MatchOrder.DebugDestroyRobot(state.Side, shooter.Id);
+            var destroy = MatchOrder.DebugDestroyRobot(state.Side, shooter.Id);
             if (match.AllowsDebugOrders)
             {
                 match.Submit(destroy, outcomes.Add);
