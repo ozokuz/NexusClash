@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities;
+using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Simulation.Matches;
@@ -91,7 +92,7 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
-    /// shots, hits, a Combat robot's stop note and the HQ alert. Destructions play as their views
+    /// shots, hits, a Combat robot's stop note, a finished construction and the HQ alert. Destructions play as their views
     /// go; defeats and the end play on their own.
     /// </summary>
     private void PlayEvent(TickEvent tickEvent)
@@ -115,6 +116,13 @@ public sealed partial class MatchController
                 if (_nodes.Entities.TryGetRobot(stopped.Robot, out Robot? robot) && robot.Combat != null)
                 {
                     NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
+                }
+
+                break;
+            case ConstructionFinished finished:
+                if (_nodes.Entities.TryGetBuilding(finished.Building, out Building? building))
+                {
+                    building.ShowConstructionFinished();
                 }
 
                 break;

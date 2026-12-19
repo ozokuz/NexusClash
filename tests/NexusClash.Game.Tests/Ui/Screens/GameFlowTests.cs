@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System;
 using GdUnit4;
 using Godot;
@@ -157,9 +158,16 @@ public sealed class GameFlowTests
             NexusClashAudio.PlayCue(nav, AudioCue.UiClick);
             AssertThat(audio.GetPlayCount(AudioCue.UiClick)).IsGreater(0);
 
-            // Build cue on building completion
+            // Build cue on building completion: a Worker builds the site until the match finishes it
             Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingType.WoodStation);
-            MatchStaging.FinishConstruction(woodStation);
+            Robot builder = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotType.Worker);
+            RobotCommandService.IssueBuildOrder(builder, woodStation);
+            for (int tick = 0; tick < 60 * TickRate.TicksPerSecond && woodStation.IsUnderConstruction; tick++)
+            {
+                match.RunTicks(1);
+            }
+
+            AssertThat(woodStation.IsUnderConstruction).IsFalse();
             AssertThat(audio.GetPlayCount(AudioCue.Build)).IsGreater(0);
 
             // Shoot & Hit cues + WorldHealthBar on damaged entity

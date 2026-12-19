@@ -49,7 +49,6 @@ public sealed partial class Building : SideEntity
     private float _operationalSightRange;
     private bool _destructionNotified;
     private bool _isRemoteView;
-    private bool _viewShownOnce;
     private int _viewActiveBuilderCount;
     private SimulationMatch? _simulation;
 
@@ -251,13 +250,27 @@ public sealed partial class Building : SideEntity
         }
     }
 
-    private void OnConstructionCompleted()
+    /// <summary>
+    /// The local viewer saw the match finish this building's construction (its
+    /// <see cref="ConstructionFinished"/> event): the view finishes it now if it has not yet, the
+    /// local player's own building plays the Build cue, and <see cref="ConstructionCompleted"/> is raised.
+    /// </summary>
+    internal void ShowConstructionFinished()
     {
-        _isUnderConstruction = false;
-        _constructionElapsed = _constructionDuration;
-        _viewActiveBuilderCount = 0;
-        SetSightRange(_operationalSightRange);
-        ApplyVisualState();
+        if (!IsAlive)
+        {
+            return;
+        }
+
+        if (_isUnderConstruction)
+        {
+            _isUnderConstruction = false;
+            _constructionElapsed = _constructionDuration;
+            _viewActiveBuilderCount = 0;
+            SetSightRange(_operationalSightRange);
+            ApplyVisualState();
+        }
+
         var match = MatchController.FindFor(this);
         SideId? controlledSide = match != null ? match.ControlledSide : SideId.Cyan;
         if (Side == controlledSide)
@@ -344,19 +357,12 @@ public sealed partial class Building : SideEntity
         {
             SetSightRange(_isUnderConstruction ? ConstructionSiteSightRange() : _operationalSightRange);
             ApplyVisualState();
-
-            if (wasUnderConstruction && !_isUnderConstruction && _viewShownOnce)
-            {
-                ConstructionCompleted?.Invoke(this);
-            }
         }
 
         if (_isUnderConstruction)
         {
             UpdateConstructionVisualProgress();
         }
-
-        _viewShownOnce = true;
     }
 
     public void SetHitBody(StaticBody3D? body)
