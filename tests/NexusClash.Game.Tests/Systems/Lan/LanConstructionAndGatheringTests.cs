@@ -172,7 +172,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(guestMatch.TryGetBuildingByNetId(stationNetId, out Building? proxySite)).IsTrue();
             AssertThat(proxySite!.IsNetworkProxy).IsTrue();
             AssertThat(proxySite.IsUnderConstruction).IsTrue();
-            AssertThat(proxySite.NavObstacle == null || !proxySite.NavObstacle.CarveNavigationMesh).IsTrue();
+            AssertThat(proxySite.NavObstacle == null || !proxySite.NavObstacle.BlocksNavigation).IsTrue();
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapCompleted);
             AssertThat(proxySite.IsUnderConstruction).IsFalse();

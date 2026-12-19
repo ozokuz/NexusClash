@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Entities.Buildings.RobotFactory;
@@ -448,9 +449,9 @@ public sealed partial class RobotFactory : Node
         float baseAngle = Mathf.Atan2(forward.Z, forward.X);
         float fallbackYaw = Mathf.Atan2(forward.X, forward.Z);
 
-        Rid mapRid = ResolveNavigationMap(controller, ownerBuilding);
+        IPathfinder? pathfinder = controller?.Pathfinder;
         Vector3 referencePoint = Vector3.Zero;
-        bool hasReference = mapRid.IsValid && TryGetReachabilityReference(mapRid, controller, ownerBuilding, out referencePoint);
+        bool hasReference = pathfinder != null && TryGetReachabilityReference(pathfinder, controller, ownerBuilding, out referencePoint);
         if (!allowFallback && !hasReference)
         {
             spawnPos = default;
@@ -458,7 +459,7 @@ public sealed partial class RobotFactory : Node
             return false;
         }
 
-        if (mapRid.IsValid)
+        if (pathfinder != null)
         {
             // Pass 1: prefer reachable NavMesh outside footprint and clear of other Robots.
             // Pass 2: allow closer proximity to Robots if the perimeter is crowded.
@@ -474,7 +475,7 @@ public sealed partial class RobotFactory : Node
                         float angle = baseAngle + stepOffset * (Mathf.Pi * 2f / SpawnRingSteps);
                         Vector3 candidate = center + new Vector3(Mathf.Cos(angle) * ringRadius, 0f, Mathf.Sin(angle) * ringRadius);
 
-                        if (!MoveToTarget.TrySampleNavMesh(mapRid, candidate, 1.8f, out Vector3 sampled))
+                        if (!MoveToTarget.TrySampleNavMesh(pathfinder, candidate, 1.8f, out Vector3 sampled))
                         {
                             continue;
                         }
@@ -489,7 +490,7 @@ public sealed partial class RobotFactory : Node
                             continue;
                         }
 
-                        if (hasReference && !IsPathComplete(mapRid, sampled, referencePoint))
+                        if (hasReference && !IsPathComplete(pathfinder, sampled, referencePoint))
                         {
                             continue;
                         }
@@ -508,7 +509,7 @@ public sealed partial class RobotFactory : Node
 
         // Last-resort NavMesh sample near the Factory's front edge
         Vector3 fallback = center + forward * (baseRadius + 1.5f);
-        if (allowFallback && mapRid.IsValid && MoveToTarget.TrySampleNavMesh(mapRid, fallback, 8f, out Vector3 fallbackHit))
+        if (allowFallback && MoveToTarget.TrySampleNavMesh(pathfinder, fallback, 8f, out Vector3 fallbackHit))
         {
             spawnPos = fallbackHit;
             spawnYaw = fallbackYaw;
@@ -520,30 +521,9 @@ public sealed partial class RobotFactory : Node
         return false;
     }
 
-    private static Rid ResolveNavigationMap(MatchController? controller, Building? ownerBuilding)
+    private static bool IsPathComplete(IPathfinder pathfinder, Vector3 from, Vector3 to)
     {
-        if (controller?.NavigationRegion != null
-            && GodotObject.IsInstanceValid(controller.NavigationRegion)
-            && controller.NavigationRegion.IsInsideTree())
-        {
-            Rid regionMap = controller.NavigationRegion.GetNavigationMap();
-            if (regionMap.IsValid)
-            {
-                return regionMap;
-            }
-        }
-
-        if (ownerBuilding != null && ownerBuilding.IsInsideTree())
-        {
-            return ownerBuilding.GetWorld3D().NavigationMap;
-        }
-
-        return default;
-    }
-
-    private static bool IsPathComplete(Rid mapRid, Vector3 from, Vector3 to)
-    {
-        Vector3[] path = NavigationServer3D.MapGetPath(mapRid, from, to, optimize: true);
+        Vector3[] path = MoveToTarget.FindPath(pathfinder, from, to);
         if (path == null || path.Length == 0)
         {
             return false;
@@ -555,13 +535,13 @@ public sealed partial class RobotFactory : Node
     }
 
     private static bool TryGetReachabilityReference(
-        Rid mapRid,
+        IPathfinder pathfinder,
         MatchController? controller,
         Building? ownerBuilding,
         out Vector3 referencePoint)
     {
         referencePoint = Vector3.Zero;
-        if (MoveToTarget.TrySampleNavMesh(mapRid, Vector3.Zero, 8f, out Vector3 centerHit))
+        if (MoveToTarget.TrySampleNavMesh(pathfinder, Vector3.Zero, 8f, out Vector3 centerHit))
         {
             referencePoint = centerHit;
             return true;
@@ -577,7 +557,7 @@ public sealed partial class RobotFactory : Node
                 toCenter.Y = 0f;
                 Vector3 dir = toCenter.LengthSquared() > 0.01f ? toCenter.Normalized() : Vector3.Back;
                 Vector3 nearHq = hqPos + dir * (Mathf.Max(hq.FootprintSize.X, hq.FootprintSize.Y) * 0.5f + 2f);
-                if (MoveToTarget.TrySampleNavMesh(mapRid, nearHq, 6f, out Vector3 hqHit))
+                if (MoveToTarget.TrySampleNavMesh(pathfinder, nearHq, 6f, out Vector3 hqHit))
                 {
                     referencePoint = hqHit;
                     return true;

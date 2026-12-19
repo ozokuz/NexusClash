@@ -18,11 +18,6 @@ public sealed partial class MapGround : StaticBody3D
 
     private const float WallEpsilon = 0.001f;
 
-    private Vector3[] _walkableFaces = [];
-
-    /// <summary>Triangles (three vertices each, in local space) of walkable ground for navmesh baking.</summary>
-    public Vector3[] WalkableFaces => _walkableFaces;
-
     public static MapGround Create(MapTerrain terrain, Material material)
     {
         MapGround ground = new() { Name = "Ground" };
@@ -35,7 +30,6 @@ public sealed partial class MapGround : StaticBody3D
             AddQuad(faces, surface, quad.A.ToGodot(), quad.B.ToGodot(), quad.C.ToGodot(), quad.D.ToGodot());
         }
 
-        ground._walkableFaces = faces.ToArray();
         List<Vector3> solid = new(faces);
         AddWalls(terrain, solid, surface);
 

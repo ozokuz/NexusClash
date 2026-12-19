@@ -14,6 +14,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Entities.Robots.Worker;
 
@@ -58,10 +59,10 @@ public sealed class WorkerConstructionTests
         return best;
     }
 
-    private static void WarpRobot(Robot robot, Vector3 targetPos, Rid mapRid)
+    private static void WarpRobot(Robot robot, Vector3 targetPos, IPathfinder mapRid)
     {
         Vector3 pos = new(targetPos.X, 0f, targetPos.Z);
-        if (mapRid.IsValid && MoveToTarget.TrySampleNavMesh(mapRid, pos, 5f, out Vector3 snapped))
+        if (MoveToTarget.TrySampleNavMesh(mapRid, pos, 5f, out Vector3 snapped))
         {
             pos = new Vector3(snapped.X, 0f, snapped.Z);
         }
@@ -85,7 +86,7 @@ public sealed class WorkerConstructionTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             SideState playerSide = match.GetSide(SideId.Cyan);
             playerSide.Stockpile.Add(GoodType.Wood, 200);
             playerSide.Stockpile.Add(GoodType.Ore, 200);
@@ -185,7 +186,7 @@ public sealed class WorkerConstructionTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             SideState playerSide = match.GetSide(SideId.Cyan);
             playerSide.Stockpile.Add(GoodType.Wood, 200);
             playerSide.Stockpile.Add(GoodType.Ore, 200);
@@ -283,7 +284,7 @@ public sealed class WorkerConstructionTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             SideState playerSide = match.GetSide(SideId.Cyan);
             playerSide.Stockpile.Add(GoodType.Wood, 200);
             playerSide.Stockpile.Add(GoodType.Ore, 200);
@@ -353,7 +354,7 @@ public sealed class WorkerConstructionTests
             AssertThat(w2.Worker.AssignedConstructionSite).IsNull();
 
             // Same-frame navmesh restoration check after destruction.
-            Vector3 restored = NavigationServer3D.MapGetClosestPoint(mapRid, turretPos);
+            Vector3 restored = NavTestHelper.ClosestPoint(mapRid, turretPos);
             float restoredDist = new Vector2(restored.X - turretPos.X, restored.Z - turretPos.Z).Length();
             AssertThat(restoredDist).IsLess(0.35f);
         }

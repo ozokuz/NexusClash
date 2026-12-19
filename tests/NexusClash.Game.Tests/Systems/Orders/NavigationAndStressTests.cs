@@ -12,6 +12,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Systems.Orders;
 
@@ -29,7 +30,7 @@ public sealed class NavigationAndStressTests
         try
         {
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             MatchController match = arena.MatchController;
             match.InitializeMatch();
             await runner.SimulateFrames(1);
@@ -37,11 +38,11 @@ public sealed class NavigationAndStressTests
             float expectedIdlePriority = MoveToTarget.MapUnityAvoidancePriority(MoveToTarget.DefaultIdlePriority);
             float expectedMovingPriority = MoveToTarget.MapUnityAvoidancePriority(MoveToTarget.DefaultMovingPriority);
 
-            // 1. Verify opening Workers on both sides use NavigationAgent3D with avoidance and idle priority.
+            // 1. Verify opening Workers on both sides start with the idle avoidance priority.
             VerifySideAgents(match.GetRobots(SideId.Cyan), expectedIdlePriority);
             VerifySideAgents(match.GetRobots(SideId.Orange), expectedIdlePriority);
 
-            // 2. Place 18 more buildings (total 20 buildings including PlayerHQ + OrangeHQ) with carving NavigationObstacle3Ds.
+            // 2. Place 18 more buildings (total 20 buildings including PlayerHQ + OrangeHQ) with navigation footprints.
             BuildingType[] types =
             {
                 BuildingType.WoodStation, BuildingType.OreStation, BuildingType.CrystalStation,
@@ -71,28 +72,25 @@ public sealed class NavigationAndStressTests
 
             AssertThat(placedCount).IsEqual(20);
 
-            // Verify every building has a carving NavigationObstacle3D.
+            // Verify every building's footprint is in the pathfinder.
             foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
             {
                 IReadOnlyList<Building> buildings = match.GetBuildings(side);
                 for (int i = 0; i < buildings.Count; i++)
                 {
-                    NavigationObstacle3D? obs = buildings[i].NavObstacle;
+                    NavigationFootprint? obs = buildings[i].NavObstacle;
                     AssertThat(obs).IsNotNull();
-                    AssertThat(obs!.AffectNavigationMesh).IsTrue();
-                    AssertThat(obs.CarveNavigationMesh).IsTrue();
+                    AssertThat(obs!.BlocksNavigation).IsTrue();
                 }
             }
 
-            // Profile one synchronous bake on the full 96x96 arena with 20 buildings.
-            uint iterBeforeBake = NavigationServer3D.MapGetIterationId(mapRid);
+            AssertThat(mapRid.Obstacles.Count).IsGreaterEqual(20);
+
+            // Profile one full navmesh rebuild of the arena with 20 buildings (as a keyframe restore does).
             var singleBakeWatch = Stopwatch.StartNew();
-            ArenaBuilder.RebakeNavigationSync(arena.NavigationRegion);
+            mapRid.Restore(new List<KeyValuePair<int, NavObstacle>>(mapRid.Obstacles), mapRid.NavigationVersion);
             singleBakeWatch.Stop();
             double singleBakeMs = singleBakeWatch.Elapsed.TotalMilliseconds;
-            await NavTestHelper.WaitForNavMapSync(runner, mapRid, iterBeforeBake);
-
-            AssertThat(arena.NavigationRegion.NavigationMesh.GetPolygonCount()).IsGreater(0);
 
             // 3. Spawn up to 100 agents total (50 Player, 50 Orange) on the baked NavMesh.
             SpawnStressRobots(match, mapRid, SideId.Cyan, match.PlayerHq.GlobalPosition, 50);
@@ -137,7 +135,7 @@ public sealed class NavigationAndStressTests
 
             GD.Print(
                 $"[NexusClash] Stress profile passed: {totalAgents} agents, {placedCount} buildings | " +
-                $"Single full-arena sync rebake (20 buildings): {singleBakeMs:F2} ms | " +
+                $"Single full-arena navmesh rebuild (20 buildings): {singleBakeMs:F2} ms | " +
                 $"100-agent group pathing: {moveOrderWatch.Elapsed.TotalMilliseconds:F2} ms (P={playerMove.AcceptedCount}, Orange={orangeMove.AcceptedCount}) | " +
                 $"15 sim frames: {simWatch.Elapsed.TotalMilliseconds:F2} ms.");
         }
@@ -154,9 +152,7 @@ public sealed class NavigationAndStressTests
         {
             Robot r = robots[i];
             AssertThat(r.Mover).IsNotNull();
-            AssertThat(r.Mover!.Agent).IsNotNull();
-            AssertThat(r.Mover!.Agent!.AvoidanceEnabled).IsFalse();
-            AssertThat(r.Mover.AvoidancePriority).IsEqualApprox(expectedIdlePriority, 0.001f);
+            AssertThat(r.Mover!.AvoidancePriority).IsEqualApprox(expectedIdlePriority, 0.001f);
         }
     }
 
@@ -218,7 +214,7 @@ public sealed class NavigationAndStressTests
         return false;
     }
 
-    private static void SpawnStressRobots(MatchController match, Rid mapRid, SideId side, Vector3 anchor, int targetTotal)
+    private static void SpawnStressRobots(MatchController match, IPathfinder mapRid, SideId side, Vector3 anchor, int targetTotal)
     {
         Vector3 toCenter = Vector3.Zero - anchor;
         toCenter.Y = 0f;

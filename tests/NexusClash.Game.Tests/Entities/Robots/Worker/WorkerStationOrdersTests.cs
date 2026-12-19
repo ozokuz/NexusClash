@@ -15,6 +15,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Entities.Robots.Worker;
 
@@ -65,7 +66,7 @@ public sealed class WorkerStationOrdersTests
         string name,
         bool startUnderConstruction = false)
     {
-        Rid mapRid = arena.NavigationRegion.GetNavigationMap();
+        IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
         Vector3 pos = preferredPosition;
         if (MoveToTarget.TrySampleNavMesh(mapRid, preferredPosition, 8f, out Vector3 snapped))
         {
@@ -81,7 +82,7 @@ public sealed class WorkerStationOrdersTests
             arena.BuildingsRoot,
             startUnderConstruction);
         arena.MatchController.RegisterBuilding(building);
-        arena.MatchController.RebakeNavigationSync();
+        arena.MatchController.SyncNavigation();
         return building;
     }
 

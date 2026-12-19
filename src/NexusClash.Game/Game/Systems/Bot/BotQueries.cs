@@ -310,13 +310,9 @@ internal static class BotQueries
         Vector3 dir = toCenter.LengthSquared() > 0.01f ? toCenter.Normalized() : new Vector3(0f, 0f, -1f);
         Vector3 desired = hqPos + dir * rallyDistance;
 
-        if (controller.NavigationRegion != null && controller.NavigationRegion.IsInsideTree())
+        if (controller.TrySampleNavigation(desired, 6f, out Vector3 sampled))
         {
-            Rid mapRid = controller.NavigationRegion.GetNavigationMap();
-            if (MoveToTarget.TrySampleNavMesh(mapRid, desired, 6f, out Vector3 sampled))
-            {
-                return sampled;
-            }
+            return sampled;
         }
 
         return desired;

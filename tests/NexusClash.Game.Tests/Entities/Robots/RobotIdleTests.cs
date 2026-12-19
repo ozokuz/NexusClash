@@ -241,7 +241,7 @@ public sealed class RobotIdleTests
     {
         MatchController match = arena.MatchController;
         Vector3 pos = preferred;
-        if (MoveToTarget.TrySampleNavMesh(arena.NavigationRegion.GetNavigationMap(), preferred, 8f, out Vector3 snapped))
+        if (MoveToTarget.TrySampleNavMesh(arena.MatchController.Pathfinder, preferred, 8f, out Vector3 snapped))
         {
             pos = new Vector3(snapped.X, 0f, snapped.Z);
         }
@@ -250,7 +250,7 @@ public sealed class RobotIdleTests
             "IdleTestWoodStation", pos, SideId.Cyan, BuildingType.WoodStation, arena.Config, arena.BuildingsRoot,
             startUnderConstruction: false);
         match.RegisterBuilding(station);
-        match.RebakeNavigationSync();
+        match.SyncNavigation();
         return station;
     }
 

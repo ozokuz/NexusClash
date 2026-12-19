@@ -11,6 +11,7 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
@@ -22,7 +23,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// Port of Unity's MatchController (Slice 1: match setup, HQ registration, opening roster,
-/// robot spawning, and synchronous navigation rebake helper).
+/// robot spawning, and navigation sync, see MatchController.Navigation.cs).
 /// </summary>
 public sealed partial class MatchController : Node
 {
@@ -38,7 +39,6 @@ public sealed partial class MatchController : Node
     [Export] private LanMatchSync? _lanSync;
 
     private MatchConfig? _config;
-    private NavigationRegion3D? _navigationRegion;
     private LanSession? _subscribedLanSession;
     private bool _botEnabledForMatch = true;
     private readonly Dictionary<SideId, Building> _hqs = new();
@@ -66,7 +66,6 @@ public sealed partial class MatchController : Node
     internal void NotifyCombatRobotStoppedWithNote(CombatRobotLogic combat, string note) => CombatRobotStoppedWithNote?.Invoke(combat, note);
 
     public MatchConfig? Config => _config;
-    public NavigationRegion3D? NavigationRegion => _navigationRegion;
     public FogOfWarSystem? FogOfWar => _fogOfWar;
     public BotController? BotController => _botController;
     public LanMatchSync? LanSync => _lanSync;
@@ -140,6 +139,7 @@ public sealed partial class MatchController : Node
         if (robot.Mover != null)
         {
             robot.Mover.GroundHeight = GroundHeightAt;
+            robot.Mover.Pathfinder = _pathfinder;
         }
     }
 
@@ -180,7 +180,6 @@ public sealed partial class MatchController : Node
 
     public void ConfigureReferences(
         MatchConfig? matchConfig,
-        NavigationRegion3D? navRegion,
         Building? playerHqBuilding,
         Building? orangeHqBuilding,
         Node3D? buildingsRoot,
@@ -191,7 +190,6 @@ public sealed partial class MatchController : Node
         BotController? boundBotController = null)
     {
         _config = matchConfig ?? MatchConfig.LoadDefault();
-        _navigationRegion = navRegion;
         _fogOfWar = fogOfWarSystem ?? _fogOfWar;
         _botController = boundBotController ?? _botController;
         _hqs.Clear();
@@ -209,6 +207,9 @@ public sealed partial class MatchController : Node
         _depositsContainer = depositsRoot;
         _robotsContainer = robotsRoot;
         _map = generatedMap;
+        _pathfinder = generatedMap != null ? new DotRecastPathfinder(generatedMap.Terrain) : null;
+        _obstacleKeys.Clear();
+        _nextObstacleKey = 1;
     }
 
     /// <summary>Sets the scene HQ of <paramref name="side"/>, for Sides after Orange; call after <see cref="ConfigureReferences"/>.</summary>
@@ -368,41 +369,6 @@ public sealed partial class MatchController : Node
         return _netIds.TryGetEntity(netId, out entity);
     }
 
-    private bool _deferNavigationRebake;
-    private bool _pendingNavigationRebake;
-
-    /// <summary>
-    /// Rebakes the navigation mesh now, so path queries see it at once; moving Robots re-path on
-    /// their next movement tick.
-    /// </summary>
-    public void RebakeNavigationSync()
-    {
-        if (_deferNavigationRebake)
-        {
-            _pendingNavigationRebake = true;
-            _navigationVersion++;
-            return;
-        }
-
-        ArenaBuilder.RebakeNavigationSync(_navigationRegion);
-        _navigationVersion++;
-    }
-
-    internal void BeginNavigationRebakeBatch()
-    {
-        _deferNavigationRebake = true;
-    }
-
-    internal void EndNavigationRebakeBatch()
-    {
-        _deferNavigationRebake = false;
-        if (_pendingNavigationRebake)
-        {
-            _pendingNavigationRebake = false;
-            ArenaBuilder.RebakeNavigationSync(_navigationRegion);
-        }
-    }
-
     public Robot SpawnRobot(
         SideId side,
         RobotType type,
@@ -416,7 +382,7 @@ public sealed partial class MatchController : Node
         }
 
         return MatchSetup.SpawnRobot(
-            this, _netIds, _sides, _config, _navigationRegion, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
+            this, _netIds, _sides, _config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
     }
 
     internal Robot SpawnReplicatedRobotProxy(int netId, SideId side, RobotType type, Vector3 worldPosition, float yawRadians)
@@ -606,9 +572,6 @@ public sealed partial class MatchController : Node
 
     private void HandleDepositDepleted(Deposit deposit)
     {
-        if (_navigationRegion != null && GodotObject.IsInstanceValid(_navigationRegion) && _navigationRegion.IsInsideTree())
-        {
-            RebakeNavigationSync();
-        }
+        SyncNavigation();
     }
 }

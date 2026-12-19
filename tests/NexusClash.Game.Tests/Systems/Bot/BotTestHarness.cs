@@ -8,6 +8,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Bot;
 using NexusClash.World;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Systems.Bot;
 
@@ -190,9 +191,7 @@ internal static class BotTestHarness
             }
         }
 
-        Rid mapRid = match.NavigationRegion != null && match.NavigationRegion.IsInsideTree()
-            ? match.NavigationRegion.GetNavigationMap()
-            : default;
+        IPathfinder? pathfinder = match.Pathfinder;
 
         List<Robot> robots = new(match.GetRobots(side));
         for (int i = 0; i < robots.Count; i++)
@@ -203,7 +202,7 @@ internal static class BotTestHarness
                 continue;
             }
 
-            StepRobotNavMovement(r, mapRid, dt);
+            StepRobotNavMovement(r, pathfinder, dt);
 
             if (r.Type == RobotType.Worker)
             {
@@ -218,7 +217,7 @@ internal static class BotTestHarness
         }
     }
 
-    private static void StepRobotNavMovement(Robot robot, Rid mapRid, float dt)
+    private static void StepRobotNavMovement(Robot robot, IPathfinder? pathfinder, float dt)
     {
         MoveToTarget? mover = robot.Mover;
         if (mover == null || !mover.IsMoving || !mover.NavigationEnabled)
@@ -226,11 +225,10 @@ internal static class BotTestHarness
             return;
         }
 
-        NavigationAgent3D? agent = mover.Agent;
         Vector3 target = mover.CurrentDestination;
         Vector3 current = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
-        float stopDist = Mathf.Max(0.1f, agent != null ? agent.TargetDesiredDistance : 0.5f);
-        float speed = Mathf.Max(0.1f, agent != null ? agent.MaxSpeed : 3.5f);
+        const float stopDist = 0.5f;
+        float speed = Mathf.Max(0.1f, robot.MoveSpeed > 0f ? robot.MoveSpeed : 3.5f);
 
         Vector3 toTarget = target - current;
         toTarget.Y = 0f;
@@ -243,8 +241,8 @@ internal static class BotTestHarness
         Vector3 nextPos = current;
         float remainingStep = speed * dt;
 
-        Vector3[]? path = mapRid.IsValid
-            ? NavigationServer3D.MapGetPath(mapRid, current, target, optimize: true)
+        Vector3[]? path = pathfinder != null
+            ? MoveToTarget.FindPath(pathfinder, current, target)
             : null;
 
         if (path != null && path.Length >= 2)
@@ -280,7 +278,7 @@ internal static class BotTestHarness
             nextPos = dist <= remainingStep ? target : current + (toTarget / dist) * remainingStep;
         }
 
-        Vector3 finalPos = mapRid.IsValid && MoveToTarget.TrySampleNavMesh(mapRid, nextPos, 2.5f, out Vector3 sampled)
+        Vector3 finalPos = MoveToTarget.TrySampleNavMesh(pathfinder, nextPos, 2.5f, out Vector3 sampled)
             ? sampled
             : nextPos;
 

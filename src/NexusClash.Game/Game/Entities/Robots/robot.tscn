@@ -23,17 +23,10 @@ _mover = NodePath("MoveToTarget")
 _selectionRing = NodePath("Visuals/SelectionRing")
 _healthBarAnchor = NodePath("Visuals/HealthBarAnchor")
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
-path_desired_distance = 0.5
-target_desired_distance = 0.5
-path_height_offset = 0.5
-height = 1.4
-radius = 0.45
-max_speed = 3.5
-
-[node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("_agent", "_body", "_visuals")]
+[node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("_body", "_visuals")]
 script = ExtResource("2")
-_agent = NodePath("../NavigationAgent3D")
+_radius = 0.45
+_height = 1.4
 _body = NodePath("..")
 _visuals = NodePath("../Visuals")
 

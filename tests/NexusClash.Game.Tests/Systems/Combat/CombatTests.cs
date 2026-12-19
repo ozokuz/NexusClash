@@ -251,9 +251,7 @@ public sealed class CombatTests
             // 5c. Reachable Munitions Factory -> empty-magazine travel, replacement by valid order, partial reload, waiting for Ammo
             Vector3 munitionsPos = basePos + new Vector3(-12f, 0f, -12f);
             Building reachableMunitions = CreateOperationalBuilding(arena.BuildingsRoot, "ReachableMunitions", SideId.Cyan, BuildingType.MunitionsFactory, munitionsPos, config, match);
-            uint navIter = NavigationServer3D.MapGetIterationId(arena.NavigationRegion.GetNavigationMap());
-            match.RebakeNavigationSync();
-            await NavTestHelper.WaitForNavMapSync(runner, arena.NavigationRegion.GetNavigationMap(), navIter);
+            match.SyncNavigation();
 
             playerCombat.Combat.SetAmmoForTesting(1);
             AssertThat(RobotCommandService.IssueAttackOrder(playerCombat, orangeStation, match).AllAccepted).IsTrue();
@@ -294,9 +292,7 @@ public sealed class CombatTests
             // 5d. Explicit Rearm order: targets specific factory, clears attack target, waits until full, skips full robots
             Vector3 secondMunitionsPos = basePos + new Vector3(-2f, 0f, -12f);
             Building secondMunitions = CreateOperationalBuilding(arena.BuildingsRoot, "SecondMunitions", SideId.Cyan, BuildingType.MunitionsFactory, secondMunitionsPos, config, match);
-            navIter = NavigationServer3D.MapGetIterationId(arena.NavigationRegion.GetNavigationMap());
-            match.RebakeNavigationSync();
-            await NavTestHelper.WaitForNavMapSync(runner, arena.NavigationRegion.GetNavigationMap(), navIter);
+            match.SyncNavigation();
 
             // Under-construction Munitions Factory must be refused
             playerSide.Stockpile.Reset(new GoodAmounts(wood: 100, ore: 100));

@@ -21,7 +21,6 @@ internal static class MatchSetup
         MatchNetIdRegistry netIds,
         Dictionary<SideId, SideState> sides,
         MatchConfig? config,
-        NavigationRegion3D? navigationRegion,
         Node3D? robotsContainer,
         Systems.FogOfWar.FogOfWarSystem? fogOfWar,
         SideId side,
@@ -32,13 +31,9 @@ internal static class MatchSetup
     {
         Node parent = robotsContainer ?? (Node)match;
         Vector3 spawnPos = match.OnGround(worldPosition);
-        if (navigationRegion != null && navigationRegion.IsInsideTree())
+        if (match.TrySampleNavigation(spawnPos, 6f, out Vector3 sampled))
         {
-            Rid mapRid = navigationRegion.GetNavigationMap();
-            if (MoveToTarget.TrySampleNavMesh(mapRid, spawnPos, 6f, out Vector3 sampled))
-            {
-                spawnPos = match.OnGround(sampled);
-            }
+            spawnPos = match.OnGround(sampled);
         }
 
         Robot robot = ArenaBuilder.CreateRobotNode(side, type, spawnPos, yawRadians, config, parent);
@@ -125,7 +120,7 @@ internal static class MatchSetup
         deposits.AddRange(spawned);
         if (spawned.Count > 0)
         {
-            match.RebakeNavigationSync();
+            match.SyncNavigation();
         }
     }
 

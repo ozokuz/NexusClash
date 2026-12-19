@@ -14,6 +14,7 @@ using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Systems.Construction;
 
@@ -91,7 +92,7 @@ public sealed class BuildingPlacementTests
 
             // A box obstacle on otherwise valid, visible ground blocks placement.
             Vector3 obstacleSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, match.PlayerHq.GlobalPosition + new Vector3(0f, 0f, 9f), includeCost: false);
-            ArenaBuilder.AddBoxObstacleAndRebake(arena.NavigationRegion, arena.StaticTerrainRoot, "TestRock", obstacleSpot, new Vector3(2f, 2f, 2f));
+            ArenaBuilder.AddBoxObstacleAndSync(arena.MatchController, arena.StaticTerrainRoot, "TestRock", obstacleSpot, new Vector3(2f, 2f, 2f));
             PlacementValidationResult obstacleRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, obstacleSpot, match);
             AssertThat(obstacleRes.IsValid).IsFalse();
@@ -133,7 +134,7 @@ public sealed class BuildingPlacementTests
             playerSide.Stockpile.Add(GoodType.Ore, 200);
             GoodAmounts beforeCost = playerSide.Stockpile.Amounts;
 
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             Building site = VerifierPlacement.PlaceNear(
                 match, SideId.Cyan, BuildingType.MetalFactory, new Vector3(-24f, 0f, -24f), "SyncRebakeFactory");
             Vector3 sitePos = site.GlobalPosition;
@@ -146,7 +147,7 @@ public sealed class BuildingPlacementTests
             AssertThat(site.ConstructionProgress).IsEqualApprox(0f, 0.001f);
 
             // SAME FRAME (no SimulateFrames): navigation map must already carve the Construction site footprint.
-            Vector3 closestWhilePlaced = NavigationServer3D.MapGetClosestPoint(mapRid, sitePos);
+            Vector3 closestWhilePlaced = NavTestHelper.ClosestPoint(mapRid, sitePos);
             float distWhilePlaced = new Vector2(closestWhilePlaced.X - sitePos.X, closestWhilePlaced.Z - sitePos.Z).Length();
             AssertThat(distWhilePlaced).IsGreater(1.5f);
 
@@ -159,7 +160,7 @@ public sealed class BuildingPlacementTests
             // Destroy the Construction site and verify SAME-FRAME synchronous navmesh restoration.
             site.DestroyBuilding();
 
-            Vector3 closestAfterDestroy = NavigationServer3D.MapGetClosestPoint(mapRid, sitePos);
+            Vector3 closestAfterDestroy = NavTestHelper.ClosestPoint(mapRid, sitePos);
             float distAfterDestroy = new Vector2(closestAfterDestroy.X - sitePos.X, closestAfterDestroy.Z - sitePos.Z).Length();
             AssertThat(distAfterDestroy).IsLess(0.35f);
 

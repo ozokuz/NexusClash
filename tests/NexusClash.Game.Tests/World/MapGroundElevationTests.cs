@@ -8,6 +8,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.World;
 
@@ -27,8 +28,8 @@ public sealed class MapGroundElevationTests
     {
         await WithArena(withRamp: true, (arena, terrain) =>
         {
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
-            Vector3[] path = NavigationServer3D.MapGetPath(mapRid, _lowPoint, _highPoint, optimize: true);
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
+            Vector3[] path = NavTestHelper.FindPath(mapRid, _lowPoint, _highPoint);
 
             AssertThat(path.Length).IsGreater(1);
             AssertThat(path[^1].DistanceTo(_highPoint)).IsLess(1f);
@@ -51,8 +52,8 @@ public sealed class MapGroundElevationTests
     {
         await WithArena(withRamp: false, (arena, _) =>
         {
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
-            Vector3[] path = NavigationServer3D.MapGetPath(mapRid, _lowPoint, _highPoint, optimize: true);
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
+            Vector3[] path = NavTestHelper.FindPath(mapRid, _lowPoint, _highPoint);
 
             // The best the low ground offers stops short of the high level.
             AssertThat(path.Length).IsGreater(0);

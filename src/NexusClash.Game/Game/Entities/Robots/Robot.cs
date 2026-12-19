@@ -38,8 +38,8 @@ public sealed partial class Robot : SideEntity
     public float MoveSpeed => _moveSpeed;
     public int MagazineCapacity => _robotType == RobotType.CombatRobot && Combat != null ? Combat.MagazineCapacity : _magazineCapacity;
     public int CurrentAmmo => _robotType == RobotType.CombatRobot && Combat != null ? Combat.CurrentAmmo : 0;
-    public float CollisionRadius => Mover?.Agent != null
-        ? Mathf.Max(0.25f, Mover.Agent.Radius)
+    public float CollisionRadius => Mover != null
+        ? Mathf.Max(0.25f, Mover.Radius)
         : (_robotType == RobotType.CombatRobot ? 0.5f : 0.45f);
     public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (_robotType == RobotType.CombatRobot ? 1.95f : 1.75f);
     public override float HealthBarWidth => _robotType == RobotType.CombatRobot ? 1.35f : 1.15f;

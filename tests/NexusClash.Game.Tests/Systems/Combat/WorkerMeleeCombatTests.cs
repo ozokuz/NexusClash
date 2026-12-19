@@ -98,9 +98,7 @@ public sealed class WorkerMeleeCombatTests
             // 2. Workers keep their current job (gathering) when attacked unless explicitly ordered
             Building playerWoodStation = CreateOperationalBuilding(arena.BuildingsRoot, "PlayerWoodStation", SideId.Cyan, BuildingType.WoodStation, basePos + new Vector3(-5f, 0f, -5f), config, match);
             Deposit woodDeposit = CreateDeposit(arena.DepositsRoot, "TestWoodDeposit", RawResourceType.Wood, basePos + new Vector3(-2f, 0f, -5f), 50, match);
-            uint navIter = NavigationServer3D.MapGetIterationId(arena.NavigationRegion.GetNavigationMap());
-            match.RebakeNavigationSync();
-            await NavTestHelper.WaitForNavMapSync(runner, arena.NavigationRegion.GetNavigationMap(), navIter);
+            match.SyncNavigation();
 
             AssertThat(RobotCommandService.IssueAssignWorkerOrder(playerWorker, playerWoodStation).AllAccepted).IsTrue();
             playerWorker.GlobalPosition = woodDeposit.GlobalPosition + new Vector3(woodDeposit.FootprintSize.X * 0.5f + 0.6f, 0f, 0f);
