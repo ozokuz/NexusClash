@@ -95,6 +95,7 @@ class CheckCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(
             "dotnet test tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj"
+            " --configuration Release"
             f" in {self.root}",
             result.stdout,
         )
