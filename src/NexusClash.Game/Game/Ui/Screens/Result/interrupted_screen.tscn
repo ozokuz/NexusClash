@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Result/InterruptedScreen.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+
+[node name="InterruptedScreen" type="Panel" node_paths=PackedStringArray("card", "heading", "detail", "summary", "returnButton")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Backdrop"
+script = ExtResource("1")
+card = NodePath("Center/Card")
+heading = NodePath("Center/Card/Margin/Content/Heading")
+detail = NodePath("Center/Card/Margin/Content/Detail")
+summary = NodePath("Center/Card/Margin/Content/Summary")
+returnButton = NodePath("Center/Card/Margin/Content/ReturnToTitleButton")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" parent="Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+fixedWidth = 440.0
+topStrip = NodePath("TopStrip")
+
+[node name="Margin" parent="Center/Card"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 31
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" parent="Center/Card/Margin"]
+theme_override_constants/separation = 10
+
+[node name="TopStrip" parent="Center/Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[node name="Heading" type="Label" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2AmberLabel"
+text = "Match Interrupted"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Detail" type="Label" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LeadLabel"
+text = "Connection to the other player was lost."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Summary" type="Label" parent="Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer2" type="Control" parent="Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ReturnToTitleButton" parent="Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Label" parent="Center/Card/Margin/Content/ReturnToTitleButton/Content"]
+text = "Return to Title"
+
+[connection signal="pressed" from="Center/Card/Margin/Content/ReturnToTitleButton" to="." method="OnReturnPressed"]
+
+[editable path="Center/Card"]
+[editable path="Center/Card/Margin/Content/ReturnToTitleButton"]

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/BuildingRemovalBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="RemovalBar" type="VBoxContainer" node_paths=PackedStringArray("statusLabel", "deconstructButton", "demolishButton")]
+theme_override_constants/separation = 6
+script = ExtResource("1")
+statusLabel = NodePath("Status")
+deconstructButton = NodePath("Buttons/DeconstructButton")
+demolishButton = NodePath("Buttons/DemolishButton")
+greyedOut = Color(1, 1, 1, 0.45)
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DeconstructButton" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Buttons/DeconstructButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Deconstruct"
+
+[node name="DemolishButton" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="Label" parent="Buttons/DemolishButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Demolish"
+
+[connection signal="pressed" from="Buttons/DeconstructButton" to="." method="OnDeconstructPressed"]
+[connection signal="pressed" from="Buttons/DemolishButton" to="." method="OnDemolishPressed"]
+
+[editable path="Buttons/DeconstructButton"]
+[editable path="Buttons/DemolishButton"]

@@ -51,7 +51,7 @@ def main() -> None:
             "-2000,-2000",
             "--audio-driver",
             "Dummy",
-            "res://tools/capture_screenshots.tscn",
+            "res://Tools/capture_screenshots.tscn",
             "--",
             "--set=parity",
             *godot_args(sys.argv[1:]),

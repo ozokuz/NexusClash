@@ -46,7 +46,7 @@ def main() -> None:
             "320x240",
             "--position",
             "-2000,-2000",
-            "res://tools/render_build_previews.tscn",
+            "res://Tools/render_build_previews.tscn",
         ],
     )
 
@@ -60,7 +60,7 @@ def main() -> None:
         "1280x720",
         "--position",
         "-2000,-2000",
-        "res://tools/capture_screenshots.tscn",
+        "res://Tools/capture_screenshots.tscn",
     ]
     if len(sys.argv) > 1:
         capture_cmd.append("--")

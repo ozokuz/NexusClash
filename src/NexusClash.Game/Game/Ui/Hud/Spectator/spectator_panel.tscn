@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Spectator/SpectatorPanelView.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/spectator_side_row.tscn" id="3"]
+
+[node name="SpectatorPanel" instance=ExtResource("1")]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 14.0
+offset_bottom = 14.0
+grow_horizontal = 2
+
+[node name="FogRow" type="HBoxContainer" parent="Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="FogLabel" type="Label" parent="Margin/Content/FogRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+text = "Fog of war"
+vertical_alignment = 1
+
+[node name="FogSwitcher" type="OptionButton" parent="Margin/Content/FogRow"]
+custom_minimum_size = Vector2(180, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SettingsDropdown"
+fit_to_longest_item = false
+
+[node name="SideRows" type="VBoxContainer" parent="Margin/Content" index="1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SpectatorPanelLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("panel", "fogSwitcher", "sideRowsRoot")]
+script = ExtResource("2")
+panel = NodePath("..")
+fogSwitcher = NodePath("../Margin/Content/FogRow/FogSwitcher")
+sideRowsRoot = NodePath("../Margin/Content/SideRows")
+sideRowScene = ExtResource("3")
+
+[connection signal="item_selected" from="Margin/Content/FogRow/FogSwitcher" to="SpectatorPanelLogic" method="SelectFogChoice"]

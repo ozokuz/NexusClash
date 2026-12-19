@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_free.tscn" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Minimap/MinimapView.cs" id="2"]
+
+[node name="Minimap" instance=ExtResource("1")]
+clip_contents = true
+custom_minimum_size = Vector2(184, 184)
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -198.0
+offset_right = 198.0
+offset_bottom = -14.0
+fixedWidth = 184.0
+
+[node name="Terrain" type="TextureRect" parent="Content" index="0"]
+texture_filter = 1
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Markers" type="Control" parent="Content" index="1" node_paths=PackedStringArray("terrainImage")]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2")
+terrainImage = NodePath("../Terrain")

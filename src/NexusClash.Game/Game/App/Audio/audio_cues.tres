@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="AudioCueLibrary" load_steps=21 format=3]
+
+[ext_resource type="Script" uid="uid://ctjo4u3gbh8la" path="res://Game/App/AudioCueLibrary.cs" id="1"]
+[ext_resource type="AudioStream" uid="uid://dx30cfv47e0dk" path="res://Game/App/Audio/ui_click.ogg" id="2"]
+[ext_resource type="AudioStream" uid="uid://crdjb4i0kllpw" path="res://Game/App/Audio/gather.ogg" id="3"]
+[ext_resource type="AudioStream" uid="uid://bn0f2gftpwise" path="res://Game/App/Audio/build.ogg" id="4"]
+[ext_resource type="AudioStream" uid="uid://b3t67epu3glwu" path="res://Game/App/Audio/shoot_1.ogg" id="5"]
+[ext_resource type="AudioStream" uid="uid://ctco5psihyr0d" path="res://Game/App/Audio/shoot_2.ogg" id="6"]
+[ext_resource type="AudioStream" uid="uid://dom28fnb1b4uk" path="res://Game/App/Audio/shoot_3.ogg" id="7"]
+[ext_resource type="AudioStream" uid="uid://d4l0mc4srckpa" path="res://Game/App/Audio/shoot_4.ogg" id="8"]
+[ext_resource type="AudioStream" uid="uid://bhi311tacww81" path="res://Game/App/Audio/hit.ogg" id="9"]
+[ext_resource type="AudioStream" uid="uid://oubym3v3pp3a" path="res://Game/App/Audio/victory.ogg" id="10"]
+[ext_resource type="AudioStream" uid="uid://4wo2m7obicwl" path="res://Game/App/Audio/defeat_1.ogg" id="11"]
+[ext_resource type="AudioStream" uid="uid://bjb5yn7qmyoh4" path="res://Game/App/Audio/defeat_2.ogg" id="12"]
+[ext_resource type="AudioStream" uid="uid://1qgxvl517lep" path="res://Game/App/Audio/error_1.ogg" id="13"]
+[ext_resource type="AudioStream" uid="uid://bwmlh56tky1mc" path="res://Game/App/Audio/error_2.ogg" id="14"]
+[ext_resource type="AudioStream" uid="uid://b08lyjmc8t431" path="res://Game/App/Audio/error_3.ogg" id="15"]
+[ext_resource type="AudioStream" uid="uid://5n0t87yjg5cq" path="res://Game/App/Audio/error_4.ogg" id="16"]
+[ext_resource type="AudioStream" uid="uid://biwkmnk7e0ujo" path="res://Game/App/Audio/alert.ogg" id="17"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
+random_pitch = 1.0
+streams_count = 4
+stream_0/stream = ExtResource("5")
+stream_1/stream = ExtResource("6")
+stream_2/stream = ExtResource("7")
+stream_3/stream = ExtResource("8")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_defeat"]
+random_pitch = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("11")
+stream_1/stream = ExtResource("12")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_error"]
+random_pitch = 1.0
+streams_count = 4
+stream_0/stream = ExtResource("13")
+stream_1/stream = ExtResource("14")
+stream_2/stream = ExtResource("15")
+stream_3/stream = ExtResource("16")
+
+[resource]
+script = ExtResource("1")
+VolumeDb = -8.0
+UiClick = ExtResource("2")
+Gather = ExtResource("3")
+Build = ExtResource("4")
+Shoot = SubResource("AudioStreamRandomizer_shoot")
+Hit = ExtResource("9")
+Victory = ExtResource("10")
+Defeat = SubResource("AudioStreamRandomizer_defeat")
+Error = SubResource("AudioStreamRandomizer_error")
+Alert = ExtResource("17")

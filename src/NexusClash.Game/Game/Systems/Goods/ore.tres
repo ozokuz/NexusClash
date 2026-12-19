@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/ore.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/ore_deposit.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Type = 1
+DisplayName = "Ore"
+Use = "Used in construction and refined into Metal."
+Icon = ExtResource("2")
+DepositScene = ExtResource("3")
+DepositYield = 200

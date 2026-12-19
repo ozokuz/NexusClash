@@ -18,7 +18,7 @@ config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 [autoload]
 
 ; gdUnit4 adds this after mounting the game: it applies the game's gui/theme/custom, a startup-only setting.
-GameThemeInstaller="*res://shared/GameThemeInstaller.cs"
+GameThemeInstaller="*res://Shared/GameThemeInstaller.cs"
 
 [display]
 

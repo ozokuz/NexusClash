@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/NoticeLine.cs" id="2"]
+
+[node name="NoticeLine" instance=ExtResource("1")]
+visible = false
+custom_minimum_size = Vector2(0, 32)
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"NoticePanel"
+maxWidth = 640.0
+minHeight = 32.0
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="Text" type="Label" parent="Margin/Content" index="0"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NoticeLineLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("panel", "label")]
+unique_name_in_owner = true
+process_mode = 3
+script = ExtResource("2")
+panel = NodePath("..")
+label = NodePath("../Margin/Content/Text")
