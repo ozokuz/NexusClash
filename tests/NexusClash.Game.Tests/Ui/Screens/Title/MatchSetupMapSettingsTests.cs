@@ -249,7 +249,11 @@ public sealed class MatchSetupMapSettingsTests
     [TestCase]
     public void SettingsWithNoValidMapDisableStartAndShowTheReason()
     {
+        // A Standard Hourglass 48 m wide never fits its Clusters, but at 96 m wide some seeds still
+        // fail every try; this seed generates on its first try there, so the test doesn't depend on
+        // the seed Match setup draws.
         MatchSetupPanel setup = OpenSetup();
+        TypeSeed(setup, "18");
         setup.MapControls.ShapeRow.Pick((int)MapShape.Hourglass);
         setup.MapControls.WidthRow.Slider.Value = 48;
 
