@@ -54,86 +54,86 @@ public static class BuildingCatalog
         RobotDefinition Definition,
         Texture2D? Icon);
 
-    private static BuildingCatalogResource? cachedBuildingCatalog;
-    private static RobotCatalogResource? cachedRobotCatalog;
-    private static BuildingType[]? cachedBuildableTypes;
-    private static Dictionary<BuildingType, BuildingEntry>? cachedBuildingsByType;
-    private static Dictionary<RobotType, RobotEntry>? cachedRobotsByType;
+    private static BuildingCatalogResource? _cachedBuildingCatalog;
+    private static RobotCatalogResource? _cachedRobotCatalog;
+    private static BuildingType[]? _cachedBuildableTypes;
+    private static Dictionary<BuildingType, BuildingEntry>? _cachedBuildingsByType;
+    private static Dictionary<RobotType, RobotEntry>? _cachedRobotsByType;
 
     public static BuildingType[] BuildableTypes
     {
         get
         {
             EnsureBuildingsLoaded();
-            return cachedBuildableTypes!;
+            return _cachedBuildableTypes!;
         }
     }
 
     public static BuildingDefinition? GetBuildingDefinition(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Definition : null;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Definition : null;
     }
 
     public static RobotDefinition? GetRobotDefinition(RobotType type)
     {
         EnsureRobotsLoaded();
-        return cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.Definition : null;
+        return _cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.Definition : null;
     }
 
     /// <summary>How many of <paramref name="type"/> a Side may have at once, Construction sites included; 0 means no limit.</summary>
     public static int GetMaxPerSide(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Definition.MaxPerSide : 0;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Definition.MaxPerSide : 0;
     }
 
     public static string GetDisplayName(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.DisplayName : "Building";
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.DisplayName : "Building";
     }
 
     public static string GetDescription(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Description : string.Empty;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Description : string.Empty;
     }
 
     public static Vector2 GetFootprintSize(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.FootprintSize : Vector2.Zero;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.FootprintSize : Vector2.Zero;
     }
 
     public static PackedScene? GetBuildingScene(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Scene : null;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.Scene : null;
     }
 
     public static Texture2D? GetPreviewIcon(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.PreviewIcon : null;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) ? entry.PreviewIcon : null;
     }
 
     public static bool IsResourceStation(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsResourceStation;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsResourceStation;
     }
 
     public static bool IsAutomaticFactory(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsAutomaticFactory;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsAutomaticFactory;
     }
 
     public static bool IsRobotFactory(BuildingType type)
     {
         EnsureBuildingsLoaded();
-        return cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsRobotFactory;
+        return _cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsRobotFactory;
     }
 
     public static bool IsFactory(BuildingType type)
@@ -144,19 +144,19 @@ public static class BuildingCatalog
     public static string GetRobotDisplayName(RobotType type)
     {
         EnsureRobotsLoaded();
-        return cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.DisplayName : string.Empty;
+        return _cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.DisplayName : string.Empty;
     }
 
     public static string GetRobotDescription(RobotType type)
     {
         EnsureRobotsLoaded();
-        return cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.Description : string.Empty;
+        return _cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.Description : string.Empty;
     }
 
     public static Texture2D? GetRobotIcon(RobotType type)
     {
         EnsureRobotsLoaded();
-        return cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.Icon : null;
+        return _cachedRobotsByType!.TryGetValue(type, out RobotEntry entry) ? entry.Icon : null;
     }
 
     public static string FormatShortage(GoodAmounts cost, Stockpile? stockpile)
@@ -185,7 +185,7 @@ public static class BuildingCatalog
     public static bool TryGetStationResourceType(BuildingType type, out RawResourceType resourceType)
     {
         EnsureBuildingsLoaded();
-        if (cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsResourceStation)
+        if (_cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsResourceStation)
         {
             resourceType = entry.StationResourceType;
             return true;
@@ -197,16 +197,16 @@ public static class BuildingCatalog
 
     public static void Reload()
     {
-        cachedBuildingCatalog = null;
-        cachedRobotCatalog = null;
-        cachedBuildableTypes = null;
-        cachedBuildingsByType = null;
-        cachedRobotsByType = null;
+        _cachedBuildingCatalog = null;
+        _cachedRobotCatalog = null;
+        _cachedBuildableTypes = null;
+        _cachedBuildingsByType = null;
+        _cachedRobotsByType = null;
     }
 
     private static void EnsureBuildingsLoaded()
     {
-        if (cachedBuildableTypes != null && cachedBuildingsByType != null)
+        if (_cachedBuildableTypes != null && _cachedBuildingsByType != null)
         {
             return;
         }
@@ -244,14 +244,14 @@ public static class BuildingCatalog
             }
         }
 
-        cachedBuildingCatalog = catalog;
-        cachedBuildableTypes = buildable.ToArray();
-        cachedBuildingsByType = byType;
+        _cachedBuildingCatalog = catalog;
+        _cachedBuildableTypes = buildable.ToArray();
+        _cachedBuildingsByType = byType;
     }
 
     private static void EnsureRobotsLoaded()
     {
-        if (cachedRobotsByType != null)
+        if (_cachedRobotsByType != null)
         {
             return;
         }
@@ -276,7 +276,7 @@ public static class BuildingCatalog
                 def.Icon);
         }
 
-        cachedRobotCatalog = catalog;
-        cachedRobotsByType = byType;
+        _cachedRobotCatalog = catalog;
+        _cachedRobotsByType = byType;
     }
 }

@@ -23,13 +23,13 @@ namespace NexusClash.Tests.World.MapGeneration;
 [RequireGodotRuntime]
 public sealed class GeneratedMapNavigationTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.CleanupLanAndUi(host);
-        host = null;
+        LanTestHelper.CleanupLanAndUi(_host);
+        _host = null;
     }
 
     [TestCase(MapShape.Square, 96, 96, 0, 0, 0, 0, 11)]
@@ -63,8 +63,8 @@ public sealed class GeneratedMapNavigationTests
 
             generated++;
             problems.AddRange(Unreachable(MatchSettings.Default with { Map = map, MapSeed = seed }));
-            LanTestHelper.CleanupLanAndUi(host);
-            host = null;
+            LanTestHelper.CleanupLanAndUi(_host);
+            _host = null;
         }
 
         AssertThat(generated).IsGreater(0);
@@ -76,7 +76,7 @@ public sealed class GeneratedMapNavigationTests
     private List<string> Unreachable(MatchSettings settings)
     {
         NexusClash.App.SceneRoutes.UseMatchSettings(settings);
-        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
         MatchController match = nav.MatchController;
         float reach = match.Config!.WorkerInteractionReach;
         List<string> problems = new();

@@ -21,19 +21,19 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class MapOutlineInMatchTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.CleanupLanAndUi(host);
-        host = null;
+        LanTestHelper.CleanupLanAndUi(_host);
+        _host = null;
     }
 
     private NavSceneRoot LoadMatch(MapShape shape, int width, int depth)
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Map = TestMapSettings.Standard(shape, width, depth), MapSeed = 31337 });
-        return UiTestHelper.CreateMatchScene(out host);
+        return UiTestHelper.CreateMatchScene(out _host);
     }
 
     [TestCase]

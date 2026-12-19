@@ -8,16 +8,16 @@ namespace NexusClash.Ui.Kit;
 /// </summary>
 public sealed class UiHoverReveal
 {
-    private readonly Control owner;
+    private readonly Control _owner;
     public Control Target { get; set; }
     public bool Enabled { get; set; }
 
     public UiHoverReveal(Control ownerControl, Control targetControl)
     {
-        owner = ownerControl;
+        _owner = ownerControl;
         Target = targetControl;
-        owner.MouseEntered += () => SetShown(Enabled);
-        owner.MouseExited += () => SetShown(false);
+        _owner.MouseEntered += () => SetShown(Enabled);
+        _owner.MouseExited += () => SetShown(false);
     }
 
     public void SetEnabled(bool enabled)

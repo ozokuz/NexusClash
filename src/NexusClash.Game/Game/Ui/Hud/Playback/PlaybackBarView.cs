@@ -18,47 +18,47 @@ namespace NexusClash.Ui.Hud.Playback;
 /// </summary>
 public sealed partial class PlaybackBarView : Node
 {
-    [Export] private UiPanel panel = null!;
-    [Export] private HBoxContainer controls = null!;
-    [Export] private UiButton pauseButton = null!;
-    [Export] private HBoxContainer speedRow = null!;
-    [Export] private PackedScene speedButtonScene = null!;
-    [Export] private HBoxContainer replayControls = null!;
-    [Export] private UiButton restartButton = null!;
-    [Export] private HSlider timeline = null!;
-    [Export] private Label timeLabel = null!;
-    [Export] private Label replayStatus = null!;
+    [Export] private UiPanel _panel = null!;
+    [Export] private HBoxContainer _controls = null!;
+    [Export] private UiButton _pauseButton = null!;
+    [Export] private HBoxContainer _speedRow = null!;
+    [Export] private PackedScene _speedButtonScene = null!;
+    [Export] private HBoxContainer _replayControls = null!;
+    [Export] private UiButton _restartButton = null!;
+    [Export] private HSlider _timeline = null!;
+    [Export] private Label _timeLabel = null!;
+    [Export] private Label _replayStatus = null!;
 
-    private readonly List<UiButton> speedButtons = new();
-    private MatchController? match;
-    private ReplayPlayer? replay;
-    private bool draggingTimeline;
+    private readonly List<UiButton> _speedButtons = new();
+    private MatchController? _match;
+    private ReplayPlayer? _replay;
+    private bool _draggingTimeline;
 
-    public UiPanel Panel => panel;
-    public bool IsShown => panel.IsVisibleInTree();
+    public UiPanel Panel => _panel;
+    public bool IsShown => _panel.IsVisibleInTree();
 
     /// <summary>The bar's row of controls, with the Replay controls in it.</summary>
-    public HBoxContainer Controls => controls;
-    public UiButton PauseButton => pauseButton;
-    public IReadOnlyList<UiButton> SpeedButtons => speedButtons;
-    public float SelectedSpeed => match?.PlaybackSpeed ?? 1f;
-    public HBoxContainer ReplayControls => replayControls;
-    public UiButton RestartButton => restartButton;
-    public HSlider Timeline => timeline;
-    public Label TimeLabel => timeLabel;
+    public HBoxContainer Controls => _controls;
+    public UiButton PauseButton => _pauseButton;
+    public IReadOnlyList<UiButton> SpeedButtons => _speedButtons;
+    public float SelectedSpeed => _match?.PlaybackSpeed ?? 1f;
+    public HBoxContainer ReplayControls => _replayControls;
+    public UiButton RestartButton => _restartButton;
+    public HSlider Timeline => _timeline;
+    public Label TimeLabel => _timeLabel;
 
     /// <summary>"This Replay is out of sync", shown once playback stops on a hash mismatch.</summary>
-    public Label ReplayStatus => replayStatus;
+    public Label ReplayStatus => _replayStatus;
 
     /// <summary>Adds the Replay controls for <paramref name="player"/>; call after <see cref="Bind"/>.</summary>
     public void BindReplay(ReplayPlayer player)
     {
         UnbindReplay();
-        replay = player;
-        replayControls.Visible = true;
-        timeline.MaxValue = Mathf.Max(1, player.LengthTicks);
-        replayStatus.Text = ReplayPlayer.OutOfSyncMessage;
-        replayStatus.Visible = player.IsOutOfSync;
+        _replay = player;
+        _replayControls.Visible = true;
+        _timeline.MaxValue = Mathf.Max(1, player.LengthTicks);
+        _replayStatus.Text = ReplayPlayer.OutOfSyncMessage;
+        _replayStatus.Visible = player.IsOutOfSync;
         player.OutOfSync += ShowOutOfSync;
         RefreshReplay();
     }
@@ -66,7 +66,7 @@ public sealed partial class PlaybackBarView : Node
     /// <summary>Connected to the Restart button's pressed signal in playback_bar.tscn.</summary>
     public void OnRestartPressed()
     {
-        if (replay == null)
+        if (_replay == null)
         {
             return;
         }
@@ -76,15 +76,15 @@ public sealed partial class PlaybackBarView : Node
     }
 
     /// <summary>Connected to the timeline's drag_started signal: it stops following playback while held.</summary>
-    public void OnTimelineDragStarted() => draggingTimeline = true;
+    public void OnTimelineDragStarted() => _draggingTimeline = true;
 
     /// <summary>Connected to the timeline's drag_ended signal: seeks, backward or ahead, to where it was let go.</summary>
     public void OnTimelineDragEnded(bool valueChanged)
     {
-        draggingTimeline = false;
-        if (replay != null && valueChanged)
+        _draggingTimeline = false;
+        if (_replay != null && valueChanged)
         {
-            replay.SeekTo((long)timeline.Value);
+            _replay.SeekTo((long)_timeline.Value);
         }
 
         RefreshReplay();
@@ -92,7 +92,7 @@ public sealed partial class PlaybackBarView : Node
 
     public override void _Process(double delta)
     {
-        if (replay != null && !draggingTimeline)
+        if (_replay != null && !_draggingTimeline)
         {
             RefreshReplay();
         }
@@ -110,56 +110,56 @@ public sealed partial class PlaybackBarView : Node
 
     private void RefreshReplay()
     {
-        if (replay == null)
+        if (_replay == null)
         {
             return;
         }
 
-        timeline.SetValueNoSignal(replay.CurrentTick);
-        timeLabel.Text = TimeText(replay.CurrentTick, replay.LengthTicks);
+        _timeline.SetValueNoSignal(_replay.CurrentTick);
+        _timeLabel.Text = TimeText(_replay.CurrentTick, _replay.LengthTicks);
     }
 
-    private void ShowOutOfSync() => replayStatus.Visible = true;
+    private void ShowOutOfSync() => _replayStatus.Visible = true;
 
     private void UnbindReplay()
     {
-        if (replay != null)
+        if (_replay != null)
         {
-            replay.OutOfSync -= ShowOutOfSync;
+            _replay.OutOfSync -= ShowOutOfSync;
         }
 
-        replay = null;
-        replayControls.Visible = false;
-        replayStatus.Visible = false;
+        _replay = null;
+        _replayControls.Visible = false;
+        _replayStatus.Visible = false;
     }
 
     /// <summary>Shows the bar for <paramref name="target"/> when it can change speed; hides it otherwise.</summary>
     public void Bind(MatchController target)
     {
         Unbind();
-        panel.Visible = target.CanChangePlaybackSpeed;
-        if (!panel.Visible)
+        _panel.Visible = target.CanChangePlaybackSpeed;
+        if (!_panel.Visible)
         {
             return;
         }
 
-        match = target;
+        _match = target;
         foreach (float speed in target.PlaybackSpeeds)
         {
-            UiButton button = speedButtonScene.Instantiate<UiButton>();
-            speedRow.AddChild(button);
+            UiButton button = _speedButtonScene.Instantiate<UiButton>();
+            _speedRow.AddChild(button);
             button.Text = SpeedLabel(speed);
             button.Pressed += () => SelectSpeed(speed);
-            speedButtons.Add(button);
+            _speedButtons.Add(button);
         }
 
-        match.PlaybackChanged += Refresh;
+        _match.PlaybackChanged += Refresh;
         Refresh();
     }
 
     public override void _Ready()
     {
-        UiKit.AddTooltip(pauseButton, new TooltipContent
+        UiKit.AddTooltip(_pauseButton, new TooltipContent
         {
             Title = "Pause",
             Body = "Pause or resume the match."
@@ -178,61 +178,61 @@ public sealed partial class PlaybackBarView : Node
     /// <summary>Connected to the pause button's pressed signal in playback_bar.tscn.</summary>
     public void OnPausePressed()
     {
-        if (match == null)
+        if (_match == null)
         {
             return;
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.SetPlaybackPaused(!match.IsPlaybackPaused);
+        _match.SetPlaybackPaused(!_match.IsPlaybackPaused);
     }
 
     private void SelectSpeed(float speed)
     {
-        if (match == null)
+        if (_match == null)
         {
             return;
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.SetPlaybackSpeed(speed);
+        _match.SetPlaybackSpeed(speed);
     }
 
     private void Refresh()
     {
-        if (match == null)
+        if (_match == null)
         {
             return;
         }
 
-        if (pauseButton.IconRect is TextureRect icon)
+        if (_pauseButton.IconRect is TextureRect icon)
         {
-            icon.Texture = UiIcons.Get(match.IsPlaybackPaused ? UiIcon.Play : UiIcon.Pause);
+            icon.Texture = UiIcons.Get(_match.IsPlaybackPaused ? UiIcon.Play : UiIcon.Pause);
         }
 
-        IReadOnlyList<float> speeds = match.PlaybackSpeeds;
-        for (int i = 0; i < speedButtons.Count; i++)
+        IReadOnlyList<float> speeds = _match.PlaybackSpeeds;
+        for (int i = 0; i < _speedButtons.Count; i++)
         {
-            bool selected = speeds[i] == match.PlaybackSpeed;
-            speedButtons[i].ThemeTypeVariation = selected ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
-            speedButtons[i].Label.ThemeTypeVariation = (selected ? UiTextStyle.ButtonSmall : UiTextStyle.ButtonSmallMuted).Variation;
+            bool selected = speeds[i] == _match.PlaybackSpeed;
+            _speedButtons[i].ThemeTypeVariation = selected ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
+            _speedButtons[i].Label.ThemeTypeVariation = (selected ? UiTextStyle.ButtonSmall : UiTextStyle.ButtonSmallMuted).Variation;
         }
     }
 
     private void Unbind()
     {
-        if (match != null)
+        if (_match != null)
         {
-            match.PlaybackChanged -= Refresh;
+            _match.PlaybackChanged -= Refresh;
         }
 
-        match = null;
+        _match = null;
 
-        foreach (UiButton button in speedButtons)
+        foreach (UiButton button in _speedButtons)
         {
             button.GetParent()?.RemoveChild(button);
             button.QueueFree();
         }
-        speedButtons.Clear();
+        _speedButtons.Clear();
     }
 }

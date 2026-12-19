@@ -12,10 +12,10 @@ namespace NexusClash.Systems.Combat;
 /// </summary>
 public sealed partial class CombatTracer : Node3D
 {
-    private static readonly Dictionary<(SideId Side, bool IsMiss), StandardMaterial3D> materials = new();
-    private static BoxMesh? sharedUnitBox;
+    private static readonly Dictionary<(SideId Side, bool IsMiss), StandardMaterial3D> _materials = new();
+    private static BoxMesh? _sharedUnitBox;
 
-    private static BoxMesh SharedUnitBox => sharedUnitBox ??= new BoxMesh { Size = Vector3.One };
+    private static BoxMesh SharedUnitBox => _sharedUnitBox ??= new BoxMesh { Size = Vector3.One };
 
     public static int SpawnedCount { get; private set; }
     public static int MissedSpawnedCount { get; private set; }
@@ -26,9 +26,9 @@ public sealed partial class CombatTracer : Node3D
         MissedSpawnedCount = 0;
     }
 
-    private float lifetime = 0.12f;
+    private float _lifetime = 0.12f;
 
-    public float RemainingLifetime => lifetime;
+    public float RemainingLifetime => _lifetime;
     public bool IsMiss { get; private set; }
 
     public static CombatTracer? Spawn(Vector3 start, Vector3 end, SideId side, Node? parent = null, bool isMiss = false)
@@ -68,7 +68,7 @@ public sealed partial class CombatTracer : Node3D
         {
             Name = isMiss ? "MissedShotTracer" : "ShotTracer",
             IsMiss = isMiss,
-            lifetime = isMiss ? 0.18f : 0.12f
+            _lifetime = isMiss ? 0.18f : 0.12f
         };
 
         Vector3 dir = delta / length;
@@ -109,8 +109,8 @@ public sealed partial class CombatTracer : Node3D
 
     public override void _Process(double delta)
     {
-        lifetime -= (float)delta;
-        if (lifetime <= 0f)
+        _lifetime -= (float)delta;
+        if (_lifetime <= 0f)
         {
             QueueFree();
         }
@@ -118,7 +118,7 @@ public sealed partial class CombatTracer : Node3D
 
     private static StandardMaterial3D GetMaterial(SideId side, bool isMiss)
     {
-        if (materials.TryGetValue((side, isMiss), out StandardMaterial3D? material))
+        if (_materials.TryGetValue((side, isMiss), out StandardMaterial3D? material))
         {
             return material;
         }
@@ -126,7 +126,7 @@ public sealed partial class CombatTracer : Node3D
         SideLookDefinition look = SidePaletteResource.Default.Of(side);
         Color colour = isMiss ? look.MissTracerColour : look.TracerColour;
         material = CreateUnlitMaterial($"{side}{(isMiss ? "Miss" : string.Empty)}Tracer", colour);
-        materials[(side, isMiss)] = material;
+        _materials[(side, isMiss)] = material;
         return material;
     }
 

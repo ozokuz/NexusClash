@@ -24,7 +24,7 @@ public static class ParityUiStaging
 {
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
-    private static readonly Vector2 cursorPoint = new(560f, 300f);
+    private static readonly Vector2 _cursorPoint = new(560f, 300f);
 
     public static NavSceneRoot BuildMatch(Node parent)
     {
@@ -204,7 +204,7 @@ public static class ParityUiStaging
                 break;
 
             case "hud_cursor_message":
-                hud.ShowCursorMessage("Destination unreachable", cursorPoint);
+                hud.ShowCursorMessage("Destination unreachable", _cursorPoint);
                 break;
         }
     }

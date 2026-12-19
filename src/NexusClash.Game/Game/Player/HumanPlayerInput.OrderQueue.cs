@@ -18,7 +18,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Gives the selected Robots the right-click Order of <paramref name="kind"/>, queued when <paramref name="queued"/>.</summary>
     private void IssueRightClickOrder(MatchOrderKind kind, SideEntity? target, Vector3 point, bool queued, Vector2? cursorPos)
     {
-        IReadOnlyList<Robot> robots = selection.SelectedRobots;
+        IReadOnlyList<Robot> robots = _selection.SelectedRobots;
         PingOrder(kind, target, point);
         if (queued)
         {

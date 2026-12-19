@@ -53,10 +53,10 @@ internal sealed partial class LanHostCommandExecutor
         }
 
         float spacing = GroupSpacing.Configured(match);
-        QueueOrderResult result = RobotCommandService.EnqueueOrder(validatedRobots, kind, target, point, match, spacing);
+        QueueOrderResult result = RobotCommandService.EnqueueOrder(_validatedRobots, kind, target, point, match, spacing);
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
-            sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Cannot queue order" : result.FailureReason);
+            _sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Cannot queue order" : result.FailureReason);
         }
 
         return result;
@@ -66,9 +66,9 @@ internal sealed partial class LanHostCommandExecutor
     {
         if (sendFeedbackToGuest)
         {
-            sendFeedback(LanFeedbackChannel.Notice, reason);
+            _sendFeedback(LanFeedbackChannel.Notice, reason);
         }
 
-        return new QueueOrderResult(0, validatedRobots.Count, reason);
+        return new QueueOrderResult(0, _validatedRobots.Count, reason);
     }
 }

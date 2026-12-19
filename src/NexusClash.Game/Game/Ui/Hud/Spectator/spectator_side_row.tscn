@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Spectator/SpectatorSideRow.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_bar.tscn" id="2"]
 
-[node name="SpectatorSideRow" type="HBoxContainer" node_paths=PackedStringArray("nameLabel", "stockpile", "buildingsLabel")]
+[node name="SpectatorSideRow" type="HBoxContainer" node_paths=PackedStringArray("_nameLabel", "_stockpile", "_buildingsLabel")]
 mouse_filter = 2
 theme_override_constants/separation = 10
 script = ExtResource("1")
-nameLabel = NodePath("Name")
-stockpile = NodePath("StockpileBar/StockpileBarLogic")
-buildingsLabel = NodePath("Buildings")
+_nameLabel = NodePath("Name")
+_stockpile = NodePath("StockpileBar/StockpileBarLogic")
+_buildingsLabel = NodePath("Buildings")
 
 [node name="Name" type="Label" parent="."]
 custom_minimum_size = Vector2(84, 0)

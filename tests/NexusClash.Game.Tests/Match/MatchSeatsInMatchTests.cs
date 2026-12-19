@@ -18,19 +18,19 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class MatchSeatsInMatchTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
-        if (host != null && GodotObject.IsInstanceValid(host))
+        if (_host != null && GodotObject.IsInstanceValid(_host))
         {
-            host.GetParent()?.RemoveChild(host);
-            host.Free();
+            _host.GetParent()?.RemoveChild(_host);
+            _host.Free();
         }
-        host = null;
+        _host = null;
     }
 
     private MatchController LoadMatch(MatchSeats seats)
@@ -38,10 +38,10 @@ public sealed class MatchSeatsInMatchTests
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { Seats = seats });
 
-        host = new Node3D { Name = "MatchSeatsHost" };
-        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
+        _host = new Node3D { Name = "MatchSeatsHost" };
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_host);
         var nav = NavSceneRoot.Instantiate();
-        host.AddChild(nav);
+        _host.AddChild(nav);
         return nav.MatchController;
     }
 
@@ -100,7 +100,7 @@ public sealed class MatchSeatsInMatchTests
     public void ASpectatingHostCannotGiveOrdersOrPlaceBuildings()
     {
         MatchController match = LoadMatch(MatchSeats.BotVsBot);
-        var nav = (NavSceneRoot)host!.GetChild(0);
+        var nav = (NavSceneRoot)_host!.GetChild(0);
         HumanPlayerInput input = nav.PlayerInput;
 
         AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, shiftHeld: false, match)).IsFalse();

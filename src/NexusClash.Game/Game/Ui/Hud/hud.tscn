@@ -16,30 +16,30 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Playback/playback_bar.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("hudRoot", "stockpileBar", "topLeftButtons", "matchTimerText", "buildBar", "placementHint", "selectionView", "minimapView", "cursorMessage", "notice", "hqAlertPanel", "hqAlertText", "hudPauseButton", "hudControlsButton", "matchResultPanel", "matchResultText", "selectionBox", "spectatorPanel", "playbackBar", "idleFinder")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
-hudRoot = NodePath("ArenaHUD")
-stockpileBar = NodePath("ArenaHUD/StockpileBar/StockpileBarLogic")
-topLeftButtons = NodePath("ArenaHUD/TopLeftButtons")
-matchTimerText = NodePath("ArenaHUD/MatchTimer/Margin/Content/MatchTimerText")
-buildBar = NodePath("ArenaHUD/BuildBar/BuildBarLogic")
-placementHint = NodePath("ArenaHUD/PlacementHint/PlacementHintLogic")
-selectionView = NodePath("ArenaHUD/SelectionPanel/SelectionPanelLogic")
-minimapView = NodePath("ArenaHUD/Minimap/Content/Markers")
-cursorMessage = NodePath("ArenaHUD/CursorMessage/CursorMessageLogic")
-notice = NodePath("ArenaHUD/NoticeLine/NoticeLineLogic")
-hqAlertPanel = NodePath("ArenaHUD/HqAlertBanner")
-hqAlertText = NodePath("ArenaHUD/HqAlertBanner/Margin/Content/AlertText")
-hudPauseButton = NodePath("ArenaHUD/TopLeftButtons/HudPauseButton")
-hudControlsButton = NodePath("ArenaHUD/TopLeftButtons/HudControlsButton")
-matchResultPanel = NodePath("ArenaHUD/MatchResultBanner")
-matchResultText = NodePath("ArenaHUD/MatchResultBanner/Margin/Content/ResultText")
-selectionBox = NodePath("ArenaHUD/SelectionBox")
-spectatorPanel = NodePath("ArenaHUD/SpectatorPanel/SpectatorPanelLogic")
-playbackBar = NodePath("ArenaHUD/PlaybackBar/PlaybackBarLogic")
-idleFinder = NodePath("ArenaHUD/IdleFinder/IdleFinderLogic")
+_hudRoot = NodePath("ArenaHUD")
+_stockpileBar = NodePath("ArenaHUD/StockpileBar/StockpileBarLogic")
+_topLeftButtons = NodePath("ArenaHUD/TopLeftButtons")
+_matchTimerText = NodePath("ArenaHUD/MatchTimer/Margin/Content/MatchTimerText")
+_buildBar = NodePath("ArenaHUD/BuildBar/BuildBarLogic")
+_placementHint = NodePath("ArenaHUD/PlacementHint/PlacementHintLogic")
+_selectionView = NodePath("ArenaHUD/SelectionPanel/SelectionPanelLogic")
+_minimapView = NodePath("ArenaHUD/Minimap/Content/Markers")
+_cursorMessage = NodePath("ArenaHUD/CursorMessage/CursorMessageLogic")
+_notice = NodePath("ArenaHUD/NoticeLine/NoticeLineLogic")
+_hqAlertPanel = NodePath("ArenaHUD/HqAlertBanner")
+_hqAlertText = NodePath("ArenaHUD/HqAlertBanner/Margin/Content/AlertText")
+_hudPauseButton = NodePath("ArenaHUD/TopLeftButtons/HudPauseButton")
+_hudControlsButton = NodePath("ArenaHUD/TopLeftButtons/HudControlsButton")
+_matchResultPanel = NodePath("ArenaHUD/MatchResultBanner")
+_matchResultText = NodePath("ArenaHUD/MatchResultBanner/Margin/Content/ResultText")
+_selectionBox = NodePath("ArenaHUD/SelectionBox")
+_spectatorPanel = NodePath("ArenaHUD/SpectatorPanel/SpectatorPanelLogic")
+_playbackBar = NodePath("ArenaHUD/PlaybackBar/PlaybackBarLogic")
+_idleFinder = NodePath("ArenaHUD/IdleFinder/IdleFinderLogic")
 
 [node name="ArenaHUD" type="Control" parent="."]
 layout_mode = 3
@@ -158,7 +158,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"BannerPanel"
-minWidth = 460.0
+_minWidth = 460.0
 
 [node name="Margin" parent="ArenaHUD/MatchResultBanner" index="0"]
 theme_override_constants/margin_left = 20

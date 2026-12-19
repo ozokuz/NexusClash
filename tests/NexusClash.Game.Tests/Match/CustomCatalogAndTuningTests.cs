@@ -24,14 +24,14 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class CustomCatalogAndTuningTests
 {
-    private readonly List<Node> cleanupNodes = new();
+    private readonly List<Node> _cleanupNodes = new();
 
     [AfterTest]
     public void TearDown()
     {
-        for (int i = cleanupNodes.Count - 1; i >= 0; i--)
+        for (int i = _cleanupNodes.Count - 1; i >= 0; i--)
         {
-            Node node = cleanupNodes[i];
+            Node node = _cleanupNodes[i];
             if (GodotObject.IsInstanceValid(node))
             {
                 node.GetParent()?.RemoveChild(node);
@@ -39,14 +39,14 @@ public sealed class CustomCatalogAndTuningTests
             }
         }
 
-        cleanupNodes.Clear();
+        _cleanupNodes.Clear();
     }
 
     private Node3D CreateRoot(string name)
     {
         Node3D root = new() { Name = name };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
-        cleanupNodes.Add(root);
+        _cleanupNodes.Add(root);
         return root;
     }
 

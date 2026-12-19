@@ -9,8 +9,8 @@ namespace NexusClash.Tests.Ui.Hud.Minimap;
 [TestSuite]
 public sealed class MinimapTerrainShadingTests
 {
-    private static readonly Vector2 areaMin = new(-48f, -48f);
-    private static readonly Vector2 areaSize = new(96f, 96f);
+    private static readonly Vector2 _areaMin = new(-48f, -48f);
+    private static readonly Vector2 _areaSize = new(96f, 96f);
 
     [TestCase]
     [RequireGodotRuntime]
@@ -36,17 +36,17 @@ public sealed class MinimapTerrainShadingTests
             Vector3 forward = new(Mathf.Sin(rad), 0f, Mathf.Cos(rad));
             Vector3 right = forward.Cross(Vector3.Up);
 
-            Vector2 centre = MinimapTerrainShading.WorldToNormalized(Vector3.Zero, areaMin, areaSize, upHeading);
-            Vector2 up = MinimapTerrainShading.WorldToNormalized(forward * 24f, areaMin, areaSize, upHeading) - centre;
-            Vector2 side = MinimapTerrainShading.WorldToNormalized(right * 24f, areaMin, areaSize, upHeading) - centre;
+            Vector2 centre = MinimapTerrainShading.WorldToNormalized(Vector3.Zero, _areaMin, _areaSize, upHeading);
+            Vector2 up = MinimapTerrainShading.WorldToNormalized(forward * 24f, _areaMin, _areaSize, upHeading) - centre;
+            Vector2 side = MinimapTerrainShading.WorldToNormalized(right * 24f, _areaMin, _areaSize, upHeading) - centre;
 
             AssertThat(centre.DistanceTo(new Vector2(0.5f, 0.5f))).IsLess(0.001f);
             AssertThat(up.DistanceTo(new Vector2(0f, 0.25f))).IsLess(0.001f);
             AssertThat(side.DistanceTo(new Vector2(0.25f, 0f))).IsLess(0.001f);
 
             Vector3 world = new(-24f, 0f, 12f);
-            Vector2 normalized = MinimapTerrainShading.WorldToNormalized(world, areaMin, areaSize, upHeading);
-            AssertThat(MinimapTerrainShading.NormalizedToWorld(normalized, areaMin, areaSize, upHeading).DistanceTo(world)).IsLess(0.001f);
+            Vector2 normalized = MinimapTerrainShading.WorldToNormalized(world, _areaMin, _areaSize, upHeading);
+            AssertThat(MinimapTerrainShading.NormalizedToWorld(normalized, _areaMin, _areaSize, upHeading).DistanceTo(world)).IsLess(0.001f);
         }
     }
 
@@ -55,7 +55,7 @@ public sealed class MinimapTerrainShadingTests
     public void NinetyUpKeepsTheOldFortyFiveDegreeLayout()
     {
         // +Z to the right, +X up: the layout the 45° camera always had.
-        Vector2 point = MinimapTerrainShading.WorldToNormalized(new Vector3(-24f, 0f, 12f), areaMin, areaSize, 90);
+        Vector2 point = MinimapTerrainShading.WorldToNormalized(new Vector3(-24f, 0f, 12f), _areaMin, _areaSize, 90);
         AssertThat(point.DistanceTo(new Vector2(0.625f, 0.25f))).IsLess(0.001f);
     }
 }

@@ -8,17 +8,17 @@ public sealed partial class CombatRobotLogic
     /// <summary>Adds the Combat robot's order, targets, magazine and cooldowns to the state hash.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
-        hasher.Add((int)state);
-        hasher.Add(magazineCapacity);
-        hasher.Add(currentAmmo);
-        hasher.Add(shotCooldown);
-        hasher.Add(repathCooldown);
-        hasher.Add(explicitTarget);
-        hasher.Add(resumeAttackTarget);
-        hasher.Add(rearmFactory);
-        hasher.Add(attackMovePoint);
-        hasher.Add(attackMoveStoppingDistance);
-        hasher.Add(attackMoveHalted);
-        hasher.Add(autoRearm);
+        hasher.Add((int)_state);
+        hasher.Add(_magazineCapacity);
+        hasher.Add(_currentAmmo);
+        hasher.Add(_shotCooldown);
+        hasher.Add(_repathCooldown);
+        hasher.Add(_explicitTarget);
+        hasher.Add(_resumeAttackTarget);
+        hasher.Add(_rearmFactory);
+        hasher.Add(_attackMovePoint);
+        hasher.Add(_attackMoveStoppingDistance);
+        hasher.Add(_attackMoveHalted);
+        hasher.Add(_autoRearm);
     }
 }

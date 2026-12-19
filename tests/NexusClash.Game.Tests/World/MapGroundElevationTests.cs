@@ -18,8 +18,8 @@ namespace NexusClash.Tests.World;
 [TestSuite]
 public sealed class MapGroundElevationTests
 {
-    private static readonly Vector3 lowPoint = new(-12f, 0f, 0f);
-    private static readonly Vector3 highPoint = new(16f, MapTerrain.LevelHeight, 0f);
+    private static readonly Vector3 _lowPoint = new(-12f, 0f, 0f);
+    private static readonly Vector3 _highPoint = new(16f, MapTerrain.LevelHeight, 0f);
 
     [TestCase]
     [RequireGodotRuntime]
@@ -28,10 +28,10 @@ public sealed class MapGroundElevationTests
         await WithArena(withRamp: true, (arena, terrain) =>
         {
             Rid mapRid = arena.NavigationRegion.GetNavigationMap();
-            Vector3[] path = NavigationServer3D.MapGetPath(mapRid, lowPoint, highPoint, optimize: true);
+            Vector3[] path = NavigationServer3D.MapGetPath(mapRid, _lowPoint, _highPoint, optimize: true);
 
             AssertThat(path.Length).IsGreater(1);
-            AssertThat(path[^1].DistanceTo(highPoint)).IsLess(1f);
+            AssertThat(path[^1].DistanceTo(_highPoint)).IsLess(1f);
             AssertPathFollowsGround(terrain, path);
 
             // The path crosses the Ramp's cells on its way up.
@@ -52,7 +52,7 @@ public sealed class MapGroundElevationTests
         await WithArena(withRamp: false, (arena, _) =>
         {
             Rid mapRid = arena.NavigationRegion.GetNavigationMap();
-            Vector3[] path = NavigationServer3D.MapGetPath(mapRid, lowPoint, highPoint, optimize: true);
+            Vector3[] path = NavigationServer3D.MapGetPath(mapRid, _lowPoint, _highPoint, optimize: true);
 
             // The best the low ground offers stops short of the high level.
             AssertThat(path.Length).IsGreater(0);

@@ -17,27 +17,27 @@ public sealed partial class RobotTileGrid : VBoxContainer
 {
     public const int MaxTiles = 24;
 
-    [Export] private PackedScene tileScene = null!;
-    [Export] private GridContainer workerTiles = null!;
-    [Export] private GridContainer combatTiles = null!;
-    [Export] private Label moreText = null!;
+    [Export] private PackedScene _tileScene = null!;
+    [Export] private GridContainer _workerTiles = null!;
+    [Export] private GridContainer _combatTiles = null!;
+    [Export] private Label _moreText = null!;
 
-    private readonly List<RobotTile> workerPool = new();
-    private readonly List<RobotTile> combatPool = new();
-    private readonly List<RobotTile> shown = new();
+    private readonly List<RobotTile> _workerPool = new();
+    private readonly List<RobotTile> _combatPool = new();
+    private readonly List<RobotTile> _shown = new();
 
     /// <summary>Raised with the clicked tile's Robot and whether Shift was held.</summary>
     public event Action<Robot, bool>? TileClicked;
 
-    public int TileCount => shown.Count;
-    public RobotTile Tile(int index) => shown[index];
-    public bool IsMoreShown => moreText.Visible;
-    public string MoreText => moreText.Text;
+    public int TileCount => _shown.Count;
+    public RobotTile Tile(int index) => _shown[index];
+    public bool IsMoreShown => _moreText.Visible;
+    public string MoreText => _moreText.Text;
 
     /// <summary>Shows a tile for each alive Robot of <paramref name="robots"/>, grouped by type.</summary>
     public void ShowRobots(IReadOnlyList<Robot> robots)
     {
-        shown.Clear();
+        _shown.Clear();
         int alive = 0;
         int workers = 0;
         int combat = 0;
@@ -53,33 +53,33 @@ public sealed partial class RobotTileGrid : VBoxContainer
                 }
 
                 alive++;
-                if (shown.Count >= MaxTiles)
+                if (_shown.Count >= MaxTiles)
                 {
                     continue;
                 }
 
                 bool isWorker = pass == 0;
-                RobotTile tile = TileAt(isWorker ? workerPool : combatPool, isWorker ? workerTiles : combatTiles, isWorker ? workers++ : combat++);
+                RobotTile tile = TileAt(isWorker ? _workerPool : _combatPool, isWorker ? _workerTiles : _combatTiles, isWorker ? workers++ : combat++);
                 tile.Bind(r);
-                shown.Add(tile);
+                _shown.Add(tile);
             }
         }
 
-        HideUnused(workerPool, workers);
-        HideUnused(combatPool, combat);
-        UiKit.SetActive(workerTiles, workers > 0);
-        UiKit.SetActive(combatTiles, combat > 0);
+        HideUnused(_workerPool, workers);
+        HideUnused(_combatPool, combat);
+        UiKit.SetActive(_workerTiles, workers > 0);
+        UiKit.SetActive(_combatTiles, combat > 0);
 
-        int hidden = alive - shown.Count;
-        UiKit.SetActive(moreText, hidden > 0);
-        UiKit.SetText(moreText, hidden > 0 ? $"+{hidden}" : string.Empty);
+        int hidden = alive - _shown.Count;
+        UiKit.SetActive(_moreText, hidden > 0);
+        UiKit.SetText(_moreText, hidden > 0 ? $"+{hidden}" : string.Empty);
     }
 
     private RobotTile TileAt(List<RobotTile> pool, GridContainer parent, int index)
     {
         while (pool.Count <= index)
         {
-            RobotTile tile = tileScene.Instantiate<RobotTile>();
+            RobotTile tile = _tileScene.Instantiate<RobotTile>();
             tile.Clicked += OnTileClicked;
             parent.AddChild(tile);
             pool.Add(tile);

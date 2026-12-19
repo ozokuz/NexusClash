@@ -11,21 +11,21 @@ public abstract partial class SideEntity : Node3D
 {
     private const float HealRoundingEpsilon = 0.0001f;
 
-    [Export] private SideId side = SideId.Cyan;
-    [Export] private string displayName = "Entity";
-    [Export] private int maxHp = 100;
-    [Export] private float sightRange = 10f;
-    [Export] private WorldHealthBar? worldHealthBar;
+    [Export] private SideId _side = SideId.Cyan;
+    [Export] private string _displayName = "Entity";
+    [Export] private int _maxHp = 100;
+    [Export] private float _sightRange = 10f;
+    [Export] private WorldHealthBar? _worldHealthBar;
 
-    private Node3D? selectionIndicator;
-    private int netId;
-    private int currentHp = 100;
-    private float secondsSinceLastDamage;
-    private float healRemainder;
-    private bool isSelected;
-    private bool hasDied;
-    private bool isVisibleToPlayer = true;
-    private bool visibilityInitialized;
+    private Node3D? _selectionIndicator;
+    private int _netId;
+    private int _currentHp = 100;
+    private float _secondsSinceLastDamage;
+    private float _healRemainder;
+    private bool _isSelected;
+    private bool _hasDied;
+    private bool _isVisibleToPlayer = true;
+    private bool _visibilityInitialized;
 
     public event Action<SideEntity>? HealthChanged;
     public event Action<SideEntity, int>? Damaged;
@@ -34,78 +34,78 @@ public abstract partial class SideEntity : Node3D
     /// <summary>Adds what every entity shares to the state hash: identity, health and where it stands.</summary>
     protected void AppendEntityStateHash(StateHasher hasher)
     {
-        hasher.Add(netId);
-        hasher.Add((int)side);
-        hasher.Add(maxHp);
-        hasher.Add(currentHp);
-        hasher.Add(secondsSinceLastDamage);
-        hasher.Add(healRemainder);
-        hasher.Add(hasDied);
+        hasher.Add(_netId);
+        hasher.Add((int)_side);
+        hasher.Add(_maxHp);
+        hasher.Add(_currentHp);
+        hasher.Add(_secondsSinceLastDamage);
+        hasher.Add(_healRemainder);
+        hasher.Add(_hasDied);
         hasher.Add(IsInsideTree() ? GlobalPosition : Position);
         hasher.Add(Rotation.Y);
     }
 
-    public int NetId => netId;
-    public SideId Side => side;
-    public string DisplayName => displayName;
-    public int MaxHp => maxHp;
-    public int CurrentHp => currentHp;
-    public float SecondsSinceLastDamage => secondsSinceLastDamage;
-    public float SightRange => sightRange;
-    public float HealthFraction => maxHp > 0 ? Mathf.Clamp(currentHp / (float)maxHp, 0f, 1f) : 0f;
-    public bool IsSelected => isSelected;
-    public bool IsAlive => !hasDied && currentHp > 0;
-    public bool IsDamaged => IsAlive && currentHp < maxHp;
-    public bool IsVisibleToPlayer => isVisibleToPlayer;
+    public int NetId => _netId;
+    public SideId Side => _side;
+    public string DisplayName => _displayName;
+    public int MaxHp => _maxHp;
+    public int CurrentHp => _currentHp;
+    public float SecondsSinceLastDamage => _secondsSinceLastDamage;
+    public float SightRange => _sightRange;
+    public float HealthFraction => _maxHp > 0 ? Mathf.Clamp(_currentHp / (float)_maxHp, 0f, 1f) : 0f;
+    public bool IsSelected => _isSelected;
+    public bool IsAlive => !_hasDied && _currentHp > 0;
+    public bool IsDamaged => IsAlive && _currentHp < _maxHp;
+    public bool IsVisibleToPlayer => _isVisibleToPlayer;
     public virtual float HealthBarHeight => 2.2f;
     public virtual float HealthBarWidth => 1.3f;
 
     public override void _Ready()
     {
-        if (currentHp <= 0 && !hasDied)
+        if (_currentHp <= 0 && !_hasDied)
         {
-            currentHp = Mathf.Max(1, maxHp);
+            _currentHp = Mathf.Max(1, _maxHp);
         }
 
-        SetSelected(isSelected);
+        SetSelected(_isSelected);
         RefreshHealthBar();
     }
 
     public void InitializeEntity(SideId ownerSide, string entityName, int entityMaxHp, float entitySightRange = -1f)
     {
-        side = ownerSide;
-        displayName = entityName;
-        maxHp = Mathf.Max(1, entityMaxHp);
+        _side = ownerSide;
+        _displayName = entityName;
+        _maxHp = Mathf.Max(1, entityMaxHp);
         if (entitySightRange > 0f)
         {
-            sightRange = entitySightRange;
+            _sightRange = entitySightRange;
         }
-        currentHp = maxHp;
-        secondsSinceLastDamage = 0f;
-        healRemainder = 0f;
-        hasDied = false;
-        SetSelected(isSelected);
+        _currentHp = _maxHp;
+        _secondsSinceLastDamage = 0f;
+        _healRemainder = 0f;
+        _hasDied = false;
+        SetSelected(_isSelected);
         HealthChanged?.Invoke(this);
         RefreshHealthBar();
     }
 
     public void SetSightRange(float range)
     {
-        sightRange = Mathf.Max(0f, range);
+        _sightRange = Mathf.Max(0f, range);
     }
 
     internal void SetNetId(int id)
     {
-        netId = id;
+        _netId = id;
     }
 
     internal void ApplyReplicatedHealth(int replicatedCurrentHp, int replicatedMaxHp)
     {
-        maxHp = Mathf.Max(1, replicatedMaxHp);
-        int clamped = Mathf.Clamp(replicatedCurrentHp, 0, maxHp);
-        bool changed = currentHp != clamped;
-        currentHp = clamped;
-        hasDied = currentHp <= 0;
+        _maxHp = Mathf.Max(1, replicatedMaxHp);
+        int clamped = Mathf.Clamp(replicatedCurrentHp, 0, _maxHp);
+        bool changed = _currentHp != clamped;
+        _currentHp = clamped;
+        _hasDied = _currentHp <= 0;
         if (changed)
         {
             HealthChanged?.Invoke(this);
@@ -115,32 +115,32 @@ public abstract partial class SideEntity : Node3D
 
     public void SetVisibleToPlayer(bool visible)
     {
-        if (visibilityInitialized && isVisibleToPlayer == visible)
+        if (_visibilityInitialized && _isVisibleToPlayer == visible)
         {
             return;
         }
 
-        visibilityInitialized = true;
-        isVisibleToPlayer = visible;
+        _visibilityInitialized = true;
+        _isVisibleToPlayer = visible;
         ApplyPlayerVisibilityToVisuals(this, visible);
         RefreshHealthBar();
     }
 
     protected void ReapplyPlayerVisibility()
     {
-        if (!visibilityInitialized)
+        if (!_visibilityInitialized)
         {
             return;
         }
 
-        ApplyPlayerVisibilityToVisuals(this, isVisibleToPlayer);
+        ApplyPlayerVisibilityToVisuals(this, _isVisibleToPlayer);
     }
 
     private void ApplyPlayerVisibilityToVisuals(Node root, bool visible)
     {
         foreach (Node child in root.GetChildren())
         {
-            if (child == selectionIndicator || child == worldHealthBar)
+            if (child == _selectionIndicator || child == _worldHealthBar)
             {
                 continue;
             }
@@ -175,21 +175,21 @@ public abstract partial class SideEntity : Node3D
             return;
         }
 
-        currentHp = Mathf.Max(0, currentHp - amount);
-        secondsSinceLastDamage = 0f;
-        healRemainder = 0f;
+        _currentHp = Mathf.Max(0, _currentHp - amount);
+        _secondsSinceLastDamage = 0f;
+        _healRemainder = 0f;
         HealthChanged?.Invoke(this);
         Damaged?.Invoke(this, amount);
-        if (isVisibleToPlayer)
+        if (_isVisibleToPlayer)
         {
             NexusClashAudio.PlayCue(this, AudioCue.Hit);
         }
         RefreshHealthBar();
 
-        if (currentHp <= 0)
+        if (_currentHp <= 0)
         {
-            hasDied = true;
-            if (isSelected)
+            _hasDied = true;
+            if (_isSelected)
             {
                 SetSelected(false);
             }
@@ -202,17 +202,17 @@ public abstract partial class SideEntity : Node3D
 
     public int Heal(int amount)
     {
-        if (amount <= 0 || !IsAlive || currentHp >= maxHp)
+        if (amount <= 0 || !IsAlive || _currentHp >= _maxHp)
         {
             return 0;
         }
 
-        int before = currentHp;
-        currentHp = Mathf.Min(maxHp, currentHp + amount);
-        int healed = currentHp - before;
-        if (currentHp >= maxHp)
+        int before = _currentHp;
+        _currentHp = Mathf.Min(_maxHp, _currentHp + amount);
+        int healed = _currentHp - before;
+        if (_currentHp >= _maxHp)
         {
-            healRemainder = 0f;
+            _healRemainder = 0f;
         }
 
         if (healed > 0)
@@ -231,55 +231,55 @@ public abstract partial class SideEntity : Node3D
             return 0f;
         }
 
-        float previous = secondsSinceLastDamage;
-        secondsSinceLastDamage += deltaTime;
+        float previous = _secondsSinceLastDamage;
+        _secondsSinceLastDamage += deltaTime;
 
         float requiredDelay = Mathf.Max(0f, delaySeconds);
-        if (secondsSinceLastDamage < requiredDelay)
+        if (_secondsSinceLastDamage < requiredDelay)
         {
-            healRemainder = 0f;
+            _healRemainder = 0f;
             return 0f;
         }
 
         return previous >= requiredDelay
             ? deltaTime
-            : Mathf.Max(0f, secondsSinceLastDamage - requiredDelay);
+            : Mathf.Max(0f, _secondsSinceLastDamage - requiredDelay);
     }
 
     protected int ApplyFractionalHealing(float hpDelta)
     {
         if (!IsAlive || !IsDamaged || hpDelta <= 0f)
         {
-            healRemainder = 0f;
+            _healRemainder = 0f;
             return 0;
         }
 
-        healRemainder += hpDelta;
-        int wholeHp = Mathf.FloorToInt(healRemainder + HealRoundingEpsilon);
+        _healRemainder += hpDelta;
+        int wholeHp = Mathf.FloorToInt(_healRemainder + HealRoundingEpsilon);
         if (wholeHp <= 0)
         {
             return 0;
         }
 
-        healRemainder = Mathf.Max(0f, healRemainder - wholeHp);
+        _healRemainder = Mathf.Max(0f, _healRemainder - wholeHp);
         return Heal(wholeHp);
     }
 
     protected void ClearHealRemainder()
     {
-        healRemainder = 0f;
+        _healRemainder = 0f;
     }
 
     /// <summary>Marks this entity gone from the match without dying: no <see cref="Died"/>, no damage.</summary>
     protected void MarkRemoved()
     {
-        if (hasDied)
+        if (_hasDied)
         {
             return;
         }
 
-        hasDied = true;
-        if (isSelected)
+        _hasDied = true;
+        if (_isSelected)
         {
             SetSelected(false);
         }
@@ -297,38 +297,38 @@ public abstract partial class SideEntity : Node3D
 
     public void SetSelectionIndicator(Node3D? indicator)
     {
-        selectionIndicator = indicator;
-        if (selectionIndicator != null && GodotObject.IsInstanceValid(selectionIndicator))
+        _selectionIndicator = indicator;
+        if (_selectionIndicator != null && GodotObject.IsInstanceValid(_selectionIndicator))
         {
-            selectionIndicator.Visible = isSelected;
+            _selectionIndicator.Visible = _isSelected;
         }
     }
 
     public virtual void SetSelected(bool selected)
     {
-        isSelected = selected;
-        if (selectionIndicator != null && GodotObject.IsInstanceValid(selectionIndicator))
+        _isSelected = selected;
+        if (_selectionIndicator != null && GodotObject.IsInstanceValid(_selectionIndicator))
         {
-            selectionIndicator.Visible = selected;
+            _selectionIndicator.Visible = selected;
         }
         RefreshHealthBar();
     }
 
-    public WorldHealthBar? WorldHealthBar => worldHealthBar;
+    public WorldHealthBar? WorldHealthBar => _worldHealthBar;
 
     private void RefreshHealthBar()
     {
-        if (worldHealthBar == null || !GodotObject.IsInstanceValid(worldHealthBar))
+        if (_worldHealthBar == null || !GodotObject.IsInstanceValid(_worldHealthBar))
         {
-            if (!IsAlive || !isVisibleToPlayer || (!isSelected && !IsDamaged))
+            if (!IsAlive || !_isVisibleToPlayer || (!_isSelected && !IsDamaged))
             {
                 return;
             }
 
-            worldHealthBar = WorldHealthBar.Create(this);
+            _worldHealthBar = WorldHealthBar.Create(this);
         }
 
-        worldHealthBar.BindEntity(this);
-        worldHealthBar.Refresh();
+        _worldHealthBar.BindEntity(this);
+        _worldHealthBar.Refresh();
     }
 }

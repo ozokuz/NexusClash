@@ -19,25 +19,25 @@ public sealed partial class ReplaysView : Panel
     [Signal]
     public delegate void CloseRequestedEventHandler();
 
-    [Export] private UiPanel card = null!;
-    [Export] private VBoxContainer list = null!;
-    [Export] private PackedScene rowScene = null!;
-    [Export] private Label emptyText = null!;
-    [Export] private Label statusText = null!;
-    [Export] private UiButton closeButton = null!;
+    [Export] private UiPanel _card = null!;
+    [Export] private VBoxContainer _list = null!;
+    [Export] private PackedScene _rowScene = null!;
+    [Export] private Label _emptyText = null!;
+    [Export] private Label _statusText = null!;
+    [Export] private UiButton _closeButton = null!;
 
-    private readonly List<ReplayRow> rows = new();
+    private readonly List<ReplayRow> _rows = new();
 
     /// <summary>Where the listed Replays are read from; tests point it at a folder of their own.</summary>
     public ReplayLibrary Library { get; set; } = ReplayLibrary.Default;
 
-    public UiPanel Card => card;
-    public IReadOnlyList<ReplayRow> Rows => rows;
+    public UiPanel Card => _card;
+    public IReadOnlyList<ReplayRow> Rows => _rows;
     /// <summary>Shown when there are no Replays to list.</summary>
-    public Label EmptyText => emptyText;
+    public Label EmptyText => _emptyText;
     /// <summary>Why the last Watch failed; hidden otherwise.</summary>
-    public Label StatusText => statusText;
-    public UiButton CloseButton => closeButton;
+    public Label StatusText => _statusText;
+    public UiButton CloseButton => _closeButton;
     public bool IsOpen => Visible;
 
     /// <summary>Lists the Replays afresh and shows the screen.</summary>
@@ -46,9 +46,9 @@ public sealed partial class ReplaysView : Panel
         SetStatus(string.Empty);
         Refresh();
         Visible = true;
-        if (closeButton.IsInsideTree())
+        if (_closeButton.IsInsideTree())
         {
-            closeButton.GrabFocus();
+            _closeButton.GrabFocus();
         }
     }
 
@@ -58,25 +58,25 @@ public sealed partial class ReplaysView : Panel
     public void Refresh()
     {
         // A row may be the one whose button asked for this, so it goes at the end of the frame.
-        foreach (ReplayRow row in rows)
+        foreach (ReplayRow row in _rows)
         {
             row.Visible = false;
             row.QueueFree();
         }
 
-        rows.Clear();
+        _rows.Clear();
         foreach (ReplayEntry entry in Library.List())
         {
-            ReplayRow row = rowScene.Instantiate<ReplayRow>();
-            list.AddChild(row);
+            ReplayRow row = _rowScene.Instantiate<ReplayRow>();
+            _list.AddChild(row);
             row.Display(entry);
             row.WatchRequested += Watch;
             row.DeleteRequested += Delete;
             row.KeptChosen += SetKept;
-            rows.Add(row);
+            _rows.Add(row);
         }
 
-        emptyText.Visible = rows.Count == 0;
+        _emptyText.Visible = _rows.Count == 0;
     }
 
     public void OnClosePressed() => EmitSignal(SignalName.CloseRequested);
@@ -119,15 +119,15 @@ public sealed partial class ReplaysView : Panel
         }
 
         Refresh();
-        if (closeButton.IsInsideTree())
+        if (_closeButton.IsInsideTree())
         {
-            closeButton.GrabFocus();
+            _closeButton.GrabFocus();
         }
     }
 
     private void SetStatus(string text)
     {
-        UiKit.SetText(statusText, text);
-        statusText.Visible = text.Length > 0;
+        UiKit.SetText(_statusText, text);
+        _statusText.Visible = text.Length > 0;
     }
 }

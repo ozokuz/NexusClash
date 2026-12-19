@@ -8,7 +8,7 @@
 size = Vector3(3, 3, 3)
 
 [node name="ResourceStation" instance=ExtResource("1")]
-footprintSize = Vector2(3, 3)
+_footprintSize = Vector2(3, 3)
 
 [node name="CollisionShape3D" parent="HitBody" index="0"]
 shape = SubResource("BoxShape3D_station")

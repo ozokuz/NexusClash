@@ -14,10 +14,10 @@ namespace NexusClash.Systems.Lan;
 /// </summary>
 public sealed partial class LanMatchSync
 {
-    private readonly List<SideId> receivedDefeatedSides = new();
+    private readonly List<SideId> _receivedDefeatedSides = new();
 
     /// <summary>The Guest whose command the Host is applying; its feedback goes back to it alone.</summary>
-    private ulong commandPeer;
+    private ulong _commandPeer;
 
     public int DefeatsSentToGuests { get; private set; }
 
@@ -27,49 +27,49 @@ public sealed partial class LanMatchSync
     /// </summary>
     public SideId? ViewerOf(ulong guestPeerId)
     {
-        if (session == null || match == null || session.SeatOf(guestPeerId) is not SideId seat)
+        if (_session == null || _match == null || _session.SeatOf(guestPeerId) is not SideId seat)
         {
             return null;
         }
 
-        return !match.IsDefeated(seat) || match.HasStandingAlly(seat) ? seat : null;
+        return !_match.IsDefeated(seat) || _match.HasStandingAlly(seat) ? seat : null;
     }
 
     /// <summary>True when the Guest on <paramref name="senderClientId"/> may give orders now, for <paramref name="side"/>.</summary>
     private bool TryGetCommandSide(ulong senderClientId, out SideId side)
     {
         side = default;
-        if (match == null || session == null || session.Mode != MatchMode.LanHost || !session.IsGameplayReady
-            || match.HasMatchEnded || session.SeatOf(senderClientId) is not SideId seat || match.IsDefeated(seat))
+        if (_match == null || _session == null || _session.Mode != MatchMode.LanHost || !_session.IsGameplayReady
+            || _match.HasMatchEnded || _session.SeatOf(senderClientId) is not SideId seat || _match.IsDefeated(seat))
         {
             return false;
         }
 
         side = seat;
-        commandPeer = senderClientId;
+        _commandPeer = senderClientId;
         return true;
     }
 
     /// <summary>Applies a seated Guest's Surrender, or its leaving mid-match, on the Host: its Side is Defeated.</summary>
     public void ApplySurrenderFromGuest(SideId side)
     {
-        if (session == null || session.Mode != MatchMode.LanHost)
+        if (_session == null || _session.Mode != MatchMode.LanHost)
         {
             return;
         }
 
-        match?.Surrender(side);
+        _match?.Surrender(side);
     }
 
     /// <summary>Seats whose Guests left while the arena loaded surrender once the match is up.</summary>
     private void SurrenderSeatsLeftDuringMatch()
     {
-        if (session == null)
+        if (_session == null)
         {
             return;
         }
 
-        foreach (SideId side in new List<SideId>(session.SeatsLeftDuringMatch))
+        foreach (SideId side in new List<SideId>(_session.SeatsLeftDuringMatch))
         {
             ApplySurrenderFromGuest(side);
         }
@@ -78,7 +78,7 @@ public sealed partial class LanMatchSync
     /// <summary>Tells every Guest that <paramref name="sides"/> were Defeated together.</summary>
     public void SendSidesDefeatedToGuests(IReadOnlyList<SideId> sides, MatchEndReason reason)
     {
-        if (session == null || session.Mode != MatchMode.LanHost)
+        if (_session == null || _session.Mode != MatchMode.LanHost)
         {
             return;
         }
@@ -86,39 +86,39 @@ public sealed partial class LanMatchSync
         DefeatsSentToGuests++;
         using LanPacketWriter writer = new(16);
         LanMessages.WriteSidesDefeated(writer, sides, reason);
-        session.SendMessageToGuest(LanMessages.SidesDefeated, writer);
+        _session.SendMessageToGuest(LanMessages.SidesDefeated, writer);
     }
 
     private void HandleSidesDefeatedReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
         {
             return;
         }
 
-        LanMessages.ReadSidesDefeated(reader, receivedDefeatedSides, out _);
-        match?.ApplyReplicatedDefeat(receivedDefeatedSides);
+        LanMessages.ReadSidesDefeated(reader, _receivedDefeatedSides, out _);
+        _match?.ApplyReplicatedDefeat(_receivedDefeatedSides);
     }
 
     /// <summary>True when the Guest viewing as <paramref name="viewer"/> (everything with null) should see this shot.</summary>
     public bool ShouldReplicateShotToGuest(SideEntity? shooter, SideEntity? target, Vector3 startPos, Vector3 endPos, SideId? viewer = SideId.Orange)
     {
-        if (viewer is not SideId v || match == null)
+        if (viewer is not SideId v || _match == null)
         {
             return true;
         }
 
-        if (shooter != null && match.AreAllies(shooter.Side, v))
+        if (shooter != null && _match.AreAllies(shooter.Side, v))
         {
             return true;
         }
 
-        if (target != null && match.AreAllies(target.Side, v))
+        if (target != null && _match.AreAllies(target.Side, v))
         {
             return true;
         }
 
-        FogOfWarSystem? fog = match.FogOfWar;
+        FogOfWarSystem? fog = _match.FogOfWar;
         if (fog == null || !fog.IsInitialized)
         {
             return false;
@@ -139,17 +139,17 @@ public sealed partial class LanMatchSync
 
     private bool IsShooterVisibleTo(SideId? viewer, SideEntity? shooter, Vector3 startPos)
     {
-        if (viewer is not SideId v || match == null)
+        if (viewer is not SideId v || _match == null)
         {
             return true;
         }
 
-        if (shooter != null && match.AreAllies(shooter.Side, v))
+        if (shooter != null && _match.AreAllies(shooter.Side, v))
         {
             return true;
         }
 
-        FogOfWarSystem? fog = match.FogOfWar;
+        FogOfWarSystem? fog = _match.FogOfWar;
         if (fog == null || !fog.IsInitialized)
         {
             return false;
@@ -161,7 +161,7 @@ public sealed partial class LanMatchSync
     /// <summary>Sends a Host shot to each Guest that sees it, starting it at the target when the shooter is hidden from that Guest.</summary>
     public void NotifyHostCombatShot(SideEntity? shooter, SideEntity? target, Vector3 startPos, Vector3 endPos, bool isMiss = false)
     {
-        if (session == null || session.Mode != MatchMode.LanHost)
+        if (_session == null || _session.Mode != MatchMode.LanHost)
         {
             return;
         }
@@ -177,7 +177,7 @@ public sealed partial class LanMatchSync
             LastSentShotMissed = isMiss;
         }
 
-        foreach (ulong guest in session.GuestPeerIds)
+        foreach (ulong guest in _session.GuestPeerIds)
         {
             SideId? viewer = ViewerOf(guest);
             if (!ShouldReplicateShotToGuest(shooter, target, startPos, endPos, viewer))
@@ -188,7 +188,7 @@ public sealed partial class LanMatchSync
             Vector3 replicatedStartPos = IsShooterVisibleTo(viewer, shooter, startPos) ? startPos : endPos;
             using LanPacketWriter writer = new(48);
             LanMessages.WriteCombatShotEvent(writer, replicatedStartPos, endPos, shooterSide, isMiss);
-            session.SendMessageToGuest(guest, LanMessages.CombatShotEvent, writer);
+            _session.SendMessageToGuest(guest, LanMessages.CombatShotEvent, writer);
         }
     }
 

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 
-[node name="PresetNameDialog" type="Panel" node_paths=PackedStringArray("heading", "detail", "nameEdit", "problem", "cancelButton", "submitButton")]
+[node name="PresetNameDialog" type="Panel" node_paths=PackedStringArray("_heading", "_detail", "_nameEdit", "_problem", "_cancelButton", "_submitButton")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -15,12 +15,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Backdrop"
 script = ExtResource("1")
-heading = NodePath("Center/Card/Margin/Content/Heading")
-detail = NodePath("Center/Card/Margin/Content/Detail")
-nameEdit = NodePath("Center/Card/Margin/Content/NameEdit")
-problem = NodePath("Center/Card/Margin/Content/Problem")
-cancelButton = NodePath("Center/Card/Margin/Content/Buttons/CancelButton")
-submitButton = NodePath("Center/Card/Margin/Content/Buttons/SubmitButton")
+_heading = NodePath("Center/Card/Margin/Content/Heading")
+_detail = NodePath("Center/Card/Margin/Content/Detail")
+_nameEdit = NodePath("Center/Card/Margin/Content/NameEdit")
+_problem = NodePath("Center/Card/Margin/Content/Problem")
+_cancelButton = NodePath("Center/Card/Margin/Content/Buttons/CancelButton")
+_submitButton = NodePath("Center/Card/Margin/Content/Buttons/SubmitButton")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -31,12 +31,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Card" parent="Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+[node name="Card" parent="Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
-fixedWidth = 460.0
-topStrip = NodePath("TopStrip")
+_fixedWidth = 460.0
+_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Center/Card"]
 theme_override_constants/margin_left = 30

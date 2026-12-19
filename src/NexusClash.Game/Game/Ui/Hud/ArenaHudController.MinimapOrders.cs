@@ -7,15 +7,15 @@ public sealed partial class ArenaHudController
 {
     private void BindMinimapOrders()
     {
-        if (minimapView == null)
+        if (_minimapView == null)
         {
             return;
         }
 
-        minimapView.OrderRequested -= IssueMinimapOrder;
-        minimapView.OrderRequested += IssueMinimapOrder;
+        _minimapView.OrderRequested -= IssueMinimapOrder;
+        _minimapView.OrderRequested += IssueMinimapOrder;
     }
 
     private void IssueMinimapOrder(Vector3 worldPoint, bool attackMove, bool queued) =>
-        boundInput?.HandleMinimapOrder(worldPoint, attackMove, queued);
+        _boundInput?.HandleMinimapOrder(worldPoint, attackMove, queued);
 }

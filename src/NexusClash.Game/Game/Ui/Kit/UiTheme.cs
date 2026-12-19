@@ -12,10 +12,10 @@ public static class UiTheme
     public const string ResourcePath = "res://Game/Ui/Kit/theme.tres";
     public const string PaletteType = "Palette";
 
-    private static Theme? resource;
+    private static Theme? _resource;
 
     /// <summary>The project theme, or the kit theme file when no project theme is loaded.</summary>
-    public static Theme Resource => resource ??= ThemeDB.GetProjectTheme() ?? GD.Load<Theme>(ResourcePath);
+    public static Theme Resource => _resource ??= ThemeDB.GetProjectTheme() ?? GD.Load<Theme>(ResourcePath);
 
     /// <summary>A named colour from the theme's Palette type, for example "amber".</summary>
     public static Color Palette(string name) => Resource.GetColor(name, PaletteType);

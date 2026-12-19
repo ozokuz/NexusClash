@@ -19,18 +19,18 @@ public enum PlacementPreviewState
 /// </summary>
 public static class BuildingPlacementPreview
 {
-    private static readonly Dictionary<string, StandardMaterial3D> materialCache = new();
+    private static readonly Dictionary<string, StandardMaterial3D> _materialCache = new();
 
-    private static readonly Color previewValidColor = new(0.22f, 0.86f, 0.56f, 0.48f);
-    private static readonly Color previewInvalidColor = new(0.92f, 0.28f, 0.25f, 0.52f);
+    private static readonly Color _previewValidColor = new(0.22f, 0.86f, 0.56f, 0.48f);
+    private static readonly Color _previewInvalidColor = new(0.92f, 0.28f, 0.25f, 0.52f);
     /// <summary>Amber (UiTheme.Amber): the spot is fine, the Stockpile does not cover the cost yet.</summary>
-    private static readonly Color previewWaitingColor = new(0.95f, 0.70f, 0.24f, 0.52f);
-    private static readonly Color rangeRingColor = new(0.36f, 0.86f, 0.79f, 0.35f);
+    private static readonly Color _previewWaitingColor = new(0.95f, 0.70f, 0.24f, 0.52f);
+    private static readonly Color _rangeRingColor = new(0.36f, 0.86f, 0.79f, 0.35f);
 
     public static Node3D CreatePlacementPreview(BuildingType type, Vector2 footprint, float previewRange, out MeshInstance3D[] tintRenderers)
     {
         Node3D root = new() { Name = $"PlacementPreview_{type}" };
-        StandardMaterial3D validMat = GetTransparentMaterial("PreviewValid", previewValidColor);
+        StandardMaterial3D validMat = GetTransparentMaterial("PreviewValid", _previewValidColor);
 
         MeshInstance3D footprintBox = CreateBox(
             root,
@@ -52,7 +52,7 @@ public static class BuildingPlacementPreview
 
         if ((BuildingCatalog.IsResourceStation(type) || type == BuildingType.Turret) && previewRange > 0.5f)
         {
-            StandardMaterial3D ringMat = GetTransparentMaterial("StationRangeRing", rangeRingColor);
+            StandardMaterial3D ringMat = GetTransparentMaterial("StationRangeRing", _rangeRingColor);
             CreateRangeRing(root, previewRange, ringMat);
         }
 
@@ -87,9 +87,9 @@ public static class BuildingPlacementPreview
     {
         return state switch
         {
-            PlacementPreviewState.Valid => GetTransparentMaterial("PreviewValid", previewValidColor),
-            PlacementPreviewState.WaitingForGoods => GetTransparentMaterial("PreviewWaiting", previewWaitingColor),
-            _ => GetTransparentMaterial("PreviewInvalid", previewInvalidColor)
+            PlacementPreviewState.Valid => GetTransparentMaterial("PreviewValid", _previewValidColor),
+            PlacementPreviewState.WaitingForGoods => GetTransparentMaterial("PreviewWaiting", _previewWaitingColor),
+            _ => GetTransparentMaterial("PreviewInvalid", _previewInvalidColor)
         };
     }
 
@@ -132,7 +132,7 @@ public static class BuildingPlacementPreview
 
     private static StandardMaterial3D GetTransparentMaterial(string key, Color color)
     {
-        if (materialCache.TryGetValue(key, out StandardMaterial3D? cached) && cached != null)
+        if (_materialCache.TryGetValue(key, out StandardMaterial3D? cached) && cached != null)
         {
             return cached;
         }
@@ -145,7 +145,7 @@ public static class BuildingPlacementPreview
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled
         };
-        materialCache[key] = mat;
+        _materialCache[key] = mat;
         return mat;
     }
 }

@@ -12,10 +12,10 @@ height = 2.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_visor"]
 
-[node name="Worker" node_paths=PackedStringArray("workerBehavior", "sideColorMeshes") instance=ExtResource("1")]
-robotType = 0
-workerBehavior = NodePath("WorkerBehavior")
-sideColorMeshes = [NodePath("Visuals/Chassis")]
+[node name="Worker" node_paths=PackedStringArray("_workerBehavior", "_sideColorMeshes") instance=ExtResource("1")]
+_robotType = 0
+_workerBehavior = NodePath("WorkerBehavior")
+_sideColorMeshes = [NodePath("Visuals/Chassis")]
 
 [node name="Chassis" type="MeshInstance3D" parent="Visuals"]
 transform = Transform3D(0.75, 0, 0, 0, 0.55, 0, 0, 0, 0.75, 0, 0.55, 0)
@@ -27,6 +27,6 @@ transform = Transform3D(0.45, 0, 0, 0, 0.18, 0, 0, 0, 0.2, 0, 0.9, 0.28)
 material_override = ExtResource("4")
 mesh = SubResource("BoxMesh_visor")
 
-[node name="WorkerBehavior" type="Node" parent="." node_paths=PackedStringArray("robot")]
+[node name="WorkerBehavior" type="Node" parent="." node_paths=PackedStringArray("_robot")]
 script = ExtResource("2")
-robot = NodePath("..")
+_robot = NodePath("..")

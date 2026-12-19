@@ -17,19 +17,19 @@ public sealed partial class CursorMessageBox : Node
     public const float FlashSeconds = 0.5f;
     public const float MaxWidth = 320f;
 
-    [Export] private UiPanel panel = null!;
-    [Export] private Label label = null!;
-    [Export] private AnimationPlayer flashPlayer = null!;
-    private bool hideWhenFlashEnds;
-    private bool layoutDirty = true;
-    private ulong lastTicksUsec;
+    [Export] private UiPanel _panel = null!;
+    [Export] private Label _label = null!;
+    [Export] private AnimationPlayer _flashPlayer = null!;
+    private bool _hideWhenFlashEnds;
+    private bool _layoutDirty = true;
+    private ulong _lastTicksUsec;
 
-    public UiPanel Panel => panel;
-    public Label Label => label;
-    public string Message => label != null ? label.Text : string.Empty;
-    public bool IsVisible => panel != null && GodotObject.IsInstanceValid(panel) && panel.Visible;
-    public bool IsFlashing => IsVisible && flashPlayer.IsPlaying();
-    public Color CurrentColor => panel != null ? panel.BackgroundColor : Colors.Transparent;
+    public UiPanel Panel => _panel;
+    public Label Label => _label;
+    public string Message => _label != null ? _label.Text : string.Empty;
+    public bool IsVisible => _panel != null && GodotObject.IsInstanceValid(_panel) && _panel.Visible;
+    public bool IsFlashing => IsVisible && _flashPlayer.IsPlaying();
+    public Color CurrentColor => _panel != null ? _panel.BackgroundColor : Colors.Transparent;
 
     /// <summary>Adds the authored cursor message box (cursor_message_box.tscn), hidden.</summary>
     public static CursorMessageBox Create(Node parent, string name = "CursorMessage")
@@ -43,7 +43,7 @@ public sealed partial class CursorMessageBox : Node
 
     public override void _Ready()
     {
-        lastTicksUsec = Time.GetTicksUsec();
+        _lastTicksUsec = Time.GetTicksUsec();
     }
 
     public void Show(string message, Vector2 screenPointer)
@@ -54,17 +54,17 @@ public sealed partial class CursorMessageBox : Node
             return;
         }
 
-        hideWhenFlashEnds = false;
-        if (!panel.Visible)
+        _hideWhenFlashEnds = false;
+        if (!_panel.Visible)
         {
-            panel.Visible = true;
-            layoutDirty = true;
+            _panel.Visible = true;
+            _layoutDirty = true;
         }
 
-        if (label.Text != message)
+        if (_label.Text != message)
         {
-            label.Text = message;
-            layoutDirty = true;
+            _label.Text = message;
+            _layoutDirty = true;
         }
 
         PositionAt(screenPointer);
@@ -79,16 +79,16 @@ public sealed partial class CursorMessageBox : Node
             return;
         }
 
-        flashPlayer.Stop();
-        flashPlayer.Play(FlashAnimation);
-        flashPlayer.Seek(0.0, true);
+        _flashPlayer.Stop();
+        _flashPlayer.Play(FlashAnimation);
+        _flashPlayer.Seek(0.0, true);
     }
 
     public void Hide()
     {
         if (IsFlashing)
         {
-            hideWhenFlashEnds = true;
+            _hideWhenFlashEnds = true;
             return;
         }
 
@@ -98,31 +98,31 @@ public sealed partial class CursorMessageBox : Node
     public void HideNow()
     {
         EndFlash();
-        hideWhenFlashEnds = false;
-        if (panel.Visible)
+        _hideWhenFlashEnds = false;
+        if (_panel.Visible)
         {
-            panel.Visible = false;
+            _panel.Visible = false;
         }
     }
 
     public override void _Process(double delta)
     {
         ulong now = Time.GetTicksUsec();
-        float unscaledDt = lastTicksUsec > 0 ? (float)((now - lastTicksUsec) / 1_000_000.0) : (float)delta;
-        lastTicksUsec = now;
+        float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
+        _lastTicksUsec = now;
         Tick(Mathf.Clamp(unscaledDt, 0f, 0.25f));
     }
 
     /// <summary>Advances the flash in unscaled time, so it runs the same while paused.</summary>
     public void Tick(float unscaledDeltaTime)
     {
-        if (!flashPlayer.IsPlaying())
+        if (!_flashPlayer.IsPlaying())
         {
             return;
         }
 
-        flashPlayer.Advance(unscaledDeltaTime);
-        if (!flashPlayer.IsPlaying() && hideWhenFlashEnds)
+        _flashPlayer.Advance(unscaledDeltaTime);
+        if (!_flashPlayer.IsPlaying() && _hideWhenFlashEnds)
         {
             HideNow();
         }
@@ -130,39 +130,39 @@ public sealed partial class CursorMessageBox : Node
 
     private void EndFlash()
     {
-        if (!flashPlayer.IsPlaying())
+        if (!_flashPlayer.IsPlaying())
         {
             return;
         }
 
         // Run to the end so the animation's last keys restore the themed panel.
-        flashPlayer.Advance(flashPlayer.CurrentAnimationLength - flashPlayer.CurrentAnimationPosition);
+        _flashPlayer.Advance(_flashPlayer.CurrentAnimationLength - _flashPlayer.CurrentAnimationPosition);
     }
 
     public void PositionAt(Vector2 screenPointer)
     {
-        Viewport vp = panel.GetViewport();
+        Viewport vp = _panel.GetViewport();
         Vector2 screenSize = vp != null ? vp.GetVisibleRect().Size : UiKit.ReferenceResolution;
         PositionAt(screenPointer, screenSize, 1f);
     }
 
     public void PositionAt(Vector2 screenPointer, Vector2 screenSize, float canvasScale)
     {
-        if (layoutDirty)
+        if (_layoutDirty)
         {
-            panel.RefitToContent();
-            layoutDirty = false;
+            _panel.RefitToContent();
+            _layoutDirty = false;
         }
 
         float scale = canvasScale > 0f ? canvasScale : 1f;
         Vector2 area = screenSize / scale;
-        Vector2 boxSize = panel.Size;
+        Vector2 boxSize = _panel.Size;
         if (boxSize.X <= 0f || boxSize.Y <= 0f)
         {
-            panel.RefitToContent();
-            boxSize = panel.Size;
+            _panel.RefitToContent();
+            boxSize = _panel.Size;
         }
 
-        panel.Position = TooltipService.ComputeTopLeft(screenPointer / scale, boxSize, area);
+        _panel.Position = TooltipService.ComputeTopLeft(screenPointer / scale, boxSize, area);
     }
 }

@@ -12,10 +12,10 @@ namespace NexusClash.World.MapGeneration;
 /// </summary>
 public sealed class MapDraft
 {
-    private readonly List<GeneratedCluster> clusters = new();
-    private readonly List<GeneratedObstacle> obstacles = new();
-    private int[] hqCells = [];
-    private GroundDistanceField[] hqFields = [];
+    private readonly List<GeneratedCluster> _clusters = new();
+    private readonly List<GeneratedObstacle> _obstacles = new();
+    private int[] _hqCells = [];
+    private GroundDistanceField[] _hqFields = [];
 
     public MapDraft(MapSettings settings, MapGenerationRules rules, MapTerrain terrain)
     {
@@ -29,18 +29,18 @@ public sealed class MapDraft
     public MapTerrain Terrain { get; }
 
     /// <summary>Each Side's HQ cell, in Seat order; empty until <see cref="SetHqs"/>.</summary>
-    public IReadOnlyList<int> HqCells => hqCells;
+    public IReadOnlyList<int> HqCells => _hqCells;
 
     /// <summary>The ground distance from each Side's HQ, in Seat order.</summary>
-    public IReadOnlyList<GroundDistanceField> HqFields => hqFields;
+    public IReadOnlyList<GroundDistanceField> HqFields => _hqFields;
 
-    public bool HasHqs => hqCells.Length > 0;
+    public bool HasHqs => _hqCells.Length > 0;
 
     /// <summary>The Sides the Map is for, one per HQ, in Seat order.</summary>
     public IReadOnlyList<SideId> Sides => MatchFormats.Sides(Rules.Format);
 
-    public IReadOnlyList<GeneratedCluster> Clusters => clusters;
-    public IReadOnlyList<GeneratedObstacle> Obstacles => obstacles;
+    public IReadOnlyList<GeneratedCluster> Clusters => _clusters;
+    public IReadOnlyList<GeneratedObstacle> Obstacles => _obstacles;
 
     /// <summary>
     /// Optional override of each cell's Elevation level (0 = base, higher = High ground), for
@@ -55,28 +55,28 @@ public sealed class MapDraft
     /// <summary>The centre of <paramref name="side"/>'s HQ cell, on the ground.</summary>
     public Vector3 HqPosition(SideId side) => Terrain.GroundPoint(HqCell(side));
 
-    public int HqCell(SideId side) => hqCells[(int)side];
+    public int HqCell(SideId side) => _hqCells[(int)side];
 
-    public GroundDistanceField FieldFor(SideId side) => hqFields[(int)side];
+    public GroundDistanceField FieldFor(SideId side) => _hqFields[(int)side];
 
     /// <summary>Sets every Side's HQ cell, in Seat order, and computes the ground distance from each.</summary>
     public void SetHqs(params int[] cells)
     {
         ArgumentNullException.ThrowIfNull(cells);
-        hqCells = (int[])cells.Clone();
+        _hqCells = (int[])cells.Clone();
         RefreshHqFields();
     }
 
     /// <summary>Recomputes the HQ distance fields after a stage changed walkability.</summary>
     public void RefreshHqFields()
     {
-        hqFields = new GroundDistanceField[hqCells.Length];
-        for (int i = 0; i < hqCells.Length; i++)
+        _hqFields = new GroundDistanceField[_hqCells.Length];
+        for (int i = 0; i < _hqCells.Length; i++)
         {
-            hqFields[i] = GroundDistanceField.From(Terrain, hqCells[i]);
+            _hqFields[i] = GroundDistanceField.From(Terrain, _hqCells[i]);
         }
     }
 
-    public void AddCluster(GeneratedCluster cluster) => clusters.Add(cluster);
-    public void AddObstacle(GeneratedObstacle obstacle) => obstacles.Add(obstacle);
+    public void AddCluster(GeneratedCluster cluster) => _clusters.Add(cluster);
+    public void AddObstacle(GeneratedObstacle obstacle) => _obstacles.Add(obstacle);
 }

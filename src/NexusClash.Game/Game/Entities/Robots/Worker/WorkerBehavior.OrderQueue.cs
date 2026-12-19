@@ -4,5 +4,5 @@ namespace NexusClash.Entities.Robots.Worker;
 public sealed partial class WorkerBehavior
 {
     /// <summary>True while the Worker works a Station (Assign to Station), an Order that never ends by itself.</summary>
-    public bool IsOnLoopingOrder => (assignedStation != null && !oneTimeDelivery) || stationAfterUnload != null;
+    public bool IsOnLoopingOrder => (_assignedStation != null && !_oneTimeDelivery) || _stationAfterUnload != null;
 }

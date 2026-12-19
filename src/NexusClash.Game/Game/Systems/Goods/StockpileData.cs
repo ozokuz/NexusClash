@@ -38,7 +38,7 @@ public struct GoodAmounts
 /// <summary>Mutable per-side Goods inventory raising <see cref="Changed"/> whenever quantities change.</summary>
 public sealed class Stockpile
 {
-    private readonly int[] counts = new int[5];
+    private readonly int[] _counts = new int[5];
 
     public event Action<Stockpile>? Changed;
 
@@ -47,26 +47,26 @@ public sealed class Stockpile
         Reset(initial);
     }
 
-    public int Wood => counts[(int)GoodType.Wood];
-    public int Ore => counts[(int)GoodType.Ore];
-    public int Crystal => counts[(int)GoodType.Crystal];
-    public int Metal => counts[(int)GoodType.Metal];
-    public int Ammo => counts[(int)GoodType.Ammo];
+    public int Wood => _counts[(int)GoodType.Wood];
+    public int Ore => _counts[(int)GoodType.Ore];
+    public int Crystal => _counts[(int)GoodType.Crystal];
+    public int Metal => _counts[(int)GoodType.Metal];
+    public int Ammo => _counts[(int)GoodType.Ammo];
 
     public GoodAmounts Amounts => new(Wood, Ore, Crystal, Metal, Ammo);
 
     public int Get(GoodType good)
     {
-        return counts[(int)good];
+        return _counts[(int)good];
     }
 
     public void Reset(GoodAmounts amounts)
     {
-        counts[(int)GoodType.Wood] = Math.Max(0, amounts.Wood);
-        counts[(int)GoodType.Ore] = Math.Max(0, amounts.Ore);
-        counts[(int)GoodType.Crystal] = Math.Max(0, amounts.Crystal);
-        counts[(int)GoodType.Metal] = Math.Max(0, amounts.Metal);
-        counts[(int)GoodType.Ammo] = Math.Max(0, amounts.Ammo);
+        _counts[(int)GoodType.Wood] = Math.Max(0, amounts.Wood);
+        _counts[(int)GoodType.Ore] = Math.Max(0, amounts.Ore);
+        _counts[(int)GoodType.Crystal] = Math.Max(0, amounts.Crystal);
+        _counts[(int)GoodType.Metal] = Math.Max(0, amounts.Metal);
+        _counts[(int)GoodType.Ammo] = Math.Max(0, amounts.Ammo);
         Changed?.Invoke(this);
     }
 
@@ -77,7 +77,7 @@ public sealed class Stockpile
             return;
         }
 
-        counts[(int)good] += amount;
+        _counts[(int)good] += amount;
         Changed?.Invoke(this);
     }
 
@@ -97,11 +97,11 @@ public sealed class Stockpile
             return false;
         }
 
-        counts[(int)GoodType.Wood] -= cost.Wood;
-        counts[(int)GoodType.Ore] -= cost.Ore;
-        counts[(int)GoodType.Crystal] -= cost.Crystal;
-        counts[(int)GoodType.Metal] -= cost.Metal;
-        counts[(int)GoodType.Ammo] -= cost.Ammo;
+        _counts[(int)GoodType.Wood] -= cost.Wood;
+        _counts[(int)GoodType.Ore] -= cost.Ore;
+        _counts[(int)GoodType.Crystal] -= cost.Crystal;
+        _counts[(int)GoodType.Metal] -= cost.Metal;
+        _counts[(int)GoodType.Ammo] -= cost.Ammo;
         Changed?.Invoke(this);
         return true;
     }

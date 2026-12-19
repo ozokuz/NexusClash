@@ -30,22 +30,22 @@ public sealed partial class ControlsOverlay : CanvasLayer
 
     public new event Action<bool> VisibilityChanged = null!;
 
-    [Export] private Control screenRoot = null!;
-    [Export] private UiPanel card = null!;
-    [Export] private VBoxContainer leftColumn = null!;
-    [Export] private VBoxContainer rightColumn = null!;
-    [Export] private UiButton closeButton = null!;
-    [Export] private PackedScene sectionHeaderScene = null!;
-    [Export] private PackedScene entryRowScene = null!;
-    private bool isOpen;
-    private ulong lastClosedFrame;
+    [Export] private Control _screenRoot = null!;
+    [Export] private UiPanel _card = null!;
+    [Export] private VBoxContainer _leftColumn = null!;
+    [Export] private VBoxContainer _rightColumn = null!;
+    [Export] private UiButton _closeButton = null!;
+    [Export] private PackedScene _sectionHeaderScene = null!;
+    [Export] private PackedScene _entryRowScene = null!;
+    private bool _isOpen;
+    private ulong _lastClosedFrame;
 
-    public bool IsOpen => isOpen;
-    public ulong LastClosedFrame => lastClosedFrame;
-    public bool ClosedThisFrame => lastClosedFrame == Engine.GetProcessFrames();
+    public bool IsOpen => _isOpen;
+    public ulong LastClosedFrame => _lastClosedFrame;
+    public bool ClosedThisFrame => _lastClosedFrame == Engine.GetProcessFrames();
     public int SortingLayer => Layer;
-    public UiPanel Card => card;
-    public UiButton CloseButton => closeButton;
+    public UiPanel Card => _card;
+    public UiButton CloseButton => _closeButton;
 
     /// <summary>Returns the scene's overlay, instancing controls_overlay.tscn under <paramref name="parent"/> the first time.</summary>
     public static ControlsOverlay Ensure(Node parent) => UiGroups.Ensure<ControlsOverlay>(parent, UiGroups.ControlsOverlay, ScenePath);
@@ -59,7 +59,7 @@ public sealed partial class ControlsOverlay : CanvasLayer
     {
         for (int i = 0; i < ControlBindings.Sections.Count; i++)
         {
-            AddSection(i < LeftColumnSections ? leftColumn : rightColumn, ControlBindings.Sections[i]);
+            AddSection(i < LeftColumnSections ? _leftColumn : _rightColumn, ControlBindings.Sections[i]);
         }
     }
 
@@ -74,7 +74,7 @@ public sealed partial class ControlsOverlay : CanvasLayer
                     GetViewport()?.SetInputAsHandled();
                 }
             }
-            else if (isOpen && MatchFlowController.Find(this) == null && key.Keycode == Key.Escape)
+            else if (_isOpen && MatchFlowController.Find(this) == null && key.Keycode == Key.Escape)
             {
                 Close();
                 GetViewport()?.SetInputAsHandled();
@@ -85,7 +85,7 @@ public sealed partial class ControlsOverlay : CanvasLayer
     public bool HandleToggleKey()
     {
         var flow = MatchFlowController.Find(this);
-        if (!isOpen && flow != null
+        if (!_isOpen && flow != null
             && (flow.CurrentScreen == MatchFlowScreen.Victory
                 || flow.CurrentScreen == MatchFlowScreen.Defeat
                 || flow.CurrentScreen == MatchFlowScreen.Interrupted))
@@ -99,22 +99,22 @@ public sealed partial class ControlsOverlay : CanvasLayer
 
     public void Open() => SetOpen(true);
     public void Close() => SetOpen(false);
-    public void Toggle() => SetOpen(!isOpen);
+    public void Toggle() => SetOpen(!_isOpen);
 
     private void SetOpen(bool open)
     {
-        if (isOpen == open)
+        if (_isOpen == open)
         {
             return;
         }
 
-        isOpen = open;
+        _isOpen = open;
         if (!open)
         {
-            lastClosedFrame = Engine.GetProcessFrames();
+            _lastClosedFrame = Engine.GetProcessFrames();
         }
 
-        screenRoot.Visible = open;
+        _screenRoot.Visible = open;
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         MatchFlowController.Find(this)?.HandleControlsOverlayChanged(open);
         VisibilityChanged?.Invoke(open);
@@ -130,14 +130,14 @@ public sealed partial class ControlsOverlay : CanvasLayer
 
     private void AddSection(VBoxContainer column, ControlsSection section)
     {
-        Label header = sectionHeaderScene.Instantiate<Label>();
+        Label header = _sectionHeaderScene.Instantiate<Label>();
         header.Name = $"Section_{section.Title}";
         header.Text = section.Title.ToUpperInvariant();
         column.AddChild(header);
 
         foreach (ControlsEntry entry in section.Entries)
         {
-            HBoxContainer row = entryRowScene.Instantiate<HBoxContainer>();
+            HBoxContainer row = _entryRowScene.Instantiate<HBoxContainer>();
             column.AddChild(row);
 
             HBoxContainer keys = row.GetNode<HBoxContainer>("%Keys");

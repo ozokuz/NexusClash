@@ -15,19 +15,19 @@ namespace NexusClash.Systems.Lan;
 /// <summary>Validates ownership and executes Guest commands authoritatively on the LAN Host.</summary>
 internal sealed partial class LanHostCommandExecutor
 {
-    private readonly List<Robot> validatedRobots = new();
-    private readonly Action<LanFeedbackChannel, string> sendFeedback;
-    private readonly Action<bool, PlacementFailureReason, string, Vector3, bool> sendPlacementOutcome;
-    private readonly Action sendSnapshot;
+    private readonly List<Robot> _validatedRobots = new();
+    private readonly Action<LanFeedbackChannel, string> _sendFeedback;
+    private readonly Action<bool, PlacementFailureReason, string, Vector3, bool> _sendPlacementOutcome;
+    private readonly Action _sendSnapshot;
 
     public LanHostCommandExecutor(
         Action<LanFeedbackChannel, string> sendFeedbackAction,
         Action<bool, PlacementFailureReason, string, Vector3, bool> sendPlacementOutcomeAction,
         Action sendSnapshotAction)
     {
-        sendFeedback = sendFeedbackAction;
-        sendPlacementOutcome = sendPlacementOutcomeAction;
-        sendSnapshot = sendSnapshotAction;
+        _sendFeedback = sendFeedbackAction;
+        _sendPlacementOutcome = sendPlacementOutcomeAction;
+        _sendSnapshot = sendSnapshotAction;
     }
 
     public MoveOrderResult ExecuteMoveOrder(
@@ -43,12 +43,12 @@ internal sealed partial class LanHostCommandExecutor
         }
 
         float spacing = GroupSpacing.Configured(match);
-        MoveOrderResult result = RobotCommandService.IssueMoveOrder(validatedRobots, targetPoint, spacing);
+        MoveOrderResult result = RobotCommandService.IssueMoveOrder(_validatedRobots, targetPoint, spacing);
 
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
             string message = string.IsNullOrEmpty(result.FailureReason) ? "Destination unreachable" : result.FailureReason;
-            sendFeedback(LanFeedbackChannel.Notice, message);
+            _sendFeedback(LanFeedbackChannel.Notice, message);
         }
 
         return result;
@@ -69,10 +69,10 @@ internal sealed partial class LanHostCommandExecutor
 
         if (sendOutcomeToGuest)
         {
-            sendPlacementOutcome(accepted, validation.Reason, validation.Message, validation.PlacementPosition, keepPlacing);
+            _sendPlacementOutcome(accepted, validation.Reason, validation.Message, validation.PlacementPosition, keepPlacing);
             if (accepted)
             {
-                sendSnapshot();
+                _sendSnapshot();
             }
         }
 
@@ -96,10 +96,10 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Invalid Resource Station";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new AssignWorkerOrderResult(0, validatedRobots.Count, reason);
+            return new AssignWorkerOrderResult(0, _validatedRobots.Count, reason);
         }
 
         if (station.Side != senderSide)
@@ -107,17 +107,17 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Cannot assign to enemy building";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new AssignWorkerOrderResult(0, validatedRobots.Count, reason);
+            return new AssignWorkerOrderResult(0, _validatedRobots.Count, reason);
         }
 
-        AssignWorkerOrderResult result = RobotCommandService.IssueAssignWorkerOrder(validatedRobots, station);
+        AssignWorkerOrderResult result = RobotCommandService.IssueAssignWorkerOrder(_validatedRobots, station);
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
             string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot assign Workers" : result.FailureReason;
-            sendFeedback(LanFeedbackChannel.Notice, message);
+            _sendFeedback(LanFeedbackChannel.Notice, message);
         }
 
         return result;
@@ -140,10 +140,10 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Invalid Construction site";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new BuildOrderResult(0, validatedRobots.Count, reason);
+            return new BuildOrderResult(0, _validatedRobots.Count, reason);
         }
 
         if (site.Side != senderSide)
@@ -151,17 +151,17 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Cannot build enemy building";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new BuildOrderResult(0, validatedRobots.Count, reason);
+            return new BuildOrderResult(0, _validatedRobots.Count, reason);
         }
 
-        BuildOrderResult result = RobotCommandService.IssueBuildOrder(validatedRobots, site);
+        BuildOrderResult result = RobotCommandService.IssueBuildOrder(_validatedRobots, site);
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
             string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot build site" : result.FailureReason;
-            sendFeedback(LanFeedbackChannel.Notice, message);
+            _sendFeedback(LanFeedbackChannel.Notice, message);
         }
 
         return result;
@@ -184,10 +184,10 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Invalid Resource Station";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new DeliverCargoOrderResult(0, validatedRobots.Count, reason);
+            return new DeliverCargoOrderResult(0, _validatedRobots.Count, reason);
         }
 
         if (station.Side != senderSide)
@@ -195,17 +195,17 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Cannot deliver to enemy building";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new DeliverCargoOrderResult(0, validatedRobots.Count, reason);
+            return new DeliverCargoOrderResult(0, _validatedRobots.Count, reason);
         }
 
-        DeliverCargoOrderResult result = RobotCommandService.IssueDeliverCargoOrder(validatedRobots, station);
+        DeliverCargoOrderResult result = RobotCommandService.IssueDeliverCargoOrder(_validatedRobots, station);
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
             string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot deliver cargo" : result.FailureReason;
-            sendFeedback(LanFeedbackChannel.Notice, message);
+            _sendFeedback(LanFeedbackChannel.Notice, message);
         }
 
         return result;
@@ -217,7 +217,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
             {
-                sendFeedback(LanFeedbackChannel.Notice, error);
+                _sendFeedback(LanFeedbackChannel.Notice, error);
             }
 
             return false;
@@ -235,7 +235,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, "Invalid Factory");
+                _sendFeedback(LanFeedbackChannel.Notice, "Invalid Factory");
             }
 
             return false;
@@ -243,7 +243,7 @@ internal sealed partial class LanHostCommandExecutor
 
         if (sendFeedbackToGuest)
         {
-            sendSnapshot();
+            _sendSnapshot();
         }
 
         return true;
@@ -255,7 +255,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, "Invalid Robot type");
+                _sendFeedback(LanFeedbackChannel.Notice, "Invalid Robot type");
             }
 
             return false;
@@ -265,7 +265,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
             {
-                sendFeedback(LanFeedbackChannel.Notice, error);
+                _sendFeedback(LanFeedbackChannel.Notice, error);
             }
 
             return false;
@@ -274,7 +274,7 @@ internal sealed partial class LanHostCommandExecutor
         bool accepted = building!.RobotFactory!.EnqueueRobot(robotType, match);
         if (accepted && sendFeedbackToGuest)
         {
-            sendSnapshot();
+            _sendSnapshot();
         }
 
         return accepted;
@@ -286,7 +286,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest && !string.IsNullOrEmpty(error))
             {
-                sendFeedback(LanFeedbackChannel.Notice, error);
+                _sendFeedback(LanFeedbackChannel.Notice, error);
             }
 
             return false;
@@ -295,7 +295,7 @@ internal sealed partial class LanHostCommandExecutor
         bool removed = building!.RobotFactory!.RemoveWaitingEntry(waitingIndex, match);
         if (removed && sendFeedbackToGuest)
         {
-            sendSnapshot();
+            _sendSnapshot();
         }
 
         return removed;
@@ -318,10 +318,10 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Invalid target";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new AttackOrderResult(0, validatedRobots.Count, reason);
+            return new AttackOrderResult(0, _validatedRobots.Count, reason);
         }
 
         if (target.Side == senderSide)
@@ -329,10 +329,10 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Cannot attack friendly entity";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new AttackOrderResult(0, validatedRobots.Count, reason);
+            return new AttackOrderResult(0, _validatedRobots.Count, reason);
         }
 
         if (match.FogOfWar != null && match.FogOfWar.IsInitialized && !match.FogOfWar.CanSideTargetEntity(senderSide, target))
@@ -340,17 +340,17 @@ internal sealed partial class LanHostCommandExecutor
             const string reason = "Target not visible";
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Notice, reason);
+                _sendFeedback(LanFeedbackChannel.Notice, reason);
             }
 
-            return new AttackOrderResult(0, validatedRobots.Count, reason);
+            return new AttackOrderResult(0, _validatedRobots.Count, reason);
         }
 
-        AttackOrderResult result = RobotCommandService.IssueAttackOrder(validatedRobots, target, match);
+        AttackOrderResult result = RobotCommandService.IssueAttackOrder(_validatedRobots, target, match);
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
             string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot attack target" : result.FailureReason;
-            sendFeedback(LanFeedbackChannel.Notice, message);
+            _sendFeedback(LanFeedbackChannel.Notice, message);
         }
 
         return result;
@@ -377,10 +377,10 @@ internal sealed partial class LanHostCommandExecutor
                 const string reason = "Not a Munitions Factory";
                 if (sendFeedbackToGuest)
                 {
-                    sendFeedback(LanFeedbackChannel.Notice, reason);
+                    _sendFeedback(LanFeedbackChannel.Notice, reason);
                 }
 
-                return new RearmOrderResult(0, validatedRobots.Count, reason);
+                return new RearmOrderResult(0, _validatedRobots.Count, reason);
             }
 
             if (targetFactory.Side != senderSide)
@@ -388,18 +388,18 @@ internal sealed partial class LanHostCommandExecutor
                 const string reason = "Cannot rearm at enemy building";
                 if (sendFeedbackToGuest)
                 {
-                    sendFeedback(LanFeedbackChannel.Notice, reason);
+                    _sendFeedback(LanFeedbackChannel.Notice, reason);
                 }
 
-                return new RearmOrderResult(0, validatedRobots.Count, reason);
+                return new RearmOrderResult(0, _validatedRobots.Count, reason);
             }
         }
 
-        RearmOrderResult result = RobotCommandService.IssueRearmOrder(validatedRobots, targetFactory, match);
+        RearmOrderResult result = RobotCommandService.IssueRearmOrder(_validatedRobots, targetFactory, match);
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
             string message = string.IsNullOrEmpty(result.FailureReason) ? "Cannot rearm" : result.FailureReason;
-            sendFeedback(LanFeedbackChannel.Notice, message);
+            _sendFeedback(LanFeedbackChannel.Notice, message);
         }
 
         return result;
@@ -413,7 +413,7 @@ internal sealed partial class LanHostCommandExecutor
         out int unauthorizedCount,
         out string failureReason)
     {
-        validatedRobots.Clear();
+        _validatedRobots.Clear();
         unauthorizedCount = 0;
         failureReason = string.Empty;
 
@@ -426,9 +426,9 @@ internal sealed partial class LanHostCommandExecutor
                 {
                     if (robot.Side == senderSide)
                     {
-                        if (!validatedRobots.Contains(robot))
+                        if (!_validatedRobots.Contains(robot))
                         {
-                            validatedRobots.Add(robot);
+                            _validatedRobots.Add(robot);
                         }
                     }
                     else
@@ -439,7 +439,7 @@ internal sealed partial class LanHostCommandExecutor
             }
         }
 
-        if (validatedRobots.Count > 0)
+        if (_validatedRobots.Count > 0)
         {
             return true;
         }
@@ -447,7 +447,7 @@ internal sealed partial class LanHostCommandExecutor
         failureReason = unauthorizedCount > 0 ? "Cannot command enemy Robots" : "No valid Robots selected";
         if (sendFeedbackToGuest)
         {
-            sendFeedback(LanFeedbackChannel.Notice, failureReason);
+            _sendFeedback(LanFeedbackChannel.Notice, failureReason);
         }
 
         return false;

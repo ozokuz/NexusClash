@@ -6,14 +6,14 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="4"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/construction_scaffold.tres" id="5"]
 
-[node name="ConstructionVisuals" type="Node3D" node_paths=PackedStringArray("foundation", "core", "postNw", "postNe", "postSw", "postSe")]
+[node name="ConstructionVisuals" type="Node3D" node_paths=PackedStringArray("_foundation", "_core", "_postNw", "_postNe", "_postSw", "_postSe")]
 script = ExtResource("1")
-foundation = NodePath("Foundation")
-core = NodePath("Core")
-postNw = NodePath("PostNW")
-postNe = NodePath("PostNE")
-postSw = NodePath("PostSW")
-postSe = NodePath("PostSE")
+_foundation = NodePath("Foundation")
+_core = NodePath("Core")
+_postNw = NodePath("PostNW")
+_postNe = NodePath("PostNE")
+_postSw = NodePath("PostSW")
+_postSe = NodePath("PostSE")
 
 [node name="Foundation" type="MeshInstance3D" parent="."]
 transform = Transform3D(3.85, 0, 0, 0, 0.24, 0, 0, 0, 3.85, 0, 0.12, 0)

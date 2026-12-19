@@ -9,7 +9,7 @@ namespace NexusClash.Player;
 /// <summary>The Auto-rearm toggle from the local player: the hotkey and the selection panel button.</summary>
 public sealed partial class HumanPlayerInput
 {
-    private readonly List<Robot> autoRearmBuffer = new();
+    private readonly List<Robot> _autoRearmBuffer = new();
 
     /// <summary>
     /// Toggles Auto-rearm on the selected Combat robots: on for all of them unless every one already has
@@ -17,26 +17,26 @@ public sealed partial class HumanPlayerInput
     /// </summary>
     public bool ToggleAutoRearmOnSelection()
     {
-        if (!selection.HasRobotSelection || IsSpectating)
+        if (!_selection.HasRobotSelection || IsSpectating)
         {
             return false;
         }
 
-        autoRearmBuffer.Clear();
-        foreach (Robot robot in selection.SelectedRobots)
+        _autoRearmBuffer.Clear();
+        foreach (Robot robot in _selection.SelectedRobots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Combat != null && robot.Side == LocalSide)
             {
-                autoRearmBuffer.Add(robot);
+                _autoRearmBuffer.Add(robot);
             }
         }
 
-        if (autoRearmBuffer.Count == 0)
+        if (_autoRearmBuffer.Count == 0)
         {
             return false;
         }
 
-        return IssueSetAutoRearmOrderForLocalPlayer(autoRearmBuffer, RobotCommandService.AutoRearmToggleTarget(autoRearmBuffer)).AnyAccepted;
+        return IssueSetAutoRearmOrderForLocalPlayer(_autoRearmBuffer, RobotCommandService.AutoRearmToggleTarget(_autoRearmBuffer)).AnyAccepted;
     }
 
     public AutoRearmOrderResult IssueSetAutoRearmOrderForLocalPlayer(IReadOnlyList<Robot> robots, bool enabled)

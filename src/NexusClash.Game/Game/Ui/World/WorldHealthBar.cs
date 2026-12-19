@@ -13,20 +13,20 @@ public sealed partial class WorldHealthBar : Node3D
 {
     public const string ScenePath = "res://Game/Ui/World/world_health_bar.tscn";
 
-    [Export] private Node3D barRoot = null!;
-    [Export] private MeshInstance3D backgroundMesh = null!;
-    [Export] private MeshInstance3D fillMesh = null!;
-    [Export] private StandardMaterial3D fillHighMaterial = null!;
-    [Export] private StandardMaterial3D fillMidMaterial = null!;
-    [Export] private StandardMaterial3D fillLowMaterial = null!;
-    [Export] private float barHeight = 0.16f;
-    [Export] private float borderPadding = 0.05f;
+    [Export] private Node3D _barRoot = null!;
+    [Export] private MeshInstance3D _backgroundMesh = null!;
+    [Export] private MeshInstance3D _fillMesh = null!;
+    [Export] private StandardMaterial3D _fillHighMaterial = null!;
+    [Export] private StandardMaterial3D _fillMidMaterial = null!;
+    [Export] private StandardMaterial3D _fillLowMaterial = null!;
+    [Export] private float _barHeight = 0.16f;
+    [Export] private float _borderPadding = 0.05f;
 
-    private SideEntity? entity;
-    private float barWidth = 1.3f;
-    private bool isVisible;
+    private SideEntity? _entity;
+    private float _barWidth = 1.3f;
+    private bool _isVisible;
 
-    public new bool IsVisible => isVisible;
+    public new bool IsVisible => _isVisible;
 
     /// <summary>Instantiates the authored world_health_bar.tscn under <paramref name="parent"/>.</summary>
     public static WorldHealthBar Create(Node parent, string name = "WorldHealthBar")
@@ -39,12 +39,12 @@ public sealed partial class WorldHealthBar : Node3D
 
     public void BindEntity(SideEntity owner)
     {
-        entity = owner;
+        _entity = owner;
     }
 
     public bool OwnsNode(Node? node)
     {
-        return barRoot != null && node != null && (node == barRoot || barRoot.IsAncestorOf(node));
+        return _barRoot != null && node != null && (node == _barRoot || _barRoot.IsAncestorOf(node));
     }
 
     public override void _Ready()
@@ -57,12 +57,12 @@ public sealed partial class WorldHealthBar : Node3D
     {
         SideEntity? owner = ResolveEntity();
         bool shouldShow = ShouldBeVisible(owner);
-        if (shouldShow != isVisible)
+        if (shouldShow != _isVisible)
         {
             Refresh();
         }
 
-        if (!isVisible || barRoot == null || !IsInsideTree())
+        if (!_isVisible || _barRoot == null || !IsInsideTree())
         {
             return;
         }
@@ -70,7 +70,7 @@ public sealed partial class WorldHealthBar : Node3D
         Camera3D? cam = GetViewport()?.GetCamera3D();
         if (cam != null && GodotObject.IsInstanceValid(cam))
         {
-            barRoot.GlobalBasis = cam.GlobalBasis;
+            _barRoot.GlobalBasis = cam.GlobalBasis;
         }
     }
 
@@ -78,49 +78,49 @@ public sealed partial class WorldHealthBar : Node3D
     {
         SideEntity? owner = ResolveEntity();
         bool shouldShow = ShouldBeVisible(owner);
-        isVisible = shouldShow;
+        _isVisible = shouldShow;
 
         if (!shouldShow || owner == null)
         {
-            if (barRoot != null && GodotObject.IsInstanceValid(barRoot))
+            if (_barRoot != null && GodotObject.IsInstanceValid(_barRoot))
             {
-                barRoot.Visible = false;
+                _barRoot.Visible = false;
             }
             return;
         }
 
-        if (barRoot == null || !GodotObject.IsInstanceValid(barRoot))
+        if (_barRoot == null || !GodotObject.IsInstanceValid(_barRoot))
         {
             return;
         }
 
-        barWidth = Mathf.Max(0.9f, owner.HealthBarWidth);
-        barRoot.Visible = true;
-        barRoot.Position = GetParent() == owner
+        _barWidth = Mathf.Max(0.9f, owner.HealthBarWidth);
+        _barRoot.Visible = true;
+        _barRoot.Position = GetParent() == owner
             ? new Vector3(0f, owner.HealthBarHeight, 0f)
             : Vector3.Zero;
 
-        if (backgroundMesh != null && GodotObject.IsInstanceValid(backgroundMesh))
+        if (_backgroundMesh != null && GodotObject.IsInstanceValid(_backgroundMesh))
         {
-            backgroundMesh.Position = Vector3.Zero;
-            backgroundMesh.Scale = new Vector3(barWidth + borderPadding * 2f, barHeight + borderPadding * 2f, 1f);
+            _backgroundMesh.Position = Vector3.Zero;
+            _backgroundMesh.Scale = new Vector3(_barWidth + _borderPadding * 2f, _barHeight + _borderPadding * 2f, 1f);
         }
 
         float fraction = owner.HealthFraction;
-        float fillWidth = Mathf.Max(0.01f, barWidth * fraction);
-        if (fillMesh != null && GodotObject.IsInstanceValid(fillMesh))
+        float fillWidth = Mathf.Max(0.01f, _barWidth * fraction);
+        if (_fillMesh != null && GodotObject.IsInstanceValid(_fillMesh))
         {
-            fillMesh.Scale = new Vector3(fillWidth, barHeight, 1f);
-            fillMesh.Position = new Vector3((fillWidth - barWidth) * 0.5f, 0f, 0.01f);
-            fillMesh.MaterialOverride = GetFillMaterial(fraction);
+            _fillMesh.Scale = new Vector3(fillWidth, _barHeight, 1f);
+            _fillMesh.Position = new Vector3((fillWidth - _barWidth) * 0.5f, 0f, 0.01f);
+            _fillMesh.MaterialOverride = GetFillMaterial(fraction);
         }
     }
 
     private SideEntity? ResolveEntity()
     {
-        if (entity != null && GodotObject.IsInstanceValid(entity))
+        if (_entity != null && GodotObject.IsInstanceValid(_entity))
         {
-            return entity;
+            return _entity;
         }
 
         Node? current = GetParent();
@@ -128,8 +128,8 @@ public sealed partial class WorldHealthBar : Node3D
         {
             if (current is SideEntity owner)
             {
-                entity = owner;
-                return entity;
+                _entity = owner;
+                return _entity;
             }
             current = current.GetParent();
         }
@@ -151,14 +151,14 @@ public sealed partial class WorldHealthBar : Node3D
     {
         if (fraction > 0.55f)
         {
-            return fillHighMaterial;
+            return _fillHighMaterial;
         }
 
         if (fraction > 0.25f)
         {
-            return fillMidMaterial;
+            return _fillMidMaterial;
         }
 
-        return fillLowMaterial;
+        return _fillLowMaterial;
     }
 }

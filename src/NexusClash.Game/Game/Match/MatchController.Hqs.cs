@@ -95,7 +95,7 @@ public sealed partial class MatchController
 
     private IEnumerable<Building> LiveHqsOf(SideId side)
     {
-        if (!sides.TryGetValue(side, out SideState? state))
+        if (!_sides.TryGetValue(side, out SideState? state))
         {
             yield break;
         }
@@ -151,7 +151,7 @@ public sealed partial class MatchController
                 UnsubscribeHq(previous);
             }
 
-            hqs[hq.Side] = hq;
+            _hqs[hq.Side] = hq;
         }
 
         SubscribeHq(hq);

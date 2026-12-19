@@ -22,10 +22,10 @@ public sealed partial class MatchDebugMenu : Control
     [Signal]
     public delegate void CloseRequestedEventHandler();
 
-    [Export] private UiButton fullMapVisibilityButton = null!;
-    [Export] private Label status = null!;
+    [Export] private UiButton _fullMapVisibilityButton = null!;
+    [Export] private Label _status = null!;
 
-    private MatchController? boundMatch;
+    private MatchController? _boundMatch;
 
     public Control Root => this;
     public bool IsOpen => Visible;
@@ -38,9 +38,9 @@ public sealed partial class MatchDebugMenu : Control
 
     public void Open(MatchController? match)
     {
-        boundMatch = match;
+        _boundMatch = match;
         UpdateFullMapVisibilityButton();
-        status.Visible = false;
+        _status.Visible = false;
         Visible = true;
     }
 
@@ -52,14 +52,14 @@ public sealed partial class MatchDebugMenu : Control
     /// <summary>Connected to ExploreMapButton in match_debug_menu.tscn.</summary>
     public void OnExploreMapPressed()
     {
-        boundMatch?.FogOfWar?.ExploreWholeMap();
+        _boundMatch?.FogOfWar?.ExploreWholeMap();
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
     }
 
     /// <summary>Connected to FullMapVisibilityButton in match_debug_menu.tscn.</summary>
     public void OnToggleFullMapVisibilityPressed()
     {
-        boundMatch?.FogOfWar?.ToggleFullMapReveal();
+        _boundMatch?.FogOfWar?.ToggleFullMapReveal();
         UpdateFullMapVisibilityButton();
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
     }
@@ -67,12 +67,12 @@ public sealed partial class MatchDebugMenu : Control
     /// <summary>Connected to AddGoodsButton in match_debug_menu.tscn.</summary>
     public void OnAddGoodsPressed()
     {
-        if (boundMatch == null)
+        if (_boundMatch == null)
         {
             return;
         }
 
-        Stockpile stockpile = boundMatch.GetStockpile(SideId.Cyan);
+        Stockpile stockpile = _boundMatch.GetStockpile(SideId.Cyan);
         foreach (GoodType good in GoodCatalog.All)
         {
             stockpile.Add(good, 50);
@@ -92,28 +92,28 @@ public sealed partial class MatchDebugMenu : Control
 
     private void UpdateFullMapVisibilityButton()
     {
-        bool reveal = boundMatch?.FogOfWar != null && boundMatch.FogOfWar.IsFullMapRevealEnabled;
-        fullMapVisibilityButton.Text = reveal ? "Full map visibility: On" : "Full map visibility: Off";
-        fullMapVisibilityButton.ThemeTypeVariation = reveal ? UiStyles.AccentButton : UiStyles.Button;
+        bool reveal = _boundMatch?.FogOfWar != null && _boundMatch.FogOfWar.IsFullMapRevealEnabled;
+        _fullMapVisibilityButton.Text = reveal ? "Full map visibility: On" : "Full map visibility: Off";
+        _fullMapVisibilityButton.ThemeTypeVariation = reveal ? UiStyles.AccentButton : UiStyles.Button;
     }
 
     private void SpawnRobot(RobotType type)
     {
-        if (boundMatch == null)
+        if (_boundMatch == null)
         {
             return;
         }
 
-        Building? hq = boundMatch.PlayerHq;
-        if (hq == null || !hq.IsAlive || !RobotFactory.TryFindHqSpawnPoint(boundMatch, hq, out Vector3 position, out float yRotation))
+        Building? hq = _boundMatch.PlayerHq;
+        if (hq == null || !hq.IsAlive || !RobotFactory.TryFindHqSpawnPoint(_boundMatch, hq, out Vector3 position, out float yRotation))
         {
-            status.Visible = true;
+            _status.Visible = true;
             NexusClashAudio.PlayCue(this, AudioCue.Error);
             return;
         }
 
-        boundMatch.SpawnRobot(SideId.Cyan, type, position, yRotation);
-        status.Visible = false;
+        _boundMatch.SpawnRobot(SideId.Cyan, type, position, yRotation);
+        _status.Visible = false;
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
     }
 }

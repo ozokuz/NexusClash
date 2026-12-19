@@ -5,9 +5,9 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="3"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/ore_accent.tres" id="4"]
 
-[node name="OreStation" node_paths=PackedStringArray("sideMaterialSlots") instance=ExtResource("1")]
-buildingType = 2
-sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
+[node name="OreStation" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_buildingType = 2
+_sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
 
 [node name="Body" type="MeshInstance3D" parent="OperationalVisuals" index="1"]
 transform = Transform3D(2.3, 0, 0, 0, 1.3, 0, 0, 0, 2.3, 0, 0.95, 0)

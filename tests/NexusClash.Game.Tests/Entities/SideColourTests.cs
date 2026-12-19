@@ -18,7 +18,7 @@ namespace NexusClash.Tests.Entities;
 [RequireGodotRuntime]
 public sealed class SideColourTests
 {
-    private static readonly SideId[] seats = [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
+    private static readonly SideId[] _seats = [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
 
     [TestCase]
     public void RobotsAndBuildingsWearTheirSeatsColour()
@@ -28,9 +28,9 @@ public sealed class SideColourTests
         {
             var config = MatchConfig.LoadDefault();
             HashSet<Color> colours = new();
-            for (int i = 0; i < seats.Length; i++)
+            for (int i = 0; i < _seats.Length; i++)
             {
-                SideId side = seats[i];
+                SideId side = _seats[i];
                 Robot robot = ArenaBuilder.CreateRobotNode(side, RobotType.Worker, new Vector3(i * 4f, 0f, 0f), 0f, config, root);
                 Building hq = ArenaBuilder.CreateBuildingNode($"{side}HQ", new Vector3(i * 10f, 0f, 20f), side, BuildingType.HQ, config, root);
                 var robotMaterial = robot.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;

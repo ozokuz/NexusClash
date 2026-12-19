@@ -11,11 +11,11 @@ namespace NexusClash.Systems.FogOfWar;
 /// </summary>
 public sealed class FogView : IEquatable<FogView>
 {
-    private readonly SideId[] sides;
+    private readonly SideId[] _sides;
 
     private FogView(SideId[] sides)
     {
-        this.sides = sides;
+        this._sides = sides;
     }
 
     /// <summary>The whole Map, with every Robot and building shown.</summary>
@@ -59,22 +59,22 @@ public sealed class FogView : IEquatable<FogView>
     }
 
     /// <summary>True for <see cref="FullReveal"/>.</summary>
-    public bool IsFullReveal => sides.Length == 0;
+    public bool IsFullReveal => _sides.Length == 0;
 
     /// <summary>The Sides whose sight this view shows; empty for <see cref="FullReveal"/>.</summary>
-    public IReadOnlyList<SideId> Sides => sides;
+    public IReadOnlyList<SideId> Sides => _sides;
 
     /// <summary>The name shown in the fog switcher: "Full reveal" or the Sides' names.</summary>
-    public string Name => IsFullReveal ? "Full reveal" : string.Join(" + ", sides.Select(SideNames.Of));
+    public string Name => IsFullReveal ? "Full reveal" : string.Join(" + ", _sides.Select(SideNames.Of));
 
-    public bool Equals(FogView? other) => other != null && sides.SequenceEqual(other.sides);
+    public bool Equals(FogView? other) => other != null && _sides.SequenceEqual(other._sides);
 
     public override bool Equals(object? obj) => Equals(obj as FogView);
 
     public override int GetHashCode()
     {
         HashCode hash = new();
-        foreach (SideId side in sides)
+        foreach (SideId side in _sides)
         {
             hash.Add(side);
         }

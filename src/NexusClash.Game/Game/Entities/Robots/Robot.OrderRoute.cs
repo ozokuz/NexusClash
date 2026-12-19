@@ -8,7 +8,7 @@ namespace NexusClash.Entities.Robots;
 
 public sealed partial class Robot
 {
-    private RobotOrderRoute replicatedOrderRoute = RobotOrderRoute.None;
+    private RobotOrderRoute _replicatedOrderRoute = RobotOrderRoute.None;
 
     /// <summary>
     /// Where this Robot's Orders lead now. A LAN Guest's proxy answers with what the Host last sent
@@ -16,9 +16,9 @@ public sealed partial class Robot
     /// </summary>
     public RobotOrderRoute DescribeOrderRoute()
     {
-        if (isNetworkProxy)
+        if (_isNetworkProxy)
         {
-            return replicatedOrderRoute;
+            return _replicatedOrderRoute;
         }
 
         MoveToTarget? mover = Mover;
@@ -36,9 +36,9 @@ public sealed partial class Robot
     /// <summary>On a LAN Guest: the route the Host sent for this Robot of the Guest's own Side.</summary>
     public void ApplyReplicatedOrderRoute(RobotOrderRoute route)
     {
-        if (isNetworkProxy)
+        if (_isNetworkProxy)
         {
-            replicatedOrderRoute = route;
+            _replicatedOrderRoute = route;
         }
     }
 

@@ -13,43 +13,43 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed partial class RtsCameraController : Camera3D
 {
-    [Export] private float pitchDegrees = 55f;
-    [Export] private float rotateSpeedDegrees = 120f;
-    [Export] private float dragRotateDegreesPerPixel = 0.3f;
-    [Export] private float fieldOfView = 50f;
+    [Export] private float _pitchDegrees = 55f;
+    [Export] private float _rotateSpeedDegrees = 120f;
+    [Export] private float _dragRotateDegreesPerPixel = 0.3f;
+    [Export] private float _fieldOfView = 50f;
 
-    [Export] private float panSpeed = 32f;
-    [Export] private float zoomSpeed = 3f;
-    [Export] private float minZoomDistance = 14f;
-    [Export] private float maxZoomDistance = 56f;
-    [Export] private float initialZoomDistance = 30f;
+    [Export] private float _panSpeed = 32f;
+    [Export] private float _zoomSpeed = 3f;
+    [Export] private float _minZoomDistance = 14f;
+    [Export] private float _maxZoomDistance = 56f;
+    [Export] private float _initialZoomDistance = 30f;
 
-    [Export] private bool edgePanEnabled = true;
-    [Export] private float edgePanMarginPixels = 12f;
+    [Export] private bool _edgePanEnabled = true;
+    [Export] private float _edgePanMarginPixels = 12f;
 
-    [Export] private Vector2 minPanBounds = new(-46f, -46f);
-    [Export] private Vector2 maxPanBounds = new(46f, 46f);
+    [Export] private Vector2 _minPanBounds = new(-46f, -46f);
+    [Export] private Vector2 _maxPanBounds = new(46f, 46f);
 
-    private Node3D? playerHqNode;
-    private MatchController? activeMatch;
-    private Vector3 focusPoint;
-    private float currentZoomDistance;
-    private float startHeadingDegrees = StartHeading.Fallback;
-    private float headingDegrees = StartHeading.Fallback;
+    private Node3D? _playerHqNode;
+    private MatchController? _activeMatch;
+    private Vector3 _focusPoint;
+    private float _currentZoomDistance;
+    private float _startHeadingDegrees = StartHeading.Fallback;
+    private float _headingDegrees = StartHeading.Fallback;
 
-    public float PitchDegrees => pitchDegrees;
+    public float PitchDegrees => _pitchDegrees;
     /// <summary>The way the camera faces now, in compass degrees (0° along +Z, 90° along +X).</summary>
-    public float HeadingDegrees => headingDegrees;
+    public float HeadingDegrees => _headingDegrees;
 
     /// <summary>The way the camera faced when the match started; Home turns it back here.</summary>
-    public float StartHeadingDegrees => startHeadingDegrees;
-    public float FieldOfView => fieldOfView;
-    public float MinZoomDistance => minZoomDistance;
-    public float MaxZoomDistance => maxZoomDistance;
-    public Vector2 MinPanBounds => minPanBounds;
-    public Vector2 MaxPanBounds => maxPanBounds;
-    public Vector3 FocusPoint => focusPoint;
-    public float CurrentZoomDistance => currentZoomDistance;
+    public float StartHeadingDegrees => _startHeadingDegrees;
+    public float FieldOfView => _fieldOfView;
+    public float MinZoomDistance => _minZoomDistance;
+    public float MaxZoomDistance => _maxZoomDistance;
+    public Vector2 MinPanBounds => _minPanBounds;
+    public Vector2 MaxPanBounds => _maxPanBounds;
+    public Vector3 FocusPoint => _focusPoint;
+    public float CurrentZoomDistance => _currentZoomDistance;
 
     public override void _Ready()
     {
@@ -60,31 +60,31 @@ public sealed partial class RtsCameraController : Camera3D
 
     public void InitializeForMatch(MatchController? match = null)
     {
-        activeMatch = match ?? MatchController.FindFor(this);
+        _activeMatch = match ?? MatchController.FindFor(this);
         EnsureCameraConfigured();
 
-        if (activeMatch != null)
+        if (_activeMatch != null)
         {
-            Vector2 arenaSize = activeMatch.MapSize;
+            Vector2 arenaSize = _activeMatch.MapSize;
             float halfX = Mathf.Max(4f, arenaSize.X * 0.5f - 2f);
             float halfZ = Mathf.Max(4f, arenaSize.Y * 0.5f - 2f);
-            minPanBounds = new Vector2(-halfX, -halfZ);
-            maxPanBounds = new Vector2(halfX, halfZ);
+            _minPanBounds = new Vector2(-halfX, -halfZ);
+            _maxPanBounds = new Vector2(halfX, halfZ);
 
             // A Spectator has no HQ of their own and starts over the Map centre.
-            Building? localHq = activeMatch.LocalHq;
-            if (localHq != null || activeMatch.IsSpectating)
+            Building? localHq = _activeMatch.LocalHq;
+            if (localHq != null || _activeMatch.IsSpectating)
             {
-                playerHqNode = localHq;
+                _playerHqNode = localHq;
             }
         }
 
-        startHeadingDegrees = ResolveStartHeading();
-        headingDegrees = startHeadingDegrees;
+        _startHeadingDegrees = ResolveStartHeading();
+        _headingDegrees = _startHeadingDegrees;
 
-        if (playerHqNode != null && GodotObject.IsInstanceValid(playerHqNode))
+        if (_playerHqNode != null && GodotObject.IsInstanceValid(_playerHqNode))
         {
-            CenterOn(playerHqNode.IsInsideTree() ? playerHqNode.GlobalPosition : playerHqNode.Position);
+            CenterOn(_playerHqNode.IsInsideTree() ? _playerHqNode.GlobalPosition : _playerHqNode.Position);
         }
         else
         {
@@ -106,7 +106,7 @@ public sealed partial class RtsCameraController : Camera3D
         if (@event is InputEventMouseMotion motion && (motion.ButtonMask & MouseButtonMask.Middle) != 0)
         {
             // Dragging right turns the view right, like looking around.
-            ApplyRotationDelta(-motion.Relative.X * dragRotateDegreesPerPixel);
+            ApplyRotationDelta(-motion.Relative.X * _dragRotateDegreesPerPixel);
             return;
         }
 
@@ -125,18 +125,18 @@ public sealed partial class RtsCameraController : Camera3D
 
     public void SetPlayerHq(Node3D? hqNode)
     {
-        playerHqNode = hqNode;
+        _playerHqNode = hqNode;
     }
 
     public void CenterOn(Vector3 worldPosition)
     {
-        focusPoint = ClampFocus(new Vector3(worldPosition.X, 0f, worldPosition.Z));
+        _focusPoint = ClampFocus(new Vector3(worldPosition.X, 0f, worldPosition.Z));
         ApplyTransform();
     }
 
     public void CenterOnPlayerHq()
     {
-        MatchController? match = activeMatch ?? MatchController.FindFor(this);
+        MatchController? match = _activeMatch ?? MatchController.FindFor(this);
         if (match != null && match.IsSpectating)
         {
             CenterOn(Vector3.Zero);
@@ -146,12 +146,12 @@ public sealed partial class RtsCameraController : Camera3D
         Node3D? hq = PickHqToCenter(match);
         if (hq != null)
         {
-            playerHqNode = hq;
+            _playerHqNode = hq;
         }
 
-        if (playerHqNode != null && GodotObject.IsInstanceValid(playerHqNode))
+        if (_playerHqNode != null && GodotObject.IsInstanceValid(_playerHqNode))
         {
-            CenterOn(playerHqNode.IsInsideTree() ? playerHqNode.GlobalPosition : playerHqNode.Position);
+            CenterOn(_playerHqNode.IsInsideTree() ? _playerHqNode.GlobalPosition : _playerHqNode.Position);
         }
     }
 
@@ -174,8 +174,8 @@ public sealed partial class RtsCameraController : Camera3D
         right.Y = 0f;
         right = right.Normalized();
 
-        Vector3 move = (right * inputDirection.X + forward * inputDirection.Y).Normalized() * (panSpeed * deltaTime);
-        focusPoint = ClampFocus(focusPoint + move);
+        Vector3 move = (right * inputDirection.X + forward * inputDirection.Y).Normalized() * (_panSpeed * deltaTime);
+        _focusPoint = ClampFocus(_focusPoint + move);
         ApplyTransform();
     }
 
@@ -187,14 +187,14 @@ public sealed partial class RtsCameraController : Camera3D
             return;
         }
 
-        headingDegrees = Mathf.PosMod(headingDegrees + degrees, 360f);
+        _headingDegrees = Mathf.PosMod(_headingDegrees + degrees, 360f);
         ApplyTransform();
     }
 
     /// <summary>Turns the camera back to its <see cref="StartHeadingDegrees"/>.</summary>
     public void ResetHeading()
     {
-        headingDegrees = startHeadingDegrees;
+        _headingDegrees = _startHeadingDegrees;
         ApplyTransform();
     }
 
@@ -206,7 +206,7 @@ public sealed partial class RtsCameraController : Camera3D
         }
 
         EnsureCameraConfigured();
-        currentZoomDistance = Mathf.Clamp(currentZoomDistance - scrollUnits * zoomSpeed, minZoomDistance, maxZoomDistance);
+        _currentZoomDistance = Mathf.Clamp(_currentZoomDistance - scrollUnits * _zoomSpeed, _minZoomDistance, _maxZoomDistance);
         ApplyTransform();
     }
 
@@ -216,7 +216,7 @@ public sealed partial class RtsCameraController : Camera3D
     /// </summary>
     public Vector2 ComputeEdgePanDirection(Vector2 mousePosition, Vector2 viewportSize)
     {
-        if (!edgePanEnabled || viewportSize.X <= 0f || viewportSize.Y <= 0f)
+        if (!_edgePanEnabled || viewportSize.X <= 0f || viewportSize.Y <= 0f)
         {
             return Vector2.Zero;
         }
@@ -230,20 +230,20 @@ public sealed partial class RtsCameraController : Camera3D
         float x = 0f;
         float y = 0f;
 
-        if (mousePosition.X <= edgePanMarginPixels)
+        if (mousePosition.X <= _edgePanMarginPixels)
         {
             x -= 1f;
         }
-        else if (mousePosition.X >= viewportSize.X - edgePanMarginPixels)
+        else if (mousePosition.X >= viewportSize.X - _edgePanMarginPixels)
         {
             x += 1f;
         }
 
-        if (mousePosition.Y <= edgePanMarginPixels)
+        if (mousePosition.Y <= _edgePanMarginPixels)
         {
             y += 1f;
         }
-        else if (mousePosition.Y >= viewportSize.Y - edgePanMarginPixels)
+        else if (mousePosition.Y >= viewportSize.Y - _edgePanMarginPixels)
         {
             y -= 1f;
         }
@@ -259,7 +259,7 @@ public sealed partial class RtsCameraController : Camera3D
             ControlBindings.ActionCameraPanDown,
             ControlBindings.ActionCameraPanUp);
 
-        if (panInput.LengthSquared() <= 0.0001f && edgePanEnabled && DisplayServer.GetName() != "headless")
+        if (panInput.LengthSquared() <= 0.0001f && _edgePanEnabled && DisplayServer.GetName() != "headless")
         {
             Viewport viewport = GetViewport();
             if (viewport != null && DisplayServer.WindowIsFocused())
@@ -279,7 +279,7 @@ public sealed partial class RtsCameraController : Camera3D
         float turn = Input.GetAxis(ControlBindings.ActionCameraRotateRight, ControlBindings.ActionCameraRotateLeft);
         if (Mathf.Abs(turn) > 0.0001f)
         {
-            ApplyRotationDelta(turn * rotateSpeedDegrees * deltaTime);
+            ApplyRotationDelta(turn * _rotateSpeedDegrees * deltaTime);
         }
 
         if (Input.IsActionJustPressed(ControlBindings.ActionCameraResetHeading))
@@ -299,8 +299,8 @@ public sealed partial class RtsCameraController : Camera3D
     /// <summary>Clamps to the pan bounds and puts the focus on the base ground level, whatever the terrain there.</summary>
     private Vector3 ClampFocus(Vector3 target)
     {
-        target.X = Mathf.Clamp(target.X, minPanBounds.X, maxPanBounds.X);
-        target.Z = Mathf.Clamp(target.Z, minPanBounds.Y, maxPanBounds.Y);
+        target.X = Mathf.Clamp(target.X, _minPanBounds.X, _maxPanBounds.X);
+        target.Z = Mathf.Clamp(target.Z, _minPanBounds.Y, _maxPanBounds.Y);
         target.Y = 0f;
         return target;
     }
@@ -308,23 +308,23 @@ public sealed partial class RtsCameraController : Camera3D
     private void EnsureCameraConfigured()
     {
         Projection = ProjectionType.Perspective;
-        Fov = fieldOfView;
-        if (currentZoomDistance <= 0f)
+        Fov = _fieldOfView;
+        if (_currentZoomDistance <= 0f)
         {
-            currentZoomDistance = Mathf.Clamp(initialZoomDistance, minZoomDistance, maxZoomDistance);
+            _currentZoomDistance = Mathf.Clamp(_initialZoomDistance, _minZoomDistance, _maxZoomDistance);
         }
     }
 
     private float ResolveStartHeading()
     {
-        if (activeMatch != null)
+        if (_activeMatch != null)
         {
-            return StartHeading.ForLocalSide(activeMatch);
+            return StartHeading.ForLocalSide(_activeMatch);
         }
 
-        if (playerHqNode != null && GodotObject.IsInstanceValid(playerHqNode))
+        if (_playerHqNode != null && GodotObject.IsInstanceValid(_playerHqNode))
         {
-            return StartHeading.FromHq(playerHqNode.IsInsideTree() ? playerHqNode.GlobalPosition : playerHqNode.Position);
+            return StartHeading.FromHq(_playerHqNode.IsInsideTree() ? _playerHqNode.GlobalPosition : _playerHqNode.Position);
         }
 
         return StartHeading.Fallback;
@@ -332,8 +332,8 @@ public sealed partial class RtsCameraController : Camera3D
 
     private Vector3 ComputeLookDirection()
     {
-        float pitchRad = Mathf.DegToRad(pitchDegrees);
-        float headingRad = Mathf.DegToRad(headingDegrees);
+        float pitchRad = Mathf.DegToRad(_pitchDegrees);
+        float headingRad = Mathf.DegToRad(_headingDegrees);
         float cosPitch = Mathf.Cos(pitchRad);
         return new Vector3(
             Mathf.Sin(headingRad) * cosPitch,
@@ -345,7 +345,7 @@ public sealed partial class RtsCameraController : Camera3D
     {
         EnsureCameraConfigured();
         Vector3 lookDir = ComputeLookDirection();
-        Vector3 camPos = focusPoint - lookDir * currentZoomDistance;
+        Vector3 camPos = _focusPoint - lookDir * _currentZoomDistance;
         var camBasis = Basis.LookingAt(lookDir, Vector3.Up);
         if (IsInsideTree())
         {

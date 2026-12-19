@@ -24,14 +24,14 @@ namespace NexusClash.Tests.Ui;
 [RequireGodotRuntime]
 public sealed class SceneAuthoringAndWiringTests
 {
-    private readonly List<Node> cleanupNodes = new();
+    private readonly List<Node> _cleanupNodes = new();
 
     [AfterTest]
     public void TearDown()
     {
-        for (int i = cleanupNodes.Count - 1; i >= 0; i--)
+        for (int i = _cleanupNodes.Count - 1; i >= 0; i--)
         {
-            Node node = cleanupNodes[i];
+            Node node = _cleanupNodes[i];
             if (GodotObject.IsInstanceValid(node))
             {
                 node.GetParent()?.RemoveChild(node);
@@ -39,14 +39,14 @@ public sealed class SceneAuthoringAndWiringTests
             }
         }
 
-        cleanupNodes.Clear();
+        _cleanupNodes.Clear();
     }
 
     private Node3D CreateRoot(string name)
     {
         Node3D root = new() { Name = name };
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
-        cleanupNodes.Add(root);
+        _cleanupNodes.Add(root);
         return root;
     }
 
@@ -54,7 +54,7 @@ public sealed class SceneAuthoringAndWiringTests
     public void NavSceneAuthorsHudMatchFlowAndLanSync()
     {
         var nav = NavSceneRoot.Instantiate();
-        cleanupNodes.Add(nav);
+        _cleanupNodes.Add(nav);
 
         // Authored in nav_scene.tscn before _Ready runs
         AssertThat(nav.Hud).IsNotNull();
@@ -76,7 +76,7 @@ public sealed class SceneAuthoringAndWiringTests
     public void HudAuthorsPlacementHintAndHonorsBuildCardPreviewAndSignal()
     {
         var hud = ArenaHudController.Instantiate();
-        cleanupNodes.Add(hud);
+        _cleanupNodes.Add(hud);
 
         // PlacementHint is authored in hud.tscn before _Ready runs
         AssertThat(hud.PlacementHint).IsNotNull();

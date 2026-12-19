@@ -11,5 +11,5 @@ public sealed partial class MoveToTarget
     /// empty when the Robot is not moving along a path. Follows Ramps, as the path does.
     /// </summary>
     public IReadOnlyList<Vector3> RemainingPath =>
-        HasActivePath && waypointIndex < path.Length ? new ArraySegment<Vector3>(path, waypointIndex, path.Length - waypointIndex) : [];
+        HasActivePath && _waypointIndex < _path.Length ? new ArraySegment<Vector3>(_path, _waypointIndex, _path.Length - _waypointIndex) : [];
 }

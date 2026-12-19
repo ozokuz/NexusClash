@@ -23,22 +23,22 @@ namespace NexusClash.Systems.Lan;
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
 {
-    private static bool bootstrapped;
+    private static bool _bootstrapped;
 
-    private string role = string.Empty;
-    private string scenario = "movement";
-    private ushort port = 17777;
-    private string? resultPath;
-    private float elapsed;
-    private float stepElapsed;
-    private int step;
-    private Vector3 initialWorkerPos;
-    private bool finished;
-    private string mapFingerprint = string.Empty;
+    private string _role = string.Empty;
+    private string _scenario = "movement";
+    private ushort _port = 17777;
+    private string? _resultPath;
+    private float _elapsed;
+    private float _stepElapsed;
+    private int _step;
+    private Vector3 _initialWorkerPos;
+    private bool _finished;
+    private string _mapFingerprint = string.Empty;
 
     public static void BootstrapIfRequested(SceneTree tree)
     {
-        if (bootstrapped || tree == null || tree.Root == null)
+        if (_bootstrapped || tree == null || tree.Root == null)
         {
             return;
         }
@@ -50,26 +50,26 @@ public sealed partial class LanLoopbackTestDriver : Node
             return;
         }
 
-        bootstrapped = true;
+        _bootstrapped = true;
 
         LanLoopbackTestDriver driver = new()
         {
             Name = "LanLoopbackTestDriver",
-            role = role.ToLowerInvariant(),
-            resultPath = GetArg(combinedArgs, "-lanLoopbackResult")
+            _role = role.ToLowerInvariant(),
+            _resultPath = GetArg(combinedArgs, "-lanLoopbackResult")
         };
 
         string? scenarioArg = GetArg(combinedArgs, "-lanLoopbackScenario");
         if (!string.IsNullOrEmpty(scenarioArg))
         {
-            driver.scenario = scenarioArg.ToLowerInvariant();
+            driver._scenario = scenarioArg.ToLowerInvariant();
         }
 
-        driver.guestGameVersion = GetArg(combinedArgs, "-lanLoopbackGameVersion");
+        driver._guestGameVersion = GetArg(combinedArgs, "-lanLoopbackGameVersion");
         string? portStr = GetArg(combinedArgs, "-lanLoopbackPort");
         if (ushort.TryParse(portStr, out ushort parsedPort) && parsedPort > 0)
         {
-            driver.port = parsedPort;
+            driver._port = parsedPort;
         }
 
         if (tree.Root.IsNodeReady())
@@ -81,7 +81,7 @@ public sealed partial class LanLoopbackTestDriver : Node
             tree.Root.CallDeferred(Node.MethodName.AddChild, driver);
         }
 
-        GD.Print($"[LanLoopback] Started driver role={driver.role} scenario={driver.scenario} port={driver.port}");
+        GD.Print($"[LanLoopback] Started driver role={driver._role} scenario={driver._scenario} port={driver._port}");
     }
 
     public override void _EnterTree()
@@ -93,37 +93,37 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     public override void _Process(double delta)
     {
-        if (finished)
+        if (_finished)
         {
             return;
         }
 
         if (GetTree()?.CurrentScene is NavSceneRoot { Arena: not null } loadedMatch)
         {
-            mapFingerprint = loadedMatch.Arena.Map.Fingerprint;
+            _mapFingerprint = loadedMatch.Arena.Map.Fingerprint;
         }
 
         TakeOpenOrangeSeatAsGuest();
 
         float dt = (float)delta;
-        elapsed += dt;
-        stepElapsed += dt;
+        _elapsed += dt;
+        _stepElapsed += dt;
 
-        float timeout = scenario == "disconnect" ? 65f : 45f;
-        if (elapsed > timeout)
+        float timeout = _scenario == "disconnect" ? 65f : 45f;
+        if (_elapsed > timeout)
         {
             string sceneName = GetTree()?.CurrentScene?.Name.ToString() ?? "None";
-            Fail($"Timed out at step {step} (scenario={scenario}, scene={sceneName}, phase={LanSession.From(this)?.Phase}, status={LanSession.From(this)?.StatusMessage}).");
+            Fail($"Timed out at step {_step} (scenario={_scenario}, scene={sceneName}, phase={LanSession.From(this)?.Phase}, status={LanSession.From(this)?.StatusMessage}).");
             return;
         }
 
-        if (scenario == "disconnect")
+        if (_scenario == "disconnect")
         {
-            if (role == "host")
+            if (_role == "host")
             {
                 TickDisconnectHost();
             }
-            else if (role == "guest")
+            else if (_role == "guest")
             {
                 TickDisconnectGuest();
             }
@@ -131,13 +131,13 @@ public sealed partial class LanLoopbackTestDriver : Node
             return;
         }
 
-        if (scenario == "result")
+        if (_scenario == "result")
         {
-            if (role == "host")
+            if (_role == "host")
             {
                 TickResultHost();
             }
-            else if (role == "guest")
+            else if (_role == "guest")
             {
                 TickResultGuest();
             }
@@ -145,13 +145,13 @@ public sealed partial class LanLoopbackTestDriver : Node
             return;
         }
 
-        if (scenario == "version")
+        if (_scenario == "version")
         {
-            if (role == "host")
+            if (_role == "host")
             {
                 TickVersionHost();
             }
-            else if (role == "guest")
+            else if (_role == "guest")
             {
                 TickVersionGuest();
             }
@@ -159,11 +159,11 @@ public sealed partial class LanLoopbackTestDriver : Node
             return;
         }
 
-        if (role == "host")
+        if (_role == "host")
         {
             TickHostMovement();
         }
-        else if (role == "guest")
+        else if (_role == "guest")
         {
             TickGuestMovement();
         }
@@ -173,7 +173,7 @@ public sealed partial class LanLoopbackTestDriver : Node
     {
         // Default Match settings, not the last run's, and the port before Open, which may start hosting.
         GameSettings.From(this)?.SetMatchSettings(MatchSettings.Default);
-        title.MatchSetup.LanPort = port;
+        title.MatchSetup.LanPort = _port;
         title.OpenMatchSetup();
         title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
     }
@@ -198,13 +198,13 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void AdvanceStep(int nextStep)
     {
-        step = nextStep;
-        stepElapsed = 0f;
+        _step = nextStep;
+        _stepElapsed = 0f;
     }
 
     private void TickHostMovement()
     {
-        if (step == 0)
+        if (_step == 0)
         {
             TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
             if (title == null)
@@ -223,14 +223,14 @@ public sealed partial class LanLoopbackTestDriver : Node
             var lan = LanSession.From(this);
             if (lan == null || lan.Phase != LanSessionPhase.HostingWaiting)
             {
-                Fail($"Host failed to start on port {port}: {lan?.LastError}");
+                Fail($"Host failed to start on port {_port}: {lan?.LastError}");
                 return;
             }
 
-            GD.Print($"[LanLoopback:Host] Listening on port {port} (display={lan.HostAddressDisplay}).");
+            GD.Print($"[LanLoopback:Host] Listening on port {_port} (display={lan.HostAddressDisplay}).");
             AdvanceStep(1);
         }
-        else if (step == 1)
+        else if (_step == 1)
         {
             if (TryStartFromMatchSetup())
             {
@@ -293,12 +293,12 @@ public sealed partial class LanLoopbackTestDriver : Node
 
             HumanPlayerInput input = nav.Arena.PlayerInput;
             input.Selection.ReplaceWithRobots(hostRobots);
-            initialWorkerPos = hostRobots[0].GlobalPosition;
+            _initialWorkerPos = hostRobots[0].GlobalPosition;
             input.IssueMoveOrderForLocalPlayer(input.Selection.SelectedRobots, Vector3.Zero);
             GD.Print("[LanLoopback:Host] Issued move order for Cyan Workers toward arena center.");
             AdvanceStep(2);
         }
-        else if (step == 2)
+        else if (_step == 2)
         {
             var match = MatchController.FindFor(this);
             if (match == null)
@@ -313,7 +313,7 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            float hostMoved = hostRobots[0].GlobalPosition.DistanceTo(initialWorkerPos);
+            float hostMoved = hostRobots[0].GlobalPosition.DistanceTo(_initialWorkerPos);
             float guestDistFromOrangeHq = guestRobots[0].GlobalPosition.DistanceTo(match.OrangeHq!.GlobalPosition);
             if (hostMoved > 3f && guestDistFromOrangeHq > 8f)
             {
@@ -325,9 +325,9 @@ public sealed partial class LanLoopbackTestDriver : Node
                 AdvanceStep(3);
             }
         }
-        else if (step == 3)
+        else if (_step == 3)
         {
-            if (stepElapsed > 2.5f)
+            if (_stepElapsed > 2.5f)
             {
                 Pass("Host verified title->LAN->NavScene->selection->movement->sight over ENet.");
             }
@@ -336,9 +336,9 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void TickGuestMovement()
     {
-        if (step == 0)
+        if (_step == 0)
         {
-            if (elapsed < 0.8f)
+            if (_elapsed < 0.8f)
             {
                 return;
             }
@@ -351,12 +351,12 @@ public sealed partial class LanLoopbackTestDriver : Node
 
             title.EnsureTitleUi();
             title.OpenJoinMatch();
-            title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
+            title.JoinMatch.AddressInput.Text = $"127.0.0.1:{_port}";
             title.ConnectToHost();
-            GD.Print($"[LanLoopback:Guest] Connecting to 127.0.0.1:{port}.");
+            GD.Print($"[LanLoopback:Guest] Connecting to 127.0.0.1:{_port}.");
             AdvanceStep(1);
         }
-        else if (step == 1)
+        else if (_step == 1)
         {
             var nav = GetTree()?.CurrentScene as NavSceneRoot;
             if (nav == null || nav.Arena == null)
@@ -436,12 +436,12 @@ public sealed partial class LanLoopbackTestDriver : Node
 
             HumanPlayerInput input = nav.Arena.PlayerInput;
             input.Selection.ReplaceWithRobots(guestRobots);
-            initialWorkerPos = guestRobots[0].GlobalPosition;
+            _initialWorkerPos = guestRobots[0].GlobalPosition;
             input.IssueMoveOrderForLocalPlayer(input.Selection.SelectedRobots, Vector3.Zero);
             GD.Print("[LanLoopback:Guest] Sent move order for Orange Workers toward arena center.");
             AdvanceStep(2);
         }
-        else if (step == 2)
+        else if (_step == 2)
         {
             var match = MatchController.FindFor(this);
             if (match == null || match.LanSync == null)
@@ -450,7 +450,7 @@ public sealed partial class LanLoopbackTestDriver : Node
             }
 
             IReadOnlyList<Robot> guestRobots = match.GetRobots(SideId.Orange);
-            float moved = guestRobots.Count > 0 ? guestRobots[0].GlobalPosition.DistanceTo(initialWorkerPos) : 0f;
+            float moved = guestRobots.Count > 0 ? guestRobots[0].GlobalPosition.DistanceTo(_initialWorkerPos) : 0f;
 
             if (moved > 3f && match.LanSync.LastReceivedEnemyRobotCount >= 1)
             {
@@ -461,7 +461,7 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void TickDisconnectHost()
     {
-        if (step == 0)
+        if (_step == 0)
         {
             TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
             if (title == null)
@@ -474,12 +474,12 @@ public sealed partial class LanLoopbackTestDriver : Node
             var lan = LanSession.From(this);
             if (lan == null || lan.Phase != LanSessionPhase.HostingWaiting)
             {
-                Fail($"Host failed to start on port {port}: {lan?.LastError}");
+                Fail($"Host failed to start on port {_port}: {lan?.LastError}");
                 return;
             }
             AdvanceStep(1);
         }
-        else if (step == 1)
+        else if (_step == 1)
         {
             if (TryStartFromMatchSetup())
             {
@@ -502,7 +502,7 @@ public sealed partial class LanLoopbackTestDriver : Node
             }
             AdvanceStep(2);
         }
-        else if (step == 2)
+        else if (_step == 2)
         {
             var match = MatchController.FindFor(this);
             var flow = MatchFlowController.Find(this);
@@ -516,9 +516,9 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void TickDisconnectGuest()
     {
-        if (step == 0)
+        if (_step == 0)
         {
-            if (elapsed < 0.8f)
+            if (_elapsed < 0.8f)
             {
                 return;
             }
@@ -531,11 +531,11 @@ public sealed partial class LanLoopbackTestDriver : Node
 
             title.EnsureTitleUi();
             title.OpenJoinMatch();
-            title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
+            title.JoinMatch.AddressInput.Text = $"127.0.0.1:{_port}";
             title.ConnectToHost();
             AdvanceStep(1);
         }
-        else if (step == 1)
+        else if (_step == 1)
         {
             var nav = GetTree()?.CurrentScene as NavSceneRoot;
             var lan = LanSession.From(this);
@@ -554,9 +554,9 @@ public sealed partial class LanLoopbackTestDriver : Node
             nav.MatchFlow.ConfirmPendingAction();
             AdvanceStep(2);
         }
-        else if (step == 2)
+        else if (_step == 2)
         {
-            if (GetTree()?.CurrentScene is TitleSceneRoot && stepElapsed >= 0.3f)
+            if (GetTree()?.CurrentScene is TitleSceneRoot && _stepElapsed >= 0.3f)
             {
                 var lan = LanSession.From(this);
                 MatchMode currentMode = lan != null ? lan.Mode : MatchMode.Solo;
@@ -572,8 +572,8 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void Pass(string message)
     {
-        finished = true;
-        GD.Print($"[LanLoopback:{role}] PASS: {message}");
+        _finished = true;
+        GD.Print($"[LanLoopback:{_role}] PASS: {message}");
         WriteResultJson("PASS", message);
         LanSession.From(this)?.ShutdownSession(silent: true);
         GetTree()?.Quit(0);
@@ -581,8 +581,8 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void Fail(string message)
     {
-        finished = true;
-        GD.PushError($"[LanLoopback:{role}] FAIL: {message}");
+        _finished = true;
+        GD.PushError($"[LanLoopback:{_role}] FAIL: {message}");
         WriteResultJson("FAIL", message);
         LanSession.From(this)?.ShutdownSession(silent: true);
         GetTree()?.Quit(1);
@@ -590,14 +590,14 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void WriteResultJson(string status, string message)
     {
-        if (string.IsNullOrEmpty(resultPath))
+        if (string.IsNullOrEmpty(_resultPath))
         {
             return;
         }
 
         try
         {
-            string? dir = Path.GetDirectoryName(resultPath);
+            string? dir = Path.GetDirectoryName(_resultPath);
             if (!string.IsNullOrEmpty(dir))
             {
                 Directory.CreateDirectory(dir);
@@ -606,13 +606,13 @@ public sealed partial class LanLoopbackTestDriver : Node
             string json = JsonSerializer.Serialize(new
             {
                 status,
-                role,
-                scenario,
-                port,
+                _role,
+                _scenario,
+                _port,
                 message,
-                mapFingerprint
+                _mapFingerprint
             }, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(resultPath, json);
+            File.WriteAllText(_resultPath, json);
         }
         catch (Exception ex)
         {

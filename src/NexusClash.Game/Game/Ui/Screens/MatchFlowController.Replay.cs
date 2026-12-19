@@ -13,7 +13,7 @@ namespace NexusClash.Ui.Screens;
 /// </summary>
 public sealed partial class MatchFlowController
 {
-    private ReplayRecorder? boundRecorder;
+    private ReplayRecorder? _boundRecorder;
 
     /// <summary>The Replay Watch Replay plays, or null while there is none to watch.</summary>
     public ReplayEntry? OfferedReplay { get; private set; }
@@ -22,7 +22,7 @@ public sealed partial class MatchFlowController
     public void BindReplayRecorder(ReplayRecorder? recorder)
     {
         UnbindReplayRecorder();
-        boundRecorder = recorder;
+        _boundRecorder = recorder;
         if (recorder == null)
         {
             return;
@@ -39,8 +39,8 @@ public sealed partial class MatchFlowController
     public void OfferReplay(ReplayEntry? entry)
     {
         OfferedReplay = entry;
-        victoryScreen.ShowWatchReplay(entry != null);
-        defeatScreen.ShowWatchReplay(entry != null);
+        _victoryScreen.ShowWatchReplay(entry != null);
+        _defeatScreen.ShowWatchReplay(entry != null);
     }
 
     /// <summary>The result screen's Watch Replay: plays the offered Replay.</summary>
@@ -74,11 +74,11 @@ public sealed partial class MatchFlowController
 
     private void UnbindReplayRecorder()
     {
-        if (boundRecorder != null)
+        if (_boundRecorder != null)
         {
-            boundRecorder.ReplaySaved -= OfferReplay;
+            _boundRecorder.ReplaySaved -= OfferReplay;
         }
 
-        boundRecorder = null;
+        _boundRecorder = null;
     }
 }

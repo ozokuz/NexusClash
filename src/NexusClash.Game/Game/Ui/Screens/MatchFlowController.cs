@@ -36,68 +36,68 @@ public sealed partial class MatchFlowController : CanvasLayer
         Find(context)?.CurrentScreen is MatchFlowScreen screen && screen != MatchFlowScreen.Playing
         || ControlsOverlay.IsOpenIn(context);
 
-    private BuildingPlacementController? placementController;
-    private MatchController? boundMatch;
-    private MatchFlowScreen currentScreen = MatchFlowScreen.Playing;
+    private BuildingPlacementController? _placementController;
+    private MatchController? _boundMatch;
+    private MatchFlowScreen _currentScreen = MatchFlowScreen.Playing;
 
-    [Export] private PauseMenu pauseMenu = null!;
-    [Export] private ConfirmDialog confirmDialog = null!;
-    [Export] private MatchResultScreen victoryScreen = null!;
-    [Export] private MatchResultScreen defeatScreen = null!;
-    [Export] private InterruptedScreen interruptedScreen = null!;
-    [Export] private MatchDebugMenu? debugMenu;
-    [Export] private ControlsOverlay? controlsOverlay;
-    [Export] private SettingsPanel? settingsPanel;
-    [Export] private FieldGuide? fieldGuide;
-    private bool joined;
+    [Export] private PauseMenu _pauseMenu = null!;
+    [Export] private ConfirmDialog _confirmDialog = null!;
+    [Export] private MatchResultScreen _victoryScreen = null!;
+    [Export] private MatchResultScreen _defeatScreen = null!;
+    [Export] private InterruptedScreen _interruptedScreen = null!;
+    [Export] private MatchDebugMenu? _debugMenu;
+    [Export] private ControlsOverlay? _controlsOverlay;
+    [Export] private SettingsPanel? _settingsPanel;
+    [Export] private FieldGuide? _fieldGuide;
+    private bool _joined;
 
     public event Action<MatchFlowScreen>? ScreenChanged;
 
-    public MatchFlowScreen CurrentScreen => currentScreen;
-    public bool IsPaused => currentScreen == MatchFlowScreen.Paused;
-    public bool IsDebugMenuOpen => debugMenu != null && debugMenu.IsOpen;
+    public MatchFlowScreen CurrentScreen => _currentScreen;
+    public bool IsPaused => _currentScreen == MatchFlowScreen.Paused;
+    public bool IsDebugMenuOpen => _debugMenu != null && _debugMenu.IsOpen;
     /// <summary>Simulated match time: whole ticks run, so it freezes while paused and runs fast at 8×.</summary>
-    public float MatchElapsedSeconds => boundMatch?.ElapsedSeconds ?? 0f;
-    public bool IsPauseScreenVisible => pauseMenu != null && pauseMenu.Root.Visible;
-    public bool IsVictoryScreenVisible => victoryScreen != null && victoryScreen.Root.Visible;
-    public bool IsDefeatScreenVisible => defeatScreen != null && defeatScreen.Root.Visible;
-    public bool IsInterruptedScreenVisible => interruptedScreen != null && interruptedScreen.Root.Visible;
-    public bool IsConfirmVisible => confirmDialog != null && confirmDialog.Root.Visible;
-    public MatchFlowConfirm PendingConfirm => leaveSessionPending ? MatchFlowConfirm.LeaveSession : pauseMenu.PendingConfirm;
-    public UiPanel? PauseCard => pauseMenu?.Card;
-    public UiPanel? ConfirmCard => confirmDialog?.Card;
-    public UiPanel? VictoryCard => victoryScreen?.Card;
-    public UiPanel? DefeatCard => defeatScreen?.Card;
-    public UiPanel? InterruptedCard => interruptedScreen?.Card;
-    public Label? InterruptedHeading => interruptedScreen?.Heading;
-    public Label? InterruptedDetail => interruptedScreen?.Detail;
-    public UiButton? InterruptedReturnButton => interruptedScreen?.ReturnButton;
-    public Label? ConfirmHeading => confirmDialog?.Heading;
-    public UiButton? ConfirmCancelButton => confirmDialog?.CancelButton;
-    public UiButton? ConfirmActionButton => confirmDialog?.ActionButton;
-    public UiButton? PauseResumeButton => pauseMenu?.ResumeButton;
-    public UiButton? PauseSettingsButton => pauseMenu?.SettingsButton;
-    public UiButton? PauseControlsButton => pauseMenu?.ControlsButton;
-    public UiButton? PauseFieldGuideButton => pauseMenu?.FieldGuideButton;
-    public UiButton? PauseSurrenderButton => pauseMenu?.SurrenderButton;
-    public UiButton? PauseRestartButton => pauseMenu?.RestartButton;
-    public Label? ConfirmDetail => confirmDialog?.Detail;
-    public Label? VictoryHeading => victoryScreen?.Heading;
-    public Label? VictoryReasonText => victoryScreen?.ReasonText;
-    public Label? DefeatReasonText => defeatScreen?.ReasonText;
-    public UiButton? PauseQuitButton => pauseMenu?.QuitButton;
-    public Label? VictorySummaryText => victoryScreen?.SummaryText;
-    public Label? DefeatSummaryText => defeatScreen?.SummaryText;
-    public UiCostRow? VictoryStockpileRow => victoryScreen?.StockpileRow;
-    public UiCostRow? DefeatStockpileRow => defeatScreen?.StockpileRow;
-    public UiButton? VictoryRestartButton => victoryScreen?.RestartButton;
-    public UiButton? VictoryBackToMatchSetupButton => victoryScreen?.BackToMatchSetupButton;
-    public UiButton? VictoryQuitToTitleButton => victoryScreen?.QuitToTitleButton;
-    public UiButton? DefeatRestartButton => defeatScreen?.RestartButton;
-    public UiButton? DefeatBackToMatchSetupButton => defeatScreen?.BackToMatchSetupButton;
-    public UiButton? DefeatQuitToTitleButton => defeatScreen?.QuitToTitleButton;
-    public Label? VictoryStatusText => victoryScreen?.StatusText;
-    public Label? DefeatStatusText => defeatScreen?.StatusText;
+    public float MatchElapsedSeconds => _boundMatch?.ElapsedSeconds ?? 0f;
+    public bool IsPauseScreenVisible => _pauseMenu != null && _pauseMenu.Root.Visible;
+    public bool IsVictoryScreenVisible => _victoryScreen != null && _victoryScreen.Root.Visible;
+    public bool IsDefeatScreenVisible => _defeatScreen != null && _defeatScreen.Root.Visible;
+    public bool IsInterruptedScreenVisible => _interruptedScreen != null && _interruptedScreen.Root.Visible;
+    public bool IsConfirmVisible => _confirmDialog != null && _confirmDialog.Root.Visible;
+    public MatchFlowConfirm PendingConfirm => _leaveSessionPending ? MatchFlowConfirm.LeaveSession : _pauseMenu.PendingConfirm;
+    public UiPanel? PauseCard => _pauseMenu?.Card;
+    public UiPanel? ConfirmCard => _confirmDialog?.Card;
+    public UiPanel? VictoryCard => _victoryScreen?.Card;
+    public UiPanel? DefeatCard => _defeatScreen?.Card;
+    public UiPanel? InterruptedCard => _interruptedScreen?.Card;
+    public Label? InterruptedHeading => _interruptedScreen?.Heading;
+    public Label? InterruptedDetail => _interruptedScreen?.Detail;
+    public UiButton? InterruptedReturnButton => _interruptedScreen?.ReturnButton;
+    public Label? ConfirmHeading => _confirmDialog?.Heading;
+    public UiButton? ConfirmCancelButton => _confirmDialog?.CancelButton;
+    public UiButton? ConfirmActionButton => _confirmDialog?.ActionButton;
+    public UiButton? PauseResumeButton => _pauseMenu?.ResumeButton;
+    public UiButton? PauseSettingsButton => _pauseMenu?.SettingsButton;
+    public UiButton? PauseControlsButton => _pauseMenu?.ControlsButton;
+    public UiButton? PauseFieldGuideButton => _pauseMenu?.FieldGuideButton;
+    public UiButton? PauseSurrenderButton => _pauseMenu?.SurrenderButton;
+    public UiButton? PauseRestartButton => _pauseMenu?.RestartButton;
+    public Label? ConfirmDetail => _confirmDialog?.Detail;
+    public Label? VictoryHeading => _victoryScreen?.Heading;
+    public Label? VictoryReasonText => _victoryScreen?.ReasonText;
+    public Label? DefeatReasonText => _defeatScreen?.ReasonText;
+    public UiButton? PauseQuitButton => _pauseMenu?.QuitButton;
+    public Label? VictorySummaryText => _victoryScreen?.SummaryText;
+    public Label? DefeatSummaryText => _defeatScreen?.SummaryText;
+    public UiCostRow? VictoryStockpileRow => _victoryScreen?.StockpileRow;
+    public UiCostRow? DefeatStockpileRow => _defeatScreen?.StockpileRow;
+    public UiButton? VictoryRestartButton => _victoryScreen?.RestartButton;
+    public UiButton? VictoryBackToMatchSetupButton => _victoryScreen?.BackToMatchSetupButton;
+    public UiButton? VictoryQuitToTitleButton => _victoryScreen?.QuitToTitleButton;
+    public UiButton? DefeatRestartButton => _defeatScreen?.RestartButton;
+    public UiButton? DefeatBackToMatchSetupButton => _defeatScreen?.BackToMatchSetupButton;
+    public UiButton? DefeatQuitToTitleButton => _defeatScreen?.QuitToTitleButton;
+    public Label? VictoryStatusText => _victoryScreen?.StatusText;
+    public Label? DefeatStatusText => _defeatScreen?.StatusText;
 
     /// <summary>Instances match_flow.tscn.</summary>
     public static MatchFlowController Instantiate()
@@ -114,26 +114,26 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
-        joined = true;
+        _joined = true;
         Engine.TimeScale = 1.0;
     }
 
     public override void _Ready()
     {
         BindSession(LanSession.From(this));
-        if (settingsPanel != null)
+        if (_settingsPanel != null)
         {
-            settingsPanel.VisibilityChanged += HandleHelpDialogChanged;
+            _settingsPanel.VisibilityChanged += HandleHelpDialogChanged;
         }
 
-        if (controlsOverlay != null)
+        if (_controlsOverlay != null)
         {
-            controlsOverlay.VisibilityChanged += HandleHelpDialogChanged;
+            _controlsOverlay.VisibilityChanged += HandleHelpDialogChanged;
         }
 
-        if (fieldGuide != null)
+        if (_fieldGuide != null)
         {
-            fieldGuide.VisibilityChanged += HandleHelpDialogChanged;
+            _fieldGuide.VisibilityChanged += HandleHelpDialogChanged;
         }
 
         SetScreen(MatchFlowScreen.Playing, applyTimeScale: true);
@@ -143,29 +143,29 @@ public sealed partial class MatchFlowController : CanvasLayer
     {
         UnbindSession();
         UnbindReplayRecorder();
-        if (settingsPanel != null)
+        if (_settingsPanel != null)
         {
-            settingsPanel.VisibilityChanged -= HandleHelpDialogChanged;
+            _settingsPanel.VisibilityChanged -= HandleHelpDialogChanged;
         }
 
-        if (controlsOverlay != null)
+        if (_controlsOverlay != null)
         {
-            controlsOverlay.VisibilityChanged -= HandleHelpDialogChanged;
+            _controlsOverlay.VisibilityChanged -= HandleHelpDialogChanged;
         }
 
-        if (fieldGuide != null)
+        if (_fieldGuide != null)
         {
-            fieldGuide.VisibilityChanged -= HandleHelpDialogChanged;
+            _fieldGuide.VisibilityChanged -= HandleHelpDialogChanged;
         }
 
-        if (boundMatch != null)
+        if (_boundMatch != null)
         {
-            boundMatch.MatchEnded -= HandleMatchEnded;
+            _boundMatch.MatchEnded -= HandleMatchEnded;
         }
 
-        if (joined)
+        if (_joined)
         {
-            joined = false;
+            _joined = false;
             Engine.TimeScale = 1.0;
         }
     }
@@ -189,30 +189,30 @@ public sealed partial class MatchFlowController : CanvasLayer
 
     public void BindMatch(MatchController match)
     {
-        if (boundMatch == match)
+        if (_boundMatch == match)
         {
             return;
         }
 
-        if (boundMatch != null)
+        if (_boundMatch != null)
         {
-            boundMatch.MatchEnded -= HandleMatchEnded;
+            _boundMatch.MatchEnded -= HandleMatchEnded;
         }
 
-        boundMatch = match;
-        if (boundMatch != null)
+        _boundMatch = match;
+        if (_boundMatch != null)
         {
-            boundMatch.MatchEnded += HandleMatchEnded;
-            if (boundMatch.HasMatchEnded)
+            _boundMatch.MatchEnded += HandleMatchEnded;
+            if (_boundMatch.HasMatchEnded)
             {
-                HandleMatchEnded(boundMatch.Result);
+                HandleMatchEnded(_boundMatch.Result);
             }
         }
     }
 
     public void BindPlacementController(BuildingPlacementController controller)
     {
-        placementController = controller;
+        _placementController = controller;
     }
 
     public void HandleEscapePressed()
@@ -246,32 +246,32 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
-        if (currentScreen == MatchFlowScreen.Victory
-            || currentScreen == MatchFlowScreen.Defeat
-            || currentScreen == MatchFlowScreen.Interrupted)
+        if (_currentScreen == MatchFlowScreen.Victory
+            || _currentScreen == MatchFlowScreen.Defeat
+            || _currentScreen == MatchFlowScreen.Interrupted)
         {
             return;
         }
 
-        if (boundMatch != null && boundMatch.HasMatchEnded)
+        if (_boundMatch != null && _boundMatch.HasMatchEnded)
         {
             return;
         }
 
-        if (currentScreen == MatchFlowScreen.Playing
-            && placementController != null
-            && placementController.IsPlacing)
+        if (_currentScreen == MatchFlowScreen.Playing
+            && _placementController != null
+            && _placementController.IsPlacing)
         {
-            placementController.CancelPlacement();
+            _placementController.CancelPlacement();
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             return;
         }
 
-        if (currentScreen == MatchFlowScreen.Playing)
+        if (_currentScreen == MatchFlowScreen.Playing)
         {
             PauseMatch();
         }
-        else if (currentScreen == MatchFlowScreen.Paused)
+        else if (_currentScreen == MatchFlowScreen.Paused)
         {
             ResumeMatch();
         }
@@ -279,19 +279,19 @@ public sealed partial class MatchFlowController : CanvasLayer
 
     public void PauseMatch()
     {
-        if (currentScreen != MatchFlowScreen.Playing)
+        if (_currentScreen != MatchFlowScreen.Playing)
         {
             return;
         }
 
-        if (boundMatch != null && boundMatch.HasMatchEnded)
+        if (_boundMatch != null && _boundMatch.HasMatchEnded)
         {
             return;
         }
 
-        if (placementController != null && placementController.IsPlacing)
+        if (_placementController != null && _placementController.IsPlacing)
         {
-            placementController.CancelPlacement();
+            _placementController.CancelPlacement();
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
@@ -300,7 +300,7 @@ public sealed partial class MatchFlowController : CanvasLayer
 
     public void ResumeMatch()
     {
-        if (currentScreen != MatchFlowScreen.Paused)
+        if (_currentScreen != MatchFlowScreen.Paused)
         {
             return;
         }
@@ -309,11 +309,11 @@ public sealed partial class MatchFlowController : CanvasLayer
         SetScreen(MatchFlowScreen.Playing, applyTimeScale: true);
     }
 
-    public void OpenSettings() => (ResolveDialog(settingsPanel) ?? SettingsPanel.Ensure(GetParent())).Open();
+    public void OpenSettings() => (ResolveDialog(_settingsPanel) ?? SettingsPanel.Ensure(GetParent())).Open();
 
-    public void OpenControls() => (ResolveDialog(controlsOverlay) ?? ControlsOverlay.Ensure(GetParent())).Open();
+    public void OpenControls() => (ResolveDialog(_controlsOverlay) ?? ControlsOverlay.Ensure(GetParent())).Open();
 
-    public void OpenFieldGuide() => (ResolveDialog(fieldGuide) ?? FieldGuide.Ensure(GetParent())).Open();
+    public void OpenFieldGuide() => (ResolveDialog(_fieldGuide) ?? FieldGuide.Ensure(GetParent())).Open();
 
     private static T? ResolveDialog<T>(T? authored) where T : Node =>
         authored != null && GodotObject.IsInstanceValid(authored) && !authored.IsQueuedForDeletion() ? authored : null;
@@ -337,13 +337,13 @@ public sealed partial class MatchFlowController : CanvasLayer
     /// <summary>Surrenders the match for the local side; the other side wins at once. A Spectator has none.</summary>
     public void SurrenderMatch()
     {
-        if (boundMatch?.ControlledSide is not SideId side)
+        if (_boundMatch?.ControlledSide is not SideId side)
         {
             return;
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        boundMatch.Surrender(side);
+        _boundMatch.Surrender(side);
     }
 
     /// <summary>Confirmed Quit to title from the pause menu: in a LAN match it surrenders before leaving.</summary>
@@ -365,9 +365,9 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void LeaveLanMatch()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (boundMatch?.ControlledSide is SideId side)
+        if (_boundMatch?.ControlledSide is SideId side)
         {
-            boundMatch.Surrender(side);
+            _boundMatch.Surrender(side);
         }
 
         var lan = LanSession.From(this);
@@ -383,14 +383,14 @@ public sealed partial class MatchFlowController : CanvasLayer
     /// <summary>The confirmation's action button: carries out the pause menu's or the result screen's pending action.</summary>
     public void ConfirmPendingAction()
     {
-        if (leaveSessionPending)
+        if (_leaveSessionPending)
         {
             HideLeaveSessionConfirm();
             LeaveSessionNow();
             return;
         }
 
-        pauseMenu.ConfirmPending();
+        _pauseMenu.ConfirmPending();
     }
 
     /// <summary>The confirmation's cancel button: closes it without doing anything.</summary>
@@ -398,9 +398,9 @@ public sealed partial class MatchFlowController : CanvasLayer
 
     private bool DismissConfirm()
     {
-        if (!leaveSessionPending)
+        if (!_leaveSessionPending)
         {
-            return pauseMenu.CancelConfirm();
+            return _pauseMenu.CancelConfirm();
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
@@ -414,19 +414,19 @@ public sealed partial class MatchFlowController : CanvasLayer
     private void RefreshPauseCard()
     {
         bool helpOpen = SettingsPanel.IsOpenIn(this) || ControlsOverlay.IsOpenIn(this) || FieldGuide.IsOpenIn(this);
-        pauseMenu.Card.Visible = !helpOpen;
+        _pauseMenu.Card.Visible = !helpOpen;
     }
 
     public void HandleControlsOverlayChanged(bool open)
     {
-        if (currentScreen != MatchFlowScreen.Playing)
+        if (_currentScreen != MatchFlowScreen.Playing)
         {
             return;
         }
 
-        if (open && placementController != null && placementController.IsPlacing)
+        if (open && _placementController != null && _placementController.IsPlacing)
         {
-            placementController.CancelPlacement();
+            _placementController.CancelPlacement();
         }
 
         if (!IsLanMatch)
@@ -490,60 +490,60 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
-        if (IsOverlayActiveIn(this) || SettingsPanel.IsOpenIn(this) || boundMatch == null
-            || !boundMatch.IsInitialized || boundMatch.HasMatchEnded)
+        if (IsOverlayActiveIn(this) || SettingsPanel.IsOpenIn(this) || _boundMatch == null
+            || !_boundMatch.IsInitialized || _boundMatch.HasMatchEnded)
         {
             return;
         }
 
-        if (debugMenu == null)
+        if (_debugMenu == null)
         {
-            debugMenu = MatchDebugMenu.Instantiate();
-            AddChild(debugMenu);
-            debugMenu.CloseRequested += CloseDebugMenu;
+            _debugMenu = MatchDebugMenu.Instantiate();
+            AddChild(_debugMenu);
+            _debugMenu.CloseRequested += CloseDebugMenu;
         }
-        debugMenu.Open(boundMatch);
+        _debugMenu.Open(_boundMatch);
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
     }
 
     public void CloseDebugMenu()
     {
-        if (debugMenu != null)
+        if (_debugMenu != null)
         {
-            debugMenu.Close();
+            _debugMenu.Close();
         }
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
     }
 
     private void ShowConfirm(MatchFlowConfirm action)
     {
-        if (currentScreen != MatchFlowScreen.Paused)
+        if (_currentScreen != MatchFlowScreen.Paused)
         {
             return;
         }
 
-        pauseMenu.ShowConfirm(action);
+        _pauseMenu.ShowConfirm(action);
     }
 
     private void SetScreen(MatchFlowScreen next, bool applyTimeScale)
     {
-        currentScreen = next;
+        _currentScreen = next;
 
-        if (next != MatchFlowScreen.Playing && debugMenu != null && debugMenu.IsOpen)
+        if (next != MatchFlowScreen.Playing && _debugMenu != null && _debugMenu.IsOpen)
         {
-            debugMenu.Root.Visible = false;
+            _debugMenu.Root.Visible = false;
         }
 
         if (next != MatchFlowScreen.Paused)
         {
-            pauseMenu.HideConfirm();
+            _pauseMenu.HideConfirm();
             FieldGuide.Find(this)?.Close();
             SettingsPanel.Find(this)?.Close();
         }
 
         if (next == MatchFlowScreen.Paused)
         {
-            pauseMenu.ConfigureForMode(IsLanMatch, boundMatch != null && boundMatch.IsSpectating);
+            _pauseMenu.ConfigureForMode(IsLanMatch, _boundMatch != null && _boundMatch.IsSpectating);
         }
         else if (next == MatchFlowScreen.Victory || next == MatchFlowScreen.Defeat)
         {
@@ -554,10 +554,10 @@ public sealed partial class MatchFlowController : CanvasLayer
             HideLeaveSessionConfirm();
         }
 
-        pauseMenu.Root.Visible = next == MatchFlowScreen.Paused;
-        victoryScreen.Root.Visible = next == MatchFlowScreen.Victory;
-        defeatScreen.Root.Visible = next == MatchFlowScreen.Defeat;
-        interruptedScreen.Root.Visible = next == MatchFlowScreen.Interrupted;
+        _pauseMenu.Root.Visible = next == MatchFlowScreen.Paused;
+        _victoryScreen.Root.Visible = next == MatchFlowScreen.Victory;
+        _defeatScreen.Root.Visible = next == MatchFlowScreen.Defeat;
+        _interruptedScreen.Root.Visible = next == MatchFlowScreen.Interrupted;
         RefreshPauseCard();
 
         if (applyTimeScale)
@@ -565,13 +565,13 @@ public sealed partial class MatchFlowController : CanvasLayer
             Engine.TimeScale = (IsLanMatch || next == MatchFlowScreen.Playing) ? 1.0 : 0.0;
         }
 
-        ScreenChanged?.Invoke(currentScreen);
+        ScreenChanged?.Invoke(_currentScreen);
     }
 
     private string BuildMatchSummaryText()
     {
-        int? robots = boundMatch != null && boundMatch.IsInitialized && boundMatch.HoldsSeat
-            ? boundMatch.GetSide(boundMatch.LocalSide).LiveRobotCount
+        int? robots = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
+            ? _boundMatch.GetSide(_boundMatch.LocalSide).LiveRobotCount
             : null;
         return MatchSummary.Format(MatchElapsedSeconds, robots);
     }

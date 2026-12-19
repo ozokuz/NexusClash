@@ -22,11 +22,11 @@ internal sealed partial class LanHostCommandExecutor
         }
 
         float spacing = GroupSpacing.Configured(match);
-        MoveOrderResult result = RobotCommandService.IssueAttackMoveOrder(validatedRobots, targetPoint, spacing);
+        MoveOrderResult result = RobotCommandService.IssueAttackMoveOrder(_validatedRobots, targetPoint, spacing);
 
         if (sendFeedbackToGuest && (!result.AnyAccepted || result.RejectedCount > 0))
         {
-            sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Destination unreachable" : result.FailureReason);
+            _sendFeedback(LanFeedbackChannel.Notice, string.IsNullOrEmpty(result.FailureReason) ? "Destination unreachable" : result.FailureReason);
         }
 
         return result;

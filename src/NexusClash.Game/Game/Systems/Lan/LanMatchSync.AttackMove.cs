@@ -11,19 +11,19 @@ public sealed partial class LanMatchSync
 {
     public void SendAttackMoveOrderToHost(IReadOnlyList<Robot> robots, Vector3 targetPoint)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
-        if (!CollectRobotNetIds(robots, sendRobotIdBuffer))
+        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteMoveOrder(writer, sendRobotIdBuffer, targetPoint);
-        session.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
+        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteMoveOrder(writer, _sendRobotIdBuffer, targetPoint);
+        _session.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
     }
 
     private void HandleAttackMoveOrderReceived(ulong senderClientId, LanPacketReader reader)
@@ -33,10 +33,10 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        LanMessages.ReadMoveOrder(reader, receivedRobotIds, out Vector3 targetPoint);
-        ExecuteValidatedAttackMoveOrderForSide(side, receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
+        LanMessages.ReadMoveOrder(reader, _receivedRobotIds, out Vector3 targetPoint);
+        ExecuteValidatedAttackMoveOrderForSide(side, _receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
     }
 
     public MoveOrderResult ExecuteValidatedAttackMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteAttackMoveOrder(match!, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
+        _hostCommands.ExecuteAttackMoveOrder(_match!, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
 }

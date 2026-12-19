@@ -25,14 +25,14 @@ public abstract partial class SideEntity
         Vector3 Scale);
 
     internal EntityKeyframe CaptureEntityKeyframe() => new(
-        netId,
-        side,
-        displayName,
-        maxHp,
-        currentHp,
-        sightRange,
-        secondsSinceLastDamage,
-        healRemainder,
+        _netId,
+        _side,
+        _displayName,
+        _maxHp,
+        _currentHp,
+        _sightRange,
+        _secondsSinceLastDamage,
+        _healRemainder,
         Position,
         Rotation,
         Scale);
@@ -40,15 +40,15 @@ public abstract partial class SideEntity
     /// <summary>Puts this entity back to <paramref name="keyframe"/>, alive.</summary>
     internal void RestoreEntityKeyframe(EntityKeyframe keyframe)
     {
-        netId = keyframe.NetId;
-        side = keyframe.Side;
-        displayName = keyframe.DisplayName;
-        maxHp = keyframe.MaxHp;
-        currentHp = keyframe.CurrentHp;
-        sightRange = keyframe.SightRange;
-        secondsSinceLastDamage = keyframe.SecondsSinceLastDamage;
-        healRemainder = keyframe.HealRemainder;
-        hasDied = false;
+        _netId = keyframe.NetId;
+        _side = keyframe.Side;
+        _displayName = keyframe.DisplayName;
+        _maxHp = keyframe.MaxHp;
+        _currentHp = keyframe.CurrentHp;
+        _sightRange = keyframe.SightRange;
+        _secondsSinceLastDamage = keyframe.SecondsSinceLastDamage;
+        _healRemainder = keyframe.HealRemainder;
+        _hasDied = false;
         Scale = keyframe.Scale;
         Rotation = keyframe.Rotation;
         Position = keyframe.Position;

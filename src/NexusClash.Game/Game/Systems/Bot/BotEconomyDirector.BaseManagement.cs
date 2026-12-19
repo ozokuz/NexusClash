@@ -15,7 +15,7 @@ namespace NexusClash.Systems.Bot;
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
-    private readonly List<Building> depletedStationsBuffer = new();
+    private readonly List<Building> _depletedStationsBuffer = new();
 
     /// <summary>
     /// Deconstructs each of the Side's Resource Stations and Station sites with no Deposit of its
@@ -24,7 +24,7 @@ internal sealed partial class BotEconomyDirector
     public void DeconstructDepletedStations(MatchController controller, SideState side)
     {
         float range = controller.Config!.ResourceStationDepositRange;
-        depletedStationsBuffer.Clear();
+        _depletedStationsBuffer.Clear();
         IReadOnlyList<Building> buildings = side.Buildings;
         for (int i = 0; i < buildings.Count; i++)
         {
@@ -46,14 +46,14 @@ internal sealed partial class BotEconomyDirector
 
             if (BuildingRemovalService.CanDeconstruct(b, controller, out _))
             {
-                depletedStationsBuffer.Add(b);
+                _depletedStationsBuffer.Add(b);
             }
         }
 
         // Deconstructing can free a building at once (a site with no progress), so act on a copy.
-        for (int i = 0; i < depletedStationsBuffer.Count; i++)
+        for (int i = 0; i < _depletedStationsBuffer.Count; i++)
         {
-            BuildingRemovalService.TryDeconstruct(depletedStationsBuffer[i], controller, out _);
+            BuildingRemovalService.TryDeconstruct(_depletedStationsBuffer[i], controller, out _);
         }
     }
 
@@ -74,7 +74,7 @@ internal sealed partial class BotEconomyDirector
             return false;
         }
 
-        if (placement.TryPlaceSecondHq(controlledSide, controller, side, side.HQ))
+        if (_placement.TryPlaceSecondHq(controlledSide, controller, side, side.HQ))
         {
             return true;
         }
@@ -84,6 +84,6 @@ internal sealed partial class BotEconomyDirector
     }
 
     private bool IsEconomyEstablished(MatchController controller, SideState side) =>
-        openingStage == BotOpeningStage.Complete
+        _openingStage == BotOpeningStage.Complete
         && BotQueries.CountLiveRobots(side, RobotType.Worker) >= BotQueries.ResolveTuning(controller.Config).SecondHqMinWorkers;
 }

@@ -86,14 +86,14 @@ theme_type_variation = &"GroupCountLabel"
 text = "0"
 vertical_alignment = 1
 
-[node name="IdleFinderLogic" type="Node" parent="." node_paths=PackedStringArray("root", "workerButton", "combatButton", "workerCount", "combatCount")]
+[node name="IdleFinderLogic" type="Node" parent="." node_paths=PackedStringArray("_root", "_workerButton", "_combatButton", "_workerCount", "_combatCount")]
 unique_name_in_owner = true
 script = ExtResource("1")
-root = NodePath("..")
-workerButton = NodePath("../Idle_Worker")
-combatButton = NodePath("../Idle_CombatRobot")
-workerCount = NodePath("../Idle_Worker/Content/Row/Count")
-combatCount = NodePath("../Idle_CombatRobot/Content/Row/Count")
+_root = NodePath("..")
+_workerButton = NodePath("../Idle_Worker")
+_combatButton = NodePath("../Idle_CombatRobot")
+_workerCount = NodePath("../Idle_Worker/Content/Row/Count")
+_combatCount = NodePath("../Idle_CombatRobot/Content/Row/Count")
 
 [connection signal="pressed" from="Idle_Worker" to="IdleFinderLogic" method="OnWorkerPressed"]
 [connection signal="pressed" from="Idle_CombatRobot" to="IdleFinderLogic" method="OnCombatPressed"]

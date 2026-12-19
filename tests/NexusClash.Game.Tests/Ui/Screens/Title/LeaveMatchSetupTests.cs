@@ -23,30 +23,30 @@ public sealed class LeaveMatchSetupTests
     private const string TestSettingsPath = "user://test_settings_leave_match_setup_96.cfg";
     private const int TimeoutMs = 4000;
 
-    private Node3D? titleHost;
-    private LanSession? standIn;
-    private Node3D? standInRoot;
-    private IDisposable? isolatedSettings;
-    private readonly List<string> loads = new();
+    private Node3D? _titleHost;
+    private LanSession? _standIn;
+    private Node3D? _standInRoot;
+    private IDisposable? _isolatedSettings;
+    private readonly List<string> _loads = new();
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
-        loads.Clear();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
-        standIn = LanTestHelper.CreateStandInSession(out Node3D created);
-        standInRoot = created;
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _loads.Clear();
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
+        _standInRoot = created;
     }
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(standIn, standInRoot);
-        LanTestHelper.CleanupLanAndUi(titleHost);
-        titleHost = null;
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        LanTestHelper.FreeStandInSession(_standIn, _standInRoot);
+        LanTestHelper.CleanupLanAndUi(_titleHost);
+        _titleHost = null;
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     private static LanSession Session => LanSession.From(null)!;
@@ -54,8 +54,8 @@ public sealed class LeaveMatchSetupTests
     private TitleScreenController OpenTitle()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        titleHost = created;
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        _titleHost = created;
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
         return scene.TitleController;
     }
 
@@ -72,11 +72,11 @@ public sealed class LeaveMatchSetupTests
     private MatchSetupPanel HostWithGuest(TitleScreenController title, ushort port)
     {
         MatchSetupPanel setup = HostInLanMode(title, port);
-        AssertThat(standIn!.StartGuest($"127.0.0.1:{port}")).IsTrue();
+        AssertThat(_standIn!.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool joined = LanTestHelper.PumpUntil(
-            () => standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest, TimeoutMs, Session, standIn);
+            () => _standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
-        AssertThat(LanTestHelper.TakeSeat(Session, standIn, SideId.Orange)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(Session, _standIn, SideId.Orange)).IsTrue();
         return setup;
     }
 
@@ -92,15 +92,15 @@ public sealed class LeaveMatchSetupTests
         AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Bot");
         AssertThat(Session.IsListening).IsTrue();
         AssertThat(setup.HostAddressLabel.IsVisibleInTree()).IsTrue();
-        AssertThat(LanTestHelper.PumpUntil(() => standIn!.LocalSeat == null, TimeoutMs, Session, standIn!)).IsTrue();
-        AssertThat(standIn!.Phase).IsEqual(LanSessionPhase.InMatchSetup);
+        AssertThat(LanTestHelper.PumpUntil(() => _standIn!.LocalSeat == null, TimeoutMs, Session, _standIn!)).IsTrue();
+        AssertThat(_standIn!.Phase).IsEqual(LanSessionPhase.InMatchSetup);
 
         // Host against a Bot, watched by the Guest: Start loads the arena for both.
         setup.Preview.WaitForMap();
         AssertThat(setup.StartButton.Interactable).IsTrue();
         setup.StartButton.InvokeClick();
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.LoadingArena);
-        AssertThat(LanTestHelper.PumpUntil(() => standIn.Phase == LanSessionPhase.LoadingArena, TimeoutMs, Session, standIn)).IsTrue();
+        AssertThat(LanTestHelper.PumpUntil(() => _standIn.Phase == LanSessionPhase.LoadingArena, TimeoutMs, Session, _standIn)).IsTrue();
     }
 
     [TestCase]
@@ -109,7 +109,7 @@ public sealed class LeaveMatchSetupTests
         TitleScreenController title = OpenTitle();
         MatchSetupPanel setup = HostWithGuest(title, 17963);
         MatchClosedReason? closedReason = null;
-        standIn!.MatchClosed += reason => closedReason = reason;
+        _standIn!.MatchClosed += reason => closedReason = reason;
 
         setup.CancelButton.InvokeClick();
         AssertThat(setup.IsConfirmOpen).IsTrue();
@@ -130,7 +130,7 @@ public sealed class LeaveMatchSetupTests
         AssertThat(title.IsMatchSetupOpen).IsFalse();
 
         bool told = LanTestHelper.PumpUntil(
-            () => closedReason != null && Session.Mode == MatchMode.Solo, TimeoutMs, Session, standIn);
+            () => closedReason != null && Session.Mode == MatchMode.Solo, TimeoutMs, Session, _standIn);
         AssertThat(told).IsTrue();
         AssertThat(closedReason).IsEqual(MatchClosedReason.HostClosed);
         AssertThat(Session.IsListening).IsFalse();
@@ -139,12 +139,12 @@ public sealed class LeaveMatchSetupTests
     /// <summary>The title is the Guest, joined to the stand-in Host's Match setup.</summary>
     private TitleScreenController GuestInMatchSetup(ushort port)
     {
-        AssertThat(standIn!.StartHost(port)).IsTrue();
+        AssertThat(_standIn!.StartHost(port)).IsTrue();
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
         title.JoinMatch.ConnectButton.InvokeClick();
-        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen && standIn.HasGuest, TimeoutMs, Session, standIn);
+        bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen && _standIn.HasGuest, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
         return title;
     }
@@ -155,15 +155,15 @@ public sealed class LeaveMatchSetupTests
         TitleScreenController title = GuestInMatchSetup(17964);
         AssertThat(title.NoticeLabel.Visible).IsFalse();
 
-        standIn!.CloseMatch(MatchClosedReason.HostClosed);
-        bool closed = LanTestHelper.PumpUntil(() => !title.IsMatchSetupOpen, TimeoutMs, Session, standIn);
+        _standIn!.CloseMatch(MatchClosedReason.HostClosed);
+        bool closed = LanTestHelper.PumpUntil(() => !title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(closed).IsTrue();
 
         AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
         AssertThat(title.NoticeLabel.Visible).IsTrue();
         AssertThat(title.NoticeLabel.Text).IsEqual("Host closed the match");
         AssertThat(title.CreateMatchButton.Interactable).IsTrue();
-        AssertThat(loads).IsEmpty();
+        AssertThat(_loads).IsEmpty();
 
         // The notice goes away once the player moves on.
         title.CreateMatchButton.InvokeClick();
@@ -188,10 +188,10 @@ public sealed class LeaveMatchSetupTests
         AssertThat(title.IsMatchSetupOpen).IsFalse();
 
         bool hostWaiting = LanTestHelper.PumpUntil(
-            () => standIn!.Phase == LanSessionPhase.HostingWaiting && Session.Mode == MatchMode.Solo, TimeoutMs, Session, standIn!);
+            () => _standIn!.Phase == LanSessionPhase.HostingWaiting && Session.Mode == MatchMode.Solo, TimeoutMs, Session, _standIn!);
         AssertThat(hostWaiting).IsTrue();
-        AssertThat(standIn!.HasGuest).IsFalse();
-        AssertThat(standIn.IsListening).IsTrue();
+        AssertThat(_standIn!.HasGuest).IsFalse();
+        AssertThat(_standIn.IsListening).IsTrue();
         AssertThat(title.NoticeLabel.Visible).IsFalse();
     }
 
@@ -201,9 +201,9 @@ public sealed class LeaveMatchSetupTests
         TitleScreenController title = OpenTitle();
         MatchSetupPanel setup = HostWithGuest(title, 17966);
 
-        standIn!.LeaveAsGuest();
+        _standIn!.LeaveAsGuest();
         bool waiting = LanTestHelper.PumpUntil(
-            () => Session.Phase == LanSessionPhase.HostingWaiting && standIn.Mode == MatchMode.Solo, TimeoutMs, Session, standIn);
+            () => Session.Phase == LanSessionPhase.HostingWaiting && _standIn.Mode == MatchMode.Solo, TimeoutMs, Session, _standIn);
         AssertThat(waiting).IsTrue();
 
         AssertThat(title.IsMatchSetupOpen).IsTrue();
@@ -215,11 +215,11 @@ public sealed class LeaveMatchSetupTests
         AssertThat(setup.LanStatusLabel.Visible).IsTrue();
         AssertThat(setup.LanStatusLabel.Text).IsEqual("Guest left Match setup.");
 
-        AssertThat(standIn.StartGuest("127.0.0.1:17966")).IsTrue();
+        AssertThat(_standIn.StartGuest("127.0.0.1:17966")).IsTrue();
         bool rejoined = LanTestHelper.PumpUntil(
-            () => standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest, TimeoutMs, Session, standIn);
+            () => _standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest, TimeoutMs, Session, _standIn);
         AssertThat(rejoined).IsTrue();
-        AssertThat(LanTestHelper.TakeSeat(Session, standIn, SideId.Orange)).IsTrue();
+        AssertThat(LanTestHelper.TakeSeat(Session, _standIn, SideId.Orange)).IsTrue();
         AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Guest 1");
         setup.Preview.WaitForMap();
         AssertThat(setup.StartButton.Interactable).IsTrue();
@@ -257,7 +257,7 @@ public sealed class LeaveMatchSetupTests
         TitleScreenController title = OpenTitle();
         MatchSetupPanel setup = HostWithGuest(title, 17968);
 
-        standIn!.ShutdownSession(silent: true);
+        _standIn!.ShutdownSession(silent: true);
         bool waiting = LanTestHelper.PumpUntil(() => Session.Phase == LanSessionPhase.HostingWaiting, TimeoutMs, Session);
         AssertThat(waiting).IsTrue();
 

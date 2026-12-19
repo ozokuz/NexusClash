@@ -13,33 +13,33 @@ namespace NexusClash.Ui.Hud.IdleFinder;
 /// </summary>
 public sealed partial class IdleFinderView : Node
 {
-    [Export] private Control root = null!;
-    [Export] private UiButton workerButton = null!;
-    [Export] private UiButton combatButton = null!;
-    [Export] private Label workerCount = null!;
-    [Export] private Label combatCount = null!;
+    [Export] private Control _root = null!;
+    [Export] private UiButton _workerButton = null!;
+    [Export] private UiButton _combatButton = null!;
+    [Export] private Label _workerCount = null!;
+    [Export] private Label _combatCount = null!;
 
     /// <summary>How often the counts are recomputed while the match runs.</summary>
-    [Export] private float refreshSeconds = 0.25f;
+    [Export] private float _refreshSeconds = 0.25f;
 
-    private readonly Dictionary<RobotType, int> counts = new() { [RobotType.Worker] = 0, [RobotType.CombatRobot] = 0 };
-    private MatchController? match;
-    private HumanPlayerInput? input;
-    private float untilRefresh;
+    private readonly Dictionary<RobotType, int> _counts = new() { [RobotType.Worker] = 0, [RobotType.CombatRobot] = 0 };
+    private MatchController? _match;
+    private HumanPlayerInput? _input;
+    private float _untilRefresh;
 
-    public bool IsShown => root.Visible;
+    public bool IsShown => _root.Visible;
 
     public override void _Ready()
     {
-        root.Visible = false;
+        _root.Visible = false;
         string hotkey = ControlBindings.KeyLabel(ControlBindings.FindIdleRobots);
-        UiKit.AddTooltip(workerButton, new TooltipContent
+        UiKit.AddTooltip(_workerButton, new TooltipContent
         {
             Title = "Idle Workers",
             Hotkey = hotkey,
             Body = $"Click to select them. {hotkey} jumps to the next Idle Robot; Shift+{hotkey} selects all."
         });
-        UiKit.AddTooltip(combatButton, new TooltipContent
+        UiKit.AddTooltip(_combatButton, new TooltipContent
         {
             Title = "Idle Combat robots",
             Hotkey = hotkey,
@@ -50,21 +50,21 @@ public sealed partial class IdleFinderView : Node
     /// <summary>Counts the Idle Robots of <paramref name="boundMatch"/>'s local Side; clicks select through <paramref name="playerInput"/>.</summary>
     public void Bind(MatchController? boundMatch, HumanPlayerInput? playerInput)
     {
-        match = boundMatch;
-        input = playerInput;
+        _match = boundMatch;
+        _input = playerInput;
         Refresh();
     }
 
-    public int IdleCount(RobotType type) => counts[type];
+    public int IdleCount(RobotType type) => _counts[type];
 
     public string CountText(RobotType type) => CountLabel(type).Text;
 
-    public UiButton Button(RobotType type) => type == RobotType.Worker ? workerButton : combatButton;
+    public UiButton Button(RobotType type) => type == RobotType.Worker ? _workerButton : _combatButton;
 
     public override void _Process(double delta)
     {
-        untilRefresh -= (float)delta;
-        if (untilRefresh > 0f)
+        _untilRefresh -= (float)delta;
+        if (_untilRefresh > 0f)
         {
             return;
         }
@@ -75,16 +75,16 @@ public sealed partial class IdleFinderView : Node
     /// <summary>Recounts the Idle Robots now.</summary>
     public void Refresh()
     {
-        untilRefresh = refreshSeconds;
-        bool shown = match != null && input != null && match.IsInitialized && !match.IsSpectating && !match.HasMatchEnded;
-        UiKit.SetActive(root, shown);
+        _untilRefresh = _refreshSeconds;
+        bool shown = _match != null && _input != null && _match.IsInitialized && !_match.IsSpectating && !_match.HasMatchEnded;
+        UiKit.SetActive(_root, shown);
         if (!shown)
         {
             return;
         }
 
-        SetCount(RobotType.Worker, IdleRobots.Count(match!, match!.LocalSide, RobotType.Worker));
-        SetCount(RobotType.CombatRobot, IdleRobots.Count(match, match.LocalSide, RobotType.CombatRobot));
+        SetCount(RobotType.Worker, IdleRobots.Count(_match!, _match!.LocalSide, RobotType.Worker));
+        SetCount(RobotType.CombatRobot, IdleRobots.Count(_match, _match.LocalSide, RobotType.CombatRobot));
     }
 
     /// <summary>Connected to the Idle Worker count in idle_finder.tscn.</summary>
@@ -95,15 +95,15 @@ public sealed partial class IdleFinderView : Node
 
     private void SelectIdle(RobotType type)
     {
-        input?.SelectIdleRobots(type, match);
+        _input?.SelectIdleRobots(type, _match);
     }
 
     private void SetCount(RobotType type, int count)
     {
-        counts[type] = count;
+        _counts[type] = count;
         UiKit.SetText(CountLabel(type), count.ToString());
         Button(type).Disabled = count == 0;
     }
 
-    private Label CountLabel(RobotType type) => type == RobotType.Worker ? workerCount : combatCount;
+    private Label CountLabel(RobotType type) => type == RobotType.Worker ? _workerCount : _combatCount;
 }

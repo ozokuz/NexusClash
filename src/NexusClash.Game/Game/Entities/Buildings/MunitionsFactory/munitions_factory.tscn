@@ -8,11 +8,11 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/ammo_brass.tres" id="6"]
 [ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="7"]
 
-[node name="MunitionsFactory" node_paths=PackedStringArray("sideMaterialSlots", "automaticFactory") instance=ExtResource("1")]
-buildingType = 6
-footprintSize = Vector2(4, 4)
-sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
-automaticFactory = NodePath("AutomaticFactory")
+[node name="MunitionsFactory" node_paths=PackedStringArray("_sideMaterialSlots", "_automaticFactory") instance=ExtResource("1")]
+_buildingType = 6
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
+_automaticFactory = NodePath("AutomaticFactory")
 
 [node name="Pad" type="MeshInstance3D" parent="OperationalVisuals" index="0"]
 transform = Transform3D(3.8, 0, 0, 0, 0.3, 0, 0, 0, 3.8, 0, 0.15, 0)
@@ -39,6 +39,6 @@ transform = Transform3D(1.5, 0, 0, 0, 0.55, 0, 0, 0, 0.5, 0, 0.55, 1.36)
 material_override = ExtResource("4")
 mesh = ExtResource("2")
 
-[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("building")]
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
 script = ExtResource("7")
-building = NodePath("..")
+_building = NodePath("..")

@@ -10,13 +10,13 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// </summary>
 public sealed partial class SelectionPanelView
 {
-    [Export] private RobotTileGrid robotTiles = null!;
+    [Export] private RobotTileGrid _robotTiles = null!;
 
-    public RobotTileGrid Tiles => robotTiles;
+    public RobotTileGrid Tiles => _robotTiles;
 
     private void OnRobotTileClicked(Robot robot, bool shiftHeld)
     {
-        if (selection == null || robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+        if (_selection == null || robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
         {
             return;
         }
@@ -24,11 +24,11 @@ public sealed partial class SelectionPanelView
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (shiftHeld)
         {
-            selection.ToggleRobot(robot);
+            _selection.ToggleRobot(robot);
         }
         else
         {
-            selection.SelectSingleRobot(robot);
+            _selection.SelectSingleRobot(robot);
         }
 
         RefreshNow();

@@ -11,23 +11,23 @@ namespace NexusClash.Ui.Hud.Spectator;
 /// </summary>
 public sealed partial class SpectatorSideRow : HBoxContainer
 {
-    [Export] private Label nameLabel = null!;
-    [Export] private StockpileBarView stockpile = null!;
-    [Export] private Label buildingsLabel = null!;
+    [Export] private Label _nameLabel = null!;
+    [Export] private StockpileBarView _stockpile = null!;
+    [Export] private Label _buildingsLabel = null!;
 
-    private SideState? side;
+    private SideState? _side;
 
-    public string SideName => nameLabel.Text;
-    public StockpileBarView Stockpile => stockpile;
-    public string BuildingCountText => buildingsLabel.Text;
+    public string SideName => _nameLabel.Text;
+    public StockpileBarView Stockpile => _stockpile;
+    public string BuildingCountText => _buildingsLabel.Text;
 
     /// <summary>Shows <paramref name="sideState"/>, whose Robot cap is <paramref name="robotCap"/>.</summary>
     public void Bind(SideState sideState, int robotCap)
     {
-        side = sideState;
-        UiKit.SetText(nameLabel, SideNames.Of(sideState.Side));
-        nameLabel.ThemeTypeVariation = (sideState.Side == SideId.Orange ? UiTextStyle.Heading2Enemy : UiTextStyle.Heading2Player).Variation;
-        stockpile.Bind(sideState, robotCap);
+        _side = sideState;
+        UiKit.SetText(_nameLabel, SideNames.Of(sideState.Side));
+        _nameLabel.ThemeTypeVariation = (sideState.Side == SideId.Orange ? UiTextStyle.Heading2Enemy : UiTextStyle.Heading2Player).Variation;
+        _stockpile.Bind(sideState, robotCap);
         Refresh();
     }
 
@@ -36,12 +36,12 @@ public sealed partial class SpectatorSideRow : HBoxContainer
     /// <summary>Updates the building count; the Stockpile bar follows its Side by itself.</summary>
     public void Refresh()
     {
-        if (side == null)
+        if (_side == null)
         {
             return;
         }
 
-        int count = side.Buildings.Count;
-        UiKit.SetText(buildingsLabel, count == 1 ? "1 building" : $"{count} buildings");
+        int count = _side.Buildings.Count;
+        UiKit.SetText(_buildingsLabel, count == 1 ? "1 building" : $"{count} buildings");
     }
 }

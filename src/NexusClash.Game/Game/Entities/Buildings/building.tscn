@@ -10,17 +10,17 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_footprint"]
 size = Vector3(4, 3, 4)
 
-[node name="Building" type="Node3D" node_paths=PackedStringArray("worldHealthBar", "hitBody", "hitShape", "navObstacle", "healthBarAnchor", "operationalVisuals", "constructionVisuals", "selectionOutline")]
+[node name="Building" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_hitBody", "_hitShape", "_navObstacle", "_healthBarAnchor", "_operationalVisuals", "_constructionVisuals", "_selectionOutline")]
 script = ExtResource("1")
-sidePalette = ExtResource("side_palette")
-worldHealthBar = NodePath("HealthBarAnchor/WorldHealthBar")
-hitBody = NodePath("HitBody")
-hitShape = NodePath("HitBody/CollisionShape3D")
-navObstacle = NodePath("NavObstacle")
-healthBarAnchor = NodePath("HealthBarAnchor")
-operationalVisuals = NodePath("OperationalVisuals")
-constructionVisuals = NodePath("ConstructionVisuals")
-selectionOutline = NodePath("SelectionOutline")
+_sidePalette = ExtResource("side_palette")
+_worldHealthBar = NodePath("HealthBarAnchor/WorldHealthBar")
+_hitBody = NodePath("HitBody")
+_hitShape = NodePath("HitBody/CollisionShape3D")
+_navObstacle = NodePath("NavObstacle")
+_healthBarAnchor = NodePath("HealthBarAnchor")
+_operationalVisuals = NodePath("OperationalVisuals")
+_constructionVisuals = NodePath("ConstructionVisuals")
+_selectionOutline = NodePath("SelectionOutline")
 
 [node name="HitBody" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)

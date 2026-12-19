@@ -24,45 +24,45 @@ public sealed partial class WorkerBehavior
         float RepathCooldown);
 
     internal Keyframe CaptureKeyframe(MatchController match) => new(
-        state,
-        match.RefOf(assignedStation),
-        match.RefOf(stationAfterUnload),
-        match.RefOf(assignedConstructionSite),
-        match.RefOf(targetDeposit),
-        match.RefOf(attackTarget),
-        cargoType,
-        cargoAmount,
-        oneTimeDelivery,
-        gatherUnitTimer,
-        unloadTimer,
-        meleeCooldown,
-        repathCooldown);
+        _state,
+        match.RefOf(_assignedStation),
+        match.RefOf(_stationAfterUnload),
+        match.RefOf(_assignedConstructionSite),
+        match.RefOf(_targetDeposit),
+        match.RefOf(_attackTarget),
+        _cargoType,
+        _cargoAmount,
+        _oneTimeDelivery,
+        _gatherUnitTimer,
+        _unloadTimer,
+        _meleeCooldown,
+        _repathCooldown);
 
     /// <summary>Puts the Worker back to <paramref name="keyframe"/>; the entities it names must be restored already.</summary>
     internal void RestoreKeyframe(Keyframe keyframe, MatchController match)
     {
-        assignedStation = null;
-        assignedConstructionSite = null;
+        _assignedStation = null;
+        _assignedConstructionSite = null;
         SetAssignedStation(match.Resolve<Building>(keyframe.AssignedStation));
         SetAssignedConstructionSite(match.Resolve<Building>(keyframe.AssignedConstructionSite));
-        stationAfterUnload = match.Resolve<Building>(keyframe.StationAfterUnload);
-        targetDeposit = match.Resolve<Deposit>(keyframe.TargetDeposit);
-        attackTarget = match.Resolve<SideEntity>(keyframe.AttackTarget);
-        state = keyframe.State;
-        cargoType = keyframe.CargoType;
-        cargoAmount = keyframe.CargoAmount;
-        oneTimeDelivery = keyframe.OneTimeDelivery;
-        gatherUnitTimer = keyframe.GatherUnitTimer;
-        unloadTimer = keyframe.UnloadTimer;
-        meleeCooldown = keyframe.MeleeCooldown;
-        repathCooldown = keyframe.RepathCooldown;
+        _stationAfterUnload = match.Resolve<Building>(keyframe.StationAfterUnload);
+        _targetDeposit = match.Resolve<Deposit>(keyframe.TargetDeposit);
+        _attackTarget = match.Resolve<SideEntity>(keyframe.AttackTarget);
+        _state = keyframe.State;
+        _cargoType = keyframe.CargoType;
+        _cargoAmount = keyframe.CargoAmount;
+        _oneTimeDelivery = keyframe.OneTimeDelivery;
+        _gatherUnitTimer = keyframe.GatherUnitTimer;
+        _unloadTimer = keyframe.UnloadTimer;
+        _meleeCooldown = keyframe.MeleeCooldown;
+        _repathCooldown = keyframe.RepathCooldown;
     }
 
     /// <summary>Lets go of the station and Construction site, before the Robot is restored or removed.</summary>
     internal void ReleaseAssignmentsForKeyframe()
     {
         UnsubscribeFromStation();
-        assignedStation = null;
+        _assignedStation = null;
         ClearConstructionAssignment();
     }
 }

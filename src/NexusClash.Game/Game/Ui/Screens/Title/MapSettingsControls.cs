@@ -13,74 +13,74 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public sealed partial class MapSettingsControls : Node
 {
-    [Export] private MatchDropdownRow shapeRow = null!;
-    [Export] private MatchSliderRow widthRow = null!;
-    [Export] private MatchSliderRow depthRow = null!;
-    [Export] private MatchDropdownRow elevationLevelsRow = null!;
-    [Export] private MatchSliderRow elevationCoverageRow = null!;
-    [Export] private MatchSliderRow obstacleDensityRow = null!;
-    [Export] private MatchSliderRow obstacleBiasRow = null!;
-    [Export] private MatchSliderRow woodClustersRow = null!;
-    [Export] private MatchSliderRow oreClustersRow = null!;
-    [Export] private MatchSliderRow crystalClustersRow = null!;
-    [Export] private MatchSliderRow starterClustersRow = null!;
-    [Export] private MatchSliderRow clusterSpreadRow = null!;
-    [Export] private MatchDropdownRow crystalHighGroundRow = null!;
+    [Export] private MatchDropdownRow _shapeRow = null!;
+    [Export] private MatchSliderRow _widthRow = null!;
+    [Export] private MatchSliderRow _depthRow = null!;
+    [Export] private MatchDropdownRow _elevationLevelsRow = null!;
+    [Export] private MatchSliderRow _elevationCoverageRow = null!;
+    [Export] private MatchSliderRow _obstacleDensityRow = null!;
+    [Export] private MatchSliderRow _obstacleBiasRow = null!;
+    [Export] private MatchSliderRow _woodClustersRow = null!;
+    [Export] private MatchSliderRow _oreClustersRow = null!;
+    [Export] private MatchSliderRow _crystalClustersRow = null!;
+    [Export] private MatchSliderRow _starterClustersRow = null!;
+    [Export] private MatchSliderRow _clusterSpreadRow = null!;
+    [Export] private MatchDropdownRow _crystalHighGroundRow = null!;
 
-    private MapSettings? shown;
+    private MapSettings? _shown;
 
     /// <summary>The Map settings on show; the default (Standard) ones until <see cref="Display"/> is called.</summary>
-    private MapSettings Shown => shown ??= MatchSettings.Default.Map;
+    private MapSettings Shown => _shown ??= MatchSettings.Default.Map;
 
     /// <summary>Raised with the new Map settings when the player changes one of them.</summary>
     public event Action<MapSettings>? Changed;
 
-    public MatchDropdownRow ShapeRow => shapeRow;
-    public MatchSliderRow WidthRow => widthRow;
-    public MatchSliderRow DepthRow => depthRow;
-    public MatchDropdownRow ElevationLevelsRow => elevationLevelsRow;
-    public MatchSliderRow ElevationCoverageRow => elevationCoverageRow;
-    public MatchSliderRow ObstacleDensityRow => obstacleDensityRow;
-    public MatchSliderRow ObstacleBiasRow => obstacleBiasRow;
-    public MatchSliderRow WoodClustersRow => woodClustersRow;
-    public MatchSliderRow OreClustersRow => oreClustersRow;
-    public MatchSliderRow CrystalClustersRow => crystalClustersRow;
-    public MatchSliderRow StarterClustersRow => starterClustersRow;
-    public MatchSliderRow ClusterSpreadRow => clusterSpreadRow;
-    public MatchDropdownRow CrystalHighGroundRow => crystalHighGroundRow;
+    public MatchDropdownRow ShapeRow => _shapeRow;
+    public MatchSliderRow WidthRow => _widthRow;
+    public MatchSliderRow DepthRow => _depthRow;
+    public MatchDropdownRow ElevationLevelsRow => _elevationLevelsRow;
+    public MatchSliderRow ElevationCoverageRow => _elevationCoverageRow;
+    public MatchSliderRow ObstacleDensityRow => _obstacleDensityRow;
+    public MatchSliderRow ObstacleBiasRow => _obstacleBiasRow;
+    public MatchSliderRow WoodClustersRow => _woodClustersRow;
+    public MatchSliderRow OreClustersRow => _oreClustersRow;
+    public MatchSliderRow CrystalClustersRow => _crystalClustersRow;
+    public MatchSliderRow StarterClustersRow => _starterClustersRow;
+    public MatchSliderRow ClusterSpreadRow => _clusterSpreadRow;
+    public MatchDropdownRow CrystalHighGroundRow => _crystalHighGroundRow;
 
-    private MatchDropdownRow[] Dropdowns => [shapeRow, elevationLevelsRow, crystalHighGroundRow];
+    private MatchDropdownRow[] Dropdowns => [_shapeRow, _elevationLevelsRow, _crystalHighGroundRow];
 
     private MatchSliderRow[] Sliders =>
     [
-        widthRow, depthRow, elevationCoverageRow, obstacleDensityRow, obstacleBiasRow,
-        woodClustersRow, oreClustersRow, crystalClustersRow, starterClustersRow, clusterSpreadRow
+        _widthRow, _depthRow, _elevationCoverageRow, _obstacleDensityRow, _obstacleBiasRow,
+        _woodClustersRow, _oreClustersRow, _crystalClustersRow, _starterClustersRow, _clusterSpreadRow
     ];
 
     public override void _Ready()
     {
-        shapeRow.ItemChosen += index => Choose(Shown with { Shape = (MapShape)index });
-        elevationLevelsRow.ItemChosen += index => Choose(Shown with { ElevationLevels = index });
-        crystalHighGroundRow.ItemChosen += index => Choose(Shown with { CrystalPrefersHighGround = index == 1 });
-        widthRow.ValueChosen += value => Choose(Shown with { Width = value });
-        depthRow.ValueChosen += value => Choose(Shown with { Depth = value });
-        elevationCoverageRow.ValueChosen += value => Choose(Shown with { ElevationCoverage = value });
-        obstacleDensityRow.ValueChosen += value => Choose(Shown with { ObstacleDensity = value });
-        obstacleBiasRow.ValueChosen += value => Choose(Shown with { ObstacleBias = value });
-        woodClustersRow.ValueChosen += value => Choose(Shown with { WoodClusters = value });
-        oreClustersRow.ValueChosen += value => Choose(Shown with { OreClusters = value });
-        crystalClustersRow.ValueChosen += value => Choose(Shown with { CrystalClusters = value });
-        starterClustersRow.ValueChosen += value => Choose(Shown with { StarterClustersPerSide = value });
-        clusterSpreadRow.ValueChosen += value => Choose(Shown with { ClusterSpread = value / 100f });
+        _shapeRow.ItemChosen += index => Choose(Shown with { Shape = (MapShape)index });
+        _elevationLevelsRow.ItemChosen += index => Choose(Shown with { ElevationLevels = index });
+        _crystalHighGroundRow.ItemChosen += index => Choose(Shown with { CrystalPrefersHighGround = index == 1 });
+        _widthRow.ValueChosen += value => Choose(Shown with { Width = value });
+        _depthRow.ValueChosen += value => Choose(Shown with { Depth = value });
+        _elevationCoverageRow.ValueChosen += value => Choose(Shown with { ElevationCoverage = value });
+        _obstacleDensityRow.ValueChosen += value => Choose(Shown with { ObstacleDensity = value });
+        _obstacleBiasRow.ValueChosen += value => Choose(Shown with { ObstacleBias = value });
+        _woodClustersRow.ValueChosen += value => Choose(Shown with { WoodClusters = value });
+        _oreClustersRow.ValueChosen += value => Choose(Shown with { OreClusters = value });
+        _crystalClustersRow.ValueChosen += value => Choose(Shown with { CrystalClusters = value });
+        _starterClustersRow.ValueChosen += value => Choose(Shown with { StarterClustersPerSide = value });
+        _clusterSpreadRow.ValueChosen += value => Choose(Shown with { ClusterSpread = value / 100f });
     }
 
     /// <summary>Takes the Width, Depth and Elevation coverage limits from the generator rules.</summary>
     public void ApplyLimits(MapGenerationRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        widthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
-        depthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
-        elevationCoverageRow.SetRange(0, rules.MaxElevationCoverage);
+        _widthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
+        _depthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
+        _elevationCoverageRow.SetRange(0, rules.MaxElevationCoverage);
         Display(Shown);
     }
 
@@ -88,22 +88,22 @@ public sealed partial class MapSettingsControls : Node
     public void Display(MapSettings map)
     {
         ArgumentNullException.ThrowIfNull(map);
-        shown = map;
-        shapeRow.Select((int)map.Shape);
-        widthRow.Display(map.Width);
+        _shown = map;
+        _shapeRow.Select((int)map.Shape);
+        _widthRow.Display(map.Width);
         // A Square ignores Depth: the row shows the Width it will use and can't be moved.
-        depthRow.Display(map.EffectiveDepth);
-        depthRow.SetInactive(map.Shape == MapShape.Square);
-        elevationLevelsRow.Select(map.ElevationLevels);
-        elevationCoverageRow.Display(map.ElevationCoverage);
-        obstacleDensityRow.Display(map.ObstacleDensity);
-        obstacleBiasRow.Display(map.ObstacleBias);
-        woodClustersRow.Display(map.WoodClusters);
-        oreClustersRow.Display(map.OreClusters);
-        crystalClustersRow.Display(map.CrystalClusters);
-        starterClustersRow.Display(map.StarterClustersPerSide);
-        clusterSpreadRow.Display((int)Math.Round(map.ClusterSpread * 100f));
-        crystalHighGroundRow.Select(map.CrystalPrefersHighGround ? 1 : 0);
+        _depthRow.Display(map.EffectiveDepth);
+        _depthRow.SetInactive(map.Shape == MapShape.Square);
+        _elevationLevelsRow.Select(map.ElevationLevels);
+        _elevationCoverageRow.Display(map.ElevationCoverage);
+        _obstacleDensityRow.Display(map.ObstacleDensity);
+        _obstacleBiasRow.Display(map.ObstacleBias);
+        _woodClustersRow.Display(map.WoodClusters);
+        _oreClustersRow.Display(map.OreClusters);
+        _crystalClustersRow.Display(map.CrystalClusters);
+        _starterClustersRow.Display(map.StarterClustersPerSide);
+        _clusterSpreadRow.Display((int)Math.Round(map.ClusterSpread * 100f));
+        _crystalHighGroundRow.Select(map.CrystalPrefersHighGround ? 1 : 0);
     }
 
     public void SetReadOnly(bool readOnly)
@@ -118,25 +118,25 @@ public sealed partial class MapSettingsControls : Node
             row.SetReadOnly(readOnly);
         }
 
-        depthRow.SetInactive(Shown.Shape == MapShape.Square);
+        _depthRow.SetInactive(Shown.Shape == MapShape.Square);
     }
 
     /// <summary>Tints each row whose setting differs between <paramref name="previous"/> and <paramref name="current"/>.</summary>
     public void HighlightChanges(MapSettings previous, MapSettings current)
     {
-        HighlightIf(shapeRow, previous.Shape != current.Shape);
-        HighlightIf(widthRow, previous.Width != current.Width);
-        HighlightIf(depthRow, previous.EffectiveDepth != current.EffectiveDepth);
-        HighlightIf(elevationLevelsRow, previous.ElevationLevels != current.ElevationLevels);
-        HighlightIf(elevationCoverageRow, previous.ElevationCoverage != current.ElevationCoverage);
-        HighlightIf(obstacleDensityRow, previous.ObstacleDensity != current.ObstacleDensity);
-        HighlightIf(obstacleBiasRow, previous.ObstacleBias != current.ObstacleBias);
-        HighlightIf(woodClustersRow, previous.WoodClusters != current.WoodClusters);
-        HighlightIf(oreClustersRow, previous.OreClusters != current.OreClusters);
-        HighlightIf(crystalClustersRow, previous.CrystalClusters != current.CrystalClusters);
-        HighlightIf(starterClustersRow, previous.StarterClustersPerSide != current.StarterClustersPerSide);
-        HighlightIf(clusterSpreadRow, !previous.ClusterSpread.Equals(current.ClusterSpread));
-        HighlightIf(crystalHighGroundRow, previous.CrystalPrefersHighGround != current.CrystalPrefersHighGround);
+        HighlightIf(_shapeRow, previous.Shape != current.Shape);
+        HighlightIf(_widthRow, previous.Width != current.Width);
+        HighlightIf(_depthRow, previous.EffectiveDepth != current.EffectiveDepth);
+        HighlightIf(_elevationLevelsRow, previous.ElevationLevels != current.ElevationLevels);
+        HighlightIf(_elevationCoverageRow, previous.ElevationCoverage != current.ElevationCoverage);
+        HighlightIf(_obstacleDensityRow, previous.ObstacleDensity != current.ObstacleDensity);
+        HighlightIf(_obstacleBiasRow, previous.ObstacleBias != current.ObstacleBias);
+        HighlightIf(_woodClustersRow, previous.WoodClusters != current.WoodClusters);
+        HighlightIf(_oreClustersRow, previous.OreClusters != current.OreClusters);
+        HighlightIf(_crystalClustersRow, previous.CrystalClusters != current.CrystalClusters);
+        HighlightIf(_starterClustersRow, previous.StarterClustersPerSide != current.StarterClustersPerSide);
+        HighlightIf(_clusterSpreadRow, !previous.ClusterSpread.Equals(current.ClusterSpread));
+        HighlightIf(_crystalHighGroundRow, previous.CrystalPrefersHighGround != current.CrystalPrefersHighGround);
     }
 
     public void ClearHighlights()
@@ -155,24 +155,24 @@ public sealed partial class MapSettingsControls : Node
     /// <summary>Adds a tooltip to every Map setting saying what it does.</summary>
     public void ApplyDescriptions()
     {
-        shapeRow.SetDescriptions(index => MapSettingsDescriptions.Shape((MapShape)index));
-        elevationLevelsRow.SetDescriptions(MapSettingsDescriptions.ElevationLevels);
-        crystalHighGroundRow.SetDescriptions(MapSettingsDescriptions.CrystalHighGround);
-        widthRow.SetDescription(MapSettingsDescriptions.Width);
-        depthRow.SetDescription(MapSettingsDescriptions.Depth);
-        elevationCoverageRow.SetDescription(MapSettingsDescriptions.ElevationCoverage);
-        obstacleDensityRow.SetDescription(MapSettingsDescriptions.ObstacleDensity);
-        obstacleBiasRow.SetDescription(MapSettingsDescriptions.ObstacleBias);
-        woodClustersRow.SetDescription(MapSettingsDescriptions.WoodClusters);
-        oreClustersRow.SetDescription(MapSettingsDescriptions.OreClusters);
-        crystalClustersRow.SetDescription(MapSettingsDescriptions.CrystalClusters);
-        starterClustersRow.SetDescription(MapSettingsDescriptions.StarterClusters);
-        clusterSpreadRow.SetDescription(MapSettingsDescriptions.ClusterSpread);
+        _shapeRow.SetDescriptions(index => MapSettingsDescriptions.Shape((MapShape)index));
+        _elevationLevelsRow.SetDescriptions(MapSettingsDescriptions.ElevationLevels);
+        _crystalHighGroundRow.SetDescriptions(MapSettingsDescriptions.CrystalHighGround);
+        _widthRow.SetDescription(MapSettingsDescriptions.Width);
+        _depthRow.SetDescription(MapSettingsDescriptions.Depth);
+        _elevationCoverageRow.SetDescription(MapSettingsDescriptions.ElevationCoverage);
+        _obstacleDensityRow.SetDescription(MapSettingsDescriptions.ObstacleDensity);
+        _obstacleBiasRow.SetDescription(MapSettingsDescriptions.ObstacleBias);
+        _woodClustersRow.SetDescription(MapSettingsDescriptions.WoodClusters);
+        _oreClustersRow.SetDescription(MapSettingsDescriptions.OreClusters);
+        _crystalClustersRow.SetDescription(MapSettingsDescriptions.CrystalClusters);
+        _starterClustersRow.SetDescription(MapSettingsDescriptions.StarterClusters);
+        _clusterSpreadRow.SetDescription(MapSettingsDescriptions.ClusterSpread);
     }
 
     private void Choose(MapSettings map)
     {
-        if (map == shown)
+        if (map == _shown)
         {
             return;
         }

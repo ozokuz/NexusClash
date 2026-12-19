@@ -8,19 +8,19 @@ namespace NexusClash.Ui.Kit;
 /// </summary>
 public sealed partial class UiHotkeyBadge : PanelContainer
 {
-    [Export] private Label label = null!;
+    [Export] private Label _label = null!;
 
-    public Label Label => label;
+    public Label Label => _label;
 
     public string Key
     {
-        get => label.Text;
+        get => _label.Text;
         set
         {
             string text = value ?? string.Empty;
-            if (label.Text != text)
+            if (_label.Text != text)
             {
-                label.Text = text;
+                _label.Text = text;
             }
         }
     }

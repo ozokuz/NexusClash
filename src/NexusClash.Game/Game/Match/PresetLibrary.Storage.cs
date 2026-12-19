@@ -23,7 +23,7 @@ public sealed partial class PresetLibrary
     {
         ArgumentNullException.ThrowIfNull(file);
         int index = 0;
-        foreach (MapPreset preset in maps)
+        foreach (MapPreset preset in _maps)
         {
             if (preset.IsBuiltIn)
             {
@@ -36,7 +36,7 @@ public sealed partial class PresetLibrary
         }
 
         index = 0;
-        foreach (MatchPreset preset in matches)
+        foreach (MatchPreset preset in _matches)
         {
             if (preset.IsBuiltIn)
             {

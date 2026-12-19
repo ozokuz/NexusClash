@@ -27,7 +27,7 @@ offset_bottom = -14.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"SelectionPanel"
-fixedWidth = 370.0
+_fixedWidth = 370.0
 
 [node name="Margin" parent="." index="0"]
 theme_override_constants/margin_left = 16
@@ -114,8 +114,8 @@ theme_override_constants/separation = 10
 
 [node name="RecipeRow" parent="Margin/Content/Recipe" instance=ExtResource("4")]
 layout_mode = 2
-iconSize = 16.0
-fontSize = 14
+_iconSize = 16.0
+_fontSize = 14
 
 [node name="CycleTime" type="Label" parent="Margin/Content/Recipe"]
 layout_mode = 2
@@ -248,41 +248,41 @@ theme_type_variation = &"HudSmallButton"
 theme_type_variation = &"ButtonLabelSmall"
 text = "Pause Production"
 
-[node name="FactoryControls" parent="Margin/Content" node_paths=PackedStringArray("chipRoot", "chipText", "pauseButton", "pauseIcon") instance=ExtResource("6")]
+[node name="FactoryControls" parent="Margin/Content" node_paths=PackedStringArray("_chipRoot", "_chipText", "_pauseButton", "_pauseIcon") instance=ExtResource("6")]
 layout_mode = 2
-chipRoot = NodePath("../Header/StatusChip")
-chipText = NodePath("../Header/StatusChip/Text")
-pauseButton = NodePath("../Header/ProductionPauseButton")
-pauseIcon = NodePath("../Header/ProductionPauseButton/Content/Icon_Pause")
+_chipRoot = NodePath("../Header/StatusChip")
+_chipText = NodePath("../Header/StatusChip/Text")
+_pauseButton = NodePath("../Header/ProductionPauseButton")
+_pauseIcon = NodePath("../Header/ProductionPauseButton/Content/Icon_Pause")
 
 [node name="RemovalBar" parent="Margin/Content" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("panel", "titleText", "detailsText", "recipeRoot", "recipeRow", "recipeTime", "hpBar", "cargoBar", "magazineBar", "groupsRoot", "workerGroupButton", "combatGroupButton", "workerGroupCount", "combatGroupCount", "workerGroupIcon", "combatGroupIcon", "autoFactoryRoot", "autoProgressBar", "autoPauseButton", "factoryPanel", "robotTiles", "removalBar", "autoRearmButton")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_workerGroupButton", "_combatGroupButton", "_workerGroupCount", "_combatGroupCount", "_workerGroupIcon", "_combatGroupIcon", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_robotTiles", "_removalBar", "_autoRearmButton")]
 script = ExtResource("2")
-panel = NodePath("..")
-titleText = NodePath("../Margin/Content/Header/Title")
-detailsText = NodePath("../Margin/Content/Details")
-recipeRoot = NodePath("../Margin/Content/Recipe")
-recipeRow = NodePath("../Margin/Content/Recipe/RecipeRow")
-recipeTime = NodePath("../Margin/Content/Recipe/CycleTime")
-hpBar = NodePath("../Margin/Content/HpBar")
-cargoBar = NodePath("../Margin/Content/CargoBar")
-magazineBar = NodePath("../Margin/Content/MagazineBar")
-groupsRoot = NodePath("../Margin/Content/Groups")
-workerGroupButton = NodePath("../Margin/Content/Groups/Group_Worker")
-combatGroupButton = NodePath("../Margin/Content/Groups/Group_CombatRobot")
-workerGroupCount = NodePath("../Margin/Content/Groups/Group_Worker/Content/Row/Count")
-combatGroupCount = NodePath("../Margin/Content/Groups/Group_CombatRobot/Content/Row/Count")
-workerGroupIcon = NodePath("../Margin/Content/Groups/Group_Worker/Content/Row/RobotIcon")
-combatGroupIcon = NodePath("../Margin/Content/Groups/Group_CombatRobot/Content/Row/RobotIcon")
-autoFactoryRoot = NodePath("../Margin/Content/AutoFactory")
-autoProgressBar = NodePath("../Margin/Content/AutoFactory/ProgressBar")
-autoPauseButton = NodePath("../Margin/Content/AutoFactory/PauseToggleButton")
-factoryPanel = NodePath("../Margin/Content/FactoryControls")
-robotTiles = NodePath("../Margin/Content/RobotTiles")
-removalBar = NodePath("../Margin/Content/RemovalBar")
-autoRearmButton = NodePath("../Margin/Content/AutoRearmButton")
+_panel = NodePath("..")
+_titleText = NodePath("../Margin/Content/Header/Title")
+_detailsText = NodePath("../Margin/Content/Details")
+_recipeRoot = NodePath("../Margin/Content/Recipe")
+_recipeRow = NodePath("../Margin/Content/Recipe/RecipeRow")
+_recipeTime = NodePath("../Margin/Content/Recipe/CycleTime")
+_hpBar = NodePath("../Margin/Content/HpBar")
+_cargoBar = NodePath("../Margin/Content/CargoBar")
+_magazineBar = NodePath("../Margin/Content/MagazineBar")
+_groupsRoot = NodePath("../Margin/Content/Groups")
+_workerGroupButton = NodePath("../Margin/Content/Groups/Group_Worker")
+_combatGroupButton = NodePath("../Margin/Content/Groups/Group_CombatRobot")
+_workerGroupCount = NodePath("../Margin/Content/Groups/Group_Worker/Content/Row/Count")
+_combatGroupCount = NodePath("../Margin/Content/Groups/Group_CombatRobot/Content/Row/Count")
+_workerGroupIcon = NodePath("../Margin/Content/Groups/Group_Worker/Content/Row/RobotIcon")
+_combatGroupIcon = NodePath("../Margin/Content/Groups/Group_CombatRobot/Content/Row/RobotIcon")
+_autoFactoryRoot = NodePath("../Margin/Content/AutoFactory")
+_autoProgressBar = NodePath("../Margin/Content/AutoFactory/ProgressBar")
+_autoPauseButton = NodePath("../Margin/Content/AutoFactory/PauseToggleButton")
+_factoryPanel = NodePath("../Margin/Content/FactoryControls")
+_robotTiles = NodePath("../Margin/Content/RobotTiles")
+_removalBar = NodePath("../Margin/Content/RemovalBar")
+_autoRearmButton = NodePath("../Margin/Content/AutoRearmButton")
 
 [connection signal="pressed" from="Margin/Content/Header/ProductionPauseButton" to="Margin/Content/FactoryControls" method="OnProductionPauseClicked"]
 [connection signal="pressed" from="Margin/Content/Groups/Group_Worker" to="SelectionPanelLogic" method="OnWorkerGroupPressed"]

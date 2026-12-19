@@ -22,7 +22,7 @@ public sealed class MapElevationTests
     private const int SeedsPerShape = 8;
 
     // Raised ground leaves less room, so these are a little larger than the Flat validity maps.
-    private static readonly MapSettings[] shapes =
+    private static readonly MapSettings[] _shapes =
     {
         TestMapSettings.Standard(MapShape.Square, 120, 120),
         TestMapSettings.Standard(MapShape.Rectangle, 144, 104),
@@ -96,7 +96,7 @@ public sealed class MapElevationTests
     {
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
         List<string> problems = new();
-        foreach (MapSettings shape in shapes)
+        foreach (MapSettings shape in _shapes)
         {
             foreach (int levels in new[] { 1, 3 })
             {
@@ -175,7 +175,7 @@ public sealed class MapElevationTests
     {
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
         Vector2 half = rules.HqFootprint * 0.5f;
-        foreach (MapSettings shape in shapes)
+        foreach (MapSettings shape in _shapes)
         {
             MapSettings settings = shape with { ElevationLevels = 3, ElevationCoverage = 40 };
             for (int seed = 1; seed <= 4; seed++)

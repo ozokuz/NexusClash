@@ -72,14 +72,14 @@ offset_bottom = 3.0
 mouse_filter = 2
 theme_type_variation = &"BuildCardRing"
 
-[node name="CardLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("button", "preview", "fallbackName", "badge", "costRow", "ring")]
+[node name="CardLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("_button", "_preview", "_fallbackName", "_badge", "_costRow", "_ring")]
 script = ExtResource("4")
-type = 1
-button = NodePath("..")
-preview = NodePath("../Content/Preview")
-fallbackName = NodePath("../Content/Name")
-badge = NodePath("../Content/Hotkey")
-costRow = NodePath("../Content/CostRow")
-ring = NodePath("../Ring")
+_type = 1
+_button = NodePath("..")
+_preview = NodePath("../Content/Preview")
+_fallbackName = NodePath("../Content/Name")
+_badge = NodePath("../Content/Hotkey")
+_costRow = NodePath("../Content/CostRow")
+_ring = NodePath("../Ring")
 
 [connection signal="pressed" from="." to="CardLogic" method="OnPressed"]

@@ -12,7 +12,7 @@ namespace NexusClash.Match;
 /// </summary>
 internal sealed class MatchConfigSnapshot
 {
-    private static MatchConfigSnapshot? cached;
+    private static MatchConfigSnapshot? _cached;
 
     public MapGenerationRules MapGeneration = null!;
     public MapSettings MapSettings = null!;
@@ -94,20 +94,20 @@ internal sealed class MatchConfigSnapshot
 
     public static MatchConfigSnapshot GetDefault()
     {
-        if (cached != null)
+        if (_cached != null)
         {
-            return cached;
+            return _cached;
         }
 
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
         var hydrated = MatchConfig.FromRules(rules);
-        cached = FromConfig(hydrated);
-        return cached;
+        _cached = FromConfig(hydrated);
+        return _cached;
     }
 
     public static void Clear()
     {
-        cached = null;
+        _cached = null;
     }
 
     public static MatchConfigSnapshot FromConfig(MatchConfig c)

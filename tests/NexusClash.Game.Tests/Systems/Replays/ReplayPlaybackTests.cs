@@ -26,7 +26,7 @@ public sealed class ReplayPlaybackTests
     private const int MapSeed = 1_292_026;
 
     // One recording serves every case; recording is the slow part.
-    private static Replay? recorded;
+    private static Replay? _recorded;
 
     [AfterTest]
     public void TearDown()
@@ -36,7 +36,7 @@ public sealed class ReplayPlaybackTests
     }
 
     private static async Task<Replay> RecordedBotMatchAsync() =>
-        recorded ??= await ReplayTestMatches.RecordAsync(ReplayTestMatches.BotDuel(MapSeed), MatchSeconds);
+        _recorded ??= await ReplayTestMatches.RecordAsync(ReplayTestMatches.BotDuel(MapSeed), MatchSeconds);
 
     [TestCase(Timeout = 120000)]
     public async Task RecordingABotMatchAndPlayingItBackReproducesEveryHash()

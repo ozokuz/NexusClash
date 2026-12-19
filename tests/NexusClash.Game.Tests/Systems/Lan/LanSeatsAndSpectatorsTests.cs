@@ -23,15 +23,15 @@ public sealed class LanSeatsAndSpectatorsTests
 {
     private const int TimeoutMs = 6000;
 
-    private static readonly MatchSettings twoVsTwo = MatchSettings.Default with
+    private static readonly MatchSettings _twoVsTwo = MatchSettings.Default with
     {
         Format = MatchFormat.TwoVsTwo,
         Seats = MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Guest, SeatOccupant.Guest, SeatOccupant.Bot),
         MapSeed = 9182,
     };
 
-    private readonly List<(LanSession Session, Node3D Root)> guests = new();
-    private Node3D? sceneHost;
+    private readonly List<(LanSession Session, Node3D Root)> _guests = new();
+    private Node3D? _sceneHost;
 
     private static LanSession Host => LanSession.From(null)!;
 
@@ -44,14 +44,14 @@ public sealed class LanSeatsAndSpectatorsTests
     [AfterTest]
     public void TearDown()
     {
-        foreach ((LanSession session, Node3D root) in guests)
+        foreach ((LanSession session, Node3D root) in _guests)
         {
             LanTestHelper.FreeStandInSession(session, root);
         }
 
-        guests.Clear();
-        LanTestHelper.CleanupLanAndUi(sceneHost);
-        sceneHost = null;
+        _guests.Clear();
+        LanTestHelper.CleanupLanAndUi(_sceneHost);
+        _sceneHost = null;
         Host.ShutdownSession(silent: true);
         SceneRoutes.SetLoaderForTesting(null);
         SceneRoutes.ResetMatchSettingsForTesting();
@@ -60,7 +60,7 @@ public sealed class LanSeatsAndSpectatorsTests
     private LanSession[] All()
     {
         List<LanSession> all = [Host];
-        foreach ((LanSession session, _) in guests)
+        foreach ((LanSession session, _) in _guests)
         {
             all.Add(session);
         }
@@ -73,7 +73,7 @@ public sealed class LanSeatsAndSpectatorsTests
     private LanSession Join(ushort port)
     {
         LanSession guest = LanTestHelper.CreateStandInSession(out Node3D root);
-        guests.Add((guest, root));
+        _guests.Add((guest, root));
         AssertThat(guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         AssertThat(Pump(() => guest.Phase == LanSessionPhase.InMatchSetup && guest.LocalGuestNumber > 0)).IsTrue();
         return guest;
@@ -82,7 +82,7 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void UpToSevenGuestsJoinAsSpectatorsAndAnEighthIsTurnedAway()
     {
-        Host.UpdateMatchSettings(twoVsTwo);
+        Host.UpdateMatchSettings(_twoVsTwo);
         AssertThat(Host.StartHost(18541)).IsTrue();
 
         for (int i = 0; i < LanSession.MaxGuests; i++)
@@ -91,16 +91,16 @@ public sealed class LanSeatsAndSpectatorsTests
         }
 
         AssertThat(Host.GuestCount).IsEqual(7);
-        AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Roster.Count == 7))).IsTrue();
+        AssertThat(Pump(() => _guests.TrueForAll(g => g.Session.Roster.Count == 7))).IsTrue();
         foreach (LanRosterEntry entry in Host.Roster)
         {
             AssertThat(entry.Seat).IsNull();
         }
 
-        AssertThat(guests[6].Session.LocalGuestNumber).IsEqual(7);
+        AssertThat(_guests[6].Session.LocalGuestNumber).IsEqual(7);
 
         LanSession eighth = LanTestHelper.CreateStandInSession(out Node3D root);
-        guests.Add((eighth, root));
+        _guests.Add((eighth, root));
         AssertThat(eighth.StartGuest("127.0.0.1:18541")).IsTrue();
         AssertThat(LanTestHelper.PumpUntil(() => eighth.Phase == LanSessionPhase.Idle, TimeoutMs, 0.5, All())).IsTrue();
         AssertThat(Host.GuestCount).IsEqual(7);
@@ -109,7 +109,7 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void GuestsTakeOpenSeatsAndTheHostMovesThem()
     {
-        Host.UpdateMatchSettings(twoVsTwo);
+        Host.UpdateMatchSettings(_twoVsTwo);
         AssertThat(Host.StartHost(18542)).IsTrue();
         LanSession first = Join(18542);
         LanSession second = Join(18542);
@@ -133,14 +133,14 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(Host.CanBeginMatch).IsFalse();
 
         // Giving a Guest's Seat to a Bot sends its Guest to spectate.
-        Host.UpdateMatchSettings(twoVsTwo with { Seats = twoVsTwo.Seats.With(SideId.Lime, SeatOccupant.Bot) });
+        Host.UpdateMatchSettings(_twoVsTwo with { Seats = _twoVsTwo.Seats.With(SideId.Lime, SeatOccupant.Bot) });
         AssertThat(Pump(() => first.LocalSeat == null)).IsTrue();
     }
 
     [TestCase]
     public void TwoVsTwoWithThreeHumansFiltersEachViewAndAGuestDroppingSurrenders()
     {
-        Host.UpdateMatchSettings(twoVsTwo);
+        Host.UpdateMatchSettings(_twoVsTwo);
         AssertThat(Host.StartHost(18543)).IsTrue();
         LanSession orange = Join(18543);
         LanSession lime = Join(18543);
@@ -153,16 +153,16 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(Host.CanBeginMatch).IsTrue();
 
         Host.BeginMatch();
-        AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.LoadingArena))).IsTrue();
+        AssertThat(Pump(() => _guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.LoadingArena))).IsTrue();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        sceneHost = created;
+        _sceneHost = created;
         MatchController match = nav.Arena!.MatchController;
-        foreach ((LanSession session, _) in guests)
+        foreach ((LanSession session, _) in _guests)
         {
             session.NotifyLocalArenaLoaded();
         }
 
-        AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.Playing))).IsTrue();
+        AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && _guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.Playing))).IsTrue();
 
         AssertThat(match.LocalSide).IsEqual(SideId.Cyan);
         AssertThat(match.BotFor(SideId.Magenta)).IsNotNull();
@@ -220,7 +220,7 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void BackToMatchSetupReturnsEveryoneStillSeated()
     {
-        Host.UpdateMatchSettings(twoVsTwo);
+        Host.UpdateMatchSettings(_twoVsTwo);
         AssertThat(Host.StartHost(18544)).IsTrue();
         LanSession orange = Join(18544);
         LanSession lime = Join(18544);
@@ -229,24 +229,24 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(LanTestHelper.TakeSeat(Host, lime, SideId.Lime)).IsTrue();
 
         Host.BeginMatch();
-        AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.LoadingArena))).IsTrue();
+        AssertThat(Pump(() => _guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.LoadingArena))).IsTrue();
         Host.NotifyLocalArenaLoaded();
-        foreach ((LanSession session, _) in guests)
+        foreach ((LanSession session, _) in _guests)
         {
             session.NotifyLocalArenaLoaded();
         }
 
-        AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.Playing))).IsTrue();
+        AssertThat(Pump(() => _guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.Playing))).IsTrue();
 
         Host.NotifyMatchEnded();
-        foreach ((LanSession session, _) in guests)
+        foreach ((LanSession session, _) in _guests)
         {
             session.NotifyMatchEnded();
         }
 
         Host.ReturnToMatchSetup();
 
-        AssertThat(Pump(() => guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.InMatchSetup))).IsTrue();
+        AssertThat(Pump(() => _guests.TrueForAll(g => g.Session.Phase == LanSessionPhase.InMatchSetup))).IsTrue();
         AssertThat(Host.Phase).IsEqual(LanSessionPhase.InMatchSetup);
         AssertThat(Host.GuestCount).IsEqual(3);
         AssertThat(orange.LocalSeat).IsEqual(SideId.Orange);
@@ -268,7 +268,7 @@ public sealed class LanSeatsAndSpectatorsTests
         Host.BeginMatch();
         AssertThat(Pump(() => spectator.Phase == LanSessionPhase.LoadingArena)).IsTrue();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        sceneHost = created;
+        _sceneHost = created;
         MatchController match = nav.Arena!.MatchController;
         spectator.NotifyLocalArenaLoaded();
         AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && spectator.Phase == LanSessionPhase.Playing)).IsTrue();
@@ -304,7 +304,7 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && spectator.Phase == LanSessionPhase.Playing)).IsTrue();
 
         LanSession late = LanTestHelper.CreateStandInSession(out Node3D root);
-        guests.Add((late, root));
+        _guests.Add((late, root));
         AssertThat(late.StartGuest("127.0.0.1:18546")).IsTrue();
         AssertThat(Pump(() => late.Phase == LanSessionPhase.Idle)).IsTrue();
 

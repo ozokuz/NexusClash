@@ -32,18 +32,18 @@ internal sealed partial class LanSnapshotSync
         public float TargetRotationY;
     }
 
-    private uint outgoingSequence;
-    private uint lastAppliedSequence;
-    private readonly LanStateSnapshot snapshotBuffer = new();
-    private readonly Dictionary<int, Dictionary<int, LanDepositState>> lastSeenDepositsByViewer = new();
-    private readonly Dictionary<int, byte[]> payloadByViewer = new();
-    private readonly HashSet<int> activeSnapshotRobotIds = new();
-    private readonly HashSet<int> activeSnapshotBuildingIds = new();
-    private readonly List<int> removeIdBuffer = new();
-    private readonly Dictionary<int, ProxyRobotPose> proxyRobotPoses = new();
-    private readonly List<int> lastReceivedEnemyRobotNetIds = new();
-    private readonly List<int> lastReceivedEnemyBuildingNetIds = new();
-    private readonly List<int> lastReceivedDepositNetIds = new();
+    private uint _outgoingSequence;
+    private uint _lastAppliedSequence;
+    private readonly LanStateSnapshot _snapshotBuffer = new();
+    private readonly Dictionary<int, Dictionary<int, LanDepositState>> _lastSeenDepositsByViewer = new();
+    private readonly Dictionary<int, byte[]> _payloadByViewer = new();
+    private readonly HashSet<int> _activeSnapshotRobotIds = new();
+    private readonly HashSet<int> _activeSnapshotBuildingIds = new();
+    private readonly List<int> _removeIdBuffer = new();
+    private readonly Dictionary<int, ProxyRobotPose> _proxyRobotPoses = new();
+    private readonly List<int> _lastReceivedEnemyRobotNetIds = new();
+    private readonly List<int> _lastReceivedEnemyBuildingNetIds = new();
+    private readonly List<int> _lastReceivedDepositNetIds = new();
 
     public int SnapshotsSent { get; private set; }
     public int SnapshotsReceived { get; private set; }
@@ -51,24 +51,24 @@ internal sealed partial class LanSnapshotSync
     public int LastReceivedEnemyRobotCount { get; private set; }
     public int LastReceivedEnemyBuildingCount { get; private set; }
     public int LastReceivedDepositCount { get; private set; }
-    public IReadOnlyList<int> LastReceivedEnemyRobotNetIds => lastReceivedEnemyRobotNetIds;
-    public IReadOnlyList<int> LastReceivedEnemyBuildingNetIds => lastReceivedEnemyBuildingNetIds;
-    public IReadOnlyList<int> LastReceivedDepositNetIds => lastReceivedDepositNetIds;
+    public IReadOnlyList<int> LastReceivedEnemyRobotNetIds => _lastReceivedEnemyRobotNetIds;
+    public IReadOnlyList<int> LastReceivedEnemyBuildingNetIds => _lastReceivedEnemyBuildingNetIds;
+    public IReadOnlyList<int> LastReceivedDepositNetIds => _lastReceivedDepositNetIds;
     public GoodAmounts LastReceivedGuestStockpile { get; private set; }
 
     public void Reset()
     {
-        outgoingSequence = 0;
-        lastAppliedSequence = 0;
-        lastSeenDepositsByViewer.Clear();
-        proxyRobotPoses.Clear();
+        _outgoingSequence = 0;
+        _lastAppliedSequence = 0;
+        _lastSeenDepositsByViewer.Clear();
+        _proxyRobotPoses.Clear();
     }
 
     /// <summary>Builds the snapshot <paramref name="viewer"/>'s Team sees, or with a null viewer everything.</summary>
     public void BuildSnapshot(MatchController match, LanStateSnapshot target, SideId? viewer)
     {
         target.Clear();
-        target.Sequence = ++outgoingSequence;
+        target.Sequence = ++_outgoingSequence;
 
         if (viewer is SideId own)
         {
@@ -104,10 +104,10 @@ internal sealed partial class LanSnapshotSync
         }
 
         int viewerKey = viewer is SideId key ? (int)key : -1;
-        if (!lastSeenDepositsByViewer.TryGetValue(viewerKey, out Dictionary<int, LanDepositState>? lastSeen))
+        if (!_lastSeenDepositsByViewer.TryGetValue(viewerKey, out Dictionary<int, LanDepositState>? lastSeen))
         {
             lastSeen = new Dictionary<int, LanDepositState>();
-            lastSeenDepositsByViewer[viewerKey] = lastSeen;
+            _lastSeenDepositsByViewer[viewerKey] = lastSeen;
         }
 
         IReadOnlyList<Deposit> deposits = match.Deposits;
@@ -164,24 +164,24 @@ internal sealed partial class LanSnapshotSync
             return;
         }
 
-        payloadByViewer.Clear();
+        _payloadByViewer.Clear();
         foreach (ulong guest in session.GuestPeerIds)
         {
             SideId? viewer = viewerOf(guest);
             int viewerKey = viewer is SideId key ? (int)key : -1;
-            if (!payloadByViewer.TryGetValue(viewerKey, out byte[]? payload))
+            if (!_payloadByViewer.TryGetValue(viewerKey, out byte[]? payload))
             {
-                BuildSnapshot(match, snapshotBuffer, viewer);
+                BuildSnapshot(match, _snapshotBuffer, viewer);
                 int estimatedBytes = 64
-                    + snapshotBuffer.Robots.Count * 88
-                    + snapshotBuffer.Buildings.Count * 44
-                    + snapshotBuffer.Deposits.Count * 36
-                    + snapshotBuffer.GuestAutoFactories.Count * 64
-                    + snapshotBuffer.GuestRobotFactories.Count * 96;
+                    + _snapshotBuffer.Robots.Count * 88
+                    + _snapshotBuffer.Buildings.Count * 44
+                    + _snapshotBuffer.Deposits.Count * 36
+                    + _snapshotBuffer.GuestAutoFactories.Count * 64
+                    + _snapshotBuffer.GuestRobotFactories.Count * 96;
                 using LanPacketWriter built = new(Mathf.Max(256, estimatedBytes));
-                LanMessages.WriteStateSnapshot(built, snapshotBuffer);
+                LanMessages.WriteStateSnapshot(built, _snapshotBuffer);
                 payload = built.ToArray();
-                payloadByViewer[viewerKey] = payload;
+                _payloadByViewer[viewerKey] = payload;
             }
 
             using LanPacketWriter writer = new(payload.Length);
@@ -198,14 +198,14 @@ internal sealed partial class LanSnapshotSync
             return;
         }
 
-        LanMessages.ReadStateSnapshot(reader, snapshotBuffer);
-        if (snapshotBuffer.Sequence <= lastAppliedSequence)
+        LanMessages.ReadStateSnapshot(reader, _snapshotBuffer);
+        if (_snapshotBuffer.Sequence <= _lastAppliedSequence)
         {
             return;
         }
 
-        lastAppliedSequence = snapshotBuffer.Sequence;
-        ApplyGuestSnapshot(match, snapshotBuffer, isInsideTree);
+        _lastAppliedSequence = _snapshotBuffer.Sequence;
+        ApplyGuestSnapshot(match, _snapshotBuffer, isInsideTree);
     }
 
     public void ApplyGuestSnapshot(MatchController match, LanStateSnapshot snapshot, bool isInsideTree)
@@ -241,13 +241,13 @@ internal sealed partial class LanSnapshotSync
 
     public void UpdateProxyRobotInterpolation(MatchController match, float dt)
     {
-        if (dt <= 0f || proxyRobotPoses.Count == 0)
+        if (dt <= 0f || _proxyRobotPoses.Count == 0)
         {
             return;
         }
 
         float t = Mathf.Clamp(dt * ProxyPositionLerpSpeed, 0f, 1f);
-        foreach (KeyValuePair<int, ProxyRobotPose> kv in proxyRobotPoses)
+        foreach (KeyValuePair<int, ProxyRobotPose> kv in _proxyRobotPoses)
         {
             if (!match.TryGetRobotByNetId(kv.Key, out Robot? robot) || robot == null || !GodotObject.IsInstanceValid(robot))
             {
@@ -414,15 +414,15 @@ internal sealed partial class LanSnapshotSync
 
     private void ReconcileRobotsOnGuest(MatchController match, List<LanRobotState> states, bool isInsideTree)
     {
-        activeSnapshotRobotIds.Clear();
-        lastReceivedEnemyRobotNetIds.Clear();
+        _activeSnapshotRobotIds.Clear();
+        _lastReceivedEnemyRobotNetIds.Clear();
         int friendlyCount = 0;
         int enemyCount = 0;
 
         for (int i = 0; i < states.Count; i++)
         {
             LanRobotState s = states[i];
-            activeSnapshotRobotIds.Add(s.NetId);
+            _activeSnapshotRobotIds.Add(s.NetId);
             if (match.AreAllies(s.Side, match.LocalSide))
             {
                 friendlyCount++;
@@ -430,7 +430,7 @@ internal sealed partial class LanSnapshotSync
             else
             {
                 enemyCount++;
-                lastReceivedEnemyRobotNetIds.Add(s.NetId);
+                _lastReceivedEnemyRobotNetIds.Add(s.NetId);
             }
 
             if (!match.TryGetRobotByNetId(s.NetId, out Robot? robot) || robot == null || !GodotObject.IsInstanceValid(robot))
@@ -478,7 +478,7 @@ internal sealed partial class LanSnapshotSync
                     }
                 }
 
-                proxyRobotPoses[s.NetId] = new ProxyRobotPose
+                _proxyRobotPoses[s.NetId] = new ProxyRobotPose
                 {
                     TargetPosition = s.Position,
                     TargetRotationY = s.RotationY
@@ -489,30 +489,30 @@ internal sealed partial class LanSnapshotSync
         LastReceivedFriendlyRobotCount = friendlyCount;
         LastReceivedEnemyRobotCount = enemyCount;
 
-        removeIdBuffer.Clear();
-        match.CollectRobotNetIdsNotIn(activeSnapshotRobotIds, removeIdBuffer);
-        for (int i = 0; i < removeIdBuffer.Count; i++)
+        _removeIdBuffer.Clear();
+        match.CollectRobotNetIdsNotIn(_activeSnapshotRobotIds, _removeIdBuffer);
+        for (int i = 0; i < _removeIdBuffer.Count; i++)
         {
-            int netId = removeIdBuffer[i];
-            proxyRobotPoses.Remove(netId);
+            int netId = _removeIdBuffer[i];
+            _proxyRobotPoses.Remove(netId);
             match.DespawnReplicatedRobotProxy(netId);
         }
     }
 
     private void ReconcileBuildingsOnGuest(MatchController match, List<LanBuildingState> states)
     {
-        activeSnapshotBuildingIds.Clear();
-        lastReceivedEnemyBuildingNetIds.Clear();
+        _activeSnapshotBuildingIds.Clear();
+        _lastReceivedEnemyBuildingNetIds.Clear();
         int enemyBuildingCount = 0;
 
         for (int i = 0; i < states.Count; i++)
         {
             LanBuildingState s = states[i];
-            activeSnapshotBuildingIds.Add(s.NetId);
+            _activeSnapshotBuildingIds.Add(s.NetId);
             if (!match.AreAllies(s.Side, match.LocalSide))
             {
                 enemyBuildingCount++;
-                lastReceivedEnemyBuildingNetIds.Add(s.NetId);
+                _lastReceivedEnemyBuildingNetIds.Add(s.NetId);
             }
 
             match.ApplyReplicatedBuildingProxy(s);
@@ -524,11 +524,11 @@ internal sealed partial class LanSnapshotSync
 
         LastReceivedEnemyBuildingCount = enemyBuildingCount;
 
-        removeIdBuffer.Clear();
-        match.CollectBuildingNetIdsNotIn(activeSnapshotBuildingIds, removeIdBuffer);
-        for (int i = 0; i < removeIdBuffer.Count; i++)
+        _removeIdBuffer.Clear();
+        match.CollectBuildingNetIdsNotIn(_activeSnapshotBuildingIds, _removeIdBuffer);
+        for (int i = 0; i < _removeIdBuffer.Count; i++)
         {
-            match.DespawnOrHideReplicatedBuildingProxy(removeIdBuffer[i]);
+            match.DespawnOrHideReplicatedBuildingProxy(_removeIdBuffer[i]);
         }
     }
 
@@ -561,11 +561,11 @@ internal sealed partial class LanSnapshotSync
 
     private void ReconcileDepositsOnGuest(MatchController match, List<LanDepositState> states)
     {
-        lastReceivedDepositNetIds.Clear();
+        _lastReceivedDepositNetIds.Clear();
         LastReceivedDepositCount = states.Count;
         for (int i = 0; i < states.Count; i++)
         {
-            lastReceivedDepositNetIds.Add(states[i].NetId);
+            _lastReceivedDepositNetIds.Add(states[i].NetId);
             match.ApplyReplicatedDepositProxy(states[i]);
         }
     }

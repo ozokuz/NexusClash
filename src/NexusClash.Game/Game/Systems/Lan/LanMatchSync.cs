@@ -28,31 +28,31 @@ public sealed partial class LanMatchSync : Node
 {
     private const float SnapshotIntervalSeconds = 0.05f; // 20 Hz
 
-    private MatchController? match;
-    private LanSession? session;
-    private float snapshotTimer;
+    private MatchController? _match;
+    private LanSession? _session;
+    private float _snapshotTimer;
 
-    private readonly LanSnapshotSync snapshots = new();
-    private readonly LanHostCommandExecutor hostCommands;
-    private readonly List<int> sendRobotIdBuffer = new();
-    private readonly List<int> receivedRobotIds = new();
+    private readonly LanSnapshotSync _snapshots = new();
+    private readonly LanHostCommandExecutor _hostCommands;
+    private readonly List<int> _sendRobotIdBuffer = new();
+    private readonly List<int> _receivedRobotIds = new();
 
     public LanMatchSync()
     {
-        hostCommands = new LanHostCommandExecutor(SendFeedbackToGuest, SendPlacementOutcomeToGuest, SendSnapshotToGuest);
+        _hostCommands = new LanHostCommandExecutor(SendFeedbackToGuest, SendPlacementOutcomeToGuest, SendSnapshotToGuest);
     }
 
     // Observable diagnostics for automated verification.
-    public int SnapshotsSent => snapshots.SnapshotsSent;
-    public int SnapshotsReceived => snapshots.SnapshotsReceived;
-    public int LastReceivedFriendlyRobotCount => snapshots.LastReceivedFriendlyRobotCount;
-    public int LastReceivedEnemyRobotCount => snapshots.LastReceivedEnemyRobotCount;
-    public int LastReceivedEnemyBuildingCount => snapshots.LastReceivedEnemyBuildingCount;
-    public int LastReceivedDepositCount => snapshots.LastReceivedDepositCount;
-    public IReadOnlyList<int> LastReceivedEnemyRobotNetIds => snapshots.LastReceivedEnemyRobotNetIds;
-    public IReadOnlyList<int> LastReceivedEnemyBuildingNetIds => snapshots.LastReceivedEnemyBuildingNetIds;
-    public IReadOnlyList<int> LastReceivedDepositNetIds => snapshots.LastReceivedDepositNetIds;
-    public GoodAmounts LastReceivedGuestStockpile => snapshots.LastReceivedGuestStockpile;
+    public int SnapshotsSent => _snapshots.SnapshotsSent;
+    public int SnapshotsReceived => _snapshots.SnapshotsReceived;
+    public int LastReceivedFriendlyRobotCount => _snapshots.LastReceivedFriendlyRobotCount;
+    public int LastReceivedEnemyRobotCount => _snapshots.LastReceivedEnemyRobotCount;
+    public int LastReceivedEnemyBuildingCount => _snapshots.LastReceivedEnemyBuildingCount;
+    public int LastReceivedDepositCount => _snapshots.LastReceivedDepositCount;
+    public IReadOnlyList<int> LastReceivedEnemyRobotNetIds => _snapshots.LastReceivedEnemyRobotNetIds;
+    public IReadOnlyList<int> LastReceivedEnemyBuildingNetIds => _snapshots.LastReceivedEnemyBuildingNetIds;
+    public IReadOnlyList<int> LastReceivedDepositNetIds => _snapshots.LastReceivedDepositNetIds;
+    public GoodAmounts LastReceivedGuestStockpile => _snapshots.LastReceivedGuestStockpile;
     public string LastFeedbackMessage { get; private set; } = string.Empty;
     public int PlacementOutcomesReceived { get; private set; }
     public bool LastPlacementAccepted { get; private set; }
@@ -73,22 +73,22 @@ public sealed partial class LanMatchSync : Node
     public void Initialize(MatchController? controller, LanSession? lanSession)
     {
         DetachMatchEvents();
-        match = controller;
-        session = lanSession;
-        snapshotTimer = 0f;
-        snapshots.Reset();
+        _match = controller;
+        _session = lanSession;
+        _snapshotTimer = 0f;
+        _snapshots.Reset();
 
-        if (session == null)
+        if (_session == null)
         {
             return;
         }
 
-        UnsubscribeSessionEvents(session);
-        SubscribeSessionEvents(session);
-        if (session.Mode == MatchMode.LanHost && match != null)
+        UnsubscribeSessionEvents(_session);
+        SubscribeSessionEvents(_session);
+        if (_session.Mode == MatchMode.LanHost && _match != null)
         {
-            match.HqDamaged += HandleHostHqDamaged;
-            match.CombatRobotStoppedWithNote += HandleHostCombatRobotStoppedWithNote;
+            _match.HqDamaged += HandleHostHqDamaged;
+            _match.CombatRobotStoppedWithNote += HandleHostCombatRobotStoppedWithNote;
             SurrenderSeatsLeftDuringMatch();
         }
     }
@@ -96,46 +96,46 @@ public sealed partial class LanMatchSync : Node
     public override void _ExitTree()
     {
         DetachMatchEvents();
-        if (session != null)
+        if (_session != null)
         {
-            UnsubscribeSessionEvents(session);
+            UnsubscribeSessionEvents(_session);
         }
     }
 
     private void DetachMatchEvents()
     {
-        if (match == null)
+        if (_match == null)
         {
             return;
         }
 
-        match.HqDamaged -= HandleHostHqDamaged;
-        match.CombatRobotStoppedWithNote -= HandleHostCombatRobotStoppedWithNote;
+        _match.HqDamaged -= HandleHostHqDamaged;
+        _match.CombatRobotStoppedWithNote -= HandleHostCombatRobotStoppedWithNote;
     }
 
     public override void _Process(double delta)
     {
-        if (match == null || session == null || !session.IsLanMatch)
+        if (_match == null || _session == null || !_session.IsLanMatch)
         {
             return;
         }
 
         float dt = (float)delta;
-        if (session.Mode == MatchMode.LanHost)
+        if (_session.Mode == MatchMode.LanHost)
         {
-            if (session.Phase == LanSessionPhase.Playing && session.HasGuest)
+            if (_session.Phase == LanSessionPhase.Playing && _session.HasGuest)
             {
-                snapshotTimer += dt;
-                if (snapshotTimer >= SnapshotIntervalSeconds)
+                _snapshotTimer += dt;
+                if (_snapshotTimer >= SnapshotIntervalSeconds)
                 {
-                    snapshotTimer = 0f;
+                    _snapshotTimer = 0f;
                     SendSnapshotToGuest();
                 }
             }
         }
-        else if (session.Mode == MatchMode.LanGuest)
+        else if (_session.Mode == MatchMode.LanGuest)
         {
-            snapshots.UpdateProxyRobotInterpolation(match, dt);
+            _snapshots.UpdateProxyRobotInterpolation(_match, dt);
         }
     }
 
@@ -197,9 +197,9 @@ public sealed partial class LanMatchSync : Node
 
     private void HandleMatchStarted()
     {
-        if (session != null && session.Mode == MatchMode.LanHost)
+        if (_session != null && _session.Mode == MatchMode.LanHost)
         {
-            snapshotTimer = 0f;
+            _snapshotTimer = 0f;
             SendSnapshotToGuest();
         }
     }
@@ -226,87 +226,87 @@ public sealed partial class LanMatchSync : Node
 
     public void SendMoveOrderToHost(IReadOnlyList<Robot> robots, Vector3 targetPoint)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
-        if (!CollectRobotNetIds(robots, sendRobotIdBuffer))
+        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteMoveOrder(writer, sendRobotIdBuffer, targetPoint);
-        session.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
+        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteMoveOrder(writer, _sendRobotIdBuffer, targetPoint);
+        _session.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
     }
 
     public void SendPlaceBuildingToHost(BuildingType buildingType, Vector3 worldPosition, bool keepPlacing)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
         using LanPacketWriter writer = new(64);
         LanMessages.WritePlaceBuilding(writer, buildingType, worldPosition, keepPlacing);
-        session.SendMessageToHost(LanMessages.CmdPlaceBuilding, writer);
+        _session.SendMessageToHost(LanMessages.CmdPlaceBuilding, writer);
     }
 
     public void SendAssignWorkerToHost(IReadOnlyList<Robot> robots, Building? station)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
-        if (station == null || station.NetId <= 0 || !CollectRobotNetIds(robots, sendRobotIdBuffer))
+        if (station == null || station.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteAssignWorker(writer, sendRobotIdBuffer, station.NetId);
-        session.SendMessageToHost(LanMessages.CmdAssignWorker, writer);
+        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteAssignWorker(writer, _sendRobotIdBuffer, station.NetId);
+        _session.SendMessageToHost(LanMessages.CmdAssignWorker, writer);
     }
 
     public void SendBuildOrderToHost(IReadOnlyList<Robot> robots, Building? site)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
-        if (site == null || site.NetId <= 0 || !CollectRobotNetIds(robots, sendRobotIdBuffer))
+        if (site == null || site.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteBuildOrder(writer, sendRobotIdBuffer, site.NetId);
-        session.SendMessageToHost(LanMessages.CmdBuildOrder, writer);
+        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteBuildOrder(writer, _sendRobotIdBuffer, site.NetId);
+        _session.SendMessageToHost(LanMessages.CmdBuildOrder, writer);
     }
 
     public void SendDeliverCargoToHost(IReadOnlyList<Robot> robots, Building? station)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
-        if (station == null || station.NetId <= 0 || !CollectRobotNetIds(robots, sendRobotIdBuffer))
+        if (station == null || station.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteDeliverCargo(writer, sendRobotIdBuffer, station.NetId);
-        session.SendMessageToHost(LanMessages.CmdDeliverCargo, writer);
+        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteDeliverCargo(writer, _sendRobotIdBuffer, station.NetId);
+        _session.SendMessageToHost(LanMessages.CmdDeliverCargo, writer);
     }
 
     public void SendToggleFactoryPauseToHost(Building? factoryBuilding)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -318,12 +318,12 @@ public sealed partial class LanMatchSync : Node
 
         using LanPacketWriter writer = new(16);
         LanMessages.WriteToggleFactoryPause(writer, factoryBuilding.NetId);
-        session.SendMessageToHost(LanMessages.CmdToggleFactoryPause, writer);
+        _session.SendMessageToHost(LanMessages.CmdToggleFactoryPause, writer);
     }
 
     public void SendRobotFactoryEnqueueToHost(Building? factoryBuilding, RobotType robotType)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -335,12 +335,12 @@ public sealed partial class LanMatchSync : Node
 
         using LanPacketWriter writer = new(16);
         LanMessages.WriteRobotFactoryEnqueue(writer, factoryBuilding.NetId, robotType);
-        session.SendMessageToHost(LanMessages.CmdRobotFactoryEnqueue, writer);
+        _session.SendMessageToHost(LanMessages.CmdRobotFactoryEnqueue, writer);
     }
 
     public void SendRobotFactoryCancelWaitingToHost(Building? factoryBuilding, int waitingIndex)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -352,51 +352,51 @@ public sealed partial class LanMatchSync : Node
 
         using LanPacketWriter writer = new(16);
         LanMessages.WriteRobotFactoryCancelWaiting(writer, factoryBuilding.NetId, waitingIndex);
-        session.SendMessageToHost(LanMessages.CmdRobotFactoryCancelWaiting, writer);
+        _session.SendMessageToHost(LanMessages.CmdRobotFactoryCancelWaiting, writer);
     }
 
     public void SendAttackOrderToHost(IReadOnlyList<Robot> robots, SideEntity? target)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
-        if (target == null || !target.IsAlive || target.NetId <= 0 || !CollectRobotNetIds(robots, sendRobotIdBuffer))
+        if (target == null || !target.IsAlive || target.NetId <= 0 || !CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteAttackOrder(writer, sendRobotIdBuffer, target.NetId);
-        session.SendMessageToHost(LanMessages.CmdAttackOrder, writer);
+        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteAttackOrder(writer, _sendRobotIdBuffer, target.NetId);
+        _session.SendMessageToHost(LanMessages.CmdAttackOrder, writer);
     }
 
     public void SendRearmOrderToHost(IReadOnlyList<Robot> robots, Building? munitionsFactory)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest || !session.IsGameplayReady)
+        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
 
-        if (!CollectRobotNetIds(robots, sendRobotIdBuffer))
+        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
         int factoryNetId = munitionsFactory != null && munitionsFactory.NetId > 0 ? munitionsFactory.NetId : 0;
-        using LanPacketWriter writer = new(32 + sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteRearmOrder(writer, sendRobotIdBuffer, factoryNetId);
-        session.SendMessageToHost(LanMessages.CmdRearmOrder, writer);
+        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteRearmOrder(writer, _sendRobotIdBuffer, factoryNetId);
+        _session.SendMessageToHost(LanMessages.CmdRearmOrder, writer);
     }
 
     /// <summary>Builds the snapshot the Guest holding <paramref name="viewer"/>'s Seat receives (Orange, the 1v1 Guest's, unless given); null builds a Spectator's.</summary>
-    public void BuildGuestSnapshot(LanStateSnapshot target, SideId? viewer = SideId.Orange) => snapshots.BuildSnapshot(match!, target, viewer);
-    public void SendSnapshotToGuest() => snapshots.SendSnapshotsToGuests(match, session, ViewerOf);
-    public void ApplyGuestSnapshot(LanStateSnapshot snapshot) => snapshots.ApplyGuestSnapshot(match!, snapshot, IsInsideTree());
+    public void BuildGuestSnapshot(LanStateSnapshot target, SideId? viewer = SideId.Orange) => _snapshots.BuildSnapshot(_match!, target, viewer);
+    public void SendSnapshotToGuest() => _snapshots.SendSnapshotsToGuests(_match, _session, ViewerOf);
+    public void ApplyGuestSnapshot(LanStateSnapshot snapshot) => _snapshots.ApplyGuestSnapshot(_match!, snapshot, IsInsideTree());
 
     private void HandleStateSnapshotReceived(ulong senderClientId, LanPacketReader reader) =>
-        snapshots.HandleStateSnapshotReceived(match, session, reader, IsInsideTree());
+        _snapshots.HandleStateSnapshotReceived(_match, _session, reader, IsInsideTree());
 
     private void HandleMoveOrderReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -405,12 +405,12 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        LanMessages.ReadMoveOrder(reader, receivedRobotIds, out Vector3 targetPoint);
-        ExecuteValidatedMoveOrderForSide(side, receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
+        LanMessages.ReadMoveOrder(reader, _receivedRobotIds, out Vector3 targetPoint);
+        ExecuteValidatedMoveOrderForSide(side, _receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
     }
 
     public MoveOrderResult ExecuteValidatedMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteMoveOrder(match!, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
+        _hostCommands.ExecuteMoveOrder(_match!, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
 
     private void HandlePlaceBuildingReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -426,23 +426,23 @@ public sealed partial class LanMatchSync : Node
     public bool ExecuteValidatedPlaceBuildingForSide(
         SideId senderSide, BuildingType buildingType, Vector3 worldPosition, bool keepPlacing,
         [NotNullWhen(true)] out Building? placedBuilding, out PlacementValidationResult validation, bool sendOutcomeToGuest) =>
-        hostCommands.ExecutePlaceBuilding(match!, senderSide, buildingType, worldPosition, keepPlacing, out placedBuilding, out validation, sendOutcomeToGuest);
+        _hostCommands.ExecutePlaceBuilding(_match!, senderSide, buildingType, worldPosition, keepPlacing, out placedBuilding, out validation, sendOutcomeToGuest);
 
     private void SendPlacementOutcomeToGuest(bool accepted, PlacementFailureReason reason, string message, Vector3 placementPosition, bool keepPlacing)
     {
-        if (session == null || session.Mode != MatchMode.LanHost || !session.HasGuest)
+        if (_session == null || _session.Mode != MatchMode.LanHost || !_session.HasGuest)
         {
             return;
         }
 
         using LanPacketWriter writer = new(256);
         LanMessages.WritePlacementOutcome(writer, accepted, reason, message, placementPosition, keepPlacing);
-        session.SendMessageToGuest(commandPeer, LanMessages.PlacementOutcome, writer);
+        _session.SendMessageToGuest(_commandPeer, LanMessages.PlacementOutcome, writer);
     }
 
     private void HandlePlacementOutcomeReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
         {
             return;
         }
@@ -480,12 +480,12 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        LanMessages.ReadAssignWorker(reader, receivedRobotIds, out int stationNetId);
-        ExecuteValidatedAssignWorkerForSide(side, receivedRobotIds, stationNetId, sendFeedbackToGuest: true);
+        LanMessages.ReadAssignWorker(reader, _receivedRobotIds, out int stationNetId);
+        ExecuteValidatedAssignWorkerForSide(side, _receivedRobotIds, stationNetId, sendFeedbackToGuest: true);
     }
 
     public AssignWorkerOrderResult ExecuteValidatedAssignWorkerForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteAssignWorker(match!, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest);
+        _hostCommands.ExecuteAssignWorker(_match!, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest);
 
     private void HandleBuildOrderReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -494,12 +494,12 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        LanMessages.ReadBuildOrder(reader, receivedRobotIds, out int siteNetId);
-        ExecuteValidatedBuildOrderForSide(side, receivedRobotIds, siteNetId, sendFeedbackToGuest: true);
+        LanMessages.ReadBuildOrder(reader, _receivedRobotIds, out int siteNetId);
+        ExecuteValidatedBuildOrderForSide(side, _receivedRobotIds, siteNetId, sendFeedbackToGuest: true);
     }
 
     public BuildOrderResult ExecuteValidatedBuildOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int siteNetId, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteBuildOrder(match!, senderSide, robotNetIds, siteNetId, sendFeedbackToGuest);
+        _hostCommands.ExecuteBuildOrder(_match!, senderSide, robotNetIds, siteNetId, sendFeedbackToGuest);
 
     private void HandleDeliverCargoReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -508,12 +508,12 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        LanMessages.ReadDeliverCargo(reader, receivedRobotIds, out int stationNetId);
-        ExecuteValidatedDeliverCargoForSide(side, receivedRobotIds, stationNetId, sendFeedbackToGuest: true);
+        LanMessages.ReadDeliverCargo(reader, _receivedRobotIds, out int stationNetId);
+        ExecuteValidatedDeliverCargoForSide(side, _receivedRobotIds, stationNetId, sendFeedbackToGuest: true);
     }
 
     public DeliverCargoOrderResult ExecuteValidatedDeliverCargoForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteDeliverCargo(match!, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest);
+        _hostCommands.ExecuteDeliverCargo(_match!, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest);
 
     private void HandleToggleFactoryPauseReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -527,7 +527,7 @@ public sealed partial class LanMatchSync : Node
     }
 
     public bool ExecuteValidatedToggleFactoryPauseForSide(SideId senderSide, int buildingNetId, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteToggleFactoryPause(match!, senderSide, buildingNetId, sendFeedbackToGuest);
+        _hostCommands.ExecuteToggleFactoryPause(_match!, senderSide, buildingNetId, sendFeedbackToGuest);
 
     private void HandleRobotFactoryEnqueueReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -541,7 +541,7 @@ public sealed partial class LanMatchSync : Node
     }
 
     public bool ExecuteValidatedRobotFactoryEnqueueForSide(SideId senderSide, int buildingNetId, RobotType robotType, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteRobotFactoryEnqueue(match!, senderSide, buildingNetId, robotType, sendFeedbackToGuest);
+        _hostCommands.ExecuteRobotFactoryEnqueue(_match!, senderSide, buildingNetId, robotType, sendFeedbackToGuest);
 
     private void HandleRobotFactoryCancelWaitingReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -555,7 +555,7 @@ public sealed partial class LanMatchSync : Node
     }
 
     public bool ExecuteValidatedRobotFactoryCancelWaitingForSide(SideId senderSide, int buildingNetId, int waitingIndex, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteRobotFactoryCancelWaiting(match!, senderSide, buildingNetId, waitingIndex, sendFeedbackToGuest);
+        _hostCommands.ExecuteRobotFactoryCancelWaiting(_match!, senderSide, buildingNetId, waitingIndex, sendFeedbackToGuest);
 
     private void HandleAttackOrderReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -564,12 +564,12 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        LanMessages.ReadAttackOrder(reader, receivedRobotIds, out int targetNetId);
-        ExecuteValidatedAttackOrderForSide(side, receivedRobotIds, targetNetId, sendFeedbackToGuest: true);
+        LanMessages.ReadAttackOrder(reader, _receivedRobotIds, out int targetNetId);
+        ExecuteValidatedAttackOrderForSide(side, _receivedRobotIds, targetNetId, sendFeedbackToGuest: true);
     }
 
     public AttackOrderResult ExecuteValidatedAttackOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int targetNetId, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteAttackOrder(match!, senderSide, robotNetIds, targetNetId, sendFeedbackToGuest);
+        _hostCommands.ExecuteAttackOrder(_match!, senderSide, robotNetIds, targetNetId, sendFeedbackToGuest);
 
     private void HandleRearmOrderReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -578,16 +578,16 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        LanMessages.ReadRearmOrder(reader, receivedRobotIds, out int munitionsFactoryNetId);
-        ExecuteValidatedRearmOrderForSide(side, receivedRobotIds, munitionsFactoryNetId, sendFeedbackToGuest: true);
+        LanMessages.ReadRearmOrder(reader, _receivedRobotIds, out int munitionsFactoryNetId);
+        ExecuteValidatedRearmOrderForSide(side, _receivedRobotIds, munitionsFactoryNetId, sendFeedbackToGuest: true);
     }
 
     public RearmOrderResult ExecuteValidatedRearmOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int munitionsFactoryNetId, bool sendFeedbackToGuest) =>
-        hostCommands.ExecuteRearmOrder(match!, senderSide, robotNetIds, munitionsFactoryNetId, sendFeedbackToGuest);
+        _hostCommands.ExecuteRearmOrder(_match!, senderSide, robotNetIds, munitionsFactoryNetId, sendFeedbackToGuest);
 
     private void HandleCombatShotEventReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
         {
             return;
         }
@@ -618,7 +618,7 @@ public sealed partial class LanMatchSync : Node
 
     private void HandleHostHqDamaged(Building hq, int damage)
     {
-        if (session == null || session.Mode != MatchMode.LanHost || hq == null || hq.Side == session.LocalSeat)
+        if (_session == null || _session.Mode != MatchMode.LanHost || hq == null || hq.Side == _session.LocalSeat)
         {
             return;
         }
@@ -628,22 +628,22 @@ public sealed partial class LanMatchSync : Node
             HqAlertsSentToGuest++;
         }
 
-        foreach (ulong guest in session.GuestPeerIds)
+        foreach (ulong guest in _session.GuestPeerIds)
         {
-            if (session.SeatOf(guest) != hq.Side)
+            if (_session.SeatOf(guest) != hq.Side)
             {
                 continue;
             }
 
             using LanPacketWriter writer = new(16);
             LanMessages.WriteHqDamagedAlert(writer, damage);
-            session.SendMessageToGuest(guest, LanMessages.HqDamagedAlert, writer);
+            _session.SendMessageToGuest(guest, LanMessages.HqDamagedAlert, writer);
         }
     }
 
     private void HandleHqDamagedAlertReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
         {
             return;
         }
@@ -655,15 +655,15 @@ public sealed partial class LanMatchSync : Node
     public void ApplyHqDamagedAlertOnGuest(int damage)
     {
         HqAlertsReceived++;
-        if (match != null)
+        if (_match != null)
         {
-            match.NotifyReplicatedHqDamaged(match.LocalSide, damage);
+            _match.NotifyReplicatedHqDamaged(_match.LocalSide, damage);
         }
     }
 
     private void HandleHostCombatRobotStoppedWithNote(CombatRobotLogic combat, string note)
     {
-        if (session == null || session.Mode != MatchMode.LanHost || combat == null || string.IsNullOrEmpty(note))
+        if (_session == null || _session.Mode != MatchMode.LanHost || combat == null || string.IsNullOrEmpty(note))
         {
             return;
         }
@@ -673,34 +673,34 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        foreach (ulong guest in session.GuestPeerIds)
+        foreach (ulong guest in _session.GuestPeerIds)
         {
-            if (session.SeatOf(guest) != robot.Side)
+            if (_session.SeatOf(guest) != robot.Side)
             {
                 continue;
             }
 
             using LanPacketWriter writer = new(256);
             LanMessages.WriteCommandFeedback(writer, LanFeedbackChannel.Notice, note);
-            session.SendMessageToGuest(guest, LanMessages.CommandFeedback, writer);
+            _session.SendMessageToGuest(guest, LanMessages.CommandFeedback, writer);
         }
     }
 
     private void SendFeedbackToGuest(LanFeedbackChannel channel, string message)
     {
-        if (session == null || session.Mode != MatchMode.LanHost || !session.HasGuest)
+        if (_session == null || _session.Mode != MatchMode.LanHost || !_session.HasGuest)
         {
             return;
         }
 
         using LanPacketWriter writer = new(256);
         LanMessages.WriteCommandFeedback(writer, channel, message);
-        session.SendMessageToGuest(commandPeer, LanMessages.CommandFeedback, writer);
+        _session.SendMessageToGuest(_commandPeer, LanMessages.CommandFeedback, writer);
     }
 
     private void HandleCommandFeedbackReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
         {
             return;
         }
@@ -724,7 +724,7 @@ public sealed partial class LanMatchSync : Node
 
     private T? FindNodeInContext<T>() where T : Node
     {
-        Node? searchRoot = match?.GetParent() ?? GetParent();
+        Node? searchRoot = _match?.GetParent() ?? GetParent();
         T? found = FindRecursive<T>(searchRoot);
         if (found != null)
         {

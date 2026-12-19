@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/StockpileEntry.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/wood.png" id="2"]
 
-[node name="Good_Wood" type="PanelContainer" node_paths=PackedStringArray("icon", "amount")]
+[node name="Good_Wood" type="PanelContainer" node_paths=PackedStringArray("_icon", "_amount")]
 theme_type_variation = &"StockpileEntry"
 script = ExtResource("1")
-icon = NodePath("Row/Icon")
-amount = NodePath("Row/Amount")
+_icon = NodePath("Row/Icon")
+_amount = NodePath("Row/Amount")
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2

@@ -15,8 +15,8 @@ namespace NexusClash.Tests.Ui.World;
 [TestSuite]
 public sealed class CursorMessageBoxTests
 {
-    private static readonly Color flashBg = new(0.78431374f, 0.19607843f, 0.19607843f, 0.9490196f);
-    private static readonly Color restingBg = new(0.23529412f, 0.078431375f, 0.078431375f, 0.9490196f);
+    private static readonly Color _flashBg = new(0.78431374f, 0.19607843f, 0.19607843f, 0.9490196f);
+    private static readonly Color _restingBg = new(0.23529412f, 0.078431375f, 0.078431375f, 0.9490196f);
 
     [TestCase]
     [RequireGodotRuntime]
@@ -28,32 +28,32 @@ public sealed class CursorMessageBoxTests
         {
             var box = CursorMessageBox.Create(canvas);
             box.Show("Blocked by Deposit", new Vector2(400f, 300f));
-            AssertThat(box.CurrentColor).IsEqual(restingBg);
+            AssertThat(box.CurrentColor).IsEqual(_restingBg);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
 
             box.Flash("Need 15 more Wood", new Vector2(400f, 300f));
             AssertThat(box.IsFlashing).IsTrue();
-            AssertThat(box.CurrentColor).IsEqual(flashBg);
+            AssertThat(box.CurrentColor).IsEqual(_flashBg);
 
             box.Tick(0.15f);
-            AssertThat(box.CurrentColor).IsEqual(flashBg);
+            AssertThat(box.CurrentColor).IsEqual(_flashBg);
 
             box.Tick(0.2f);
-            AssertColorApprox(box.CurrentColor, flashBg.Lerp(restingBg, 0.5f));
+            AssertColorApprox(box.CurrentColor, _flashBg.Lerp(_restingBg, 0.5f));
 
             box.Tick(0.2f);
             AssertThat(box.IsFlashing).IsFalse();
             AssertThat(box.IsVisible).IsTrue();
-            AssertThat(box.CurrentColor).IsEqual(restingBg);
+            AssertThat(box.CurrentColor).IsEqual(_restingBg);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
 
             box.Flash("Need 15 more Wood", new Vector2(400f, 300f));
             box.Tick(0.3f);
             box.Flash("Need 15 more Wood", new Vector2(400f, 300f));
-            AssertThat(box.CurrentColor).IsEqual(flashBg);
+            AssertThat(box.CurrentColor).IsEqual(_flashBg);
             box.HideNow();
             AssertThat(box.IsVisible).IsFalse();
-            AssertThat(box.CurrentColor).IsEqual(restingBg);
+            AssertThat(box.CurrentColor).IsEqual(_restingBg);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
         }
         finally
@@ -79,8 +79,8 @@ public sealed class CursorMessageBoxTests
             box.Flash("Blocked by Deposit", new Vector2(200f, 200f));
             box.Tick(0.35f);
             other.Flash("Need 15 more Wood", new Vector2(400f, 300f));
-            AssertColorApprox(box.CurrentColor, flashBg.Lerp(restingBg, 0.5f));
-            AssertThat(other.CurrentColor).IsEqual(flashBg);
+            AssertColorApprox(box.CurrentColor, _flashBg.Lerp(_restingBg, 0.5f));
+            AssertThat(other.CurrentColor).IsEqual(_flashBg);
         }
         finally
         {

@@ -11,7 +11,7 @@ theme_override_constants/separation = 8
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_type_variation = &"AddressPanel"
-minHeight = 42.0
+_minHeight = 42.0
 
 [node name="Margin" parent="AddressBox"]
 theme_override_constants/margin_left = 14

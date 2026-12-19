@@ -18,35 +18,35 @@ public sealed partial class WorkerBehavior : Node
 {
     public static float InteractionReach => WorkerOrderPlanner.GetInteractionReach();
 
-    [Export] private Robot robot = null!;
-    private WorkerState state = WorkerState.Idle;
-    private Building? assignedStation;
-    private Building? stationAfterUnload;
-    private Building? assignedConstructionSite;
-    private Deposit? targetDeposit;
-    private SideEntity? attackTarget;
+    [Export] private Robot _robot = null!;
+    private WorkerState _state = WorkerState.Idle;
+    private Building? _assignedStation;
+    private Building? _stationAfterUnload;
+    private Building? _assignedConstructionSite;
+    private Deposit? _targetDeposit;
+    private SideEntity? _attackTarget;
 
-    private RawResourceType cargoType = RawResourceType.Wood;
-    private int cargoAmount;
-    private bool oneTimeDelivery;
+    private RawResourceType _cargoType = RawResourceType.Wood;
+    private int _cargoAmount;
+    private bool _oneTimeDelivery;
 
-    private float gatherUnitTimer;
-    private float unloadTimer;
-    private float meleeCooldown;
-    private float repathCooldown;
+    private float _gatherUnitTimer;
+    private float _unloadTimer;
+    private float _meleeCooldown;
+    private float _repathCooldown;
 
-    private Robot? OwnerRobot => robot;
+    private Robot? OwnerRobot => _robot;
 
-    public WorkerState State => state;
-    public Building? AssignedStation => assignedStation;
-    public Building? AssignedConstructionSite => assignedConstructionSite;
-    public Deposit? TargetDeposit => targetDeposit;
-    public SideEntity? AttackTarget => attackTarget;
-    public float MeleeCooldown => meleeCooldown;
-    public RawResourceType CargoType => cargoType;
-    public int CargoAmount => cargoAmount;
-    public bool HasCargo => cargoAmount > 0;
-    public bool IsOneTimeDelivery => oneTimeDelivery;
+    public WorkerState State => _state;
+    public Building? AssignedStation => _assignedStation;
+    public Building? AssignedConstructionSite => _assignedConstructionSite;
+    public Deposit? TargetDeposit => _targetDeposit;
+    public SideEntity? AttackTarget => _attackTarget;
+    public float MeleeCooldown => _meleeCooldown;
+    public RawResourceType CargoType => _cargoType;
+    public int CargoAmount => _cargoAmount;
+    public bool HasCargo => _cargoAmount > 0;
+    public bool IsOneTimeDelivery => _oneTimeDelivery;
 
     public bool IsActivelyBuilding(Building? site)
     {
@@ -61,8 +61,8 @@ public sealed partial class WorkerBehavior : Node
             return false;
         }
 
-        return state == WorkerState.Building
-            && assignedConstructionSite == site
+        return _state == WorkerState.Building
+            && _assignedConstructionSite == site
             && WorkerOrderPlanner.IsWithinReach(owner, site.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), InteractionReach);
     }
 
@@ -72,7 +72,7 @@ public sealed partial class WorkerBehavior : Node
     public float MeleeRange => WorkerOrderPlanner.GetMeleeRange(MatchController.FindFor(OwnerRobot ?? (Node)this));
 
     public string ActivityLabel => WorkerOrderPlanner.FormatActivityLabel(
-        state, targetDeposit, assignedStation, oneTimeDelivery, cargoType, assignedConstructionSite, attackTarget, OwnerRobot);
+        _state, _targetDeposit, _assignedStation, _oneTimeDelivery, _cargoType, _assignedConstructionSite, _attackTarget, OwnerRobot);
 
     public override void _ExitTree()
     {
@@ -101,18 +101,18 @@ public sealed partial class WorkerBehavior : Node
 
         if (deltaTime > 0f)
         {
-            if (meleeCooldown > 0f)
+            if (_meleeCooldown > 0f)
             {
-                meleeCooldown = Mathf.Max(0f, meleeCooldown - deltaTime);
+                _meleeCooldown = Mathf.Max(0f, _meleeCooldown - deltaTime);
             }
 
-            if (repathCooldown > 0f)
+            if (_repathCooldown > 0f)
             {
-                repathCooldown -= deltaTime;
+                _repathCooldown -= deltaTime;
             }
         }
 
-        switch (state)
+        switch (_state)
         {
             case WorkerState.MovingToDeposit: TickMovingToDeposit(); break;
             case WorkerState.Gathering: TickGathering(deltaTime, controller); break;
@@ -128,7 +128,7 @@ public sealed partial class WorkerBehavior : Node
     {
         Robot? owner = OwnerRobot;
         if (!WorkerOrderPlanner.TryValidateStationOrder(
-            owner, station, cargoAmount, cargoType, requireCargo: false,
+            owner, station, _cargoAmount, _cargoType, requireCargo: false,
             out RawResourceType stationResourceType, out bool alreadyInReach, out Vector3 stationPoint, out Vector3[]? stationPath, out failureReason))
         {
             return false;
@@ -139,15 +139,15 @@ public sealed partial class WorkerBehavior : Node
         if (HasCargo)
         {
             Building? cargoStation = station;
-            if (cargoType != stationResourceType && !WorkerOrderPlanner.TryFindClosestCargoStation(
-                owner!, mover, cargoType, out cargoStation, out alreadyInReach, out stationPoint, out stationPath))
+            if (_cargoType != stationResourceType && !WorkerOrderPlanner.TryFindClosestCargoStation(
+                owner!, mover, _cargoType, out cargoStation, out alreadyInReach, out stationPoint, out stationPath))
             {
-                failureReason = $"No reachable {cargoType} Station for cargo";
+                failureReason = $"No reachable {_cargoType} Station for cargo";
                 return false;
             }
 
             ClearActiveOrderFieldsPreservingCargo();
-            stationAfterUnload = cargoStation == station ? null : station;
+            _stationAfterUnload = cargoStation == station ? null : station;
             BeginStationTrip(cargoStation, mover, alreadyInReach, stationPoint, stationPath);
             return true;
         }
@@ -161,8 +161,8 @@ public sealed partial class WorkerBehavior : Node
 
         ClearActiveOrderFieldsPreservingCargo();
         SetAssignedStation(station);
-        targetDeposit = deposit;
-        state = WorkerState.MovingToDeposit;
+        _targetDeposit = deposit;
+        _state = WorkerState.MovingToDeposit;
         mover.TryMoveToValidated(depositPoint, depositPath, 0.25f);
         return true;
     }
@@ -182,11 +182,11 @@ public sealed partial class WorkerBehavior : Node
         if (alreadyInReach)
         {
             mover.Stop();
-            state = WorkerState.Building;
+            _state = WorkerState.Building;
         }
         else
         {
-            state = WorkerState.MovingToConstructionSite;
+            _state = WorkerState.MovingToConstructionSite;
             mover.TryMoveToValidated(sitePoint, sitePath, 0.25f);
         }
 
@@ -197,7 +197,7 @@ public sealed partial class WorkerBehavior : Node
     {
         Robot? owner = OwnerRobot;
         if (!WorkerOrderPlanner.TryValidateStationOrder(
-            owner, station, cargoAmount, cargoType, requireCargo: true,
+            owner, station, _cargoAmount, _cargoType, requireCargo: true,
             out _, out bool alreadyInReach, out Vector3 stationPoint, out Vector3[]? stationPath, out failureReason))
         {
             return false;
@@ -205,7 +205,7 @@ public sealed partial class WorkerBehavior : Node
 
         MoveToTarget mover = owner!.Mover!;
         ClearActiveOrderFieldsPreservingCargo();
-        oneTimeDelivery = true;
+        _oneTimeDelivery = true;
         BeginStationTrip(station, mover, alreadyInReach, stationPoint, stationPath);
         return true;
     }
@@ -222,8 +222,8 @@ public sealed partial class WorkerBehavior : Node
 
         MoveToTarget mover = owner!.Mover!;
         ClearActiveOrderFieldsPreservingCargo();
-        attackTarget = target;
-        state = WorkerState.Attacking;
+        _attackTarget = target;
+        _state = WorkerState.Attacking;
 
         if (inRange)
         {
@@ -245,14 +245,14 @@ public sealed partial class WorkerBehavior : Node
         bool replicatedOneTimeDelivery = false,
         Building? replicatedConstructionSite = null)
     {
-        state = replicatedState;
-        cargoType = replicatedCargoType;
-        cargoAmount = Mathf.Max(0, replicatedCargoAmount);
-        assignedStation = replicatedAssignedStation;
-        oneTimeDelivery = replicatedOneTimeDelivery;
-        assignedConstructionSite = replicatedConstructionSite;
-        targetDeposit = null;
-        attackTarget = null;
+        _state = replicatedState;
+        _cargoType = replicatedCargoType;
+        _cargoAmount = Mathf.Max(0, replicatedCargoAmount);
+        _assignedStation = replicatedAssignedStation;
+        _oneTimeDelivery = replicatedOneTimeDelivery;
+        _assignedConstructionSite = replicatedConstructionSite;
+        _targetDeposit = null;
+        _attackTarget = null;
     }
 
     public void CancelAssignmentForMoveOrder() => CancelActiveOrderPreservingCargo();
@@ -263,20 +263,20 @@ public sealed partial class WorkerBehavior : Node
     {
         UnsubscribeFromStation();
         ClearConstructionAssignment();
-        assignedStation = null;
-        stationAfterUnload = null;
-        targetDeposit = null;
-        oneTimeDelivery = false;
-        attackTarget = null;
-        state = WorkerState.Idle;
-        gatherUnitTimer = 0f;
-        unloadTimer = 0f;
+        _assignedStation = null;
+        _stationAfterUnload = null;
+        _targetDeposit = null;
+        _oneTimeDelivery = false;
+        _attackTarget = null;
+        _state = WorkerState.Idle;
+        _gatherUnitTimer = 0f;
+        _unloadTimer = 0f;
     }
 
     private void TickMovingToDeposit()
     {
         if (!IsAssignedStationStanding()) { HandleStationLost(); return; }
-        if (targetDeposit == null || !GodotObject.IsInstanceValid(targetDeposit) || targetDeposit.IsDepleted)
+        if (_targetDeposit == null || !GodotObject.IsInstanceValid(_targetDeposit) || _targetDeposit.IsDepleted)
         {
             TryRecoverAfterDepositUnavailable();
             return;
@@ -289,18 +289,18 @@ public sealed partial class WorkerBehavior : Node
         }
 
         float reach = InteractionReach;
-        if (WorkerOrderPlanner.IsWithinReach(owner, targetDeposit.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), reach))
+        if (WorkerOrderPlanner.IsWithinReach(owner, _targetDeposit.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), reach))
         {
             owner.Mover.Stop();
-            state = WorkerState.Gathering;
-            gatherUnitTimer = 0f;
+            _state = WorkerState.Gathering;
+            _gatherUnitTimer = 0f;
             return;
         }
 
-        if (!owner.Mover.IsMoving && repathCooldown <= 0f)
+        if (!owner.Mover.IsMoving && _repathCooldown <= 0f)
         {
-            repathCooldown = 0.35f;
-            if (RobotCommandService.TryFindInteractionPoint(owner.Mover, targetDeposit, reach, out Vector3 point, out Vector3[]? path))
+            _repathCooldown = 0.35f;
+            if (RobotCommandService.TryFindInteractionPoint(owner.Mover, _targetDeposit, reach, out Vector3 point, out Vector3[]? path))
             {
                 owner.Mover.TryMoveToValidated(point, path, 0.25f);
             }
@@ -314,7 +314,7 @@ public sealed partial class WorkerBehavior : Node
     private void TickGathering(float deltaTime, MatchController? controller)
     {
         if (!IsAssignedStationStanding()) { HandleStationLost(); return; }
-        if (targetDeposit == null || !GodotObject.IsInstanceValid(targetDeposit) || targetDeposit.IsDepleted)
+        if (_targetDeposit == null || !GodotObject.IsInstanceValid(_targetDeposit) || _targetDeposit.IsDepleted)
         {
             TryRecoverAfterDepositUnavailable();
             return;
@@ -325,7 +325,7 @@ public sealed partial class WorkerBehavior : Node
         float secondsPerUnit = fillSeconds / capacity;
 
         // Never discard mismatched cargo; stop and keep cargo intact.
-        if (cargoAmount > 0 && cargoType != targetDeposit.ResourceType)
+        if (_cargoAmount > 0 && _cargoType != _targetDeposit.ResourceType)
         {
             HandleStationLost();
             return;
@@ -333,31 +333,31 @@ public sealed partial class WorkerBehavior : Node
 
         if (deltaTime > 0f)
         {
-            gatherUnitTimer += deltaTime;
+            _gatherUnitTimer += deltaTime;
         }
 
-        while (gatherUnitTimer >= secondsPerUnit && cargoAmount < capacity && !targetDeposit.IsDepleted)
+        while (_gatherUnitTimer >= secondsPerUnit && _cargoAmount < capacity && !_targetDeposit.IsDepleted)
         {
-            gatherUnitTimer -= secondsPerUnit;
-            int extracted = targetDeposit.Extract(1);
+            _gatherUnitTimer -= secondsPerUnit;
+            int extracted = _targetDeposit.Extract(1);
             if (extracted <= 0)
             {
                 break;
             }
 
-            cargoType = targetDeposit.ResourceType;
-            cargoAmount += extracted;
+            _cargoType = _targetDeposit.ResourceType;
+            _cargoAmount += extracted;
         }
 
-        if (cargoAmount >= capacity)
+        if (_cargoAmount >= capacity)
         {
             StartMovingToStation();
             return;
         }
 
-        if (targetDeposit.IsDepleted)
+        if (_targetDeposit.IsDepleted)
         {
-            if (cargoAmount > 0)
+            if (_cargoAmount > 0)
             {
                 StartMovingToStation();
             }
@@ -379,29 +379,29 @@ public sealed partial class WorkerBehavior : Node
         }
 
         float reach = InteractionReach;
-        if (WorkerOrderPlanner.IsWithinReach(owner, assignedStation!.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), reach))
+        if (WorkerOrderPlanner.IsWithinReach(owner, _assignedStation!.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), reach))
         {
             owner.Mover.Stop();
-            state = WorkerState.Unloading;
-            unloadTimer = 0f;
+            _state = WorkerState.Unloading;
+            _unloadTimer = 0f;
             return;
         }
 
-        if (!owner.Mover.IsMoving && repathCooldown <= 0f)
+        if (!owner.Mover.IsMoving && _repathCooldown <= 0f)
         {
-            repathCooldown = 0.35f;
-            if (RobotCommandService.TryFindInteractionPoint(owner.Mover, assignedStation, reach, out Vector3 point, out Vector3[]? path))
+            _repathCooldown = 0.35f;
+            if (RobotCommandService.TryFindInteractionPoint(owner.Mover, _assignedStation, reach, out Vector3 point, out Vector3[]? path))
             {
                 owner.Mover.TryMoveToValidated(point, path, 0.25f);
             }
-            else if (oneTimeDelivery || stationAfterUnload != null)
+            else if (_oneTimeDelivery || _stationAfterUnload != null)
             {
                 HandleStationLost();
             }
             else
             {
                 owner.Mover.Stop();
-                state = WorkerState.Idle;
+                _state = WorkerState.Idle;
             }
         }
     }
@@ -411,7 +411,7 @@ public sealed partial class WorkerBehavior : Node
         if (!IsAssignedStationStanding()) { HandleStationLost(); return; }
 
         // A Station being Deconstructed takes no deliveries: the Worker waits at it with its cargo.
-        if (assignedStation!.IsDeconstructing)
+        if (_assignedStation!.IsDeconstructing)
         {
             return;
         }
@@ -421,41 +421,41 @@ public sealed partial class WorkerBehavior : Node
 
         if (deltaTime > 0f)
         {
-            unloadTimer += deltaTime;
+            _unloadTimer += deltaTime;
         }
 
-        if (unloadTimer < unloadSeconds)
+        if (_unloadTimer < unloadSeconds)
         {
             return;
         }
 
         Robot? owner = OwnerRobot;
         if (owner != null
-            && cargoAmount > 0
-            && assignedStation!.TryGetStationResourceType(out RawResourceType stationResourceType)
-            && cargoType == stationResourceType
+            && _cargoAmount > 0
+            && _assignedStation!.TryGetStationResourceType(out RawResourceType stationResourceType)
+            && _cargoType == stationResourceType
             && activeMatch != null)
         {
-            activeMatch.GetStockpile(owner.Side).Add(cargoType.ToGoodType(), cargoAmount);
+            activeMatch.GetStockpile(owner.Side).Add(_cargoType.ToGoodType(), _cargoAmount);
             if (owner.Side == activeMatch.ControlledSide)
             {
                 NexusClashAudio.PlayCue(this, AudioCue.Gather);
             }
-            cargoAmount = 0;
+            _cargoAmount = 0;
         }
 
-        unloadTimer = 0f;
-        if (oneTimeDelivery)
+        _unloadTimer = 0f;
+        if (_oneTimeDelivery)
         {
             ClearActiveOrderFieldsPreservingCargo();
             OwnerRobot?.Mover?.Stop();
             return;
         }
 
-        if (stationAfterUnload != null)
+        if (_stationAfterUnload != null)
         {
-            Building nextStation = stationAfterUnload;
-            stationAfterUnload = null;
+            Building nextStation = _stationAfterUnload;
+            _stationAfterUnload = null;
             if (HasCargo || !GodotObject.IsInstanceValid(nextStation) || !nextStation.IsOperational)
             {
                 HandleStationLost();
@@ -470,7 +470,7 @@ public sealed partial class WorkerBehavior : Node
     private void BeginStationTrip(Building? station, MoveToTarget mover, bool alreadyInReach, Vector3 point, Vector3[]? path)
     {
         SetAssignedStation(station);
-        state = alreadyInReach ? WorkerState.Unloading : WorkerState.MovingToStation;
+        _state = alreadyInReach ? WorkerState.Unloading : WorkerState.MovingToStation;
         if (alreadyInReach)
         {
             mover.Stop();
@@ -491,24 +491,24 @@ public sealed partial class WorkerBehavior : Node
             return;
         }
 
-        if (RobotCommandService.TryFindInteractionPoint(owner.Mover, assignedStation, InteractionReach, out Vector3 point, out Vector3[]? path))
+        if (RobotCommandService.TryFindInteractionPoint(owner.Mover, _assignedStation, InteractionReach, out Vector3 point, out Vector3[]? path))
         {
-            state = WorkerState.MovingToStation;
+            _state = WorkerState.MovingToStation;
             owner.Mover.TryMoveToValidated(point, path, 0.25f);
         }
         else
         {
             owner.Mover.Stop();
-            state = WorkerState.Idle;
+            _state = WorkerState.Idle;
         }
     }
 
     private void TryRecoverAfterDepositUnavailable()
     {
-        if (assignedStation != null
-            && assignedStation.TryGetStationResourceType(out RawResourceType stationResourceType)
-            && cargoAmount > 0
-            && cargoType == stationResourceType)
+        if (_assignedStation != null
+            && _assignedStation.TryGetStationResourceType(out RawResourceType stationResourceType)
+            && _cargoAmount > 0
+            && _cargoType == stationResourceType)
         {
             StartMovingToStation();
             return;
@@ -520,7 +520,7 @@ public sealed partial class WorkerBehavior : Node
     private void TryMoveToNextDepositOrIdle()
     {
         if (!IsAssignedStationStanding()
-            || !assignedStation!.TryGetStationResourceType(out RawResourceType stationResourceType))
+            || !_assignedStation!.TryGetStationResourceType(out RawResourceType stationResourceType))
         {
             HandleStationLost();
             return;
@@ -532,16 +532,16 @@ public sealed partial class WorkerBehavior : Node
             return;
         }
 
-        if (WorkerOrderPlanner.TryFindReachableDeposit(owner, assignedStation, stationResourceType, out Deposit? deposit, out Vector3 point, out Vector3[]? path))
+        if (WorkerOrderPlanner.TryFindReachableDeposit(owner, _assignedStation, stationResourceType, out Deposit? deposit, out Vector3 point, out Vector3[]? path))
         {
-            targetDeposit = deposit;
-            state = WorkerState.MovingToDeposit;
+            _targetDeposit = deposit;
+            _state = WorkerState.MovingToDeposit;
             owner.Mover.TryMoveToValidated(point, path, 0.25f);
         }
         else
         {
-            targetDeposit = null;
-            state = WorkerState.Idle;
+            _targetDeposit = null;
+            _state = WorkerState.Idle;
             owner.Mover.Stop();
         }
     }
@@ -551,35 +551,35 @@ public sealed partial class WorkerBehavior : Node
     /// Deconstructed still stands, so its Workers keep it until it is gone.
     /// </summary>
     private bool IsAssignedStationStanding() =>
-        assignedStation != null && GodotObject.IsInstanceValid(assignedStation)
-        && (assignedStation.IsOperational || assignedStation.IsDeconstructing);
+        _assignedStation != null && GodotObject.IsInstanceValid(_assignedStation)
+        && (_assignedStation.IsOperational || _assignedStation.IsDeconstructing);
 
     private void SetAssignedStation(Building? station)
     {
-        if (assignedStation == station)
+        if (_assignedStation == station)
         {
             return;
         }
 
         UnsubscribeFromStation();
-        assignedStation = station;
-        if (assignedStation != null)
+        _assignedStation = station;
+        if (_assignedStation != null)
         {
-            assignedStation.Destroyed += OnAssignedStationDestroyed;
+            _assignedStation.Destroyed += OnAssignedStationDestroyed;
         }
     }
 
     private void UnsubscribeFromStation()
     {
-        if (assignedStation != null && GodotObject.IsInstanceValid(assignedStation))
+        if (_assignedStation != null && GodotObject.IsInstanceValid(_assignedStation))
         {
-            assignedStation.Destroyed -= OnAssignedStationDestroyed;
+            _assignedStation.Destroyed -= OnAssignedStationDestroyed;
         }
     }
 
     private void OnAssignedStationDestroyed(Building destroyedStation)
     {
-        if (destroyedStation == assignedStation)
+        if (destroyedStation == _assignedStation)
         {
             HandleStationLost();
         }
@@ -593,7 +593,7 @@ public sealed partial class WorkerBehavior : Node
 
     private void TickMovingToConstructionSite()
     {
-        if (!WorkerOrderPlanner.TickConstructionMoveStep(OwnerRobot, assignedConstructionSite, ref state, ref repathCooldown))
+        if (!WorkerOrderPlanner.TickConstructionMoveStep(OwnerRobot, _assignedConstructionSite, ref _state, ref _repathCooldown))
         {
             HandleConstructionEnded();
         }
@@ -601,50 +601,50 @@ public sealed partial class WorkerBehavior : Node
 
     private void TickBuilding()
     {
-        if (assignedConstructionSite == null || !GodotObject.IsInstanceValid(assignedConstructionSite)
-            || !assignedConstructionSite.IsAlive || !assignedConstructionSite.IsUnderConstruction)
+        if (_assignedConstructionSite == null || !GodotObject.IsInstanceValid(_assignedConstructionSite)
+            || !_assignedConstructionSite.IsAlive || !_assignedConstructionSite.IsUnderConstruction)
         {
             HandleConstructionEnded();
             return;
         }
 
         Robot? owner = OwnerRobot;
-        if (owner != null && !WorkerOrderPlanner.IsWithinReach(owner, assignedConstructionSite.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), InteractionReach))
+        if (owner != null && !WorkerOrderPlanner.IsWithinReach(owner, _assignedConstructionSite.GetClosestEdgePoint(WorkerOrderPlanner.GetRobotWorldPosition(owner)), InteractionReach))
         {
-            state = WorkerState.MovingToConstructionSite;
-            repathCooldown = 0f;
+            _state = WorkerState.MovingToConstructionSite;
+            _repathCooldown = 0f;
             TickMovingToConstructionSite();
         }
     }
 
     private void SetAssignedConstructionSite(Building? site)
     {
-        if (assignedConstructionSite == site) { site?.RegisterBuilder(this); return; }
+        if (_assignedConstructionSite == site) { site?.RegisterBuilder(this); return; }
 
         ClearConstructionAssignment();
-        assignedConstructionSite = site;
-        if (assignedConstructionSite != null)
+        _assignedConstructionSite = site;
+        if (_assignedConstructionSite != null)
         {
-            assignedConstructionSite.Destroyed += OnAssignedConstructionSiteEnded;
-            assignedConstructionSite.ConstructionCompleted += OnAssignedConstructionSiteEnded;
-            assignedConstructionSite.RegisterBuilder(this);
+            _assignedConstructionSite.Destroyed += OnAssignedConstructionSiteEnded;
+            _assignedConstructionSite.ConstructionCompleted += OnAssignedConstructionSiteEnded;
+            _assignedConstructionSite.RegisterBuilder(this);
         }
     }
 
     private void ClearConstructionAssignment()
     {
-        if (assignedConstructionSite != null && GodotObject.IsInstanceValid(assignedConstructionSite))
+        if (_assignedConstructionSite != null && GodotObject.IsInstanceValid(_assignedConstructionSite))
         {
-            assignedConstructionSite.Destroyed -= OnAssignedConstructionSiteEnded;
-            assignedConstructionSite.ConstructionCompleted -= OnAssignedConstructionSiteEnded;
-            assignedConstructionSite.UnregisterBuilder(this);
+            _assignedConstructionSite.Destroyed -= OnAssignedConstructionSiteEnded;
+            _assignedConstructionSite.ConstructionCompleted -= OnAssignedConstructionSiteEnded;
+            _assignedConstructionSite.UnregisterBuilder(this);
         }
-        assignedConstructionSite = null;
+        _assignedConstructionSite = null;
     }
 
     private void OnAssignedConstructionSiteEnded(Building site)
     {
-        if (site == assignedConstructionSite)
+        if (site == _assignedConstructionSite)
         {
             HandleConstructionEnded();
         }
@@ -653,13 +653,13 @@ public sealed partial class WorkerBehavior : Node
     private void HandleConstructionEnded()
     {
         ClearConstructionAssignment();
-        state = WorkerState.Idle;
+        _state = WorkerState.Idle;
         OwnerRobot?.Mover?.Stop();
     }
 
     private void TickAttacking(MatchController? controller)
     {
-        if (!WorkerOrderPlanner.TickAttackStep(OwnerRobot, attackTarget, controller, ref meleeCooldown, ref repathCooldown))
+        if (!WorkerOrderPlanner.TickAttackStep(OwnerRobot, _attackTarget, controller, ref _meleeCooldown, ref _repathCooldown))
         {
             EndAttackIdle();
         }
@@ -667,8 +667,8 @@ public sealed partial class WorkerBehavior : Node
 
     private void EndAttackIdle()
     {
-        attackTarget = null;
-        state = WorkerState.Idle;
+        _attackTarget = null;
+        _state = WorkerState.Idle;
         OwnerRobot?.Mover?.Stop();
     }
 }

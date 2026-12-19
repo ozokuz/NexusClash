@@ -22,7 +22,7 @@ public sealed class MultiSideMapTests
     private const int SeedsPerShape = 3;
 
     // The smallest Maps Match setup allows four Sides on (MinFourSideMapSide in match_rules.tres).
-    private static readonly MapSettings[] shapes =
+    private static readonly MapSettings[] _shapes =
     {
         TestMapSettings.Standard(MapShape.Square, 112, 112),
         TestMapSettings.Standard(MapShape.Rectangle, 144, 112),
@@ -45,7 +45,7 @@ public sealed class MultiSideMapTests
     {
         MapGenerationRules rules = Rules(MatchFormat.TwoVsTwo);
         List<string> problems = new();
-        foreach (MapSettings settings in shapes)
+        foreach (MapSettings settings in _shapes)
         {
             for (int seed = 1; seed <= SeedsPerShape; seed++)
             {
@@ -135,7 +135,7 @@ public sealed class MultiSideMapTests
     {
         MapGenerationRules rules = Rules(format);
         List<string> problems = new();
-        foreach (MapSettings settings in shapes)
+        foreach (MapSettings settings in _shapes)
         {
             for (int seed = 1; seed <= SeedsPerShape; seed++)
             {

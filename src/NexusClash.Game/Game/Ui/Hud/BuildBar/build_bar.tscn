@@ -25,7 +25,7 @@ offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"BuildBarPanel"
-fixedWidth = 764.0
+_fixedWidth = 764.0
 
 [node name="Margin" parent="." index="0"]
 theme_override_constants/margin_left = 10
@@ -40,7 +40,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_WoodStation" index="2"]
-type = 1
+_type = 1
 
 [node name="BuildBtn_OreStation" parent="Margin/Content" instance=ExtResource("2")]
 layout_mode = 2
@@ -49,7 +49,7 @@ layout_mode = 2
 texture = ExtResource("11")
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_OreStation" index="2"]
-type = 2
+_type = 2
 
 [node name="BuildBtn_CrystalStation" parent="Margin/Content" instance=ExtResource("2")]
 layout_mode = 2
@@ -58,7 +58,7 @@ layout_mode = 2
 texture = ExtResource("12")
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_CrystalStation" index="2"]
-type = 3
+_type = 3
 
 [node name="BuildBtn_MetalFactory" parent="Margin/Content" instance=ExtResource("2")]
 layout_mode = 2
@@ -67,7 +67,7 @@ layout_mode = 2
 texture = ExtResource("13")
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_MetalFactory" index="2"]
-type = 4
+_type = 4
 
 [node name="BuildBtn_RobotFactory" parent="Margin/Content" instance=ExtResource("2")]
 layout_mode = 2
@@ -76,7 +76,7 @@ layout_mode = 2
 texture = ExtResource("14")
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_RobotFactory" index="2"]
-type = 5
+_type = 5
 
 [node name="BuildBtn_MunitionsFactory" parent="Margin/Content" instance=ExtResource("2")]
 layout_mode = 2
@@ -85,7 +85,7 @@ layout_mode = 2
 texture = ExtResource("15")
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_MunitionsFactory" index="2"]
-type = 6
+_type = 6
 
 [node name="BuildBtn_Turret" parent="Margin/Content" instance=ExtResource("2")]
 layout_mode = 2
@@ -94,7 +94,7 @@ layout_mode = 2
 texture = ExtResource("16")
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_Turret" index="2"]
-type = 7
+_type = 7
 
 [node name="BuildBtn_HQ" parent="Margin/Content" instance=ExtResource("2")]
 layout_mode = 2
@@ -103,12 +103,12 @@ layout_mode = 2
 texture = ExtResource("17")
 
 [node name="CardLogic" parent="Margin/Content/BuildBtn_HQ" index="2"]
-type = 0
+_type = 0
 
-[node name="BuildBarLogic" type="Node" parent="." node_paths=PackedStringArray("panel", "cards")]
+[node name="BuildBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_cards")]
 script = ExtResource("3")
-panel = NodePath("..")
-cards = [NodePath("../Margin/Content/BuildBtn_WoodStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_OreStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_CrystalStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_MetalFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_RobotFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_MunitionsFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_Turret/CardLogic"), NodePath("../Margin/Content/BuildBtn_HQ/CardLogic")]
+_panel = NodePath("..")
+_cards = [NodePath("../Margin/Content/BuildBtn_WoodStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_OreStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_CrystalStation/CardLogic"), NodePath("../Margin/Content/BuildBtn_MetalFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_RobotFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_MunitionsFactory/CardLogic"), NodePath("../Margin/Content/BuildBtn_Turret/CardLogic"), NodePath("../Margin/Content/BuildBtn_HQ/CardLogic")]
 
 [connection signal="Picked" from="Margin/Content/BuildBtn_WoodStation/CardLogic" to="BuildBarLogic" method="OnCardPicked"]
 [connection signal="Picked" from="Margin/Content/BuildBtn_OreStation/CardLogic" to="BuildBarLogic" method="OnCardPicked"]

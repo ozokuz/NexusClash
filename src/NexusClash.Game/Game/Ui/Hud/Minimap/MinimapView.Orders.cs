@@ -12,7 +12,7 @@ public sealed partial class MinimapView
 
     private void HandleOrderClick(InputEventMouseButton click)
     {
-        if (MatchFlowController.IsOverlayActiveIn(this) || terrainTexture == null)
+        if (MatchFlowController.IsOverlayActiveIn(this) || _terrainTexture == null)
         {
             return;
         }

@@ -10,72 +10,72 @@ namespace NexusClash.World;
 /// </summary>
 public sealed partial class EnvironmentQualityBinder : Node
 {
-    private WorldEnvironment? worldEnvironment;
-    private DirectionalLight3D? directionalLight;
-    private GameSettings? settings;
-    private bool subscribed;
+    private WorldEnvironment? _worldEnvironment;
+    private DirectionalLight3D? _directionalLight;
+    private GameSettings? _settings;
+    private bool _subscribed;
 
     public void Bind(WorldEnvironment env, DirectionalLight3D light, GameSettings? settingsOverride = null)
     {
-        if (subscribed && settings != null && settingsOverride != null && settingsOverride != settings)
+        if (_subscribed && _settings != null && settingsOverride != null && settingsOverride != _settings)
         {
-            settings.QualityChanged -= OnQualityChanged;
-            subscribed = false;
+            _settings.QualityChanged -= OnQualityChanged;
+            _subscribed = false;
         }
 
-        worldEnvironment = env;
-        directionalLight = light;
+        _worldEnvironment = env;
+        _directionalLight = light;
         if (settingsOverride != null)
         {
-            settings = settingsOverride;
+            _settings = settingsOverride;
         }
 
-        GameSettings? active = settings ?? GameSettings.From(this);
+        GameSettings? active = _settings ?? GameSettings.From(this);
         if (active != null)
         {
-            if (IsInsideTree() && !subscribed)
+            if (IsInsideTree() && !_subscribed)
             {
-                settings = active;
-                settings.QualityChanged += OnQualityChanged;
-                subscribed = true;
+                _settings = active;
+                _settings.QualityChanged += OnQualityChanged;
+                _subscribed = true;
             }
 
-            ArenaEnvironmentBuilder.ApplyQuality(worldEnvironment, directionalLight, active.Quality);
+            ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, active.Quality);
         }
     }
 
     public override void _EnterTree()
     {
-        settings ??= GameSettings.From(this);
-        if (!subscribed && settings != null)
+        _settings ??= GameSettings.From(this);
+        if (!_subscribed && _settings != null)
         {
-            settings.QualityChanged += OnQualityChanged;
-            subscribed = true;
+            _settings.QualityChanged += OnQualityChanged;
+            _subscribed = true;
         }
 
-        if (worldEnvironment != null && directionalLight != null && settings != null)
+        if (_worldEnvironment != null && _directionalLight != null && _settings != null)
         {
-            ArenaEnvironmentBuilder.ApplyQuality(worldEnvironment, directionalLight, settings.Quality);
+            ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, _settings.Quality);
         }
     }
 
     public override void _ExitTree()
     {
-        if (subscribed && settings != null)
+        if (_subscribed && _settings != null)
         {
-            settings.QualityChanged -= OnQualityChanged;
-            subscribed = false;
+            _settings.QualityChanged -= OnQualityChanged;
+            _subscribed = false;
         }
     }
 
     private void OnQualityChanged(QualityPreset preset)
     {
-        if (worldEnvironment == null || !GodotObject.IsInstanceValid(worldEnvironment) ||
-            directionalLight == null || !GodotObject.IsInstanceValid(directionalLight))
+        if (_worldEnvironment == null || !GodotObject.IsInstanceValid(_worldEnvironment) ||
+            _directionalLight == null || !GodotObject.IsInstanceValid(_directionalLight))
         {
             return;
         }
 
-        ArenaEnvironmentBuilder.ApplyQuality(worldEnvironment, directionalLight, preset);
+        ArenaEnvironmentBuilder.ApplyQuality(_worldEnvironment, _directionalLight, preset);
     }
 }

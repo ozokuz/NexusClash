@@ -15,14 +15,14 @@ public static class BuildPreviewSet
     public const int PreviewWidth = 222;
     public const int PreviewHeight = 174;
 
-    private static readonly Dictionary<BuildingType, Texture2D> cache = new();
+    private static readonly Dictionary<BuildingType, Texture2D> _cache = new();
 
     public static string ResourcePathFor(BuildingType type) => $"{PreviewFolder}/{type.ToString().ToSnakeCase()}.png";
 
     /// <summary>The preview texture for <paramref name="type"/>, or null if not rendered.</summary>
     public static Texture2D? Get(BuildingType type)
     {
-        if (cache.TryGetValue(type, out Texture2D? cached))
+        if (_cache.TryGetValue(type, out Texture2D? cached))
         {
             return cached;
         }
@@ -30,7 +30,7 @@ public static class BuildPreviewSet
         Texture2D? tex = BuildingCatalog.GetPreviewIcon(type) ?? UiIcons.LoadTexture(ResourcePathFor(type));
         if (tex != null)
         {
-            cache[type] = tex;
+            _cache[type] = tex;
         }
 
         return tex;
@@ -38,6 +38,6 @@ public static class BuildPreviewSet
 
     public static void ClearCache()
     {
-        cache.Clear();
+        _cache.Clear();
     }
 }

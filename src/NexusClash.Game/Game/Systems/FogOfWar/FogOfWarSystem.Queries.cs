@@ -14,7 +14,7 @@ public sealed partial class FogOfWarSystem
 {
     public VisibilityState GetPlayerVisibilityAt(Vector3 worldPosition)
     {
-        if (!initialized || playerGrid == null)
+        if (!_initialized || _playerGrid == null)
         {
             return VisibilityState.Visible;
         }
@@ -24,7 +24,7 @@ public sealed partial class FogOfWarSystem
             return VisibilityState.Unexplored;
         }
 
-        return playerGrid[cz * gridWidth + cx];
+        return _playerGrid[cz * _gridWidth + cx];
     }
 
     public bool IsExploredByPlayer(Vector3 worldPosition)
@@ -41,13 +41,13 @@ public sealed partial class FogOfWarSystem
     {
         if (deposit != null && GodotObject.IsInstanceValid(deposit) && !deposit.IsDepleted)
         {
-            playerDiscoveredDeposits.Add(deposit);
+            _playerDiscoveredDeposits.Add(deposit);
         }
     }
 
     public VisibilityState GetDepositPlayerVisibility(Deposit? deposit)
     {
-        if (!initialized || deposit == null || !GodotObject.IsInstanceValid(deposit))
+        if (!_initialized || deposit == null || !GodotObject.IsInstanceValid(deposit))
         {
             return VisibilityState.Unexplored;
         }
@@ -57,14 +57,14 @@ public sealed partial class FogOfWarSystem
             return VisibilityState.Visible;
         }
 
-        return playerDiscoveredDeposits.Contains(deposit)
+        return _playerDiscoveredDeposits.Contains(deposit)
             ? VisibilityState.Explored
             : VisibilityState.Unexplored;
     }
 
     public bool IsPositionVisibleTo(SideId viewingSide, Vector3 worldPosition)
     {
-        if (match == null)
+        if (_match == null)
         {
             return true;
         }
@@ -94,12 +94,12 @@ public sealed partial class FogOfWarSystem
             return false;
         }
 
-        if (MatchController.AreAllied(match, target.Side, viewingSide))
+        if (MatchController.AreAllied(_match, target.Side, viewingSide))
         {
             return true;
         }
 
-        if (match == null)
+        if (_match == null)
         {
             return true;
         }
@@ -143,7 +143,7 @@ public sealed partial class FogOfWarSystem
             return false;
         }
 
-        if (match == null)
+        if (_match == null)
         {
             return true;
         }
@@ -171,7 +171,7 @@ public sealed partial class FogOfWarSystem
     /// </summary>
     private bool AnySightSourceSees<TTarget>(SideId viewingSide, TTarget target, Func<FogOfWarSystem, TTarget, Vector3, float, bool> sees)
     {
-        IReadOnlyList<Robot> robots = match!.GetRobots(viewingSide);
+        IReadOnlyList<Robot> robots = _match!.GetRobots(viewingSide);
         for (int i = 0; i < robots.Count; i++)
         {
             Robot r = robots[i];
@@ -181,7 +181,7 @@ public sealed partial class FogOfWarSystem
             }
         }
 
-        IReadOnlyList<Building> buildings = match.GetBuildings(viewingSide);
+        IReadOnlyList<Building> buildings = _match.GetBuildings(viewingSide);
         for (int i = 0; i < buildings.Count; i++)
         {
             Building b = buildings[i];
@@ -201,7 +201,7 @@ public sealed partial class FogOfWarSystem
             return false;
         }
 
-        if (MatchController.AreAllied(match, target.Side, attackerSide))
+        if (MatchController.AreAllied(_match, target.Side, attackerSide))
         {
             return false;
         }
@@ -213,8 +213,8 @@ public sealed partial class FogOfWarSystem
 
         // Spec: The Bot knows the enemy starting HQ locations and can advance/attack toward them.
         // In LAN matches, neither side uses the Bot and Guest must not target Host HQ outside sight.
-        if (!isLanMatch && match != null && !IsLocalTeam(attackerSide)
-            && target is Building { Type: Data.BuildingType.HQ } hq && target == match.GetHq(hq.Side))
+        if (!_isLanMatch && _match != null && !IsLocalTeam(attackerSide)
+            && target is Building { Type: Data.BuildingType.HQ } hq && target == _match.GetHq(hq.Side))
         {
             return true;
         }
@@ -225,7 +225,7 @@ public sealed partial class FogOfWarSystem
     public bool QuerySideSightAndRecordDiscovery(SideId viewingSide, SideEntity? target)
     {
         bool visible = IsEntityVisibleTo(viewingSide, target);
-        if (visible && target is Building building && !MatchController.AreAllied(match, building.Side, viewingSide))
+        if (visible && target is Building building && !MatchController.AreAllied(_match, building.Side, viewingSide))
         {
             HashSet<Building> discovered = GetDiscoveredBuildingsSet(viewingSide);
             discovered.Add(building);
@@ -241,7 +241,7 @@ public sealed partial class FogOfWarSystem
             return false;
         }
 
-        if (MatchController.AreAllied(match, building.Side, viewingSide))
+        if (MatchController.AreAllied(_match, building.Side, viewingSide))
         {
             return true;
         }
@@ -264,14 +264,14 @@ public sealed partial class FogOfWarSystem
     public void GetVisibleEnemyRobots(SideId viewingSide, List<Robot> results)
     {
         results.Clear();
-        if (match == null)
+        if (_match == null)
         {
             return;
         }
 
-        foreach (SideId enemySide in match.EnemiesOf(viewingSide))
+        foreach (SideId enemySide in _match.EnemiesOf(viewingSide))
         {
-            IReadOnlyList<Robot> enemyRobots = match.GetRobots(enemySide);
+            IReadOnlyList<Robot> enemyRobots = _match.GetRobots(enemySide);
             for (int i = 0; i < enemyRobots.Count; i++)
             {
                 Robot r = enemyRobots[i];
@@ -286,15 +286,15 @@ public sealed partial class FogOfWarSystem
     public void GetVisibleEnemyBuildings(SideId viewingSide, List<Building> results)
     {
         results.Clear();
-        if (match == null)
+        if (_match == null)
         {
             return;
         }
 
         HashSet<Building> discovered = GetDiscoveredBuildingsSet(viewingSide);
-        foreach (SideId enemySide in match.EnemiesOf(viewingSide))
+        foreach (SideId enemySide in _match.EnemiesOf(viewingSide))
         {
-            IReadOnlyList<Building> enemyBuildings = match.GetBuildings(enemySide);
+            IReadOnlyList<Building> enemyBuildings = _match.GetBuildings(enemySide);
             for (int i = 0; i < enemyBuildings.Count; i++)
             {
                 Building b = enemyBuildings[i];
@@ -334,7 +334,7 @@ public sealed partial class FogOfWarSystem
     public void RevealEntityToSide(SideId viewingSide, SideEntity? entity, float durationSeconds)
     {
         if (entity == null || !GodotObject.IsInstanceValid(entity) || !entity.IsAlive
-            || MatchController.AreAllied(match, entity.Side, viewingSide) || durationSeconds <= 0f)
+            || MatchController.AreAllied(_match, entity.Side, viewingSide) || durationSeconds <= 0f)
         {
             return;
         }
@@ -344,7 +344,7 @@ public sealed partial class FogOfWarSystem
             ? Mathf.Max(existing, durationSeconds)
             : durationSeconds;
 
-        if (initialized && (match == null || !match.IsInTick))
+        if (_initialized && (_match == null || !_match.IsInTick))
         {
             RefreshVisibility();
         }
@@ -369,7 +369,7 @@ public sealed partial class FogOfWarSystem
             return;
         }
 
-        foreach (Dictionary<SideEntity, float> revealed in revealedEnemies.Values)
+        foreach (Dictionary<SideEntity, float> revealed in _revealedEnemies.Values)
         {
             AdvanceRevealMap(revealed, deltaSeconds);
         }
@@ -382,15 +382,15 @@ public sealed partial class FogOfWarSystem
             return;
         }
 
-        revealPruneBuffer.Clear();
+        _revealPruneBuffer.Clear();
         foreach (SideEntity entity in map.Keys)
         {
-            revealPruneBuffer.Add(entity);
+            _revealPruneBuffer.Add(entity);
         }
 
-        for (int i = 0; i < revealPruneBuffer.Count; i++)
+        for (int i = 0; i < _revealPruneBuffer.Count; i++)
         {
-            SideEntity entity = revealPruneBuffer[i];
+            SideEntity entity = _revealPruneBuffer[i];
             if (entity == null || !GodotObject.IsInstanceValid(entity) || !entity.IsAlive)
             {
                 map.Remove(entity!);
@@ -413,10 +413,10 @@ public sealed partial class FogOfWarSystem
     private Dictionary<SideEntity, float> GetRevealedEnemiesMap(SideId viewingSide)
     {
         TeamId team = TeamOf(viewingSide);
-        if (!revealedEnemies.TryGetValue(team, out Dictionary<SideEntity, float>? revealed))
+        if (!_revealedEnemies.TryGetValue(team, out Dictionary<SideEntity, float>? revealed))
         {
             revealed = new Dictionary<SideEntity, float>();
-            revealedEnemies[team] = revealed;
+            _revealedEnemies[team] = revealed;
         }
 
         return revealed;
@@ -426,28 +426,28 @@ public sealed partial class FogOfWarSystem
     private HashSet<Building> GetDiscoveredBuildingsSet(SideId viewingSide)
     {
         TeamId team = TeamOf(viewingSide);
-        if (!discoveredEnemyBuildings.TryGetValue(team, out HashSet<Building>? discovered))
+        if (!_discoveredEnemyBuildings.TryGetValue(team, out HashSet<Building>? discovered))
         {
             discovered = new HashSet<Building>();
-            discoveredEnemyBuildings[team] = discovered;
+            _discoveredEnemyBuildings[team] = discovered;
         }
 
         return discovered;
     }
 
-    private TeamId TeamOf(SideId side) => match != null ? match.TeamOf(side) : new TeamId((int)side);
+    private TeamId TeamOf(SideId side) => _match != null ? _match.TeamOf(side) : new TeamId((int)side);
 
     private void UpdateSideBuildingDiscovery(SideId viewingSide)
     {
-        if (match == null)
+        if (_match == null)
         {
             return;
         }
 
         HashSet<Building> discovered = GetDiscoveredBuildingsSet(viewingSide);
-        foreach (SideId enemySide in match.EnemiesOf(viewingSide))
+        foreach (SideId enemySide in _match.EnemiesOf(viewingSide))
         {
-            IReadOnlyList<Building> enemyBuildings = match.GetBuildings(enemySide);
+            IReadOnlyList<Building> enemyBuildings = _match.GetBuildings(enemySide);
             for (int i = 0; i < enemyBuildings.Count; i++)
             {
                 Building b = enemyBuildings[i];
@@ -466,31 +466,31 @@ public sealed partial class FogOfWarSystem
 
     private void PruneDeadDiscoveredBuildings(HashSet<Building> set)
     {
-        pruneBuffer.Clear();
+        _pruneBuffer.Clear();
         foreach (Building b in set)
         {
             if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive)
             {
-                pruneBuffer.Add(b!);
+                _pruneBuffer.Add(b!);
             }
         }
 
-        for (int i = 0; i < pruneBuffer.Count; i++)
+        for (int i = 0; i < _pruneBuffer.Count; i++)
         {
-            set.Remove(pruneBuffer[i]);
+            set.Remove(_pruneBuffer[i]);
         }
     }
 
     private bool WorldToCell(Vector3 worldPos, out int cx, out int cz)
     {
-        cx = Mathf.FloorToInt((worldPos.X - arenaOrigin.X) / cellSize);
-        cz = Mathf.FloorToInt((worldPos.Z - arenaOrigin.Y) / cellSize);
-        return cx >= 0 && cx < gridWidth && cz >= 0 && cz < gridHeight;
+        cx = Mathf.FloorToInt((worldPos.X - _arenaOrigin.X) / _cellSize);
+        cz = Mathf.FloorToInt((worldPos.Z - _arenaOrigin.Y) / _cellSize);
+        return cx >= 0 && cx < _gridWidth && cz >= 0 && cz < _gridHeight;
     }
 
     private bool HasTerrainLineOfSight(Vector3 eyesPos, Vector3 targetPos)
     {
-        MapTerrain? terrain = match?.Map?.Terrain;
+        MapTerrain? terrain = _match?.Map?.Terrain;
         return terrain == null || !terrain.CrossesCliffUpward(eyesPos, targetPos);
     }
 

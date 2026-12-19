@@ -28,28 +28,28 @@ namespace NexusClash.Tests.Ui.Hud.Spectator;
 [RequireGodotRuntime]
 public sealed class SpectatorViewTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
+        if (_host != null)
         {
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
         }
 
-        host = null;
+        _host = null;
     }
 
-    private readonly List<string> loads = new();
+    private readonly List<string> _loads = new();
 
     private NavSceneRoot WatchBotVsBot()
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.BotVsBot });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
-        loads.Clear();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        _host = created;
+        _loads.Clear();
+        SceneRoutes.SetLoaderForTesting(_loads.Add);
         return nav;
     }
 
@@ -76,7 +76,7 @@ public sealed class SpectatorViewTests
             Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
         });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         FogOfWarSystem fog = nav.FogOfWar;
         Robot cyanWorker = nav.MatchController.GetRobots(SideId.Cyan)[0];
         Robot orangeWorker = nav.MatchController.GetRobots(SideId.Orange)[0];
@@ -226,7 +226,7 @@ public sealed class SpectatorViewTests
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsBot });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
 
         AssertThat(nav.FogOfWar.SpectatorView).IsNull();
         AssertThat(nav.Hud!.SpectatorPanel.IsShown).IsFalse();
@@ -270,7 +270,7 @@ public sealed class SpectatorViewTests
 
         flow.PauseQuitButton!.InvokeClick();
         flow.ConfirmActionButton!.InvokeClick();
-        AssertThat(loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
+        AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
         AssertThat(nav.MatchController.HasMatchEnded).IsFalse();
     }
 }

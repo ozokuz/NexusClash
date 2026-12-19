@@ -26,7 +26,7 @@ public static class MapGenerator
     /// <see cref="HqPlacement"/>; Obstacles go after it so they can keep clear of the
     /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>.
     /// </summary>
-    private static readonly Stage[] stages =
+    private static readonly Stage[] _stages =
     {
         MapElevation.TryRaise,
         ReachableGround.TryTrim,
@@ -75,7 +75,7 @@ public static class MapGenerator
         out string failure)
     {
         MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random));
-        foreach (Stage stage in stages)
+        foreach (Stage stage in _stages)
         {
             if (!stage(draft, random, out failure))
             {

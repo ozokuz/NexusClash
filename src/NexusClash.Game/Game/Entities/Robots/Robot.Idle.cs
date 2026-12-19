@@ -17,12 +17,12 @@ public sealed partial class Robot
         }
 
         // A LAN Guest's Robots are proxies: only their replicated activity is known.
-        if (isNetworkProxy ? Activity != RobotActivity.Idle : HasCurrentOrder)
+        if (_isNetworkProxy ? Activity != RobotActivity.Idle : HasCurrentOrder)
         {
             return false;
         }
 
-        if (!isNetworkProxy && Combat != null && Combat.IsAutoFiring(match))
+        if (!_isNetworkProxy && Combat != null && Combat.IsAutoFiring(match))
         {
             return false;
         }

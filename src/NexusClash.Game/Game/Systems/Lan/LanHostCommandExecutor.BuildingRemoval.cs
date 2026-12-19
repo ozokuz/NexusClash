@@ -12,7 +12,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Cursor, BuildingRemovalService.BuildingGoneReason);
+                _sendFeedback(LanFeedbackChannel.Cursor, BuildingRemovalService.BuildingGoneReason);
             }
 
             return false;
@@ -22,7 +22,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest)
             {
-                sendFeedback(LanFeedbackChannel.Cursor, "Cannot control an enemy building");
+                _sendFeedback(LanFeedbackChannel.Cursor, "Cannot control an enemy building");
             }
 
             return false;
@@ -32,7 +32,7 @@ internal sealed partial class LanHostCommandExecutor
         {
             if (sendFeedbackToGuest && !string.IsNullOrEmpty(reason))
             {
-                sendFeedback(LanFeedbackChannel.Cursor, reason);
+                _sendFeedback(LanFeedbackChannel.Cursor, reason);
             }
 
             return false;
@@ -40,7 +40,7 @@ internal sealed partial class LanHostCommandExecutor
 
         if (sendFeedbackToGuest)
         {
-            sendSnapshot();
+            _sendSnapshot();
         }
 
         return true;

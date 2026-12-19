@@ -9,14 +9,14 @@ public sealed partial class RobotFactory
     /// <summary>Adds the active build, its progress and the waiting queue to the state hash.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
-        hasher.Add(isPaused);
-        hasher.Add(hasActiveBuild);
-        hasher.Add((int)activeRobotType);
-        hasher.Add(buildDuration);
-        hasher.Add(buildElapsed);
-        hasher.Add(reservationReleased);
-        hasher.Add(waitingQueue.Count);
-        foreach (RobotType queued in waitingQueue)
+        hasher.Add(_isPaused);
+        hasher.Add(_hasActiveBuild);
+        hasher.Add((int)_activeRobotType);
+        hasher.Add(_buildDuration);
+        hasher.Add(_buildElapsed);
+        hasher.Add(_reservationReleased);
+        hasher.Add(_waitingQueue.Count);
+        foreach (RobotType queued in _waitingQueue)
         {
             hasher.Add((int)queued);
         }

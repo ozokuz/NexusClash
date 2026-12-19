@@ -13,7 +13,7 @@ offset_top = 70.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"PillPanel"
-minHeight = 32.0
+_minHeight = 32.0
 
 [node name="Margin" parent="." index="0"]
 theme_override_constants/margin_left = 14
@@ -96,10 +96,10 @@ theme_type_variation = &"SmallMutedLabel"
 text = "cancel"
 vertical_alignment = 1
 
-[node name="PlacementHintLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("panel", "placingPrefixLabel", "buildingNameLabel", "actionLabel")]
+[node name="PlacementHintLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_placingPrefixLabel", "_buildingNameLabel", "_actionLabel")]
 unique_name_in_owner = true
 script = ExtResource("3")
-panel = NodePath("..")
-placingPrefixLabel = NodePath("../Margin/Content/PlacingRow/PlacingPrefix")
-buildingNameLabel = NodePath("../Margin/Content/PlacingRow/BuildingName")
-actionLabel = NodePath("../Margin/Content/Action")
+_panel = NodePath("..")
+_placingPrefixLabel = NodePath("../Margin/Content/PlacingRow/PlacingPrefix")
+_buildingNameLabel = NodePath("../Margin/Content/PlacingRow/BuildingName")
+_actionLabel = NodePath("../Margin/Content/Action")

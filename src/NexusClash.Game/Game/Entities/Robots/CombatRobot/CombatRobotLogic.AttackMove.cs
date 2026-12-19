@@ -11,30 +11,30 @@ public sealed partial class CombatRobotLogic
 {
     public const string MagazineEmptyNote = "Magazine empty";
 
-    private Vector3 attackMovePoint;
-    private float attackMoveStoppingDistance;
-    private bool attackMoveHalted;
+    private Vector3 _attackMovePoint;
+    private float _attackMoveStoppingDistance;
+    private bool _attackMoveHalted;
 
     /// <summary>The point this robot's Attack-move heads for; meaningful while <see cref="State"/> is <see cref="CombatRobotState.AttackMoving"/>.</summary>
-    public Vector3 AttackMovePoint => attackMovePoint;
+    public Vector3 AttackMovePoint => _attackMovePoint;
 
     /// <summary>Starts an Attack-move to <paramref name="destination"/>; the mover is already walking there.</summary>
     public void BeginAttackMove(Vector3 destination, float stoppingDistance)
     {
-        explicitTarget = null;
-        resumeAttackTarget = null;
-        rearmFactory = null;
-        lastStatusNote = string.Empty;
-        attackMovePoint = destination;
-        attackMoveStoppingDistance = stoppingDistance;
-        attackMoveHalted = false;
-        state = CombatRobotState.AttackMoving;
+        _explicitTarget = null;
+        _resumeAttackTarget = null;
+        _rearmFactory = null;
+        _lastStatusNote = string.Empty;
+        _attackMovePoint = destination;
+        _attackMoveStoppingDistance = stoppingDistance;
+        _attackMoveHalted = false;
+        _state = CombatRobotState.AttackMoving;
     }
 
     private void TickAttackMoving(Robot owner, MoveToTarget? activeMover, MatchController? controller)
     {
         SideEntity? target = controller != null
-            ? AttackMoveTargeting.FindPriorityTargetInRange(owner, controller, weaponRange)
+            ? AttackMoveTargeting.FindPriorityTargetInRange(owner, controller, _weaponRange)
             : null;
         if (target != null)
         {
@@ -42,30 +42,30 @@ public sealed partial class CombatRobotLogic
             return;
         }
 
-        if (attackMoveHalted)
+        if (_attackMoveHalted)
         {
-            attackMoveHalted = false;
+            _attackMoveHalted = false;
             if (activeMover != null
-                && activeMover.TryValidateDestination(attackMovePoint, out Vector3 sampled, out Vector3[]? path)
-                && activeMover.TryMoveToValidated(sampled, path, attackMoveStoppingDistance))
+                && activeMover.TryValidateDestination(_attackMovePoint, out Vector3 sampled, out Vector3[]? path)
+                && activeMover.TryMoveToValidated(sampled, path, _attackMoveStoppingDistance))
             {
                 return;
             }
 
             activeMover?.Stop();
-            state = CombatRobotState.Idle;
+            _state = CombatRobotState.Idle;
             return;
         }
 
         if (activeMover == null || !activeMover.IsMoving || activeMover.HasReachedDestination())
         {
-            state = CombatRobotState.Idle;
+            _state = CombatRobotState.Idle;
         }
     }
 
     private void EngageOnAttackMove(Robot owner, MoveToTarget? activeMover, SideEntity target, MatchController? controller)
     {
-        if (currentAmmo <= 0)
+        if (_currentAmmo <= 0)
         {
             StopAttackMoveWithEmptyMagazine(owner, activeMover, controller);
             return;
@@ -76,15 +76,15 @@ public sealed partial class CombatRobotLogic
             activeMover.Stop();
         }
 
-        attackMoveHalted = true;
+        _attackMoveHalted = true;
         CombatRobotTargeting.FaceTarget(owner, CombatRobotTargeting.GetEntityWorldPosition(target));
-        if (shotCooldown > 0f)
+        if (_shotCooldown > 0f)
         {
             return;
         }
 
         FireShot(owner, target, controller);
-        if (currentAmmo <= 0)
+        if (_currentAmmo <= 0)
         {
             StopAttackMoveWithEmptyMagazine(owner, activeMover, controller);
         }
@@ -96,7 +96,7 @@ public sealed partial class CombatRobotLogic
     /// </summary>
     private void StopAttackMoveWithEmptyMagazine(Robot owner, MoveToTarget? activeMover, MatchController? controller)
     {
-        attackMoveHalted = false;
+        _attackMoveHalted = false;
         HandleEmptyMagazine(owner, activeMover, null, resumeAttackMove: true, controller);
     }
 }

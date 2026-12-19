@@ -27,50 +27,50 @@ public sealed partial class GameSettings : Node
     public const QualityPreset DefaultQuality = QualityPreset.Medium;
     public const bool DefaultFullscreen = true;
 
-    private string settingsPath = DefaultSettingsPath;
-    private bool loaded;
-    private float masterVolume = DefaultMasterVolume;
-    private float uiScale = DefaultUiScale;
-    private QualityPreset quality = DefaultQuality;
-    private bool fullscreen = DefaultFullscreen;
-    private MatchSettings matchSettings = MatchSettings.Default;
-    private PresetLibrary presets = PresetLibrary.BuiltIn;
+    private string _settingsPath = DefaultSettingsPath;
+    private bool _loaded;
+    private float _masterVolume = DefaultMasterVolume;
+    private float _uiScale = DefaultUiScale;
+    private QualityPreset _quality = DefaultQuality;
+    private bool _fullscreen = DefaultFullscreen;
+    private MatchSettings _matchSettings = MatchSettings.Default;
+    private PresetLibrary _presets = PresetLibrary.BuiltIn;
 
     public event Action? Changed;
     public event Action<QualityPreset>? QualityChanged;
 
-    public string SettingsPath => settingsPath;
+    public string SettingsPath => _settingsPath;
 
     public float MasterVolume
     {
-        get { EnsureLoaded(); return masterVolume; }
+        get { EnsureLoaded(); return _masterVolume; }
     }
 
     public float UiScale
     {
-        get { EnsureLoaded(); return uiScale; }
+        get { EnsureLoaded(); return _uiScale; }
     }
 
     public QualityPreset Quality
     {
-        get { EnsureLoaded(); return quality; }
+        get { EnsureLoaded(); return _quality; }
     }
 
     public bool Fullscreen
     {
-        get { EnsureLoaded(); return fullscreen; }
+        get { EnsureLoaded(); return _fullscreen; }
     }
 
     /// <summary>The Host's last Match settings, restored when Match setup opens.</summary>
     public MatchSettings MatchSettings
     {
-        get { EnsureLoaded(); return matchSettings; }
+        get { EnsureLoaded(); return _matchSettings; }
     }
 
     /// <summary>The built-in presets and the Host's own Map presets and Match presets, kept on this machine.</summary>
     public PresetLibrary Presets
     {
-        get { EnsureLoaded(); return presets; }
+        get { EnsureLoaded(); return _presets; }
     }
 
     public override void _EnterTree()
@@ -86,35 +86,35 @@ public sealed partial class GameSettings : Node
 
     public void SetSettingsPathForTesting(string? path)
     {
-        settingsPath = string.IsNullOrWhiteSpace(path) ? DefaultSettingsPath : path;
-        loaded = false;
+        _settingsPath = string.IsNullOrWhiteSpace(path) ? DefaultSettingsPath : path;
+        _loaded = false;
     }
 
     public void Reload()
     {
         ConfigFile cfg = new();
-        Error err = cfg.Load(settingsPath);
+        Error err = cfg.Load(_settingsPath);
         if (err == Error.Ok)
         {
-            masterVolume = Mathf.Clamp((float)cfg.GetValue(SectionName, MasterVolumeKey, DefaultMasterVolume), 0f, 1f);
-            uiScale = Mathf.Clamp((float)cfg.GetValue(SectionName, UiScaleKey, DefaultUiScale), MinUiScale, MaxUiScale);
+            _masterVolume = Mathf.Clamp((float)cfg.GetValue(SectionName, MasterVolumeKey, DefaultMasterVolume), 0f, 1f);
+            _uiScale = Mathf.Clamp((float)cfg.GetValue(SectionName, UiScaleKey, DefaultUiScale), MinUiScale, MaxUiScale);
             int savedQuality = (int)cfg.GetValue(SectionName, QualityKey, (int)DefaultQuality);
-            quality = Enum.IsDefined(typeof(QualityPreset), savedQuality) ? (QualityPreset)savedQuality : DefaultQuality;
-            fullscreen = (bool)cfg.GetValue(SectionName, FullscreenKey, DefaultFullscreen);
-            matchSettings = MatchSettings.ReadFrom(cfg, MatchSettingsSectionName);
-            presets = PresetLibrary.ReadFrom(cfg);
+            _quality = Enum.IsDefined(typeof(QualityPreset), savedQuality) ? (QualityPreset)savedQuality : DefaultQuality;
+            _fullscreen = (bool)cfg.GetValue(SectionName, FullscreenKey, DefaultFullscreen);
+            _matchSettings = MatchSettings.ReadFrom(cfg, MatchSettingsSectionName);
+            _presets = PresetLibrary.ReadFrom(cfg);
         }
         else
         {
-            masterVolume = DefaultMasterVolume;
-            uiScale = DefaultUiScale;
-            quality = DefaultQuality;
-            fullscreen = DefaultFullscreen;
-            matchSettings = MatchSettings.Default;
-            presets = PresetLibrary.BuiltIn;
+            _masterVolume = DefaultMasterVolume;
+            _uiScale = DefaultUiScale;
+            _quality = DefaultQuality;
+            _fullscreen = DefaultFullscreen;
+            _matchSettings = MatchSettings.Default;
+            _presets = PresetLibrary.BuiltIn;
         }
 
-        loaded = true;
+        _loaded = true;
     }
 
     public void ApplyAll()
@@ -129,7 +129,7 @@ public sealed partial class GameSettings : Node
     public void SetMasterVolume(float volume)
     {
         EnsureLoaded();
-        masterVolume = Mathf.Clamp(volume, 0f, 1f);
+        _masterVolume = Mathf.Clamp(volume, 0f, 1f);
         Save();
         ApplyVolume();
         Changed?.Invoke();
@@ -138,7 +138,7 @@ public sealed partial class GameSettings : Node
     public void SetUiScale(float scale)
     {
         EnsureLoaded();
-        uiScale = Mathf.Clamp(scale, MinUiScale, MaxUiScale);
+        _uiScale = Mathf.Clamp(scale, MinUiScale, MaxUiScale);
         Save();
         ApplyUiScale();
         Changed?.Invoke();
@@ -147,7 +147,7 @@ public sealed partial class GameSettings : Node
     public void SetQuality(QualityPreset preset)
     {
         EnsureLoaded();
-        quality = preset;
+        _quality = preset;
         Save();
         ApplyQuality();
         Changed?.Invoke();
@@ -156,7 +156,7 @@ public sealed partial class GameSettings : Node
     public void SetFullscreen(bool on)
     {
         EnsureLoaded();
-        fullscreen = on;
+        _fullscreen = on;
         Save();
         ApplyFullscreen();
         Changed?.Invoke();
@@ -171,7 +171,7 @@ public sealed partial class GameSettings : Node
         ArgumentNullException.ThrowIfNull(settings);
         EnsureLoaded();
         // Preset names aren't saved either: Match setup works them out from the settings.
-        matchSettings = settings with
+        _matchSettings = settings with
         {
             MapSeed = MatchSettings.Default.MapSeed,
             MapPresetName = string.Empty,
@@ -186,7 +186,7 @@ public sealed partial class GameSettings : Node
     {
         ArgumentNullException.ThrowIfNull(library);
         EnsureLoaded();
-        presets = library;
+        _presets = library;
         Save();
         Changed?.Invoke();
     }
@@ -204,18 +204,18 @@ public sealed partial class GameSettings : Node
     private void Save()
     {
         ConfigFile cfg = new();
-        cfg.SetValue(SectionName, MasterVolumeKey, masterVolume);
-        cfg.SetValue(SectionName, UiScaleKey, uiScale);
-        cfg.SetValue(SectionName, QualityKey, (int)quality);
-        cfg.SetValue(SectionName, FullscreenKey, fullscreen);
-        matchSettings.WriteTo(cfg, MatchSettingsSectionName);
-        presets.WriteTo(cfg);
-        cfg.Save(settingsPath);
+        cfg.SetValue(SectionName, MasterVolumeKey, _masterVolume);
+        cfg.SetValue(SectionName, UiScaleKey, _uiScale);
+        cfg.SetValue(SectionName, QualityKey, (int)_quality);
+        cfg.SetValue(SectionName, FullscreenKey, _fullscreen);
+        _matchSettings.WriteTo(cfg, MatchSettingsSectionName);
+        _presets.WriteTo(cfg);
+        cfg.Save(_settingsPath);
     }
 
     private void EnsureLoaded()
     {
-        if (!loaded)
+        if (!_loaded)
         {
             Reload();
         }
@@ -229,14 +229,14 @@ public sealed partial class GameSettings : Node
             return;
         }
 
-        if (masterVolume <= 0.0001f)
+        if (_masterVolume <= 0.0001f)
         {
             AudioServer.SetBusMute(masterIdx, true);
         }
         else
         {
             AudioServer.SetBusMute(masterIdx, false);
-            AudioServer.SetBusVolumeDb(masterIdx, Mathf.LinearToDb(masterVolume));
+            AudioServer.SetBusVolumeDb(masterIdx, Mathf.LinearToDb(_masterVolume));
         }
     }
 
@@ -250,13 +250,13 @@ public sealed partial class GameSettings : Node
         SceneTree? tree = IsInsideTree() ? GetTree() : Engine.GetMainLoop() as SceneTree;
         if (tree?.Root != null)
         {
-            tree.Root.ContentScaleFactor = uiScale;
+            tree.Root.ContentScaleFactor = _uiScale;
         }
     }
 
     private void ApplyQuality()
     {
-        QualityChanged?.Invoke(quality);
+        QualityChanged?.Invoke(_quality);
     }
 
     private void ApplyFullscreen()
@@ -266,7 +266,7 @@ public sealed partial class GameSettings : Node
             return;
         }
 
-        DisplayServer.WindowMode targetMode = fullscreen
+        DisplayServer.WindowMode targetMode = _fullscreen
             ? DisplayServer.WindowMode.Fullscreen
             : DisplayServer.WindowMode.Windowed;
 

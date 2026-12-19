@@ -25,7 +25,7 @@ public sealed class ReplayLibrary
     /// <summary>Overrides <see cref="DefaultDirectory"/>; the test run points it away from the player's Replays.</summary>
     public const string DirectoryEnvironmentVariable = "NEXUSCLASH_REPLAYS_DIR";
 
-    private static ReplayLibrary? standard;
+    private static ReplayLibrary? _standard;
 
     public ReplayLibrary(string directory)
     {
@@ -34,7 +34,7 @@ public sealed class ReplayLibrary
     }
 
     /// <summary>The library matches save to and Guests store received Replays in.</summary>
-    public static ReplayLibrary Default => standard ??= new ReplayLibrary(ResolveDefaultDirectory());
+    public static ReplayLibrary Default => _standard ??= new ReplayLibrary(ResolveDefaultDirectory());
 
     /// <summary>The folder, as a Godot path such as <c>user://replays/</c> or an absolute path.</summary>
     public string Directory { get; }

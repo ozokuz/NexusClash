@@ -22,18 +22,18 @@ public sealed partial class JoinMatchDialog : Panel
     [Signal]
     public delegate void JoinedEventHandler();
 
-    [Export] private LineEdit addressInput = null!;
-    [Export] private UiButton connectButton = null!;
-    [Export] private Label status = null!;
-    [Export] private UiButton cancelButton = null!;
+    [Export] private LineEdit _addressInput = null!;
+    [Export] private UiButton _connectButton = null!;
+    [Export] private Label _status = null!;
+    [Export] private UiButton _cancelButton = null!;
 
-    private LanSession? boundSession;
+    private LanSession? _boundSession;
 
     public bool IsOpen => Visible;
-    public LineEdit AddressInput => addressInput;
-    public UiButton ConnectButton => connectButton;
-    public UiButton CancelButton => cancelButton;
-    public Label StatusLabel => status;
+    public LineEdit AddressInput => _addressInput;
+    public UiButton ConnectButton => _connectButton;
+    public UiButton CancelButton => _cancelButton;
+    public Label StatusLabel => _status;
 
     public override void _ExitTree()
     {
@@ -45,12 +45,12 @@ public sealed partial class JoinMatchDialog : Panel
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         Visible = true;
-        connectButton.Interactable = true;
+        _connectButton.Interactable = true;
         BindSession(LanSession.From(this));
         SetStatus("Enter IPv4 address (e.g. 192.168.1.10:7777).", isError: false);
-        if (addressInput.IsInsideTree())
+        if (_addressInput.IsInsideTree())
         {
-            addressInput.GrabFocus();
+            _addressInput.GrabFocus();
         }
     }
 
@@ -58,7 +58,7 @@ public sealed partial class JoinMatchDialog : Panel
     public string Connect()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        string entered = addressInput.Text;
+        string entered = _addressInput.Text;
         var session = LanSession.From(this);
         if (session == null)
         {
@@ -68,12 +68,12 @@ public sealed partial class JoinMatchDialog : Panel
         BindSession(session);
         if (session.StartGuest(entered))
         {
-            connectButton.Interactable = false;
+            _connectButton.Interactable = false;
             SetStatus(session.StatusMessage, isError: false);
         }
         else
         {
-            connectButton.Interactable = true;
+            _connectButton.Interactable = true;
             SetStatus(session.LastError, isError: true);
         }
 
@@ -96,7 +96,7 @@ public sealed partial class JoinMatchDialog : Panel
 
     public void SetStatus(string? text, bool isError)
     {
-        UiKit.SetStatusText(status, text, isError);
+        UiKit.SetStatusText(_status, text, isError);
     }
 
     /// <summary>Handles Esc (cancel) and Enter (connect). True when the key was used.</summary>
@@ -108,7 +108,7 @@ public sealed partial class JoinMatchDialog : Panel
             return true;
         }
 
-        if ((key.Keycode == Key.Enter || key.Keycode == Key.KpEnter) && connectButton.Interactable)
+        if ((key.Keycode == Key.Enter || key.Keycode == Key.KpEnter) && _connectButton.Interactable)
         {
             EmitSignal(SignalName.ConnectRequested);
             return true;
@@ -123,25 +123,25 @@ public sealed partial class JoinMatchDialog : Panel
 
     private void BindSession(LanSession? session)
     {
-        if (boundSession == session)
+        if (_boundSession == session)
         {
             return;
         }
 
         UnbindSession();
-        boundSession = session;
-        if (boundSession != null)
+        _boundSession = session;
+        if (_boundSession != null)
         {
-            boundSession.StateChanged += HandleSessionStateChanged;
+            _boundSession.StateChanged += HandleSessionStateChanged;
         }
     }
 
     private void UnbindSession()
     {
-        if (boundSession != null)
+        if (_boundSession != null)
         {
-            boundSession.StateChanged -= HandleSessionStateChanged;
-            boundSession = null;
+            _boundSession.StateChanged -= HandleSessionStateChanged;
+            _boundSession = null;
         }
     }
 
@@ -161,12 +161,12 @@ public sealed partial class JoinMatchDialog : Panel
         }
 
         bool hasError = phase == LanSessionPhase.Idle
-            && boundSession != null
-            && !string.IsNullOrEmpty(boundSession.LastError);
+            && _boundSession != null
+            && !string.IsNullOrEmpty(_boundSession.LastError);
 
         if (hasError)
         {
-            connectButton.Interactable = true;
+            _connectButton.Interactable = true;
         }
 
         SetStatus(message, isError: hasError || phase == LanSessionPhase.Interrupted);

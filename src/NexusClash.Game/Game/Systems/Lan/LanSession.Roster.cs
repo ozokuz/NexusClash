@@ -23,11 +23,11 @@ public sealed partial class LanSession
         public bool ArenaLoaded;
     }
 
-    private readonly Dictionary<long, GuestSlot> guests = new();
-    private readonly List<LanRosterEntry> receivedRoster = new();
-    private readonly List<SideId> seatsLeftDuringMatch = new();
-    private int localGuestNumber;
-    private SideId? localSeat;
+    private readonly Dictionary<long, GuestSlot> _guests = new();
+    private readonly List<LanRosterEntry> _receivedRoster = new();
+    private readonly List<SideId> _seatsLeftDuringMatch = new();
+    private int _localGuestNumber;
+    private SideId? _localSeat;
 
     /// <summary>Raised on Host and Guest whenever a Guest joins, leaves, takes a Seat or gives one up.</summary>
     public event Action? RosterChanged;
@@ -42,11 +42,11 @@ public sealed partial class LanSession
         {
             if (!IsLanHost)
             {
-                return receivedRoster;
+                return _receivedRoster;
             }
 
             List<LanRosterEntry> roster = new();
-            foreach (GuestSlot slot in guests.Values)
+            foreach (GuestSlot slot in _guests.Values)
             {
                 roster.Add(new LanRosterEntry(slot.Number, slot.Seat));
             }
@@ -57,16 +57,16 @@ public sealed partial class LanSession
     }
 
     /// <summary>How many Guests are connected (on the Host).</summary>
-    public int GuestCount => guests.Count;
+    public int GuestCount => _guests.Count;
 
     /// <summary>On the Guest, this Guest's number ("Guest 2"); 0 on the Host.</summary>
-    public int LocalGuestNumber => IsLanGuest ? localGuestNumber : 0;
+    public int LocalGuestNumber => IsLanGuest ? _localGuestNumber : 0;
 
     /// <summary>The Seat the local player holds: the Guest's from the roster, the Host's from the Match settings; null while spectating.</summary>
-    public SideId? LocalSeat => IsLanGuest ? localSeat : hostMatchSettings.Seats.HostSide;
+    public SideId? LocalSeat => IsLanGuest ? _localSeat : _hostMatchSettings.Seats.HostSide;
 
     /// <summary>The Seats whose Guests left during the current match; their Sides surrender.</summary>
-    public IReadOnlyList<SideId> SeatsLeftDuringMatch => seatsLeftDuringMatch;
+    public IReadOnlyList<SideId> SeatsLeftDuringMatch => _seatsLeftDuringMatch;
 
     /// <summary>The number of the Guest holding <paramref name="side"/>'s Seat, or null when the Seat is open or not a Guest's.</summary>
     public int? GuestNumberIn(SideId side)
@@ -83,7 +83,7 @@ public sealed partial class LanSession
     }
 
     /// <summary>On the Host, the Seat held by the Guest on <paramref name="peerId"/>, or null for a Spectator or unknown peer.</summary>
-    public SideId? SeatOf(ulong peerId) => guests.TryGetValue((long)peerId, out GuestSlot? slot) ? slot.Seat : null;
+    public SideId? SeatOf(ulong peerId) => _guests.TryGetValue((long)peerId, out GuestSlot? slot) ? slot.Seat : null;
 
     /// <summary>On the Host, the peer of every connected Guest.</summary>
     public IReadOnlyList<ulong> GuestPeerIds
@@ -91,7 +91,7 @@ public sealed partial class LanSession
         get
         {
             List<ulong> peers = new();
-            foreach (long peerId in guests.Keys)
+            foreach (long peerId in _guests.Keys)
             {
                 peers.Add((ulong)peerId);
             }
@@ -106,13 +106,13 @@ public sealed partial class LanSession
     /// </summary>
     public bool AssignGuestSeat(int number, SideId? seat)
     {
-        if (!IsLanHost || phase != LanSessionPhase.InMatchSetup || !IsGuestSeat(seat))
+        if (!IsLanHost || _phase != LanSessionPhase.InMatchSetup || !IsGuestSeat(seat))
         {
             return false;
         }
 
         GuestSlot? moving = null;
-        foreach (GuestSlot slot in guests.Values)
+        foreach (GuestSlot slot in _guests.Values)
         {
             if (slot.Number == number)
             {
@@ -125,7 +125,7 @@ public sealed partial class LanSession
             return false;
         }
 
-        foreach (GuestSlot slot in guests.Values)
+        foreach (GuestSlot slot in _guests.Values)
         {
             if (slot != moving && seat != null && slot.Seat == seat)
             {
@@ -151,7 +151,7 @@ public sealed partial class LanSession
     {
         get
         {
-            foreach (SideId side in hostMatchSettings.Seats.GuestSides)
+            foreach (SideId side in _hostMatchSettings.Seats.GuestSides)
             {
                 if (GuestNumberIn(side) == null)
                 {
@@ -164,7 +164,7 @@ public sealed partial class LanSession
     }
 
     private bool IsGuestSeat(SideId? seat) =>
-        seat is not SideId side || ((int)side < hostMatchSettings.Seats.Count && hostMatchSettings.Seats[side] == SeatOccupant.Guest);
+        seat is not SideId side || ((int)side < _hostMatchSettings.Seats.Count && _hostMatchSettings.Seats[side] == SeatOccupant.Guest);
 
     /// <summary>Adds a Guest that passed the version check as a Spectator with the lowest free number.</summary>
     private void AdmitGuest(ulong peerId)
@@ -175,12 +175,12 @@ public sealed partial class LanSession
             number++;
         }
 
-        guests[(long)peerId] = new GuestSlot { Number = number };
+        _guests[(long)peerId] = new GuestSlot { Number = number };
     }
 
     private bool HasGuestNumber(int number)
     {
-        foreach (GuestSlot slot in guests.Values)
+        foreach (GuestSlot slot in _guests.Values)
         {
             if (slot.Number == number)
             {
@@ -194,7 +194,7 @@ public sealed partial class LanSession
     /// <summary>Spectates every Guest whose Seat the Host gave to someone else or that the Format dropped.</summary>
     private void ReconcileGuestSeats()
     {
-        foreach (GuestSlot slot in guests.Values)
+        foreach (GuestSlot slot in _guests.Values)
         {
             if (!IsGuestSeat(slot.Seat))
             {
@@ -209,18 +209,18 @@ public sealed partial class LanSession
     /// </summary>
     private void RemoveGuest(long peerId, GuestLeftReason reason, string resultScreenStatus)
     {
-        if (!guests.Remove(peerId, out GuestSlot? slot))
+        if (!_guests.Remove(peerId, out GuestSlot? slot))
         {
             return;
         }
 
-        switch (phase)
+        switch (_phase)
         {
             case LanSessionPhase.LoadingArena:
             case LanSessionPhase.Playing:
                 if (slot.Seat is SideId seat)
                 {
-                    seatsLeftDuringMatch.Add(seat);
+                    _seatsLeftDuringMatch.Add(seat);
                     SeatedGuestLeftMatch?.Invoke(seat);
                 }
 
@@ -237,7 +237,7 @@ public sealed partial class LanSession
 
                 break;
             default:
-                if (guests.Count == 0)
+                if (_guests.Count == 0)
                 {
                     SetPhase(LanSessionPhase.HostingWaiting, WaitingForGuestStatus);
                 }
@@ -257,7 +257,7 @@ public sealed partial class LanSession
         if (IsLanHost)
         {
             IReadOnlyList<LanRosterEntry> roster = Roster;
-            foreach (KeyValuePair<long, GuestSlot> guest in guests)
+            foreach (KeyValuePair<long, GuestSlot> guest in _guests)
             {
                 using LanPacketWriter writer = new(32);
                 LanMessages.WriteRoster(writer, guest.Value.Number, roster);
@@ -270,19 +270,19 @@ public sealed partial class LanSession
 
     private void HandleRosterMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanGuest)
+        if (_mode != MatchMode.LanGuest)
         {
             return;
         }
 
-        LanMessages.ReadRoster(reader, out int number, receivedRoster);
-        localGuestNumber = number;
-        localSeat = null;
-        foreach (LanRosterEntry entry in receivedRoster)
+        LanMessages.ReadRoster(reader, out int number, _receivedRoster);
+        _localGuestNumber = number;
+        _localSeat = null;
+        foreach (LanRosterEntry entry in _receivedRoster)
         {
             if (entry.Number == number)
             {
-                localSeat = entry.Seat;
+                _localSeat = entry.Seat;
             }
         }
 
@@ -291,7 +291,7 @@ public sealed partial class LanSession
 
     private void HandleTakeSeatMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (mode != MatchMode.LanHost || !guests.TryGetValue((long)senderClientId, out GuestSlot? slot))
+        if (_mode != MatchMode.LanHost || !_guests.TryGetValue((long)senderClientId, out GuestSlot? slot))
         {
             return;
         }
@@ -312,11 +312,11 @@ public sealed partial class LanSession
 
     private void ForgetRoster()
     {
-        guests.Clear();
-        receivedRoster.Clear();
-        seatsLeftDuringMatch.Clear();
-        localGuestNumber = 0;
-        localSeat = null;
-        hostArenaLoaded = false;
+        _guests.Clear();
+        _receivedRoster.Clear();
+        _seatsLeftDuringMatch.Clear();
+        _localGuestNumber = 0;
+        _localSeat = null;
+        _hostArenaLoaded = false;
     }
 }

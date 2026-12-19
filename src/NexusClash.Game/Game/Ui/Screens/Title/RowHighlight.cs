@@ -12,31 +12,31 @@ internal sealed class RowHighlight
     /// <summary>How long a highlight lasts.</summary>
     public const double Seconds = 1.2;
 
-    private static readonly Color tint = new(1.35f, 1.25f, 0.8f);
-    private double remaining;
+    private static readonly Color _tint = new(1.35f, 1.25f, 0.8f);
+    private double _remaining;
 
-    public bool IsActive => remaining > 0;
+    public bool IsActive => _remaining > 0;
 
     public void Start(CanvasItem row)
     {
-        remaining = Seconds;
-        row.Modulate = tint;
+        _remaining = Seconds;
+        row.Modulate = _tint;
     }
 
     public void Clear(CanvasItem row)
     {
-        remaining = 0;
+        _remaining = 0;
         row.Modulate = Colors.White;
     }
 
     public void Process(CanvasItem row, double delta)
     {
-        if (remaining <= 0)
+        if (_remaining <= 0)
         {
             return;
         }
 
-        remaining = Math.Max(0, remaining - delta);
-        row.Modulate = Colors.White.Lerp(tint, (float)(remaining / Seconds));
+        _remaining = Math.Max(0, _remaining - delta);
+        row.Modulate = Colors.White.Lerp(_tint, (float)(_remaining / Seconds));
     }
 }

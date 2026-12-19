@@ -37,11 +37,11 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="SpectatorPanelLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("panel", "fogSwitcher", "sideRowsRoot")]
+[node name="SpectatorPanelLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_fogSwitcher", "_sideRowsRoot")]
 script = ExtResource("2")
-panel = NodePath("..")
-fogSwitcher = NodePath("../Margin/Content/FogRow/FogSwitcher")
-sideRowsRoot = NodePath("../Margin/Content/SideRows")
-sideRowScene = ExtResource("3")
+_panel = NodePath("..")
+_fogSwitcher = NodePath("../Margin/Content/FogRow/FogSwitcher")
+_sideRowsRoot = NodePath("../Margin/Content/SideRows")
+_sideRowScene = ExtResource("3")
 
 [connection signal="item_selected" from="Margin/Content/FogRow/FogSwitcher" to="SpectatorPanelLogic" method="SelectFogChoice"]

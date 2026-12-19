@@ -139,51 +139,51 @@ public readonly record struct LanSideStockpileState(SideId Side, GoodAmounts Sto
 /// </summary>
 public sealed class LanPacketWriter : IDisposable
 {
-    private readonly MemoryStream stream;
-    private readonly BinaryWriter writer;
+    private readonly MemoryStream _stream;
+    private readonly BinaryWriter _writer;
 
     public LanPacketWriter(int initialCapacity = 256)
     {
-        stream = new MemoryStream(Mathf.Max(16, initialCapacity));
-        writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
+        _stream = new MemoryStream(Mathf.Max(16, initialCapacity));
+        _writer = new BinaryWriter(_stream, Encoding.UTF8, leaveOpen: true);
     }
 
-    public int Length => (int)stream.Length;
+    public int Length => (int)_stream.Length;
 
-    public void Write(byte value) => writer.Write(value);
+    public void Write(byte value) => _writer.Write(value);
     /// <summary>Appends <paramref name="bytes"/> as they are, with no length prefix.</summary>
-    public void WriteRaw(byte[] bytes) => writer.Write(bytes);
-    public void Write(bool value) => writer.Write(value);
-    public void Write(int value) => writer.Write(value);
-    public void Write(uint value) => writer.Write(value);
-    public void Write(long value) => writer.Write(value);
-    public void Write(ulong value) => writer.Write(value);
-    public void Write(float value) => writer.Write(value);
-    public void Write(string? value) => writer.Write(value ?? string.Empty);
+    public void WriteRaw(byte[] bytes) => _writer.Write(bytes);
+    public void Write(bool value) => _writer.Write(value);
+    public void Write(int value) => _writer.Write(value);
+    public void Write(uint value) => _writer.Write(value);
+    public void Write(long value) => _writer.Write(value);
+    public void Write(ulong value) => _writer.Write(value);
+    public void Write(float value) => _writer.Write(value);
+    public void Write(string? value) => _writer.Write(value ?? string.Empty);
 
     public void Write(Vector2 value)
     {
-        writer.Write(value.X);
-        writer.Write(value.Y);
+        _writer.Write(value.X);
+        _writer.Write(value.Y);
     }
 
     public void Write(Vector3 value)
     {
-        writer.Write(value.X);
-        writer.Write(value.Y);
-        writer.Write(value.Z);
+        _writer.Write(value.X);
+        _writer.Write(value.Y);
+        _writer.Write(value.Z);
     }
 
     public byte[] ToArray()
     {
-        writer.Flush();
-        return stream.ToArray();
+        _writer.Flush();
+        return _stream.ToArray();
     }
 
     public void Dispose()
     {
-        writer.Dispose();
-        stream.Dispose();
+        _writer.Dispose();
+        _stream.Dispose();
     }
 }
 
@@ -192,31 +192,31 @@ public sealed class LanPacketWriter : IDisposable
 /// </summary>
 public sealed class LanPacketReader : IDisposable
 {
-    private readonly MemoryStream stream;
-    private readonly BinaryReader reader;
+    private readonly MemoryStream _stream;
+    private readonly BinaryReader _reader;
 
     public LanPacketReader(byte[]? data, int offset = 0, int count = -1)
     {
         int len = count >= 0 ? count : (data != null ? data.Length - offset : 0);
-        stream = new MemoryStream(data ?? Array.Empty<byte>(), offset, len, writable: false);
-        reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+        _stream = new MemoryStream(data ?? Array.Empty<byte>(), offset, len, writable: false);
+        _reader = new BinaryReader(_stream, Encoding.UTF8, leaveOpen: true);
     }
 
-    public bool HasRemaining => stream.Position < stream.Length;
+    public bool HasRemaining => _stream.Position < _stream.Length;
 
-    public byte ReadByte() => reader.ReadByte();
-    public bool ReadBool() => reader.ReadBoolean();
-    public int ReadInt32() => reader.ReadInt32();
-    public uint ReadUInt32() => reader.ReadUInt32();
-    public long ReadInt64() => reader.ReadInt64();
-    public ulong ReadUInt64() => reader.ReadUInt64();
-    public float ReadSingle() => reader.ReadSingle();
-    public string ReadString() => reader.ReadString();
+    public byte ReadByte() => _reader.ReadByte();
+    public bool ReadBool() => _reader.ReadBoolean();
+    public int ReadInt32() => _reader.ReadInt32();
+    public uint ReadUInt32() => _reader.ReadUInt32();
+    public long ReadInt64() => _reader.ReadInt64();
+    public ulong ReadUInt64() => _reader.ReadUInt64();
+    public float ReadSingle() => _reader.ReadSingle();
+    public string ReadString() => _reader.ReadString();
 
     /// <summary>Reads <paramref name="count"/> bytes; throws <see cref="EndOfStreamException"/> when fewer remain.</summary>
     public byte[] ReadBytes(int count)
     {
-        byte[] bytes = reader.ReadBytes(count);
+        byte[] bytes = _reader.ReadBytes(count);
         if (bytes.Length != count)
         {
             throw new EndOfStreamException();
@@ -227,22 +227,22 @@ public sealed class LanPacketReader : IDisposable
 
     public Vector2 ReadVector2()
     {
-        float x = reader.ReadSingle();
-        float y = reader.ReadSingle();
+        float x = _reader.ReadSingle();
+        float y = _reader.ReadSingle();
         return new Vector2(x, y);
     }
 
     public Vector3 ReadVector3()
     {
-        float x = reader.ReadSingle();
-        float y = reader.ReadSingle();
-        float z = reader.ReadSingle();
+        float x = _reader.ReadSingle();
+        float y = _reader.ReadSingle();
+        float z = _reader.ReadSingle();
         return new Vector3(x, y, z);
     }
 
     public void Dispose()
     {
-        reader.Dispose();
-        stream.Dispose();
+        _reader.Dispose();
+        _stream.Dispose();
     }
 }

@@ -28,7 +28,7 @@ public sealed class ReplayKeyframeTests
     private const int MapSeed = 1_292_026;
     private const long Second = TickRate.TicksPerSecond;
 
-    private static Replay? recorded;
+    private static Replay? _recorded;
 
     [AfterTest]
     public void TearDown()
@@ -38,7 +38,7 @@ public sealed class ReplayKeyframeTests
     }
 
     private static async Task<Replay> RecordedBotMatchAsync() =>
-        recorded ??= await ReplayTestMatches.RecordAsync(ReplayTestMatches.BotDuel(MapSeed), MatchSeconds);
+        _recorded ??= await ReplayTestMatches.RecordAsync(ReplayTestMatches.BotDuel(MapSeed), MatchSeconds);
 
     [TestCase(Timeout = 180000)]
     public async Task SeekingBackwardRestoresTheNearestEarlierKeyframeAndReproducesTheRecordedHashes()

@@ -12,27 +12,27 @@ public sealed class CommandGroups
 {
     public const int Count = 10;
 
-    private readonly List<Robot>[] groups = new List<Robot>[Count];
+    private readonly List<Robot>[] _groups = new List<Robot>[Count];
 
     public CommandGroups()
     {
         for (int i = 0; i < Count; i++)
         {
-            groups[i] = new List<Robot>();
+            _groups[i] = new List<Robot>();
         }
     }
 
     /// <summary>Replaces group <paramref name="index"/> with <paramref name="robots"/>.</summary>
     public void Set(int index, IReadOnlyList<Robot> robots)
     {
-        groups[index].Clear();
+        _groups[index].Clear();
         Add(index, robots);
     }
 
     /// <summary>Adds <paramref name="robots"/> to group <paramref name="index"/>, skipping ones already in it.</summary>
     public void Add(int index, IReadOnlyList<Robot> robots)
     {
-        List<Robot> group = groups[index];
+        List<Robot> group = _groups[index];
         for (int i = 0; i < robots.Count; i++)
         {
             Robot robot = robots[i];
@@ -46,7 +46,7 @@ public sealed class CommandGroups
     /// <summary>The live Robots of group <paramref name="index"/>; dead ones are dropped first.</summary>
     public IReadOnlyList<Robot> Get(int index)
     {
-        List<Robot> group = groups[index];
+        List<Robot> group = _groups[index];
         group.RemoveAll(robot => !IsLive(robot));
         return group;
     }

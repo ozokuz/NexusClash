@@ -5,14 +5,14 @@ public sealed partial class ArenaHudController
 {
     private void BindAutoRearmToggle()
     {
-        if (selectionView == null)
+        if (_selectionView == null)
         {
             return;
         }
 
-        selectionView.AutoRearmToggleRequested -= ToggleAutoRearm;
-        selectionView.AutoRearmToggleRequested += ToggleAutoRearm;
+        _selectionView.AutoRearmToggleRequested -= ToggleAutoRearm;
+        _selectionView.AutoRearmToggleRequested += ToggleAutoRearm;
     }
 
-    private void ToggleAutoRearm() => boundInput?.ToggleAutoRearmOnSelection();
+    private void ToggleAutoRearm() => _boundInput?.ToggleAutoRearmOnSelection();
 }

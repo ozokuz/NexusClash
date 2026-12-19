@@ -8,17 +8,17 @@ namespace NexusClash.Ui.Kit;
 /// </summary>
 public sealed partial class UiTopStrip : Panel
 {
-    [Export] private HBoxContainer row = null!;
-    [Export] private Panel left = null!;
-    [Export] private Panel right = null!;
+    [Export] private HBoxContainer _row = null!;
+    [Export] private Panel _left = null!;
+    [Export] private Panel _right = null!;
 
     /// <summary>Sets the strip height and picks the mask and left-half variations.</summary>
     public void Configure(float height, string maskVariation, string leftVariation)
     {
         ThemeTypeVariation = maskVariation;
-        left.ThemeTypeVariation = leftVariation;
-        row.OffsetBottom = height;
-        left.CustomMinimumSize = new Vector2(0f, height);
-        right.CustomMinimumSize = new Vector2(0f, height);
+        _left.ThemeTypeVariation = leftVariation;
+        _row.OffsetBottom = height;
+        _left.CustomMinimumSize = new Vector2(0f, height);
+        _right.CustomMinimumSize = new Vector2(0f, height);
     }
 }

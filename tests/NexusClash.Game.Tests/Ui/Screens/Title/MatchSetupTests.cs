@@ -22,34 +22,34 @@ public sealed class MatchSetupTests
 {
     private const string TestSettingsPath = "user://test_settings_match_setup_92.cfg";
 
-    private Node3D? host;
-    private IDisposable? isolatedSettings;
+    private Node3D? _host;
+    private IDisposable? _isolatedSettings;
 
     [BeforeTest]
     public void SetUp()
     {
-        isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
+        _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
     }
 
     [AfterTest]
     public void TearDown()
     {
         SceneRoutes.ResetMatchSettingsForTesting();
-        if (host != null)
+        if (_host != null)
         {
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
         }
 
-        host = null;
+        _host = null;
 
-        isolatedSettings?.Dispose();
-        isolatedSettings = null;
+        _isolatedSettings?.Dispose();
+        _isolatedSettings = null;
     }
 
     private TitleScreenController OpenTitle()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        host = created;
+        _host = created;
         return scene.TitleController;
     }
 
@@ -147,7 +147,7 @@ public sealed class MatchSetupTests
         AssertThat(setup.Settings with { MapSeed = 0 }).IsEqual(chosen);
 
         // "Restart the game": reload settings from disk and open a fresh title scene.
-        UiTestHelper.CleanupUiSingletonsAndHost(host!);
+        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
         GameSettings.From(null)!.Reload();
         title = OpenTitle();
         title.CreateMatchButton.InvokeClick();

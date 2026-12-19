@@ -43,44 +43,44 @@ public sealed partial class PauseMenu : Panel
     [Signal]
     public delegate void QuitToTitleConfirmedEventHandler();
 
-    [Export] private UiPanel card = null!;
-    [Export] private Label heading = null!;
-    [Export] private Label detail = null!;
-    [Export] private UiButton resumeButton = null!;
-    [Export] private UiButton settingsButton = null!;
-    [Export] private UiButton controlsButton = null!;
-    [Export] private UiButton fieldGuideButton = null!;
-    [Export] private UiButton surrenderButton = null!;
-    [Export] private UiButton restartButton = null!;
-    [Export] private UiButton quitButton = null!;
-    [Export] private ConfirmDialog confirmDialog = null!;
+    [Export] private UiPanel _card = null!;
+    [Export] private Label _heading = null!;
+    [Export] private Label _detail = null!;
+    [Export] private UiButton _resumeButton = null!;
+    [Export] private UiButton _settingsButton = null!;
+    [Export] private UiButton _controlsButton = null!;
+    [Export] private UiButton _fieldGuideButton = null!;
+    [Export] private UiButton _surrenderButton = null!;
+    [Export] private UiButton _restartButton = null!;
+    [Export] private UiButton _quitButton = null!;
+    [Export] private ConfirmDialog _confirmDialog = null!;
 
-    private MatchFlowConfirm pendingConfirm = MatchFlowConfirm.None;
-    private bool isLanMatch;
+    private MatchFlowConfirm _pendingConfirm = MatchFlowConfirm.None;
+    private bool _isLanMatch;
 
     public Control Root => this;
-    public UiPanel Card => card;
-    public Label Heading => heading;
-    public Label Detail => detail;
-    public UiButton ResumeButton => resumeButton;
-    public UiButton SettingsButton => settingsButton;
-    public UiButton ControlsButton => controlsButton;
-    public UiButton FieldGuideButton => fieldGuideButton;
-    public UiButton SurrenderButton => surrenderButton;
-    public UiButton RestartButton => restartButton;
-    public UiButton QuitButton => quitButton;
-    public ConfirmDialog Confirm => confirmDialog;
-    public MatchFlowConfirm PendingConfirm => pendingConfirm;
+    public UiPanel Card => _card;
+    public Label Heading => _heading;
+    public Label Detail => _detail;
+    public UiButton ResumeButton => _resumeButton;
+    public UiButton SettingsButton => _settingsButton;
+    public UiButton ControlsButton => _controlsButton;
+    public UiButton FieldGuideButton => _fieldGuideButton;
+    public UiButton SurrenderButton => _surrenderButton;
+    public UiButton RestartButton => _restartButton;
+    public UiButton QuitButton => _quitButton;
+    public ConfirmDialog Confirm => _confirmDialog;
+    public MatchFlowConfirm PendingConfirm => _pendingConfirm;
 
     /// <summary>Words the menu for a Solo or LAN match; a Spectator has no Side to surrender.</summary>
     public void ConfigureForMode(bool isLan, bool spectating = false)
     {
-        surrenderButton.Visible = !spectating;
-        isLanMatch = isLan;
-        heading.Text = isLan ? "LAN Match" : "Paused";
-        detail.Text = isLan ? "Simulation continues in real time" : "Match suspended";
-        restartButton.Visible = !isLan;
-        quitButton.Text = isLan ? "Leave Match" : "Quit to Title";
+        _surrenderButton.Visible = !spectating;
+        _isLanMatch = isLan;
+        _heading.Text = isLan ? "LAN Match" : "Paused";
+        _detail.Text = isLan ? "Simulation continues in real time" : "Match suspended";
+        _restartButton.Visible = !isLan;
+        _quitButton.Text = isLan ? "Leave Match" : "Quit to Title";
     }
 
     /// <summary>Asks to confirm Restart, Quit to title or Surrender.</summary>
@@ -91,21 +91,21 @@ public sealed partial class PauseMenu : Panel
             return;
         }
 
-        pendingConfirm = action;
-        confirmDialog.Open(action, isLanMatch);
+        _pendingConfirm = action;
+        _confirmDialog.Open(action, _isLanMatch);
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
     }
 
     public void HideConfirm()
     {
-        pendingConfirm = MatchFlowConfirm.None;
-        confirmDialog.Visible = false;
+        _pendingConfirm = MatchFlowConfirm.None;
+        _confirmDialog.Visible = false;
     }
 
     /// <summary>Dismisses an open confirmation. False when none was open.</summary>
     public bool CancelConfirm()
     {
-        if (pendingConfirm == MatchFlowConfirm.None)
+        if (_pendingConfirm == MatchFlowConfirm.None)
         {
             return false;
         }
@@ -118,7 +118,7 @@ public sealed partial class PauseMenu : Panel
     /// <summary>Closes the confirmation and raises the confirmed action.</summary>
     public void ConfirmPending()
     {
-        MatchFlowConfirm action = pendingConfirm;
+        MatchFlowConfirm action = _pendingConfirm;
         HideConfirm();
         switch (action)
         {

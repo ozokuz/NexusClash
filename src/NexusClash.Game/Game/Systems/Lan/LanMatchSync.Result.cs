@@ -19,7 +19,7 @@ public sealed partial class LanMatchSync
 
     public void SendMatchResultToGuest(SideId? winningSide, MatchEndReason reason)
     {
-        if (session == null || session.Mode != MatchMode.LanHost)
+        if (_session == null || _session.Mode != MatchMode.LanHost)
         {
             return;
         }
@@ -29,17 +29,17 @@ public sealed partial class LanMatchSync
         using LanPacketWriter writer = new(16);
         LanMessages.WriteMatchResult(writer, winningSide, reason);
         LastSentMatchResult = writer.ToArray();
-        if (!session.HasGuest)
+        if (!_session.HasGuest)
         {
             return;
         }
 
-        session.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        _session.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
     }
 
     private void HandleMatchResultReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (session == null || session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
         {
             return;
         }
@@ -52,18 +52,18 @@ public sealed partial class LanMatchSync
     {
         MatchResultsReceived++;
         LastReceivedWinningSide = winningSide;
-        match?.ApplyReplicatedMatchWinner(winningSide, reason);
+        _match?.ApplyReplicatedMatchWinner(winningSide, reason);
     }
 
     /// <summary>Sends the Guest's Surrender to the Host, which applies it and broadcasts the result.</summary>
     public void SendSurrenderToHost()
     {
-        if (session == null || session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != MatchMode.LanGuest)
         {
             return;
         }
 
         SurrendersSentToHost++;
-        session.SendMessageToHost(LanMessages.CmdSurrender, null);
+        _session.SendMessageToHost(LanMessages.CmdSurrender, null);
     }
 }

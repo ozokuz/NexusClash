@@ -10,25 +10,25 @@ namespace NexusClash.Ui.Kit;
 /// </summary>
 public sealed partial class UiTooltipTrigger : Node
 {
-    private Control? target;
-    private Func<TooltipContent>? provider;
+    private Control? _target;
+    private Func<TooltipContent>? _provider;
 
-    public Control? Target => target;
-    public bool IsTargetActive => target != null && GodotObject.IsInstanceValid(target) && target.IsVisibleInTree();
+    public Control? Target => _target;
+    public bool IsTargetActive => _target != null && GodotObject.IsInstanceValid(_target) && _target.IsVisibleInTree();
 
     public void AttachTo(Control control)
     {
-        if (target == control)
+        if (_target == control)
         {
             return;
         }
 
-        target = control;
-        if (target != null)
+        _target = control;
+        if (_target != null)
         {
-            target.MouseEntered += HandlePointerEnter;
-            target.MouseExited += HandlePointerExit;
-            target.VisibilityChanged += HandleVisibilityChanged;
+            _target.MouseEntered += HandlePointerEnter;
+            _target.MouseExited += HandlePointerExit;
+            _target.VisibilityChanged += HandleVisibilityChanged;
         }
     }
 
@@ -42,15 +42,15 @@ public sealed partial class UiTooltipTrigger : Node
 
     public void SetContent(TooltipContent content)
     {
-        provider = () => content;
+        _provider = () => content;
     }
 
     public void SetProvider(Func<TooltipContent> contentProvider)
     {
-        provider = contentProvider;
+        _provider = contentProvider;
     }
 
-    public TooltipContent? GetContent() => provider?.Invoke();
+    public TooltipContent? GetContent() => _provider?.Invoke();
 
     public void OnPointerEnter() => HandlePointerEnter();
     public void OnPointerExit() => HandlePointerExit();
@@ -70,7 +70,7 @@ public sealed partial class UiTooltipTrigger : Node
 
     private void HandleVisibilityChanged()
     {
-        if (target != null && !target.IsVisibleInTree() && TooltipService.From(this) is TooltipService service)
+        if (_target != null && !_target.IsVisibleInTree() && TooltipService.From(this) is TooltipService service)
         {
             service.EndHover(this);
         }

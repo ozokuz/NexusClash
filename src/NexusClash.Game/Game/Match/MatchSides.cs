@@ -20,9 +20,9 @@ public enum RobotProductionBlockReason
 /// <summary>Per-side match state owning Stockpile, active Robots, buildings, and reserved Robot cap slots.</summary>
 public sealed class SideState
 {
-    private readonly List<Robot> robots = new();
-    private readonly List<Building> buildings = new();
-    private int reservedRobotSlots;
+    private readonly List<Robot> _robots = new();
+    private readonly List<Building> _buildings = new();
+    private int _reservedRobotSlots;
 
     public event Action<SideState>? RobotCapChanged;
 
@@ -35,20 +35,20 @@ public sealed class SideState
     public SideId Side { get; }
     public Stockpile Stockpile { get; }
     public Building? HQ { get; private set; }
-    public IReadOnlyList<Robot> Robots => robots;
-    public IReadOnlyList<Building> Buildings => buildings;
-    public int ReservedRobotSlots => reservedRobotSlots;
+    public IReadOnlyList<Robot> Robots => _robots;
+    public IReadOnlyList<Building> Buildings => _buildings;
+    public int ReservedRobotSlots => _reservedRobotSlots;
     public int LiveRobotCount => CountLiveRobots();
-    public int UsedRobotCap => LiveRobotCount + reservedRobotSlots;
+    public int UsedRobotCap => LiveRobotCount + _reservedRobotSlots;
 
     public void RegisterBuilding(Building building)
     {
-        if (building == null || buildings.Contains(building))
+        if (building == null || _buildings.Contains(building))
         {
             return;
         }
 
-        buildings.Add(building);
+        _buildings.Add(building);
         if (building.Type == BuildingType.HQ && (HQ == null || !GodotObject.IsInstanceValid(HQ) || !HQ.IsAlive))
         {
             HQ = building;
@@ -62,22 +62,22 @@ public sealed class SideState
             return;
         }
 
-        buildings.Remove(building);
+        _buildings.Remove(building);
         if (HQ == building)
         {
-            HQ = buildings.Find(static b => b.Type == BuildingType.HQ && !b.IsUnderConstruction)
-                ?? buildings.Find(static b => b.Type == BuildingType.HQ);
+            HQ = _buildings.Find(static b => b.Type == BuildingType.HQ && !b.IsUnderConstruction)
+                ?? _buildings.Find(static b => b.Type == BuildingType.HQ);
         }
     }
 
     public void RegisterRobot(Robot robot)
     {
-        if (robot == null || robots.Contains(robot))
+        if (robot == null || _robots.Contains(robot))
         {
             return;
         }
 
-        robots.Add(robot);
+        _robots.Add(robot);
         RobotCapChanged?.Invoke(this);
     }
 
@@ -88,7 +88,7 @@ public sealed class SideState
             return;
         }
 
-        if (robots.Remove(robot))
+        if (_robots.Remove(robot))
         {
             RobotCapChanged?.Invoke(this);
         }
@@ -103,7 +103,7 @@ public sealed class SideState
         hasher.Add(amounts.Crystal);
         hasher.Add(amounts.Metal);
         hasher.Add(amounts.Ammo);
-        hasher.Add(reservedRobotSlots);
+        hasher.Add(_reservedRobotSlots);
     }
 
     /// <summary>
@@ -112,12 +112,12 @@ public sealed class SideState
     /// </summary>
     internal void RestoreKeyframe(GoodAmounts stockpile, int reservedSlots, IEnumerable<Robot> keptRobots, IEnumerable<Building> keptBuildings)
     {
-        robots.Clear();
-        robots.AddRange(keptRobots);
-        buildings.Clear();
-        buildings.AddRange(keptBuildings);
-        HQ = buildings.Find(static b => b.Type == BuildingType.HQ);
-        reservedRobotSlots = reservedSlots;
+        _robots.Clear();
+        _robots.AddRange(keptRobots);
+        _buildings.Clear();
+        _buildings.AddRange(keptBuildings);
+        HQ = _buildings.Find(static b => b.Type == BuildingType.HQ);
+        _reservedRobotSlots = reservedSlots;
         Stockpile.Reset(stockpile);
         RobotCapChanged?.Invoke(this);
     }
@@ -141,7 +141,7 @@ public sealed class SideState
             return false;
         }
 
-        reservedRobotSlots++;
+        _reservedRobotSlots++;
         blockReason = RobotProductionBlockReason.None;
         RobotCapChanged?.Invoke(this);
         return true;
@@ -149,14 +149,14 @@ public sealed class SideState
 
     public void CompleteRobotReservation(Robot spawnedRobot)
     {
-        if (reservedRobotSlots > 0)
+        if (_reservedRobotSlots > 0)
         {
-            reservedRobotSlots--;
+            _reservedRobotSlots--;
         }
 
-        if (spawnedRobot != null && !robots.Contains(spawnedRobot))
+        if (spawnedRobot != null && !_robots.Contains(spawnedRobot))
         {
-            robots.Add(spawnedRobot);
+            _robots.Add(spawnedRobot);
         }
 
         RobotCapChanged?.Invoke(this);
@@ -164,36 +164,36 @@ public sealed class SideState
 
     public void ReleaseRobotReservation()
     {
-        if (reservedRobotSlots <= 0)
+        if (_reservedRobotSlots <= 0)
         {
             return;
         }
 
-        reservedRobotSlots--;
+        _reservedRobotSlots--;
         RobotCapChanged?.Invoke(this);
     }
 
     public void SetReplicatedReservedRobotSlots(int count)
     {
         int clamped = count < 0 ? 0 : count;
-        if (reservedRobotSlots == clamped)
+        if (_reservedRobotSlots == clamped)
         {
             return;
         }
 
-        reservedRobotSlots = clamped;
+        _reservedRobotSlots = clamped;
         RobotCapChanged?.Invoke(this);
     }
 
     private int CountLiveRobots()
     {
         int count = 0;
-        for (int i = robots.Count - 1; i >= 0; i--)
+        for (int i = _robots.Count - 1; i >= 0; i--)
         {
-            Robot r = robots[i];
+            Robot r = _robots[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive)
             {
-                robots.RemoveAt(i);
+                _robots.RemoveAt(i);
                 continue;
             }
 

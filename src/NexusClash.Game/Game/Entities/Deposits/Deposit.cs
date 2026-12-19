@@ -10,38 +10,38 @@ namespace NexusClash.Entities.Deposits;
 /// <summary>A finite source of one Raw resource, with a visual that shrinks as Workers extract it.</summary>
 public sealed partial class Deposit : Node3D
 {
-    [Export] private Vector2 footprintSize;
+    [Export] private Vector2 _footprintSize;
     [Export] public GoodDefinition? Definition { get; set; }
-    [Export] private Node3D visualRoot = null!;
-    [Export] private Node3D prop = null!;
-    [Export] private StaticBody3D hitBody = null!;
-    [Export] private CollisionShape3D hitShape = null!;
-    [Export] private NavigationObstacle3D? navObstacle;
+    [Export] private Node3D _visualRoot = null!;
+    [Export] private Node3D _prop = null!;
+    [Export] private StaticBody3D _hitBody = null!;
+    [Export] private CollisionShape3D _hitShape = null!;
+    [Export] private NavigationObstacle3D? _navObstacle;
 
-    private RawResourceType resourceType;
-    private int maxYield;
-    private int remainingYield;
-    private int netId;
-    private VisibilityState playerVisibility = VisibilityState.Visible;
-    private bool revealToPlayer;
-    private bool visibilityInitialized;
-    private uint liveCollisionLayer = 1;
-    private uint liveCollisionMask = 1;
+    private RawResourceType _resourceType;
+    private int _maxYield;
+    private int _remainingYield;
+    private int _netId;
+    private VisibilityState _playerVisibility = VisibilityState.Visible;
+    private bool _revealToPlayer;
+    private bool _visibilityInitialized;
+    private uint _liveCollisionLayer = 1;
+    private uint _liveCollisionMask = 1;
 
     public event Action<Deposit>? Changed;
     public event Action<Deposit>? Depleted;
 
-    public int NetId => netId;
-    public RawResourceType ResourceType => resourceType;
-    public int MaxYield => maxYield;
-    public int RemainingYield => remainingYield;
-    public bool IsDepleted => remainingYield <= 0;
-    public Vector2 FootprintSize => footprintSize;
-    public StaticBody3D? HitBody => hitBody;
-    public NavigationObstacle3D? NavObstacle => navObstacle;
-    public VisibilityState PlayerVisibility => playerVisibility;
-    public bool IsDiscoveredByPlayer => playerVisibility != VisibilityState.Unexplored;
-    public bool IsRenderedForPlayer => !IsDepleted && (revealToPlayer || IsDiscoveredByPlayer);
+    public int NetId => _netId;
+    public RawResourceType ResourceType => _resourceType;
+    public int MaxYield => _maxYield;
+    public int RemainingYield => _remainingYield;
+    public bool IsDepleted => _remainingYield <= 0;
+    public Vector2 FootprintSize => _footprintSize;
+    public StaticBody3D? HitBody => _hitBody;
+    public NavigationObstacle3D? NavObstacle => _navObstacle;
+    public VisibilityState PlayerVisibility => _playerVisibility;
+    public bool IsDiscoveredByPlayer => _playerVisibility != VisibilityState.Unexplored;
+    public bool IsRenderedForPlayer => !IsDepleted && (_revealToPlayer || IsDiscoveredByPlayer);
 
     public static GoodDefinition GetGoodDefinition(RawResourceType type)
     {
@@ -75,7 +75,7 @@ public sealed partial class Deposit : Node3D
 
         Deposit deposit = definition.DepositScene.Instantiate<Deposit>();
         deposit.Definition = definition;
-        deposit.Configure(type, totalYield, deposit.footprintSize);
+        deposit.Configure(type, totalYield, deposit._footprintSize);
         return deposit;
     }
 
@@ -89,56 +89,56 @@ public sealed partial class Deposit : Node3D
 
     private void Configure(RawResourceType type, DepositDefinition definition)
     {
-        Configure(type, definition.Yield, footprintSize);
+        Configure(type, definition.Yield, _footprintSize);
     }
 
     public void Configure(RawResourceType type, int totalYield, Vector2 footprint)
     {
-        resourceType = type;
-        maxYield = Mathf.Max(1, totalYield);
-        remainingYield = maxYield;
-        footprintSize = footprint;
+        _resourceType = type;
+        _maxYield = Mathf.Max(1, totalYield);
+        _remainingYield = _maxYield;
+        _footprintSize = footprint;
         UpdateVisualScale();
     }
 
     internal void SetAppearance(float yawDegrees, float scaleMultiplier)
     {
-        prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);
-        prop.Scale = Vector3.One * Mathf.Clamp(scaleMultiplier, 0.75f, 1.25f);
+        _prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);
+        _prop.Scale = Vector3.One * Mathf.Clamp(scaleMultiplier, 0.75f, 1.25f);
     }
 
     internal void ConfigureProxy(int replicatedMax, Vector2 footprint)
     {
         // Guest Deposits kept their hit box centered on the ground and did not carve navigation.
-        if (navObstacle != null && GodotObject.IsInstanceValid(navObstacle))
+        if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
         {
-            navObstacle.Free();
+            _navObstacle.Free();
         }
-        navObstacle = null;
-        hitBody.Position = Vector3.Zero;
-        var shape = (BoxShape3D)hitShape.Shape!;
-        hitShape.Shape = new BoxShape3D { Size = new Vector3(footprint.X, shape.Size.Y, footprint.Y) };
-        Configure(resourceType, replicatedMax, footprint);
+        _navObstacle = null;
+        _hitBody.Position = Vector3.Zero;
+        var shape = (BoxShape3D)_hitShape.Shape!;
+        _hitShape.Shape = new BoxShape3D { Size = new Vector3(footprint.X, shape.Size.Y, footprint.Y) };
+        Configure(_resourceType, replicatedMax, footprint);
     }
 
     internal void SetNetId(int id)
     {
-        netId = id;
+        _netId = id;
     }
 
     internal void ApplyReplicatedYield(int replicatedRemaining)
     {
-        int clamped = Mathf.Clamp(replicatedRemaining, 0, maxYield);
-        if (remainingYield == clamped)
+        int clamped = Mathf.Clamp(replicatedRemaining, 0, _maxYield);
+        if (_remainingYield == clamped)
         {
             return;
         }
 
-        remainingYield = clamped;
+        _remainingYield = clamped;
         UpdateVisualScale();
         Changed?.Invoke(this);
 
-        if (remainingYield <= 0)
+        if (_remainingYield <= 0)
         {
             HandleDepletion();
         }
@@ -146,18 +146,18 @@ public sealed partial class Deposit : Node3D
 
     public int Extract(int requestedAmount)
     {
-        if (requestedAmount <= 0 || remainingYield <= 0)
+        if (requestedAmount <= 0 || _remainingYield <= 0)
         {
             return 0;
         }
 
-        int extracted = Mathf.Min(requestedAmount, remainingYield);
-        remainingYield -= extracted;
+        int extracted = Mathf.Min(requestedAmount, _remainingYield);
+        _remainingYield -= extracted;
 
         UpdateVisualScale();
         Changed?.Invoke(this);
 
-        if (remainingYield <= 0)
+        if (_remainingYield <= 0)
         {
             HandleDepletion();
         }
@@ -167,26 +167,26 @@ public sealed partial class Deposit : Node3D
 
     public void SetPlayerVisibility(VisibilityState state, bool reveal = false)
     {
-        if (visibilityInitialized && playerVisibility == state && revealToPlayer == reveal)
+        if (_visibilityInitialized && _playerVisibility == state && _revealToPlayer == reveal)
         {
             return;
         }
 
-        visibilityInitialized = true;
-        playerVisibility = state;
-        revealToPlayer = reveal;
+        _visibilityInitialized = true;
+        _playerVisibility = state;
+        _revealToPlayer = reveal;
 
-        if (visualRoot != null)
+        if (_visualRoot != null)
         {
-            visualRoot.Visible = IsRenderedForPlayer;
+            _visualRoot.Visible = IsRenderedForPlayer;
         }
     }
 
     public Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)
     {
         Vector3 center = IsInsideTree() ? GlobalPosition : Position;
-        float halfX = footprintSize.X * 0.5f;
-        float halfZ = footprintSize.Y * 0.5f;
+        float halfX = _footprintSize.X * 0.5f;
+        float halfZ = _footprintSize.Y * 0.5f;
 
         float clampedX = Mathf.Clamp(fromWorldPosition.X, center.X - halfX, center.X + halfX);
         float clampedZ = Mathf.Clamp(fromWorldPosition.Z, center.Z - halfZ, center.Z + halfZ);
@@ -195,14 +195,14 @@ public sealed partial class Deposit : Node3D
 
     private void UpdateVisualScale()
     {
-        if (visualRoot == null || !GodotObject.IsInstanceValid(visualRoot) || maxYield <= 0)
+        if (_visualRoot == null || !GodotObject.IsInstanceValid(_visualRoot) || _maxYield <= 0)
         {
             return;
         }
 
-        float ratio = Mathf.Clamp(remainingYield / (float)maxYield, 0f, 1f);
+        float ratio = Mathf.Clamp(_remainingYield / (float)_maxYield, 0f, 1f);
         float scale = Mathf.Lerp(0.55f, 1f, ratio);
-        visualRoot.Scale = new Vector3(scale, scale, scale);
+        _visualRoot.Scale = new Vector3(scale, scale, scale);
     }
 
     private void HandleDepletion()
@@ -237,17 +237,17 @@ public sealed partial class Deposit : Node3D
         {
             if (depleted && body.CollisionLayer != 0)
             {
-                liveCollisionLayer = body.CollisionLayer;
-                liveCollisionMask = body.CollisionMask;
+                _liveCollisionLayer = body.CollisionLayer;
+                _liveCollisionMask = body.CollisionMask;
             }
 
-            body.CollisionLayer = depleted ? 0 : liveCollisionLayer;
-            body.CollisionMask = depleted ? 0 : liveCollisionMask;
+            body.CollisionLayer = depleted ? 0 : _liveCollisionLayer;
+            body.CollisionMask = depleted ? 0 : _liveCollisionMask;
         }
 
-        if (visualRoot != null && GodotObject.IsInstanceValid(visualRoot))
+        if (_visualRoot != null && GodotObject.IsInstanceValid(_visualRoot))
         {
-            visualRoot.Visible = !depleted && IsRenderedForPlayer;
+            _visualRoot.Visible = !depleted && IsRenderedForPlayer;
         }
 
         Visible = !depleted;

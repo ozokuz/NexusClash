@@ -54,7 +54,7 @@ public sealed class UiServiceLifetimeTests
             .Where(type => type.Namespace != null && type.Namespace.StartsWith("NexusClash.Ui", StringComparison.Ordinal))
             .Where(type => type.GetMember("Instance", MemberTypes.Property | MemberTypes.Field,
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Length > 0
-                || type.GetField("instance", BindingFlags.Static | BindingFlags.NonPublic) != null)
+                || type.GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic) != null)
             .ToArray();
         AssertThat(offenders.Select(type => type.FullName).ToArray()).IsEmpty();
     }

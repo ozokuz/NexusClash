@@ -23,9 +23,9 @@ public sealed class CatalogResourceLifecycleTests
 {
     private const int StressIterations = 500;
 
-    private static readonly BuildingType[] allBuildingTypes = Enum.GetValues<BuildingType>();
-    private static readonly RobotType[] allRobotTypes = Enum.GetValues<RobotType>();
-    private static readonly GoodType[] allGoodTypes = Enum.GetValues<GoodType>();
+    private static readonly BuildingType[] _allBuildingTypes = Enum.GetValues<BuildingType>();
+    private static readonly RobotType[] _allRobotTypes = Enum.GetValues<RobotType>();
+    private static readonly GoodType[] _allGoodTypes = Enum.GetValues<GoodType>();
 
     [TestCase]
     [RequireGodotRuntime]
@@ -136,9 +136,9 @@ public sealed class CatalogResourceLifecycleTests
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void LookupAndValidateAllCatalogResources()
     {
-        for (int i = 0; i < allBuildingTypes.Length; i++)
+        for (int i = 0; i < _allBuildingTypes.Length; i++)
         {
-            BuildingType type = allBuildingTypes[i];
+            BuildingType type = _allBuildingTypes[i];
             BuildingDefinition? def = BuildingCatalog.GetBuildingDefinition(type);
             if (def == null || !GodotObject.IsInstanceValid(def))
             {
@@ -163,9 +163,9 @@ public sealed class CatalogResourceLifecycleTests
             }
         }
 
-        for (int i = 0; i < allRobotTypes.Length; i++)
+        for (int i = 0; i < _allRobotTypes.Length; i++)
         {
-            RobotType type = allRobotTypes[i];
+            RobotType type = _allRobotTypes[i];
             RobotDefinition? def = BuildingCatalog.GetRobotDefinition(type);
             if (def == null || !GodotObject.IsInstanceValid(def))
             {
@@ -181,9 +181,9 @@ public sealed class CatalogResourceLifecycleTests
             }
         }
 
-        for (int i = 0; i < allGoodTypes.Length; i++)
+        for (int i = 0; i < _allGoodTypes.Length; i++)
         {
-            GoodType good = allGoodTypes[i];
+            GoodType good = _allGoodTypes[i];
             GoodDefinition? def = GoodCatalog.GetDefinition(good);
             if (def == null || !GodotObject.IsInstanceValid(def))
             {

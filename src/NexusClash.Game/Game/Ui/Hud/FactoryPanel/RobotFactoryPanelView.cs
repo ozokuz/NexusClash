@@ -23,79 +23,79 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     public const int SlotCount = 5;
 
     // Header chip + Pause [P], authored in the selection panel header
-    [Export] private PanelContainer chipRoot = null!;
-    [Export] private Label chipText = null!;
-    [Export] private UiButton pauseButton = null!;
-    [Export] private TextureRect pauseIcon = null!;
+    [Export] private PanelContainer _chipRoot = null!;
+    [Export] private Label _chipText = null!;
+    [Export] private UiButton _pauseButton = null!;
+    [Export] private TextureRect _pauseIcon = null!;
 
     // Conveyor
-    [Export] private FactoryRingControl ringControl = null!;
-    [Export] private TextureRect ringRobotIcon = null!;
-    [Export] private Label ringCenterText = null!;
-    [Export] private PanelContainer ringSecondsBadge = null!;
-    [Export] private Label ringSecondsText = null!;
-    [Export] private FactoryQueueSlot[] slots = [];
-    [Export] private Label noteText = null!;
-    [Export] private UiButton queueWorkerButton = null!;
-    [Export] private UiButton queueCombatButton = null!;
-    [Export] private Label queueWorkerName = null!;
-    [Export] private Label queueCombatName = null!;
-    [Export] private TextureRect queueWorkerIcon = null!;
-    [Export] private TextureRect queueCombatIcon = null!;
-    [Export] private UiCostRow queueWorkerCost = null!;
-    [Export] private UiCostRow queueCombatCost = null!;
+    [Export] private FactoryRingControl _ringControl = null!;
+    [Export] private TextureRect _ringRobotIcon = null!;
+    [Export] private Label _ringCenterText = null!;
+    [Export] private PanelContainer _ringSecondsBadge = null!;
+    [Export] private Label _ringSecondsText = null!;
+    [Export] private FactoryQueueSlot[] _slots = [];
+    [Export] private Label _noteText = null!;
+    [Export] private UiButton _queueWorkerButton = null!;
+    [Export] private UiButton _queueCombatButton = null!;
+    [Export] private Label _queueWorkerName = null!;
+    [Export] private Label _queueCombatName = null!;
+    [Export] private TextureRect _queueWorkerIcon = null!;
+    [Export] private TextureRect _queueCombatIcon = null!;
+    [Export] private UiCostRow _queueWorkerCost = null!;
+    [Export] private UiCostRow _queueCombatCost = null!;
 
-    private RobotFactory? factory;
-    private SideState? side;
-    private MatchController? match;
-    private FactoryStatus status;
-    private string? waitingReason;
+    private RobotFactory? _factory;
+    private SideState? _side;
+    private MatchController? _match;
+    private FactoryStatus _status;
+    private string? _waitingReason;
 
     public bool IsShown => IsVisibleInTree();
-    public bool IsChipShown => chipRoot != null && chipRoot.Visible;
-    public string ChipText => chipText != null ? chipText.Text : string.Empty;
-    public Color ChipTextColor => chipText != null ? chipText.GetThemeColor("font_color") : Colors.Transparent;
-    public FactoryStatus Status => status;
-    public UiButton ProductionPauseButton => pauseButton;
-    public TextureRect ProductionPauseIcon => pauseIcon;
+    public bool IsChipShown => _chipRoot != null && _chipRoot.Visible;
+    public string ChipText => _chipText != null ? _chipText.Text : string.Empty;
+    public Color ChipTextColor => _chipText != null ? _chipText.GetThemeColor("font_color") : Colors.Transparent;
+    public FactoryStatus Status => _status;
+    public UiButton ProductionPauseButton => _pauseButton;
+    public TextureRect ProductionPauseIcon => _pauseIcon;
 
-    public float RingProgress => ringControl != null ? ringControl.Progress : 0f;
-    public Color RingColor => ringControl != null ? ringControl.ProgressColor : Colors.Transparent;
-    public Color RingTrackColor => ringControl != null ? ringControl.TrackColor : Colors.Transparent;
-    public string RingCenterText => ringCenterText != null && ringCenterText.Visible ? ringCenterText.Text : string.Empty;
-    public string RingSecondsText => ringSecondsBadge != null && ringSecondsBadge.Visible ? ringSecondsText.Text : string.Empty;
-    public TextureRect RingRobotIcon => ringRobotIcon;
-    public Label NoteLabel => noteText;
-    public Color NoteColor => noteText != null ? noteText.GetThemeColor("font_color") : Colors.Transparent;
-    public UiButton QueueWorkerButton => queueWorkerButton;
-    public UiButton QueueCombatButton => queueCombatButton;
-    public UiCostRow QueueCostRow(RobotType type) => type == RobotType.CombatRobot ? queueCombatCost : queueWorkerCost;
+    public float RingProgress => _ringControl != null ? _ringControl.Progress : 0f;
+    public Color RingColor => _ringControl != null ? _ringControl.ProgressColor : Colors.Transparent;
+    public Color RingTrackColor => _ringControl != null ? _ringControl.TrackColor : Colors.Transparent;
+    public string RingCenterText => _ringCenterText != null && _ringCenterText.Visible ? _ringCenterText.Text : string.Empty;
+    public string RingSecondsText => _ringSecondsBadge != null && _ringSecondsBadge.Visible ? _ringSecondsText.Text : string.Empty;
+    public TextureRect RingRobotIcon => _ringRobotIcon;
+    public Label NoteLabel => _noteText;
+    public Color NoteColor => _noteText != null ? _noteText.GetThemeColor("font_color") : Colors.Transparent;
+    public UiButton QueueWorkerButton => _queueWorkerButton;
+    public UiButton QueueCombatButton => _queueCombatButton;
+    public UiCostRow QueueCostRow(RobotType type) => type == RobotType.CombatRobot ? _queueCombatCost : _queueWorkerCost;
 
-    public UiButton Slot(int index) => slots[index].Button;
-    public bool IsSlotFull(int index) => slots[index].IsFull;
-    public TextureRect SlotIcon(int index) => slots[index].Icon;
-    public string SlotMoreText(int index) => slots[index].MoreText.Visible ? slots[index].MoreText.Text : string.Empty;
+    public UiButton Slot(int index) => _slots[index].Button;
+    public bool IsSlotFull(int index) => _slots[index].IsFull;
+    public TextureRect SlotIcon(int index) => _slots[index].Icon;
+    public string SlotMoreText(int index) => _slots[index].MoreText.Visible ? _slots[index].MoreText.Text : string.Empty;
 
     public override void _Ready()
     {
-        pauseButton.Badge!.Key = ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause);
-        UiKit.AddTooltip(pauseButton, PauseTooltip);
-        UiKit.AddTooltip(ringControl, () => RingTooltip()!);
+        _pauseButton.Badge!.Key = ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause);
+        UiKit.AddTooltip(_pauseButton, PauseTooltip);
+        UiKit.AddTooltip(_ringControl, () => RingTooltip()!);
 
-        for (int i = 0; i < slots.Length; i++)
+        for (int i = 0; i < _slots.Length; i++)
         {
             int index = i;
-            UiKit.AddTooltip(slots[i].Button, () => SlotTooltip(index)!);
+            UiKit.AddTooltip(_slots[i].Button, () => SlotTooltip(index)!);
         }
 
-        BindQueueButton(queueWorkerButton, queueWorkerName, queueWorkerIcon, RobotType.Worker, ControlBindings.QueueWorker);
-        BindQueueButton(queueCombatButton, queueCombatName, queueCombatIcon, RobotType.CombatRobot, ControlBindings.QueueCombatRobot);
+        BindQueueButton(_queueWorkerButton, _queueWorkerName, _queueWorkerIcon, RobotType.Worker, ControlBindings.QueueWorker);
+        BindQueueButton(_queueCombatButton, _queueCombatName, _queueCombatIcon, RobotType.CombatRobot, ControlBindings.QueueCombatRobot);
     }
 
     private void BindQueueButton(UiButton button, Label name, TextureRect icon, RobotType type, Key hotkey)
     {
         button.Badge!.Key = ControlBindings.KeyLabel(hotkey);
-        (type == RobotType.CombatRobot ? queueCombatCost : queueWorkerCost).SetCost(default);
+        (type == RobotType.CombatRobot ? _queueCombatCost : _queueWorkerCost).SetCost(default);
         name.Text = BuildingCatalog.GetRobotDisplayName(type);
         icon.Texture = UiIcons.Robot(type);
         UiKit.AddTooltip(button, () => QueueTooltip(type));
@@ -110,97 +110,97 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     public void SetShown(bool shown)
     {
         UiKit.SetActive(this, shown);
-        UiKit.SetActive(chipRoot, shown);
-        UiKit.SetActive(pauseButton, shown);
+        UiKit.SetActive(_chipRoot, shown);
+        UiKit.SetActive(_pauseButton, shown);
         if (!shown)
         {
-            factory = null;
+            _factory = null;
         }
     }
 
     public void Refresh(RobotFactory robotFactory, SideState playerSide, MatchController? matchController)
     {
-        factory = robotFactory;
-        side = playerSide;
-        match = matchController;
-        MatchConfig? config = match != null ? match.Config : null;
-        waitingReason = robotFactory.GetWaitingReason(side, config);
-        status = robotFactory.GetStatus(side, config);
+        _factory = robotFactory;
+        _side = playerSide;
+        _match = matchController;
+        MatchConfig? config = _match != null ? _match.Config : null;
+        _waitingReason = robotFactory.GetWaitingReason(_side, config);
+        _status = robotFactory.GetStatus(_side, config);
 
         RefreshHeader();
         RefreshRing();
         RefreshSlots();
 
-        string? note = factory.IsPaused ? "Production paused." : waitingReason;
-        UiKit.SetText(noteText, note);
-        noteText.ThemeTypeVariation = (status == FactoryStatus.Waiting ? UiTextStyle.FactoryNoteAmber : UiTextStyle.FactoryNote).Variation;
+        string? note = _factory.IsPaused ? "Production paused." : _waitingReason;
+        UiKit.SetText(_noteText, note);
+        _noteText.ThemeTypeVariation = (_status == FactoryStatus.Waiting ? UiTextStyle.FactoryNoteAmber : UiTextStyle.FactoryNote).Variation;
 
         if (config != null)
         {
             GoodAmounts? available = StockpileAmounts();
-            queueWorkerCost.SetCost(config.GetRobotBuildCost(RobotType.Worker), available);
-            queueCombatCost.SetCost(config.GetRobotBuildCost(RobotType.CombatRobot), available);
+            _queueWorkerCost.SetCost(config.GetRobotBuildCost(RobotType.Worker), available);
+            _queueCombatCost.SetCost(config.GetRobotBuildCost(RobotType.CombatRobot), available);
         }
     }
 
     private void RefreshHeader()
     {
-        (string chipVariation, UiTextStyle chipStyle) = status switch
+        (string chipVariation, UiTextStyle chipStyle) = _status switch
         {
             FactoryStatus.Producing => (UiStyles.StatusChipProducing, UiTextStyle.StatusChipProducing),
             FactoryStatus.Waiting or FactoryStatus.Paused => (UiStyles.StatusChipWaiting, UiTextStyle.StatusChipWaiting),
             _ => (UiStyles.StatusChipIdle, UiTextStyle.StatusChipIdle)
         };
 
-        UiKit.SetText(chipText, status.ToString().ToUpperInvariant());
-        chipText.ThemeTypeVariation = chipStyle.Variation;
-        chipRoot.ThemeTypeVariation = chipVariation;
+        UiKit.SetText(_chipText, _status.ToString().ToUpperInvariant());
+        _chipText.ThemeTypeVariation = chipStyle.Variation;
+        _chipRoot.ThemeTypeVariation = chipVariation;
 
-        bool paused = factory!.IsPaused;
-        pauseButton.Text = paused ? "Resume" : "Pause";
-        pauseButton.Label.ThemeTypeVariation = (paused ? UiTextStyle.ButtonCaptionAmber : UiTextStyle.ButtonCaption).Variation;
-        pauseButton.ThemeTypeVariation = paused ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
-        pauseIcon.Texture = UiIcons.Get(paused ? UiIcon.Play : UiIcon.Pause);
-        pauseIcon.Modulate = pauseButton.Label.GetThemeColor("font_color");
+        bool paused = _factory!.IsPaused;
+        _pauseButton.Text = paused ? "Resume" : "Pause";
+        _pauseButton.Label.ThemeTypeVariation = (paused ? UiTextStyle.ButtonCaptionAmber : UiTextStyle.ButtonCaption).Variation;
+        _pauseButton.ThemeTypeVariation = paused ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        _pauseIcon.Texture = UiIcons.Get(paused ? UiIcon.Play : UiIcon.Pause);
+        _pauseIcon.Modulate = _pauseButton.Label.GetThemeColor("font_color");
     }
 
     private void RefreshRing()
     {
-        bool building = factory!.HasActiveBuild;
-        bool amber = status == FactoryStatus.Waiting || status == FactoryStatus.Paused;
-        ringControl.IsWaiting = amber;
-        ringControl.Progress = building ? factory.BuildProgress : (amber ? 1f : 0f);
-        ringControl.QueueRedraw();
+        bool building = _factory!.HasActiveBuild;
+        bool amber = _status == FactoryStatus.Waiting || _status == FactoryStatus.Paused;
+        _ringControl.IsWaiting = amber;
+        _ringControl.Progress = building ? _factory.BuildProgress : (amber ? 1f : 0f);
+        _ringControl.QueueRedraw();
 
-        UiKit.SetActive(ringRobotIcon, building);
-        UiKit.SetActive(ringCenterText, !building);
-        UiKit.SetActive(ringSecondsBadge, building);
+        UiKit.SetActive(_ringRobotIcon, building);
+        UiKit.SetActive(_ringCenterText, !building);
+        UiKit.SetActive(_ringSecondsBadge, building);
         if (building)
         {
-            ringRobotIcon.Texture = UiIcons.Robot(factory.ActiveRobotType);
-            UiKit.SetText(ringSecondsText, $"{factory.RemainingSeconds:0.0}s");
+            _ringRobotIcon.Texture = UiIcons.Robot(_factory.ActiveRobotType);
+            UiKit.SetText(_ringSecondsText, $"{_factory.RemainingSeconds:0.0}s");
         }
         else
         {
-            UiKit.SetText(ringCenterText, status == FactoryStatus.Waiting ? "wait" : "idle");
+            UiKit.SetText(_ringCenterText, _status == FactoryStatus.Waiting ? "wait" : "idle");
         }
     }
 
     private void RefreshSlots()
     {
-        IReadOnlyList<RobotType> waiting = factory!.WaitingQueue;
+        IReadOnlyList<RobotType> waiting = _factory!.WaitingQueue;
         int count = waiting.Count;
         for (int i = 0; i < SlotCount; i++)
         {
             bool more = i == SlotCount - 1 && count > SlotCount;
             bool full = !more && i < count;
-            slots[i].Show(full, more ? count - (SlotCount - 1) : 0, full ? waiting[i] : slots[i].Type);
+            _slots[i].Show(full, more ? count - (SlotCount - 1) : 0, full ? waiting[i] : _slots[i].Type);
         }
     }
 
     public TooltipContent QueueTooltip(RobotType type)
     {
-        MatchConfig? config = match != null ? match.Config : null;
+        MatchConfig? config = _match != null ? _match.Config : null;
         Key hotkey = type == RobotType.CombatRobot ? ControlBindings.QueueCombatRobot : ControlBindings.QueueWorker;
         TooltipContent content = new()
         {
@@ -218,15 +218,15 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         content.Body = $"{content.Body}\n{config.GetRobotBuildSeconds(type):0}s to build. Goods are taken when the build starts.";
         content.Cost = cost;
         content.Available = StockpileAmounts();
-        if (side != null)
+        if (_side != null)
         {
-            if (side.UsedRobotCap >= config.MaxRobotsPerSide)
+            if (_side.UsedRobotCap >= config.MaxRobotsPerSide)
             {
                 content.Warning = "Robot cap reached: it will wait in the queue";
             }
             else
             {
-                string missing = GoodCatalog.FormatMissing(cost, side.Stockpile.Amounts);
+                string missing = GoodCatalog.FormatMissing(cost, _side.Stockpile.Amounts);
                 if (!string.IsNullOrEmpty(missing))
                 {
                     content.Warning = $"It will wait for {missing}";
@@ -239,7 +239,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     public TooltipContent? SlotTooltip(int index)
     {
-        FactoryQueueSlot slot = slots[index];
+        FactoryQueueSlot slot = _slots[index];
         if (slot.MoreCount > 0)
         {
             return new TooltipContent { Title = $"{slot.MoreCount} more queued" };
@@ -259,30 +259,30 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     public TooltipContent? RingTooltip()
     {
-        if (factory == null)
+        if (_factory == null)
         {
             return null;
         }
 
-        if (factory.HasActiveBuild)
+        if (_factory.HasActiveBuild)
         {
             return new TooltipContent
             {
-                Title = $"Building {BuildingCatalog.GetRobotDisplayName(factory.ActiveRobotType)}",
-                Body = factory.IsPaused
-                    ? $"{factory.RemainingSeconds:0.0}s left. Production paused."
-                    : $"{factory.RemainingSeconds:0.0}s left"
+                Title = $"Building {BuildingCatalog.GetRobotDisplayName(_factory.ActiveRobotType)}",
+                Body = _factory.IsPaused
+                    ? $"{_factory.RemainingSeconds:0.0}s left. Production paused."
+                    : $"{_factory.RemainingSeconds:0.0}s left"
             };
         }
 
-        if (factory.IsPaused)
+        if (_factory.IsPaused)
         {
             return new TooltipContent { Title = "Paused", Body = "Production paused. Press P to resume." };
         }
 
-        if (!string.IsNullOrEmpty(waitingReason))
+        if (!string.IsNullOrEmpty(_waitingReason))
         {
-            return new TooltipContent { Title = "Waiting", Body = waitingReason };
+            return new TooltipContent { Title = "Waiting", Body = _waitingReason };
         }
 
         return new TooltipContent { Title = "Idle", Body = "Queue a robot with Z or X." };
@@ -290,7 +290,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     private TooltipContent PauseTooltip()
     {
-        bool paused = factory != null && factory.IsPaused;
+        bool paused = _factory != null && _factory.IsPaused;
         return new TooltipContent
         {
             Title = paused ? "Resume production" : "Pause production",
@@ -301,16 +301,16 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     private RobotFactory? ControllableFactory()
     {
-        SideId? controlledSide = match != null ? match.ControlledSide : SideId.Cyan;
-        Building? owner = factory != null ? factory.Building : null;
-        return owner != null && owner.IsOperational && owner.Side == controlledSide ? factory : null;
+        SideId? controlledSide = _match != null ? _match.ControlledSide : SideId.Cyan;
+        Building? owner = _factory != null ? _factory.Building : null;
+        return owner != null && owner.IsOperational && owner.Side == controlledSide ? _factory : null;
     }
 
     private void RefreshNow()
     {
-        if (factory != null && side != null)
+        if (_factory != null && _side != null)
         {
-            Refresh(factory, side, match);
+            Refresh(_factory, _side, _match);
         }
     }
 
@@ -331,11 +331,11 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)
         {
-            match?.LanSync?.SendRobotFactoryEnqueueToHost(target.Building, type);
+            _match?.LanSync?.SendRobotFactoryEnqueueToHost(target.Building, type);
             return;
         }
 
-        target.EnqueueRobot(type, match!);
+        target.EnqueueRobot(type, _match!);
         RefreshNow();
     }
 
@@ -343,7 +343,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     public void OnSlotClicked(int index)
     {
         RobotFactory? target = ControllableFactory();
-        if (target == null || !slots[index].IsFull)
+        if (target == null || !_slots[index].IsFull)
         {
             return;
         }
@@ -357,11 +357,11 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)
         {
-            match?.LanSync?.SendRobotFactoryCancelWaitingToHost(target.Building, index);
+            _match?.LanSync?.SendRobotFactoryCancelWaitingToHost(target.Building, index);
             return;
         }
 
-        target.RemoveWaitingEntry(index, match!);
+        target.RemoveWaitingEntry(index, _match!);
         RefreshNow();
     }
 
@@ -383,16 +383,16 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (lan != null && lan.IsLanGuest)
         {
-            match?.LanSync?.SendToggleFactoryPauseToHost(target.Building);
+            _match?.LanSync?.SendToggleFactoryPauseToHost(target.Building);
             return;
         }
 
-        target.TogglePaused(match!);
+        target.TogglePaused(_match!);
         RefreshNow();
     }
 
     private GoodAmounts? StockpileAmounts()
     {
-        return side != null && side.Stockpile != null ? side.Stockpile.Amounts : null;
+        return _side != null && _side.Stockpile != null ? _side.Stockpile.Amounts : null;
     }
 }

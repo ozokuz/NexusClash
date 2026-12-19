@@ -15,7 +15,7 @@ namespace NexusClash.Systems.Combat;
 /// </summary>
 public static class CombatShotResolver
 {
-    private static readonly Random fallbackCosmeticRandom = new();
+    private static readonly Random _fallbackCosmeticRandom = new();
 
     /// <summary>
     /// True when a shot from <paramref name="shooterPos"/> to <paramref name="targetPos"/> climbs
@@ -54,7 +54,7 @@ public static class CombatShotResolver
             : 0f;
         bool missed = missChance > 0f && (missChance >= 1f || match!.Random.NextDouble() < missChance);
 
-        Vector3 endPos = missed ? ComputeMissEndpoint(muzzlePos, aimTargetPos, match?.CosmeticRandom ?? fallbackCosmeticRandom) : aimTargetPos;
+        Vector3 endPos = missed ? ComputeMissEndpoint(muzzlePos, aimTargetPos, match?.CosmeticRandom ?? _fallbackCosmeticRandom) : aimTargetPos;
         if (!missed)
         {
             target.TakeDamage(damage);

@@ -17,7 +17,7 @@ public static class SceneRoutes
     public const string MatchSceneName = "NavScene";
     public const string MatchScenePath = "res://Game/Match/nav_scene.tscn";
 
-    private static Action<string>? loaderForTesting;
+    private static Action<string>? _loaderForTesting;
 
     /// <summary>The Match settings the next (or current) match scene is built with.</summary>
     public static MatchSettings CurrentMatchSettings { get; private set; } = MatchSettings.Default;
@@ -26,11 +26,11 @@ public static class SceneRoutes
     public static Replay? CurrentReplay { get; private set; }
 
     // Set when the next title scene should open with Match setup showing; read once by the title menu.
-    private static bool openMatchSetupOnTitle;
+    private static bool _openMatchSetupOnTitle;
 
     public static void LoadTitleScene()
     {
-        openMatchSetupOnTitle = false;
+        _openMatchSetupOnTitle = false;
         CurrentReplay = null;
         Load(TitleSceneName, TitleScenePath);
     }
@@ -38,7 +38,7 @@ public static class SceneRoutes
     /// <summary>Loads the title scene with Match setup open on the current Match settings (Back to Match setup).</summary>
     public static void LoadTitleSceneWithMatchSetup()
     {
-        openMatchSetupOnTitle = true;
+        _openMatchSetupOnTitle = true;
         CurrentReplay = null;
         Load(TitleSceneName, TitleScenePath);
     }
@@ -46,8 +46,8 @@ public static class SceneRoutes
     /// <summary>Returns whether the title scene was asked to open Match setup, and clears the request.</summary>
     public static bool TakeOpenMatchSetupRequest()
     {
-        bool requested = openMatchSetupOnTitle;
-        openMatchSetupOnTitle = false;
+        bool requested = _openMatchSetupOnTitle;
+        _openMatchSetupOnTitle = false;
         return requested;
     }
 
@@ -88,20 +88,20 @@ public static class SceneRoutes
     {
         CurrentMatchSettings = MatchSettings.Default;
         CurrentReplay = null;
-        openMatchSetupOnTitle = false;
+        _openMatchSetupOnTitle = false;
     }
 
     public static void SetLoaderForTesting(Action<string>? loader)
     {
-        loaderForTesting = loader;
+        _loaderForTesting = loader;
     }
 
     private static void Load(string sceneName, string scenePath)
     {
         Engine.TimeScale = 1.0;
-        if (loaderForTesting != null)
+        if (_loaderForTesting != null)
         {
-            loaderForTesting(sceneName);
+            _loaderForTesting(sceneName);
             return;
         }
 

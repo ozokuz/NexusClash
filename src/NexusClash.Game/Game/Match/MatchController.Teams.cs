@@ -9,7 +9,7 @@ namespace NexusClash.Match;
 public sealed partial class MatchController
 {
     /// <summary>How many Sides the match has and how they form Teams.</summary>
-    public MatchFormat Format => config?.Format ?? MatchFormat.OneVsOne;
+    public MatchFormat Format => _config?.Format ?? MatchFormat.OneVsOne;
 
     /// <summary>The Sides of this match, one per Seat in Seat order.</summary>
     public IReadOnlyList<SideId> Sides => MatchFormats.Sides(Format);

@@ -21,27 +21,27 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed partial class HumanPlayerInput : Node
 {
-    [Export] private float dragThresholdPixels = 8f;
+    [Export] private float _dragThresholdPixels = 8f;
 
-    private Camera3D? mainCamera;
-    [Export] private MatchController? matchController;
-    [Export] private BuildingPlacementController? placementController;
-    private readonly SelectionManager selection = new();
-    private readonly List<Robot> boxCandidates = new();
-    private readonly List<Robot> combatRobotBuffer = new();
+    private Camera3D? _mainCamera;
+    [Export] private MatchController? _matchController;
+    [Export] private BuildingPlacementController? _placementController;
+    private readonly SelectionManager _selection = new();
+    private readonly List<Robot> _boxCandidates = new();
+    private readonly List<Robot> _combatRobotBuffer = new();
 
-    private bool isPointerDownForSelection;
-    private bool isBoxDragging;
-    private Vector2 dragStartScreenPos;
+    private bool _isPointerDownForSelection;
+    private bool _isBoxDragging;
+    private Vector2 _dragStartScreenPos;
 
     public event Action<Vector2, Vector2>? SelectionBoxUpdated;
     public event Action? SelectionBoxHidden;
     public event Action<string>? OrderRefused;
 
-    public SelectionManager Selection => selection;
-    public bool IsBoxDragging => isBoxDragging;
+    public SelectionManager Selection => _selection;
+    public bool IsBoxDragging => _isBoxDragging;
 
-    private MatchController? ActiveMatch => matchController ?? MatchController.FindFor(this);
+    private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
     private SideId LocalSide => ActiveMatch != null ? ActiveMatch.LocalSide : SideId.Cyan;
 
     /// <summary>The Side whose Robots and buildings can be selected; null lets a Spectator select any in view.</summary>
@@ -53,11 +53,11 @@ public sealed partial class HumanPlayerInput : Node
 
     public void ConfigureReferences(Camera3D? camera, MatchController? match, BuildingPlacementController? placement = null)
     {
-        mainCamera = camera;
-        matchController = match;
+        _mainCamera = camera;
+        _matchController = match;
         if (placement != null)
         {
-            placementController = placement;
+            _placementController = placement;
         }
     }
 
@@ -68,13 +68,13 @@ public sealed partial class HumanPlayerInput : Node
 
     public override void _Process(double delta)
     {
-        selection.PruneDeadEntities();
+        _selection.PruneDeadEntities();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
         {
             CancelBoxDrag();
         }
-        else if (placementController != null && placementController.IsPlacing)
+        else if (_placementController != null && _placementController.IsPlacing)
         {
             CancelBoxDrag();
         }
@@ -103,7 +103,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (placementController != null && placementController.IsPlacing)
+        if (_placementController != null && _placementController.IsPlacing)
         {
             CancelBoxDrag();
             return;
@@ -113,7 +113,7 @@ public sealed partial class HumanPlayerInput : Node
         {
             if (mouseButton.Pressed)
             {
-                isBuildMenuArmed = false;
+                _isBuildMenuArmed = false;
             }
 
             if (mouseButton.ButtonIndex == MouseButton.Left)
@@ -127,7 +127,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (@event is InputEventMouseMotion mouseMotion && isPointerDownForSelection)
+        if (@event is InputEventMouseMotion mouseMotion && _isPointerDownForSelection)
         {
             HandleLeftMouseMotion(mouseMotion.Position);
         }
@@ -147,8 +147,8 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         // B arms only the very next key: a digit then picks a building instead of a Command group.
-        bool buildMenuArmed = isBuildMenuArmed;
-        isBuildMenuArmed = false;
+        bool buildMenuArmed = _isBuildMenuArmed;
+        _isBuildMenuArmed = false;
         if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, out BuildingType building))
         {
             return PickBuilding(building);
@@ -157,8 +157,8 @@ public sealed partial class HumanPlayerInput : Node
         switch (key)
         {
             case ControlBindings.BuildMenu:
-                isBuildMenuArmed = placementController != null;
-                return isBuildMenuArmed;
+                _isBuildMenuArmed = _placementController != null;
+                return _isBuildMenuArmed;
             case ControlBindings.QueueWorker:
                 return QueueRobotOnSelectedFactory(RobotType.Worker, match);
             case ControlBindings.QueueCombatRobot:
@@ -181,12 +181,12 @@ public sealed partial class HumanPlayerInput : Node
 
     private RobotFactory? GetSelectedPlayerRobotFactory()
     {
-        if (selection.HasRobotSelection)
+        if (_selection.HasRobotSelection)
         {
             return null;
         }
 
-        Building? building = selection.SelectedBuilding;
+        Building? building = _selection.SelectedBuilding;
         if (building == null || !building.IsAlive || !building.IsOperational || building.Side != SelectableSide)
         {
             return null;
@@ -245,38 +245,38 @@ public sealed partial class HumanPlayerInput : Node
     /// <summary>B, then 1–7: start placing <paramref name="type"/>, or cancel if it is already being placed.</summary>
     private bool PickBuilding(BuildingType type)
     {
-        if (placementController == null)
+        if (_placementController == null)
         {
             return false;
         }
 
-        bool wasPlacingThis = placementController.IsPlacing && placementController.ActiveBuildingType == type;
-        placementController.BeginPlacement(type);
-        return wasPlacingThis ? !placementController.IsPlacing : placementController.IsPlacing;
+        bool wasPlacingThis = _placementController.IsPlacing && _placementController.ActiveBuildingType == type;
+        _placementController.BeginPlacement(type);
+        return wasPlacingThis ? !_placementController.IsPlacing : _placementController.IsPlacing;
     }
 
     public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool shiftHeld)
     {
         if (pressed)
         {
-            isPointerDownForSelection = true;
-            isBoxDragging = false;
-            dragStartScreenPos = screenPos;
+            _isPointerDownForSelection = true;
+            _isBoxDragging = false;
+            _dragStartScreenPos = screenPos;
             return;
         }
 
-        if (!isPointerDownForSelection)
+        if (!_isPointerDownForSelection)
         {
             return;
         }
 
-        isPointerDownForSelection = false;
+        _isPointerDownForSelection = false;
         SelectionBoxHidden?.Invoke();
 
-        if (isBoxDragging)
+        if (_isBoxDragging)
         {
-            isBoxDragging = false;
-            PerformBoxSelection(dragStartScreenPos, screenPos, shiftHeld);
+            _isBoxDragging = false;
+            PerformBoxSelection(_dragStartScreenPos, screenPos, shiftHeld);
         }
         else
         {
@@ -286,19 +286,19 @@ public sealed partial class HumanPlayerInput : Node
 
     public void HandleLeftMouseMotion(Vector2 screenPos)
     {
-        if (!isPointerDownForSelection)
+        if (!_isPointerDownForSelection)
         {
             return;
         }
 
-        if (!isBoxDragging && (screenPos - dragStartScreenPos).LengthSquared() >= dragThresholdPixels * dragThresholdPixels)
+        if (!_isBoxDragging && (screenPos - _dragStartScreenPos).LengthSquared() >= _dragThresholdPixels * _dragThresholdPixels)
         {
-            isBoxDragging = true;
+            _isBoxDragging = true;
         }
 
-        if (isBoxDragging)
+        if (_isBoxDragging)
         {
-            SelectionBoxUpdated?.Invoke(dragStartScreenPos, screenPos);
+            SelectionBoxUpdated?.Invoke(_dragStartScreenPos, screenPos);
         }
     }
 
@@ -308,18 +308,18 @@ public sealed partial class HumanPlayerInput : Node
     /// </summary>
     public void HandleRightMouseClick(Vector2 screenPos, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false)
     {
-        if (!selection.HasRobotSelection || mainCamera == null || IsSpectating)
+        if (!_selection.HasRobotSelection || _mainCamera == null || IsSpectating)
         {
             return;
         }
 
-        if (PlayerWorldPicking.TryRaycastWorld(mainCamera, screenPos, out Node? hitNode, out Vector3 hitPoint) && hitNode != null)
+        if (PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hitNode, out Vector3 hitPoint) && hitNode != null)
         {
             HandleRightClickTarget(hitNode, hitPoint, shiftHeld, altHeld, ctrlHeld, screenPos);
             return;
         }
 
-        if (PlayerWorldPicking.TryIntersectGround(mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
+        if (PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
             IssueRightClickOrder(ctrlHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, shiftHeld, screenPos);
             return;
@@ -331,7 +331,7 @@ public sealed partial class HumanPlayerInput : Node
     public void HandleRightClickTarget(
         Node? hitNode, Vector3 hitPoint, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false, Vector2? cursorPos = null)
     {
-        if (hitNode == null || !selection.HasRobotSelection || IsSpectating)
+        if (hitNode == null || !_selection.HasRobotSelection || IsSpectating)
         {
             return;
         }
@@ -601,12 +601,12 @@ public sealed partial class HumanPlayerInput : Node
 
     private bool RearmSelectedCombatRobots(MatchController match, bool queued)
     {
-        if (!selection.HasRobotSelection)
+        if (!_selection.HasRobotSelection)
         {
             return false;
         }
 
-        IReadOnlyList<Robot> selected = selection.SelectedRobots;
+        IReadOnlyList<Robot> selected = _selection.SelectedRobots;
         bool hasCombatRobot = false;
         for (int i = 0; i < selected.Count; i++)
         {
@@ -646,26 +646,26 @@ public sealed partial class HumanPlayerInput : Node
 
     public void PerformClickSelection(Vector2 screenPos, bool shiftHeld)
     {
-        PlayerWorldPicking.PerformClickSelection(mainCamera, SelectableSide, selection, screenPos, shiftHeld);
+        PlayerWorldPicking.PerformClickSelection(_mainCamera, SelectableSide, _selection, screenPos, shiftHeld);
     }
 
     public void PerformBoxSelection(Vector2 startScreenPos, Vector2 endScreenPos, bool shiftHeld)
     {
         PlayerWorldPicking.PerformBoxSelection(
-            mainCamera, ActiveMatch, SelectableSide, selection, boxCandidates, startScreenPos, endScreenPos, shiftHeld);
+            _mainCamera, ActiveMatch, SelectableSide, _selection, _boxCandidates, startScreenPos, endScreenPos, shiftHeld);
     }
 
     private bool SelectAllCombatRobots(bool addToSelection, MatchController match)
     {
-        return PlayerWorldPicking.SelectAllCombatRobots(match, LocalSide, selection, combatRobotBuffer, addToSelection);
+        return PlayerWorldPicking.SelectAllCombatRobots(match, LocalSide, _selection, _combatRobotBuffer, addToSelection);
     }
 
     private void CancelBoxDrag()
     {
-        if (isPointerDownForSelection || isBoxDragging)
+        if (_isPointerDownForSelection || _isBoxDragging)
         {
-            isPointerDownForSelection = false;
-            isBoxDragging = false;
+            _isPointerDownForSelection = false;
+            _isBoxDragging = false;
             SelectionBoxHidden?.Invoke();
         }
     }

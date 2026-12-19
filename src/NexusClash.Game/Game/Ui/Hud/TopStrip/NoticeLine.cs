@@ -14,23 +14,23 @@ public sealed partial class NoticeLine : Node
     public const float DurationSeconds = 2f;
     public const float MaxWidth = 640f;
 
-    [Export] private UiPanel panel = null!;
-    [Export] private Label label = null!;
+    [Export] private UiPanel _panel = null!;
+    [Export] private Label _label = null!;
 
     /// <summary>How far above the bottom edge the notice is meant to sit (clear of the build bar).</summary>
-    [Export] private float bottomOffset = 142f;
+    [Export] private float _bottomOffset = 142f;
 
-    private float remainingSeconds;
-    private int repeatCount;
-    private ulong lastTicksUsec;
+    private float _remainingSeconds;
+    private int _repeatCount;
+    private ulong _lastTicksUsec;
 
-    public UiPanel Panel => panel;
-    public Label Label => label;
-    public string Message => label.Text;
-    public bool IsVisible => GodotObject.IsInstanceValid(panel) && panel.Visible;
-    public float RemainingSeconds => IsVisible ? remainingSeconds : 0f;
-    public int RepeatCount => IsVisible ? repeatCount : 0;
-    public float BottomOffset => bottomOffset;
+    public UiPanel Panel => _panel;
+    public Label Label => _label;
+    public string Message => _label.Text;
+    public bool IsVisible => GodotObject.IsInstanceValid(_panel) && _panel.Visible;
+    public float RemainingSeconds => IsVisible ? _remainingSeconds : 0f;
+    public int RepeatCount => IsVisible ? _repeatCount : 0;
+    public float BottomOffset => _bottomOffset;
 
     /// <summary>Adds the authored notice line (notice_line.tscn), hidden.</summary>
     public static NoticeLine Create(Node parent, string name = "NoticeLine")
@@ -43,7 +43,7 @@ public sealed partial class NoticeLine : Node
 
     public override void _Ready()
     {
-        lastTicksUsec = Time.GetTicksUsec();
+        _lastTicksUsec = Time.GetTicksUsec();
     }
 
     public void Show(string message)
@@ -53,39 +53,39 @@ public sealed partial class NoticeLine : Node
             return;
         }
 
-        if (IsVisible && label.Text == message)
+        if (IsVisible && _label.Text == message)
         {
-            repeatCount++;
+            _repeatCount++;
         }
         else
         {
-            label.Text = message;
-            repeatCount = 0;
+            _label.Text = message;
+            _repeatCount = 0;
         }
 
-        remainingSeconds = DurationSeconds;
-        if (!panel.Visible)
+        _remainingSeconds = DurationSeconds;
+        if (!_panel.Visible)
         {
-            panel.Visible = true;
+            _panel.Visible = true;
         }
-        panel.RefitToContent();
+        _panel.RefitToContent();
     }
 
     public void Hide()
     {
-        remainingSeconds = 0f;
-        repeatCount = 0;
-        if (panel.Visible)
+        _remainingSeconds = 0f;
+        _repeatCount = 0;
+        if (_panel.Visible)
         {
-            panel.Visible = false;
+            _panel.Visible = false;
         }
     }
 
     public override void _Process(double delta)
     {
         ulong now = Time.GetTicksUsec();
-        float unscaledDt = lastTicksUsec > 0 ? (float)((now - lastTicksUsec) / 1_000_000.0) : (float)delta;
-        lastTicksUsec = now;
+        float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
+        _lastTicksUsec = now;
         Tick(Mathf.Clamp(unscaledDt, 0f, 0.25f));
     }
 
@@ -96,8 +96,8 @@ public sealed partial class NoticeLine : Node
             return;
         }
 
-        remainingSeconds -= unscaledDeltaTime;
-        if (remainingSeconds <= 0f)
+        _remainingSeconds -= unscaledDeltaTime;
+        if (_remainingSeconds <= 0f)
         {
             Hide();
         }

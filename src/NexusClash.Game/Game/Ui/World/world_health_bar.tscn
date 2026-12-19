@@ -24,14 +24,14 @@ cull_mode = 2
 shading_mode = 0
 albedo_color = Color(0.9098039, 0.28235295, 0.25882354, 1)
 
-[node name="WorldHealthBar" type="Node3D" node_paths=PackedStringArray("barRoot", "backgroundMesh", "fillMesh")]
+[node name="WorldHealthBar" type="Node3D" node_paths=PackedStringArray("_barRoot", "_backgroundMesh", "_fillMesh")]
 script = ExtResource("1")
-barRoot = NodePath("BarVisuals")
-backgroundMesh = NodePath("BarVisuals/Background")
-fillMesh = NodePath("BarVisuals/Fill")
-fillHighMaterial = SubResource("StandardMaterial3D_fill_high")
-fillMidMaterial = SubResource("StandardMaterial3D_fill_mid")
-fillLowMaterial = SubResource("StandardMaterial3D_fill_low")
+_barRoot = NodePath("BarVisuals")
+_backgroundMesh = NodePath("BarVisuals/Background")
+_fillMesh = NodePath("BarVisuals/Fill")
+_fillHighMaterial = SubResource("StandardMaterial3D_fill_high")
+_fillMidMaterial = SubResource("StandardMaterial3D_fill_mid")
+_fillLowMaterial = SubResource("StandardMaterial3D_fill_low")
 
 [node name="BarVisuals" type="Node3D" parent="."]
 visible = false

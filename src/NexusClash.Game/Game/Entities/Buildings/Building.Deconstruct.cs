@@ -6,28 +6,28 @@ namespace NexusClash.Entities.Buildings;
 
 public sealed partial class Building
 {
-    private bool isDeconstructing;
-    private float deconstructDuration;
-    private float deconstructElapsed;
-    private float underAttackRemaining;
+    private bool _isDeconstructing;
+    private float _deconstructDuration;
+    private float _deconstructElapsed;
+    private float _underAttackRemaining;
 
     /// <summary>True while this building or Construction site takes itself apart (a Deconstruct).</summary>
-    public bool IsDeconstructing => isDeconstructing;
+    public bool IsDeconstructing => _isDeconstructing;
 
     /// <summary>How far the running Deconstruct is, from 0 to 1.</summary>
-    public float DeconstructProgress => deconstructDuration <= 0f ? 0f : Mathf.Clamp(deconstructElapsed / deconstructDuration, 0f, 1f);
+    public float DeconstructProgress => _deconstructDuration <= 0f ? 0f : Mathf.Clamp(_deconstructElapsed / _deconstructDuration, 0f, 1f);
 
     /// <summary>Seconds of Deconstruct work left, not counting pauses under attack.</summary>
-    public float DeconstructRemainingSeconds => isDeconstructing ? Mathf.Max(0f, deconstructDuration - deconstructElapsed) : 0f;
+    public float DeconstructRemainingSeconds => _isDeconstructing ? Mathf.Max(0f, _deconstructDuration - _deconstructElapsed) : 0f;
 
     /// <summary>Seconds left until enemy damage no longer blocks a Deconstruct or Demolish; 0 when not under attack.</summary>
-    public float UnderAttackSecondsRemaining => underAttackRemaining;
+    public float UnderAttackSecondsRemaining => _underAttackRemaining;
 
     /// <summary>True while this building has taken enemy damage recently enough to block Deconstruct and Demolish.</summary>
-    public bool IsUnderAttack => underAttackRemaining > 0f;
+    public bool IsUnderAttack => _underAttackRemaining > 0f;
 
     /// <summary>True while a running Deconstruct waits for the under-attack window to pass.</summary>
-    public bool IsDeconstructPaused => isDeconstructing && IsUnderAttack;
+    public bool IsDeconstructPaused => _isDeconstructing && IsUnderAttack;
 
     /// <summary>
     /// Every hit a building takes is enemy damage (missed shots never land); it opens the
@@ -35,9 +35,9 @@ public sealed partial class Building
     /// </summary>
     public override void TakeDamage(int amount)
     {
-        if (amount > 0 && IsAlive && !isNetworkProxy)
+        if (amount > 0 && IsAlive && !_isNetworkProxy)
         {
-            underAttackRemaining = Mathf.Max(underAttackRemaining, GetUnderAttackSeconds(MatchController.FindFor(this)));
+            _underAttackRemaining = Mathf.Max(_underAttackRemaining, GetUnderAttackSeconds(MatchController.FindFor(this)));
         }
 
         base.TakeDamage(amount);
@@ -50,26 +50,26 @@ public sealed partial class Building
     /// </summary>
     internal void BeginDeconstruct(MatchController match)
     {
-        if (isDeconstructing || !IsAlive)
+        if (_isDeconstructing || !IsAlive)
         {
             return;
         }
 
-        if (isUnderConstruction && constructionElapsed <= 0f)
+        if (_isUnderConstruction && _constructionElapsed <= 0f)
         {
             Refund(match, 1f);
             RemoveFromMatch(match);
             return;
         }
 
-        isDeconstructing = true;
-        deconstructElapsed = 0f;
-        float fullConstructionSeconds = ResolveTuning(buildingType, match.Config).ConstructionSeconds;
+        _isDeconstructing = true;
+        _deconstructElapsed = 0f;
+        float fullConstructionSeconds = ResolveTuning(_buildingType, match.Config).ConstructionSeconds;
         MatchConfig? config = match.Config;
         float durationFraction = config != null ? config.DeconstructDurationFraction : MatchConfigSnapshot.GetDefault().DeconstructDurationFraction;
-        deconstructDuration = (isUnderConstruction ? constructionElapsed : fullConstructionSeconds) * durationFraction;
+        _deconstructDuration = (_isUnderConstruction ? _constructionElapsed : fullConstructionSeconds) * durationFraction;
         ApplyVisualState();
-        if (deconstructDuration <= 0f)
+        if (_deconstructDuration <= 0f)
         {
             CompleteDeconstruct(match);
         }
@@ -81,30 +81,30 @@ public sealed partial class Building
     /// </summary>
     internal void CancelDeconstruct()
     {
-        if (!isDeconstructing)
+        if (!_isDeconstructing)
         {
             return;
         }
 
-        isDeconstructing = false;
-        deconstructElapsed = 0f;
-        deconstructDuration = 0f;
+        _isDeconstructing = false;
+        _deconstructElapsed = 0f;
+        _deconstructDuration = 0f;
         ApplyVisualState();
     }
 
     /// <summary>On a LAN Guest: shows the Host's Deconstruct progress and under-attack countdown.</summary>
     internal void ApplyReplicatedRemovalState(bool deconstructing, float progress, float underAttackSeconds)
     {
-        if (!isNetworkProxy)
+        if (!_isNetworkProxy)
         {
             return;
         }
 
-        bool changed = isDeconstructing != deconstructing;
-        isDeconstructing = deconstructing;
-        deconstructDuration = deconstructing ? 1f : 0f;
-        deconstructElapsed = deconstructing ? Mathf.Clamp(progress, 0f, 1f) : 0f;
-        underAttackRemaining = Mathf.Max(0f, underAttackSeconds);
+        bool changed = _isDeconstructing != deconstructing;
+        _isDeconstructing = deconstructing;
+        _deconstructDuration = deconstructing ? 1f : 0f;
+        _deconstructElapsed = deconstructing ? Mathf.Clamp(progress, 0f, 1f) : 0f;
+        _underAttackRemaining = Mathf.Max(0f, underAttackSeconds);
         if (changed)
         {
             ApplyVisualState();
@@ -118,19 +118,19 @@ public sealed partial class Building
             return;
         }
 
-        bool wasUnderAttack = underAttackRemaining > 0f;
+        bool wasUnderAttack = _underAttackRemaining > 0f;
         if (wasUnderAttack)
         {
-            underAttackRemaining = Mathf.Max(0f, underAttackRemaining - tickSeconds);
+            _underAttackRemaining = Mathf.Max(0f, _underAttackRemaining - tickSeconds);
         }
 
-        if (!isDeconstructing || wasUnderAttack || match.HasMatchEnded)
+        if (!_isDeconstructing || wasUnderAttack || match.HasMatchEnded)
         {
             return;
         }
 
-        deconstructElapsed += tickSeconds;
-        if (deconstructElapsed >= deconstructDuration)
+        _deconstructElapsed += tickSeconds;
+        if (_deconstructElapsed >= _deconstructDuration)
         {
             CompleteDeconstruct(match);
         }
@@ -146,7 +146,7 @@ public sealed partial class Building
 
     private void Refund(MatchController match, float fraction)
     {
-        BuildingTuning tuning = ResolveTuning(buildingType, match.Config);
+        BuildingTuning tuning = ResolveTuning(_buildingType, match.Config);
         Stockpile stockpile = match.GetStockpile(Side);
         stockpile.Add(GoodType.Wood, Mathf.FloorToInt(tuning.WoodCost * fraction));
         stockpile.Add(GoodType.Ore, Mathf.FloorToInt(tuning.OreCost * fraction));
@@ -159,7 +159,7 @@ public sealed partial class Building
     /// </summary>
     private void RemoveFromMatch(MatchController match)
     {
-        isDeconstructing = false;
+        _isDeconstructing = false;
         MarkRemoved();
         ReleaseFootprint();
         NotifyDestroyedOnce();
@@ -176,21 +176,21 @@ public sealed partial class Building
     internal readonly record struct DeconstructKeyframe(bool IsDeconstructing, float Duration, float Elapsed, float UnderAttackRemaining);
 
     private DeconstructKeyframe CaptureDeconstructKeyframe() =>
-        new(isDeconstructing, deconstructDuration, deconstructElapsed, underAttackRemaining);
+        new(_isDeconstructing, _deconstructDuration, _deconstructElapsed, _underAttackRemaining);
 
     private void RestoreDeconstructKeyframe(DeconstructKeyframe keyframe)
     {
-        isDeconstructing = keyframe.IsDeconstructing;
-        deconstructDuration = keyframe.Duration;
-        deconstructElapsed = keyframe.Elapsed;
-        underAttackRemaining = keyframe.UnderAttackRemaining;
+        _isDeconstructing = keyframe.IsDeconstructing;
+        _deconstructDuration = keyframe.Duration;
+        _deconstructElapsed = keyframe.Elapsed;
+        _underAttackRemaining = keyframe.UnderAttackRemaining;
     }
 
     private void AppendDeconstructStateHash(StateHasher hasher)
     {
-        hasher.Add(isDeconstructing);
-        hasher.Add(deconstructDuration);
-        hasher.Add(deconstructElapsed);
-        hasher.Add(underAttackRemaining);
+        hasher.Add(_isDeconstructing);
+        hasher.Add(_deconstructDuration);
+        hasher.Add(_deconstructElapsed);
+        hasher.Add(_underAttackRemaining);
     }
 }

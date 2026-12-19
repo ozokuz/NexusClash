@@ -21,77 +21,77 @@ public sealed class LanJoinVersionTests
 {
     private const int TimeoutMs = 4000;
 
-    private LanSession host = null!;
-    private LanSession? guest;
-    private Node3D? guestRoot;
+    private LanSession _host = null!;
+    private LanSession? _guest;
+    private Node3D? _guestRoot;
 
     [BeforeTest]
     public void SetUp()
     {
-        host = LanSession.From(null)!;
-        guest = LanTestHelper.CreateStandInSession(out Node3D created);
-        guestRoot = created;
+        _host = LanSession.From(null)!;
+        _guest = LanTestHelper.CreateStandInSession(out Node3D created);
+        _guestRoot = created;
     }
 
     [AfterTest]
     public void TearDown()
     {
-        LanTestHelper.FreeStandInSession(guest, guestRoot);
-        host.SetBuildVersionForTesting(null);
-        host.ShutdownSession(silent: true);
+        LanTestHelper.FreeStandInSession(_guest, _guestRoot);
+        _host.SetBuildVersionForTesting(null);
+        _host.ShutdownSession(silent: true);
     }
 
     [TestCase]
     public void GuestOnAnotherGameVersionIsTurnedAwayWithTheReason()
     {
-        host.SetBuildVersionForTesting(new LanBuildVersion("2.0.0", 4));
-        guest!.SetBuildVersionForTesting(new LanBuildVersion("1.9.0", 4));
-        host.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
+        _host.SetBuildVersionForTesting(new LanBuildVersion("2.0.0", 4));
+        _guest!.SetBuildVersionForTesting(new LanBuildVersion("1.9.0", 4));
+        _host.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
 
-        AssertThat(host.StartHost(17861)).IsTrue();
-        AssertThat(guest.StartGuest("127.0.0.1:17861")).IsTrue();
-        bool rejected = LanTestHelper.PumpUntil(() => guest.Phase == LanSessionPhase.Idle, TimeoutMs, host, guest);
+        AssertThat(_host.StartHost(17861)).IsTrue();
+        AssertThat(_guest.StartGuest("127.0.0.1:17861")).IsTrue();
+        bool rejected = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest);
 
         AssertThat(rejected).IsTrue();
-        AssertThat(guest.LastError).IsEqual(
+        AssertThat(_guest.LastError).IsEqual(
             "Host is running a different version: v2.0.0 (Map generator 4). You have v1.9.0 (Map generator 4).");
-        AssertThat(guest.StatusMessage).IsEqual(guest.LastError);
-        AssertThat(guest.Mode).IsEqual(MatchMode.Solo);
-        AssertThat(guest.HostMatchSettings).IsEqual(MatchSettings.Default);
-        AssertThat(host.HasGuest).IsFalse();
-        AssertThat(host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
-        AssertThat(host.IsListening).IsTrue();
+        AssertThat(_guest.StatusMessage).IsEqual(_guest.LastError);
+        AssertThat(_guest.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(_guest.HostMatchSettings).IsEqual(MatchSettings.Default);
+        AssertThat(_host.HasGuest).IsFalse();
+        AssertThat(_host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
+        AssertThat(_host.IsListening).IsTrue();
     }
 
     [TestCase]
     public void GuestOnAnotherMapGeneratorVersionIsTurnedAway()
     {
-        guest!.SetBuildVersionForTesting(new LanBuildVersion(LanBuildVersion.Current.GameVersion, MapGenerator.Version + 1));
+        _guest!.SetBuildVersionForTesting(new LanBuildVersion(LanBuildVersion.Current.GameVersion, MapGenerator.Version + 1));
 
-        AssertThat(host.StartHost(17862)).IsTrue();
-        AssertThat(guest.StartGuest("127.0.0.1:17862")).IsTrue();
-        bool rejected = LanTestHelper.PumpUntil(() => guest.Phase == LanSessionPhase.Idle, TimeoutMs, host, guest);
+        AssertThat(_host.StartHost(17862)).IsTrue();
+        AssertThat(_guest.StartGuest("127.0.0.1:17862")).IsTrue();
+        bool rejected = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest);
 
         AssertThat(rejected).IsTrue();
-        AssertThat(guest.LastError).StartsWith("Host is running a different version");
-        AssertThat(guest.LastError).Contains($"(Map generator {MapGenerator.Version + 1})");
-        AssertThat(host.HasGuest).IsFalse();
+        AssertThat(_guest.LastError).StartsWith("Host is running a different version");
+        AssertThat(_guest.LastError).Contains($"(Map generator {MapGenerator.Version + 1})");
+        AssertThat(_host.HasGuest).IsFalse();
     }
 
     [TestCase]
     public void ANewGuestOnAHostWithoutTheVersionCheckIsToldWhyInsteadOfReadingItsSettings()
     {
         using var oldHost = PreHandshakeLanPeer.Host(17864);
-        AssertThat(guest!.StartGuest("127.0.0.1:17864")).IsTrue();
+        AssertThat(_guest!.StartGuest("127.0.0.1:17864")).IsTrue();
 
-        bool rejected = PumpWith(oldHost, () => guest.Phase == LanSessionPhase.Idle, guest);
+        bool rejected = PumpWith(oldHost, () => _guest.Phase == LanSessionPhase.Idle, _guest);
 
         AssertThat(rejected).IsTrue();
-        AssertThat(guest.LastError).IsEqual(
-            $"Host is running an older version without the version check. You have {guest.BuildVersion}.");
-        AssertThat(guest.StatusMessage).IsEqual(guest.LastError);
-        AssertThat(guest.Mode).IsEqual(MatchMode.Solo);
-        AssertThat(guest.HostMatchSettings).IsEqual(MatchSettings.Default);
+        AssertThat(_guest.LastError).IsEqual(
+            $"Host is running an older version without the version check. You have {_guest.BuildVersion}.");
+        AssertThat(_guest.StatusMessage).IsEqual(_guest.LastError);
+        AssertThat(_guest.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(_guest.HostMatchSettings).IsEqual(MatchSettings.Default);
     }
 
     [TestCase]
@@ -106,7 +106,7 @@ public sealed class LanJoinVersionTests
             title.JoinMatch.AddressInput.Text = "127.0.0.1:17866";
             title.JoinMatch.ConnectButton.InvokeClick();
 
-            bool rejected = PumpWith(oldHost, () => host.Phase == LanSessionPhase.Idle, host);
+            bool rejected = PumpWith(oldHost, () => _host.Phase == LanSessionPhase.Idle, _host);
 
             AssertThat(rejected).IsTrue();
             AssertThat(title.JoinMatch.IsOpen).IsTrue();
@@ -123,21 +123,21 @@ public sealed class LanJoinVersionTests
     public void AGuestWithoutTheVersionCheckIsToldTheMatchIsClosedInsteadOfDroppedSilently()
     {
         string? hostNotice = null;
-        host.GuestTurnedAway += notice => hostNotice = notice;
-        AssertThat(host.StartHost(17865)).IsTrue();
+        _host.GuestTurnedAway += notice => hostNotice = notice;
+        AssertThat(_host.StartHost(17865)).IsTrue();
         using var oldGuest = PreHandshakeLanPeer.Guest(17865);
 
         // The old Guest never sends its version; once the join wait runs out the Host answers with
         // the one closing message that build understands, then drops it.
-        bool dropped = PumpWith(oldGuest, () => oldGuest.IsDisconnected, host, stepSeconds: 0.25);
+        bool dropped = PumpWith(oldGuest, () => oldGuest.IsDisconnected, _host, stepSeconds: 0.25);
 
         AssertThat(dropped).IsTrue();
         AssertThat(oldGuest.Received).Contains("NexusClash.MatchClosed");
         AssertThat(oldGuest.TitleNotice).IsEqual("Host closed the match");
-        AssertThat(hostNotice).IsEqual($"A Guest on an older version without the version check was turned away. You have {host.BuildVersion}.");
-        AssertThat(host.HasGuest).IsFalse();
-        AssertThat(host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
-        AssertThat(host.IsListening).IsTrue();
+        AssertThat(hostNotice).IsEqual($"A Guest on an older version without the version check was turned away. You have {_host.BuildVersion}.");
+        AssertThat(_host.HasGuest).IsFalse();
+        AssertThat(_host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
+        AssertThat(_host.IsListening).IsTrue();
     }
 
     /// <summary>Pumps <paramref name="sessions"/> and the old build's stand-in until <paramref name="condition"/> holds.</summary>
@@ -162,16 +162,16 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void HostStillAcceptsAMatchingGuestAfterTurningOneAway()
     {
-        guest!.SetBuildVersionForTesting(new LanBuildVersion("0.0.1", MapGenerator.Version));
-        AssertThat(host.StartHost(17863)).IsTrue();
-        AssertThat(guest.StartGuest("127.0.0.1:17863")).IsTrue();
-        AssertThat(LanTestHelper.PumpUntil(() => guest.Phase == LanSessionPhase.Idle, TimeoutMs, host, guest)).IsTrue();
+        _guest!.SetBuildVersionForTesting(new LanBuildVersion("0.0.1", MapGenerator.Version));
+        AssertThat(_host.StartHost(17863)).IsTrue();
+        AssertThat(_guest.StartGuest("127.0.0.1:17863")).IsTrue();
+        AssertThat(LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest)).IsTrue();
 
-        guest.SetBuildVersionForTesting(null);
-        AssertThat(guest.StartGuest("127.0.0.1:17863")).IsTrue();
-        bool joined = LanTestHelper.PumpUntil(() => guest.Phase == LanSessionPhase.InMatchSetup && host.HasGuest, TimeoutMs, host, guest);
+        _guest.SetBuildVersionForTesting(null);
+        AssertThat(_guest.StartGuest("127.0.0.1:17863")).IsTrue();
+        bool joined = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.InMatchSetup && _host.HasGuest, TimeoutMs, _host, _guest);
 
         AssertThat(joined).IsTrue();
-        AssertThat(host.Phase).IsEqual(LanSessionPhase.InMatchSetup);
+        AssertThat(_host.Phase).IsEqual(LanSessionPhase.InMatchSetup);
     }
 }

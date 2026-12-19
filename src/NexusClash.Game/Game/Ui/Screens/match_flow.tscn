@@ -11,22 +11,22 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Settings/settings_panel.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/FieldGuide/field_guide.tscn" id="10"]
 
-[node name="MatchFlowController" type="CanvasLayer" node_paths=PackedStringArray("pauseMenu", "confirmDialog", "victoryScreen", "defeatScreen", "interruptedScreen", "debugMenu", "controlsOverlay", "settingsPanel", "fieldGuide")]
+[node name="MatchFlowController" type="CanvasLayer" node_paths=PackedStringArray("_pauseMenu", "_confirmDialog", "_victoryScreen", "_defeatScreen", "_interruptedScreen", "_debugMenu", "_controlsOverlay", "_settingsPanel", "_fieldGuide")]
 process_mode = 3
 layer = 50
 script = ExtResource("1")
-pauseMenu = NodePath("PauseScreen")
-confirmDialog = NodePath("ConfirmScreen")
-victoryScreen = NodePath("VictoryScreen")
-defeatScreen = NodePath("DefeatScreen")
-interruptedScreen = NodePath("InterruptedScreen")
-debugMenu = NodePath("DebugMenu")
-controlsOverlay = NodePath("ControlsOverlay")
-settingsPanel = NodePath("SettingsPanel")
-fieldGuide = NodePath("FieldGuide")
+_pauseMenu = NodePath("PauseScreen")
+_confirmDialog = NodePath("ConfirmScreen")
+_victoryScreen = NodePath("VictoryScreen")
+_defeatScreen = NodePath("DefeatScreen")
+_interruptedScreen = NodePath("InterruptedScreen")
+_debugMenu = NodePath("DebugMenu")
+_controlsOverlay = NodePath("ControlsOverlay")
+_settingsPanel = NodePath("SettingsPanel")
+_fieldGuide = NodePath("FieldGuide")
 
-[node name="PauseScreen" parent="." node_paths=PackedStringArray("confirmDialog") instance=ExtResource("2")]
-confirmDialog = NodePath("../ConfirmScreen")
+[node name="PauseScreen" parent="." node_paths=PackedStringArray("_confirmDialog") instance=ExtResource("2")]
+_confirmDialog = NodePath("../ConfirmScreen")
 
 [node name="ConfirmScreen" parent="." instance=ExtResource("3")]
 

@@ -58,7 +58,7 @@ _data = {
 [node name="CursorMessage" instance=ExtResource("1")]
 mouse_filter = 2
 theme_type_variation = &"ErrorPanel"
-maxWidth = 320.0
+_maxWidth = 320.0
 
 [node name="Margin" parent="." index="0"]
 theme_override_constants/margin_left = 10
@@ -74,13 +74,13 @@ theme_type_variation = &"ErrorMessageLabel"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="CursorMessageLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("panel", "label", "flashPlayer")]
+[node name="CursorMessageLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_label", "_flashPlayer")]
 unique_name_in_owner = true
 process_mode = 3
 script = ExtResource("2")
-panel = NodePath("..")
-label = NodePath("../Margin/Content/Text")
-flashPlayer = NodePath("../FlashPlayer")
+_panel = NodePath("..")
+_label = NodePath("../Margin/Content/Text")
+_flashPlayer = NodePath("../FlashPlayer")
 
 [node name="FlashPlayer" type="AnimationPlayer" parent="." index="2"]
 process_mode = 3

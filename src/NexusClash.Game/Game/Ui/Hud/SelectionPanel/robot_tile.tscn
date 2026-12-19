@@ -4,20 +4,20 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/robot.png" id="2"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/ammo.png" id="3"]
 
-[node name="RobotTile" type="Button" node_paths=PackedStringArray("robotIcon", "autoRearmIndicator", "hpTrack", "hpFill", "magazineTrack", "magazineFill", "cargoTrack", "cargoFill")]
+[node name="RobotTile" type="Button" node_paths=PackedStringArray("_robotIcon", "_autoRearmIndicator", "_hpTrack", "_hpFill", "_magazineTrack", "_magazineFill", "_cargoTrack", "_cargoFill")]
 custom_minimum_size = Vector2(38, 44)
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"GroupTileButton"
 script = ExtResource("1")
-robotIcon = NodePath("RobotIcon")
-autoRearmIndicator = NodePath("AutoRearmIndicator")
-hpTrack = NodePath("Bars/HpTrack")
-hpFill = NodePath("Bars/HpTrack/Fill")
-magazineTrack = NodePath("Bars/MagazineTrack")
-magazineFill = NodePath("Bars/MagazineTrack/Fill")
-cargoTrack = NodePath("Bars/CargoTrack")
-cargoFill = NodePath("Bars/CargoTrack/Fill")
+_robotIcon = NodePath("RobotIcon")
+_autoRearmIndicator = NodePath("AutoRearmIndicator")
+_hpTrack = NodePath("Bars/HpTrack")
+_hpFill = NodePath("Bars/HpTrack/Fill")
+_magazineTrack = NodePath("Bars/MagazineTrack")
+_magazineFill = NodePath("Bars/MagazineTrack/Fill")
+_cargoTrack = NodePath("Bars/CargoTrack")
+_cargoFill = NodePath("Bars/CargoTrack/Fill")
 
 [node name="RobotIcon" type="TextureRect" parent="."]
 layout_mode = 1

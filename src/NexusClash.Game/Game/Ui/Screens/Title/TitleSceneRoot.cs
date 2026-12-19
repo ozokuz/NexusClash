@@ -12,17 +12,17 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public sealed partial class TitleSceneRoot : Node3D
 {
-    [Export] private Camera3D mainCamera = null!;
-    [Export] private TitleCameraOrbit cameraOrbit = null!;
-    [Export] private Node3D diorama = null!;
-    [Export] private TitleScreenController titleController = null!;
+    [Export] private Camera3D _mainCamera = null!;
+    [Export] private TitleCameraOrbit _cameraOrbit = null!;
+    [Export] private Node3D _diorama = null!;
+    [Export] private TitleScreenController _titleController = null!;
 
-    public Node3D Diorama => diorama;
+    public Node3D Diorama => _diorama;
     public ArenaEnvironmentResult? Environment { get; private set; }
-    public Camera3D MainCamera => mainCamera;
-    public TitleCameraOrbit CameraOrbit => cameraOrbit;
+    public Camera3D MainCamera => _mainCamera;
+    public TitleCameraOrbit CameraOrbit => _cameraOrbit;
     public NexusClashAudio? Audio => NexusClashAudio.From(this);
-    public TitleScreenController TitleController => titleController;
+    public TitleScreenController TitleController => _titleController;
 
     /// <summary>Instances title_scene.tscn (the scene <see cref="SceneRoutes"/> loads).</summary>
     public static TitleSceneRoot Instantiate()
@@ -33,7 +33,7 @@ public sealed partial class TitleSceneRoot : Node3D
     public override void _Ready()
     {
         Environment = ArenaEnvironmentBuilder.Build(this);
-        titleController.EnsureTitleUi();
+        _titleController.EnsureTitleUi();
         LanLoopbackTestDriver.BootstrapIfRequested(GetTree());
     }
 }

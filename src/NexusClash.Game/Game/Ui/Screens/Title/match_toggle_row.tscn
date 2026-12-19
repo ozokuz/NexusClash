@@ -3,14 +3,14 @@
 [ext_resource type="Script" path="res://Game/Ui/Screens/Title/MatchToggleRow.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
 
-[node name="MatchToggleRow" type="HBoxContainer" node_paths=PackedStringArray("nameLabel", "toggle", "knob")]
+[node name="MatchToggleRow" type="HBoxContainer" node_paths=PackedStringArray("_nameLabel", "_toggle", "_knob")]
 custom_minimum_size = Vector2(0, 34)
 mouse_filter = 2
 theme_override_constants/separation = 12
 script = ExtResource("1")
-nameLabel = NodePath("Name")
-toggle = NodePath("Toggle")
-knob = NodePath("Toggle/Knob")
+_nameLabel = NodePath("Name")
+_toggle = NodePath("Toggle")
+_knob = NodePath("Toggle/Knob")
 
 [node name="Name" type="Label" parent="."]
 custom_minimum_size = Vector2(170, 22)

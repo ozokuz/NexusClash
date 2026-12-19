@@ -7,17 +7,17 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_section_header.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_entry_row.tscn" id="6"]
 
-[node name="ControlsOverlay" type="CanvasLayer" node_paths=PackedStringArray("screenRoot", "card", "leftColumn", "rightColumn", "closeButton")]
+[node name="ControlsOverlay" type="CanvasLayer" node_paths=PackedStringArray("_screenRoot", "_card", "_leftColumn", "_rightColumn", "_closeButton")]
 process_mode = 3
 layer = 60
 script = ExtResource("1")
-screenRoot = NodePath("ControlsScreen")
-card = NodePath("ControlsScreen/Center/Card")
-leftColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/LeftColumn")
-rightColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/RightColumn")
-closeButton = NodePath("ControlsScreen/Center/Card/Margin/Content/CloseButton")
-sectionHeaderScene = ExtResource("5")
-entryRowScene = ExtResource("6")
+_screenRoot = NodePath("ControlsScreen")
+_card = NodePath("ControlsScreen/Center/Card")
+_leftColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/LeftColumn")
+_rightColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/RightColumn")
+_closeButton = NodePath("ControlsScreen/Center/Card/Margin/Content/CloseButton")
+_sectionHeaderScene = ExtResource("5")
+_entryRowScene = ExtResource("6")
 
 [node name="ControlsScreen" type="Control" parent="."]
 visible = false
@@ -46,15 +46,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Card" type="PanelContainer" parent="ControlsScreen/Center" node_paths=PackedStringArray("content", "contentMargin", "topStrip")]
+[node name="Card" type="PanelContainer" parent="ControlsScreen/Center" node_paths=PackedStringArray("_content", "_contentMargin", "_topStrip")]
 custom_minimum_size = Vector2(864, 0)
 layout_mode = 2
 theme_type_variation = &"OpaqueCardPanel"
 script = ExtResource("2")
-content = NodePath("Margin/Content")
-contentMargin = NodePath("Margin")
-topStrip = NodePath("TopStrip")
-fixedWidth = 864.0
+_content = NodePath("Margin/Content")
+_contentMargin = NodePath("Margin")
+_topStrip = NodePath("TopStrip")
+_fixedWidth = 864.0
 
 [node name="Margin" type="MarginContainer" parent="ControlsScreen/Center/Card"]
 layout_mode = 2

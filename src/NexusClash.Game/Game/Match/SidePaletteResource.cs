@@ -11,13 +11,13 @@ namespace NexusClash.Match;
 public sealed partial class SidePaletteResource : Resource
 {
     private const string DefaultPath = "res://Game/Match/side_palette.tres";
-    private static SidePaletteResource? cachedDefault;
+    private static SidePaletteResource? _cachedDefault;
 
     /// <summary>Each Side's look, in Seat order.</summary>
     [Export] public SideLookDefinition[] Sides { get; set; } = [];
 
     /// <summary>The palette authored in side_palette.tres.</summary>
-    public static SidePaletteResource Default => cachedDefault ??= ResourceLoader.Load<SidePaletteResource>(DefaultPath)
+    public static SidePaletteResource Default => _cachedDefault ??= ResourceLoader.Load<SidePaletteResource>(DefaultPath)
         ?? throw new InvalidOperationException($"Failed to load SidePaletteResource at {DefaultPath}.");
 
     /// <summary>How <paramref name="side"/> looks.</summary>

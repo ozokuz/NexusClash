@@ -17,34 +17,34 @@ public sealed partial class PathMarkers : Node3D
 {
     public const string ScenePath = "res://Game/Ui/World/path_markers.tscn";
 
-    [Export] private HumanPlayerInput? playerInput;
-    [Export] private MatchController? matchController;
-    [Export] private MeshInstance3D lines = null!;
-    [Export] private Color moveColor = new(0.36f, 0.85f, 0.45f);
-    [Export] private Color attackMoveColor = new(0.95f, 0.6f, 0.2f);
-    [Export] private Color attackColor = new(0.92f, 0.28f, 0.26f);
-    [Export] private Color workColor = new(0.95f, 0.85f, 0.3f);
-    [Export] private Color rearmColor = new(0.35f, 0.65f, 0.95f);
-    [Export] private float queuedLineAlpha = 0.6f;
-    [Export] private float heightOffset = 0.15f;
-    [Export] private float markerSize = 0.35f;
-    [Export] private float pingSize = 0.8f;
-    [Export] private float pingSeconds = 0.8f;
+    [Export] private HumanPlayerInput? _playerInput;
+    [Export] private MatchController? _matchController;
+    [Export] private MeshInstance3D _lines = null!;
+    [Export] private Color _moveColor = new(0.36f, 0.85f, 0.45f);
+    [Export] private Color _attackMoveColor = new(0.95f, 0.6f, 0.2f);
+    [Export] private Color _attackColor = new(0.92f, 0.28f, 0.26f);
+    [Export] private Color _workColor = new(0.95f, 0.85f, 0.3f);
+    [Export] private Color _rearmColor = new(0.35f, 0.65f, 0.95f);
+    [Export] private float _queuedLineAlpha = 0.6f;
+    [Export] private float _heightOffset = 0.15f;
+    [Export] private float _markerSize = 0.35f;
+    [Export] private float _pingSize = 0.8f;
+    [Export] private float _pingSeconds = 0.8f;
 
-    private readonly List<PathMarkerRoute> routes = new();
-    private readonly List<(PathMarker Marker, float Remaining)> pings = new();
-    private ImmediateMesh? mesh;
+    private readonly List<PathMarkerRoute> _routes = new();
+    private readonly List<(PathMarker Marker, float Remaining)> _pings = new();
+    private ImmediateMesh? _mesh;
 
     /// <summary>What each selected Robot shows, as of the last <see cref="Refresh"/>.</summary>
-    public IReadOnlyList<PathMarkerRoute> Routes => routes;
+    public IReadOnlyList<PathMarkerRoute> Routes => _routes;
 
     /// <summary>The order pings still showing.</summary>
     public IReadOnlyList<PathMarker> Pings
     {
         get
         {
-            List<PathMarker> showing = new(pings.Count);
-            foreach ((PathMarker marker, float _) in pings)
+            List<PathMarker> showing = new(_pings.Count);
+            foreach ((PathMarker marker, float _) in _pings)
             {
                 showing.Add(marker);
             }
@@ -60,19 +60,19 @@ public sealed partial class PathMarkers : Node3D
     public void Bind(HumanPlayerInput input, MatchController match)
     {
         Unbind();
-        playerInput = input;
-        matchController = match;
+        _playerInput = input;
+        _matchController = match;
         if (IsInsideTree())
         {
-            playerInput.OrderPinged += OnOrderPinged;
+            _playerInput.OrderPinged += OnOrderPinged;
         }
     }
 
     public override void _EnterTree()
     {
-        if (playerInput != null)
+        if (_playerInput != null)
         {
-            playerInput.OrderPinged += OnOrderPinged;
+            _playerInput.OrderPinged += OnOrderPinged;
         }
     }
 
@@ -80,8 +80,8 @@ public sealed partial class PathMarkers : Node3D
 
     public override void _Ready()
     {
-        mesh = new ImmediateMesh();
-        lines.Mesh = mesh;
+        _mesh = new ImmediateMesh();
+        _lines.Mesh = _mesh;
     }
 
     public override void _Process(double delta)
@@ -94,14 +94,14 @@ public sealed partial class PathMarkers : Node3D
     /// <summary>Rebuilds <see cref="Routes"/> from the player's current selection.</summary>
     public void Refresh()
     {
-        routes.Clear();
-        if (playerInput == null || matchController == null || matchController.IsSpectating)
+        _routes.Clear();
+        if (_playerInput == null || _matchController == null || _matchController.IsSpectating)
         {
             return;
         }
 
-        SideId side = matchController.LocalSide;
-        foreach (Robot robot in playerInput.Selection.SelectedRobots)
+        SideId side = _matchController.LocalSide;
+        foreach (Robot robot in _playerInput.Selection.SelectedRobots)
         {
             if (!GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Side != side)
             {
@@ -111,7 +111,7 @@ public sealed partial class PathMarkers : Node3D
             var route = PathMarkerRoute.For(robot);
             if (!route.IsEmpty)
             {
-                routes.Add(route);
+                _routes.Add(route);
             }
         }
     }
@@ -119,80 +119,80 @@ public sealed partial class PathMarkers : Node3D
     /// <summary>Ages the order pings by <paramref name="seconds"/>, dropping those that ran out.</summary>
     public void AdvancePings(float seconds)
     {
-        for (int i = pings.Count - 1; i >= 0; i--)
+        for (int i = _pings.Count - 1; i >= 0; i--)
         {
-            float remaining = pings[i].Remaining - seconds;
+            float remaining = _pings[i].Remaining - seconds;
             if (remaining <= 0f)
             {
-                pings.RemoveAt(i);
+                _pings.RemoveAt(i);
             }
             else
             {
-                pings[i] = (pings[i].Marker, remaining);
+                _pings[i] = (_pings[i].Marker, remaining);
             }
         }
     }
 
     public Color ColorOf(PathMarkerKind kind) => kind switch
     {
-        PathMarkerKind.AttackMove => attackMoveColor,
-        PathMarkerKind.Attack => attackColor,
-        PathMarkerKind.Work => workColor,
-        PathMarkerKind.Rearm => rearmColor,
-        _ => moveColor,
+        PathMarkerKind.AttackMove => _attackMoveColor,
+        PathMarkerKind.Attack => _attackColor,
+        PathMarkerKind.Work => _workColor,
+        PathMarkerKind.Rearm => _rearmColor,
+        _ => _moveColor,
     };
 
     private void OnOrderPinged(MatchOrderKind kind, Vector3 point)
     {
-        if (matchController != null && matchController.IsSpectating)
+        if (_matchController != null && _matchController.IsSpectating)
         {
             return;
         }
 
-        pings.Add((new PathMarker(point, PathMarkerKinds.ForOrder(kind)), pingSeconds));
+        _pings.Add((new PathMarker(point, PathMarkerKinds.ForOrder(kind)), _pingSeconds));
     }
 
     private void Unbind()
     {
-        if (playerInput != null)
+        if (_playerInput != null)
         {
-            playerInput.OrderPinged -= OnOrderPinged;
+            _playerInput.OrderPinged -= OnOrderPinged;
         }
     }
 
     private void Draw()
     {
-        if (mesh == null)
+        if (_mesh == null)
         {
             return;
         }
 
-        mesh.ClearSurfaces();
-        if (routes.Count == 0 && pings.Count == 0)
+        _mesh.ClearSurfaces();
+        if (_routes.Count == 0 && _pings.Count == 0)
         {
             return;
         }
 
-        mesh.SurfaceBegin(Mesh.PrimitiveType.Lines);
-        foreach (PathMarkerRoute route in routes)
+        _mesh.SurfaceBegin(Mesh.PrimitiveType.Lines);
+        foreach (PathMarkerRoute route in _routes)
         {
-            Color lineColor = route.Markers.Count > 0 ? ColorOf(route.Markers[0].Kind) : moveColor;
+            Color lineColor = route.Markers.Count > 0 ? ColorOf(route.Markers[0].Kind) : _moveColor;
             AddPolyline(route.CurrentPath, lineColor);
-            AddPolyline(route.QueuedChain, new Color(moveColor, queuedLineAlpha));
+            AddPolyline(route.QueuedChain, new Color(_moveColor, _queuedLineAlpha));
             foreach (PathMarker marker in route.Markers)
             {
-                AddDiamond(marker.Position, markerSize, ColorOf(marker.Kind));
+                AddDiamond(marker.Position, _markerSize, ColorOf(marker.Kind));
             }
         }
 
-        foreach ((PathMarker marker, float remaining) in pings)
+        foreach ((PathMarker marker, float remaining) in _pings)
         {
-            float age = pingSeconds > 0f ? 1f - (remaining / pingSeconds) : 1f;
+            float age = _pingSeconds > 0f ? 1f - (remaining / _pingSeconds) : 1f;
             Color color = ColorOf(marker.Kind);
-            AddDiamond(marker.Position, pingSize * (0.5f + age), new Color(color, 1f - age));
+            AddDiamond(marker.Position, _pingSize * (0.5f + age), new Color(color, 1f - age));
         }
 
-        mesh.SurfaceEnd();
+        _mesh.SurfaceEnd();
     }
 
     private void AddPolyline(IReadOnlyList<Vector3> points, Color color)
@@ -217,10 +217,10 @@ public sealed partial class PathMarkers : Node3D
 
     private void AddSegment(Vector3 from, Vector3 to, Color color)
     {
-        Vector3 lift = new(0f, heightOffset, 0f);
-        mesh!.SurfaceSetColor(color);
-        mesh.SurfaceAddVertex(from + lift);
-        mesh.SurfaceSetColor(color);
-        mesh.SurfaceAddVertex(to + lift);
+        Vector3 lift = new(0f, _heightOffset, 0f);
+        _mesh!.SurfaceSetColor(color);
+        _mesh.SurfaceAddVertex(from + lift);
+        _mesh.SurfaceSetColor(color);
+        _mesh.SurfaceAddVertex(to + lift);
     }
 }

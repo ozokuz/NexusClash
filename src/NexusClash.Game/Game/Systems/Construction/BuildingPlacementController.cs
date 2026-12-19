@@ -17,32 +17,32 @@ namespace NexusClash.Systems.Construction;
 /// </summary>
 public sealed partial class BuildingPlacementController : Node
 {
-    private Camera3D? mainCamera;
-    [Export] private MatchController? matchController;
+    private Camera3D? _mainCamera;
+    [Export] private MatchController? _matchController;
 
-    private bool isPlacing;
-    private BuildingType activeBuildingType;
-    private Node3D? previewObject;
-    private MeshInstance3D[]? previewRenderers;
-    private PlacementValidationResult lastValidation;
-    private bool hasGroundPoint;
-    private PlacementPreviewState previewState = PlacementPreviewState.Valid;
-    private Vector2 pendingPlacementScreenPos;
+    private bool _isPlacing;
+    private BuildingType _activeBuildingType;
+    private Node3D? _previewObject;
+    private MeshInstance3D[]? _previewRenderers;
+    private PlacementValidationResult _lastValidation;
+    private bool _hasGroundPoint;
+    private PlacementPreviewState _previewState = PlacementPreviewState.Valid;
+    private Vector2 _pendingPlacementScreenPos;
 
     public event Action<bool, BuildingType>? PlacementModeChanged;
     public event Action<string, Vector2>? CursorMessageShown;
     public event Action<bool>? CursorMessageHidden;
     public event Action<string, Vector2>? PlacementRefusedAtCursor;
 
-    public bool IsPlacing => isPlacing;
-    public BuildingType ActiveBuildingType => activeBuildingType;
-    public PlacementValidationResult LastValidation => lastValidation;
+    public bool IsPlacing => _isPlacing;
+    public BuildingType ActiveBuildingType => _activeBuildingType;
+    public PlacementValidationResult LastValidation => _lastValidation;
     /// <summary>The ghost's tint after the last preview update (amber = waiting for goods).</summary>
-    public PlacementPreviewState PreviewState => previewState;
+    public PlacementPreviewState PreviewState => _previewState;
     /// <summary>The ghost's root (null when not placing). For verifiers.</summary>
-    public Node3D? PreviewObject => previewObject;
+    public Node3D? PreviewObject => _previewObject;
 
-    private MatchController? ActiveMatch => matchController ?? MatchController.FindFor(this);
+    private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
 
     /// <summary>
     /// What the Stockpile still lacks for the building being placed ("12 Ore",
@@ -53,7 +53,7 @@ public sealed partial class BuildingPlacementController : Node
     {
         get
         {
-            if (!isPlacing)
+            if (!_isPlacing)
             {
                 return string.Empty;
             }
@@ -66,7 +66,7 @@ public sealed partial class BuildingPlacementController : Node
                 return string.Empty;
             }
 
-            return GoodCatalog.FormatMissing(match.Config.GetBuildingCost(activeBuildingType), stockpile.Amounts);
+            return GoodCatalog.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), stockpile.Amounts);
         }
     }
 
@@ -77,12 +77,12 @@ public sealed partial class BuildingPlacementController : Node
     {
         if (cam != null)
         {
-            mainCamera = cam;
+            _mainCamera = cam;
         }
 
         if (match != null)
         {
-            matchController = match;
+            _matchController = match;
         }
     }
 
@@ -96,14 +96,14 @@ public sealed partial class BuildingPlacementController : Node
         MatchController? match = ActiveMatch;
         if (match != null && match.HasMatchEnded)
         {
-            if (isPlacing)
+            if (_isPlacing)
             {
                 CancelPlacement();
             }
             return;
         }
 
-        if (!isPlacing || mainCamera == null || !IsInsideTree())
+        if (!_isPlacing || _mainCamera == null || !IsInsideTree())
         {
             return;
         }
@@ -117,9 +117,9 @@ public sealed partial class BuildingPlacementController : Node
         bool overHud = viewport.GuiGetHoveredControl() != null;
         if (overHud)
         {
-            if (previewObject != null && GodotObject.IsInstanceValid(previewObject))
+            if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject))
             {
-                previewObject.Visible = false;
+                _previewObject.Visible = false;
             }
             CursorMessageHidden?.Invoke(false);
             return;
@@ -134,14 +134,14 @@ public sealed partial class BuildingPlacementController : Node
         MatchController? match = ActiveMatch;
         if (match != null && match.HasMatchEnded)
         {
-            if (isPlacing)
+            if (_isPlacing)
             {
                 CancelPlacement();
             }
             return;
         }
 
-        if (!isPlacing)
+        if (!_isPlacing)
         {
             return;
         }
@@ -173,7 +173,7 @@ public sealed partial class BuildingPlacementController : Node
                     return;
                 }
 
-                if (mainCamera != null)
+                if (_mainCamera != null)
                 {
                     UpdatePreviewAtScreenPoint(mouseButton.Position);
                 }
@@ -184,7 +184,7 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        if (@event is InputEventMouseMotion mouseMotion && mainCamera != null)
+        if (@event is InputEventMouseMotion mouseMotion && _mainCamera != null)
         {
             Viewport? viewport = GetViewport();
             if (viewport != null && viewport.GuiGetHoveredControl() != null)
@@ -217,7 +217,7 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        if (isPlacing && activeBuildingType == type)
+        if (_isPlacing && _activeBuildingType == type)
         {
             CancelPlacement();
             return;
@@ -225,9 +225,9 @@ public sealed partial class BuildingPlacementController : Node
 
         ClearPreviewObject();
 
-        activeBuildingType = type;
-        previewState = PlacementPreviewState.Valid;
-        isPlacing = true;
+        _activeBuildingType = type;
+        _previewState = PlacementPreviewState.Valid;
+        _isPlacing = true;
 
         MatchConfig? config = match?.Config;
         Vector2 footprint = config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type);
@@ -241,17 +241,17 @@ public sealed partial class BuildingPlacementController : Node
             previewRange = config != null ? config.TurretRange : 9f;
         }
 
-        previewObject = BuildingPlacementPreview.CreatePlacementPreview(type, footprint, previewRange, out previewRenderers);
+        _previewObject = BuildingPlacementPreview.CreatePlacementPreview(type, footprint, previewRange, out _previewRenderers);
         Node previewParent = match?.BuildingsContainer?.GetParent() ?? GetParent() ?? this;
-        previewParent.AddChild(previewObject);
-        previewObject.Visible = false;
+        previewParent.AddChild(_previewObject);
+        _previewObject.Visible = false;
 
-        PlacementModeChanged?.Invoke(true, activeBuildingType);
+        PlacementModeChanged?.Invoke(true, _activeBuildingType);
     }
 
     public bool TryCancelPlacement()
     {
-        if (!isPlacing)
+        if (!_isPlacing)
         {
             return false;
         }
@@ -262,31 +262,31 @@ public sealed partial class BuildingPlacementController : Node
 
     public void CancelPlacement()
     {
-        if (!isPlacing && previewObject == null)
+        if (!_isPlacing && _previewObject == null)
         {
             return;
         }
 
-        isPlacing = false;
-        hasGroundPoint = false;
+        _isPlacing = false;
+        _hasGroundPoint = false;
         ClearPreviewObject();
         CursorMessageHidden?.Invoke(true);
-        PlacementModeChanged?.Invoke(false, activeBuildingType);
+        PlacementModeChanged?.Invoke(false, _activeBuildingType);
     }
 
     private void UpdatePreviewAtScreenPoint(Vector2 screenPos)
     {
-        if (mainCamera == null || !mainCamera.IsInsideTree())
+        if (_mainCamera == null || !_mainCamera.IsInsideTree())
         {
             return;
         }
 
-        if (!PlayerWorldPicking.TryIntersectGround(mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
+        if (!PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
-            hasGroundPoint = false;
-            if (previewObject != null && GodotObject.IsInstanceValid(previewObject))
+            _hasGroundPoint = false;
+            if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject))
             {
-                previewObject.Visible = false;
+                _previewObject.Visible = false;
             }
             CursorMessageHidden?.Invoke(false);
             return;
@@ -297,32 +297,32 @@ public sealed partial class BuildingPlacementController : Node
 
     private void UpdatePreviewAtGroundPoint(Vector3 groundPoint, Vector2 screenPos)
     {
-        hasGroundPoint = true;
+        _hasGroundPoint = true;
 
         MatchController? match = ActiveMatch;
         SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
-        lastValidation = BuildingPlacementService.ValidatePlacement(localSide, activeBuildingType, groundPoint, match);
+        _lastValidation = BuildingPlacementService.ValidatePlacement(localSide, _activeBuildingType, groundPoint, match);
 
         // Cost is checked last, so InsufficientResources means the spot itself is fine:
         // the ghost turns amber and the hint chip says what it waits for (no cursor box,
         // so the message isn't shown twice). Any other failure is about the spot: red
         // ghost and the reason next to the cursor.
-        previewState = lastValidation.IsValid
+        _previewState = _lastValidation.IsValid
             ? PlacementPreviewState.Valid
-            : lastValidation.Reason == PlacementFailureReason.InsufficientResources
+            : _lastValidation.Reason == PlacementFailureReason.InsufficientResources
                 ? PlacementPreviewState.WaitingForGoods
                 : PlacementPreviewState.Invalid;
 
-        if (previewObject != null && GodotObject.IsInstanceValid(previewObject))
+        if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject))
         {
-            previewObject.Visible = true;
-            previewObject.GlobalPosition = lastValidation.PlacementPosition;
-            BuildingPlacementPreview.SetPreviewState(previewRenderers, previewState);
+            _previewObject.Visible = true;
+            _previewObject.GlobalPosition = _lastValidation.PlacementPosition;
+            BuildingPlacementPreview.SetPreviewState(_previewRenderers, _previewState);
         }
 
-        if (previewState == PlacementPreviewState.Invalid)
+        if (_previewState == PlacementPreviewState.Invalid)
         {
-            CursorMessageShown?.Invoke(lastValidation.Message, screenPos);
+            CursorMessageShown?.Invoke(_lastValidation.Message, screenPos);
         }
         else
         {
@@ -336,7 +336,7 @@ public sealed partial class BuildingPlacementController : Node
     /// </summary>
     public void UpdatePreviewAt(Vector3 groundPoint, Vector2 screenPos)
     {
-        if (!isPlacing)
+        if (!_isPlacing)
         {
             return;
         }
@@ -351,7 +351,7 @@ public sealed partial class BuildingPlacementController : Node
     /// </summary>
     public bool TryConfirmPlacementAt(Vector3 groundPoint, Vector2 screenPos, bool keepPlacing = false)
     {
-        if (!isPlacing)
+        if (!_isPlacing)
         {
             return false;
         }
@@ -362,7 +362,7 @@ public sealed partial class BuildingPlacementController : Node
 
     private bool TryConfirmPlacement(Vector2 screenPos, bool keepPlacing)
     {
-        if (!hasGroundPoint)
+        if (!_hasGroundPoint)
         {
             PlacementRefusedAtCursor?.Invoke("Unbuildable ground", screenPos);
             return false;
@@ -377,16 +377,16 @@ public sealed partial class BuildingPlacementController : Node
         MatchController? match = ActiveMatch;
         if (lan != null && lan.IsLanGuest)
         {
-            pendingPlacementScreenPos = screenPos;
-            match?.LanSync?.SendPlaceBuildingToHost(activeBuildingType, lastValidation.PlacementPosition, keepPlacing);
+            _pendingPlacementScreenPos = screenPos;
+            match?.LanSync?.SendPlaceBuildingToHost(_activeBuildingType, _lastValidation.PlacementPosition, keepPlacing);
             return true;
         }
 
         SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
         if (BuildingPlacementService.TryPlaceBuilding(
             localSide,
-            activeBuildingType,
-            lastValidation.PlacementPosition,
+            _activeBuildingType,
+            _lastValidation.PlacementPosition,
             out _,
             out PlacementValidationResult result,
             match))
@@ -396,7 +396,7 @@ public sealed partial class BuildingPlacementController : Node
             {
                 // Shift: stay in placement mode; the next preview update re-validates
                 // (the spot just taken now reads "Blocked by building").
-                PlacementModeChanged?.Invoke(true, activeBuildingType);
+                PlacementModeChanged?.Invoke(true, _activeBuildingType);
             }
             else
             {
@@ -407,11 +407,11 @@ public sealed partial class BuildingPlacementController : Node
 
         // Refused: keep the preview active, leave the Stockpile intact, flash the
         // cursor box with the reason (no second message box).
-        lastValidation = result;
-        previewState = result.Reason == PlacementFailureReason.InsufficientResources
+        _lastValidation = result;
+        _previewState = result.Reason == PlacementFailureReason.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
-        BuildingPlacementPreview.SetPreviewState(previewRenderers, previewState);
+        BuildingPlacementPreview.SetPreviewState(_previewRenderers, _previewState);
         string reason = string.IsNullOrEmpty(result.Message) ? "Cannot place here" : result.Message;
         PlacementRefusedAtCursor?.Invoke(reason, screenPos);
         return false;
@@ -431,7 +431,7 @@ public sealed partial class BuildingPlacementController : Node
     {
         if (accepted)
         {
-            if (!isPlacing)
+            if (!_isPlacing)
             {
                 return;
             }
@@ -439,7 +439,7 @@ public sealed partial class BuildingPlacementController : Node
             NexusClashAudio.PlayCue(this, AudioCue.Build);
             if (keepPlacing)
             {
-                PlacementModeChanged?.Invoke(true, activeBuildingType);
+                PlacementModeChanged?.Invoke(true, _activeBuildingType);
             }
             else
             {
@@ -448,42 +448,42 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        if (!isPlacing)
+        if (!_isPlacing)
         {
             return;
         }
 
-        lastValidation = new PlacementValidationResult(false, reason, message ?? string.Empty, placementPosition);
-        previewState = reason == PlacementFailureReason.InsufficientResources
+        _lastValidation = new PlacementValidationResult(false, reason, message ?? string.Empty, placementPosition);
+        _previewState = reason == PlacementFailureReason.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
-        if (previewRenderers != null)
+        if (_previewRenderers != null)
         {
-            BuildingPlacementPreview.SetPreviewState(previewRenderers, previewState);
+            BuildingPlacementPreview.SetPreviewState(_previewRenderers, _previewState);
         }
 
         string displayReason = string.IsNullOrEmpty(message) ? "Cannot place here" : message;
-        PlacementRefusedAtCursor?.Invoke(displayReason, pendingPlacementScreenPos);
+        PlacementRefusedAtCursor?.Invoke(displayReason, _pendingPlacementScreenPos);
     }
 
     private void ClearPreviewObject(bool deferred = false)
     {
-        if (previewObject != null && GodotObject.IsInstanceValid(previewObject))
+        if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject))
         {
             if (deferred)
             {
-                if (!previewObject.IsQueuedForDeletion())
+                if (!_previewObject.IsQueuedForDeletion())
                 {
-                    previewObject.QueueFree();
+                    _previewObject.QueueFree();
                 }
             }
             else
             {
-                previewObject.GetParent()?.RemoveChild(previewObject);
-                previewObject.Free();
+                _previewObject.GetParent()?.RemoveChild(_previewObject);
+                _previewObject.Free();
             }
         }
-        previewObject = null;
-        previewRenderers = null;
+        _previewObject = null;
+        _previewRenderers = null;
     }
 }

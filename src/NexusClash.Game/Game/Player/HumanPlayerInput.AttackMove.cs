@@ -17,7 +17,7 @@ public sealed partial class HumanPlayerInput
     /// </summary>
     public void HandleMinimapOrder(Vector3 worldPoint, bool attackMove, bool queued = false)
     {
-        if (!selection.HasRobotSelection || IsSpectating)
+        if (!_selection.HasRobotSelection || IsSpectating)
         {
             return;
         }

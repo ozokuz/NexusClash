@@ -360,14 +360,14 @@ internal static class RampPlanner
     /// <summary>Disjoint sets of areas joined by Ramps.</summary>
     private sealed class UnionFind
     {
-        private readonly int[] parent;
+        private readonly int[] _parent;
 
         public UnionFind(int count)
         {
-            parent = new int[count];
+            _parent = new int[count];
             for (int i = 0; i < count; i++)
             {
-                parent[i] = i;
+                _parent[i] = i;
             }
 
             Count = count;
@@ -377,10 +377,10 @@ internal static class RampPlanner
 
         public int Find(int a)
         {
-            while (parent[a] != a)
+            while (_parent[a] != a)
             {
-                parent[a] = parent[parent[a]];
-                a = parent[a];
+                _parent[a] = _parent[_parent[a]];
+                a = _parent[a];
             }
 
             return a;
@@ -395,7 +395,7 @@ internal static class RampPlanner
                 return;
             }
 
-            parent[Math.Max(ra, rb)] = Math.Min(ra, rb);
+            _parent[Math.Max(ra, rb)] = Math.Min(ra, rb);
             Count--;
         }
     }

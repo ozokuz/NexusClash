@@ -25,8 +25,8 @@ public sealed class ReplaysScreenTests
 {
     private const string Folder = "user://test_replays_screen/";
 
-    private Node3D? host;
-    private IDisposable? isolated;
+    private Node3D? _host;
+    private IDisposable? _isolated;
 
     private static ReplayLibrary Library => new(Folder);
 
@@ -38,26 +38,26 @@ public sealed class ReplaysScreenTests
             ReplayLibrary.Delete(entry.Path);
         }
 
-        isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_replays_screen.cfg");
+        _isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_replays_screen.cfg");
     }
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
+        if (_host != null)
         {
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
         }
 
-        host = null;
-        isolated?.Dispose();
-        isolated = null;
+        _host = null;
+        _isolated?.Dispose();
+        _isolated = null;
     }
 
     private TitleScreenController OpenReplays()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
-        host = created;
+        _host = created;
         TitleScreenController title = scene.TitleController;
         title.Replays.Library = Library;
         title.ReplaysButton.InvokeClick();

@@ -9,24 +9,24 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_setup.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Replays/replays.tscn" id="8"]
 
-[node name="TitleCanvas" type="CanvasLayer" node_paths=PackedStringArray("createMatchButton", "joinMatchButton", "replaysButton", "settingsButton", "controlsButton", "fieldGuideButton", "changelogButton", "quitButton", "card", "footer", "notice", "joinMatch", "matchSetup", "changelog", "replays")]
+[node name="TitleCanvas" type="CanvasLayer" node_paths=PackedStringArray("_createMatchButton", "_joinMatchButton", "_replaysButton", "_settingsButton", "_controlsButton", "_fieldGuideButton", "_changelogButton", "_quitButton", "_card", "_footer", "_notice", "_joinMatch", "_matchSetup", "_changelog", "_replays")]
 process_mode = 3
 script = ExtResource("1")
-createMatchButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/CreateMatchButton")
-joinMatchButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/JoinMatchButton")
-replaysButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ReplaysButton")
-settingsButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/SettingsButton")
-controlsButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ControlsButton")
-fieldGuideButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/FieldGuideButton")
-changelogButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ChangelogButton")
-quitButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/QuitButton")
-card = NodePath("TitleScreenRoot/Center/Card")
-footer = NodePath("TitleScreenRoot/Center/Card/Margin/Content/Footer")
-notice = NodePath("TitleScreenRoot/Center/Card/Margin/Content/Notice")
-joinMatch = NodePath("JoinMatchOverlay")
-matchSetup = NodePath("MatchSetupOverlay")
-changelog = NodePath("ChangelogOverlay")
-replays = NodePath("ReplaysOverlay")
+_createMatchButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/CreateMatchButton")
+_joinMatchButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/JoinMatchButton")
+_replaysButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ReplaysButton")
+_settingsButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/SettingsButton")
+_controlsButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ControlsButton")
+_fieldGuideButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/FieldGuideButton")
+_changelogButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/ChangelogButton")
+_quitButton = NodePath("TitleScreenRoot/Center/Card/Margin/Content/QuitButton")
+_card = NodePath("TitleScreenRoot/Center/Card")
+_footer = NodePath("TitleScreenRoot/Center/Card/Margin/Content/Footer")
+_notice = NodePath("TitleScreenRoot/Center/Card/Margin/Content/Notice")
+_joinMatch = NodePath("JoinMatchOverlay")
+_matchSetup = NodePath("MatchSetupOverlay")
+_changelog = NodePath("ChangelogOverlay")
+_replays = NodePath("ReplaysOverlay")
 
 [node name="TitleScreenRoot" type="Panel" parent="."]
 layout_mode = 1
@@ -46,12 +46,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Card" parent="TitleScreenRoot/Center" node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+[node name="Card" parent="TitleScreenRoot/Center" node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
-fixedWidth = 480.0
-topStrip = NodePath("TopStrip")
+_fixedWidth = 480.0
+_topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="TitleScreenRoot/Center/Card"]
 theme_override_constants/margin_left = 30

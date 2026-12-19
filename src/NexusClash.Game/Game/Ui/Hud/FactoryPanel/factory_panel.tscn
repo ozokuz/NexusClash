@@ -9,26 +9,26 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/combat_robot.png" id="7"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/arrow.png" id="8"]
 
-[node name="FactoryControls" type="VBoxContainer" node_paths=PackedStringArray("ringControl", "ringRobotIcon", "ringCenterText", "ringSecondsBadge", "ringSecondsText", "slots", "noteText", "queueWorkerButton", "queueCombatButton", "queueWorkerName", "queueCombatName", "queueWorkerIcon", "queueCombatIcon", "queueWorkerCost", "queueCombatCost")]
+[node name="FactoryControls" type="VBoxContainer" node_paths=PackedStringArray("_ringControl", "_ringRobotIcon", "_ringCenterText", "_ringSecondsBadge", "_ringSecondsText", "_slots", "_noteText", "_queueWorkerButton", "_queueCombatButton", "_queueWorkerName", "_queueCombatName", "_queueWorkerIcon", "_queueCombatIcon", "_queueWorkerCost", "_queueCombatCost")]
 visible = false
 mouse_filter = 2
 theme_override_constants/separation = 8
 script = ExtResource("1")
-ringControl = NodePath("Conveyor/Ring")
-ringRobotIcon = NodePath("Conveyor/Ring/Icon_Worker")
-ringCenterText = NodePath("Conveyor/Ring/CenterText")
-ringSecondsBadge = NodePath("Conveyor/Ring/Seconds")
-ringSecondsText = NodePath("Conveyor/Ring/Seconds/Text")
-slots = [NodePath("Conveyor/Slots/Slot_0/SlotLogic"), NodePath("Conveyor/Slots/Slot_1/SlotLogic"), NodePath("Conveyor/Slots/Slot_2/SlotLogic"), NodePath("Conveyor/Slots/Slot_3/SlotLogic"), NodePath("Conveyor/Slots/Slot_4/SlotLogic")]
-noteText = NodePath("NoteArea/Note")
-queueWorkerButton = NodePath("QueueButtons/QueueWorkerBtn")
-queueCombatButton = NodePath("QueueButtons/QueueCombatBtn")
-queueWorkerName = NodePath("QueueButtons/QueueWorkerBtn/Content/Stack/NameRow/Name")
-queueCombatName = NodePath("QueueButtons/QueueCombatBtn/Content/Stack/NameRow/Name")
-queueWorkerIcon = NodePath("QueueButtons/QueueWorkerBtn/Content/Stack/NameRow/RobotIcon")
-queueCombatIcon = NodePath("QueueButtons/QueueCombatBtn/Content/Stack/NameRow/RobotIcon")
-queueWorkerCost = NodePath("QueueButtons/QueueWorkerBtn/Content/Stack/CostRow")
-queueCombatCost = NodePath("QueueButtons/QueueCombatBtn/Content/Stack/CostRow")
+_ringControl = NodePath("Conveyor/Ring")
+_ringRobotIcon = NodePath("Conveyor/Ring/Icon_Worker")
+_ringCenterText = NodePath("Conveyor/Ring/CenterText")
+_ringSecondsBadge = NodePath("Conveyor/Ring/Seconds")
+_ringSecondsText = NodePath("Conveyor/Ring/Seconds/Text")
+_slots = [NodePath("Conveyor/Slots/Slot_0/SlotLogic"), NodePath("Conveyor/Slots/Slot_1/SlotLogic"), NodePath("Conveyor/Slots/Slot_2/SlotLogic"), NodePath("Conveyor/Slots/Slot_3/SlotLogic"), NodePath("Conveyor/Slots/Slot_4/SlotLogic")]
+_noteText = NodePath("NoteArea/Note")
+_queueWorkerButton = NodePath("QueueButtons/QueueWorkerBtn")
+_queueCombatButton = NodePath("QueueButtons/QueueCombatBtn")
+_queueWorkerName = NodePath("QueueButtons/QueueWorkerBtn/Content/Stack/NameRow/Name")
+_queueCombatName = NodePath("QueueButtons/QueueCombatBtn/Content/Stack/NameRow/Name")
+_queueWorkerIcon = NodePath("QueueButtons/QueueWorkerBtn/Content/Stack/NameRow/RobotIcon")
+_queueCombatIcon = NodePath("QueueButtons/QueueCombatBtn/Content/Stack/NameRow/RobotIcon")
+_queueWorkerCost = NodePath("QueueButtons/QueueWorkerBtn/Content/Stack/CostRow")
+_queueCombatCost = NodePath("QueueButtons/QueueCombatBtn/Content/Stack/CostRow")
 
 [node name="Separator" type="Panel" parent="."]
 custom_minimum_size = Vector2(0, 1)
@@ -116,31 +116,31 @@ theme_override_constants/separation = 5
 layout_mode = 2
 
 [node name="SlotLogic" parent="Conveyor/Slots/Slot_0" index="2"]
-slotIndex = 0
+_slotIndex = 0
 
 [node name="Slot_1" parent="Conveyor/Slots" instance=ExtResource("3")]
 layout_mode = 2
 
 [node name="SlotLogic" parent="Conveyor/Slots/Slot_1" index="2"]
-slotIndex = 1
+_slotIndex = 1
 
 [node name="Slot_2" parent="Conveyor/Slots" instance=ExtResource("3")]
 layout_mode = 2
 
 [node name="SlotLogic" parent="Conveyor/Slots/Slot_2" index="2"]
-slotIndex = 2
+_slotIndex = 2
 
 [node name="Slot_3" parent="Conveyor/Slots" instance=ExtResource("3")]
 layout_mode = 2
 
 [node name="SlotLogic" parent="Conveyor/Slots/Slot_3" index="2"]
-slotIndex = 3
+_slotIndex = 3
 
 [node name="Slot_4" parent="Conveyor/Slots" instance=ExtResource("3")]
 layout_mode = 2
 
 [node name="SlotLogic" parent="Conveyor/Slots/Slot_4" index="2"]
-slotIndex = 4
+_slotIndex = 4
 
 [node name="NoteArea" type="Control" parent="."]
 custom_minimum_size = Vector2(0, 34)

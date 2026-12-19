@@ -20,7 +20,7 @@ public sealed class MapValidityTests
 {
     private const int SeedsPerShape = 16;
 
-    private static readonly MapSettings[] shapes =
+    private static readonly MapSettings[] _shapes =
     {
         TestMapSettings.Standard(MapShape.Square, 96, 96),
         TestMapSettings.Standard(MapShape.Rectangle, 128, 80),
@@ -34,7 +34,7 @@ public sealed class MapValidityTests
     {
         MapGenerationRules rules = MapRequestFactory.FromDefaultRules();
         List<string> problems = new();
-        foreach (MapSettings settings in shapes)
+        foreach (MapSettings settings in _shapes)
         {
             for (int seed = 1; seed <= SeedsPerShape; seed++)
             {

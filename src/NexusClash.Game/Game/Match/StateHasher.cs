@@ -13,17 +13,17 @@ public sealed class StateHasher
     private const ulong Seed = 0xCBF29CE484222325UL;
     private const ulong Multiplier = 0x9E3779B97F4A7C15UL;
 
-    private ulong hash = Seed;
+    private ulong _hash = Seed;
 
     /// <summary>The hash of everything added so far.</summary>
-    public ulong Value => hash;
+    public ulong Value => _hash;
 
     public void Add(ulong value)
     {
-        ulong z = (hash ^ value) * Multiplier;
+        ulong z = (_hash ^ value) * Multiplier;
         z ^= z >> 29;
         z *= 0xBF58476D1CE4E5B9UL;
-        hash = z ^ (z >> 32);
+        _hash = z ^ (z >> 32);
     }
 
     public void Add(long value) => Add((ulong)value);

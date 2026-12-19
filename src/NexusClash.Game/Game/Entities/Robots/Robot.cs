@@ -13,44 +13,44 @@ namespace NexusClash.Entities.Robots;
 /// <summary>Mobile unit (Worker or Combat robot) with scene-authored visuals, navigation, and role behaviour.</summary>
 public sealed partial class Robot : SideEntity
 {
-    [Export] private RobotType robotType = RobotType.Worker;
-    [Export] private float moveSpeed;
-    [Export] private MoveToTarget mover = null!;
-    [Export] private Node3D selectionRing = null!;
-    [Export] private Node3D healthBarAnchor = null!;
-    [Export] private WorkerBehavior? workerBehavior;
-    [Export] private CombatRobotLogic? combatLogic;
+    [Export] private RobotType _robotType = RobotType.Worker;
+    [Export] private float _moveSpeed;
+    [Export] private MoveToTarget _mover = null!;
+    [Export] private Node3D _selectionRing = null!;
+    [Export] private Node3D _healthBarAnchor = null!;
+    [Export] private WorkerBehavior? _workerBehavior;
+    [Export] private CombatRobotLogic? _combatLogic;
     /// <summary>Where each Side's Robot material comes from; the default palette when unset.</summary>
-    [Export] private SidePaletteResource? sidePalette;
-    [Export] private MeshInstance3D[] sideColorMeshes = [];
+    [Export] private SidePaletteResource? _sidePalette;
+    [Export] private MeshInstance3D[] _sideColorMeshes = [];
     [Export] public RobotDefinition? Definition { get; set; }
 
-    private int magazineCapacity;
-    private bool destructionNotified;
-    private bool isNetworkProxy;
-    private bool proxyIsMoving;
+    private int _magazineCapacity;
+    private bool _destructionNotified;
+    private bool _isNetworkProxy;
+    private bool _proxyIsMoving;
 
-    public RobotType Type => robotType;
-    public bool IsNetworkProxy => isNetworkProxy;
-    public MoveToTarget? Mover => mover;
-    public WorkerBehavior? Worker => workerBehavior;
-    public CombatRobotLogic? Combat => combatLogic;
-    public float MoveSpeed => moveSpeed;
-    public int MagazineCapacity => robotType == RobotType.CombatRobot && Combat != null ? Combat.MagazineCapacity : magazineCapacity;
-    public int CurrentAmmo => robotType == RobotType.CombatRobot && Combat != null ? Combat.CurrentAmmo : 0;
+    public RobotType Type => _robotType;
+    public bool IsNetworkProxy => _isNetworkProxy;
+    public MoveToTarget? Mover => _mover;
+    public WorkerBehavior? Worker => _workerBehavior;
+    public CombatRobotLogic? Combat => _combatLogic;
+    public float MoveSpeed => _moveSpeed;
+    public int MagazineCapacity => _robotType == RobotType.CombatRobot && Combat != null ? Combat.MagazineCapacity : _magazineCapacity;
+    public int CurrentAmmo => _robotType == RobotType.CombatRobot && Combat != null ? Combat.CurrentAmmo : 0;
     public float CollisionRadius => Mover?.Agent != null
         ? Mathf.Max(0.25f, Mover.Agent.Radius)
-        : (robotType == RobotType.CombatRobot ? 0.5f : 0.45f);
-    public override float HealthBarHeight => healthBarAnchor != null ? healthBarAnchor.Position.Y : (robotType == RobotType.CombatRobot ? 1.95f : 1.75f);
-    public override float HealthBarWidth => robotType == RobotType.CombatRobot ? 1.35f : 1.15f;
+        : (_robotType == RobotType.CombatRobot ? 0.5f : 0.45f);
+    public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (_robotType == RobotType.CombatRobot ? 1.95f : 1.75f);
+    public override float HealthBarWidth => _robotType == RobotType.CombatRobot ? 1.35f : 1.15f;
 
     public RobotActivity Activity
     {
         get
         {
-            bool isMoving = isNetworkProxy ? proxyIsMoving : (Mover != null && Mover.IsMoving);
+            bool isMoving = _isNetworkProxy ? _proxyIsMoving : (Mover != null && Mover.IsMoving);
 
-            if (robotType == RobotType.Worker && Worker != null)
+            if (_robotType == RobotType.Worker && Worker != null)
             {
                 RobotActivity mapped = MapWorkerActivity(Worker.State);
                 if (mapped != RobotActivity.Idle)
@@ -58,7 +58,7 @@ public sealed partial class Robot : SideEntity
                     return mapped;
                 }
             }
-            else if (robotType == RobotType.CombatRobot && Combat != null)
+            else if (_robotType == RobotType.CombatRobot && Combat != null)
             {
                 switch (Combat.State)
                 {
@@ -96,27 +96,27 @@ public sealed partial class Robot : SideEntity
     {
         get
         {
-            if (isNetworkProxy)
+            if (_isNetworkProxy)
             {
-                if (robotType == RobotType.Worker && Worker != null && Worker.State != WorkerState.Idle)
+                if (_robotType == RobotType.Worker && Worker != null && Worker.State != WorkerState.Idle)
                 {
                     return Worker.ActivityLabel;
                 }
 
-                if (robotType == RobotType.CombatRobot && Combat != null && Combat.State != CombatRobotState.Idle)
+                if (_robotType == RobotType.CombatRobot && Combat != null && Combat.State != CombatRobotState.Idle)
                 {
                     return Combat.ActivityLabel;
                 }
 
-                return proxyIsMoving ? "Moving" : "Idle";
+                return _proxyIsMoving ? "Moving" : "Idle";
             }
 
-            if (robotType == RobotType.Worker && Worker != null)
+            if (_robotType == RobotType.Worker && Worker != null)
             {
                 return Worker.ActivityLabel;
             }
 
-            if (robotType == RobotType.CombatRobot && Combat != null)
+            if (_robotType == RobotType.CombatRobot && Combat != null)
             {
                 return Combat.ActivityLabel;
             }
@@ -156,25 +156,25 @@ public sealed partial class Robot : SideEntity
 
     public override void _Ready()
     {
-        if (selectionRing != null)
+        if (_selectionRing != null)
         {
-            SetSelectionIndicator(selectionRing);
+            SetSelectionIndicator(_selectionRing);
         }
 
         base._Ready();
-        if (moveSpeed <= 0f)
+        if (_moveSpeed <= 0f)
         {
             if (Definition != null)
             {
-                moveSpeed = Definition.Speed;
+                _moveSpeed = Definition.Speed;
             }
             else
             {
                 var defaults = MatchConfigSnapshot.GetDefault();
-                moveSpeed = robotType == RobotType.Worker ? defaults.WorkerSpeed : defaults.CombatRobotSpeed;
+                _moveSpeed = _robotType == RobotType.Worker ? defaults.WorkerSpeed : defaults.CombatRobotSpeed;
             }
         }
-        mover?.SetSpeed(moveSpeed);
+        _mover?.SetSpeed(_moveSpeed);
     }
 
     /// <summary>
@@ -183,27 +183,27 @@ public sealed partial class Robot : SideEntity
     /// </summary>
     public void TickSimulation(float tickSeconds, MatchController match)
     {
-        if (isNetworkProxy)
+        if (_isNetworkProxy)
         {
             return;
         }
 
-        mover?.BeginTick();
+        _mover?.BeginTick();
         TickHqHealing(tickSeconds, match);
         TickOrderQueue(match);
-        workerBehavior?.TickWorker(tickSeconds, match);
-        combatLogic?.TickCombat(tickSeconds, match);
+        _workerBehavior?.TickWorker(tickSeconds, match);
+        _combatLogic?.TickCombat(tickSeconds, match);
     }
 
     /// <summary>Adds this Robot, its movement and its Worker or Combat robot orders to the state hash.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
         AppendEntityStateHash(hasher);
-        hasher.Add((int)robotType);
-        hasher.Add(moveSpeed);
-        mover?.AppendStateHash(hasher);
-        workerBehavior?.AppendStateHash(hasher);
-        combatLogic?.AppendStateHash(hasher);
+        hasher.Add((int)_robotType);
+        hasher.Add(_moveSpeed);
+        _mover?.AppendStateHash(hasher);
+        _workerBehavior?.AppendStateHash(hasher);
+        _combatLogic?.AppendStateHash(hasher);
         OrderQueue.AppendStateHash(hasher);
     }
 
@@ -235,7 +235,7 @@ public sealed partial class Robot : SideEntity
 
     public bool IsIdleForHealing(MatchController? match = null)
     {
-        if (!IsAlive || isNetworkProxy)
+        if (!IsAlive || _isNetworkProxy)
         {
             return false;
         }
@@ -250,7 +250,7 @@ public sealed partial class Robot : SideEntity
             return false;
         }
 
-        if (robotType == RobotType.CombatRobot && Combat != null && Combat.IsAutoFiring(match))
+        if (_robotType == RobotType.CombatRobot && Combat != null && Combat.IsAutoFiring(match))
         {
             return false;
         }
@@ -260,7 +260,7 @@ public sealed partial class Robot : SideEntity
 
     public void TickHqHealing(float deltaTime, MatchController? match = null)
     {
-        if (!IsAlive || isNetworkProxy || deltaTime <= 0f)
+        if (!IsAlive || _isNetworkProxy || deltaTime <= 0f)
         {
             return;
         }
@@ -292,7 +292,7 @@ public sealed partial class Robot : SideEntity
 
     public void ConfigureRobot(SideId ownerSide, RobotType type, MatchConfig? config)
     {
-        robotType = type;
+        _robotType = type;
         RobotDefinition? def = Definition;
         MatchConfigSnapshot? defaults = config == null && def == null ? MatchConfigSnapshot.GetDefault() : null;
 
@@ -302,13 +302,13 @@ public sealed partial class Robot : SideEntity
         float sight = config != null
             ? (type == RobotType.Worker ? config.WorkerSightRange : config.CombatRobotSightRange)
             : (def != null ? def.SightRange : (type == RobotType.Worker ? defaults!.WorkerSightRange : defaults!.CombatRobotSightRange));
-        moveSpeed = config != null
+        _moveSpeed = config != null
             ? (type == RobotType.Worker ? config.WorkerSpeed : config.CombatRobotSpeed)
             : (def != null ? def.Speed : (type == RobotType.Worker ? defaults!.WorkerSpeed : defaults!.CombatRobotSpeed));
-        magazineCapacity = type == RobotType.CombatRobot
+        _magazineCapacity = type == RobotType.CombatRobot
             ? Mathf.Max(0, config != null ? config.CombatRobotMagazineCapacity : (def != null ? def.MagazineCapacity : defaults!.CombatRobotMagazineCapacity))
             : 0;
-        destructionNotified = false;
+        _destructionNotified = false;
         string label = def != null && !string.IsNullOrEmpty(def.DisplayName)
             ? def.DisplayName
             : BuildingCatalog.GetRobotDisplayName(type);
@@ -329,13 +329,13 @@ public sealed partial class Robot : SideEntity
             {
                 targetMover.ConfigurePriorities(config.MovingAvoidancePriority, config.IdleAvoidancePriority);
             }
-            targetMover.SetSpeed(moveSpeed);
+            targetMover.SetSpeed(_moveSpeed);
         }
     }
 
     public void SetNetworkProxyMode(bool proxy)
     {
-        isNetworkProxy = proxy;
+        _isNetworkProxy = proxy;
         if (!proxy)
         {
             return;
@@ -348,20 +348,20 @@ public sealed partial class Robot : SideEntity
             targetMover.SetPhysicsProcess(false);
         }
 
-        if (workerBehavior != null)
+        if (_workerBehavior != null)
         {
-            workerBehavior.SetProcess(false);
+            _workerBehavior.SetProcess(false);
         }
 
-        if (combatLogic != null)
+        if (_combatLogic != null)
         {
-            combatLogic.SetProcess(false);
+            _combatLogic.SetProcess(false);
         }
     }
 
     public void ApplyReplicatedState(int replicatedHp, int replicatedMaxHp, bool isMoving)
     {
-        proxyIsMoving = isMoving;
+        _proxyIsMoving = isMoving;
         ApplyReplicatedHealth(replicatedHp, replicatedMaxHp);
     }
 
@@ -373,7 +373,7 @@ public sealed partial class Robot : SideEntity
         bool isOneTimeDelivery = false,
         Building? assignedConstructionSite = null)
     {
-        if (robotType != RobotType.Worker || Worker == null)
+        if (_robotType != RobotType.Worker || Worker == null)
         {
             return;
         }
@@ -387,14 +387,14 @@ public sealed partial class Robot : SideEntity
         int magazineCapacityValue,
         string statusNote)
     {
-        if (robotType != RobotType.CombatRobot || Combat == null)
+        if (_robotType != RobotType.CombatRobot || Combat == null)
         {
             return;
         }
 
         if (magazineCapacityValue > 0)
         {
-            magazineCapacity = magazineCapacityValue;
+            _magazineCapacity = magazineCapacityValue;
         }
 
         Combat.ApplyReplicatedState(combatState, currentAmmo, magazineCapacityValue, statusNote);
@@ -418,7 +418,7 @@ public sealed partial class Robot : SideEntity
 
     protected override void OnBeforeDeath()
     {
-        workerBehavior?.HandleRobotDied();
+        _workerBehavior?.HandleRobotDied();
         Mover?.Stop();
         if (Mover != null)
         {
@@ -439,18 +439,18 @@ public sealed partial class Robot : SideEntity
 
     private void NotifyDestroyedOnce()
     {
-        if (destructionNotified)
+        if (_destructionNotified)
         {
             return;
         }
 
-        destructionNotified = true;
+        _destructionNotified = true;
         MatchController.FindFor(this)?.UnregisterRobot(this);
     }
 
     public void ApplySideMaterial(SideId ownerSide)
     {
-        ApplySideMaterial((sidePalette ?? SidePaletteResource.Default).Of(ownerSide).RobotMaterial);
+        ApplySideMaterial((_sidePalette ?? SidePaletteResource.Default).Of(ownerSide).RobotMaterial);
     }
 
     public void ApplySideMaterial(Material? material)
@@ -460,9 +460,9 @@ public sealed partial class Robot : SideEntity
             return;
         }
 
-        for (int i = 0; i < sideColorMeshes.Length; i++)
+        for (int i = 0; i < _sideColorMeshes.Length; i++)
         {
-            MeshInstance3D? mesh = sideColorMeshes[i];
+            MeshInstance3D? mesh = _sideColorMeshes[i];
             if (mesh != null && GodotObject.IsInstanceValid(mesh))
             {
                 mesh.MaterialOverride = material;

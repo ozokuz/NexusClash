@@ -24,38 +24,38 @@ public sealed partial class SettingsPanel : CanvasLayer
 
     public new event Action<bool> VisibilityChanged = null!;
 
-    [Export] private Control screenRoot = null!;
-    [Export] private UiPanel card = null!;
-    [Export] private HSlider volumeSlider = null!;
-    [Export] private Label volumeValueLabel = null!;
-    [Export] private HSlider uiScaleSlider = null!;
-    [Export] private Label uiScaleValueLabel = null!;
-    [Export] private UiButton qualityLowButton = null!;
-    [Export] private UiButton qualityMediumButton = null!;
-    [Export] private UiButton qualityHighButton = null!;
-    [Export] private UiButton fullscreenToggle = null!;
-    [Export] private Panel fullscreenKnob = null!;
-    [Export] private UiButton doneButton = null!;
-    private UiButton[]? qualityButtons;
-    private bool isOpen;
-    private bool refreshing;
-    private bool joined;
+    [Export] private Control _screenRoot = null!;
+    [Export] private UiPanel _card = null!;
+    [Export] private HSlider _volumeSlider = null!;
+    [Export] private Label _volumeValueLabel = null!;
+    [Export] private HSlider _uiScaleSlider = null!;
+    [Export] private Label _uiScaleValueLabel = null!;
+    [Export] private UiButton _qualityLowButton = null!;
+    [Export] private UiButton _qualityMediumButton = null!;
+    [Export] private UiButton _qualityHighButton = null!;
+    [Export] private UiButton _fullscreenToggle = null!;
+    [Export] private Panel _fullscreenKnob = null!;
+    [Export] private UiButton _doneButton = null!;
+    private UiButton[]? _qualityButtons;
+    private bool _isOpen;
+    private bool _refreshing;
+    private bool _joined;
 
-    public bool IsOpen => isOpen;
+    public bool IsOpen => _isOpen;
     public int SortingLayer => Layer;
-    public UiPanel Card => card;
-    public HSlider VolumeSlider => volumeSlider;
-    public Label VolumeValueLabel => volumeValueLabel;
-    public HSlider UiScaleSlider => uiScaleSlider;
-    public Label UiScaleValueLabel => uiScaleValueLabel;
-    public UiButton[] QualityButtons => qualityButtons ??= new[] { qualityLowButton, qualityMediumButton, qualityHighButton };
-    public UiButton FullscreenToggle => fullscreenToggle;
-    public UiButton DoneButton => doneButton;
+    public UiPanel Card => _card;
+    public HSlider VolumeSlider => _volumeSlider;
+    public Label VolumeValueLabel => _volumeValueLabel;
+    public HSlider UiScaleSlider => _uiScaleSlider;
+    public Label UiScaleValueLabel => _uiScaleValueLabel;
+    public UiButton[] QualityButtons => _qualityButtons ??= new[] { _qualityLowButton, _qualityMediumButton, _qualityHighButton };
+    public UiButton FullscreenToggle => _fullscreenToggle;
+    public UiButton DoneButton => _doneButton;
 
     /// <summary>Returns the scene's panel, instancing settings_panel.tscn under <paramref name="parent"/> the first time.</summary>
     public static SettingsPanel Ensure(Node parent) => UiGroups.Ensure<SettingsPanel>(parent, UiGroups.SettingsPanel, ScenePath);
 
-    private GameSettings? subscribedSettings;
+    private GameSettings? _subscribedSettings;
 
     public override void _EnterTree()
     {
@@ -64,33 +64,33 @@ public sealed partial class SettingsPanel : CanvasLayer
             return;
         }
 
-        joined = true;
-        subscribedSettings = GameSettings.From(this);
-        if (subscribedSettings != null)
+        _joined = true;
+        _subscribedSettings = GameSettings.From(this);
+        if (_subscribedSettings != null)
         {
-            subscribedSettings.Changed += RefreshControls;
+            _subscribedSettings.Changed += RefreshControls;
         }
         RefreshControls();
     }
 
     public override void _ExitTree()
     {
-        if (!joined)
+        if (!_joined)
         {
             return;
         }
 
-        joined = false;
-        if (subscribedSettings != null)
+        _joined = false;
+        if (_subscribedSettings != null)
         {
-            subscribedSettings.Changed -= RefreshControls;
-            subscribedSettings = null;
+            _subscribedSettings.Changed -= RefreshControls;
+            _subscribedSettings = null;
         }
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (!isOpen || MatchFlowController.Find(this) != null)
+        if (!_isOpen || MatchFlowController.Find(this) != null)
         {
             return;
         }
@@ -112,35 +112,35 @@ public sealed partial class SettingsPanel : CanvasLayer
 
     private void SetOpen(bool open)
     {
-        if (isOpen == open)
+        if (_isOpen == open)
         {
             return;
         }
 
-        isOpen = open;
+        _isOpen = open;
         if (open)
         {
             RefreshControls();
         }
 
-        screenRoot.Visible = open;
+        _screenRoot.Visible = open;
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         VisibilityChanged?.Invoke(open);
     }
 
     public void RefreshControls()
     {
-        refreshing = true;
+        _refreshing = true;
         try
         {
-            GameSettings? settings = subscribedSettings ?? GameSettings.From(this);
+            GameSettings? settings = _subscribedSettings ?? GameSettings.From(this);
             float volume = settings?.MasterVolume ?? GameSettings.DefaultMasterVolume;
-            volumeSlider.SetValueNoSignal(GameSettings.VolumePercent(volume));
-            volumeValueLabel.Text = $"{GameSettings.VolumePercent(volume)}%";
+            _volumeSlider.SetValueNoSignal(GameSettings.VolumePercent(volume));
+            _volumeValueLabel.Text = $"{GameSettings.VolumePercent(volume)}%";
 
             float uiScale = settings?.UiScale ?? GameSettings.DefaultUiScale;
-            uiScaleSlider.SetValueNoSignal(GameSettings.UiScalePercent(uiScale));
-            uiScaleValueLabel.Text = $"{GameSettings.UiScalePercent(uiScale)}%";
+            _uiScaleSlider.SetValueNoSignal(GameSettings.UiScalePercent(uiScale));
+            _uiScaleValueLabel.Text = $"{GameSettings.UiScalePercent(uiScale)}%";
 
             QualityPreset quality = settings?.Quality ?? GameSettings.DefaultQuality;
             UiButton[] buttons = QualityButtons;
@@ -152,12 +152,12 @@ public sealed partial class SettingsPanel : CanvasLayer
             }
 
             bool on = settings?.Fullscreen ?? GameSettings.DefaultFullscreen;
-            fullscreenToggle.ThemeTypeVariation = on ? UiStyles.ToggleOnButton : UiStyles.ToggleButton;
-            fullscreenKnob.Position = new Vector2(on ? 24f : 4f, 4f);
+            _fullscreenToggle.ThemeTypeVariation = on ? UiStyles.ToggleOnButton : UiStyles.ToggleButton;
+            _fullscreenKnob.Position = new Vector2(on ? 24f : 4f, 4f);
         }
         finally
         {
-            refreshing = false;
+            _refreshing = false;
         }
     }
 
@@ -171,37 +171,37 @@ public sealed partial class SettingsPanel : CanvasLayer
 
     private void OnVolumeChanged(double percent)
     {
-        if (refreshing)
+        if (_refreshing)
         {
             return;
         }
 
-        (subscribedSettings ?? GameSettings.From(this))?.SetMasterVolume((float)(percent / 100.0));
+        (_subscribedSettings ?? GameSettings.From(this))?.SetMasterVolume((float)(percent / 100.0));
         RefreshControls();
     }
 
     private void OnUiScaleChanged(double percent)
     {
-        if (refreshing)
+        if (_refreshing)
         {
             return;
         }
 
-        (subscribedSettings ?? GameSettings.From(this))?.SetUiScale((float)(percent / 100.0));
+        (_subscribedSettings ?? GameSettings.From(this))?.SetUiScale((float)(percent / 100.0));
         RefreshControls();
     }
 
     private void OnQualityPressed(int preset)
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        (subscribedSettings ?? GameSettings.From(this))?.SetQuality((QualityPreset)preset);
+        (_subscribedSettings ?? GameSettings.From(this))?.SetQuality((QualityPreset)preset);
         RefreshControls();
     }
 
     private void OnFullscreenPressed()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        GameSettings? settings = subscribedSettings ?? GameSettings.From(this);
+        GameSettings? settings = _subscribedSettings ?? GameSettings.From(this);
         settings?.SetFullscreen(!settings.Fullscreen);
         RefreshControls();
     }

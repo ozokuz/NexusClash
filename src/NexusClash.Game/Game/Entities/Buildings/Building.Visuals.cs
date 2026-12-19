@@ -8,31 +8,31 @@ public sealed partial class Building
     /// <summary>Applies the owning side's material to all authored side material slots and the construction core.</summary>
     public void ApplySideMaterials(SideId ownerSide)
     {
-        StandardMaterial3D? mat = (sidePalette ?? SidePaletteResource.Default).Of(ownerSide).BuildingMaterial;
+        StandardMaterial3D? mat = (_sidePalette ?? SidePaletteResource.Default).Of(ownerSide).BuildingMaterial;
         if (mat == null)
         {
             return;
         }
 
-        for (int i = 0; i < sideMaterialSlots.Length; i++)
+        for (int i = 0; i < _sideMaterialSlots.Length; i++)
         {
-            MeshInstance3D? mesh = sideMaterialSlots[i];
+            MeshInstance3D? mesh = _sideMaterialSlots[i];
             if (mesh != null && GodotObject.IsInstanceValid(mesh))
             {
                 mesh.MaterialOverride = mat;
             }
         }
 
-        constructionVisuals?.ApplySideMaterial(mat);
+        _constructionVisuals?.ApplySideMaterial(mat);
     }
 
     /// <summary>Shows only the operational meshes for <paramref name="ownerSide"/> (used by build-bar preview rendering).</summary>
     public void ShowOperationalPreview(SideId ownerSide)
     {
         ApplySideMaterials(ownerSide);
-        if (operationalVisuals != null && GodotObject.IsInstanceValid(operationalVisuals))
+        if (_operationalVisuals != null && GodotObject.IsInstanceValid(_operationalVisuals))
         {
-            operationalVisuals.Visible = true;
+            _operationalVisuals.Visible = true;
         }
 
         Node3D? conVis = ConstructionVisuals;
@@ -41,9 +41,9 @@ public sealed partial class Building
             conVis.Visible = false;
         }
 
-        if (selectionOutline != null && GodotObject.IsInstanceValid(selectionOutline))
+        if (_selectionOutline != null && GodotObject.IsInstanceValid(_selectionOutline))
         {
-            selectionOutline.Visible = false;
+            _selectionOutline.Visible = false;
         }
     }
 
@@ -52,13 +52,13 @@ public sealed partial class Building
         Node3D? opVis = OperationalVisuals;
         if (opVis != null && GodotObject.IsInstanceValid(opVis))
         {
-            opVis.Visible = !isUnderConstruction;
+            opVis.Visible = !_isUnderConstruction;
         }
 
         Node3D? conVis = ConstructionVisuals;
         if (conVis != null && GodotObject.IsInstanceValid(conVis))
         {
-            conVis.Visible = isUnderConstruction;
+            conVis.Visible = _isUnderConstruction;
         }
 
         ReapplyPlayerVisibility();
@@ -71,13 +71,13 @@ public sealed partial class Building
             return;
         }
 
-        CollisionShape3D? shapeNode = hitShape;
-        if (shapeNode == null && hitBody != null && GodotObject.IsInstanceValid(hitBody))
+        CollisionShape3D? shapeNode = _hitShape;
+        if (shapeNode == null && _hitBody != null && GodotObject.IsInstanceValid(_hitBody))
         {
-            int childCount = hitBody.GetChildCount();
+            int childCount = _hitBody.GetChildCount();
             for (int i = 0; i < childCount; i++)
             {
-                if (hitBody.GetChild(i) is CollisionShape3D childShape)
+                if (_hitBody.GetChild(i) is CollisionShape3D childShape)
                 {
                     shapeNode = childShape;
                     break;
@@ -91,18 +91,18 @@ public sealed partial class Building
             shapeNode.Shape = new BoxShape3D { Size = new Vector3(footprint.X, existingBox.Size.Y, footprint.Y) };
         }
 
-        if (navObstacle != null && GodotObject.IsInstanceValid(navObstacle))
+        if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
         {
             float hx = footprint.X * 0.5f;
             float hz = footprint.Y * 0.5f;
-            Vector3[] current = navObstacle.Vertices;
+            Vector3[] current = _navObstacle.Vertices;
             if (current.Length != 4
                 || !Mathf.IsEqualApprox(current[0].X, -hx)
                 || !Mathf.IsEqualApprox(current[0].Z, -hz)
                 || !Mathf.IsEqualApprox(current[2].X, hx)
                 || !Mathf.IsEqualApprox(current[2].Z, hz))
             {
-                navObstacle.Vertices = new[]
+                _navObstacle.Vertices = new[]
                 {
                     new Vector3(-hx, 0f, -hz),
                     new Vector3(hx, 0f, -hz),
@@ -115,9 +115,9 @@ public sealed partial class Building
 
     private void UpdateConstructionVisualProgress()
     {
-        if (constructionVisuals != null && GodotObject.IsInstanceValid(constructionVisuals))
+        if (_constructionVisuals != null && GodotObject.IsInstanceValid(_constructionVisuals))
         {
-            constructionVisuals.SetProgress(ConstructionProgress);
+            _constructionVisuals.SetProgress(ConstructionProgress);
         }
     }
 }

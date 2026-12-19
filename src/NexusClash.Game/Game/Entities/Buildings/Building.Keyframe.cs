@@ -23,15 +23,15 @@ public sealed partial class Building
 
     internal Keyframe CaptureKeyframe(MatchController match) => new(
         CaptureEntityKeyframe(),
-        buildingType,
-        isUnderConstruction,
-        constructionDuration,
-        constructionElapsed,
-        operationalSightRange,
+        _buildingType,
+        _isUnderConstruction,
+        _constructionDuration,
+        _constructionElapsed,
+        _operationalSightRange,
         CaptureDeconstructKeyframe(),
-        automaticFactory?.CaptureKeyframe(),
-        robotFactory?.CaptureKeyframe(),
-        turretBehavior?.CaptureKeyframe(match));
+        _automaticFactory?.CaptureKeyframe(),
+        _robotFactory?.CaptureKeyframe(),
+        _turretBehavior?.CaptureKeyframe(match));
 
     /// <summary>
     /// Puts this building back to <paramref name="keyframe"/>. Its builders come back as each Worker
@@ -40,30 +40,30 @@ public sealed partial class Building
     internal void RestoreKeyframe(Keyframe keyframe, MatchController match)
     {
         RestoreEntityKeyframe(keyframe.Entity);
-        isUnderConstruction = keyframe.IsUnderConstruction;
-        constructionDuration = keyframe.ConstructionDuration;
-        constructionElapsed = keyframe.ConstructionElapsed;
-        operationalSightRange = keyframe.OperationalSightRange;
+        _isUnderConstruction = keyframe.IsUnderConstruction;
+        _constructionDuration = keyframe.ConstructionDuration;
+        _constructionElapsed = keyframe.ConstructionElapsed;
+        _operationalSightRange = keyframe.OperationalSightRange;
         RestoreDeconstructKeyframe(keyframe.Removal);
-        destructionNotified = false;
-        assignedBuilders.Clear();
+        _destructionNotified = false;
+        _assignedBuilders.Clear();
         if (keyframe.AutomaticFactory != null)
         {
-            automaticFactory?.RestoreKeyframe(keyframe.AutomaticFactory);
+            _automaticFactory?.RestoreKeyframe(keyframe.AutomaticFactory);
         }
 
         if (keyframe.RobotFactory != null)
         {
-            robotFactory?.RestoreKeyframe(keyframe.RobotFactory);
+            _robotFactory?.RestoreKeyframe(keyframe.RobotFactory);
         }
 
         if (keyframe.Turret != null)
         {
-            turretBehavior?.RestoreKeyframe(keyframe.Turret, match);
+            _turretBehavior?.RestoreKeyframe(keyframe.Turret, match);
         }
 
         ApplyVisualState();
-        if (isUnderConstruction)
+        if (_isUnderConstruction)
         {
             UpdateConstructionVisualProgress();
         }

@@ -16,7 +16,7 @@ public sealed partial class MatchController
         // The Guest never receives another Side's Stockpile; its own arrives in the Host's first snapshot.
         foreach (SideId side in Sides)
         {
-            sides[side] = new SideState(side, default);
+            _sides[side] = new SideState(side, default);
         }
 
         foreach (SideId side in Sides)
@@ -29,14 +29,14 @@ public sealed partial class MatchController
             }
             else
             {
-                MatchReplicationProxy.ConfigureHiddenEnemyHqOnGuest(hq, side, config);
+                MatchReplicationProxy.ConfigureHiddenEnemyHqOnGuest(hq, side, _config);
             }
         }
 
-        deposits.Clear();
+        _deposits.Clear();
 
-        fogOfWar?.SetLanMatch(true, guestView: true);
-        fogOfWar?.Initialize(this);
+        _fogOfWar?.SetLanMatch(true, guestView: true);
+        _fogOfWar?.Initialize(this);
         DisableBotControllerForLan();
         EnsureLanSync();
         SubscribeLanSession();
@@ -51,7 +51,7 @@ public sealed partial class MatchController
         List<SideId> group = new();
         foreach (SideId side in Sides)
         {
-            if (!defeated.Contains(side) && Contains(sidesTogether, side))
+            if (!_defeated.Contains(side) && Contains(sidesTogether, side))
             {
                 group.Add(side);
             }
@@ -62,45 +62,45 @@ public sealed partial class MatchController
             return;
         }
 
-        defeatGroups.Add(group);
+        _defeatGroups.Add(group);
         foreach (SideId side in group)
         {
-            defeated.Add(side);
+            _defeated.Add(side);
         }
 
-        fogOfWar?.FollowSpectating();
+        _fogOfWar?.FollowSpectating();
         foreach (SideId side in group)
         {
             SideDefeated?.Invoke(side);
         }
     }
 
-    private void DisableBotControllerForLan() => MatchSetup.DisableBotForLan(botController, ref botEnabledForMatch);
+    private void DisableBotControllerForLan() => MatchSetup.DisableBotForLan(_botController, ref _botEnabledForMatch);
 
-    private void EnsureLanSync() => lanSync = MatchSetup.EnsureLanSync(this, lanSync);
+    private void EnsureLanSync() => _lanSync = MatchSetup.EnsureLanSync(this, _lanSync);
 
     private void SubscribeLanSession()
     {
         UnsubscribeLanSession();
-        subscribedLanSession = LanSession.From(this);
-        if (subscribedLanSession == null)
+        _subscribedLanSession = LanSession.From(this);
+        if (_subscribedLanSession == null)
         {
             return;
         }
 
-        subscribedLanSession.ConnectionInterrupted += HandleLanConnectionInterrupted;
-        if (subscribedLanSession.Phase == LanSessionPhase.Interrupted)
+        _subscribedLanSession.ConnectionInterrupted += HandleLanConnectionInterrupted;
+        if (_subscribedLanSession.Phase == LanSessionPhase.Interrupted)
         {
-            RecordMatchInterrupted(subscribedLanSession.StatusMessage);
+            RecordMatchInterrupted(_subscribedLanSession.StatusMessage);
         }
     }
 
     private void UnsubscribeLanSession()
     {
-        if (subscribedLanSession != null)
+        if (_subscribedLanSession != null)
         {
-            subscribedLanSession.ConnectionInterrupted -= HandleLanConnectionInterrupted;
-            subscribedLanSession = null;
+            _subscribedLanSession.ConnectionInterrupted -= HandleLanConnectionInterrupted;
+            _subscribedLanSession = null;
         }
     }
 

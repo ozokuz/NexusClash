@@ -22,27 +22,27 @@ public sealed partial class MoveToTarget : Node
     /// <summary>How close a Robot gets to a waypoint before heading for the next (match_rules.tres).</summary>
     private static float WaypointReachDistance => MatchConfigSnapshot.GetDefault().WaypointReachDistance;
 
-    [Export] private int movingAvoidancePriority = -1;
-    [Export] private int idleAvoidancePriority = -1;
-    [Export] private NavigationAgent3D agent = null!;
-    [Export] private Node3D body = null!;
+    [Export] private int _movingAvoidancePriority = -1;
+    [Export] private int _idleAvoidancePriority = -1;
+    [Export] private NavigationAgent3D _agent = null!;
+    [Export] private Node3D _body = null!;
     /// <summary>The drawn part of the Robot, offset each frame to interpolate between ticks.</summary>
-    [Export] private Node3D? visuals;
+    [Export] private Node3D? _visuals;
 
-    private readonly AvoidanceAgent avoidanceAgent = new();
-    private bool isMoving;
-    private Vector3 currentDestination;
-    private float moveSpeed;
-    private float stoppingDistance = 0.5f;
-    private float angularSpeedDegrees = 360f;
-    private bool navigationEnabled = true;
-    private Vector3[] path = [];
-    private int waypointIndex;
-    private int pathNavigationVersion;
-    private int lastSeenNavigationVersion;
-    private float avoidancePriority = MapUnityAvoidancePriority(60);
-    private Transform3D previousTransform;
-    private bool hasPreviousTransform;
+    private readonly AvoidanceAgent _avoidanceAgent = new();
+    private bool _isMoving;
+    private Vector3 _currentDestination;
+    private float _moveSpeed;
+    private float _stoppingDistance = 0.5f;
+    private float _angularSpeedDegrees = 360f;
+    private bool _navigationEnabled = true;
+    private Vector3[] _path = [];
+    private int _waypointIndex;
+    private int _pathNavigationVersion;
+    private int _lastSeenNavigationVersion;
+    private float _avoidancePriority = MapUnityAvoidancePriority(60);
+    private Transform3D _previousTransform;
+    private bool _hasPreviousTransform;
 
     /// <summary>
     /// Ground height under a point, so the body follows stepped ground and Ramps rather than the
@@ -50,34 +50,34 @@ public sealed partial class MoveToTarget : Node
     /// </summary>
     public Func<Vector3, float>? GroundHeight { get; set; }
 
-    public NavigationAgent3D? Agent => agent;
-    public Node3D? Body => body;
+    public NavigationAgent3D? Agent => _agent;
+    public Node3D? Body => _body;
     public bool NavigationEnabled
     {
-        get => navigationEnabled;
+        get => _navigationEnabled;
         set
         {
-            navigationEnabled = value;
-            if (!navigationEnabled)
+            _navigationEnabled = value;
+            if (!_navigationEnabled)
             {
                 Stop();
             }
         }
     }
-    public bool IsMoving => isMoving;
-    public Vector3 CurrentDestination => currentDestination;
-    public bool HasActivePath => isMoving && path.Length > 0;
-    public int MovingAvoidancePriority => movingAvoidancePriority >= 0 ? movingAvoidancePriority : DefaultMovingPriority;
-    public int IdleAvoidancePriority => idleAvoidancePriority >= 0 ? idleAvoidancePriority : DefaultIdlePriority;
+    public bool IsMoving => _isMoving;
+    public Vector3 CurrentDestination => _currentDestination;
+    public bool HasActivePath => _isMoving && _path.Length > 0;
+    public int MovingAvoidancePriority => _movingAvoidancePriority >= 0 ? _movingAvoidancePriority : DefaultMovingPriority;
+    public int IdleAvoidancePriority => _idleAvoidancePriority >= 0 ? _idleAvoidancePriority : DefaultIdlePriority;
 
     /// <summary>This Robot's avoidance priority now, 0..1: higher makes way less.</summary>
-    public float AvoidancePriority => avoidancePriority;
+    public float AvoidancePriority => _avoidancePriority;
 
     /// <summary>The path being walked, from where the order was given to the destination.</summary>
-    public IReadOnlyList<Vector3> Path => path;
+    public IReadOnlyList<Vector3> Path => _path;
 
     /// <summary>The velocity avoidance gave the Robot on the last tick, on the ground plane (x, z).</summary>
-    public Vector2 Velocity => avoidanceAgent.Velocity;
+    public Vector2 Velocity => _avoidanceAgent.Velocity;
 
     /// <summary>
     /// Maps Unity NavMeshAgent.avoidancePriority (0..99, lower = higher precedence)
@@ -91,17 +91,17 @@ public sealed partial class MoveToTarget : Node
 
     public override void _Ready()
     {
-        if (movingAvoidancePriority < 0 || idleAvoidancePriority < 0)
+        if (_movingAvoidancePriority < 0 || _idleAvoidancePriority < 0)
         {
             var defaults = MatchConfigSnapshot.GetDefault();
-            if (movingAvoidancePriority < 0)
+            if (_movingAvoidancePriority < 0)
             {
-                movingAvoidancePriority = defaults.MovingAvoidancePriority;
+                _movingAvoidancePriority = defaults.MovingAvoidancePriority;
             }
 
-            if (idleAvoidancePriority < 0)
+            if (_idleAvoidancePriority < 0)
             {
-                idleAvoidancePriority = defaults.IdleAvoidancePriority;
+                _idleAvoidancePriority = defaults.IdleAvoidancePriority;
             }
         }
         ConfigureAgent();
@@ -115,8 +115,8 @@ public sealed partial class MoveToTarget : Node
             return;
         }
 
-        previousTransform = Body.GlobalTransform;
-        hasPreviousTransform = true;
+        _previousTransform = Body.GlobalTransform;
+        _hasPreviousTransform = true;
     }
 
     /// <summary>
@@ -125,20 +125,20 @@ public sealed partial class MoveToTarget : Node
     /// </summary>
     public void InterpolateDrawing(float fraction)
     {
-        if (visuals == null || Body == null || !Body.IsInsideTree())
+        if (_visuals == null || Body == null || !Body.IsInsideTree())
         {
             return;
         }
 
-        if (!hasPreviousTransform)
+        if (!_hasPreviousTransform)
         {
-            visuals.Transform = Transform3D.Identity;
+            _visuals.Transform = Transform3D.Identity;
             return;
         }
 
         Transform3D current = Body.GlobalTransform;
-        Transform3D drawn = previousTransform.InterpolateWith(current, Mathf.Clamp(fraction, 0f, 1f));
-        visuals.Transform = current.AffineInverse() * drawn;
+        Transform3D drawn = _previousTransform.InterpolateWith(current, Mathf.Clamp(fraction, 0f, 1f));
+        _visuals.Transform = current.AffineInverse() * drawn;
     }
 
     /// <summary>
@@ -148,46 +148,46 @@ public sealed partial class MoveToTarget : Node
     /// </summary>
     public AvoidanceAgent PrepareAvoidance(int netId, int navigationVersion)
     {
-        lastSeenNavigationVersion = navigationVersion;
-        avoidanceAgent.NetId = netId;
-        avoidanceAgent.Radius = agent != null ? agent.Radius : MatchConfigSnapshot.GetDefault().FallbackRobotRadius;
-        avoidanceAgent.MaxSpeed = moveSpeed;
-        avoidanceAgent.Priority = avoidancePriority;
-        avoidanceAgent.PreferredVelocity = Vector2.Zero;
-        avoidanceAgent.IsMoving = false;
+        _lastSeenNavigationVersion = navigationVersion;
+        _avoidanceAgent.NetId = netId;
+        _avoidanceAgent.Radius = _agent != null ? _agent.Radius : MatchConfigSnapshot.GetDefault().FallbackRobotRadius;
+        _avoidanceAgent.MaxSpeed = _moveSpeed;
+        _avoidanceAgent.Priority = _avoidancePriority;
+        _avoidanceAgent.PreferredVelocity = Vector2.Zero;
+        _avoidanceAgent.IsMoving = false;
         if (Body == null || !Body.IsInsideTree())
         {
-            return avoidanceAgent;
+            return _avoidanceAgent;
         }
 
         Vector3 position = Body.GlobalPosition;
-        avoidanceAgent.Position = new Vector2(position.X, position.Z);
-        if (!navigationEnabled || !isMoving)
+        _avoidanceAgent.Position = new Vector2(position.X, position.Z);
+        if (!_navigationEnabled || !_isMoving)
         {
-            return avoidanceAgent;
+            return _avoidanceAgent;
         }
 
         if (HasReachedDestination())
         {
             StopAtDestination();
-            return avoidanceAgent;
+            return _avoidanceAgent;
         }
 
-        if (navigationVersion != pathNavigationVersion)
+        if (navigationVersion != _pathNavigationVersion)
         {
             Repath(navigationVersion);
         }
 
-        while (waypointIndex < path.Length && FlatDistance(path[waypointIndex], position) <= WaypointReachDistance)
+        while (_waypointIndex < _path.Length && FlatDistance(_path[_waypointIndex], position) <= WaypointReachDistance)
         {
-            waypointIndex++;
+            _waypointIndex++;
         }
 
-        Vector3 next = waypointIndex < path.Length ? path[waypointIndex] : currentDestination;
+        Vector3 next = _waypointIndex < _path.Length ? _path[_waypointIndex] : _currentDestination;
         Vector2 toNext = new(next.X - position.X, next.Z - position.Z);
-        avoidanceAgent.PreferredVelocity = toNext.LengthSquared() > 0.0001f ? toNext.Normalized() * moveSpeed : Vector2.Zero;
-        avoidanceAgent.IsMoving = true;
-        return avoidanceAgent;
+        _avoidanceAgent.PreferredVelocity = toNext.LengthSquared() > 0.0001f ? toNext.Normalized() * _moveSpeed : Vector2.Zero;
+        _avoidanceAgent.IsMoving = true;
+        return _avoidanceAgent;
     }
 
     /// <summary>
@@ -196,36 +196,36 @@ public sealed partial class MoveToTarget : Node
     /// </summary>
     public void ApplyAvoidedMovement(float tickSeconds)
     {
-        if (Body == null || !Body.IsInsideTree() || !navigationEnabled)
+        if (Body == null || !Body.IsInsideTree() || !_navigationEnabled)
         {
-            avoidanceAgent.Velocity = Vector2.Zero;
+            _avoidanceAgent.Velocity = Vector2.Zero;
             return;
         }
 
-        if (!avoidanceAgent.IsMoving || !isMoving)
+        if (!_avoidanceAgent.IsMoving || !_isMoving)
         {
-            ApplyShove(avoidanceAgent.Velocity, tickSeconds);
+            ApplyShove(_avoidanceAgent.Velocity, tickSeconds);
             return;
         }
 
-        Vector2 velocity = avoidanceAgent.Velocity;
-        bool bent = velocity != avoidanceAgent.PreferredVelocity;
+        Vector2 velocity = _avoidanceAgent.Velocity;
+        bool bent = velocity != _avoidanceAgent.PreferredVelocity;
         ApplyMovementStep(new Vector3(velocity.X, 0f, velocity.Y), tickSeconds, bent);
     }
 
     /// <summary>Adds the order, path and last velocity to the match state hash.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
-        hasher.Add(navigationEnabled);
-        hasher.Add(isMoving);
-        hasher.Add(currentDestination);
-        hasher.Add(stoppingDistance);
-        hasher.Add(avoidancePriority);
-        hasher.Add(avoidanceAgent.Velocity);
-        hasher.Add(pathNavigationVersion);
-        hasher.Add(waypointIndex);
-        hasher.Add(path.Length);
-        foreach (Vector3 point in path)
+        hasher.Add(_navigationEnabled);
+        hasher.Add(_isMoving);
+        hasher.Add(_currentDestination);
+        hasher.Add(_stoppingDistance);
+        hasher.Add(_avoidancePriority);
+        hasher.Add(_avoidanceAgent.Velocity);
+        hasher.Add(_pathNavigationVersion);
+        hasher.Add(_waypointIndex);
+        hasher.Add(_path.Length);
+        foreach (Vector3 point in _path)
         {
             hasher.Add(point);
         }
@@ -233,7 +233,7 @@ public sealed partial class MoveToTarget : Node
 
     private void Repath(int navigationVersion)
     {
-        pathNavigationVersion = navigationVersion;
+        _pathNavigationVersion = navigationVersion;
         Rid mapRid = ResolveNavigationMap();
         if (Body == null || !mapRid.IsValid)
         {
@@ -241,9 +241,9 @@ public sealed partial class MoveToTarget : Node
         }
 
         Vector3 start = NavigationServer3D.MapGetClosestPoint(mapRid, Body.GlobalPosition);
-        Vector3[] fresh = NavigationServer3D.MapGetPath(mapRid, start, currentDestination, optimize: true);
-        path = fresh ?? [];
-        waypointIndex = 0;
+        Vector3[] fresh = NavigationServer3D.MapGetPath(mapRid, start, _currentDestination, optimize: true);
+        _path = fresh ?? [];
+        _waypointIndex = 0;
     }
 
     private static float FlatDistance(Vector3 a, Vector3 b)
@@ -253,10 +253,10 @@ public sealed partial class MoveToTarget : Node
 
     private void StopAtDestination()
     {
-        isMoving = false;
-        path = [];
-        waypointIndex = 0;
-        avoidanceAgent.Velocity = Vector2.Zero;
+        _isMoving = false;
+        _path = [];
+        _waypointIndex = 0;
+        _avoidanceAgent.Velocity = Vector2.Zero;
         ApplyAvoidancePriority(IdleAvoidancePriority);
     }
 
@@ -284,7 +284,7 @@ public sealed partial class MoveToTarget : Node
             Body.GlobalPosition = nextPos;
 
             float targetYaw = Mathf.Atan2(flatVel.X, flatVel.Z);
-            float maxTurn = Mathf.DegToRad(angularSpeedDegrees) * dt;
+            float maxTurn = Mathf.DegToRad(_angularSpeedDegrees) * dt;
             float currentYaw = Body.Rotation.Y;
             float deltaYaw = Mathf.Wrap(targetYaw - currentYaw, -Mathf.Pi, Mathf.Pi);
             float stepYaw = Mathf.Clamp(deltaYaw, -maxTurn, maxTurn);
@@ -346,29 +346,29 @@ public sealed partial class MoveToTarget : Node
         // The match resolves avoidance in its tick; the navigation server's own would answer
         // asynchronously once per physics frame (ADR 0009, spike #127).
         navAgent.AvoidanceEnabled = false;
-        if (moveSpeed > 0f)
+        if (_moveSpeed > 0f)
         {
-            navAgent.MaxSpeed = moveSpeed;
+            navAgent.MaxSpeed = _moveSpeed;
         }
-        navAgent.TargetDesiredDistance = stoppingDistance;
+        navAgent.TargetDesiredDistance = _stoppingDistance;
         navAgent.PathDesiredDistance = WaypointReachDistance;
-        ApplyAvoidancePriority(isMoving ? MovingAvoidancePriority : IdleAvoidancePriority);
+        ApplyAvoidancePriority(_isMoving ? MovingAvoidancePriority : IdleAvoidancePriority);
     }
 
     public void ConfigurePriorities(int movingPriority, int idlePriority)
     {
-        movingAvoidancePriority = Mathf.Clamp(movingPriority, 0, 99);
-        idleAvoidancePriority = Mathf.Clamp(idlePriority, 0, 99);
-        ApplyAvoidancePriority(isMoving ? movingAvoidancePriority : idleAvoidancePriority);
+        _movingAvoidancePriority = Mathf.Clamp(movingPriority, 0, 99);
+        _idleAvoidancePriority = Mathf.Clamp(idlePriority, 0, 99);
+        ApplyAvoidancePriority(_isMoving ? _movingAvoidancePriority : _idleAvoidancePriority);
     }
 
     public void SetSpeed(float speed)
     {
-        moveSpeed = Mathf.Max(0.1f, speed);
+        _moveSpeed = Mathf.Max(0.1f, speed);
         NavigationAgent3D? navAgent = Agent;
         if (navAgent != null)
         {
-            navAgent.MaxSpeed = moveSpeed;
+            navAgent.MaxSpeed = _moveSpeed;
         }
     }
 
@@ -411,7 +411,7 @@ public sealed partial class MoveToTarget : Node
 
         Node3D? parentBody = Body;
         NavigationAgent3D? navAgent = Agent;
-        if (!navigationEnabled || parentBody == null || navAgent == null)
+        if (!_navigationEnabled || parentBody == null || navAgent == null)
         {
             return false;
         }
@@ -520,38 +520,38 @@ public sealed partial class MoveToTarget : Node
 
     public void Stop()
     {
-        isMoving = false;
-        path = [];
-        waypointIndex = 0;
-        avoidanceAgent.Velocity = Vector2.Zero;
+        _isMoving = false;
+        _path = [];
+        _waypointIndex = 0;
+        _avoidanceAgent.Velocity = Vector2.Zero;
         ApplyAvoidancePriority(IdleAvoidancePriority);
     }
 
     public bool HasReachedDestination()
     {
-        if (!isMoving || Body == null)
+        if (!_isMoving || Body == null)
         {
             return true;
         }
 
         Vector3 pos = Body.IsInsideTree() ? Body.GlobalPosition : Body.Position;
-        Vector2 delta = new(currentDestination.X - pos.X, currentDestination.Z - pos.Z);
-        return delta.Length() <= stoppingDistance + 0.05f;
+        Vector2 delta = new(_currentDestination.X - pos.X, _currentDestination.Z - pos.Z);
+        return delta.Length() <= _stoppingDistance + 0.05f;
     }
 
     private void ApplyValidatedPath(Vector3 sampledDestination, Vector3[]? validPath, float stopDistance)
     {
-        stoppingDistance = stopDistance;
-        isMoving = true;
-        currentDestination = sampledDestination;
-        path = validPath ?? [];
-        waypointIndex = 0;
-        pathNavigationVersion = lastSeenNavigationVersion;
+        _stoppingDistance = stopDistance;
+        _isMoving = true;
+        _currentDestination = sampledDestination;
+        _path = validPath ?? [];
+        _waypointIndex = 0;
+        _pathNavigationVersion = _lastSeenNavigationVersion;
         ApplyAvoidancePriority(MovingAvoidancePriority);
     }
 
     private void ApplyAvoidancePriority(int unityPriority)
     {
-        avoidancePriority = MapUnityAvoidancePriority(unityPriority);
+        _avoidancePriority = MapUnityAvoidancePriority(unityPriority);
     }
 }

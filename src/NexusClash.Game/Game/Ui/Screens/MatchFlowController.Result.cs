@@ -14,20 +14,20 @@ namespace NexusClash.Ui.Screens;
 /// </summary>
 public sealed partial class MatchFlowController
 {
-    private ResultScreenRole resultRole = ResultScreenRole.Solo;
-    private bool leaveSessionPending;
-    private LanSession? boundSession;
+    private ResultScreenRole _resultRole = ResultScreenRole.Solo;
+    private bool _leaveSessionPending;
+    private LanSession? _boundSession;
 
     /// <summary>The Victory screen; a Spectator's result also shows here, headed with the winner.</summary>
-    public MatchResultScreen VictoryScreen => victoryScreen;
+    public MatchResultScreen VictoryScreen => _victoryScreen;
 
     /// <summary>The Defeat screen; a Draw also shows here, headed "Draw".</summary>
-    public MatchResultScreen DefeatScreen => defeatScreen;
+    public MatchResultScreen DefeatScreen => _defeatScreen;
 
-    private bool IsOnResultScreen => currentScreen == MatchFlowScreen.Victory || currentScreen == MatchFlowScreen.Defeat;
+    private bool IsOnResultScreen => _currentScreen == MatchFlowScreen.Victory || _currentScreen == MatchFlowScreen.Defeat;
 
     /// <summary>The role the result screen was shown for, or the session's role before the match ended.</summary>
-    private ResultScreenRole CurrentRole => IsOnResultScreen ? resultRole : SessionRole;
+    private ResultScreenRole CurrentRole => IsOnResultScreen ? _resultRole : SessionRole;
 
     private ResultScreenRole SessionRole
     {
@@ -50,44 +50,44 @@ public sealed partial class MatchFlowController
             return;
         }
 
-        if (placementController != null && placementController.IsPlacing)
+        if (_placementController != null && _placementController.IsPlacing)
         {
-            placementController.CancelPlacement();
+            _placementController.CancelPlacement();
         }
 
         string summary = BuildMatchSummaryText();
 
         if (outcome == MatchResult.Interrupted)
         {
-            interruptedScreen.ShowReason(boundMatch?.InterruptedReason, summary);
+            _interruptedScreen.ShowReason(_boundMatch?.InterruptedReason, summary);
             SetScreen(MatchFlowScreen.Interrupted, applyTimeScale: true);
             return;
         }
 
-        resultRole = SessionRole;
-        GoodAmounts? stockpile = boundMatch != null && boundMatch.IsInitialized && boundMatch.HoldsSeat
-            ? boundMatch.GetStockpile(boundMatch.LocalSide).Amounts
+        _resultRole = SessionRole;
+        GoodAmounts? stockpile = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
+            ? _boundMatch.GetStockpile(_boundMatch.LocalSide).Amounts
             : null;
-        MatchEndReason reason = boundMatch?.EndReason ?? MatchEndReason.HqDestroyed;
-        SideId? losingSide = boundMatch?.LosingSide;
-        foreach (MatchResultScreen screen in new[] { victoryScreen, defeatScreen })
+        MatchEndReason reason = _boundMatch?.EndReason ?? MatchEndReason.HqDestroyed;
+        SideId? losingSide = _boundMatch?.LosingSide;
+        foreach (MatchResultScreen screen in new[] { _victoryScreen, _defeatScreen })
         {
             screen.ShowSummary(summary, stockpile);
             screen.ShowReason(reason, losingSide);
-            if (boundMatch != null)
+            if (_boundMatch != null)
             {
-                screen.ShowStandings(boundMatch.Format, boundMatch.WinningSides, boundMatch.Placings);
+                screen.ShowStandings(_boundMatch.Format, _boundMatch.WinningSides, _boundMatch.Placings);
             }
         }
 
-        if (outcome == MatchResult.Spectated && boundMatch != null)
+        if (outcome == MatchResult.Spectated && _boundMatch != null)
         {
-            victoryScreen.ShowWinner(boundMatch.WinningSides);
+            _victoryScreen.ShowWinner(_boundMatch.WinningSides);
         }
 
         if (outcome == MatchResult.Draw)
         {
-            defeatScreen.ShowDraw();
+            _defeatScreen.ShowDraw();
         }
 
         // A Spectator's result names the winner on the Victory screen; a Draw shows on the Defeat screen.
@@ -118,14 +118,14 @@ public sealed partial class MatchFlowController
             return;
         }
 
-        leaveSessionPending = true;
+        _leaveSessionPending = true;
         if (role == ResultScreenRole.LanHost)
         {
-            confirmDialog.OpenSendingGuestToTitle("Quit to title?", "Quit");
+            _confirmDialog.OpenSendingGuestToTitle("Quit to title?", "Quit");
         }
         else
         {
-            confirmDialog.OpenLeavingAsGuest("Leave?", "Leave");
+            _confirmDialog.OpenLeavingAsGuest("Leave?", "Leave");
         }
     }
 
@@ -133,13 +133,13 @@ public sealed partial class MatchFlowController
     {
         get
         {
-            LanSession? lan = boundSession;
+            LanSession? lan = _boundSession;
             if (lan == null)
             {
                 return false;
             }
 
-            return resultRole == ResultScreenRole.LanHost ? lan.IsHostWithGuest : lan.IsConnectedClient;
+            return _resultRole == ResultScreenRole.LanHost ? lan.IsHostWithGuest : lan.IsConnectedClient;
         }
     }
 
@@ -152,7 +152,7 @@ public sealed partial class MatchFlowController
             return;
         }
 
-        if (resultRole == ResultScreenRole.LanHost)
+        if (_resultRole == ResultScreenRole.LanHost)
         {
             lan.CloseMatch(MatchClosedReason.HostClosed, SceneRoutes.LoadTitleScene);
             return;
@@ -165,26 +165,26 @@ public sealed partial class MatchFlowController
 
     private void HideLeaveSessionConfirm()
     {
-        if (!leaveSessionPending)
+        if (!_leaveSessionPending)
         {
             return;
         }
 
-        leaveSessionPending = false;
-        confirmDialog.Visible = false;
+        _leaveSessionPending = false;
+        _confirmDialog.Visible = false;
     }
 
     private void ConfigureResultScreens()
     {
         string status = ResultStatus();
-        victoryScreen.ConfigureFor(resultRole, status);
-        defeatScreen.ConfigureFor(resultRole, status);
+        _victoryScreen.ConfigureFor(_resultRole, status);
+        _defeatScreen.ConfigureFor(_resultRole, status);
     }
 
     private string ResultStatus()
     {
-        LanSession? lan = boundSession;
-        switch (resultRole)
+        LanSession? lan = _boundSession;
+        switch (_resultRole)
         {
             case ResultScreenRole.LanHost:
                 return lan != null && lan.IsHostWithGuest ? string.Empty : "Guest left.";
@@ -204,7 +204,7 @@ public sealed partial class MatchFlowController
     private void BindSession(LanSession? session)
     {
         UnbindSession();
-        boundSession = session;
+        _boundSession = session;
         if (session == null)
         {
             return;
@@ -218,21 +218,21 @@ public sealed partial class MatchFlowController
 
     private void UnbindSession()
     {
-        if (boundSession == null)
+        if (_boundSession == null)
         {
             return;
         }
 
-        boundSession.StateChanged -= HandleSessionStateChanged;
-        boundSession.MatchClosed -= HandleMatchClosed;
-        boundSession.GuestLeft -= HandleGuestLeft;
-        boundSession.ReplayReceived -= OfferReplay;
-        boundSession = null;
+        _boundSession.StateChanged -= HandleSessionStateChanged;
+        _boundSession.MatchClosed -= HandleMatchClosed;
+        _boundSession.GuestLeft -= HandleGuestLeft;
+        _boundSession.ReplayReceived -= OfferReplay;
+        _boundSession = null;
     }
 
     private void HandleSessionStateChanged(LanSessionPhase phase, string message)
     {
-        if (!IsOnResultScreen || resultRole == ResultScreenRole.Solo)
+        if (!IsOnResultScreen || _resultRole == ResultScreenRole.Solo)
         {
             return;
         }
@@ -255,12 +255,12 @@ public sealed partial class MatchFlowController
     /// <summary>The last Guest chose Leave on the result screen: the Host goes back to Match setup to wait for others.</summary>
     private void HandleGuestLeft(GuestLeftReason reason)
     {
-        if (!IsOnResultScreen || resultRole != ResultScreenRole.LanHost || (boundSession != null && boundSession.HasGuest))
+        if (!IsOnResultScreen || _resultRole != ResultScreenRole.LanHost || (_boundSession != null && _boundSession.HasGuest))
         {
             return;
         }
 
         HideLeaveSessionConfirm();
-        boundSession?.ReturnToMatchSetup();
+        _boundSession?.ReturnToMatchSetup();
     }
 }

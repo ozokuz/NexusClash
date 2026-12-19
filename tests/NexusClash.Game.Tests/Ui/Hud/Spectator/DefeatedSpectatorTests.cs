@@ -17,17 +17,17 @@ namespace NexusClash.Tests.Ui.Hud.Spectator;
 [RequireGodotRuntime]
 public sealed class DefeatedSpectatorTests
 {
-    private Node3D? host;
+    private Node3D? _host;
 
     [AfterTest]
     public void TearDown()
     {
-        if (host != null)
+        if (_host != null)
         {
-            UiTestHelper.CleanupUiSingletonsAndHost(host);
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
         }
 
-        host = null;
+        _host = null;
         SceneRoutes.ResetMatchSettingsForTesting();
     }
 
@@ -35,7 +35,7 @@ public sealed class DefeatedSpectatorTests
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Format = format, Seats = MatchSeats.DefaultFor(format) });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
-        host = created;
+        _host = created;
         SceneRoutes.SetLoaderForTesting(_ => { });
         return nav;
     }

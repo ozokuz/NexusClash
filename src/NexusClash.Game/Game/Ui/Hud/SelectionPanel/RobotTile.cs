@@ -15,38 +15,38 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// </summary>
 public sealed partial class RobotTile : Button
 {
-    [Export] private TextureRect robotIcon = null!;
-    [Export] private TextureRect autoRearmIndicator = null!;
-    [Export] private Control hpTrack = null!;
-    [Export] private Panel hpFill = null!;
-    [Export] private Control magazineTrack = null!;
-    [Export] private Panel magazineFill = null!;
-    [Export] private Control cargoTrack = null!;
-    [Export] private Panel cargoFill = null!;
+    [Export] private TextureRect _robotIcon = null!;
+    [Export] private TextureRect _autoRearmIndicator = null!;
+    [Export] private Control _hpTrack = null!;
+    [Export] private Panel _hpFill = null!;
+    [Export] private Control _magazineTrack = null!;
+    [Export] private Panel _magazineFill = null!;
+    [Export] private Control _cargoTrack = null!;
+    [Export] private Panel _cargoFill = null!;
 
-    private Robot? robot;
-    private RobotType? shownType;
-    private float hpFraction;
-    private float magazineFraction;
-    private float cargoFraction;
+    private Robot? _robot;
+    private RobotType? _shownType;
+    private float _hpFraction;
+    private float _magazineFraction;
+    private float _cargoFraction;
 
     /// <summary>Raised with this tile and whether Shift was held when it was clicked.</summary>
     public event Action<RobotTile, bool>? Clicked;
 
-    public Robot? Robot => robot;
-    public float HpFraction => hpFraction;
-    public float MagazineFraction => magazineFraction;
-    public float CargoFraction => cargoFraction;
-    public bool IsMagazineShown => magazineTrack.Visible;
-    public bool IsCargoShown => cargoTrack.Visible;
-    public TextureRect AutoRearmIndicator => autoRearmIndicator;
+    public Robot? Robot => _robot;
+    public float HpFraction => _hpFraction;
+    public float MagazineFraction => _magazineFraction;
+    public float CargoFraction => _cargoFraction;
+    public bool IsMagazineShown => _magazineTrack.Visible;
+    public bool IsCargoShown => _cargoTrack.Visible;
+    public TextureRect AutoRearmIndicator => _autoRearmIndicator;
 
     public override void _Ready()
     {
         Pressed += () => Click(Input.IsKeyPressed(Key.Shift));
         UiKit.AddTooltip(this, () => new TooltipContent
         {
-            Title = robot != null && GodotObject.IsInstanceValid(robot) ? robot.DisplayName : "Robot",
+            Title = _robot != null && GodotObject.IsInstanceValid(_robot) ? _robot.DisplayName : "Robot",
             Body = "Click to select only this Robot.\nShift+click to remove it from the selection."
         });
     }
@@ -54,7 +54,7 @@ public sealed partial class RobotTile : Button
     /// <summary>Clicks the tile as the player would, with or without Shift held.</summary>
     public void Click(bool shiftHeld)
     {
-        if (robot != null)
+        if (_robot != null)
         {
             Clicked?.Invoke(this, shiftHeld);
         }
@@ -63,39 +63,39 @@ public sealed partial class RobotTile : Button
     /// <summary>Shows <paramref name="target"/>'s current HP, Magazine and Cargo.</summary>
     public void Bind(Robot target)
     {
-        robot = target;
-        if (shownType != target.Type)
+        _robot = target;
+        if (_shownType != target.Type)
         {
-            shownType = target.Type;
-            robotIcon.Texture = UiIcons.Robot(target.Type);
+            _shownType = target.Type;
+            _robotIcon.Texture = UiIcons.Robot(target.Type);
         }
 
-        hpFraction = SetFill(hpFill, target.HealthFraction, UiStyles.BarFillGreen);
+        _hpFraction = SetFill(_hpFill, target.HealthFraction, UiStyles.BarFillGreen);
 
         bool combat = target.Type == RobotType.CombatRobot;
-        UiKit.SetActive(magazineTrack, combat);
+        UiKit.SetActive(_magazineTrack, combat);
         if (combat)
         {
             int capacity = target.MagazineCapacity;
-            magazineFraction = SetFill(magazineFill, capacity > 0 ? target.CurrentAmmo / (float)capacity : 0f, UiStyles.BarFillAmmo);
+            _magazineFraction = SetFill(_magazineFill, capacity > 0 ? target.CurrentAmmo / (float)capacity : 0f, UiStyles.BarFillAmmo);
         }
 
         WorkerBehavior? worker = target.Type == RobotType.Worker ? target.Worker : null;
-        UiKit.SetActive(cargoTrack, worker != null);
+        UiKit.SetActive(_cargoTrack, worker != null);
         if (worker != null)
         {
             int carry = worker.CarryCapacity;
             var good = worker.CargoType.ToGoodType();
-            cargoFraction = SetFill(cargoFill, carry > 0 ? worker.CargoAmount / (float)carry : 0f, UiStyles.BarFill(good));
+            _cargoFraction = SetFill(_cargoFill, carry > 0 ? worker.CargoAmount / (float)carry : 0f, UiStyles.BarFill(good));
         }
 
-        UiKit.SetActive(autoRearmIndicator, combat && target.Combat != null && target.Combat.AutoRearm);
+        UiKit.SetActive(_autoRearmIndicator, combat && target.Combat != null && target.Combat.AutoRearm);
     }
 
     /// <summary>Forgets the bound Robot so a pooled tile holds no stale reference.</summary>
     public void Unbind()
     {
-        robot = null;
+        _robot = null;
     }
 
     private static float SetFill(Panel fill, float value, string variation)

@@ -8,11 +8,11 @@ namespace NexusClash.World.MapGeneration;
 /// </summary>
 public sealed class MapRandom
 {
-    private ulong state;
+    private ulong _state;
 
     public MapRandom(int seed)
     {
-        state = (ulong)(uint)seed * 0x9E3779B97F4A7C15UL ^ 0xD1B54A32D192ED03UL;
+        _state = (ulong)(uint)seed * 0x9E3779B97F4A7C15UL ^ 0xD1B54A32D192ED03UL;
     }
 
     /// <summary>
@@ -33,8 +33,8 @@ public sealed class MapRandom
 
     public ulong NextUInt64()
     {
-        state += 0x9E3779B97F4A7C15UL;
-        return Mix(state);
+        _state += 0x9E3779B97F4A7C15UL;
+        return Mix(_state);
     }
 
     /// <summary>A uniform double in [0, 1).</summary>
