@@ -537,7 +537,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     private int MaxRobots()
     {
         MatchController? match = _boundMatch ?? MatchController.FindFor(this);
-        return match?.Config != null ? match.Config.MaxRobotsPerSide : MatchConfigSnapshot.GetDefault().MaxRobotsPerSide;
+        return match?.Config.MaxRobotsPerSide ?? 0;
     }
 
     private MatchController? GoodsMatch() => _boundMatch ?? MatchController.FindFor(this);

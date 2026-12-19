@@ -22,7 +22,7 @@ public sealed partial class MatchConfig : Resource
 
     private static MatchRulesResource? _cachedDefaultRules;
 
-    /// <summary>The match rules this config was built from; null for the default rules.</summary>
+    /// <summary>The match rules this config was built from.</summary>
     private MatchRulesResource? _rules;
 
     private BuildingCatalogResource? _buildingCatalogOverride;
@@ -175,9 +175,10 @@ public sealed partial class MatchConfig : Resource
         set => BotTuning.FallbackWaitSeconds = value;
     }
 
+    /// <summary>A config of the default match rules (match_rules.tres), built afresh from them.</summary>
     public MatchConfig()
     {
-        MatchConfigSnapshot.GetDefault().ApplyTo(this);
+        ApplyFromResources(LoadDefaultRules());
     }
 
     private MatchConfig(MatchRulesResource rules)
@@ -195,8 +196,11 @@ public sealed partial class MatchConfig : Resource
     public static void ReloadDefaults()
     {
         _cachedDefaultRules = null;
-        MatchConfigSnapshot.Clear();
     }
+
+    /// <summary>The built-in Map presets authored in the default match rules, Standard first.</summary>
+    public static IReadOnlyList<MapPreset> DefaultMapPresets() =>
+        Array.AsReadOnly(Array.ConvertAll(LoadDefaultRules().BuiltInMapPresets, p => p.ToPreset()));
 
     public static MatchConfig LoadDefault()
     {

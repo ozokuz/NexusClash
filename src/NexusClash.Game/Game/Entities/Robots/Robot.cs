@@ -33,6 +33,9 @@ public sealed partial class Robot : SideEntity
     private bool _shownIsMoving;
 
     public RobotType Type => _robotType;
+
+    /// <summary>The match config this view was set up with (<see cref="ConfigureRobot"/>); null before.</summary>
+    public MatchConfig? Config { get; private set; }
     /// <summary>Whether this node shows a LAN Guest's view of a Host Robot rather than a Robot of a local match.</summary>
     public bool IsRemoteView => _isRemoteView;
     public MoveToTarget? Mover => _mover;
@@ -140,7 +143,7 @@ public sealed partial class Robot : SideEntity
         SideId side,
         Vector3 worldPosition,
         float yawRadians,
-        MatchConfig? config,
+        MatchConfig config,
         Node parent)
     {
         if (definition.Scene == null)
@@ -168,15 +171,7 @@ public sealed partial class Robot : SideEntity
         base._Ready();
         if (_moveSpeed <= 0f)
         {
-            if (Definition != null)
-            {
-                _moveSpeed = Definition.Speed;
-            }
-            else
-            {
-                var defaults = MatchConfigSnapshot.GetDefault();
-                _moveSpeed = _robotType == RobotType.Worker ? defaults.WorkerSpeed : defaults.CombatRobotSpeed;
-            }
+            _moveSpeed = (Definition ?? GetDefinition(_robotType)).Speed;
         }
     }
 
@@ -210,24 +205,16 @@ public sealed partial class Robot : SideEntity
         return true;
     }
 
-    public void ConfigureRobot(SideId ownerSide, RobotType type, MatchConfig? config)
+    public void ConfigureRobot(SideId ownerSide, RobotType type, MatchConfig config)
     {
         _robotType = type;
+        Config = config;
         RobotDefinition? def = Definition;
-        MatchConfigSnapshot? defaults = config == null && def == null ? MatchConfigSnapshot.GetDefault() : null;
 
-        int hp = config != null
-            ? (type == RobotType.Worker ? config.WorkerMaxHp : config.CombatRobotMaxHp)
-            : (def != null ? def.MaxHp : (type == RobotType.Worker ? defaults!.WorkerMaxHp : defaults!.CombatRobotMaxHp));
-        float sight = config != null
-            ? (type == RobotType.Worker ? config.WorkerSightRange : config.CombatRobotSightRange)
-            : (def != null ? def.SightRange : (type == RobotType.Worker ? defaults!.WorkerSightRange : defaults!.CombatRobotSightRange));
-        _moveSpeed = config != null
-            ? (type == RobotType.Worker ? config.WorkerSpeed : config.CombatRobotSpeed)
-            : (def != null ? def.Speed : (type == RobotType.Worker ? defaults!.WorkerSpeed : defaults!.CombatRobotSpeed));
-        _magazineCapacity = type == RobotType.CombatRobot
-            ? Mathf.Max(0, config != null ? config.CombatRobotMagazineCapacity : (def != null ? def.MagazineCapacity : defaults!.CombatRobotMagazineCapacity))
-            : 0;
+        int hp = type == RobotType.Worker ? config.WorkerMaxHp : config.CombatRobotMaxHp;
+        float sight = type == RobotType.Worker ? config.WorkerSightRange : config.CombatRobotSightRange;
+        _moveSpeed = type == RobotType.Worker ? config.WorkerSpeed : config.CombatRobotSpeed;
+        _magazineCapacity = type == RobotType.CombatRobot ? Mathf.Max(0, config.CombatRobotMagazineCapacity) : 0;
         _destructionNotified = false;
         string label = def != null && !string.IsNullOrEmpty(def.DisplayName)
             ? def.DisplayName

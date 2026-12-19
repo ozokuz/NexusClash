@@ -85,29 +85,31 @@ public sealed class LanMenuAndDisconnectTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void InterruptedOnDisconnectForHostAndGuestAndReturnToTitle()
+    public void GuestInterruptedWhenTheHostDropsAndReturnsToTitle()
     {
-        foreach (bool asHost in new[] { true, false })
+        // Only the Host leaving interrupts a match (ADR 0010): a Guest dropping surrenders its Seat.
+        foreach (bool hostLeavesCleanly in new[] { true, false })
         {
             Node3D? hostRoot = null;
             try
             {
                 LanSession session = LanSession.From(null)!;
-                if (asHost)
-                {
-                    AssertThat(session.StartHost(17802)).IsTrue();
-                }
-                else
-                {
-                    AssertThat(session.StartGuest("127.0.0.1:17802")).IsTrue();
-                }
-
-                NavSceneRoot nav = UiTestHelper.CreateMatchScene(out hostRoot);
+                NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out hostRoot);
                 MatchController match = nav.Arena!.MatchController;
                 MatchFlowController? flow = nav.MatchFlow;
 
-                string reason = asHost ? "Guest disconnected." : "Connection to Host lost.";
-                session.SimulateConnectionInterruptedForTesting(reason);
+                LanSession partnerHost = LanTestHelper.Partners[0];
+                string reason = hostLeavesCleanly ? "Host left the match." : "Connection to Host lost.";
+                if (hostLeavesCleanly)
+                {
+                    partnerHost.LeaveMatch();
+                }
+                else
+                {
+                    partnerHost.ShutdownSession(silent: true);
+                }
+
+                AssertThat(LanTestHelper.PumpLoopback(() => match.HasMatchEnded)).IsTrue();
 
                 AssertThat(match.HasMatchEnded).IsTrue();
                 AssertThat(match.Result).IsEqual(MatchResult.Interrupted);
@@ -147,9 +149,7 @@ public sealed class LanMenuAndDisconnectTests
         try
         {
             LanSession session = LanSession.From(null)!;
-            session.ConfigureModeForTesting(NetworkRole.LanHost);
-
-            NavSceneRoot nav = UiTestHelper.CreateMatchScene(out hostRoot);
+            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController match = nav.Arena!.MatchController;
             MatchFlowController? flow = nav.MatchFlow;
 
@@ -157,7 +157,8 @@ public sealed class LanMenuAndDisconnectTests
             AssertThat(match.Result).IsEqual(MatchResult.Victory);
             AssertThat(flow!.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
 
-            session.SimulateConnectionInterruptedForTesting("Guest disconnected.");
+            LanTestHelper.Partners[0].ShutdownSession(silent: true);
+            AssertThat(LanTestHelper.PumpLoopback(() => session.GuestCount == 0)).IsTrue();
             AssertThat(match.Result).IsEqual(MatchResult.Victory);
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
             AssertThat(flow.IsInterruptedScreenVisible).IsFalse();

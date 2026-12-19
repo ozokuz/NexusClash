@@ -47,7 +47,7 @@ public sealed partial class Building
     /// Takes this view out of the match after the match removed its building without a death (a
     /// finished Deconstruct): it frees its footprint, tells its dependants it is gone (Workers, its
     /// Robot Factory) and is freed. An HQ Deconstruct finishes only while the Side keeps another
-    /// finished HQ: losing that HQ cancels it (MatchController.Hqs.cs).
+    /// finished HQ: losing that HQ cancels it (MatchController.HasAnotherStandingHq).
     /// </summary>
     private void LeaveMatch()
     {
@@ -56,11 +56,5 @@ public sealed partial class Building
         ReleaseFootprint();
         NotifyDestroyedOnce();
         QueueFree();
-    }
-
-    private static float GetUnderAttackSeconds(MatchController? match)
-    {
-        MatchConfig? config = match?.Config;
-        return config != null ? config.RemovalUnderAttackSeconds : MatchConfigSnapshot.GetDefault().RemovalUnderAttackSeconds;
     }
 }

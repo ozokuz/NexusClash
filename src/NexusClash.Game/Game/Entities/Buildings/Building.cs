@@ -79,7 +79,12 @@ public sealed partial class Building : SideEntity
     public float ConstructionProgress => _constructionDuration <= 0f ? 1f : Mathf.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);
     public float ConstructionRemainingSeconds => _isUnderConstruction ? Mathf.Max(0f, _constructionDuration - _constructionElapsed) : 0f;
     public int ActiveBuilderCount => GetActiveBuilderCount();
-    public float ConstructionSpeedMultiplier => CalculateConstructionSpeedMultiplier(ActiveBuilderCount, MatchController.FindFor(this)?.Config);
+    public float ConstructionSpeedMultiplier => CalculateConstructionSpeedMultiplier(ActiveBuilderCount, ConfigOrThrow);
+
+    /// <summary>The match config this view was set up with (<see cref="ConfigureBuilding"/>, <see cref="StartConstruction"/>); null before.</summary>
+    public MatchConfig? Config { get; private set; }
+
+    private MatchConfig ConfigOrThrow => Config ?? throw new InvalidOperationException($"{Name} was never set up with a match config.");
     public float EffectiveConstructionRemainingSeconds
     {
         get
@@ -95,16 +100,15 @@ public sealed partial class Building : SideEntity
         }
     }
 
-    public static float CalculateConstructionSpeedMultiplier(int activeBuilderCount, MatchConfig? config = null)
+    public static float CalculateConstructionSpeedMultiplier(int activeBuilderCount, MatchConfig config)
     {
         if (activeBuilderCount <= 0)
         {
             return 0f;
         }
 
-        MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
-        float maxMult = config != null ? config.ConstructionMaxSpeedMultiplier : defaults!.ConstructionMaxSpeedMultiplier;
-        float decay = config != null ? config.ConstructionAdditionalBuilderDecay : defaults!.ConstructionAdditionalBuilderDecay;
+        float maxMult = config.ConstructionMaxSpeedMultiplier;
+        float decay = config.ConstructionAdditionalBuilderDecay;
         return maxMult - (maxMult - 1f) * Mathf.Pow(decay, activeBuilderCount - 1);
     }
 
@@ -133,12 +137,12 @@ public sealed partial class Building : SideEntity
         return BuildingCatalog.TryGetStationResourceType(_buildingType, out resourceType);
     }
 
-    public void ConfigureBuilding(SideId ownerSide, BuildingType type, Vector2 footprint, MatchConfig? config)
+    public void ConfigureBuilding(SideId ownerSide, BuildingType type, Vector2 footprint, MatchConfig config)
     {
         _buildingType = type;
         _footprintSize = footprint.LengthSquared() > 0.01f
             ? footprint
-            : (config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type));
+            : config.GetBuildingFootprint(type);
         _isUnderConstruction = false;
         _constructionDuration = 0f;
         _constructionElapsed = 0f;
@@ -153,7 +157,8 @@ public sealed partial class Building : SideEntity
         _constructionVisuals?.ApplyFootprint(_footprintSize);
         ApplySideMaterials(ownerSide);
 
-        BuildingTuning tuning = ResolveTuning(type, config);
+        Config = config;
+        BuildingTuning tuning = config.GetBuildingTuning(type);
         _operationalSightRange = tuning.SightRange;
         string displayName = Definition != null && !string.IsNullOrEmpty(Definition.DisplayName)
             ? Definition.DisplayName
@@ -167,7 +172,7 @@ public sealed partial class Building : SideEntity
         SideId ownerSide,
         BuildingType type,
         Vector2 footprint,
-        MatchConfig? config,
+        MatchConfig config,
         Node3D? operational = null,
         Node3D? construction = null,
         Node3D? selectionOutlineOverride = null)
@@ -175,7 +180,7 @@ public sealed partial class Building : SideEntity
         _buildingType = type;
         _footprintSize = footprint.LengthSquared() > 0.01f
             ? footprint
-            : (config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type));
+            : config.GetBuildingFootprint(type);
         if (operational != null)
         {
             _operationalVisuals = operational;
@@ -198,14 +203,15 @@ public sealed partial class Building : SideEntity
         _constructionVisuals?.ApplyFootprint(_footprintSize);
         ApplySideMaterials(ownerSide);
 
-        BuildingTuning tuning = ResolveTuning(type, config);
+        Config = config;
+        BuildingTuning tuning = config.GetBuildingTuning(type);
         _operationalSightRange = tuning.SightRange;
         _constructionDuration = Mathf.Max(0f, tuning.ConstructionSeconds);
         _constructionElapsed = 0f;
         _isUnderConstruction = _constructionDuration > 0f;
 
         float initialSightRange = _isUnderConstruction
-            ? (config != null ? config.ConstructionSiteSightRange : MatchConfigSnapshot.GetDefault().ConstructionSiteSightRange)
+            ? config.ConstructionSiteSightRange
             : tuning.SightRange;
         string displayName = Definition != null && !string.IsNullOrEmpty(Definition.DisplayName)
             ? Definition.DisplayName
@@ -348,11 +354,7 @@ public sealed partial class Building : SideEntity
 
         if (stateChanged)
         {
-            MatchConfig? siteConfig = MatchController.FindFor(this)?.Config;
-            float siteSight = siteConfig != null
-                ? siteConfig.ConstructionSiteSightRange
-                : MatchConfigSnapshot.GetDefault().ConstructionSiteSightRange;
-            SetSightRange(_isUnderConstruction ? siteSight : _operationalSightRange);
+            SetSightRange(_isUnderConstruction ? ConstructionSiteSightRange() : _operationalSightRange);
             ApplyVisualState();
 
             if (wasUnderConstruction && !_isUnderConstruction && _viewShownOnce)
@@ -435,18 +437,4 @@ public sealed partial class Building : SideEntity
         Destroyed?.Invoke(this);
     }
 
-    private static BuildingTuning GetDefaultBuildingTuning(BuildingType type)
-    {
-        return MatchConfigSnapshot.GetDefault().GetBuildingTuning(type);
-    }
-
-    private BuildingTuning ResolveTuning(BuildingType type, MatchConfig? config)
-    {
-        if (config != null)
-        {
-            return config.GetBuildingTuning(type);
-        }
-
-        return Definition != null ? Definition.ToBuildingTuning() : GetDefaultBuildingTuning(type);
-    }
 }

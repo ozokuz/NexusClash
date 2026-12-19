@@ -19,7 +19,7 @@ public sealed partial class MatchController
     public event Action? PlaybackChanged;
 
     /// <summary>The speed steps from the match rules, slowest first; 1 is normal.</summary>
-    public IReadOnlyList<float> PlaybackSpeeds => _config?.PlaybackSpeeds ?? MatchConfigSnapshot.GetDefault().PlaybackSpeeds;
+    public IReadOnlyList<float> PlaybackSpeeds => Config.PlaybackSpeeds;
 
     /// <summary>The chosen speed step; it applies from the next frame.</summary>
     public float PlaybackSpeed => _playbackSpeed;

@@ -115,14 +115,14 @@ public sealed class SecondHqTests
 
             // A Guest-side proxy for another Side's built HQ is a new building, not that Side's scene HQ.
             Building orangeSceneHq = match.OrangeHq!;
-            match.ShowGuestBuilding(TestViews.Building(
+            match.GuestViews.ShowBuilding(TestViews.Building(
                 950, SideId.Orange, BuildingType.HQ, orangeSceneHq.GlobalPosition + new Vector3(12f, 0f, 0f), 100, 800, underConstruction: true, progress: 0.1f));
             AssertThat(match.TryGetBuilding(new EntityId(950), out Building? proxy)).IsTrue();
             AssertThat(proxy).IsNotSame(orangeSceneHq);
             AssertThat(orangeSceneHq.Id.Value).IsEqual(match.Simulation!.StartingHqOf(SideId.Orange).Value);
             AssertThat(match.OrangeHq).IsSame(orangeSceneHq);
 
-            match.HideGuestBuilding(new EntityId(950));
+            match.GuestViews.HideBuilding(new EntityId(950));
             AssertThat(match.TryGetBuilding(new EntityId(950), out _)).IsFalse();
             AssertThat(proxy!.IsQueuedForDeletion()).IsTrue();
         }

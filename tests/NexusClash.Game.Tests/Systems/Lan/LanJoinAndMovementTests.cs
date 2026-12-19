@@ -81,7 +81,7 @@ public sealed class LanJoinAndMovementTests
             AssertThat(GodotObject.IsInstanceValid(standIn)).IsTrue();
             AssertThat(standIn.IsQueuedForDeletion()).IsFalse();
 
-            standIn.ConfigureModeForTesting(NetworkRole.LanGuest, LanSessionPhase.Playing);
+            AssertThat(standIn.StartGuest("127.0.0.1:17777")).IsTrue();
             AssertThat(standIn.IsLanGuest).IsTrue();
             AssertThat(autoload.Mode).IsEqual(NetworkRole.Solo);
             AssertThat(LanSession.From(host)).IsSame(autoload);

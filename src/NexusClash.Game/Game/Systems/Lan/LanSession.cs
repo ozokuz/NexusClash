@@ -121,27 +121,6 @@ public sealed partial class LanSession : Node
     }
 
     /// <summary>
-    /// Fakes a LAN role without sockets: a 1v1 between the Host (Cyan) and a Guest who holds
-    /// <paramref name="guestSeat"/> (Orange unless given; null spectates).
-    /// </summary>
-    public void ConfigureModeForTesting(NetworkRole testMode, LanSessionPhase testPhase = LanSessionPhase.Playing, SideId? guestSeat = SideId.Orange)
-    {
-        ShutdownTransportOnly();
-        ForgetRoster();
-        _mode = testMode;
-        _phase = testPhase;
-        _matchEnded = false;
-        _isLeaving = false;
-        _hostMatchSettings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest };
-        if (testMode == NetworkRole.LanGuest)
-        {
-            _localGuestNumber = 1;
-            _localSeat = guestSeat;
-            _receivedRoster.Add(new LanRosterEntry(1, guestSeat));
-        }
-    }
-
-    /// <summary>
     /// Marks the LAN match as cleanly concluded (Victory/Defeat): both players move to the result
     /// screen, still connected, and later departures no longer count as Interrupted.
     /// </summary>
@@ -298,20 +277,6 @@ public sealed partial class LanSession : Node
         _leaveFlushFrames = 0;
         _leaveFlushTimer = 0f;
         _pendingLeaveComplete = onComplete;
-    }
-
-    /// <summary>
-    /// Triggers the same Interrupted transition used by live disconnects/timeouts
-    /// so tests can verify Host/Guest interruption handling without sockets.
-    /// </summary>
-    public void SimulateConnectionInterruptedForTesting(string reason)
-    {
-        if (_mode == NetworkRole.Solo)
-        {
-            return;
-        }
-
-        InterruptConnection(reason, allowFromAnyLanPhase: true);
     }
 
     public void ShutdownSession(bool silent = false)

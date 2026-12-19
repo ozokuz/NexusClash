@@ -29,9 +29,6 @@ public sealed partial class MoveToTarget : Node
     private bool _hasPreviousTransform;
     private IPathfinder? _pathfinder;
 
-    public static int DefaultMovingPriority => MatchConfigSnapshot.GetDefault().MovingAvoidancePriority;
-    public static int DefaultIdlePriority => MatchConfigSnapshot.GetDefault().IdleAvoidancePriority;
-
     /// <summary>Ground height under a point, for drawing routes on the ground; null keeps a point's height.</summary>
     public Func<Vector3, float>? GroundHeight { get; set; }
 
@@ -60,8 +57,8 @@ public sealed partial class MoveToTarget : Node
     public Vector3 CurrentDestination => Mover?.Destination.ToGodot() ?? Vector3.Zero;
     public bool HasActivePath => Mover?.HasActivePath ?? false;
 
-    /// <summary>This Robot's avoidance priority now, 0..1: higher makes way less.</summary>
-    public float AvoidancePriority => Mover?.AvoidancePriority ?? RobotMover.MapAvoidancePriority(DefaultIdlePriority);
+    /// <summary>This Robot's avoidance priority now, 0..1: higher makes way less. 0 outside a match.</summary>
+    public float AvoidancePriority => Mover?.AvoidancePriority ?? 0f;
 
     /// <summary>The path being walked, from where the Order was given to the destination.</summary>
     public IReadOnlyList<Vector3> Path => ToGodot(Mover?.Path);

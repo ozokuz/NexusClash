@@ -13,73 +13,34 @@ namespace NexusClash.Entities.Robots.Worker;
 /// <summary>Order validation, reachable Deposit search, and resource-backed tuning helpers for Workers.</summary>
 internal static class WorkerOrderPlanner
 {
-    public static float GetInteractionReach(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        return config != null && config.WorkerInteractionReach > 0f
-            ? config.WorkerInteractionReach
-            : MatchConfigSnapshot.GetDefault().WorkerInteractionReach;
-    }
+    /// <summary>
+    /// The Worker tuning of <paramref name="controller"/>'s match config; outside a match, the
+    /// authored Worker definition's.
+    /// </summary>
+    public static float GetInteractionReach(MatchController? controller = null) =>
+        ConfigOf(controller)?.WorkerInteractionReach ?? WorkerDefinition.InteractionReach;
 
-    public static int GetCarryCapacity(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        int raw = config != null && config.WorkerCarryCapacity > 0
-            ? config.WorkerCarryCapacity
-            : MatchConfigSnapshot.GetDefault().WorkerCarryCapacity;
-        return Mathf.Max(1, raw);
-    }
+    public static int GetCarryCapacity(MatchController? controller = null) =>
+        Mathf.Max(1, ConfigOf(controller)?.WorkerCarryCapacity ?? WorkerDefinition.CarryCapacity);
 
-    public static float GetFillSeconds(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        float raw = config != null && config.WorkerFillSeconds > 0f
-            ? config.WorkerFillSeconds
-            : MatchConfigSnapshot.GetDefault().WorkerFillSeconds;
-        return Mathf.Max(0.1f, raw);
-    }
+    public static float GetFillSeconds(MatchController? controller = null) =>
+        Mathf.Max(0.1f, ConfigOf(controller)?.WorkerFillSeconds ?? WorkerDefinition.FillSeconds);
 
-    public static float GetUnloadSeconds(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        float raw = config != null && config.WorkerUnloadSeconds > 0f
-            ? config.WorkerUnloadSeconds
-            : MatchConfigSnapshot.GetDefault().WorkerUnloadSeconds;
-        return Mathf.Max(0.05f, raw);
-    }
+    public static float GetUnloadSeconds(MatchController? controller = null) =>
+        Mathf.Max(0.05f, ConfigOf(controller)?.WorkerUnloadSeconds ?? WorkerDefinition.UnloadSeconds);
 
-    public static float GetDepositRange(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        return config != null ? config.ResourceStationDepositRange : MatchConfigSnapshot.GetDefault().ResourceStationDepositRange;
-    }
+    public static int GetMeleeDamage(MatchController? controller = null) =>
+        Mathf.Max(1, ConfigOf(controller)?.WorkerMeleeDamage ?? WorkerDefinition.WeaponDamage);
 
-    public static int GetMeleeDamage(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        int raw = config != null && config.WorkerMeleeDamage > 0
-            ? config.WorkerMeleeDamage
-            : MatchConfigSnapshot.GetDefault().WorkerMeleeDamage;
-        return Mathf.Max(1, raw);
-    }
+    public static float GetMeleeInterval(MatchController? controller = null) =>
+        Mathf.Max(0.05f, ConfigOf(controller)?.WorkerMeleeInterval ?? WorkerDefinition.AttackInterval);
 
-    public static float GetMeleeInterval(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        float raw = config != null && config.WorkerMeleeInterval > 0f
-            ? config.WorkerMeleeInterval
-            : MatchConfigSnapshot.GetDefault().WorkerMeleeInterval;
-        return Mathf.Max(0.05f, raw);
-    }
+    public static float GetMeleeRange(MatchController? controller = null) =>
+        Mathf.Max(0.5f, ConfigOf(controller)?.WorkerMeleeRange ?? WorkerDefinition.AttackRange);
 
-    public static float GetMeleeRange(MatchController? controller = null)
-    {
-        MatchConfig? config = controller?.Config ?? MatchController.FindFor(null)?.Config;
-        float raw = config != null && config.WorkerMeleeRange > 0f
-            ? config.WorkerMeleeRange
-            : MatchConfigSnapshot.GetDefault().WorkerMeleeRange;
-        return Mathf.Max(0.5f, raw);
-    }
+    private static MatchConfig? ConfigOf(MatchController? controller) => (controller ?? MatchController.FindFor(null))?.Config;
+
+    private static RobotDefinition WorkerDefinition => Robot.GetDefinition(RobotType.Worker);
 
     public static string FormatActivityLabel(
         WorkerState state,

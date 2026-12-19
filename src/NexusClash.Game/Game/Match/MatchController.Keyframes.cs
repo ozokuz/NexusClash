@@ -15,8 +15,7 @@ namespace NexusClash.Match;
 /// <summary>
 /// Keyframes and the state hash are the simulation's (ADR 0009): <see cref="CaptureKeyframe"/> and
 /// <see cref="ComputeStateHash"/> hand the match's own. <see cref="RestoreKeyframe"/> puts the match
-/// back, then brings the views in line with it: nodes of entities the match no longer holds leave,
-/// the match's entities without a node get one, and every node redraws.
+/// back, then has <see cref="HostViewSync.ResyncAfterRestore"/> bring the views in line with it.
 /// </summary>
 public sealed partial class MatchController
 {
@@ -60,139 +59,10 @@ public sealed partial class MatchController
         }
 
         _simulation!.RestoreKeyframe(keyframe);
-        ReconcileDepositViews();
-        ResyncEntityViews();
+        _hostViews!.ResyncAfterRestore();
         _simulationHalted = false;
 
         RefreshView();
         KeyframeRestored?.Invoke(keyframe);
-    }
-
-    /// <summary>
-    /// Brings the Robot and building nodes in line with the match after a restore: a node whose
-    /// entity the match no longer holds alive leaves, every live entity without a node gets one,
-    /// and the rest redraw from the match.
-    /// </summary>
-    private void ResyncEntityViews()
-    {
-        List<SideEntity> gone = CollectViewsGone();
-        foreach (SideEntity entity in gone)
-        {
-            _views.Remove(entity);
-            GetSide(entity.Side).Unlist(entity);
-            entity.GetParent()?.RemoveChild(entity);
-            entity.QueueFree();
-        }
-
-        foreach (BuildingState state in _simulation!.Buildings)
-        {
-            if (!state.IsAlive)
-            {
-                continue;
-            }
-
-            if (!_views.TryGetBuilding(state.Id, out Building? building))
-            {
-                building = SpawnBuildingView(state);
-            }
-
-            building.RedrawAfterRestore(state);
-        }
-
-        foreach (RobotState state in _simulation.Robots)
-        {
-            if (!state.IsAlive)
-            {
-                continue;
-            }
-
-            if (!_views.TryGetRobot(state.Id, out Robot? robot))
-            {
-                robot = SpawnRobotView(state);
-            }
-
-            robot.RedrawAfterRestore(state);
-        }
-
-        foreach (SideState side in _sides.Values)
-        {
-            side.SortById();
-        }
-    }
-
-    /// <summary>The Robot and building nodes whose entity the match no longer holds alive, or holds as another kind.</summary>
-    private List<SideEntity> CollectViewsGone()
-    {
-        List<SideEntity> gone = new();
-        foreach (SideState side in _sides.Values)
-        {
-            foreach (Robot robot in side.Robots)
-            {
-                if (!GodotObject.IsInstanceValid(robot) || robot.IsRemoteView)
-                {
-                    continue;
-                }
-
-                if (!robot.IsAlive || !_simulation!.TryGetRobot(robot.Id, out RobotState state) || !state.IsAlive
-                    || state.Definition != DefinitionIds.Of(robot.Type))
-                {
-                    gone.Add(robot);
-                }
-            }
-
-            foreach (Building building in side.Buildings)
-            {
-                if (!GodotObject.IsInstanceValid(building) || building.IsRemoteView)
-                {
-                    continue;
-                }
-
-                if (!building.IsAlive || !_simulation!.TryGetBuilding(building.Id, out BuildingState state) || !state.IsAlive
-                    || state.Definition != DefinitionIds.Of(building.Type))
-                {
-                    gone.Add(building);
-                }
-            }
-        }
-
-        return gone;
-    }
-
-    /// <summary>A new node drawing Robot <paramref name="state"/>, listed and registered with its Side.</summary>
-    private Robot SpawnRobotView(RobotState state)
-    {
-        RobotType type = DefinitionIds.RobotTypeOf(state.Definition);
-        Node parent = _robotsContainer ?? (Node)this;
-        Robot robot = ArenaBuilder.CreateRobotNode(state.Side, type, state.Position.ToGodot(), state.Yaw, _config, parent);
-        robot.Name = $"{state.Side}_{type}_{state.Id.Value}";
-        KeepOnGround(robot);
-        robot.Bind(_simulation!, state.Id);
-        _views.Add(robot);
-        GetSide(state.Side).RegisterRobot(robot);
-        return robot;
-    }
-
-    /// <summary>A new node drawing building <paramref name="state"/>, listed and registered with its Side.</summary>
-    private Building SpawnBuildingView(BuildingState state)
-    {
-        BuildingType type = DefinitionIds.BuildingTypeOf(state.Definition);
-        Node parent = _buildingsContainer ?? (Node)this;
-        Building building = ArenaBuilder.CreateBuildingNode(
-            $"{state.Side}_{type}_{state.Id.Value}",
-            state.Position.ToGodot(),
-            state.Side,
-            type,
-            _config,
-            parent,
-            startUnderConstruction: state.IsUnderConstruction);
-        building.Bind(_simulation!, state.Id);
-        _views.Add(building);
-        GetSide(state.Side).RegisterBuilding(building);
-        if (type == BuildingType.HQ)
-        {
-            RegisterHq(building);
-        }
-
-        return building;
     }
 }

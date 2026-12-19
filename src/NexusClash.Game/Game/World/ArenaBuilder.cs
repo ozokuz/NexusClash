@@ -262,10 +262,10 @@ public static class ArenaBuilder
         RobotType type,
         Vector3 worldPosition,
         float yawRadians,
-        MatchConfig? config,
+        MatchConfig config,
         Node parent)
     {
-        RobotDefinition definition = config?.GetRobotDefinition(type) ?? Robot.GetDefinition(type);
+        RobotDefinition definition = config.GetRobotDefinition(type) ?? Robot.GetDefinition(type);
         return Robot.SpawnFromDefinition(definition, side, worldPosition, yawRadians, config, parent);
     }
 
@@ -274,11 +274,11 @@ public static class ArenaBuilder
         Vector3 position,
         SideId side,
         BuildingType type,
-        MatchConfig? config,
+        MatchConfig config,
         Node parent,
         bool startUnderConstruction = false)
     {
-        BuildingDefinition? definition = config?.GetBuildingDefinition(type) ?? BuildingCatalog.GetBuildingDefinition(type);
+        BuildingDefinition? definition = config.GetBuildingDefinition(type) ?? BuildingCatalog.GetBuildingDefinition(type);
         PackedScene? scene = definition?.Scene ?? BuildingCatalog.GetBuildingScene(type);
         if (scene == null)
         {
@@ -293,7 +293,7 @@ public static class ArenaBuilder
 
         Vector2 footprint = definition != null && definition.FootprintSize.LengthSquared() > 0.01f
             ? definition.FootprintSize
-            : (config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type));
+            : config.GetBuildingFootprint(type);
 
         if (startUnderConstruction)
         {

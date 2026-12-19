@@ -100,14 +100,14 @@ public sealed partial class MatchController
                 CombatEffects.Play(unseen);
                 break;
             case EntityDamaged damaged:
-                if (_views.TryGetEntity(damaged.Target, out SideEntity? target))
+                if (_nodes.Entities.TryGetEntity(damaged.Target, out SideEntity? target))
                 {
                     target.ShowHit(damaged.HpAfter, damaged.Amount);
                 }
 
                 break;
             case CombatStopped stopped:
-                if (TryGetRobotView(stopped.Robot, out Robot robot) && robot.Combat != null)
+                if (_nodes.Entities.TryGetRobot(stopped.Robot, out Robot? robot) && robot.Combat != null)
                 {
                     NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
                 }

@@ -21,7 +21,7 @@ public sealed partial class CombatRobotLogic : Node
 {
     public const string MagazineEmptyNote = "Magazine empty";
 
-    public static float RearmInteractionReach => MatchConfigSnapshot.GetDefault().CombatRobotRearmReach;
+    public static float RearmInteractionReach => Robot.GetDefinition(RobotType.CombatRobot).InteractionReach;
 
     [Export] private Robot _robot = null!;
     [Export] private MoveToTarget _mover = null!;
@@ -40,12 +40,12 @@ public sealed partial class CombatRobotLogic : Node
     private SimulationMatch? Simulation => _robot?.Simulation;
 
     public CombatRobotState State => Bound is CombatState combat ? (CombatRobotState)combat.Order : _shownState;
-    public int MagazineCapacity => Bound?.MagazineCapacity ?? (_shownCapacity > 0 ? _shownCapacity : MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
+    public int MagazineCapacity => Bound?.MagazineCapacity ?? _shownCapacity;
     public int CurrentAmmo => Bound?.Ammo ?? _shownAmmo;
     public bool IsMagazineFull => CurrentAmmo >= MagazineCapacity;
-    public int DamagePerShot => Bound?.DamagePerShot ?? MatchConfigSnapshot.GetDefault().CombatRobotDamage;
-    public float ShotInterval => Bound?.ShotInterval ?? MatchConfigSnapshot.GetDefault().CombatRobotShotInterval;
-    public float WeaponRange => Bound?.WeaponRange ?? MatchConfigSnapshot.GetDefault().CombatRobotRange;
+    public int DamagePerShot => Bound?.DamagePerShot ?? _robot.Config!.CombatRobotDamage;
+    public float ShotInterval => Bound?.ShotInterval ?? _robot.Config!.CombatRobotShotInterval;
+    public float WeaponRange => Bound?.WeaponRange ?? _robot.Config!.CombatRobotRange;
     public float ShotCooldown => Bound?.ShotCooldown ?? 0f;
     public bool AutoRearm => Bound?.AutoRearm ?? _shownAutoRearm;
 
@@ -111,7 +111,7 @@ public sealed partial class CombatRobotLogic : Node
     {
         _shownState = CombatRobotState.Idle;
         _shownAmmo = 0;
-        _shownCapacity = Mathf.Max(1, config?.CombatRobotMagazineCapacity ?? MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
+        _shownCapacity = Mathf.Max(1, config!.CombatRobotMagazineCapacity);
         _shownNote = string.Empty;
         _shownAutoRearm = false;
         AmmoChanged?.Invoke(this);

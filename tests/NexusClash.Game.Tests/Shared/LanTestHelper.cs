@@ -23,20 +23,156 @@ namespace NexusClash.Tests.Shared;
 
 internal static class LanTestHelper
 {
-    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host, LanSessionPhase phase = LanSessionPhase.Playing)
+    /// <summary>First port of the loopback range; <see cref="CreateLanMatchScene(NetworkRole, out Node3D, MatchSettings, SideId?)"/> takes the next each time.</summary>
+    private const int LoopbackPortBase = 19100;
+    private const int LoopbackPortCount = 800;
+    private const int HandshakeTimeoutMs = 8000;
+
+    private static int _nextLoopbackPort;
+    private static readonly List<(LanSession Session, Node3D Host)> _partners = new();
+
+    /// <summary>
+    /// A LAN match scene for the current Match settings (<see cref="SceneRoutes.CurrentMatchSettings"/>;
+    /// the Host against one Guest when they seat no Guest) with the local session (the autoload) in
+    /// <paramref name="mode"/>, connected to stand-in sessions over a real loopback connection
+    /// (<see cref="ConnectLoopback"/>). As a Guest it holds the first Guest Seat.
+    /// </summary>
+    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host)
     {
-        LanSession session = LanSession.From(null)!;
-        session.ConfigureModeForTesting(mode, phase);
-        return UiTestHelper.CreateMatchScene(out host);
+        MatchSettings settings = SceneRoutes.CurrentMatchSettings;
+        if (settings.Seats.GuestSides.Count == 0)
+        {
+            settings = settings with { Seats = MatchSeats.HostVsGuest };
+        }
+
+        return CreateLanMatchScene(mode, out host, settings, settings.Seats.GuestSides[0]);
     }
 
-    /// <summary>A LAN match scene for <paramref name="settings"/>; a faked Guest holds <paramref name="guestSeat"/> (null: spectates).</summary>
+    /// <summary>
+    /// A LAN match scene for <paramref name="settings"/> with the local session (the autoload) in
+    /// <paramref name="mode"/>. As a Guest it holds <paramref name="guestSeat"/> (null: spectates);
+    /// stand-in Guests hold every other Guest Seat. The match starts the way the game starts one: the
+    /// Host's Start, both arenas loaded, then the match-start handshake.
+    /// </summary>
     public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host, MatchSettings settings, SideId? guestSeat)
     {
-        LanSession session = LanSession.From(null)!;
-        session.ConfigureModeForTesting(mode, LanSessionPhase.Playing, guestSeat);
+        LanSession local = LanSession.From(null)!;
+        List<LanSession> sessions = ConnectLoopback(local, mode, settings, guestSeat);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
+        StartLoopbackMatch(sessions);
+        return nav;
+    }
+
+    /// <summary>
+    /// Every session of <see cref="ConnectLoopback"/> reports its arena loaded (the stand-ins have
+    /// none to build), then the match-start handshake runs until all of them play.
+    /// </summary>
+    public static void StartLoopbackMatch(List<LanSession> sessions)
+    {
+        foreach (LanSession session in sessions)
+        {
+            session.NotifyLocalArenaLoaded();
+        }
+
+        Require(PumpUntil(() => sessions.TrueForAll(s => s.Phase == LanSessionPhase.Playing), HandshakeTimeoutMs, [.. sessions]),
+            "the match-start handshake");
+    }
+
+    /// <summary>
+    /// Connects <paramref name="local"/> as <paramref name="mode"/> over 127.0.0.1 to stand-in sessions
+    /// (the Host, or the other Guests), seats everyone for <paramref name="settings"/> and has the Host
+    /// press Start, so every session is loading the arena. Scene loads are captured, not performed.
+    /// Returns every session, the Host first.
+    /// </summary>
+    public static List<LanSession> ConnectLoopback(LanSession local, NetworkRole mode, MatchSettings settings, SideId? guestSeat)
+    {
+        FreePartners();
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.UseMatchSettings(settings);
-        return UiTestHelper.CreateMatchScene(out host);
+        LanSession hostSession = mode == NetworkRole.LanHost ? local : CreatePartner();
+        ushort port = HostOnFreePort(hostSession);
+        hostSession.UpdateMatchSettings(settings);
+
+        List<LanSession> sessions = [hostSession];
+        List<(LanSession Guest, SideId? Seat)> guests = new();
+        if (mode == NetworkRole.LanGuest)
+        {
+            guests.Add((local, guestSeat));
+        }
+
+        foreach (SideId side in settings.Seats.GuestSides)
+        {
+            if (mode != NetworkRole.LanGuest || side != guestSeat)
+            {
+                guests.Add((CreatePartner(), side));
+            }
+        }
+
+        foreach ((LanSession guest, SideId? seat) in guests)
+        {
+            int joined = hostSession.GuestCount + 1;
+            Require(guest.StartGuest($"127.0.0.1:{port}"), "a loopback Guest");
+            Require(PumpUntil(() => guest.Phase == LanSessionPhase.InMatchSetup && hostSession.GuestCount == joined,
+                HandshakeTimeoutMs, [.. sessions, guest]), "a Guest joining Match setup");
+            sessions.Add(guest);
+            Require(TakeSeat(hostSession, guest, seat), $"a Guest taking Seat {seat}");
+        }
+
+        Require(hostSession.CanBeginMatch, "the Host's Start");
+        hostSession.BeginMatch();
+        Require(PumpUntil(() => sessions.TrueForAll(s => s.Phase == LanSessionPhase.LoadingArena), HandshakeTimeoutMs, [.. sessions]),
+            "every session loading the arena");
+        return sessions;
+    }
+
+    /// <summary>The stand-in sessions <see cref="ConnectLoopback"/> made, still open.</summary>
+    public static IReadOnlyList<LanSession> Partners => _partners.ConvertAll(p => p.Session);
+
+    /// <summary>Polls the local session and every stand-in partner until <paramref name="condition"/> holds.</summary>
+    public static bool PumpLoopback(Func<bool> condition, int timeoutMs = HandshakeTimeoutMs) =>
+        PumpUntil(condition, timeoutMs, [LanSession.From(null)!, .. Partners]);
+
+    private static LanSession CreatePartner()
+    {
+        LanSession partner = CreateStandInSession(out Node3D partnerHost);
+        _partners.Add((partner, partnerHost));
+        return partner;
+    }
+
+    /// <summary>
+    /// Starts <paramref name="host"/> on the next loopback port another process (a parallel shard)
+    /// is not already using, and returns that port.
+    /// </summary>
+    private static ushort HostOnFreePort(LanSession host)
+    {
+        for (int attempt = 0; attempt < 32; attempt++)
+        {
+            ushort port = (ushort)(LoopbackPortBase + (_nextLoopbackPort++ % LoopbackPortCount));
+            if (host.StartHost(port))
+            {
+                return port;
+            }
+        }
+
+        throw new InvalidOperationException("LAN loopback set-up found no free port for the Host.");
+    }
+
+    private static void FreePartners()
+    {
+        foreach ((LanSession partner, Node3D partnerHost) in _partners)
+        {
+            FreeStandInSession(partner, partnerHost);
+        }
+
+        _partners.Clear();
+    }
+
+    private static void Require(bool condition, string step)
+    {
+        if (!condition)
+        {
+            throw new InvalidOperationException($"LAN loopback set-up failed at {step}.");
+        }
     }
 
     public static void CleanupLanAndUi(Node? host)
@@ -47,6 +183,7 @@ internal static class LanTestHelper
             session.ShutdownSession(silent: true);
         }
 
+        FreePartners();
         if (host != null)
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);

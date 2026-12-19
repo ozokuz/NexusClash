@@ -286,13 +286,13 @@ public sealed class LanFogOfWarTests
             MatchController guestMatch = guestNav.Arena!.MatchController;
             Building sceneHq = guestMatch.PlayerHq!;
 
-            Building drawn = guestMatch.ShowGuestBuilding(TestViews.Building(
+            Building drawn = guestMatch.GuestViews.ShowBuilding(TestViews.Building(
                 77, sceneHq.Side, BuildingType.HQ, sceneHq.GlobalPosition, 800, 800));
 
             AssertThat(drawn).IsSame(sceneHq);
             AssertThat(sceneHq.Id.Value).IsEqual(77);
 
-            guestMatch.HideGuestBuilding(new EntityId(77));
+            guestMatch.GuestViews.HideBuilding(new EntityId(77));
             AssertThat(sceneHq.IsQueuedForDeletion()).IsFalse();
             AssertThat(sceneHq.Visible).IsFalse();
         }
