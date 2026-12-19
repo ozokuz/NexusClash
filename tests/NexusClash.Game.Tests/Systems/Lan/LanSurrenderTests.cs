@@ -149,6 +149,33 @@ public sealed class LanSurrenderTests
 
     [TestCase]
     [RequireGodotRuntime]
+    public void AMalformedGuestSurrenderOfItsOwnSideDoesNotAdvanceTheHost()
+    {
+        Node3D? hostRoot = null;
+        try
+        {
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
+            MatchController hostMatch = hostNav.Arena!.MatchController;
+            LanMatchSync hostSync = hostMatch.LanSync!;
+            LanSession orangeGuest = LanTestHelper.Partners[0];
+            long tickBefore = hostMatch.CurrentTick;
+
+            // Surrenders of the Guest's own Side the match refuses: a queued one, and one with a point no input gives.
+            LanTestHelper.SendOrder(orangeGuest, MatchOrder.Surrender(SideId.Orange) with { Value = MatchOrder.QueuedFlag });
+            LanTestHelper.SendOrder(orangeGuest, MatchOrder.Surrender(SideId.Orange) with { Point = new System.Numerics.Vector3(float.NaN, 0f, 0f) });
+            AssertThat(LanTestHelper.PumpLoopback(() => hostSync.OrdersReceived == 2)).IsTrue();
+
+            AssertThat(hostMatch.CurrentTick).IsEqual(tickBefore);
+            AssertThat(hostMatch.IsDefeated(SideId.Orange)).IsFalse();
+        }
+        finally
+        {
+            LanTestHelper.CleanupLanAndUi(hostRoot);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
     public void LanQuitToTitleMidMatchConfirmsAndCountsAsSurrender()
     {
         foreach (bool asHost in new[] { true, false })
