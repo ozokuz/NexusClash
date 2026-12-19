@@ -100,7 +100,7 @@ public sealed partial class BuildingPlacementTests
         Node3D stage = new() { Name = "PlacementTeardownStage" };
         runner.Scene().AddChild(stage);
 
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         stage.AddChild(nav);
         await runner.SimulateFrames(2);
 
@@ -129,7 +129,7 @@ public sealed partial class BuildingPlacementTests
         Node3D stage = new() { Name = "PlacementBusyParentStage" };
         runner.Scene().AddChild(stage);
 
-        NavSceneRoot nav = NavSceneRoot.Instantiate();
+        var nav = NavSceneRoot.Instantiate();
         stage.AddChild(nav);
         await runner.SimulateFrames(2);
 
