@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Views;
 
@@ -21,6 +22,12 @@ public sealed partial class MatchController
     /// reach it on any match to draw such views (it is made the first time they ask).
     /// </summary>
     internal GuestViewSync GuestViews => _guestViews ??= new GuestViewSync(this, _nodes);
+
+    /// <summary>
+    /// On a LAN Guest, which runs no match: the fog of <paramref name="side"/>'s Team as the views
+    /// from the Host show it (<see cref="GuestViewSync.TeamFogOf"/>); null when none has.
+    /// </summary>
+    internal TeamFog? GuestTeamFogOf(SideId side) => IsLanGuestView ? _guestViews?.TeamFogOf(side) : null;
 
     /// <summary>Binds <paramref name="robot"/> to a Robot the match adds for it where the node stands.</summary>
     internal void BindRobot(Robot robot) => _hostViews?.Bind(robot);
@@ -78,8 +85,9 @@ public sealed partial class MatchController
         }
 
         _simulation.Fog.Refresh();
+        MatchView? before = _lastView;
         TakeView();
-        _hostViews?.DrawStaged(_lastView, EffectsSuppressed);
+        _hostViews?.DrawStaged(before, _lastView, EffectsSuppressed);
         PublishView();
     }
 

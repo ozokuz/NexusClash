@@ -101,6 +101,22 @@ public sealed class NetCodecTests
     }
 
     [Fact]
+    public void AnOrderNamingMoreRobotsThanTheWireAllowsFailsToDecode()
+    {
+        var robots = new EntityId[OrderCodec.MaxRobots + 1];
+        for (int i = 0; i < robots.Length; i++)
+        {
+            robots[i] = new EntityId(i + 1);
+        }
+
+        using PacketWriter writer = new();
+        OrderCodec.Write(writer, new TaggedOrder(new OrderTag(1), MatchOrder.SetAutoRearm(SideId.Cyan, robots, true)));
+        using PacketReader reader = new(writer.ToArray());
+
+        Assert.Throws<InvalidDataException>(() => OrderCodec.Read(reader));
+    }
+
+    [Fact]
     public void OrderOutcomesRoundTrip()
     {
         OrderOutcome[] outcomes =

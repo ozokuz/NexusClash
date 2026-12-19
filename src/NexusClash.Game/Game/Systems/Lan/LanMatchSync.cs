@@ -2,12 +2,9 @@ using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
-using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
@@ -21,7 +18,6 @@ using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
-using NexusClash.Ui.Hud;
 
 namespace NexusClash.Systems.Lan;
 
@@ -80,7 +76,6 @@ public sealed partial class LanMatchSync : Node
         SubscribeSessionEvents(_session);
         if (_session.Mode == NetworkRole.LanHost && _match != null)
         {
-            _match.CombatRobotStoppedWithNote += HandleHostCombatRobotStoppedWithNote;
             _match.ViewUpdated += HandleHostViewUpdated;
             SurrenderSeatsLeftDuringMatch();
         }
@@ -106,7 +101,6 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        _match.CombatRobotStoppedWithNote -= HandleHostCombatRobotStoppedWithNote;
         _match.ViewUpdated -= HandleHostViewUpdated;
         _match.OrderRefused -= HandleGuestOrderRefused;
     }
@@ -141,7 +135,6 @@ public sealed partial class LanMatchSync : Node
         s.StateSnapshotReceived += HandleStateSnapshotReceived;
         s.OrderReceived += HandleOrderReceived;
         s.OrderOutcomeReceived += HandleOrderOutcomeReceived;
-        s.CommandFeedbackReceived += HandleCommandFeedbackReceived;
         s.SeatedGuestLeftMatch += ApplySurrenderFromGuest;
     }
 
@@ -151,7 +144,6 @@ public sealed partial class LanMatchSync : Node
         s.StateSnapshotReceived -= HandleStateSnapshotReceived;
         s.OrderReceived -= HandleOrderReceived;
         s.OrderOutcomeReceived -= HandleOrderOutcomeReceived;
-        s.CommandFeedbackReceived -= HandleCommandFeedbackReceived;
         s.SeatedGuestLeftMatch -= ApplySurrenderFromGuest;
     }
 
@@ -248,96 +240,7 @@ public sealed partial class LanMatchSync : Node
                 LastReceivedShotEnd = shot.TargetPoint.ToGodot();
                 LastReceivedShotSide = shot.Side;
                 LastReceivedShotMissed = !shot.Hit;
-                if (shot.Hit)
-                {
-                    NexusClashAudio.PlayCue(this, AudioCue.Hit);
-                }
             }
         }
-    }
-
-    private void HandleHostCombatRobotStoppedWithNote(CombatRobotLogic combat, string note)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanHost || combat == null || string.IsNullOrEmpty(note))
-        {
-            return;
-        }
-
-        if (combat.GetParent() is not Robot robot)
-        {
-            return;
-        }
-
-        foreach (ulong guest in _session.GuestPeerIds)
-        {
-            if (_session.SeatOf(guest) != robot.Side)
-            {
-                continue;
-            }
-
-            using PacketWriter writer = new(256);
-            LanMessages.WriteCommandFeedback(writer, LanFeedbackChannel.Notice, note);
-            _session.SendMessageToGuest(guest, LanMessages.CommandFeedback, writer);
-        }
-    }
-
-    private void HandleCommandFeedbackReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest)
-        {
-            return;
-        }
-
-        LanMessages.ReadCommandFeedback(reader, out LanFeedbackChannel channel, out string message);
-        LastFeedbackMessage = message ?? string.Empty;
-
-        ArenaHudController? hud = FindNodeInContext<ArenaHudController>();
-        if (hud != null && !string.IsNullOrEmpty(message))
-        {
-            if (channel == LanFeedbackChannel.Notice)
-            {
-                hud.RefuseWithNotice(message);
-            }
-            else
-            {
-                hud.RefuseAtCursor(message, Vector2.Zero);
-            }
-        }
-    }
-
-    private T? FindNodeInContext<T>() where T : Node
-    {
-        Node? searchRoot = _match?.GetParent() ?? GetParent();
-        T? found = FindRecursive<T>(searchRoot);
-        if (found != null)
-        {
-            return found;
-        }
-
-        Node? scene = GetTree()?.CurrentScene;
-        return scene != null && scene != searchRoot ? FindRecursive<T>(scene) : null;
-    }
-
-    private static T? FindRecursive<T>(Node? root) where T : Node
-    {
-        if (root == null || !GodotObject.IsInstanceValid(root))
-        {
-            return null;
-        }
-
-        if (root is T matchNode)
-        {
-            return matchNode;
-        }
-
-        foreach (Node child in root.GetChildren())
-        {
-            T? found = FindRecursive<T>(child);
-            if (found != null)
-            {
-                return found;
-            }
-        }
-        return null;
     }
 }

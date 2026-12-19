@@ -37,6 +37,7 @@ internal sealed class GuestViewSync
     private int _epoch = int.MinValue;
     private long _viewTick = long.MinValue;
     private ViewFog? _fog;
+    private readonly Dictionary<SideId, ViewFog> _spectatedFogs = new();
     private float _viewSpanSeconds = TickRate.TickSeconds;
 
     /// <summary>Where a Robot stood in the snapshot before the newest, and where it stands in the newest.</summary>
@@ -59,6 +60,7 @@ internal sealed class GuestViewSync
         _epoch = int.MinValue;
         _viewTick = long.MinValue;
         _fog = null;
+        _spectatedFogs.Clear();
         foreach (SideId side in _match.Sides)
         {
             _nodes.Sides[side] = new SideState(side);
@@ -120,8 +122,14 @@ internal sealed class GuestViewSync
     /// </summary>
     public MatchView WithFog(MatchView view)
     {
-        if (_match.FogOfWar == null || view.Viewer.Side is not SideId side)
+        if (_match.FogOfWar == null)
         {
+            return view;
+        }
+
+        if (view.Viewer.Side is not SideId side)
+        {
+            FollowEveryTeam(view);
             return view;
         }
 
@@ -131,6 +139,44 @@ internal sealed class GuestViewSync
         }
 
         return view with { Fog = _fog.Update(view) };
+    }
+
+    /// <summary>
+    /// The fog of <paramref name="side"/>'s Team as the views from the Host show it: the Guest's own
+    /// Team's, or for a Spectator each Team's; null when no view has shown it.
+    /// </summary>
+    public TeamFog? TeamFogOf(SideId side)
+    {
+        if (_fog != null && _match.AreAllies(_fog.Fog.Sides[0], side))
+        {
+            return _fog.Fog;
+        }
+
+        return _spectatedFogs.TryGetValue(_match.AlliesOf(side)[0], out ViewFog? fog) ? fog.Fog : null;
+    }
+
+    /// <summary>
+    /// A Spectator's view shows every Team's Robots and buildings: each Team's fog is worked out from
+    /// it, as a Team's own Guest works out its fog, so the Spectator can watch any Team's view.
+    /// </summary>
+    private void FollowEveryTeam(MatchView view)
+    {
+        foreach (SideId side in _match.Sides)
+        {
+            SideId team = _match.AlliesOf(side)[0];
+            if (team != side)
+            {
+                continue;
+            }
+
+            if (!_spectatedFogs.TryGetValue(team, out ViewFog? fog))
+            {
+                fog = new ViewFog(_match.Format, team, _match.MapSize.ToNumerics(), _match.Map?.Terrain, _match.Definitions!);
+                _spectatedFogs[team] = fog;
+            }
+
+            fog.Update(view);
+        }
     }
 
     /// <summary>Draws the Guest's Robots by the time since the newest snapshot came.</summary>

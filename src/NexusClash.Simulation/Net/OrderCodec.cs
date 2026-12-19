@@ -9,6 +9,12 @@ public readonly record struct TaggedOrder(OrderTag Tag, MatchOrder Order);
 /// <summary>Writes and reads a <see cref="TaggedOrder"/>.</summary>
 public static class OrderCodec
 {
+    /// <summary>
+    /// The most Robots one order may name on the wire: well past any Robot cap, so a real order always
+    /// fits, while a Guest can't make the Host read and check an unbounded list.
+    /// </summary>
+    public const int MaxRobots = 256;
+
     public static void Write(PacketWriter writer, TaggedOrder tagged)
     {
         System.ArgumentNullException.ThrowIfNull(writer);
@@ -36,7 +42,7 @@ public static class OrderCodec
         OrderTag tag = new(reader.ReadUInt32());
         MatchOrderKind kind = reader.ReadEnum<MatchOrderKind>();
         SideId side = reader.ReadSide();
-        var robots = new EntityId[reader.ReadCount()];
+        var robots = new EntityId[reader.ReadCount(MaxRobots)];
         for (int i = 0; i < robots.Length; i++)
         {
             robots[i] = reader.ReadEntityId();

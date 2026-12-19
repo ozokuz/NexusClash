@@ -136,9 +136,9 @@ public sealed partial class MatchController
 
         // Hits and deaths play first, as the tick dealt them; then every view redraws where the tick left it.
         _hostViews!.ShowProducedRobots(result.Events);
-        PlayTickEvents(result.Events);
+        List<TickEvent> seen = PlayTickEvents(result.Events);
         TakeView();
-        _hostViews.DrawTick(result.Events, _lastView, EffectsSuppressed);
+        _hostViews.DrawTick(seen, _lastView, EffectsSuppressed);
         NotifyRobotCapChanges();
         _hostViews.DrawDeposits();
         PublishView();

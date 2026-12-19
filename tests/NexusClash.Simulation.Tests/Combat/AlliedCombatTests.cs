@@ -3,7 +3,6 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
 

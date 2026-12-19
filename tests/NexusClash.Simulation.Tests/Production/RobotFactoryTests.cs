@@ -252,4 +252,21 @@ public sealed class RobotFactoryTests
         Assert.Equal(1, ReservedSlots(match));
         Assert.Empty(match.Robots);
     }
+
+    [Fact]
+    public void AFullQueueRefusesAnotherRobot()
+    {
+        (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
+        Assert.True(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
+        for (int i = 0; i < TestMatches.MaxWaitingRobots; i++)
+        {
+            Assert.True(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
+        }
+
+        OrderOutcome refused = TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker);
+
+        Assert.False(refused.Applied);
+        Assert.Equal(OrderRejection.QueueFull, refused.Rejection);
+        Assert.Equal(TestMatches.MaxWaitingRobots, QueueOf(match, factory).Waiting.Count);
+    }
 }

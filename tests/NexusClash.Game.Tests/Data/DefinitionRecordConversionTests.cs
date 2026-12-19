@@ -207,6 +207,7 @@ public sealed class DefinitionRecordConversionTests
         {
             StartingWorkers = 4,
             MaxRobotsPerSide = 60,
+            MaxWaitingRobots = 7,
             StartingWood = 150,
             StartingCrystal = 10,
             WaypointReachDistance = 0.4f,
@@ -264,6 +265,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.OrderPointAngleSteps).IsEqual(10);
         AssertThat(record.StartingWorkers).IsEqual(4);
         AssertThat(record.MaxRobotsPerSide).IsEqual(60);
+        AssertThat(record.MaxWaitingRobots).IsEqual(7);
         AssertThat(record.StartingStockpile).IsEqual(Amounts(new GoodAmount(_wood, 150), new GoodAmount(_crystal, 10)));
         AssertThat(record.WaypointReachDistance).IsEqual(0.4f);
         AssertThat(record.ConstructionMaxSpeedMultiplier).IsEqual(3f);

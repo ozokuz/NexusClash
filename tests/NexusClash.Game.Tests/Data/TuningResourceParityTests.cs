@@ -243,6 +243,7 @@ public sealed class TuningResourceParityTests
         AssertThat(config.MapSettings).IsEqual(MatchSettings.Default.Map);
         AssertThat(config.StartingWorkers).IsEqual(4);
         AssertThat(config.MaxRobotsPerSide).IsEqual(24);
+        AssertThat(rules.MaxWaitingRobots).IsEqual(24);
         AssertThat(config.StartingStockpile).IsEqual(new GoodAmounts(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
         AssertThat(config.MovingAvoidancePriority).IsEqual(40);
         AssertThat(config.IdleAvoidancePriority).IsEqual(60);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities;
+using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Simulation.Matches;
@@ -35,18 +36,23 @@ public sealed partial class MatchController
         NexusClashAudio.From(this)?.StopAll();
     }
 
-    /// <summary>Plays the events of the tick that just ran, filtered to what the local viewer saw.</summary>
-    private void PlayTickEvents(IReadOnlyList<TickEvent> events)
+    /// <summary>
+    /// Plays the events of the tick that just ran, filtered to what the local viewer saw, and
+    /// returns them: the views draw deaths from them too.
+    /// </summary>
+    private List<TickEvent> PlayTickEvents(IReadOnlyList<TickEvent> events)
     {
         if (_simulation == null || events.Count == 0)
         {
-            return;
+            return [];
         }
 
         // Only what the local viewer saw during the tick plays: a hidden shooter's shot keeps
         // its target end, and an entity that left sight plays no destruction.
         LanSync?.CollectHostTickEvents(events);
-        PlayViewedEvents(Observer.FilterEvents(events, _lastView, _simulation, LocalViewer));
+        List<TickEvent> seen = [.. Observer.FilterEvents(events, _lastView, _simulation, LocalViewer)];
+        PlayViewedEvents(seen);
+        return seen;
     }
 
     /// <summary>
@@ -86,7 +92,7 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
-    /// shots, hits, a Combat robot's stop note and the HQ alert. Destructions play as their views
+    /// shots, hits, a Combat robot's stop note, a finished construction and the HQ alert. Destructions play as their views
     /// go; defeats and the end play on their own.
     /// </summary>
     private void PlayEvent(TickEvent tickEvent)
@@ -110,6 +116,13 @@ public sealed partial class MatchController
                 if (_nodes.Entities.TryGetRobot(stopped.Robot, out Robot? robot) && robot.Combat != null)
                 {
                     NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
+                }
+
+                break;
+            case ConstructionFinished finished:
+                if (_nodes.Entities.TryGetBuilding(finished.Building, out Building? building))
+                {
+                    building.ShowConstructionFinished();
                 }
 
                 break;
