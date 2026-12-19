@@ -46,16 +46,10 @@ public sealed class CoreMatchTests
         AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Wood).IsEqual(40);
         AssertThat(side.UsedRobotCap).IsEqual(0);
 
-        bool reserved = side.TryReserveRobotProduction(
-            goods, GoodsContext.SideWide, new GoodAmounts(wood: 0, ore: 0, crystal: 2, metal: 4), 24, out RobotProductionBlockReason reason);
-        AssertThat(reserved).IsTrue();
-        AssertThat(reason).IsEqual(RobotProductionBlockReason.None);
-        AssertThat(side.ReservedRobotSlots).IsEqual(1);
-        AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Metal).IsEqual(0);
-        AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Crystal).IsEqual(6);
-
-        side.ReleaseRobotReservation();
-        AssertThat(side.ReservedRobotSlots).IsEqual(0);
+        // Without a match (a LAN Guest) the reserved slots are the Host's replicated ones.
+        side.SetReplicatedReservedRobotSlots(2);
+        AssertThat(side.ReservedRobotSlots).IsEqual(2);
+        AssertThat(side.UsedRobotCap).IsEqual(2);
     }
 
     [TestCase]

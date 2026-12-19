@@ -184,9 +184,8 @@ internal static class BotTestHarness
 
             if (b.IsOperational)
             {
-                b.AutomaticFactory?.TickProduction(dt, match);
-                b.RobotFactory?.TickProduction(dt, match);
                 b.Turret?.TickTurret(dt, match);
+                // Runs construction, recovery and factory production.
                 b.RunSimulationSeconds(dt, match);
             }
         }

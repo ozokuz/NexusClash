@@ -3,13 +3,14 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Production;
 
 namespace NexusClash.Simulation.Buildings;
 
 /// <summary>
 /// A building or Construction site in a <see cref="Match"/>: its Side, definition, place, HP and
-/// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Robot id)
-/// and a running Deconstruct. Turret and factory behaviour still live on the game's nodes.
+/// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Robot id),
+/// a running Deconstruct and its factory production. Turret behaviour still lives on the game's nodes.
 /// </summary>
 public sealed class BuildingState
 {
@@ -51,6 +52,8 @@ public sealed class BuildingState
         _hp = _maxHp;
         _constructionDuration = underConstruction ? SimMath.Max(0f, record.ConstructionSeconds) : 0f;
         _isUnderConstruction = _constructionDuration > 0f;
+        RobotFactory = record.IsRobotFactory ? new RobotFactoryState() : null;
+        AutomaticFactory = record.IsAutomaticFactory ? new AutomaticFactoryState() : null;
     }
 
     public EntityId Id => _id;
@@ -97,6 +100,12 @@ public sealed class BuildingState
 
     /// <summary>Seconds left until enemy damage no longer blocks a Deconstruct or Demolish; 0 when not under attack.</summary>
     public float UnderAttackRemaining => _underAttackRemaining;
+
+    /// <summary>The Production queue of a Robot Factory; null for any other building.</summary>
+    public RobotFactoryState? RobotFactory { get; private set; }
+
+    /// <summary>The cycle of an automatic factory; null for any other building.</summary>
+    public AutomaticFactoryState? AutomaticFactory { get; private set; }
 
     /// <summary>The hole the footprint cuts in the navmesh.</summary>
     public NavObstacle Obstacle => new(_position, _footprint, _yaw);
@@ -291,6 +300,7 @@ public sealed class BuildingState
         walker.Walk(ref _deconstructElapsed);
         walker.Walk(ref _underAttackRemaining);
 
+        WalkFactories(walker);
         int builderCount = _builders.Count;
         walker.Walk(ref builderCount);
         if (walker.IsReading)
@@ -311,5 +321,25 @@ public sealed class BuildingState
             int value = builder.Value;
             walker.Walk(ref value);
         }
+    }
+
+    private void WalkFactories(IStateWalker walker)
+    {
+        bool hasRobotFactory = RobotFactory != null;
+        walker.Walk(ref hasRobotFactory);
+        if (walker.IsReading)
+        {
+            RobotFactory = hasRobotFactory ? new RobotFactoryState() : null;
+        }
+
+        RobotFactory?.Walk(walker);
+        bool hasAutomaticFactory = AutomaticFactory != null;
+        walker.Walk(ref hasAutomaticFactory);
+        if (walker.IsReading)
+        {
+            AutomaticFactory = hasAutomaticFactory ? new AutomaticFactoryState() : null;
+        }
+
+        AutomaticFactory?.Walk(walker);
     }
 }

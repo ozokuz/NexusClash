@@ -5,7 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
-using NexusClash.Simulation.Goods;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Match;
 
@@ -18,27 +18,33 @@ public enum RobotProductionBlockReason
     InsufficientResources = 3
 }
 
-/// <summary>Per-side match state owning active Robots, buildings, and reserved Robot cap slots.</summary>
+/// <summary>
+/// Per-side match state: the Side's Robot and building views. Its reserved Robot cap slots are the
+/// match's (running Robot builds); a LAN Guest, whose match runs no production, shows the Host's.
+/// </summary>
 public sealed class SideState
 {
     private readonly List<Robot> _robots = new();
     private readonly List<Building> _buildings = new();
-    private int _reservedRobotSlots;
+    private readonly SimulationMatch? _simulation;
+    private int _replicatedReservedRobotSlots;
+    private int _notifiedReservedRobotSlots;
 
     public event Action<SideState>? RobotCapChanged;
 
-    public SideState(SideId side)
+    public SideState(SideId side, SimulationMatch? simulation = null)
     {
         Side = side;
+        _simulation = simulation;
     }
 
     public SideId Side { get; }
     public Building? HQ { get; private set; }
     public IReadOnlyList<Robot> Robots => _robots;
     public IReadOnlyList<Building> Buildings => _buildings;
-    public int ReservedRobotSlots => _reservedRobotSlots;
+    public int ReservedRobotSlots => _simulation?.ReservedRobotSlotsOf(Side) ?? _replicatedReservedRobotSlots;
     public int LiveRobotCount => CountLiveRobots();
-    public int UsedRobotCap => LiveRobotCount + _reservedRobotSlots;
+    public int UsedRobotCap => LiveRobotCount + ReservedRobotSlots;
 
     public void RegisterBuilding(Building building)
     {
@@ -77,7 +83,7 @@ public sealed class SideState
         }
 
         _robots.Add(robot);
-        RobotCapChanged?.Invoke(this);
+        NotifyRobotCapChanged();
     }
 
     public void UnregisterRobot(Robot robot)
@@ -89,93 +95,48 @@ public sealed class SideState
 
         if (_robots.Remove(robot))
         {
-            RobotCapChanged?.Invoke(this);
+            NotifyRobotCapChanged();
         }
     }
 
-    /// <summary>Adds this Side's reserved Robot cap slots to the state hash; its Goods are the simulation's.</summary>
-    public void AppendStateHash(StateHasher hasher)
-    {
-        hasher.Add(_reservedRobotSlots);
-    }
-
     /// <summary>
-    /// Puts this Side back to a keyframe (ADR 0009): its reserved Robot cap slots and its Robots and
-    /// buildings in the order they tick. Its Goods come back with the simulation's keyframe.
+    /// Puts this Side's views back to a keyframe (ADR 0009): its Robots and buildings in the order
+    /// they tick. Its Goods and reserved Robot cap slots come back with the simulation's keyframe.
     /// </summary>
-    internal void RestoreKeyframe(int reservedSlots, IEnumerable<Robot> keptRobots, IEnumerable<Building> keptBuildings)
+    internal void RestoreKeyframe(IEnumerable<Robot> keptRobots, IEnumerable<Building> keptBuildings)
     {
         _robots.Clear();
         _robots.AddRange(keptRobots);
         _buildings.Clear();
         _buildings.AddRange(keptBuildings);
         HQ = _buildings.Find(static b => b.Type == BuildingType.HQ);
-        _reservedRobotSlots = reservedSlots;
-        RobotCapChanged?.Invoke(this);
+        NotifyRobotCapChanged();
     }
 
-    public bool CanReserveRobotSlot(int maxRobots)
+    /// <summary>Raises <see cref="RobotCapChanged"/> when a Robot build started or ended since the last time.</summary>
+    internal void NotifyIfReservationsMoved()
     {
-        return UsedRobotCap < maxRobots;
-    }
-
-    /// <summary>Reserves a Robot cap slot and charges <paramref name="cost"/> through <paramref name="goods"/> at <paramref name="context"/>.</summary>
-    public bool TryReserveRobotProduction(
-        ILogistics goods, GoodsContext context, GoodAmounts cost, int maxRobots, out RobotProductionBlockReason blockReason)
-    {
-        if (UsedRobotCap >= maxRobots)
+        if (ReservedRobotSlots != _notifiedReservedRobotSlots)
         {
-            blockReason = RobotProductionBlockReason.RobotCapReached;
-            return false;
+            NotifyRobotCapChanged();
         }
-
-        if (!goods.TryCharge(Side, context, cost))
-        {
-            blockReason = RobotProductionBlockReason.InsufficientResources;
-            return false;
-        }
-
-        _reservedRobotSlots++;
-        blockReason = RobotProductionBlockReason.None;
-        RobotCapChanged?.Invoke(this);
-        return true;
-    }
-
-    public void CompleteRobotReservation(Robot spawnedRobot)
-    {
-        if (_reservedRobotSlots > 0)
-        {
-            _reservedRobotSlots--;
-        }
-
-        if (spawnedRobot != null && !_robots.Contains(spawnedRobot))
-        {
-            _robots.Add(spawnedRobot);
-        }
-
-        RobotCapChanged?.Invoke(this);
-    }
-
-    public void ReleaseRobotReservation()
-    {
-        if (_reservedRobotSlots <= 0)
-        {
-            return;
-        }
-
-        _reservedRobotSlots--;
-        RobotCapChanged?.Invoke(this);
     }
 
     public void SetReplicatedReservedRobotSlots(int count)
     {
         int clamped = count < 0 ? 0 : count;
-        if (_reservedRobotSlots == clamped)
+        if (_replicatedReservedRobotSlots == clamped)
         {
             return;
         }
 
-        _reservedRobotSlots = clamped;
+        _replicatedReservedRobotSlots = clamped;
+        NotifyRobotCapChanged();
+    }
+
+    private void NotifyRobotCapChanged()
+    {
+        _notifiedReservedRobotSlots = ReservedRobotSlots;
         RobotCapChanged?.Invoke(this);
     }
 

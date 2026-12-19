@@ -283,7 +283,7 @@ public sealed partial class Building : SideEntity
     }
 
     /// <summary>
-    /// Advances this building's parts that still run on the node (Turret, factories) by one
+    /// Advances this building's part that still runs on the node (Turret) by one
     /// simulation tick; the match ticks its construction, recovery and Deconstruct.
     /// </summary>
     public void TickParts(float tickSeconds, MatchController match)
@@ -294,8 +294,6 @@ public sealed partial class Building : SideEntity
         }
 
         _turretBehavior?.TickTurret(tickSeconds, match);
-        _robotFactory?.TickProduction(tickSeconds, match);
-        _automaticFactory?.TickProduction(tickSeconds, match);
     }
 
     private int GetActiveBuilderCount()
@@ -381,14 +379,12 @@ public sealed partial class Building : SideEntity
     }
 
     /// <summary>
-    /// Adds the parts of this building the node still runs (factory or Turret) to the state hash;
-    /// the simulation's match hashes the building itself.
+    /// Adds the part of this building the node still runs (Turret) to the state hash; the
+    /// simulation's match hashes the building and its factory production.
     /// </summary>
     public void AppendStateHash(StateHasher hasher)
     {
         hasher.Add(NetId);
-        _automaticFactory?.AppendStateHash(hasher);
-        _robotFactory?.AppendStateHash(hasher);
         _turretBehavior?.AppendStateHash(hasher);
     }
 

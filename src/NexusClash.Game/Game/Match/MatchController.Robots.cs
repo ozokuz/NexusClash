@@ -34,6 +34,40 @@ public sealed partial class MatchController : IInterimRobotParts
         robot.Bind(_simulation, id);
     }
 
+    /// <summary>A Robot Factory finished a Robot inside the tick: it gets its view now, and the factory's view hears of it.</summary>
+    private void OnRobotProduced(EntityId factory, EntityId id)
+    {
+        RobotState state = _simulation!.GetRobot(id);
+        RobotType type = DefinitionIds.RobotTypeOf(state.Definition);
+        Node parent = _robotsContainer ?? (Node)this;
+        Robot robot = ArenaBuilder.CreateRobotNode(state.Side, type, state.Position.ToGodot(), state.Yaw, _config, parent);
+        robot.Name = $"{state.Side}_{type}_Net{id.Value}";
+        KeepOnGround(robot);
+        robot.Bind(_simulation, id);
+        _netIds.SetRobot(id.Value, robot);
+        GetSide(state.Side).RegisterRobot(robot);
+        if (_fogOfWar != null && _fogOfWar.IsInitialized)
+        {
+            SideId local = LocalSide;
+            robot.SetVisibleToPlayer(state.Side == local || _fogOfWar.IsFullMapRevealEnabled || _fogOfWar.IsEntityVisibleTo(local, robot));
+        }
+
+        if (_netIds.TryGetBuilding(factory.Value, out Entities.Buildings.Building? view) && view != null
+            && GodotObject.IsInstanceValid(view) && view.RobotFactory != null)
+        {
+            view.RobotFactory.NotifyRobotSpawned(robot);
+        }
+    }
+
+    /// <summary>Raises each Side's Robot cap change once a Robot build started or ended.</summary>
+    internal void NotifyRobotCapChanges()
+    {
+        foreach (SideState side in _sides.Values)
+        {
+            side.NotifyIfReservationsMoved();
+        }
+    }
+
     /// <summary>A Robot view left the match outside its death (freed by a test, a restore): its Robot leaves the match too.</summary>
     private void RemoveRobotOf(Robot robot)
     {

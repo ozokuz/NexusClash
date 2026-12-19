@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
 /// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
-/// entities moved in so far (Robots, buildings and Deposits), and every Side's Goods behind <see cref="Goods"/>.
+/// entities moved in so far (Robots, buildings with their factory production, and Deposits), and every Side's Goods behind <see cref="Goods"/>.
 /// Keyframes and the state hash come from one walk over that state. Building footprints go into the
 /// pathfinder under their entity ids; the game still pushes the Deposits' and keyframes the
 /// navigation version.
@@ -142,7 +142,8 @@ public sealed partial class Match
     /// The one walk over the match state. Order: tick, RNG, next entity id, every Side's Goods (Sides
     /// in Seat order, Goods in <see cref="GoodType"/> order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Robots in entity-id
-    /// order (place, HP, movement and path, Order queue, Worker Order and cargo).
+    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
+    /// reserved Robot cap slots (Seat order). Each building carries its factory production.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -169,6 +170,7 @@ public sealed partial class Match
             Random.Restore(random);
             WalkBuildings(walker);
             WalkRobots(walker);
+            WalkProduction(walker);
             return;
         }
 
@@ -179,6 +181,7 @@ public sealed partial class Match
 
         WalkBuildings(walker);
         WalkRobots(walker);
+        WalkProduction(walker);
     }
 
     private void SpawnDeposits(GeneratedMap map)

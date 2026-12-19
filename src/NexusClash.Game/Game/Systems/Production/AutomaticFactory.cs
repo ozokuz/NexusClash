@@ -3,15 +3,16 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
-using NexusClash.Simulation.Goods;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation.Production;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Systems.Production;
 
 /// <summary>
-/// Runs automatic recipe production for Metal Factory and Munitions Factory.
-/// Draws inputs from the owning side's Stockpile at cycle start, outputs Goods on completion,
-/// and supports per-factory pause controls.
+/// The view of a Metal or Munitions Factory's cycle. The match owns it
+/// (<see cref="AutomaticFactoryState"/>): inputs taken from the Side's Goods when a cycle starts,
+/// the output deposited when it ends. Pausing is recorded for Replays and goes to the match. A LAN
+/// Guest's proxy shows the Host's replicated cycle.
 /// </summary>
 public sealed partial class AutomaticFactory : Node
 {
@@ -24,23 +25,36 @@ public sealed partial class AutomaticFactory : Node
 
     public event Action<AutomaticFactory>? ProductionChanged;
 
-    /// <summary>Adds this factory's cycle to the state hash.</summary>
-    public void AppendStateHash(StateHasher hasher)
-    {
-        hasher.Add(_isPaused);
-        hasher.Add(_isProducing);
-        hasher.Add(_cycleDuration);
-        hasher.Add(_cycleElapsed);
-    }
-
     public Building? Building => _building ??= GetParentOrNull<Building>();
-    public bool IsPaused => _isPaused;
-    public bool IsProducing => _isProducing;
-    public float CycleDuration => _cycleDuration;
-    public float CycleElapsed => _cycleElapsed;
-    public float Progress => !_isProducing || _cycleDuration <= 0f ? 0f : Mathf.Clamp(_cycleElapsed / _cycleDuration, 0f, 1f);
-    public float RemainingSeconds => _isProducing ? Mathf.Max(0f, _cycleDuration - _cycleElapsed) : 0f;
-    public string BlockReason => _blockReason;
+
+    /// <summary>The match's cycle of this factory; null while unbound (a LAN Guest's proxy) or once it left the match.</summary>
+    public AutomaticFactoryState? State => Building?.BoundState?.AutomaticFactory;
+
+    public bool IsPaused => State?.IsPaused ?? _isPaused;
+    public bool IsProducing => State?.IsProducing ?? _isProducing;
+    public float CycleDuration => State?.Duration ?? _cycleDuration;
+    public float CycleElapsed => State?.Elapsed ?? _cycleElapsed;
+    public float Progress => !IsProducing || CycleDuration <= 0f ? 0f : Mathf.Clamp(CycleElapsed / CycleDuration, 0f, 1f);
+    public float RemainingSeconds => IsProducing ? Mathf.Max(0f, CycleDuration - CycleElapsed) : 0f;
+
+    /// <summary>Why no cycle runs: "Paused", "Waiting for 2 Ore"; empty when nothing holds it up.</summary>
+    public string BlockReason
+    {
+        get
+        {
+            if (State is not AutomaticFactoryState state)
+            {
+                return _blockReason;
+            }
+
+            if (state.IsPaused)
+            {
+                return "Paused";
+            }
+
+            return state.IsProducing ? string.Empty : ProductionStatusText.Format(state.Block, state.Missing);
+        }
+    }
 
     public bool TryGetRecipe(out FactoryRecipeTuning recipe, MatchController? match = null)
     {
@@ -67,25 +81,21 @@ public sealed partial class AutomaticFactory : Node
             return "Under construction";
         }
 
-        if (_isPaused)
+        if (IsPaused)
         {
-            return _isProducing
+            return IsProducing
                 ? $"Paused ({Mathf.RoundToInt(Progress * 100f)}%)"
                 : "Paused";
         }
 
-        if (_isProducing && TryGetRecipe(out FactoryRecipeTuning recipe, match))
+        if (IsProducing && TryGetRecipe(out FactoryRecipeTuning recipe, match))
         {
             int pct = Mathf.RoundToInt(Progress * 100f);
             return $"Producing {recipe.OutputAmount} {recipe.OutputGood}  {pct}% ({RemainingSeconds:0.0}s left)";
         }
 
-        if (!string.IsNullOrEmpty(_blockReason))
-        {
-            return $"Waiting: {_blockReason}";
-        }
-
-        return "Idle";
+        string reason = BlockReason;
+        return string.IsNullOrEmpty(reason) ? "Idle" : $"Waiting: {reason}";
     }
 
     public override void _Ready()
@@ -93,6 +103,7 @@ public sealed partial class AutomaticFactory : Node
         _building ??= GetParentOrNull<Building>();
     }
 
+    /// <summary>Shows the Host's cycle on a LAN Guest's proxy.</summary>
     internal void ApplyReplicatedState(bool paused, bool producing, float duration, float elapsed, string? reason)
     {
         _isPaused = paused;
@@ -105,118 +116,28 @@ public sealed partial class AutomaticFactory : Node
 
     public void SetPaused(bool paused)
     {
-        if (_isPaused == paused)
+        if (IsPaused == paused || Building is not Building owner || owner.Simulation is not SimulationMatch simulation)
         {
             return;
         }
 
-        if (Building is Building owner)
-        {
-            MatchController.FindFor(this)?.RecordOrder(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, owner, paused ? 1 : 0));
-        }
-
-        _isPaused = paused;
-        if (_isPaused)
-        {
-            _blockReason = "Paused";
-        }
-        else if (!_isProducing)
-        {
-            _blockReason = string.Empty;
-            TryStartCycle(MatchController.FindFor(this));
-        }
-
+        MatchController.FindFor(this)?.RecordOrder(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, owner, paused ? 1 : 0));
+        simulation.SetFactoryPaused(owner.Id, paused);
         ProductionChanged?.Invoke(this);
     }
 
     public void TogglePaused()
     {
-        SetPaused(!_isPaused);
+        SetPaused(!IsPaused);
     }
 
+    /// <summary>Runs one production step of <paramref name="deltaTime"/> through the match: staging and tests. The tick runs production itself.</summary>
     public void TickProduction(float deltaTime, MatchController? match = null)
     {
-        Building? ownerBuilding = Building;
-        if (ownerBuilding == null || !ownerBuilding.IsOperational)
-        {
-            return;
-        }
-
         MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller == null || controller.Config == null || controller.HasMatchEnded)
+        if (Building is Building owner && owner.Simulation is SimulationMatch simulation && controller != null && !controller.HasMatchEnded)
         {
-            return;
+            simulation.TickProduction(owner.Id, deltaTime);
         }
-
-        if (!controller.Config.TryGetAutomaticRecipe(ownerBuilding.Type, out FactoryRecipeTuning recipe))
-        {
-            return;
-        }
-
-        if (_isPaused)
-        {
-            _blockReason = "Paused";
-            return;
-        }
-
-        if (!_isProducing)
-        {
-            TryStartCycle(controller);
-            if (!_isProducing)
-            {
-                return;
-            }
-        }
-
-        if (deltaTime <= 0f)
-        {
-            return;
-        }
-
-        _cycleElapsed += deltaTime;
-        if (_cycleElapsed >= _cycleDuration)
-        {
-            controller.Goods.Deposit(ownerBuilding.Side, GoodsContexts.At(ownerBuilding), recipe.OutputGood, recipe.OutputAmount);
-
-            _isProducing = false;
-            _cycleElapsed = 0f;
-            _cycleDuration = 0f;
-
-            TryStartCycle(controller);
-            ProductionChanged?.Invoke(this);
-        }
-    }
-
-    private bool TryStartCycle(MatchController? controller)
-    {
-        Building? ownerBuilding = Building;
-        if (ownerBuilding == null || !ownerBuilding.IsOperational || _isPaused || _isProducing)
-        {
-            return false;
-        }
-
-        if (controller == null || controller.Config == null)
-        {
-            return false;
-        }
-
-        if (!controller.Config.TryGetAutomaticRecipe(ownerBuilding.Type, out FactoryRecipeTuning recipe))
-        {
-            return false;
-        }
-
-        GoodsContext at = GoodsContexts.At(ownerBuilding);
-        if (!controller.Goods.TryCharge(ownerBuilding.Side, at, recipe.InputCost))
-        {
-            _blockReason = BuildingCatalog.FormatShortage(recipe.InputCost, controller.Goods.Available(ownerBuilding.Side, at));
-            return false;
-        }
-
-        _isProducing = true;
-        _cycleDuration = Mathf.Max(0.05f, recipe.CycleSeconds);
-        _cycleElapsed = 0f;
-        _blockReason = string.Empty;
-        ProductionChanged?.Invoke(this);
-        return true;
     }
 }

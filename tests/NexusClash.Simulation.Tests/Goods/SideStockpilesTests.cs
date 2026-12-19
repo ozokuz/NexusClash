@@ -124,7 +124,7 @@ public sealed class SideStockpilesTests
         MatchDefinitions definitions = new(
             shipped.Rules with { StartingStockpile = stockpile },
             shipped.BotTuning,
-            [.. shipped.Goods, new GoodRecord { Id = new DefinitionId("metal") }, new GoodRecord { Id = new DefinitionId("ammo") }],
+            [.. shipped.Goods],
             [],
             [],
             []);
