@@ -8,6 +8,7 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Screens;
@@ -199,7 +200,20 @@ public sealed partial class MinimapView : Control
         return _lastVisibility[cz * _fogGridWidth + cx];
     }
 
-    public bool IsEntityVisibleOnMinimap(SideEntity entity) => CanDraw(entity);
+    /// <summary>
+    /// Whether the minimap draws <paramref name="entity"/>: for a Spectator watching one fog view, as
+    /// <see cref="DrawView"/> filters its match view; otherwise by the node's fog visibility.
+    /// </summary>
+    public bool IsEntityVisibleOnMinimap(SideEntity entity)
+    {
+        if (_match?.LastView is MatchView view && _match.FogOfWar is { IsFullMapRevealEnabled: false } && WatchesOneFogView(view))
+        {
+            return view.Contains(entity.Id) && DrawsFromView(view, entity.Id);
+        }
+
+        return CanDraw(entity);
+    }
+
     public bool IsDepositVisibleOnMinimap(Deposit deposit) => CanDrawDeposit(deposit);
 
     public bool IsDepositDimmedOnMinimap(Deposit deposit)
@@ -427,12 +441,23 @@ public sealed partial class MinimapView : Control
         }
     }
 
-    /// <summary>Draws the markers from the local viewer's match view: what it sees or remembers, the local Team on top.</summary>
+    /// <summary>
+    /// Draws the markers from the local viewer's match view: what it sees or remembers, the local Team
+    /// on top. A Spectator watching one fog view sees only what that view's fog shows.
+    /// </summary>
     private void DrawView(Vector2 size, MatchView view)
     {
+        bool watchesOneFogView = WatchesOneFogView(view);
         foreach (DepositView deposit in view.Deposits)
         {
             if (deposit.IsDepleted)
+            {
+                continue;
+            }
+
+            // Watching one fog view, a Deposit shows as that view's fog shows it.
+            Deposit? node = null;
+            if (watchesOneFogView && (!_match!.TryGetDeposit(deposit.Id, out node) || !CanDrawDeposit(node)))
             {
                 continue;
             }
@@ -443,7 +468,7 @@ public sealed partial class MinimapView : Control
                 RawResourceType.Ore => MapColor("ore"),
                 _ => MapColor("crystal")
             };
-            if (!deposit.IsVisible)
+            if (node != null ? node.PlayerVisibility == VisibilityState.Explored : !deposit.IsVisible)
             {
                 tint.A = 160f / 255f;
             }
@@ -459,7 +484,7 @@ public sealed partial class MinimapView : Control
             bool allies = pass == 1;
             foreach (BuildingView building in view.Buildings)
             {
-                if (_match.AreAllies(building.Side, localSide) == allies)
+                if (_match.AreAllies(building.Side, localSide) == allies && DrawsFromView(view, building.Id))
                 {
                     Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(building.Position.ToGodot()), size);
                     DrawRect(new Rect2(pt - new Vector2(3.5f, 3.5f), new Vector2(7f, 7f)), allies ? player : enemy, true);
@@ -468,7 +493,7 @@ public sealed partial class MinimapView : Control
 
             foreach (RobotView robot in view.Robots)
             {
-                if (_match.AreAllies(robot.Side, localSide) == allies)
+                if (_match.AreAllies(robot.Side, localSide) == allies && DrawsFromView(view, robot.Id))
                 {
                     DrawCircle(NormToLocal(WorldToNormalizedMapPoint(robot.Position.ToGodot()), size), 2.4f, allies ? player : enemy);
                 }
@@ -507,6 +532,21 @@ public sealed partial class MinimapView : Control
             DrawCircle(pt, 2.4f, tint);
         }
     }
+
+    /// <summary>
+    /// True when a Spectator watches one Side's or Team's fog: <paramref name="view"/> then shows every
+    /// Team's entities, but the minimap, like the fog overlay, shows only what the watched Sides see.
+    /// </summary>
+    private bool WatchesOneFogView(MatchView view) =>
+        view.Viewer.Side == null && _match?.FogOfWar?.SpectatorView is { IsFullReveal: false };
+
+    /// <summary>
+    /// Whether the minimap draws Robot or building <paramref name="id"/> that <paramref name="view"/>
+    /// holds: always, unless a Spectator watches one fog view, which shows it only when its node is
+    /// shown, as the fog overlay decides.
+    /// </summary>
+    private bool DrawsFromView(MatchView view, EntityId id) =>
+        !WatchesOneFogView(view) || (_match!.TryGetEntity(id, out SideEntity? node) && CanDraw(node));
 
     private Color MapColor(string name) => GetThemeColor(name, ThemeType);
 
