@@ -24,7 +24,7 @@ public static partial class RobotCommandService
     {
         if (robot == null)
         {
-            return new MoveOrderResult(0, 0, "No Robot selected", Array.Empty<Vector3>());
+            return new MoveOrderResult(0, 0, "No Robot selected");
         }
 
         return IssueMoveOrder(new[] { robot }, targetPosition, -1f, stoppingDistance);
@@ -37,7 +37,7 @@ public static partial class RobotCommandService
         float stoppingDistance = 0.5f) =>
         IssueGroupMove(robots, targetPosition, spacing, stoppingDistance, MatchOrders.Move);
 
-    /// <summary>The body shared by Move and Attack-move: submits the Order, then reads where each Robot that took it is going.</summary>
+    /// <summary>The body shared by Move and Attack-move: submits the Order; it applies on the Host's next tick.</summary>
     private static MoveOrderResult IssueGroupMove(
         IReadOnlyList<Robot>? robots,
         Vector3 targetPosition,
@@ -46,19 +46,7 @@ public static partial class RobotCommandService
         Func<IReadOnlyList<Robot>, Vector3, float, float, MatchOrder> build)
     {
         OrderSummary summary = Submit(robots, null, null, list => build(list, targetPosition, spacing, stoppingDistance));
-        List<Vector3> destinations = new();
-        if (summary.Accepted > 0)
-        {
-            foreach (Robot robot in robots!)
-            {
-                if (robot != null && GodotObject.IsInstanceValid(robot) && robot.SimulationState is RobotState state && !robot.Simulation!.IsRobotIdle(robot.Id))
-                {
-                    destinations.Add(state.Mover.Destination.ToGodot());
-                }
-            }
-        }
-
-        return new MoveOrderResult(summary.Accepted, summary.Refused, summary.Reason, destinations);
+        return new MoveOrderResult(summary.Accepted, summary.Refused, summary.Reason);
     }
 
     public static AssignWorkerOrderResult IssueAssignWorkerOrder(Robot robot, Building station) =>
@@ -162,7 +150,7 @@ public static partial class RobotCommandService
             if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation)
             {
                 cargo = FirstWorkerOf(robots)?.Worker?.CargoType.ToString();
-                if (target != null && target.Simulation != null && target.Simulation.TryGetStationGood(target.Id, out RawResourceType good))
+                if (target != null && GodotObject.IsInstanceValid(target) && target.TryGetStationResourceType(out RawResourceType good))
                 {
                     stationGood = good.ToString();
                 }

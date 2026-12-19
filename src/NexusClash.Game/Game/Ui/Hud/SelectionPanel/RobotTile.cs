@@ -26,7 +26,6 @@ public sealed partial class RobotTile : Button
     [Export] private Control _cargoTrack = null!;
     [Export] private Panel _cargoFill = null!;
 
-    private Robot? _robot;
     private EntityId _robotId = EntityId.None;
     private string _robotName = "Robot";
     private RobotType? _shownType;
@@ -36,9 +35,6 @@ public sealed partial class RobotTile : Button
 
     /// <summary>Raised with this tile and whether Shift was held when it was clicked.</summary>
     public event Action<RobotTile, bool>? Clicked;
-
-    /// <summary>The bound Robot's node; null when the tile was bound from a view.</summary>
-    public Robot? Robot => _robot;
 
     /// <summary>The bound Robot's id; none when unbound.</summary>
     public EntityId RobotId => _robotId;
@@ -68,40 +64,9 @@ public sealed partial class RobotTile : Button
         }
     }
 
-    /// <summary>Shows <paramref name="target"/>'s current HP, Magazine and Cargo.</summary>
-    public void Bind(Robot target)
-    {
-        _robot = target;
-        _robotId = target.Id;
-        _robotName = target.DisplayName;
-        ShowType(target.Type);
-
-        _hpFraction = SetFill(_hpFill, target.HealthFraction, UiStyles.BarFillGreen);
-
-        bool combat = target.Type == RobotType.CombatRobot;
-        UiKit.SetActive(_magazineTrack, combat);
-        if (combat)
-        {
-            int capacity = target.MagazineCapacity;
-            _magazineFraction = SetFill(_magazineFill, capacity > 0 ? target.CurrentAmmo / (float)capacity : 0f, UiStyles.BarFillAmmo);
-        }
-
-        WorkerBehavior? worker = target.Type == RobotType.Worker ? target.Worker : null;
-        UiKit.SetActive(_cargoTrack, worker != null);
-        if (worker != null)
-        {
-            int carry = worker.CarryCapacity;
-            var good = worker.CargoType.ToGoodType();
-            _cargoFraction = SetFill(_cargoFill, carry > 0 ? worker.CargoAmount / (float)carry : 0f, UiStyles.BarFill(good));
-        }
-
-        UiKit.SetActive(_autoRearmIndicator, combat && target.Combat != null && target.Combat.AutoRearm);
-    }
-
     /// <summary>Shows <paramref name="target"/>'s HP and, when its Team's, its Magazine, Cargo and Auto-rearm.</summary>
     public void Bind(RobotView target, int carryCapacity)
     {
-        _robot = null;
         _robotId = target.Id;
         _robotName = DefinitionIds.DisplayNameOf(target.Definition);
         ShowType(target.IsWorker ? RobotType.Worker : RobotType.CombatRobot);
@@ -130,7 +95,6 @@ public sealed partial class RobotTile : Button
     /// <summary>Forgets the bound Robot so a pooled tile holds no stale reference.</summary>
     public void Unbind()
     {
-        _robot = null;
         _robotId = EntityId.None;
     }
 

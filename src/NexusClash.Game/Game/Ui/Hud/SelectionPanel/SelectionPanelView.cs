@@ -129,53 +129,15 @@ public sealed partial class SelectionPanelView : Node
             return;
         }
 
+        // Every card draws from the local viewer's match view: a Host, a LAN Guest and a Replay alike.
         if (_match?.LastView is MatchView view)
         {
             RefreshFromView(view);
-            return;
         }
-
-        // A LAN Guest has no view yet: its card reads the proxy nodes.
-
-        if (_selection.HasBuildingSelection)
+        else
         {
-            Building? building = _selection.SelectedBuilding;
-            if (building == null || !building.IsAlive)
-            {
-                Hide();
-                return;
-            }
-
-            Show();
-            RefreshAutoRearmButton(null, null);
-            ShowBuilding(building);
-            _removalBar.Refresh(building, _side != null && _match != null && building.Side == _match.ControlledSide, _match);
-            RefitAndAnchor();
-            return;
+            Hide();
         }
-
-        _removalBar.Clear();
-        IReadOnlyList<Robot> robots = _selection.SelectedRobots;
-        if (robots.Count == 1)
-        {
-            Robot single = robots[0];
-            if (single == null || !single.IsAlive)
-            {
-                Hide();
-                return;
-            }
-
-            Show();
-            RefreshAutoRearmButton(robots, null);
-            ShowRobot(single);
-            RefitAndAnchor();
-            return;
-        }
-
-        Show();
-        RefreshAutoRearmButton(robots, null);
-        ShowRobotGroups(robots);
-        RefitAndAnchor();
     }
 
     private void RefitAndAnchor()
@@ -207,145 +169,6 @@ public sealed partial class SelectionPanelView : Node
         UiKit.SetActive(_recipeRoot, recipe);
         UiKit.SetActive(_detailsText, details);
         _factoryPanel.SetShown(robotFactory);
-    }
-
-    private void ShowBuilding(Building building)
-    {
-        SetHp(building.CurrentHp, building.MaxHp);
-
-        if (building.IsUnderConstruction)
-        {
-            ResetSections(true, false, false, false, false, false, false, true);
-            UiKit.SetText(_titleText, $"{building.DisplayName} (Constructing)");
-            int pct = Mathf.RoundToInt(building.ConstructionProgress * 100f);
-            int builders = building.ActiveBuilderCount;
-            if (builders <= 0)
-            {
-                UiKit.SetText(_detailsText, pct > 0 ? $"Waiting for Worker  •  {pct}%" : "Waiting for Worker");
-            }
-            else
-            {
-                string workerLabel = builders == 1 ? "1 Worker" : $"{builders} Workers";
-                UiKit.SetText(_detailsText, $"Constructing {pct}% ({building.EffectiveConstructionRemainingSeconds:0.0}s left)  •  {workerLabel}");
-            }
-            return;
-        }
-
-        UiKit.SetText(_titleText, building.DisplayName);
-
-        SideId? controlledSide = _side == null ? null : _match != null ? _match.ControlledSide : _side.Side;
-        if (building.IsRobotFactory && building.RobotFactory != null && _side != null && building.Side == controlledSide)
-        {
-            ResetSections(true, false, false, false, false, true, false, false);
-            _factoryPanel.Refresh(building.RobotFactory, _side, _match);
-            return;
-        }
-
-        if (building.IsAutomaticFactory && building.AutomaticFactory != null && building.Side == controlledSide)
-        {
-            AutomaticFactory factory = building.AutomaticFactory;
-            bool hasRecipe = factory.TryGetRecipe(out FactoryRecipeTuning recipe);
-            ResetSections(true, false, false, false, true, false, hasRecipe, true);
-            if (hasRecipe)
-            {
-                _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts());
-                UiKit.SetText(_recipeTime, $"every {recipe.CycleSeconds:0}s");
-            }
-
-            UiKit.SetText(_detailsText, factory.GetStatusLabel());
-            _autoProgressBar.Set(factory.Progress, $"{Mathf.RoundToInt(factory.Progress * 100f)}%",
-                factory.IsPaused ? UiStyles.BarFillPaused : UiStyles.BarFillProgress);
-            _autoPauseButton.ThemeTypeVariation = factory.IsPaused ? UiStyles.HudSmallPausedButton : UiStyles.HudSmallButton;
-            _autoPauseButton.Text = factory.IsPaused ? "Resume Production" : "Pause Production";
-            return;
-        }
-
-        ResetSections(true, false, false, false, false, false, false, true);
-        if (building.IsTurret && building.Turret != null)
-        {
-            MatchConfig? config = _match != null ? _match.Config : null;
-            float range = config != null ? config.TurretRange : 9f;
-            int damage = config != null ? config.TurretDamage : 12;
-            UiKit.SetText(_detailsText, $"{building.Turret.GetStatusLabel()}\nDamage {damage}  •  Range {range:0}m");
-        }
-        else if (building.TryGetStationResourceType(out RawResourceType stationResource))
-        {
-            int inRange = _match != null ? _match.CountDepositsServing(building) : 0;
-            UiKit.SetText(_detailsText, $"Operational  •  {stationResource}  •  {inRange} Deposit(s) in range");
-        }
-        else
-        {
-            UiKit.SetText(_detailsText, "Operational");
-        }
-    }
-
-    private void ShowRobot(Robot robot)
-    {
-        bool worker = robot.Type == RobotType.Worker && robot.Worker != null;
-        bool combat = robot.Type == RobotType.CombatRobot;
-        ResetSections(true, worker, combat, false, false, false, false, true);
-
-        UiKit.SetText(_titleText, robot.DisplayName);
-        string activity = robot.ActivityLabel;
-        if (combat && robot.Combat != null && !string.IsNullOrEmpty(robot.Combat.LastStatusNote))
-        {
-            activity = $"{activity}  •  {robot.Combat.LastStatusNote}";
-        }
-
-        if (combat)
-        {
-            activity = $"{activity}\n{AutoRearmNote(robot)}";
-        }
-
-        UiKit.SetText(_detailsText, activity);
-        SetHp(robot.CurrentHp, robot.MaxHp);
-
-        if (worker)
-        {
-            WorkerBehavior w = robot.Worker!;
-            var good = w.CargoType.ToGoodType();
-            _cargoBar.SetIcon(UiIcons.Good(good), w.HasCargo ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
-            _cargoBar.Set(w.CarryCapacity > 0 ? w.CargoAmount / (float)w.CarryCapacity : 0f,
-                $"Cargo {w.CargoAmount}/{w.CarryCapacity}", UiStyles.BarFill(good));
-        }
-
-        if (combat)
-        {
-            int capacity = robot.MagazineCapacity;
-            _magazineBar.Set(capacity > 0 ? robot.CurrentAmmo / (float)capacity : 0f,
-                $"Magazine {robot.CurrentAmmo}/{capacity}", UiStyles.BarFillAmmo);
-        }
-    }
-
-    private void ShowRobotGroups(IReadOnlyList<Robot> robots)
-    {
-        int workers = 0;
-        int combat = 0;
-        for (int i = 0; i < robots.Count; i++)
-        {
-            Robot r = robots[i];
-            if (r == null || !r.IsAlive)
-            {
-                continue;
-            }
-
-            if (r.Type == RobotType.CombatRobot)
-            {
-                combat++;
-            }
-            else
-            {
-                workers++;
-            }
-        }
-
-        ResetSections(false, false, false, true, false, false, false, true);
-        int total = workers + combat;
-        UiKit.SetText(_titleText, total == 1 ? "1 Robot" : $"{total} Robots");
-        UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
-        SetGroup(RobotType.Worker, workers);
-        SetGroup(RobotType.CombatRobot, combat);
-        _robotTiles.ShowRobots(robots);
     }
 
     private void SetGroup(RobotType type, int count)
@@ -396,42 +219,19 @@ public sealed partial class SelectionPanelView : Node
             return;
         }
 
-        if (_match?.LastView != null)
-        {
-            List<EntityId> ids = SelectedIdsOf(type);
-            if (ids.Count == 0)
-            {
-                return;
-            }
-
-            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-            _selection.KeepOnly(ids);
-            RefreshNow();
-            return;
-        }
-
-        List<Robot> only = new();
-        IReadOnlyList<Robot> robots = _selection.SelectedRobots;
-        for (int i = 0; i < robots.Count; i++)
-        {
-            if (robots[i] != null && robots[i].IsAlive && robots[i].Type == type)
-            {
-                only.Add(robots[i]);
-            }
-        }
-
-        if (only.Count == 0)
+        List<EntityId> ids = SelectedIdsOf(type);
+        if (ids.Count == 0)
         {
             return;
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        _selection.ReplaceWithRobots(only);
+        _selection.KeepOnly(ids);
         RefreshNow();
     }
 
     private GoodAmounts? StockpileAmounts()
     {
-        return _side != null && _match != null ? _match.GoodsOf(_side.Side) : null;
+        return _side != null ? _match?.LastView?.SideOf(_side.Side)?.Goods : null;
     }
 }

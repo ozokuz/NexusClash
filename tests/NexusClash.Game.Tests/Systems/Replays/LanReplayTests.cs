@@ -111,7 +111,7 @@ public sealed class LanReplayTests
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return orangeWorker.Mover!.HasActivePath;
+            return orangeWorker.SimulationState!.Mover.HasActivePath;
         })).IsTrue();
         match.RunTicks(120);
         AssertThat(orangeWorker.SimulationState!.Position.ToGodot().DistanceTo(before)).IsGreater(0.5f);

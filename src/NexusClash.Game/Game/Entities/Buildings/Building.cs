@@ -270,12 +270,7 @@ public sealed partial class Building : SideEntity
             return 0;
         }
 
-        if (_isRemoteView)
-        {
-            return _viewActiveBuilderCount;
-        }
-
-        return _simulation != null ? _simulation.CountActiveBuilders(Id) : 0;
+        return ShownDetail?.Builders ?? _viewActiveBuilderCount;
     }
 
     /// <summary>
@@ -297,16 +292,17 @@ public sealed partial class Building : SideEntity
 
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
+        _turretBehavior?.SyncView();
         if (view.Detail is BuildingDetail detail)
         {
-            if (detail.RobotFactory is FactoryView queue)
+            if (detail.RobotFactory != null)
             {
-                _robotFactory?.ShowView(queue);
+                _robotFactory?.NotifyProductionChanged();
             }
 
-            if (detail.AutomaticFactory is FactoryView cycle)
+            if (detail.AutomaticFactory != null)
             {
-                _automaticFactory?.ShowView(cycle);
+                _automaticFactory?.NotifyProductionChanged();
             }
         }
     }

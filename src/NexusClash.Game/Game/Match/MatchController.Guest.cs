@@ -82,12 +82,13 @@ public sealed partial class MatchController
         _guestEpoch = view.Epoch;
         _guestViewTick = view.Tick;
 
+        // The views read what they show from LastView, so it changes before they redraw.
+        _lastView = view;
         CollectGuestDestroyed(snapshot.Events);
         ShowGuestBuildings(view);
         ShowGuestRobots(view, previousTick, sameTick, jump || !IsInsideTree());
         ShowGuestSides(view);
         ShowGuestDeposits(view);
-        _lastView = view;
         _fogOfWar?.Redraw();
         PlayViewedEvents(snapshot.Events);
         ViewUpdated?.Invoke(view);

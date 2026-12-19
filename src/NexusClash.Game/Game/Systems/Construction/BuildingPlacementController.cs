@@ -68,7 +68,7 @@ public sealed partial class BuildingPlacementController : Node
                 return string.Empty;
             }
 
-            return GoodCatalog.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), match.GoodsOf(localSide));
+            return GoodCatalog.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), match.LastView?.SideOf(localSide)?.Goods ?? default);
         }
     }
 

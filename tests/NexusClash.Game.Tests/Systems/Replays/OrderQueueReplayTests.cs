@@ -66,7 +66,7 @@ public sealed class OrderQueueReplayTests
             // Back to the 30 s keyframe, where the Worker still has Orders waiting.
             AssertThat(player.SeekTo(35 * Second)).IsTrue();
             AssertThat(match.CurrentTick).IsEqual(30 * Second);
-            AssertThat(match.GetRobots(SideId.Cyan)[0].OrderQueue.Count).IsGreater(0);
+            AssertThat(match.GetRobots(SideId.Cyan)[0].SimulationState!.Queue.Count).IsGreater(0);
             await SeekAsync(runner, player, replay.Header.LengthTicks);
             AssertThat(player.IsOutOfSync).IsFalse();
             AssertThat(player.VerifiedHashCount).IsEqual(replay.Hashes.Count);
@@ -104,7 +104,7 @@ public sealed class OrderQueueReplayTests
                 match.RunTicks(30);
                 if (match.CurrentTick == 30 * Second)
                 {
-                    AssertThat(worker.OrderQueue.Count).IsGreater(0);
+                    AssertThat(worker.SimulationState!.Queue.Count).IsGreater(0);
                 }
 
                 await runner.SimulateFrames(1);

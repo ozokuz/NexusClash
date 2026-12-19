@@ -35,10 +35,10 @@ public sealed class LanOrderQueueTests
             // The first queued Order starts at once on an idle Robot; the next one waits its turn.
             AssertThat(LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrders.Queued(
                 MatchOrderKind.Move, [guestWorker], null, points[0], 1f, 0.5f)).Succeeded).IsTrue();
-            AssertThat(guestWorker.Mover!.IsMoving).IsTrue();
+            AssertThat(guestWorker.SimulationState!.Mover.IsMoving).IsTrue();
             AssertThat(LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrders.Queued(
                 MatchOrderKind.Move, [guestWorker], null, points[1], 1f, 0.5f)).Succeeded).IsTrue();
-            AssertThat(guestWorker.OrderQueue.Count).IsEqual(1);
+            AssertThat(guestWorker.SimulationState!.Queue.Count).IsEqual(1);
 
             // A Guest can't queue Orders for the Host's Robots.
             OrderOutcome stolenOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrders.Queued(
@@ -46,7 +46,7 @@ public sealed class LanOrderQueueTests
             { Side = SideId.Orange });
             AssertThat(stolenOutcome.Applied).IsFalse();
             AssertThat(hostWorker.Mover!.IsMoving).IsFalse();
-            AssertThat(hostWorker.OrderQueue.Count).IsEqual(0);
+            AssertThat(hostWorker.SimulationState!.Queue.Count).IsEqual(0);
         }
         finally
         {

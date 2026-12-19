@@ -36,40 +36,6 @@ public sealed partial class RobotTileGrid : VBoxContainer
     public bool IsMoreShown => _moreText.Visible;
     public string MoreText => _moreText.Text;
 
-    /// <summary>Shows a tile for each alive Robot node of <paramref name="robots"/>, grouped by type (a LAN Guest, which has no view).</summary>
-    public void ShowRobots(IReadOnlyList<Robot> robots)
-    {
-        _shown.Clear();
-        int alive = 0;
-        int workers = 0;
-        int combat = 0;
-        for (int pass = 0; pass < 2; pass++)
-        {
-            RobotType type = pass == 0 ? RobotType.Worker : RobotType.CombatRobot;
-            for (int i = 0; i < robots.Count; i++)
-            {
-                Robot r = robots[i];
-                if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || (r.Type == RobotType.CombatRobot) != (type == RobotType.CombatRobot))
-                {
-                    continue;
-                }
-
-                alive++;
-                if (_shown.Count >= MaxTiles)
-                {
-                    continue;
-                }
-
-                bool isWorker = pass == 0;
-                RobotTile tile = TileAt(isWorker ? _workerPool : _combatPool, isWorker ? _workerTiles : _combatTiles, isWorker ? workers++ : combat++);
-                tile.Bind(r);
-                _shown.Add(tile);
-            }
-        }
-
-        FinishShowing(alive, workers, combat);
-    }
-
     /// <summary>Shows a tile for each Robot of <paramref name="robots"/> (taken from a view), grouped by type.</summary>
     public void ShowRobots(IReadOnlyList<RobotView> robots, int carryCapacity)
     {

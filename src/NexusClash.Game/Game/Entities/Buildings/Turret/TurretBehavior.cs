@@ -1,16 +1,14 @@
 using Godot;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
-using NexusClash.Simulation.Buildings;
-using NexusClash.Simulation.Combat;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Buildings.Turret;
 
 /// <summary>
-/// The Turret part of a building view: it reads the match's <see cref="TurretState"/>, turns the
-/// Turret head towards its target and shows its status. The match fires the Turret in its
-/// building's slot of the Side phase, 1 Ammo per shot from the Side's Goods.
+/// The Turret part of a building view: it reads the Turret from the local viewer's match view
+/// (<see cref="TurretView"/>), turns the Turret head towards its target and shows its status. The
+/// match fires the Turret in its building's slot of the Side phase, 1 Ammo per shot from the Side's Goods.
 /// </summary>
 public sealed partial class TurretBehavior : Node
 {
@@ -19,23 +17,23 @@ public sealed partial class TurretBehavior : Node
 
     public Building? Building => _building ??= GetParentOrNull<Building>();
 
-    private TurretState? Bound => Building?.BoundState?.Turret;
+    /// <summary>The Turret as the match view shows it; null outside a match or to another Team.</summary>
+    private TurretView? Shown => Building?.ShownDetail?.Turret;
 
-    public float ShotCooldown => Bound?.ShotCooldown ?? 0f;
-    public bool IsOutOfAmmo => Bound?.OutOfAmmo ?? false;
+    public bool IsOutOfAmmo => Shown?.OutOfAmmo ?? false;
 
     /// <summary>The enemy Robot it aims at; null when nothing is in range.</summary>
     public Robot? CurrentTarget
     {
         get
         {
-            if (Bound is not TurretState turret || turret.Target.IsNone)
+            if (Shown is not TurretView turret || turret.TargetId.IsNone)
             {
                 return null;
             }
 
             var controller = MatchController.FindFor(this);
-            return controller != null && controller.TryGetRobot(turret.Target, out Robot? robot)
+            return controller != null && controller.TryGetRobot(turret.TargetId, out Robot? robot)
                 && robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive ? robot : null;
         }
     }
@@ -53,8 +51,7 @@ public sealed partial class TurretBehavior : Node
             return "Under construction";
         }
 
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        int ammo = controller != null ? controller.GoodsAt(owner.Side, GoodsContexts.At(owner)).Ammo : 0;
+        int ammo = Shown?.StockpileAmmo ?? 0;
         if (ammo <= 0)
         {
             return "No Ammo in Stockpile";

@@ -112,7 +112,7 @@ public sealed partial class HumanPlayerInput
             }
 
             // Nothing can follow a looping order (Assign to Station) already given or queued.
-            if (robot.IsBound && !robot.IsRemoteView && robot.Simulation!.EndsWithLoopingOrder(robot.Id))
+            if (robot.EndsWithLoopingOrder)
             {
                 refusal = RobotCommandService.QueueAfterLoopingOrderRefusal;
                 continue;

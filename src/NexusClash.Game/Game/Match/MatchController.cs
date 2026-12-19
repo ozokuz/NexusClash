@@ -479,7 +479,7 @@ public sealed partial class MatchController : Node
 
         foreach (SideId side in Sides)
         {
-            _sides[side] = new SideState(side, _simulation);
+            _sides[side] = new SideState(side);
         }
 
         foreach (SideId side in Sides)

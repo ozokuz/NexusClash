@@ -13,8 +13,8 @@ namespace NexusClash.Entities.Robots.Worker;
 
 /// <summary>
 /// The view of a Worker Robot's orders: the match runs its Station assignment, Deposit trips,
-/// unloading, construction work and melee attacks (<see cref="WorkerJob"/>); this node reads them
-/// back as nodes, forwards orders, and holds what a LAN Guest's match view shows of the Host's Worker.
+/// unloading, construction work and melee attacks; this node reads them back from the local
+/// viewer's match view (<see cref="RobotDetail"/>) as nodes, on a Host, a Guest and in a Replay alike.
 /// </summary>
 public sealed partial class WorkerBehavior : Node
 {
@@ -22,44 +22,39 @@ public sealed partial class WorkerBehavior : Node
 
     [Export] private Robot _robot = null!;
 
-    private WorkerState _shownState = WorkerState.Idle;
-    private RawResourceType _shownCargoType = RawResourceType.Wood;
-    private int _shownCargoAmount;
-    private bool _shownOneTimeDelivery;
-    private Building? _shownStation;
-    private Building? _shownConstructionSite;
+    private WorkerState _unboundState = WorkerState.Idle;
+    private RawResourceType _unboundCargoType = RawResourceType.Wood;
+    private int _unboundCargoAmount;
 
     private int _lastSyncedCargo;
     private WorkerState _lastSyncedState = WorkerState.Idle;
 
     internal Robot? OwnerRobot => _robot;
 
-    private WorkerJob? Job => OwnerRobot != null && !OwnerRobot.IsRemoteView ? OwnerRobot.SimulationState?.Worker : null;
+    /// <summary>The Worker as the match view shows it; null outside a match or to another Team.</summary>
+    private RobotDetail? Shown => OwnerRobot?.ShownDetail is { WorkerState: not null } detail ? detail : null;
 
     private MatchController? Controller => MatchController.FindFor(OwnerRobot ?? (Node)this);
 
-    public WorkerState State => Job?.State ?? _shownState;
-    public Building? AssignedStation => Job is WorkerJob job ? ResolveBuilding(job.Station) : _shownStation;
-    public Building? AssignedConstructionSite => Job is WorkerJob job ? ResolveBuilding(job.ConstructionSite) : _shownConstructionSite;
-    public Deposit? TargetDeposit => Job is WorkerJob job ? ResolveDeposit(job.Deposit) : null;
-    public SideEntity? AttackTarget => Job is WorkerJob job ? ResolveEntity(job.AttackTarget) : null;
-    public float MeleeCooldown => Job?.MeleeCooldown ?? 0f;
-    public RawResourceType CargoType => Job?.CargoType ?? _shownCargoType;
-    public int CargoAmount => Job?.CargoAmount ?? _shownCargoAmount;
+    public WorkerState State => Shown?.WorkerState ?? _unboundState;
+    public Building? AssignedStation => Shown is RobotDetail detail ? ResolveBuilding(detail.Targets.Station) : null;
+    public Building? AssignedConstructionSite => Shown is RobotDetail detail ? ResolveBuilding(detail.Targets.ConstructionSite) : null;
+    public Deposit? TargetDeposit => Shown is RobotDetail detail ? ResolveDeposit(detail.Targets.Deposit) : null;
+    public SideEntity? AttackTarget => Shown is RobotDetail detail ? ResolveEntity(detail.Targets.Attack) : null;
+    public RawResourceType CargoType => Shown?.Cargo ?? _unboundCargoType;
+    public int CargoAmount => Shown?.CargoAmount ?? _unboundCargoAmount;
     public bool HasCargo => CargoAmount > 0;
-    public bool IsOneTimeDelivery => Job?.IsOneTimeDelivery ?? _shownOneTimeDelivery;
+    public bool IsOneTimeDelivery => Shown?.IsOneTimeDelivery ?? false;
 
+    /// <summary>True while this Worker stands in reach of <paramref name="site"/> and builds it.</summary>
     public bool IsActivelyBuilding(Building? site)
     {
-        return site != null && GodotObject.IsInstanceValid(site) && site.IsBound
-            && OwnerRobot is Robot owner && owner.IsBound
-            && owner.Simulation!.IsActivelyBuilding(owner.Id, site.Id);
+        return site != null && GodotObject.IsInstanceValid(site) && Shown is RobotDetail detail
+            && detail.IsBuildingInReach && detail.Targets.ConstructionSite == site.Id;
     }
 
     public int CarryCapacity => WorkerOrderPlanner.GetCarryCapacity(Controller);
     public int MeleeDamage => WorkerOrderPlanner.GetMeleeDamage(Controller);
-    public float MeleeInterval => WorkerOrderPlanner.GetMeleeInterval(Controller);
-    public float MeleeRange => WorkerOrderPlanner.GetMeleeRange(Controller);
 
     public string ActivityLabel => WorkerOrderPlanner.FormatActivityLabel(
         State, TargetDeposit, AssignedStation, IsOneTimeDelivery, CargoType, AssignedConstructionSite, AttackTarget, OwnerRobot);
@@ -88,20 +83,9 @@ public sealed partial class WorkerBehavior : Node
     /// <summary>Shows <paramref name="state"/> and cargo on a Worker node outside any match (screenshot previews).</summary>
     internal void ShowUnbound(WorkerState state, RawResourceType cargo, int amount)
     {
-        _shownState = state;
-        _shownCargoType = cargo;
-        _shownCargoAmount = Mathf.Max(0, amount);
-    }
-
-    /// <summary>Shows the job and cargo of a LAN Guest's view of the Host's Worker.</summary>
-    internal void ShowView(RobotDetail detail)
-    {
-        _shownState = detail.WorkerState ?? WorkerState.Idle;
-        _shownCargoType = detail.Cargo;
-        _shownCargoAmount = Mathf.Max(0, detail.CargoAmount);
-        _shownStation = null;
-        _shownOneTimeDelivery = false;
-        _shownConstructionSite = null;
+        _unboundState = state;
+        _unboundCargoType = cargo;
+        _unboundCargoAmount = Mathf.Max(0, amount);
     }
 
     private Building? ResolveBuilding(EntityId id)

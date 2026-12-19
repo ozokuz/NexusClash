@@ -13,8 +13,8 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// <summary>
 /// The selection panel drawn from the local viewer's <see cref="MatchView"/>: the selected ids are
 /// looked up in the view, so an enemy shows only what the viewer may know (no activity, cargo,
-/// Magazine or factory state) and a selected id that left the view simply drops out. A LAN Guest,
-/// which has no view yet, keeps the node-fed card.
+/// Magazine or factory state) and a selected id that left the view simply drops out. Before the
+/// first view (a LAN Guest waiting for the Host) the panel stays hidden.
 /// </summary>
 public sealed partial class SelectionPanelView
 {
@@ -32,7 +32,7 @@ public sealed partial class SelectionPanelView
             }
 
             Show();
-            RefreshAutoRearmButton(null, null);
+            RefreshAutoRearmButton(null);
             ShowBuilding(building, view);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -59,7 +59,7 @@ public sealed partial class SelectionPanelView
         }
 
         Show();
-        RefreshAutoRearmButton(null, _selectedViews);
+        RefreshAutoRearmButton(_selectedViews);
         if (_selectedViews.Count == 1)
         {
             ShowRobot(_selectedViews[0]);

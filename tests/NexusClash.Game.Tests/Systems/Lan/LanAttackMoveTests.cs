@@ -94,7 +94,7 @@ public sealed class LanAttackMoveTests
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return orangeCombat.Combat!.State == CombatRobotState.AttackMoving;
+            return orangeCombat.SimulationState!.Combat!.Order == NexusClash.Simulation.Combat.CombatOrder.AttackMoving;
         })).IsTrue();
         AssertThat(cyanWorker.Mover!.IsMoving).IsFalse();
         MatchOrder attackMove = recorded.Find(order => order.Kind == MatchOrderKind.AttackMove)!;

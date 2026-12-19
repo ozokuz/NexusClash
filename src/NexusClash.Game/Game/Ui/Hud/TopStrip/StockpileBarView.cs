@@ -138,7 +138,7 @@ public sealed partial class StockpileBarView : Node
             return null;
         }
 
-        return _match.LastView is MatchView view ? view.SideOf(_side.Side)?.Goods : _match.GoodsOf(_side.Side);
+        return _match.LastView?.SideOf(_side.Side)?.Goods;
     }
 
     private int UsedRobotCap()

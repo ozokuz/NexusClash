@@ -74,11 +74,11 @@ public sealed class LanCombatAndResultTests
 
             // 6. Valid rearm fills empty magazine from Guest's 24 opening Ammo
             LanTestHelper.WarpRobot(guestCombat, guestMunitions.GlobalPosition + new Vector3(-2.4f, 0f, 0f));
-            AssertThat(guestCombat.CurrentAmmo).IsEqual(0);
+            AssertThat(guestCombat.SimulationState!.Combat!.Ammo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(24);
             OrderOutcome validRearmOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [guestCombat.Id], EntityId.None));
             AssertThat(validRearmOutcome.Applied).IsTrue();
-            AssertThat(guestCombat.CurrentAmmo).IsEqual(guestCombat.MagazineCapacity);
+            AssertThat(guestCombat.SimulationState!.Combat!.Ammo).IsEqual(guestCombat.SimulationState!.Combat!.MagazineCapacity);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(24);
 
@@ -93,19 +93,19 @@ public sealed class LanCombatAndResultTests
             int shotsBeforeVisible = hostSync.CombatShotsSentToGuest;
             OrderOutcome validAttackOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [guestCombat.Id], hostCombat.Id));
             AssertThat(validAttackOutcome.Applied).IsTrue();
-            AssertThat(guestCombat.Combat!.State).IsEqual(CombatRobotState.Attacking);
+            AssertThat(guestCombat.SimulationState!.Combat!.Order).IsEqual(NexusClash.Simulation.Combat.CombatOrder.Attacking);
 
             // The Guest's robot, the Host's robot and the Host's Turret all fire within the same moment.
             TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostCombat.CurrentHp).IsLess(hostHpBefore);
-            AssertThat(guestCombat.CurrentAmmo).IsEqual(guestCombat.MagazineCapacity - 1);
+            AssertThat(guestCombat.SimulationState!.Combat!.Ammo).IsEqual(guestCombat.SimulationState!.Combat!.MagazineCapacity - 1);
             AssertThat(guestCombat.CurrentHp).IsLess(guestHpBefore);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(23);
             AssertThat(hostSync.CombatShotsSentToGuest).IsGreaterEqual(shotsBeforeVisible + 2);
 
             int guestCombatId = guestCombat.Id.Value;
             int hostCombatId = hostCombat.Id.Value;
-            int expectedGuestAmmo = guestCombat.CurrentAmmo;
+            int expectedGuestAmmo = guestCombat.SimulationState!.Combat!.Ammo;
             int expectedGuestHp = guestCombat.CurrentHp;
             byte[] snapBytes = LanTestHelper.SerializeGuestSnapshot(hostSync);
 

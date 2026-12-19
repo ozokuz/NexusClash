@@ -5,7 +5,6 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
-using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Match;
 
@@ -26,23 +25,22 @@ public sealed class SideState
 {
     private readonly List<Robot> _robots = new();
     private readonly List<Building> _buildings = new();
-    private readonly SimulationMatch? _simulation;
     private int _replicatedReservedRobotSlots;
     private int _notifiedReservedRobotSlots;
 
     public event Action<SideState>? RobotCapChanged;
 
-    public SideState(SideId side, SimulationMatch? simulation = null)
+    public SideState(SideId side)
     {
         Side = side;
-        _simulation = simulation;
     }
 
     public SideId Side { get; }
     public Building? HQ { get; private set; }
     public IReadOnlyList<Robot> Robots => _robots;
     public IReadOnlyList<Building> Buildings => _buildings;
-    public int ReservedRobotSlots => _simulation?.ReservedRobotSlotsOf(Side) ?? _replicatedReservedRobotSlots;
+    /// <summary>Robot cap slots held by builds under way, from the match view (its Robot count less the live Robots); 0 to another Side.</summary>
+    public int ReservedRobotSlots => _replicatedReservedRobotSlots;
     public int LiveRobotCount => CountLiveRobots();
     public int UsedRobotCap => LiveRobotCount + ReservedRobotSlots;
 

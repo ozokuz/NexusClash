@@ -550,7 +550,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             return null;
         }
 
-        return match.LastView is { } view ? view.SideOf(_playerSide.Side)?.Goods : match.GoodsOf(_playerSide.Side);
+        return match.LastView?.SideOf(_playerSide.Side)?.Goods;
     }
 
     private void RefreshSelectionPanel()

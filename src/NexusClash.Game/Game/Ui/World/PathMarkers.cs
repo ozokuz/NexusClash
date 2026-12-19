@@ -114,20 +114,13 @@ public sealed partial class PathMarkers : Node3D
             }
 
             // The match view holds routes for the viewer's own Robots only (a LAN Guest's comes
-            // from the Host); with no view yet the Robot describes its own.
-            PathMarkerRoute route;
-            if (view == null)
-            {
-                route = PathMarkerRoute.For(robot);
-            }
-            else if (view.TryGetRobot(robot.Id, out RobotView robotView) && robotView.Detail?.Route is RouteView orders)
-            {
-                route = PathMarkerRoute.FromView(robot, orders);
-            }
-            else
+            // from the Host); with no view yet there are none to draw.
+            if (view == null || !view.TryGetRobot(robot.Id, out RobotView robotView) || robotView.Detail?.Route is not RouteView orders)
             {
                 continue;
             }
+
+            var route = PathMarkerRoute.FromView(robot, orders);
 
             if (!route.IsEmpty)
             {

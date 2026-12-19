@@ -4,7 +4,6 @@ using Godot;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
 using NexusClash.Entities.Robots;
-using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Ui.World;
 
@@ -37,42 +36,15 @@ public sealed class PathMarkerRoute
     public bool IsEmpty => CurrentPath.Count == 0 && QueuedChain.Count == 0 && Markers.Count == 0;
 
     /// <summary>
-    /// Builds the route <paramref name="robot"/> shows now. A LAN Guest's own Robot has no
-    /// navigation path of its own: its line to the replicated destination is worked out here on
-    /// the Guest's navigation map, or drawn straight when there is none.
+    /// Builds the route <paramref name="robot"/> shows now, from its own Side's route in the local
+    /// viewer's match view (a LAN Guest's comes from the Host); empty when the view has none.
     /// </summary>
     public static PathMarkerRoute For(Robot robot)
     {
-        List<Vector3> currentPath = new();
-        List<Vector3> queuedChain = new();
-        List<PathMarker> markers = new();
-        Vector3 chainStart = robot.GlobalPosition;
-        RobotOrderRoute orders = robot.DescribeOrderRoute();
-
-        if (orders.Destination is Vector3 destination)
-        {
-            currentPath.Add(robot.GlobalPosition);
-            AddRemainingPath(robot, destination, currentPath);
-            chainStart = currentPath[^1];
-        }
-
-        if (orders.Current is OrderPoint current)
-        {
-            markers.Add(new PathMarker(current.Point, PathMarkerKinds.ForOrder(current.Kind)));
-            chainStart = current.Point;
-        }
-
-        if (orders.Queued.Count > 0)
-        {
-            queuedChain.Add(chainStart);
-            foreach (OrderPoint order in orders.Queued)
-            {
-                queuedChain.Add(order.Point);
-                markers.Add(new PathMarker(order.Point, PathMarkerKinds.ForOrder(order.Kind)));
-            }
-        }
-
-        return new PathMarkerRoute(robot, currentPath, queuedChain, markers);
+        ArgumentNullException.ThrowIfNull(robot);
+        return robot.ShownDetail?.Route is RouteView route
+            ? FromView(robot, route)
+            : new PathMarkerRoute(robot, [], [], []);
     }
 
     /// <summary>
@@ -124,37 +96,6 @@ public sealed class PathMarkerRoute
         }
 
         return new PathMarkerRoute(robot, currentPath, queuedChain, markers);
-    }
-
-    private static void AddRemainingPath(Robot robot, Vector3 destination, List<Vector3> into)
-    {
-        MoveToTarget? mover = robot.Mover;
-        IReadOnlyList<Vector3> remaining = robot.IsRemoteView || mover == null
-            ? PathOnGuest(robot, destination)
-            : mover.RemainingPath;
-        if (remaining.Count == 0)
-        {
-            into.Add(destination);
-            return;
-        }
-
-        foreach (Vector3 waypoint in remaining)
-        {
-            into.Add(OnGround(mover, waypoint));
-        }
-    }
-
-    /// <summary>The navigation path from a LAN Guest's view of a Robot to <paramref name="destination"/> on the Guest's own map; empty when none.</summary>
-    private static IReadOnlyList<Vector3> PathOnGuest(Robot robot, Vector3 destination)
-    {
-        IPathfinder? pathfinder = robot.Mover?.Pathfinder;
-        if (pathfinder == null)
-        {
-            return [];
-        }
-
-        Vector3[] path = MoveToTarget.FindPath(pathfinder, robot.GlobalPosition, destination);
-        return path.Length > 1 ? path[1..] : [];
     }
 
     /// <summary>Puts a navigation point on the ground the Robot walks, not the navmesh's approximate height.</summary>

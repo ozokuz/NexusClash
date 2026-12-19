@@ -92,7 +92,7 @@ public sealed class LanAutoRearmTests
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return orangeCombat.Combat!.AutoRearm;
+            return orangeCombat.SimulationState!.Combat!.AutoRearm;
         })).IsTrue();
         AssertThat(cyanCombat.Combat!.AutoRearm).IsFalse();
         MatchOrder toggle = recorded.Find(order => order.Kind == MatchOrderKind.SetAutoRearm)!;

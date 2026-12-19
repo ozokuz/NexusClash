@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
-using NexusClash.Entities.Robots;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
 
@@ -21,8 +20,8 @@ public sealed partial class SelectionPanelView
 
     public UiButton AutoRearmButton => _autoRearmButton;
 
-    /// <summary>Shows the button for the selected Combat robots of the local player (from the view, or the nodes on a LAN Guest), read-only Spectators excepted.</summary>
-    private void RefreshAutoRearmButton(IReadOnlyList<Robot>? robots, IReadOnlyList<RobotView>? views)
+    /// <summary>Shows the button for the selected Combat robots of the local player in the match view, read-only Spectators excepted.</summary>
+    private void RefreshAutoRearmButton(IReadOnlyList<RobotView>? views)
     {
         int on = 0;
         int off = 0;
@@ -36,26 +35,6 @@ public sealed partial class SelectionPanelView
                 }
 
                 if (robot.Detail.AutoRearm)
-                {
-                    on++;
-                }
-                else
-                {
-                    off++;
-                }
-            }
-        }
-
-        if (robots != null && _side != null)
-        {
-            foreach (Robot robot in robots)
-            {
-                if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Combat == null || robot.Side != _side.Side)
-                {
-                    continue;
-                }
-
-                if (robot.Combat.AutoRearm)
                 {
                     on++;
                 }
@@ -87,7 +66,4 @@ public sealed partial class SelectionPanelView
         AutoRearmToggleRequested?.Invoke();
         RefreshNow();
     }
-
-    private static string AutoRearmNote(Robot robot) =>
-        robot.Combat != null && robot.Combat.AutoRearm ? "Auto-rearm on" : "Auto-rearm off";
 }
