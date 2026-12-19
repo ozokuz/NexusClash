@@ -106,7 +106,7 @@ public sealed class PlacementTests
     /// <summary>A match on an authored 64 m flat Map holding <paramref name="rock"/>, its HQs in two far corners.</summary>
     private static Match OnMapWithRock(GeneratedObstacle rock)
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(64, 64);
+        var terrain = MapTerrain.CreateFlat(64, 64);
         GeneratedMap map = new(
             new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, new Vector3(-24f, 0f, -24f), new Vector3(24f, 0f, 24f),
             System.Array.Empty<GeneratedCluster>(), obstacles: [rock]);
