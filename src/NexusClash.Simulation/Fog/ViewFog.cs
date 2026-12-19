@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Fog;
+
+/// <summary>
+/// A Team's fog worked out from nothing but the <see cref="MatchView"/>s its viewer receives: what
+/// a LAN Guest, which runs no simulation, draws. Each <see cref="Update"/> leaves the cells it saw
+/// Explored, then stamps the sight of the Team's Robots and buildings in the view with the same
+/// sight function as the match's <see cref="FogOfWar"/>, and takes the found Deposits (with the
+/// Yield last seen) and enemy buildings from the view. It knows no timed reveals: the view already
+/// shows what they reveal.
+/// </summary>
+public sealed class ViewFog
+{
+    private readonly MapTerrain? _terrain;
+    private readonly MatchDefinitions _definitions;
+    private readonly TeamFog _fog;
+
+    /// <param name="format">The match's format, which says who is on <paramref name="side"/>'s Team.</param>
+    /// <param name="side">The viewer's Side.</param>
+    /// <param name="mapSize">The Map's size in metres, X by Z (the match's Map size).</param>
+    /// <param name="terrain">The Map's ground, whose cliffs block sight uphill; null on flat ground.</param>
+    /// <param name="definitions">The match's definitions, which give each Robot's and building's sight.</param>
+    public ViewFog(MatchFormat format, SideId side, Vector2 mapSize, MapTerrain? terrain, MatchDefinitions definitions)
+    {
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        _terrain = terrain;
+        _definitions = definitions;
+        (Width, Height, Origin) = SightStamp.GridFor(mapSize);
+        _fog = new TeamFog(MatchFormats.TeamOf(format, side), MatchFormats.AlliesOf(format, side), Width * Height);
+    }
+
+    /// <summary>Cells across the Map (X).</summary>
+    public int Width { get; }
+
+    /// <summary>Cells down the Map (Z).</summary>
+    public int Height { get; }
+
+    /// <summary>The Map's corner at cell (0, 0), in world X and Z.</summary>
+    public Vector2 Origin { get; }
+
+    /// <summary>The Team's fog as the last view left it.</summary>
+    public TeamFog Fog => _fog;
+
+    /// <summary>The grid cell holding <paramref name="position"/>; false when it is off the Map.</summary>
+    public bool TryGetCell(Vector3 position, out int x, out int z)
+    {
+        x = (int)SimMath.Floor((position.X - Origin.X) / FogOfWar.CellSize);
+        z = (int)SimMath.Floor((position.Z - Origin.Y) / FogOfWar.CellSize);
+        return x >= 0 && x < Width && z >= 0 && z < Height;
+    }
+
+    /// <summary>The index of cell (<paramref name="x"/>, <paramref name="z"/>) in <see cref="TeamFog.Cells"/>.</summary>
+    public int CellIndex(int x, int z) => z * Width + x;
+
+    /// <summary>Works the Team's fog out again from <paramref name="view"/>, a view for one of its Sides.</summary>
+    public TeamFog Update(MatchView view)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        VisibilityState[] cells = _fog.MutableCells;
+        for (int i = 0; i < cells.Length; i++)
+        {
+            if (cells[i] == VisibilityState.Visible)
+            {
+                cells[i] = VisibilityState.Explored;
+            }
+        }
+
+        foreach (BuildingView building in view.Buildings)
+        {
+            if (!building.IsRemembered && IsOnTeam(building.Side))
+            {
+                float range = building.IsUnderConstruction == true
+                    ? _definitions.Rules.ConstructionSiteSightRange
+                    : _definitions.GetBuilding(building.Definition).SightRange;
+                Stamp(cells, building.Position, range);
+            }
+        }
+
+        foreach (RobotView robot in view.Robots)
+        {
+            if (IsOnTeam(robot.Side))
+            {
+                Stamp(cells, robot.Position, _definitions.GetRobot(robot.Definition).SightRange);
+            }
+        }
+
+        foreach (DepositView deposit in view.Deposits)
+        {
+            _fog.MutableDiscoveredDeposits.Add(deposit.Id);
+            _fog.MutableLastSeenYields[deposit.Id] = deposit.Yield;
+        }
+
+        // The view lists every enemy building the Team has found and not since seen gone.
+        SortedDictionary<EntityId, RememberedBuilding> discovered = _fog.MutableDiscoveredBuildings;
+        discovered.Clear();
+        foreach (BuildingView building in view.Buildings)
+        {
+            if (!IsOnTeam(building.Side))
+            {
+                discovered[building.Id] = new RememberedBuilding(
+                    building.Side, building.Definition, building.Position, building.Yaw, building.Footprint, building.MaxHp);
+            }
+        }
+
+        return _fog;
+    }
+
+    private void Stamp(VisibilityState[] cells, Vector3 center, float range) =>
+        SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range);
+
+    private bool IsOnTeam(SideId side)
+    {
+        IReadOnlyList<SideId> sides = _fog.Sides;
+        for (int i = 0; i < sides.Count; i++)
+        {
+            if (sides[i] == side)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

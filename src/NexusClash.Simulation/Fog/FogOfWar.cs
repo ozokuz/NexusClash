@@ -35,9 +35,7 @@ public sealed partial class FogOfWar
         _match = match;
         Enabled = match.Settings.FogOfWar;
         Vector2 size = match.Map?.Size ?? match.Settings.MapSize;
-        Width = SimMath.Max(8, (int)SimMath.Round(size.X / CellSize));
-        Height = SimMath.Max(8, (int)SimMath.Round(size.Y / CellSize));
-        Origin = new Vector2(-size.X * 0.5f, -size.Y * 0.5f);
+        (Width, Height, Origin) = SightStamp.GridFor(size);
         _sidesKnowingEnemyHqs = new HashSet<SideId>(match.Settings.SidesKnowingEnemyHqs);
 
         List<TeamFog> teams = new();
