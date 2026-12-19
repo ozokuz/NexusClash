@@ -72,7 +72,7 @@ public sealed partial class Match
 
         RobotState? target = NearestVisibleEnemyRobot(turret.Side, turret.Position, range, combatOnly: false);
         weapon.Target = target?.Id ?? EntityId.None;
-        GoodsContext at = GoodsContext.At(turret.Position);
+        var at = GoodsContext.At(turret.Position);
         weapon.OutOfAmmo = Goods.Available(turret.Side, at).Ammo <= 0;
         if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f)
         {
