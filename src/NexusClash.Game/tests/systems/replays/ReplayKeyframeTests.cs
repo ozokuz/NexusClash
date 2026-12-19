@@ -26,7 +26,7 @@ public sealed class ReplayKeyframeTests
 {
     private const int MatchSeconds = 150;
     private const int MapSeed = 1_292_026;
-    private const long Second = SimulationClock.TicksPerSecond;
+    private const long Second = TickRate.TicksPerSecond;
 
     private static Replay? recorded;
 

@@ -21,7 +21,7 @@ namespace NexusClash.Tests.Match;
 [RequireGodotRuntime]
 public sealed class PlaybackSpeedBotMatchTests
 {
-    private const int TotalTicks = SimulationClock.TicksPerSecond * 40;
+    private const int TotalTicks = TickRate.TicksPerSecond * 40;
 
     [AfterTest]
     public void TearDown()

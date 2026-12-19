@@ -19,7 +19,7 @@ namespace NexusClash.Tests.Systems.Replays;
 [RequireGodotRuntime]
 public sealed class OrderQueueReplayTests
 {
-    private const long Second = SimulationClock.TicksPerSecond;
+    private const long Second = TickRate.TicksPerSecond;
     private const int MatchSeconds = 45;
     private const int QueuedOrders = 36;
 

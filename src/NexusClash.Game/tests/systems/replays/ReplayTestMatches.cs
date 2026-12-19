@@ -39,7 +39,7 @@ public static class ReplayTestMatches
             AssertThat(nav.ReplayRecorder!.IsRecording).IsTrue();
             await runner.SimulateFrames(1);
 
-            long totalTicks = seconds * SimulationClock.TicksPerSecond;
+            long totalTicks = seconds * TickRate.TicksPerSecond;
             while (match.CurrentTick < totalTicks && !match.HasMatchEnded)
             {
                 match.RunTicks((int)Math.Min(24, totalTicks - match.CurrentTick));

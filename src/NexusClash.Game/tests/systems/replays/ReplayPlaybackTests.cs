@@ -43,7 +43,7 @@ public sealed class ReplayPlaybackTests
     {
         Replay replay = await RecordedBotMatchAsync();
 
-        AssertThat(replay.Header.LengthTicks).IsEqual(MatchSeconds * SimulationClock.TicksPerSecond);
+        AssertThat(replay.Header.LengthTicks).IsEqual(MatchSeconds * TickRate.TicksPerSecond);
         AssertThat(replay.Header.Settings.MapSeed).IsEqual(MapSeed);
         AssertThat(replay.Header.Settings.Seats).IsEqual(MatchSeats.BotVsBot);
         AssertThat(replay.Hashes.Count).IsEqual(MatchSeconds);
@@ -122,7 +122,7 @@ public sealed class ReplayPlaybackTests
         match.SimulationSpeed = 0f;
         await runner.SimulateFrames(1);
 
-        long target = 40 * SimulationClock.TicksPerSecond;
+        long target = 40 * TickRate.TicksPerSecond;
         AssertThat(player.SeekTo(target)).IsTrue();
         for (int frame = 0; frame < 10 && player.IsSeeking; frame++)
             await runner.SimulateFrames(1);
@@ -192,7 +192,7 @@ public sealed class ReplayPlaybackTests
     /// <summary><paramref name="replay"/> cut to its first <paramref name="seconds"/>.</summary>
     private static Replay Shortened(Replay replay, int seconds)
     {
-        long length = seconds * SimulationClock.TicksPerSecond;
+        long length = seconds * TickRate.TicksPerSecond;
         return new Replay(
             replay.Header with { LengthTicks = length },
             new List<RecordedOrder>(replay.Orders).FindAll(o => o.Tick < length),

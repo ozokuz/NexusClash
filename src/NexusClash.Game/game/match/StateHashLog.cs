@@ -15,7 +15,7 @@ public readonly record struct StateHashEntry(long Tick, ulong Hash);
 public sealed class StateHashLog
 {
     /// <summary>One hash per simulated second.</summary>
-    public const int DefaultIntervalTicks = SimulationClock.TicksPerSecond;
+    public const int DefaultIntervalTicks = TickRate.TicksPerSecond;
 
     private readonly List<StateHashEntry> entries = new();
     private MatchController? attached;

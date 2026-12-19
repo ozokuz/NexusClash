@@ -18,7 +18,7 @@ namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
 [TestSuite]
 public sealed class BuildingRemovalBarTests
 {
-    private static int TicksFor(float seconds) => Mathf.CeilToInt(seconds * SimulationClock.TicksPerSecond);
+    private static int TicksFor(float seconds) => Mathf.CeilToInt(seconds * TickRate.TicksPerSecond);
 
     [TestCase]
     [RequireGodotRuntime]

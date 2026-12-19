@@ -48,7 +48,7 @@ public sealed class PlaybackSpeedTests
     private static long RunOneTickOfFrameTime(MatchController match)
     {
         long before = match.CurrentTick;
-        match._Process(SimulationClock.TickSeconds);
+        match._Process(TickRate.TickSeconds);
         return match.CurrentTick - before;
     }
 
@@ -96,14 +96,14 @@ public sealed class PlaybackSpeedTests
     public void ASpeedChangeTakesEffectFromTheNextFrameWithoutRunningOrDroppingATick()
     {
         MatchController match = LoadMatch(MatchSeats.BotVsBot);
-        match._Process(SimulationClock.TickSeconds * 0.5);
+        match._Process(TickRate.TickSeconds * 0.5);
         long tick = match.CurrentTick;
 
         match.SetPlaybackSpeed(8f);
         AssertThat(match.CurrentTick).IsEqual(tick);
 
         // Half a tick was already banked at 1×; the next tick of frame time adds eight more.
-        match._Process(SimulationClock.TickSeconds);
+        match._Process(TickRate.TickSeconds);
         AssertThat(match.CurrentTick - tick).IsEqual(8);
     }
 

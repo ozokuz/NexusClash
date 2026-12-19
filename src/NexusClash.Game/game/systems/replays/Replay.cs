@@ -30,7 +30,7 @@ public sealed record ReplayHeader(
     bool Kept = false)
 {
     /// <summary>The match's length in simulated seconds.</summary>
-    public float LengthSeconds => LengthTicks / (float)SimulationClock.TicksPerSecond;
+    public float LengthSeconds => LengthTicks / (float)TickRate.TicksPerSecond;
 
     /// <summary>True when this running build can play the Replay: it recorded it (ADR 0009).</summary>
     public bool IsPlayable => Version == LanBuildVersion.Current;

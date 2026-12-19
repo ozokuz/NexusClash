@@ -47,7 +47,7 @@ public sealed class LanBuildingRemovalTests
 
             AssertThat(hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestFactory.NetId, BuildingRemovalAction.Deconstruct, sendFeedbackToGuest: false)).IsTrue();
             AssertThat(guestFactory.IsDeconstructing).IsTrue();
-            hostMatch.RunTicks(SimulationClock.TicksPerSecond);
+            hostMatch.RunTicks(TickRate.TicksPerSecond);
             guestTurret.TakeDamage(1);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             int guestFactoryNetId = guestFactory.NetId;

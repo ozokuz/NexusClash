@@ -97,7 +97,7 @@ public sealed partial class PlaybackBarView : Node
 
     private static string Clock(long ticks)
     {
-        long seconds = ticks / SimulationClock.TicksPerSecond;
+        long seconds = ticks / TickRate.TicksPerSecond;
         return $"{seconds / 60}:{seconds % 60:00}";
     }
 

@@ -9,25 +9,25 @@ public sealed class MatchRandom
 {
     private const ulong SeedSalt = 0x6D61746368524E47UL;
 
-    private ulong state;
+    private ulong _state;
 
     /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
     public MatchRandom(int seed)
     {
-        state = ((ulong)(uint)seed * 0x9E3779B97F4A7C15UL) ^ SeedSalt;
+        _state = ((ulong)(uint)seed * 0x9E3779B97F4A7C15UL) ^ SeedSalt;
     }
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
-    public ulong State => state;
+    public ulong State => _state;
 
     /// <summary>Puts the generator back to <paramref name="restored"/>, a <see cref="State"/> read earlier.</summary>
-    public void Restore(ulong restored) => state = restored;
+    public void Restore(ulong restored) => _state = restored;
 
     /// <summary>The next 64 uniformly random bits.</summary>
     public ulong NextUInt64()
     {
-        state += 0x9E3779B97F4A7C15UL;
-        ulong z = state;
+        _state += 0x9E3779B97F4A7C15UL;
+        ulong z = _state;
         z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
         z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
         return z ^ (z >> 31);

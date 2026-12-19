@@ -24,7 +24,7 @@ namespace NexusClash.Tests.Systems.Orders;
 [TestSuite]
 public sealed class AutoRearmTests
 {
-    private const int MaxTicks = SimulationClock.TicksPerSecond * 60;
+    private const int MaxTicks = TickRate.TicksPerSecond * 60;
 
     [TestCase]
     [RequireGodotRuntime]
@@ -193,7 +193,7 @@ public sealed class AutoRearmTests
 
             for (int tick = 0; tick < MaxTicks && attacker.CurrentAmmo > 0; tick++)
                 match.RunTicks(1);
-            match.RunTicks(SimulationClock.TicksPerSecond * 3);
+            match.RunTicks(TickRate.TicksPerSecond * 3);
 
             AssertThat(attacker.CurrentAmmo).IsEqual(0);
             AssertThat(attacker.OrderQueue.Count).IsEqual(0);
@@ -232,7 +232,7 @@ public sealed class AutoRearmTests
 
             bool offRearmed = false;
             bool onRearmed = false;
-            for (int tick = 0; tick < SimulationClock.TicksPerSecond * 3; tick++)
+            for (int tick = 0; tick < TickRate.TicksPerSecond * 3; tick++)
             {
                 match.RunTicks(1);
                 offRearmed |= off.Combat.State is CombatRobotState.Rearming or CombatRobotState.WaitingForAmmo;

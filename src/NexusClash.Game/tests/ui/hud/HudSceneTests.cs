@@ -138,7 +138,7 @@ public sealed class HudSceneTests
             hud._Process(0);
             AssertThat(timer.Text).IsEqual("00:00");
 
-            match.RunTicks(SimulationClock.TicksPerSecond * 2 + 1);
+            match.RunTicks(TickRate.TicksPerSecond * 2 + 1);
             hud._Process(0);
             AssertThat(flow.MatchElapsedSeconds).IsEqual(match.ElapsedSeconds);
             AssertThat(timer.Text).IsEqual("00:02");

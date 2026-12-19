@@ -233,14 +233,14 @@ public sealed class SecondHqTests
             Building secondHq = AddHq(arena, SideId.Cyan, startingHq.GlobalPosition + new Vector3(12f, 0f, 0f), finished: true);
             AssertThat(BuildingRemovalService.TryDeconstruct(startingHq, match, out string reason)).IsTrue();
             AssertThat(reason).IsEmpty();
-            match.RunTicks(SimulationClock.TicksPerSecond);
+            match.RunTicks(TickRate.TicksPerSecond);
 
             // An HQ may be Deconstructed only while another finished HQ stays, so losing it cancels the Deconstruct.
             secondHq.TakeDamage(secondHq.CurrentHp);
             AssertThat(startingHq.IsDeconstructing).IsFalse();
             AssertThat(startingHq.IsOperational).IsTrue();
 
-            match.RunTicks(Mathf.CeilToInt(60f * SimulationClock.TicksPerSecond));
+            match.RunTicks(Mathf.CeilToInt(60f * TickRate.TicksPerSecond));
 
             AssertThat(GodotObject.IsInstanceValid(startingHq) && startingHq.IsAlive).IsTrue();
             AssertThat(match.IsDefeated(SideId.Cyan)).IsFalse();
