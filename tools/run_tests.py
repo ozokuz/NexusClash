@@ -37,7 +37,8 @@ def run(cmd: list[str]) -> int:
 
 
 def run_simulation_suite(test_filter: str, extra: list[str]) -> int:
-    cmd = ["dotnet", "test", SIMULATION_TESTS]
+    # Release: the Map generator's sweeps run about three times faster optimized than in Debug.
+    cmd = ["dotnet", "test", SIMULATION_TESTS, "--configuration", "Release"]
     if test_filter:
         cmd.extend(["--filter", test_filter])
     return run(cmd + extra)

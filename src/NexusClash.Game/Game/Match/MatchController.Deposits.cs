@@ -23,7 +23,7 @@ public sealed partial class MatchController
     public SimulationMatch? Simulation => _simulation;
 
     /// <summary>
-    /// Builds the match from the Match settings, definition records and a pathfinder over the Map.
+    /// Builds the match from the Match settings, definition records and the match's pathfinder.
     /// A LAN Guest's match holds no Deposits: the Host sends them.
     /// </summary>
     private void CreateSimulation(bool lanGuest)
@@ -33,9 +33,9 @@ public sealed partial class MatchController
             Map = lanGuest ? null : _map,
             DepositYieldMultiplier = _config.DepositYieldMultiplier,
         };
-        // Nothing paths on the simulation's navmesh yet, so a match without Deposits skips building one over the Map.
-        MapTerrain terrain = settings.Map?.Terrain ?? MapTerrain.CreateFlat(1, 1);
-        _simulation = new SimulationMatch(settings, Definitions!, new DotRecastPathfinder(terrain));
+        // A match without a Map has no pathfinder; nothing paths on this stand-in.
+        IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
+        _simulation = new SimulationMatch(settings, Definitions!, pathfinder);
         _random = _simulation.Random;
         _drawnViewEpoch = _simulation.ViewEpoch;
     }

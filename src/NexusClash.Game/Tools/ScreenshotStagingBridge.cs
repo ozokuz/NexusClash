@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Systems.Construction;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Screens.Title;
@@ -57,6 +58,24 @@ public sealed partial class ScreenshotStagingBridge : Node
 
     /// <summary>Second staging pass, run once the staged scene has laid out (parity shots only).</summary>
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);
+
+    /// <summary>
+    /// Ends any building placement left open by a staged shot before the stage is freed. Freeing
+    /// a match removes its HQs, which ends the match and cancels placement; doing that while the
+    /// stage is busy removing children would free the placement ghost mid-removal and crash.
+    /// </summary>
+    public void TeardownShot(Node parent)
+    {
+        if (parent is BuildingPlacementController { IsPlacing: true } controller)
+        {
+            controller.CancelPlacement();
+        }
+
+        foreach (Node child in parent.GetChildren())
+        {
+            TeardownShot(child);
+        }
+    }
 
     public Node StageShot(Node parent, string shotId)
     {

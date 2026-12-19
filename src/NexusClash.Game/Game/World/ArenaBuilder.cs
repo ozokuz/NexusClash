@@ -15,10 +15,9 @@ using NexusClash.World.MapGeneration;
 namespace NexusClash.World;
 
 /// <summary>
-/// Builds the match world from a <see cref="GeneratedMap"/>: environment, the Map's ground and
-/// navmesh, both HQs where the generator put them, camera and match systems. Also bakes and
-/// rebakes the NavigationRegion3D synchronously. Deposits spawn from the Map's Clusters when the
-/// match initializes.
+/// Builds the match world from a <see cref="GeneratedMap"/>: environment, the Map's ground, both
+/// HQs where the generator put them, camera and match systems, then syncs the match's pathfinder
+/// with the HQ footprints. Deposits spawn from the Map's Clusters when the match initializes.
 /// </summary>
 public static class ArenaBuilder
 {
@@ -56,19 +55,11 @@ public static class ArenaBuilder
         // 0. Environment, DirectionalLight3D (soft shadows), and Vignette post-processing
         ArenaEnvironmentResult environment = ArenaEnvironmentBuilder.Build(arenaRoot);
 
-        // 1. NavigationRegion3D + the Map's ground (its outline is the edge of the walkable area)
-        NavigationRegion3D navRegion = new()
-        {
-            Name = "ArenaNavRegion",
-            NavigationMesh = CreateArenaNavigationMesh()
-        };
-        arenaRoot.AddChild(navRegion);
-
+        // 1. The Map's ground (the match's pathfinder builds its navmesh from the same terrain)
         var ground = MapGround.Create(map.Terrain, groundMat);
-        ground.AddToGroup(NavSourceGroup);
-        navRegion.AddChild(ground);
+        arenaRoot.AddChild(ground);
 
-        // 2. Static terrain. Blocked cells already carve the MapGround navmesh source.
+        // 2. Static terrain. Blocked cells are already holes in the terrain's navmesh.
         Node3D terrainRoot = new() { Name = "StaticTerrain" };
         arenaRoot.AddChild(terrainRoot);
         StandardMaterial3D obstacleMaterial = CreateSolidMaterial(ObstacleColor);
@@ -137,7 +128,6 @@ public static class ArenaBuilder
 
         matchController.ConfigureReferences(
             config,
-            navRegion,
             playerHq,
             orangeHq,
             buildingsRoot,
@@ -166,8 +156,8 @@ public static class ArenaBuilder
         playerInput.ConfigureReferences(cameraController, matchController, placementController);
         cameraController.SetSelection(playerInput.Selection);
 
-        // 8. Bake NavigationRegion3D synchronously
-        RebakeNavigationSync(navRegion);
+        // 8. Push the HQ footprints into the match's pathfinder
+        matchController.SyncNavigation();
 
         if (initializeMatch)
         {
@@ -180,7 +170,6 @@ public static class ArenaBuilder
             Config = config,
             Map = map,
             ArenaRoot = arenaRoot,
-            NavigationRegion = navRegion,
             Ground = ground,
             StaticTerrainRoot = terrainRoot,
             BuildingsRoot = buildingsRoot,
@@ -211,101 +200,12 @@ public static class ArenaBuilder
         return result.Map;
     }
 
-    public static NavigationMesh CreateArenaNavigationMesh()
-    {
-        return new NavigationMesh
-        {
-            AgentRadius = MapTerrain.AgentRadius,
-            AgentHeight = MapTerrain.AgentHeight,
-            AgentMaxClimb = MapTerrain.AgentMaxClimb,
-            AgentMaxSlope = 45f,
-            CellSize = 0.25f,
-            CellHeight = 0.25f,
-            GeometryParsedGeometryType = NavigationMesh.ParsedGeometryType.MeshInstances,
-            GeometrySourceGeometryMode = NavigationMesh.SourceGeometryMode.GroupsExplicit,
-            GeometrySourceGroupName = NavSourceGroup
-        };
-    }
-
     /// <summary>
-    /// Synchronously collects the arena ground mesh and all carving NavigationObstacle3D nodes
-    /// in the scene tree, bakes the NavigationMesh, assigns it to the NavigationRegion3D, and
-    /// forces an immediate NavigationServer3D map update so queries reflect the new mesh on the same frame.
+    /// Places a box obstacle (a hit body and a terrain <see cref="NavigationFootprint"/>) at
+    /// <paramref name="worldPosition"/> and syncs <paramref name="match"/>'s navigation at once.
     /// </summary>
-    public static void RebakeNavigationSync(NavigationRegion3D? navRegion)
-    {
-        if (navRegion == null || !navRegion.IsInsideTree())
-        {
-            return;
-        }
-
-        NavigationMesh navMesh = CreateArenaNavigationMesh();
-        NavigationMeshSourceGeometryData3D sourceGeometry = new();
-
-        Transform3D regionInv = navRegion.GlobalTransform.AffineInverse();
-        Node arenaRoot = navRegion.GetParent();
-        Godot.Collections.Array<Node> sources = navRegion.GetTree().GetNodesInGroup(NavSourceGroup);
-        for (int i = 0; i < sources.Count; i++)
-        {
-            Node node = sources[i];
-            if (node == null || !GodotObject.IsInstanceValid(node) || !node.IsInsideTree() || node.IsQueuedForDeletion())
-            {
-                continue;
-            }
-
-            if (arenaRoot != null && !arenaRoot.IsAncestorOf(node))
-            {
-                continue;
-            }
-
-            if (node is MapGround ground)
-            {
-                sourceGeometry.AddFaces(ground.WalkableFaces, regionInv * ground.GlobalTransform);
-            }
-            else if (node is NavigationObstacle3D obstacle && obstacle.AffectNavigationMesh && obstacle.Vertices.Length >= 3)
-            {
-                Transform3D obsXform = regionInv * obstacle.GlobalTransform;
-                Vector3[] localVerts = obstacle.Vertices;
-                var worldVerts = new Vector3[localVerts.Length];
-                for (int v = 0; v < localVerts.Length; v++)
-                {
-                    worldVerts[v] = obsXform * localVerts[v];
-                }
-
-                sourceGeometry.AddProjectedObstruction(
-                    worldVerts,
-                    obsXform.Origin.Y - 0.5f,
-                    obstacle.Height + 1.0f,
-                    obstacle.CarveNavigationMesh);
-            }
-        }
-
-        NavigationServer3D.BakeFromSourceGeometryData(navMesh, sourceGeometry);
-
-        navRegion.NavigationMesh = navMesh;
-        Rid regionRid = navRegion.GetRid();
-        if (regionRid.IsValid)
-        {
-            NavigationServer3D.RegionSetUseAsyncIterations(regionRid, false);
-            NavigationServer3D.RegionSetNavigationMesh(regionRid, navMesh);
-        }
-
-        Rid mapRid = navRegion.GetNavigationMap();
-        if (mapRid.IsValid)
-        {
-            NavigationServer3D.MapSetUseAsyncIterations(mapRid, false);
-#pragma warning disable CS0618 // Synchronous single-threaded rebake requires immediate map flush (ADR / Spec #45)
-            NavigationServer3D.MapForceUpdate(mapRid);
-#pragma warning restore CS0618
-        }
-    }
-
-    /// <summary>
-    /// Places a box obstacle (StaticBody3D + carving NavigationObstacle3D) at worldPosition
-    /// and synchronously rebakes the arena NavigationRegion3D.
-    /// </summary>
-    public static Node3D AddBoxObstacleAndRebake(
-        NavigationRegion3D navRegion,
+    public static Node3D AddBoxObstacleAndSync(
+        MatchController match,
         Node parent,
         string name,
         Vector3 worldPosition,
@@ -315,8 +215,8 @@ public static class ArenaBuilder
     {
         Node3D obstacleRoot = AddBoxObstacle(parent, name, new Vector3(worldPosition.X, 0f, worldPosition.Z),
             size, material ?? CreateSolidMaterial(ObstacleColor), yRotationDegrees);
-        AttachBoxCarver(obstacleRoot, size.X, size.Z, size.Y);
-        RebakeNavigationSync(navRegion);
+        NavigationFootprint.Attach(obstacleRoot, new Vector2(size.X, size.Z), isTerrain: true);
+        match.SyncNavigation();
         return obstacleRoot;
     }
 
@@ -354,10 +254,10 @@ public static class ArenaBuilder
     }
 
     /// <summary>
-    /// Removes an obstacle node immediately from the scene tree and synchronously rebakes
-    /// the arena NavigationRegion3D so its footprint becomes walkable again on the same frame.
+    /// Removes an obstacle node from the scene tree at once and syncs <paramref name="match"/>'s
+    /// navigation, so its footprint is walkable again on the same frame.
     /// </summary>
-    public static void RemoveObstacleAndRebake(NavigationRegion3D navRegion, Node obstacleNode)
+    public static void RemoveObstacleAndSync(MatchController match, Node obstacleNode)
     {
         if (obstacleNode != null && GodotObject.IsInstanceValid(obstacleNode))
         {
@@ -366,32 +266,7 @@ public static class ArenaBuilder
             obstacleNode.QueueFree();
         }
 
-        RebakeNavigationSync(navRegion);
-    }
-
-    public static NavigationObstacle3D AttachBoxCarver(Node3D parent, float sizeX, float sizeZ, float height)
-    {
-        float hx = sizeX * 0.5f;
-        float hz = sizeZ * 0.5f;
-
-        NavigationObstacle3D obstacle = new()
-        {
-            Name = "NavObstacle",
-            AffectNavigationMesh = true,
-            CarveNavigationMesh = true,
-            AvoidanceEnabled = false,
-            Height = height,
-            Vertices = new[]
-            {
-                new Vector3(-hx, 0f, -hz),
-                new Vector3(hx, 0f, -hz),
-                new Vector3(hx, 0f, hz),
-                new Vector3(-hx, 0f, hz)
-            }
-        };
-        obstacle.AddToGroup(NavSourceGroup);
-        parent.AddChild(obstacle);
-        return obstacle;
+        match.SyncNavigation();
     }
 
     public static Robot CreateRobotNode(

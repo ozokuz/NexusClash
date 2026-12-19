@@ -134,10 +134,7 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(box.Size.X).IsEqualApprox(5f, 0.001f);
         AssertThat(box.Size.Z).IsEqualApprox(4f, 0.001f);
 
-        Vector3[] navVerts = turret.NavObstacle!.Vertices;
-        AssertThat(navVerts.Length).IsEqual(4);
-        AssertThat(navVerts[0]).IsEqual(new Vector3(-2.5f, 0f, -2f));
-        AssertThat(navVerts[2]).IsEqual(new Vector3(2.5f, 0f, 2f));
+        AssertThat(turret.NavObstacle!.Size).IsEqual(new Vector2(5f, 4f));
 
         // 4. LAN proxy paths also use custom MatchConfig definitions
         Robot proxyRobot = match.SpawnReplicatedRobotProxy(901, SideId.Orange, RobotType.Worker, new Vector3(20f, 0f, 20f), 0f);

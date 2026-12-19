@@ -278,9 +278,7 @@ public sealed class RecoveryTests
             woodDeposit.Configure(RawResourceType.Wood, 200, new Vector2(1.3f, 1.3f));
             match.RegisterDeposit(woodDeposit);
 
-            uint navIter = NavigationServer3D.MapGetIterationId(arena.NavigationRegion.GetNavigationMap());
-            match.RebakeNavigationSync();
-            await NavTestHelper.WaitForNavMapSync(runner, arena.NavigationRegion.GetNavigationMap(), navIter);
+            match.SyncNavigation();
 
             AssignWorkerOrderResult assignResult = RobotCommandService.IssueAssignWorkerOrder(worker, woodStation);
             AssertThat(assignResult.AllAccepted).IsTrue();
@@ -363,9 +361,7 @@ public sealed class RecoveryTests
             Building munitions = CreateOperationalBuilding(
                 arena.BuildingsRoot, "NearHqMunitions", SideId.Cyan, BuildingType.MunitionsFactory,
                 new Vector3(hqPos.X + 1f, 0f, hqPos.Z - 6f), config, match);
-            navIter = NavigationServer3D.MapGetIterationId(arena.NavigationRegion.GetNavigationMap());
-            match.RebakeNavigationSync();
-            await NavTestHelper.WaitForNavMapSync(runner, arena.NavigationRegion.GetNavigationMap(), navIter);
+            match.SyncNavigation();
 
             RearmOrderResult rearmOrder = RobotCommandService.IssueRearmOrder(combat, munitions, match);
             AssertThat(rearmOrder.AllAccepted).IsTrue();

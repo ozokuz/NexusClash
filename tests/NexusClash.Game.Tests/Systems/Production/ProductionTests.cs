@@ -12,6 +12,7 @@ using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Systems.Production;
 
@@ -39,7 +40,7 @@ public sealed class ProductionTests
             MatchConfig config = new();
             MatchController match = new() { Name = "MatchController" };
             host.AddChild(match);
-            match.ConfigureReferences(config, null, null, null, host, null, host);
+            match.ConfigureReferences(config, null, null, host, null, host);
             match.InitializeMatch();
 
             // 1. Verify shared recipe tuning for both sides
@@ -118,7 +119,7 @@ public sealed class ProductionTests
             MatchConfig config = new();
             MatchController match = new() { Name = "MatchController" };
             host.AddChild(match);
-            match.ConfigureReferences(config, null, null, null, host, null, host);
+            match.ConfigureReferences(config, null, null, host, null, host);
             match.InitializeMatch();
 
             // Verify shared Robot build tuning
@@ -259,13 +260,11 @@ public sealed class ProductionTests
             playerSide.Stockpile.Add(GoodType.Crystal, 10);
 
             Vector3 preferred = match.PlayerHq!.GlobalPosition + new Vector3(9f, 0f, 0f);
-            Rid mapRid = arena.NavigationRegion.GetNavigationMap();
-            uint iterBefore = NavigationServer3D.MapGetIterationId(mapRid);
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
 
             Building factoryBuilding = VerifierPlacement.PlaceNear(
                 match, SideId.Cyan, BuildingType.RobotFactory, preferred, "Player RobotFactory");
             factoryBuilding.CompleteConstruction();
-            await NavTestHelper.WaitForNavMapSync(runner, mapRid, iterBefore);
 
             Robot? spawned = null;
             factoryBuilding.RobotFactory!.RobotSpawned += (_, robot) => spawned = robot;
@@ -306,7 +305,7 @@ public sealed class ProductionTests
             MatchConfig config = new();
             MatchController match = new() { Name = "MatchController" };
             host.AddChild(match);
-            match.ConfigureReferences(config, null, null, null, host, null, host);
+            match.ConfigureReferences(config, null, null, host, null, host);
             match.InitializeMatch();
 
             HumanPlayerInput input = new() { Name = "HumanPlayerInput" };

@@ -15,10 +15,6 @@ public sealed partial class MatchController
 {
     private readonly List<Robot> _movingRobots = new();
     private RobotAvoidance? _avoidance;
-    private int _navigationVersion;
-
-    /// <summary>How many times the navigation mesh has been rebaked in this match.</summary>
-    public int NavigationVersion => _navigationVersion;
 
     private void TickMovement(float dt)
     {
@@ -45,7 +41,7 @@ public sealed partial class MatchController
         _avoidance.Clear();
         foreach (Robot robot in _movingRobots)
         {
-            _avoidance.Add(robot.Mover!.PrepareAvoidance(robot.NetId, _navigationVersion));
+            _avoidance.Add(robot.Mover!.PrepareAvoidance(robot.NetId, NavigationVersion));
         }
 
         _avoidance.Resolve(dt);

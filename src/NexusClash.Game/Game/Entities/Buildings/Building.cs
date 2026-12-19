@@ -25,7 +25,7 @@ public sealed partial class Building : SideEntity
     [Export] public BuildingDefinition? Definition { get; set; }
     [Export] private StaticBody3D? _hitBody;
     [Export] private CollisionShape3D? _hitShape;
-    [Export] private NavigationObstacle3D? _navObstacle;
+    [Export] private NavigationFootprint? _navObstacle;
     [Export] private Node3D? _healthBarAnchor;
     [Export] private Node3D? _operationalVisuals;
     [Export] private ConstructionSiteVisuals? _constructionVisuals;
@@ -53,7 +53,7 @@ public sealed partial class Building : SideEntity
     public BuildingType Type => _buildingType;
     public bool IsNetworkProxy => _isNetworkProxy;
     public Vector2 FootprintSize => _footprintSize;
-    public NavigationObstacle3D? NavObstacle => _navObstacle;
+    public NavigationFootprint? NavObstacle => _navObstacle;
     public StaticBody3D? HitBody => _hitBody;
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
     public RobotFactoryComponent? RobotFactory => _robotFactory;
@@ -400,15 +400,10 @@ public sealed partial class Building : SideEntity
             return;
         }
 
-        NavigationObstacle3D? obstacle = NavObstacle;
+        NavigationFootprint? obstacle = NavObstacle;
         if (obstacle != null)
         {
-            obstacle.CarveNavigationMesh = false;
-            obstacle.AffectNavigationMesh = false;
-            if (obstacle.IsInGroup(ArenaBuilder.NavSourceGroup))
-            {
-                obstacle.RemoveFromGroup(ArenaBuilder.NavSourceGroup);
-            }
+            obstacle.BlocksNavigation = false;
         }
 
         if (_automaticFactory != null)
@@ -491,7 +486,7 @@ public sealed partial class Building : SideEntity
         }
     }
 
-    public void SetNavObstacle(NavigationObstacle3D? obstacle)
+    public void SetNavObstacle(NavigationFootprint? obstacle)
     {
         _navObstacle = obstacle;
     }
@@ -518,18 +513,13 @@ public sealed partial class Building : SideEntity
         NotifyDestroyedOnce();
     }
 
-    /// <summary>Stops this building blocking navigation and hits, and rebakes the navigation mesh.</summary>
+    /// <summary>Stops this building blocking navigation and hits, and syncs the match's navigation.</summary>
     private void ReleaseFootprint()
     {
-        NavigationObstacle3D? obs = NavObstacle;
+        NavigationFootprint? obs = NavObstacle;
         if (obs != null && GodotObject.IsInstanceValid(obs))
         {
-            obs.CarveNavigationMesh = false;
-            obs.AffectNavigationMesh = false;
-            if (obs.IsInGroup(ArenaBuilder.NavSourceGroup))
-            {
-                obs.RemoveFromGroup(ArenaBuilder.NavSourceGroup);
-            }
+            obs.BlocksNavigation = false;
         }
 
         StaticBody3D? body = HitBody;
@@ -541,7 +531,7 @@ public sealed partial class Building : SideEntity
 
         if (!_isNetworkProxy)
         {
-            MatchController.FindFor(this)?.RebakeNavigationSync();
+            MatchController.FindFor(this)?.SyncNavigation();
         }
     }
 

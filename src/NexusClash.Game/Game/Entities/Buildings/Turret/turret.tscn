@@ -20,7 +20,7 @@ _turretBehavior = NodePath("TurretBehavior")
 shape = SubResource("BoxShape3D_turret")
 
 [node name="NavObstacle" parent="." index="1"]
-vertices = PackedVector3Array(-1.25, 0, -1.25, 1.25, 0, -1.25, 1.25, 0, 1.25, -1.25, 0, 1.25)
+_size = Vector2(2.5, 2.5)
 
 [node name="HealthBarAnchor" parent="." index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)

@@ -70,8 +70,6 @@ public sealed class MatchKeyframeTests
 
         Assert.Equal(match.ComputeStateHash(), fresh.ComputeStateHash());
         Assert.Equal(match.Deposits.Select(d => (d.Id, d.RemainingYield)), fresh.Deposits.Select(d => (d.Id, d.RemainingYield)));
-        Assert.Equal(match.Pathfinder.NavigationVersion, fresh.Pathfinder.NavigationVersion);
-        Assert.Equal(match.Pathfinder.Obstacles.Keys.Order(), fresh.Pathfinder.Obstacles.Keys.Order());
     }
 
     [Fact]

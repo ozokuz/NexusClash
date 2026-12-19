@@ -39,45 +39,41 @@ public sealed class MultiSideMapTests
     {
         MapGenerationRules rules = Rules(MatchFormat.TwoVsTwo);
         List<string> problems = new();
-        foreach (MapSettings settings in _shapes)
+        foreach ((MapSettings settings, int seed, MapGenerationResult result) in GenerateEveryShape(104729, rules))
         {
-            for (int seed = 1; seed <= SeedsPerShape; seed++)
+            if (!result.Succeeded)
             {
-                MapGenerationResult result = MapGenerator.Generate(settings, seed * 104729, rules);
-                if (!result.Succeeded)
+                problems.Add($"{settings.Shape} seed {seed}: {result.FailureReason}");
+                continue;
+            }
+
+            GeneratedMap map = result.Map;
+            foreach (SideId side in MatchFormats.Sides(MatchFormat.TwoVsTwo))
+            {
+                GroundDistanceField field = FieldFrom(map, map.GetHqPosition(side));
+                float ally = float.PositiveInfinity;
+                float enemy = float.PositiveInfinity;
+                foreach (SideId other in MatchFormats.Sides(MatchFormat.TwoVsTwo))
                 {
-                    problems.Add($"{settings.Shape} seed {seed * 104729}: {result.FailureReason}");
-                    continue;
+                    if (other == side)
+                    {
+                        continue;
+                    }
+
+                    float meters = field.MetersAt(CellOf(map, map.GetHqPosition(other)));
+                    if (MatchFormats.AreAllies(MatchFormat.TwoVsTwo, side, other))
+                    {
+                        ally = Math.Min(ally, meters);
+                    }
+                    else
+                    {
+                        enemy = Math.Min(enemy, meters);
+                    }
                 }
 
-                GeneratedMap map = result.Map;
-                foreach (SideId side in MatchFormats.Sides(MatchFormat.TwoVsTwo))
+                if (ally >= enemy)
                 {
-                    GroundDistanceField field = FieldFrom(map, map.GetHqPosition(side));
-                    float ally = float.PositiveInfinity;
-                    float enemy = float.PositiveInfinity;
-                    foreach (SideId other in MatchFormats.Sides(MatchFormat.TwoVsTwo))
-                    {
-                        if (other == side)
-                        {
-                            continue;
-                        }
-
-                        float meters = field.MetersAt(CellOf(map, map.GetHqPosition(other)));
-                        if (MatchFormats.AreAllies(MatchFormat.TwoVsTwo, side, other))
-                        {
-                            ally = Math.Min(ally, meters);
-                        }
-                        else
-                        {
-                            enemy = Math.Min(enemy, meters);
-                        }
-                    }
-
-                    if (ally >= enemy)
-                    {
-                        problems.Add($"{settings.Shape} seed {map.Seed}: {side}'s ally is {ally} m away, its nearest enemy {enemy} m.");
-                    }
+                    problems.Add($"{settings.Shape} seed {map.Seed}: {side}'s ally is {ally} m away, its nearest enemy {enemy} m.");
                 }
             }
         }
@@ -129,22 +125,40 @@ public sealed class MultiSideMapTests
     {
         MapGenerationRules rules = Rules(format);
         List<string> problems = new();
+        foreach ((MapSettings settings, int seed, MapGenerationResult result) in GenerateEveryShape(7919, rules))
+        {
+            if (!result.Succeeded)
+            {
+                problems.Add($"{settings.Shape} seed {seed}: {result.FailureReason}");
+                continue;
+            }
+
+            CheckMap(result.Map, format, rules, problems);
+        }
+
+        Assert.Equal(string.Empty, string.Join("\n", problems));
+    }
+
+    /// <summary>Every Shape's Maps for seeds seedStep × 1..SeedsPerShape, generated in parallel, in order.</summary>
+    private static List<(MapSettings Settings, int Seed, MapGenerationResult Result)> GenerateEveryShape(int seedStep, MapGenerationRules rules)
+    {
+        List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings settings in _shapes)
         {
             for (int seed = 1; seed <= SeedsPerShape; seed++)
             {
-                MapGenerationResult result = MapGenerator.Generate(settings, seed * 7919, rules);
-                if (!result.Succeeded)
-                {
-                    problems.Add($"{settings.Shape} seed {seed * 7919}: {result.FailureReason}");
-                    continue;
-                }
-
-                CheckMap(result.Map, format, rules, problems);
+                maps.Add((settings, seed * seedStep));
             }
         }
 
-        Assert.Equal(string.Empty, string.Join("\n", problems));
+        MapGenerationResult[] results = ParallelWork.Run(maps, m => MapGenerator.Generate(m.Settings, m.Seed, rules));
+        List<(MapSettings, int, MapGenerationResult)> generated = new();
+        for (int i = 0; i < maps.Count; i++)
+        {
+            generated.Add((maps[i].Settings, maps[i].Seed, results[i]));
+        }
+
+        return generated;
     }
 
     private static void CheckMap(GeneratedMap map, MatchFormat format, MapGenerationRules rules, List<string> problems)

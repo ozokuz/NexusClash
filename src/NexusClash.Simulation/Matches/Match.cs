@@ -11,6 +11,8 @@ namespace NexusClash.Simulation.Matches;
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
 /// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
 /// entities moved in so far (Deposits). Keyframes and the state hash come from one walk over that state.
+/// The game still pushes every obstacle (Deposits included) into the pathfinder and keyframes its
+/// navigation state, until buildings move in and the match pushes obstacles in entity-id order.
 /// </summary>
 public sealed class Match
 {
@@ -37,7 +39,7 @@ public sealed class Match
     public MatchStartSettings Settings { get; }
     public MatchDefinitions Definitions { get; }
 
-    /// <summary>The navmesh the match's Deposits (and later buildings) carve, in entity-id order.</summary>
+    /// <summary>The match's pathfinder over the Map.</summary>
     public IPathfinder Pathfinder { get; }
 
     /// <summary>The generated Map the match is played on, if it has one.</summary>
@@ -73,28 +75,16 @@ public sealed class Match
             : throw new KeyNotFoundException($"The match has no Deposit {id}.");
     }
 
-    /// <summary>Adds a Deposit of <paramref name="good"/> holding <paramref name="yield"/>, carving the navmesh at once.</summary>
+    /// <summary>Adds a Deposit of <paramref name="good"/> holding <paramref name="yield"/>.</summary>
     public EntityId AddDeposit(RawResourceType good, Vector3 position, int yield)
     {
-        DepositState deposit = CreateDeposit(good, position, yield);
-        Pathfinder.ApplyChanges();
-        return deposit.Id;
+        return CreateDeposit(good, position, yield).Id;
     }
 
-    /// <summary>
-    /// Takes up to <paramref name="amount"/> Yield out of Deposit <paramref name="id"/>; returns how
-    /// much came out. A Deposit that runs dry stops carving the navmesh at once.
-    /// </summary>
+    /// <summary>Takes up to <paramref name="amount"/> Yield out of Deposit <paramref name="id"/>; returns how much came out.</summary>
     public int ExtractFromDeposit(EntityId id, int amount)
     {
-        DepositState deposit = GetDeposit(id);
-        int extracted = deposit.Extract(amount);
-        if (extracted > 0 && deposit.IsDepleted && Pathfinder.RemoveObstacle(id.Value))
-        {
-            Pathfinder.ApplyChanges();
-        }
-
-        return extracted;
+        return GetDeposit(id).Extract(amount);
     }
 
     /// <summary>Runs one fixed tick.</summary>
@@ -121,10 +111,7 @@ public sealed class Match
         return new SimulationKeyframe(_tick, ComputeStateHash(), writer.ToArray());
     }
 
-    /// <summary>
-    /// Puts the match back to <paramref name="keyframe"/>, earlier or later than now, rebuilding the
-    /// navmesh from the restored obstacles, and bumps <see cref="ViewEpoch"/>.
-    /// </summary>
+    /// <summary>Puts the match back to <paramref name="keyframe"/>, earlier or later than now, and bumps <see cref="ViewEpoch"/>.</summary>
     public void RestoreKeyframe(SimulationKeyframe keyframe)
     {
         ArgumentNullException.ThrowIfNull(keyframe);
@@ -135,8 +122,8 @@ public sealed class Match
     }
 
     /// <summary>
-    /// The one walk over the match state. Order: tick, RNG, next entity id, navigation version,
-    /// then the Deposits in entity-id order.
+    /// The one walk over the match state. Order: tick, RNG, next entity id, then the Deposits in
+    /// entity-id order.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -144,8 +131,6 @@ public sealed class Match
         ulong random = Random.State;
         walker.Walk(ref random);
         walker.Walk(ref _nextEntityId);
-        int navigationVersion = Pathfinder.NavigationVersion;
-        walker.Walk(ref navigationVersion);
 
         int depositCount = _deposits.Count;
         walker.Walk(ref depositCount);
@@ -162,7 +147,6 @@ public sealed class Match
             }
 
             Random.Restore(random);
-            Pathfinder.Restore(CollectObstacles(), navigationVersion);
             return;
         }
 
@@ -170,21 +154,6 @@ public sealed class Match
         {
             deposit.Walk(walker);
         }
-    }
-
-    /// <summary>Every navmesh obstacle the match state implies: one per Deposit that isn't depleted.</summary>
-    private List<KeyValuePair<int, NavObstacle>> CollectObstacles()
-    {
-        List<KeyValuePair<int, NavObstacle>> obstacles = new();
-        foreach (DepositState deposit in _deposits)
-        {
-            if (!deposit.IsDepleted)
-            {
-                obstacles.Add(new KeyValuePair<int, NavObstacle>(deposit.Id.Value, ObstacleOf(deposit)));
-            }
-        }
-
-        return obstacles;
     }
 
     private void SpawnDeposits(GeneratedMap map)
@@ -197,8 +166,6 @@ public sealed class Match
                 CreateDeposit(cluster.Type, position, yield);
             }
         }
-
-        Pathfinder.ApplyChanges();
     }
 
     private DepositState CreateDeposit(RawResourceType good, Vector3 position, int yield)
@@ -206,7 +173,6 @@ public sealed class Match
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
         _deposits.Add(deposit);
         _depositsById.Add(deposit.Id, deposit);
-        Pathfinder.SetObstacle(deposit.Id.Value, ObstacleOf(deposit));
         return deposit;
     }
 
@@ -227,6 +193,4 @@ public sealed class Match
         RawResourceType.Crystal => "crystal",
         _ => throw new ArgumentOutOfRangeException(nameof(good), good, null),
     });
-
-    private static NavObstacle ObstacleOf(DepositState deposit) => new(deposit.Position, DepositState.Footprint);
 }

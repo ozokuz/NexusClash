@@ -34,7 +34,7 @@ public sealed class DepositAndSpawnerTests
             deposit.Bind(simulation, simulation.AddDeposit(RawResourceType.Wood, deposit.Position.ToNumerics(), deposit.MaxYield));
 
             StaticBody3D hitBody = deposit.HitBody!;
-            NavigationObstacle3D carver = deposit.NavObstacle!;
+            NavigationFootprint carver = deposit.NavObstacle!;
             Node3D visuals = deposit.GetNode<Node3D>("Visuals");
 
             int changedCount = 0;
@@ -76,8 +76,7 @@ public sealed class DepositAndSpawnerTests
             AssertThat(deposit.IsDepleted).IsTrue();
             AssertThat(depletedFired).IsTrue();
             AssertThat(deposit.Visible).IsFalse();
-            AssertThat(carver.AffectNavigationMesh).IsFalse();
-            AssertThat(carver.CarveNavigationMesh).IsFalse();
+            AssertThat(carver.BlocksNavigation).IsFalse();
             AssertThat(carver.IsInGroup(ArenaBuilder.NavSourceGroup)).IsFalse();
             AssertThat(hitBody.CollisionLayer).IsEqual(0u);
         }

@@ -23,12 +23,11 @@ _robotType = 1
 _combatLogic = NodePath("CombatRobotLogic")
 _sideColorMeshes = [NodePath("Visuals/Chassis")]
 
-[node name="NavigationAgent3D" parent="." index="0"]
-height = 1.5
-radius = 0.5
-max_speed = 3.0
+[node name="MoveToTarget" parent="." index="0"]
+_radius = 0.5
+_height = 1.5
 
-[node name="HitBody" parent="." index="2"]
+[node name="HitBody" parent="." index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
 
 [node name="CollisionShape3D" parent="HitBody" index="0"]

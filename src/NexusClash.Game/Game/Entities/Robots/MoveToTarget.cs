@@ -2,15 +2,17 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Movement;
+using NexusClash.World;
 
 namespace NexusClash.Entities.Robots;
 
 /// <summary>
-/// Moves a Robot along a NavigationServer path inside the simulation tick (ADR 0009). The path is
-/// queried synchronously when an order is given, stored here and walked waypoint by waypoint; the
-/// match re-paths it when the navigation mesh is rebaked. Godot's own avoidance is off: the match
-/// bends each tick's path velocity around other Robots with <see cref="RobotAvoidance"/>.
+/// Moves a Robot along a path from the match's <see cref="IPathfinder"/> inside the simulation tick
+/// (ADR 0009, ADR 0012). The path is queried when an order is given, stored here and walked
+/// waypoint by waypoint; the match re-paths it when navigation changes. The match bends each
+/// tick's path velocity around other Robots with <see cref="RobotAvoidance"/>.
 /// Unity's integer avoidancePriority (0..99, lower = higher precedence; 40 moving / 60 idle) maps
 /// onto a 0..1 priority (higher = higher precedence; 0.60 moving / 0.40 idle).
 /// </summary>
@@ -24,7 +26,10 @@ public sealed partial class MoveToTarget : Node
 
     [Export] private int _movingAvoidancePriority = -1;
     [Export] private int _idleAvoidancePriority = -1;
-    [Export] private NavigationAgent3D _agent = null!;
+    /// <summary>The Robot's radius for avoidance and collisions, in metres.</summary>
+    [Export] private float _radius = 0.45f;
+    /// <summary>The Robot's height, which sets how far destinations are sampled onto the navmesh.</summary>
+    [Export] private float _height = 1.4f;
     [Export] private Node3D _body = null!;
     /// <summary>The drawn part of the Robot, offset each frame to interpolate between ticks.</summary>
     [Export] private Node3D? _visuals;
@@ -42,6 +47,7 @@ public sealed partial class MoveToTarget : Node
     private int _lastSeenNavigationVersion;
     private float _avoidancePriority = MapUnityAvoidancePriority(60);
     private Transform3D _previousTransform;
+    private IPathfinder? _pathfinder;
     private bool _hasPreviousTransform;
 
     /// <summary>
@@ -50,7 +56,18 @@ public sealed partial class MoveToTarget : Node
     /// </summary>
     public Func<Vector3, float>? GroundHeight { get; set; }
 
-    public NavigationAgent3D? Agent => _agent;
+    /// <summary>The pathfinder this Robot paths through: the one the match gave it, else its match's.</summary>
+    public IPathfinder? Pathfinder
+    {
+        get => _pathfinder ??= MatchController.FindFor(Body)?.Pathfinder;
+        set => _pathfinder = value;
+    }
+
+    /// <summary>The Robot's radius for avoidance and collisions, in metres.</summary>
+    public float Radius => _radius;
+
+    /// <summary>The Robot's height, in metres.</summary>
+    public float Height => _height;
     public Node3D? Body => _body;
     public bool NavigationEnabled
     {
@@ -150,7 +167,7 @@ public sealed partial class MoveToTarget : Node
     {
         _lastSeenNavigationVersion = navigationVersion;
         _avoidanceAgent.NetId = netId;
-        _avoidanceAgent.Radius = _agent != null ? _agent.Radius : MatchConfigSnapshot.GetDefault().FallbackRobotRadius;
+        _avoidanceAgent.Radius = _radius > 0f ? _radius : MatchConfigSnapshot.GetDefault().FallbackRobotRadius;
         _avoidanceAgent.MaxSpeed = _moveSpeed;
         _avoidanceAgent.Priority = _avoidancePriority;
         _avoidanceAgent.PreferredVelocity = Vector2.Zero;
@@ -234,15 +251,13 @@ public sealed partial class MoveToTarget : Node
     private void Repath(int navigationVersion)
     {
         _pathNavigationVersion = navigationVersion;
-        Rid mapRid = ResolveNavigationMap();
-        if (Body == null || !mapRid.IsValid)
+        IPathfinder? pathfinder = Pathfinder;
+        if (Body == null || pathfinder == null)
         {
             return;
         }
 
-        Vector3 start = NavigationServer3D.MapGetClosestPoint(mapRid, Body.GlobalPosition);
-        Vector3[] fresh = NavigationServer3D.MapGetPath(mapRid, start, _currentDestination, optimize: true);
-        _path = fresh ?? [];
+        _path = FindPath(pathfinder, Body.GlobalPosition, _currentDestination);
         _waypointIndex = 0;
     }
 
@@ -320,14 +335,8 @@ public sealed partial class MoveToTarget : Node
     /// <summary>Keeps a step that avoidance pushed off the path on the navigation mesh.</summary>
     private Vector3 ClampToNavigationMesh(Vector3 position)
     {
-        Rid mapRid = ResolveNavigationMap();
-        if (!mapRid.IsValid)
-        {
-            return position;
-        }
-
-        Vector3 closest = NavigationServer3D.MapGetClosestPoint(mapRid, position);
-        if (closest == Vector3.Zero && position.LengthSquared() > 0.0001f)
+        IPathfinder? pathfinder = Pathfinder;
+        if (pathfinder == null || !pathfinder.TryFindNearestPoint(position.ToNumerics(), out System.Numerics.Vector3 closest))
         {
             return position;
         }
@@ -337,21 +346,6 @@ public sealed partial class MoveToTarget : Node
 
     public void ConfigureAgent()
     {
-        NavigationAgent3D? navAgent = Agent;
-        if (navAgent == null)
-        {
-            return;
-        }
-
-        // The match resolves avoidance in its tick; the navigation server's own would answer
-        // asynchronously once per physics frame (ADR 0009, spike #127).
-        navAgent.AvoidanceEnabled = false;
-        if (_moveSpeed > 0f)
-        {
-            navAgent.MaxSpeed = _moveSpeed;
-        }
-        navAgent.TargetDesiredDistance = _stoppingDistance;
-        navAgent.PathDesiredDistance = WaypointReachDistance;
         ApplyAvoidancePriority(_isMoving ? MovingAvoidancePriority : IdleAvoidancePriority);
     }
 
@@ -365,39 +359,11 @@ public sealed partial class MoveToTarget : Node
     public void SetSpeed(float speed)
     {
         _moveSpeed = Mathf.Max(0.1f, speed);
-        NavigationAgent3D? navAgent = Agent;
-        if (navAgent != null)
-        {
-            navAgent.MaxSpeed = _moveSpeed;
-        }
     }
 
     public float GetSampleRadius()
     {
-        NavigationAgent3D? navAgent = Agent;
-        float height = navAgent != null ? navAgent.Height : 1.5f;
-        return Mathf.Max(2f * height, 1.5f);
-    }
-
-    public Rid ResolveNavigationMap()
-    {
-        NavigationAgent3D? navAgent = Agent;
-        if (navAgent != null && navAgent.IsInsideTree())
-        {
-            Rid agentMap = navAgent.GetNavigationMap();
-            if (agentMap.IsValid)
-            {
-                return agentMap;
-            }
-        }
-
-        Node3D? parentBody = Body;
-        if (parentBody != null && parentBody.IsInsideTree())
-        {
-            return parentBody.GetWorld3D().NavigationMap;
-        }
-
-        return default;
+        return Mathf.Max(2f * _height, 1.5f);
     }
 
     public bool TryValidateDestination(
@@ -410,14 +376,8 @@ public sealed partial class MoveToTarget : Node
         validPath = null;
 
         Node3D? parentBody = Body;
-        NavigationAgent3D? navAgent = Agent;
-        if (!_navigationEnabled || parentBody == null || navAgent == null)
-        {
-            return false;
-        }
-
-        Rid mapRid = ResolveNavigationMap();
-        if (!mapRid.IsValid)
+        IPathfinder? pathfinder = Pathfinder;
+        if (!_navigationEnabled || parentBody == null || pathfinder == null)
         {
             return false;
         }
@@ -430,19 +390,19 @@ public sealed partial class MoveToTarget : Node
         }
 
         float sampleRadius = maxSampleDistance > 0f ? maxSampleDistance : GetSampleRadius();
-        if (!TrySampleNavMesh(mapRid, targetPosition, sampleRadius, out Vector3 snappedTarget))
+        if (!TrySampleNavMesh(pathfinder, targetPosition, sampleRadius, out Vector3 snappedTarget))
         {
             return false;
         }
 
         Vector3 startPos = parentBody.IsInsideTree() ? parentBody.GlobalPosition : parentBody.Position;
-        if (!TrySampleNavMesh(mapRid, startPos, Mathf.Max(sampleRadius, 3f), out Vector3 snappedStart))
+        if (!TrySampleNavMesh(pathfinder, startPos, Mathf.Max(sampleRadius, 3f), out Vector3 snappedStart))
         {
             return false;
         }
 
-        Vector3[] path = NavigationServer3D.MapGetPath(mapRid, snappedStart, snappedTarget, optimize: true);
-        if (path == null || path.Length == 0)
+        Vector3[] path = FindPath(pathfinder, snappedStart, snappedTarget);
+        if (path.Length == 0)
         {
             return false;
         }
@@ -459,35 +419,47 @@ public sealed partial class MoveToTarget : Node
         return true;
     }
 
-    public static bool TrySampleNavMesh(Rid mapRid, Vector3 targetPosition, float maxSampleDistance, out Vector3 sampledPosition)
+    /// <summary>
+    /// The navmesh point nearest <paramref name="targetPosition"/>, when it lies within
+    /// <paramref name="maxSampleDistance"/> across the ground; false without a pathfinder.
+    /// </summary>
+    public static bool TrySampleNavMesh(IPathfinder? pathfinder, Vector3 targetPosition, float maxSampleDistance, out Vector3 sampledPosition)
     {
         sampledPosition = targetPosition;
-        if (!mapRid.IsValid)
+        if (pathfinder == null)
         {
             return false;
         }
 
-        Vector3 closest = NavigationServer3D.MapGetClosestPoint(mapRid, targetPosition);
-        // Empty navmesh returns Vector3.Zero; guard against false positive at origin when map has no regions.
+        float vertical = Mathf.Max(maxSampleDistance, 2.5f);
+        System.Numerics.Vector3 extents = new(maxSampleDistance, vertical, maxSampleDistance);
+        if (!pathfinder.TryFindNearestPoint(targetPosition.ToNumerics(), out System.Numerics.Vector3 nearest, extents))
+        {
+            return false;
+        }
+
+        Vector3 closest = nearest.ToGodot();
         Vector2 flatDelta = new(closest.X - targetPosition.X, closest.Z - targetPosition.Z);
-        float verticalDelta = Mathf.Abs(closest.Y - targetPosition.Y);
-        if (flatDelta.Length() > maxSampleDistance || verticalDelta > Mathf.Max(maxSampleDistance, 2.5f))
+        if (flatDelta.Length() > maxSampleDistance)
         {
             return false;
-        }
-
-        // Also ensure the map actually has a polygon (a point on an empty map has closest == Zero and MapGetPath is empty).
-        if (closest == Vector3.Zero && targetPosition.LengthSquared() < 0.0001f)
-        {
-            Vector3[] probe = NavigationServer3D.MapGetPath(mapRid, closest, closest, optimize: false);
-            if (probe == null || probe.Length == 0)
-            {
-                return false;
-            }
         }
 
         sampledPosition = closest;
         return true;
+    }
+
+    /// <summary>The corners of the path from <paramref name="from"/> to <paramref name="to"/>; empty when there is none.</summary>
+    public static Vector3[] FindPath(IPathfinder pathfinder, Vector3 from, Vector3 to)
+    {
+        IReadOnlyList<System.Numerics.Vector3> corners = pathfinder.FindPath(from.ToNumerics(), to.ToNumerics()).Corners;
+        var path = new Vector3[corners.Count];
+        for (int i = 0; i < corners.Count; i++)
+        {
+            path[i] = corners[i].ToGodot();
+        }
+
+        return path;
     }
 
     public bool TryMoveTo(Vector3 targetPosition, float stopDistance = 0.5f, float maxSampleDistance = -1f)
@@ -504,12 +476,6 @@ public sealed partial class MoveToTarget : Node
     public bool TryMoveToValidated(Vector3 sampledDestination, Vector3[]? validPath, float stopDistance = 0.5f)
     {
         if (validPath == null || validPath.Length == 0)
-        {
-            return false;
-        }
-
-        NavigationAgent3D? navAgent = Agent;
-        if (navAgent == null)
         {
             return false;
         }

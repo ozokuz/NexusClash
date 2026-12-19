@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
@@ -208,7 +209,7 @@ public static class BuildingPlacementService
             startUnderConstruction: true);
 
         controller.RegisterBuilding(building);
-        controller.RebakeNavigationSync();
+        controller.SyncNavigation();
 
         placedBuilding = building;
         return true;
@@ -286,9 +287,7 @@ public static class BuildingPlacementService
                 continue;
             }
 
-            float radius = robot.Mover != null && robot.Mover.Agent != null
-                ? robot.Mover.Agent.Radius
-                : 0.45f;
+            float radius = robot.Mover != null ? robot.Mover.Radius : 0.45f;
             float r = radius + padding;
 
             Vector3 rPos = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
@@ -380,47 +379,27 @@ public static class BuildingPlacementService
 
     private static bool OverlapsStaticObstacle(MatchController controller, Vector3 center, float halfX, float halfZ, float padding)
     {
-        World3D? world = controller.NavigationRegion?.GetWorld3D() ?? controller.BuildingsContainer?.GetWorld3D();
-        PhysicsDirectSpaceState3D? spaceState = world?.DirectSpaceState;
-        if (spaceState == null)
+        float reachX = halfX + padding;
+        float reachZ = halfZ + padding;
+        foreach (NavObstacle obstacle in controller.StaticObstacles())
         {
-            return false;
-        }
-
-        BoxShape3D boxShape = new()
-        {
-            Size = new Vector3((halfX + padding) * 2f, 2.3f, (halfZ + padding) * 2f)
-        };
-
-        PhysicsShapeQueryParameters3D query = new()
-        {
-            Shape = boxShape,
-            Transform = new Transform3D(Basis.Identity, new Vector3(center.X, center.Y + 1.4f, center.Z)),
-            CollideWithBodies = true,
-            CollideWithAreas = false
-        };
-
-        Godot.Collections.Array<Godot.Collections.Dictionary> hits = spaceState.IntersectShape(query, maxResults: 32);
-        for (int i = 0; i < hits.Count; i++)
-        {
-            var col = hits[i]["collider"].AsGodotObject() as Node;
-            if (col == null || !GodotObject.IsInstanceValid(col))
+            float minX = float.MaxValue;
+            float maxX = float.MinValue;
+            float minZ = float.MaxValue;
+            float maxZ = float.MinValue;
+            foreach (System.Numerics.Vector2 corner in obstacle.Corners())
             {
-                continue;
+                minX = Mathf.Min(minX, corner.X);
+                maxX = Mathf.Max(maxX, corner.X);
+                minZ = Mathf.Min(minZ, corner.Y);
+                maxZ = Mathf.Max(maxZ, corner.Y);
             }
 
-            // Ground surface sits below y = 0; skip it and known dynamic entities already checked above.
-            if (col.Name == "Ground" || col is NavigationRegion3D)
+            if (center.X + reachX > minX && center.X - reachX < maxX
+                && center.Z + reachZ > minZ && center.Z - reachZ < maxZ)
             {
-                continue;
+                return true;
             }
-
-            if (HasAncestor<Robot>(col) || HasAncestor<Building>(col) || HasAncestor<Deposit>(col))
-            {
-                continue;
-            }
-
-            return true;
         }
 
         return false;
@@ -428,52 +407,28 @@ public static class BuildingPlacementService
 
     private static bool IsBuildableNavMeshGround(MatchController controller, Vector3 center, float halfX, float halfZ)
     {
-        NavigationRegion3D? navRegion = controller.NavigationRegion;
-        if (navRegion == null || !GodotObject.IsInstanceValid(navRegion) || !navRegion.IsInsideTree())
-        {
-            return false;
-        }
-
-        Rid mapRid = navRegion.GetNavigationMap();
-        if (!mapRid.IsValid)
+        IPathfinder? pathfinder = controller.Pathfinder;
+        if (pathfinder == null)
         {
             return false;
         }
 
         float insetX = Mathf.Max(0.1f, halfX - 0.15f);
         float insetZ = Mathf.Max(0.1f, halfZ - 0.15f);
-
-        if (!IsPointOnWalkableNavMesh(mapRid, center))
-        {
-            return false;
-        }
-
-        if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(insetX, 0f, insetZ)))
-        {
-            return false;
-        }
-
-        if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(-insetX, 0f, insetZ)))
-        {
-            return false;
-        }
-
-        if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(insetX, 0f, -insetZ)))
-        {
-            return false;
-        }
-
-        if (!IsPointOnWalkableNavMesh(mapRid, center + new Vector3(-insetX, 0f, -insetZ)))
-        {
-            return false;
-        }
-
-        return true;
+        return IsPointOnWalkableNavMesh(pathfinder, center)
+            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(insetX, 0f, insetZ))
+            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(-insetX, 0f, insetZ))
+            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(insetX, 0f, -insetZ))
+            && IsPointOnWalkableNavMesh(pathfinder, center + new Vector3(-insetX, 0f, -insetZ));
     }
 
-    private static bool IsPointOnWalkableNavMesh(Rid mapRid, Vector3 point)
+    private static bool IsPointOnWalkableNavMesh(IPathfinder pathfinder, Vector3 point)
     {
-        Vector3 hit = NavigationServer3D.MapGetClosestPoint(mapRid, point);
+        if (!pathfinder.TryFindNearestPoint(point.ToNumerics(), out System.Numerics.Vector3 hit))
+        {
+            return false;
+        }
+
         float dy = Mathf.Abs(hit.Y - point.Y);
         if (dy > 0.75f)
         {
@@ -483,22 +438,6 @@ public static class BuildingPlacementService
         float dx = hit.X - point.X;
         float dz = hit.Z - point.Z;
         return (dx * dx + dz * dz) <= 0.45f * 0.45f;
-    }
-
-    private static bool HasAncestor<T>(Node node) where T : Node
-    {
-        Node? current = node;
-        while (current != null)
-        {
-            if (current is T)
-            {
-                return true;
-            }
-
-            current = current.GetParent();
-        }
-
-        return false;
     }
 
     /// <summary>

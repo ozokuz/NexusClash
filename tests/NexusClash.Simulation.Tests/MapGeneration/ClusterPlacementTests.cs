@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Tests.Shared;
@@ -26,21 +27,29 @@ public sealed class ClusterPlacementTests
             TestMapSettings.Standard(MapShape.Hourglass, 96, 128) with { WoodClusters = 8, OreClusters = 8, CrystalClusters = 4, StarterClustersPerSide = 0 }
         };
 
-        List<string> problems = new();
+        List<(MapSettings Settings, int Seed)> maps = new();
         foreach (MapSettings settings in configs)
         {
             for (int seed = 1; seed <= 10; seed++)
             {
-                MapGenerationResult result = MapGenerator.Generate(settings, seed * 3571, rules);
-                if (!result.Succeeded)
-                {
-                    problems.Add($"{settings.Shape} starters={settings.StarterClustersPerSide} seed={seed}: {result.FailureReason}");
-                    continue;
-                }
-
-                GeneratedMap map = result.Map!;
-                VerifyCountsAndStarters(map, rules, problems);
+                maps.Add((settings, seed));
             }
+        }
+
+        MapGenerationResult[] results = ParallelWork.Run(maps, m => MapGenerator.Generate(m.Settings, m.Seed * 3571, rules));
+        List<string> problems = new();
+        for (int i = 0; i < maps.Count; i++)
+        {
+            (MapSettings settings, int seed) = maps[i];
+            MapGenerationResult result = results[i];
+            if (!result.Succeeded)
+            {
+                problems.Add($"{settings.Shape} starters={settings.StarterClustersPerSide} seed={seed}: {result.FailureReason}");
+                continue;
+            }
+
+            GeneratedMap map = result.Map!;
+            VerifyCountsAndStarters(map, rules, problems);
         }
 
         Assert.Equal(string.Empty, string.Join("\n", problems));
@@ -66,10 +75,13 @@ public sealed class ClusterPlacementTests
         double highAsymmetrySum = 0.0;
         int seeds = 12;
 
-        for (int seed = 1; seed <= seeds; seed++)
+        int[] seedList = Enumerable.Range(1, seeds).ToArray();
+        MapGenerationResult[] lowResults = ParallelWork.Run(seedList, seed => MapGenerator.Generate(towardHqs, seed * 1009, rules));
+        MapGenerationResult[] highResults = ParallelWork.Run(seedList, seed => MapGenerator.Generate(contested, seed * 1009, rules));
+        foreach (int seed in seedList)
         {
-            MapGenerationResult lowResult = MapGenerator.Generate(towardHqs, seed * 1009, rules);
-            MapGenerationResult highResult = MapGenerator.Generate(contested, seed * 1009, rules);
+            MapGenerationResult lowResult = lowResults[seed - 1];
+            MapGenerationResult highResult = highResults[seed - 1];
 
             Assert.True(lowResult.Succeeded, $"low {seed}: {lowResult.FailureReason}");
             Assert.True(highResult.Succeeded, $"high {seed}: {highResult.FailureReason}");

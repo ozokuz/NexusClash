@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Ui.World;
 
@@ -92,13 +93,13 @@ public sealed class PathMarkerRoute
     /// <summary>The navigation path from a proxy Robot to <paramref name="destination"/> on the Guest's own map; empty when none.</summary>
     private static IReadOnlyList<Vector3> PathOnGuest(Robot robot, Vector3 destination)
     {
-        Rid map = robot.Mover != null ? robot.Mover.ResolveNavigationMap() : default;
-        if (!map.IsValid || NavigationServer3D.MapGetIterationId(map) == 0)
+        IPathfinder? pathfinder = robot.Mover?.Pathfinder;
+        if (pathfinder == null)
         {
             return [];
         }
 
-        Vector3[] path = NavigationServer3D.MapGetPath(map, robot.GlobalPosition, destination, optimize: true);
+        Vector3[] path = MoveToTarget.FindPath(pathfinder, robot.GlobalPosition, destination);
         return path.Length > 1 ? path[1..] : [];
     }
 

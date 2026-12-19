@@ -201,7 +201,7 @@ public static partial class RobotCommandService
         }
 
         MoveToTarget firstMover = robots[0].Mover!;
-        if (!MoveToTarget.TrySampleNavMesh(firstMover.ResolveNavigationMap(), target, firstMover.GetSampleRadius(), out Vector3 anchor))
+        if (!MoveToTarget.TrySampleNavMesh(firstMover.Pathfinder, target, firstMover.GetSampleRadius(), out Vector3 anchor))
         {
             return slots;
         }

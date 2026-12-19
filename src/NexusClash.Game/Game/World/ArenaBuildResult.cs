@@ -15,7 +15,6 @@ public sealed class ArenaBuildResult
     public MatchConfig Config { get; init; } = null!;
     public GeneratedMap Map { get; init; } = null!;
     public Node3D ArenaRoot { get; init; } = null!;
-    public NavigationRegion3D NavigationRegion { get; init; } = null!;
     public MapGround Ground { get; init; } = null!;
     public Node3D StaticTerrainRoot { get; init; } = null!;
     public Node3D BuildingsRoot { get; init; } = null!;

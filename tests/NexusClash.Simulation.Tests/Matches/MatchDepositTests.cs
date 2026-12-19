@@ -61,20 +61,6 @@ public sealed class MatchDepositTests
     }
 
     [Fact]
-    public void DepositsAreObstaclesUntilDepleted()
-    {
-        Match match = TestMatches.OnFlatGround();
-        EntityId id = match.AddDeposit(RawResourceType.Wood, new Vector3(4f, 0f, 4f), 1);
-        int version = match.Pathfinder.NavigationVersion;
-        Assert.True(match.Pathfinder.Obstacles.ContainsKey(id.Value));
-
-        match.ExtractFromDeposit(id, 1);
-
-        Assert.False(match.Pathfinder.Obstacles.ContainsKey(id.Value));
-        Assert.True(match.Pathfinder.NavigationVersion > version);
-    }
-
-    [Fact]
     public void IdsAreNeverReusedAfterARestore()
     {
         Match match = TestMatches.OnFlatGround();

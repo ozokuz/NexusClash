@@ -8,9 +8,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed class DepositState
 {
-    /// <summary>Width (X) and Depth (Z) of every Deposit's footprint in metres.</summary>
-    public static readonly Vector2 Footprint = new(1.3f, 1.3f);
-
     private EntityId _id;
     private RawResourceType _good;
     private Vector3 _position;

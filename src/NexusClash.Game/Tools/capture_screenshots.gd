@@ -138,9 +138,22 @@ func _ensure_gdignore(dir: String) -> void:
 		current = current.get_base_dir()
 
 
-# A tiling window manager may resize the window; wait until the viewport is back at the fixed size.
+# A tiling window manager (e.g. Hyprland, i3, sway) may tile the window to any size and ignore
+# resize requests, so the parity run renders the root viewport at a fixed 1280x720 through the
+# viewport stretch mode, whatever size the window ends up. This only applies to the capture run.
+func _lock_capture_viewport() -> void:
+	var root := get_tree().root
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	root.content_scale_size = CAPTURE_SIZE
+	root.content_scale_factor = 1.0
+
+
+# Ask for the fixed window size and wait briefly for it; the locked viewport keeps the render
+# at the fixed size even when the window manager refuses the request.
 func _settle_window_size() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	_lock_capture_viewport()
 	var frames := 0
 	while get_viewport().get_visible_rect().size != Vector2(CAPTURE_SIZE) and frames < MAX_RESIZE_FRAMES:
 		DisplayServer.window_set_size(CAPTURE_SIZE)
@@ -149,6 +162,7 @@ func _settle_window_size() -> void:
 
 
 func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) -> bool:
+	bridge.call("TeardownShot", stage)
 	for child in stage.get_children():
 		stage.remove_child(child)
 		child.free()
