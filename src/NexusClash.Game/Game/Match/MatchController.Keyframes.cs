@@ -163,7 +163,7 @@ public sealed partial class MatchController
     {
         RobotType type = DefinitionIds.RobotTypeOf(state.Definition);
         Node parent = _robotsContainer ?? (Node)this;
-        Robot robot = ArenaBuilder.CreateRobotNode(state.Side, type, state.Position.ToGodot(), state.Yaw, _config, parent);
+        Robot robot = ArenaBuilder.CreateRobotNode(state.Side, type, state.Position.ToGodot(), state.Yaw, Config, parent);
         robot.Name = $"{state.Side}_{type}_{state.Id.Value}";
         KeepOnGround(robot);
         robot.Bind(_simulation!, state.Id);
@@ -182,7 +182,7 @@ public sealed partial class MatchController
             state.Position.ToGodot(),
             state.Side,
             type,
-            _config,
+            Config,
             parent,
             startUnderConstruction: state.IsUnderConstruction);
         building.Bind(_simulation!, state.Id);

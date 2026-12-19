@@ -213,7 +213,7 @@ public sealed partial class MatchController
         RobotType type = DefinitionIds.RobotTypeOf(shown.Definition);
         Vector3 at = shown.Position.ToGodot();
         Node parent = _robotsContainer ?? (Node)this;
-        Robot robot = ArenaBuilder.CreateRobotNode(shown.Side, type, at, shown.Yaw, _config, parent);
+        Robot robot = ArenaBuilder.CreateRobotNode(shown.Side, type, at, shown.Yaw, Config, parent);
         robot.Name = $"{shown.Side}_{type}_{shown.Id.Value}";
         robot.SetId(shown.Id);
         robot.ShowView(shown);
@@ -283,7 +283,7 @@ public sealed partial class MatchController
 
         Node parent = _buildingsContainer ?? (Node)this;
         Building building = ArenaBuilder.CreateBuildingNode(
-            $"{shown.Side}_{type}_{id.Value}", shown.Position.ToGodot(), shown.Side, type, _config, parent, startUnderConstruction: true);
+            $"{shown.Side}_{type}_{id.Value}", shown.Position.ToGodot(), shown.Side, type, Config, parent, startUnderConstruction: true);
         building.BecomeRemoteView();
         building.SetId(id);
         _views.Add(building);

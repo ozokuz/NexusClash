@@ -45,7 +45,7 @@ public sealed partial class MatchController
             }
             else
             {
-                hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, _config);
+                hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, Config);
                 HideSceneHq(hq);
             }
         }

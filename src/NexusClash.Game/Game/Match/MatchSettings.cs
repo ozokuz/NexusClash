@@ -23,7 +23,7 @@ public sealed record MatchSettings(
     public MatchSettings(
         StartingResourcesLevel startingResources,
         DepositYieldLevel depositYield)
-        : this(startingResources, depositYield, MatchConfigSnapshot.GetDefault().MapSettings)
+        : this(startingResources, depositYield, MatchConfig.DefaultMapPresets()[0].Map)
     {
     }
 

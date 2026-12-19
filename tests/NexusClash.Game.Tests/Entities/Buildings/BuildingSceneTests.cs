@@ -162,12 +162,13 @@ public sealed class BuildingSceneTests
     public void SideMaterialsAndHealthBarAnchorHeightMatchCyanAndOrange()
     {
         Node3D root = new() { Name = "BuildingSideMaterialTestRoot" };
+        MatchConfig config = MatchConfig.LoadDefault();
         try
         {
-            Building playerHq = ArenaBuilder.CreateBuildingNode("PHQ", Vector3.Zero, SideId.Cyan, BuildingType.HQ, null, root);
-            Building orangeHq = ArenaBuilder.CreateBuildingNode("AHQ", new Vector3(10f, 0f, 0f), SideId.Orange, BuildingType.HQ, null, root);
-            Building turret = ArenaBuilder.CreateBuildingNode("PTurret", new Vector3(20f, 0f, 0f), SideId.Cyan, BuildingType.Turret, null, root);
-            Building metalFactory = ArenaBuilder.CreateBuildingNode("AMetal", new Vector3(30f, 0f, 0f), SideId.Orange, BuildingType.MetalFactory, null, root, startUnderConstruction: true);
+            Building playerHq = ArenaBuilder.CreateBuildingNode("PHQ", Vector3.Zero, SideId.Cyan, BuildingType.HQ, config, root);
+            Building orangeHq = ArenaBuilder.CreateBuildingNode("AHQ", new Vector3(10f, 0f, 0f), SideId.Orange, BuildingType.HQ, config, root);
+            Building turret = ArenaBuilder.CreateBuildingNode("PTurret", new Vector3(20f, 0f, 0f), SideId.Cyan, BuildingType.Turret, config, root);
+            Building metalFactory = ArenaBuilder.CreateBuildingNode("AMetal", new Vector3(30f, 0f, 0f), SideId.Orange, BuildingType.MetalFactory, config, root, startUnderConstruction: true);
 
             MeshInstance3D? playerBody = playerHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body");
             MeshInstance3D? orangeBody = orangeHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body");

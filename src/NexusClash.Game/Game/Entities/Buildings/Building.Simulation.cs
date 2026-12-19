@@ -129,9 +129,5 @@ public sealed partial class Building
     internal BuildingState? BoundState =>
         _simulation != null && _simulation.TryGetBuilding(Id, out BuildingState state) ? state : null;
 
-    private float ConstructionSiteSightRange()
-    {
-        MatchConfig? config = MatchController.FindFor(this)?.Config;
-        return config != null ? config.ConstructionSiteSightRange : MatchConfigSnapshot.GetDefault().ConstructionSiteSightRange;
-    }
+    private float ConstructionSiteSightRange() => ConfigOrThrow.ConstructionSiteSightRange;
 }

@@ -31,7 +31,7 @@ public sealed partial class PresetLibrary
     }
 
     /// <summary>Only the built-in presets: the Map presets authored in match_rules.tres.</summary>
-    public static PresetLibrary BuiltIn => new(MatchConfigSnapshot.GetDefault().BuiltInMapPresets, []);
+    public static PresetLibrary BuiltIn => new(MatchConfig.DefaultMapPresets(), []);
 
     /// <summary>
     /// The Standard Map preset: the first built-in, holding the default Map settings. Match presets

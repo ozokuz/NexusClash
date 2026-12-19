@@ -57,10 +57,4 @@ public sealed partial class Building
         NotifyDestroyedOnce();
         QueueFree();
     }
-
-    private static float GetUnderAttackSeconds(MatchController? match)
-    {
-        MatchConfig? config = match?.Config;
-        return config != null ? config.RemovalUnderAttackSeconds : MatchConfigSnapshot.GetDefault().RemovalUnderAttackSeconds;
-    }
 }

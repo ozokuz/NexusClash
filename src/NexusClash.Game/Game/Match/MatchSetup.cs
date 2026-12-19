@@ -20,7 +20,7 @@ internal static class MatchSetup
         MatchController match,
         EntityViews views,
         Dictionary<SideId, SideState> sides,
-        MatchConfig? config,
+        MatchConfig config,
         Node3D? robotsContainer,
         Systems.FogOfWar.FogOfWarSystem? fogOfWar,
         SideId side,
@@ -66,7 +66,7 @@ internal static class MatchSetup
         MatchController match,
         NexusClash.Simulation.Matches.Match simulation,
         GeneratedMap? map,
-        MatchConfig? config,
+        MatchConfig config,
         EntityViews views,
         List<Deposit> deposits,
         ref Node3D? depositsContainer)

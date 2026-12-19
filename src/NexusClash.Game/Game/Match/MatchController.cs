@@ -59,7 +59,8 @@ public sealed partial class MatchController : Node
     public event Action<CombatRobotLogic, string>? CombatRobotStoppedWithNote;
     internal void NotifyCombatRobotStoppedWithNote(CombatRobotLogic combat, string note) => CombatRobotStoppedWithNote?.Invoke(combat, note);
 
-    public MatchConfig? Config => _config;
+    /// <summary>The match config: the one <see cref="ConfigureReferences"/> gave, else the default rules'.</summary>
+    public MatchConfig Config => _config ??= MatchConfig.LoadDefault();
     public FogOfWarSystem? FogOfWar => _fogOfWar;
     public LanMatchSync? LanSync => _lanSync;
     public Building? PlayerHq => GetHq(SideId.Cyan);
@@ -417,7 +418,7 @@ public sealed partial class MatchController : Node
         }
 
         Robot robot = MatchSetup.SpawnRobot(
-            this, _views, _sides, _config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
+            this, _views, _sides, Config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
         // A Robot staged between ticks sees and is seen at once.
         if (_inTick || _simulation == null)
         {
@@ -520,7 +521,7 @@ public sealed partial class MatchController : Node
             return;
         }
 
-        hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, _config);
+        hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, Config);
         BindBuilding(hq);
         ListView(hq);
         _sides[side].RegisterBuilding(hq);
@@ -550,6 +551,6 @@ public sealed partial class MatchController : Node
     private void SpawnDeposits()
     {
         MatchSetup.SpawnDeposits(
-            this, _simulation!, _map, _config, _views, _deposits, ref _depositsContainer);
+            this, _simulation!, _map, Config, _views, _deposits, ref _depositsContainer);
     }
 }
