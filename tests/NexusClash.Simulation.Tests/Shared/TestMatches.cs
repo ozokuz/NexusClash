@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
@@ -61,6 +62,7 @@ internal static class TestMatches
             ResourceStationDepositRange = 12f,
             RobotHqHealPerSecond = 5f,
             RobotHqHealRange = 8f,
+            ConstructionSiteSightRange = 3f,
         },
         new BotTuningRecord(),
         goods:
@@ -81,9 +83,9 @@ internal static class TestMatches
         ],
         buildings:
         [
-            new BuildingRecord { Id = Hq, IsHq = true, MaxPerSide = 2, Buildable = true, MaxHp = 1000, ConstructionSeconds = 60f, FootprintWidth = 4f, FootprintDepth = 4f,
+            new BuildingRecord { Id = Hq, IsHq = true, MaxPerSide = 2, Buildable = true, MaxHp = 1000, SightRange = 14f, ConstructionSeconds = 60f, FootprintWidth = 4f, FootprintDepth = 4f,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 150), new GoodAmount(new DefinitionId("ore"), 100)] },
-            new BuildingRecord { Id = Station, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
+            new BuildingRecord { Id = Station, Buildable = true, MaxHp = 200, SightRange = 8f, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
                 StationGood = new DefinitionId("wood"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
             new BuildingRecord { Id = OreStation, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
                 StationGood = new DefinitionId("ore"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
@@ -105,19 +107,28 @@ internal static class TestMatches
                 Inputs = [new GoodAmount(new DefinitionId("metal"), 1), new GoodAmount(new DefinitionId("crystal"), 1)] },
         ]);
 
-    /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>.</summary>
-    public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f)
+    /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
+    public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)
     {
         MapGenerationResult result = MapGenerator.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped());
         GeneratedMap map = result.Map!;
-        MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { Map = map, DepositYieldMultiplier = depositYieldMultiplier };
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { Map = map, DepositYieldMultiplier = depositYieldMultiplier, FogOfWar = fogOfWar };
         return new Match(settings, Definitions(), new DotRecastPathfinder(map.Terrain));
     }
 
-    /// <summary>A 1v1 match with no generated Map, on flat ground, holding no Deposits until a test adds some.</summary>
-    public static Match OnFlatGround(int seed = 7)
+    /// <summary>
+    /// A match (1v1 unless <paramref name="format"/> says otherwise) with no generated Map, on 32 m of
+    /// flat ground, holding no Deposits until a test adds some; without Fog of war unless <paramref name="fogOfWar"/>.
+    /// </summary>
+    public static Match OnFlatGround(int seed = 7, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne, IReadOnlyList<SideId>? sidesKnowingEnemyHqs = null)
     {
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed), Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        MatchStartSettings settings = new(format, seed)
+        {
+            FogOfWar = fogOfWar,
+            MapSize = new System.Numerics.Vector2(32f, 32f),
+            SidesKnowingEnemyHqs = sidesKnowingEnemyHqs ?? [],
+        };
+        return new Match(settings, Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }
 
     /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> near <paramref name="at"/>.</summary>
@@ -127,13 +138,14 @@ internal static class TestMatches
     /// <summary>The Goods <paramref name="side"/> holds, side-wide.</summary>
     public static GoodAmounts GoodsOf(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide);
 
-    /// <summary>Runs <paramref name="ticks"/> whole ticks as the game does: the Side phase, the movement phase, then the tick count.</summary>
+    /// <summary>Runs <paramref name="ticks"/> whole ticks as the game does: the Side phase, the movement phase, Fog of war, then the tick count.</summary>
     public static void RunTicks(Match match, int ticks)
     {
         for (int i = 0; i < ticks; i++)
         {
             match.RunSidePhase(matchEnded: false);
             match.RunMovementPhase();
+            match.Fog.Tick(TickRate.TickSeconds);
             match.AdvanceTick();
         }
     }

@@ -25,12 +25,14 @@ public sealed partial class MatchController
 
         List<SideDefeated> defeats = new();
         bool ended = false;
+        bool shotFired = false;
         foreach (TickEvent tickEvent in _simulation.TakeTickEvents())
         {
             switch (tickEvent)
             {
                 case ShotFired shot:
                     CombatEffects.Play(this, shot);
+                    shotFired = true;
                     break;
                 case EntityDamaged damaged:
                     if (_netIds.TryGetEntity(damaged.Target.Value, out SideEntity? target) && target != null && GodotObject.IsInstanceValid(target))
@@ -59,6 +61,12 @@ public sealed partial class MatchController
         if (ended)
         {
             PlayMatchEnded();
+        }
+
+        // A shot outside a tick (an order, a test) can reveal a High-ground shooter: show it now.
+        if (shotFired && !_inTick)
+        {
+            _fogOfWar?.Redraw();
         }
     }
 }

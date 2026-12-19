@@ -55,9 +55,7 @@ public sealed class AttackTests
     [Fact]
     public void FriendlyEmptyAndHiddenTargetsAreRefused()
     {
-        Match match = TestMatches.OnFlatGround();
-        var sight = new Buildings.BuildingTestQueries();
-        match.NodeQueries = sight;
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId friend = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(2f, 0f, 0f));
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
@@ -68,7 +66,7 @@ public sealed class AttackTests
         Assert.Equal(CombatOrderRejection.FriendlyTarget, match.Attack(shooter, friend));
         Assert.Equal(CombatOrderRejection.InvalidTarget, match.Attack(shooter, new EntityId(999)));
         Assert.Equal(CombatOrderRejection.NotACombatRobot, match.Attack(worker, enemy));
-        sight.Hidden.Add(enemy);
+        match.PlaceRobot(enemy, new Vector3(15f, 0f, 15f), 0f);
         Assert.Equal(CombatOrderRejection.TargetNotVisible, match.Attack(shooter, enemy));
     }
 

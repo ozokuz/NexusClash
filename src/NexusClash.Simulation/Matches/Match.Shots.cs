@@ -119,7 +119,7 @@ public sealed partial class Match
         return nearest;
     }
 
-    private bool IsVisibleTo(SideId side, EntityId id) => NodeQueries == null || NodeQueries.IsVisibleTo(side, id);
+    private bool IsVisibleTo(SideId side, EntityId id) => Fog.IsVisibleTo(side, id);
 
     private static float RobotEdgeDistance(RobotState robot, Vector3 from)
     {
@@ -146,7 +146,7 @@ public sealed partial class Match
         MatchRulesRecord rules = Definitions.Rules;
         if (terrain != null && terrain.IsHighGroundOver(shooterPosition, shape.Center) && rules.HighGroundRevealSeconds > 0f)
         {
-            NodeQueries?.Reveal(shape.Side, shooter, rules.HighGroundRevealSeconds);
+            Fog.Reveal(shape.Side, shooter, rules.HighGroundRevealSeconds);
         }
 
         float missChance = IsUphillCliffShot(terrain, shooterPosition, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;

@@ -60,9 +60,7 @@ public sealed class RobotOrderTests
     [Fact]
     public void AttackNeedsAVisibleEnemyTarget()
     {
-        Match match = TestMatches.OnFlatGround();
-        FakeFog fog = new();
-        match.NodeQueries = fog;
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, Vector3.Zero);
         EntityId friend = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(2f, 0f, 0f));
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
@@ -70,9 +68,9 @@ public sealed class RobotOrderTests
 
         Assert.Equal(OrderRejection.InvalidTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], new EntityId(99)).Rejection);
         Assert.Equal(OrderRejection.FriendlyTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], friend).Rejection);
-        fog.Hidden.Add(enemy);
-        Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], enemy).Rejection);
-        fog.Hidden.Clear();
+        EntityId hidden = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(28f, 0f, 28f));
+        match.Fog.Refresh();
+        Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], hidden).Rejection);
 
         Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter, friend], enemy).Succeeded);
         Assert.Equal(CombatTarget.Live(enemy), match.GetRobot(shooter).Combat!.Target);

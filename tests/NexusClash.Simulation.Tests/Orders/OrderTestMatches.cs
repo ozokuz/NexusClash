@@ -1,12 +1,10 @@
-using System.Collections.Generic;
 using System.Numerics;
-using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Orders;
 
-/// <summary>Order helpers: submitting by id, and a stand-in for the fog the game still answers.</summary>
+/// <summary>Order helpers: submitting by id..</summary>
 internal static class OrderTestMatches
 {
     public static OrderOutcome Submit(Match match, MatchOrderKind kind, SideId side, EntityId[] robots, EntityId target = default, uint tag = 0) =>
@@ -36,22 +34,4 @@ internal static class OrderTestMatches
 
         return ids;
     }
-}
-
-/// <summary>Fog as the game would answer it: every entity in <see cref="Hidden"/> is hidden from every Side.</summary>
-internal sealed class FakeFog : IInterimNodeQueries
-{
-    public HashSet<EntityId> Hidden { get; } = new();
-
-    public bool IsFootprintVisible(SideId side, Vector3 center, float halfX, float halfZ) => true;
-
-    public bool CanTarget(SideId side, EntityId target) => !Hidden.Contains(target);
-
-    public bool IsVisibleTo(SideId side, EntityId entity) => !Hidden.Contains(entity);
-
-    public void Reveal(SideId side, EntityId entity, float seconds)
-    {
-    }
-
-    public bool IsDepositVisible(EntityId deposit) => true;
 }

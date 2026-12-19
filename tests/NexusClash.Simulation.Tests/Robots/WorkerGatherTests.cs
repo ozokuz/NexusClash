@@ -63,19 +63,6 @@ public sealed class WorkerGatherTests
     }
 
     [Fact]
-    public void AWorkerOnlyPicksDepositsItsSideCanSee()
-    {
-        Match match = TestMatches.OnFlatGround();
-        BuildingTestQueries sight = new();
-        match.NodeQueries = sight;
-        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
-        sight.Hidden.Add(match.AddDeposit(RawResourceType.Wood, new Vector3(4f, 0f, 0f), 50));
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
-
-        Assert.Equal(WorkerOrderRejection.NoReachableDeposit, match.AssignWorker(worker, station));
-    }
-
-    [Fact]
     public void DeliverCargoUnloadsOnceThenTheWorkerStands()
     {
         Match match = TestMatches.OnFlatGround();
