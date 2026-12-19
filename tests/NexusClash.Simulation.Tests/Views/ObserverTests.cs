@@ -172,6 +172,8 @@ public sealed class ObserverTests
         Assert.Equal(targetPoint, masked.Position);
         Assert.Equal(EntityId.None, Assert.Single(seen.OfType<EntityDamaged>()).Source);
         Assert.Equal(shot, Assert.Single(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan))).OfType<ShotFired>()));
+        Assert.Equal(seen, Observer.FilterEvents([shot, damaged], null, match, Viewer.Of(SideId.Orange)));
+        Assert.Equal([shot, damaged], Observer.FilterEvents([shot, damaged], null, match, Viewer.Spectator));
     }
 
     [Fact]

@@ -3,6 +3,8 @@ using System;
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Player;
 
@@ -35,6 +37,47 @@ public sealed class SelectionManager
 
         if (_selectedBuilding != null && (!GodotObject.IsInstanceValid(_selectedBuilding) || !_selectedBuilding.IsAlive))
         {
+            _selectedBuilding = null;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            SelectionChanged?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Drops what <paramref name="view"/> no longer holds: dead Robots and buildings, and enemies that
+    /// left sight (a remembered building stays). Run on every new view, a keyframe restore's too.
+    /// </summary>
+    public void PruneMissing(MatchView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        bool changed = false;
+        for (int i = _selectedRobots.Count - 1; i >= 0; i--)
+        {
+            Robot robot = _selectedRobots[i];
+            if (!GodotObject.IsInstanceValid(robot) || !view.TryGetRobot(new EntityId(robot.NetId), out _))
+            {
+                if (GodotObject.IsInstanceValid(robot))
+                {
+                    robot.SetSelected(false);
+                }
+
+                _selectedRobots.RemoveAt(i);
+                changed = true;
+            }
+        }
+
+        if (_selectedBuilding != null
+            && (!GodotObject.IsInstanceValid(_selectedBuilding) || !view.TryGetBuilding(new EntityId(_selectedBuilding.NetId), out _)))
+        {
+            if (GodotObject.IsInstanceValid(_selectedBuilding))
+            {
+                _selectedBuilding.SetSelected(false);
+            }
+
             _selectedBuilding = null;
             changed = true;
         }

@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>
 /// The fog filter: what a <see cref="Viewer"/> may know of a match (<see cref="Observe"/>) and of
-/// its tick events (<see cref="FilterEvents"/>). Another Team's entities appear only while seen
+/// its tick events (<see cref="FilterEvents(IEnumerable{TickEvent}, MatchView?, MatchView)"/>). Another Team's entities appear only while seen
 /// (buildings and Deposits also while remembered), and never with their details.
 /// </summary>
 public static class Observer
@@ -159,16 +159,53 @@ public static class Observer
     /// </summary>
     public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
     {
-        System.ArgumentNullException.ThrowIfNull(events);
         System.ArgumentNullException.ThrowIfNull(after);
+        SideId? viewer = after.Viewer.Side;
+        TeamId? team = viewer is SideId side ? after.SideOf(side)?.Team : null;
+        return Filter(events, after.Viewer, before, after.Epoch, after.Sees, owner => after.SideOf(owner)?.Team == team);
+    }
+
+    /// <summary>
+    /// As <see cref="FilterEvents(IEnumerable{TickEvent}, MatchView?, MatchView)"/>, judging what
+    /// <paramref name="viewer"/> sees now straight from <paramref name="match"/>'s fog: for events
+    /// played inside a tick, before its view is taken.
+    /// </summary>
+    public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, Match match, Viewer viewer)
+    {
+        System.ArgumentNullException.ThrowIfNull(match);
+        System.ArgumentNullException.ThrowIfNull(viewer);
+        MatchFormat format = match.Settings.Format;
+        if (viewer.Side is not SideId side)
+        {
+            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true);
+        }
+
+        return Filter(
+            events,
+            viewer,
+            before,
+            match.ViewEpoch,
+            id => match.Fog.IsVisibleTo(side, id),
+            owner => MatchFormats.AreAllies(format, owner, side));
+    }
+
+    private static List<TickEvent> Filter(
+        IEnumerable<TickEvent> events,
+        Viewer viewer,
+        MatchView? before,
+        int epoch,
+        System.Func<EntityId, bool> seesNow,
+        System.Func<SideId, bool> isTeam)
+    {
+        System.ArgumentNullException.ThrowIfNull(events);
         List<TickEvent> visible = new();
-        if (after.Viewer.IsSpectator)
+        if (viewer.IsSpectator)
         {
             visible.AddRange(events);
             return visible;
         }
 
-        bool Saw(EntityId id) => after.Sees(id) || (before != null && before.Epoch == after.Epoch && before.Sees(id));
+        bool Saw(EntityId id) => !id.IsNone && (seesNow(id) || (before != null && before.Epoch == epoch && before.Sees(id)));
         foreach (TickEvent tickEvent in events)
         {
             switch (tickEvent)
@@ -187,7 +224,7 @@ public static class Observer
                 case EntityDamaged damaged:
                     if (Saw(damaged.Target))
                     {
-                        visible.Add(Saw(damaged.Source) ? damaged : damaged with { Source = EntityId.None });
+                        visible.Add(damaged.Source.IsNone || Saw(damaged.Source) ? damaged : damaged with { Source = EntityId.None });
                     }
 
                     break;
@@ -199,7 +236,7 @@ public static class Observer
 
                     break;
                 case CombatStopped stopped:
-                    if (after.SideOf(stopped.Side) is SideView owner && after.SideOf(after.Viewer.Side!.Value) is SideView mine && owner.Team == mine.Team)
+                    if (isTeam(stopped.Side))
                     {
                         visible.Add(stopped);
                     }
@@ -245,7 +282,7 @@ public static class Observer
             queued.Add(new RoutePoint((MatchOrderKind)order.Kind, point));
         }
 
-        return new RouteView(CurrentOf(match, robot, destination, viewer), destination, [.. queued]);
+        return new RouteView(CurrentOf(match, robot, destination, viewer), destination, [.. robot.Mover.RemainingPath], [.. queued]);
     }
 
     /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>

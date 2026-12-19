@@ -49,8 +49,11 @@ public sealed record RobotDetail(
 /// <summary>One point on a Robot's route: the kind of Order and where it leads.</summary>
 public readonly record struct RoutePoint(MatchOrderKind Kind, Vector3 Point);
 
-/// <summary>Where a Robot's Orders lead: its current Order's point, where it walks now, and each queued Order's point.</summary>
-public sealed record RouteView(RoutePoint? Current, Vector3? Destination, ValueList<RoutePoint> Queued)
+/// <summary>
+/// Where a Robot's Orders lead: its current Order's point, where it walks now (with the waypoints
+/// left on its navigation path), and each queued Order's point.
+/// </summary>
+public sealed record RouteView(RoutePoint? Current, Vector3? Destination, ValueList<Vector3> Path, ValueList<RoutePoint> Queued)
 {
     public bool IsEmpty => Current == null && Destination == null && Queued.Count == 0;
 }
