@@ -11,6 +11,7 @@ using NexusClash.Match;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Bot;
 

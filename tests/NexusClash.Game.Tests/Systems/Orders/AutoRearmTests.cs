@@ -15,6 +15,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.World;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Orders;
 

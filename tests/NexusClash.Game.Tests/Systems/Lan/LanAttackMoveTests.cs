@@ -10,6 +10,7 @@ using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Lan;
 

@@ -4,6 +4,8 @@ using System.IO;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
+using NexusClash.Simulation.Orders;
+using NexusClash.World;
 
 namespace NexusClash.Systems.Replays;
 
@@ -28,7 +30,7 @@ public static class ReplayCodec
         writer.WriteRaw(header);
 
         writer.Write(replay.Orders.Count);
-        foreach (RecordedOrder recorded in replay.Orders)
+        foreach (AppliedOrder recorded in replay.Orders)
         {
             WriteOrder(writer, recorded);
         }
@@ -50,7 +52,7 @@ public static class ReplayCodec
         return Read(bytes, (reader, header) =>
         {
             int orderCount = ReadCount(reader);
-            List<RecordedOrder> orders = new(orderCount);
+            List<AppliedOrder> orders = new(orderCount);
             for (int i = 0; i < orderCount; i++)
             {
                 orders.Add(ReadOrder(reader));
@@ -156,7 +158,7 @@ public static class ReplayCodec
             kept);
     }
 
-    private static void WriteOrder(LanPacketWriter writer, RecordedOrder recorded)
+    private static void WriteOrder(LanPacketWriter writer, AppliedOrder recorded)
     {
         MatchOrder order = recorded.Order;
         writer.Write(recorded.Tick);
@@ -170,13 +172,13 @@ public static class ReplayCodec
         }
 
         writer.Write(order.Target);
-        writer.Write(order.Point);
+        writer.Write(order.Point.ToGodot());
         writer.Write(order.Spacing);
         writer.Write(order.StoppingDistance);
         writer.Write(order.Value);
     }
 
-    private static RecordedOrder ReadOrder(LanPacketReader reader)
+    private static AppliedOrder ReadOrder(LanPacketReader reader)
     {
         long tick = reader.ReadInt64();
         MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
@@ -189,8 +191,8 @@ public static class ReplayCodec
             robots[i] = reader.ReadInt32();
         }
 
-        MatchOrder order = new(kind, side, robots, reader.ReadInt32(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
-        return new RecordedOrder(tick, phase, order);
+        MatchOrder order = new(kind, side, robots, reader.ReadInt32(), reader.ReadVector3().ToNumerics(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
+        return new AppliedOrder(tick, phase, order);
     }
 
     private static int ReadCount(LanPacketReader reader)

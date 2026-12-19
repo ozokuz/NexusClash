@@ -18,7 +18,7 @@ public sealed class SubmitTests
         // The same order a Host gives, sent by a Guest playing Orange, is refused: the issuer, not the order, decides.
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
-        MatchOrder order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot.Value], _to, -1f, 0.5f);
+        var order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot.Value], _to, -1f, 0.5f);
 
         Assert.Equal(OrderRejection.NotOwned, match.Submit(SideId.Orange, order).Rejection);
         Assert.Equal(OrderRejection.NotOwned, match.Submit(SideId.Orange, order with { Side = SideId.Orange }).Rejection);
@@ -67,9 +67,9 @@ public sealed class SubmitTests
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _to);
-        MatchOrder playerMove = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot.Value], _to, -1f, 0.5f);
-        MatchOrder refused = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [enemy.Value], _to, -1f, 0.5f);
-        MatchOrder botMove = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Orange, [enemy.Value], _from, -1f, 0.5f);
+        var playerMove = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot.Value], _to, -1f, 0.5f);
+        var refused = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [enemy.Value], _to, -1f, 0.5f);
+        var botMove = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Orange, [enemy.Value], _from, -1f, 0.5f);
 
         match.Submit(SideId.Cyan, playerMove, new OrderTag(1));
         match.Submit(SideId.Cyan, refused, new OrderTag(2));

@@ -17,6 +17,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Orders;
 
@@ -161,7 +162,7 @@ public sealed class AttackMoveTests
             AssertThat(recorded.Count).IsEqual(1);
             MatchOrder attackMove = recorded[0];
             AssertThat(attackMove.Kind).IsEqual(MatchOrderKind.AttackMove);
-            AssertThat(attackMove.Point).IsEqual(point);
+            AssertThat(attackMove.Point.ToGodot()).IsEqual(point);
             AssertThat(attackMove.Robots).ContainsExactly(attacker.NetId);
 
             RobotCommandService.IssueMoveOrder(attacker, basePos);

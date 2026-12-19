@@ -2,29 +2,33 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
-using NexusClash.Systems.Construction;
-using NexusClash.Systems.Orders;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Robots;
+using NexusClash.World;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// Every order a Side gives passes through here (ADR 0009): the order paths report it with
-/// <see cref="RecordOrder"/>, stamped with the tick and phase it applied on, so a Replay can record
-/// it. Playing a Replay, the match takes its orders from an <see cref="IMatchOrderFeed"/> instead:
-/// its Bots don't think, and it ignores any LAN session.
+/// Every order a Side gives passes through <see cref="Submit"/> (ADR 0009): the match checks and
+/// applies it, and this controller then updates the views it touched. Each applied order is raised
+/// as <see cref="OrderRecorded"/>, stamped with the tick and phase it applied on, so a Replay can
+/// record it. Playing a Replay, the match takes its orders from an <see cref="IMatchOrderFeed"/>
+/// instead: its Bots don't think, and it ignores any LAN session.
 /// </summary>
-public sealed partial class MatchController
+public sealed partial class MatchController : IInterimOrderQueries
 {
     private IMatchOrderFeed? _orderFeed;
     private bool _inTick;
     private bool _inBotStep;
     private bool _simulationHalted;
 
-    /// <summary>Raised for every order a Side gives while the match runs, stamped with its tick.</summary>
-    public event Action<RecordedOrder>? OrderRecorded;
+    /// <summary>Raised for every order the match applies while it runs, stamped with its tick.</summary>
+    public event Action<AppliedOrder>? OrderRecorded;
 
     /// <summary>True while the match plays recorded orders (a Replay) instead of taking new ones.</summary>
     public bool IsPlayingRecordedOrders => _orderFeed != null;
@@ -49,12 +53,28 @@ public sealed partial class MatchController
     /// <summary>Stops the simulation for good, even within a run of ticks: no further tick runs.</summary>
     public void HaltSimulation() => _simulationHalted = true;
 
-    /// <summary>Called by every order path as it applies <paramref name="order"/>.</summary>
-    public void RecordOrder(MatchOrder order)
+    /// <summary>Submits <paramref name="order"/> as its own Side's: the player's, a Bot's or a recorded one.</summary>
+    public OrderOutcome Submit(MatchOrder order, OrderTag tag = default)
     {
-        if (OrderRecorded == null || HasMatchEnded || _orderRecordingSuppressed > 0)
+        ArgumentNullException.ThrowIfNull(order);
+        return Submit(order.Side, order, tag);
+    }
+
+    /// <summary>
+    /// Submits <paramref name="order"/> from <paramref name="issuer"/> (a LAN Guest's Side, as the Host
+    /// authenticated it) to the match, which checks and applies it; then shows what it changed.
+    /// </summary>
+    public OrderOutcome Submit(SideId issuer, MatchOrder order, OrderTag tag = default)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        if (!IsInitialized)
         {
-            return;
+            InitializeMatch();
+        }
+
+        if (_simulation == null)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder);
         }
 
         if (_inTick && !_inBotStep)
@@ -62,76 +82,86 @@ public sealed partial class MatchController
             GD.PushWarning($"{order.Kind} order given inside a tick outside the Bot step; a Replay can't place it exactly.");
         }
 
-        OrderRecorded.Invoke(new RecordedOrder(CurrentTick, _inBotStep ? MatchOrderPhase.Bots : MatchOrderPhase.BetweenTicks, order));
+        List<Robot> robots = ResolveRobots(order.Robots);
+        foreach (Robot robot in robots)
+        {
+            robot.AdoptStagedPose();
+        }
+
+        OrderOutcome outcome = _simulation.Submit(issuer, order, tag, _inBotStep ? MatchOrderPhase.Bots : MatchOrderPhase.BetweenTicks);
+        if (outcome.Applied)
+        {
+            ShowApplied(order, outcome, robots);
+        }
+
+        return outcome;
     }
 
     /// <summary>Applies a recorded <paramref name="order"/> through the same path that first applied it.</summary>
-    public void ApplyOrder(MatchOrder order)
+    public void ApplyOrder(MatchOrder order) => Submit(order);
+
+    /// <summary>Raises <see cref="OrderRecorded"/> for an order the match applied (wired to the match's own event).</summary>
+    private void OnOrderApplied(AppliedOrder applied) => OrderRecorded?.Invoke(applied);
+
+    /// <summary>The views an applied order changed, brought up to date, and what the match still leaves to the game.</summary>
+    private void ShowApplied(MatchOrder order, OrderOutcome outcome, List<Robot> robots)
     {
-        ArgumentNullException.ThrowIfNull(order);
-        List<Robot> robots = ResolveRobots(order.Robots);
-        TryGetEntityByNetId(order.Target, out SideEntity? target);
-        var building = target as Building;
-        if (order.IsQueued)
+        TryGetBuildingByNetId(order.Target, out Building? building);
+        switch (order.Kind)
         {
-            ApplyQueuedOrder(order, robots, target);
+            case MatchOrderKind.PlaceBuilding:
+                AddPlacedSite(order.Side, (BuildingType)order.Value, outcome.Created);
+                break;
+            case MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot or MatchOrderKind.PauseRobotFactory:
+                NotifyRobotCapChanges();
+                building?.RobotFactory?.NotifyProductionChanged();
+                break;
+            case MatchOrderKind.PauseAutomaticFactory:
+                building?.AutomaticFactory?.NotifyProductionChanged();
+                break;
+            case MatchOrderKind.Surrender:
+                DefeatSides([order.Side], MatchEndReason.Surrendered);
+                break;
+            case MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct:
+                if (building != null && building.BoundState is BuildingState state)
+                {
+                    building.SyncView(state);
+                }
+
+                ApplyBuildingRemovalsOutsideTick();
+                break;
+        }
+
+        foreach (Robot robot in robots)
+        {
+            if (GodotObject.IsInstanceValid(robot) && robot.SimulationState is RobotState state)
+            {
+                robot.SyncView(state);
+            }
+        }
+
+        PlayTickEvents();
+    }
+
+    /// <summary>The view of Construction site <paramref name="site"/> the match just started.</summary>
+    private void AddPlacedSite(SideId side, BuildingType type, EntityId site)
+    {
+        if (_simulation == null || Config == null || !_simulation.TryGetBuilding(site, out BuildingState state))
+        {
             return;
         }
 
-        switch (order.Kind)
-        {
-            case MatchOrderKind.Move:
-                RobotCommandService.IssueMoveOrder(robots, order.Point, order.Spacing, order.StoppingDistance);
-                break;
-            case MatchOrderKind.AttackMove:
-                RobotCommandService.IssueAttackMoveOrder(robots, order.Point, order.Spacing, order.StoppingDistance);
-                break;
-            case MatchOrderKind.AssignWorker when building != null:
-                RobotCommandService.IssueAssignWorkerOrder(robots, building);
-                break;
-            case MatchOrderKind.Build when building != null:
-                RobotCommandService.IssueBuildOrder(robots, building);
-                break;
-            case MatchOrderKind.DeliverCargo when building != null:
-                RobotCommandService.IssueDeliverCargoOrder(robots, building);
-                break;
-            case MatchOrderKind.Attack:
-                RobotCommandService.IssueAttackOrder(robots, target, this);
-                break;
-            case MatchOrderKind.Rearm when order.Target == 0 || building != null:
-                RobotCommandService.IssueRearmOrder(robots, building, this);
-                break;
-            case MatchOrderKind.SetAutoRearm:
-                RobotCommandService.IssueSetAutoRearmOrder(robots, order.Value != 0, this);
-                break;
-            case MatchOrderKind.PlaceBuilding:
-                BuildingPlacementService.TryPlaceBuilding(order.Side, (BuildingType)order.Value, order.Point, out _, out _, this);
-                break;
-            case MatchOrderKind.EnqueueRobot:
-                building?.RobotFactory?.EnqueueRobot((RobotType)order.Value, this);
-                break;
-            case MatchOrderKind.CancelWaitingRobot:
-                building?.RobotFactory?.RemoveWaitingEntry(order.Value, this);
-                break;
-            case MatchOrderKind.PauseRobotFactory:
-                building?.RobotFactory?.SetPaused(order.Value != 0, this);
-                break;
-            case MatchOrderKind.PauseAutomaticFactory:
-                building?.AutomaticFactory?.SetPaused(order.Value != 0);
-                break;
-            case MatchOrderKind.Surrender:
-                Surrender(order.Side);
-                break;
-            case MatchOrderKind.Deconstruct:
-                BuildingRemovalService.TryDeconstruct(building, this, out _);
-                break;
-            case MatchOrderKind.CancelDeconstruct:
-                BuildingRemovalService.TryCancelDeconstruct(building, this, out _);
-                break;
-            case MatchOrderKind.Demolish:
-                BuildingRemovalService.TryDemolish(building, this, out _);
-                break;
-        }
+        Node container = BuildingsContainer ?? (Node)this;
+        Building building = ArenaBuilder.CreateBuildingNode(
+            $"{side}_{type}",
+            state.Position.ToGodot(),
+            side,
+            type,
+            Config,
+            container,
+            startUnderConstruction: true);
+        building.Bind(_simulation, site);
+        RegisterBuilding(building);
     }
 
     private List<Robot> ResolveRobots(IReadOnlyList<int> netIds)

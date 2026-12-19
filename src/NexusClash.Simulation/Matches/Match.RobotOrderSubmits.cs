@@ -164,7 +164,7 @@ public sealed partial class Match
     {
         OrderRejection rejection = ResolveOwnRobots(issuer, order, out List<RobotState> robots);
         EntityId target = new(order.Target);
-        RobotOrderKind kind = (RobotOrderKind)order.Kind;
+        var kind = (RobotOrderKind)order.Kind;
         if (rejection == OrderRejection.None)
         {
             rejection = order.Kind switch

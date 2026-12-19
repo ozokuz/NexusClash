@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Production;
 using NexusClash.Systems.Production;
@@ -33,6 +34,9 @@ public sealed partial class RobotFactory : Node
     private bool _isPaused;
 
     public event Action<RobotFactory>? ProductionChanged;
+
+    /// <summary>Raises <see cref="ProductionChanged"/> after an order changed this factory.</summary>
+    internal void NotifyProductionChanged() => ProductionChanged?.Invoke(this);
 
     /// <summary>A Robot this factory built joined the match (raised by the match controller).</summary>
     public event Action<RobotFactory, Robot>? RobotSpawned;
@@ -135,15 +139,12 @@ public sealed partial class RobotFactory : Node
 
     public void SetPaused(bool paused, MatchController? match = null)
     {
-        if (IsPaused == paused || !TryGetBound(match, out MatchController controller, out SimulationMatch simulation, out Building owner))
+        if (IsPaused == paused || !TryGetBound(match, out MatchController controller, out _, out Building owner))
         {
             return;
         }
 
-        controller.RecordOrder(MatchOrder.ForBuilding(MatchOrderKind.PauseRobotFactory, owner, paused ? 1 : 0));
-        simulation.SetFactoryPaused(owner.Id, paused);
-        controller.NotifyRobotCapChanges();
-        ProductionChanged?.Invoke(this);
+        controller.Submit(MatchOrders.ForBuilding(MatchOrderKind.PauseRobotFactory, owner, paused ? 1 : 0));
     }
 
     /// <summary>Flips the paused state and returns the new value.</summary>
@@ -194,33 +195,16 @@ public sealed partial class RobotFactory : Node
         ProductionChanged?.Invoke(this);
     }
 
-    public bool EnqueueRobot(RobotType type, MatchController? match = null)
+    public bool EnqueueRobot(RobotType type, MatchController? match = null) =>
+        SubmitOrder(MatchOrderKind.EnqueueRobot, (int)type, match);
+
+    public bool RemoveWaitingEntry(int waitingIndex, MatchController? match = null) =>
+        SubmitOrder(MatchOrderKind.CancelWaitingRobot, waitingIndex, match);
+
+    private bool SubmitOrder(MatchOrderKind kind, int value, MatchController? match)
     {
-        if (Building is not { IsAlive: true } || !TryGetBound(match, out MatchController controller, out SimulationMatch simulation, out Building owner))
-        {
-            return false;
-        }
-
-        controller.RecordOrder(MatchOrder.ForBuilding(MatchOrderKind.EnqueueRobot, owner, (int)type));
-        bool queued = simulation.EnqueueRobot(owner.Id, DefinitionIds.Of(type));
-        controller.NotifyRobotCapChanges();
-        ProductionChanged?.Invoke(this);
-        return queued;
-    }
-
-    public bool RemoveWaitingEntry(int waitingIndex, MatchController? match = null)
-    {
-        if (waitingIndex < 0 || waitingIndex >= WaitingCount
-            || !TryGetBound(match, out MatchController controller, out SimulationMatch simulation, out Building owner))
-        {
-            return false;
-        }
-
-        controller.RecordOrder(MatchOrder.ForBuilding(MatchOrderKind.CancelWaitingRobot, owner, waitingIndex));
-        bool removed = simulation.RemoveWaiting(owner.Id, waitingIndex);
-        controller.NotifyRobotCapChanges();
-        ProductionChanged?.Invoke(this);
-        return removed;
+        return TryGetBound(match, out MatchController controller, out _, out Building owner)
+            && controller.Submit(MatchOrders.ForBuilding(kind, owner, value)).Applied;
     }
 
     /// <summary>Runs one production step of <paramref name="deltaTime"/> through the match: staging and tests. The tick runs production itself.</summary>

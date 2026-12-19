@@ -12,6 +12,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tests.Systems.Orders;
 using NexusClash.Ui.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Lan;
 

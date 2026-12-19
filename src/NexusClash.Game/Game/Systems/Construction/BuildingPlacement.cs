@@ -8,7 +8,9 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Goods;
+using NexusClash.Systems.Orders;
 using NexusClash.World;
 
 namespace NexusClash.Systems.Construction;
@@ -58,7 +60,19 @@ public static class BuildingPlacementService
         return Result(controller, side, type, rejection, check.Position.ToGodot());
     }
 
+    /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="type"/> near <paramref name="worldPosition"/>: the match checks and places it.</summary>
     public static bool TryPlaceBuilding(
+        SideId side,
+        BuildingType type,
+        Vector3 worldPosition,
+        [NotNullWhen(true)] out Building? placedBuilding,
+        out PlacementValidationResult validation,
+        MatchController? match = null) =>
+        TryPlaceBuilding(side, side, type, worldPosition, out placedBuilding, out validation, match);
+
+    /// <summary>Submits a place-building order from <paramref name="issuer"/> (a LAN Guest's Side, as the Host authenticated it).</summary>
+    public static bool TryPlaceBuilding(
+        SideId issuer,
         SideId side,
         BuildingType type,
         Vector3 worldPosition,
@@ -68,36 +82,29 @@ public static class BuildingPlacementService
     {
         placedBuilding = null;
         MatchController? controller = match ?? MatchController.FindFor(null);
-        controller?.RecordOrder(MatchOrder.PlaceBuilding(side, type, worldPosition));
-        validation = ValidatePlacement(side, type, worldPosition, controller);
-        if (!validation.IsValid || controller == null || controller.Config == null)
+        Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
+        if (controller == null || controller.Config == null)
         {
+            validation = new PlacementValidationResult(false, PlacementRejection.UnbuildableGround, "Match not initialized", flat);
             return false;
         }
 
         SimulationOf(controller, out Simulation.Matches.Match simulation);
-        OrderOutcome outcome = simulation.PlaceBuilding(new PlaceBuildingOrder(0, side, DefinitionIds.Of(type), worldPosition.ToNumerics()));
-        if (!outcome.Succeeded)
+        OrderOutcome outcome = controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, worldPosition));
+        if (!outcome.Applied)
         {
-            validation = Result(controller, side, type, outcome.Rejection, validation.PlacementPosition);
+            Vector3 at = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics()).Position.ToGodot();
+            PlacementRejection rejection = OrderRejections.ToPlacement(outcome.Rejection);
+            validation = rejection == PlacementRejection.None
+                ? new PlacementValidationResult(false, PlacementRejection.InvalidBuildingType, OrderRejectionText.Format(outcome), at)
+                : Result(controller, side, type, rejection, at);
             return false;
         }
 
         BuildingState site = simulation.GetBuilding(outcome.Created);
-        Node container = controller.BuildingsContainer ?? (Node)controller;
-        Building building = ArenaBuilder.CreateBuildingNode(
-            $"{side}_{type}",
-            site.Position.ToGodot(),
-            side,
-            type,
-            controller.Config,
-            container,
-            startUnderConstruction: true);
-        building.Bind(simulation, outcome.Created);
-        controller.RegisterBuilding(building);
-
-        placedBuilding = building;
-        return true;
+        validation = new PlacementValidationResult(true, PlacementRejection.None, string.Empty, site.Position.ToGodot());
+        controller.TryGetBuildingByNetId(outcome.Created.Value, out placedBuilding);
+        return placedBuilding != null;
     }
 
     /// <summary>

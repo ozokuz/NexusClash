@@ -28,7 +28,7 @@ internal static class OrderTestMatches
 
     public static int[] Ids(EntityId[] robots)
     {
-        var ids = new int[robots.Length];
+        int[] ids = new int[robots.Length];
         for (int i = 0; i < robots.Length; i++)
         {
             ids[i] = robots[i].Value;

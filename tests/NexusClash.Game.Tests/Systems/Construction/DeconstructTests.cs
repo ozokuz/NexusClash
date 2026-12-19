@@ -15,6 +15,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Construction;
 
@@ -268,11 +269,11 @@ public sealed class DeconstructTests
             AssertThat(match.ComputeStateHash()).IsEqual(hashAfter);
 
             Building turret = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.Turret, match.PlayerHq.GlobalPosition + new Vector3(-12f, 0f, 0f));
-            match.ApplyOrder(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, turret, 0));
+            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.Deconstruct, turret, 0));
             AssertThat(turret.IsDeconstructing).IsTrue();
-            match.ApplyOrder(MatchOrder.ForBuilding(MatchOrderKind.CancelDeconstruct, turret, 0));
+            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.CancelDeconstruct, turret, 0));
             AssertThat(turret.IsDeconstructing).IsFalse();
-            match.ApplyOrder(MatchOrder.ForBuilding(MatchOrderKind.Demolish, turret, 0));
+            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.Demolish, turret, 0));
             AssertThat(turret.IsAlive).IsFalse();
         }
         finally

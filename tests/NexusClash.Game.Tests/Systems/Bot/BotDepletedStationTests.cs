@@ -13,6 +13,7 @@ using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Bot;
 
@@ -33,7 +34,7 @@ public sealed class BotDepletedStationTests
             MatchController match = arena.MatchController;
             match.InitializeMatch();
             match.SimulationSpeed = 0f; // Driven by RunTicks below.
-            List<RecordedOrder> recorded = new();
+            List<AppliedOrder> recorded = new();
             match.OrderRecorded += recorded.Add;
 
             Building? station = null;

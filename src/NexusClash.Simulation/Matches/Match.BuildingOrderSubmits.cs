@@ -71,20 +71,31 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>
+    /// Whether <paramref name="issuer"/> may give removal order <paramref name="kind"/> on
+    /// <paramref name="building"/> now, without giving it: the reason <see cref="Submit"/> would refuse it with.
+    /// </summary>
+    public OrderRejection CheckRemoval(SideId issuer, MatchOrderKind kind, EntityId building)
+    {
+        OrderRejection rejection = ValidateOwnBuilding(issuer, building, out BuildingState? state);
+        if (rejection != OrderRejection.None)
+        {
+            return rejection;
+        }
+
+        return kind switch
+        {
+            MatchOrderKind.Deconstruct => CanDeconstruct(state!),
+            MatchOrderKind.CancelDeconstruct => state!.IsDeconstructing ? OrderRejection.None : OrderRejection.NotDeconstructing,
+            MatchOrderKind.Demolish => CanDemolish(state!),
+            _ => OrderRejection.InvalidOrder,
+        };
+    }
+
     private OrderOutcome SubmitRemoval(SideId issuer, MatchOrder order, OrderTag tag)
     {
         EntityId id = new(order.Target);
-        OrderRejection rejection = ValidateOwnBuilding(issuer, id, out BuildingState? building);
-        if (rejection == OrderRejection.None)
-        {
-            rejection = order.Kind switch
-            {
-                MatchOrderKind.Deconstruct => CanDeconstruct(building!),
-                MatchOrderKind.CancelDeconstruct => building!.IsDeconstructing ? OrderRejection.None : OrderRejection.NotDeconstructing,
-                _ => CanDemolish(building!),
-            };
-        }
-
+        OrderRejection rejection = CheckRemoval(issuer, order.Kind, id);
         if (rejection != OrderRejection.None)
         {
             return OrderOutcome.Refuse(tag, order.Kind, rejection);
@@ -99,7 +110,7 @@ public sealed partial class Match
                 CancelDeconstruct(id);
                 break;
             default:
-                DealDamage(id, building!.Hp, EntityId.None);
+                DealDamage(id, GetBuilding(id).Hp, EntityId.None);
                 break;
         }
 

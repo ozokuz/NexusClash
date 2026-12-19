@@ -8,6 +8,7 @@ using NexusClash.Match;
 using NexusClash.Systems.Replays;
 using NexusClash.Tests.Systems.Orders;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Replays;
 
@@ -35,7 +36,7 @@ public sealed class OrderQueueReplayTests
     {
         Replay replay = await RecordWithQueuedOrdersAsync();
         int queuedRecorded = 0;
-        foreach (RecordedOrder recorded in replay.Orders)
+        foreach (AppliedOrder recorded in replay.Orders)
         {
             if (recorded.Order.IsQueued)
             {

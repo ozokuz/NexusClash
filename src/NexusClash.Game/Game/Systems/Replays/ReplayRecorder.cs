@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Systems.Lan;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Systems.Replays;
 
@@ -14,7 +15,7 @@ namespace NexusClash.Systems.Replays;
 /// </summary>
 public sealed partial class ReplayRecorder : Node
 {
-    private readonly List<RecordedOrder> _orders = new();
+    private readonly List<AppliedOrder> _orders = new();
     private StateHashLog _hashes = new();
     private MatchController? _match;
     private MatchSettings? _settings;
@@ -76,7 +77,7 @@ public sealed partial class ReplayRecorder : Node
 
     public override void _ExitTree() => Stop();
 
-    private void OnOrderRecorded(RecordedOrder order) => _orders.Add(order);
+    private void OnOrderRecorded(AppliedOrder order) => _orders.Add(order);
 
     private void OnMatchEnded(MatchResult result)
     {

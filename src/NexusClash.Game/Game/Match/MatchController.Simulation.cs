@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.Entities.Robots;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Lan;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Match;
 

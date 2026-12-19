@@ -1,5 +1,6 @@
 using NexusClash.App;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Lan;
 
 namespace NexusClash.Match;
@@ -34,8 +35,7 @@ public sealed partial class MatchController
             return;
         }
 
-        RecordOrder(MatchOrder.Surrender(side));
-        DefeatSides([side], MatchEndReason.Surrendered);
+        Submit(MatchOrder.Surrender(side));
     }
 
     public void RecordAuthoritativeMatchWinner(SideId winner, MatchEndReason reason) => RecordAuthoritativeOutcome(winner, reason);
