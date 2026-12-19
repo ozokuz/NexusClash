@@ -133,13 +133,4 @@ public sealed partial class AutomaticFactory : Node
         SetPaused(!IsPaused);
     }
 
-    /// <summary>Runs one production step of <paramref name="deltaTime"/> through the match: staging and tests. The tick runs production itself.</summary>
-    public void TickProduction(float deltaTime, MatchController? match = null)
-    {
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        if (Building is Building owner && owner.Simulation is SimulationMatch simulation && controller != null && !controller.HasMatchEnded)
-        {
-            simulation.TickProduction(owner.Id, deltaTime);
-        }
-    }
 }

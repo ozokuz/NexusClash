@@ -33,6 +33,7 @@ public sealed class IdleFinderViewTests
 
             List<Robot> starting = new(match.GetRobots(SideId.Cyan));
             RobotCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
+            match.RunTicks(1);
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
             Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, hqPos + new Vector3(12f, 0f, 12f));
             Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(14f, 0f, 12f));
@@ -45,11 +46,13 @@ public sealed class IdleFinderViewTests
             AssertThat(view.CountText(RobotType.CombatRobot)).IsEqual("2");
 
             view.Button(RobotType.CombatRobot).InvokeClick();
+            match.RunTicks(1);
             AssertThat(input.Selection.SelectedRobots.Count).IsEqual(2);
             AssertThat(input.Selection.SelectedRobots.Contains(combatA)).IsTrue();
             AssertThat(input.Selection.SelectedRobots.Contains(combatB)).IsTrue();
 
             view.Button(RobotType.Worker).InvokeClick();
+            match.RunTicks(1);
             AssertThat(input.Selection.SelectedRobots.Count).IsEqual(1);
             AssertThat(input.Selection.SelectedRobots[0]).IsEqual(worker);
         }

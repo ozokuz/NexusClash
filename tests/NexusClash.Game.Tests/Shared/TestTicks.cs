@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Orders;
@@ -12,10 +13,22 @@ internal static class TestTicks
     public static void RunSeconds(MatchController match, float seconds) =>
         match.RunTicks(Math.Max(1, (int)Math.Round(seconds / TickRate.TickSeconds)));
 
-    /// <summary>Runs the tick that applies the orders just given and returns the last one's outcome.</summary>
+    /// <summary>
+    /// Runs the tick that applies the orders just given and returns the outcome of the last one the
+    /// controller tagged (Bots' orders carry no tag).
+    /// </summary>
     public static OrderOutcome ApplyOrders(MatchController match)
     {
         match.RunTicks(1);
-        return match.LastTick!.Outcomes[^1];
+        IReadOnlyList<OrderOutcome> outcomes = match.LastTick!.Outcomes;
+        for (int i = outcomes.Count - 1; i >= 0; i--)
+        {
+            if (outcomes[i].Tag != default)
+            {
+                return outcomes[i];
+            }
+        }
+
+        throw new InvalidOperationException("No order was answered on this tick.");
     }
 }

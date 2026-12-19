@@ -39,6 +39,7 @@ public sealed class AttackMoveInputTests
                 CtrlPressed = true,
                 Position = screenPos,
             });
+            match.RunTicks(1);
 
             AssertThat(combat.Combat!.State).IsEqual(CombatRobotState.AttackMoving);
             AssertThat(Flat(combat.Combat.AttackMovePoint - target)).IsLess(4f);
@@ -55,6 +56,7 @@ public sealed class AttackMoveInputTests
                 ShiftPressed = true,
                 Position = screenPos,
             });
+            match.RunTicks(1);
             AssertThat(combat.OrderQueue.Count).IsEqual(1);
             AssertThat(combat.OrderQueue.Last!.Value.Kind).IsEqual(RobotOrderKind.AttackMove);
         }
@@ -83,10 +85,14 @@ public sealed class AttackMoveInputTests
             Vector3 target = OpenGround.Near(match, combat.GlobalPosition + new Vector3(12f, 0f, 12f), 3f);
 
             ClickMinimap(minimap, target, ctrl: false);
+
+            match.RunTicks(1);
             AssertThat(combat.Combat!.State).IsEqual(CombatRobotState.Moving);
             AssertThat(Flat(combat.Mover!.CurrentDestination - target)).IsLess(4f);
 
             ClickMinimap(minimap, target, ctrl: true);
+
+            match.RunTicks(1);
             AssertThat(combat.Combat.State).IsEqual(CombatRobotState.AttackMoving);
             AssertThat(Flat(combat.Combat.AttackMovePoint - target)).IsLess(4f);
         }

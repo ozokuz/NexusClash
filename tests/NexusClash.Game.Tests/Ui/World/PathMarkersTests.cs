@@ -46,6 +46,7 @@ public sealed class PathMarkersTests
             AssertThat(RobotCommandService.IssueMoveOrder(walker, goal).AcceptedCount).IsEqual(1);
             match.RunTicks(5);
             arena.PlayerInput.Selection.SelectSingleRobot(walker);
+            match.RunTicks(1);
             markers.Refresh();
 
             AssertThat(markers.Routes.Count).IsEqual(1);
@@ -94,6 +95,7 @@ public sealed class PathMarkersTests
             QueueOrderResult attack = input.IssueQueuedOrderForLocalPlayer(
                 [worker], MatchOrderKind.Attack, enemy, enemy.GlobalPosition);
             AssertThat(attack.AnyAccepted).IsTrue();
+            match.RunTicks(1);
             markers.Refresh();
 
             AssertThat(markers.Routes.Count).IsEqual(1);
@@ -131,6 +133,7 @@ public sealed class PathMarkersTests
             input.Selection.SelectSingleRobot(worker);
             Vector3 point = OpenGround.Near(match, worker.GlobalPosition + new Vector3(5f, 0f, 0f), 1f);
             input.HandleRightClickTarget(root, point, shiftHeld: false);
+            match.RunTicks(1);
             markers.Refresh();
             AssertThat(markers.Routes.Count).IsEqual(1);
 
@@ -170,6 +173,7 @@ public sealed class PathMarkersTests
             input.Selection.SelectSingleRobot(combat);
             Vector3 point = OpenGround.Near(match, combat.GlobalPosition + new Vector3(6f, 0f, 0f), 1f);
             input.HandleRightClickTarget(root, point, shiftHeld: false, ctrlHeld: true);
+            match.RunTicks(1);
             markers.Refresh();
 
             AssertThat(markers.Routes.Count).IsEqual(1);

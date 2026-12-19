@@ -58,12 +58,14 @@ public sealed class BuildingRemovalBarTests
             view.Refresh(input.Selection, side, match);
             AssertThat(bar.IsGreyedOut).IsFalse();
             bar.DeconstructButton.InvokeClick();
+            match.RunTicks(1);
             AssertThat(factory.IsDeconstructing).IsTrue();
             view.Refresh(input.Selection, side, match);
             AssertThat(bar.DeconstructButton.Text).IsEqual("Cancel Deconstruct");
             AssertThat(bar.StatusText).StartsWith("Deconstructing");
 
             bar.DeconstructButton.InvokeClick();
+            match.RunTicks(1);
             AssertThat(factory.IsDeconstructing).IsFalse();
             AssertThat(factory.IsOperational).IsTrue();
         }
@@ -95,6 +97,7 @@ public sealed class BuildingRemovalBarTests
             AssertThat(turret.IsAlive).IsTrue();
             AssertThat(bar.DemolishButton.Text).IsEqual("Confirm Demolish");
             bar.DemolishButton.InvokeClick();
+            match.RunTicks(1);
             AssertThat(turret.IsAlive).IsFalse();
 
             input.Selection.SelectSingleBuilding(match.PlayerHq);

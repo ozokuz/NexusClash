@@ -147,7 +147,7 @@ public sealed class LanMenuAndDisconnectTests
         try
         {
             LanSession session = LanSession.From(null)!;
-            AssertThat(session.StartHost(17803)).IsTrue();
+            session.ConfigureModeForTesting(NetworkRole.LanHost);
 
             NavSceneRoot nav = UiTestHelper.CreateMatchScene(out hostRoot);
             MatchController match = nav.Arena!.MatchController;

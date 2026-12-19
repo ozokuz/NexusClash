@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -81,10 +82,13 @@ public sealed class RobotMovementAndOrdersTests
             float expectedIdle = MoveToTarget.MapUnityAvoidancePriority(arena.Config.IdleAvoidancePriority);
 
             // Unreachable target outside the arena must be rejected.
-            MoveOrderResult badResult = RobotCommandService.IssueMoveOrder(first, new Vector3(200f, 0f, 200f));
-            AssertThat(badResult.AcceptedCount).IsEqual(0);
-            AssertThat(badResult.RejectedCount).IsEqual(1);
-            AssertThat(badResult.FailureReason).IsEqual("Destination unreachable");
+            string? refusal = null;
+            arena.MatchController.OrderRefused += reason => refusal = reason;
+            RobotCommandService.IssueMoveOrder(first, new Vector3(200f, 0f, 200f));
+            OrderOutcome bad = TestTicks.ApplyOrders(arena.MatchController);
+            AssertThat(bad.Accepted).IsEqual(0);
+            AssertThat(bad.Refused).IsEqual(1);
+            AssertThat(refusal).IsEqual("Destination unreachable");
             AssertThat(first.Mover!.IsMoving).IsFalse();
             AssertThat(first.Mover.AvoidancePriority).IsEqualApprox(expectedIdle, 0.001f);
 
@@ -92,16 +96,16 @@ public sealed class RobotMovementAndOrdersTests
             MoveOrderResult groupResult = RobotCommandService.IssueMoveOrder(workers, new Vector3(-20f, 0f, -20f), arena.Config.GroupDestinationSpacing);
             AssertThat(groupResult.AllAccepted).IsTrue();
             AssertThat(groupResult.AcceptedCount).IsEqual(4);
-            AssertThat(groupResult.AssignedDestinations.Count).IsEqual(4);
+            arena.MatchController.RunTicks(1);
 
             // Every robot must have moving priority and pairwise distinct slots.
             for (int i = 0; i < workers.Count; i++)
             {
                 AssertThat(workers[i].Mover!.IsMoving).IsTrue();
                 AssertThat(workers[i].Mover!.AvoidancePriority).IsEqualApprox(expectedMoving, 0.001f);
-                for (int j = i + 1; j < groupResult.AssignedDestinations.Count; j++)
+                for (int j = i + 1; j < workers.Count; j++)
                 {
-                    Vector3 delta = groupResult.AssignedDestinations[i] - groupResult.AssignedDestinations[j];
+                    Vector3 delta = workers[i].Mover!.CurrentDestination - workers[j].Mover!.CurrentDestination;
                     delta.Y = 0f;
                     AssertThat(delta.Length()).IsGreaterEqual(0.84f);
                 }

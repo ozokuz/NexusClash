@@ -62,6 +62,7 @@ public sealed class DeconstructTests
             bool accepted = BuildingRemovalService.TryDeconstruct(factory, match, out string reason);
             AssertThat(reason).IsEmpty();
             AssertThat(accepted).IsTrue();
+            match.RunTicks(1);
             AssertThat(factory.IsDeconstructing).IsTrue();
             AssertThat(factory.IsOperational).IsFalse();
 
@@ -96,6 +97,7 @@ public sealed class DeconstructTests
             match.RunTicks(TicksFor(3f));
             AssertThat(BuildingRemovalService.TryCancelDeconstruct(factory, match, out string reason)).IsTrue();
             AssertThat(reason).IsEmpty();
+            match.RunTicks(1);
             AssertThat(factory.IsDeconstructing).IsFalse();
             AssertThat(factory.IsOperational).IsTrue();
 
@@ -127,6 +129,7 @@ public sealed class DeconstructTests
 
             AssertThat(BuildingRemovalService.TryDeconstruct(site, match, out string reason)).IsTrue();
             AssertThat(reason).IsEmpty();
+            match.RunTicks(1);
             AssertThat(match.GetBuildings(SideId.Cyan)).NotContains(site);
             AssertThat(site.IsAlive).IsFalse();
             AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(100);
@@ -162,6 +165,7 @@ public sealed class DeconstructTests
             match.RunTicks(TicksFor(5.1f));
             AssertThat(BuildingRemovalService.TryDemolish(turret, match, out string reason)).IsTrue();
             AssertThat(reason).IsEmpty();
+            match.RunTicks(1);
             AssertThat(turret.IsAlive).IsFalse();
             AssertThat(match.GetBuildings(SideId.Cyan)).NotContains(turret);
             AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(0);
@@ -248,6 +252,7 @@ public sealed class DeconstructTests
 
             AssertThat(BuildingRemovalService.TryDeconstruct(factory, match, out _)).IsTrue();
             AssertThat(BuildingRemovalService.TryDemolish(match.PlayerHq, match, out _)).IsFalse();
+            match.RunTicks(1);
             // The refused Demolish changed nothing, so it is not recorded.
             AssertThat(recorded.Count).IsEqual(1);
             AssertThat(recorded[0].Kind).IsEqual(MatchOrderKind.Deconstruct);
@@ -271,10 +276,13 @@ public sealed class DeconstructTests
 
             Building turret = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.Turret, match.PlayerHq.GlobalPosition + new Vector3(-12f, 0f, 0f));
             match.Submit(MatchOrders.ForBuilding(MatchOrderKind.Deconstruct, turret, 0));
+            match.RunTicks(1);
             AssertThat(turret.IsDeconstructing).IsTrue();
             match.Submit(MatchOrders.ForBuilding(MatchOrderKind.CancelDeconstruct, turret, 0));
+            match.RunTicks(1);
             AssertThat(turret.IsDeconstructing).IsFalse();
             match.Submit(MatchOrders.ForBuilding(MatchOrderKind.Demolish, turret, 0));
+            match.RunTicks(1);
             AssertThat(turret.IsAlive).IsFalse();
         }
         finally
@@ -294,7 +302,8 @@ public sealed class DeconstructTests
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
             Building station = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.WoodStation, hqPos + new Vector3(-12f, 0f, 0f));
             Robot worker = match.GetRobots(SideId.Cyan)[0];
-            AssertThat(RobotCommandService.IssueAssignWorkerOrder(new[] { worker }, station).AnyAccepted).IsTrue();
+            RobotCommandService.IssueAssignWorkerOrder(new[] { worker }, station);
+            AssertThat(TestTicks.ApplyOrders(match).Applied).IsTrue();
             AssertThat(worker.Worker!.AssignedStation).IsEqual(station);
 
             Building factory = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.RobotFactory, hqPos + new Vector3(12f, 0f, 0f));

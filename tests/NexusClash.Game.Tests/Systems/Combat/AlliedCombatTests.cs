@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
@@ -78,9 +79,12 @@ public sealed class AlliedCombatTests
             arena.FogOfWar.RefreshVisibility();
 
             AttackOrderResult onAlly = RobotCommandService.IssueAttackOrder(cyan, orangeAlly, match);
-            AssertThat(onAlly.AcceptedCount).IsEqual(0);
-            AssertThat(RobotCommandService.IssueAttackOrder(cyan, match.GetHq(SideId.Orange)!, match).AcceptedCount).IsEqual(0);
-            AssertThat(RobotCommandService.IssueAttackOrder(cyan, magentaEnemy, match).AllAccepted).IsTrue();
+            OrderOutcome onAllyOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(onAllyOutcome.Accepted).IsEqual(0);
+            RobotCommandService.IssueAttackOrder(cyan, match.GetHq(SideId.Orange)!, match);
+            AssertThat(TestTicks.ApplyOrders(match).Accepted).IsEqual(0);
+            RobotCommandService.IssueAttackOrder(cyan, magentaEnemy, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
         }
         finally
         {

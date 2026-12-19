@@ -107,6 +107,7 @@ public sealed class SpectatorViewTests
         MatchController match = nav.MatchController;
         FogOfWarSystem fog = nav.FogOfWar;
         RtsCameraController camera = nav.Arena!.CameraController;
+        match.RunTicks(1); // the Teams see from the first tick
         Vector3 cyanHq = match.PlayerHq!.GlobalPosition;
         Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
         Robot orangeWorker = match.GetRobots(SideId.Orange)[0];

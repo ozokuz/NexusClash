@@ -114,6 +114,8 @@ public sealed class NavigationAndStressTests
             AssertThat(playerMove.AcceptedCount).IsGreaterEqual(40);
             AssertThat(orangeMove.AcceptedCount).IsGreaterEqual(40);
 
+            match.RunTicks(1);
+
             // Verify moving agents switched avoidance priority to mapped moving priority (0.60).
             int movingPriorityOk = 0;
             IReadOnlyList<Robot> playerRobots = match.GetRobots(SideId.Cyan);

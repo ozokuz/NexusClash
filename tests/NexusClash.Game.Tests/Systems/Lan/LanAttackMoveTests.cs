@@ -95,7 +95,11 @@ public sealed class LanAttackMoveTests
             _guest.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
         }
 
-        AssertThat(Pump(() => orangeCombat.Combat!.State == CombatRobotState.AttackMoving)).IsTrue();
+        AssertThat(Pump(() =>
+        {
+            match.RunTicks(1);
+            return orangeCombat.Combat!.State == CombatRobotState.AttackMoving;
+        })).IsTrue();
         AssertThat(cyanWorker.Mover!.IsMoving).IsFalse();
         MatchOrder attackMove = recorded.Find(order => order.Kind == MatchOrderKind.AttackMove)!;
         AssertThat(attackMove).IsNotNull();

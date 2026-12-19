@@ -223,6 +223,10 @@ public sealed class HighGroundSightTests
             AssertThat(minimap.IsEntityVisibleOnMinimap(highShooter1)).IsTrue();
             AssertThat(minimap.IsEntityVisibleOnMinimap(highTurret)).IsTrue();
 
+            // With their targets gone they stop firing, or each shot would reveal them again.
+            MatchStaging.Destroy(lowTarget1);
+            MatchStaging.Destroy(lowTarget2);
+
             // Still revealed halfway through the tuned duration.
             TestTicks.RunSeconds(match, 1.0f);
             minimap.RefreshNow(match);
@@ -254,6 +258,8 @@ public sealed class HighGroundSightTests
             TestTicks.RunSeconds(match, 0.05f);
             AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerHigh)).IsTrue();
 
+            // With its target gone it stops firing, or each shot would reveal it again.
+            MatchStaging.Destroy(orangeLow);
             TestTicks.RunSeconds(match, 2.1f);
             AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerHigh)).IsFalse();
         }

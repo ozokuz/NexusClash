@@ -47,7 +47,8 @@ public sealed class AutoRearmTests
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
             MatchStaging.SetAmmo(attacker, 2);
             AssertThat(attacker.Combat!.AutoRearm).IsFalse();
-            AssertThat(RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match).AllAccepted).IsTrue();
+            RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             AssertThat(attacker.Combat.AutoRearm).IsTrue();
 
             Building station = CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingType.WoodStation, basePos + new Vector3(8f, 0f, 3f));
@@ -142,10 +143,10 @@ public sealed class AutoRearmTests
             SimulationKeyframe offFrame = match.CaptureKeyframe();
             ulong offHash = match.ComputeStateHash();
 
-            AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(new[] { combat, worker }, true, match);
-            AssertThat(result.AcceptedCount).IsEqual(1);
-            AssertThat(result.RejectedCount).IsEqual(1);
-            AssertThat(result.FailureReason).IsEqual(RobotCommandService.OnlyCombatRobotsHaveAutoRearm);
+            RobotCommandService.IssueSetAutoRearmOrder(new[] { combat, worker }, true, match);
+            OrderOutcome outcome = TestTicks.ApplyOrders(match);
+            AssertThat(outcome.Accepted).IsEqual(1);
+            AssertThat(outcome.Refused).IsEqual(1);
             AssertThat(combat.Combat!.AutoRearm).IsTrue();
             AssertThat(match.ComputeStateHash()).IsNotEqual(offHash);
 
@@ -161,8 +162,10 @@ public sealed class AutoRearmTests
             AssertThat(match.ComputeStateHash()).IsEqual(offHash);
 
             match.Submit(toggle);
+            match.RunTicks(1);
             AssertThat(combat.Combat.AutoRearm).IsTrue();
             match.Submit(toggle with { Value = 0 });
+            match.RunTicks(1);
             AssertThat(combat.Combat.AutoRearm).IsFalse();
             match.RestoreKeyframe(onFrame);
             AssertThat(combat.Combat.AutoRearm).IsTrue();
@@ -193,6 +196,7 @@ public sealed class AutoRearmTests
 
             Vector3 point = basePos + new Vector3(14f, 0f, 0f);
             Vector3 after = basePos + new Vector3(0f, 0f, 10f);
+            // The Move joins the queue behind the Attack-move in the same tick.
             AssertThat(RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, point).AllAccepted).IsTrue();
             AssertThat(RobotCommandService.EnqueueOrder(new[] { attacker }, MatchOrderKind.Move, null, after, match).AllAccepted).IsTrue();
 

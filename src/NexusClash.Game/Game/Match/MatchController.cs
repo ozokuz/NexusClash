@@ -65,6 +65,9 @@ public sealed partial class MatchController : Node
     public Building? PlayerHq => GetHq(SideId.Cyan);
     public Building? OrangeHq => GetHq(SideId.Orange);
     /// <summary>The LAN session this match runs in; none while playing a Replay, which runs alone.</summary>
+    /// <summary>True on a LAN Guest, whose match only shows the Host's replicated state.</summary>
+    internal bool IsLanGuestView => ActiveLanSession?.IsLanGuest ?? false;
+
     private LanSession? ActiveLanSession => _recordedOrders != null ? null : _subscribedLanSession ?? LanSession.From(this);
     /// <summary>The Side the local player sees the match as: the Seat they hold (or held), or Cyan while spectating from the start.</summary>
     public SideId LocalSide => ActiveLanSession != null && ActiveLanSession.IsLanMatch
@@ -417,7 +420,16 @@ public sealed partial class MatchController : Node
 
         Robot robot = MatchSetup.SpawnRobot(
             this, _views, _sides, _config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
-        RefreshViewBetweenTicks();
+        // A Robot staged between ticks sees and is seen at once.
+        if (_inTick || _simulation == null)
+        {
+            RefreshViewBetweenTicks();
+        }
+        else
+        {
+            RedrawStaged();
+        }
+
         return robot;
     }
 

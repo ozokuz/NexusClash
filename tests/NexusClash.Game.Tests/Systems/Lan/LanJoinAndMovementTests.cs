@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
@@ -273,13 +274,15 @@ public sealed class LanJoinAndMovementTests
             // Ownership rejection
             MoveOrderResult badOwner = sync.ExecuteValidatedMoveOrderForSide(
                 SideId.Orange, new[] { hostWorker.Id.Value }, Vector3.Zero, sendFeedbackToGuest: false);
-            AssertThat(badOwner.AnyAccepted).IsFalse();
-            AssertThat(badOwner.RejectedCount).IsGreater(0);
+            OrderOutcome badOwnerOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(badOwnerOutcome.Applied).IsFalse();
+            AssertThat(badOwnerOutcome.Refused).IsGreater(0);
 
             // Unreachable rejection
             MoveOrderResult unreachable = sync.ExecuteValidatedMoveOrderForSide(
                 SideId.Orange, new[] { guestWorker.Id.Value }, new Vector3(500f, 0f, 500f), sendFeedbackToGuest: false);
-            AssertThat(unreachable.AnyAccepted).IsFalse();
+            OrderOutcome unreachableOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(unreachableOutcome.Applied).IsFalse();
         }
         finally
         {

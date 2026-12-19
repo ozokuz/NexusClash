@@ -2,11 +2,14 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Hud;
@@ -127,15 +130,31 @@ public sealed class RefusedActionFeedbackTests
             hud.Notice.Tick(0.3f);
             AssertThat(hud.Notice.IsVisible).IsFalse();
 
-            // HQ under attack alert + 10s rate limit
-            MatchStaging.Damage(match.PlayerHq!, 1);
+            // HQ under attack alert + 10s rate limit: an enemy Combat robot shoots the HQ.
+            Building hq = match.PlayerHq!;
+            Robot attacker = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot,
+                OpenGround.Near(match, hq.GlobalPosition + new Vector3(7f, 0f, 0f), 1f));
+            MatchStaging.SetAmmo(attacker, attacker.MagazineCapacity);
+            RobotCommandService.IssueAttackOrder(attacker, hq, match);
+            void HitHq()
+            {
+                int hp = hq.CurrentHp;
+                for (int i = 0; i < 300 && hq.CurrentHp >= hp; i++)
+                {
+                    match.RunTicks(1);
+                }
+
+                AssertThat(hq.CurrentHp).IsLess(hp);
+            }
+
+            HitHq();
             AssertThat(hud.HqAlertPanel.Visible).IsTrue();
             AssertThat(audio.GetPlayCount(AudioCue.Alert)).IsEqual(1);
             fakeNow += 5f;
-            MatchStaging.Damage(match.PlayerHq!, 1);
+            HitHq();
             AssertThat(audio.GetPlayCount(AudioCue.Alert)).IsEqual(1);
             fakeNow += 6f;
-            MatchStaging.Damage(match.PlayerHq!, 1);
+            HitHq();
             AssertThat(audio.GetPlayCount(AudioCue.Alert)).IsEqual(2);
         }
         finally

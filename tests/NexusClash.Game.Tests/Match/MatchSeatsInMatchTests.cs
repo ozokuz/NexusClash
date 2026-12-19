@@ -76,7 +76,7 @@ public sealed class MatchSeatsInMatchTests
 
             // Each Bot opens by building on its own Side.
             int woodBefore = match.GoodsOf(side).Wood;
-            bot.TickBot(0.25f, match);
+            TestTicks.RunSeconds(match, 0.5f);
             AssertThat(match.GoodsOf(side).Wood).IsLess(woodBefore);
         }
 

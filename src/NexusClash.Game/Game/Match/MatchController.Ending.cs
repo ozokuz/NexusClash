@@ -28,9 +28,10 @@ public sealed partial class MatchController
         : WinningSide is SideId winner ? EnemiesOf(winner)[0] : null;
 
     /// <summary>
-    /// Surrenders for <paramref name="side"/>: it is Defeated at once, and its Team loses if no ally
-    /// still plays. Solo and the LAN Host apply it here; the LAN Guest sends it to the Host, which
-    /// applies and broadcasts it.
+    /// Surrenders for <paramref name="side"/>: its Team loses if no ally still plays. Solo and the
+    /// LAN Host order it and, between ticks, run the tick it applies on at once, so a Surrender from
+    /// the pause menu, Quit to title or a Guest leaving is decided before the screen moves on. The
+    /// LAN Guest sends it to the Host, which applies and broadcasts it.
     /// </summary>
     public void Surrender(SideId side)
     {
@@ -47,6 +48,10 @@ public sealed partial class MatchController
         }
 
         Submit(MatchOrder.Surrender(side));
+        if (!_inTick)
+        {
+            RunTicks(1);
+        }
     }
 
     /// <summary>On the LAN Guest, records Sides the Host reports Defeated together, so placings and the Spectator view follow the Host.</summary>

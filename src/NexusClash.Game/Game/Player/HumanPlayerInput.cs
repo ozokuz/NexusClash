@@ -59,10 +59,31 @@ public sealed partial class HumanPlayerInput : Node
     public void ConfigureReferences(Camera3D? camera, MatchController? match, BuildingPlacementController? placement = null)
     {
         _mainCamera = camera;
+        if (_matchController != null)
+        {
+            _matchController.OrderRefused -= ShowMatchRefusal;
+        }
+
         _matchController = match;
+        if (_matchController != null)
+        {
+            // The match answers an order on the tick it applies: its refusal shows like any other.
+            _matchController.OrderRefused += ShowMatchRefusal;
+        }
+
         if (placement != null)
         {
             _placementController = placement;
+        }
+    }
+
+    private void ShowMatchRefusal(string reason) => OrderRefused?.Invoke(reason);
+
+    public override void _ExitTree()
+    {
+        if (_matchController != null)
+        {
+            _matchController.OrderRefused -= ShowMatchRefusal;
         }
     }
 

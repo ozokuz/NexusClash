@@ -1,6 +1,7 @@
 using NexusClash.Simulation.Buildings;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
@@ -75,6 +76,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(placedOk).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
 
+            match.RunTicks(1);
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.WoodStation);
             AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(beforeHost.Wood - cost.Wood);
         }
@@ -139,6 +141,7 @@ public sealed class LanConstructionAndGatheringTests
             bool accepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, validGuestSpot,
                 keepPlacing: false, out PlacementValidationResult accVal, sendOutcomeToGuest: false);
+            OrderOutcome acceptedOutcome = TestTicks.ApplyOrders(hostMatch);
             AssertThat(accepted).IsTrue();
             hostMatch.RunTicks(1);
             Building? guestStation = LanTestHelper.LastBuildingOf(hostMatch, SideId.Orange, BuildingType.WoodStation);
@@ -213,17 +216,20 @@ public sealed class LanConstructionAndGatheringTests
             // Guest cannot assign Host's Worker
             AssignWorkerOrderResult badWorker = sync.ExecuteValidatedAssignWorkerForSide(
                 SideId.Orange, new[] { hostWorker.Id.Value }, guestStation.Id.Value, sendFeedbackToGuest: false);
-            AssertThat(badWorker.AnyAccepted).IsFalse();
+            OrderOutcome badWorkerOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(badWorkerOutcome.Applied).IsFalse();
 
             // Guest cannot assign to Host's Station
             AssignWorkerOrderResult badStation = sync.ExecuteValidatedAssignWorkerForSide(
                 SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
-            AssertThat(badStation.AnyAccepted).IsFalse();
+            OrderOutcome badStationOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(badStationOutcome.Applied).IsFalse();
 
             // Guest cannot deliver cargo to Host's Station
             DeliverCargoOrderResult badDeliver = sync.ExecuteValidatedDeliverCargoForSide(
                 SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
-            AssertThat(badDeliver.AnyAccepted).IsFalse();
+            OrderOutcome badDeliverOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(badDeliverOutcome.Applied).IsFalse();
         }
         finally
         {

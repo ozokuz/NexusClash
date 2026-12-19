@@ -329,6 +329,9 @@ public sealed partial class Building : SideEntity
     /// <summary>Stages this building outside a match (screenshots, tests) as a Construction site <paramref name="progress"/> built.</summary>
     internal void StageConstruction(float progress) => ShowConstruction(MaxHp, MaxHp, underConstruction: true, progress, activeBuilderCount: 0);
 
+    /// <summary>Shows a building outside any match as finished (screenshot previews, scene tests).</summary>
+    internal void ShowUnboundFinished() => ShowConstruction(MaxHp, MaxHp, underConstruction: false, 1f, activeBuilderCount: 0);
+
     private void ShowConstruction(int hp, int maxHp, bool underConstruction, float progress, int activeBuilderCount)
     {
         ShowHealth(hp, maxHp);

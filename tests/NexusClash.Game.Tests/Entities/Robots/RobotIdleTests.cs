@@ -94,6 +94,7 @@ public sealed class RobotIdleTests
             AssertThat(combat.IsIdle(match)).IsTrue();
 
             RobotCommandService.IssueMoveOrder(new[] { combat }, new Vector3(hqPos.X + 20f, 0f, hqPos.Z + 20f));
+            match.RunTicks(1);
             AssertThat(combat.IsIdle(match)).IsFalse();
         }
         finally
@@ -151,6 +152,7 @@ public sealed class RobotIdleTests
             AssertThat(worker.IsIdle(match)).IsFalse();
 
             AssertThat(BuildingRemovalService.TryDeconstruct(station, match, out string reason)).IsTrue();
+            match.RunTicks(1);
             AssertThat(reason).IsEmpty();
             for (int tick = 0; tick < TickRate.TicksPerSecond * 30 && match.GetBuildings(SideId.Cyan).Contains(station); tick++)
             {
@@ -223,6 +225,7 @@ public sealed class RobotIdleTests
 
             Vector3 point = basePos + new Vector3(-12f, 0f, 0f);
             AssertThat(RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, point).AcceptedCount).IsEqual(1);
+            match.RunTicks(1);
             AssertThat(attacker.IsIdle(match)).IsFalse();
 
             // The enemy Worker is in weapon range, so the robot stops walking to fight it.

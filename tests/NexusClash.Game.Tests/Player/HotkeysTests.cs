@@ -85,18 +85,23 @@ public sealed class HotkeysTests
 
             selection.SelectSingleBuilding(factoryBuilding);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(factory!.WaitingCount + (factory.HasActiveBuild ? 1 : 0)).IsEqual(1);
             AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(factory.WaitingCount + (factory.HasActiveBuild ? 1 : 0)).IsEqual(2);
 
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(factory.IsPaused).IsTrue();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(factory.IsPaused).IsFalse();
 
             // Ignored while paused
             flow!.PauseMatch();
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
             flow.ResumeMatch();
 
@@ -115,24 +120,28 @@ public sealed class HotkeysTests
 
             selection.SelectSingleRobot(worker);
             AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(selection.SelectedRobots.Contains(combatA)).IsTrue();
             AssertThat(selection.SelectedRobots.Contains(combatB)).IsTrue();
             AssertThat(selection.SelectedRobots.Contains(worker)).IsFalse();
 
             selection.SelectSingleRobot(worker);
             AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, true, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(selection.SelectedRobots.Contains(worker)).IsTrue();
             AssertThat(selection.SelectedRobots.Contains(combatA)).IsTrue();
 
             // R rearm hotkey with no Munitions Factory shows notice
             selection.ReplaceWithRobots(new[] { combatA, combatB });
             hud!.Notice.Hide();
-            AssertThat(input.HandleHotkey(ControlBindings.RearmCombatRobots, false, match)).IsFalse();
+            input.HandleHotkey(ControlBindings.RearmCombatRobots, false, match);
+            match.RunTicks(1);
             AssertThat(hud.Notice.IsVisible).IsTrue();
             AssertThat(hud.Notice.Message).IsEqual("No reachable Munitions Factory");
 
             // ? button opens Controls overlay, freezes time; Esc closes without opening pause
             hud.ControlsButton.InvokeClick();
+            match.RunTicks(1);
             AssertThat(overlay.IsOpen).IsTrue();
             AssertThat(MatchFlowController.IsOverlayActiveIn(flow)).IsTrue();
             AssertThat(Engine.TimeScale).IsEqualApprox(0.0, 0.001);

@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
@@ -88,7 +89,9 @@ public sealed class LanHighGroundTests
             Vector3 missStart = hostSync.LastSentShotStart;
             Vector3 missEnd = hostSync.LastSentShotEnd;
 
-            // Reveal expires after tuned duration -> Host unit disappears from Guest snapshot.
+            // Reveal expires after tuned duration -> Host unit disappears from Guest snapshot. The Host
+            // unit stops firing, or each shot would reveal it again.
+            MatchStaging.SetAmmo(hostHigh, 0);
             TestTicks.RunSeconds(hostMatch, 2.1f);
             AssertThat(hostFog.IsEntityVisibleTo(SideId.Orange, hostHigh)).IsFalse();
             byte[] snapExpired = LanTestHelper.SerializeGuestSnapshot(hostSync);

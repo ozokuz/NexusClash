@@ -162,10 +162,12 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Defeats <paramref name="sidesTogether"/> in one step for tests and staging, as the victory rule
-    /// would: everything they have is destroyed and the match ends if one Team is left.
+    /// would: everything they have is destroyed and the match ends if one Team is left. The next
+    /// tick runs at once to tell the screens.
     /// </summary>
     internal void DefeatSides(IReadOnlyList<SideId> sidesTogether, MatchEndReason reason)
     {
         _simulation?.DefeatTogether(sidesTogether, reason);
+        RunTicks(1);
     }
 }

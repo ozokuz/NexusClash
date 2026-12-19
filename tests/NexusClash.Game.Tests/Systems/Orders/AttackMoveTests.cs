@@ -65,6 +65,7 @@ public sealed class AttackMoveTests
 
             Vector3 point = basePos + new Vector3(-12f, 0f, 0f);
             MoveOrderResult result = RobotCommandService.IssueAttackMoveOrder(new[] { attacker, worker }, point);
+            match.RunTicks(1);
             AssertThat(result.AcceptedCount).IsEqual(2);
             AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.AttackMoving);
 
@@ -158,6 +159,7 @@ public sealed class AttackMoveTests
 
             Vector3 point = basePos + new Vector3(10f, 0f, 0f);
             RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, point);
+            match.RunTicks(1);
 
             AssertThat(recorded.Count).IsEqual(1);
             MatchOrder attackMove = recorded[0];
@@ -165,10 +167,12 @@ public sealed class AttackMoveTests
             AssertThat(attackMove.Point.ToGodot()).IsEqual(point);
             AssertThat(attackMove.Robots).ContainsExactly(attacker.Id.Value);
 
-            RobotCommandService.IssueMoveOrder(attacker, basePos);
+            RobotCommandService.IssueMoveOrder(attacker, basePos + new Vector3(-8f, 0f, 0f));
+            match.RunTicks(1);
             AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Moving);
 
             match.Submit(attackMove);
+            match.RunTicks(1);
             AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.AttackMoving);
             AssertThat(attacker.ActivityLabel).IsEqual("Attack-moving");
             AssertThat(attacker.Mover!.CurrentDestination.DistanceTo(point)).IsLess(1f);
@@ -195,8 +199,10 @@ public sealed class AttackMoveTests
             Vector3 first = basePos + new Vector3(4f, 0f, 0f);
             Vector3 point = basePos + new Vector3(4f, 0f, 8f);
 
-            AssertThat(RobotCommandService.IssueMoveOrder(attacker, first).AllAccepted).IsTrue();
-            AssertThat(RobotCommandService.EnqueueOrder(new[] { attacker }, MatchOrderKind.AttackMove, null, point, match).AllAccepted).IsTrue();
+            RobotCommandService.IssueMoveOrder(attacker, first);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            RobotCommandService.EnqueueOrder(new[] { attacker }, MatchOrderKind.AttackMove, null, point, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             AssertThat(attacker.OrderQueue.Count).IsEqual(1);
             AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Moving);
 
@@ -210,9 +216,11 @@ public sealed class AttackMoveTests
             AssertThat(Flat(attacker.Combat.AttackMovePoint - point)).IsLess(1f);
 
             // A plain Attack-move replaces the current Order and clears the queue.
-            AssertThat(RobotCommandService.EnqueueOrder(new[] { attacker }, MatchOrderKind.Move, null, first, match).AllAccepted).IsTrue();
+            RobotCommandService.EnqueueOrder(new[] { attacker }, MatchOrderKind.Move, null, first, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             AssertThat(attacker.OrderQueue.Count).IsEqual(1);
-            AssertThat(RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, basePos).AllAccepted).IsTrue();
+            RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, basePos);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             AssertThat(attacker.OrderQueue.Count).IsEqual(0);
         }
         finally

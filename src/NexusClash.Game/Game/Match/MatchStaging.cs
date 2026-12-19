@@ -16,9 +16,15 @@ namespace NexusClash.Match;
 /// </summary>
 public static class MatchStaging
 {
-    /// <summary>Deals <paramref name="amount"/> damage to <paramref name="entity"/> at once; a building also counts as under attack.</summary>
+    /// <summary>Deals <paramref name="amount"/> damage to <paramref name="entity"/> at once; a building also counts as under attack. A view outside any match only shows the hit.</summary>
     public static void Damage(SideEntity entity, int amount)
     {
+        if (!IsBound(entity))
+        {
+            entity.ShowUnboundHit(amount);
+            return;
+        }
+
         MatchController match = ControllerOf(entity);
         SimulationMatch simulation = SimulationOf(match);
         _ = entity switch
@@ -76,10 +82,24 @@ public static class MatchStaging
     /// <summary>Finishes Construction site <paramref name="site"/> at once.</summary>
     public static void FinishConstruction(Building site)
     {
+        if (!site.IsBound)
+        {
+            site.ShowUnboundFinished();
+            return;
+        }
+
         MatchController match = ControllerOf(site);
         SimulationOf(match).FinishConstruction(site.Id);
         match.RedrawStaged();
     }
+
+    /// <summary>False for a view outside any match (screenshot previews, scene tests): staging only redraws it.</summary>
+    private static bool IsBound(SideEntity entity) => entity switch
+    {
+        Robot robot => robot.IsBound,
+        Building building => building.IsBound,
+        _ => false,
+    };
 
     private static MatchController ControllerOf(SideEntity entity) =>
         MatchController.FindFor(entity) ?? throw new InvalidOperationException($"{entity.Name} is in no match.");

@@ -288,6 +288,7 @@ public sealed class BuildingPlacementTests
             int buildingsBefore = match.GetBuildings(SideId.Cyan).Count;
             bool shiftPlaced = placement.TryConfirmPlacementAt(openSpot, new Vector2(400f, 300f), keepPlacing: true);
             AssertThat(shiftPlaced).IsTrue();
+            match.RunTicks(1);
             AssertThat(match.GetBuildings(SideId.Cyan).Count).IsEqual(buildingsBefore + 1);
             AssertThat(placement.IsPlacing).IsTrue();
 

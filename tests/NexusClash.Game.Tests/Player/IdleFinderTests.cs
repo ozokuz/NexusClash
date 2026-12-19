@@ -37,16 +37,19 @@ public sealed class IdleFinderTests
             (Robot a, Robot b) = SpawnTwoIdleCombatRobots(match);
 
             AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(selection.SelectedRobots.Count).IsEqual(1);
             AssertThat(selection.SelectedRobots[0]).IsEqual(a);
             AssertThat(camera.FocusPoint.X).IsEqualApprox(a.GlobalPosition.X, 0.01f);
             AssertThat(camera.FocusPoint.Z).IsEqualApprox(a.GlobalPosition.Z, 0.01f);
 
             input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match);
+            match.RunTicks(1);
             AssertThat(selection.SelectedRobots[0]).IsEqual(b);
             AssertThat(camera.FocusPoint.X).IsEqualApprox(b.GlobalPosition.X, 0.01f);
 
             input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match);
+            match.RunTicks(1);
             AssertThat(selection.SelectedRobots[0]).IsEqual(a);
         }
         finally
@@ -72,6 +75,7 @@ public sealed class IdleFinderTests
             (Robot a, Robot b) = SpawnTwoIdleCombatRobots(match);
 
             AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: true, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(selection.SelectedRobots.Count).IsEqual(2);
             AssertThat(selection.SelectedRobots.Contains(a)).IsTrue();
             AssertThat(selection.SelectedRobots.Contains(b)).IsTrue();
@@ -99,7 +103,9 @@ public sealed class IdleFinderTests
             input.Selection.SelectSingleRobot(match.GetRobots(SideId.Cyan)[0]);
 
             AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: true, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.Selection.SelectedRobots.Count).IsEqual(1);
         }
         finally
@@ -121,6 +127,7 @@ public sealed class IdleFinderTests
     {
         List<Robot> starting = new(match.GetRobots(SideId.Cyan));
         RobotCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
+        match.RunTicks(1);
     }
 
     private static async Task<ArenaBuildResult> StartMatchAsync(ISceneRunner runner, Node3D root)

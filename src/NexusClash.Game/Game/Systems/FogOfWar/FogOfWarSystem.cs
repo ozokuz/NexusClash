@@ -223,14 +223,20 @@ public sealed partial class FogOfWarSystem : Node3D
     }
 
     /// <summary>
-    /// Works the match's sight out again from where things stand now (staging and tests move them
-    /// outside a tick), then redraws.
+    /// Redraws the fog from the match's sight (on the LAN Guest, worked out again from the replicated
+    /// state first).
     /// </summary>
     public void RefreshVisibility()
     {
         if (!_initialized || _match == null)
         {
             return;
+        }
+
+        // Only the LAN Guest works its fog out here, from the Host's replicated state; elsewhere the match does it each tick.
+        if (!_match.IsInTick && _match.IsLanGuestView)
+        {
+            Fog?.Refresh();
         }
 
         Redraw();

@@ -202,16 +202,6 @@ public sealed partial class RobotFactory : Node
         return true;
     }
 
-    /// <summary>Runs one production step of <paramref name="deltaTime"/> through the match: staging and tests. The tick runs production itself.</summary>
-    public void TickProduction(float deltaTime, MatchController? match = null)
-    {
-        if (TryGetBound(match, out MatchController controller, out SimulationMatch simulation, out Building owner) && !controller.HasMatchEnded)
-        {
-            simulation.TickProduction(owner.Id, deltaTime);
-            controller.NotifyRobotCapChanges();
-        }
-    }
-
     /// <summary>Raised by the match controller once the Robot this factory finished has its view.</summary>
     internal void NotifyRobotSpawned(Robot robot)
     {

@@ -49,6 +49,7 @@ public sealed class RobotElevationTests
             Vector3 goal = new(14f, 0f, 4f);
             MoveOrderResult order = RobotCommandService.IssueMoveOrder(walker, goal);
             AssertThat(order.AcceptedCount).IsEqual(1);
+            match.RunTicks(1);
 
             for (int i = 0; i < 200 && walker.Mover!.IsMoving; i++)
             {

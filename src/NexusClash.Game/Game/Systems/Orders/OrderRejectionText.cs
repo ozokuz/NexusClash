@@ -46,6 +46,8 @@ public static class OrderRejectionText
             OrderRejection.TargetNotVisible => "Target not visible",
             OrderRejection.TargetUnreachable => "Target unreachable",
             OrderRejection.DestinationUnreachable => "Destination unreachable",
+            // A point off the map (or no number at all) is invalid; to the player a Move there just can't be reached.
+            OrderRejection.InvalidOrder when kind is MatchOrderKind.Move or MatchOrderKind.AttackMove => "Destination unreachable",
             OrderRejection.NotAWorker => queued ? WorkersOnly : kind switch
             {
                 MatchOrderKind.Build => "Only Workers can build",
