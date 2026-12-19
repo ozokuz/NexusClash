@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Simulation.Orders;
@@ -157,15 +158,26 @@ public sealed class LanCombatAndResultTests
                 MatchFlowController? hostFlow = hostNav.MatchFlow;
 
 
-                // Destroy losing HQ
+                // Destroy losing HQ; the Guest gets the Host's snapshot of the ending tick (staging runs one more to clear its shooters)
                 Building losingHq = (hostWins ? hostMatch.OrangeHq : hostMatch.PlayerHq)!;
+                byte[]? resultBytes = null;
+                void KeepEndingTick(MatchController match)
+                {
+                    if (resultBytes == null && match.LastTick!.Events.Any(tickEvent => tickEvent is MatchEnded))
+                    {
+                        resultBytes = LanTestHelper.SerializeLastTickForGuest(match);
+                    }
+                }
+
+                hostMatch.TickCompleted += KeepEndingTick;
                 MatchStaging.Destroy(losingHq);
+                hostMatch.TickCompleted -= KeepEndingTick;
+                AssertThat(resultBytes).IsNotNull();
 
                 SideId expectedWinner = hostWins ? SideId.Cyan : SideId.Orange;
                 MatchResult expectedHostResult = hostWins ? MatchResult.Victory : MatchResult.Defeat;
                 AssertThat(hostMatch.Result).IsEqual(expectedHostResult);
                 AssertThat(hostMatch.WinningSide).IsEqual(expectedWinner);
-                byte[] resultBytes = LanTestHelper.SerializeLastTickForGuest(hostMatch);
                 AssertThat(hostFlow!.CurrentScreen).IsEqual(hostWins ? MatchFlowScreen.Victory : MatchFlowScreen.Defeat);
                 AssertThat(hostFlow.VictoryRestartButton!.Visible).IsFalse();
                 AssertThat(hostFlow.DefeatRestartButton!.Visible).IsFalse();
@@ -181,7 +193,7 @@ public sealed class LanCombatAndResultTests
                 LanMatchSync guestSync = guestMatch.LanSync!;
                 MatchFlowController? guestFlow = guestNav.MatchFlow;
 
-                LanTestHelper.ApplySerializedSnapshot(guestSync, resultBytes);
+                LanTestHelper.ApplySerializedSnapshot(guestSync, resultBytes!);
                 MatchResult expectedGuestResult = hostWins ? MatchResult.Defeat : MatchResult.Victory;
                 AssertThat(guestMatch.Result).IsEqual(expectedGuestResult);
                 AssertThat(guestFlow!.CurrentScreen).IsEqual(hostWins ? MatchFlowScreen.Defeat : MatchFlowScreen.Victory);

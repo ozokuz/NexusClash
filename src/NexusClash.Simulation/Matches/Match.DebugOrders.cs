@@ -2,13 +2,14 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The debug menu's tools as orders: spawning a Robot, exploring the Map and adding Goods change
-/// hashed state, so they go through the order path a Replay records. The game gives them only when
-/// no human Guest plays.
+/// The debug menu's tools as orders: spawning or destroying a Robot, exploring the Map and adding
+/// Goods change hashed state, so they go through the order path a Replay records. The game gives
+/// them only when no human Guest plays, and never while it plays a Replay back.
 /// </summary>
 public sealed partial class Match
 {
@@ -22,6 +23,7 @@ public sealed partial class Match
         {
             MatchOrderKind.DebugSpawnRobot => DebugSpawnRobot(issuer, order, out created),
             MatchOrderKind.DebugExploreMap => DebugExploreMap(issuer),
+            MatchOrderKind.DebugDestroyRobot => DebugDestroyRobot(issuer, order.Target),
             _ => DebugAddGoods(issuer, order.Value),
         };
 
@@ -50,6 +52,22 @@ public sealed partial class Match
         }
 
         created = SpawnRobot(issuer, robot, position, yaw);
+        return OrderRejection.None;
+    }
+
+    /// <summary>
+    /// Destroys the issuer's own live Robot <paramref name="robot"/> as a fatal hit would: it dies now
+    /// and leaves at the tick's removal point with an <see cref="EntityDestroyed"/> event. Any other
+    /// id gets the same answer, whatever the issuer sees, so the order tells nothing of the fog.
+    /// </summary>
+    private OrderRejection DebugDestroyRobot(SideId issuer, EntityId robot)
+    {
+        if (!_robotsById.TryGetValue(robot, out RobotState? state) || !state.IsAlive || state.Side != issuer)
+        {
+            return OrderRejection.NoRobots;
+        }
+
+        DamageRobot(robot, state.Hp);
         return OrderRejection.None;
     }
 
