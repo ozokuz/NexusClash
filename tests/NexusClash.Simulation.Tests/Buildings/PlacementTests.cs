@@ -77,9 +77,10 @@ public sealed class PlacementTests
         Assert.Equal(PlacementRejection.InFogOfWar, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
         nodes.BlindSides.Clear();
 
-        nodes.Robots.Add(_open);
+        EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _open);
         Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
-        nodes.Robots.Clear();
+        match.DamageRobot(robot, 1000);
+        match.ApplyRobotRemovals();
 
         match.AddBuilding(SideId.Orange, TestMatches.Station, _open + new Vector3(3f, 0f, 0f));
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);

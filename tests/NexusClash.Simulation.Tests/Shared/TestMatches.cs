@@ -16,10 +16,14 @@ internal static class TestMatches
     public static readonly DefinitionId Hq = new("hq");
     public static readonly DefinitionId Station = new("wood_station");
     public static readonly DefinitionId Turret = new("turret");
+    public static readonly DefinitionId OreStation = new("ore_station");
+    public static readonly DefinitionId Worker = new("worker");
+    public static readonly DefinitionId CombatRobot = new("combat_robot");
 
     /// <summary>
     /// Wood, Ore and Crystal with their Deposit yields; an HQ, a Wood Station (50 Wood, 10 s) and a
-    /// Turret (at most one per Side); the shipped construction, placement and recovery rules; no Robots or recipes.
+    /// Turret (at most one per Side), an Ore Station; the shipped Worker and Combat robot; the shipped
+    /// construction, placement, recovery, movement and avoidance rules; no recipes.
     /// </summary>
     public static MatchDefinitions Definitions() => new(
         new MatchRulesRecord
@@ -37,6 +41,18 @@ internal static class TestMatches
             DeconstructRefundFraction = 0.5f,
             DeconstructDurationFraction = 0.5f,
             RemovalUnderAttackSeconds = 5f,
+            MovingAvoidancePriority = 40,
+            IdleAvoidancePriority = 60,
+            GroupDestinationSpacing = 1.6f,
+            AvoidanceNeighbourDistance = 4f,
+            AvoidanceTimeHorizon = 1.5f,
+            AvoidanceSideStepWeight = 2f,
+            AvoidanceSeparationWeight = 1f,
+            WaypointReachDistance = 0.5f,
+            FallbackRobotRadius = 0.45f,
+            ResourceStationDepositRange = 12f,
+            RobotHqHealPerSecond = 5f,
+            RobotHqHealRange = 8f,
         },
         new BotTuningRecord(),
         goods:
@@ -45,13 +61,21 @@ internal static class TestMatches
             new GoodRecord { Id = new DefinitionId("ore"), DepositYield = OreYield },
             new GoodRecord { Id = new DefinitionId("crystal"), DepositYield = CrystalYield },
         ],
-        robots: [],
+        robots:
+        [
+            new RobotRecord { Id = Worker, IsWorker = true, MaxHp = 80, Speed = 3.5f, SightRange = 10f, CarryCapacity = 10, FillSeconds = 8f,
+                UnloadSeconds = 1f, WeaponDamage = 5, AttackInterval = 1f, AttackRange = 1.25f, InteractionReach = 1.25f, Radius = 0.45f },
+            new RobotRecord { Id = CombatRobot, MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
+                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f },
+        ],
         buildings:
         [
             new BuildingRecord { Id = Hq, IsHq = true, MaxPerSide = 2, Buildable = true, MaxHp = 1000, ConstructionSeconds = 60f, FootprintWidth = 4f, FootprintDepth = 4f,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 150), new GoodAmount(new DefinitionId("ore"), 100)] },
             new BuildingRecord { Id = Station, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
-                Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
+                StationGood = new DefinitionId("wood"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
+            new BuildingRecord { Id = OreStation, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
+                StationGood = new DefinitionId("ore"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
             new BuildingRecord { Id = Turret, Buildable = true, MaxPerSide = 1, MaxHp = 300, ConstructionSeconds = 8f, FootprintWidth = 2f, FootprintDepth = 2f,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)] },
         ],
@@ -74,4 +98,32 @@ internal static class TestMatches
 
     /// <summary>The Goods <paramref name="side"/> holds, side-wide.</summary>
     public static GoodAmounts GoodsOf(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide);
+
+    /// <summary>Runs <paramref name="ticks"/> whole ticks as the game does: the Side phase, the movement phase, then the tick count.</summary>
+    public static void RunTicks(Match match, int ticks)
+    {
+        for (int i = 0; i < ticks; i++)
+        {
+            match.RunSidePhase(matchEnded: false);
+            match.RunMovementPhase();
+            match.AdvanceTick();
+        }
+    }
+
+    /// <summary>Runs whole ticks until <paramref name="done"/> holds or <paramref name="maxSeconds"/> pass; true when it held.</summary>
+    public static bool RunUntil(Match match, System.Func<bool> done, float maxSeconds)
+    {
+        int ticks = (int)(maxSeconds * TickRate.TicksPerSecond);
+        for (int i = 0; i < ticks; i++)
+        {
+            if (done())
+            {
+                return true;
+            }
+
+            RunTicks(match, 1);
+        }
+
+        return done();
+    }
 }
