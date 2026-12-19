@@ -4,9 +4,12 @@ using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
+using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+using NexusClash.World;
 
 namespace NexusClash.Systems.FogOfWar;
 
@@ -140,54 +143,65 @@ public sealed partial class FogOfWarSystem
         _visualVersion++;
     }
 
+    /// <summary>
+    /// Opens a hole in the fog around every enemy the last view shows standing outside the Team's
+    /// sight (a timed reveal: a shot from below the cliff gives the shooter away).
+    /// </summary>
     private bool StampRevealedEnemyHolesOnTexture(SideId localSide)
     {
-        if (_textureBytes == null)
+        if (_textureBytes == null || _match == null)
         {
             return false;
         }
 
-        bool changed = false;
-        Simulation.Fog.FogOfWar? fog = Fog;
-        if (fog != null && _match != null && IsPlaying(localSide))
+        if (!TryGetTeamView(localSide, out MatchView? view))
         {
-            foreach (KeyValuePair<Simulation.Matches.EntityId, float> pair in fog.TeamOf(localSide).Reveals)
+            return StampMatchRevealHoles(localSide);
+        }
+
+        bool changed = false;
+        foreach (RobotView robot in view.Robots)
+        {
+            changed |= StampHoleIfRevealed(localSide, robot.Side, robot.Position.ToGodot());
+        }
+
+        foreach (BuildingView building in view.Buildings)
+        {
+            if (!building.IsRemembered)
             {
-                if (pair.Value > 0f && _match.TryGetEntity(pair.Key, out SideEntity? entity) && entity != null
-                    && GodotObject.IsInstanceValid(entity) && entity.IsAlive)
+                changed |= StampHoleIfRevealed(localSide, building.Side, building.Position.ToGodot());
+            }
+        }
+
+        return changed;
+    }
+
+    /// <summary>A Spectator's view of <paramref name="side"/>'s Team: holes around its timed reveals in the match.</summary>
+    private bool StampMatchRevealHoles(SideId side)
+    {
+        bool changed = false;
+        if (MatchFog is Simulation.Fog.FogOfWar fog && _match != null && IsPlaying(side))
+        {
+            foreach (KeyValuePair<EntityId, float> pair in fog.TeamOf(side).Reveals)
+            {
+                if (pair.Value > 0f && _match.TryGetEntity(pair.Key, out SideEntity? entity) && GodotObject.IsInstanceValid(entity) && entity.IsAlive)
                 {
                     changed |= StampCircleOnTextureBytes(GetWorldPosition(entity), RevealFogHoleRadius);
                 }
             }
         }
 
-        if (IsHostFilteredFor(localSide) && _match != null)
-        {
-            foreach (SideId enemy in _match.EnemiesOf(localSide))
-            {
-                IReadOnlyList<Robot> enemyRobots = _match.GetRobots(enemy);
-                for (int i = 0; i < enemyRobots.Count; i++)
-                {
-                    Robot r = enemyRobots[i];
-                    if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.Visible && r.IsRemoteView)
-                    {
-                        changed |= StampCircleOnTextureBytes(GetWorldPosition(r), RevealFogHoleRadius);
-                    }
-                }
+        return changed;
+    }
 
-                IReadOnlyList<Building> enemyBuildings = _match.GetBuildings(enemy);
-                for (int i = 0; i < enemyBuildings.Count; i++)
-                {
-                    Building b = enemyBuildings[i];
-                    if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive && b.Visible && b.IsRemoteView)
-                    {
-                        changed |= StampCircleOnTextureBytes(GetWorldPosition(b), RevealFogHoleRadius);
-                    }
-                }
-            }
+    private bool StampHoleIfRevealed(SideId localSide, SideId side, Vector3 position)
+    {
+        if (MatchController.AreAllied(_match, side, localSide) || GetPlayerVisibilityAt(position) == VisibilityState.Visible)
+        {
+            return false;
         }
 
-        return changed;
+        return StampCircleOnTextureBytes(position, RevealFogHoleRadius);
     }
 
     private bool StampCircleOnTextureBytes(Vector3 worldCenter, float radius)

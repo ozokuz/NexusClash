@@ -12,9 +12,9 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// What the match's Fog of war needs from the game: which Sides know the enemy starting HQs (fixed
-/// when the match is made) and, on a LAN Guest, where its views of the Host's Team entities see from.
+/// when the match is made).
 /// </summary>
-public sealed partial class MatchController : IInterimSightSources
+public sealed partial class MatchController
 {
     /// <summary>
     /// The Bots' Sides outside LAN: every Side not on the local player's Team, or every Side while
@@ -45,25 +45,4 @@ public sealed partial class MatchController : IInterimSightSources
 
         return sides;
     }
-
-    void IInterimSightSources.AddSightSources(SideId side, List<SightSource> sources)
-    {
-        foreach (Robot robot in GetRobots(side))
-        {
-            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && !robot.IsBound)
-            {
-                sources.Add(new SightSource(PositionOf(robot).ToNumerics(), robot.SightRange));
-            }
-        }
-
-        foreach (Building building in GetBuildings(side))
-        {
-            if (building != null && GodotObject.IsInstanceValid(building) && building.IsAlive && !building.IsBound)
-            {
-                sources.Add(new SightSource(PositionOf(building).ToNumerics(), building.SightRange));
-            }
-        }
-    }
-
-    private static Vector3 PositionOf(Node3D node) => node.IsInsideTree() ? node.GlobalPosition : node.Position;
 }

@@ -6,16 +6,17 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Views;
 using NexusClash.World;
 using SimulationFog = NexusClash.Simulation.Fog.FogOfWar;
 
 namespace NexusClash.Systems.FogOfWar;
 
 /// <summary>
-/// Draws the match's Fog of war (the simulation's <see cref="SimulationFog"/>) for the local viewer:
-/// the fog texture from the viewer's Team cells (or, for a Spectator, the chosen <see cref="FogView"/>),
-/// and which Deposits, Robots and buildings show. Debug full reveal stays here. The sight questions
-/// it answers for nodes go to the match.
+/// Draws the Fog of war for the local viewer from its <see cref="MatchController.LastView"/>, the
+/// same on a Host, a LAN Guest and a Replay: the fog texture from the view's Team fog, and which
+/// Deposits, Robots and buildings show from what the view sees. A Spectator, who sees everything,
+/// shows the chosen <see cref="FogView"/> from the match's Team fogs. Debug full reveal stays here.
 /// </summary>
 public sealed partial class FogOfWarSystem : Node3D
 {
@@ -43,12 +44,8 @@ public sealed partial class FogOfWarSystem : Node3D
     private ShaderMaterial? _fogMaterial;
     private MeshInstance3D? _fogVolumeMesh;
 
-    // A LAN Guest's Deposits are views of the Host's: the Guest remembers which it was sent.
-    private readonly HashSet<Deposit> _remoteDiscoveredDeposits = new();
-
     private SideId? _localViewerSideOverride;
     private bool _isLanMatch;
-    private bool _isLanGuestView;
     private bool _initialized;
     private bool _deferTextureUpload;
     private bool _textureUploadPending;
@@ -72,8 +69,11 @@ public sealed partial class FogOfWarSystem : Node3D
     public SideId LocalViewerSide => _localViewerSideOverride ?? (_match != null ? _match.LocalSide : SideId.Cyan);
     public SideId LocalSide => LocalViewerSide;
 
-    /// <summary>The match's Fog of war, once this system is initialized.</summary>
-    private SimulationFog? Fog => _initialized ? _match?.Simulation?.Fog : null;
+    /// <summary>What the local viewer may know of the match, once this system is initialized.</summary>
+    private MatchView? View => _initialized ? _match?.LastView : null;
+
+    /// <summary>The match's Fog of war, for the Spectator's views; null on a LAN Guest, which runs no match.</summary>
+    private SimulationFog? MatchFog => _initialized ? _match?.Simulation?.Fog : null;
 
     /// <summary>Resolves the FogOfWarSystem for <paramref name="context"/> via its MatchController or group.</summary>
     public static FogOfWarSystem? FindFor(Node? context)
@@ -131,36 +131,28 @@ public sealed partial class FogOfWarSystem : Node3D
     public void SetLocalViewerSide(SideId? side)
     {
         _localViewerSideOverride = side;
-        if (_initialized)
-        {
-            Redraw();
-        }
+        RefreshVisibility();
     }
 
-    /// <summary>Marks a LAN match; <paramref name="guestView"/> on a Guest, whose enemy views are only those the Host let it see.</summary>
-    public void SetLanMatch(bool lanMatch, bool guestView = false)
+    /// <summary>Marks a LAN match, which has no debug reveals.</summary>
+    public void SetLanMatch(bool lanMatch)
     {
         _isLanMatch = lanMatch;
-        _isLanGuestView = lanMatch && guestView;
     }
-
-    /// <summary>True on a LAN Guest in a Seat looking through <paramref name="viewingSide"/>'s Team: the Host filtered the enemy views for it.</summary>
-    private bool IsHostFilteredFor(SideId viewingSide) =>
-        _isLanGuestView && _match != null && _match.HoldsSeat && _match.AreAllies(viewingSide, LocalViewerSide);
 
     public void Initialize(MatchController? controller, bool createOverlayVisual = true)
     {
-        if (controller?.Simulation == null)
+        if (controller == null)
         {
             return;
         }
 
         _match = controller;
-        SimulationFog fog = controller.Simulation.Fog;
-        _gridWidth = fog.Width;
-        _gridHeight = fog.Height;
+        (int width, int height, System.Numerics.Vector2 origin) = SimulationFog.GridFor(controller.MapSize.ToNumerics());
+        _gridWidth = width;
+        _gridHeight = height;
         _cellSize = SimulationFog.CellSize;
-        _arenaOrigin = fog.Origin.ToGodot();
+        _arenaOrigin = origin.ToGodot();
         _arenaSize = new Vector2(_gridWidth * _cellSize, _gridHeight * _cellSize);
 
         _playerGrid = new VisibilityState[_gridWidth * _gridHeight];
@@ -169,7 +161,6 @@ public sealed partial class FogOfWarSystem : Node3D
         _textureUploadPending = false;
         _visualVersion++;
         IsFullMapRevealEnabled = false;
-        _remoteDiscoveredDeposits.Clear();
         ResetSpectatorView(controller);
 
         CleanupRenderingResources();
@@ -201,7 +192,7 @@ public sealed partial class FogOfWarSystem : Node3D
     /// <summary>Debug: the local Team has explored the whole Map and found every Deposit.</summary>
     public void ExploreWholeMap()
     {
-        SimulationFog? fog = Fog;
+        SimulationFog? fog = MatchFog;
         if (fog == null || _isLanMatch || _match == null || !IsPlaying(LocalViewerSide))
         {
             return;
@@ -223,8 +214,8 @@ public sealed partial class FogOfWarSystem : Node3D
     }
 
     /// <summary>
-    /// Redraws the fog from the match's sight (on the LAN Guest, worked out again from the replicated
-    /// state first).
+    /// Redraws the fog after a change made between ticks (staging, a test's set-up): a match that
+    /// runs here takes a new view first; a LAN Guest's view is the one the Host last sent.
     /// </summary>
     public void RefreshVisibility()
     {
@@ -233,16 +224,11 @@ public sealed partial class FogOfWarSystem : Node3D
             return;
         }
 
-        // Only the LAN Guest works its fog out here, from the Host's replicated state; elsewhere the match does it each tick.
-        if (!_match.IsInTick && _match.IsLanGuestView)
-        {
-            Fog?.Refresh();
-        }
-
+        _match.RefreshViewBetweenTicks();
         Redraw();
     }
 
-    /// <summary>Redraws the fog texture, the Deposits and which Robots and buildings show from the match's fog as it is.</summary>
+    /// <summary>Redraws the fog texture, the Deposits and which Robots and buildings show from the last view.</summary>
     public void Redraw()
     {
         if (!_initialized || _match == null || _playerGrid == null)
@@ -257,7 +243,7 @@ public sealed partial class FogOfWarSystem : Node3D
         }
 
         SideId localSide = LocalViewerSide;
-        ComposeGrid(IsPlaying(localSide) ? [localSide] : []);
+        DrawViewGrid();
 
         IReadOnlyList<Deposit> deposits = _match.Deposits;
         for (int i = 0; i < deposits.Count; i++)
@@ -298,7 +284,35 @@ public sealed partial class FogOfWarSystem : Node3D
         return false;
     }
 
-    /// <summary>Draws into the rendered grid the best of what the Teams of <paramref name="sides"/> have of each cell.</summary>
+    /// <summary>Draws the last view's Team fog into the rendered grid: all of it seen when the match has no fog.</summary>
+    private void DrawViewGrid()
+    {
+        if (_playerGrid == null)
+        {
+            return;
+        }
+
+        MatchView? view = View;
+        if (view == null)
+        {
+            System.Array.Fill(_playerGrid, VisibilityState.Unexplored);
+            return;
+        }
+
+        if (view.Fog is not TeamFog fog)
+        {
+            System.Array.Fill(_playerGrid, VisibilityState.Visible);
+            return;
+        }
+
+        IReadOnlyList<VisibilityState> cells = fog.Cells;
+        for (int i = 0; i < _playerGrid.Length && i < cells.Count; i++)
+        {
+            _playerGrid[i] = cells[i];
+        }
+    }
+
+    /// <summary>Draws into the rendered grid the best of what the Teams of <paramref name="sides"/> have of each cell (a Spectator's view).</summary>
     private void ComposeGrid(IReadOnlyList<SideId> sides)
     {
         if (_playerGrid == null)
@@ -307,7 +321,7 @@ public sealed partial class FogOfWarSystem : Node3D
         }
 
         System.Array.Fill(_playerGrid, VisibilityState.Unexplored);
-        SimulationFog? fog = Fog;
+        SimulationFog? fog = MatchFog;
         if (fog == null)
         {
             return;

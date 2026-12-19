@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -32,6 +33,7 @@ public sealed partial class MatchController
     private ulong _guestViewArrivedMsec;
     private int _guestEpoch = int.MinValue;
     private long _guestViewTick = long.MinValue;
+    private ViewFog? _guestFog;
     private float _guestViewSpanSeconds = NexusClash.Simulation.TickRate.TickSeconds;
 
     /// <summary>Where a Robot stood in the snapshot before the newest, and where it stands in the newest.</summary>
@@ -64,7 +66,7 @@ public sealed partial class MatchController
             InitializeMatch();
         }
 
-        MatchView view = snapshot.View;
+        MatchView view = WithGuestFog(snapshot.View);
         bool sameTick = view.Epoch == _guestEpoch && view.Tick == _guestViewTick;
         bool jump = view.Epoch != _guestEpoch || view.Tick < _guestViewTick;
         long previousTick = _guestViewTick;
@@ -91,13 +93,28 @@ public sealed partial class MatchController
             _guestOutcome = view.Outcome;
         }
 
-        if (_fogOfWar != null && _fogOfWar.IsInitialized)
-        {
-            _fogOfWar.RefreshVisibility();
-        }
-
+        _fogOfWar?.Redraw();
         PlayGuestEvents(snapshot.Events);
         ViewUpdated?.Invoke(view);
+    }
+
+    /// <summary>
+    /// <paramref name="view"/> with its viewer's Team fog, which the wire does not carry: worked out
+    /// here from the views the Host sends, with the match's own sight function (<see cref="ViewFog"/>).
+    /// </summary>
+    private MatchView WithGuestFog(MatchView view)
+    {
+        if (_fogOfWar == null || view.Viewer.Side is not SideId side)
+        {
+            return view;
+        }
+
+        if (_guestFog == null || !AreAllies(_guestFog.Fog.Sides[0], side))
+        {
+            _guestFog = new ViewFog(Format, side, MapSize.ToNumerics(), _map?.Terrain, Definitions!);
+        }
+
+        return view with { Fog = _guestFog.Update(view) };
     }
 
     /// <summary>
@@ -354,11 +371,6 @@ public sealed partial class MatchController
         deposit.BecomeRemoteView(shown);
         _views.Add(deposit);
         _deposits.Add(deposit);
-        if (_fogOfWar != null && _fogOfWar.IsInitialized)
-        {
-            _fogOfWar.MarkDepositDiscoveredForLocalPlayer(deposit);
-        }
-
         return deposit;
     }
 

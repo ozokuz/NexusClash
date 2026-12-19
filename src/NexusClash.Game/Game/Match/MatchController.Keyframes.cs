@@ -65,11 +65,6 @@ public sealed partial class MatchController
         _simulationHalted = false;
 
         RestoreNavigation(_simulation.Pathfinder.NavigationVersion);
-        if (_fogOfWar != null && _fogOfWar.IsInitialized)
-        {
-            _fogOfWar.Redraw();
-        }
-
         RefreshView();
         KeyframeRestored?.Invoke(keyframe);
     }

@@ -11,9 +11,6 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>Sight: who sees what from where, and the cells each Team's sight covers.</summary>
 public sealed partial class FogOfWar
 {
-    /// <summary>Sight the match does not hold yet (a LAN Guest's proxies), until #24.</summary>
-    public IInterimSightSources? UnboundSight { get; set; }
-
     /// <summary>True when <paramref name="viewer"/>'s Team sees <paramref name="position"/> now.</summary>
     public bool IsVisible(SideId viewer, Vector3 position)
     {
@@ -156,7 +153,7 @@ public sealed partial class FogOfWar
         return false;
     }
 
-    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Robots, then buildings, then the game's.</summary>
+    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Robots, then buildings.</summary>
     private List<SightSource> TeamSources(SideId viewer)
     {
         IReadOnlyList<SideId> sides = TeamOf(viewer).Sides;
@@ -170,7 +167,6 @@ public sealed partial class FogOfWar
             }
         }
 
-        AddUnboundSources(sides, _sources);
         return _sources;
     }
 
@@ -182,19 +178,6 @@ public sealed partial class FogOfWar
             {
                 sources.Add(new SightSource(robot.Position, _match.Definitions.GetRobot(robot.Definition).SightRange));
             }
-        }
-    }
-
-    private void AddUnboundSources(IReadOnlyList<SideId> sides, List<SightSource> sources)
-    {
-        if (UnboundSight == null)
-        {
-            return;
-        }
-
-        foreach (SideId side in sides)
-        {
-            UnboundSight.AddSightSources(side, sources);
         }
     }
 

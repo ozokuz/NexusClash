@@ -119,13 +119,6 @@ public sealed partial class MatchController
         // has closed still has no runner.
         if (_runner == null || (lan != null && (lan.IsLanGuest || (lan.IsLanHost && !lan.IsGameplayReady && !HasMatchEnded))))
         {
-            // The Guest's own fog follows the Host's replicated state until the Guest drops its local match.
-            if (lan != null && lan.IsLanGuest)
-            {
-                _simulation?.Fog.Tick(TickRate.TickSeconds);
-            }
-
-            _fogOfWar?.Redraw();
             return;
         }
 
@@ -165,7 +158,6 @@ public sealed partial class MatchController
             _showingTick = false;
         }
 
-        _fogOfWar?.Redraw();
         NotifyRobotCapChanges();
         ReconcileDepositViews();
         RefreshView();
@@ -183,7 +175,6 @@ public sealed partial class MatchController
         _simulation.Fog.Refresh();
         SyncBuildingViews([]);
         SyncRobotViews();
-        _fogOfWar?.Redraw();
         RefreshView();
     }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
@@ -8,14 +9,16 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.World;
 using SimulationFog = NexusClash.Simulation.Fog.FogOfWar;
 
 namespace NexusClash.Systems.FogOfWar;
 
 /// <summary>
-/// Sight questions about nodes, answered by the match's Fog of war through the nodes' entity ids.
-/// Nodes the match does not hold (a LAN Guest's views of the Host's entities) are judged by where they stand.
+/// Sight questions about nodes. The local viewer's Team is answered from the last view (what it
+/// sees, its Team fog), the same on a Host, a LAN Guest and a Replay; another Team's sight only
+/// the match knows, so only a match that runs here answers for it.
 /// </summary>
 public sealed partial class FogOfWarSystem
 {
@@ -44,13 +47,11 @@ public sealed partial class FogOfWarSystem
         return IsPositionVisibleTo(LocalViewerSide, worldPosition);
     }
 
-    /// <summary>A LAN Guest was sent <paramref name="deposit"/> by the Host, so the Guest knows of it.</summary>
-    internal void MarkDepositDiscoveredForLocalPlayer(Deposit? deposit)
+    /// <summary>The local viewer's last view, when <paramref name="side"/> is on the Team it sees for.</summary>
+    private bool TryGetTeamView(SideId side, [NotNullWhen(true)] out MatchView? view)
     {
-        if (deposit != null && GodotObject.IsInstanceValid(deposit) && !deposit.IsDepleted)
-        {
-            _remoteDiscoveredDeposits.Add(deposit);
-        }
+        view = View;
+        return view?.Viewer.Side is SideId viewer && MatchController.AreAllied(_match, viewer, side);
     }
 
     public VisibilityState GetDepositPlayerVisibility(Deposit? deposit)
@@ -60,22 +61,29 @@ public sealed partial class FogOfWarSystem
             return VisibilityState.Unexplored;
         }
 
-        SideId local = LocalViewerSide;
-        if (IsDepositVisibleTo(local, deposit))
+        MatchView? view = View;
+        if (view == null || !view.TryGetDeposit(deposit.Id, out DepositView shown))
         {
-            return VisibilityState.Visible;
+            return VisibilityState.Unexplored;
         }
 
-        SimulationFog? fog = Fog;
-        bool discovered = deposit.IsBound && fog != null && IsPlaying(local)
-            ? fog.TeamOf(local).HasDiscoveredDeposit(deposit.Id)
-            : _remoteDiscoveredDeposits.Contains(deposit) || IsExploredByPlayer(GetWorldPosition(deposit));
-        return discovered ? VisibilityState.Explored : VisibilityState.Unexplored;
+        return shown.IsVisible ? VisibilityState.Visible : VisibilityState.Explored;
     }
 
     public bool IsPositionVisibleTo(SideId viewingSide, Vector3 worldPosition)
     {
-        SimulationFog? fog = Fog;
+        if (TryGetTeamView(viewingSide, out MatchView? view))
+        {
+            if (view.Fog is not TeamFog teamFog)
+            {
+                return true;
+            }
+
+            return WorldToCell(worldPosition, out int cx, out int cz)
+                && teamFog.Cells[cz * _gridWidth + cx] == VisibilityState.Visible;
+        }
+
+        SimulationFog? fog = MatchFog;
         if (fog == null || !IsPlaying(viewingSide))
         {
             return true;
@@ -96,25 +104,18 @@ public sealed partial class FogOfWarSystem
             return true;
         }
 
-        SimulationFog? fog = Fog;
+        if (TryGetTeamView(viewingSide, out MatchView? view))
+        {
+            return view.Sees(target.Id);
+        }
+
+        SimulationFog? fog = MatchFog;
         if (fog == null || !IsPlaying(viewingSide))
         {
             return true;
         }
 
-        if (TryGetEntityId(target, out EntityId id))
-        {
-            return fog.IsVisibleTo(viewingSide, id);
-        }
-
-        // On a seated LAN Guest, the Host filters the enemy views for its Team in its match view
-        // (including timed High-ground reveals), so any live visible enemy view is visible.
-        if (IsHostFilteredFor(viewingSide) && IsRemoteView(target))
-        {
-            return true;
-        }
-
-        return fog.IsVisible(viewingSide, GetWorldPosition(target).ToNumerics());
+        return TryGetEntityId(target, out EntityId id) && fog.IsVisibleTo(viewingSide, id);
     }
 
     public bool IsDepositVisibleTo(SideId viewingSide, Deposit? deposit)
@@ -124,15 +125,18 @@ public sealed partial class FogOfWarSystem
             return false;
         }
 
-        SimulationFog? fog = Fog;
+        if (TryGetTeamView(viewingSide, out MatchView? view))
+        {
+            return view.TryGetDeposit(deposit.Id, out DepositView shown) && shown.IsVisible;
+        }
+
+        SimulationFog? fog = MatchFog;
         if (fog == null || !IsPlaying(viewingSide))
         {
             return true;
         }
 
-        return deposit.IsBound
-            ? fog.IsDepositVisible(viewingSide, deposit.Id)
-            : fog.IsVisible(viewingSide, GetWorldPosition(deposit).ToNumerics());
+        return fog.IsDepositVisible(viewingSide, deposit.Id);
     }
 
     public bool CanSideTargetEntity(SideId attackerSide, SideEntity? target)
@@ -147,7 +151,7 @@ public sealed partial class FogOfWarSystem
             return false;
         }
 
-        SimulationFog? fog = Fog;
+        SimulationFog? fog = MatchFog;
         if (fog != null && IsPlaying(attackerSide) && TryGetEntityId(target, out EntityId id))
         {
             return fog.CanTarget(attackerSide, id);
@@ -170,7 +174,12 @@ public sealed partial class FogOfWarSystem
             return true;
         }
 
-        SimulationFog? fog = Fog;
+        if (TryGetTeamView(viewingSide, out MatchView? view))
+        {
+            return view.TryGetBuilding(building.Id, out _);
+        }
+
+        SimulationFog? fog = MatchFog;
         if (fog != null && IsPlaying(viewingSide) && TryGetEntityId(building, out EntityId id))
         {
             return fog.HasDiscovered(viewingSide, id);
@@ -227,13 +236,35 @@ public sealed partial class FogOfWarSystem
     public void GetDiscoveredEnemyBuildings(SideId viewingSide, List<Building> results)
     {
         results.Clear();
-        SimulationFog? fog = Fog;
-        if (fog == null || _match == null || !IsPlaying(viewingSide))
+        if (_match == null)
         {
             return;
         }
 
-        foreach (EntityId id in fog.TeamOf(viewingSide).DiscoveredBuildings)
+        IEnumerable<EntityId> found;
+        if (TryGetTeamView(viewingSide, out MatchView? view))
+        {
+            List<EntityId> ids = new();
+            foreach (BuildingView building in view.Buildings)
+            {
+                if (!MatchController.AreAllied(_match, building.Side, viewingSide))
+                {
+                    ids.Add(building.Id);
+                }
+            }
+
+            found = ids;
+        }
+        else if (MatchFog is SimulationFog fog && IsPlaying(viewingSide))
+        {
+            found = fog.TeamOf(viewingSide).DiscoveredBuildings;
+        }
+        else
+        {
+            return;
+        }
+
+        foreach (EntityId id in found)
         {
             if (_match.TryGetBuilding(id, out Building? building) && building != null
                 && GodotObject.IsInstanceValid(building) && building.IsAlive)
@@ -248,32 +279,6 @@ public sealed partial class FogOfWarSystem
         return WorldToCell(worldPos, out cx, out cz);
     }
 
-    /// <summary>Temporarily reveals <paramref name="entity"/> to <paramref name="viewingSide"/>'s Team for <paramref name="durationSeconds"/>.</summary>
-    public void RevealEntityToSide(SideId viewingSide, SideEntity? entity, float durationSeconds)
-    {
-        SimulationFog? fog = Fog;
-        if (fog == null || entity == null || !GodotObject.IsInstanceValid(entity) || !entity.IsAlive
-            || !IsPlaying(viewingSide) || !TryGetEntityId(entity, out EntityId id))
-        {
-            return;
-        }
-
-        fog.Reveal(viewingSide, id, durationSeconds);
-        if (_match == null || !_match.IsInTick)
-        {
-            Redraw();
-        }
-    }
-
-    /// <summary>True when <paramref name="entity"/> currently has an active timed reveal for <paramref name="viewingSide"/>'s Team.</summary>
-    public bool IsEntityTemporarilyRevealedTo(SideId viewingSide, SideEntity? entity)
-    {
-        SimulationFog? fog = Fog;
-        return fog != null && entity != null && GodotObject.IsInstanceValid(entity) && entity.IsAlive && IsPlaying(viewingSide)
-            && TryGetEntityId(entity, out EntityId id)
-            && fog.TeamOf(viewingSide).Reveals.TryGetValue(id, out float remaining) && remaining > 0f;
-    }
-
     /// <summary>The entity id of <paramref name="entity"/> when it is the view of a Robot or building the match holds.</summary>
     private bool TryGetEntityId(SideEntity entity, out EntityId id)
     {
@@ -286,9 +291,6 @@ public sealed partial class FogOfWarSystem
             _ => false,
         };
     }
-
-    private static bool IsRemoteView(SideEntity entity) =>
-        (entity is Robot robot && robot.IsRemoteView) || (entity is Building building && building.IsRemoteView);
 
     private bool WorldToCell(Vector3 worldPos, out int cx, out int cz)
     {

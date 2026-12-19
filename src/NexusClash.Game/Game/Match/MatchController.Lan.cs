@@ -20,6 +20,7 @@ public sealed partial class MatchController
         _guestPoses.Clear();
         _guestEpoch = int.MinValue;
         _guestViewTick = long.MinValue;
+        _guestFog = null;
         foreach (SideId side in Sides)
         {
             _sides[side] = new SideState(side);
@@ -50,7 +51,7 @@ public sealed partial class MatchController
 
         _deposits.Clear();
 
-        _fogOfWar?.SetLanMatch(true, guestView: true);
+        _fogOfWar?.SetLanMatch(true);
         _fogOfWar?.Initialize(this);
         DisableBotsForLan();
         EnsureLanSync();

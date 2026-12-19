@@ -48,6 +48,7 @@ public sealed partial class MatchController
         }
 
         _lastView = Observer.Observe(_simulation, LocalViewer);
+        _fogOfWar?.Redraw();
         ViewUpdated?.Invoke(_lastView);
     }
 }
