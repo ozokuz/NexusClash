@@ -114,9 +114,10 @@ public sealed partial class MatchController
     {
         LanSession? lan = ActiveLanSession;
         // A LAN Guest runs no simulation, and the LAN Host's match starts once every Guest has loaded:
-        // no tick counts before then, so a Replay of it starts at the same tick. A Guest whose session
+        // no tick counts before then, so a Replay of it starts at the same tick. After the end it
+        // ticks on as Solo does, so late orders still get the match's answer. A Guest whose session
         // has closed still has no runner.
-        if (_runner == null || (lan != null && (lan.IsLanGuest || (lan.IsLanHost && !lan.IsGameplayReady))))
+        if (_runner == null || (lan != null && (lan.IsLanGuest || (lan.IsLanHost && !lan.IsGameplayReady && !HasMatchEnded))))
         {
             // The Guest's own fog follows the Host's replicated state until the Guest drops its local match.
             if (lan != null && lan.IsLanGuest)
