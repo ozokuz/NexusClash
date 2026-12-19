@@ -1,0 +1,172 @@
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Simulation.Tests.Shared;
+
+/// <summary>
+/// The definition records the game ships, written out by hand from match_rules.tres and the good,
+/// building and Robot catalogs, so Bot matches in xUnit play by the shipped numbers. The Map
+/// generator's tuning is <see cref="TestMapRules"/>.
+/// </summary>
+internal static class ShippedDefinitions
+{
+    public static MatchDefinitions Create() => new(Rules(), BotTuning(), Goods(), Robots(), Buildings(), Recipes());
+
+    private static GoodAmount Amount(string good, int amount) => new(new DefinitionId(good), amount);
+
+    private static MatchRulesRecord Rules() => new()
+    {
+        StartingWorkers = 4,
+        MaxRobotsPerSide = 24,
+        StartingStockpile = [Amount("wood", 40), Amount("ore", 20), Amount("crystal", 8), Amount("metal", 0), Amount("ammo", 24)],
+        MovingAvoidancePriority = 40,
+        IdleAvoidancePriority = 60,
+        GroupDestinationSpacing = 1.6f,
+        AvoidanceNeighbourDistance = 4f,
+        AvoidanceTimeHorizon = 1.5f,
+        AvoidanceSideStepWeight = 2f,
+        AvoidanceSeparationWeight = 1f,
+        WaypointReachDistance = 0.5f,
+        FallbackRobotRadius = 0.45f,
+        ResourceStationDepositRange = 12f,
+        ConstructionSiteSightRange = 6f,
+        ConstructionMaxSpeedMultiplier = 2f,
+        ConstructionAdditionalBuilderDecay = 0.5f,
+        PlacementBoundsMargin = 0.5f,
+        PlacementRobotClearancePadding = 0.12f,
+        PlacementBuildingClearancePadding = 0.2f,
+        PlacementDepositClearancePadding = 0.2f,
+        PlacementObstacleClearancePadding = 0.1f,
+        RecoveryDelaySeconds = 5f,
+        BuildingRegenFractionPerSecond = 0.025f,
+        RobotHqHealPerSecond = 5f,
+        DeconstructRefundFraction = 0.5f,
+        DeconstructDurationFraction = 0.5f,
+        RemovalUnderAttackSeconds = 5f,
+        RobotHqHealRange = 8f,
+        UphillMissChance = 0.3f,
+        HighGroundRevealSeconds = 2f,
+        PlaybackSpeeds = [0.5f, 1f, 2f, 4f, 8f],
+    };
+
+    private static BotTuningRecord BotTuning() => new()
+    {
+        ReserveCount = 2,
+        AttackLaunchCount = 4,
+        FallbackLaunchCount = 2,
+        FallbackWaitSeconds = 180f,
+        DecisionInterval = 0.25f,
+        HqDefenseRadius = 22f,
+        LocalThreatRadius = 16f,
+        RouteTargetRadius = 16f,
+        ThreatClearGraceSeconds = 3f,
+        RallyDistanceFromHq = 8.5f,
+        RallyArrivalTolerance = 6.5f,
+        RegroupRadius = 14f,
+        PreferredBuildingSeparation = 2f,
+        PlacementThreatRadius = 14f,
+        MaxBuildDetourFactor = 1.6f,
+        MaxMetalFactories = 2,
+        SecondMetalFactoryWoodThreshold = 50,
+        SecondMetalFactoryOreThreshold = 35,
+        MaxMunitionsFactories = 2,
+        SecondMunitionsFactoryMetalThreshold = 6,
+        SecondMunitionsFactoryWoodThreshold = 60,
+        SecondMunitionsFactoryOreThreshold = 40,
+        MaxRobotFactories = 2,
+        SecondRobotFactoryCostMultiplier = 2,
+        MinDonorStationWorkers = 2,
+        OpeningDesiredWorkersMin = 4,
+        PostOpeningDesiredWorkersMin = 5,
+        MaxDesiredWorkers = 6,
+        WaveRetargetDistance = 6f,
+        SecondHqMinWorkers = 5,
+        SecondHqMinDistance = 12f,
+        SecondHqRingCount = 5,
+        SecondHqRingStep = 4f,
+        WaveStoppingDistance = 2f,
+    };
+
+    private static GoodRecord[] Goods() =>
+    [
+        new GoodRecord { Id = new DefinitionId("wood"), DepositYield = 200 },
+        new GoodRecord { Id = new DefinitionId("ore"), DepositYield = 200 },
+        new GoodRecord { Id = new DefinitionId("crystal"), DepositYield = 75 },
+        new GoodRecord { Id = new DefinitionId("metal") },
+        new GoodRecord { Id = new DefinitionId("ammo") },
+    ];
+
+    private static RobotRecord[] Robots() =>
+    [
+        new RobotRecord
+        {
+            Id = new DefinitionId("worker"), IsWorker = true, BuildCost = [Amount("crystal", 2), Amount("metal", 4)], BuildSeconds = 15f,
+            MaxHp = 80, Speed = 3.5f, SightRange = 10f, CarryCapacity = 10, FillSeconds = 8f, UnloadSeconds = 1f,
+            WeaponDamage = 5, AttackInterval = 1f, AttackRange = 1.25f, InteractionReach = 1.25f,
+        },
+        new RobotRecord
+        {
+            Id = new DefinitionId("combat_robot"), BuildCost = [Amount("crystal", 4), Amount("metal", 8)], BuildSeconds = 24f,
+            MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f, AttackRange = 7f,
+            MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f, Height = 1.5f,
+        },
+    ];
+
+    private static BuildingRecord[] Buildings() =>
+    [
+        Station("wood_station", "wood", 20, 10, 6f),
+        Station("ore_station", "ore", 20, 10, 6f),
+        Station("crystal_station", "crystal", 30, 15, 8f),
+        Factory("metal_factory") with { IsAutomaticFactory = true },
+        Factory("robot_factory") with { IsRobotFactory = true },
+        Factory("munitions_factory") with { IsAutomaticFactory = true, IsMunitionsFactory = true },
+        new BuildingRecord
+        {
+            Id = new DefinitionId("turret"), Buildable = true, Cost = [Amount("wood", 30), Amount("ore", 20)], ConstructionSeconds = 10f,
+            MaxHp = 200, SightRange = 12f, FootprintWidth = 2.5f, FootprintDepth = 2.5f, WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f,
+        },
+        new BuildingRecord
+        {
+            Id = new DefinitionId("hq"), IsHq = true, Buildable = true, MaxPerSide = 2, Cost = [Amount("wood", 120), Amount("ore", 80)],
+            ConstructionSeconds = 40f, MaxHp = 800, SightRange = 18f, FootprintWidth = 4f, FootprintDepth = 4f,
+        },
+    ];
+
+    private static BuildingRecord Station(string id, string good, int wood, int ore, float seconds) => new()
+    {
+        Id = new DefinitionId(id),
+        Buildable = true,
+        Cost = [Amount("wood", wood), Amount("ore", ore)],
+        ConstructionSeconds = seconds,
+        MaxHp = 160,
+        SightRange = 10f,
+        FootprintWidth = 3f,
+        FootprintDepth = 3f,
+        StationGood = new DefinitionId(good),
+    };
+
+    private static BuildingRecord Factory(string id) => new()
+    {
+        Id = new DefinitionId(id),
+        Buildable = true,
+        Cost = [Amount("wood", 40), Amount("ore", 25)],
+        ConstructionSeconds = 12f,
+        MaxHp = 240,
+        SightRange = 10f,
+        FootprintWidth = 4f,
+        FootprintDepth = 4f,
+    };
+
+    private static FactoryRecipeRecord[] Recipes() =>
+    [
+        new FactoryRecipeRecord
+        {
+            Factory = new DefinitionId("metal_factory"), OutputGood = new DefinitionId("metal"), OutputAmount = 2, CycleSeconds = 6f,
+            Inputs = [Amount("wood", 1), Amount("ore", 2)],
+        },
+        new FactoryRecipeRecord
+        {
+            Factory = new DefinitionId("munitions_factory"), OutputGood = new DefinitionId("ammo"), OutputAmount = 12, CycleSeconds = 6f,
+            Inputs = [Amount("metal", 1)],
+        },
+    ];
+}

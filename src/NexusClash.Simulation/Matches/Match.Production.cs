@@ -6,6 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Robots;
+using System.Collections.Immutable;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -16,7 +17,7 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private static readonly float[] _spawnRingMargins = { 0.9f, 1.7f, 2.6f, 3.8f };
+    private static readonly ImmutableArray<float> _spawnRingMargins = [0.9f, 1.7f, 2.6f, 3.8f];
     private const int SpawnRingSteps = 16;
     private const float EndpointReachTolerance = 1.15f;
     private const float MinimumProductionSeconds = 0.05f;

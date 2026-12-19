@@ -6,7 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
 using NexusClash.World;
 using NexusClash.Simulation.Navigation;
 
@@ -17,7 +17,7 @@ namespace NexusClash.Tests.Systems.Bot;
 /// </summary>
 internal static class BotTestHarness
 {
-    public static void StepSimulation(MatchController match, BotController? bot, BotController? playerBot, float dt)
+    public static void StepSimulation(MatchController match, MatchBot? bot, MatchBot? playerBot, float dt)
     {
         if (match.HasMatchEnded)
         {
@@ -28,7 +28,7 @@ internal static class BotTestHarness
     }
 
     /// <summary>Steps every Side's Buildings and Robots, refreshes the fog, then ticks each of <paramref name="bots"/>.</summary>
-    public static void StepSimulation(MatchController match, IEnumerable<BotController?> bots, float dt)
+    public static void StepSimulation(MatchController match, IEnumerable<MatchBot?> bots, float dt)
     {
         if (match.HasMatchEnded)
         {
@@ -42,11 +42,14 @@ internal static class BotTestHarness
 
         match.FogOfWar?.RefreshVisibility();
 
-        foreach (BotController? bot in bots)
+        foreach (MatchBot? bot in bots)
         {
             bot?.TickBot(dt, match);
         }
     }
+
+    /// <summary>Has <paramref name="bot"/> decide once now over <paramref name="dt"/> seconds, its orders going through the match.</summary>
+    public static void TickBot(this MatchBot bot, float dt, MatchController match) => bot.Decide(match.Simulation!, match.BotOrders, dt);
 
     public static Building CreateOperationalBuilding(
         Node parent,

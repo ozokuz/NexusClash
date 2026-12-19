@@ -1,4 +1,4 @@
-namespace NexusClash.Systems.Bot;
+namespace NexusClash.Simulation.Bot;
 
 /// <summary>Sequential milestones of the Bot's opening build order.</summary>
 public enum BotOpeningStage

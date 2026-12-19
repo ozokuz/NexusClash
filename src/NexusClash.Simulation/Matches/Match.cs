@@ -116,7 +116,13 @@ public sealed partial class Match
     {
         long tick = _tick;
         _tick++;
-        _eventsTaken.AddRange(_tickEvents);
+        for (int i = _tickEventsReported; i < _tickEvents.Count; i++)
+        {
+            _eventsTaken.Add(_tickEvents[i]);
+        }
+
+        // The events still gathered stay readable until the next Side phase, but are reported only once.
+        _tickEventsReported = _tickEvents.Count;
         TickResult result = new(tick, [.. _appliedOrders], [.. _orderOutcomes], [.. _eventsTaken]);
         _appliedOrders.Clear();
         _orderOutcomes.Clear();
@@ -151,7 +157,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The one walk over the match state. Order: tick, RNG, next entity id, every Side's Goods (Sides
+    /// The one walk over the match state. Order: tick, RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in <see cref="GoodType"/> order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Robots in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
@@ -165,6 +171,8 @@ public sealed partial class Match
         ulong random = Random.State;
         walker.Walk(ref random);
         walker.Walk(ref _nextEntityId);
+        int navigationVersion = Pathfinder.NavigationVersion;
+        walker.Walk(ref navigationVersion);
         _stockpiles.Walk(walker);
 
         int depositCount = _deposits.Count;
@@ -182,7 +190,7 @@ public sealed partial class Match
             }
 
             Random.Restore(random);
-            WalkBuildings(walker);
+            WalkBuildings(walker, navigationVersion);
             WalkRobots(walker);
             WalkProduction(walker);
             Fog.Walk(walker);
@@ -195,7 +203,7 @@ public sealed partial class Match
             deposit.Walk(walker);
         }
 
-        WalkBuildings(walker);
+        WalkBuildings(walker, navigationVersion);
         WalkRobots(walker);
         WalkProduction(walker);
         Fog.Walk(walker);

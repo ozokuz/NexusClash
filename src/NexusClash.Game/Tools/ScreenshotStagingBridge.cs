@@ -104,10 +104,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         ArenaHudController hud = navRoot.Hud!;
 
         // Disable autonomous Bot ticking during deterministic screenshot staging
-        if (arena.BotController != null)
-        {
-            arena.BotController.SetProcess(false);
-        }
+        match.SetBotEnabled(false);
 
         switch (shotId)
         {

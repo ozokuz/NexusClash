@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Numerics;
+using System.Text;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Victory;
+
+namespace NexusClash.Simulation.Replays;
+
+/// <summary>
+/// The Replay file: a magic and format number, the <see cref="ReplayHeader"/> length-prefixed so a
+/// list can read it alone, then the orders and the state hashes. Little-endian throughout.
+/// </summary>
+public static class ReplayCodec
+{
+    private const uint Magic = 0x50524352; // "RCRP"
+    private const int FormatNumber = 2;
+    private const int MaxCount = 50_000_000;
+
+    public static void Encode(Replay replay, Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(replay);
+        ArgumentNullException.ThrowIfNull(stream);
+        byte[] header = EncodeHeader(replay.Header);
+        using BinaryWriter writer = new(stream, Encoding.UTF8, leaveOpen: true);
+        writer.Write(Magic);
+        writer.Write(FormatNumber);
+        writer.Write(header.Length);
+        writer.Write(header);
+
+        writer.Write(replay.Orders.Count);
+        foreach (AppliedOrder recorded in replay.Orders)
+        {
+            WriteOrder(writer, recorded);
+        }
+
+        writer.Write(replay.HashIntervalTicks);
+        writer.Write(replay.Hashes.Count);
+        foreach (StateHashEntry entry in replay.Hashes)
+        {
+            writer.Write(entry.Tick);
+            writer.Write(entry.Hash);
+        }
+    }
+
+    public static byte[] Encode(Replay replay)
+    {
+        using MemoryStream stream = new();
+        Encode(replay, stream);
+        return stream.ToArray();
+    }
+
+    /// <summary>Reads a whole Replay; throws <see cref="InvalidDataException"/> when the stream doesn't hold one.</summary>
+    public static Replay Decode(Stream stream)
+    {
+        return Read(stream, (reader, header) =>
+        {
+            int orderCount = ReadCount(reader);
+            List<AppliedOrder> orders = new(Math.Min(orderCount, 4096));
+            for (int i = 0; i < orderCount; i++)
+            {
+                orders.Add(ReadOrder(reader));
+            }
+
+            int interval = reader.ReadInt32();
+            if (interval < 1)
+            {
+                throw new InvalidDataException($"Hash interval {interval} is not a tick count.");
+            }
+
+            int hashCount = ReadCount(reader);
+            List<StateHashEntry> hashes = new(Math.Min(hashCount, 4096));
+            for (int i = 0; i < hashCount; i++)
+            {
+                hashes.Add(new StateHashEntry(reader.ReadInt64(), reader.ReadUInt64()));
+            }
+
+            if (reader.BaseStream.CanSeek && reader.BaseStream.Position != reader.BaseStream.Length)
+            {
+                throw new InvalidDataException("Unexpected bytes after the state hashes.");
+            }
+
+            return new Replay(header, orders, interval, hashes);
+        });
+    }
+
+    public static Replay Decode(byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        using MemoryStream stream = new(bytes, writable: false);
+        return Decode(stream);
+    }
+
+    /// <summary>Reads only the header; throws <see cref="InvalidDataException"/> when the stream doesn't hold a Replay.</summary>
+    public static ReplayHeader DecodeHeader(Stream stream) => Read(stream, (_, header) => header);
+
+    public static ReplayHeader DecodeHeader(byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        using MemoryStream stream = new(bytes, writable: false);
+        return DecodeHeader(stream);
+    }
+
+    private static T Read<T>(Stream stream, Func<BinaryReader, ReplayHeader, T> readBody)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        try
+        {
+            using BinaryReader reader = new(stream, Encoding.UTF8, leaveOpen: true);
+            if (reader.ReadUInt32() != Magic)
+            {
+                throw new InvalidDataException("Not a Replay file.");
+            }
+
+            int format = reader.ReadInt32();
+            if (format != FormatNumber)
+            {
+                throw new InvalidDataException($"Replay file format {format} is not supported.");
+            }
+
+            int headerLength = ReadCount(reader);
+            byte[] headerBytes = reader.ReadBytes(headerLength);
+            if (headerBytes.Length != headerLength)
+            {
+                throw new InvalidDataException("The Replay header is cut short.");
+            }
+
+            ReplayHeader header;
+            using (BinaryReader headerReader = new(new MemoryStream(headerBytes, writable: false), Encoding.UTF8))
+            {
+                header = ReadHeader(headerReader);
+            }
+
+            return readBody(reader, header);
+        }
+        catch (EndOfStreamException)
+        {
+            throw new InvalidDataException("The Replay file is cut short.");
+        }
+    }
+
+    private static byte[] EncodeHeader(ReplayHeader header)
+    {
+        using MemoryStream stream = new();
+        using (BinaryWriter writer = new(stream, Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(header.SimulationVersion);
+            writer.Write(header.MapGeneratorVersion);
+            writer.Write(header.GameVersion);
+            writer.Write(header.RecordedAtUtcTicks);
+            writer.Write(header.Settings.Length);
+            writer.Write(header.Settings);
+            writer.Write(header.LengthTicks);
+            writer.Write(header.Finished);
+            writer.Write(header.Winner is SideId winner ? (byte)winner : SideIds.NoSideByte);
+            writer.Write((byte)header.EndReason);
+            writer.Write(header.Kept);
+        }
+
+        return stream.ToArray();
+    }
+
+    private static ReplayHeader ReadHeader(BinaryReader reader)
+    {
+        int simulationVersion = reader.ReadInt32();
+        int mapGeneratorVersion = reader.ReadInt32();
+        string gameVersion = reader.ReadString();
+        long recordedAt = reader.ReadInt64();
+        int settingsLength = ReadCount(reader);
+        byte[] settings = reader.ReadBytes(settingsLength);
+        if (settings.Length != settingsLength)
+        {
+            throw new EndOfStreamException();
+        }
+
+        long length = reader.ReadInt64();
+        bool finished = reader.ReadBoolean();
+        byte winner = reader.ReadByte();
+        MatchEndReason endReason = ReadEnum<MatchEndReason>(reader.ReadByte());
+        bool kept = reader.ReadBoolean();
+        return new ReplayHeader(
+            simulationVersion,
+            mapGeneratorVersion,
+            gameVersion,
+            recordedAt,
+            settings,
+            length,
+            finished,
+            winner == SideIds.NoSideByte ? null : ReadEnum<SideId>(winner),
+            endReason,
+            kept);
+    }
+
+    private static void WriteOrder(BinaryWriter writer, AppliedOrder recorded)
+    {
+        MatchOrder order = recorded.Order;
+        writer.Write(recorded.Tick);
+        writer.Write((byte)recorded.Phase);
+        writer.Write((byte)order.Kind);
+        writer.Write((byte)order.Side);
+        writer.Write(order.Robots.Count);
+        foreach (int id in order.Robots)
+        {
+            writer.Write(id);
+        }
+
+        writer.Write(order.Target);
+        writer.Write(order.Point.X);
+        writer.Write(order.Point.Y);
+        writer.Write(order.Point.Z);
+        writer.Write(order.Spacing);
+        writer.Write(order.StoppingDistance);
+        writer.Write(order.Value);
+    }
+
+    private static AppliedOrder ReadOrder(BinaryReader reader)
+    {
+        long tick = reader.ReadInt64();
+        MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
+        MatchOrderKind kind = ReadEnum<MatchOrderKind>(reader.ReadByte());
+        SideId side = ReadEnum<SideId>(reader.ReadByte());
+        int robotCount = ReadCount(reader);
+        int[] robots = new int[robotCount];
+        for (int i = 0; i < robotCount; i++)
+        {
+            robots[i] = reader.ReadInt32();
+        }
+
+        int target = reader.ReadInt32();
+        Vector3 point = new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+        MatchOrder order = new(kind, side, robots, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
+        return new AppliedOrder(tick, phase, order);
+    }
+
+    private static int ReadCount(BinaryReader reader)
+    {
+        int count = reader.ReadInt32();
+        if (count < 0 || count > MaxCount)
+        {
+            throw new InvalidDataException($"{count} is not a count.");
+        }
+
+        return count;
+    }
+
+    private static T ReadEnum<T>(byte raw) where T : struct, Enum
+    {
+        var value = (T)Enum.ToObject(typeof(T), raw);
+        if (!Enum.IsDefined(value))
+        {
+            throw new InvalidDataException($"Unknown {typeof(T).Name} value {raw}.");
+        }
+
+        return value;
+    }
+}

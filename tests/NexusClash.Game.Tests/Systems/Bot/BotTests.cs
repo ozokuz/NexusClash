@@ -8,7 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -50,9 +50,8 @@ public sealed class BotTests
         {
             MatchController match = arena.MatchController;
             MatchConfig config = arena.Config;
-            BotController bot = arena.BotController;
             match.InitializeMatch();
-            bot.SetProcess(false); // Driven deterministically by StepSimulation
+            MatchBot bot = match.BotFor(SideId.Orange)!;
 
             SideState orangeSide = match.GetSide(SideId.Orange);
 
@@ -234,26 +233,25 @@ public sealed class BotTests
         try
         {
             MatchController match = arena.MatchController;
-            BotController bot = arena.BotController;
             match.InitializeMatch();
-            bot.SetProcess(false);
+            MatchBot bot = match.BotFor(SideId.Orange)!;
 
             Vector3 rallyAreaPos = match.OrangeHq!.GlobalPosition + new Vector3(-8f, 0f, -8f);
 
             // 1 fully loaded Combat robot -> Reserve incomplete, fallback timer NOT started.
             Robot r1 = SpawnLoadedCombatRobot(match, SideId.Orange, rallyAreaPos);
             bot.TickBot(0.25f, match);
-            AssertThat(bot.HasFullReserve).IsFalse();
+            AssertThat(bot.HasFullReserve(match.Simulation!)).IsFalse();
             AssertThat(bot.FallbackTimerRunning).IsFalse();
 
             // 2nd Combat robot with empty Magazine -> Reserve still incomplete; 3rd fully loaded Robot swaps into Reserve!
             Robot rEmpty = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, rallyAreaPos + new Vector3(4f, 0f, 0f));
             bot.TickBot(0.25f, match);
-            AssertThat(bot.HasFullReserve).IsFalse();
+            AssertThat(bot.HasFullReserve(match.Simulation!)).IsFalse();
 
             Robot r2 = SpawnLoadedCombatRobot(match, SideId.Orange, rallyAreaPos + new Vector3(2f, 0f, 0f));
             bot.TickBot(0.25f, match);
-            AssertThat(bot.HasFullReserve).IsTrue();
+            AssertThat(bot.HasFullReserve(match.Simulation!)).IsTrue();
             AssertThat(bot.FallbackTimerRunning).IsTrue();
             AssertThat(bot.LaunchCount).IsEqual(0);
             rEmpty.TakeDamage(999);
@@ -317,10 +315,9 @@ public sealed class BotTests
         try
         {
             MatchController match = arena.MatchController;
-            BotController bot = arena.BotController;
             FogOfWarSystem fog = arena.FogOfWar;
             match.InitializeMatch();
-            bot.SetProcess(false);
+            MatchBot bot = match.BotFor(SideId.Orange)!;
 
             // Create operational Orange Munitions Factory so rearming is valid.
             CreateOperationalBuilding(arena.BuildingsRoot, "OrangeMunitions", SideId.Orange, BuildingType.MunitionsFactory, new Vector3(38f, 0f, 44f), config, match);
@@ -386,6 +383,7 @@ public sealed class BotTests
 
             // Now damage Orange HQ -> MUST recall attack group AND interrupt atk1's rearming via shared new-order rule!
             match.OrangeHq!.TakeDamage(20);
+            bot.HearHqDamaged(match.Simulation!, match.BotOrders, match.OrangeHq.Id);
             AssertThat(bot.IsHqRecallActive).IsTrue();
             AssertThat(bot.AttackGroup.Count).IsEqual(0);
             AssertThat(atk1.Combat.State).IsNotEqual(CombatRobotState.Rearming);
@@ -428,23 +426,19 @@ public sealed class BotTests
         try
         {
             MatchController match = arena.MatchController;
-            BotController bot = arena.BotController;
-
             match.SetBotEnabled(false);
             match.InitializeMatch();
 
-            AssertThat(bot.BotEnabled).IsFalse();
-            AssertThat(bot.IsProcessing()).IsFalse();
+            AssertThat(match.BotFor(SideId.Orange)).IsNull();
 
-            // Even if ticked manually or HQ takes damage, a disabled Bot must not act.
-            bot.TickBot(0.25f, match);
+            // Even when the match runs or the HQ takes damage, no Bot acts.
             match.OrangeHq!.TakeDamage(10);
+            match.RunTicks(8);
 
             SideState orangeSide = match.GetSide(SideId.Orange);
             AssertThat(match.GoodsOf(orangeSide.Side).Wood).IsEqual(40);
             AssertThat(match.GoodsOf(orangeSide.Side).Ore).IsEqual(20);
             AssertThat(CountBuildings(orangeSide, BuildingType.WoodStation)).IsEqual(0);
-            AssertThat(bot.IsHqRecallActive).IsFalse();
         }
         finally
         {
@@ -485,18 +479,10 @@ public sealed class BotTests
         try
         {
             MatchController match = arena.MatchController;
-            BotController bot = arena.BotController;
             match.InitializeMatch();
-            bot.SetProcess(false);
+            MatchBot bot = match.BotFor(SideId.Orange)!;
 
-            BotController? playerBot = null;
-            if (playerHasBot)
-            {
-                playerBot = new BotController { Name = "PlayerSideBot" };
-                arena.ArenaRoot.AddChild(playerBot);
-                playerBot.SetProcess(false);
-                playerBot.ConfigureSide(SideId.Cyan, match);
-            }
+            MatchBot? playerBot = playerHasBot ? new MatchBot(SideId.Cyan) : null;
 
             const float dt = 0.25f;
             int maxSteps = Mathf.CeilToInt(maxMatchSeconds / dt);
@@ -504,7 +490,7 @@ public sealed class BotTests
 
             for (int step = 0; step < maxSteps && !match.HasMatchEnded; step++)
             {
-                BotController? activePlayerBot = elapsed >= playerStartDelaySeconds ? playerBot : null;
+                MatchBot? activePlayerBot = elapsed >= playerStartDelaySeconds ? playerBot : null;
                 StepSimulation(match, bot, activePlayerBot, dt);
                 elapsed += dt;
             }

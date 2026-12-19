@@ -8,7 +8,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
@@ -38,11 +38,10 @@ public sealed class TwoVsTwoBotMatchTests
         {
             MatchController match = arena.MatchController;
             match.InitializeMatch();
-            List<BotController> bots = new();
+            List<MatchBot> bots = new();
             foreach (SideId side in match.Sides)
             {
-                BotController bot = match.BotFor(side)!;
-                bot.SetProcess(false); // Driven deterministically by StepSimulation.
+                MatchBot bot = match.BotFor(side)!;
                 bots.Add(bot);
             }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Immutable;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -26,14 +27,14 @@ public static class MapGenerator
     /// <see cref="HqPlacement"/>; Obstacles go after it so they can keep clear of the
     /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>.
     /// </summary>
-    private static readonly Stage[] _stages =
-    {
+    private static readonly ImmutableArray<Stage> _stages =
+    [
         MapElevation.TryRaise,
         ReachableGround.TryTrim,
         HqPlacement.TryPlace,
         ObstaclePlacement.TryPlace,
         ClusterPlacement.TryPlace
-    };
+    ];
 
     public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules)
     {

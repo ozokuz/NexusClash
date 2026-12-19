@@ -13,7 +13,7 @@ using NexusClash.Entities;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;
@@ -33,7 +33,6 @@ public sealed partial class MatchController : Node
     public const string GroupName = "match_controller";
 
     [Export] private FogOfWarSystem? _fogOfWar;
-    [Export] private BotController? _botController;
     [Export] private LanMatchSync? _lanSync;
 
     private MatchConfig? _config;
@@ -46,7 +45,7 @@ public sealed partial class MatchController : Node
     private GeneratedMap? _map;
 
     private readonly Dictionary<SideId, SideState> _sides = new();
-    private readonly Dictionary<SideId, BotController> _seatedBots = new();
+    private readonly Dictionary<SideId, MatchBot> _seatedBots = new();
     private readonly List<Deposit> _deposits = new();
     private readonly MatchNetIdRegistry _netIds = new();
     private bool _initialized;
@@ -61,7 +60,6 @@ public sealed partial class MatchController : Node
 
     public MatchConfig? Config => _config;
     public FogOfWarSystem? FogOfWar => _fogOfWar;
-    public BotController? BotController => _botController;
     public LanMatchSync? LanSync => _lanSync;
     public Building? PlayerHq => GetHq(SideId.Cyan);
     public Building? OrangeHq => GetHq(SideId.Orange);
@@ -89,7 +87,7 @@ public sealed partial class MatchController : Node
     public SideId? ControlledSide => IsSpectating ? null : LocalSide;
 
     /// <summary>The Bot playing <paramref name="side"/>'s Seat, or null when no Bot plays it.</summary>
-    public BotController? BotFor(SideId side) => _seatedBots.GetValueOrDefault(side);
+    public MatchBot? BotFor(SideId side) => _seatedBots.GetValueOrDefault(side);
 
     /// <summary>
     /// The HQ <paramref name="side"/> started with: the view of the match's starting HQ of the Side,
@@ -199,12 +197,10 @@ public sealed partial class MatchController : Node
         Node3D? depositsRoot,
         Node3D? robotsRoot,
         GeneratedMap? generatedMap = null,
-        FogOfWarSystem? fogOfWarSystem = null,
-        BotController? boundBotController = null)
+        FogOfWarSystem? fogOfWarSystem = null)
     {
         _config = matchConfig ?? MatchConfig.LoadDefault();
         _fogOfWar = fogOfWarSystem ?? _fogOfWar;
-        _botController = boundBotController ?? _botController;
         _hqs.Clear();
         if (playerHqBuilding != null)
         {
@@ -239,10 +235,9 @@ public sealed partial class MatchController : Node
     public void SetBotEnabled(bool enabled)
     {
         _botEnabledForMatch = enabled;
-        _botController?.SetBotEnabled(enabled);
-        foreach (BotController bot in _seatedBots.Values)
+        foreach (MatchBot bot in _seatedBots.Values)
         {
-            bot.SetBotEnabled(enabled);
+            bot.Enabled = enabled;
         }
     }
 
@@ -516,7 +511,7 @@ public sealed partial class MatchController : Node
         _fogOfWar?.Initialize(this);
 
         // Bots play the Bot Seats; over LAN the Guests hold the Guest Seats or spectate.
-        MatchSetup.SeatBots(this, _config.Seats, _botController, _botEnabledForMatch, _seatedBots);
+        MatchSetup.SeatBots(_config.Seats, _botEnabledForMatch, _seatedBots);
         if (lan != null && lan.IsLanHost)
         {
             EnsureLanSync();
