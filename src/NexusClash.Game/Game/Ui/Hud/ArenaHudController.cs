@@ -383,7 +383,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void RefuseAtCursor(string message, Vector2 screenPos)
     {
         NexusClashAudio.PlayCue(this, AudioCue.Error);
-        _cursorMessage?.Flash(string.IsNullOrEmpty(message) ? "Cannot place here" : message, screenPos);
+        _cursorMessage?.FlashBriefly(string.IsNullOrEmpty(message) ? "Cannot place here" : message, screenPos);
     }
 
     public void ShowNotice(string message) => _notice?.Show(message);

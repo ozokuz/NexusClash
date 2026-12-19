@@ -107,6 +107,13 @@ public sealed class RefusedActionFeedbackTests
             AssertThat(hud.CursorMessage.IsVisible).IsFalse();
             placement.CancelPlacement();
 
+            // A refusal at the cursor outside placement (a queued order after Assign to Station)
+            // goes away by itself.
+            hud.RefuseAtCursor("Nothing can follow Assign to Station", pointer);
+            AssertThat(hud.CursorMessage.IsVisible).IsTrue();
+            hud.CursorMessage.Tick(CursorMessageBox.RefusalHoldSeconds + 0.1f);
+            AssertThat(hud.CursorMessage.IsVisible).IsFalse();
+
             // Notice line: repeats refresh instead of stacking; expires after 2s
             audio.ResetPlayCounts();
             hud.RefuseWithNotice("Destination unreachable");

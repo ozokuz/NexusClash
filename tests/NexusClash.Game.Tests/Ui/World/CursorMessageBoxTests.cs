@@ -89,6 +89,36 @@ public sealed class CursorMessageBoxTests
         }
     }
 
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ABriefRefusalHidesAfterItsHoldUnlessShownAgain()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        CanvasLayer canvas = UiKit.Canvas(tree.Root, "CursorBriefCanvas", 0);
+        try
+        {
+            var box = CursorMessageBox.Create(canvas);
+            box.FlashBriefly("Nothing can follow Assign to Station", new Vector2(400f, 300f));
+            AssertThat(box.IsFlashing).IsTrue();
+
+            box.Tick(CursorMessageBox.RefusalHoldSeconds - 0.1f);
+            AssertThat(box.IsVisible).IsTrue();
+            box.Tick(0.2f);
+            AssertThat(box.IsVisible).IsFalse();
+
+            // A message shown again (placement's reason, every frame) keeps the box up.
+            box.FlashBriefly("Blocked by Deposit", new Vector2(400f, 300f));
+            box.Show("Blocked by Deposit", new Vector2(400f, 300f));
+            box.Tick(CursorMessageBox.RefusalHoldSeconds + 0.5f);
+            AssertThat(box.IsVisible).IsTrue();
+        }
+        finally
+        {
+            canvas.GetParent()?.RemoveChild(canvas);
+            canvas.Free();
+        }
+    }
+
     private static void AssertColorApprox(Color actual, Color expected)
     {
         AssertThat(actual.R).IsEqualApprox(expected.R, 0.002f);

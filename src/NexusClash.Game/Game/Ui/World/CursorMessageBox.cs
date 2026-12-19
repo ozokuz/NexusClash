@@ -6,8 +6,10 @@ namespace NexusClash.Ui.World;
 
 /// <summary>
 /// The one message box next to the cursor: the "can't place here" reason while placing
-/// a building. Flashes red on a refused click (the error_flash animation authored in
-/// cursor_message_box.tscn) and stays on screen using TooltipService.ComputeTopLeft.
+/// a building, or a refused click's reason. Flashes red on a refused click (the error_flash
+/// animation authored in cursor_message_box.tscn) and is kept inside the screen using
+/// TooltipService.ComputeTopLeft. A refusal shown with <see cref="FlashBriefly"/> hides by
+/// itself after <see cref="RefusalHoldSeconds"/> unless something shows a message again.
 /// Ported 1:1 from Unity's CursorMessageBox.
 /// </summary>
 public sealed partial class CursorMessageBox : Node
@@ -17,10 +19,14 @@ public sealed partial class CursorMessageBox : Node
     public const float FlashSeconds = 0.5f;
     public const float MaxWidth = 320f;
 
+    /// <summary>How long a refused click's reason stays next to the cursor.</summary>
+    public const float RefusalHoldSeconds = 2f;
+
     [Export] private UiPanel _panel = null!;
     [Export] private Label _label = null!;
     [Export] private AnimationPlayer _flashPlayer = null!;
     private bool _hideWhenFlashEnds;
+    private float _hideInSeconds;
     private bool _layoutDirty = true;
     private ulong _lastTicksUsec;
 
@@ -55,6 +61,7 @@ public sealed partial class CursorMessageBox : Node
         }
 
         _hideWhenFlashEnds = false;
+        _hideInSeconds = 0f;
         if (!_panel.Visible)
         {
             _panel.Visible = true;
@@ -84,6 +91,16 @@ public sealed partial class CursorMessageBox : Node
         _flashPlayer.Seek(0.0, true);
     }
 
+    /// <summary>Flashes a refused click's reason, then hides it after <see cref="RefusalHoldSeconds"/>.</summary>
+    public void FlashBriefly(string message, Vector2 screenPointer)
+    {
+        Flash(message, screenPointer);
+        if (IsVisible)
+        {
+            _hideInSeconds = RefusalHoldSeconds;
+        }
+    }
+
     public void Hide()
     {
         if (IsFlashing)
@@ -99,6 +116,7 @@ public sealed partial class CursorMessageBox : Node
     {
         EndFlash();
         _hideWhenFlashEnds = false;
+        _hideInSeconds = 0f;
         if (_panel.Visible)
         {
             _panel.Visible = false;
@@ -113,18 +131,27 @@ public sealed partial class CursorMessageBox : Node
         Tick(Mathf.Clamp(unscaledDt, 0f, 0.25f));
     }
 
-    /// <summary>Advances the flash in unscaled time, so it runs the same while paused.</summary>
+    /// <summary>Advances the flash and a brief refusal's hold in unscaled time, so they run the same while paused.</summary>
     public void Tick(float unscaledDeltaTime)
     {
-        if (!_flashPlayer.IsPlaying())
+        if (_flashPlayer.IsPlaying())
         {
-            return;
+            _flashPlayer.Advance(unscaledDeltaTime);
+            if (!_flashPlayer.IsPlaying() && _hideWhenFlashEnds)
+            {
+                HideNow();
+                return;
+            }
         }
 
-        _flashPlayer.Advance(unscaledDeltaTime);
-        if (!_flashPlayer.IsPlaying() && _hideWhenFlashEnds)
+        if (_hideInSeconds > 0f)
         {
-            HideNow();
+            _hideInSeconds -= unscaledDeltaTime;
+            if (_hideInSeconds <= 0f)
+            {
+                _hideInSeconds = 0f;
+                Hide();
+            }
         }
     }
 
