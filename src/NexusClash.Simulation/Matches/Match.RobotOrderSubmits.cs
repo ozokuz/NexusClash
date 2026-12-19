@@ -19,6 +19,7 @@ public sealed partial class Match
 
         List<EntityId> ids = IdsOf(robots);
         IReadOnlyList<MoveSlot?> slots = PlanMove(ids, order.Point, order.Spacing);
+        float stoppingDistance = ResolveMoveStoppingDistance(order.StoppingDistance);
         RobotTally tally = new(tag, order.Kind);
         for (int i = 0; i < slots.Count; i++)
         {
@@ -30,11 +31,11 @@ public sealed partial class Match
             {
                 if (order.Kind == MatchOrderKind.AttackMove)
                 {
-                    StartAttackMove(ids[i], slot.Destination, slot.Path, order.StoppingDistance);
+                    StartAttackMove(ids[i], slot.Destination, slot.Path, stoppingDistance);
                 }
                 else
                 {
-                    StartMove(ids[i], slot.Destination, slot.Path, order.StoppingDistance);
+                    StartMove(ids[i], slot.Destination, slot.Path, stoppingDistance);
                 }
 
                 tally.Accept();
@@ -190,7 +191,7 @@ public sealed partial class Match
         for (int i = 0; i < robots.Count; i++)
         {
             RobotState robot = robots[i];
-            QueuedOrder entry = new(kind, points[i], target, order.StoppingDistance);
+            QueuedOrder entry = new(kind, points[i], target, ResolveMoveStoppingDistance(order.StoppingDistance));
             QueueRejection queueable = EndsWithLoopingOrder(robot.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(robot.Id, kind);
             if (queueable != QueueRejection.None)
             {

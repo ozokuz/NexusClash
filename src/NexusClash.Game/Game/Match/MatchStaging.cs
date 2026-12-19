@@ -103,11 +103,10 @@ public static class MatchStaging
         MatchController match = ControllerOf(robot);
         SimulationMatch simulation = SimulationOf(match);
         RobotState state = simulation.GetRobot(robot.Id);
-        float stoppingDistance = simulation.Definitions.Rules.MoveStoppingDistance;
         WithBotsHeld(match, () =>
         {
             OrderOutcome? outcome = null;
-            match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, state.Side, [robot.Id], position.ToNumerics(), -1f, stoppingDistance), answer => outcome = answer);
+            match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, state.Side, [robot.Id], position.ToNumerics(), -1f, 0f), answer => outcome = answer);
             match.RunTicks(1);
             if (outcome is not { Succeeded: true })
             {

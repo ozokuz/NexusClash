@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
@@ -25,6 +27,23 @@ public sealed class MoveTests
         Assert.True(TestMatches.RunUntil(match, () => !match.GetRobot(robot).Mover.IsMoving, 15f));
         Vector3 at = match.GetRobot(robot).Position;
         Assert.True(Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(8f, 6f)) < 0.6f, $"stopped at {at}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AMoveThatGivesNoStoppingDistanceStopsAtTheRulesOne(bool queued)
+    {
+        Match match = OnFlatGroundStoppingAt(3f);
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-8f, 0f, 0f));
+        var point = new Vector3(8f, 0f, 0f);
+
+        MatchOrder move = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot], point, -1f, 0f) with { Value = queued ? MatchOrder.QueuedFlag : 0 };
+        Assert.True(TestMatches.Order(match, SideId.Cyan, move).Succeeded);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.IsRobotIdle(robot), 15f));
+        Vector3 at = match.GetRobot(robot).Position;
+        Assert.InRange(Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(point.X, point.Z)), 2.5f, 3.1f);
     }
 
     [Fact]
@@ -113,5 +132,15 @@ public sealed class MoveTests
                 Assert.True(distance >= apart, $"{points[i]} and {points[j]} are only {distance:0.00} m apart");
             }
         }
+    }
+
+    /// <summary>A match on flat ground whose rules stop a Move <paramref name="stoppingDistance"/> metres short when the order names no distance.</summary>
+    private static Match OnFlatGroundStoppingAt(float stoppingDistance)
+    {
+        MatchDefinitions shipped = TestMatches.Definitions();
+        MatchDefinitions definitions = new(
+            shipped.Rules with { MoveStoppingDistance = stoppingDistance }, shipped.BotTuning, shipped.Goods, shipped.Robots, shipped.Buildings, shipped.Recipes);
+        var settings = new MatchStartSettings(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
+        return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }
 }
