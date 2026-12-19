@@ -35,6 +35,7 @@ public sealed partial class MatchController
             DepositYieldMultiplier = _config.DepositYieldMultiplier,
             // The Guest never receives another Side's Stockpile; its own arrives in the Host's first snapshot.
             StartingStockpile = lanGuest ? default(GoodAmounts) : _config.StartingStockpile,
+            StartingWorkers = Mathf.Max(0, _config.StartingWorkers),
             RampBuildClearance = _config.MapGeneration.RampBuildClearance,
             FogOfWar = _fogOfWar != null,
             MapSize = MapSize.ToNumerics(),

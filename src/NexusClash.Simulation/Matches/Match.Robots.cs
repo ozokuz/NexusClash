@@ -26,6 +26,12 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    /// <summary>How far past its HQ's footprint an opening Worker stands, in metres.</summary>
+    private const float OpeningWorkerSpacing = 2.5f;
+
+    /// <summary>How far from its spot an opening Worker may be moved onto the navmesh, in metres.</summary>
+    private const float OpeningWorkerSampleDistance = 6f;
+
     private readonly List<RobotState> _robots = new();
     private readonly Dictionary<EntityId, RobotState> _robotsById = new();
     private RobotAvoidance? _avoidance;
@@ -80,6 +86,59 @@ public sealed partial class Match
     public int HealRobot(EntityId id, int amount)
     {
         return _robotsById.TryGetValue(id, out RobotState? robot) ? robot.Heal(amount) : 0;
+    }
+
+    /// <summary>
+    /// Spawns <paramref name="count"/> Workers for every Side on an arc round its starting HQ, facing
+    /// its first enemy's HQ, each on the ground of the navmesh near its spot.
+    /// </summary>
+    private void SpawnOpeningWorkers(int count)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+
+        DefinitionId? worker = null;
+        foreach (RobotRecord record in Definitions.Robots)
+        {
+            if (record.IsWorker)
+            {
+                worker = record.Id;
+                break;
+            }
+        }
+
+        if (worker is not DefinitionId workerDefinition)
+        {
+            return;
+        }
+
+        foreach (SideId side in MatchFormats.Sides(Settings.Format))
+        {
+            if (!_buildingsById.TryGetValue(StartingHqOf(side), out BuildingState? hq)
+                || !_buildingsById.TryGetValue(StartingHqOf(MatchFormats.EnemiesOf(Settings.Format, side)[0]), out BuildingState? enemyHq))
+            {
+                continue;
+            }
+
+            Vector3 toEnemy = enemyHq.Position - hq.Position;
+            toEnemy.Y = 0f;
+            Vector3 forward = SimMath.LengthSquared(toEnemy) > 0.01f ? SimMath.Normalize(toEnemy) : new Vector3(0f, 0f, -1f);
+            double baseAngle = SimMath.Atan2(forward.Z, forward.X);
+            float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
+            float spawnRadius = (SimMath.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + OpeningWorkerSpacing;
+            for (int i = 0; i < count; i++)
+            {
+                double t = count > 1 ? (i / (double)(count - 1)) - 0.5 : 0.0;
+                double angle = baseAngle + (t * SimMath.Pi * 0.75);
+                Vector3 spot = hq.Position + new Vector3(
+                    (float)(SimMath.Cos(angle) * spawnRadius), 0f, (float)(SimMath.Sin(angle) * spawnRadius));
+                Vector3 at = TrySampleNavMesh(spot, OpeningWorkerSampleDistance, out Vector3 sampled) ? sampled : spot;
+                at.Y = GroundHeightAt(at);
+                SpawnRobot(side, workerDefinition, at, yaw);
+            }
+        }
     }
 
     /// <summary>Sets where Robot <paramref name="id"/> stands and faces outright: staging and tests.</summary>

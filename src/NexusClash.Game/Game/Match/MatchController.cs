@@ -492,9 +492,13 @@ public sealed partial class MatchController : Node
 
         SpawnDeposits();
 
-        foreach (SideId side in Sides)
+        // The match made the opening Workers: each gets its view.
+        foreach (NexusClash.Simulation.Robots.RobotState worker in _simulation!.Robots)
         {
-            SpawnOpeningWorkers(side, GetHq(side));
+            if (!_views.TryGetRobot(worker.Id, out _))
+            {
+                SpawnRobotView(worker);
+            }
         }
 
         _fogOfWar?.SetLanMatch(lan != null && lan.IsLanMatch);
@@ -544,11 +548,6 @@ public sealed partial class MatchController : Node
         }
 
 
-    }
-
-    private void SpawnOpeningWorkers(SideId side, Building? hq)
-    {
-        MatchSetup.SpawnOpeningWorkers(this, _config, side, hq);
     }
 
     private void SpawnDeposits()

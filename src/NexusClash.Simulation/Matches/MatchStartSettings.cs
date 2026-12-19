@@ -26,6 +26,9 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     /// </summary>
     public GoodAmounts? StartingStockpile { get; init; }
 
+    /// <summary>How many Workers each Side opens with on a Map; null takes the match rules' number.</summary>
+    public int? StartingWorkers { get; init; }
+
     /// <summary>How far, in metres, a building's footprint must keep from a Ramp (from the Map generation rules).</summary>
     public float RampBuildClearance { get; init; } = 1f;
 

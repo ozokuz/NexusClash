@@ -39,13 +39,18 @@ public sealed partial class Match
             settings.StartingStockpile ?? GoodAmounts.From(definitions.Rules.StartingStockpile));
         if (settings.Map != null)
         {
-            // HQs first, in Seat order, so their ids are 1 to the Side count.
+            // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
         }
 
         Fog = new FogOfWar(this);
         Fog.DiscoverKnownEnemyHqs();
+        if (settings.Map != null)
+        {
+            // Then the opening Workers, Side by Side in Seat order.
+            SpawnOpeningWorkers(settings.StartingWorkers ?? definitions.Rules.StartingWorkers);
+        }
     }
 
     public MatchStartSettings Settings { get; }
