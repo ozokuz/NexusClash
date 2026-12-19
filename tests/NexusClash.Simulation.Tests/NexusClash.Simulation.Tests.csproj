@@ -10,6 +10,11 @@
       which the .NET 10 SDK refuses to run under VSTest.
     -->
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <!--
+      The many-seed Map tests generate their Maps in parallel (Shared/ParallelWork.cs); Map generation
+      allocates heavily, and with the workstation GC the cores spend their time waiting on each other.
+    -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>
