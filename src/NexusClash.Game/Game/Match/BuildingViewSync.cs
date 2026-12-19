@@ -77,7 +77,10 @@ internal sealed class BuildingViewSync
         return building;
     }
 
-    /// <summary>Takes away the node of building <paramref name="id"/>: it dies when <paramref name="destroyed"/>; a scene HQ only hides.</summary>
+    /// <summary>
+    /// Takes away the node of building <paramref name="id"/>: it dies when <paramref name="destroyed"/>
+    /// (a scene HQ then stops being its Side's); otherwise a scene HQ only hides.
+    /// </summary>
     public void Hide(EntityId id, bool destroyed)
     {
         if (!_nodes.Entities.RemoveBuilding(id, out Building? building) || !GodotObject.IsInstanceValid(building))
@@ -86,13 +89,21 @@ internal sealed class BuildingViewSync
         }
 
         _nodes.Unregister(building);
+        bool sceneHq = building == _nodes.SceneHqs.GetValueOrDefault(building.Side);
         if (destroyed)
         {
+            // A dying scene HQ is freed at the end of the frame: it can no longer draw its starting
+            // HQ, so a restore in the same frame makes it a new node.
+            if (sceneHq)
+            {
+                _nodes.SceneHqs.Remove(building.Side);
+            }
+
             building.ShowDestroyed();
             return;
         }
 
-        if (building == _nodes.SceneHqs.GetValueOrDefault(building.Side))
+        if (sceneHq)
         {
             HideSceneHq(building);
             return;
@@ -126,6 +137,7 @@ internal sealed class BuildingViewSync
 
         if (type == BuildingType.HQ
             && _nodes.SceneHqs.GetValueOrDefault(shown.Side) is Building sceneHq && GodotObject.IsInstanceValid(sceneHq)
+            && !sceneHq.IsQueuedForDeletion()
             && IsSceneHqOf(sceneHq, shown))
         {
             sceneHq.Visible = true;

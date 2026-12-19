@@ -17,8 +17,6 @@ namespace NexusClash.Entities.Robots;
 public sealed partial class Robot
 {
     private SimulationMatch? _simulation;
-    private Vector3 _syncedPosition;
-    private float _syncedYaw;
     private int _syncedEpoch = -1;
 
     /// <summary>The simulation's match this view draws, once bound.</summary>
@@ -90,16 +88,6 @@ public sealed partial class Robot
         _combatLogic?.ObserveSync();
     }
 
-    /// <summary>Draws this Robot where staging just put it, seen or not: staging sets the scene up, it does not look at it.</summary>
-    internal void DrawStaged()
-    {
-        if (SimulationState is RobotState state && state.IsAlive)
-        {
-            DrawPose(state.Position.ToGodot(), state.Yaw);
-            Mover?.ForgetPreviousTransform();
-        }
-    }
-
     private void DrawPose(Vector3 position, float yaw)
     {
         if (IsInsideTree())
@@ -112,8 +100,6 @@ public sealed partial class Robot
         }
 
         Rotation = new Vector3(0f, yaw, 0f);
-        _syncedPosition = position;
-        _syncedYaw = yaw;
     }
 
     /// <summary>

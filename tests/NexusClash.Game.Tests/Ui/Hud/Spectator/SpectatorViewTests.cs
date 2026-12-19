@@ -11,6 +11,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud;
+using NexusClash.Ui.Hud.Minimap;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Screens;
@@ -129,6 +130,30 @@ public sealed class SpectatorViewTests
         AssertThat(cyanWorker.IsVisibleToPlayer).IsTrue();
         AssertThat(orangeWorker.IsVisibleToPlayer).IsFalse();
         AssertThat(camera.FocusPoint).IsEqual(focus);
+    }
+
+    [TestCase]
+    public void TheMinimapShowsOnlyWhatTheWatchedSideSeesLikeTheFog()
+    {
+        NavSceneRoot nav = WatchBotVsBot();
+        MatchController match = nav.MatchController;
+        FogOfWarSystem fog = nav.FogOfWar;
+        MinimapView minimap = nav.Hud!.Minimap;
+        match.RunTicks(1);
+        Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
+        Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
+        Building cyanHq = match.PlayerHq!;
+
+        fog.ShowSpectatorView(FogView.Of(SideId.Orange));
+        minimap.RefreshNow(match);
+        AssertThat(minimap.IsEntityVisibleOnMinimap(orangeWorker)).IsTrue();
+        AssertThat(minimap.IsEntityVisibleOnMinimap(cyanWorker)).IsFalse();
+        AssertThat(minimap.IsEntityVisibleOnMinimap(cyanHq)).IsFalse();
+
+        fog.ShowSpectatorView(FogView.FullReveal);
+        minimap.RefreshNow(match);
+        AssertThat(minimap.IsEntityVisibleOnMinimap(cyanWorker)).IsTrue();
+        AssertThat(minimap.IsEntityVisibleOnMinimap(cyanHq)).IsTrue();
     }
 
     [TestCase]

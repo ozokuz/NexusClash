@@ -42,6 +42,8 @@ public sealed class MatchDebugMenuTests
             menu.OnExploreMapPressed();
 
             AssertThat(RobotsOf(match)).IsEqual(robotsBefore + 1);
+            EntityId spawned = NewestRobotOf(match);
+            AssertThat(match.TryGetRobot(spawned, out _)).IsTrue();
             List<MatchOrderKind> recorded = new();
             foreach (AppliedOrder applied in match.Recorder!.Orders)
             {
@@ -113,6 +115,21 @@ public sealed class MatchDebugMenuTests
         AssertThat(answer.HasValue).IsTrue();
         AssertThat(answer!.Value.Rejection).IsEqual(OrderRejection.InvalidOrder);
         AssertThat(match.Simulation.TryGetRobot(robot, out _)).IsTrue();
+    }
+
+    /// <summary>The local Side's live Robot with the highest id: the one spawned last.</summary>
+    private static EntityId NewestRobotOf(MatchController match)
+    {
+        EntityId newest = EntityId.None;
+        foreach (RobotState robot in match.Simulation!.Robots)
+        {
+            if (robot.IsAlive && robot.Side == match.LocalSide && robot.Id.CompareTo(newest) > 0)
+            {
+                newest = robot.Id;
+            }
+        }
+
+        return newest;
     }
 
     private static int RobotsOf(MatchController match)

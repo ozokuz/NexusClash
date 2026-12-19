@@ -27,6 +27,7 @@ internal sealed class GuestViewSync
     private readonly MatchController _match;
     private readonly MatchViewNodes _nodes;
     private readonly BuildingViewSync _buildings;
+    private readonly RobotViewSync _robots;
     private readonly Dictionary<EntityId, GuestPose> _poses = new();
     private readonly HashSet<EntityId> _shown = new();
     private readonly List<EntityId> _gone = new();
@@ -46,6 +47,7 @@ internal sealed class GuestViewSync
         _match = match;
         _nodes = nodes;
         _buildings = new BuildingViewSync(match, nodes, static (building, _) => building.BecomeRemoteView());
+        _robots = new RobotViewSync(match, nodes);
     }
 
     /// <summary>
@@ -255,24 +257,12 @@ internal sealed class GuestViewSync
     }
 
     /// <summary>Makes a view of the Host's Robot <paramref name="shown"/> on this Guest.</summary>
-    public Robot ShowRobot(RobotView shown)
-    {
-        RobotType type = DefinitionIds.RobotTypeOf(shown.Definition);
-        Vector3 at = shown.Position.ToGodot();
-        Robot robot = ArenaBuilder.CreateRobotNode(shown.Side, type, at, shown.Yaw, _match.Config, _nodes.RobotParent);
-        robot.Name = $"{shown.Side}_{type}_{shown.Id.Value}";
-        robot.SetId(shown.Id);
-        robot.ShowView(shown);
-        MatchViewNodes.Place(robot, at, shown.Yaw);
-        _nodes.Add(robot);
-        if (_match.FogOfWar is { IsInitialized: true } fog)
+    public Robot ShowRobot(RobotView shown) =>
+        _robots.Make(shown.Id, shown.Side, shown.Definition, shown.Position.ToGodot(), shown.Yaw, robot =>
         {
-            SideId local = _match.LocalSide;
-            robot.SetVisibleToPlayer(fog.IsFullMapRevealEnabled || fog.IsEntityVisibleTo(local, robot) || shown.Side == local);
-        }
-
-        return robot;
-    }
+            robot.ShowView(shown);
+            MatchViewNodes.Place(robot, shown.Position.ToGodot(), shown.Yaw);
+        });
 
     /// <summary>Draws the Host's building <paramref name="shown"/> on this Guest, making its view the first time.</summary>
     public Building ShowBuilding(BuildingView shown) => _buildings.Show(shown);

@@ -39,6 +39,19 @@ public sealed partial class Match
         return outcome;
     }
 
+    /// <summary>
+    /// Whether Surrender <paramref name="order"/> from <paramref name="issuer"/> would be accepted if it
+    /// applied now. A rule query that changes nothing: the LAN Host runs the tick a Guest's Surrender
+    /// applies in at once only when this is true, so a refused one cannot make the Host tick.
+    /// </summary>
+    public bool WouldAcceptSurrender(SideId issuer, MatchOrder order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+
+        // A queued order goes to the Robots' Order queues, which refuse a Surrender.
+        return order.Kind == MatchOrderKind.Surrender && !order.IsQueued && ValidateIssuer(issuer, order) == OrderRejection.None;
+    }
+
     private OrderRejection ValidateIssuer(SideId issuer, MatchOrder order)
     {
         if (_outcome.IsOver)
