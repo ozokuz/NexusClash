@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -16,17 +17,17 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (!CollectRobotIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
+        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
         LanMessages.WriteMoveOrder(writer, _sendRobotIdBuffer, targetPoint);
         _session.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
     }
 
-    private void HandleAttackMoveOrderReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleAttackMoveOrderReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -37,6 +38,6 @@ public sealed partial class LanMatchSync
         ExecuteValidatedAttackMoveOrderForSide(side, _receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
     }
 
-    public MoveOrderResult ExecuteValidatedAttackMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteAttackMoveOrder(_match!, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
+    public MoveOrderResult ExecuteValidatedAttackMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
+        _hostCommands.ExecuteAttackMoveOrder(_match!, senderSide, robotIds, targetPoint, sendFeedbackToGuest);
 }

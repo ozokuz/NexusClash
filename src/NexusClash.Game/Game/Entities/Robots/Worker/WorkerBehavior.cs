@@ -9,7 +9,6 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Views;
 
-
 namespace NexusClash.Entities.Robots.Worker;
 
 /// <summary>
@@ -165,7 +164,7 @@ public sealed partial class WorkerBehavior : Node
 
         owner.AdoptStagedPose();
         WorkerOrderRejection rejection = owner.Simulation!.WorkerAttack(
-            owner.Id, new EntityId(target.NetId), controller != null && controller.HasMatchEnded);
+            owner.Id, target.Id, controller != null && controller.HasMatchEnded);
         return Accept(rejection, null, requireCargo: false, out failureReason);
     }
 
@@ -277,7 +276,7 @@ public sealed partial class WorkerBehavior : Node
     private Building? ResolveBuilding(EntityId id)
     {
         return !id.IsNone && Controller is MatchController controller
-            && controller.TryGetBuildingByNetId(id.Value, out Building? building) && building != null && GodotObject.IsInstanceValid(building)
+            && controller.TryGetBuilding(id, out Building? building) && building != null && GodotObject.IsInstanceValid(building)
             ? building
             : null;
     }
@@ -285,7 +284,7 @@ public sealed partial class WorkerBehavior : Node
     private Deposit? ResolveDeposit(EntityId id)
     {
         return !id.IsNone && Controller is MatchController controller
-            && controller.TryGetDepositByNetId(id.Value, out Deposit? deposit) && deposit != null && GodotObject.IsInstanceValid(deposit)
+            && controller.TryGetDeposit(id, out Deposit? deposit) && deposit != null && GodotObject.IsInstanceValid(deposit)
             ? deposit
             : null;
     }
@@ -293,7 +292,7 @@ public sealed partial class WorkerBehavior : Node
     private SideEntity? ResolveEntity(EntityId id)
     {
         return !id.IsNone && Controller is MatchController controller
-            && controller.TryGetEntityByNetId(id.Value, out SideEntity? entity) && entity != null && GodotObject.IsInstanceValid(entity)
+            && controller.TryGetEntity(id, out SideEntity? entity) && entity != null && GodotObject.IsInstanceValid(entity)
             ? entity
             : null;
     }

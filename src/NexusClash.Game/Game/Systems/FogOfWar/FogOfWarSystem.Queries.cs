@@ -68,7 +68,7 @@ public sealed partial class FogOfWarSystem
 
         SimulationFog? fog = Fog;
         bool discovered = deposit.IsBound && fog != null && IsPlaying(local)
-            ? fog.TeamOf(local).HasDiscoveredDeposit(new EntityId(deposit.NetId))
+            ? fog.TeamOf(local).HasDiscoveredDeposit(deposit.Id)
             : _remoteDiscoveredDeposits.Contains(deposit) || IsExploredByPlayer(GetWorldPosition(deposit));
         return discovered ? VisibilityState.Explored : VisibilityState.Unexplored;
     }
@@ -134,7 +134,7 @@ public sealed partial class FogOfWarSystem
 
         AdoptStagedPoses();
         return deposit.IsBound
-            ? fog.IsDepositVisible(viewingSide, new EntityId(deposit.NetId))
+            ? fog.IsDepositVisible(viewingSide, deposit.Id)
             : fog.IsVisible(viewingSide, GetWorldPosition(deposit).ToNumerics());
     }
 
@@ -239,7 +239,7 @@ public sealed partial class FogOfWarSystem
 
         foreach (EntityId id in fog.TeamOf(viewingSide).DiscoveredBuildings)
         {
-            if (_match.TryGetBuildingByNetId(id.Value, out Building? building) && building != null
+            if (_match.TryGetBuilding(id, out Building? building) && building != null
                 && GodotObject.IsInstanceValid(building) && building.IsAlive)
             {
                 results.Add(building);
@@ -281,7 +281,7 @@ public sealed partial class FogOfWarSystem
     /// <summary>The entity id of <paramref name="entity"/> when it is the view of a Robot or building the match holds.</summary>
     private bool TryGetEntityId(SideEntity entity, out EntityId id)
     {
-        id = new EntityId(entity.NetId);
+        id = entity.Id;
         Simulation.Matches.Match? simulation = _match?.Simulation;
         return simulation != null && entity switch
         {

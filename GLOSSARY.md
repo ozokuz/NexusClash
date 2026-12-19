@@ -268,6 +268,32 @@ The terrain and **Deposits** a **Team** has discovered during the match. They re
 **Current sight**:
 The area presently in sight of a **Team**'s **Robots** and buildings. During normal play, the player sees enemy **Robots** and buildings only in **Current sight**.
 
+## Simulation
+
+Terms for how the game runs a match. They name code, so they keep their code spelling.
+
+**Simulation tick**:
+One fixed step of the match (ADR 0009). All gameplay advances in whole ticks; orders apply only between them.
+_Avoid_: Frame, update
+
+**EntityId**:
+The number that names one **Robot**, building or **Deposit** of a match. It is never reused, and it is the same on the **Host**, on every **Guest** and in a **Replay**.
+_Avoid_: Net id, node id
+
+**MatchRunner**:
+What runs a match one **Simulation tick** at a time with its order sources: the **Bots**, a **Replay**'s recorded **Orders**, and the **Orders** players give.
+
+**MatchView**:
+What one player or **Spectator** may know of the match at one **Simulation tick**, with **Fog of war** applied. The game draws only MatchViews.
+_Avoid_: Snapshot (that is a MatchView sent to a **Guest**)
+
+**Observe**:
+To make a **MatchView** from the match for one viewer.
+
+**NetworkRole**:
+Whether this machine runs a **Solo match**, hosts a **LAN match** or joins one as a **Guest**. Only a Solo match or a **Host** runs the simulation; a Guest draws the MatchViews the Host sends.
+_Avoid_: Match mode
+
 ## Player help
 
 **Field Guide**:

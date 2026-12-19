@@ -120,7 +120,7 @@ public sealed partial class PathMarkers : Node3D
             {
                 route = PathMarkerRoute.For(robot);
             }
-            else if (view.TryGetRobot(new EntityId(robot.NetId), out RobotView robotView) && robotView.Detail?.Route is RouteView orders)
+            else if (view.TryGetRobot(robot.Id, out RobotView robotView) && robotView.Detail?.Route is RouteView orders)
             {
                 route = PathMarkerRoute.FromView(robot, orders);
             }

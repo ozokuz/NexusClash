@@ -272,13 +272,13 @@ public sealed class LanJoinAndMovementTests
 
             // Ownership rejection
             MoveOrderResult badOwner = sync.ExecuteValidatedMoveOrderForSide(
-                SideId.Orange, new[] { hostWorker.NetId }, Vector3.Zero, sendFeedbackToGuest: false);
+                SideId.Orange, new[] { hostWorker.Id.Value }, Vector3.Zero, sendFeedbackToGuest: false);
             AssertThat(badOwner.AnyAccepted).IsFalse();
             AssertThat(badOwner.RejectedCount).IsGreater(0);
 
             // Unreachable rejection
             MoveOrderResult unreachable = sync.ExecuteValidatedMoveOrderForSide(
-                SideId.Orange, new[] { guestWorker.NetId }, new Vector3(500f, 0f, 500f), sendFeedbackToGuest: false);
+                SideId.Orange, new[] { guestWorker.Id.Value }, new Vector3(500f, 0f, 500f), sendFeedbackToGuest: false);
             AssertThat(unreachable.AnyAccepted).IsFalse();
         }
         finally

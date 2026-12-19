@@ -11,6 +11,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -81,16 +82,16 @@ public sealed class LanAttackMoveTests
         match.OrderRecorded += order => recorded.Add(order.Order);
 
         // A Guest can't Attack-move the Host's Robots.
-        using (LanPacketWriter writer = new(32))
+        using (PacketWriter writer = new(32))
         {
-            LanMessages.WriteMoveOrder(writer, [cyanWorker.NetId], cyanWorker.GlobalPosition + new Vector3(3f, 0f, 3f));
+            LanMessages.WriteMoveOrder(writer, [cyanWorker.Id.Value], cyanWorker.GlobalPosition + new Vector3(3f, 0f, 3f));
             _guest.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
         }
 
         Vector3 point = orangeCombat.GlobalPosition + new Vector3(-4f, 0f, 4f);
-        using (LanPacketWriter writer = new(32))
+        using (PacketWriter writer = new(32))
         {
-            LanMessages.WriteMoveOrder(writer, [orangeCombat.NetId], point);
+            LanMessages.WriteMoveOrder(writer, [orangeCombat.Id.Value], point);
             _guest.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
         }
 
@@ -99,6 +100,6 @@ public sealed class LanAttackMoveTests
         MatchOrder attackMove = recorded.Find(order => order.Kind == MatchOrderKind.AttackMove)!;
         AssertThat(attackMove).IsNotNull();
         AssertThat(attackMove.Side).IsEqual(SideId.Orange);
-        AssertThat(attackMove.Robots).ContainsExactly(orangeCombat.NetId);
+        AssertThat(attackMove.Robots).ContainsExactly(orangeCombat.Id.Value);
     }
 }

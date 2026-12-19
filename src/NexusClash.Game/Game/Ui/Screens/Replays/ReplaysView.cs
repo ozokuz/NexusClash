@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Kit;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Ui.Screens.Replays;
 

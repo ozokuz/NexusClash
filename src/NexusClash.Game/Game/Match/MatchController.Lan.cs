@@ -33,7 +33,7 @@ public sealed partial class MatchController
 
             // The scene HQ draws the Host's starting HQ: the Guest's match holds no buildings to bind it to.
             hq.BecomeRemoteView();
-            hq.SetNetId(HostStartingHqNetId(side));
+            hq.SetId(HostStartingHqId(side));
             if (HoldsSeat && AreAllies(side, LocalSide))
             {
                 ConfigureAndRegisterHq(hq, side);

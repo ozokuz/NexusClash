@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -19,29 +20,29 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (!CollectRobotIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        int targetNetId = target != null && GodotObject.IsInstanceValid(target) && target.NetId > 0 ? target.NetId : 0;
-        using LanPacketWriter writer = new(48 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteQueuedOrder(writer, kind, _sendRobotIdBuffer, targetNetId, point);
+        int targetId = target != null && GodotObject.IsInstanceValid(target) && !target.Id.IsNone ? target.Id.Value : 0;
+        using PacketWriter writer = new(48 + _sendRobotIdBuffer.Count * 4);
+        LanMessages.WriteQueuedOrder(writer, kind, _sendRobotIdBuffer, targetId, point);
         _session.SendMessageToHost(LanMessages.CmdQueuedOrder, writer);
     }
 
-    private void HandleQueuedOrderReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleQueuedOrderReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
             return;
         }
 
-        LanMessages.ReadQueuedOrder(reader, out MatchOrderKind kind, _receivedRobotIds, out int targetNetId, out Vector3 point);
-        ExecuteValidatedQueuedOrderForSide(side, kind, _receivedRobotIds, targetNetId, point, sendFeedbackToGuest: true);
+        LanMessages.ReadQueuedOrder(reader, out MatchOrderKind kind, _receivedRobotIds, out int targetId, out Vector3 point);
+        ExecuteValidatedQueuedOrderForSide(side, kind, _receivedRobotIds, targetId, point, sendFeedbackToGuest: true);
     }
 
     public QueueOrderResult ExecuteValidatedQueuedOrderForSide(
-        SideId senderSide, MatchOrderKind kind, IReadOnlyList<int> robotNetIds, int targetNetId, Vector3 point, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteQueuedOrder(_match!, senderSide, kind, robotNetIds, targetNetId, point, sendFeedbackToGuest);
+        SideId senderSide, MatchOrderKind kind, IReadOnlyList<int> robotIds, int targetId, Vector3 point, bool sendFeedbackToGuest) =>
+        _hostCommands.ExecuteQueuedOrder(_match!, senderSide, kind, robotIds, targetId, point, sendFeedbackToGuest);
 }

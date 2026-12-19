@@ -11,6 +11,7 @@ using NexusClash.Systems.Replays;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Systems.Replays;
 
@@ -46,8 +47,8 @@ public sealed class ReplayPlaybackTests
         Replay replay = await RecordedBotMatchAsync();
 
         AssertThat(replay.Header.LengthTicks).IsEqual(MatchSeconds * TickRate.TicksPerSecond);
-        AssertThat(replay.Header.Settings.MapSeed).IsEqual(MapSeed);
-        AssertThat(replay.Header.Settings.Seats).IsEqual(MatchSeats.BotVsBot);
+        AssertThat(replay.Header.MatchSettings().MapSeed).IsEqual(MapSeed);
+        AssertThat(replay.Header.MatchSettings().Seats).IsEqual(MatchSeats.BotVsBot);
         AssertThat(replay.Hashes.Count).IsEqual(MatchSeconds);
         AssertThat(CountOrders(replay, SideId.Cyan)).IsGreater(5);
         AssertThat(CountOrders(replay, SideId.Orange)).IsGreater(5);
@@ -153,8 +154,8 @@ public sealed class ReplayPlaybackTests
     [TestCase]
     public void AReplayFromAnotherGameVersionIsRefused()
     {
-        Replay ours = new(Header(LanBuildVersion.Current), [], 30, []);
-        Replay theirs = ours.WithHeader(ours.Header with { Version = new LanBuildVersion("0.0.1-old", 1) });
+        Replay ours = new(Header(), [], 30, []);
+        Replay theirs = ours.WithHeader(ours.Header with { GameVersion = "0.0.1-old", SimulationVersion = 1 });
 
         AssertThat(ours.Header.IsPlayable).IsTrue();
         AssertThat(ReplayPlayer.WhyUnplayable(ours)).IsEmpty();
@@ -200,8 +201,8 @@ public sealed class ReplayPlaybackTests
         return count;
     }
 
-    private static ReplayHeader Header(LanBuildVersion version) =>
-        new(version, DateTime.UtcNow, ReplayTestMatches.BotDuel(MapSeed), 0, false, null, MatchEndReason.None);
+    private static ReplayHeader Header() =>
+        GameReplays.NewHeader(ReplayTestMatches.BotDuel(MapSeed), [], DateTime.UtcNow, 0, false, null, MatchEndReason.None);
 
     /// <summary><paramref name="replay"/> cut to its first <paramref name="seconds"/>.</summary>
     private static Replay Shortened(Replay replay, int seconds)

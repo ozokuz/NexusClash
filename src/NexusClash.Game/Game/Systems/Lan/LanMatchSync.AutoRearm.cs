@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -15,17 +16,17 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        if (!CollectRobotNetIds(robots, _sendRobotIdBuffer))
+        if (!CollectRobotIds(robots, _sendRobotIdBuffer))
         {
             return;
         }
 
-        using LanPacketWriter writer = new(16 + _sendRobotIdBuffer.Count * 4);
+        using PacketWriter writer = new(16 + _sendRobotIdBuffer.Count * 4);
         LanMessages.WriteSetAutoRearm(writer, _sendRobotIdBuffer, enabled);
         _session.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
     }
 
-    private void HandleSetAutoRearmReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleSetAutoRearmReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
@@ -36,6 +37,6 @@ public sealed partial class LanMatchSync
         ExecuteValidatedSetAutoRearmForSide(side, _receivedRobotIds, enabled, sendFeedbackToGuest: true);
     }
 
-    public AutoRearmOrderResult ExecuteValidatedSetAutoRearmForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, bool enabled, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteSetAutoRearm(_match!, senderSide, robotNetIds, enabled, sendFeedbackToGuest);
+    public AutoRearmOrderResult ExecuteValidatedSetAutoRearmForSide(SideId senderSide, IReadOnlyList<int> robotIds, bool enabled, bool sendFeedbackToGuest) =>
+        _hostCommands.ExecuteSetAutoRearm(_match!, senderSide, robotIds, enabled, sendFeedbackToGuest);
 }

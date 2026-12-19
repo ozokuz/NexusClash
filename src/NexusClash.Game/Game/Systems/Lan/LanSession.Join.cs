@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -59,12 +60,12 @@ public sealed partial class LanSession
 
     private void SendJoinRequest()
     {
-        using LanPacketWriter writer = new(32);
+        using PacketWriter writer = new(32);
         LanMessages.WriteJoinRequest(writer, BuildVersion);
         SendMessageToHost(LanMessages.JoinRequest, writer);
     }
 
-    private void HandleJoinRequestMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleJoinRequestMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanHost || !_joiningGuests.Remove((long)senderClientId))
         {
@@ -100,7 +101,7 @@ public sealed partial class LanSession
     /// </summary>
     private void TurnAwayGuest(ulong clientId, string reason, byte[]? matchClosed = null)
     {
-        using LanPacketWriter writer = new(128);
+        using PacketWriter writer = new(128);
         LanMessages.WriteReason(writer, reason);
         SendNamedPacket((int)clientId, LanMessages.JoinRejected, writer.ToArray());
         if (matchClosed != null)
@@ -121,7 +122,7 @@ public sealed partial class LanSession
     /// <summary>True on the Host while Guests may join: waiting for one or in Match setup.</summary>
     private bool IsInMatchSetup => _phase == LanSessionPhase.HostingWaiting || _phase == LanSessionPhase.InMatchSetup;
 
-    private void HandleJoinRejectedMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleJoinRejectedMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest || _phase != LanSessionPhase.Connecting)
         {
@@ -169,7 +170,7 @@ public sealed partial class LanSession
 
         ulong clientId = (ulong)overdue;
         _joiningGuests.Remove(overdue);
-        using LanPacketWriter closed = new(4);
+        using PacketWriter closed = new(4);
         LanMessages.WriteMatchClosed(closed, MatchClosedReason.HostClosed);
         TurnAwayGuest(clientId, LanBuildVersion.DescribeNoVersionSent(BuildVersion), closed.ToArray());
         GuestTurnedAway?.Invoke(LanBuildVersion.DescribePreHandshakeGuestTurnedAway(BuildVersion));

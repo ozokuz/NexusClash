@@ -36,14 +36,14 @@ public sealed class SelectionViewTests
             Vector3 enemyHome = enemy.GlobalPosition;
             enemy.GlobalPosition = OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f);
             match.RunTicks(1);
-            AssertThat(match.LastView!.TryGetRobot(new EntityId(enemy.NetId), out _)).IsTrue();
-            AssertThat(match.LastView.TryGetRobot(new EntityId(enemy.NetId), out RobotView? seen) && seen.Detail == null).IsTrue();
+            AssertThat(match.LastView!.TryGetRobot(enemy.Id, out _)).IsTrue();
+            AssertThat(match.LastView.TryGetRobot(enemy.Id, out RobotView? seen) && seen.Detail == null).IsTrue();
 
             selection.ReplaceWithRobots([worker, enemy]);
             selection.PruneMissing(match.LastView);
             AssertThat(selection.SelectedRobots.Count).IsEqual(2);
 
-            MatchKeyframe keyframe = match.CaptureKeyframe();
+            SimulationKeyframe keyframe = match.CaptureKeyframe();
             enemy.GlobalPosition = enemyHome;
             match.RunTicks(1);
             selection.PruneMissing(match.LastView!);

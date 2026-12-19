@@ -11,13 +11,12 @@ public sealed partial class Building
 {
     /// <summary>
     /// Makes this node the view of building <paramref name="id"/> of <paramref name="match"/>: its
-    /// NetId becomes the entity id and the match, not the node, puts its footprint in the navmesh.
+    /// entity id becomes the match's and the match, not the node, puts its footprint in the navmesh.
     /// </summary>
     internal void Bind(SimulationMatch match, EntityId id)
     {
         _simulation = match;
-        _id = id;
-        SetNetId(id.Value);
+        SetId(id);
         if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
         {
             _navObstacle.BlocksNavigation = false;
@@ -91,12 +90,44 @@ public sealed partial class Building
         }
     }
 
+    /// <summary>Redraws this node after the match was restored to a keyframe: sight, visuals and progress included.</summary>
+    internal void RedrawAfterRestore(BuildingState state)
+    {
+        _destructionNotified = false;
+        // Flip the drawn flag so the sync below always redraws sight and visuals for the restored state.
+        _isUnderConstruction = !state.IsUnderConstruction;
+        SyncView(state, raiseEvents: false);
+        ApplyVisualState();
+        if (_isUnderConstruction)
+        {
+            UpdateConstructionVisualProgress();
+        }
+    }
+
+    /// <summary>The match no longer holds this building: it dies here when destroyed, else leaves the match.</summary>
+    internal void SyncGone(bool destroyed)
+    {
+        if (!IsAlive)
+        {
+            return;
+        }
+
+        if (destroyed)
+        {
+            ApplyDamage(0, CurrentHp);
+        }
+        else
+        {
+            LeaveMatch();
+        }
+    }
+
     /// <summary>The match this view draws a building of; null while unbound.</summary>
     public SimulationMatch? Simulation => _simulation;
 
     /// <summary>The building this view draws; null while unbound or once it left the match.</summary>
     internal BuildingState? BoundState =>
-        _simulation != null && _simulation.TryGetBuilding(_id, out BuildingState state) ? state : null;
+        _simulation != null && _simulation.TryGetBuilding(Id, out BuildingState state) ? state : null;
 
     private float ConstructionSiteSightRange()
     {
@@ -120,7 +151,7 @@ public sealed partial class Building
         for (int i = 0; i < ticks && IsAlive; i++)
         {
             bool wasUnderConstruction = _isUnderConstruction;
-            _simulation.TickBuilding(_id, match.HasMatchEnded);
+            _simulation.TickBuilding(Id, match.HasMatchEnded);
             if (BoundState is not BuildingState state)
             {
                 break;

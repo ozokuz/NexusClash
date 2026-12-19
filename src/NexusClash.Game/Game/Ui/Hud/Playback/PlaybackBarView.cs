@@ -6,6 +6,7 @@ using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Kit;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Ui.Hud.Playback;
 

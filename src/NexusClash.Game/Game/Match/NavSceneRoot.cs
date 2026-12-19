@@ -10,6 +10,8 @@ using NexusClash.Ui.Hud;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.Replays;
+using ReplayRecorder = NexusClash.Systems.Replays.ReplayRecorder;
 
 namespace NexusClash.Match;
 
@@ -71,7 +73,7 @@ public sealed partial class NavSceneRoot : Node3D
             replay = null;
         }
 
-        MatchSettings settings = replay?.PlaybackSettings ?? SceneRoutes.CurrentMatchSettings;
+        MatchSettings settings = replay?.PlaybackSettings() ?? SceneRoutes.CurrentMatchSettings;
         MatchRulesResource rules = MatchRules ?? MatchConfig.LoadDefaultRules();
         var config = MatchConfig.FromRules(rules);
         settings.ApplyTo(config, rules);

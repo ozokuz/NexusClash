@@ -31,14 +31,14 @@ public static partial class LanMessages
     /// <summary>Host → Guest: the Host went from the result screen back to Match setup; the Guest follows.</summary>
     public const string ReturnToMatchSetup = "NexusClash.ReturnToMatchSetup";
 
-    public static void WriteMatchClosed(LanPacketWriter writer, MatchClosedReason reason)
+    public static void WriteMatchClosed(PacketWriter writer, MatchClosedReason reason)
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.Write((byte)reason);
     }
 
     /// <summary>Reads a reason written by <see cref="WriteMatchClosed"/>; throws on an unknown reason.</summary>
-    public static MatchClosedReason ReadMatchClosed(LanPacketReader reader)
+    public static MatchClosedReason ReadMatchClosed(PacketReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
         return ReadLevel<MatchClosedReason>(reader);
@@ -51,7 +51,7 @@ public static partial class LanMessages
         _ => "Host closed the match",
     };
 
-    public static void WriteJoinRequest(LanPacketWriter writer, LanBuildVersion version)
+    public static void WriteJoinRequest(PacketWriter writer, LanBuildVersion version)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(version);
@@ -61,7 +61,7 @@ public static partial class LanMessages
     }
 
     /// <summary>Reads a version written by <see cref="WriteJoinRequest"/>.</summary>
-    public static LanBuildVersion ReadJoinRequest(LanPacketReader reader)
+    public static LanBuildVersion ReadJoinRequest(PacketReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
         using PacketReader handshake = new(reader.ReadBytes(reader.Remaining));
@@ -75,7 +75,7 @@ public static partial class LanMessages
         }
     }
 
-    public static void WriteMatchSettings(LanPacketWriter writer, MatchSettings settings)
+    public static void WriteMatchSettings(PacketWriter writer, MatchSettings settings)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(settings);
@@ -112,7 +112,7 @@ public static partial class LanMessages
     /// Reads settings written by <see cref="WriteMatchSettings"/>; false when the packet is not one,
     /// such as the shorter settings a build without the join handshake sends.
     /// </summary>
-    public static bool TryReadMatchSettings(LanPacketReader reader, out MatchSettings settings)
+    public static bool TryReadMatchSettings(PacketReader reader, out MatchSettings settings)
     {
         ArgumentNullException.ThrowIfNull(reader);
         try
@@ -133,7 +133,7 @@ public static partial class LanMessages
     }
 
     /// <summary>Reads settings written by <see cref="WriteMatchSettings"/>; throws on an unknown level.</summary>
-    public static MatchSettings ReadMatchSettings(LanPacketReader reader)
+    public static MatchSettings ReadMatchSettings(PacketReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
         // Read in wire order before constructing: the Map comes last on the wire but is a constructor
@@ -169,7 +169,7 @@ public static partial class LanMessages
         };
     }
 
-    private static MapSettings ReadMap(LanPacketReader reader)
+    private static MapSettings ReadMap(PacketReader reader)
     {
         return new MapSettings(ReadLevel<MapShape>(reader), reader.ReadInt32(), reader.ReadInt32())
         {
@@ -186,7 +186,7 @@ public static partial class LanMessages
         };
     }
 
-    private static T ReadLevel<T>(LanPacketReader reader) where T : struct, Enum
+    private static T ReadLevel<T>(PacketReader reader) where T : struct, Enum
     {
         int raw = reader.ReadByte();
         if (!MatchSettings.TryReadLevel(raw, out T level))

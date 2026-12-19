@@ -101,4 +101,20 @@ public sealed class DestructionTests
         Assert.False(match.GetBuilding(station).IsDeconstructing);
         Assert.True(match.GetBuilding(station).IsOperational);
     }
+
+    [Fact]
+    public void LosingTheOtherHqCancelsAnHqDeconstruct()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId leaving = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-8f, 0f, -8f));
+        EntityId other = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(8f, 0f, 8f));
+        match.BeginDeconstruct(leaving);
+        Assert.True(match.GetBuilding(leaving).IsDeconstructing);
+
+        match.DamageBuilding(other, 5000);
+        ConstructionTests.Tick(match, 1);
+
+        Assert.False(match.GetBuilding(leaving).IsDeconstructing);
+        Assert.True(match.GetBuilding(leaving).IsOperational);
+    }
 }

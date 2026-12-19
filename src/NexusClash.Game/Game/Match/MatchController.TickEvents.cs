@@ -17,12 +17,12 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    /// <summary>Plays every event the match raised since the last call, once.</summary>
-    internal void PlayTickEvents()
+    /// <summary>Plays every event the match raised since the last call, once; returns them all, unfiltered.</summary>
+    internal List<TickEvent> PlayTickEvents()
     {
         if (_simulation == null || _simulation.TickEvents.Count == 0)
         {
-            return;
+            return [];
         }
 
         List<SideDefeated> defeats = new();
@@ -42,7 +42,7 @@ public sealed partial class MatchController
                     shotFired = true;
                     break;
                 case EntityDamaged damaged:
-                    if (_netIds.TryGetEntity(damaged.Target.Value, out SideEntity? target) && target != null && GodotObject.IsInstanceValid(target))
+                    if (_views.TryGetEntity(damaged.Target, out SideEntity? target))
                     {
                         target.ShowHit(damaged.HpAfter, damaged.Amount);
                     }
@@ -75,5 +75,7 @@ public sealed partial class MatchController
         {
             _fogOfWar?.Redraw();
         }
+
+        return events;
     }
 }

@@ -46,7 +46,7 @@ public sealed class BotDepletedStationTests
             }
 
             AssertThat(station).OverrideFailureMessage("The Bot never finished a Wood Station").IsNotNull();
-            int stationNetId = station!.NetId;
+            int stationId = station!.Id.Value;
             float range = match.Config!.ResourceStationDepositRange;
             foreach (Deposit deposit in match.Deposits)
             {
@@ -68,7 +68,7 @@ public sealed class BotDepletedStationTests
             AssertThat(removed).OverrideFailureMessage("The depleted Wood Station still stands").IsTrue();
             AssertThat(recorded.Exists(r => r.Phase == MatchOrderPhase.Bots
                 && r.Order.Kind == MatchOrderKind.Deconstruct
-                && r.Order.Target == stationNetId)).IsTrue();
+                && r.Order.Target == stationId)).IsTrue();
             AssertThat(recorded.Exists(r => r.Order.Kind == MatchOrderKind.Demolish)).IsFalse();
         }
         finally

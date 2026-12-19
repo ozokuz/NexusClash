@@ -72,7 +72,7 @@ public sealed partial class RobotTile : Button
     public void Bind(Robot target)
     {
         _robot = target;
-        _robotId = new EntityId(target.NetId);
+        _robotId = target.Id;
         _robotName = target.DisplayName;
         ShowType(target.Type);
 

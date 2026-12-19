@@ -68,9 +68,9 @@ public sealed class BotDuelOrdersTests
 
                 if (order.Kind != MatchOrderKind.SetAutoRearm)
                 {
-                    foreach (int netId in order.Robots)
+                    foreach (int robotId in order.Robots)
                     {
-                        lastOrderOfRobot[netId] = order.Kind;
+                        lastOrderOfRobot[robotId] = order.Kind;
                     }
                 }
             };
@@ -90,7 +90,7 @@ public sealed class BotDuelOrdersTests
                         }
 
                         if (robot.Combat.State == CombatRobotState.Rearming
-                            && lastOrderOfRobot.TryGetValue(robot.NetId, out MatchOrderKind last)
+                            && lastOrderOfRobot.TryGetValue(robot.Id.Value, out MatchOrderKind last)
                             && last == MatchOrderKind.AttackMove)
                         {
                             rearmedByThemselves.Add(side);

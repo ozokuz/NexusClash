@@ -9,6 +9,7 @@ using NexusClash.Systems.Replays;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Ui.Screens;
 
@@ -80,7 +81,7 @@ public sealed class WatchReplayResultTests
 
         AssertThat(loads).ContainsExactly(SceneRoutes.MatchSceneName);
         AssertThat(SceneRoutes.CurrentReplay).IsNotNull();
-        AssertThat(SceneRoutes.CurrentReplay!.Header.Settings.MapSeed).IsEqual(4242);
+        AssertThat(SceneRoutes.CurrentReplay!.Header.MatchSettings().MapSeed).IsEqual(4242);
         AssertThat(SceneRoutes.CurrentReplay.Header.Winner).IsEqual(SideId.Cyan);
     }
 

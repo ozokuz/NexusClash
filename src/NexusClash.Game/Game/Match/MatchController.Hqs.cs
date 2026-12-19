@@ -118,33 +118,12 @@ public sealed partial class MatchController
     private void HandleHqRemoved(Building hq) => HandleHqDied(hq);
 
     /// <summary>
-    /// An HQ may be Deconstructed only while its Side has another finished HQ. When that HQ is lost,
-    /// every running HQ Deconstruct of the Side is cancelled at no cost and the HQ goes back to
-    /// working. Runs inside the simulation (on the Host and in Replays), so it stays deterministic.
-    /// </summary>
-    private void CancelHqDeconstructsWithoutAnotherHq(SideId side)
-    {
-        if (ActiveLanSession != null && ActiveLanSession.IsLanGuest)
-        {
-            return;
-        }
-
-        foreach (Building hq in GetFinishedHqs(side))
-        {
-            if (hq.IsDeconstructing && !HasAnotherStandingHq(hq))
-            {
-                hq.CancelDeconstruct();
-            }
-        }
-    }
-
-    /// <summary>
     /// Registers an HQ with the match: the starting HQ (the match's starting HQ id) becomes <see cref="GetHq"/>; a
     /// built HQ is only watched, so its damage raises the HQ alert and its loss can Defeat the Side.
     /// </summary>
     private void RegisterHq(Building hq)
     {
-        if (_simulation != null && hq.NetId == _simulation.StartingHqOf(hq.Side).Value)
+        if (_simulation != null && hq.Id == _simulation.StartingHqOf(hq.Side))
         {
             Building? previous = GetHq(hq.Side);
             if (previous != hq)

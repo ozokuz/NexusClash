@@ -53,7 +53,7 @@ public sealed class TeamMatchTests
         MatchController match = LoadMatch(MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo));
 
         AssertThat(match.Sides).ContainsExactly(SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta);
-        HashSet<int> hqNetIds = new();
+        HashSet<int> hqIds = new();
         List<Vector3> hqPositions = new();
         foreach (SideId side in match.Sides)
         {
@@ -61,7 +61,7 @@ public sealed class TeamMatchTests
             AssertThat(hq).IsNotNull();
             AssertThat(hq!.Side).IsEqual(side);
             AssertThat(hq.IsAlive).IsTrue();
-            AssertThat(hqNetIds.Add(hq.NetId)).IsTrue();
+            AssertThat(hqIds.Add(hq.Id.Value)).IsTrue();
             foreach (Vector3 other in hqPositions)
             {
                 AssertThat(hq.GlobalPosition.DistanceTo(other)).IsGreater(10f);

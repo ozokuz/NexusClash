@@ -114,8 +114,8 @@ public sealed class DepositAndSpawnerTests
             for (int i = 0; i < deposits.Count; i++)
             {
                 Deposit d = deposits[i];
-                AssertThat(d.NetId).IsGreater(0);
-                AssertThat(arena.MatchController.TryGetDepositByNetId(d.NetId, out Deposit? byId)).IsTrue();
+                AssertThat(d.Id.Value).IsGreater(0);
+                AssertThat(arena.MatchController.TryGetDeposit(new EntityId(d.Id.Value), out Deposit? byId)).IsTrue();
                 AssertThat(byId).IsSame(d);
                 AssertThat(arena.Map.Terrain.IsWalkableAt(d.GlobalPosition.ToNumerics())).IsTrue();
 
@@ -168,12 +168,12 @@ public sealed class DepositAndSpawnerTests
             AssertThat(match.Deposits.Count).IsEqual(simulation.Deposits.Count);
             foreach (DepositState state in simulation.Deposits)
             {
-                AssertThat(match.TryGetDepositByNetId(state.Id.Value, out Deposit? view)).IsTrue();
+                AssertThat(match.TryGetDeposit(state.Id, out Deposit? view)).IsTrue();
                 AssertThat(view!.Id).IsEqual(state.Id);
             }
 
             Deposit target = match.Deposits[0];
-            MatchKeyframe keyframe = match.CaptureKeyframe();
+            SimulationKeyframe keyframe = match.CaptureKeyframe();
 
             // Yield taken inside the simulation shows on the view after the next tick.
             simulation.ExtractFromDeposit(target.Id, target.MaxYield);

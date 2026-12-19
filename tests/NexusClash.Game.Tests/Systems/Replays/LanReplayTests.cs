@@ -12,6 +12,8 @@ using NexusClash.Systems.Replays;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Systems.Replays;
 
@@ -101,9 +103,9 @@ public sealed class LanReplayTests
         match.RunTicks(25);
         Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
         Vector3 before = orangeWorker.GlobalPosition;
-        using (LanPacketWriter writer = new(32))
+        using (PacketWriter writer = new(32))
         {
-            LanMessages.WriteMoveOrder(writer, [orangeWorker.NetId], before + new Vector3(-3f, 0f, 4f));
+            LanMessages.WriteMoveOrder(writer, [orangeWorker.Id.Value], before + new Vector3(-3f, 0f, 4f));
             _guest.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
         }
         AssertThat(Pump(() => orangeWorker.Mover!.HasActivePath)).IsTrue();
@@ -117,7 +119,7 @@ public sealed class LanReplayTests
         AssertThat(received[0].Header.Winner).IsEqual(SideId.Cyan);
         AssertThat(received[0].Header.EndReason).IsEqual(MatchEndReason.Surrendered);
         AssertThat(received[0].Header.Finished).IsTrue();
-        AssertThat(received[0].Header.Settings.Seats).IsEqual(MatchSeats.HostVsGuest);
+        AssertThat(received[0].Header.MatchSettings().Seats).IsEqual(MatchSeats.HostVsGuest);
         AssertThat(received[0].Header.LengthTicks).IsEqual(match.CurrentTick);
         AssertThat(new ReplayLibrary(GuestReplays).List().Count).IsEqual(1);
         ReplayLibrary.Delete(hostCopy.Path);

@@ -16,6 +16,7 @@ using NexusClash.Ui.World;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Systems.Orders;
 
@@ -138,7 +139,7 @@ public sealed class AutoRearmTests
             List<MatchOrder> recorded = new();
             match.OrderRecorded += order => recorded.Add(order.Order);
 
-            MatchKeyframe offFrame = match.CaptureKeyframe();
+            SimulationKeyframe offFrame = match.CaptureKeyframe();
             ulong offHash = match.ComputeStateHash();
 
             AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(new[] { combat, worker }, true, match);
@@ -152,16 +153,16 @@ public sealed class AutoRearmTests
             MatchOrder toggle = recorded[0];
             AssertThat(toggle.Kind).IsEqual(MatchOrderKind.SetAutoRearm);
             AssertThat(toggle.Value).IsEqual(1);
-            AssertThat(toggle.Robots).ContainsExactly(combat.NetId, worker.NetId);
+            AssertThat(toggle.Robots).ContainsExactly(combat.Id.Value, worker.Id.Value);
 
-            MatchKeyframe onFrame = match.CaptureKeyframe();
+            SimulationKeyframe onFrame = match.CaptureKeyframe();
             match.RestoreKeyframe(offFrame);
             AssertThat(combat.Combat.AutoRearm).IsFalse();
             AssertThat(match.ComputeStateHash()).IsEqual(offHash);
 
-            match.ApplyOrder(toggle);
+            match.Submit(toggle);
             AssertThat(combat.Combat.AutoRearm).IsTrue();
-            match.ApplyOrder(toggle with { Value = 0 });
+            match.Submit(toggle with { Value = 0 });
             AssertThat(combat.Combat.AutoRearm).IsFalse();
             match.RestoreKeyframe(onFrame);
             AssertThat(combat.Combat.AutoRearm).IsTrue();

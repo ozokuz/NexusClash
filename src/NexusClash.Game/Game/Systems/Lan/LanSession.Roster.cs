@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -142,7 +143,7 @@ public sealed partial class LanSession
     /// <summary>The Guest asks the Host for <paramref name="seat"/> (an open Seat), or to spectate with null.</summary>
     public void RequestSeat(SideId? seat)
     {
-        using LanPacketWriter writer = new(4);
+        using PacketWriter writer = new(4);
         LanMessages.WriteTakeSeat(writer, seat);
         SendMessageToHost(LanMessages.CmdTakeSeat, writer);
     }
@@ -260,7 +261,7 @@ public sealed partial class LanSession
             IReadOnlyList<LanRosterEntry> roster = Roster;
             foreach (KeyValuePair<long, GuestSlot> guest in _guests)
             {
-                using LanPacketWriter writer = new(32);
+                using PacketWriter writer = new(32);
                 LanMessages.WriteRoster(writer, guest.Value.Number, roster);
                 SendNamedPacket((int)guest.Key, LanMessages.Roster, writer.ToArray());
             }
@@ -269,7 +270,7 @@ public sealed partial class LanSession
         RosterChanged?.Invoke();
     }
 
-    private void HandleRosterMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleRosterMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
         {
@@ -290,7 +291,7 @@ public sealed partial class LanSession
         RosterChanged?.Invoke();
     }
 
-    private void HandleTakeSeatMessage(ulong senderClientId, LanPacketReader reader)
+    private void HandleTakeSeatMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanHost || !_guests.TryGetValue((long)senderClientId, out GuestSlot? slot))
         {

@@ -161,17 +161,12 @@ public sealed partial class MatchController
     }
 
     /// <summary>
-    /// An HQ died or left: any HQ Deconstruct that loses its partner HQ is cancelled, and outside a
-    /// tick the victory rule looks at once (inside a tick the Side phase ends with it).
+    /// An HQ view died or left outside a tick (a test, staging): the victory rule looks at once.
+    /// Inside a tick the Side phase ends with it.
     /// </summary>
     private void HandleHqDied(SideEntity entity)
     {
-        if (entity is Building lostHq)
-        {
-            CancelHqDeconstructsWithoutAnotherHq(lostHq.Side);
-        }
-
-        if (HasMatchEnded || _runningTick || _simulation == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
+        if (HasMatchEnded || _inTick || _showingTick || _simulation == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
         {
             return;
         }

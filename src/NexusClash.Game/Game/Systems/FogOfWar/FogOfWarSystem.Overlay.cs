@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Systems.FogOfWar;
 
@@ -152,7 +153,7 @@ public sealed partial class FogOfWarSystem
         {
             foreach (KeyValuePair<Simulation.Matches.EntityId, float> pair in fog.TeamOf(localSide).Reveals)
             {
-                if (pair.Value > 0f && _match.TryGetEntityByNetId(pair.Key.Value, out SideEntity? entity) && entity != null
+                if (pair.Value > 0f && _match.TryGetEntity(pair.Key, out SideEntity? entity) && entity != null
                     && GodotObject.IsInstanceValid(entity) && entity.IsAlive)
                 {
                     changed |= StampCircleOnTextureBytes(GetWorldPosition(entity), RevealFogHoleRadius);

@@ -11,6 +11,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Systems.Lan;
 
@@ -38,10 +39,10 @@ internal sealed partial class LanHostCommandExecutor
     public MoveOrderResult ExecuteMoveOrder(
         MatchController match,
         SideId senderSide,
-        IReadOnlyList<int> robotNetIds,
+        IReadOnlyList<int> robotIds,
         Vector3 targetPoint,
         bool sendFeedbackToGuest) =>
-        ExecuteGroupMove(MatchOrderKind.Move, match, senderSide, robotNetIds, targetPoint, sendFeedbackToGuest);
+        ExecuteGroupMove(MatchOrderKind.Move, match, senderSide, robotIds, targetPoint, sendFeedbackToGuest);
 
     public bool ExecutePlaceBuilding(
         MatchController match,
@@ -69,61 +70,61 @@ internal sealed partial class LanHostCommandExecutor
     }
 
     public AssignWorkerOrderResult ExecuteAssignWorker(
-        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotIds, int stationId, bool sendFeedbackToGuest)
     {
-        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.AssignWorker, match, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest, out string reason);
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.AssignWorker, match, senderSide, robotIds, stationId, sendFeedbackToGuest, out string reason);
         return new AssignWorkerOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
     public BuildOrderResult ExecuteBuildOrder(
-        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int siteNetId, bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotIds, int siteId, bool sendFeedbackToGuest)
     {
-        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.Build, match, senderSide, robotNetIds, siteNetId, sendFeedbackToGuest, out string reason);
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.Build, match, senderSide, robotIds, siteId, sendFeedbackToGuest, out string reason);
         return new BuildOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
     public DeliverCargoOrderResult ExecuteDeliverCargo(
-        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int stationNetId, bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotIds, int stationId, bool sendFeedbackToGuest)
     {
-        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.DeliverCargo, match, senderSide, robotNetIds, stationNetId, sendFeedbackToGuest, out string reason);
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.DeliverCargo, match, senderSide, robotIds, stationId, sendFeedbackToGuest, out string reason);
         return new DeliverCargoOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
     public AttackOrderResult ExecuteAttackOrder(
-        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int targetNetId, bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotIds, int targetId, bool sendFeedbackToGuest)
     {
-        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.Attack, match, senderSide, robotNetIds, targetNetId, sendFeedbackToGuest, out string reason);
+        OrderOutcome outcome = SubmitForRobots(MatchOrderKind.Attack, match, senderSide, robotIds, targetId, sendFeedbackToGuest, out string reason);
         return new AttackOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
     public RearmOrderResult ExecuteRearmOrder(
-        MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, int munitionsFactoryNetId, bool sendFeedbackToGuest)
+        MatchController match, SideId senderSide, IReadOnlyList<int> robotIds, int munitionsFactoryId, bool sendFeedbackToGuest)
     {
         OrderOutcome outcome = SubmitForRobots(
-            MatchOrderKind.Rearm, match, senderSide, robotNetIds, Math.Max(0, munitionsFactoryNetId), sendFeedbackToGuest, out string reason);
+            MatchOrderKind.Rearm, match, senderSide, robotIds, Math.Max(0, munitionsFactoryId), sendFeedbackToGuest, out string reason);
         return new RearmOrderResult(outcome.Accepted, outcome.Refused, reason);
     }
 
-    public bool ExecuteToggleFactoryPause(MatchController match, SideId senderSide, int buildingNetId, bool sendFeedbackToGuest)
+    public bool ExecuteToggleFactoryPause(MatchController match, SideId senderSide, int buildingId, bool sendFeedbackToGuest)
     {
-        match.TryGetBuildingByNetId(buildingNetId, out Building? building);
+        match.TryGetBuilding(new EntityId(buildingId), out Building? building);
         bool automatic = building != null && building.IsAutomaticFactory && building.AutomaticFactory != null;
         bool paused = automatic ? building!.AutomaticFactory!.IsPaused : building?.RobotFactory?.IsPaused ?? false;
         MatchOrderKind kind = automatic ? MatchOrderKind.PauseAutomaticFactory : MatchOrderKind.PauseRobotFactory;
-        return SubmitForBuilding(kind, match, senderSide, buildingNetId, paused ? 0 : 1, sendFeedbackToGuest);
+        return SubmitForBuilding(kind, match, senderSide, buildingId, paused ? 0 : 1, sendFeedbackToGuest);
     }
 
-    public bool ExecuteRobotFactoryEnqueue(MatchController match, SideId senderSide, int buildingNetId, RobotType robotType, bool sendFeedbackToGuest) =>
-        SubmitForBuilding(MatchOrderKind.EnqueueRobot, match, senderSide, buildingNetId, (int)robotType, sendFeedbackToGuest);
+    public bool ExecuteRobotFactoryEnqueue(MatchController match, SideId senderSide, int buildingId, RobotType robotType, bool sendFeedbackToGuest) =>
+        SubmitForBuilding(MatchOrderKind.EnqueueRobot, match, senderSide, buildingId, (int)robotType, sendFeedbackToGuest);
 
-    public bool ExecuteRobotFactoryCancelWaiting(MatchController match, SideId senderSide, int buildingNetId, int waitingIndex, bool sendFeedbackToGuest) =>
-        SubmitForBuilding(MatchOrderKind.CancelWaitingRobot, match, senderSide, buildingNetId, waitingIndex, sendFeedbackToGuest);
+    public bool ExecuteRobotFactoryCancelWaiting(MatchController match, SideId senderSide, int buildingId, int waitingIndex, bool sendFeedbackToGuest) =>
+        SubmitForBuilding(MatchOrderKind.CancelWaitingRobot, match, senderSide, buildingId, waitingIndex, sendFeedbackToGuest);
 
     private MoveOrderResult ExecuteGroupMove(
-        MatchOrderKind kind, MatchController match, SideId senderSide, IReadOnlyList<int> robotNetIds, Vector3 targetPoint, bool sendFeedbackToGuest)
+        MatchOrderKind kind, MatchController match, SideId senderSide, IReadOnlyList<int> robotIds, Vector3 targetPoint, bool sendFeedbackToGuest)
     {
         var order = MatchOrder.GroupMove(
-            kind, senderSide, [.. robotNetIds ?? []], targetPoint.ToNumerics(), GroupSpacing.Configured(match), 0.5f);
+            kind, senderSide, [.. robotIds ?? []], targetPoint.ToNumerics(), GroupSpacing.Configured(match), 0.5f);
         OrderOutcome outcome = SubmitAndReport(match, senderSide, order, null, LanFeedbackChannel.Notice, sendFeedbackToGuest, out string reason);
         return new MoveOrderResult(outcome.Accepted, outcome.Refused, reason, Array.Empty<Vector3>());
     }
@@ -132,20 +133,20 @@ internal sealed partial class LanHostCommandExecutor
         MatchOrderKind kind,
         MatchController match,
         SideId senderSide,
-        IReadOnlyList<int>? robotNetIds,
-        int targetNetId,
+        IReadOnlyList<int>? robotIds,
+        int targetId,
         bool sendFeedbackToGuest,
         out string reason)
     {
-        match.TryGetBuildingByNetId(targetNetId, out Building? target);
-        var order = MatchOrder.ForRobots(kind, senderSide, [.. robotNetIds ?? []], targetNetId);
+        match.TryGetBuilding(new EntityId(targetId), out Building? target);
+        var order = MatchOrder.ForRobots(kind, senderSide, [.. robotIds ?? []], targetId);
         return SubmitAndReport(match, senderSide, order, target, LanFeedbackChannel.Notice, sendFeedbackToGuest, out reason);
     }
 
-    private bool SubmitForBuilding(MatchOrderKind kind, MatchController match, SideId senderSide, int buildingNetId, int value, bool sendFeedbackToGuest)
+    private bool SubmitForBuilding(MatchOrderKind kind, MatchController match, SideId senderSide, int buildingId, int value, bool sendFeedbackToGuest)
     {
-        match.TryGetBuildingByNetId(buildingNetId, out Building? building);
-        var order = MatchOrder.ForBuilding(kind, senderSide, buildingNetId, value);
+        match.TryGetBuilding(new EntityId(buildingId), out Building? building);
+        var order = MatchOrder.ForBuilding(kind, senderSide, buildingId, value);
         LanFeedbackChannel channel = kind is MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish
             ? LanFeedbackChannel.Cursor
             : LanFeedbackChannel.Notice;

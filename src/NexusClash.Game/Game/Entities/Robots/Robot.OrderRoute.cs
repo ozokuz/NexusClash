@@ -31,7 +31,7 @@ public sealed partial class Robot
             SideEntity? target = null;
             if (!order.Target.IsNone && match != null)
             {
-                match.TryGetEntityByNetId(order.Target.Value, out target);
+                match.TryGetEntity(order.Target, out target);
             }
 
             Vector3 point = IsPlaced(target) ? target!.GlobalPosition : order.Point.ToGodot();

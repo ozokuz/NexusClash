@@ -45,13 +45,11 @@ public sealed partial class MatchController
         _simulation = new SimulationMatch(settings, Definitions!, pathfinder);
         _simulation.Fog.UnboundSight = this;
         _simulation.OrderApplied += OnOrderApplied;
-        _netIds.UseAllocator(() => _simulation.AllocateEntityId().Value);
         _simulation.RobotProduced += OnRobotProduced;
         foreach (NavObstacle obstacle in _terrainObstacles)
         {
             _simulation.AddTerrainObstacle(obstacle);
         }
-        _random = _simulation.Random;
         _drawnViewEpoch = _simulation.ViewEpoch;
     }
 
@@ -69,7 +67,11 @@ public sealed partial class MatchController
             deposit.Bind(_simulation, _simulation.AddDeposit(deposit.ResourceType, position.ToNumerics(), deposit.MaxYield));
         }
 
-        _netIds.AssignDepositNetIdIfNeeded(deposit);
+        if (!deposit.Id.IsNone)
+        {
+            _views.Add(deposit);
+        }
+
         if (!_deposits.Contains(deposit))
         {
             _deposits.Add(deposit);

@@ -27,7 +27,7 @@ public static class CombatEffects
         Vector3 end = shot.Hit ? aim : MissEndpoint(muzzle, aim, _cosmetic);
         CombatTracer.Spawn(muzzle, end, shot.Side, isMiss: !shot.Hit);
 
-        match.TryGetEntityByNetId(shot.Shooter.Value, out SideEntity? shooter);
+        match.TryGetEntity(shot.Shooter, out SideEntity? shooter);
         if (shooter != null && GodotObject.IsInstanceValid(shooter) && shooter.IsVisibleToPlayer)
         {
             NexusClashAudio.PlayCue(shooter, AudioCue.Shoot);

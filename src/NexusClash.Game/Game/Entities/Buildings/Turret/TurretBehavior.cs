@@ -35,7 +35,7 @@ public sealed partial class TurretBehavior : Node
             }
 
             var controller = MatchController.FindFor(this);
-            return controller != null && controller.TryGetRobotByNetId(turret.Target.Value, out Robot? robot)
+            return controller != null && controller.TryGetRobot(turret.Target, out Robot? robot)
                 && robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive ? robot : null;
         }
     }

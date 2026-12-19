@@ -345,7 +345,7 @@ public sealed class LanSeatsAndSpectatorsTests
         {
             foreach (Robot robot in match.GetRobots(side))
             {
-                if (robot.IsAlive && robot.NetId > 0)
+                if (robot.IsAlive && !robot.Id.IsNone)
                 {
                     count++;
                 }

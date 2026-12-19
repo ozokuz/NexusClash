@@ -7,6 +7,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.World;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -28,9 +29,9 @@ public sealed class LanMapAgreementTests
     [TestCase]
     public void GuestBuildsTheHostsMapFromTheReceivedSettings()
     {
-        using LanPacketWriter writer = new();
+        using PacketWriter writer = new();
         LanMessages.WriteMatchSettings(writer, _hostSettings);
-        using LanPacketReader reader = new(writer.ToArray());
+        using PacketReader reader = new(writer.ToArray());
         MatchSettings received = LanMessages.ReadMatchSettings(reader);
 
         GeneratedMap hostMap = BuildMap(NetworkRole.LanHost, _hostSettings);

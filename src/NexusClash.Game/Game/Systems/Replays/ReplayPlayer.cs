@@ -1,24 +1,26 @@
-using NexusClash.Simulation;
 using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
-using NexusClash.Systems.Lan;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Replays;
+using NexusClash.Systems.Lan;
 
 namespace NexusClash.Systems.Replays;
 
 /// <summary>
-/// Plays a <see cref="Replay"/> (ADR 0009): the match is built from the recorded Match settings and
-/// Map seed, its Bots don't think, and the recorded orders are fed in on their ticks. Every recorded
-/// state hash is checked; the first mismatch halts the match as <see cref="OutOfSyncMessage"/>.
-/// Every <see cref="KeyframeIntervalTicks"/> of match time played it keeps an in-memory
-/// <see cref="MatchKeyframe"/> (never written to the Replay file). Seeking backward restores the
+/// Plays a core <see cref="Replay"/> (ADR 0009): the match is built from the recorded Match settings and
+/// Map seed, no Bot is seated, and the core <see cref="RecordedOrderSource"/> feeds the recorded orders
+/// in on their ticks as the match's order source. Every recorded state hash is checked; the first
+/// mismatch halts the match as <see cref="OutOfSyncMessage"/>. Every <see cref="KeyframeIntervalTicks"/>
+/// of match time played it keeps an in-memory <see cref="SimulationKeyframe"/> (never written to the Replay file). Seeking backward restores the
 /// nearest earlier keyframe and fast-forwards; seeking ahead fast-forwards, from the latest
 /// keyframe when that is further on than playback. Authored in nav_scene.tscn; <see cref="NavSceneRoot"/> loads it.
 /// </summary>
-public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
+public sealed partial class ReplayPlayer : Node, IOrderSource
 {
     public const string OutOfSyncMessage = "This Replay is out of sync";
 
@@ -26,13 +28,13 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     public const int SeekTicksPerFrame = 600;
 
     /// <summary>Match time between two keyframes: 30 s.</summary>
-    public const int KeyframeIntervalTicks = 30 * TickRate.TicksPerSecond;
+    public const int KeyframeIntervalTicks = ReplayPlayback.KeyframeIntervalTicks;
 
-    private readonly List<MatchKeyframe> _keyframes = new();
+    private readonly List<SimulationKeyframe> _keyframes = new();
 
     private Replay? _replay;
     private MatchController? _match;
-    private int _nextOrder;
+    private RecordedOrderSource? _orders;
     private int _nextHash;
     private long? _seekTarget;
 
@@ -58,7 +60,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     public bool IsSeeking => _seekTarget != null;
 
     /// <summary>The keyframes taken so far, earliest first.</summary>
-    public IReadOnlyList<MatchKeyframe> Keyframes => _keyframes;
+    public IReadOnlyList<SimulationKeyframe> Keyframes => _keyframes;
 
     /// <summary>Raised once when playback goes out of sync.</summary>
     public event Action? OutOfSync;
@@ -69,7 +71,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         ArgumentNullException.ThrowIfNull(candidate);
         return candidate.Header.IsPlayable
             ? string.Empty
-            : $"This Replay was recorded on {candidate.Header.Version}; it plays only on that version.";
+            : $"This Replay was recorded on {GameReplays.VersionOf(candidate.Header)}; it plays only on that version.";
     }
 
     /// <summary>
@@ -100,7 +102,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
 
     /// <summary>
     /// Plays <paramref name="recorded"/> on <paramref name="target"/>, which must not have initialized
-    /// yet and must be built from <see cref="Replays.Replay.PlaybackSettings"/>. Throws when this build
+    /// yet and must be built from <see cref="GameReplays.PlaybackSettings"/>. Throws when this build
     /// can't play it (another Game version).
     /// </summary>
     public void Load(Replay recorded, MatchController target)
@@ -121,7 +123,8 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         Unload();
         _replay = recorded;
         _match = target;
-        target.PlayOrdersFrom(this);
+        _orders = new RecordedOrderSource(recorded);
+        target.PlayOrdersFrom(this, recorded.Header.SidesKnowingEnemyHqs());
         target.TickCompleted += OnTickCompleted;
     }
 
@@ -144,7 +147,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
             return false;
         }
 
-        MatchKeyframe? start = LatestKeyframeAtOrBefore(target);
+        SimulationKeyframe? start = LatestKeyframeAtOrBefore(target);
         if (start != null && (target < _match.CurrentTick || start.Tick > _match.CurrentTick))
         {
             Restore(start);
@@ -181,32 +184,23 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
 
     public override void _ExitTree() => Unload();
 
-    IReadOnlyList<SideId> IMatchOrderFeed.SidesKnowingEnemyHqs => _replay?.Header.SidesKnowingEnemyHqs ?? [];
-
-    void IMatchOrderFeed.FeedOrders(MatchController target, MatchOrderPhase phase)
+    /// <summary>
+    /// The match's order source while it plays: between ticks a keyframe is taken when one is due,
+    /// then the recorded orders of the tick and phase are fed in.
+    /// </summary>
+    void IOrderSource.Produce(NexusClash.Simulation.Matches.Match match, MatchOrderPhase phase, IOrderSink sink)
     {
-        if (_replay == null)
+        if (_orders == null)
         {
             return;
         }
 
         if (phase == MatchOrderPhase.BetweenTicks)
         {
-            TakeKeyframeIfDue(target);
+            TakeKeyframeIfDue(match);
         }
 
-        // Orders are kept in the order they applied, which is by tick and then phase.
-        while (_nextOrder < _replay.Orders.Count)
-        {
-            AppliedOrder recorded = _replay.Orders[_nextOrder];
-            if (recorded.Tick > target.CurrentTick || (recorded.Tick == target.CurrentTick && recorded.Phase > phase))
-            {
-                break;
-            }
-
-            _nextOrder++;
-            target.ApplyOrder(recorded.Order);
-        }
+        _orders.Produce(match, phase, sink);
     }
 
     private void OnTickCompleted(MatchController target)
@@ -243,18 +237,18 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
         }
     }
 
-    private void TakeKeyframeIfDue(MatchController target)
+    private void TakeKeyframeIfDue(NexusClash.Simulation.Matches.Match match)
     {
-        long tick = target.CurrentTick;
+        long tick = match.Tick;
         if (tick % KeyframeIntervalTicks != 0 || (_keyframes.Count > 0 && _keyframes[^1].Tick >= tick))
         {
             return;
         }
 
-        _keyframes.Add(target.CaptureKeyframe());
+        _keyframes.Add(match.CaptureKeyframe());
     }
 
-    private MatchKeyframe? LatestKeyframeAtOrBefore(long tick)
+    private SimulationKeyframe? LatestKeyframeAtOrBefore(long tick)
     {
         for (int i = _keyframes.Count - 1; i >= 0; i--)
         {
@@ -268,7 +262,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     }
 
     /// <summary>Puts the match back to <paramref name="keyframe"/> and the order and hash checks with it.</summary>
-    private void Restore(MatchKeyframe keyframe)
+    private void Restore(SimulationKeyframe keyframe)
     {
         if (_match == null || _replay == null)
         {
@@ -277,11 +271,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
 
         _match.RestoreKeyframe(keyframe);
         // The keyframe is taken before its tick's orders apply and after its hash was checked.
-        _nextOrder = 0;
-        while (_nextOrder < _replay.Orders.Count && _replay.Orders[_nextOrder].Tick < keyframe.Tick)
-        {
-            _nextOrder++;
-        }
+        _orders?.RewindTo(keyframe.Tick);
 
         _nextHash = 0;
         while (_nextHash < _replay.Hashes.Count && _replay.Hashes[_nextHash].Tick <= keyframe.Tick)
@@ -301,7 +291,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
 
         _match = null;
         _replay = null;
-        _nextOrder = 0;
+        _orders = null;
         _nextHash = 0;
         _seekTarget = null;
         _keyframes.Clear();

@@ -35,7 +35,6 @@ public sealed partial class Deposit : Node3D
     private int _remainingYield;
     private SimulationMatch? _match;
     private EntityId _id;
-    private int _netId;
     private VisibilityState _playerVisibility = VisibilityState.Visible;
     private bool _revealToPlayer;
     private bool _visibilityInitialized;
@@ -44,8 +43,6 @@ public sealed partial class Deposit : Node3D
 
     public event Action<Deposit>? Changed;
     public event Action<Deposit>? Depleted;
-
-    public int NetId => _netId;
 
     /// <summary>The Deposit's entity id in the match, or none for a Deposit no match holds (a LAN Guest's).</summary>
     public EntityId Id => _id;
@@ -149,17 +146,17 @@ public sealed partial class Deposit : Node3D
         ShowView(view);
     }
 
-    internal void SetNetId(int id)
+    /// <summary>Sets the entity id a LAN Guest's unbound Deposit view draws.</summary>
+    internal void SetId(EntityId id)
     {
-        _netId = id;
+        _id = id;
     }
 
-    /// <summary>Makes this node the view of Deposit <paramref name="id"/> of <paramref name="match"/>; its NetId becomes the id.</summary>
+    /// <summary>Makes this node the view of Deposit <paramref name="id"/> of <paramref name="match"/>.</summary>
     internal void Bind(SimulationMatch match, EntityId id)
     {
         _match = match;
         _id = id;
-        _netId = id.Value;
         SyncView();
     }
 

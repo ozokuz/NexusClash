@@ -155,6 +155,50 @@ public sealed class HqDestructionVictoryTests
         Assert.Equal(ended, match.ComputeStateHash());
     }
 
+    [Fact]
+    public void ADefeatedSideCannotSurrenderAgainOrBeDefeatedTwice()
+    {
+        Match match = MatchWithHqs(MatchFormat.TwoVsTwo, out _);
+        match.Surrender(SideId.Lime);
+        match.Surrender(SideId.Lime);
+
+        Assert.Equal(SideId.Lime, Assert.Single(DefeatEvents(match)).Side);
+        ValueListAssert(match.Outcome.DefeatGroups, [SideId.Lime]);
+        Assert.False(match.Outcome.IsOver);
+    }
+
+    [Fact]
+    public void FreeForAllPlacingsFollowTheOrderOfDefeat()
+    {
+        Match match = MatchWithHqs(MatchFormat.FreeForAllFour, out Dictionary<SideId, EntityId> hqs);
+        Destroy(match, hqs[SideId.Orange]);
+        TestMatches.RunTicks(match, 1);
+        match.Surrender(SideId.Cyan);
+        Assert.False(match.Outcome.IsOver);
+        Destroy(match, hqs[SideId.Lime]);
+        TestMatches.RunTicks(match, 1);
+
+        Assert.True(match.Outcome.IsOver);
+        Assert.Equal(MatchFormats.TeamOf(MatchFormat.FreeForAllFour, SideId.Magenta), match.Outcome.WinningTeam);
+        Assert.Equal(
+            [[SideId.Orange], [SideId.Cyan], [SideId.Lime]],
+            match.Outcome.DefeatGroups.Select(group => group.ToArray()).ToArray());
+    }
+
+    [Fact]
+    public void IdleRobotsRecoverBesideAFinishedSecondHqButNotBesideItsSite()
+    {
+        Match match = MatchWithHqs(MatchFormat.OneVsOne, out _);
+        EntityId secondHq = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(20f, 0f, 20f), underConstruction: true);
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(24f, 0f, 20f));
+
+        Assert.False(match.IsWithinOwnHqHealRange(match.GetRobot(robot)));
+
+        match.FinishConstruction(secondHq);
+
+        Assert.True(match.IsWithinOwnHqHealRange(match.GetRobot(robot)));
+    }
+
     private static List<SideDefeated> DefeatEvents(Match match) => match.TickEvents.OfType<SideDefeated>().ToList();
 
     private static void ValueListAssert(IReadOnlyList<ValueList<SideId>> groups, SideId[] expected)

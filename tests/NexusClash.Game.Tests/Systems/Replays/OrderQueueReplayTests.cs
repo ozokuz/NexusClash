@@ -9,6 +9,7 @@ using NexusClash.Systems.Replays;
 using NexusClash.Tests.Systems.Orders;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Tests.Systems.Replays;
 

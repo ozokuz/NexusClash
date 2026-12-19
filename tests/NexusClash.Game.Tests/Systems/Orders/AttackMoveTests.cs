@@ -163,12 +163,12 @@ public sealed class AttackMoveTests
             MatchOrder attackMove = recorded[0];
             AssertThat(attackMove.Kind).IsEqual(MatchOrderKind.AttackMove);
             AssertThat(attackMove.Point.ToGodot()).IsEqual(point);
-            AssertThat(attackMove.Robots).ContainsExactly(attacker.NetId);
+            AssertThat(attackMove.Robots).ContainsExactly(attacker.Id.Value);
 
             RobotCommandService.IssueMoveOrder(attacker, basePos);
             AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Moving);
 
-            match.ApplyOrder(attackMove);
+            match.Submit(attackMove);
             AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.AttackMoving);
             AssertThat(attacker.ActivityLabel).IsEqual("Attack-moving");
             AssertThat(attacker.Mover!.CurrentDestination.DistanceTo(point)).IsLess(1f);

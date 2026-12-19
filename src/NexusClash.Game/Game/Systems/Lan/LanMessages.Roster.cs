@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -23,7 +24,7 @@ public static partial class LanMessages
     /// <summary>The byte sent for "no Seat": the Guest spectates.</summary>
     public const byte NoSeat = 0xFF;
 
-    public static void WriteRoster(LanPacketWriter writer, int receiverNumber, IReadOnlyList<LanRosterEntry> roster)
+    public static void WriteRoster(PacketWriter writer, int receiverNumber, IReadOnlyList<LanRosterEntry> roster)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(roster);
@@ -36,7 +37,7 @@ public static partial class LanMessages
         }
     }
 
-    public static void ReadRoster(LanPacketReader reader, out int receiverNumber, List<LanRosterEntry> roster)
+    public static void ReadRoster(PacketReader reader, out int receiverNumber, List<LanRosterEntry> roster)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(roster);
@@ -50,19 +51,19 @@ public static partial class LanMessages
         }
     }
 
-    public static void WriteTakeSeat(LanPacketWriter writer, SideId? seat)
+    public static void WriteTakeSeat(PacketWriter writer, SideId? seat)
     {
         ArgumentNullException.ThrowIfNull(writer);
         WriteSeat(writer, seat);
     }
 
-    public static SideId? ReadTakeSeat(LanPacketReader reader)
+    public static SideId? ReadTakeSeat(PacketReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
         return ReadSeat(reader);
     }
 
-    public static void WriteSidesDefeated(LanPacketWriter writer, IReadOnlyList<SideId> sides, MatchEndReason reason)
+    public static void WriteSidesDefeated(PacketWriter writer, IReadOnlyList<SideId> sides, MatchEndReason reason)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(sides);
@@ -74,7 +75,7 @@ public static partial class LanMessages
         }
     }
 
-    public static void ReadSidesDefeated(LanPacketReader reader, List<SideId> sides, out MatchEndReason reason)
+    public static void ReadSidesDefeated(PacketReader reader, List<SideId> sides, out MatchEndReason reason)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(sides);
@@ -87,9 +88,9 @@ public static partial class LanMessages
         }
     }
 
-    private static void WriteSeat(LanPacketWriter writer, SideId? seat) => writer.Write(seat is SideId side ? (byte)side : NoSeat);
+    private static void WriteSeat(PacketWriter writer, SideId? seat) => writer.Write(seat is SideId side ? (byte)side : NoSeat);
 
-    private static SideId? ReadSeat(LanPacketReader reader)
+    private static SideId? ReadSeat(PacketReader reader)
     {
         byte raw = reader.ReadByte();
         return raw == NoSeat ? null : (SideId)raw;

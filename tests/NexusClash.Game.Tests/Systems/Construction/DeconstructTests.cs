@@ -16,6 +16,7 @@ using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Systems.Construction;
 
@@ -250,12 +251,12 @@ public sealed class DeconstructTests
             // The refused Demolish changed nothing, so it is not recorded.
             AssertThat(recorded.Count).IsEqual(1);
             AssertThat(recorded[0].Kind).IsEqual(MatchOrderKind.Deconstruct);
-            AssertThat(recorded[0].Target).IsEqual(factory.NetId);
+            AssertThat(recorded[0].Target).IsEqual(factory.Id.Value);
 
             match.RunTicks(TicksFor(2f));
             factory.TakeDamage(1);
             match.RunTicks(TicksFor(1f));
-            MatchKeyframe keyframe = match.CaptureKeyframe();
+            SimulationKeyframe keyframe = match.CaptureKeyframe();
             ulong hashAtKeyframe = match.ComputeStateHash();
             match.RunTicks(TicksFor(10f));
             ulong hashAfter = match.ComputeStateHash();
@@ -269,11 +270,11 @@ public sealed class DeconstructTests
             AssertThat(match.ComputeStateHash()).IsEqual(hashAfter);
 
             Building turret = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.Turret, match.PlayerHq.GlobalPosition + new Vector3(-12f, 0f, 0f));
-            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.Deconstruct, turret, 0));
+            match.Submit(MatchOrders.ForBuilding(MatchOrderKind.Deconstruct, turret, 0));
             AssertThat(turret.IsDeconstructing).IsTrue();
-            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.CancelDeconstruct, turret, 0));
+            match.Submit(MatchOrders.ForBuilding(MatchOrderKind.CancelDeconstruct, turret, 0));
             AssertThat(turret.IsDeconstructing).IsFalse();
-            match.ApplyOrder(MatchOrders.ForBuilding(MatchOrderKind.Demolish, turret, 0));
+            match.Submit(MatchOrders.ForBuilding(MatchOrderKind.Demolish, turret, 0));
             AssertThat(turret.IsAlive).IsFalse();
         }
         finally

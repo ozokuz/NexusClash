@@ -1,6 +1,7 @@
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
@@ -14,28 +15,28 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        if (building == null || building.NetId <= 0)
+        if (building == null || building.Id.IsNone)
         {
             return;
         }
 
-        using LanPacketWriter writer = new(16);
-        LanMessages.WriteBuildingRemoval(writer, building.NetId, action);
+        using PacketWriter writer = new(16);
+        LanMessages.WriteBuildingRemoval(writer, building.Id.Value, action);
         _session.SendMessageToHost(LanMessages.CmdBuildingRemoval, writer);
     }
 
-    private void HandleBuildingRemovalReceived(ulong senderClientId, LanPacketReader reader)
+    private void HandleBuildingRemovalReceived(ulong senderClientId, PacketReader reader)
     {
         if (!TryGetCommandSide(senderClientId, out SideId side))
         {
             return;
         }
 
-        LanMessages.ReadBuildingRemoval(reader, out int buildingNetId, out BuildingRemovalAction action);
-        ExecuteValidatedBuildingRemovalForSide(side, buildingNetId, action, sendFeedbackToGuest: true);
+        LanMessages.ReadBuildingRemoval(reader, out int buildingId, out BuildingRemovalAction action);
+        ExecuteValidatedBuildingRemovalForSide(side, buildingId, action, sendFeedbackToGuest: true);
     }
 
     /// <summary>On the Host: applies a Guest's removal Order if <paramref name="senderSide"/> owns the building.</summary>
-    public bool ExecuteValidatedBuildingRemovalForSide(SideId senderSide, int buildingNetId, BuildingRemovalAction action, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteBuildingRemoval(_match!, senderSide, buildingNetId, action, sendFeedbackToGuest);
+    public bool ExecuteValidatedBuildingRemovalForSide(SideId senderSide, int buildingId, BuildingRemovalAction action, bool sendFeedbackToGuest) =>
+        _hostCommands.ExecuteBuildingRemoval(_match!, senderSide, buildingId, action, sendFeedbackToGuest);
 }

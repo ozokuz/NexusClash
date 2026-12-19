@@ -6,6 +6,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
+using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Match;
 
@@ -22,9 +23,9 @@ public sealed partial class MatchController : IInterimSightSources
     /// </summary>
     private IReadOnlyList<SideId> SidesKnowingEnemyHqs()
     {
-        if (_orderFeed != null)
+        if (_recordedOrders != null)
         {
-            return _orderFeed.SidesKnowingEnemyHqs;
+            return _recordedSidesKnowingEnemyHqs;
         }
 
         LanSession? lan = ActiveLanSession;

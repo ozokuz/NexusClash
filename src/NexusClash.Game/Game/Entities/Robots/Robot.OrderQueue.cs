@@ -24,5 +24,5 @@ public sealed partial class Robot
     /// True when the last Order this Robot will carry out never ends by itself (Assign to Station),
     /// so nothing can be queued after it.
     /// </summary>
-    public bool EndsWithLoopingOrder => IsBound && _simulation!.EndsWithLoopingOrder(_id);
+    public bool EndsWithLoopingOrder => IsBound && _simulation!.EndsWithLoopingOrder(Id);
 }
