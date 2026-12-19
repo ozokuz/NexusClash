@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-Issues are tracked on the Forgejo repo at git.nrth.xyz/ozoku/NexusClash, using the `fj` CLI. See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues at github.com/ozokuz/NexusClash, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
