@@ -155,8 +155,8 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of <paramref name="side"/>'s buildings in entity-id order: Deconstruct, then
-    /// construction, then recovery, then <paramref name="afterEach"/> (the game's Turret and factory
-    /// parts) for each building still standing. <paramref name="matchEnded"/> stops progress and
+    /// construction, then recovery, then factory production, then <paramref name="afterEach"/> (the game's Turret
+    /// part) for each building still standing. <paramref name="matchEnded"/> stops progress and
     /// recovery (until the match result moves in, #19).
     /// </summary>
     public void TickBuildingsOf(SideId side, bool matchEnded, Action<BuildingState>? afterEach = null)
@@ -175,7 +175,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of building <paramref name="id"/> alone: Deconstruct, then construction, then
-    /// recovery. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
+    /// recovery, then its factory production. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
     /// </summary>
     public void TickBuilding(EntityId id, bool matchEnded)
     {
@@ -205,6 +205,7 @@ public sealed partial class Match
         }
 
         building.AdvanceRecovery(tickSeconds, rules);
+        TickProduction(building);
     }
 
     /// <summary>
@@ -354,6 +355,7 @@ public sealed partial class Match
     {
         Pathfinder.RemoveObstacle(building.Id.Value);
         _removalsPending = true;
+        EndProduction(building);
     }
 
     /// <summary>Puts <paramref name="fraction"/> of the building's cost, each Good rounded down, back into its Side's Goods there.</summary>
