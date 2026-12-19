@@ -77,22 +77,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>
-    /// Defeats <paramref name="sides"/> together outside the victory rule, and ends the match when at
-    /// most one Team is left. Only for staging and tests.
-    /// </summary>
-    private void DefeatTogether(IReadOnlyList<SideId> sides, MatchEndReason reason)
-    {
-        DefeatAndDestroy(sides, reason);
-        ApplyBuildingRemovals();
-        if (HqDestructionVictory.TryFindLastTeamStanding(this, out TeamId? winner))
-        {
-            EndMatch(winner, reason);
-        }
-
-        _hqLosses.Clear();
-    }
-
     private void DefeatAndDestroy(IReadOnlyList<SideId> sides, MatchEndReason reason) => RecordDefeat(sides, reason, destroy: true);
 
     private void RecordDefeat(IReadOnlyList<SideId> sides, MatchEndReason reason, bool destroy)

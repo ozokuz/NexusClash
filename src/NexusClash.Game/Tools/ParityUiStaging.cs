@@ -298,7 +298,7 @@ public static class ParityUiStaging
         if (workers.Count > 1)
         {
             MatchStaging.Damage(workers[0], 20);
-            MatchStaging.Damage(workers[1], 52);
+            MatchStaging.Damage(workers[1], 50);
         }
 
         Robot guard = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 5f));

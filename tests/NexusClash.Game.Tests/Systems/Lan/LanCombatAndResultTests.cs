@@ -82,9 +82,18 @@ public sealed class LanCombatAndResultTests
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(24);
 
-            // 7. Bring Guest Combat robot into sight and range of Host Combat robot & Turret
-            LanTestHelper.WarpRobot(guestCombat, hostTurret.GlobalPosition + new Vector3(4.5f, 0f, 0f));
+            // 7. Bring Guest Combat robot into sight and range of Host Combat robot & Turret. They walk
+            // there through each other's range, so nobody holds Ammo on the way.
+            int guestAmmo = guestCombat.SimulationState!.Combat!.Ammo;
+            GoodAmounts hostGoods = hostMatch.GoodsOf(SideId.Cyan);
+            MatchStaging.SetAmmo(guestCombat, 0);
+            MatchStaging.SetAmmo(hostCombat, 0);
+            MatchStaging.SetGoods(hostMatch, SideId.Cyan, new GoodAmounts(hostGoods.Wood, hostGoods.Ore, hostGoods.Crystal, hostGoods.Metal, 0));
             LanTestHelper.WarpRobot(hostCombat, hostTurret.GlobalPosition + new Vector3(1.5f, 0f, 2.5f));
+            LanTestHelper.WarpRobot(guestCombat, hostTurret.GlobalPosition + new Vector3(4.5f, 0f, 0f));
+            MatchStaging.SetGoods(hostMatch, SideId.Cyan, hostGoods);
+            MatchStaging.SetAmmo(guestCombat, guestAmmo);
+            MatchStaging.SetAmmo(hostCombat, 18);
             hostMatch.FogOfWar.RefreshVisibility();
             AssertThat(hostMatch.FogOfWar.IsEntityVisibleTo(SideId.Orange, hostCombat)).IsTrue();
 

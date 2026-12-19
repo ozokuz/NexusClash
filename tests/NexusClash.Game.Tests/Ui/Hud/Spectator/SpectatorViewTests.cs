@@ -246,7 +246,7 @@ public sealed class SpectatorViewTests
         MatchFlowController flow = nav.MatchFlow!;
 
         // No Side is the Spectator's own, so no HQ-under-attack alert.
-        MatchStaging.Damage(match.PlayerHq!, 1);
+        MatchStaging.Damage(match.PlayerHq!, 10);
         AssertThat(nav.Hud!.HqAlertPanel.Visible).IsFalse();
 
         MatchStaging.Destroy(match.OrangeHq!);

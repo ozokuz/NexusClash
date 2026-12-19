@@ -7,7 +7,6 @@ using NexusClash.Simulation;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
-using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Ui.Screens;
 
@@ -109,7 +108,8 @@ public sealed class StandingsResultTests
         MatchController match = nav.MatchController;
         match.Surrender(SideId.Cyan);
 
-        match.DefeatSides([SideId.Orange, SideId.Lime], MatchEndReason.HqDestroyed);
+        // Both HQs fall in the same tick, so their Sides fall together.
+        MatchStaging.Destroy(match.GetHq(SideId.Orange)!, match.GetHq(SideId.Lime)!);
 
         AssertThat(match.Result).IsEqual(MatchResult.Draw);
         AssertThat(nav.MatchFlow!.CurrentScreen).IsEqual(MatchFlowScreen.Defeat);

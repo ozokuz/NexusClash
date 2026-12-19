@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -72,7 +73,9 @@ public sealed class LanFogDestructionTests
         host.RunTicks(1);
         toGuest.Add(LastTickForOrange(host));
 
-        MatchStaging.Destroy(factory);
+        // Lime demolishes it itself, so no Side sees it go.
+        host.Submit(MatchOrder.ForBuilding(MatchOrderKind.Demolish, SideId.Lime, id));
+        host.RunTicks(1);
         toGuest.Add(LastTickForOrange(host));
         AssertThat(host.Simulation!.TryGetBuilding(id, out _)).IsFalse();
 

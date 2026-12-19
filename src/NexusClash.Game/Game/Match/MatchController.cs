@@ -217,6 +217,9 @@ public sealed partial class MatchController : Node
         _localSideOverride = side;
     }
 
+    /// <summary>True while the match's seated Bots play.</summary>
+    public bool IsBotEnabled => _botEnabledForMatch;
+
     public void SetBotEnabled(bool enabled)
     {
         _botEnabledForMatch = enabled;

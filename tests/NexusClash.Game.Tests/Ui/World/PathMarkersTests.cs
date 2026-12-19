@@ -88,7 +88,7 @@ public sealed class PathMarkersTests
 
             // An Attack needs a target its Side sees: bring an enemy Robot into sight first.
             Robot enemy = match.GetRobots(SideId.Orange)[0];
-            MatchStaging.PlaceRobot(enemy, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
+            MatchStaging.WalkRobot(enemy, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
             match.RunTicks(1);
             input.HandleRightClickTarget(root, first, shiftHeld: false);
             input.HandleRightClickTarget(root, second, shiftHeld: true);

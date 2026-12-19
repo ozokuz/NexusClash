@@ -51,7 +51,7 @@ public sealed class LanBuildingRemovalTests
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, SideId.Orange, guestFactory.Id)).Applied).IsTrue();
             AssertThat(guestFactory.BoundState!.IsDeconstructing).IsTrue();
             hostMatch.RunTicks(TickRate.TicksPerSecond);
-            MatchStaging.Damage(guestTurret, 1);
+            MatchStaging.Damage(guestTurret, 10);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             int guestFactoryId = guestFactory.Id.Value;
             int guestTurretId = guestTurret.Id.Value;

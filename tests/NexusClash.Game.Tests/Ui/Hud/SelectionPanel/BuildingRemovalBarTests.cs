@@ -44,7 +44,7 @@ public sealed class BuildingRemovalBarTests
             AssertThat(bar.DeconstructButton.Text).IsEqual("Deconstruct");
             AssertThat(bar.DemolishButton.Visible).IsTrue();
 
-            MatchStaging.Damage(factory, 1);
+            MatchStaging.Damage(factory, 10);
             view.Refresh(input.Selection, side, match);
             AssertThat(bar.DeconstructButton.Text).IsEqual("Deconstruct (5 s)");
             AssertThat(bar.DemolishButton.Text).IsEqual("Demolish (5 s)");

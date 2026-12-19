@@ -76,7 +76,7 @@ public sealed class IdleFinderViewTests
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
             Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(6f, 0f, 0f));
 
-            MatchStaging.Damage(combat, 5);
+            MatchStaging.Damage(combat, 10);
             view.Refresh();
             AssertThat(view.IdleCount(RobotType.CombatRobot)).IsEqual(0);
             AssertThat(view.Button(RobotType.CombatRobot).Disabled).IsTrue();

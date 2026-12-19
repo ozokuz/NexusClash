@@ -114,6 +114,7 @@ public sealed class SimulationTickTests
             (MatchController match, Robot walker, Building factory) = await StageMatchAsync(runner, root);
             Building damaged = match.PlayerHq!;
             MatchStaging.Damage(damaged, 40);
+            long staged = match.CurrentTick;
 
             for (int run = 0; run < TotalTicks; run += ticksPerFrame)
             {
@@ -123,7 +124,7 @@ public sealed class SimulationTickTests
 
             AssertThat(walker.Mover!.IsMoving).IsTrue();
             return new MatchState(
-                match.CurrentTick,
+                match.CurrentTick - staged,
                 walker.GlobalPosition,
                 walker.Rotation.Y,
                 factory.AutomaticFactory!.CycleElapsed,
