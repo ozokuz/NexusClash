@@ -30,8 +30,8 @@ public sealed partial class Match
     /// <summary>True once <paramref name="side"/> is out of the match.</summary>
     public bool IsDefeated(SideId side) => _outcome.IsDefeated(side);
 
-    /// <summary>Surrenders for <paramref name="side"/>; the victory rule takes it at once.</summary>
-    public void Surrender(SideId side)
+    /// <summary>Surrenders for <paramref name="side"/>, as its Surrender order does; the victory rule takes it at once.</summary>
+    private void Surrender(SideId side)
     {
         if (_outcome.IsOver || IsDefeated(side))
         {

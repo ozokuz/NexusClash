@@ -73,19 +73,6 @@ public sealed class DepositNavigationTests
         Assert.Equal(match.ComputeStateHash(), twin.ComputeStateHash());
     }
 
-    [Fact]
-    public void AStagedTerrainObstacleBlocksPathsUntilItIsRemoved()
-    {
-        Match match = TestMatches.OnFlatGround();
-        float straight = Length(match.Pathfinder.FindPath(_from, _to));
-
-        EntityId rock = match.AddTerrainObstacle(new NavObstacle(Vector3.Zero, new Vector2(2f, 2f)));
-        Assert.True(Length(match.Pathfinder.FindPath(_from, _to)) > straight + 0.1f);
-
-        match.RemoveTerrainObstacle(rock);
-        Assert.Equal(straight, Length(match.Pathfinder.FindPath(_from, _to)), 2);
-    }
-
     private static float Length(NavPath path)
     {
         float length = 0f;

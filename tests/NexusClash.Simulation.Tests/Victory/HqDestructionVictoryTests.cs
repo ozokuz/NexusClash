@@ -141,7 +141,7 @@ public sealed class HqDestructionVictoryTests
     {
         Match match = MatchWithHqs(MatchFormat.OneVsOne, out _);
         SimulationKeyframe before = match.CaptureKeyframe();
-        match.Surrender(SideId.Orange);
+        TestMatches.Order(match, SideId.Orange, MatchOrder.Surrender(SideId.Orange));
         ulong ended = match.ComputeStateHash();
         Assert.NotEqual(before.StateHash, ended);
         SimulationKeyframe after = match.CaptureKeyframe();
@@ -176,7 +176,7 @@ public sealed class HqDestructionVictoryTests
         Match match = MatchWithHqs(MatchFormat.FreeForAllFour, out Dictionary<SideId, EntityId> hqs);
         Destroy(match, hqs[SideId.Orange]);
         TestMatches.RunTicks(match, 1);
-        match.Surrender(SideId.Cyan);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Succeeded);
         Assert.False(match.Outcome.IsOver);
         Destroy(match, hqs[SideId.Lime], by: SideId.Magenta);
         TestMatches.RunTicks(match, 1);

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -26,6 +27,18 @@ public sealed class RobotFactoryTests
 
     private static RobotFactoryState QueueOf(Match match, EntityId factory) => match.GetBuilding(factory).RobotFactory!;
 
+    /// <summary>Gives Cyan's EnqueueRobot orders for <paramref name="robots"/> at <paramref name="factory"/>, in that order, and runs the one tick they apply in.</summary>
+    private static void Enqueue(Match match, EntityId factory, params DefinitionId[] robots)
+    {
+        foreach (DefinitionId robot in robots)
+        {
+            match.Submit(SideId.Cyan, MatchOrder.EnqueueRobot(SideId.Cyan, factory, robot));
+        }
+
+        TickResult tick = ScenarioKeyframes.Step(match);
+        Assert.All(tick.Outcomes, outcome => Assert.True(outcome.Succeeded, $"The EnqueueRobot order was refused: {outcome.Rejection}."));
+    }
+
     /// <summary>The cap slots Cyan's running builds hold: its Robot count less the Robots it has.</summary>
     private static int ReservedSlots(Match match) =>
         match.RobotCountOf(SideId.Cyan) - match.Robots.Count(robot => robot.Side == SideId.Cyan && robot.IsAlive);
@@ -38,8 +51,7 @@ public sealed class RobotFactoryTests
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
 
-        Assert.True(match.EnqueueRobot(factory, TestMatches.Worker));
-        Assert.True(match.EnqueueRobot(factory, TestMatches.Worker));
+        Enqueue(match, factory, TestMatches.Worker, TestMatches.Worker);
 
         RobotFactoryState queue = QueueOf(match, factory);
         Assert.True(queue.HasActiveBuild);
@@ -58,7 +70,7 @@ public sealed class RobotFactoryTests
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
         List<RobotProduced> produced = new();
 
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker);
         for (int i = 0; i < 3 * TickRate.TicksPerSecond && produced.Count == 0; i++)
         {
             produced.AddRange(match.Step().Events.OfType<RobotProduced>());
@@ -82,9 +94,9 @@ public sealed class RobotFactoryTests
     public void TheBuildTakesItsBuildTime()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker);
 
-        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond - 2);
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond - 3);
         Assert.Empty(match.Robots);
         TestMatches.RunTicks(match, 3);
         Assert.Single(match.Robots);
@@ -94,9 +106,7 @@ public sealed class RobotFactoryTests
     public void RemovingAWaitingEntryTakesItOffTheQueueWithoutCharging()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 100, 0, 20));
-        match.EnqueueRobot(factory, TestMatches.Worker);
-        match.EnqueueRobot(factory, TestMatches.CombatRobot);
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker, TestMatches.CombatRobot, TestMatches.Worker);
 
         Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, factory, 0).Succeeded);
         Assert.Equal(OrderRejection.InvalidWaitingIndex, TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, factory, 5).Rejection);
@@ -110,7 +120,7 @@ public sealed class RobotFactoryTests
     public void APausedFactoryHoldsItsBuildAndStartsNothing()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker);
         TestMatches.RunTicks(match, 10);
         float elapsed = QueueOf(match, factory).Elapsed;
 
@@ -130,7 +140,7 @@ public sealed class RobotFactoryTests
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
         Pause(match, factory, true);
 
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker);
         TestMatches.RunTicks(match, 5);
         Assert.False(QueueOf(match, factory).HasActiveBuild);
         Assert.Equal(100, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
@@ -145,7 +155,7 @@ public sealed class RobotFactoryTests
     public void MissingGoodsBlockTheNextEntryUntilTheyAreDeposited()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(10, 0));
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker);
 
         RobotFactoryState queue = QueueOf(match, factory);
         Assert.False(queue.HasActiveBuild);
@@ -172,7 +182,7 @@ public sealed class RobotFactoryTests
             robots.Add(match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-10f + i * 2f, 0f, -10f)));
         }
 
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker);
         RobotFactoryState queue = QueueOf(match, factory);
         Assert.Equal(ProductionBlock.RobotCap, queue.Block);
         Assert.Equal(100, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
@@ -193,8 +203,8 @@ public sealed class RobotFactoryTests
             match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-10f + i * 2f, 0f, 10f));
         }
 
-        match.EnqueueRobot(factory, TestMatches.Worker);
-        match.EnqueueRobot(second, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker);
+        Enqueue(match, second, TestMatches.Worker);
 
         Assert.True(QueueOf(match, factory).HasActiveBuild);
         Assert.Equal(ProductionBlock.RobotCap, QueueOf(match, second).Block);
@@ -204,41 +214,36 @@ public sealed class RobotFactoryTests
     public void ADestroyedFactoryGivesItsCapSlotBackWithoutARefund()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
-        match.EnqueueRobot(factory, TestMatches.Worker);
-        match.EnqueueRobot(factory, TestMatches.Worker);
+        Enqueue(match, factory, TestMatches.Worker, TestMatches.Worker);
 
         TestDamage.Destroy(match, factory);
 
         Assert.Equal(0, ReservedSlots(match));
         Assert.Equal(70, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
-        Assert.False(match.EnqueueRobot(factory, TestMatches.Worker));
+        Assert.False(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Applied);
     }
 
     [Fact]
-    public void AConstructionSiteQueuesButDoesNotBuild()
+    public void AConstructionSiteTakesNoRobotsUntilItIsFinished()
     {
         Match match = TestMatches.OnFlatGround();
+        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(100, 0));
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _factoryAt, underConstruction: true);
 
-        match.EnqueueRobot(site, TestMatches.Worker);
-        TestMatches.RunTicks(match, 1);
-
-        RobotFactoryState queue = QueueOf(match, site);
-        Assert.False(queue.HasActiveBuild);
-        Assert.Equal(ProductionBlock.UnderConstruction, queue.Block);
+        Assert.Equal(OrderRejection.NotOperational, TestOrders.Enqueue(match, SideId.Cyan, site, TestMatches.Worker).Rejection);
+        Assert.Empty(QueueOf(match, site).Waiting);
 
         match.FinishConstruction(site);
-        TestMatches.RunTicks(match, 1);
-        Assert.True(queue.HasActiveBuild);
+        Enqueue(match, site, TestMatches.Worker);
+        Assert.True(QueueOf(match, site).HasActiveBuild);
     }
 
     [Fact]
     public void AKeyframeMidBuildRestoresTheQueueAndTheCapSlot()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
-        match.EnqueueRobot(factory, TestMatches.Worker);
-        match.EnqueueRobot(factory, TestMatches.Worker);
-        TestMatches.RunTicks(match, 20);
+        Enqueue(match, factory, TestMatches.Worker, TestMatches.Worker);
+        TestMatches.RunTicks(match, 19);
         SimulationKeyframe keyframe = match.CaptureKeyframe();
 
         TestMatches.RunTicks(match, 200);

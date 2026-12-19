@@ -2,6 +2,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Navigation;
@@ -98,8 +99,19 @@ public sealed class PlacementTests
         Assert.Equal(PlacementRejection.BlockedByDeposit, match.CheckPlacement(SideId.Cyan, TestMatches.Station, elsewhere).Rejection);
 
         Vector3 third = new(-6f, 0f, 8f);
-        match.AddTerrainObstacle(new NavObstacle(third + new Vector3(2f, 0f, 0f), new Vector2(1f, 1f)));
-        Assert.Equal(PlacementRejection.BlockedByObstacle, match.CheckPlacement(SideId.Cyan, TestMatches.Station, third).Rejection);
+        Match rocky = OnMapWithRock(new GeneratedObstacle(third + new Vector3(2f, 0f, 0f), new Vector3(1f, 1f, 1f)));
+        Assert.Equal(PlacementRejection.BlockedByObstacle, rocky.CheckPlacement(SideId.Cyan, TestMatches.Station, third).Rejection);
+    }
+
+    /// <summary>A match on an authored 64 m flat Map holding <paramref name="rock"/>, its HQs in two far corners.</summary>
+    private static Match OnMapWithRock(GeneratedObstacle rock)
+    {
+        MapTerrain terrain = MapTerrain.CreateFlat(64, 64);
+        GeneratedMap map = new(
+            new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, new Vector3(-24f, 0f, -24f), new Vector3(24f, 0f, 24f),
+            System.Array.Empty<GeneratedCluster>(), obstacles: [rock]);
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = false, StartingWorkers = 0 };
+        return new Match(settings, TestMatches.Definitions(), new DotRecastPathfinder(terrain));
     }
 
     [Fact]
