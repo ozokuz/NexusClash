@@ -130,6 +130,7 @@ public sealed partial class MatchController
         }
 
         _simulation!.AdvanceTick();
+        NotifyRobotCapChanges();
         ReconcileDepositViews();
         TickCompleted?.Invoke(this);
     }

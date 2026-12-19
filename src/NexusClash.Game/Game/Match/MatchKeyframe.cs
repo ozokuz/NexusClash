@@ -17,7 +17,7 @@ namespace NexusClash.Match;
 public sealed class MatchKeyframe
 {
     /// <summary>One Side in a keyframe: its reserved Robot cap slots and its entities in tick order (its Goods are in <see cref="Simulation"/>).</summary>
-    internal sealed record SideKeyframe(SideId Side, int ReservedRobotSlots, int[] Robots, int[] Buildings);
+    internal sealed record SideKeyframe(SideId Side, int[] Robots, int[] Buildings);
 
     internal MatchKeyframe(
         SimulationKeyframe simulation,

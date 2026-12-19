@@ -44,7 +44,6 @@ public sealed partial class MatchController
             }
 
             hasher.Add((int)sideId);
-            side.AppendStateHash(hasher);
 
             _hashRobots.Clear();
             foreach (Robot robot in side.Robots)

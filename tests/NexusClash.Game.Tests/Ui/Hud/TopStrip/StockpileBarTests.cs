@@ -166,7 +166,12 @@ public sealed class StockpileBarTests
 
             match.AddGoods(side.Side, GoodType.Metal, 100);
             match.AddGoods(side.Side, GoodType.Crystal, 100);
-            AssertThat(side.TryReserveRobotProduction(match.Goods, GoodsContext.SideWide, match.Config.WorkerBuildCost, cap, out _)).IsTrue();
+            match.AddGoods(side.Side, GoodType.Wood, 500);
+            match.AddGoods(side.Side, GoodType.Ore, 500);
+            Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            robotFactory.CompleteConstruction();
+            AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotType.Worker, match)).IsTrue();
+            AssertThat(side.ReservedRobotSlots).IsEqual(1);
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 8f);
             while (side.UsedRobotCap < cap)
             {

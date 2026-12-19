@@ -48,6 +48,19 @@ public sealed class AutomaticFactoryTests
     }
 
     [Fact]
+    public void TwoFactoriesCompetingForOneCyclesInputsNeverDriveTheGoodsNegative()
+    {
+        (Match match, EntityId first) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 2));
+        EntityId second = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, new Vector3(-5f, 0f, -5f));
+
+        TestMatches.RunTicks(match, 1);
+
+        Assert.True(CycleOf(match, first).IsProducing);
+        Assert.False(CycleOf(match, second).IsProducing);
+        Assert.Equal(default, TestMatches.GoodsOf(match, SideId.Cyan));
+    }
+
+    [Fact]
     public void AShortageBlocksUntilTheInputsArrive()
     {
         (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 1));

@@ -112,20 +112,31 @@ public sealed partial class Match
         return TryFindSpawnPoint(state, allowFallback, out position, out yaw);
     }
 
-    /// <summary>One tick of a factory's production, in its building slot; nothing runs once the match has ended.</summary>
-    private void TickProduction(BuildingState building)
+    /// <summary>
+    /// Runs one production step of <paramref name="seconds"/> for factory <paramref name="building"/>
+    /// alone, outside the tick: staging and tests. The tick runs a step of one tick in each factory's building slot.
+    /// </summary>
+    public void TickProduction(EntityId building, float seconds)
     {
-        if (building.RobotFactory is RobotFactoryState queue)
+        if (_buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive)
         {
-            TickRobotFactory(building, queue);
-        }
-        else if (building.AutomaticFactory is AutomaticFactoryState cycle)
-        {
-            TickAutomaticFactory(building, cycle);
+            TickProduction(state, seconds);
         }
     }
 
-    private void TickRobotFactory(BuildingState building, RobotFactoryState queue)
+    private void TickProduction(BuildingState building, float seconds)
+    {
+        if (building.RobotFactory is RobotFactoryState queue)
+        {
+            TickRobotFactory(building, queue, seconds);
+        }
+        else if (building.AutomaticFactory is AutomaticFactoryState cycle)
+        {
+            TickAutomaticFactory(building, cycle, seconds);
+        }
+    }
+
+    private void TickRobotFactory(BuildingState building, RobotFactoryState queue, float seconds)
     {
         if (!building.IsOperational)
         {
@@ -138,7 +149,7 @@ public sealed partial class Match
             return;
         }
 
-        if (queue.HasActiveBuild && queue.Advance(TickRate.TickSeconds))
+        if (queue.HasActiveBuild && queue.Advance(seconds))
         {
             CompleteRobotBuild(building, queue);
         }
@@ -181,7 +192,7 @@ public sealed partial class Match
         RobotProduced?.Invoke(building.Id, spawned);
     }
 
-    private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle)
+    private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
     {
         if (!building.IsOperational || !Definitions.TryGetRecipe(building.Definition, out FactoryRecipeRecord? recipe))
         {
@@ -198,7 +209,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!cycle.Advance(TickRate.TickSeconds))
+        if (!cycle.Advance(seconds))
         {
             return;
         }

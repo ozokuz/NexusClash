@@ -205,7 +205,7 @@ public sealed partial class Match
         }
 
         building.AdvanceRecovery(tickSeconds, rules);
-        TickProduction(building);
+        TickProduction(building, tickSeconds);
     }
 
     /// <summary>

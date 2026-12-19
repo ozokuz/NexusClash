@@ -90,7 +90,11 @@ public sealed partial class Building
         }
     }
 
-    private BuildingState? BoundState =>
+    /// <summary>The match this view draws a building of; null while unbound.</summary>
+    public SimulationMatch? Simulation => _simulation;
+
+    /// <summary>The building this view draws; null while unbound or once it left the match.</summary>
+    internal BuildingState? BoundState =>
         _simulation != null && _simulation.TryGetBuilding(_id, out BuildingState state) ? state : null;
 
     private float ConstructionSiteSightRange()

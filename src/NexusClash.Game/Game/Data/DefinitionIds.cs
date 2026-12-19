@@ -33,6 +33,14 @@ public static class DefinitionIds
         _ => throw new ArgumentOutOfRangeException(nameof(robot), robot, null),
     });
 
+    /// <summary>The Robot type with id <paramref name="id"/>.</summary>
+    public static RobotType RobotTypeOf(DefinitionId id) => id.Value switch
+    {
+        "worker" => RobotType.Worker,
+        "combat_robot" => RobotType.CombatRobot,
+        _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
+    };
+
     public static DefinitionId Of(BuildingType building) => new(building switch
     {
         BuildingType.HQ => "hq",

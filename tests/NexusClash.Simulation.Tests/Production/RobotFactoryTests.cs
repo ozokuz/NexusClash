@@ -112,6 +112,23 @@ public sealed class RobotFactoryTests
     }
 
     [Fact]
+    public void AnEntryQueuedWhilePausedIsChargedOnlyWhenTheFactoryResumes()
+    {
+        (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
+        match.SetFactoryPaused(factory, true);
+
+        match.EnqueueRobot(factory, TestMatches.Worker);
+        TestMatches.RunTicks(match, 5);
+        Assert.False(QueueOf(match, factory).HasActiveBuild);
+        Assert.Equal(100, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
+
+        match.SetFactoryPaused(factory, false);
+        Assert.True(QueueOf(match, factory).HasActiveBuild);
+        Assert.Empty(QueueOf(match, factory).Waiting);
+        Assert.Equal(70, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
+    }
+
+    [Fact]
     public void MissingGoodsBlockTheNextEntryUntilTheyAreDeposited()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(10, 0));

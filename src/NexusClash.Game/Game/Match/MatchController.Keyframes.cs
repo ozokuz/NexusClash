@@ -68,7 +68,7 @@ public sealed partial class MatchController
             }
 
             sideFrames.Add(new MatchKeyframe.SideKeyframe(
-                sideId, side.ReservedRobotSlots, robotIds.ToArray(), buildingIds.ToArray()));
+                sideId, robotIds.ToArray(), buildingIds.ToArray()));
         }
 
         liveRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
@@ -165,7 +165,6 @@ public sealed partial class MatchController
             if (_sides.TryGetValue(frame.Side, out SideState? side))
             {
                 side.RestoreKeyframe(
-                    frame.ReservedRobotSlots,
                     Array.ConvertAll(frame.Robots, id => robotsById[id]),
                     Array.ConvertAll(frame.Buildings, id => buildingsById[id]));
             }
