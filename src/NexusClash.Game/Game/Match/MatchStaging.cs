@@ -139,14 +139,6 @@ public static class MatchStaging
         match.RedrawStaged();
     }
 
-    /// <summary>Switches <paramref name="robot"/>'s navigation off (it finds no path) or back on.</summary>
-    public static void SetNavigationEnabled(Robot robot, bool enabled)
-    {
-        MatchController match = ControllerOf(robot);
-        SimulationOf(match).SetNavigationEnabled(robot.Id, enabled);
-        match.RedrawStaged();
-    }
-
     /// <summary>Finishes Construction site <paramref name="site"/> at once.</summary>
     public static void FinishConstruction(Building site)
     {
