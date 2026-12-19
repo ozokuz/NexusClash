@@ -59,25 +59,30 @@ public sealed partial class Match
     /// <summary>Lists a static obstacle added after the Map was made (tests stage them) so placement avoids it.</summary>
     public void AddTerrainObstacle(NavObstacle obstacle) => _terrainObstacles.Add(obstacle);
 
-    /// <summary>Starts a Construction site when <see cref="CheckPlacement"/> accepts it, charging its cost to the Side's Goods there.</summary>
-    public OrderOutcome PlaceBuilding(PlaceBuildingOrder order)
+    /// <summary>
+    /// Starts a Construction site of <paramref name="definition"/> for <paramref name="side"/> near
+    /// <paramref name="center"/> when <see cref="CheckPlacement"/> accepts it, charging its cost to the
+    /// Side's Goods there. Orders reach it through <see cref="Submit"/>.
+    /// </summary>
+    private PlacementRejection PlaceSite(SideId side, DefinitionId definition, Vector3 center, out EntityId created)
     {
-        ArgumentNullException.ThrowIfNull(order);
-        PlacementCheck check = CheckPlacement(order.Side, order.Definition, order.Center);
+        created = EntityId.None;
+        PlacementCheck check = CheckPlacement(side, definition, center);
         if (!check.IsValid)
         {
-            return new OrderOutcome(order.Tag, check.Rejection, EntityId.None);
+            return check.Rejection;
         }
 
-        BuildingRecord record = Definitions.GetBuilding(order.Definition);
-        if (!Goods.TryCharge(order.Side, GoodsContext.At(check.Position), GoodAmounts.From(record.Cost)))
+        BuildingRecord record = Definitions.GetBuilding(definition);
+        if (!Goods.TryCharge(side, GoodsContext.At(check.Position), GoodAmounts.From(record.Cost)))
         {
-            return new OrderOutcome(order.Tag, PlacementRejection.InsufficientResources, EntityId.None);
+            return PlacementRejection.InsufficientResources;
         }
 
-        BuildingState site = CreateBuilding(order.Side, record, check.Position, 0f, underConstruction: true);
+        BuildingState site = CreateBuilding(side, record, check.Position, 0f, underConstruction: true);
         Pathfinder.ApplyChanges();
-        return new OrderOutcome(order.Tag, PlacementRejection.None, site.Id);
+        created = site.Id;
+        return PlacementRejection.None;
     }
 
     /// <summary>Assigns Robot <paramref name="robot"/> to build <paramref name="site"/>; false when it isn't a live Construction site.</summary>

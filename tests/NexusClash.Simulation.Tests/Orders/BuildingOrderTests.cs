@@ -1,0 +1,101 @@
+using System.Numerics;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
+
+namespace NexusClash.Simulation.Tests.Orders;
+
+/// <summary>Placement, factory and removal orders: their refusals and the accepted path, all through <see cref="Match.Submit"/>.</summary>
+public sealed class BuildingOrderTests
+{
+    private static readonly Vector3 _open = new(6f, 0f, 6f);
+
+    [Fact]
+    public void PlacementRefusesUnknownTypesAndWhatTheSideCantAfford()
+    {
+        Match match = TestMatches.OnFlatGround();
+        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(10, 0));
+
+        Assert.Equal(OrderRejection.InvalidBuildingType, match.Submit(SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, 99, _open)).Rejection);
+        Assert.Equal(OrderRejection.NotAffordable, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open).Rejection);
+        Assert.Equal(OrderRejection.UnbuildableGround, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, new Vector3(500f, 0f, 0f)).Rejection);
+
+        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(100, 0));
+        OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open);
+        Assert.True(placed.Succeeded);
+        Assert.True(match.GetBuilding(placed.Created).IsUnderConstruction);
+    }
+
+    [Fact]
+    public void RobotFactoryOrdersNeedTheIssuersOwnOperationalRobotFactory()
+    {
+        Match match = TestMatches.OnFlatGround();
+        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(100, 0));
+        EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _open);
+        EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f), underConstruction: true);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-6f, 0f, 6f));
+        EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.RobotFactory, new Vector3(6f, 0f, -6f));
+
+        Assert.Equal(OrderRejection.InvalidTarget, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, new EntityId(99)).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, enemy).Rejection);
+        Assert.Equal(OrderRejection.NotARobotFactory, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, station).Rejection);
+        Assert.Equal(OrderRejection.NotOperational, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, site).Rejection);
+        Assert.Equal(OrderRejection.InvalidRobotType, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 7).Rejection);
+        Assert.Equal(OrderRejection.InvalidWaitingIndex, OrderTestMatches.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, SideId.Cyan, factory, 0).Rejection);
+
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 0).Succeeded);
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 0).Succeeded);
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, SideId.Cyan, factory, 0).Succeeded);
+        Assert.Empty(match.GetBuilding(factory).RobotFactory!.Waiting);
+
+        Assert.Equal(OrderRejection.AlreadySet, OrderTestMatches.OnBuilding(match, MatchOrderKind.PauseRobotFactory, SideId.Cyan, factory, 0).Rejection);
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.PauseRobotFactory, SideId.Cyan, factory, 1).Succeeded);
+        Assert.True(match.GetBuilding(factory).RobotFactory!.IsPaused);
+    }
+
+    [Fact]
+    public void AutomaticFactoryPauseNeedsAnAutomaticFactory()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId metal = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, _open);
+        EntityId robots = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f));
+
+        Assert.Equal(OrderRejection.NotAFactory, OrderTestMatches.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, SideId.Cyan, robots, 1).Rejection);
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, SideId.Cyan, metal, 1).Succeeded);
+        Assert.True(match.GetBuilding(metal).AutomaticFactory!.IsPaused);
+    }
+
+    [Fact]
+    public void DeconstructAndCancelFollowTheRemovalRules()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId hq = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-8f, 0f, -8f));
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
+        EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(-6f, 0f, 6f));
+
+        Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, enemy).Rejection);
+        Assert.Equal(OrderRejection.HqNeedsAnotherHq, OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, hq).Rejection);
+        Assert.Equal(OrderRejection.NotDeconstructing, OrderTestMatches.OnBuilding(match, MatchOrderKind.CancelDeconstruct, SideId.Cyan, station).Rejection);
+
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
+        Assert.Equal(OrderRejection.AlreadyDeconstructing, OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Rejection);
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.CancelDeconstruct, SideId.Cyan, station).Succeeded);
+
+        match.DamageBuilding(station, 1);
+        Assert.Equal(OrderRejection.UnderAttack, OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Rejection);
+    }
+
+    [Fact]
+    public void DemolishDestroysAnythingButAnHq()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId hq = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-8f, 0f, -8f));
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
+
+        Assert.Equal(OrderRejection.CannotDemolishHq, OrderTestMatches.OnBuilding(match, MatchOrderKind.Demolish, SideId.Cyan, hq).Rejection);
+        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.Demolish, SideId.Cyan, station).Succeeded);
+        Assert.True(match.GetBuilding(station).IsDestroyed);
+        Assert.Equal(OrderRejection.InvalidTarget, OrderTestMatches.OnBuilding(match, MatchOrderKind.Demolish, SideId.Cyan, station).Rejection);
+    }
+}

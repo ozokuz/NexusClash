@@ -23,6 +23,9 @@ public sealed partial class Match
 
     private readonly List<TickEvent> _tickEvents = new();
 
+    /// <summary>This tick's events the game already took, kept for the <see cref="TickResult"/>.</summary>
+    private readonly List<TickEvent> _eventsTaken = new();
+
     /// <summary>The events of this tick so far (and of calls made outside a tick since); cleared when the next Side phase starts.</summary>
     public IReadOnlyList<TickEvent> TickEvents => _tickEvents;
 
@@ -30,6 +33,7 @@ public sealed partial class Match
     public List<TickEvent> TakeTickEvents()
     {
         List<TickEvent> taken = new(_tickEvents);
+        _eventsTaken.AddRange(_tickEvents);
         _tickEvents.Clear();
         return taken;
     }

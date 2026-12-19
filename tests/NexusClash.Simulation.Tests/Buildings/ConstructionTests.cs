@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -102,7 +103,7 @@ public sealed class ConstructionTests
 
     internal static EntityId PlaceSite(Match match, SideId side = SideId.Cyan)
     {
-        OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(0, side, TestMatches.Station, _open));
+        OrderOutcome outcome = TestMatches.Place(match, side, TestMatches.Station, _open);
         Assert.True(outcome.Succeeded, outcome.Rejection.ToString());
         return outcome.Created;
     }

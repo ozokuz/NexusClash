@@ -3,6 +3,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -52,7 +53,7 @@ public sealed class PlacementTests
     public void TheLimitPerSideCountsConstructionSites()
     {
         Match match = TestMatches.OnFlatGround();
-        Assert.True(match.PlaceBuilding(new PlaceBuildingOrder(1, SideId.Cyan, TestMatches.Turret, _open)).Succeeded);
+        Assert.True(TestMatches.Place(match, SideId.Cyan, TestMatches.Turret, _open, 1).Succeeded);
 
         Assert.Equal(PlacementRejection.BuildingLimitReached, match.CheckPlacement(SideId.Cyan, TestMatches.Turret, new Vector3(-8f, 0f, -8f)).Rejection);
         Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Orange, TestMatches.Turret, new Vector3(-8f, 0f, -8f)).Rejection);
@@ -111,9 +112,9 @@ public sealed class PlacementTests
         Match match = TestMatches.OnFlatGround();
         match.OverwriteGoods(SideId.Cyan, new GoodAmounts(10, 0));
 
-        OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(7, SideId.Cyan, TestMatches.Station, _open));
+        OrderOutcome outcome = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open, 7);
 
-        Assert.Equal(new OrderOutcome(7, PlacementRejection.InsufficientResources, EntityId.None), outcome);
+        Assert.Equal(OrderOutcome.Refuse(new OrderTag(7), MatchOrderKind.PlaceBuilding, OrderRejection.NotAffordable), outcome);
         Assert.Equal(new GoodAmounts(10, 0), TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.Empty(match.Buildings);
     }
@@ -126,10 +127,10 @@ public sealed class PlacementTests
         Vector3 to = new(12f, 0f, 6f);
         float straight = Length(match.Pathfinder.FindPath(from, to));
 
-        OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(3, SideId.Cyan, TestMatches.Station, _open));
+        OrderOutcome outcome = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open, 3);
 
         Assert.True(outcome.Succeeded);
-        Assert.Equal(3, outcome.Tag);
+        Assert.Equal(new OrderTag(3), outcome.Tag);
         BuildingState site = match.GetBuilding(outcome.Created);
         Assert.True(site.IsUnderConstruction);
         Assert.Equal(0f, site.ConstructionElapsed);

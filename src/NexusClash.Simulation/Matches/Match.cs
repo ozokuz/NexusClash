@@ -109,7 +109,12 @@ public sealed partial class Match
     {
         long tick = _tick;
         _tick++;
-        return new TickResult(tick);
+        _eventsTaken.AddRange(_tickEvents);
+        TickResult result = new(tick, [.. _appliedOrders], [.. _orderOutcomes], [.. _eventsTaken]);
+        _appliedOrders.Clear();
+        _orderOutcomes.Clear();
+        _eventsTaken.Clear();
+        return result;
     }
 
     /// <summary>A hash of the whole match state (ADR 0009), from the same walk as <see cref="CaptureKeyframe"/>.</summary>

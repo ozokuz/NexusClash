@@ -116,6 +116,7 @@ public sealed partial class Match
     /// </summary>
     public void RunSidePhase(bool matchEnded, Action<BuildingState>? afterBuilding = null)
     {
+        _eventsTaken.AddRange(_tickEvents);
         _tickEvents.Clear();
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
