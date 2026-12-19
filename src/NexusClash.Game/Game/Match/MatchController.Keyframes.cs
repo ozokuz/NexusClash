@@ -60,7 +60,6 @@ public sealed partial class MatchController
         }
 
         _simulation!.RestoreKeyframe(keyframe);
-        _simulation.TakeTickEvents();
         ReconcileDepositViews();
         ResyncEntityViews();
         _simulationHalted = false;

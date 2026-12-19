@@ -8,6 +8,10 @@ using NexusClash.Simulation.Robots;
 namespace NexusClash.Simulation.Views;
 
 /// <summary>A live Robot the viewer sees now. <see cref="Detail"/> is null for another Team's Robot.</summary>
+/// <param name="TeleportedAtTick">
+/// The tick it was last put somewhere outright (0 if never): the teleport flag. A view that last drew it
+/// before that tick draws it in its new place at once instead of sliding it there.
+/// </param>
 public sealed record RobotView(
     EntityId Id,
     SideId Side,
@@ -18,7 +22,8 @@ public sealed record RobotView(
     int Hp,
     int MaxHp,
     bool IsMoving,
-    RobotDetail? Detail);
+    RobotDetail? Detail,
+    long TeleportedAtTick = 0);
 
 /// <summary>
 /// What only the Robot's Team (or a spectator) knows: its Order state, cargo, Magazine and, for the

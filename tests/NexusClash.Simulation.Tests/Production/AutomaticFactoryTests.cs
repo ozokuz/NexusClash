@@ -12,7 +12,7 @@ public sealed class AutomaticFactoryTests
     private static (Match Match, EntityId Factory) MatchWith(Simulation.Definitions.DefinitionId factory, GoodAmounts goods)
     {
         Match match = TestMatches.OnFlatGround();
-        match.OverwriteGoods(SideId.Cyan, goods);
+        TestMatches.SetGoods(match, SideId.Cyan, goods);
         return (match, match.AddBuilding(SideId.Cyan, factory, new Vector3(5f, 0f, 5f)));
     }
 

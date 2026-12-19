@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -17,7 +18,7 @@ public sealed class RobotFactoryTests
     private static (Match Match, EntityId Factory) MatchWithFactory(GoodAmounts goods)
     {
         Match match = TestMatches.OnFlatGround();
-        match.OverwriteGoods(SideId.Cyan, goods);
+        TestMatches.SetGoods(match, SideId.Cyan, goods);
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _factoryAt);
         return (match, factory);
     }
@@ -47,14 +48,18 @@ public sealed class RobotFactoryTests
     public void ACompletedBuildSpawnsItsRobotOnReachableGroundNextToTheFactory()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
-        List<(EntityId Factory, EntityId Robot)> produced = new();
-        match.RobotProduced += (f, r) => produced.Add((f, r));
+        List<RobotProduced> produced = new();
 
         match.EnqueueRobot(factory, TestMatches.Worker);
-        Assert.True(TestMatches.RunUntil(match, () => produced.Count == 1, 3f));
+        for (int i = 0; i < 3 * TickRate.TicksPerSecond && produced.Count == 0; i++)
+        {
+            produced.AddRange(match.Step().Events.OfType<RobotProduced>());
+        }
 
-        Assert.Equal(factory, produced[0].Factory);
-        RobotState robot = match.GetRobot(produced[0].Robot);
+        RobotProduced made = Assert.Single(produced);
+        Assert.Equal(factory, made.Factory);
+        Assert.Equal(SideId.Cyan, made.Side);
+        RobotState robot = match.GetRobot(made.Robot);
         Assert.Equal(SideId.Cyan, robot.Side);
         Assert.NotNull(robot.Worker);
         Vector3 offset = robot.Position - _factoryAt;

@@ -247,24 +247,6 @@ public sealed partial class Building : SideEntity
         }
     }
 
-    /// <summary>Finishes construction at once (staging and tests): through the match when bound.</summary>
-    public void CompleteConstruction()
-    {
-        if (!_isUnderConstruction)
-        {
-            return;
-        }
-
-        if (_simulation != null && _simulation.FinishConstruction(Id) && BoundState is BuildingState state)
-        {
-            SyncView(state);
-            MatchController.FindFor(this)?.RefreshViewBetweenTicks();
-            return;
-        }
-
-        OnConstructionCompleted();
-    }
-
     private void OnConstructionCompleted()
     {
         _isUnderConstruction = false;
@@ -347,6 +329,9 @@ public sealed partial class Building : SideEntity
     /// <summary>Stages this building outside a match (screenshots, tests) as a Construction site <paramref name="progress"/> built.</summary>
     internal void StageConstruction(float progress) => ShowConstruction(MaxHp, MaxHp, underConstruction: true, progress, activeBuilderCount: 0);
 
+    /// <summary>Shows a building outside any match as finished (screenshot previews, scene tests).</summary>
+    internal void ShowUnboundFinished() => ShowConstruction(MaxHp, MaxHp, underConstruction: false, 1f, activeBuilderCount: 0);
+
     private void ShowConstruction(int hp, int maxHp, bool underConstruction, float progress, int activeBuilderCount)
     {
         ShowHealth(hp, maxHp);
@@ -382,19 +367,6 @@ public sealed partial class Building : SideEntity
         }
 
         _viewShownOnce = true;
-    }
-
-    public void DestroyBuilding()
-    {
-        if (IsAlive)
-        {
-            TakeDamage(CurrentHp);
-        }
-        else
-        {
-            NotifyDestroyedOnce();
-            QueueFree();
-        }
     }
 
     public void SetNavObstacle(NavigationFootprint? obstacle)
@@ -446,11 +418,7 @@ public sealed partial class Building : SideEntity
         }
 
         var match = MatchController.FindFor(this);
-        if (_simulation != null)
-        {
-            match?.ApplyBuildingRemovalsOutsideTick();
-        }
-        else
+        if (_simulation == null)
         {
             match?.SyncNavigation();
         }

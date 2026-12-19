@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
@@ -46,12 +47,12 @@ public sealed class AlliedCombatTests
             MatchController match = arena.MatchController;
             Vector3 basePos = OpenGround.Near(match, Vector3.Zero, 14f);
             Robot cyan = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            cyan.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(cyan, 10);
             Robot orangeAlly = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, basePos + new Vector3(3f, 0f, 0f));
             Robot limeEnemy = match.SpawnRobot(SideId.Lime, RobotType.CombatRobot, basePos + new Vector3(6.5f, 0f, 0f));
             arena.FogOfWar.RefreshVisibility();
 
-            cyan.Combat.TickCombat(0.1f, match);
+            TestTicks.RunSeconds(match, 0.1f);
 
             AssertThat(orangeAlly.CurrentHp).IsEqual(orangeAlly.MaxHp);
             AssertThat(limeEnemy.CurrentHp).IsLess(limeEnemy.MaxHp);
@@ -72,15 +73,18 @@ public sealed class AlliedCombatTests
             MatchController match = arena.MatchController;
             Vector3 basePos = OpenGround.Near(match, Vector3.Zero, 14f);
             Robot cyan = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            cyan.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(cyan, 10);
             Robot orangeAlly = match.SpawnRobot(SideId.Orange, RobotType.Worker, basePos + new Vector3(3f, 0f, 0f));
             Robot magentaEnemy = match.SpawnRobot(SideId.Magenta, RobotType.Worker, basePos + new Vector3(-3f, 0f, 0f));
             arena.FogOfWar.RefreshVisibility();
 
             AttackOrderResult onAlly = RobotCommandService.IssueAttackOrder(cyan, orangeAlly, match);
-            AssertThat(onAlly.AcceptedCount).IsEqual(0);
-            AssertThat(RobotCommandService.IssueAttackOrder(cyan, match.GetHq(SideId.Orange)!, match).AcceptedCount).IsEqual(0);
-            AssertThat(RobotCommandService.IssueAttackOrder(cyan, magentaEnemy, match).AllAccepted).IsTrue();
+            OrderOutcome onAllyOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(onAllyOutcome.Accepted).IsEqual(0);
+            RobotCommandService.IssueAttackOrder(cyan, match.GetHq(SideId.Orange)!, match);
+            AssertThat(TestTicks.ApplyOrders(match).Accepted).IsEqual(0);
+            RobotCommandService.IssueAttackOrder(cyan, magentaEnemy, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
         }
         finally
         {
@@ -105,7 +109,7 @@ public sealed class AlliedCombatTests
             Robot limeEnemy = match.SpawnRobot(SideId.Lime, RobotType.Worker, basePos + new Vector3(6f, 0f, 0f));
             arena.FogOfWar.RefreshVisibility();
 
-            turret.Turret!.TickTurret(0.1f, match);
+            TestTicks.RunSeconds(match, 0.1f);
 
             AssertThat(orangeAlly.CurrentHp).IsEqual(orangeAlly.MaxHp);
             AssertThat(limeEnemy.CurrentHp).IsLess(limeEnemy.MaxHp);

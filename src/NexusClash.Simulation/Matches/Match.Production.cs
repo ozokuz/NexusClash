@@ -24,8 +24,6 @@ public sealed partial class Match
 
     private readonly int[] _reservedRobotSlots = new int[SideIds.All.Count];
 
-    /// <summary>A Robot Factory finished a Robot: (factory, Robot). Raised inside the tick, right after the Robot joined the match.</summary>
-    public event Action<EntityId, EntityId>? RobotProduced;
 
     /// <summary>The Robot cap slots <paramref name="side"/>'s running Robot builds hold.</summary>
     public int ReservedRobotSlotsOf(SideId side) => _reservedRobotSlots[(int)side];
@@ -190,7 +188,7 @@ public sealed partial class Match
         ReleaseRobotSlot(building.Side);
         TryFindSpawnPoint(building, allowFallback: true, out Vector3 position, out float yaw);
         EntityId spawned = SpawnRobot(building.Side, robot, position, yaw);
-        RobotProduced?.Invoke(building.Id, spawned);
+        _tickEvents.Add(new RobotProduced(_tick, building.Side, position, building.Id, spawned));
     }
 
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
@@ -294,7 +292,7 @@ public sealed partial class Match
         float baseRadius = SimMath.Max(halfX, halfZ);
 
         Vector3 forward = new(-center.X, 0f, -center.Z);
-        forward = forward.LengthSquared() > 0.01f ? Vector3.Normalize(forward) : Vector3.UnitZ;
+        forward = SimMath.LengthSquared(forward) > 0.01f ? SimMath.Normalize(forward) : Vector3.UnitZ;
         float baseAngle = (float)SimMath.Atan2(forward.Z, forward.X);
         float fallbackYaw = (float)SimMath.Atan2(forward.X, forward.Z);
 
@@ -362,7 +360,7 @@ public sealed partial class Match
             }
 
             Vector3 toCenter = new(-hq.Position.X, 0f, -hq.Position.Z);
-            Vector3 dir = toCenter.LengthSquared() > 0.01f ? Vector3.Normalize(toCenter) : Vector3.UnitZ;
+            Vector3 dir = SimMath.LengthSquared(toCenter) > 0.01f ? SimMath.Normalize(toCenter) : Vector3.UnitZ;
             Vector3 nearHq = hq.Position + dir * (SimMath.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f + 2f);
             return TrySampleNavMesh(nearHq, 6f, out reference);
         }

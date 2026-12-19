@@ -157,9 +157,11 @@ public sealed partial class Match
         return false;
     }
 
+    /// <remarks>An enemy building the issuer's Team hasn't found is refused as an id nothing has, so the answer never tells what the fog hides.</remarks>
     private OrderRejection ValidateOwnBuilding(SideId issuer, EntityId id, out BuildingState? building)
     {
-        if (!_buildingsById.TryGetValue(id, out building) || !building.IsAlive)
+        if (!_buildingsById.TryGetValue(id, out building) || !building.IsAlive
+            || (building.Side != issuer && !Fog.HasDiscovered(issuer, id)))
         {
             return OrderRejection.InvalidTarget;
         }

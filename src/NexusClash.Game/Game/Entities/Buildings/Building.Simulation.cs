@@ -114,7 +114,7 @@ public sealed partial class Building
 
         if (destroyed)
         {
-            ApplyDamage(0, CurrentHp);
+            ShowDestroyed();
         }
         else
         {
@@ -133,37 +133,5 @@ public sealed partial class Building
     {
         MatchConfig? config = MatchController.FindFor(this)?.Config;
         return config != null ? config.ConstructionSiteSightRange : MatchConfigSnapshot.GetDefault().ConstructionSiteSightRange;
-    }
-
-    /// <summary>
-    /// Runs this building alone in the match for the whole ticks nearest <paramref name="seconds"/>
-    /// (at least one), stopping early when its construction finishes: Deconstruct, construction and
-    /// recovery, then redraws. Tests isolate one building with it; a match ticks every building in its tick.
-    /// </summary>
-    public void RunSimulationSeconds(float seconds, MatchController match)
-    {
-        if (_simulation == null || _isRemoteView || !IsAlive || seconds <= 0f)
-        {
-            return;
-        }
-
-        int ticks = Mathf.Max(1, Mathf.RoundToInt(seconds / TickRate.TickSeconds));
-        for (int i = 0; i < ticks && IsAlive; i++)
-        {
-            bool wasUnderConstruction = _isUnderConstruction;
-            _simulation.TickBuilding(Id, match.HasMatchEnded);
-            if (BoundState is not BuildingState state)
-            {
-                break;
-            }
-
-            SyncView(state);
-            if (wasUnderConstruction && !_isUnderConstruction)
-            {
-                break;
-            }
-        }
-
-        match.ApplyBuildingRemovalsOutsideTick();
     }
 }

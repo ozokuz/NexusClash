@@ -66,7 +66,8 @@ public sealed class RobotOrderTests
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
         match.SetAmmo(shooter, 24);
 
-        Assert.Equal(OrderRejection.InvalidTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], new EntityId(99)).Rejection);
+        // An id nothing has reads as an enemy out of sight: the answer doesn't tell the two apart.
+        Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], new EntityId(99)).Rejection);
         Assert.Equal(OrderRejection.FriendlyTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], friend).Rejection);
         match.PlaceRobot(enemy, new Vector3(15f, 0f, 15f), 0f);
         Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], enemy).Rejection);
@@ -103,8 +104,8 @@ public sealed class RobotOrderTests
         EntityId combat = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _from);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _to);
 
-        Assert.Equal(OrderRejection.NotACombatRobot, match.Submit(SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [worker.Value], true)).Rejection);
-        OrderOutcome mixed = match.Submit(SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [combat.Value, worker.Value], false));
+        Assert.Equal(OrderRejection.NotACombatRobot, TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [worker.Value], true)).Rejection);
+        OrderOutcome mixed = TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [combat.Value, worker.Value], false));
 
         Assert.Equal((1, 1), (mixed.Accepted, mixed.Refused));
         Assert.False(match.GetRobot(combat).Combat!.AutoRearm);

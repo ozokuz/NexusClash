@@ -78,7 +78,7 @@ public sealed class BuildingPlacementTests
             }
             AssertThat(deposit).IsNotNull();
             Robot spotter = match.GetRobots(SideId.Cyan)[1];
-            spotter.GlobalPosition = deposit!.GlobalPosition + new Vector3(4f, 0f, 0f);
+            MatchStaging.PlaceRobot(spotter, deposit!.GlobalPosition + new Vector3(4f, 0f, 0f));
             match.FogOfWar?.RefreshVisibility();
             PlacementValidationResult depositRes = BuildingPlacementService.ValidatePlacement(
                 SideId.Cyan, BuildingType.Turret, deposit.GlobalPosition, match);
@@ -160,7 +160,7 @@ public sealed class BuildingPlacementTests
             AssertThat(overlapRes.Reason).IsEqual(PlacementRejection.BlockedByBuilding);
 
             // Destroy the Construction site and verify SAME-FRAME synchronous navmesh restoration.
-            site.DestroyBuilding();
+            MatchStaging.Destroy(site);
 
             Vector3 closestAfterDestroy = NavTestHelper.ClosestPoint(mapRid, sitePos);
             float distAfterDestroy = new Vector2(closestAfterDestroy.X - sitePos.X, closestAfterDestroy.Z - sitePos.Z).Length();
@@ -288,6 +288,7 @@ public sealed class BuildingPlacementTests
             int buildingsBefore = match.GetBuildings(SideId.Cyan).Count;
             bool shiftPlaced = placement.TryConfirmPlacementAt(openSpot, new Vector2(400f, 300f), keepPlacing: true);
             AssertThat(shiftPlaced).IsTrue();
+            match.RunTicks(1);
             AssertThat(match.GetBuildings(SideId.Cyan).Count).IsEqual(buildingsBefore + 1);
             AssertThat(placement.IsPlacing).IsTrue();
 

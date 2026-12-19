@@ -60,7 +60,6 @@ public sealed partial class LanSession : Node
     public event Action<ulong, PacketReader>? RobotFactoryCancelWaitingReceived;
     public event Action<ulong, PacketReader>? AttackOrderReceived;
     public event Action<ulong, PacketReader>? RearmOrderReceived;
-    public event Action<ulong, PacketReader>? HqDamagedAlertReceived;
     public event Action<ulong, PacketReader>? MatchResultReceived;
     public event Action<ulong, PacketReader>? CommandFeedbackReceived;
     /// <summary>Raised on the Host when a seated Guest surrenders, with that Guest's Side.</summary>

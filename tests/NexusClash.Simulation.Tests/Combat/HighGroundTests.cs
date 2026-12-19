@@ -126,7 +126,8 @@ public sealed class HighGroundTests
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 1);
 
         Assert.True(events.OfType<ShotFired>().Single(s => s.Shooter == high).Hit);
-        Assert.Equal(2f, match.Fog.TeamOf(SideId.Cyan).Reveals[high]);
+        // The reveal starts in the Side phase and the tick's Fog of war counts the first tick off it.
+        Assert.Equal(2f - TickRate.TickSeconds, match.Fog.TeamOf(SideId.Cyan).Reveals[high], 4);
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, high));
         Assert.True(match.Fog.IsVisibleTo(SideId.Orange, low));
     }

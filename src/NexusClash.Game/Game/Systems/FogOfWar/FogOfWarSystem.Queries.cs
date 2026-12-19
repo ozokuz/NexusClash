@@ -81,7 +81,6 @@ public sealed partial class FogOfWarSystem
             return true;
         }
 
-        AdoptStagedPoses();
         return fog.IsVisible(viewingSide, worldPosition.ToNumerics());
     }
 
@@ -103,7 +102,6 @@ public sealed partial class FogOfWarSystem
             return true;
         }
 
-        AdoptStagedPoses();
         if (TryGetEntityId(target, out EntityId id))
         {
             return fog.IsVisibleTo(viewingSide, id);
@@ -132,7 +130,6 @@ public sealed partial class FogOfWarSystem
             return true;
         }
 
-        AdoptStagedPoses();
         return deposit.IsBound
             ? fog.IsDepositVisible(viewingSide, deposit.Id)
             : fog.IsVisible(viewingSide, GetWorldPosition(deposit).ToNumerics());
@@ -153,7 +150,6 @@ public sealed partial class FogOfWarSystem
         SimulationFog? fog = Fog;
         if (fog != null && IsPlaying(attackerSide) && TryGetEntityId(target, out EntityId id))
         {
-            AdoptStagedPoses();
             return fog.CanTarget(attackerSide, id);
         }
 
@@ -289,15 +285,6 @@ public sealed partial class FogOfWarSystem
             Building building => building.IsBound && simulation.TryGetBuilding(id, out _),
             _ => false,
         };
-    }
-
-    /// <summary>Outside a tick, pushes poses set on Robot nodes (staging, tests) into the match before it is asked about them.</summary>
-    private void AdoptStagedPoses()
-    {
-        if (_match != null && !_match.IsInTick)
-        {
-            _match.AdoptStagedRobotPosesOutsideTick();
-        }
     }
 
     private static bool IsRemoteView(SideEntity entity) =>

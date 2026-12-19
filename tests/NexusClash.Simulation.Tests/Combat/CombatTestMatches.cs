@@ -40,10 +40,7 @@ internal static class CombatTestMatches
         List<TickEvent> events = new();
         for (int i = 0; i < ticks; i++)
         {
-            match.RunSidePhase(matchEnded: false);
-            match.RunMovementPhase();
-            events.AddRange(match.TakeTickEvents());
-            match.AdvanceTick();
+            events.AddRange(ScenarioKeyframes.Step(match).Events);
         }
 
         return events;

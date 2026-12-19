@@ -98,7 +98,11 @@ public sealed class LanAutoRearmTests
             _guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
         }
 
-        AssertThat(Pump(() => orangeCombat.Combat!.AutoRearm)).IsTrue();
+        AssertThat(Pump(() =>
+        {
+            match.RunTicks(1);
+            return orangeCombat.Combat!.AutoRearm;
+        })).IsTrue();
         AssertThat(cyanCombat.Combat!.AutoRearm).IsFalse();
         MatchOrder toggle = recorded.Find(order => order.Kind == MatchOrderKind.SetAutoRearm)!;
         AssertThat(toggle).IsNotNull();
@@ -122,7 +126,8 @@ public sealed class LanAutoRearmTests
             Robot off = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, near + new Vector3(2f, 0f, 0f));
 
             AutoRearmOrderResult result = hostSync.ExecuteValidatedSetAutoRearmForSide(SideId.Orange, new[] { on.Id.Value }, true, false);
-            AssertThat(result.AllAccepted).IsTrue();
+            OrderOutcome resultOutcome = TestTicks.ApplyOrders(hostMatch);
+            AssertThat(resultOutcome.Succeeded).IsTrue();
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             int onId = on.Id.Value;
             int offId = off.Id.Value;

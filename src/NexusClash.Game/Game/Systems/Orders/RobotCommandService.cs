@@ -154,19 +154,23 @@ public static partial class RobotCommandService
             return new OrderSummary(0, robots.Count, "No valid Robots selected");
         }
 
-        OrderOutcome outcome = controller.Submit(build(robots));
-        string? cargo = null;
-        string? stationGood = null;
-        if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation)
+        // The order applies on the next tick; a refusal is reported through the match then.
+        controller.Submit(build(robots), outcome =>
         {
-            cargo = FirstWorkerOf(robots)?.Worker!.CargoType.ToString();
-            if (target != null && target.Simulation != null && target.Simulation.TryGetStationGood(target.Id, out RawResourceType good))
+            string? cargo = null;
+            string? stationGood = null;
+            if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation)
             {
-                stationGood = good.ToString();
+                cargo = FirstWorkerOf(robots)?.Worker?.CargoType.ToString();
+                if (target != null && target.Simulation != null && target.Simulation.TryGetStationGood(target.Id, out RawResourceType good))
+                {
+                    stationGood = good.ToString();
+                }
             }
-        }
 
-        return new OrderSummary(outcome.Accepted, outcome.Refused, OrderRejectionText.Format(outcome, target, queued, cargo, stationGood));
+            controller.ReportRefusal(OrderRejectionText.Format(outcome, target, queued, cargo, stationGood));
+        });
+        return new OrderSummary(robots.Count, 0, string.Empty);
     }
 
     private static Robot? FirstWorkerOf(IReadOnlyList<Robot> robots)

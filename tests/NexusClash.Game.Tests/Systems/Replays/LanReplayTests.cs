@@ -108,7 +108,11 @@ public sealed class LanReplayTests
             LanMessages.WriteMoveOrder(writer, [orangeWorker.Id.Value], before + new Vector3(-3f, 0f, 4f));
             _guest.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
         }
-        AssertThat(Pump(() => orangeWorker.Mover!.HasActivePath)).IsTrue();
+        AssertThat(Pump(() =>
+        {
+            match.RunTicks(1);
+            return orangeWorker.Mover!.HasActivePath;
+        })).IsTrue();
         match.RunTicks(120);
         AssertThat(orangeWorker.GlobalPosition.DistanceTo(before)).IsGreater(0.5f);
 

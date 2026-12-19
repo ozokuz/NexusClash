@@ -55,10 +55,12 @@ public sealed class AutoRearmToggleTests
 
             input.Selection.ReplaceWithRobots(new[] { combatA, combatB, worker });
             AssertThat(input.HandleHotkey(ControlBindings.ToggleAutoRearm, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(combatA.Combat!.AutoRearm).IsTrue();
             AssertThat(combatB.Combat!.AutoRearm).IsTrue();
 
             AssertThat(input.HandleHotkey(ControlBindings.ToggleAutoRearm, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(combatA.Combat.AutoRearm).IsFalse();
             AssertThat(combatB.Combat.AutoRearm).IsFalse();
 
@@ -94,6 +96,8 @@ public sealed class AutoRearmToggleTests
             AssertThat(panel.DetailsLabel.Text).Contains("Auto-rearm off");
 
             panel.AutoRearmButton.InvokeClick();
+            match.RunTicks(1);
+            panel.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
             AssertThat(combatA.Combat!.AutoRearm).IsTrue();
             AssertThat(panel.AutoRearmButton.Text).IsEqual("Auto-rearm: On");
             AssertThat(panel.DetailsLabel.Text).Contains("Auto-rearm on");

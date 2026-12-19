@@ -12,11 +12,14 @@ namespace NexusClash.Systems.Combat;
 /// Plays a <see cref="ShotFired"/> event the local viewer saw: the tracer (a miss lands off to one
 /// side, picked by this view's own random numbers, never the match's) and the Shoot cue when the
 /// shooter is visible to the player. A shot from a hidden shooter reaches the views as an
-/// <see cref="UnseenShot"/> and draws no tracer.
+/// <see cref="UnseenShot"/>: a miss streaks past its target, a hit shows only as the hit.
 /// </summary>
 public static class CombatEffects
 {
     private static readonly Random _cosmetic = new();
+
+    /// <summary>How long the streak of an unseen miss is, ending beside its target.</summary>
+    private const float UnseenStreakLength = 1.2f;
 
     public static void Play(MatchController match, ShotFired shot)
     {
@@ -32,6 +35,23 @@ public static class CombatEffects
         {
             NexusClashAudio.PlayCue(shooter, AudioCue.Shoot);
         }
+    }
+
+    /// <summary>
+    /// Plays a shot from a shooter the local viewer didn't see: a miss streaks past the target from
+    /// no particular way; a hit shows on its target through its damage event alone.
+    /// </summary>
+    public static void Play(UnseenShot shot)
+    {
+        ArgumentNullException.ThrowIfNull(shot);
+        if (shot.Hit)
+        {
+            return;
+        }
+
+        Vector3 aim = shot.Position.ToGodot();
+        Vector3 end = MissEndpoint(aim + Vector3.Up, aim, _cosmetic);
+        CombatTracer.Spawn(end + ((end - aim).Normalized() * -UnseenStreakLength), end, shot.Side, isMiss: true);
     }
 
     /// <summary>Where a missed shot from <paramref name="muzzle"/> at <paramref name="aim"/> is drawn: beside and above the target.</summary>

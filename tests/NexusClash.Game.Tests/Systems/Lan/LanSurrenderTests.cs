@@ -38,6 +38,7 @@ public sealed class LanSurrenderTests
             AssertThat(Engine.TimeScale).IsEqual(1.0);
             AssertThat(hostFlow.PauseSurrenderButton!.Visible).IsTrue();
             hostFlow.PauseSurrenderButton.InvokeClick();
+            hostMatch.RunTicks(1);
             AssertThat(hostFlow.IsConfirmVisible).IsTrue();
             AssertThat(hostFlow.ConfirmHeading!.Text).IsEqual("Surrender?");
             AssertThat(Engine.TimeScale).IsEqual(1.0);
@@ -139,11 +140,13 @@ public sealed class LanSurrenderTests
 
                 flow.PauseMatch();
                 flow.PauseQuitButton!.InvokeClick();
+                match.RunTicks(1);
                 AssertThat(loads.Count).IsEqual(0);
                 AssertThat(flow.IsConfirmVisible).IsTrue();
                 AssertThat(flow.ConfirmDetail!.Text).Contains("Surrender");
 
                 flow.ConfirmActionButton!.InvokeClick();
+                match.RunTicks(1);
                 if (asHost)
                 {
                     AssertThat(match.Result).IsEqual(MatchResult.Defeat);

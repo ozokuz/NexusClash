@@ -67,7 +67,7 @@ public sealed class OrderQueueTests
         match.Enqueue(robot, new QueuedOrder(RobotOrderKind.Move, new Vector3(-4f, 0f, -4f), EntityId.None, 0.5f));
 
         match.DamageBuilding(site, 10_000);
-        match.ApplyBuildingRemovals();
+        match.Step();
 
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(robot).Queue.Count == 0, 10f));
         Assert.True(TestMatches.RunUntil(match, () => match.IsRobotIdle(robot), 10f));

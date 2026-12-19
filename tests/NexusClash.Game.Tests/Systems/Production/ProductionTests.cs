@@ -69,11 +69,10 @@ public sealed class ProductionTests
             AssertThat(metalA.AutomaticFactory).IsNotNull();
             AssertThat(metalB.AutomaticFactory).IsNotNull();
 
-            metalA.AutomaticFactory!.TickProduction(0.1f, match);
-            metalB.AutomaticFactory!.TickProduction(0.1f, match);
+            TestTicks.RunSeconds(match, 0.1f);
 
-            AssertThat(metalA.AutomaticFactory.IsProducing).IsTrue();
-            AssertThat(metalB.AutomaticFactory.IsProducing).IsFalse();
+            AssertThat(metalA.AutomaticFactory!.IsProducing).IsTrue();
+            AssertThat(metalB.AutomaticFactory!.IsProducing).IsFalse();
             AssertThat(match.GoodsOf(playerSide.Side).Wood).IsEqual(0);
             AssertThat(match.GoodsOf(playerSide.Side).Ore).IsEqual(0);
 
@@ -84,22 +83,23 @@ public sealed class ProductionTests
 
             // Pause control stops progress and resumes cleanly
             metalA.AutomaticFactory.SetPaused(true);
+            match.RunTicks(1);
             float elapsedBeforePause = metalA.AutomaticFactory.CycleElapsed;
-            metalA.AutomaticFactory.TickProduction(10f, match);
+            TestTicks.RunSeconds(match, 10f);
             AssertThat(Mathf.IsEqualApprox(metalA.AutomaticFactory.CycleElapsed, elapsedBeforePause)).IsTrue();
             AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(0);
 
             metalA.AutomaticFactory.SetPaused(false);
-            metalA.AutomaticFactory.TickProduction(6f, match);
+            TestTicks.RunSeconds(match, 6f);
             AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(2);
 
             // Munitions Factory turns 1 Metal into 12 Ammo
             Building ammoFac = CreateTestBuilding(host, match, "AmmoFac", SideId.Cyan, BuildingType.MunitionsFactory, config);
             AssertThat(ammoFac.AutomaticFactory).IsNotNull();
-            ammoFac.AutomaticFactory!.TickProduction(0.1f, match);
-            AssertThat(ammoFac.AutomaticFactory.IsProducing).IsTrue();
+            TestTicks.RunSeconds(match, 0.1f);
+            AssertThat(ammoFac.AutomaticFactory!.IsProducing).IsTrue();
             AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(1);
-            ammoFac.AutomaticFactory.TickProduction(6f, match);
+            TestTicks.RunSeconds(match, 6f);
             AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(12);
         }
         finally
@@ -134,13 +134,13 @@ public sealed class ProductionTests
 
             Building factoryBuilding = VerifierPlacement.PlaceNear(
                 match, SideId.Cyan, BuildingType.RobotFactory, preferred, "Player RobotFactory");
-            factoryBuilding.CompleteConstruction();
+            MatchStaging.FinishConstruction(factoryBuilding);
 
             Robot? spawned = null;
             factoryBuilding.RobotFactory!.RobotSpawned += (_, robot) => spawned = robot;
 
             AssertThat(factoryBuilding.RobotFactory.EnqueueRobot(RobotType.Worker, match)).IsTrue();
-            factoryBuilding.RobotFactory.TickProduction(15.1f, match);
+            TestTicks.RunSeconds(match, 15.1f);
 
             AssertThat(spawned).IsNotNull();
             Vector3 factoryPos = factoryBuilding.GlobalPosition;
@@ -187,19 +187,23 @@ public sealed class ProductionTests
 
             // No selection -> Z/X/P do nothing
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Metal Factory selected -> Z/X/P do nothing (only Robot Factory)
             Building metalFactory = CreateTestBuilding(host, match, "PlayerMetal", SideId.Cyan, BuildingType.MetalFactory, config);
             input.Selection.SelectSingleBuilding(metalFactory);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Enemy Robot Factory selected -> Z/X/P do nothing
             Building orangeRobotFactory = CreateTestBuilding(host, match, "OrangeRobotFac", SideId.Orange, BuildingType.RobotFactory, config);
             input.Selection.SelectSingleBuilding(orangeRobotFactory);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Under-construction Player Robot Factory -> Z/X/P do nothing
@@ -209,20 +213,25 @@ public sealed class ProductionTests
             match.RegisterBuilding(site);
             input.Selection.SelectSingleBuilding(site);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Complete construction -> operational Player Robot Factory responds to Z, X, P
-            site.CompleteConstruction();
+            MatchStaging.FinishConstruction(site);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(site.RobotFactory!.WaitingCount).IsEqual(2);
             AssertThat(site.RobotFactory.WaitingQueue[0]).IsEqual(RobotType.Worker);
             AssertThat(site.RobotFactory.WaitingQueue[1]).IsEqual(RobotType.CombatRobot);
 
             AssertThat(site.RobotFactory.IsPaused).IsFalse();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(site.RobotFactory.IsPaused).IsTrue();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
+            match.RunTicks(1);
             AssertThat(site.RobotFactory.IsPaused).IsFalse();
         }
         finally

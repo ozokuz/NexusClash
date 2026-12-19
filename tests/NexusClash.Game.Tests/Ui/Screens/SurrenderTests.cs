@@ -68,7 +68,7 @@ public sealed class SurrenderTests
             MatchController match = nav.Arena!.MatchController;
             MatchFlowController flow = nav.MatchFlow!;
 
-            match.OrangeHq!.TakeDamage(match.OrangeHq.CurrentHp);
+            MatchStaging.Destroy(match.OrangeHq!);
 
             AssertThat(match.Result).IsEqual(MatchResult.Victory);
             AssertThat(match.EndReason).IsEqual(MatchEndReason.HqDestroyed);

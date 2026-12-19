@@ -33,7 +33,7 @@ internal static class BotMatches
         return new MatchRunner(match, bots);
     }
 
-    /// <summary>The match alone, opening Workers spawned, with no order sources.</summary>
+    /// <summary>The match alone, with its opening Workers, with no order sources.</summary>
     public static Match CreateMatch(int seed, MatchFormat format = MatchFormat.OneVsOne)
     {
         MapGenerationRules rules = TestMapRules.Shipped() with { Format = format };
@@ -45,33 +45,6 @@ internal static class BotMatches
             Map = map,
             SidesKnowingEnemyHqs = MatchFormats.Sides(format),
         };
-        Match match = new(start, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
-        foreach (SideId side in MatchFormats.Sides(format))
-        {
-            SpawnOpeningWorkers(match, side);
-        }
-
-        return match;
-    }
-
-    /// <summary>The game's opening Workers: on an arc round the HQ, facing the first enemy's HQ.</summary>
-    public static void SpawnOpeningWorkers(Match match, SideId side)
-    {
-        int count = match.Definitions.Rules.StartingWorkers;
-        BuildingState hq = match.GetBuilding(match.StartingHqOf(side));
-        BuildingState enemyHq = match.GetBuilding(match.StartingHqOf(MatchFormats.EnemiesOf(match.Settings.Format, side)[0]));
-        Vector3 toEnemy = enemyHq.Position - hq.Position;
-        toEnemy.Y = 0f;
-        Vector3 forward = toEnemy.LengthSquared() > 0.01f ? Vector3.Normalize(toEnemy) : new Vector3(0f, 0f, -1f);
-        float baseAngle = MathF.Atan2(forward.Z, forward.X);
-        float yaw = MathF.Atan2(forward.X, forward.Z);
-        float spawnRadius = (MathF.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + 2.5f;
-        for (int i = 0; i < count; i++)
-        {
-            float t = count > 1 ? (i / (float)(count - 1)) - 0.5f : 0f;
-            float angle = baseAngle + (t * MathF.PI * 0.75f);
-            Vector3 position = hq.Position + new Vector3(MathF.Cos(angle) * spawnRadius, 0f, MathF.Sin(angle) * spawnRadius);
-            match.SpawnRobot(side, _worker, match.TrySampleNavMesh(position, 3f, out Vector3 sampled) ? sampled : position, yaw);
-        }
+        return new Match(start, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
     }
 }

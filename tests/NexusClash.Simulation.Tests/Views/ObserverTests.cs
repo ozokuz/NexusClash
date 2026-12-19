@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Combat;
 using NexusClash.Simulation.Tests.Shared;
@@ -37,6 +39,26 @@ public sealed class ObserverTests
     }
 
     [Fact]
+    public void ARobotPutSomewhereOutrightIsStampedWithTheTickAndOneThatWalksIsNot()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        TestMatches.RunTicks(match, 5);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(
+            MatchOrderKind.Move, SideId.Cyan, [robot.Value], _west + new Vector3(6f, 0f, 0f), -1f, 0.5f)).Applied);
+        TestMatches.RunTicks(match, 5);
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView walked));
+        Assert.Equal(0, walked.TeleportedAtTick);
+
+        long before = match.Tick;
+        match.PlaceRobot(robot, _west + new Vector3(0f, 0f, 9f), 0f);
+        TestMatches.RunTicks(match, 3);
+
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView placed));
+        Assert.Equal(before, placed.TeleportedAtTick);
+    }
+
+    [Fact]
     public void OnlyTheViewersOwnSideKnowsItsGoodsAndRobotCount()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
@@ -65,6 +87,31 @@ public sealed class ObserverTests
     }
 
     [Fact]
+    public void AnAllysTurretAndFactoryDoNotShowItsGoods()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.TwoVsTwo);
+        SideId ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[1];
+        TestMatches.SetGoods(match, ally, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
+        EntityId turret = match.AddBuilding(ally, TestMatches.Turret, _west);
+        EntityId factory = match.AddBuilding(ally, TestMatches.MetalFactory, _west + new Vector3(0f, 0f, 8f));
+        TestMatches.RunTicks(match, 2);
+
+        MatchView cyan = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        MatchView own = Observer.Observe(match, Viewer.Of(ally));
+
+        Assert.True(cyan.TryGetBuilding(turret, out BuildingView alliedTurret));
+        Assert.Null(alliedTurret.Detail!.Turret!.StockpileAmmo);
+        Assert.True(own.TryGetBuilding(turret, out BuildingView ownTurret));
+        Assert.Equal(30, ownTurret.Detail!.Turret!.StockpileAmmo);
+
+        Assert.True(cyan.TryGetBuilding(factory, out BuildingView alliedFactory));
+        Assert.True(own.TryGetBuilding(factory, out BuildingView ownFactory));
+        Assert.NotEqual(default, ownFactory.Detail!.AutomaticFactory!.Missing);
+        Assert.Equal(default, alliedFactory.Detail!.AutomaticFactory!.Missing);
+        Assert.Equal(ownFactory.Detail.AutomaticFactory.Block, alliedFactory.Detail.AutomaticFactory.Block);
+    }
+
+    [Fact]
     public void ARememberedEnemyBuildingShowsOnlyWhatAndWhereItIs()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
@@ -89,6 +136,15 @@ public sealed class ObserverTests
         Assert.Null(remembered.Hp);
         Assert.Null(remembered.ConstructionProgress);
         Assert.False(view.Sees(station));
+
+        // Destroyed out of sight, it still shows as remembered: the Team hasn't seen it go.
+        match.DamageBuilding(station, 10_000);
+        match.Step();
+        match.Fog.Refresh();
+        MatchView afterLoss = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        Assert.True(afterLoss.TryGetBuilding(station, out BuildingView ghost));
+        Assert.True(ghost.IsRemembered);
+        Assert.Equal(remembered, ghost);
     }
 
     [Fact]
@@ -171,9 +227,31 @@ public sealed class ObserverTests
         UnseenShot masked = Assert.Single(seen.OfType<UnseenShot>());
         Assert.Equal(new UnseenShot(0, SideId.Orange, targetPoint, target, true), masked);
         Assert.Equal(EntityId.None, Assert.Single(seen.OfType<EntityDamaged>()).Source);
-        Assert.Equal(shot, Assert.Single(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan))).OfType<ShotFired>()));
         Assert.Equal(seen, Observer.FilterEvents([shot, damaged], null, match, Viewer.Of(SideId.Orange)));
         Assert.Equal([shot, damaged], Observer.FilterEvents([shot, damaged], null, match, Viewer.Spectator));
+    }
+
+    [Fact]
+    public void AShotIntoTheFogNeitherNamesNorPlacesItsTarget()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _west);
+        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
+        match.Fog.Refresh();
+        Vector3 muzzle = _west + new Vector3(0f, 1.2f, 0f);
+        ShotFired shot = new(0, SideId.Cyan, muzzle, shooter, target, _east + new Vector3(0f, 1f, 0f), false);
+
+        ShotFired seen = Assert.IsType<ShotFired>(Assert.Single(Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan))));
+
+        Assert.Equal(EntityId.None, seen.Target);
+        Assert.True(Vector3.Distance(muzzle, seen.TargetPoint) <= Observer.ShotIntoFogLength + 0.001f);
+        Assert.True(seen.Hit);
+        Assert.Equal(seen, Assert.Single(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan)))));
+
+        // Once the target is in sight the whole shot shows.
+        match.PlaceRobot(target, _west + new Vector3(3f, 0f, 0f), 0f);
+        match.Fog.Refresh();
+        Assert.Equal(shot, Assert.Single(Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan))));
     }
 
     [Fact]
@@ -267,6 +345,41 @@ public sealed class ObserverTests
     }
 
     [Fact]
+    public void AnHqUnderFireAlertsOnlyItsOwnTeamEvenUnseen()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, _east);
+        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _east + new Vector3(-6f, 0f, 0f));
+        match.SetAmmo(shooter, 5);
+        match.Attack(shooter, hq);
+
+        List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, TickRate.TicksPerSecond * 2);
+
+        HqDamaged alert = events.OfType<HqDamaged>().First();
+        Assert.Equal((hq, SideId.Orange, 10), (alert.Hq, alert.Side, alert.Amount));
+        Assert.Equal(events.OfType<HqDamaged>().Count(), Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Orange))).OfType<HqDamaged>().Count());
+        Assert.Empty(Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Cyan))).OfType<HqDamaged>());
+    }
+
+    [Fact]
+    public void AFinishedBuildingOrAProducedRobotOfAHiddenEnemyIsNotTold()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId building = match.AddBuilding(SideId.Orange, TestMatches.Station, _east);
+        EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east + new Vector3(3f, 0f, 0f));
+        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        match.Fog.Refresh();
+        TickEvent[] events =
+        [
+            new ConstructionFinished(0, SideId.Orange, _east, building),
+            new RobotProduced(0, SideId.Orange, _east, building, robot),
+        ];
+
+        Assert.Equal(2, Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Orange))).Count);
+        Assert.Empty(Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Cyan))));
+    }
+
+    [Fact]
     public void ASkirmishNeverLeaksAHiddenEntityDetailOrEvent()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
@@ -313,12 +426,7 @@ public sealed class ObserverTests
 
     private static List<TickEvent> RunTickWithFog(Match match)
     {
-        match.RunSidePhase(matchEnded: false);
-        match.RunMovementPhase();
-        match.Fog.Tick(TickRate.TickSeconds);
-        List<TickEvent> events = match.TakeTickEvents();
-        match.AdvanceTick();
-        return events;
+        return [.. match.Step().Events];
     }
 
     private static void AssertNoLeaks(Match match, MatchView view)

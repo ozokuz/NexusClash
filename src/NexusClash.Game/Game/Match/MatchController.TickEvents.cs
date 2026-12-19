@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
@@ -17,49 +18,53 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    /// <summary>Plays every event the match raised since the last call, once; returns them all, unfiltered.</summary>
-    internal List<TickEvent> PlayTickEvents()
+    /// <summary>
+    /// True while ticks run only to reach a point (a Replay seek's fast-forward): their shots, hits
+    /// and deaths play no effects, and the views just redraw where the ticks left them.
+    /// </summary>
+    public bool EffectsSuppressed { get; set; }
+
+    /// <summary>Drops every running effect, tracers and sounds, so nothing from before a seek plays on.</summary>
+    public void ClearRunningEffects()
     {
-        if (_simulation == null || _simulation.TickEvents.Count == 0)
+        if (IsInsideTree())
         {
-            return [];
+            CombatTracer.ClearAll(GetTree());
+        }
+
+        NexusClashAudio.From(this)?.StopAll();
+    }
+
+    /// <summary>Plays the events of the tick that just ran, filtered to what the local viewer saw.</summary>
+    private void PlayTickEvents(IReadOnlyList<TickEvent> events)
+    {
+        if (_simulation == null || events.Count == 0)
+        {
+            return;
         }
 
         List<SideDefeated> defeats = new();
         bool ended = false;
-        bool shotFired = false;
         // Only what the local viewer saw during the tick plays: a hidden shooter's shot keeps
         // its target end, and an entity that left sight plays no destruction.
-        List<TickEvent> events = _simulation.TakeTickEvents();
         LanSync?.CollectHostTickEvents(events);
 
         foreach (TickEvent tickEvent in Observer.FilterEvents(events, _lastView, _simulation, LocalViewer))
         {
             switch (tickEvent)
             {
-                case ShotFired shot:
-                    CombatEffects.Play(this, shot);
-                    shotFired = true;
-                    break;
-                case EntityDamaged damaged:
-                    if (_views.TryGetEntity(damaged.Target, out SideEntity? target))
-                    {
-                        target.ShowHit(damaged.HpAfter, damaged.Amount);
-                    }
-
-                    break;
-                case CombatStopped stopped:
-                    if (TryGetRobotView(stopped.Robot, out Robot robot) && robot.Combat != null)
-                    {
-                        NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
-                    }
-
-                    break;
                 case SideDefeated defeated:
                     defeats.Add(defeated);
                     break;
                 case NexusClash.Simulation.Matches.MatchEnded:
                     ended = true;
+                    break;
+                default:
+                    if (!EffectsSuppressed)
+                    {
+                        PlayEvent(tickEvent);
+                    }
+
                     break;
             }
         }
@@ -69,13 +74,40 @@ public sealed partial class MatchController
         {
             PlayMatchEnded();
         }
+    }
 
-        // A shot outside a tick (an order, a test) can reveal a High-ground shooter: show it now.
-        if (shotFired && !_inTick)
+    /// <summary>
+    /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
+    /// shots, hits, a Combat robot's stop note and the HQ alert. Destructions play as their views
+    /// go; defeats and the end play on their own.
+    /// </summary>
+    private void PlayEvent(TickEvent tickEvent)
+    {
+        switch (tickEvent)
         {
-            _fogOfWar?.Redraw();
-        }
+            case ShotFired shot:
+                CombatEffects.Play(this, shot);
+                break;
+            case UnseenShot unseen:
+                CombatEffects.Play(unseen);
+                break;
+            case EntityDamaged damaged:
+                if (_views.TryGetEntity(damaged.Target, out SideEntity? target))
+                {
+                    target.ShowHit(damaged.HpAfter, damaged.Amount);
+                }
 
-        return events;
+                break;
+            case CombatStopped stopped:
+                if (TryGetRobotView(stopped.Robot, out Robot robot) && robot.Combat != null)
+                {
+                    NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
+                }
+
+                break;
+            case Simulation.Matches.HqDamaged alert:
+                HqDamaged?.Invoke(alert.Side, alert.Hq, alert.Amount);
+                break;
+        }
     }
 }

@@ -80,7 +80,7 @@ public sealed class SoloResultTests
         NavSceneRoot nav = StartMatch(_played);
         MatchFlowController flow = nav.MatchFlow!;
 
-        nav.Arena!.MatchController.OrangeHq!.TakeDamage(nav.Arena.MatchController.OrangeHq.CurrentHp);
+        MatchStaging.Destroy(nav.Arena!.MatchController.OrangeHq!);
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
 
         foreach ((UiButton? button, string text) in new (UiButton?, string)[]
@@ -143,7 +143,7 @@ public sealed class SoloResultTests
     {
         NavSceneRoot nav = StartMatch(_played);
         MatchFlowController flow = nav.MatchFlow!;
-        nav.Arena!.MatchController.OrangeHq!.TakeDamage(nav.Arena.MatchController.OrangeHq.CurrentHp);
+        MatchStaging.Destroy(nav.Arena!.MatchController.OrangeHq!);
 
         flow.VictoryBackToMatchSetupButton!.InvokeClick();
         AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });
@@ -173,7 +173,7 @@ public sealed class SoloResultTests
     {
         NavSceneRoot nav = StartMatch(_played);
         MatchFlowController flow = nav.MatchFlow!;
-        nav.Arena!.MatchController.OrangeHq!.TakeDamage(nav.Arena.MatchController.OrangeHq.CurrentHp);
+        MatchStaging.Destroy(nav.Arena!.MatchController.OrangeHq!);
 
         flow.VictoryQuitToTitleButton!.InvokeClick();
         AssertThat(_loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });

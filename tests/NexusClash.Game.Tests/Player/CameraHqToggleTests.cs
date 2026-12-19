@@ -60,7 +60,7 @@ public sealed class CameraHqToggleTests
             AssertThat(cam.FocusPoint).IsEqual(Flat(startingHq));
 
             // A destroyed HQ is no longer a Space target.
-            secondHq.TakeDamage(secondHq.CurrentHp);
+            MatchStaging.Destroy(secondHq);
             cam.CenterOnSelectionOrHq();
             AssertThat(cam.FocusPoint).IsEqual(Flat(startingHq));
         }

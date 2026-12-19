@@ -1,5 +1,6 @@
 using GdUnit4;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
@@ -159,7 +160,7 @@ public sealed class LanFogOfWarTests
             byte[] snapScoutEnemies = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.WarpRobot(guestScout, guestOrigin);
-            hostWorker.TakeDamage(15);
+            MatchStaging.Damage(hostWorker, 15);
             int mutatedHp = hostWorker.CurrentHp;
             hostFog.RefreshVisibility();
             byte[] snapRetreat = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -271,6 +272,33 @@ public sealed class LanFogOfWarTests
         finally
         {
             LanTestHelper.CleanupLanAndUi(hostRoot);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TheSceneHqDrawsTheHostsStartingHqWhateverIdTheHostGaveIt()
+    {
+        Node3D? guestRoot = null;
+        try
+        {
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
+            MatchController guestMatch = guestNav.Arena!.MatchController;
+            Building sceneHq = guestMatch.PlayerHq!;
+
+            Building drawn = guestMatch.ShowGuestBuilding(TestViews.Building(
+                77, sceneHq.Side, BuildingType.HQ, sceneHq.GlobalPosition, 800, 800));
+
+            AssertThat(drawn).IsSame(sceneHq);
+            AssertThat(sceneHq.Id.Value).IsEqual(77);
+
+            guestMatch.HideGuestBuilding(new EntityId(77));
+            AssertThat(sceneHq.IsQueuedForDeletion()).IsFalse();
+            AssertThat(sceneHq.Visible).IsFalse();
+        }
+        finally
+        {
+            LanTestHelper.CleanupLanAndUi(guestRoot);
         }
     }
 }

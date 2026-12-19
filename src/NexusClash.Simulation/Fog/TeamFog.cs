@@ -14,7 +14,7 @@ public sealed class TeamFog
     private readonly VisibilityState[] _cells;
     private readonly SortedSet<EntityId> _discoveredDeposits = new();
     private readonly SortedDictionary<EntityId, int> _lastSeenYields = new();
-    private readonly SortedSet<EntityId> _discoveredBuildings = new();
+    private readonly SortedDictionary<EntityId, RememberedBuilding> _discoveredBuildings = new();
     private readonly SortedDictionary<EntityId, float> _reveals = new();
 
     internal TeamFog(TeamId team, IReadOnlyList<SideId> sides, int cellCount)
@@ -35,8 +35,11 @@ public sealed class TeamFog
     /// <summary>The Deposits the Team has seen, in entity-id order.</summary>
     public IReadOnlyCollection<EntityId> DiscoveredDeposits => _discoveredDeposits;
 
-    /// <summary>The live enemy buildings the Team has seen, in entity-id order.</summary>
-    public IReadOnlyCollection<EntityId> DiscoveredBuildings => _discoveredBuildings;
+    /// <summary>
+    /// The enemy buildings the Team has seen and not since seen gone, in entity-id order: one
+    /// destroyed out of sight stays until the Team sees its spot again.
+    /// </summary>
+    public IReadOnlyCollection<EntityId> DiscoveredBuildings => _discoveredBuildings.Keys;
 
     /// <summary>The enemies the Team sees for a while whatever its sight, with the seconds left.</summary>
     public IReadOnlyDictionary<EntityId, float> Reveals => _reveals;
@@ -44,12 +47,16 @@ public sealed class TeamFog
     internal VisibilityState[] MutableCells => _cells;
     internal SortedSet<EntityId> MutableDiscoveredDeposits => _discoveredDeposits;
     internal SortedDictionary<EntityId, int> MutableLastSeenYields => _lastSeenYields;
-    internal SortedSet<EntityId> MutableDiscoveredBuildings => _discoveredBuildings;
+    internal SortedDictionary<EntityId, RememberedBuilding> MutableDiscoveredBuildings => _discoveredBuildings;
     internal SortedDictionary<EntityId, float> MutableReveals => _reveals;
 
     public bool HasDiscoveredDeposit(EntityId deposit) => _discoveredDeposits.Contains(deposit);
 
-    public bool HasDiscoveredBuilding(EntityId building) => _discoveredBuildings.Contains(building);
+    public bool HasDiscoveredBuilding(EntityId building) => _discoveredBuildings.ContainsKey(building);
+
+    /// <summary>How the Team last saw found enemy building <paramref name="building"/>, which may be gone since.</summary>
+    public bool TryGetRememberedBuilding(EntityId building, out RememberedBuilding remembered) =>
+        _discoveredBuildings.TryGetValue(building, out remembered!);
 
     /// <summary>The Yield the Team last saw in <paramref name="deposit"/>; it stays as it was while the Deposit is out of sight.</summary>
     public bool TryGetLastSeenYield(EntityId deposit, out int yield) => _lastSeenYields.TryGetValue(deposit, out yield);
@@ -83,7 +90,7 @@ public sealed class TeamFog
             }
         }
 
-        WalkIds(walker, _discoveredBuildings);
+        WalkRemembered(walker, _discoveredBuildings);
         int revealCount = _reveals.Count;
         walker.Walk(ref revealCount);
         if (walker.IsReading)
@@ -157,6 +164,28 @@ public sealed class TeamFog
             walker.Walk(ref state);
             walker.Walk(ref length);
             start = end;
+        }
+    }
+
+    private static void WalkRemembered(IStateWalker walker, SortedDictionary<EntityId, RememberedBuilding> buildings)
+    {
+        int count = buildings.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
+        {
+            buildings.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                var read = RememberedBuilding.Walk(walker, null, out EntityId id);
+                buildings.Add(id, read);
+            }
+
+            return;
+        }
+
+        foreach (KeyValuePair<EntityId, RememberedBuilding> pair in buildings)
+        {
+            RememberedBuilding.Walk(walker, pair.Value, out _, pair.Key);
         }
     }
 

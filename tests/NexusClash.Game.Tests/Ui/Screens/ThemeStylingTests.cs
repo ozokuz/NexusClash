@@ -69,7 +69,7 @@ public sealed class ThemeStylingTests
             match.AddGoods(side.Side, GoodType.Wood, 500);
             match.AddGoods(side.Side, GoodType.Ore, 500);
             Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
-            factory.CompleteConstruction();
+            MatchStaging.FinishConstruction(factory);
             input.Selection.SelectSingleBuilding(factory);
             hud.SelectionView!.Refresh(input.Selection, side, match);
             hud.SelectionView.FactoryPanel!.QueueCombatButton.InvokeClick();

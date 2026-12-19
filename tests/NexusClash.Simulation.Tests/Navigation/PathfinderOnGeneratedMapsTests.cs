@@ -128,7 +128,6 @@ public sealed class PathfinderOnGeneratedMapsTests
         List<string> problems = new();
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {
-            BotMatches.SpawnOpeningWorkers(match, side);
             RobotState worker = match.Robots.First(robot => robot.Side == side);
             float reach = match.Definitions.GetRobot(worker.Definition).InteractionReach;
             BuildingState enemyHq = match.GetBuilding(match.StartingHqOf(side == SideId.Cyan ? SideId.Orange : SideId.Cyan));

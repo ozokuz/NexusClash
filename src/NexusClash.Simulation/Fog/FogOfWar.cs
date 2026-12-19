@@ -26,6 +26,7 @@ public sealed partial class FogOfWar
     private readonly TeamFog?[] _teamOfSide = new TeamFog?[SideIds.All.Count];
     private readonly HashSet<SideId> _sidesKnowingEnemyHqs;
     private readonly List<SightSource> _sources = new();
+    private readonly List<EntityId> _forgotten = new();
     private readonly Dictionary<TeamId, BuildingSightCache> _buildingSight = new();
     private VisibilityState[]? _scratch;
 
@@ -194,9 +195,9 @@ public sealed partial class FogOfWar
             foreach (SideId enemy in MatchFormats.EnemiesOf(_match.Settings.Format, side))
             {
                 EntityId hq = _match.StartingHqOf(enemy);
-                if (!hq.IsNone)
+                if (!hq.IsNone && _match.TryGetBuilding(hq, out BuildingState state))
                 {
-                    team.MutableDiscoveredBuildings.Add(hq);
+                    team.MutableDiscoveredBuildings[hq] = Remember(state);
                 }
             }
         }
@@ -238,18 +239,41 @@ public sealed partial class FogOfWar
                 team.MutableDiscoveredDeposits.Add(deposit.Id);
                 team.MutableLastSeenYields[deposit.Id] = deposit.RemainingYield;
             }
+            else if (deposit.IsDepleted && team.MutableDiscoveredDeposits.Contains(deposit.Id) && IsVisible(viewer, deposit.Position))
+            {
+                // A found Deposit seen empty is remembered empty, so its memory never shows the old yield again.
+                team.MutableLastSeenYields[deposit.Id] = 0;
+            }
         }
 
-        SortedSet<EntityId> discovered = team.MutableDiscoveredBuildings;
-        discovered.RemoveWhere(id => !_match.TryGetBuilding(id, out BuildingState building) || !building.IsAlive);
+        // A found building gone from the match stays remembered until the Team sees its spot empty.
+        SortedDictionary<EntityId, RememberedBuilding> discovered = team.MutableDiscoveredBuildings;
+        _forgotten.Clear();
+        foreach (KeyValuePair<EntityId, RememberedBuilding> pair in discovered)
+        {
+            bool alive = _match.TryGetBuilding(pair.Key, out BuildingState building) && building.IsAlive;
+            if (!alive && IsVisible(viewer, pair.Value.Position))
+            {
+                _forgotten.Add(pair.Key);
+            }
+        }
+
+        foreach (EntityId id in _forgotten)
+        {
+            discovered.Remove(id);
+        }
+
         foreach (BuildingState building in _match.Buildings)
         {
-            if (building.IsAlive && !AreAllies(building.Side, viewer) && !discovered.Contains(building.Id) && IsVisibleTo(viewer, building.Id))
+            if (building.IsAlive && !AreAllies(building.Side, viewer) && IsVisibleTo(viewer, building.Id))
             {
-                discovered.Add(building.Id);
+                discovered[building.Id] = Remember(building);
             }
         }
     }
+
+    private static RememberedBuilding Remember(BuildingState building) =>
+        new(building.Side, building.Definition, building.Position, building.Yaw, building.Footprint, building.MaxHp);
 
     private void AdvanceReveals(TeamFog team, float seconds)
     {

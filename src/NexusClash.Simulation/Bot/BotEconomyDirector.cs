@@ -285,9 +285,9 @@ internal sealed partial class BotEconomyDirector
         }
 
         int desiredWorkers = OpeningStage == BotOpeningStage.Complete && hasFullReserve
-            ? Math.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
-            : Math.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
-        desiredWorkers = Math.Min(desiredWorkers, tuning.MaxDesiredWorkers);
+            ? SimMath.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
+            : SimMath.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
+        desiredWorkers = SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers);
 
         foreach (BuildingState b in w.Buildings)
         {

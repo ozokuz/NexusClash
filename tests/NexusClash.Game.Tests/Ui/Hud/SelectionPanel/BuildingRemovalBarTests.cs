@@ -36,7 +36,7 @@ public sealed class BuildingRemovalBarTests
             SelectionPanelView view = hud.SelectionView;
             BuildingRemovalBar bar = view.RemovalBar;
             Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.MetalFactory);
-            factory.CompleteConstruction();
+            MatchStaging.FinishConstruction(factory);
 
             input.Selection.SelectSingleBuilding(factory);
             view.Refresh(input.Selection, side, match);
@@ -44,7 +44,7 @@ public sealed class BuildingRemovalBarTests
             AssertThat(bar.DeconstructButton.Text).IsEqual("Deconstruct");
             AssertThat(bar.DemolishButton.Visible).IsTrue();
 
-            factory.TakeDamage(1);
+            MatchStaging.Damage(factory, 1);
             view.Refresh(input.Selection, side, match);
             AssertThat(bar.DeconstructButton.Text).IsEqual("Deconstruct (5 s)");
             AssertThat(bar.DemolishButton.Text).IsEqual("Demolish (5 s)");
@@ -58,12 +58,14 @@ public sealed class BuildingRemovalBarTests
             view.Refresh(input.Selection, side, match);
             AssertThat(bar.IsGreyedOut).IsFalse();
             bar.DeconstructButton.InvokeClick();
+            match.RunTicks(1);
             AssertThat(factory.IsDeconstructing).IsTrue();
             view.Refresh(input.Selection, side, match);
             AssertThat(bar.DeconstructButton.Text).IsEqual("Cancel Deconstruct");
             AssertThat(bar.StatusText).StartsWith("Deconstructing");
 
             bar.DeconstructButton.InvokeClick();
+            match.RunTicks(1);
             AssertThat(factory.IsDeconstructing).IsFalse();
             AssertThat(factory.IsOperational).IsTrue();
         }
@@ -95,6 +97,7 @@ public sealed class BuildingRemovalBarTests
             AssertThat(turret.IsAlive).IsTrue();
             AssertThat(bar.DemolishButton.Text).IsEqual("Confirm Demolish");
             bar.DemolishButton.InvokeClick();
+            match.RunTicks(1);
             AssertThat(turret.IsAlive).IsFalse();
 
             input.Selection.SelectSingleBuilding(match.PlayerHq);

@@ -26,6 +26,12 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    /// <summary>How far past its HQ's footprint an opening Worker stands, in metres.</summary>
+    private const float OpeningWorkerSpacing = 2.5f;
+
+    /// <summary>How far from its spot an opening Worker may be moved onto the navmesh, in metres.</summary>
+    private const float OpeningWorkerSampleDistance = 6f;
+
     private readonly List<RobotState> _robots = new();
     private readonly Dictionary<EntityId, RobotState> _robotsById = new();
     private RobotAvoidance? _avoidance;
@@ -82,13 +88,65 @@ public sealed partial class Match
         return _robotsById.TryGetValue(id, out RobotState? robot) ? robot.Heal(amount) : 0;
     }
 
+    /// <summary>
+    /// Spawns <paramref name="count"/> Workers for every Side on an arc round its starting HQ, facing
+    /// its first enemy's HQ, each on the ground of the navmesh near its spot.
+    /// </summary>
+    private void SpawnOpeningWorkers(int count)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+
+        DefinitionId? worker = null;
+        foreach (RobotRecord record in Definitions.Robots)
+        {
+            if (record.IsWorker)
+            {
+                worker = record.Id;
+                break;
+            }
+        }
+
+        if (worker is not DefinitionId workerDefinition)
+        {
+            return;
+        }
+
+        foreach (SideId side in MatchFormats.Sides(Settings.Format))
+        {
+            if (!_buildingsById.TryGetValue(StartingHqOf(side), out BuildingState? hq)
+                || !_buildingsById.TryGetValue(StartingHqOf(MatchFormats.EnemiesOf(Settings.Format, side)[0]), out BuildingState? enemyHq))
+            {
+                continue;
+            }
+
+            Vector3 toEnemy = enemyHq.Position - hq.Position;
+            toEnemy.Y = 0f;
+            Vector3 forward = SimMath.LengthSquared(toEnemy) > 0.01f ? SimMath.Normalize(toEnemy) : new Vector3(0f, 0f, -1f);
+            double baseAngle = SimMath.Atan2(forward.Z, forward.X);
+            float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
+            float spawnRadius = (SimMath.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + OpeningWorkerSpacing;
+            for (int i = 0; i < count; i++)
+            {
+                double t = count > 1 ? (i / (double)(count - 1)) - 0.5 : 0.0;
+                double angle = baseAngle + (t * SimMath.Pi * 0.75);
+                Vector3 spot = hq.Position + new Vector3(
+                    (float)(SimMath.Cos(angle) * spawnRadius), 0f, (float)(SimMath.Sin(angle) * spawnRadius));
+                Vector3 at = TrySampleNavMesh(spot, OpeningWorkerSampleDistance, out Vector3 sampled) ? sampled : spot;
+                at.Y = GroundHeightAt(at);
+                SpawnRobot(side, workerDefinition, at, yaw);
+            }
+        }
+    }
+
     /// <summary>Sets where Robot <paramref name="id"/> stands and faces outright: staging and tests.</summary>
     public void PlaceRobot(EntityId id, Vector3 position, float yaw)
     {
         if (_robotsById.TryGetValue(id, out RobotState? robot))
         {
-            robot.Position = position;
-            robot.Yaw = yaw;
+            robot.Teleport(position, yaw, _tick);
         }
     }
 
@@ -110,14 +168,11 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: each Side in Seat order runs its Robots in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>, with <paramref name="afterBuilding"/> for the
-    /// game's building parts), then the victory rule (<see cref="EvaluateVictory"/>). Clears
-    /// <see cref="TickEvents"/> first. <paramref name="matchEnded"/> (the match is over, or the game
-    /// was Interrupted) stops Orders, healing and construction.
+    /// buildings (<see cref="TickBuildingsOf"/>), then the victory rule (<see cref="EvaluateVictory"/>).
+    /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
-    public void RunSidePhase(bool matchEnded, Action<BuildingState>? afterBuilding = null)
+    private void RunSidePhase(bool matchEnded)
     {
-        KeepUnreportedEvents();
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
             foreach (EntityId id in RobotIdsOf(side))
@@ -125,7 +180,7 @@ public sealed partial class Match
                 TickRobot(id, matchEnded);
             }
 
-            TickBuildingsOf(side, matchEnded, afterBuilding);
+            TickBuildingsOf(side, matchEnded);
         }
 
         EvaluateVictory();
@@ -135,7 +190,7 @@ public sealed partial class Match
     /// Runs one tick of Robot <paramref name="id"/>'s Side-phase step alone: HQ healing, its Order
     /// queue, its Worker Order, then its combat. <see cref="RunSidePhase"/> runs it for every Robot.
     /// </summary>
-    public void TickRobot(EntityId id, bool matchEnded)
+    private void TickRobot(EntityId id, bool matchEnded)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive)
         {
@@ -159,7 +214,7 @@ public sealed partial class Match
     /// avoidance bends them all at once, every Robot moves, then dead Robots and destroyed buildings
     /// leave the match: the tick's one removal point.
     /// </summary>
-    public void RunMovementPhase()
+    private void RunMovementPhase()
     {
         MatchRulesRecord rules = Definitions.Rules;
         _avoidance ??= new RobotAvoidance(new AvoidanceTuning(
@@ -188,7 +243,7 @@ public sealed partial class Match
     }
 
     /// <summary>Drops dead Robots from <see cref="Robots"/> in entity-id order, each with an <see cref="EntityDestroyed"/> event.</summary>
-    public void ApplyRobotRemovals()
+    private void ApplyRobotRemovals()
     {
         int kept = 0;
         for (int i = 0; i < _robots.Count; i++)
@@ -246,11 +301,13 @@ public sealed partial class Match
     }
 
     /// <summary>True when a live Robot's circle, grown by <paramref name="padding"/>, touches the rectangle.</summary>
-    public bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding)
+    public bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding) => AnyRobotIn(center, halfX, halfZ, padding, _ => true);
+
+    private bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
     {
         foreach (RobotState robot in _robots)
         {
-            if (!robot.IsAlive)
+            if (!robot.IsAlive || !counts(robot.Id))
             {
                 continue;
             }

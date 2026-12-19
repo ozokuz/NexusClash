@@ -97,6 +97,15 @@ public sealed partial class NexusClashAudio : Node
         CuePlayed?.Invoke(cue);
     }
 
+    /// <summary>Stops every cue playing now (a Replay seek drops the sounds of the moment it left).</summary>
+    public void StopAll()
+    {
+        foreach (AudioStreamPlayer speaker in _speakers ?? [])
+        {
+            speaker.Stop();
+        }
+    }
+
     public int GetPlayCount(AudioCue cue)
     {
         return _playCounts.TryGetValue(cue, out int count) ? count : 0;

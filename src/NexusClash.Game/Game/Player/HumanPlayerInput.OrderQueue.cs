@@ -77,15 +77,15 @@ public sealed partial class HumanPlayerInput
             return new QueueOrderResult(0, robots.Count, "Match not ready");
         }
 
+        // Refuse at the cursor what the match would refuse for every Robot, with the same message.
+        if (!AnyCanTake(robots, kind, out string refusal))
+        {
+            OrderRefusedAtCursor?.Invoke(refusal, cursorPos ?? GetViewport()?.GetMousePosition() ?? Vector2.Zero);
+            return new QueueOrderResult(0, robots.Count, refusal);
+        }
+
         if (lan != null && lan.IsLanGuest)
         {
-            // Refuse here what the Host would refuse for every Robot, with the same message.
-            if (!AnyCanTake(robots, kind, out string refusal))
-            {
-                OrderRefusedAtCursor?.Invoke(refusal, cursorPos ?? GetViewport()?.GetMousePosition() ?? Vector2.Zero);
-                return new QueueOrderResult(0, robots.Count, refusal);
-            }
-
             ActiveMatch?.LanSync?.SendQueuedOrderToHost(robots, kind, target, point);
             return new QueueOrderResult(robots.Count, 0, string.Empty);
         }
@@ -111,12 +111,20 @@ public sealed partial class HumanPlayerInput
                 continue;
             }
 
-            if (QueueableOrders.CanTake(robot.Type, kind, out string reason))
+            if (!QueueableOrders.CanTake(robot.Type, kind, out string reason))
             {
-                return true;
+                refusal = reason;
+                continue;
             }
 
-            refusal = reason;
+            // Nothing can follow a looping order (Assign to Station) already given or queued.
+            if (robot.IsBound && !robot.IsRemoteView && robot.Simulation!.EndsWithLoopingOrder(robot.Id))
+            {
+                refusal = RobotCommandService.QueueAfterLoopingOrderRefusal;
+                continue;
+            }
+
+            return true;
         }
 
         return false;

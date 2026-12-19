@@ -36,9 +36,12 @@ public sealed class LanPathMarkersTests
             int workerId = guestWorker.Id.Value;
             Vector3[] points = OrderQueueTests.ThreePointsNear(hostMatch, guestWorker.GlobalPosition);
             List<int> robotIds = [workerId];
-            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[0], false).AllAccepted).IsTrue();
-            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[1], false).AllAccepted).IsTrue();
-            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[2], false).AllAccepted).IsTrue();
+            hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[0], false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Succeeded).IsTrue();
+            hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[1], false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Succeeded).IsTrue();
+            hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[2], false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Succeeded).IsTrue();
             hostMatch.RunTicks(2);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             LanTestHelper.CleanupLanAndUi(hostRoot);

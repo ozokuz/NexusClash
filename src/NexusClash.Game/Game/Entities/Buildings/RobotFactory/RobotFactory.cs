@@ -6,6 +6,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Systems.Orders;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Views;
@@ -191,18 +192,14 @@ public sealed partial class RobotFactory : Node
 
     private bool SubmitOrder(MatchOrderKind kind, int value, MatchController? match)
     {
-        return TryGetBound(match, out MatchController controller, out _, out Building owner)
-            && controller.Submit(MatchOrders.ForBuilding(kind, owner, value)).Applied;
-    }
-
-    /// <summary>Runs one production step of <paramref name="deltaTime"/> through the match: staging and tests. The tick runs production itself.</summary>
-    public void TickProduction(float deltaTime, MatchController? match = null)
-    {
-        if (TryGetBound(match, out MatchController controller, out SimulationMatch simulation, out Building owner) && !controller.HasMatchEnded)
+        if (!TryGetBound(match, out MatchController controller, out _, out Building owner))
         {
-            simulation.TickProduction(owner.Id, deltaTime);
-            controller.NotifyRobotCapChanges();
+            return false;
         }
+
+        controller.Submit(MatchOrders.ForBuilding(kind, owner, value), outcome =>
+            controller.ReportRefusal(OrderRejectionText.Format(outcome, owner)));
+        return true;
     }
 
     /// <summary>Raised by the match controller once the Robot this factory finished has its view.</summary>

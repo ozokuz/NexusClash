@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -19,7 +20,7 @@ public sealed class MatchKeyframeTests
     {
         Match match = TestMatches.OnFlatGround();
 
-        TickResult result = match.AdvanceTick();
+        TickResult result = match.Step();
 
         Assert.Equal(0, result.Tick);
         Assert.Equal(1, match.Tick);
@@ -39,7 +40,7 @@ public sealed class MatchKeyframeTests
 
         match.ExtractFromDeposit(match.Deposits[0].Id, 1);
         hashes.Add(match.ComputeStateHash());
-        match.AdvanceTick();
+        match.Step();
         hashes.Add(match.ComputeStateHash());
         match.Random.NextDouble();
         hashes.Add(match.ComputeStateHash());
@@ -96,6 +97,41 @@ public sealed class MatchKeyframeTests
     }
 
     [Fact]
+    public void AKeyframeTakenBetweenAnOrderAndItsTickCarriesTheQueuedOrder()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker.Value], new Vector3(10f, 0f, 0f), -1f, 0.5f), new OrderTag(4));
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        TestMatches.RunTicks(match, 40);
+        ulong uninterrupted = match.ComputeStateHash();
+
+        Match fresh = TestMatches.OnFlatGround();
+        fresh.RestoreKeyframe(keyframe);
+        TickResult first = fresh.Step();
+        TestMatches.RunTicks(fresh, 39);
+
+        Assert.Equal(new OrderTag(4), Assert.Single(first.Outcomes).Tag);
+        Assert.Equal(uninterrupted, fresh.ComputeStateHash());
+    }
+
+    [Fact]
+    public void RestoringForgetsWhatTheAbandonedTimelineQueued()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker.Value], new Vector3(10f, 0f, 0f), -1f, 0.5f));
+
+        match.RestoreKeyframe(keyframe);
+        TickResult result = match.Step();
+
+        Assert.Empty(result.Outcomes);
+        Assert.Empty(result.Applied);
+        Assert.True(match.IsRobotIdle(worker));
+    }
+
+    [Fact]
     public void RestoreBumpsTheViewEpoch()
     {
         Match match = TestMatches.OnFlatGround();
@@ -120,7 +156,7 @@ public sealed class MatchKeyframeTests
             long tick = match.Tick;
             DepositState target = match.Deposits[(int)(tick % 7)];
             match.ExtractFromDeposit(target.Id, (int)(match.Random.NextDouble() * 40));
-            match.AdvanceTick();
+            match.Step();
             hashes.Add(match.ComputeStateHash());
         }
 

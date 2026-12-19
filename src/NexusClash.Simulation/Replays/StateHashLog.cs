@@ -52,7 +52,7 @@ public sealed class StateHashLog
     public StateHashEntry? FirstDifferenceFrom(StateHashLog other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        int count = Math.Min(_entries.Count, other._entries.Count);
+        int count = SimMath.Min(_entries.Count, other._entries.Count);
         for (int i = 0; i < count; i++)
         {
             if (_entries[i] != other._entries[i])

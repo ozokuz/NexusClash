@@ -39,8 +39,8 @@ public sealed class ElevatedPlacementTests
             await runner.SimulateFrames(1);
             // Placement needs current sight: post two Player Robots by the spots under test.
             IReadOnlyList<Robot> robots = match.GetRobots(SideId.Cyan);
-            robots[0].GlobalPosition = new Vector3(-3f, 0f, 6f);
-            robots[1].GlobalPosition = new Vector3(14f, MapTerrain.LevelHeight, 5f);
+            MatchStaging.PlaceRobot(robots[0], new Vector3(-3f, 0f, 6f));
+            MatchStaging.PlaceRobot(robots[1], new Vector3(14f, MapTerrain.LevelHeight, 5f));
             match.AddGoods(SideId.Cyan, GoodType.Wood, 500);
             match.AddGoods(SideId.Cyan, GoodType.Ore, 500);
 

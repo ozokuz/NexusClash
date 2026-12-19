@@ -111,7 +111,23 @@ public sealed class FogOfWarTests
     }
 
     [Fact]
-    public void AnEnemyBuildingStaysFoundOutOfSightUntilItIsDestroyed()
+    public void ADepositSeenRunningDryIsRememberedEmpty()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _west + new Vector3(3f, 0f, 0f), 50);
+        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
+
+        match.Fog.Refresh();
+        match.ExtractFromDeposit(deposit, 50);
+        match.Fog.Refresh();
+
+        Assert.True(cyan.TryGetLastSeenYield(deposit, out int lastSeen));
+        Assert.Equal(0, lastSeen);
+    }
+
+    [Fact]
+    public void AnEnemyBuildingDestroyedOutOfSightIsRememberedUntilItsSpotIsSeenAgain()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _west + new Vector3(6f, 0f, 0f));
@@ -126,9 +142,24 @@ public sealed class FogOfWarTests
         Assert.Contains(station, match.Fog.TeamOf(SideId.Cyan).DiscoveredBuildings);
 
         match.DamageBuilding(station, 10_000);
-        match.ApplyBuildingRemovals();
+        match.Step();
         match.Fog.Refresh();
-        Assert.DoesNotContain(station, match.Fog.TeamOf(SideId.Cyan).DiscoveredBuildings);
+        TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
+        Assert.Contains(station, cyan.DiscoveredBuildings);
+        Assert.True(cyan.TryGetRememberedBuilding(station, out RememberedBuilding remembered));
+        Assert.Equal(SideId.Orange, remembered.Side);
+        Assert.Equal(TestMatches.Station, remembered.Definition);
+        Assert.Equal(_west + new Vector3(6f, 0f, 0f), remembered.Position);
+
+        // The memory survives a keyframe.
+        Match restored = TestMatches.OnFlatGround(fogOfWar: true);
+        restored.RestoreKeyframe(match.CaptureKeyframe());
+        Assert.True(restored.Fog.TeamOf(SideId.Cyan).TryGetRememberedBuilding(station, out _));
+
+        match.PlaceRobot(worker, _west, 0f);
+        match.Fog.Refresh();
+        Assert.DoesNotContain(station, cyan.DiscoveredBuildings);
+        Assert.False(cyan.TryGetRememberedBuilding(station, out _));
     }
 
     [Fact]

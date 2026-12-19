@@ -17,6 +17,9 @@ public static class TickEventCodec
         SideDefeated = 5,
         MatchEnded = 6,
         UnseenShot = 7,
+        ConstructionFinished = 8,
+        HqDamaged = 9,
+        RobotProduced = 10,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -83,6 +86,17 @@ public static class TickEventCodec
             case MatchEnded ended:
                 MatchViewCodec.WriteOutcome(writer, ended.Outcome);
                 break;
+            case ConstructionFinished finished:
+                writer.Write(finished.Building);
+                break;
+            case HqDamaged hq:
+                writer.Write(hq.Hq);
+                writer.Write(hq.Amount);
+                break;
+            case RobotProduced produced:
+                writer.Write(produced.Factory);
+                writer.Write(produced.Robot);
+                break;
         }
     }
 
@@ -101,6 +115,9 @@ public static class TickEventCodec
             Kind.EntityDestroyed => new EntityDestroyed(tick, side, position, reader.ReadEntityId()),
             Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
             Kind.SideDefeated => new SideDefeated(tick, side, position, reader.ReadInt32(), reader.ReadEnum<MatchEndReason>()),
+            Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),
+            Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
+            Kind.RobotProduced => new RobotProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),
         };
     }
@@ -114,6 +131,9 @@ public static class TickEventCodec
         CombatStopped => Kind.CombatStopped,
         SideDefeated => Kind.SideDefeated,
         MatchEnded => Kind.MatchEnded,
+        ConstructionFinished => Kind.ConstructionFinished,
+        HqDamaged => Kind.HqDamaged,
+        RobotProduced => Kind.RobotProduced,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };
 }

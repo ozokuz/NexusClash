@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.World;
 
@@ -130,7 +131,17 @@ public sealed partial class MatchController
             }
         }
 
-        _pathfinder.Restore(obstacles, navigationVersion);
+        // The match restored its buildings' waiting removals: the rebuild keeps them waiting.
+        List<KeyValuePair<int, NavObstacle>> pending = new();
+        foreach (int id in _pathfinder.PendingRemovals)
+        {
+            if (_simulation != null && _simulation.TryGetBuilding(new EntityId(id), out Simulation.Buildings.BuildingState? building))
+            {
+                pending.Add(new KeyValuePair<int, NavObstacle>(id, building.Obstacle));
+            }
+        }
+
+        _pathfinder.Restore(obstacles, pending, navigationVersion);
     }
 
     private IEnumerable<NavigationFootprint> BlockingFootprints()

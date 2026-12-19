@@ -3,6 +3,7 @@ using System.IO;
 using System;
 using GdUnit4;
 using Godot;
+using NexusClash.Systems.Orders;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
@@ -107,7 +108,7 @@ public sealed class GameFlowTests
             AssertThat(flow.IsPaused).IsFalse();
 
             // Victory screen on Orange HQ destruction; Esc does not dismiss it
-            match.OrangeHq!.TakeDamage(match.OrangeHq.CurrentHp);
+            MatchStaging.Destroy(match.OrangeHq!);
             AssertThat(match.Result).IsEqual(MatchResult.Victory);
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
             AssertThat(flow.IsVictoryScreenVisible).IsTrue();
@@ -158,25 +159,26 @@ public sealed class GameFlowTests
 
             // Build cue on building completion
             Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingType.WoodStation);
-            woodStation.CompleteConstruction();
+            MatchStaging.FinishConstruction(woodStation);
             AssertThat(audio.GetPlayCount(AudioCue.Build)).IsGreater(0);
 
             // Shoot & Hit cues + WorldHealthBar on damaged entity
             Vector3 combatPos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
             Robot playerCombat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, combatPos);
-            playerCombat.Combat!.SetAmmoForTesting(12);
+            MatchStaging.SetAmmo(playerCombat, 12);
             Robot orangeTarget = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, combatPos + new Vector3(4f, 0f, 0f));
             orangeTarget.SetVisibleToPlayer(true);
 
-            AssertThat(playerCombat.Combat.TryIssueAttackOrder(orangeTarget, out _, match)).IsTrue();
-            playerCombat.Combat.TickCombat(0.1f, match);
+            RobotCommandService.IssueAttackOrder(playerCombat, orangeTarget, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            TestTicks.RunSeconds(match, 0.1f);
             AssertThat(audio.GetPlayCount(AudioCue.Shoot)).IsGreater(0);
             AssertThat(audio.GetPlayCount(AudioCue.Hit)).IsGreater(0);
             AssertThat(orangeTarget.WorldHealthBar).IsNotNull();
             AssertThat(orangeTarget.WorldHealthBar!.IsVisible).IsTrue();
 
             // Defeat screen + Defeat cue on Player HQ destruction
-            match.PlayerHq.TakeDamage(match.PlayerHq.CurrentHp);
+            MatchStaging.Destroy(match.PlayerHq);
             AssertThat(match.Result).IsEqual(MatchResult.Defeat);
             AssertThat(flow!.CurrentScreen).IsEqual(MatchFlowScreen.Defeat);
             AssertThat(flow.IsDefeatScreenVisible).IsTrue();

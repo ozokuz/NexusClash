@@ -24,7 +24,7 @@ public sealed partial class Robot
 
     public bool IsBound => _simulation != null;
 
-    /// <summary>The Robot in the match, after taking any pose set on the node; null when unbound or gone.</summary>
+    /// <summary>The Robot in the match; null when unbound or gone.</summary>
     public RobotState? SimulationState
     {
         get
@@ -34,7 +34,6 @@ public sealed partial class Robot
                 return null;
             }
 
-            AdoptStagedPose(state);
             return state;
         }
     }
@@ -59,11 +58,7 @@ public sealed partial class Robot
     {
         if (!state.IsAlive)
         {
-            if (IsAlive)
-            {
-                ApplyDamage(0, CurrentHp);
-            }
-
+            ShowDestroyed();
             return;
         }
 
@@ -100,72 +95,14 @@ public sealed partial class Robot
     }
 
     /// <summary>The match no longer holds this Robot: it dies here if it has not already.</summary>
-    internal void SyncRemoved()
+    internal void SyncRemoved() => ShowDestroyed();
+
+    /// <summary>Takes this view away without its death (the match it drew skipped past the moment).</summary>
+    internal void SyncLeft()
     {
-        if (IsAlive)
-        {
-            ApplyDamage(0, CurrentHp);
-        }
+        MarkRemoved();
+        NotifyDestroyedOnce();
+        QueueFree();
     }
 
-    /// <summary>Hands a pose set on the node since the last sync to the match (staging, or turning to fire).</summary>
-    internal void AdoptStagedPose()
-    {
-        if (_simulation != null && _simulation.TryGetRobot(Id, out RobotState state))
-        {
-            AdoptStagedPose(state);
-        }
-    }
-
-    private void AdoptStagedPose(RobotState state)
-    {
-        if (!state.IsAlive)
-        {
-            return;
-        }
-
-        Vector3 position = IsInsideTree() ? GlobalPosition : Position;
-        float yaw = Rotation.Y;
-        if (position == _syncedPosition && yaw == _syncedYaw)
-        {
-            return;
-        }
-
-        _simulation!.PlaceRobot(Id, position.ToNumerics(), yaw);
-        _syncedPosition = position;
-        _syncedYaw = yaw;
-    }
-
-    public override void TakeDamage(int amount)
-    {
-        if (_simulation == null || _isRemoteView)
-        {
-            base.TakeDamage(amount);
-            return;
-        }
-
-        if (amount <= 0 || !IsAlive || !_simulation.TryGetRobot(Id, out RobotState state) || !state.IsAlive)
-        {
-            return;
-        }
-
-        _simulation.DamageRobot(Id, amount);
-        ApplyDamage(state.Hp, amount);
-    }
-
-    public override int Heal(int amount)
-    {
-        if (_simulation == null || _isRemoteView)
-        {
-            return base.Heal(amount);
-        }
-
-        int healed = _simulation.HealRobot(Id, amount);
-        if (_simulation.TryGetRobot(Id, out RobotState state))
-        {
-            SyncHp(state.Hp, state.MaxHp);
-        }
-
-        return healed;
-    }
 }

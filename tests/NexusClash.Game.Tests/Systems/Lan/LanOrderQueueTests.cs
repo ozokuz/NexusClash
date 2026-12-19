@@ -51,15 +51,18 @@ public sealed class LanOrderQueueTests
             }
 
             // The first queued Order starts at once on an idle Robot; the next one waits its turn.
-            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[0], false).AllAccepted).IsTrue();
+            hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[0], false);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             AssertThat(guestWorker.Mover!.IsMoving).IsTrue();
-            AssertThat(hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[1], false).AllAccepted).IsTrue();
+            hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[1], false);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             AssertThat(guestWorker.OrderQueue.Count).IsEqual(1);
 
             // A Guest can't queue Orders for the Host's Robots.
             QueueOrderResult stolen = hostSync.ExecuteValidatedQueuedOrderForSide(
                 SideId.Orange, MatchOrderKind.Move, [hostWorker.Id.Value], 0, points[2], false);
-            AssertThat(stolen.AnyAccepted).IsFalse();
+            OrderOutcome stolenOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(stolenOutcome.Applied).IsFalse();
             AssertThat(hostWorker.Mover!.IsMoving).IsFalse();
             AssertThat(hostWorker.OrderQueue.Count).IsEqual(0);
         }

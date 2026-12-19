@@ -79,7 +79,7 @@ public sealed class AlliedFogTests
 
             Robot orangeScout = match.SpawnRobot(SideId.Orange, RobotType.Worker, spot + new Vector3(-4f, 0f, 0f));
             fog.RefreshVisibility();
-            orangeScout.TakeDamage(orangeScout.CurrentHp);
+            MatchStaging.Destroy(orangeScout);
             fog.RefreshVisibility();
 
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, limeStation)).IsFalse();

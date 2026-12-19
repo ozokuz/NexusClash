@@ -292,7 +292,7 @@ public static class ParityShotStaging
                 side, type, spot + right * (halfGap * sign), yaw, arena.Config, container);
             if (cargo.HasValue && robot.Worker != null)
             {
-                robot.Worker.Stage(WorkerState.MovingToStation, cargo.Value, robot.Worker.CarryCapacity);
+                robot.Worker.ShowUnbound(WorkerState.MovingToStation, cargo.Value, robot.Worker.CarryCapacity);
             }
         }
     }
@@ -325,7 +325,7 @@ public static class ParityShotStaging
                     break;
                 case ConstructionLook.Damaged:
                     building.StageConstruction(0.5f);
-                    building.TakeDamage(Mathf.RoundToInt(building.MaxHp * 0.55f));
+                    building.ShowUnboundHit(Mathf.RoundToInt(building.MaxHp * 0.55f));
                     break;
             }
 

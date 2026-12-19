@@ -213,6 +213,7 @@ public sealed class CameraAndSelectionTests
             string? refusedMsg = null;
             input.OrderRefused += msg => refusedMsg = msg;
             input.IssueMoveOrderForLocalPlayer(sel.SelectedRobots, new Vector3(300f, 0f, 300f));
+            arena.MatchController.RunTicks(1);
             AssertThat(refusedMsg).IsEqual("Destination unreachable");
 
             // Q hotkey selects Combat robots.

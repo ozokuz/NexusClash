@@ -320,7 +320,7 @@ public sealed partial class LanLoopbackTestDriver : Node
             if (hostMoved > 3f && guestDistFromOrangeHq > 8f)
             {
                 Vector3 nearGuest = guestRobots[0].GlobalPosition + new Vector3(-3f, 0f, -3f);
-                hostRobots[0].GlobalPosition = nearGuest;
+                MatchStaging.PlaceRobot(hostRobots[0], nearGuest);
                 match.FogOfWar?.RefreshVisibility();
                 match.LanSync?.SendSnapshotToGuest();
                 GD.Print("[LanLoopback:Host] Moved Cyan Worker into Guest Current sight.");

@@ -53,8 +53,6 @@ public static class BuildingPlacementService
         }
 
         SimulationOf(controller, out Simulation.Matches.Match simulation);
-        // The check asks the Fog of war: Robots posted on their nodes (staging, tests) see from there.
-        controller.AdoptStagedRobotPosesOutsideTick();
         PlacementCheck check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics());
         PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
             ? PlacementRejection.MatchEnded
@@ -62,27 +60,29 @@ public static class BuildingPlacementService
         return Result(controller, side, type, rejection, check.Position.ToGodot());
     }
 
-    /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="type"/> near <paramref name="worldPosition"/>: the match checks and places it.</summary>
+    /// <summary>
+    /// Checks and queues <paramref name="side"/>'s order to place <paramref name="type"/> near
+    /// <paramref name="worldPosition"/>: true when the match's placement check passes now. The site
+    /// appears when the order applies on the next tick; a refusal then is reported through the match.
+    /// </summary>
     public static bool TryPlaceBuilding(
         SideId side,
         BuildingType type,
         Vector3 worldPosition,
-        [NotNullWhen(true)] out Building? placedBuilding,
         out PlacementValidationResult validation,
         MatchController? match = null) =>
-        TryPlaceBuilding(side, side, type, worldPosition, out placedBuilding, out validation, match);
+        TryPlaceBuilding(side, side, type, worldPosition, out validation, match);
 
-    /// <summary>Submits a place-building order from <paramref name="issuer"/> (a LAN Guest's Side, as the Host authenticated it).</summary>
+    /// <summary>Checks and queues a place-building order from <paramref name="issuer"/> (a LAN Guest's Side, as the Host authenticated it).</summary>
     public static bool TryPlaceBuilding(
         SideId issuer,
         SideId side,
         BuildingType type,
         Vector3 worldPosition,
-        [NotNullWhen(true)] out Building? placedBuilding,
         out PlacementValidationResult validation,
-        MatchController? match = null)
+        MatchController? match = null,
+        Action<OrderOutcome>? answered = null)
     {
-        placedBuilding = null;
         MatchController? controller = match ?? MatchController.FindFor(null);
         Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
         if (controller == null || controller.Config == null)
@@ -91,22 +91,15 @@ public static class BuildingPlacementService
             return false;
         }
 
-        SimulationOf(controller, out Simulation.Matches.Match simulation);
-        OrderOutcome outcome = controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, worldPosition));
-        if (!outcome.Applied)
+        validation = ValidatePlacement(side, type, worldPosition, controller);
+        if (!validation.IsValid)
         {
-            Vector3 at = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics()).Position.ToGodot();
-            PlacementRejection rejection = OrderRejections.ToPlacement(outcome.Rejection);
-            validation = rejection == PlacementRejection.None
-                ? new PlacementValidationResult(false, PlacementRejection.InvalidBuildingType, OrderRejectionText.Format(outcome), at)
-                : Result(controller, side, type, rejection, at);
             return false;
         }
 
-        BuildingState site = simulation.GetBuilding(outcome.Created);
-        validation = new PlacementValidationResult(true, PlacementRejection.None, string.Empty, site.Position.ToGodot());
-        controller.TryGetBuilding(outcome.Created, out placedBuilding);
-        return placedBuilding != null;
+        controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, worldPosition), answered ?? (outcome =>
+            controller.ReportRefusal(OrderRejectionText.Format(outcome))));
+        return true;
     }
 
     /// <summary>

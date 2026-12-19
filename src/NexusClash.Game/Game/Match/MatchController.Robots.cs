@@ -35,6 +35,16 @@ public sealed partial class MatchController
     /// <summary>A Robot Factory finished a Robot inside the tick: it gets its view now, and the factory's view hears of it.</summary>
     private void OnRobotProduced(EntityId factory, EntityId id)
     {
+        if (_views.TryGetRobot(id, out _))
+        {
+            return;
+        }
+
+        ShowProducedRobot(factory, id);
+    }
+
+    private void ShowProducedRobot(EntityId factory, EntityId id)
+    {
         RobotState state = _simulation!.GetRobot(id);
         Robot robot = SpawnRobotView(state);
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
@@ -68,10 +78,6 @@ public sealed partial class MatchController
         }
 
         _simulation.DamageRobot(robot.Id, state.Hp);
-        if (!_inTick)
-        {
-            _simulation.ApplyRobotRemovals();
-        }
     }
 
     /// <summary>Every live, bound Robot view, in entity-id order.</summary>
@@ -93,30 +99,11 @@ public sealed partial class MatchController
         return _robotViews;
     }
 
-    /// <summary>Pushes poses set on Robot nodes (staging, tests) into the match, unless a tick runs.</summary>
-    internal void AdoptStagedRobotPosesOutsideTick()
-    {
-        if (!_inTick && _simulation != null)
-        {
-            AdoptStagedRobotPoses();
-        }
-    }
-
-    /// <summary>Hands every pose set on a Robot node since the last redraw to the match.</summary>
-    private void AdoptStagedRobotPoses()
-    {
-        foreach (Robot robot in CollectRobotViews())
-        {
-            robot.AdoptStagedPose();
-        }
-    }
-
     /// <summary>Remembers where each Robot is drawn before the tick, so frames can draw between the last two ticks.</summary>
     private void BeginRobotViewTick()
     {
         foreach (Robot robot in CollectRobotViews())
         {
-            robot.AdoptStagedPose();
             robot.Mover?.BeginTick();
         }
     }
@@ -129,6 +116,10 @@ public sealed partial class MatchController
             if (robot.Simulation!.TryGetRobot(robot.Id, out RobotState state))
             {
                 robot.SyncView(state);
+            }
+            else if (EffectsSuppressed)
+            {
+                robot.SyncLeft();
             }
             else
             {

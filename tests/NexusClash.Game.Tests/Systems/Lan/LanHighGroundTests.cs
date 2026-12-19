@@ -1,6 +1,8 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
+using NexusClash.Systems.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
@@ -59,9 +61,9 @@ public sealed class LanHighGroundTests
 
             // Guest Combat robot on low ground, Host Combat robot on High ground across the Cliff.
             Robot guestLow = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, 20f).ToNumerics()).ToGodot());
-            guestLow.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(guestLow, 10);
             Robot hostHigh = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
-            hostHigh.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(hostHigh, 10);
             int hostHighId = hostHigh.Id.Value;
             int guestLowId = guestLow.Id.Value;
 
@@ -69,8 +71,9 @@ public sealed class LanHighGroundTests
             byte[] snapHidden = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             // Host high-ground unit fires down at Guest low-ground unit -> revealed to Guest.
-            AssertThat(hostHigh.Combat.TryIssueAttackOrder(guestLow, out _, hostMatch)).IsTrue();
-            hostHigh.Combat.TickCombat(0.1f, hostMatch);
+            RobotCommandService.IssueAttackOrder(hostHigh, guestLow, hostMatch);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Succeeded).IsTrue();
+            TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostFog.IsEntityVisibleTo(SideId.Orange, hostHigh)).IsTrue();
             AssertThat(hostSync.CombatShotsSentToGuest).IsGreater(0);
             AssertThat(hostSync.LastSentShotStart.DistanceTo(hostSync.LastSentShotEnd)).IsGreater(1f);
@@ -78,15 +81,18 @@ public sealed class LanHighGroundTests
 
             // Guest low-ground unit returns fire up the Cliff while Host unit is revealed -> guaranteed miss (UphillMissChance = 1).
             int hostHpBefore = hostHigh.CurrentHp;
-            AssertThat(guestLow.Combat.TryIssueAttackOrder(hostHigh, out _, hostMatch)).IsTrue();
-            guestLow.Combat.TickCombat(0.1f, hostMatch);
+            RobotCommandService.IssueAttackOrder(guestLow, hostHigh, hostMatch);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Succeeded).IsTrue();
+            TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostHigh.CurrentHp).IsEqual(hostHpBefore);
             AssertThat(hostSync.LastSentShotMissed).IsTrue();
             Vector3 missStart = hostSync.LastSentShotStart;
             Vector3 missEnd = hostSync.LastSentShotEnd;
 
-            // Reveal expires after tuned duration -> Host unit disappears from Guest snapshot.
-            hostFog.TickFog(2.1f);
+            // Reveal expires after tuned duration -> Host unit disappears from Guest snapshot. The Host
+            // unit stops firing, or each shot would reveal it again.
+            MatchStaging.SetAmmo(hostHigh, 0);
+            TestTicks.RunSeconds(hostMatch, 2.1f);
             AssertThat(hostFog.IsEntityVisibleTo(SideId.Orange, hostHigh)).IsFalse();
             byte[] snapExpired = LanTestHelper.SerializeGuestSnapshot(hostSync);
 

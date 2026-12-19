@@ -54,7 +54,8 @@ public sealed partial class MatchController : Node
     private SideId? _localSideOverride;
 
     public event Action<MatchResult>? MatchEnded;
-    public event Action<Building, int>? HqDamaged;
+    /// <summary>An HQ of a Side the local viewer is Team with was hit: its Side, the HQ and the damage.</summary>
+    public event Action<SideId, EntityId, int>? HqDamaged;
     public event Action<CombatRobotLogic, string>? CombatRobotStoppedWithNote;
     internal void NotifyCombatRobotStoppedWithNote(CombatRobotLogic combat, string note) => CombatRobotStoppedWithNote?.Invoke(combat, note);
 
@@ -64,6 +65,9 @@ public sealed partial class MatchController : Node
     public Building? PlayerHq => GetHq(SideId.Cyan);
     public Building? OrangeHq => GetHq(SideId.Orange);
     /// <summary>The LAN session this match runs in; none while playing a Replay, which runs alone.</summary>
+    /// <summary>True on a LAN Guest, whose match only shows the Host's replicated state.</summary>
+    internal bool IsLanGuestView => ActiveLanSession?.IsLanGuest ?? false;
+
     private LanSession? ActiveLanSession => _recordedOrders != null ? null : _subscribedLanSession ?? LanSession.From(this);
     /// <summary>The Side the local player sees the match as: the Seat they hold (or held), or Cyan while spectating from the start.</summary>
     public SideId LocalSide => ActiveLanSession != null && ActiveLanSession.IsLanMatch
@@ -300,7 +304,10 @@ public sealed partial class MatchController : Node
             InitializeMatch();
         }
 
-        _simulation!.OverwriteGoods(side, amounts);
+        // Staging (tests, screenshots) and the LAN Guest's copy of the Host's view: through the Goods door.
+        ILogistics goods = _simulation!.Goods;
+        goods.TryCharge(side, GoodsContext.SideWide, goods.Available(side, GoodsContext.SideWide));
+        goods.Deposit(side, GoodsContext.SideWide, amounts);
     }
 
     public IReadOnlyList<Robot> GetRobots(SideId side)
@@ -413,10 +420,23 @@ public sealed partial class MatchController : Node
 
         Robot robot = MatchSetup.SpawnRobot(
             this, _views, _sides, _config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
-        RefreshViewBetweenTicks();
+        // A Robot staged between ticks sees and is seen at once.
+        if (_inTick || _simulation == null)
+        {
+            RefreshViewBetweenTicks();
+        }
+        else
+        {
+            RedrawStaged();
+        }
+
         return robot;
     }
 
+    /// <summary>
+    /// Places <paramref name="type"/> for <paramref name="side"/> through the order path and runs the
+    /// tick it applies in: staging and tests, which want the site at once.
+    /// </summary>
     public bool TryPlaceBuilding(
         SideId side,
         BuildingType type,
@@ -424,9 +444,15 @@ public sealed partial class MatchController : Node
         [NotNullWhen(true)] out Building? placedBuilding,
         out PlacementValidationResult validation)
     {
-        bool placed = BuildingPlacementService.TryPlaceBuilding(side, type, worldPosition, out placedBuilding, out validation, this);
-        RefreshViewBetweenTicks();
-        return placed;
+        placedBuilding = null;
+        EntityId created = EntityId.None;
+        if (!BuildingPlacementService.TryPlaceBuilding(side, side, type, worldPosition, out validation, this, outcome => created = outcome.Created))
+        {
+            return false;
+        }
+
+        RunTicks(1);
+        return !created.IsNone && TryGetBuilding(created, out placedBuilding);
     }
 
     public void InitializeMatch()
@@ -466,9 +492,13 @@ public sealed partial class MatchController : Node
 
         SpawnDeposits();
 
-        foreach (SideId side in Sides)
+        // The match made the opening Workers: each gets its view.
+        foreach (NexusClash.Simulation.Robots.RobotState worker in _simulation!.Robots)
         {
-            SpawnOpeningWorkers(side, GetHq(side));
+            if (!_views.TryGetRobot(worker.Id, out _))
+            {
+                SpawnRobotView(worker);
+            }
         }
 
         _fogOfWar?.SetLanMatch(lan != null && lan.IsLanMatch);
@@ -484,20 +514,6 @@ public sealed partial class MatchController : Node
         }
 
         RefreshView();
-    }
-
-    public void NotifyReplicatedHqDamaged(SideId side, int amount)
-    {
-        if (HasMatchEnded)
-        {
-            return;
-        }
-
-        Building? hq = GetHq(side);
-        if (hq != null)
-        {
-            HqDamaged?.Invoke(hq, amount);
-        }
     }
 
     private void ConfigureAndRegisterHq(Building? hq, SideId side)
@@ -521,12 +537,7 @@ public sealed partial class MatchController : Node
             return;
         }
 
-        hq.Damaged -= HandleHqDamaged;
-        hq.Died -= HandleHqDied;
-        hq.Destroyed -= HandleHqRemoved;
-        hq.Damaged += HandleHqDamaged;
-        hq.Died += HandleHqDied;
-        hq.Destroyed += HandleHqRemoved;
+
     }
 
     private void UnsubscribeHq(Building? hq)
@@ -536,24 +547,7 @@ public sealed partial class MatchController : Node
             return;
         }
 
-        hq.Damaged -= HandleHqDamaged;
-        hq.Died -= HandleHqDied;
-        hq.Destroyed -= HandleHqRemoved;
-    }
 
-    private void HandleHqDamaged(SideEntity entity, int amount)
-    {
-        if (HasMatchEnded || entity is not Building hq)
-        {
-            return;
-        }
-
-        HqDamaged?.Invoke(hq, amount);
-    }
-
-    private void SpawnOpeningWorkers(SideId side, Building? hq)
-    {
-        MatchSetup.SpawnOpeningWorkers(this, _config, side, hq);
     }
 
     private void SpawnDeposits()

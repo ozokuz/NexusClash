@@ -37,7 +37,7 @@ public sealed class DestructionTests
         Assert.Contains(match.Buildings, b => b.Id == station);
         Assert.False(match.GetBuilding(station).IsAlive);
 
-        match.ApplyBuildingRemovals();
+        match.Step();
 
         Assert.False(match.TryGetBuilding(station, out _));
         Assert.False(match.Pathfinder.Obstacles.ContainsKey(station.Value));
@@ -72,7 +72,7 @@ public sealed class DestructionTests
     public void AFinishedBuildingTakesHalfItsConstructionTimeAndRefundsHalfItsCost()
     {
         Match match = TestMatches.OnFlatGround();
-        match.OverwriteGoods(SideId.Cyan, default);
+        TestMatches.SetGoods(match, SideId.Cyan, default);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
 
         Assert.False(match.BeginDeconstruct(station));

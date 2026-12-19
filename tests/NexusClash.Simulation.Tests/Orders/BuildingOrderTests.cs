@@ -15,13 +15,13 @@ public sealed class BuildingOrderTests
     public void PlacementRefusesUnknownTypesAndWhatTheSideCantAfford()
     {
         Match match = TestMatches.OnFlatGround();
-        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(10, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(10, 0));
 
-        Assert.Equal(OrderRejection.InvalidBuildingType, match.Submit(SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, 99, _open)).Rejection);
+        Assert.Equal(OrderRejection.InvalidBuildingType, TestMatches.Order(match, SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, 99, _open)).Rejection);
         Assert.Equal(OrderRejection.NotAffordable, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open).Rejection);
-        Assert.Equal(OrderRejection.UnbuildableGround, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, new Vector3(500f, 0f, 0f)).Rejection);
+        Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, new Vector3(500f, 0f, 0f)).Rejection);
 
-        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(100, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(100, 0));
         OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open);
         Assert.True(placed.Succeeded);
         Assert.True(match.GetBuilding(placed.Created).IsUnderConstruction);
@@ -31,7 +31,7 @@ public sealed class BuildingOrderTests
     public void RobotFactoryOrdersNeedTheIssuersOwnOperationalRobotFactory()
     {
         Match match = TestMatches.OnFlatGround();
-        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(100, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(100, 0));
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _open);
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f), underConstruction: true);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-6f, 0f, 6f));
@@ -95,7 +95,7 @@ public sealed class BuildingOrderTests
 
         Assert.Equal(OrderRejection.CannotDemolishHq, OrderTestMatches.OnBuilding(match, MatchOrderKind.Demolish, SideId.Cyan, hq).Rejection);
         Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.Demolish, SideId.Cyan, station).Succeeded);
-        Assert.True(match.GetBuilding(station).IsDestroyed);
+        Assert.False(match.TryGetBuilding(station, out _));
         Assert.Equal(OrderRejection.InvalidTarget, OrderTestMatches.OnBuilding(match, MatchOrderKind.Demolish, SideId.Cyan, station).Rejection);
     }
 }

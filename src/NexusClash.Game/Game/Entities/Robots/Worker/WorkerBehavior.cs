@@ -64,27 +64,6 @@ public sealed partial class WorkerBehavior : Node
     public string ActivityLabel => WorkerOrderPlanner.FormatActivityLabel(
         State, TargetDeposit, AssignedStation, IsOneTimeDelivery, CargoType, AssignedConstructionSite, AttackTarget, OwnerRobot);
 
-    /// <summary>Runs this Worker's step of the match alone, <paramref name="deltaTime"/> long (tests and staging).</summary>
-    public void TickWorker(float deltaTime, MatchController? match = null)
-    {
-        Robot? owner = OwnerRobot;
-        if (owner == null || !owner.IsAlive || owner.IsRemoteView || !owner.IsBound)
-        {
-            return;
-        }
-
-        MatchController? controller = match ?? Controller;
-        bool ended = controller != null && controller.HasMatchEnded;
-        owner.AdoptStagedPose();
-        owner.Simulation!.TickWorker(owner.Id, ended, Mathf.Max(0f, deltaTime));
-        controller?.PlayTickEvents();
-
-        if (owner.SimulationState is RobotState state)
-        {
-            owner.SyncView(state);
-        }
-    }
-
     /// <summary>Plays the delivery cue when the match unloaded this Worker's cargo since the last redraw.</summary>
     internal void ObserveSync(RobotState state)
     {
@@ -107,65 +86,12 @@ public sealed partial class WorkerBehavior : Node
         _lastSyncedState = job.State;
     }
 
-    public bool TryAssignToStation(Building? station, out string failureReason)
+    /// <summary>Shows <paramref name="state"/> and cargo on a Worker node outside any match (screenshot previews).</summary>
+    internal void ShowUnbound(WorkerState state, RawResourceType cargo, int amount)
     {
-        if (!TryResolveOrder(station, requireCargo: false, out Robot? owner, out failureReason))
-        {
-            return false;
-        }
-
-        return Accept(owner!.Simulation!.AssignWorker(owner.Id, station!.Id), station, requireCargo: false, out failureReason);
-    }
-
-    public bool TryAssignToConstructionSite(Building? site, out string failureReason)
-    {
-        Robot? owner = OwnerRobot;
-        if (owner == null || owner.Worker == null || !owner.IsBound)
-        {
-            failureReason = "Only Workers can build";
-            return false;
-        }
-
-        if (site == null || !GodotObject.IsInstanceValid(site) || !site.IsBound)
-        {
-            failureReason = "Invalid Construction site";
-            return false;
-        }
-
-        owner.AdoptStagedPose();
-        return Accept(owner.Simulation!.Build(owner.Id, site.Id), site, requireCargo: false, out failureReason);
-    }
-
-    public bool TryDeliverCargo(Building? station, out string failureReason)
-    {
-        if (!TryResolveOrder(station, requireCargo: true, out Robot? owner, out failureReason))
-        {
-            return false;
-        }
-
-        return Accept(owner!.Simulation!.DeliverCargo(owner.Id, station!.Id), station, requireCargo: true, out failureReason);
-    }
-
-    public bool TryIssueAttackOrder(SideEntity? target, out string failureReason, MatchController? match = null)
-    {
-        Robot? owner = OwnerRobot;
-        if (owner == null || owner.Worker == null || !owner.IsBound)
-        {
-            failureReason = "Only Workers can perform melee attacks";
-            return false;
-        }
-
-        MatchController? controller = match ?? Controller;
-        if (target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive)
-        {
-            failureReason = controller != null && controller.HasMatchEnded ? "Match has ended" : "Invalid target";
-            return false;
-        }
-
-        owner.AdoptStagedPose();
-        WorkerOrderRejection rejection = owner.Simulation!.WorkerAttack(
-            owner.Id, target.Id, controller != null && controller.HasMatchEnded);
-        return Accept(rejection, null, requireCargo: false, out failureReason);
+        _shownState = state;
+        _shownCargoType = cargo;
+        _shownCargoAmount = Mathf.Max(0, amount);
     }
 
     /// <summary>Shows the job and cargo of a LAN Guest's view of the Host's Worker.</summary>
@@ -177,100 +103,6 @@ public sealed partial class WorkerBehavior : Node
         _shownStation = null;
         _shownOneTimeDelivery = false;
         _shownConstructionSite = null;
-    }
-
-    /// <summary>
-    /// Stages this Worker for tests and screenshots: a Worker the match runs takes only the cargo
-    /// (its Order stays the match's); one outside a match also shows <paramref name="state"/> and its station.
-    /// </summary>
-    public void Stage(WorkerState state, RawResourceType cargo, int amount, Building? station = null, bool oneTimeDelivery = false)
-    {
-        if (OwnerRobot is Robot owner && owner.IsBound && !owner.IsRemoteView)
-        {
-            owner.Simulation!.SetWorkerCargo(owner.Id, cargo, amount);
-            return;
-        }
-
-        _shownState = state;
-        _shownCargoType = cargo;
-        _shownCargoAmount = Mathf.Max(0, amount);
-        _shownStation = station;
-        _shownOneTimeDelivery = oneTimeDelivery;
-    }
-
-    public void CancelAssignmentForMoveOrder() => CancelActiveOrderPreservingCargo();
-
-    public void CancelActiveOrderPreservingCargo()
-    {
-        Robot? owner = OwnerRobot;
-        if (owner != null && owner.IsBound && !owner.IsRemoteView)
-        {
-            owner.Simulation!.CancelWorkerOrder(owner.Id);
-        }
-    }
-
-    private bool TryResolveOrder(Building? station, bool requireCargo, out Robot? owner, out string failureReason)
-    {
-        owner = OwnerRobot;
-        failureReason = string.Empty;
-        if (owner == null || owner.Worker == null || !owner.IsBound)
-        {
-            failureReason = requireCargo ? "Only Workers can deliver cargo" : "Only Workers can be assigned";
-            return false;
-        }
-
-        if (station == null || !GodotObject.IsInstanceValid(station) || !station.IsBound)
-        {
-            failureReason = "Invalid Resource Station";
-            return false;
-        }
-
-        owner.AdoptStagedPose();
-        return true;
-    }
-
-    private bool Accept(WorkerOrderRejection rejection, Building? building, bool requireCargo, out string failureReason)
-    {
-        failureReason = rejection == WorkerOrderRejection.None ? string.Empty : Describe(rejection, building, requireCargo);
-        if (rejection == WorkerOrderRejection.None && OwnerRobot?.SimulationState is RobotState state)
-        {
-            OwnerRobot.SyncView(state);
-        }
-
-        return rejection == WorkerOrderRejection.None;
-    }
-
-    private string Describe(WorkerOrderRejection rejection, Building? building, bool requireCargo)
-    {
-        RawResourceType stationGood = RawResourceType.Wood;
-        if (building != null && building.IsBound)
-        {
-            OwnerRobot!.Simulation!.TryGetStationGood(building.Id, out stationGood);
-        }
-
-        return rejection switch
-        {
-            WorkerOrderRejection.NotAWorker => requireCargo ? "Only Workers can deliver cargo" : "Only Workers can be assigned",
-            WorkerOrderRejection.InvalidStation => "Invalid Resource Station",
-            WorkerOrderRejection.EnemyStation => requireCargo ? "Cannot deliver to enemy building" : "Cannot assign to enemy building",
-            WorkerOrderRejection.NotAStation => "Not a Resource Station",
-            WorkerOrderRejection.StationUnderConstruction => "Station under construction",
-            WorkerOrderRejection.NoCargo => $"No {stationGood} cargo to deliver",
-            WorkerOrderRejection.CargoMismatch => $"Cargo does not match {building?.DisplayName}",
-            WorkerOrderRejection.StationUnreachable => "Station unreachable",
-            WorkerOrderRejection.NoCargoStation => $"No reachable {CargoType} Station for cargo",
-            WorkerOrderRejection.NoReachableDeposit => "No reachable Deposit in range",
-            WorkerOrderRejection.InvalidConstructionSite => "Invalid Construction site",
-            WorkerOrderRejection.EnemyConstructionSite => "Cannot build enemy building",
-            WorkerOrderRejection.AlreadyComplete => "Building already complete",
-            WorkerOrderRejection.ConstructionSiteUnreachable => "Construction site unreachable",
-            WorkerOrderRejection.MatchEnded => "Match has ended",
-            WorkerOrderRejection.InvalidTarget => "Invalid target",
-            WorkerOrderRejection.FriendlyTarget => "Cannot attack friendly entity",
-            WorkerOrderRejection.TargetNotVisible => "Target not visible",
-            WorkerOrderRejection.TargetUnreachable => "Target unreachable",
-            _ => rejection.ToString()
-        };
     }
 
     private Building? ResolveBuilding(EntityId id)

@@ -62,35 +62,6 @@ internal static class MatchSetup
         return robot;
     }
 
-    public static void SpawnOpeningWorkers(MatchController match, MatchConfig? config, SideId side, Building? hq)
-    {
-        int count = config != null ? Mathf.Max(0, config.StartingWorkers) : 0;
-        if (count == 0 || hq == null)
-        {
-            return;
-        }
-
-        Vector3 hqPos = hq.IsInsideTree() ? hq.GlobalPosition : hq.Position;
-        Building? enemyHq = match.GetHq(match.EnemiesOf(side)[0]);
-        Vector3 facing = enemyHq != null ? (enemyHq.IsInsideTree() ? enemyHq.GlobalPosition : enemyHq.Position) : Vector3.Zero;
-        Vector3 toCenter = facing - hqPos;
-        toCenter.Y = 0f;
-        Vector3 forward = toCenter.LengthSquared() > 0.01f ? toCenter.Normalized() : Vector3.Forward;
-        float baseAngle = Mathf.Atan2(forward.Z, forward.X);
-        float yaw = Mathf.Atan2(forward.X, forward.Z);
-        float spawnRadius = Mathf.Max(hq.FootprintSize.X, hq.FootprintSize.Y) * 0.5f + 2.5f;
-
-        for (int i = 0; i < count; i++)
-        {
-            float t = count > 1 ? (i / (float)(count - 1)) - 0.5f : 0f;
-            float angle = baseAngle + t * (Mathf.Pi * 0.75f);
-            Vector3 desiredPos = hqPos + new Vector3(Mathf.Cos(angle) * spawnRadius, 0f, Mathf.Sin(angle) * spawnRadius);
-
-            Robot robot = match.SpawnRobot(side, RobotType.Worker, desiredPos, yaw, registerImmediately: true);
-            robot.Name = $"{side}_Worker_{i + 1}";
-        }
-    }
-
     public static void SpawnDeposits(
         MatchController match,
         NexusClash.Simulation.Matches.Match simulation,

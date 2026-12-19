@@ -78,7 +78,7 @@ public sealed class PlacementTests
         EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _open);
         Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
         match.DamageRobot(robot, 1000);
-        match.ApplyRobotRemovals();
+        match.Step();
 
         match.AddBuilding(SideId.Orange, TestMatches.Station, _open + new Vector3(3f, 0f, 0f));
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
@@ -90,6 +90,26 @@ public sealed class PlacementTests
         Vector3 third = new(-6f, 0f, 8f);
         match.AddTerrainObstacle(new NavObstacle(third + new Vector3(2f, 0f, 0f), new Vector2(1f, 1f)));
         Assert.Equal(PlacementRejection.BlockedByObstacle, match.CheckPlacement(SideId.Cyan, TestMatches.Station, third).Rejection);
+    }
+
+    [Fact]
+    public void AnEnemyRobotHiddenJustPastTheFootprintIsNotRevealedByTheCheck()
+    {
+        // The footprint is in sight, the enemy's clearance ring reaches it from the fog: the answer
+        // must be the one the placing Side would get if the enemy weren't there.
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        Vector3 worker = new(-12f, 0f, 0f);
+        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
+        Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
+        match.Fog.Refresh();
+        PlacementRejection withoutEnemy = match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection;
+
+        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, center + new Vector3(2f, 0f, 1f));
+        match.Fog.Refresh();
+
+        Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
+        Assert.True(match.AnyRobotIn(center, 1.5f, 1.5f, match.Definitions.Rules.PlacementRobotClearancePadding));
+        Assert.Equal(withoutEnemy, match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection);
     }
 
     [Fact]
@@ -107,7 +127,7 @@ public sealed class PlacementTests
     public void UnaffordablePlacementIsRefusedAndChargesNothing()
     {
         Match match = TestMatches.OnFlatGround();
-        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(10, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(10, 0));
 
         OrderOutcome outcome = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open, 7);
 

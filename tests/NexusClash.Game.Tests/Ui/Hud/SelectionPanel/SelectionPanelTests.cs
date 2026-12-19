@@ -64,7 +64,7 @@ public sealed class SelectionPanelTests
             AssertThat(view.MagazineBar.Icon.Texture).IsEqual(UiIcons.Good(GoodType.Ammo));
             AssertThat(view.CargoBar.Visible).IsFalse();
 
-            combat.Combat!.SetAmmoForTesting(3);
+            MatchStaging.SetAmmo(combat, 3);
             view.Refresh(input.Selection, side, match);
             AssertThat(view.MagazineBar.ValueText).IsEqual($"Magazine 3/{combat.MagazineCapacity}");
 
@@ -78,6 +78,7 @@ public sealed class SelectionPanelTests
             AssertThat(view.GroupCountText(RobotType.CombatRobot)).IsEqual("×2");
 
             view.GroupButton(RobotType.CombatRobot).InvokeClick();
+            match.RunTicks(1);
             AssertThat(input.Selection.SelectedRobots.Count).IsEqual(2);
             AssertThat(input.Selection.SelectedRobots[0].Type).IsEqual(RobotType.CombatRobot);
 
@@ -110,7 +111,7 @@ public sealed class SelectionPanelTests
             match.AddGoods(side.Side, GoodType.Wood, 500);
             match.AddGoods(side.Side, GoodType.Ore, 500);
             Building building = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
-            building.CompleteConstruction();
+            MatchStaging.FinishConstruction(building);
             RobotFactory? factory = building.RobotFactory;
             match.TrySpendGoods(side.Side, new GoodAmounts(0, 0, match.GoodsOf(side.Side).Crystal, match.GoodsOf(side.Side).Metal, 0));
 
@@ -127,6 +128,7 @@ public sealed class SelectionPanelTests
 
             // Queue blocked robot -> Waiting + amber ring + note
             factoryView.QueueCombatButton.InvokeClick();
+            match.RunTicks(1);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory!.HasActiveBuild).IsFalse();
             AssertThat(factory.WaitingCount).IsEqual(1);
@@ -141,7 +143,7 @@ public sealed class SelectionPanelTests
             // Goods arrive -> Producing + teal ring
             match.AddGoods(side.Side, GoodType.Metal, 400);
             match.AddGoods(side.Side, GoodType.Crystal, 400);
-            factory.TickProduction(0.1f, match);
+            TestTicks.RunSeconds(match, 0.1f);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.HasActiveBuild).IsTrue();
             AssertThat(factoryView.Status).IsEqual(FactoryStatus.Producing);
@@ -154,6 +156,7 @@ public sealed class SelectionPanelTests
             {
                 (n % 2 == 0 ? factoryView.QueueCombatButton : factoryView.QueueWorkerButton).InvokeClick();
             }
+            match.RunTicks(1);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.WaitingCount).IsEqual(10);
             AssertThat(factoryView.SlotMoreText(4)).IsEqual("+6");
@@ -162,12 +165,14 @@ public sealed class SelectionPanelTests
             // Clicking slot 1 removes entry without touching Stockpile
             GoodAmounts before = match.GoodsOf(side.Side);
             factoryView.Slot(1).InvokeClick();
+            match.RunTicks(1);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.WaitingCount).IsEqual(9);
             AssertThat(match.GoodsOf(side.Side).Equals(before)).IsTrue();
 
             // Pause button pauses and resumes
             factoryView.ProductionPauseButton.InvokeClick();
+            match.RunTicks(1);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.IsPaused).IsTrue();
             AssertThat(factoryView.ChipText).IsEqual("PAUSED");
@@ -175,6 +180,7 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.ProductionPauseIcon.Texture).IsEqual(UiIcons.Get(UiIcon.Play));
 
             factoryView.ProductionPauseButton.InvokeClick();
+            match.RunTicks(1);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.IsPaused).IsFalse();
             AssertThat(factoryView.ProductionPauseButton.Text).IsEqual("Pause");

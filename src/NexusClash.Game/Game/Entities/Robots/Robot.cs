@@ -210,25 +210,6 @@ public sealed partial class Robot : SideEntity
         return true;
     }
 
-    /// <summary>Runs the match's HQ healing of this Robot alone, <paramref name="seconds"/> long (tests).</summary>
-    public void TickHqHealing(float seconds, MatchController? match = null)
-    {
-        if (_simulation == null || _isRemoteView || !IsAlive || seconds <= 0f)
-        {
-            return;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        bool ended = controller != null && controller.HasMatchEnded;
-        AdoptStagedPose();
-        _simulation.TickHealing(Id, ended, seconds);
-
-        if (SimulationState is RobotState state)
-        {
-            SyncHp(state.Hp, state.MaxHp);
-        }
-    }
-
     public void ConfigureRobot(SideId ownerSide, RobotType type, MatchConfig? config)
     {
         _robotType = type;

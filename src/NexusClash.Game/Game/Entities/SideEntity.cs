@@ -11,7 +11,6 @@ namespace NexusClash.Entities;
 /// <summary>Base class for both sides' entities with health, visibility, selection, and a world health bar.</summary>
 public abstract partial class SideEntity : Node3D
 {
-    private const float HealRoundingEpsilon = 0.0001f;
 
     [Export] private SideId _side = SideId.Cyan;
     [Export] private string _displayName = "Entity";
@@ -22,8 +21,6 @@ public abstract partial class SideEntity : Node3D
     private Node3D? _selectionIndicator;
     private EntityId _id;
     private int _currentHp = 100;
-    private float _secondsSinceLastDamage;
-    private float _healRemainder;
     private bool _isSelected;
     private bool _hasDied;
     private bool _isVisibleToPlayer = true;
@@ -39,7 +36,6 @@ public abstract partial class SideEntity : Node3D
     public string DisplayName => _displayName;
     public int MaxHp => _maxHp;
     public int CurrentHp => _currentHp;
-    public float SecondsSinceLastDamage => _secondsSinceLastDamage;
     public float SightRange => _sightRange;
     public float HealthFraction => _maxHp > 0 ? Mathf.Clamp(_currentHp / (float)_maxHp, 0f, 1f) : 0f;
     public bool IsSelected => _isSelected;
@@ -70,8 +66,6 @@ public abstract partial class SideEntity : Node3D
             _sightRange = entitySightRange;
         }
         _currentHp = _maxHp;
-        _secondsSinceLastDamage = 0f;
-        _healRemainder = 0f;
         _hasDied = false;
         SetSelected(_isSelected);
         HealthChanged?.Invoke(this);
@@ -159,14 +153,22 @@ public abstract partial class SideEntity : Node3D
         return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
-    public virtual void TakeDamage(int amount)
+    /// <summary>Shows this entity's death (the destroyed cue and effects, then the view goes) once the match says it was destroyed.</summary>
+    internal void ShowDestroyed()
     {
-        if (amount <= 0 || !IsAlive)
+        if (IsAlive)
         {
-            return;
+            ApplyDamage(0, CurrentHp);
         }
+    }
 
-        ApplyDamage(Mathf.Max(0, _currentHp - amount), amount);
+    /// <summary>Shows a hit on a node outside any match (screenshot previews); a match's views only draw its HP.</summary>
+    internal void ShowUnboundHit(int amount)
+    {
+        if (amount > 0 && IsAlive)
+        {
+            ApplyDamage(Mathf.Max(0, _currentHp - amount), amount);
+        }
     }
 
     /// <summary>
@@ -176,8 +178,6 @@ public abstract partial class SideEntity : Node3D
     protected void ApplyDamage(int hpAfter, int amount)
     {
         _currentHp = Mathf.Clamp(hpAfter, 0, _maxHp);
-        _secondsSinceLastDamage = 0f;
-        _healRemainder = 0f;
         HealthChanged?.Invoke(this);
         Damaged?.Invoke(this, amount);
         if (_isVisibleToPlayer)
@@ -222,76 +222,6 @@ public abstract partial class SideEntity : Node3D
         _currentHp = clamped;
         HealthChanged?.Invoke(this);
         RefreshHealthBar();
-    }
-
-    public virtual int Heal(int amount)
-    {
-        if (amount <= 0 || !IsAlive || _currentHp >= _maxHp)
-        {
-            return 0;
-        }
-
-        int before = _currentHp;
-        _currentHp = Mathf.Min(_maxHp, _currentHp + amount);
-        int healed = _currentHp - before;
-        if (_currentHp >= _maxHp)
-        {
-            _healRemainder = 0f;
-        }
-
-        if (healed > 0)
-        {
-            HealthChanged?.Invoke(this);
-            RefreshHealthBar();
-        }
-
-        return healed;
-    }
-
-    protected float AdvanceRecoveryTimer(float deltaTime, float delaySeconds)
-    {
-        if (!IsAlive || deltaTime <= 0f)
-        {
-            return 0f;
-        }
-
-        float previous = _secondsSinceLastDamage;
-        _secondsSinceLastDamage += deltaTime;
-
-        float requiredDelay = Mathf.Max(0f, delaySeconds);
-        if (_secondsSinceLastDamage < requiredDelay)
-        {
-            _healRemainder = 0f;
-            return 0f;
-        }
-
-        return previous >= requiredDelay
-            ? deltaTime
-            : Mathf.Max(0f, _secondsSinceLastDamage - requiredDelay);
-    }
-
-    protected int ApplyFractionalHealing(float hpDelta)
-    {
-        if (!IsAlive || !IsDamaged || hpDelta <= 0f)
-        {
-            _healRemainder = 0f;
-            return 0;
-        }
-
-        _healRemainder += hpDelta;
-        int wholeHp = Mathf.FloorToInt(_healRemainder + HealRoundingEpsilon);
-        if (wholeHp <= 0)
-        {
-            return 0;
-        }
-
-        _healRemainder = Mathf.Max(0f, _healRemainder - wholeHp);
-        return Heal(wholeHp);
-    }
-
-    protected void ClearHealRemainder()
-    {
-        _healRemainder = 0f;
     }
 
     /// <summary>Marks this entity gone from the match without dying: no <see cref="Died"/>, no damage.</summary>

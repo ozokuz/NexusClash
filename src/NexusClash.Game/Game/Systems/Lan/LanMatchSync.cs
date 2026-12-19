@@ -75,8 +75,6 @@ public sealed partial class LanMatchSync : Node
     public Vector3 LastReceivedShotEnd { get; private set; }
     public SideId LastReceivedShotSide { get; private set; }
     public bool LastReceivedShotMissed { get; private set; }
-    public int HqAlertsSentToGuest { get; private set; }
-    public int HqAlertsReceived { get; private set; }
 
     public void Initialize(MatchController? controller, LanSession? lanSession)
     {
@@ -94,7 +92,6 @@ public sealed partial class LanMatchSync : Node
         SubscribeSessionEvents(_session);
         if (_session.Mode == NetworkRole.LanHost && _match != null)
         {
-            _match.HqDamaged += HandleHostHqDamaged;
             _match.CombatRobotStoppedWithNote += HandleHostCombatRobotStoppedWithNote;
             _match.ViewUpdated += HandleHostViewUpdated;
             SurrenderSeatsLeftDuringMatch();
@@ -117,7 +114,6 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        _match.HqDamaged -= HandleHostHqDamaged;
         _match.CombatRobotStoppedWithNote -= HandleHostCombatRobotStoppedWithNote;
         _match.ViewUpdated -= HandleHostViewUpdated;
     }
@@ -165,7 +161,6 @@ public sealed partial class LanMatchSync : Node
         s.AttackMoveOrderReceived += HandleAttackMoveOrderReceived;
         s.SetAutoRearmReceived += HandleSetAutoRearmReceived;
         s.QueuedOrderReceived += HandleQueuedOrderReceived;
-        s.HqDamagedAlertReceived += HandleHqDamagedAlertReceived;
         s.MatchResultReceived += HandleMatchResultReceived;
         s.CommandFeedbackReceived += HandleCommandFeedbackReceived;
         s.SurrenderReceived += ApplySurrenderFromGuest;
@@ -192,7 +187,6 @@ public sealed partial class LanMatchSync : Node
         s.AttackMoveOrderReceived -= HandleAttackMoveOrderReceived;
         s.SetAutoRearmReceived -= HandleSetAutoRearmReceived;
         s.QueuedOrderReceived -= HandleQueuedOrderReceived;
-        s.HqDamagedAlertReceived -= HandleHqDamagedAlertReceived;
         s.MatchResultReceived -= HandleMatchResultReceived;
         s.CommandFeedbackReceived -= HandleCommandFeedbackReceived;
         s.SurrenderReceived -= ApplySurrenderFromGuest;
@@ -394,8 +388,14 @@ public sealed partial class LanMatchSync : Node
         _session.SendMessageToHost(LanMessages.CmdRearmOrder, writer);
     }
 
-    /// <summary>The view the Guest holding <paramref name="viewer"/>'s Seat receives (Orange, the 1v1 Guest's, unless given); null gives a Spectator's.</summary>
-    public MatchView BuildGuestView(SideId? viewer = SideId.Orange)
+    /// <summary>The view the first Guest Seat's Guest receives.</summary>
+    public MatchView BuildGuestView() => BuildGuestView(GuestSeats.GuestSide);
+
+    /// <summary>The Seats the LAN session set this match up with.</summary>
+    private MatchSeats GuestSeats => _session?.HostMatchSettings.Seats ?? MatchSeats.HostVsGuest;
+
+    /// <summary>The view the Guest holding <paramref name="viewer"/>'s Seat receives; null gives a Spectator's.</summary>
+    public MatchView BuildGuestView(SideId? viewer)
     {
         // Outside a tick the views may have moved (tests and staging): the fog catches up first.
         _match!.FogOfWar?.RefreshVisibility();
@@ -421,17 +421,35 @@ public sealed partial class LanMatchSync : Node
 
         _snapshots.CollectEvents(events);
 
-        // Diagnostics follow the 1v1 Guest's (Orange's) view, as before several Guests could join.
-        foreach (TickEvent tickEvent in Observer.FilterEvents(events, null, simulation, Viewer.Of(SideId.Orange)))
+        // Diagnostics count the shots any Guest Seat's view shows, each shot once.
+        HashSet<TickEvent> counted = new(ReferenceEqualityComparer.Instance);
+        foreach (SideId guestSide in GuestSeats.GuestSides)
         {
-            if (tickEvent is ShotFired shot)
+            foreach (TickEvent tickEvent in Observer.FilterEvents(events, null, simulation, Viewer.Of(guestSide)))
             {
-                CombatShotsSentToGuest++;
-                LastSentShotStart = shot.Position.ToGodot();
-                LastSentShotEnd = shot.TargetPoint.ToGodot();
-                LastSentShotMissed = !shot.Hit;
+                if (tickEvent is ShotFired shot && counted.Add(Original(events, shot)))
+                {
+                    CombatShotsSentToGuest++;
+                    LastSentShotStart = shot.Position.ToGodot();
+                    LastSentShotEnd = shot.TargetPoint.ToGodot();
+                    LastSentShotMissed = !shot.Hit;
+                }
             }
         }
+    }
+
+    /// <summary>The raw event a filtered shot came from (a shot into the fog is a masked copy), so allies' views count it once.</summary>
+    private static TickEvent Original(IReadOnlyList<TickEvent> events, ShotFired shot)
+    {
+        foreach (TickEvent raw in events)
+        {
+            if (raw is ShotFired original && original.Tick == shot.Tick && original.Shooter == shot.Shooter)
+            {
+                return original;
+            }
+        }
+
+        return shot;
     }
 
     private void HandleStateSnapshotReceived(ulong senderClientId, PacketReader reader)
@@ -485,13 +503,13 @@ public sealed partial class LanMatchSync : Node
         }
 
         LanMessages.ReadPlaceBuilding(reader, out BuildingType buildingType, out Vector3 worldPosition, out bool keepPlacing);
-        ExecuteValidatedPlaceBuildingForSide(side, buildingType, worldPosition, keepPlacing, out _, out _, sendOutcomeToGuest: true);
+        ExecuteValidatedPlaceBuildingForSide(side, buildingType, worldPosition, keepPlacing, out _, sendOutcomeToGuest: true);
     }
 
     public bool ExecuteValidatedPlaceBuildingForSide(
         SideId senderSide, BuildingType buildingType, Vector3 worldPosition, bool keepPlacing,
-        [NotNullWhen(true)] out Building? placedBuilding, out PlacementValidationResult validation, bool sendOutcomeToGuest) =>
-        _hostCommands.ExecutePlaceBuilding(_match!, senderSide, buildingType, worldPosition, keepPlacing, out placedBuilding, out validation, sendOutcomeToGuest);
+        out PlacementValidationResult validation, bool sendOutcomeToGuest) =>
+        _hostCommands.ExecutePlaceBuilding(_match!, senderSide, buildingType, worldPosition, keepPlacing, out validation, sendOutcomeToGuest);
 
     private void SendPlacementOutcomeToGuest(bool accepted, PlacementRejection reason, string message, Vector3 placementPosition, bool keepPlacing)
     {
@@ -649,51 +667,6 @@ public sealed partial class LanMatchSync : Node
 
     public RearmOrderResult ExecuteValidatedRearmOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, int munitionsFactoryId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteRearmOrder(_match!, senderSide, robotIds, munitionsFactoryId, sendFeedbackToGuest);
-
-    private void HandleHostHqDamaged(Building hq, int damage)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanHost || hq == null || hq.Side == _session.LocalSeat)
-        {
-            return;
-        }
-
-        if (hq.Side == SideId.Orange)
-        {
-            HqAlertsSentToGuest++;
-        }
-
-        foreach (ulong guest in _session.GuestPeerIds)
-        {
-            if (_session.SeatOf(guest) != hq.Side)
-            {
-                continue;
-            }
-
-            using PacketWriter writer = new(16);
-            LanMessages.WriteHqDamagedAlert(writer, damage);
-            _session.SendMessageToGuest(guest, LanMessages.HqDamagedAlert, writer);
-        }
-    }
-
-    private void HandleHqDamagedAlertReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest)
-        {
-            return;
-        }
-
-        LanMessages.ReadHqDamagedAlert(reader, out int damage);
-        ApplyHqDamagedAlertOnGuest(damage);
-    }
-
-    public void ApplyHqDamagedAlertOnGuest(int damage)
-    {
-        HqAlertsReceived++;
-        if (_match != null)
-        {
-            _match.NotifyReplicatedHqDamaged(_match.LocalSide, damage);
-        }
-    }
 
     private void HandleHostCombatRobotStoppedWithNote(CombatRobotLogic combat, string note)
     {

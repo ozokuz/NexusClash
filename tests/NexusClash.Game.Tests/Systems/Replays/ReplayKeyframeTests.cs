@@ -96,18 +96,18 @@ public sealed class ReplayKeyframeTests
         {
             foreach (Robot robot in new List<Robot>(match.GetRobots(side)))
             {
-                robot.TakeDamage(robot.CurrentHp);
+                MatchStaging.Destroy(robot);
             }
 
             foreach (Building building in new List<Building>(match.GetBuildings(side)))
             {
                 if (building.Type != BuildingType.HQ)
                 {
-                    building.TakeDamage(building.CurrentHp);
+                    MatchStaging.Destroy(building);
                 }
             }
         }
-        match.GetHq(SideId.Orange)!.TakeDamage(match.GetHq(SideId.Orange)!.CurrentHp);
+        MatchStaging.Destroy(match.GetHq(SideId.Orange)!);
         AssertThat(match.HasMatchEnded).IsTrue();
         await scene.Runner.SimulateFrames(2);
 

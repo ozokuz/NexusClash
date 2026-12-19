@@ -22,9 +22,9 @@ public sealed class SubmitTests
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
         var order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot.Value], _to, -1f, 0.5f);
 
-        Assert.Equal(OrderRejection.NotOwned, match.Submit(SideId.Orange, order).Rejection);
-        Assert.Equal(OrderRejection.NotOwned, match.Submit(SideId.Orange, order with { Side = SideId.Orange }).Rejection);
-        Assert.Equal(OrderRejection.None, match.Submit(SideId.Cyan, order).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestMatches.Order(match, SideId.Orange, order).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestMatches.Order(match, SideId.Orange, order with { Side = SideId.Orange }).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, order).Rejection);
     }
 
     [Fact]
@@ -34,14 +34,32 @@ public sealed class SubmitTests
             new MatchStartSettings(MatchFormat.FreeForAllThree, 7), TestMatches.Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
 
-        Assert.True(match.Submit(SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Succeeded);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Succeeded);
         Assert.True(match.IsDefeated(SideId.Cyan));
         Assert.Equal(OrderRejection.SideDefeated, OrderTestMatches.Move(match, SideId.Cyan, [robot], _to).Rejection);
-        Assert.Equal(OrderRejection.SideDefeated, match.Submit(SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Rejection);
+        Assert.Equal(OrderRejection.SideDefeated, TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Rejection);
 
-        Assert.True(match.Submit(SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
         Assert.True(match.Outcome.IsOver);
-        Assert.Equal(OrderRejection.MatchEnded, match.Submit(SideId.Lime, MatchOrder.Surrender(SideId.Lime)).Rejection);
+        Assert.Equal(OrderRejection.MatchEnded, TestMatches.Order(match, SideId.Lime, MatchOrder.Surrender(SideId.Lime)).Rejection);
+    }
+
+    [Theory]
+    [InlineData(float.NaN, 0f, -1f, 0.5f)]
+    [InlineData(float.PositiveInfinity, 0f, -1f, 0.5f)]
+    [InlineData(10_000f, 0f, -1f, 0.5f)]
+    [InlineData(0f, -10_000f, -1f, 0.5f)]
+    [InlineData(0f, 0f, float.NaN, 0.5f)]
+    [InlineData(0f, 0f, -1f, float.NegativeInfinity)]
+    [InlineData(0f, 0f, 1e9f, 0.5f)]
+    public void AnOrderWithAPointOffTheMapOrANumberThatIsNotOneIsInvalid(float x, float z, float spacing, float stopping)
+    {
+        // A Guest's order comes off the wire: the match, not the network layer, refuses what no input could give.
+        Match match = TestMatches.OnFlatGround();
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
+        var order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot.Value], new Vector3(x, 0f, z), spacing, stopping);
+
+        Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Order(match, SideId.Cyan, order).Rejection);
     }
 
     [Fact]
@@ -76,16 +94,29 @@ public sealed class SubmitTests
 
         match.Submit(SideId.Cyan, playerMove, new OrderTag(1));
         match.Submit(SideId.Cyan, refused, new OrderTag(2));
-        match.RunSidePhase(matchEnded: false);
-        match.Submit(SideId.Orange, botMove, new OrderTag(3), MatchOrderPhase.Bots);
-        match.RunMovementPhase();
-        TickResult result = match.AdvanceTick();
+        TickResult result = match.Step([new ScriptedSource(MatchOrderPhase.Bots, botMove)]);
 
         Assert.Equal(0, result.Tick);
         Assert.Equal([new AppliedOrder(0, MatchOrderPhase.BetweenTicks, playerMove), new AppliedOrder(0, MatchOrderPhase.Bots, botMove)], result.Applied);
-        Assert.Equal([1u, 2u, 3u], result.Outcomes.Select(o => o.Tag.Value));
+        Assert.Equal([1u, 2u, 0u], result.Outcomes.Select(o => o.Tag.Value));
         Assert.Equal(OrderRejection.NotOwned, result.Outcomes[1].Rejection);
-        Assert.Empty(match.AdvanceTick().Applied);
+        Assert.Empty(match.Step().Applied);
+    }
+
+    [Fact]
+    public void AnOrderAppliesOnlyAtTheNextTickBoundary()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
+
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot.Value], _to, -1f, 0.5f), new OrderTag(9));
+
+        Assert.True(match.IsRobotIdle(robot));
+        Assert.Single(match.PendingOrders);
+        TickResult result = match.Step();
+        Assert.Equal(new OrderTag(9), Assert.Single(result.Outcomes).Tag);
+        Assert.Empty(match.PendingOrders);
+        Assert.False(match.IsRobotIdle(robot));
     }
 
     [Fact]
@@ -93,13 +124,11 @@ public sealed class SubmitTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _to);
-        int applied = 0;
-        match.OrderApplied += _ => applied++;
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [enemy.Value], _from, -1f, 0.5f));
+        TickResult result = match.Step();
 
-        OrderOutcome outcome = OrderTestMatches.Move(match, SideId.Cyan, [enemy], _from);
-
-        Assert.False(outcome.Applied);
-        Assert.Equal(0, applied);
+        Assert.False(Assert.Single(result.Outcomes).Applied);
+        Assert.Empty(result.Applied);
         Assert.True(match.IsRobotIdle(enemy));
     }
 
@@ -108,8 +137,28 @@ public sealed class SubmitTests
     {
         Match match = TestMatches.OnFlatGround();
 
-        Assert.True(match.Submit(SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
         Assert.True(match.IsDefeated(SideId.Orange));
         Assert.True(match.Outcome.IsOver);
+    }
+
+    /// <summary>Gives its orders in one phase of the first tick it is asked in.</summary>
+    private sealed class ScriptedSource(MatchOrderPhase phase, params MatchOrder[] orders) : IOrderSource
+    {
+        private bool _given;
+
+        public void Produce(Match match, MatchOrderPhase asked, IOrderSink sink)
+        {
+            if (asked != phase || _given)
+            {
+                return;
+            }
+
+            _given = true;
+            foreach (MatchOrder order in orders)
+            {
+                sink.Submit(order.Side, order);
+            }
+        }
     }
 }

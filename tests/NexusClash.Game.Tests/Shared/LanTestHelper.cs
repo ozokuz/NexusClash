@@ -165,7 +165,11 @@ internal static class LanTestHelper
             return;
         }
 
-        if (robot.IsInsideTree())
+        if (robot.IsBound && !robot.IsRemoteView)
+        {
+            MatchStaging.PlaceRobot(robot, position);
+        }
+        else if (robot.IsInsideTree())
         {
             robot.GlobalPosition = position;
         }
@@ -287,8 +291,23 @@ internal static class LanTestHelper
             throw new InvalidOperationException($"Failed to place {side} {type}: {val.Reason} {val.Message}");
         }
 
-        building.CompleteConstruction();
+        MatchStaging.FinishConstruction(building);
         return building;
+    }
+
+    /// <summary>The newest building of <paramref name="type"/> <paramref name="side"/> has, or null.</summary>
+    public static Building? LastBuildingOf(MatchController match, SideId side, BuildingType type)
+    {
+        Building? last = null;
+        foreach (Building building in match.GetBuildings(side))
+        {
+            if (building.Type == type && (last == null || last.Id.Value < building.Id.Value))
+            {
+                last = building;
+            }
+        }
+
+        return last;
     }
 
     public static bool ContainsId(IReadOnlyList<int> ids, int target)

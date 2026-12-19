@@ -91,6 +91,9 @@ public static class SimMath
     /// <summary><paramref name="value"/> kept within <paramref name="min"/> and <paramref name="max"/>.</summary>
     public static int Clamp(int value, int min, int max) => Math.Clamp(value, min, max);
 
+    /// <summary><paramref name="value"/> kept within <paramref name="min"/> and <paramref name="max"/>.</summary>
+    public static long Clamp(long value, long min, long max) => Math.Clamp(value, min, max);
+
     /// <summary>The squared length of <paramref name="value"/>: X² + Y², summed in that order.</summary>
     public static float LengthSquared(Vector2 value) => value.X * value.X + value.Y * value.Y;
 
@@ -99,6 +102,9 @@ public static class SimMath
 
     /// <summary>The squared length of <paramref name="value"/>: X² + Y² + Z², summed in that order.</summary>
     public static float LengthSquared(Vector3 value) => value.X * value.X + value.Y * value.Y + value.Z * value.Z;
+
+    /// <summary>The length of <paramref name="value"/>.</summary>
+    public static float Length(Vector3 value) => MathF.Sqrt(LengthSquared(value));
 
     /// <summary>The squared distance between <paramref name="from"/> and <paramref name="to"/>.</summary>
     public static float DistanceSquared(Vector3 from, Vector3 to) => LengthSquared(to - from);

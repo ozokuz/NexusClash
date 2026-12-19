@@ -35,12 +35,16 @@ public sealed partial class LanMatchSync
         return !_match.IsDefeated(seat) || _match.HasStandingAlly(seat) ? seat : null;
     }
 
-    /// <summary>True when the Guest on <paramref name="senderClientId"/> may give orders now, for <paramref name="side"/>.</summary>
+    /// <summary>
+    /// The Side the Guest on <paramref name="senderClientId"/> orders for: its Seat's. Whether that
+    /// Side may still give orders (the match over, the Side Defeated) is the match's to answer, and
+    /// the Guest hears the outcome.
+    /// </summary>
     private bool TryGetCommandSide(ulong senderClientId, out SideId side)
     {
         side = default;
-        if (_match == null || _session == null || _session.Mode != NetworkRole.LanHost || !_session.IsGameplayReady
-            || _match.HasMatchEnded || _session.SeatOf(senderClientId) is not SideId seat || _match.IsDefeated(seat))
+        if (_match == null || _session == null || _session.Mode != NetworkRole.LanHost
+            || (!_session.IsGameplayReady && !_match.HasMatchEnded) || _session.SeatOf(senderClientId) is not SideId seat)
         {
             return false;
         }

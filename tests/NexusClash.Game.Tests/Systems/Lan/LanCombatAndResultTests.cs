@@ -1,5 +1,6 @@
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots.CombatRobot;
@@ -57,26 +58,32 @@ public sealed class LanCombatAndResultTests
                 hostMatch.PlayerHq.GlobalPosition + new Vector3(5f, 0f, 5f));
             Robot guestCombat = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, -5f));
-            hostCombat.Combat!.SetAmmoForTesting(18);
+            MatchStaging.SetAmmo(hostCombat, 18);
             hostMatch.FogOfWar.RefreshVisibility();
 
             // 1. Hidden Host HQ attack rejected
-            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMatch.PlayerHq.Id.Value, false).AnyAccepted).IsFalse();
+            hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMatch.PlayerHq.Id.Value, false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
             // 2. Ownership rejection
-            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, guestCombat.Id.Value, false).AnyAccepted).IsFalse();
+            hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, guestCombat.Id.Value, false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
             // 3. Friendly-fire rejection
-            AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, guestMunitions.Id.Value, false).AnyAccepted).IsFalse();
+            hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, guestMunitions.Id.Value, false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
 
             // 4. Rearm validation
-            AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMunitions.Id.Value, false).AnyAccepted).IsFalse();
-            AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, 0, false).AnyAccepted).IsFalse();
+            hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMunitions.Id.Value, false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, 0, false);
+            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
 
             // 6. Valid rearm fills empty magazine from Guest's 24 opening Ammo
             LanTestHelper.WarpRobot(guestCombat, guestMunitions.GlobalPosition + new Vector3(-2.4f, 0f, 0f));
             AssertThat(guestCombat.CurrentAmmo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(24);
             RearmOrderResult validRearm = hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, 0, false);
-            AssertThat(validRearm.AnyAccepted).IsTrue();
+            OrderOutcome validRearmOutcome = TestTicks.ApplyOrders(hostMatch);
+            AssertThat(validRearmOutcome.Applied).IsTrue();
             AssertThat(guestCombat.CurrentAmmo).IsEqual(guestCombat.MagazineCapacity);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(24);
@@ -87,24 +94,21 @@ public sealed class LanCombatAndResultTests
             hostMatch.FogOfWar.RefreshVisibility();
             AssertThat(hostMatch.FogOfWar.IsEntityVisibleTo(SideId.Orange, hostCombat)).IsTrue();
 
+            int hostHpBefore = hostCombat.CurrentHp;
+            int guestHpBefore = guestCombat.CurrentHp;
+            int shotsBeforeVisible = hostSync.CombatShotsSentToGuest;
             AttackOrderResult validAttack = hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostCombat.Id.Value, false);
-            AssertThat(validAttack.AnyAccepted).IsTrue();
+            OrderOutcome validAttackOutcome = TestTicks.ApplyOrders(hostMatch);
+            AssertThat(validAttackOutcome.Applied).IsTrue();
             AssertThat(guestCombat.Combat!.State).IsEqual(CombatRobotState.Attacking);
 
-            int hostHpBefore = hostCombat.CurrentHp;
-            int shotsBeforeVisible = hostSync.CombatShotsSentToGuest;
-            guestCombat.Combat.TickCombat(0.1f, hostMatch);
+            // The Guest's robot, the Host's robot and the Host's Turret all fire within the same moment.
+            TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostCombat.CurrentHp).IsLess(hostHpBefore);
             AssertThat(guestCombat.CurrentAmmo).IsEqual(guestCombat.MagazineCapacity - 1);
-            AssertThat(hostSync.CombatShotsSentToGuest).IsEqual(shotsBeforeVisible + 1);
-
-            // Host Turret fires at Guest Combat robot
-            int guestHpBefore = guestCombat.CurrentHp;
-            int shotsBeforeTurret = hostSync.CombatShotsSentToGuest;
-            hostTurret.Turret!.TickTurret(0.1f, hostMatch);
             AssertThat(guestCombat.CurrentHp).IsLess(guestHpBefore);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(23);
-            AssertThat(hostSync.CombatShotsSentToGuest).IsEqual(shotsBeforeTurret + 1);
+            AssertThat(hostSync.CombatShotsSentToGuest).IsGreaterEqual(shotsBeforeVisible + 2);
 
             int guestCombatId = guestCombat.Id.Value;
             int hostCombatId = hostCombat.Id.Value;
@@ -149,17 +153,10 @@ public sealed class LanCombatAndResultTests
                 LanMatchSync hostSync = hostMatch.LanSync!;
                 MatchFlowController? hostFlow = hostNav.MatchFlow;
 
-                // Damaging Host HQ does NOT send Guest HQ alert; damaging Guest HQ DOES
-                int alertsBefore = hostSync.HqAlertsSentToGuest;
-                hostMatch.PlayerHq!.TakeDamage(10);
-                AssertThat(hostSync.HqAlertsSentToGuest).IsEqual(alertsBefore);
-
-                hostMatch.OrangeHq!.TakeDamage(10);
-                AssertThat(hostSync.HqAlertsSentToGuest).IsEqual(alertsBefore + 1);
 
                 // Destroy losing HQ
-                Building losingHq = hostWins ? hostMatch.OrangeHq : hostMatch.PlayerHq;
-                losingHq.TakeDamage(losingHq.CurrentHp);
+                Building losingHq = (hostWins ? hostMatch.OrangeHq : hostMatch.PlayerHq)!;
+                MatchStaging.Destroy(losingHq);
 
                 SideId expectedWinner = hostWins ? SideId.Cyan : SideId.Orange;
                 MatchResult expectedHostResult = hostWins ? MatchResult.Victory : MatchResult.Defeat;

@@ -54,8 +54,8 @@ public sealed class RobotTileGridTests
             AssertThat(grid.Tile(0).CargoFraction).IsEqualApprox(0f, 0.001f);
 
             // Live: damage and spent ammo show on the next refresh.
-            combat.TakeDamage(combat.MaxHp / 2);
-            combat.Combat!.SetAmmoForTesting(0);
+            MatchStaging.Damage(combat, combat.MaxHp / 2);
+            MatchStaging.SetAmmo(combat, 0);
             view.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
             AssertThat(grid.Tile(2).HpFraction).IsEqualApprox(combat.CurrentHp / (float)combat.MaxHp, 0.001f);
             AssertThat(grid.Tile(2).HpFraction).IsLess(0.75f);

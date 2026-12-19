@@ -45,7 +45,7 @@ public sealed class CommandGroupsTests
             AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match, ctrlHeld: true)).IsTrue();
 
             selection.Clear();
-            second.TakeDamage(second.CurrentHp);
+            MatchStaging.Destroy(second);
 
             AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match)).IsTrue();
             AssertThat(selection.SelectedRobots.Count).IsEqual(2);

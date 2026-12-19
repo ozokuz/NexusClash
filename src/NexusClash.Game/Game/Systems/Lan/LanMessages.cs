@@ -34,7 +34,6 @@ public static partial class LanMessages
     public const string CmdAttackOrder = "NexusClash.CmdAttackOrder";
     public const string CmdRearmOrder = "NexusClash.CmdRearmOrder";
     public const string CmdAttackMoveOrder = "NexusClash.CmdAttackMoveOrder";
-    public const string HqDamagedAlert = "NexusClash.HqDamagedAlert";
     public const string MatchResultEvent = "NexusClash.MatchResultEvent";
     public const string CommandFeedback = "NexusClash.CommandFeedback";
     public const string MatchLeave = "NexusClash.MatchLeave";
@@ -211,16 +210,6 @@ public static partial class LanMessages
     {
         ReadRobotIds(reader, robotIds);
         munitionsFactoryId = reader.ReadInt32();
-    }
-
-    public static void WriteHqDamagedAlert(PacketWriter writer, int damage)
-    {
-        writer.Write(damage);
-    }
-
-    public static void ReadHqDamagedAlert(PacketReader reader, out int damage)
-    {
-        damage = reader.ReadInt32();
     }
 
     public static void WriteMatchResult(PacketWriter writer, SideId? winningSide, MatchEndReason reason)

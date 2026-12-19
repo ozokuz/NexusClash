@@ -49,3 +49,18 @@ public sealed record SideDefeated(long Tick, SideId Side, Vector3 Position, int 
 /// </summary>
 public sealed record MatchEnded(long Tick, SideId Side, Vector3 Position, MatchOutcome Outcome)
     : TickEvent(Tick, Side, Position);
+
+/// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
+public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// HQ <paramref name="Hq"/> of <paramref name="Side"/> took <paramref name="Amount"/> damage: the alert
+/// its own Team gets whether or not it sees the attacker.
+/// </summary>
+public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Robot Factory <paramref name="Factory"/> of <paramref name="Side"/> finished <paramref name="Robot"/>, which now stands beside it.</summary>
+public sealed record RobotProduced(long Tick, SideId Side, Vector3 Position, EntityId Factory, EntityId Robot)
+    : TickEvent(Tick, Side, Position);

@@ -128,18 +128,6 @@ public sealed partial class FogOfWarSystem : Node3D
         CleanupRenderingResources(deferred: true);
     }
 
-    /// <summary>Runs the match's Fog of war for one tick (timed reveals, sight, memory) and redraws it.</summary>
-    public void TickFog(float tickSeconds)
-    {
-        if (!EnsureInitialized())
-        {
-            return;
-        }
-
-        Fog?.Tick(tickSeconds);
-        Redraw();
-    }
-
     public void SetLocalViewerSide(SideId? side)
     {
         _localViewerSideOverride = side;
@@ -235,8 +223,8 @@ public sealed partial class FogOfWarSystem : Node3D
     }
 
     /// <summary>
-    /// Works the match's sight out again from where things stand now (staging and tests move them
-    /// outside a tick), then redraws.
+    /// Redraws the fog from the match's sight (on the LAN Guest, worked out again from the replicated
+    /// state first).
     /// </summary>
     public void RefreshVisibility()
     {
@@ -245,9 +233,9 @@ public sealed partial class FogOfWarSystem : Node3D
             return;
         }
 
-        if (!_match.IsInTick)
+        // Only the LAN Guest works its fog out here, from the Host's replicated state; elsewhere the match does it each tick.
+        if (!_match.IsInTick && _match.IsLanGuestView)
         {
-            _match.AdoptStagedRobotPosesOutsideTick();
             Fog?.Refresh();
         }
 

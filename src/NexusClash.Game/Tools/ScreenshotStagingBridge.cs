@@ -210,13 +210,8 @@ public sealed partial class ScreenshotStagingBridge : Node
         if (workers.Count > 0 && woodStation != null)
         {
             Robot w = workers[0];
-            w.GlobalPosition = woodStation.GlobalPosition + new Vector3(2.8f, 0f, 0.6f);
-            w.Worker?.Stage(
-                WorkerState.MovingToStation,
-                RawResourceType.Wood,
-                1,
-                woodStation,
-                oneTimeDelivery: true);
+            MatchStaging.PlaceRobot(w, woodStation.GlobalPosition + new Vector3(2.8f, 0f, 0.6f));
+            MatchStaging.SetCargo(w, RawResourceType.Wood, 1);
             arena.PlayerInput.Selection.SelectSingleRobot(w);
         }
     }
@@ -276,17 +271,16 @@ public sealed partial class ScreenshotStagingBridge : Node
         if (workers.Count > 0 && enemyWorker != null)
         {
             Robot attacker = workers[0];
-            attacker.GlobalPosition = hq + new Vector3(9.0f, 0f, 2.2f);
-            arena.FogOfWar?.RefreshVisibility();
+            MatchStaging.PlaceRobot(attacker, hq + new Vector3(9.0f, 0f, 2.2f));
             arena.PlayerInput.Selection.SelectSingleRobot(attacker);
             arena.PlayerInput.IssueAttackOrderForLocalPlayer(new[] { attacker }, enemyWorker, match);
         }
 
         // Lightly damage HQ & another worker for battle context
-        arena.PlayerHq.TakeDamage(60);
+        MatchStaging.Damage(arena.PlayerHq, 60);
         if (workers.Count > 1)
         {
-            workers[1].TakeDamage(20);
+            MatchStaging.Damage(workers[1], 20);
         }
 
         _ = woodStation;
@@ -304,13 +298,13 @@ public sealed partial class ScreenshotStagingBridge : Node
         match.SpawnRobot(SideId.Cyan, RobotType.Worker, hq + new Vector3(10.0f, 0f, 1.0f));
         match.OverwriteGoods(side.Side, new GoodAmounts(81, 65, 14, 16, 24));
 
-        arena.PlayerHq.TakeDamage(85);
+        MatchStaging.Damage(arena.PlayerHq, 85);
         IReadOnlyList<Robot> workers = side.Robots;
         if (workers.Count > 0)
         {
             Robot recovering = workers[0];
-            recovering.GlobalPosition = hq + new Vector3(-0.5f, 0f, 3.8f);
-            recovering.TakeDamage(38); // 42/80 HP
+            MatchStaging.PlaceRobot(recovering, hq + new Vector3(-0.5f, 0f, 3.8f));
+            MatchStaging.Damage(recovering, 38); // 42/80 HP
             arena.PlayerInput.Selection.SelectSingleRobot(recovering);
         }
     }
@@ -377,7 +371,11 @@ public sealed partial class ScreenshotStagingBridge : Node
     private static Building? PlaceCompletedBuilding(MatchController match, SideId side, BuildingType type, Vector3 pos)
     {
         Building? b = PlaceBuildingSite(match, side, type, pos);
-        b?.CompleteConstruction();
+        if (b != null)
+        {
+            MatchStaging.FinishConstruction(b);
+        }
+
         return b;
     }
 

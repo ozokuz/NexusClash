@@ -1,6 +1,7 @@
 using System;
 using GdUnit4;
 using Godot;
+using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation;
@@ -116,7 +117,7 @@ public sealed class BuildingSceneTests
             AssertThat(core.Scale.Y).IsEqualApprox(0.825f, 0.001f);
             AssertThat(core.Position.Y).IsEqualApprox(0.6525f, 0.001f);
 
-            site.CompleteConstruction();
+            MatchStaging.FinishConstruction(site);
             AssertThat(site.IsOperational).IsTrue();
             AssertThat(site.OperationalVisuals.Visible).IsTrue();
             AssertThat(site.ConstructionVisuals.Visible).IsFalse();

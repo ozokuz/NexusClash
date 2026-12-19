@@ -27,6 +27,12 @@ public sealed partial class MatchController
     /// <summary>True while the views play the tick that just ran: what they show the match already did.</summary>
     private bool _showingTick;
 
+    /// <summary>What the last tick the match ran closed, or null before the first.</summary>
+    public TickResult? LastTick { get; private set; }
+
+    /// <summary>The match's Replay so far: what a Host records. Null on a LAN Guest and while a Replay plays.</summary>
+    public NexusClash.Simulation.Replays.ReplayRecorder? Recorder => _runner?.Recorder;
+
     /// <summary>Raised after every simulation tick, once <see cref="CurrentTick"/> counts it.</summary>
     public event Action<MatchController>? TickCompleted;
 
@@ -101,37 +107,57 @@ public sealed partial class MatchController
             }
         }
 
-        _runner = new MatchRunner(_simulation!, sources, BotOrders);
+        _runner = new MatchRunner(_simulation!, sources, record: _recordedOrders == null);
     }
 
     private void RunTick()
     {
         LanSession? lan = ActiveLanSession;
         // A LAN Guest runs no simulation, and the LAN Host's match starts once every Guest has loaded:
-        // no tick counts before then, so a Replay of it starts at the same tick.
-        if (lan != null && (lan.IsLanGuest || (lan.IsLanHost && !lan.IsGameplayReady)))
+        // no tick counts before then, so a Replay of it starts at the same tick. After the end it
+        // ticks on as Solo does, so late orders still get the match's answer. A Guest whose session
+        // has closed still has no runner.
+        if (_runner == null || (lan != null && (lan.IsLanGuest || (lan.IsLanHost && !lan.IsGameplayReady && !HasMatchEnded))))
         {
-            _fogOfWar?.TickFog(TickRate.TickSeconds);
+            // The Guest's own fog follows the Host's replicated state until the Guest drops its local match.
+            if (lan != null && lan.IsLanGuest)
+            {
+                _simulation?.Fog.Tick(TickRate.TickSeconds);
+            }
+
+            _fogOfWar?.Redraw();
             return;
         }
 
         BeginRobotViewTick();
+        TickResult result;
         _inTick = true;
         try
         {
-            _runner!.Step();
+            result = _runner.Step();
         }
         finally
         {
             _inTick = false;
         }
 
+        LastTick = result;
+        AnswerOrders(result);
+
         // Hits and deaths play first, as the tick dealt them; then every view redraws where the tick left it.
         _showingTick = true;
         try
         {
-            List<TickEvent> events = PlayTickEvents();
-            SyncBuildingViews(events);
+            foreach (TickEvent tickEvent in result.Events)
+            {
+                if (tickEvent is RobotProduced produced && _simulation!.TryGetRobot(produced.Robot, out _))
+                {
+                    OnRobotProduced(produced.Factory, produced.Robot);
+                }
+            }
+
+            PlayTickEvents(result.Events);
+            SyncBuildingViews(result.Events);
             SyncRobotViews();
         }
         finally
@@ -146,11 +172,26 @@ public sealed partial class MatchController
         TickCompleted?.Invoke(this);
     }
 
+    /// <summary>Redraws every view after <see cref="MatchStaging"/> changed the match between ticks.</summary>
+    internal void RedrawStaged()
+    {
+        if (_inTick || _simulation == null)
+        {
+            return;
+        }
+
+        _simulation.Fog.Refresh();
+        SyncBuildingViews([]);
+        SyncRobotViews();
+        _fogOfWar?.Redraw();
+        RefreshView();
+    }
+
     /// <summary>
     /// Redraws every building view from the match: construction, Deconstruct and HP. A view whose
     /// building left the match dies when <paramref name="events"/> destroyed it, else leaves.
     /// </summary>
-    private void SyncBuildingViews(List<TickEvent> events)
+    private void SyncBuildingViews(IReadOnlyList<TickEvent> events)
     {
         HashSet<EntityId> destroyed = new();
         foreach (TickEvent tickEvent in events)
@@ -167,6 +208,15 @@ public sealed partial class MatchController
             views.AddRange(side.Buildings);
         }
 
+        foreach (BuildingState state in _simulation!.Buildings)
+        {
+            // A Construction site an order placed this tick gets its view now.
+            if (state.IsAlive && !_views.TryGetBuilding(state.Id, out _))
+            {
+                SpawnBuildingView(state);
+            }
+        }
+
         foreach (Building view in views)
         {
             if (!GodotObject.IsInstanceValid(view) || !view.IsBound || view.IsRemoteView || !view.IsInsideTree())
@@ -180,7 +230,7 @@ public sealed partial class MatchController
             }
             else
             {
-                view.SyncGone(destroyed.Contains(view.Id));
+                view.SyncGone(destroyed.Contains(view.Id) && !EffectsSuppressed);
             }
         }
     }

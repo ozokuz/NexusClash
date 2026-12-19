@@ -1,6 +1,7 @@
 using NexusClash.Simulation.Buildings;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
@@ -75,6 +76,7 @@ public sealed class LanConstructionAndGatheringTests
             AssertThat(placedOk).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
 
+            match.RunTicks(1);
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.WoodStation);
             AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(beforeHost.Wood - cost.Wood);
         }
@@ -104,9 +106,8 @@ public sealed class LanConstructionAndGatheringTests
             bool fogAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(5f, 0f, 5f),
-                keepPlacing: false, out Building? fogB, out PlacementValidationResult fogVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult fogVal, sendOutcomeToGuest: false);
             AssertThat(fogAccepted).IsFalse();
-            AssertThat(fogB).IsNull();
             AssertThat(fogVal.Reason).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Equals(guestInitial)).IsTrue();
             byte[] wireRefused = LanTestHelper.SerializePlacementOutcome(false, fogVal.Reason, fogVal.Message, fogVal.PlacementPosition, false);
@@ -114,14 +115,14 @@ public sealed class LanConstructionAndGatheringTests
             // Refusal 2: Out of bounds
             bool oobAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, new Vector3(999f, 0f, 999f),
-                keepPlacing: false, out _, out PlacementValidationResult oobVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult oobVal, sendOutcomeToGuest: false);
             AssertThat(oobAccepted).IsFalse();
             AssertThat(oobVal.Reason).IsEqual(PlacementRejection.OutOfBounds);
 
             // Refusal 3: Blocked by building
             bool blockedAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, hostMatch.OrangeHq!.GlobalPosition,
-                keepPlacing: false, out _, out PlacementValidationResult blockedVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult blockedVal, sendOutcomeToGuest: false);
             AssertThat(blockedAccepted).IsFalse();
             AssertThat(blockedVal.Reason).IsEqual(PlacementRejection.BlockedByBuilding);
 
@@ -130,7 +131,7 @@ public sealed class LanConstructionAndGatheringTests
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-7f, 0f, -2f), PlacementRejection.InsufficientResources);
             bool unaffordableAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.RobotFactory, unaffordableSpot,
-                keepPlacing: false, out _, out PlacementValidationResult unaffVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult unaffVal, sendOutcomeToGuest: false);
             AssertThat(unaffordableAccepted).IsFalse();
             AssertThat(unaffVal.Reason).IsEqual(PlacementRejection.InsufficientResources);
 
@@ -139,8 +140,11 @@ public sealed class LanConstructionAndGatheringTests
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, -2f));
             bool accepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, validGuestSpot,
-                keepPlacing: false, out Building? guestStation, out PlacementValidationResult accVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult accVal, sendOutcomeToGuest: false);
+            OrderOutcome acceptedOutcome = TestTicks.ApplyOrders(hostMatch);
             AssertThat(accepted).IsTrue();
+            hostMatch.RunTicks(1);
+            Building? guestStation = LanTestHelper.LastBuildingOf(hostMatch, SideId.Orange, BuildingType.WoodStation);
             AssertThat(guestStation).IsNotNull();
             AssertThat(guestStation!.Side).IsEqual(SideId.Orange);
             AssertThat(guestStation.IsUnderConstruction).IsTrue();
@@ -150,7 +154,7 @@ public sealed class LanConstructionAndGatheringTests
             byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementRejection.None, "", accVal.PlacementPosition, false);
             byte[] snapSite = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
-            guestStation.CompleteConstruction();
+            MatchStaging.FinishConstruction(guestStation);
             byte[] snapCompleted = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);
@@ -212,17 +216,20 @@ public sealed class LanConstructionAndGatheringTests
             // Guest cannot assign Host's Worker
             AssignWorkerOrderResult badWorker = sync.ExecuteValidatedAssignWorkerForSide(
                 SideId.Orange, new[] { hostWorker.Id.Value }, guestStation.Id.Value, sendFeedbackToGuest: false);
-            AssertThat(badWorker.AnyAccepted).IsFalse();
+            OrderOutcome badWorkerOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(badWorkerOutcome.Applied).IsFalse();
 
             // Guest cannot assign to Host's Station
             AssignWorkerOrderResult badStation = sync.ExecuteValidatedAssignWorkerForSide(
                 SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
-            AssertThat(badStation.AnyAccepted).IsFalse();
+            OrderOutcome badStationOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(badStationOutcome.Applied).IsFalse();
 
             // Guest cannot deliver cargo to Host's Station
             DeliverCargoOrderResult badDeliver = sync.ExecuteValidatedDeliverCargoForSide(
                 SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
-            AssertThat(badDeliver.AnyAccepted).IsFalse();
+            OrderOutcome badDeliverOutcome = TestTicks.ApplyOrders(match);
+            AssertThat(badDeliverOutcome.Applied).IsFalse();
         }
         finally
         {

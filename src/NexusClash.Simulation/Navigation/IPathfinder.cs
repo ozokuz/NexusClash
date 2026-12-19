@@ -18,6 +18,12 @@ public interface IPathfinder
     /// <summary>The obstacles in the navmesh (or waiting for <see cref="ApplyChanges"/>), by entity id.</summary>
     IReadOnlyDictionary<int, NavObstacle> Obstacles { get; }
 
+    /// <summary>
+    /// The entity ids whose obstacles were removed since the last <see cref="ApplyChanges"/>: still
+    /// in the navmesh until then, in id order.
+    /// </summary>
+    IReadOnlyCollection<int> PendingRemovals { get; }
+
     /// <summary>The path from <paramref name="from"/> to <paramref name="to"/>, both snapped onto the navmesh.</summary>
     NavPath FindPath(Vector3 from, Vector3 to);
 
@@ -41,7 +47,12 @@ public interface IPathfinder
 
     /// <summary>
     /// Replaces every obstacle and the navigation version with restored ones (a keyframe) and
-    /// rebuilds the whole navmesh from them.
+    /// rebuilds the whole navmesh from them. The navmesh is built with
+    /// <paramref name="pendingRemovals"/> too, then those are removed again to wait for
+    /// <see cref="ApplyChanges"/>, as they did when the keyframe was taken.
     /// </summary>
-    void Restore(IEnumerable<KeyValuePair<int, NavObstacle>> obstacles, int navigationVersion);
+    void Restore(
+        IEnumerable<KeyValuePair<int, NavObstacle>> obstacles,
+        IEnumerable<KeyValuePair<int, NavObstacle>> pendingRemovals,
+        int navigationVersion);
 }

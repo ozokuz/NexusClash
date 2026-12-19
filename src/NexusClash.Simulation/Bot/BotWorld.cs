@@ -207,7 +207,7 @@ internal sealed partial class BotWorld
     public static float GetAlternatingRingAngle(float baseAngle, int stepIndex, int totalSteps)
     {
         int offset = stepIndex == 0 ? 0 : ((stepIndex % 2 == 1) ? (stepIndex + 1) / 2 : -(stepIndex / 2));
-        return baseAngle + offset * (MathF.PI * 2f / totalSteps);
+        return baseAngle + offset * (float)(SimMath.Pi * 2.0 / totalSteps);
     }
 
     public static float Atan2(float y, float x) => (float)SimMath.Atan2(y, x);

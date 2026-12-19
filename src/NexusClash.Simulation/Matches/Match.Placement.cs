@@ -16,8 +16,9 @@ public sealed partial class Match
     /// <summary>
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
     /// <paramref name="center"/> now, without changing anything. Checks in order: building limit,
-    /// Map outline, Ramps and level ground, sight, Robots, buildings, Deposits, static obstacles,
-    /// walkable ground, then Goods.
+    /// Map outline, Ramps and level ground, sight, Robots, buildings and Deposits the Side sees or
+    /// knows of, anything else on the footprint itself (as fog), static obstacles, walkable ground,
+    /// then Goods. No answer names a blocker the Side can't see.
     /// </summary>
     public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, Vector3 center)
     {
@@ -82,19 +83,27 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
-        if (AnyRobotIn(position, halfX, halfZ, rules.PlacementRobotClearancePadding))
+        // Only what the Side sees or knows of blocks by name: the clearance rings reach past the
+        // footprint, and naming a hidden blocker there would reveal it.
+        if (AnyRobotIn(position, halfX, halfZ, rules.PlacementRobotClearancePadding, id => Fog.IsVisibleTo(side, id)))
         {
             return PlacementRejection.BlockedByRobot;
         }
 
-        if (OverlapsBuilding(position, halfX, halfZ, rules.PlacementBuildingClearancePadding))
+        if (OverlapsBuilding(position, halfX, halfZ, rules.PlacementBuildingClearancePadding, id => Fog.HasDiscovered(side, id)))
         {
             return PlacementRejection.BlockedByBuilding;
         }
 
-        if (OverlapsDeposit(position, halfX, halfZ, rules.PlacementDepositClearancePadding))
+        if (OverlapsDeposit(position, halfX, halfZ, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id)))
         {
             return PlacementRejection.BlockedByDeposit;
+        }
+
+        // Something the Side doesn't know of on the footprint itself: it can't see well enough to build there.
+        if (OverlapsBuilding(position, halfX, halfZ, 0f, _ => true) || OverlapsDeposit(position, halfX, halfZ, 0f, _ => true))
+        {
+            return PlacementRejection.InFogOfWar;
         }
 
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
@@ -126,11 +135,11 @@ public sealed partial class Match
         return count;
     }
 
-    private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, float padding)
+    private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
     {
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive
+            if (building.IsAlive && counts(building.Id)
                 && SimMath.Abs(center.X - building.Position.X) < halfX + building.Footprint.X * 0.5f + padding
                 && SimMath.Abs(center.Z - building.Position.Z) < halfZ + building.Footprint.Y * 0.5f + padding)
             {
@@ -141,12 +150,15 @@ public sealed partial class Match
         return false;
     }
 
-    private bool OverlapsDeposit(Vector3 center, float halfX, float halfZ, float padding)
+    private bool KnowsDeposit(SideId side, EntityId deposit) =>
+        !Fog.Enabled || Fog.TeamOf(side).HasDiscoveredDeposit(deposit) || Fog.IsDepositVisible(side, deposit);
+
+    private bool OverlapsDeposit(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
     {
         Vector2 footprint = Settings.DepositFootprint;
         foreach (DepositState deposit in _deposits)
         {
-            if (!deposit.IsDepleted
+            if (!deposit.IsDepleted && counts(deposit.Id)
                 && SimMath.Abs(center.X - deposit.Position.X) < halfX + footprint.X * 0.5f + padding
                 && SimMath.Abs(center.Z - deposit.Position.Z) < halfZ + footprint.Y * 0.5f + padding)
             {

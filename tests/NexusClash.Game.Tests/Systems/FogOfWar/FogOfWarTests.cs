@@ -100,24 +100,24 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 
             // Complete construction while still hidden -> must stay hidden and expand sight to 10m.
-            centerOrangeSite.CompleteConstruction();
+            MatchStaging.FinishConstruction(centerOrangeSite);
             AssertThat(centerOrangeSite.SightRange).IsEqualApprox(10f, 0.001f);
             AssertThat(centerOrangeSite.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 
             // Exact 10m vs 12m boundary test against enemy Robot at (11.2, 0, -20) from scout at (0, 0, -20).
             Robot boundaryEnemy = match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(11.2f, 0f, -20f));
-            boundaryEnemy.GlobalPosition = new Vector3(11.2f, 0f, -20f);
-            playerWorker.GlobalPosition = new Vector3(0f, 0f, -20f);
+            MatchStaging.PlaceRobot(boundaryEnemy, new Vector3(11.2f, 0f, -20f));
+            MatchStaging.PlaceRobot(playerWorker, new Vector3(0f, 0f, -20f));
             fog.RefreshVisibility();
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, boundaryEnemy)).IsFalse();
 
-            playerCombat.GlobalPosition = new Vector3(0f, 0f, -20f);
+            MatchStaging.PlaceRobot(playerCombat, new Vector3(0f, 0f, -20f));
             fog.RefreshVisibility();
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, boundaryEnemy)).IsTrue();
 
             // Scout center (0, 0, 0) with playerWorker.
-            playerWorker.GlobalPosition = new Vector3(0f, 0f, 0f);
+            MatchStaging.PlaceRobot(playerWorker, new Vector3(0f, 0f, 0f));
             fog.RefreshVisibility();
 
             AssertThat(fog.GetPlayerVisibilityAt(new Vector3(0f, 0f, 0f))).IsEqual(VisibilityState.Visible);
@@ -129,8 +129,8 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsTrue();
 
             // Exit from sight: move both scouts back near Player HQ.
-            playerWorker.GlobalPosition = new Vector3(-40f, 0f, -40f);
-            playerCombat.GlobalPosition = new Vector3(-40f, 0f, -40f);
+            MatchStaging.PlaceRobot(playerWorker, new Vector3(-40f, 0f, -40f));
+            MatchStaging.PlaceRobot(playerCombat, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
 
             AssertThat(fog.GetPlayerVisibilityAt(new Vector3(0f, 0f, 0f))).IsEqual(VisibilityState.Explored);
@@ -181,7 +181,7 @@ public sealed class FogOfWarTests
                 arena.BuildingsRoot);
             match.RegisterBuilding(playerNewBuilding);
             Robot playerForwardRobot = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(-12f, 0f, -25f));
-            playerForwardRobot.GlobalPosition = new Vector3(-12f, 0f, -25f);
+            MatchStaging.PlaceRobot(playerForwardRobot, new Vector3(-12f, 0f, -25f));
             fog.RefreshVisibility();
 
             AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerNewBuilding)).IsFalse();
@@ -196,11 +196,11 @@ public sealed class FogOfWarTests
 
             // Spawn Orange scout at farUnexploredPos first (far from player), then move to orangeScoutPos.
             Robot orangeScout = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, farUnexploredPos);
-            orangeScout.GlobalPosition = farUnexploredPos;
+            MatchStaging.PlaceRobot(orangeScout, farUnexploredPos);
             fog.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(farUnexploredPos)).IsEqual(VisibilityState.Unexplored);
 
-            orangeScout.GlobalPosition = orangeScoutPos;
+            MatchStaging.PlaceRobot(orangeScout, orangeScoutPos);
             fog.RefreshVisibility();
 
             // Query Orange side-specific sight.
@@ -247,17 +247,17 @@ public sealed class FogOfWarTests
 
             // Solo mode: hidden enemy cannot be targeted by Player, visible enemy can.
             Robot hiddenEnemy = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, new Vector3(10f, 0f, 10f));
-            hiddenEnemy.GlobalPosition = new Vector3(10f, 0f, 10f);
+            MatchStaging.PlaceRobot(hiddenEnemy, new Vector3(10f, 0f, 10f));
             fog.RefreshVisibility();
 
             AssertThat(fog.CanSideTargetEntity(SideId.Cyan, hiddenEnemy)).IsFalse();
 
             Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(8f, 0f, 10f));
-            scout.GlobalPosition = new Vector3(8f, 0f, 10f);
+            MatchStaging.PlaceRobot(scout, new Vector3(8f, 0f, 10f));
             fog.RefreshVisibility();
 
             AssertThat(fog.CanSideTargetEntity(SideId.Cyan, hiddenEnemy)).IsTrue();
-            scout.GlobalPosition = new Vector3(-40f, 0f, -40f);
+            MatchStaging.PlaceRobot(scout, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
             AssertThat(fog.CanSideTargetEntity(SideId.Cyan, hiddenEnemy)).IsFalse();
 
@@ -350,11 +350,11 @@ public sealed class FogOfWarTests
 
             // Scout center -> pixel becomes 255; retreat -> pixel becomes 128.
             Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, Vector3.Zero);
-            scout.GlobalPosition = Vector3.Zero;
+            MatchStaging.PlaceRobot(scout, Vector3.Zero);
             fog.RefreshVisibility();
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(255);
 
-            scout.GlobalPosition = new Vector3(-40f, 0f, -40f);
+            MatchStaging.PlaceRobot(scout, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(128);
 
