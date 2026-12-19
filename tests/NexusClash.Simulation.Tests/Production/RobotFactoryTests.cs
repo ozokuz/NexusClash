@@ -7,6 +7,8 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Orders;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Production;
 
@@ -243,5 +245,22 @@ public sealed class RobotFactoryTests
         Assert.Single(queue.Waiting);
         Assert.Equal(1, match.ReservedRobotSlotsOf(SideId.Cyan));
         Assert.Empty(match.Robots);
+    }
+
+    [Fact]
+    public void AFullQueueRefusesAnotherRobot()
+    {
+        (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
+        Assert.True(OrderTestMatches.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
+        for (int i = 0; i < TestMatches.MaxWaitingRobots; i++)
+        {
+            Assert.True(OrderTestMatches.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
+        }
+
+        OrderOutcome refused = OrderTestMatches.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker);
+
+        Assert.False(refused.Applied);
+        Assert.Equal(OrderRejection.QueueFull, refused.Rejection);
+        Assert.Equal(TestMatches.MaxWaitingRobots, QueueOf(match, factory).Waiting.Count);
     }
 }

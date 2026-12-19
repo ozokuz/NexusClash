@@ -209,6 +209,7 @@ MapGeneration = SubResource("map_generation")
 BuiltInMapPresets = Array[Resource]([SubResource("map_preset_standard"), SubResource("map_preset_open_field"), SubResource("map_preset_highlands"), SubResource("map_preset_maze")])
 StartingWorkers = 4
 MaxRobotsPerSide = 24
+MaxWaitingRobots = 24
 StartingWood = 40
 StartingOre = 20
 StartingCrystal = 8

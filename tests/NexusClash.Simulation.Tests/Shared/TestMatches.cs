@@ -27,12 +27,13 @@ internal static class TestMatches
     public static readonly DefinitionId MetalFactory = new("metal_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
     public const int MaxRobotsPerSide = 6;
+    public const int MaxWaitingRobots = 4;
 
     /// <summary>
     /// Wood, Ore and Crystal with their Deposit yields; an HQ, a Wood Station (50 Wood, 10 s) and a
     /// Turret (at most one per Side, 12 damage every 1.2 s within 9 m), an Ore Station; a Robot Factory, a
     /// Metal Factory (2 Ore → 1 Metal, 4 s) and a Munitions Factory (1 Metal + 1 Crystal → 5 Ammo, 5 s); the
-    /// Worker (30 Wood, 2 s) and the Combat robot (40 Ore + 10 Metal, 3 s); a Robot cap of 6; the shipped
+    /// Worker (30 Wood, 2 s) and the Combat robot (40 Ore + 10 Metal, 3 s); a Robot cap of 6 and 4 Robots waiting per Robot Factory; the shipped
     /// construction, placement, recovery, movement and avoidance rules.
     /// </summary>
     public static MatchDefinitions Definitions() => new(
@@ -40,6 +41,7 @@ internal static class TestMatches
         {
             StartingStockpile = [new GoodAmount(new DefinitionId("wood"), 200), new GoodAmount(new DefinitionId("ore"), 100)],
             MaxRobotsPerSide = MaxRobotsPerSide,
+            MaxWaitingRobots = MaxWaitingRobots,
             ConstructionMaxSpeedMultiplier = 2f,
             ConstructionAdditionalBuilderDecay = 0.5f,
             PlacementBoundsMargin = 0.5f,

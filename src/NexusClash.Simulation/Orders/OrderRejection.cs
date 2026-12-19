@@ -69,6 +69,8 @@ public enum OrderRejection : byte
     InvalidRobotType = 93,
     InvalidWaitingIndex = 94,
     AlreadySet = 95,
+    /// <summary>The Robot Factory already has as many Robots waiting as the match rules allow.</summary>
+    QueueFull = 96,
 
     // Removal.
     AlreadyDeconstructing = 100,

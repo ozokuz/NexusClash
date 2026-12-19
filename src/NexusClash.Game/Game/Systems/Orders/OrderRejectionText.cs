@@ -84,6 +84,7 @@ public static class OrderRejectionText
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.InvalidRobotType => "Invalid Robot type",
             OrderRejection.InvalidWaitingIndex => "Nothing waiting there",
+            OrderRejection.QueueFull => "Production queue is full",
             OrderRejection.AlreadySet => string.Empty,
             OrderRejection.AlreadyDeconstructing => AlreadyDeconstructing,
             OrderRejection.NotDeconstructing => NotDeconstructing,

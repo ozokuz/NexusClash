@@ -9,6 +9,9 @@ public sealed record MatchRulesRecord
 {
     public int StartingWorkers { get; init; }
     public int MaxRobotsPerSide { get; init; }
+
+    /// <summary>How many Robots may wait behind a Robot Factory's active build; a Robot past that is refused.</summary>
+    public int MaxWaitingRobots { get; init; }
     public ValueList<GoodAmount> StartingStockpile { get; init; } = [];
 
     public int MovingAvoidancePriority { get; init; }

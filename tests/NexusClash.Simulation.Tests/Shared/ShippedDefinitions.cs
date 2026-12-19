@@ -17,6 +17,7 @@ internal static class ShippedDefinitions
     {
         StartingWorkers = 4,
         MaxRobotsPerSide = 24,
+        MaxWaitingRobots = 24,
         StartingStockpile = [Amount("wood", 40), Amount("ore", 20), Amount("crystal", 8), Amount("metal", 0), Amount("ammo", 24)],
         MovingAvoidancePriority = 40,
         IdleAvoidancePriority = 60,

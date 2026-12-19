@@ -87,10 +87,13 @@ public sealed class PacketReader : IDisposable
     }
 
     /// <summary>Reads a count no larger than <see cref="MaxCount"/> or the bytes left.</summary>
-    public int ReadCount()
+    public int ReadCount() => ReadCount(MaxCount);
+
+    /// <summary>Reads a count no larger than <paramref name="max"/>, <see cref="MaxCount"/> or the bytes left.</summary>
+    public int ReadCount(int max)
     {
         int count = ReadInt32();
-        if (count < 0 || count > MaxCount || count > Remaining)
+        if (count < 0 || count > max || count > MaxCount || count > Remaining)
         {
             throw new InvalidDataException($"{count} is not a count.");
         }
