@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -95,7 +96,7 @@ public sealed class AlliedCombatTests
         try
         {
             MatchController match = arena.MatchController;
-            match.GetSide(SideId.Cyan).Stockpile.Reset(new GoodAmounts(wood: 0, ore: 0, ammo: 10));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(wood: 0, ore: 0, ammo: 10));
             Vector3 basePos = OpenGround.Near(match, Vector3.Zero, 14f);
             Building turret = ArenaBuilder.CreateBuildingNode(
                 "CyanTurret", basePos, SideId.Cyan, BuildingType.Turret, arena.Config, arena.BuildingsRoot, startUnderConstruction: false);

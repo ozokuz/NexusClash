@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 
@@ -43,7 +44,7 @@ internal sealed partial class BotEconomyDirector
     {
         MatchConfig config = controller.Config!;
         BotTuningValues tuning = BotQueries.ResolveTuning(config);
-        Stockpile stockpile = side.Stockpile;
+        GoodAmounts stockpile = controller.GoodsOf(side.Side);
         Building? ownHq = side.HQ;
 
         if (!BotQueries.HasActiveOrBuildingStationServingDeposits(controller, side, BuildingType.WoodStation, RawResourceType.Wood))
@@ -98,7 +99,7 @@ internal sealed partial class BotEconomyDirector
         int metalFactories = BotQueries.CountBuildings(side, BuildingType.MetalFactory);
         if (metalFactories < tuning.MaxMetalFactories
             && stockpile.Metal < config.CombatRobotBuildCost.Metal * tuning.SecondRobotFactoryCostMultiplier
-            && stockpile.CanAfford(config.GetBuildingCost(BuildingType.MetalFactory))
+            && controller.Goods.CanAfford(side.Side, GoodsContext.SideWide, config.GetBuildingCost(BuildingType.MetalFactory))
             && stockpile.Wood >= tuning.SecondMetalFactoryWoodThreshold
             && stockpile.Ore >= tuning.SecondMetalFactoryOreThreshold)
         {
@@ -112,7 +113,7 @@ internal sealed partial class BotEconomyDirector
         if (munitionsFactories < tuning.MaxMunitionsFactories
             && stockpile.Ammo < config.CombatRobotMagazineCapacity
             && stockpile.Metal >= tuning.SecondMunitionsFactoryMetalThreshold
-            && stockpile.CanAfford(config.GetBuildingCost(BuildingType.MunitionsFactory))
+            && controller.Goods.CanAfford(side.Side, GoodsContext.SideWide, config.GetBuildingCost(BuildingType.MunitionsFactory))
             && stockpile.Wood >= tuning.SecondMunitionsFactoryWoodThreshold
             && stockpile.Ore >= tuning.SecondMunitionsFactoryOreThreshold)
         {
@@ -126,7 +127,7 @@ internal sealed partial class BotEconomyDirector
         if (robotFactories < tuning.MaxRobotFactories
             && stockpile.Metal >= config.CombatRobotBuildCost.Metal * tuning.SecondRobotFactoryCostMultiplier
             && stockpile.Crystal >= config.CombatRobotBuildCost.Crystal * tuning.SecondRobotFactoryCostMultiplier
-            && stockpile.CanAfford(config.GetBuildingCost(BuildingType.RobotFactory)))
+            && controller.Goods.CanAfford(side.Side, GoodsContext.SideWide, config.GetBuildingCost(BuildingType.RobotFactory)))
         {
             _placement.TryPlaceNearHq(controlledSide, controller, side, BuildingType.RobotFactory, ownHq);
         }
@@ -227,7 +228,7 @@ internal sealed partial class BotEconomyDirector
                     continue;
                 }
 
-                Robot? donor = PickGatheringDonorForSite(entry.Site, side.Stockpile, woodCount, oreCount, crystalCount, tuning.MinDonorStationWorkers);
+                Robot? donor = PickGatheringDonorForSite(entry.Site, controller.GoodsOf(side.Side), woodCount, oreCount, crystalCount, tuning.MinDonorStationWorkers);
                 if (donor != null && RobotCommandService.IssueBuildOrder(donor, entry.Site).AnyAccepted)
                 {
                     entry.BuilderCount++;
@@ -259,7 +260,7 @@ internal sealed partial class BotEconomyDirector
             Building? chosenStation = PickStationNeedingWorker(
                 woodStation, oreStation, crystalStation,
                 woodCount, oreCount, crystalCount,
-                side.Stockpile);
+                controller.GoodsOf(side.Side));
 
             if (chosenStation != null && RobotCommandService.IssueAssignWorkerOrder(worker, chosenStation).AnyAccepted)
             {
@@ -375,7 +376,7 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    private Robot? PickGatheringDonorForSite(Building site, Stockpile? stockpile, int woodCount, int oreCount, int crystalCount, int minDonorWorkers)
+    private Robot? PickGatheringDonorForSite(Building site, GoodAmounts? stockpile, int woodCount, int oreCount, int crystalCount, int minDonorWorkers)
     {
         Robot? best = null;
         float bestScore = float.MaxValue;
@@ -404,11 +405,11 @@ internal sealed partial class BotEconomyDirector
 
                 if (stockpile != null)
                 {
-                    if (station.Type == BuildingType.WoodStation && stockpile.Wood <= stockpile.Ore + 30)
+                    if (station.Type == BuildingType.WoodStation && stockpile.Value.Wood <= stockpile.Value.Ore + 30)
                     {
                         scarcityPenalty = 80f;
                     }
-                    else if (station.Type == BuildingType.CrystalStation && stockpile.Crystal < 16)
+                    else if (station.Type == BuildingType.CrystalStation && stockpile.Value.Crystal < 16)
                     {
                         scarcityPenalty = 60f;
                     }
@@ -502,7 +503,7 @@ internal sealed partial class BotEconomyDirector
         int woodCount,
         int oreCount,
         int crystalCount,
-        Stockpile? stockpile)
+        GoodAmounts? stockpile)
     {
         if (crystalStation != null && crystalCount == 0)
         {
@@ -523,9 +524,9 @@ internal sealed partial class BotEconomyDirector
         int bestCount = int.MaxValue;
         int bestAmount = int.MaxValue;
 
-        int woodAmt = stockpile != null ? stockpile.Wood : 0;
-        int oreAmt = stockpile != null ? stockpile.Ore : 0;
-        int crystalAmt = stockpile != null ? stockpile.Crystal : 0;
+        int woodAmt = stockpile?.Wood ?? 0;
+        int oreAmt = stockpile?.Ore ?? 0;
+        int crystalAmt = stockpile?.Crystal ?? 0;
 
         if (woodStation != null && (woodCount < bestCount || (woodCount == bestCount && woodAmt < bestAmount)))
         {

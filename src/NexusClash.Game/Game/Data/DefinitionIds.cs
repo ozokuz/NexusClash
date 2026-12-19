@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Data;

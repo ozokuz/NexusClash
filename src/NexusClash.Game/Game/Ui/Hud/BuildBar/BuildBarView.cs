@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Hud.Minimap;
 using NexusClash.Ui.Hud.SelectionPanel;

@@ -15,6 +15,7 @@ using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
@@ -261,9 +262,38 @@ public sealed partial class MatchController : Node
         return _sides[side];
     }
 
-    public Stockpile GetStockpile(SideId side)
+    /// <summary>
+    /// The only door to every Side's Goods (the simulation's logistics): charges, deposits and what
+    /// is available, each at a building or location.
+    /// </summary>
+    public ILogistics Goods
     {
-        return GetSide(side).Stockpile;
+        get
+        {
+            if (!_initialized)
+            {
+                InitializeMatch();
+            }
+
+            return _simulation!.Goods;
+        }
+    }
+
+    /// <summary>Everything <paramref name="side"/> holds, side-wide: what the HUD and Bots read.</summary>
+    public GoodAmounts GoodsOf(SideId side) => Goods.Available(side, GoodsContext.SideWide);
+
+    /// <summary>
+    /// Sets <paramref name="side"/>'s Goods outright: a LAN Guest applying the Host's snapshot, and
+    /// staging for tests and screenshots. Goes away when the Guest runs the simulation (#24).
+    /// </summary>
+    public void OverwriteGoods(SideId side, GoodAmounts amounts)
+    {
+        if (!_initialized)
+        {
+            InitializeMatch();
+        }
+
+        _simulation!.OverwriteGoods(side, amounts);
     }
 
     public IReadOnlyList<Robot> GetRobots(SideId side)
@@ -447,7 +477,7 @@ public sealed partial class MatchController : Node
 
         foreach (SideId side in Sides)
         {
-            _sides[side] = new SideState(side, _config.StartingStockpile);
+            _sides[side] = new SideState(side);
         }
 
         foreach (SideId side in Sides)

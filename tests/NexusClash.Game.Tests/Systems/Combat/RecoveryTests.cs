@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots.Worker;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -79,7 +80,7 @@ public sealed class RecoveryTests
             arena.FogOfWar.ToggleFullMapReveal();
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Reset(new GoodAmounts(wood: 200, ore: 200, crystal: 50, metal: 50, ammo: 50));
+            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 200, ore: 200, crystal: 50, metal: 50, ammo: 50));
 
             // 1. HQ (max HP 800 -> 2.5% = 20 HP/s) regenerates after 5s without damage,
             //    and taking damage resets the 5s delay.
@@ -207,7 +208,7 @@ public sealed class RecoveryTests
             arena.FogOfWar.ToggleFullMapReveal();
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            playerSide.Stockpile.Reset(new GoodAmounts(wood: 200, ore: 200, crystal: 50, metal: 50, ammo: 0));
+            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 200, ore: 200, crystal: 50, metal: 50, ammo: 0));
 
             Building? playerHq = match.PlayerHq; // (-34, 0, -34), footprint 4x4
             Vector3 hqPos = playerHq!.GlobalPosition;
@@ -376,7 +377,7 @@ public sealed class RecoveryTests
             AssertThat(combat.CurrentHp).IsEqual(80);
 
             // Give Ammo so rearm completes -> CombatRobot becomes Idle near HQ -> heals!
-            playerSide.Stockpile.Add(GoodType.Ammo, 24);
+            match.AddGoods(playerSide.Side, GoodType.Ammo, 24);
             combat.Combat.TickCombat(0.1f, match);
             AssertThat(combat.Combat.State).IsEqual(CombatRobotState.Idle);
             AssertThat(combat.IsIdleForHealing(match)).IsTrue();

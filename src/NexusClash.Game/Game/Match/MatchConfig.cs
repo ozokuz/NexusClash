@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Movement;
 

@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Ui.Hud;

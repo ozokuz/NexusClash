@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -29,8 +30,8 @@ public sealed class LanBuildingRemovalTests
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
-            hostMatch.GetStockpile(SideId.Cyan).Reset(new GoodAmounts(500, 500));
-            hostMatch.GetStockpile(SideId.Orange).Reset(new GoodAmounts(500, 500));
+            hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(500, 500));
+            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(500, 500));
 
             Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.Turret,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
@@ -91,7 +92,7 @@ public sealed class LanBuildingRemovalTests
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
-            hostMatch.GetStockpile(SideId.Orange).Reset(new GoodAmounts(500, 500));
+            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(500, 500));
             Building guestTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Orange, BuildingType.Turret,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-2f, 0f, -6f));
             int guestTurretNetId = guestTurret.NetId;

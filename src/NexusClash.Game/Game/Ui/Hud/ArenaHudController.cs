@@ -8,6 +8,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Hud.BuildBar;
@@ -63,7 +64,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     private MatchFlowController? _matchFlow;
     private int _displayedMatchSeconds;
     private SideState? _playerSide;
-    private Stockpile? _playerStockpile;
+    private GoodAmounts? _shownGoods;
     private SelectionManager? _selectionManager;
     private BuildingPlacementController? _placementController;
     private HumanPlayerInput? _boundInput;
@@ -127,6 +128,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public override void _Process(double delta)
     {
         UpdateMatchTimer();
+        RefreshGoods();
 
         ulong now = Time.GetTicksUsec();
         float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
@@ -205,10 +207,11 @@ public sealed partial class ArenaHudController : CanvasLayer
         if (_playerSide != null)
         {
             _playerSide.RobotCapChanged += HandleRobotCapChanged;
-            BindStockpile(_playerSide.Stockpile);
         }
 
-        _stockpileBar?.Bind(_playerSide, MaxRobots());
+        _shownGoods = null;
+        _stockpileBar?.Bind(_playerSide, MaxRobots(), GoodsMatch());
+        RefreshGoods();
     }
 
     /// <summary>
@@ -236,21 +239,6 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     /// <summary>Adds the Replay controls (Restart, timeline) for <paramref name="player"/> to the playback bar.</summary>
     public void BindReplay(ReplayPlayer player) => _playbackBar.BindReplay(player);
-
-    public void BindStockpile(Stockpile stockpile)
-    {
-        if (_playerStockpile != null)
-        {
-            _playerStockpile.Changed -= HandleStockpileChanged;
-        }
-
-        _playerStockpile = stockpile;
-        if (_playerStockpile != null)
-        {
-            _playerStockpile.Changed += HandleStockpileChanged;
-            HandleStockpileChanged(_playerStockpile);
-        }
-    }
 
     public void BindSelection(SelectionManager selection)
     {
@@ -447,11 +435,6 @@ public sealed partial class ArenaHudController : CanvasLayer
             _playerSide.RobotCapChanged -= HandleRobotCapChanged;
         }
 
-        if (_playerStockpile != null)
-        {
-            _playerStockpile.Changed -= HandleStockpileChanged;
-        }
-
         if (_selectionManager != null)
         {
             _selectionManager.SelectionChanged -= RefreshSelectionPanel;
@@ -520,8 +503,16 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
     }
 
-    private void HandleStockpileChanged(Stockpile stockpile)
+    /// <summary>Redraws what shows the own Side's Goods when they changed; the Goods raise no events, so this polls.</summary>
+    private void RefreshGoods()
     {
+        GoodAmounts? goods = PlayerStockpileAmounts();
+        if (goods.Equals(_shownGoods))
+        {
+            return;
+        }
+
+        _shownGoods = goods;
         _stockpileBar?.Refresh();
         RefreshBuildMenuVisuals();
     }
@@ -548,7 +539,15 @@ public sealed partial class ArenaHudController : CanvasLayer
         return match?.Config != null ? match.Config.MaxRobotsPerSide : MatchConfigSnapshot.GetDefault().MaxRobotsPerSide;
     }
 
-    private GoodAmounts? PlayerStockpileAmounts() => _playerStockpile?.Amounts;
+    private MatchController? GoodsMatch() => _boundMatch ?? MatchController.FindFor(this);
+
+    private GoodAmounts? PlayerStockpileAmounts()
+    {
+        MatchController? match = GoodsMatch();
+        return _playerSide != null && match != null && GodotObject.IsInstanceValid(match) && match.IsInitialized
+            ? match.GoodsOf(_playerSide.Side)
+            : null;
+    }
 
     private void RefreshSelectionPanel()
     {

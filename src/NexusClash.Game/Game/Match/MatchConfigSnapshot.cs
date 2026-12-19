@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Match;

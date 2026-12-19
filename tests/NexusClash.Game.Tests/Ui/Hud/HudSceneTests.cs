@@ -5,6 +5,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud;

@@ -6,6 +6,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Entities.Buildings.RobotFactory;
@@ -59,10 +60,10 @@ public sealed partial class RobotFactory : Node
 
     /// <summary>
     /// Why the next queued robot cannot start ("Waiting for 3 Metal", "Robot cap
-    /// reached"), worked out live from <paramref name="side"/> (the owner's side).
+    /// reached"), worked out live from <paramref name="side"/> (the owner's side) and the Goods it holds.
     /// Null when the factory is not held up: idle, building, paused, or about to start.
     /// </summary>
-    public string? GetWaitingReason(SideState? side, MatchConfig? config)
+    public string? GetWaitingReason(SideState? side, GoodAmounts goods, MatchConfig? config)
     {
         if (_isPaused || _hasActiveBuild || _waitingQueue.Count == 0 || config == null || side == null)
         {
@@ -74,12 +75,12 @@ public sealed partial class RobotFactory : Node
             return "Robot cap reached";
         }
 
-        string missing = GoodCatalog.FormatMissing(config.GetRobotBuildCost(_waitingQueue[0]), side.Stockpile.Amounts);
+        string missing = GoodCatalog.FormatMissing(config.GetRobotBuildCost(_waitingQueue[0]), goods);
         return string.IsNullOrEmpty(missing) ? null : $"Waiting for {missing}";
     }
 
     /// <summary>Idle / Producing / Waiting / Paused, from the same live state as <see cref="GetWaitingReason"/>.</summary>
-    public FactoryStatus GetStatus(SideState? side, MatchConfig? config)
+    public FactoryStatus GetStatus(SideState? side, GoodAmounts goods, MatchConfig? config)
     {
         if (_isPaused)
         {
@@ -91,7 +92,7 @@ public sealed partial class RobotFactory : Node
             return FactoryStatus.Producing;
         }
 
-        if (GetWaitingReason(side, config) != null)
+        if (GetWaitingReason(side, goods, config) != null)
         {
             return FactoryStatus.Waiting;
         }
@@ -322,12 +323,13 @@ public sealed partial class RobotFactory : Node
         GoodAmounts cost = controller.Config.GetRobotBuildCost(nextType);
         int maxRobots = controller.Config.MaxRobotsPerSide;
 
-        if (!side.TryReserveRobotProduction(cost, maxRobots, out RobotProductionBlockReason reason))
+        GoodsContext at = GoodsContexts.At(ownerBuilding);
+        if (!side.TryReserveRobotProduction(controller.Goods, at, cost, maxRobots, out RobotProductionBlockReason reason))
         {
             _blockReason = reason;
             _blockMessage = reason == RobotProductionBlockReason.RobotCapReached
                 ? $"Robot cap reached ({side.UsedRobotCap}/{maxRobots})"
-                : BuildingCatalog.FormatShortage(cost, side.Stockpile);
+                : BuildingCatalog.FormatShortage(cost, controller.Goods.Available(side.Side, at));
             return false;
         }
 

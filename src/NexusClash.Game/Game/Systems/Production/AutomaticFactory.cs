@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Systems.Production;
@@ -175,11 +176,7 @@ public sealed partial class AutomaticFactory : Node
         _cycleElapsed += deltaTime;
         if (_cycleElapsed >= _cycleDuration)
         {
-            Stockpile stockpile = controller.GetStockpile(ownerBuilding.Side);
-            if (stockpile != null)
-            {
-                stockpile.Add(recipe.OutputGood, recipe.OutputAmount);
-            }
+            controller.Goods.Deposit(ownerBuilding.Side, GoodsContexts.At(ownerBuilding), recipe.OutputGood, recipe.OutputAmount);
 
             _isProducing = false;
             _cycleElapsed = 0f;
@@ -208,15 +205,10 @@ public sealed partial class AutomaticFactory : Node
             return false;
         }
 
-        Stockpile stockpile = controller.GetStockpile(ownerBuilding.Side);
-        if (stockpile == null)
+        GoodsContext at = GoodsContexts.At(ownerBuilding);
+        if (!controller.Goods.TryCharge(ownerBuilding.Side, at, recipe.InputCost))
         {
-            return false;
-        }
-
-        if (!stockpile.TrySpend(recipe.InputCost))
-        {
-            _blockReason = BuildingCatalog.FormatShortage(recipe.InputCost, stockpile);
+            _blockReason = BuildingCatalog.FormatShortage(recipe.InputCost, controller.Goods.Available(ownerBuilding.Side, at));
             return false;
         }
 

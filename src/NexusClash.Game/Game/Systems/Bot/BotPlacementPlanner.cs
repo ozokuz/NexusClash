@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 
@@ -67,7 +68,7 @@ internal sealed partial class BotPlacementPlanner
     {
         MatchConfig config = controller.Config!;
         GoodAmounts cost = config.GetBuildingCost(stationType);
-        if (!side.Stockpile.CanAfford(cost) || side.HQ == null)
+        if (!controller.Goods.CanAfford(side.Side, GoodsContext.SideWide, cost) || side.HQ == null)
         {
             return false;
         }
@@ -219,7 +220,7 @@ internal sealed partial class BotPlacementPlanner
         MatchConfig config = controller.Config!;
         BotTuningValues tuning = BotQueries.ResolveTuning(config);
         GoodAmounts cost = config.GetBuildingCost(type);
-        if (!side.Stockpile.CanAfford(cost))
+        if (!controller.Goods.CanAfford(side.Side, GoodsContext.SideWide, cost))
         {
             return false;
         }

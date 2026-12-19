@@ -6,8 +6,10 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using static GdUnit4.Assertions;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Match;
 
@@ -69,8 +71,8 @@ public sealed class MatchSettingsInMatchTests
         MatchController match = nav.MatchController;
 
         GoodAmounts plentiful = new(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48);
-        AssertThat(match.GetSide(SideId.Cyan).Stockpile.Amounts).IsEqual(plentiful);
-        AssertThat(match.GetSide(SideId.Orange).Stockpile.Amounts).IsEqual(plentiful);
+        AssertThat(match.GoodsOf(SideId.Cyan)).IsEqual(plentiful);
+        AssertThat(match.GoodsOf(SideId.Orange)).IsEqual(plentiful);
         AssertThat(match.GetRobots(SideId.Cyan).Count).IsEqual(4);
         AssertThat(match.GetRobots(SideId.Orange).Count).IsEqual(4);
 

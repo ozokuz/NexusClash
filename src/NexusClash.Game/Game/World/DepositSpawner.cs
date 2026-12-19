@@ -5,6 +5,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 

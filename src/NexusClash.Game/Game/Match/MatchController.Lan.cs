@@ -14,10 +14,9 @@ public sealed partial class MatchController
 {
     private void InitializeAsLanGuest()
     {
-        // The Guest never receives another Side's Stockpile; its own arrives in the Host's first snapshot.
         foreach (SideId side in Sides)
         {
-            _sides[side] = new SideState(side, default);
+            _sides[side] = new SideState(side);
         }
 
         foreach (SideId side in Sides)

@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Ui.Kit;
@@ -125,8 +126,9 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         _side = playerSide;
         _match = matchController;
         MatchConfig? config = _match != null ? _match.Config : null;
-        _waitingReason = robotFactory.GetWaitingReason(_side, config);
-        _status = robotFactory.GetStatus(_side, config);
+        GoodAmounts goods = StockpileAmounts() ?? default;
+        _waitingReason = robotFactory.GetWaitingReason(_side, goods, config);
+        _status = robotFactory.GetStatus(_side, goods, config);
 
         RefreshHeader();
         RefreshRing();
@@ -227,7 +229,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
             }
             else
             {
-                string missing = GoodCatalog.FormatMissing(cost, _side.Stockpile.Amounts);
+                string missing = GoodCatalog.FormatMissing(cost, StockpileAmounts() ?? default);
                 if (!string.IsNullOrEmpty(missing))
                 {
                     content.Warning = $"It will wait for {missing}";
@@ -394,6 +396,6 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     private GoodAmounts? StockpileAmounts()
     {
-        return _side != null && _side.Stockpile != null ? _side.Stockpile.Amounts : null;
+        return _side != null && _match != null ? _match.GoodsOf(_side.Side) : null;
     }
 }

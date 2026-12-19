@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Player;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tools;
 using NexusClash.Ui.Kit;

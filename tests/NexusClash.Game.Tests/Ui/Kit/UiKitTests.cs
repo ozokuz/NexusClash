@@ -2,6 +2,7 @@ using System.IO;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Settings;

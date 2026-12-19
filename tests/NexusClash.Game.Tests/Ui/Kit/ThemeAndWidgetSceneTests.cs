@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;

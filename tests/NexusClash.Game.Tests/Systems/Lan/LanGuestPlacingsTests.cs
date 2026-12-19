@@ -2,6 +2,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -79,8 +80,8 @@ public sealed class LanGuestPlacingsTests
         LanStateSnapshot decoded = RoundTrip(snapshot);
         match.LanSync!.ApplyGuestSnapshot(decoded);
 
-        AssertThat(match.GetStockpile(SideId.Cyan).Amounts).IsEqual(new GoodAmounts(1, 2, 3, 4, 5));
-        AssertThat(match.GetStockpile(SideId.Lime).Amounts).IsEqual(new GoodAmounts(9, 8, 7, 6, 5));
+        AssertThat(match.GoodsOf(SideId.Cyan)).IsEqual(new GoodAmounts(1, 2, 3, 4, 5));
+        AssertThat(match.GoodsOf(SideId.Lime)).IsEqual(new GoodAmounts(9, 8, 7, 6, 5));
 
         match.LanSync.ApplyMatchResultOnGuest(SideId.Orange, MatchEndReason.HqDestroyed);
         AssertThat(match.Result).IsEqual(MatchResult.Spectated);

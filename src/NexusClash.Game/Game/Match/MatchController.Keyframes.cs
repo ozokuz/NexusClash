@@ -66,7 +66,7 @@ public sealed partial class MatchController
             }
 
             sideFrames.Add(new MatchKeyframe.SideKeyframe(
-                sideId, side.Stockpile.Amounts, side.ReservedRobotSlots, robotIds.ToArray(), buildingIds.ToArray()));
+                sideId, side.ReservedRobotSlots, robotIds.ToArray(), buildingIds.ToArray()));
         }
 
         liveRobots.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
@@ -146,7 +146,7 @@ public sealed partial class MatchController
             robotsById[frame.Entity.NetId] = FindOrSpawnRobot(frame);
         }
 
-        // The simulation's match restores the tick, RNG, entity ids and Deposits; a new view
+        // The simulation's match restores the tick, RNG, entity ids, Goods and Deposits; a new view
         // epoch has the Deposit views resync from it.
         _simulation!.RestoreKeyframe(keyframe.Simulation);
         ReconcileDepositViews();
@@ -166,7 +166,6 @@ public sealed partial class MatchController
             if (_sides.TryGetValue(frame.Side, out SideState? side))
             {
                 side.RestoreKeyframe(
-                    frame.Stockpile,
                     frame.ReservedRobotSlots,
                     Array.ConvertAll(frame.Robots, id => robotsById[id]),
                     Array.ConvertAll(frame.Buildings, id => buildingsById[id]));

@@ -8,6 +8,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -38,7 +39,7 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            match.GetSide(SideId.Cyan).Stockpile.Reset(new GoodAmounts(0, 0, ammo: 100));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0, ammo: 100));
             Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-6f, 0f, 6f));
 
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
@@ -87,7 +88,7 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            match.GetSide(SideId.Cyan).Stockpile.Reset(new GoodAmounts(0, 0, ammo: 100));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0, ammo: 100));
             Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
 
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
@@ -225,7 +226,7 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            match.GetSide(SideId.Cyan).Stockpile.Reset(new GoodAmounts(0, 0, ammo: 100));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0, ammo: 100));
             CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-6f, 0f, 6f));
             Robot off = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
             Robot on = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos + new Vector3(0f, 0f, -2f));

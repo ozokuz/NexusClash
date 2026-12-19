@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Systems.Construction;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -52,8 +53,7 @@ public sealed class DeconstructTests
         {
             MatchController match = arena.MatchController;
             Building factory = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.MetalFactory, match.PlayerHq!.GlobalPosition + new Vector3(12f, 0f, 0f));
-            Stockpile stockpile = match.GetStockpile(SideId.Cyan);
-            stockpile.Reset(new GoodAmounts(0, 0));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0));
 
             // The Metal Factory costs 40 Wood and 25 Ore and takes 12 s to build.
             bool accepted = BuildingRemovalService.TryDeconstruct(factory, match, out string reason);
@@ -64,13 +64,13 @@ public sealed class DeconstructTests
 
             match.RunTicks(TicksFor(5.5f));
             AssertThat(GodotObject.IsInstanceValid(factory) && factory.IsInsideTree()).IsTrue();
-            AssertThat(stockpile.Wood).IsEqual(0);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(0);
 
             match.RunTicks(TicksFor(1f));
             await runner.SimulateFrames(1);
             AssertThat(match.GetBuildings(SideId.Cyan)).NotContains(factory);
-            AssertThat(stockpile.Wood).IsEqual(20);
-            AssertThat(stockpile.Ore).IsEqual(12);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(20);
+            AssertThat(match.GoodsOf(SideId.Cyan).Ore).IsEqual(12);
         }
         finally
         {
@@ -87,8 +87,7 @@ public sealed class DeconstructTests
         {
             MatchController match = arena.MatchController;
             Building factory = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.MetalFactory, match.PlayerHq!.GlobalPosition + new Vector3(12f, 0f, 0f));
-            Stockpile stockpile = match.GetStockpile(SideId.Cyan);
-            stockpile.Reset(new GoodAmounts(0, 0));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0));
 
             AssertThat(BuildingRemovalService.TryDeconstruct(factory, match, out _)).IsTrue();
             match.RunTicks(TicksFor(3f));
@@ -100,8 +99,8 @@ public sealed class DeconstructTests
             match.RunTicks(TicksFor(10f));
             AssertThat(match.GetBuildings(SideId.Cyan)).Contains(factory);
             AssertThat(factory.IsOperational).IsTrue();
-            AssertThat(stockpile.Wood).IsEqual(0);
-            AssertThat(stockpile.Ore).IsEqual(0);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(0);
+            AssertThat(match.GoodsOf(SideId.Cyan).Ore).IsEqual(0);
         }
         finally
         {
@@ -117,19 +116,18 @@ public sealed class DeconstructTests
         try
         {
             MatchController match = arena.MatchController;
-            Stockpile stockpile = match.GetStockpile(SideId.Cyan);
-            stockpile.Reset(new GoodAmounts(100, 100));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(100, 100));
             Vector3 spot = OpenGround.Near(match, match.PlayerHq!.GlobalPosition + new Vector3(12f, 0f, 0f), 8f);
             Building site = VerifierPlacement.PlaceNear(match, SideId.Cyan, BuildingType.MetalFactory, spot, "site", 12f);
             AssertThat(site.IsUnderConstruction).IsTrue();
-            AssertThat(stockpile.Wood).IsEqual(60);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(60);
 
             AssertThat(BuildingRemovalService.TryDeconstruct(site, match, out string reason)).IsTrue();
             AssertThat(reason).IsEmpty();
             AssertThat(match.GetBuildings(SideId.Cyan)).NotContains(site);
             AssertThat(site.IsAlive).IsFalse();
-            AssertThat(stockpile.Wood).IsEqual(100);
-            AssertThat(stockpile.Ore).IsEqual(100);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(100);
+            AssertThat(match.GoodsOf(SideId.Cyan).Ore).IsEqual(100);
         }
         finally
         {
@@ -147,8 +145,7 @@ public sealed class DeconstructTests
             MatchController match = arena.MatchController;
             Building hq = match.PlayerHq!;
             Building turret = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.Turret, hq.GlobalPosition + new Vector3(12f, 0f, 0f));
-            Stockpile stockpile = match.GetStockpile(SideId.Cyan);
-            stockpile.Reset(new GoodAmounts(0, 0));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0));
 
             AssertThat(BuildingRemovalService.TryDemolish(hq, match, out string hqReason)).IsFalse();
             AssertThat(hqReason).IsEqual(BuildingRemovalService.CannotDemolishHqReason);
@@ -164,8 +161,8 @@ public sealed class DeconstructTests
             AssertThat(reason).IsEmpty();
             AssertThat(turret.IsAlive).IsFalse();
             AssertThat(match.GetBuildings(SideId.Cyan)).NotContains(turret);
-            AssertThat(stockpile.Wood).IsEqual(0);
-            AssertThat(stockpile.Ore).IsEqual(0);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(0);
+            AssertThat(match.GoodsOf(SideId.Cyan).Ore).IsEqual(0);
         }
         finally
         {
@@ -182,8 +179,7 @@ public sealed class DeconstructTests
         {
             MatchController match = arena.MatchController;
             Building factory = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.MetalFactory, match.PlayerHq!.GlobalPosition + new Vector3(12f, 0f, 0f));
-            Stockpile stockpile = match.GetStockpile(SideId.Cyan);
-            stockpile.Reset(new GoodAmounts(0, 0));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0));
 
             factory.TakeDamage(1);
             AssertThat(BuildingRemovalService.TryDeconstruct(factory, match, out string refused)).IsFalse();
@@ -201,12 +197,12 @@ public sealed class DeconstructTests
             AssertThat(factory.DeconstructProgress).IsEqual(progressWhenHit);
             match.RunTicks(TicksFor(2f));
             AssertThat(match.GetBuildings(SideId.Cyan)).Contains(factory);
-            AssertThat(stockpile.Wood).IsEqual(0);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(0);
 
             match.RunTicks(TicksFor(1.5f));
             AssertThat(match.GetBuildings(SideId.Cyan)).NotContains(factory);
-            AssertThat(stockpile.Wood).IsEqual(20);
-            AssertThat(stockpile.Ore).IsEqual(12);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(20);
+            AssertThat(match.GoodsOf(SideId.Cyan).Ore).IsEqual(12);
         }
         finally
         {
@@ -299,7 +295,7 @@ public sealed class DeconstructTests
             AssertThat(worker.Worker!.AssignedStation).IsEqual(station);
 
             Building factory = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.RobotFactory, hqPos + new Vector3(12f, 0f, 0f));
-            match.GetStockpile(SideId.Cyan).Reset(new GoodAmounts(500, 500, 500, 500, 500));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
             AssertThat(factory.RobotFactory!.EnqueueRobot(RobotType.Worker, match)).IsTrue();
             AssertThat(factory.RobotFactory.EnqueueRobot(RobotType.Worker, match)).IsTrue();
             match.RunTicks(1);

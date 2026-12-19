@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -139,7 +140,7 @@ public sealed class WorkerMeleeCombatTests
             AssertThat(playerWorker.Worker.AssignedStation).IsEqual(playerWoodStation);
 
             // 4. Accepted attack replaces previous order, preserves cargo, navigates to 1.25m of edge, deals 5 dmg / 1s, 0 Ammo cost
-            int ammoBefore = playerSide.Stockpile.Ammo;
+            int ammoBefore = match.GoodsOf(playerSide.Side).Ammo;
             playerWorker.GlobalPosition = basePos + new Vector3(-4f, 0f, 0f);
             orangeWorker.GlobalPosition = basePos + new Vector3(1.5f, 0f, 0f);
             fog.RefreshVisibility();
@@ -164,7 +165,7 @@ public sealed class WorkerMeleeCombatTests
             playerWorker.GlobalPosition = meleeSpot;
             playerWorker.Worker.TickWorker(0.1f, match);
             AssertThat(orangeWorker.CurrentHp).IsEqual(orangeWorkerHpBefore - 5);
-            AssertThat(playerSide.Stockpile.Ammo).IsEqual(ammoBefore);
+            AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(ammoBefore);
             AssertThat(playerWorker.CurrentAmmo).IsEqual(0);
 
             // Cooldown respected (1.0s)
@@ -191,7 +192,7 @@ public sealed class WorkerMeleeCombatTests
             AssertThat(orangeStation.CurrentHp).IsEqual(stationHpBefore - 5);
 
             // 5b. Enemy Construction site
-            orangeSide.Stockpile.Reset(new GoodAmounts(wood: 100, ore: 100));
+            match.SetGoods(orangeSide.Side, new GoodAmounts(wood: 100, ore: 100));
             Building orangeSite = VerifierPlacement.PlaceNear(match, SideId.Orange, BuildingType.OreStation, basePos + new Vector3(4f, 0f, -4f), "Orange Site for Worker Melee", maxRadius: 4f);
             AssertThat(orangeSite.IsUnderConstruction).IsTrue();
             Vector3 siteEdge = orangeSite.GetClosestEdgePoint(basePos) + new Vector3(-1.0f, 0f, 0f);

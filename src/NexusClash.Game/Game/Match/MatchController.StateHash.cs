@@ -8,7 +8,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The state hash of the simulation (ADR 0009): the simulation's match (tick, RNG, entity ids,
-/// Deposits), every Side's Stockpile, Robots and buildings and the Defeated Sides, folded in Side order and by NetId. Replays
+/// Goods, Deposits), every Side's reserved Robot cap slots, Robots and buildings and the Defeated Sides, folded in Side order and by NetId. Replays
 /// record it every few ticks and compare it on playback; the determinism test compares two runs.
 /// </summary>
 public sealed partial class MatchController
@@ -21,7 +21,7 @@ public sealed partial class MatchController
     {
         StateHasher hasher = new();
         // The simulation's match walks its own state: the tick, the RNG, the next entity id,
-        // navigation and the Deposits.
+        // every Side's Goods and the Deposits.
         hasher.Add(_simulation?.ComputeStateHash() ?? 0UL);
         hasher.Add((int)_result);
         hasher.Add(_winningSide.HasValue ? (int)_winningSide.Value + 1 : 0);

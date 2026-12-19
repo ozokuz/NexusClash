@@ -4,21 +4,20 @@ using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Systems.FogOfWar;
-using NexusClash.Systems.Goods;
 
 namespace NexusClash.Match;
 
 /// <summary>
 /// The whole simulation state of a match at the start of one tick, held in memory while a Replay
 /// plays so seeking backward can restore it (ADR 0009): the simulation's match (tick, match RNG,
-/// entity ids and Deposits), the outcome and Defeated Sides, NetId and navigation counters, every
-/// Side's Stockpile, Robots and buildings, and the fog of war. Keyframes are never written to the Replay file.
+/// entity ids, every Side's Goods and Deposits), the outcome and Defeated Sides, NetId and navigation counters, every
+/// Side's reserved Robot cap slots, Robots and buildings, and the fog of war. Keyframes are never written to the Replay file.
 /// <see cref="MatchController.CaptureKeyframe"/> takes one; <see cref="MatchController.RestoreKeyframe"/> puts it back.
 /// </summary>
 public sealed class MatchKeyframe
 {
-    /// <summary>One Side in a keyframe: its Stockpile, reserved Robot cap slots, and its entities in tick order.</summary>
-    internal sealed record SideKeyframe(SideId Side, GoodAmounts Stockpile, int ReservedRobotSlots, int[] Robots, int[] Buildings);
+    /// <summary>One Side in a keyframe: its reserved Robot cap slots and its entities in tick order (its Goods are in <see cref="Simulation"/>).</summary>
+    internal sealed record SideKeyframe(SideId Side, int ReservedRobotSlots, int[] Robots, int[] Buildings);
 
     internal MatchKeyframe(
         SimulationKeyframe simulation,
@@ -51,7 +50,7 @@ public sealed class MatchKeyframe
     /// <summary>The tick the keyframe was taken at: <see cref="MatchController.CurrentTick"/> before that tick ran.</summary>
     public long Tick => Simulation.Tick;
 
-    /// <summary>The simulation's match: tick, RNG, entity ids, navigation and Deposits, from its one state walk.</summary>
+    /// <summary>The simulation's match: tick, RNG, entity ids, Goods and Deposits, from its one state walk.</summary>
     internal SimulationKeyframe Simulation { get; }
     internal MatchResult Result { get; }
     internal SideId? WinningSide { get; }

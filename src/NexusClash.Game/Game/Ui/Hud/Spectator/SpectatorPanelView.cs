@@ -57,7 +57,7 @@ public sealed partial class SpectatorPanelView : Node
         {
             SpectatorSideRow row = _sideRowScene.Instantiate<SpectatorSideRow>();
             _sideRowsRoot.AddChild(row);
-            row.Bind(match.GetSide(side), match.MaxRobotsPerSide);
+            row.Bind(match.GetSide(side), match.MaxRobotsPerSide, match);
             _sideRows.Add(row);
         }
 

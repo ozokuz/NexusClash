@@ -161,7 +161,7 @@ public sealed class WorkerStationOrdersTests
             AssertThat(worker.Worker.CargoAmount).IsEqual(woodCargo);
             AssertThat(worker.Worker.CargoType).IsEqual(RawResourceType.Wood);
 
-            int woodBeforeUnload = match.GetStockpile(SideId.Cyan).Wood;
+            int woodBeforeUnload = match.GoodsOf(SideId.Cyan).Wood;
             input.IssueResourceStationRightClickForLocalPlayer(input.Selection.SelectedRobots, woodStation, altHeld: false);
             AssertThat(worker.Worker.AssignedStation).IsSame(woodStation);
             AssertThat(worker.Worker.IsOneTimeDelivery).IsFalse();
@@ -172,7 +172,7 @@ public sealed class WorkerStationOrdersTests
             AssertThat(worker.Worker.State).IsEqual(WorkerState.Unloading);
             worker.Worker.TickWorker(2.0f, match);
 
-            AssertThat(match.GetStockpile(SideId.Cyan).Wood).IsEqual(woodBeforeUnload + woodCargo);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(woodBeforeUnload + woodCargo);
             AssertThat(worker.Worker.CargoAmount).IsEqual(0);
             AssertThat(worker.Worker.AssignedStation).IsSame(woodStation);
             AssertThat(worker.Worker.State).IsEqual(WorkerState.MovingToDeposit);
@@ -190,7 +190,7 @@ public sealed class WorkerStationOrdersTests
                 .IsLess(woodStation.GetHorizontalDistanceToEdge(worker.GlobalPosition));
 
             // Switching to Ore unloads at the closer Wood Station, then starts the Ore job.
-            woodBeforeUnload = match.GetStockpile(SideId.Cyan).Wood;
+            woodBeforeUnload = match.GoodsOf(SideId.Cyan).Wood;
             input.IssueResourceStationRightClickForLocalPlayer(input.Selection.SelectedRobots, oreStation, altHeld: false);
             AssertThat(lastNotice).IsEmpty();
             AssertThat(worker.Worker.AssignedStation).IsSame(nearbyWoodStation);
@@ -198,7 +198,7 @@ public sealed class WorkerStationOrdersTests
             AssertThat(worker.Worker.CargoAmount).IsEqual(woodCargo);
             worker.Worker.TickWorker(2.0f, match);
 
-            AssertThat(match.GetStockpile(SideId.Cyan).Wood).IsEqual(woodBeforeUnload + woodCargo);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(woodBeforeUnload + woodCargo);
             AssertThat(worker.Worker.CargoAmount).IsEqual(0);
             AssertThat(worker.Worker.AssignedStation).IsSame(oreStation);
             AssertThat(worker.Worker.State).IsEqual(WorkerState.MovingToDeposit);
@@ -332,13 +332,13 @@ public sealed class WorkerStationOrdersTests
             AssertThat(combat.Mover!.IsMoving).IsTrue();
 
             // 3. Complete woodWorker's one-time delivery -> unloads into Stockpile and goes IDLE.
-            int woodBefore = match.GetStockpile(SideId.Cyan).Wood;
+            int woodBefore = match.GoodsOf(SideId.Cyan).Wood;
             WarpRobot(woodWorker, woodStationB.GetClosestEdgePoint(woodWorker.GlobalPosition));
             woodWorker.Worker.TickWorker(0.1f, match);
             AssertThat(woodWorker.Worker.State).IsEqual(WorkerState.Unloading);
             woodWorker.Worker.TickWorker(2.0f, match);
 
-            AssertThat(match.GetStockpile(SideId.Cyan).Wood).IsEqual(woodBefore + woodCargo);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(woodBefore + woodCargo);
             AssertThat(woodWorker.Worker.CargoAmount).IsEqual(0);
             AssertThat(woodWorker.Worker.State).IsEqual(WorkerState.Idle);
             AssertThat(woodWorker.Worker.AssignedStation).IsNull();
@@ -462,9 +462,9 @@ public sealed class WorkerStationOrdersTests
             AssertThat(worker.Worker.State).IsEqual(WorkerState.Unloading);
 
             worker.Mover.NavigationEnabled = true;
-            int woodBeforeUnload = match.GetStockpile(SideId.Cyan).Wood;
+            int woodBeforeUnload = match.GoodsOf(SideId.Cyan).Wood;
             worker.Worker.TickWorker(2.0f, match);
-            AssertThat(match.GetStockpile(SideId.Cyan).Wood).IsEqual(woodBeforeUnload + woodCargo);
+            AssertThat(match.GoodsOf(SideId.Cyan).Wood).IsEqual(woodBeforeUnload + woodCargo);
             AssertThat(worker.Worker.State).IsEqual(WorkerState.MovingToDeposit);
 
             // Empty Worker already at station edge accepts Assign and heads to Deposit.

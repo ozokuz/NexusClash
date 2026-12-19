@@ -12,6 +12,7 @@ using NexusClash.Simulation;
 using NexusClash.Systems.Combat;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud;

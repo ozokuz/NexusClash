@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud;
@@ -30,7 +31,7 @@ public sealed class BuildBarHqLimitTests
         {
             MatchController match = nav.Arena!.MatchController;
             ArenaHudController hud = nav.Hud!;
-            match.GetStockpile(SideId.Cyan).Reset(new GoodAmounts(1000, 1000, 1000, 1000, 1000));
+            match.SetGoods(SideId.Cyan, new GoodAmounts(1000, 1000, 1000, 1000, 1000));
             hud.RefreshBuildMenuVisuals();
 
             BuildCard hqCard = hud.BuildBar.CardFor(BuildingType.HQ)!;
@@ -47,7 +48,7 @@ public sealed class BuildBarHqLimitTests
             hud.RefreshBuildMenuVisuals();
 
             AssertThat(hqCard.IsAvailable).IsFalse();
-            TooltipContent tooltip = BuildBarView.TooltipFor(BuildingType.HQ, match.GetStockpile(SideId.Cyan).Amounts, hqCard);
+            TooltipContent tooltip = BuildBarView.TooltipFor(BuildingType.HQ, match.GoodsOf(SideId.Cyan), hqCard);
             AssertThat(tooltip.Warning).Contains("limit");
             AssertThat(hud.BuildBar.CardFor(BuildingType.Turret)!.IsAvailable).IsTrue();
         }

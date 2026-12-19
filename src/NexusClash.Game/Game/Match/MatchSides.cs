@@ -5,7 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Match;
 
@@ -18,7 +18,7 @@ public enum RobotProductionBlockReason
     InsufficientResources = 3
 }
 
-/// <summary>Per-side match state owning Stockpile, active Robots, buildings, and reserved Robot cap slots.</summary>
+/// <summary>Per-side match state owning active Robots, buildings, and reserved Robot cap slots.</summary>
 public sealed class SideState
 {
     private readonly List<Robot> _robots = new();
@@ -27,14 +27,12 @@ public sealed class SideState
 
     public event Action<SideState>? RobotCapChanged;
 
-    public SideState(SideId side, GoodAmounts startingStockpile)
+    public SideState(SideId side)
     {
         Side = side;
-        Stockpile = new Stockpile(startingStockpile);
     }
 
     public SideId Side { get; }
-    public Stockpile Stockpile { get; }
     public Building? HQ { get; private set; }
     public IReadOnlyList<Robot> Robots => _robots;
     public IReadOnlyList<Building> Buildings => _buildings;
@@ -95,23 +93,17 @@ public sealed class SideState
         }
     }
 
-    /// <summary>Adds this Side's Stockpile and reserved Robot cap slots to the state hash.</summary>
+    /// <summary>Adds this Side's reserved Robot cap slots to the state hash; its Goods are the simulation's.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
-        GoodAmounts amounts = Stockpile.Amounts;
-        hasher.Add(amounts.Wood);
-        hasher.Add(amounts.Ore);
-        hasher.Add(amounts.Crystal);
-        hasher.Add(amounts.Metal);
-        hasher.Add(amounts.Ammo);
         hasher.Add(_reservedRobotSlots);
     }
 
     /// <summary>
-    /// Puts this Side back to a keyframe (ADR 0009): its Stockpile, reserved Robot cap slots and its
-    /// Robots and buildings in the order they tick.
+    /// Puts this Side back to a keyframe (ADR 0009): its reserved Robot cap slots and its Robots and
+    /// buildings in the order they tick. Its Goods come back with the simulation's keyframe.
     /// </summary>
-    internal void RestoreKeyframe(GoodAmounts stockpile, int reservedSlots, IEnumerable<Robot> keptRobots, IEnumerable<Building> keptBuildings)
+    internal void RestoreKeyframe(int reservedSlots, IEnumerable<Robot> keptRobots, IEnumerable<Building> keptBuildings)
     {
         _robots.Clear();
         _robots.AddRange(keptRobots);
@@ -119,7 +111,6 @@ public sealed class SideState
         _buildings.AddRange(keptBuildings);
         HQ = _buildings.Find(static b => b.Type == BuildingType.HQ);
         _reservedRobotSlots = reservedSlots;
-        Stockpile.Reset(stockpile);
         RobotCapChanged?.Invoke(this);
     }
 
@@ -128,7 +119,9 @@ public sealed class SideState
         return UsedRobotCap < maxRobots;
     }
 
-    public bool TryReserveRobotProduction(GoodAmounts cost, int maxRobots, out RobotProductionBlockReason blockReason)
+    /// <summary>Reserves a Robot cap slot and charges <paramref name="cost"/> through <paramref name="goods"/> at <paramref name="context"/>.</summary>
+    public bool TryReserveRobotProduction(
+        ILogistics goods, GoodsContext context, GoodAmounts cost, int maxRobots, out RobotProductionBlockReason blockReason)
     {
         if (UsedRobotCap >= maxRobots)
         {
@@ -136,7 +129,7 @@ public sealed class SideState
             return false;
         }
 
-        if (!Stockpile.TrySpend(cost))
+        if (!goods.TryCharge(Side, context, cost))
         {
             blockReason = RobotProductionBlockReason.InsufficientResources;
             return false;

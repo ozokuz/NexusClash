@@ -11,6 +11,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
 
@@ -156,10 +157,9 @@ public static class BuildingPlacementService
 
         // 8. Stockpile affordability
         GoodAmounts cost = config.GetBuildingCost(type);
-        Stockpile? stockpile = controller.GetStockpile(side);
-        if (stockpile == null || !stockpile.CanAfford(cost))
+        if (!controller.Goods.CanAfford(side, GoodsContexts.At(pos), cost))
         {
-            string reason = FormatCostShortage(cost, stockpile);
+            string reason = FormatCostShortage(cost, controller.Goods.Available(side, GoodsContexts.At(pos)));
             return new PlacementValidationResult(false, PlacementFailureReason.InsufficientResources, reason, pos);
         }
 
@@ -186,14 +186,13 @@ public static class BuildingPlacementService
 
         MatchConfig config = controller.Config;
         GoodAmounts cost = config.GetBuildingCost(type);
-        Stockpile? stockpile = controller.GetStockpile(side);
-
-        if (stockpile == null || !stockpile.TrySpend(cost))
+        GoodsContext at = GoodsContexts.At(validation.PlacementPosition);
+        if (!controller.Goods.TryCharge(side, at, cost))
         {
             validation = new PlacementValidationResult(
                 false,
                 PlacementFailureReason.InsufficientResources,
-                FormatCostShortage(cost, stockpile),
+                FormatCostShortage(cost, controller.Goods.Available(side, at)),
                 validation.PlacementPosition);
             return false;
         }
@@ -471,15 +470,10 @@ public static class BuildingPlacementService
         return true;
     }
 
-    private static string FormatCostShortage(GoodAmounts cost, Stockpile? stockpile)
+    private static string FormatCostShortage(GoodAmounts cost, GoodAmounts available)
     {
-        if (stockpile == null)
-        {
-            return "No Stockpile";
-        }
-
         // The missing amounts: "Need 12 more Ore", "Need 5 more Wood and 12 more Ore".
-        string missing = GoodCatalog.FormatMissing(cost, stockpile.Amounts, "more ");
+        string missing = GoodCatalog.FormatMissing(cost, available, "more ");
         return string.IsNullOrEmpty(missing) ? "Not enough goods" : $"Need {missing}";
     }
 }

@@ -6,6 +6,8 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
+using NexusClash.Simulation.Goods;
+using NexusClash.Systems.Goods;
 
 namespace NexusClash.Entities.Robots.Worker;
 
@@ -436,7 +438,7 @@ public sealed partial class WorkerBehavior : Node
             && _cargoType == stationResourceType
             && activeMatch != null)
         {
-            activeMatch.GetStockpile(owner.Side).Add(_cargoType.ToGoodType(), _cargoAmount);
+            activeMatch.Goods.Deposit(owner.Side, GoodsContexts.At(_assignedStation), _cargoType.ToGoodType(), _cargoAmount);
             if (owner.Side == activeMatch.ControlledSide)
             {
                 NexusClashAudio.PlayCue(this, AudioCue.Gather);

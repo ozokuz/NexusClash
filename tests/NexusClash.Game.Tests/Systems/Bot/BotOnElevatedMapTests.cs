@@ -57,8 +57,8 @@ public sealed class BotOnElevatedMapTests
         await WithArena(ElevationTestMaps.TwoLevelMap(withRamp: true, orangeHq: new Vector3(6f, 0f, -20f)), match =>
         {
             SideState orange = match.GetSide(SideId.Orange);
-            orange.Stockpile.Add(GoodType.Wood, 2000);
-            orange.Stockpile.Add(GoodType.Ore, 2000);
+            match.AddGoods(orange.Side, GoodType.Wood, 2000);
+            match.AddGoods(orange.Side, GoodType.Ore, 2000);
             BotPlacementPlanner planner = new();
             for (int i = 0; i < 6; i++)
             {
@@ -110,8 +110,8 @@ public sealed class BotOnElevatedMapTests
         await WithArena(map, match =>
         {
             SideState orange = match.GetSide(SideId.Orange);
-            orange.Stockpile.Add(GoodType.Wood, 2000);
-            orange.Stockpile.Add(GoodType.Ore, 2000);
+            match.AddGoods(orange.Side, GoodType.Wood, 2000);
+            match.AddGoods(orange.Side, GoodType.Ore, 2000);
             Deposit? nearest = BotQueries.FindNearestAvailableDeposit(match, orange, RawResourceType.Crystal);
             AssertThat(nearest!.GlobalPosition.X).IsEqualApprox(strip.X, 0.5f);
 
@@ -207,8 +207,8 @@ public sealed class BotOnElevatedMapTests
                     && CountBuildings(orange, BuildingType.CrystalStation) > 0;
             }
 
-            string diagnostics = $"seed {seed}, {elapsed:0} s, Orange stockpile W{orange.Stockpile.Wood} O{orange.Stockpile.Ore} C{orange.Stockpile.Crystal} "
-                + $"M{orange.Stockpile.Metal} A{orange.Stockpile.Ammo}, stations W{CountBuildings(orange, BuildingType.WoodStation)} "
+            string diagnostics = $"seed {seed}, {elapsed:0} s, Orange stockpile W{match.GoodsOf(orange.Side).Wood} O{match.GoodsOf(orange.Side).Ore} C{match.GoodsOf(orange.Side).Crystal} "
+                + $"M{match.GoodsOf(orange.Side).Metal} A{match.GoodsOf(orange.Side).Ammo}, stations W{CountBuildings(orange, BuildingType.WoodStation)} "
                 + $"O{CountBuildings(orange, BuildingType.OreStation)} C{CountBuildings(orange, BuildingType.CrystalStation)}, launches {bot.LaunchCount}";
             AssertThat(hadEveryStation).OverrideFailureMessage($"The Bot never had a station for every Raw Good: {diagnostics}").IsTrue();
             AssertThat(match.Result).OverrideFailureMessage($"The Bot didn't destroy the passive HQ: {diagnostics}").IsEqual(MatchResult.Defeat);

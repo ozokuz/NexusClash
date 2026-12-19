@@ -40,8 +40,8 @@ public sealed class ElevatedPlacementTests
             IReadOnlyList<Robot> robots = match.GetRobots(SideId.Cyan);
             robots[0].GlobalPosition = new Vector3(-3f, 0f, 6f);
             robots[1].GlobalPosition = new Vector3(14f, MapTerrain.LevelHeight, 5f);
-            match.GetSide(SideId.Cyan).Stockpile.Add(GoodType.Wood, 500);
-            match.GetSide(SideId.Cyan).Stockpile.Add(GoodType.Ore, 500);
+            match.AddGoods(SideId.Cyan, GoodType.Wood, 500);
+            match.AddGoods(SideId.Cyan, GoodType.Ore, 500);
 
             // High ground: valid, and the Building stands on the level's ground.
             PlacementValidationResult high = Validate(match, new Vector3(14f, 0f, 12f));
