@@ -27,6 +27,8 @@ public sealed class ArenaAndNavigationRebakeTests
             config.MapSettings = TestMapSettings.Standard(MapShape.Round, 96, 96);
             config.MapSeed = 77;
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, config);
+            // The match puts the HQ footprints into the navmesh when it starts.
+            arena.MatchController.InitializeMatch();
             IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
 
             AssertThat(arena.Ground).IsNotNull();
@@ -108,7 +110,7 @@ public sealed class ArenaAndNavigationRebakeTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task NavigationSyncCarvesAndRestoresBoxObstacle()
+    public async Task AStagedBoxObstacleCarvesTheNavmeshUntilItIsRemoved()
     {
         ISceneRunner runner = ISceneRunner.Load(CreateEmptyTestScene());
         Node3D root = new() { Name = "RebakeRoot" };
@@ -117,13 +119,14 @@ public sealed class ArenaAndNavigationRebakeTests
         try
         {
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+            arena.MatchController.InitializeMatch();
             IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
 
             Vector3 testPoint = new(0f, 0f, 0f);
             Vector3 beforeClosest = NavTestHelper.ClosestPoint(mapRid, testPoint);
             AssertThat(new Vector2(beforeClosest.X, beforeClosest.Z).Length()).IsLess(0.35f);
 
-            // Place a 4x4 box obstacle at the origin and sync navigation.
+            // Stage a 4x4 box obstacle at the origin: the match cuts it out at once.
             Node3D obstacle = ArenaBuilder.AddBoxObstacleAndSync(
                 arena.MatchController,
                 arena.BuildingsRoot,
@@ -135,7 +138,7 @@ public sealed class ArenaAndNavigationRebakeTests
             float carvedDist = new Vector2(carvedClosest.X - testPoint.X, carvedClosest.Z - testPoint.Z).Length();
             AssertThat(carvedDist).IsGreater(1.6f);
 
-            // Remove the box obstacle and sync navigation.
+            // Remove the box obstacle: the match takes it back out at once.
             ArenaBuilder.RemoveObstacleAndSync(arena.MatchController, obstacle);
 
             Vector3 restoredClosest = NavTestHelper.ClosestPoint(mapRid, testPoint);

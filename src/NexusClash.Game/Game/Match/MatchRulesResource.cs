@@ -89,6 +89,42 @@ public sealed partial class MatchRulesResource : Resource
 
     [Export] public float[] DepositYieldMultipliers { get; set; } = [0.6f, 1f, 1.5f];
 
+    // Order, combat and production tuning.
+    /// <summary>How far past its HQ's footprint an opening Worker stands, in metres.</summary>
+    [Export] public float OpeningWorkerSpacing { get; set; }
+    /// <summary>How far from its spot an opening Worker may be moved onto the navmesh, in metres.</summary>
+    [Export] public float OpeningWorkerSampleDistance { get; set; }
+    /// <summary>Seconds a Combat robot chasing a target or a rearm point waits before it paths again.</summary>
+    [Export] public float CombatRepathSeconds { get; set; }
+    /// <summary>How close, in metres, a Combat robot stops to the point it was sent to.</summary>
+    [Export] public float CombatStoppingDistance { get; set; }
+    /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
+    [Export] public float WeaponRangeTolerance { get; set; }
+    /// <summary>Slack, in metres, past a Combat robot's rearm reach within which it can rearm.</summary>
+    [Export] public float RearmReachTolerance { get; set; }
+    /// <summary>How close, in metres, a Worker stops to the Deposit, Station or site point it was sent to.</summary>
+    [Export] public float WorkerStopDistance { get; set; }
+    /// <summary>How close, in metres, a Worker stops to the point it melee-attacks from.</summary>
+    [Export] public float MeleeStopDistance { get; set; }
+    /// <summary>Seconds a Worker on an Order waits before it paths to its target again.</summary>
+    [Export] public float WorkerRepathSeconds { get; set; }
+    /// <summary>How far, in metres, a path may end from its goal and still count as reaching it.</summary>
+    [Export] public float PathEndpointTolerance { get; set; }
+    /// <summary>The shortest a Robot build or automatic factory cycle runs, in seconds.</summary>
+    [Export] public float MinimumProductionSeconds { get; set; }
+    /// <summary>How far past a Robot Factory's footprint each ring of spawn spots lies, in metres, nearest first.</summary>
+    [Export] public float[] SpawnRingMargins { get; set; } = [];
+    /// <summary>How many spawn spots each ring round a Robot Factory has.</summary>
+    [Export] public int SpawnRingSteps { get; set; }
+    /// <summary>The closest any two Robots of a group Order are sent to each other, in metres.</summary>
+    [Export] public float MinimumGroupSpacing { get; set; }
+    /// <summary>The closest two Order points picked for one group are to each other, in metres.</summary>
+    [Export] public float OrderPointSeparation { get; set; }
+    /// <summary>How many rings of candidate points round a goal an Order point search tries.</summary>
+    [Export] public int OrderPointRings { get; set; }
+    /// <summary>How many candidate points each ring of an Order point search has.</summary>
+    [Export] public int OrderPointAngleSteps { get; set; }
+
     /// <summary>The construction speed cap with several builders; 2 when none is authored.</summary>
     public float EffectiveConstructionMaxSpeedMultiplier => ConstructionMaxSpeedMultiplier > 0f ? ConstructionMaxSpeedMultiplier : 2f;
 
@@ -173,6 +209,23 @@ public sealed partial class MatchRulesResource : Resource
         ],
         StartingResourcesMultipliers = ValueList.Create<float>(StartingResourcesMultipliers),
         DepositYieldMultipliers = ValueList.Create<float>(DepositYieldMultipliers),
+        OpeningWorkerSpacing = OpeningWorkerSpacing,
+        OpeningWorkerSampleDistance = OpeningWorkerSampleDistance,
+        CombatRepathSeconds = CombatRepathSeconds,
+        CombatStoppingDistance = CombatStoppingDistance,
+        WeaponRangeTolerance = WeaponRangeTolerance,
+        RearmReachTolerance = RearmReachTolerance,
+        WorkerStopDistance = WorkerStopDistance,
+        MeleeStopDistance = MeleeStopDistance,
+        WorkerRepathSeconds = WorkerRepathSeconds,
+        PathEndpointTolerance = PathEndpointTolerance,
+        MinimumProductionSeconds = MinimumProductionSeconds,
+        SpawnRingMargins = ValueList.Create<float>(SpawnRingMargins),
+        SpawnRingSteps = SpawnRingSteps,
+        MinimumGroupSpacing = MinimumGroupSpacing,
+        OrderPointSeparation = OrderPointSeparation,
+        OrderPointRings = OrderPointRings,
+        OrderPointAngleSteps = OrderPointAngleSteps,
     };
 
     public GoodAmounts GetStartingStockpile()

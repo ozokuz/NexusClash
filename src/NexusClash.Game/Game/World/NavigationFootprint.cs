@@ -4,10 +4,10 @@ using NexusClash.Simulation.Navigation;
 namespace NexusClash.World;
 
 /// <summary>
-/// The footprint a building, Construction site or Deposit cuts out of the simulation's navmesh: a
-/// box of <see cref="Size"/> (X by Z) centred on this node, turned with it about Y. It counts while
-/// it is in <see cref="ArenaBuilder.NavSourceGroup"/>; the match pushes every counting footprint to
-/// its pathfinder when it syncs navigation.
+/// The footprint authored on a building, Construction site or Deposit scene: a box of
+/// <see cref="Size"/> (X by Z) centred on this node, turned with it about Y. It counts while it is in
+/// <see cref="ArenaBuilder.NavSourceGroup"/>. The simulation's match alone cuts footprints out of the
+/// navmesh, under entity ids; this node only shows what the view still counts.
 /// </summary>
 public sealed partial class NavigationFootprint : Node3D
 {

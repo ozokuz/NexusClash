@@ -35,7 +35,7 @@ public sealed class MatchSetupTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.ResetMatchSettingsForTesting();
+        TestSceneRoutes.Reset();
         if (_host != null)
         {
             UiTestHelper.CleanupUiSingletonsAndHost(_host);
@@ -157,7 +157,7 @@ public sealed class MatchSetupTests
         AssertThat(setup.StartingResourcesRow.SelectedIndex).IsEqual(2);
 
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         setup.Preview.WaitForMap();
         setup.StartButton.InvokeClick();
         AssertThat(loaded).IsEqual(SceneRoutes.MatchSceneName);
@@ -190,7 +190,7 @@ public sealed class MatchSetupTests
 
         setup.Preview.WaitForMap();
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         setup.StartButton.InvokeClick();
         AssertThat(loaded).IsEqual(SceneRoutes.MatchSceneName);
         AssertThat(SceneRoutes.CurrentMatchSettings!.Seats).IsEqual(MatchSeats.HostVsBot);
@@ -211,7 +211,7 @@ public sealed class MatchSetupTests
         setup.Preview.WaitForMap();
         AssertThat(setup.StartButton.Interactable).IsTrue();
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         setup.StartButton.InvokeClick();
         AssertThat(loaded).IsEqual(SceneRoutes.MatchSceneName);
         AssertThat(SceneRoutes.CurrentMatchSettings.Seats).IsEqual(MatchSeats.BotVsBot);
@@ -252,7 +252,7 @@ public sealed class MatchSetupTests
         AssertThat(setup.Settings.MapSeed).IsNotEqual(firstSeed);
 
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         setup.Preview.WaitForMap();
         setup.StartButton.InvokeClick();
         AssertThat(loaded).IsEqual(SceneRoutes.MatchSceneName);
@@ -267,7 +267,7 @@ public sealed class MatchSetupTests
         MatchSetupPanel setup = title.MatchSetup;
 
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         setup.CancelButton.InvokeClick();
 
         AssertThat(setup.IsOpen).IsFalse();

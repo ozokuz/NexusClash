@@ -48,7 +48,7 @@ public sealed class SoloResultTests
         }
 
         _host = null;
-        SceneRoutes.ResetMatchSettingsForTesting();
+        TestSceneRoutes.Reset();
 
         _isolatedSettings?.Dispose();
         _isolatedSettings = null;
@@ -60,7 +60,7 @@ public sealed class SoloResultTests
         SceneRoutes.UseMatchSettings(settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         return nav;
     }
 

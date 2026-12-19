@@ -54,7 +54,7 @@ public sealed partial class Match
                 return CombatOrderRejection.MunitionsFactoryUnderConstruction;
             }
 
-            inReach = DistanceToEdge(factory, robot.Position) <= combat.RearmReach + RearmReachTolerance;
+            inReach = DistanceToEdge(factory, robot.Position) <= combat.RearmReach + Definitions.Rules.RearmReachTolerance;
             if (!inReach && !TryFindInteractionPoint(robot, factory.Position, factory.Footprint, combat.RearmReach, out point, out path))
             {
                 return CombatOrderRejection.MunitionsFactoryUnreachable;
@@ -79,7 +79,7 @@ public sealed partial class Match
         }
         else
         {
-            robot.Mover.TryMoveToValidated(this, point, path, CombatStoppingDistance);
+            robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
         }
 
         return CombatOrderRejection.None;
@@ -111,7 +111,7 @@ public sealed partial class Match
             return;
         }
 
-        if (DistanceToEdge(station, robot.Position) <= combat.RearmReach + RearmReachTolerance)
+        if (DistanceToEdge(station, robot.Position) <= combat.RearmReach + Definitions.Rules.RearmReachTolerance)
         {
             robot.Mover.Stop(this);
             TryReload(robot, combat);
@@ -120,10 +120,10 @@ public sealed partial class Match
 
         if (!robot.Mover.IsMoving && combat.RepathCooldown <= 0f)
         {
-            combat.RepathCooldown = CombatRepathSeconds;
+            combat.RepathCooldown = Definitions.Rules.CombatRepathSeconds;
             if (TryFindInteractionPoint(robot, station.Position, station.Footprint, combat.RearmReach, out Vector3 point, out Vector3[]? path))
             {
-                robot.Mover.TryMoveToValidated(this, point, path, CombatStoppingDistance);
+                robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
             }
             else if (!TrySelectAndMoveToMunitionsFactory(robot, combat))
             {
@@ -193,7 +193,7 @@ public sealed partial class Match
         }
         else
         {
-            robot.Mover.TryMoveToValidated(this, point, path, CombatStoppingDistance);
+            robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
         }
 
         return true;
@@ -225,7 +225,7 @@ public sealed partial class Match
 
         foreach (BuildingState candidate in candidates)
         {
-            if (DistanceToEdge(candidate, from) <= combat.RearmReach + RearmReachTolerance)
+            if (DistanceToEdge(candidate, from) <= combat.RearmReach + Definitions.Rules.RearmReachTolerance)
             {
                 station = candidate.Id;
                 inReach = true;

@@ -40,7 +40,7 @@ public sealed class LanRematchTests
     {
         _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
         _loads.Clear();
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
         _standInRoot = created;
     }
@@ -88,7 +88,7 @@ public sealed class LanRematchTests
         FreeCurrentScene();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _sceneHost = created;
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         return nav.MatchFlow!;
     }
 

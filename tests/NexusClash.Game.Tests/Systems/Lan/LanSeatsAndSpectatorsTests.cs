@@ -44,7 +44,7 @@ public sealed class LanSeatsAndSpectatorsTests
     [BeforeTest]
     public void SetUp()
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
     }
 
     [AfterTest]
@@ -59,8 +59,8 @@ public sealed class LanSeatsAndSpectatorsTests
         LanTestHelper.CleanupLanAndUi(_sceneHost);
         _sceneHost = null;
         Host.ShutdownSession(silent: true);
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     private LanSession[] All()

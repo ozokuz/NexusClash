@@ -46,6 +46,23 @@ internal static class ShippedDefinitions
         UphillMissChance = 0.3f,
         HighGroundRevealSeconds = 2f,
         PlaybackSpeeds = [0.5f, 1f, 2f, 4f, 8f],
+        OpeningWorkerSpacing = 2.5f,
+        OpeningWorkerSampleDistance = 6f,
+        CombatRepathSeconds = 0.35f,
+        CombatStoppingDistance = 0.2f,
+        WeaponRangeTolerance = 0.05f,
+        RearmReachTolerance = 0.15f,
+        WorkerStopDistance = 0.25f,
+        MeleeStopDistance = 0.2f,
+        WorkerRepathSeconds = 0.35f,
+        PathEndpointTolerance = 1.15f,
+        MinimumProductionSeconds = 0.05f,
+        SpawnRingMargins = [0.9f, 1.7f, 2.6f, 3.8f],
+        SpawnRingSteps = 16,
+        MinimumGroupSpacing = 1.2f,
+        OrderPointSeparation = 0.85f,
+        OrderPointRings = 5,
+        OrderPointAngleSteps = 12,
     };
 
     private static BotTuningRecord BotTuning() => new()

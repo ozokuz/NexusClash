@@ -19,14 +19,11 @@ public sealed partial class CombatTracer : Node3D
 
     private static BoxMesh SharedUnitBox => _sharedUnitBox ??= new BoxMesh { Size = Vector3.One };
 
+    /// <summary>How many shot tracers were asked for since the app started, whether or not one could be shown.</summary>
     public static int SpawnedCount { get; private set; }
-    public static int MissedSpawnedCount { get; private set; }
 
-    public static void ResetDiagnosticsForTesting()
-    {
-        SpawnedCount = 0;
-        MissedSpawnedCount = 0;
-    }
+    /// <summary>How many of <see cref="SpawnedCount"/> were missed shots.</summary>
+    public static int MissedSpawnedCount { get; private set; }
 
     private float _lifetime = 0.12f;
 

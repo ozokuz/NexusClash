@@ -67,7 +67,7 @@ public sealed class LanMenuAndDisconnectTests
             // 4. Leave Match asks for confirmation, then shuts down session and loads TitleScene
             flow.HandleEscapePressed();
             List<string> loads = new();
-            SceneRoutes.SetLoaderForTesting(loads.Add);
+            SceneRoutes.SceneChanger = loads.Add;
             flow.PauseQuitButton.EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(loads.Count).IsEqual(0);
             AssertThat(flow.ConfirmHeading!.Text).IsEqual("Leave match?");
@@ -125,7 +125,7 @@ public sealed class LanMenuAndDisconnectTests
                 AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Interrupted);
 
                 List<string> loads = new();
-                SceneRoutes.SetLoaderForTesting(loads.Add);
+                SceneRoutes.SceneChanger = loads.Add;
                 flow.InterruptedReturnButton.EmitSignal(BaseButton.SignalName.Pressed);
                 AssertThat(loads.Count).IsEqual(1);
                 AssertThat(loads[0]).IsEqual(SceneRoutes.TitleSceneName);

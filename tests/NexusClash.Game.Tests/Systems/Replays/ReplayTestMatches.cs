@@ -28,7 +28,7 @@ public static class ReplayTestMatches
     /// <summary>Plays <paramref name="settings"/> for <paramref name="seconds"/> of match time and returns its recording.</summary>
     public static async Task<Replay> RecordAsync(MatchSettings settings, int seconds)
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(settings);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplayRecordScene" });
         var nav = NavSceneRoot.Instantiate();
@@ -62,7 +62,7 @@ public static class ReplayTestMatches
     /// </summary>
     public static async Task PlayAsync(Replay replay, int ticksPerFrame = 30, Action<NavSceneRoot>? inspect = null)
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadReplay(replay);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplayPlaybackScene" });
         var nav = NavSceneRoot.Instantiate();

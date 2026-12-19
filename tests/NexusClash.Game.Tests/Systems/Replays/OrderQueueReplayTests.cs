@@ -10,6 +10,7 @@ using NexusClash.Tests.Systems.Orders;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Systems.Replays;
 
@@ -28,8 +29,8 @@ public sealed class OrderQueueReplayTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     [TestCase(Timeout = 180000)]
@@ -47,7 +48,7 @@ public sealed class OrderQueueReplayTests
 
         AssertThat(queuedRecorded).IsEqual(QueuedOrders);
 
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadReplay(replay);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "OrderQueueReplayScene" });
         var nav = NavSceneRoot.Instantiate();
@@ -78,7 +79,7 @@ public sealed class OrderQueueReplayTests
 
     private static async Task<Replay> RecordWithQueuedOrdersAsync()
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { MapSeed = 4129 });
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "OrderQueueRecordScene" });
         var nav = NavSceneRoot.Instantiate();

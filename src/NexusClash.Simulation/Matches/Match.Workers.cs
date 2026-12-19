@@ -14,10 +14,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private const float WorkerStopDistance = 0.25f;
-    private const float MeleeStopDistance = 0.2f;
-    private const float RepathSeconds = 0.35f;
-
     /// <summary>Assigns Worker <paramref name="robot"/> to Resource Station <paramref name="station"/>; its cargo goes to a matching Station first.</summary>
     public WorkerOrderRejection AssignWorker(EntityId robot, EntityId station)
     {
@@ -53,7 +49,7 @@ public sealed partial class Match
         job.Station = station;
         job.Deposit = deposit;
         job.State = WorkerState.MovingToDeposit;
-        worker.Mover.TryMoveToValidated(this, depositPoint, depositPath, WorkerStopDistance);
+        worker.Mover.TryMoveToValidated(this, depositPoint, depositPath, Definitions.Rules.WorkerStopDistance);
         return WorkerOrderRejection.None;
     }
 
@@ -117,7 +113,7 @@ public sealed partial class Match
         else
         {
             job.State = WorkerState.MovingToConstructionSite;
-            worker.Mover.TryMoveToValidated(this, point, path, WorkerStopDistance);
+            worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
         }
 
         return WorkerOrderRejection.None;
@@ -169,7 +165,7 @@ public sealed partial class Match
         }
         else
         {
-            worker.Mover.TryMoveToValidated(this, point, path, MeleeStopDistance);
+            worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.MeleeStopDistance);
         }
 
         return WorkerOrderRejection.None;

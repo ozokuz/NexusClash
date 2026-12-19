@@ -84,7 +84,12 @@ public sealed partial class GameSettings : Node
         return AutoloadLookup.Find<GameSettings>(context);
     }
 
-    public void SetSettingsPathForTesting(string? path)
+    /// <summary>
+    /// Keeps the settings in the file at <paramref name="path"/> instead of the player's own (tool
+    /// scenes and tests keep theirs apart); null or blank goes back to the player's. The file is read
+    /// again on next use.
+    /// </summary>
+    public void UseSettingsPath(string? path)
     {
         _settingsPath = string.IsNullOrWhiteSpace(path) ? DefaultSettingsPath : path;
         _loaded = false;

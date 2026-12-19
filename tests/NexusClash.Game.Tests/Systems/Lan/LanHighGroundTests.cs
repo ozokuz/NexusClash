@@ -131,13 +131,13 @@ public sealed class LanHighGroundTests
             AssertThat(guestMinimap.IsEntityVisibleOnMinimap(hostHighProxy)).IsTrue();
 
             // 3. Uphill miss shot event replicates miss feedback on Guest.
-            CombatTracer.ResetDiagnosticsForTesting();
+            int missedBefore = CombatTracer.MissedSpawnedCount;
             ShotFired miss = new(0, SideId.Orange, missStart.ToNumerics(), new EntityId(guestLowId), new EntityId(hostHighId), missEnd.ToNumerics(), false);
             MatchSnapshot revealed = LanTestHelper.DeserializeGuestSnapshot(snapRevealed);
             guestSync.ApplyGuestSnapshot(MatchSnapshot.Decode(MatchSnapshot.Encode(revealed.View, [miss])));
 
             AssertThat(guestSync.LastReceivedShotMissed).IsTrue();
-            AssertThat(CombatTracer.MissedSpawnedCount).IsEqual(1);
+            AssertThat(CombatTracer.MissedSpawnedCount).IsEqual(missedBefore + 1);
 
             // 4. After reveal expires: Host high-ground unit is despawned on Guest.
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapExpired);

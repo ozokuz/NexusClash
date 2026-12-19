@@ -12,6 +12,7 @@ using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Replays;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Systems.Replays;
 
@@ -34,8 +35,8 @@ public sealed class ReplayPlaybackTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     private static async Task<Replay> RecordedBotMatchAsync() =>
@@ -120,7 +121,7 @@ public sealed class ReplayPlaybackTests
     public async Task SeekingForwardFastForwardsAndKeepsCheckingHashes()
     {
         Replay replay = await RecordedBotMatchAsync();
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadReplay(replay);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplaySeekScene" });
         var nav = NavSceneRoot.Instantiate();
@@ -163,7 +164,7 @@ public sealed class ReplayPlaybackTests
         AssertThat(ReplayPlayer.WhyUnplayable(theirs)).Contains("0.0.1-old");
 
         List<string> loaded = new();
-        SceneRoutes.SetLoaderForTesting(loaded.Add);
+        SceneRoutes.SceneChanger = loaded.Add;
         AssertThat(ReplayPlayer.Watch(null, theirs)).Contains("0.0.1-old");
         AssertThat(loaded).IsEmpty();
         AssertThat(SceneRoutes.CurrentReplay).IsNull();

@@ -221,8 +221,6 @@ public sealed partial class MatchController : Node
         _robotsContainer = robotsRoot;
         _map = generatedMap;
         _pathfinder = generatedMap != null ? new DotRecastPathfinder(generatedMap.Terrain) : null;
-        _obstacleKeys.Clear();
-        _nextObstacleKey = -1;
     }
 
     /// <summary>Sets the scene HQ of <paramref name="side"/>, for Sides after Orange; call after <see cref="ConfigureReferences"/>.</summary>
@@ -487,9 +485,6 @@ public sealed partial class MatchController : Node
             ConfigureAndRegisterHq(GetHq(side), side);
         }
 
-        // The match put the HQ footprints in under their ids: drop the scene's copies.
-        SyncNavigation();
-
         SpawnDeposits();
 
         // The match made the opening Workers: each gets its view.
@@ -553,11 +548,6 @@ public sealed partial class MatchController : Node
     private void SpawnDeposits()
     {
         MatchSetup.SpawnDeposits(
-            this, _simulation!, _map, _config, _views, _deposits, ref _depositsContainer, HandleDepositDepleted);
-    }
-
-    private void HandleDepositDepleted(Deposit deposit)
-    {
-        SyncNavigation();
+            this, _simulation!, _map, _config, _views, _deposits, ref _depositsContainer);
     }
 }

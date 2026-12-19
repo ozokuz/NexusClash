@@ -89,7 +89,7 @@ public sealed class SurrenderTests
         {
             MatchFlowController flow = nav.MatchFlow!;
             List<string> loads = new();
-            SceneRoutes.SetLoaderForTesting(loads.Add);
+            SceneRoutes.SceneChanger = loads.Add;
 
             flow.PauseMatch();
             flow.PauseQuitButton!.InvokeClick();
@@ -100,7 +100,7 @@ public sealed class SurrenderTests
         }
         finally
         {
-            SceneRoutes.SetLoaderForTesting(null);
+            SceneRoutes.SceneChanger = null;
             UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
     }
