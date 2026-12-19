@@ -177,7 +177,6 @@ public static class ParityUiStaging
         ArenaBuildResult arena = navRoot.Arena!;
         ArenaHudController hud = navRoot.Hud!;
         Camera3D cam = arena.MainCamera!;
-        Vector3 hq = arena.PlayerHq.GlobalPosition;
 
         switch (shotId)
         {
@@ -197,12 +196,12 @@ public static class ParityUiStaging
                 break;
 
             case "hud_placement_valid":
-                StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 1f)));
+                StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingType.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
                 break;
 
             case "hud_placement_invalid":
                 // Over the HQ: red ghost and the reason next to the cursor.
-                StagePlacementGhost(arena, cam, hq + new Vector3(0.5f, 0f, 0.5f));
+                StagePlacementGhost(arena, cam, arena.PlayerHq.GlobalPosition + new Vector3(0.5f, 0f, 0.5f));
                 break;
 
             case "hud_cursor_message":
