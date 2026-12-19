@@ -24,7 +24,8 @@ public sealed class MatchDeterminismTests
     // Long enough for the Bots' openings (Gatherers, Buildings, first Robots) to compound any
     // divergence; the free-for-all's full first run covers the fighting.
     private const int MatchSeconds = 165;
-    private const float MaxFreeForAllMinutes = 25f;
+    // On this seed the DotRecast-pathed free-for-all ends at about minute 32.
+    private const float MaxFreeForAllMinutes = 40f;
     private const int MapSeed = 1_282_026;
 
     [AfterTest]
