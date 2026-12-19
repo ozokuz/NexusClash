@@ -1,4 +1,6 @@
 using Godot;
+using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Systems.Goods;
 
@@ -12,4 +14,6 @@ public sealed partial class GoodDefinition : Resource
     [Export] public Texture2D? Icon { get; set; }
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
+
+    public GoodRecord ToRecord() => new() { Id = DefinitionIds.Of(Type), DepositYield = DepositYield };
 }
