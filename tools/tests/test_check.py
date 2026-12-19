@@ -84,8 +84,7 @@ class CheckCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(
-            "dotnet format NexusClash.slnx --verify-no-changes "
-            f"--exclude-diagnostics IDE0007 IDE0011 IDE1006 in {self.root}",
+            f"dotnet format NexusClash.slnx --verify-no-changes in {self.root}",
             result.stdout,
         )
         self.assertIn(f"ruff check . in {self.root}", result.stdout)
@@ -264,12 +263,18 @@ class CheckCliTests(unittest.TestCase):
         self.write_cs(
             tests / "MatchTests.cs", "NexusClash.Simulation.Tests", bare.format("MatchTests")
         )
-        self.write_cs(self.game / "tests/HudTests.cs", "NexusClash.Tests", bare.format("HudTests"))
+        game_tests = self.root / "tests/NexusClash.Game.Tests"
+        (game_tests / "project.godot").parent.mkdir(parents=True)
+        (game_tests / "project.godot").write_text("config_version=5\n", encoding="utf-8")
+        self.write_csproj(game_tests, "NexusClash.Tests", sdk="Godot.NET.Sdk/4.7.2")
+        self.write_cs(game_tests / "HudTests.cs", "NexusClash.Tests", bare.format("HudTests"))
+        self.write_cs(self.game / "tests/Probe.cs", "NexusClash.Tests", bare.format("Probe"))
 
         result = self.run_check()
 
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("Match.cs:3: type 'Match' is missing an XML <summary>", result.stdout)
+        self.assertIn("Probe.cs:3: type 'Probe' is missing an XML <summary>", result.stdout)
         self.assertNotIn("MatchTests", result.stdout)
         self.assertNotIn("HudTests", result.stdout)
 

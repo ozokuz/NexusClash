@@ -35,7 +35,7 @@ Run `uv run tools/check.py` before every PR. It runs:
 
 Remove a file from the line-count allowlist when it falls within the limit, and update its path when you move it.
 
-**Migration note.** The new C# style rules (`var` when apparent, braces always, `_camelCase` private fields) are warnings in `.editorconfig`. The checker leaves them out of `dotnet format` through `PENDING_STYLE_DIAGNOSTICS` until the mechanical style pass applies them and makes them errors.
+The `.editorconfig` style rules are errors, so `dotnet format --verify-no-changes` fails on any of them. `dotnet format` fixes `var` and braces itself; it cannot fix naming (IDE1006), so rename by hand or with your IDE. Renaming an `[Export]` field also renames its key in every `.tscn` and `.tres` that sets it, including the node's `node_paths=PackedStringArray(...)` list; Godot silently drops a key that no longer matches.
 
 ## C# style
 
