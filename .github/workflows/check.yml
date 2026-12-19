@@ -19,13 +19,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          global-json-file: global.json
 
       - name: Setup uv
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Restore dependencies
-        run: dotnet restore NexusClash.sln
+        run: dotnet restore NexusClash.slnx
 
       - name: Run repository checks
         run: uv run tools/check.py
@@ -46,7 +46,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          global-json-file: global.json
 
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
@@ -55,17 +55,17 @@ jobs:
           use-dotnet: true
 
       - name: Import Godot project
-        run: godot --headless --path . --import
+        run: godot --headless --path src/NexusClash.Game --import
 
       - name: Restore dependencies
-        run: dotnet restore NexusClash.sln
+        run: dotnet restore NexusClash.slnx
 
       - name: Build project
-        run: dotnet build NexusClash.sln --no-restore
+        run: dotnet build NexusClash.slnx --no-restore
 
       - name: Run tests
         run: |
           export GODOT_BIN="${GODOT:-$(readlink -f "$(command -v godot)")}"
-          dotnet test NexusClash.sln --no-build \
+          dotnet test NexusClash.slnx --no-build \
             --settings .runsettings \
             --logger "trx;LogFileName=results.trx"

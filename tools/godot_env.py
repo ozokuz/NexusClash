@@ -6,6 +6,12 @@ import os
 import sys
 from pathlib import Path
 
+SOLUTION = "NexusClash.slnx"
+"""The solution file at the repository root."""
+
+GAME_PROJECT = Path("src/NexusClash.Game")
+"""The Godot project (project.godot, its csproj and all res:// content), relative to the root."""
+
 
 def find_godot() -> Path:
     raw = os.environ.get("GODOT_BIN", "").strip()

@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from godot_env import find_godot
+from godot_env import GAME_PROJECT, SOLUTION, find_godot
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,7 +46,7 @@ def main() -> None:
 
     # Build C# assembly first so both headless processes run the latest build.
     subprocess.run(
-        ["dotnet", "build", str(ROOT / "NexusClash.sln"), "--verbosity", "quiet"],
+        ["dotnet", "build", str(ROOT / SOLUTION), "--verbosity", "quiet"],
         cwd=ROOT,
         check=True,
     )
@@ -60,7 +60,7 @@ def main() -> None:
             str(godot_bin),
             "--headless",
             "--path",
-            str(ROOT),
+            str(ROOT / GAME_PROJECT),
             "--",
             "-lanLoopbackRole",
             "host",
@@ -75,7 +75,7 @@ def main() -> None:
             str(godot_bin),
             "--headless",
             "--path",
-            str(ROOT),
+            str(ROOT / GAME_PROJECT),
             "--",
             "-lanLoopbackRole",
             "guest",

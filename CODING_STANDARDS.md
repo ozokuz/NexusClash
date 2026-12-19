@@ -1,5 +1,9 @@
 # NexusClash coding standards
 
+## Repo and projects
+
+The repo is a .NET solution, `NexusClash.slnx`. Shared build settings (target framework, language version, nullable, warnings as errors) live in `Directory.Build.props`, package versions in `Directory.Packages.props` (a `PackageReference` names the package without a version) and the SDK is pinned in `global.json`. The Godot project lives in `src/NexusClash.Game/`: `project.godot`, `NexusClash.Game.csproj` and all `res://` content. Paths in the rest of this file are relative to that folder, which is `res://`. Python tooling stays in the repo-root `tools/`.
+
 ## Placement
 
 Author Robots, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource. Write game behaviour in C# and use GDScript for tool scenes. Generate the Map in C# under `game/world/map_generation/` (ADR 0008).
@@ -27,12 +31,12 @@ game/
     dialogs/    settings/ controls/ field_guide/
   data/         catalog .tres files
 tests/<feature>/  mirrors game/, with helpers in tests/shared/
-tools/            tool scenes and their C# bridges
+tools/            tool scenes and their C# bridges (res://tools/)
 ```
 
 - Keep an entity's scene, root script, per-entity components such as `WorkerBehavior` or `TurretBehavior`, and Definition Resource in its feature folder.
 - Put rules that coordinate many entities or own match-wide state in `game/systems/`. Put features primarily built around a `Control` in `game/ui/`.
-- Keep tool scenes and their C# bridges together in `tools/`, including `ScreenshotStagingBridge`, `BuildPreviewBridge` and `BuildPreviewSet`.
+- Keep tool scenes and their C# bridges together in `src/NexusClash.Game/tools/`, including `ScreenshotStagingBridge`, `BuildPreviewBridge` and `BuildPreviewSet`.
 
 ## Resources
 
@@ -56,7 +60,7 @@ tools/            tool scenes and their C# bridges
 
 ## Checks
 
-Run `uv run tools/check.py` before every PR. It runs `dotnet format --verify-no-changes` with analyzers, Ruff linting, `tools/tests/` unit tests, the 600-line soft limit for text files in `game/` and `tests/`, `snake_case`/`PascalCase` naming checks, and mechanical C# checks (sealed classes, no non-`%` string paths in `GetNode`, XML `<summary>` on non-partial types in `game/`). Remove a file from the allowlist when it falls within the limit. Update the path when moving an allowlisted file that still exceeds the limit.
+Run `uv run tools/check.py` before every PR. It runs `dotnet format --verify-no-changes` with analyzers, Ruff linting, `tools/tests/` unit tests, the 600-line soft limit for text files in the Godot project's `game/` and `tests/`, `snake_case`/`PascalCase` naming checks, and mechanical C# checks (sealed classes, no non-`%` string paths in `GetNode`, XML `<summary>` on non-partial types in `game/`). Remove a file from the allowlist when it falls within the limit. Update the path when moving an allowlisted file that still exceeds the limit.
 
 ## Review focus
 
