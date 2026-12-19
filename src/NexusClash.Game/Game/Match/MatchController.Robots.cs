@@ -4,20 +4,18 @@ using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
-using NexusClash.Systems.Orders;
 using NexusClash.World;
 
 namespace NexusClash.Match;
 
 /// <summary>
 /// The Robot views of the simulation's match: nodes bound to its Robots by entity id, redrawn after
-/// every tick, and the Combat robot parts the match still asks the nodes for until #17.
+/// every tick, and the fog lookups the match still asks the game for (#21).
 /// </summary>
-public sealed partial class MatchController : IInterimRobotParts
+public sealed partial class MatchController
 {
     private readonly List<Robot> _robotViews = new();
 
@@ -150,40 +148,6 @@ public sealed partial class MatchController : IInterimRobotParts
         return false;
     }
 
-    void IInterimRobotParts.TickCombat(EntityId robot)
-    {
-        if (TryGetRobotView(robot, out Robot view) && view.Combat != null && view.IsInsideTree())
-        {
-            view.Combat.TickCombat(TickRate.TickSeconds, this);
-        }
-    }
-
-    bool IInterimRobotParts.HasCombatOrder(EntityId robot) =>
-        TryGetRobotView(robot, out Robot view) && view.Combat != null && view.Combat.State != CombatRobotState.Idle;
-
-    bool IInterimRobotParts.IsCombatBusy(EntityId robot) =>
-        TryGetRobotView(robot, out Robot view) && view.Combat != null
-        && (view.Combat.State != CombatRobotState.Idle || view.Combat.IsAutoFiring(this));
-
-    void IInterimRobotParts.CancelCombatOrders(EntityId robot)
-    {
-        if (TryGetRobotView(robot, out Robot view))
-        {
-            view.Combat?.CancelOrdersForMoveOrder();
-        }
-    }
-
-    bool IInterimRobotParts.StartCombatOrder(EntityId robot, QueuedOrder order) =>
-        TryGetRobotView(robot, out Robot view) && RobotCommandService.RunQueuedOrder(view, order, this, out _);
-
-    void IInterimRobotParts.DealDamage(EntityId target, int amount)
-    {
-        if (_netIds.TryGetEntity(target.Value, out SideEntity? entity) && entity != null && GodotObject.IsInstanceValid(entity))
-        {
-            entity.TakeDamage(amount);
-        }
-    }
-
     public bool CanTarget(SideId side, EntityId target)
     {
         if (_fogOfWar == null || !_fogOfWar.IsInitialized)
@@ -192,6 +156,24 @@ public sealed partial class MatchController : IInterimRobotParts
         }
 
         return _netIds.TryGetEntity(target.Value, out SideEntity? entity) && _fogOfWar.CanSideTargetEntity(side, entity);
+    }
+
+    public bool IsVisibleTo(SideId side, EntityId entity)
+    {
+        if (_fogOfWar == null || !_fogOfWar.IsInitialized)
+        {
+            return true;
+        }
+
+        return _netIds.TryGetEntity(entity.Value, out SideEntity? node) && node != null && _fogOfWar.IsEntityVisibleTo(side, node);
+    }
+
+    public void Reveal(SideId side, EntityId entity, float seconds)
+    {
+        if (_fogOfWar != null && _netIds.TryGetEntity(entity.Value, out SideEntity? node) && node != null)
+        {
+            _fogOfWar.RevealEntityToSide(side, node, seconds);
+        }
     }
 
     public bool IsDepositVisible(EntityId deposit) =>

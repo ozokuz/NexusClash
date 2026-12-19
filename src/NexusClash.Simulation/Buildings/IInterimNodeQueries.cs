@@ -15,6 +15,12 @@ public interface IInterimNodeQueries
     /// <summary>True when <paramref name="side"/> may target Robot or building <paramref name="target"/> (it is not hidden by fog).</summary>
     bool CanTarget(SideId side, EntityId target);
 
+    /// <summary>True when <paramref name="side"/> sees Robot or building <paramref name="entity"/> now (idle and Turret targeting).</summary>
+    bool IsVisibleTo(SideId side, EntityId entity);
+
+    /// <summary>Shows <paramref name="entity"/> (a High-ground shooter) to <paramref name="side"/> for <paramref name="seconds"/>.</summary>
+    void Reveal(SideId side, EntityId entity, float seconds);
+
     /// <summary>True when Deposit <paramref name="deposit"/> is shown, so Workers may pick it.</summary>
     bool IsDepositVisible(EntityId deposit);
 }

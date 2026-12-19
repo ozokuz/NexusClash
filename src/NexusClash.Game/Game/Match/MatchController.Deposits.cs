@@ -39,7 +39,7 @@ public sealed partial class MatchController
         };
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
-        _simulation = new SimulationMatch(settings, Definitions!, pathfinder) { NodeQueries = this, RobotParts = this };
+        _simulation = new SimulationMatch(settings, Definitions!, pathfinder) { NodeQueries = this };
         _netIds.UseAllocator(() => _simulation.AllocateEntityId().Value);
         _simulation.RobotProduced += OnRobotProduced;
         foreach (NavObstacle obstacle in _terrainObstacles)

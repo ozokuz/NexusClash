@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Navigation;
@@ -13,13 +14,14 @@ namespace NexusClash.Simulation.Matches;
 /// The match's Robots and the two phases of its tick that run them.
 /// <list type="number">
 /// <item><see cref="RunSidePhase"/>: each Side in Seat order runs its Robots in entity-id order
-/// (HQ healing, then its Order queue, then its Worker Order, then its combat through
-/// <see cref="RobotParts"/>), then its buildings in entity-id order; destroyed buildings leave at
-/// the end of the phase.</item>
+/// (HQ healing, then its Order queue, then its Worker Order or its combat), then its buildings in
+/// entity-id order (a Turret fires in its building's slot). Damage lands at once; dead entities
+/// stay in the match, skipped by targeting, until the removal point.</item>
 /// <item>The game runs Defeats and the Bots in between (until #19 and #23).</item>
 /// <item><see cref="RunMovementPhase"/>: every live Robot in entity-id order picks its path
 /// velocity, <see cref="RobotAvoidance"/> bends them all around each other at once, then every
-/// Robot moves in entity-id order; dead Robots leave the match last.</item>
+/// Robot moves in entity-id order. Then comes the tick's one removal point: dead Robots, then
+/// destroyed buildings, leave the match in entity-id order, each with an <see cref="EntityDestroyed"/> event.</item>
 /// </list>
 /// </summary>
 public sealed partial class Match
@@ -27,9 +29,6 @@ public sealed partial class Match
     private readonly List<RobotState> _robots = new();
     private readonly Dictionary<EntityId, RobotState> _robotsById = new();
     private RobotAvoidance? _avoidance;
-
-    /// <summary>The Robot parts still on the game's nodes (combat, #17); null runs Robots without them.</summary>
-    public IInterimRobotParts? RobotParts { get; set; }
 
     /// <summary>Every Robot in entity-id order; dead ones stay until the end of the movement phase.</summary>
     public IReadOnlyList<RobotState> Robots => _robots;
@@ -112,11 +111,12 @@ public sealed partial class Match
     /// <summary>
     /// The Side phase of a tick: each Side in Seat order runs its Robots in entity-id order, then its
     /// buildings (<see cref="TickBuildingsOf"/>, with <paramref name="afterBuilding"/> for the
-    /// game's building parts). Destroyed buildings leave the match at the end.
+    /// game's building parts). Clears <see cref="TickEvents"/> first.
     /// <paramref name="matchEnded"/> stops Orders, healing and construction (until #19).
     /// </summary>
     public void RunSidePhase(bool matchEnded, Action<BuildingState>? afterBuilding = null)
     {
+        _tickEvents.Clear();
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
             foreach (EntityId id in RobotIdsOf(side))
@@ -126,8 +126,6 @@ public sealed partial class Match
 
             TickBuildingsOf(side, matchEnded, afterBuilding);
         }
-
-        ApplyBuildingRemovals();
     }
 
     /// <summary>
@@ -147,15 +145,16 @@ public sealed partial class Match
         {
             TickWorker(robot, matchEnded);
         }
-        else
+        else if (robot.Combat != null)
         {
-            RobotParts?.TickCombat(robot.Id);
+            TickCombat(robot, robot.Combat, matchEnded, TickRate.TickSeconds);
         }
     }
 
     /// <summary>
     /// The movement phase of a tick: every live Robot in entity-id order picks its path velocity,
-    /// avoidance bends them all at once, every Robot moves, then dead Robots leave the match.
+    /// avoidance bends them all at once, every Robot moves, then dead Robots and destroyed buildings
+    /// leave the match: the tick's one removal point.
     /// </summary>
     public void RunMovementPhase()
     {
@@ -182,20 +181,27 @@ public sealed partial class Match
         }
 
         ApplyRobotRemovals();
+        ApplyBuildingRemovals();
     }
 
-    /// <summary>Drops dead Robots from <see cref="Robots"/>; the movement phase ends with it.</summary>
+    /// <summary>Drops dead Robots from <see cref="Robots"/> in entity-id order, each with an <see cref="EntityDestroyed"/> event.</summary>
     public void ApplyRobotRemovals()
     {
-        for (int i = _robots.Count - 1; i >= 0; i--)
+        int kept = 0;
+        for (int i = 0; i < _robots.Count; i++)
         {
             RobotState robot = _robots[i];
-            if (!robot.IsAlive)
+            if (robot.IsAlive)
             {
-                _robots.RemoveAt(i);
-                _robotsById.Remove(robot.Id);
+                _robots[kept++] = robot;
+                continue;
             }
+
+            _robotsById.Remove(robot.Id);
+            _tickEvents.Add(new EntityDestroyed(_tick, robot.Side, robot.Position, robot.Id));
         }
+
+        _robots.RemoveRange(kept, _robots.Count - kept);
     }
 
     /// <summary>Ground height of the Map under <paramref name="point"/>; 0 without a Map.</summary>
@@ -270,7 +276,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (RobotParts != null && RobotParts.IsCombatBusy(id))
+        if (robot.Combat != null && (robot.Combat.Order != CombatOrder.Idle || IsAutoFiring(robot, robot.Combat)))
         {
             return false;
         }
@@ -284,7 +290,7 @@ public sealed partial class Match
         ArgumentNullException.ThrowIfNull(robot);
         return robot.Mover.IsMoving
             || (robot.Worker != null && robot.Worker.State != WorkerState.Idle)
-            || (RobotParts != null && RobotParts.HasCombatOrder(robot.Id));
+            || (robot.Combat != null && robot.Combat.Order != CombatOrder.Idle);
     }
 
     /// <summary>True when Robot <paramref name="robot"/> stands within heal range of a finished HQ of its Side.</summary>
@@ -315,7 +321,7 @@ public sealed partial class Match
         return robot.IsAlive
             && !robot.Mover.IsMoving
             && (robot.Worker == null || robot.Worker.State == WorkerState.Idle)
-            && !(RobotParts != null && RobotParts.IsCombatBusy(robot.Id));
+            && !(robot.Combat != null && (robot.Combat.Order != CombatOrder.Idle || IsAutoFiring(robot, robot.Combat)));
     }
 
     /// <summary>Runs only the HQ healing step of Robot <paramref name="id"/>, <paramref name="seconds"/> long (a tick by default).</summary>

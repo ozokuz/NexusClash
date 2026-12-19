@@ -93,6 +93,7 @@ public sealed partial class Robot
 
         SyncHp(state.Hp, state.MaxHp);
         _workerBehavior?.ObserveSync(state);
+        _combatLogic?.ObserveSync();
     }
 
     /// <summary>The match no longer holds this Robot: it dies here if it has not already.</summary>

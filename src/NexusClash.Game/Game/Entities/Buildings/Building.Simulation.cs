@@ -66,6 +66,7 @@ public sealed partial class Building
         }
 
         SyncHp(state.Hp, state.MaxHp);
+        _turretBehavior?.SyncView();
         if (wasUnderConstruction && !_isUnderConstruction)
         {
             if (raiseEvents)

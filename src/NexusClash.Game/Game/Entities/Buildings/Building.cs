@@ -20,9 +20,9 @@ namespace NexusClash.Entities.Buildings;
 /// <summary>
 /// The view of a building or Construction site, authored as inherited scenes under
 /// Game/Entities/Buildings/. Once bound to the simulation's match it draws that building's state
-/// (HP, construction, Deconstruct) and sends damage, builders and Deconstructs to the match; its
-/// Turret and factory parts still run here until they move in (#17/#18). A LAN Guest's proxies stay
-/// unbound and draw the Host's replicated state.
+/// (HP, construction, Deconstruct) and sends damage, builders and Deconstructs to the match; the
+/// match runs its factory production and fires its Turret, and its factory and Turret parts are
+/// views over that. A LAN Guest's proxies stay unbound and draw the Host's replicated state.
 /// </summary>
 public sealed partial class Building : SideEntity
 {
@@ -282,20 +282,6 @@ public sealed partial class Building : SideEntity
         ConstructionCompleted?.Invoke(this);
     }
 
-    /// <summary>
-    /// Advances this building's part that still runs on the node (Turret) by one
-    /// simulation tick; the match ticks its construction, recovery and Deconstruct.
-    /// </summary>
-    public void TickParts(float tickSeconds, MatchController match)
-    {
-        if (_isNetworkProxy || !IsAlive)
-        {
-            return;
-        }
-
-        _turretBehavior?.TickTurret(tickSeconds, match);
-    }
-
     private int GetActiveBuilderCount()
     {
         if (!_isUnderConstruction || !IsAlive)
@@ -379,13 +365,12 @@ public sealed partial class Building : SideEntity
     }
 
     /// <summary>
-    /// Adds the part of this building the node still runs (Turret) to the state hash; the
-    /// simulation's match hashes the building and its factory production.
+    /// Adds this building's net id to the state hash; the simulation's match hashes the building,
+    /// its Turret and its factory production.
     /// </summary>
     public void AppendStateHash(StateHasher hasher)
     {
         hasher.Add(NetId);
-        _turretBehavior?.AppendStateHash(hasher);
     }
 
     public void DestroyBuilding()

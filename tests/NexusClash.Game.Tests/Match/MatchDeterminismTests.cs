@@ -24,7 +24,7 @@ public sealed class MatchDeterminismTests
     // Long enough for the Bots' openings (Gatherers, Buildings, first Robots) to compound any
     // divergence; the free-for-all's full first run covers the fighting.
     private const int MatchSeconds = 165;
-    // On this seed the DotRecast-pathed free-for-all ends at about minute 32.
+    // On this seed the free-for-all ends at about minute 16.
     private const float MaxFreeForAllMinutes = 40f;
     private const int MapSeed = 1_282_026;
 
@@ -53,7 +53,7 @@ public sealed class MatchDeterminismTests
 
     /// <summary>
     /// Each Bot marches on the nearest enemy Side it can reach and moves on once that Side is
-    /// Defeated, so a free-for-all ends with one HQ standing.
+    /// Defeated, so a free-for-all ends with one Side standing.
     /// </summary>
     private static void AssertSingleSideStands(MatchController match)
     {
@@ -63,11 +63,11 @@ public sealed class MatchDeterminismTests
             .IsTrue();
         AssertThat(match.WinningSide).IsNotNull();
 
+        // A Side stands while it has a finished HQ, its starting one or one it built later.
         int standing = 0;
         foreach (SideId side in match.Sides)
         {
-            Building? hq = match.GetHq(side);
-            if (hq != null && GodotObject.IsInstanceValid(hq) && hq.IsAlive)
+            if (match.Simulation!.CountFinishedHqs(side) > 0)
             {
                 standing++;
             }

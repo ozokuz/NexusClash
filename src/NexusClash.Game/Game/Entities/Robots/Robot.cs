@@ -178,12 +178,11 @@ public sealed partial class Robot : SideEntity
         }
     }
 
-    /// <summary>Adds what still runs on this node, its Combat robot part, to the state hash; the match hashes the Robot itself.</summary>
+    /// <summary>Adds what the view holds to the state hash; the match hashes the Robot itself.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
         hasher.Add(NetId);
         hasher.Add(_magazineCapacity);
-        _combatLogic?.AppendStateHash(hasher);
     }
 
     public bool IsWithinOwnHqHealRange(MatchController? match = null)

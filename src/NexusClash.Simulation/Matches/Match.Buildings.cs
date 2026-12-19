@@ -168,6 +168,11 @@ public sealed partial class Match
             if (building.IsAlive)
             {
                 TickBuilding(id, matchEnded);
+                if (building.Turret != null)
+                {
+                    TickTurret(building, building.Turret, matchEnded, TickRate.TickSeconds);
+                }
+
                 afterEach?.Invoke(building);
             }
         }
@@ -210,8 +215,9 @@ public sealed partial class Match
 
     /// <summary>
     /// Drops destroyed and removed buildings from <see cref="Buildings"/> and applies the navmesh
-    /// changes their footprints made, once. The game calls it at the end of the building phase,
-    /// and right after a building goes outside a tick.
+    /// changes their footprints made, once, in entity-id order; each destroyed one leaves with an
+    /// <see cref="EntityDestroyed"/> event. The movement phase ends with it; the game also calls it
+    /// right after a building goes outside a tick.
     /// </summary>
     public void ApplyBuildingRemovals()
     {
@@ -221,16 +227,24 @@ public sealed partial class Match
         }
 
         _removalsPending = false;
-        for (int i = _buildings.Count - 1; i >= 0; i--)
+        int kept = 0;
+        for (int i = 0; i < _buildings.Count; i++)
         {
             BuildingState building = _buildings[i];
-            if (!building.IsAlive)
+            if (building.IsAlive)
             {
-                _buildings.RemoveAt(i);
-                _buildingsById.Remove(building.Id);
+                _buildings[kept++] = building;
+                continue;
+            }
+
+            _buildingsById.Remove(building.Id);
+            if (building.IsDestroyed)
+            {
+                _tickEvents.Add(new EntityDestroyed(_tick, building.Side, building.Position, building.Id));
             }
         }
 
+        _buildings.RemoveRange(kept, _buildings.Count - kept);
         Pathfinder.ApplyChanges();
     }
 
