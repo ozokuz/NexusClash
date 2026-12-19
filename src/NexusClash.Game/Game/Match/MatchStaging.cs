@@ -54,6 +54,7 @@ public static class MatchStaging
         MatchController match = ControllerOf(robot);
         SimulationOf(match).PlaceRobot(robot.Id, position.ToNumerics(), yaw ?? robot.Rotation.Y);
         match.RedrawStaged();
+        robot.DrawStaged();
     }
 
     /// <summary>Fills Combat robot <paramref name="robot"/>'s Magazine with <paramref name="ammo"/>.</summary>

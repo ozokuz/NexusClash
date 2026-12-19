@@ -99,9 +99,10 @@ public sealed class FogOfWarTests
             AssertThat(centerOrangeSite.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 
-            // Complete construction while still hidden -> must stay hidden and expand sight to 10m.
+            // Complete construction while still hidden -> must stay hidden, drawn as last seen.
             MatchStaging.FinishConstruction(centerOrangeSite);
-            AssertThat(centerOrangeSite.SightRange).IsEqualApprox(10f, 0.001f);
+            AssertThat(centerOrangeSite.BoundState!.IsUnderConstruction).IsFalse();
+            AssertThat(centerOrangeSite.IsUnderConstruction).IsTrue();
             AssertThat(centerOrangeSite.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 

@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Views;
 using NexusClash.World;
 
 namespace NexusClash.Match;
@@ -108,14 +109,23 @@ public sealed partial class MatchController
         }
     }
 
-    /// <summary>Redraws every Robot view from the match.</summary>
+    /// <summary>
+    /// Redraws every Robot view from <see cref="LastView"/>: what the local viewer sees, so a Host
+    /// draws exactly what a Guest or a Replay of the same Side would. A Robot the viewer cannot see
+    /// stays where it was last seen; one the match no longer holds dies (or leaves, when the
+    /// match skipped past the moment).
+    /// </summary>
     private void SyncRobotViews()
     {
         foreach (Robot robot in CollectRobotViews())
         {
-            if (robot.Simulation!.TryGetRobot(robot.Id, out RobotState state))
+            if (_lastView != null && _lastView.TryGetRobot(robot.Id, out RobotView shown))
             {
-                robot.SyncView(state);
+                robot.DrawView(shown);
+            }
+            else if (_simulation!.TryGetRobot(robot.Id, out RobotState state) && state.IsAlive)
+            {
+                continue;
             }
             else if (EffectsSuppressed)
             {

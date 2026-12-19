@@ -77,11 +77,13 @@ public sealed class BotDepletedStationTests
         }
     }
 
+    /// <summary>The Bot's operational station as the match holds it: Cyan's view of the scene does not see the Bot's buildings.</summary>
     private static Building? FindOperational(SideState side, BuildingType type)
     {
         foreach (Building b in side.Buildings)
         {
-            if (b != null && GodotObject.IsInstanceValid(b) && b.IsOperational && b.Type == type)
+            if (b != null && GodotObject.IsInstanceValid(b) && b.Type == type
+                && b.BoundState is { IsAlive: true, IsUnderConstruction: false, IsDeconstructing: false })
             {
                 return b;
             }

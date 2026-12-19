@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Views;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
@@ -45,24 +46,47 @@ public sealed partial class Robot
         SetId(id);
         if (match.TryGetRobot(id, out RobotState state))
         {
-            SyncView(state);
+            if (state.IsAlive)
+            {
+                DrawPose(state.Position.ToGodot(), state.Yaw);
+                SyncHp(state.Hp, state.MaxHp);
+            }
+
             Mover?.ForgetPreviousTransform();
         }
     }
 
     /// <summary>
-    /// Draws <paramref name="state"/>: the body where the Robot stands, facing its way, and its HP.
-    /// A Robot the match killed without a hit on this node dies here.
+    /// Draws <paramref name="shown"/>, the Robot as the local viewer's <c>MatchView</c> shows it:
+    /// the body where it stands, facing its way, and its HP. A Robot the viewer cannot see is not
+    /// drawn here: it stays where it was last seen.
     /// </summary>
-    internal void SyncView(RobotState state)
+    internal void DrawView(RobotView shown)
     {
-        if (!state.IsAlive)
+        DrawPose(shown.Position.ToGodot(), shown.Yaw);
+        if (_simulation != null && _syncedEpoch != _simulation.ViewEpoch)
         {
-            ShowDestroyed();
-            return;
+            _syncedEpoch = _simulation.ViewEpoch;
+            Mover?.ForgetPreviousTransform();
         }
 
-        Vector3 position = state.Position.ToGodot();
+        SyncHp(shown.Hp, shown.MaxHp);
+        _workerBehavior?.ObserveSync(shown.Side, shown.Detail);
+        _combatLogic?.ObserveSync();
+    }
+
+    /// <summary>Draws this Robot where staging just put it, seen or not: staging sets the scene up, it does not look at it.</summary>
+    internal void DrawStaged()
+    {
+        if (SimulationState is RobotState state && state.IsAlive)
+        {
+            DrawPose(state.Position.ToGodot(), state.Yaw);
+            Mover?.ForgetPreviousTransform();
+        }
+    }
+
+    private void DrawPose(Vector3 position, float yaw)
+    {
         if (IsInsideTree())
         {
             GlobalPosition = position;
@@ -72,25 +96,20 @@ public sealed partial class Robot
             Position = position;
         }
 
-        Rotation = new Vector3(0f, state.Yaw, 0f);
+        Rotation = new Vector3(0f, yaw, 0f);
         _syncedPosition = position;
-        _syncedYaw = state.Yaw;
-        if (_simulation != null && _syncedEpoch != _simulation.ViewEpoch)
-        {
-            _syncedEpoch = _simulation.ViewEpoch;
-            Mover?.ForgetPreviousTransform();
-        }
-
-        SyncHp(state.Hp, state.MaxHp);
-        _workerBehavior?.ObserveSync(state);
-        _combatLogic?.ObserveSync();
+        _syncedYaw = yaw;
     }
 
-    /// <summary>Redraws this kept node after the match was restored to a keyframe.</summary>
+    /// <summary>
+    /// Puts this kept node back where the match restored to a keyframe holds it; the next
+    /// <see cref="DrawView"/> then draws what the viewer sees of it.
+    /// </summary>
     internal void RedrawAfterRestore(RobotState state)
     {
         _destructionNotified = false;
-        SyncView(state);
+        DrawPose(state.Position.ToGodot(), state.Yaw);
+        SyncHp(state.Hp, state.MaxHp);
         Mover?.ForgetPreviousTransform();
     }
 

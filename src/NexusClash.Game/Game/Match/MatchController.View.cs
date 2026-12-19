@@ -33,21 +33,32 @@ public sealed partial class MatchController
         }
     }
 
-    /// <summary>Takes a new <see cref="LastView"/> from the simulation and raises <see cref="ViewUpdated"/>.</summary>
+    /// <summary>Takes a new <see cref="LastView"/> from the simulation, redraws from it and raises <see cref="ViewUpdated"/>.</summary>
     internal void RefreshView()
+    {
+        TakeView();
+        PublishView();
+    }
+
+    /// <summary>Takes a new <see cref="LastView"/> from the simulation; the views draw from it before it is published.</summary>
+    private void TakeView()
     {
         if (ActiveLanSession != null && ActiveLanSession.IsLanGuest)
         {
             return;
         }
 
-        if (_simulation == null)
+        _lastView = _simulation == null ? null : Observer.Observe(_simulation, LocalViewer);
+    }
+
+    /// <summary>Redraws the fog from <see cref="LastView"/> and raises <see cref="ViewUpdated"/>.</summary>
+    private void PublishView()
+    {
+        if (_lastView == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
         {
-            _lastView = null;
             return;
         }
 
-        _lastView = Observer.Observe(_simulation, LocalViewer);
         _fogOfWar?.Redraw();
         ViewUpdated?.Invoke(_lastView);
     }

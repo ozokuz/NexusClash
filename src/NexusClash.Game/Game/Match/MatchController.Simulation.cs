@@ -150,6 +150,7 @@ public sealed partial class MatchController
             }
 
             PlayTickEvents(result.Events);
+            TakeView();
             SyncBuildingViews(result.Events);
             SyncRobotViews();
         }
@@ -160,7 +161,7 @@ public sealed partial class MatchController
 
         NotifyRobotCapChanges();
         ReconcileDepositViews();
-        RefreshView();
+        PublishView();
         TickCompleted?.Invoke(this);
     }
 
@@ -173,9 +174,10 @@ public sealed partial class MatchController
         }
 
         _simulation.Fog.Refresh();
+        TakeView();
         SyncBuildingViews([]);
         SyncRobotViews();
-        RefreshView();
+        PublishView();
     }
 
     /// <summary>
@@ -217,7 +219,12 @@ public sealed partial class MatchController
 
             if (_simulation!.TryGetBuilding(view.Id, out BuildingState state))
             {
-                view.SyncView(state);
+                // Only what the local viewer sees now redraws: a building out of sight, or one its
+                // Team only remembers, keeps how it was last seen.
+                if (!state.IsAlive || IsSeenNow(view.Id))
+                {
+                    view.SyncView(state);
+                }
             }
             else
             {
@@ -225,6 +232,8 @@ public sealed partial class MatchController
             }
         }
     }
+
+    private bool IsSeenNow(EntityId id) => _lastView == null || _lastView.Sees(id);
 
     private void InterpolateDrawing(float fraction)
     {

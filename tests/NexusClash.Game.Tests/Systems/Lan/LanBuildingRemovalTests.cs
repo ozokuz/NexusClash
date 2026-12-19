@@ -53,7 +53,8 @@ public sealed class LanBuildingRemovalTests
 
             hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestFactory.Id.Value, BuildingRemovalAction.Deconstruct, sendFeedbackToGuest: false);
             AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsTrue();
-            AssertThat(guestFactory.IsDeconstructing).IsTrue();
+            // The Host's Cyan view does not see the Guest's factory: the match holds the Deconstruct.
+            AssertThat(guestFactory.BoundState!.IsDeconstructing).IsTrue();
             hostMatch.RunTicks(TickRate.TicksPerSecond);
             MatchStaging.Damage(guestTurret, 1);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -62,7 +63,7 @@ public sealed class LanBuildingRemovalTests
 
             hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestFactory.Id.Value, BuildingRemovalAction.CancelDeconstruct, sendFeedbackToGuest: false);
             AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsTrue();
-            AssertThat(guestFactory.IsOperational).IsTrue();
+            AssertThat(guestFactory.BoundState!.IsDeconstructing).IsFalse();
             hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestTurret.Id.Value, BuildingRemovalAction.Demolish, sendFeedbackToGuest: false);
             AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
             AssertThat(guestTurret.IsAlive).IsTrue();
