@@ -1,0 +1,44 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
+[ext_resource type="CylinderMesh" path="res://Game/Entities/Buildings/Meshes/unit_cylinder.tres" id="3"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/roof_ink.tres" id="4"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="5"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/ammo_brass.tres" id="6"]
+[ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="7"]
+
+[node name="MunitionsFactory" node_paths=PackedStringArray("sideMaterialSlots", "automaticFactory") instance=ExtResource("1")]
+buildingType = 6
+footprintSize = Vector2(4, 4)
+sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
+automaticFactory = NodePath("AutomaticFactory")
+
+[node name="Pad" type="MeshInstance3D" parent="OperationalVisuals" index="0"]
+transform = Transform3D(3.8, 0, 0, 0, 0.3, 0, 0, 0, 3.8, 0, 0.15, 0)
+material_override = ExtResource("4")
+mesh = ExtResource("2")
+
+[node name="Hall" type="MeshInstance3D" parent="OperationalVisuals" index="1"]
+transform = Transform3D(3.3, 0, 0, 0, 1.6, 0, 0, 0, 3.3, 0, 1.1, 0)
+material_override = ExtResource("5")
+mesh = ExtResource("2")
+
+[node name="AmmoSiloA" type="MeshInstance3D" parent="OperationalVisuals" index="2"]
+transform = Transform3D(0.7, 0, 0, 0, 0.55, 0, 0, 0, 0.7, -0.75, 2.05, -0.55)
+material_override = ExtResource("6")
+mesh = ExtResource("3")
+
+[node name="AmmoSiloB" type="MeshInstance3D" parent="OperationalVisuals" index="3"]
+transform = Transform3D(0.7, 0, 0, 0, 0.55, 0, 0, 0, 0.7, 0.75, 2.05, -0.55)
+material_override = ExtResource("6")
+mesh = ExtResource("3")
+
+[node name="CrateRack" type="MeshInstance3D" parent="OperationalVisuals" index="4"]
+transform = Transform3D(1.5, 0, 0, 0, 0.55, 0, 0, 0, 0.5, 0, 0.55, 1.36)
+material_override = ExtResource("4")
+mesh = ExtResource("2")
+
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("building")]
+script = ExtResource("7")
+building = NodePath("..")

@@ -140,20 +140,20 @@ class CheckCliTests(unittest.TestCase):
         self.assertTrue((venv_dir / ".gdignore").is_file())
 
     def test_new_oversized_files_fail_the_check(self) -> None:
-        for folder in ("game", "tests"):
+        for folder in ("Game", "tests"):
             (self.game / folder).mkdir()
             namespace = "NexusClash.Tests" if folder == "tests" else "NexusClash"
             header = f"namespace {namespace};\n"
             (self.game / folder / "Oversized.cs").write_text(header + "// line\n" * 599 + "// last")
             (self.game / folder / "AtLimit.cs").write_text(header + "// line\n" * 599)
         (self.root / ".gitignore").write_text("Generated.cs\n")
-        (self.game / "game/Generated.cs").write_text("// line\n" * 601)
-        (self.game / "game/texture.png").write_bytes(b"\0\n" * 601)
+        (self.game / "Game/Generated.cs").write_text("// line\n" * 601)
+        (self.game / "Game/texture.png").write_bytes(b"\0\n" * 601)
 
         result = self.run_check()
 
         self.assertEqual(result.returncode, 1, result.stdout)
-        for folder in ("game", "tests"):
+        for folder in ("Game", "tests"):
             self.assertIn(f"src/NexusClash.Game/{folder}/Oversized.cs: 601 lines", result.stdout)
         self.assertNotIn("AtLimit.cs", result.stdout)
         self.assertNotIn("Generated.cs", result.stdout)
@@ -165,12 +165,12 @@ class CheckCliTests(unittest.TestCase):
             contents.replace(
                 "LINE_COUNT_ALLOWLIST: set[str] = set()",
                 "LINE_COUNT_ALLOWLIST: set[str] = "
-                '{"src/NexusClash.Game/game/world/ArenaBuilding.cs"}',
+                '{"src/NexusClash.Game/Game/World/ArenaBuilding.cs"}',
             ),
             encoding="utf-8",
         )
-        (self.game / "game/world").mkdir(parents=True)
-        (self.game / "game/world/ArenaBuilding.cs").write_text(
+        (self.game / "Game/World").mkdir(parents=True)
+        (self.game / "Game/World/ArenaBuilding.cs").write_text(
             "namespace NexusClash.World;\n" + "// line\n" * 622
         )
 
@@ -178,19 +178,19 @@ class CheckCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(
-            "src/NexusClash.Game/game/world/ArenaBuilding.cs: 623 lines (allowlisted)",
+            "src/NexusClash.Game/Game/World/ArenaBuilding.cs: 623 lines (allowlisted)",
             result.stdout,
         )
 
     def test_naming_conventions_reject_invalid_folder_and_file_names(self) -> None:
-        (self.game / "game/BadFolder").mkdir(parents=True)
-        (self.game / "game/BadFolder/bad_script.cs").write_text("// ok\n")
-        (self.game / "game/BadFolder/BadScene.tscn").write_text("[gd_scene]\n")
+        (self.game / "Game/bad_folder").mkdir(parents=True)
+        (self.game / "Game/bad_folder/bad_script.cs").write_text("// ok\n")
+        (self.game / "Game/bad_folder/BadScene.tscn").write_text("[gd_scene]\n")
 
         result = self.run_check()
 
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("folder name 'BadFolder' must be snake_case", result.stdout)
+        self.assertIn("folder name 'bad_folder' must be PascalCase", result.stdout)
         self.assertIn("bad_script.cs: C# filename must be PascalCase", result.stdout)
         self.assertIn("BadScene.tscn: asset filename must be snake_case", result.stdout)
 
@@ -221,25 +221,38 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("Map.cs", result.stdout)
         self.assertNotIn("ShotTests.cs", result.stdout)
 
-    def test_godot_test_project_keeps_snake_case_folders_until_the_rename(self) -> None:
+    def test_godot_projects_need_pascal_case_folders_and_game_adds_no_namespace(self) -> None:
+        self.write_cs(
+            self.game / "Game/World/MapGeneration/Map.cs", "NexusClash.World.MapGeneration"
+        )
+        self.write_cs(self.game / "Game/World/Wrong.cs", "NexusClash.Game.World")
+        self.write_cs(self.game / "Game/fog_of_war/Fog.cs", "NexusClash.FogOfWar")
         tests = self.root / "tests/NexusClash.Game.Tests"
         (tests / "project.godot").parent.mkdir(parents=True)
         (tests / "project.godot").write_text("config_version=5\n", encoding="utf-8")
         self.write_csproj(tests, "NexusClash.Tests", sdk="Godot.NET.Sdk/4.7.2")
         self.write_cs(
-            tests / "world/map_generation/MapTests.cs", "NexusClash.Tests.World.MapGeneration"
+            tests / "World/MapGeneration/MapTests.cs", "NexusClash.Tests.World.MapGeneration"
         )
-        self.write_cs(tests / "BadFolder/SampleTests.cs", "NexusClash.Tests.BadFolder")
+        self.write_cs(tests / "shared/Helper.cs", "NexusClash.Tests.Shared")
 
         result = self.run_check()
 
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(
-            "tests/NexusClash.Game.Tests/BadFolder: folder name 'BadFolder' must be snake_case",
+            "src/NexusClash.Game/Game/fog_of_war: folder name 'fog_of_war' must be PascalCase",
             result.stdout,
         )
+        self.assertIn(
+            "tests/NexusClash.Game.Tests/shared: folder name 'shared' must be PascalCase",
+            result.stdout,
+        )
+        self.assertIn(
+            "Game/World/Wrong.cs: namespace 'NexusClash.Game.World' must be 'NexusClash.World'",
+            result.stdout,
+        )
+        self.assertNotIn("Map.cs", result.stdout)
         self.assertNotIn("MapTests.cs", result.stdout)
-        self.assertNotIn("map_generation", result.stdout)
 
     def test_xml_summaries_are_required_outside_test_projects(self) -> None:
         bare = "public sealed class {0}\n{{\n}}\n"
@@ -261,8 +274,8 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("HudTests", result.stdout)
 
     def test_csharp_standards_catch_unsealed_getnode_and_missing_summary(self) -> None:
-        (self.game / "game/match").mkdir(parents=True)
-        (self.game / "game/match/Sample.cs").write_text(
+        (self.game / "Game/Match").mkdir(parents=True)
+        (self.game / "Game/Match/Sample.cs").write_text(
             "public class Sample\n"
             "{\n"
             '    public void Run() { GetNode("Child/Path"); GetNode("%OkUnique"); }\n'
@@ -279,8 +292,8 @@ class CheckCliTests(unittest.TestCase):
         self.assertIn("type 'Sample' is missing an XML <summary>", result.stdout)
 
     def test_external_failures_still_report_the_other_checks(self) -> None:
-        (self.game / "game").mkdir()
-        (self.game / "game/arena.tscn").write_text("line\n" * 600)
+        (self.game / "Game").mkdir()
+        (self.game / "Game/arena.tscn").write_text("line\n" * 600)
         for failing_command in ("dotnet", "ruff"):
             with self.subTest(failing_command=failing_command):
                 self.stub(failing_command, exit_status=2)

@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_hotkey_badge.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_row.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/BuildBar/BuildCard.cs" id="4"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/wood_station.png" id="5"]
+
+[node name="BuildBtn_WoodStation" instance=ExtResource("1")]
+custom_minimum_size = Vector2(86, 98)
+theme_type_variation = &"BuildCardButton"
+
+[node name="Label" parent="Content" index="1"]
+visible = false
+offset_left = 0.0
+offset_right = 0.0
+
+[node name="Preview" type="TextureRect" parent="Content" index="3"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -37.0
+offset_top = 4.0
+offset_right = 37.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Content" index="4"]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 16.0
+offset_right = -4.0
+offset_bottom = -22.0
+mouse_filter = 2
+theme_type_variation = &"CardNameLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Hotkey" parent="Content" index="5" instance=ExtResource("2")]
+layout_mode = 1
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 22.0
+offset_bottom = 22.0
+
+[node name="CostRow" parent="Content" index="6" instance=ExtResource("3")]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -23.0
+offset_bottom = -7.0
+grow_horizontal = 2
+
+[node name="Ring" type="Panel" parent="." index="1"]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+mouse_filter = 2
+theme_type_variation = &"BuildCardRing"
+
+[node name="CardLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("button", "preview", "fallbackName", "badge", "costRow", "ring")]
+script = ExtResource("4")
+type = 1
+button = NodePath("..")
+preview = NodePath("../Content/Preview")
+fallbackName = NodePath("../Content/Name")
+badge = NodePath("../Content/Hotkey")
+costRow = NodePath("../Content/CostRow")
+ring = NodePath("../Ring")
+
+[connection signal="pressed" from="." to="CardLogic" method="OnPressed"]

@@ -1,0 +1,134 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Dialogs/Controls/ControlsOverlay.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_section_header.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_entry_row.tscn" id="6"]
+
+[node name="ControlsOverlay" type="CanvasLayer" node_paths=PackedStringArray("screenRoot", "card", "leftColumn", "rightColumn", "closeButton")]
+process_mode = 3
+layer = 60
+script = ExtResource("1")
+screenRoot = NodePath("ControlsScreen")
+card = NodePath("ControlsScreen/Center/Card")
+leftColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/LeftColumn")
+rightColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/RightColumn")
+closeButton = NodePath("ControlsScreen/Center/Card/Margin/Content/CloseButton")
+sectionHeaderScene = ExtResource("5")
+entryRowScene = ExtResource("6")
+
+[node name="ControlsScreen" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="Panel" parent="ControlsScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Backdrop"
+
+[node name="Center" type="CenterContainer" parent="ControlsScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="ControlsScreen/Center" node_paths=PackedStringArray("content", "contentMargin", "topStrip")]
+custom_minimum_size = Vector2(864, 0)
+layout_mode = 2
+theme_type_variation = &"OpaqueCardPanel"
+script = ExtResource("2")
+content = NodePath("Margin/Content")
+contentMargin = NodePath("Margin")
+topStrip = NodePath("TopStrip")
+fixedWidth = 864.0
+
+[node name="Margin" type="MarginContainer" parent="ControlsScreen/Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="ControlsScreen/Center/Card/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="ControlsScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2Label"
+text = "Controls"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Lead" type="Label" parent="ControlsScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LeadMutedLabel"
+text = "Keyboard and mouse"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Columns" type="HBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="LeftColumn" type="VBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="RightColumn" type="VBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="CloseButton" parent="ControlsScreen/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="HotkeyBadge" parent="ControlsScreen/Center/Card/Margin/Content/CloseButton/Content" index="0"]
+visible = true
+
+[node name="Key" parent="ControlsScreen/Center/Card/Margin/Content/CloseButton/Content/HotkeyBadge" index="0"]
+text = "Esc"
+
+[node name="Label" parent="ControlsScreen/Center/Card/Margin/Content/CloseButton/Content" index="1"]
+offset_left = 40.0
+offset_right = -40.0
+text = "Close"
+
+[node name="TopStrip" parent="ControlsScreen/Center/Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[node name="StripRow" parent="ControlsScreen/Center/Card/TopStrip" index="0"]
+offset_bottom = 6.0
+
+[node name="Left" parent="ControlsScreen/Center/Card/TopStrip/StripRow" index="0"]
+custom_minimum_size = Vector2(0, 6)
+
+[node name="Right" parent="ControlsScreen/Center/Card/TopStrip/StripRow" index="1"]
+custom_minimum_size = Vector2(0, 6)
+
+[connection signal="gui_input" from="ControlsScreen/Backdrop" to="." method="OnBackdropGuiInput"]
+[connection signal="pressed" from="ControlsScreen/Center/Card/Margin/Content/CloseButton" to="." method="Close"]

@@ -100,7 +100,7 @@ A Side is Defeated when it has no finished HQ left (an HQ Construction site does
 
 ## Screens, graphics and sound
 
-Start in a separate title scene (`game/ui/screens/title/title_scene.tscn`). Start loads a fresh match in `game/match/nav_scene.tscn`. Esc opens or dismisses the pause menu, which freezes simulation at time scale 0 and offers Resume, Restart and Quit to title. Use distinct victory and defeat screens with a fresh match and return-to-title action. Restore normal time scale before leaving or restarting a match and reset all match state on a new start.
+Start in a separate title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc opens or dismisses the pause menu, which freezes simulation at time scale 0 and offers Resume, Restart and Quit to title. Use distinct victory and defeat screens with a fresh match and return-to-title action. Restore normal time scale before leaving or restarting a match and reset all match state on a new start.
 
 Use low-poly primitives with cyan and orange team colors. Play short sound effects for UI clicks, gathering, construction, shots and hits, with distinct victory and defeat stings. The playtested game-flow prototype is a reference for the camera, look and cues.
 

@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/MatchDebugMenu.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+
+[node name="DebugMenu" type="Control" node_paths=PackedStringArray("fullMapVisibilityButton", "status")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+fullMapVisibilityButton = NodePath("Card/Margin/Content/FullMapVisibilityButton")
+status = NodePath("Card/Margin/Content/SpawnStatus")
+
+[node name="Card" parent="." node_paths=PackedStringArray("topStrip") instance=ExtResource("2")]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -328.0
+offset_right = -28.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_type_variation = &"CardPanel"
+fixedWidth = 300.0
+topStrip = NodePath("TopStrip")
+
+[node name="Margin" parent="Card"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 31
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" parent="Card/Margin"]
+theme_override_constants/separation = 10
+
+[node name="TopStrip" parent="Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[node name="Heading" type="Label" parent="Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2AccentLabel"
+text = "Debug menu"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ExploreMapButton" parent="Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Label" parent="Card/Margin/Content/ExploreMapButton/Content"]
+text = "Explore map"
+
+[node name="FullMapVisibilityButton" parent="Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Label" parent="Card/Margin/Content/FullMapVisibilityButton/Content"]
+text = "Full map visibility: Off"
+
+[node name="AddGoodsButton" parent="Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Label" parent="Card/Margin/Content/AddGoodsButton/Content"]
+text = "Add 50 of each Good"
+
+[node name="SpawnWorkerButton" parent="Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Label" parent="Card/Margin/Content/SpawnWorkerButton/Content"]
+text = "Spawn Worker"
+
+[node name="SpawnCombatRobotButton" parent="Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Label" parent="Card/Margin/Content/SpawnCombatRobotButton/Content"]
+text = "Spawn Combat robot"
+
+[node name="SpawnStatus" type="Label" parent="Card/Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LeadErrorLabel"
+text = "No reachable spawn point."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CloseButton" parent="Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+theme_type_variation = &"HudButton"
+
+[node name="HotkeyBadge" parent="Card/Margin/Content/CloseButton/Content"]
+visible = true
+
+[node name="Key" parent="Card/Margin/Content/CloseButton/Content/HotkeyBadge"]
+text = "Esc"
+
+[node name="Label" parent="Card/Margin/Content/CloseButton/Content"]
+text = "Close"
+offset_left = 40.0
+offset_right = -40.0
+
+[connection signal="pressed" from="Card/Margin/Content/ExploreMapButton" to="." method="OnExploreMapPressed"]
+[connection signal="pressed" from="Card/Margin/Content/FullMapVisibilityButton" to="." method="OnToggleFullMapVisibilityPressed"]
+[connection signal="pressed" from="Card/Margin/Content/AddGoodsButton" to="." method="OnAddGoodsPressed"]
+[connection signal="pressed" from="Card/Margin/Content/SpawnWorkerButton" to="." method="OnSpawnWorkerPressed"]
+[connection signal="pressed" from="Card/Margin/Content/SpawnCombatRobotButton" to="." method="OnSpawnCombatRobotPressed"]
+[connection signal="pressed" from="Card/Margin/Content/CloseButton" to="." method="OnClosePressed"]
+
+[editable path="Card"]
+[editable path="Card/Margin/Content/ExploreMapButton"]
+[editable path="Card/Margin/Content/FullMapVisibilityButton"]
+[editable path="Card/Margin/Content/AddGoodsButton"]
+[editable path="Card/Margin/Content/SpawnWorkerButton"]
+[editable path="Card/Margin/Content/SpawnCombatRobotButton"]
+[editable path="Card/Margin/Content/CloseButton"]

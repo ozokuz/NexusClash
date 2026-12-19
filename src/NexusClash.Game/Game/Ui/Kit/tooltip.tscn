@@ -1,0 +1,88 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Kit/TooltipView.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_hotkey_badge.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_row.tscn" id="5"]
+
+[node name="TooltipCanvas" type="CanvasLayer" node_paths=PackedStringArray("panel", "header", "title", "badge", "body", "cost", "warning")]
+process_mode = 3
+layer = 500
+script = ExtResource("1")
+panel = NodePath("Tooltip")
+header = NodePath("Tooltip/Margin/Content/Header")
+title = NodePath("Tooltip/Margin/Content/Header/Title")
+badge = NodePath("Tooltip/Margin/Content/Header/HotkeyBadge")
+body = NodePath("Tooltip/Margin/Content/Body")
+cost = NodePath("Tooltip/Margin/Content/Cost")
+warning = NodePath("Tooltip/Margin/Content/Warning")
+
+[node name="Tooltip" type="PanelContainer" parent="." node_paths=PackedStringArray("content", "contentMargin", "topStrip")]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"TooltipPanel"
+script = ExtResource("2")
+content = NodePath("Margin/Content")
+contentMargin = NodePath("Margin")
+topStrip = NodePath("TopStrip")
+maxWidth = 300.0
+minWidth = 80.0
+
+[node name="Margin" type="MarginContainer" parent="Tooltip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 13
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 11
+
+[node name="Content" type="VBoxContainer" parent="Tooltip/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Tooltip/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Tooltip/Margin/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TooltipTitleLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HotkeyBadge" parent="Tooltip/Margin/Content/Header" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Body" type="Label" parent="Tooltip/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Cost" parent="Tooltip/Margin/Content" instance=ExtResource("5")]
+layout_mode = 2
+
+[node name="Warning" type="Label" parent="Tooltip/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TooltipWarningLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TopStrip" parent="Tooltip" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="StripRow" parent="Tooltip/TopStrip" index="0"]
+offset_bottom = 3.0
+
+[node name="Left" parent="Tooltip/TopStrip/StripRow" index="0"]
+custom_minimum_size = Vector2(0, 3)
+
+[node name="Right" parent="Tooltip/TopStrip/StripRow" index="1"]
+custom_minimum_size = Vector2(0, 3)

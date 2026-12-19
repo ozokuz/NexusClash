@@ -35,10 +35,7 @@ Run `uv run tools/check.py` before every PR. It runs:
 
 Remove a file from the line-count allowlist when it falls within the limit, and update its path when you move it.
 
-**Migration notes.** Two rules are still being rolled out, and the checker marks both with a constant so the follow-up tickets can switch them on:
-
-- The new C# style rules (`var` when apparent, braces always, `_camelCase` private fields) are warnings in `.editorconfig`. The checker leaves them out of `dotnet format` through `PENDING_STYLE_DIAGNOSTICS` until the mechanical style pass applies them and makes them errors.
-- `NexusClash.Game` and `NexusClash.Game.Tests` still have snake_case folders, listed in `SNAKE_CASE_FOLDER_PROJECTS`. Their namespaces already follow the PascalCase form of each folder, with `game/` adding no segment: `game/world/map_generation/` is `NexusClash.World.MapGeneration`, and the test project's `world/map_generation/` is `NexusClash.Tests.World.MapGeneration`. The folder rename makes them PascalCase and drops the exception.
+**Migration note.** The new C# style rules (`var` when apparent, braces always, `_camelCase` private fields) are warnings in `.editorconfig`. The checker leaves them out of `dotnet format` through `PENDING_STYLE_DIAGNOSTICS` until the mechanical style pass applies them and makes them errors.
 
 ## C# style
 
@@ -80,38 +77,38 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 ### Layout
 
 ```text
-game/
-  app/          app-lifetime autoloads and boot, including scene routes, settings and audio
-  match/        match scene, MatchController, MatchConfig, SideState, SideId, match_rules.tres
-  world/        match world building, environment and Deposit spawning
-    map_generation/  the seeded Map generator, its stages and fairness checks
-  entities/
-    robots/     Robot base, worker/, combat_robot/
-    buildings/  Building base, hq/, resource_station/, metal_factory/,
-                munitions_factory/, robot_factory/, turret/, construction_site/
-    deposits/
-  systems/
-    goods/ orders/ construction/ production/ combat/ fog_of_war/ bot/ lan/ replays/
-  player/       camera controller, input, selection and control bindings
-  ui/
-    kit/        theme.tres and its StyleBoxes in theme/common, hud and screens,
-                fonts, icons, widget scenes and tooltips
-    screens/    title/ pause/ result/ replays/
-    hud/        top_strip/ minimap/ build_bar/ selection_panel/ factory_panel/
-    world/      health bars, placement hint chip and cursor message box
-    dialogs/    settings/ controls/ field_guide/
-  data/         catalog .tres files
-tools/          tool scenes and their C# bridges (res://tools/)
+Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusClash.World.MapGeneration
+  App/          app-lifetime autoloads and boot, including scene routes, settings and audio
+  Match/        match scene, MatchController, MatchConfig, SideState, SideId, match_rules.tres
+  World/        match world building, environment and Deposit spawning
+    MapGeneration/  the seeded Map generator, its stages and fairness checks
+  Entities/
+    Robots/     Robot base, Worker/, CombatRobot/
+    Buildings/  Building base, Hq/, ResourceStation/, MetalFactory/,
+                MunitionsFactory/, RobotFactory/, Turret/, ConstructionSite/
+    Deposits/
+  Systems/
+    Goods/ Orders/ Construction/ Production/ Combat/ FogOfWar/ Bot/ Lan/ Replays/
+  Player/       camera controller, input, selection and control bindings
+  Ui/
+    Kit/        theme.tres and its StyleBoxes in Theme/Common, Hud and Screens,
+                Fonts, Icons, widget scenes and tooltips
+    Screens/    Title/ Pause/ Result/ Replays/
+    Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/
+    World/      health bars, placement hint chip and cursor message box
+    Dialogs/    Settings/ Controls/ FieldGuide/
+  Data/         catalog .tres files
+Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 ```
 
-- Keep an entity's scene, root script, per-entity components and Definition Resource in its feature folder. Put features built around a `Control` in `game/ui/`.
-- Keep tool scenes and their C# bridges together in `tools/`, including `ScreenshotStagingBridge`, `BuildPreviewBridge` and `BuildPreviewSet`.
+- Keep an entity's scene, root script, per-entity components and Definition Resource in its feature folder. Put features built around a `Control` in `Game/Ui/`.
+- Keep tool scenes and their C# bridges together in `Tools/`, including `ScreenshotStagingBridge`, `BuildPreviewBridge` and `BuildPreviewSet`.
 
 ### Scenes and Resources
 
 - Author Robots, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource (ADR 0006).
 - Keep every gameplay tuning number in a custom Resource saved as `.tres`: costs, HP, construction times, Robot stats, Goods, and Map generator tuning, fairness tolerances and the retry budget in `match_rules.tres`. The game converts each Resource into a definition record when a match starts; neither C# constants nor duplicated C# defaults hold tuning.
-- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `game/data/`. Keep the starting Stockpile, Robot cap, starting Workers and recipes in `game/match/match_rules.tres`.
+- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep the starting Stockpile, Robot cap, starting Workers and recipes in `Game/Match/match_rules.tres`.
 
 ### Exports, signals and services
 
@@ -131,6 +128,6 @@ tools/          tool scenes and their C# bridges (res://tools/)
 - Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes.
 - Determinism-sensitive scenarios also check that two runs give the same state hashes and that a keyframe restore continues to the same hash as an uninterrupted run.
 - gdUnit4 tests cover only scenes, views, input and Resource conversion. They need `GODOT_BIN` and run headless through `uv run tools/run_tests.py`.
-- Test folders mirror the folders of the project under test, with shared helpers in `Shared/` (`shared/` in `NexusClash.Game.Tests` until its folder rename). A test class is named after its subject with a `Tests` suffix.
+- Test folders mirror the folders of the project under test, with shared helpers in `Shared/`. A test class is named after its subject with a `Tests` suffix.
 - Tests don't depend on each other or on run order, and share no static state.
 - Python tooling has unit tests in `tools/tests/`, run by the checker.

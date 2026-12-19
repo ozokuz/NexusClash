@@ -18,7 +18,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from godot_env import GAME_PROJECT, GAME_TESTS_PROJECT, SOLUTION, ensure_venv_gdignore
+from godot_env import SOLUTION, ensure_venv_gdignore
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
@@ -30,11 +30,8 @@ PENDING_STYLE_DIAGNOSTICS = ("IDE0007", "IDE0011", "IDE1006")
 """New .editorconfig style rules left out of `dotnet format` until the C# style pass applies them:
 `var` when apparent, braces always and naming (`_camelCase` private fields)."""
 
-SNAKE_CASE_FOLDER_PROJECTS = {GAME_PROJECT.as_posix(), GAME_TESTS_PROJECT.as_posix()}
-"""Godot projects that still use snake_case folders; the folder rename makes them PascalCase."""
-
-UNNAMESPACED_FOLDERS = {"game"}
-"""Godot project folders that add no namespace segment (`game/app` is `NexusClash.App`)."""
+UNNAMESPACED_FOLDERS = {"Game"}
+"""Godot project folders that add no namespace segment (`Game/App` is `NexusClash.App`)."""
 
 SNAKE_CASE_RE = re.compile(r"^[a-z0-9_]+$")
 PASCAL_CASE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
@@ -184,9 +181,6 @@ def check_naming_conventions(projects: list[Project]) -> bool:
     )
     passed = True
     for project in projects:
-        snake_case_folders = project.path in SNAKE_CASE_FOLDER_PROJECTS
-        folder_re = SNAKE_CASE_RE if snake_case_folders else PASCAL_CASE_RE
-        folder_case = "snake_case" if snake_case_folders else "PascalCase"
         checked_dirs: set[str] = set()
         for relative_path in project.files:
             rel = project.relative(relative_path)
@@ -196,8 +190,8 @@ def check_naming_conventions(projects: list[Project]) -> bool:
                     continue
                 checked_dirs.add(dir_key)
                 part = rel.parts[idx]
-                if not folder_re.match(part):
-                    print(f"{project.path}/{dir_key}: folder name '{part}' must be {folder_case}")
+                if not PASCAL_CASE_RE.match(part):
+                    print(f"{project.path}/{dir_key}: folder name '{part}' must be PascalCase")
                     passed = False
 
             suffix = rel.suffix.lower()

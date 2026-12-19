@@ -12,16 +12,16 @@ config_version=5
 
 config/name="NexusClash"
 config/version="2.0.0"
-run/main_scene="res://game/ui/screens/title/title_scene.tscn"
+run/main_scene="res://Game/Ui/Screens/Title/title_scene.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="uid://cxlyk45jy5veh"
 
 [autoload]
 
-GameSettings="*res://game/app/GameSettings.cs"
-NexusClashAudio="*res://game/app/NexusClashAudio.cs"
-LanSession="*res://game/systems/lan/LanSession.cs"
-TooltipService="*res://game/ui/kit/TooltipService.cs"
+GameSettings="*res://Game/App/GameSettings.cs"
+NexusClashAudio="*res://Game/App/NexusClashAudio.cs"
+LanSession="*res://Game/Systems/Lan/LanSession.cs"
+TooltipService="*res://Game/Ui/Kit/TooltipService.cs"
 
 [display]
 
@@ -40,4 +40,4 @@ export/convert_text_resources_to_binary=false
 
 [gui]
 
-theme/custom="res://game/ui/kit/theme.tres"
+theme/custom="res://Game/Ui/Kit/theme.tres"

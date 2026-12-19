@@ -1,0 +1,167 @@
+using Godot;
+using NexusClash.App;
+using NexusClash.Ui.Dialogs.Controls;
+using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens;
+
+namespace NexusClash.Ui.Dialogs.FieldGuide;
+
+/// <summary>
+/// The scene's Field Guide, opened from the title or pause menu. Its card is authored in
+/// field_guide.tscn; the 7 pages fill it with copy and the illustrations from
+/// res://Game/Ui/Dialogs/FieldGuide/*.png.
+/// </summary>
+public sealed partial class FieldGuide : CanvasLayer
+{
+    public const int SortingOrder = 58;
+    public const string ScenePath = "res://Game/Ui/Dialogs/FieldGuide/field_guide.tscn";
+    private const string ImageFolder = "res://Game/Ui/Dialogs/FieldGuide/";
+
+    public new event System.Action<bool>? VisibilityChanged;
+
+    private static readonly (string Title, string Body, string Image)[] pages =
+    {
+        ("Objective and arena",
+            "Objective: protect your HQ while building an economy and Combat robots to destroy the enemy HQ. "
+            + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
+            + "You start with an HQ, four Workers, and a Stockpile of 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo.\n\n"
+            + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
+            "Arena"),
+        ("Select Robots and give orders",
+            "Left-click a friendly Robot or building to select it. Drag a box to select several Robots. "
+            + "Hold Shift to add to your selection, or Shift-click a Robot to toggle it.\n\n"
+            + "Right-click the ground or the Minimap to move selected Robots. Right-click a building or enemy to give an order based on the target. "
+            + "Hold Shift while you right-click to queue the order after the current one; an order without Shift replaces them all. "
+            + "Nothing can be queued after Assign to Station, since Workers keep gathering until told otherwise.\n\n"
+            + "Press Ctrl and a digit to save the selection as a Command group, Shift and the digit to add to it, and the digit to select it again. Press the digit twice to center the camera on the group.\n\n"
+            + "The Idle counts at the top left show Robots with nothing to do; click one to select them. Press I to jump to the next Idle Robot, or Shift+I to select them all.\n\n"
+            + "Press F1 any time during play for the Controls reference.",
+            "Orders"),
+        ("Place and build your first Stations",
+            "Build a Wood Station (B 1), then an Ore Station (B 2). Pick them from the Build bar, or press B and the digit, and place each near matching Deposits in friendly sight. "
+            + "Left-click a valid preview to spend Wood and Ore and place the site. Esc cancels placement.\n\n"
+            + "Select Workers and right-click a friendly Construction site to start or resume work. Extra Workers speed it up.\n\n"
+            + "Waiting for Worker means nobody is in reach. The site keeps its progress and damage while work is paused.",
+            "Construction"),
+        ("Assign to Station or Deliver Cargo",
+            "Select Workers and right-click a finished friendly Resource Station to Assign to Station. They repeatedly gather from nearby Deposits and unload into the Stockpile. Split the opening Workers between Wood and Ore.\n\n"
+            + "Alt-right-click a finished friendly Station to Deliver Cargo once. Workers with matching cargo unload and go idle.\n\n"
+            + "When you switch a Worker to a different resource, it unloads its current cargo at the closest reachable matching Station before starting the new job.",
+            "StationOrders"),
+        ("Produce Robots and Ammo",
+            "Build a Metal Factory to turn Wood and Ore into Metal. "
+            + "Add a Crystal Station near Crystal Deposits and assign Workers.\n\n"
+            + "Select a finished Robot Factory and use its queue buttons to build Workers and Combat robots from Metal and Crystal.\n\n"
+            + "Build a Munitions Factory to turn Metal into Ammo. Keep enough Metal for both Robots and Ammo.",
+            "Production"),
+        ("Attack and rearm",
+            "Workers only attack when ordered. Select them and right-click a visible enemy Robot or building, including a Construction site. They deal 5 melee damage each second within 1.25 m of the target’s edge, without spending Ammo.\n\n"
+            + "New Combat robots start with empty Magazines. Select them and press R or right-click a friendly Munitions Factory to rearm from the Stockpile.\n\n"
+            + "A Combat robot that runs out of Ammo stops. Turn on Auto-rearm (T, or the button on the selection panel) and it rearms by itself, then carries on with its orders.\n\n"
+            + "Ctrl-right-click the ground or the Minimap to Attack-move. Combat robots fight visible enemies in range on the way (Combat robots first, then Turrets, Workers and other buildings), then carry on to the point; Workers just move. "
+            + "A Combat robot whose Magazine runs empty on an Attack-move stops and waits, unless Auto-rearm is on: then it rearms and carries on to the point.",
+            "Combat"),
+        ("Recover near HQ",
+            "Idle Robots within 8 m of their own HQ’s footprint recover 5 HP per second after five seconds without damage. Move damaged Robots back to your HQ and let them go idle.\n\n"
+            + "Moving, building, gathering, fighting and waiting to rearm keep Robots busy.\n\n"
+            + "Completed buildings, including HQs, regain 2.5% of maximum HP per second after five seconds without damage. A new hit restarts the delay.",
+            "Recovery")
+    };
+
+    [Export] private Control screen = null!;
+    [Export] private UiPanel card = null!;
+    [Export] private Label title = null!;
+    [Export] private Label body = null!;
+    [Export] private Label pageCount = null!;
+    [Export] private TextureRect screenshot = null!;
+    [Export] private UiButton previous = null!;
+    [Export] private UiButton next = null!;
+    [Export] private UiButton closeButton = null!;
+    private int pageIndex;
+
+    /// <summary>The guide living in <paramref name="context"/>'s tree, if one was opened there.</summary>
+    public static FieldGuide? Find(Node? context) => UiGroups.First<FieldGuide>(context, UiGroups.FieldGuide);
+
+    public static bool IsOpenIn(Node? context) => Find(context)?.IsOpen == true;
+
+    public bool IsOpen => screen != null && screen.Visible;
+    public UiPanel Card => card;
+    public Label PageTitleLabel => title;
+    public Label PageBodyLabel => body;
+    public TextureRect ScreenshotRect => screenshot;
+    public UiButton PreviousButton => previous;
+    public UiButton NextButton => next;
+    public UiButton CloseButton => closeButton;
+    public int PageIndex => pageIndex;
+    public int PageCount => pages.Length;
+
+    /// <summary>Returns the scene's guide, instancing field_guide.tscn under <paramref name="parent"/> the first time.</summary>
+    public static FieldGuide Ensure(Node parent) => UiGroups.Ensure<FieldGuide>(parent, UiGroups.FieldGuide, ScenePath);
+
+    public void Open()
+    {
+        if (IsOpen)
+            return;
+
+        ShowPage(0);
+        screen.Visible = true;
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        VisibilityChanged?.Invoke(true);
+    }
+
+    public void Close()
+    {
+        if (!IsOpen)
+            return;
+
+        screen.Visible = false;
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        VisibilityChanged?.Invoke(false);
+    }
+
+    public override void _EnterTree()
+    {
+        UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (!IsOpen || MatchFlowController.Find(this) != null || ControlsOverlay.IsOpenOrJustClosedIn(this))
+        {
+            return;
+        }
+
+        if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape)
+        {
+            Close();
+            GetViewport()?.SetInputAsHandled();
+        }
+    }
+
+    private void OnPreviousPressed() => MovePage(-1);
+    private void OnNextPressed() => MovePage(1);
+    private void OnClosePressed() => Close();
+
+    private void MovePage(int direction)
+    {
+        int index = pageIndex + direction;
+        if (index < 0 || index >= pages.Length)
+            return;
+
+        ShowPage(index);
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+    }
+
+    private void ShowPage(int index)
+    {
+        pageIndex = index;
+        (string pageTitle, string pageBody, string imageName) = pages[index];
+        title.Text = pageTitle;
+        body.Text = pageBody;
+        pageCount.Text = $"{index + 1} / {pages.Length}";
+        screenshot.Texture = UiIcons.LoadTexture(ImageFolder + imageName.ToSnakeCase() + ".png");
+        screenshot.Visible = screenshot.Texture != null;
+        previous.Interactable = index > 0;
+        next.Interactable = index < pages.Length - 1;
+    }
+}

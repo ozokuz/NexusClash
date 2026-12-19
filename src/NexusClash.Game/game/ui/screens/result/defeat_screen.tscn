@@ -1,9 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://game/ui/screens/result/match_result_screen.tscn" id="1"]
-
-[node name="DefeatScreen" instance=ExtResource("1")]
-
-[node name="Heading" parent="Center/Card/Margin/Content"]
-theme_type_variation = &"Heading2EnemyLabel"
-text = "Defeat"

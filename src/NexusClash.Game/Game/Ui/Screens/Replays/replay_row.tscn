@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Replays/ReplayRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_toggle_row.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="3"]
+
+[node name="ReplayRow" type="HBoxContainer" node_paths=PackedStringArray("dateText", "detailText", "winnerText", "versionNote", "keptToggle", "watchButton", "deleteButton")]
+custom_minimum_size = Vector2(0, 64)
+mouse_filter = 2
+theme_override_constants/separation = 12
+script = ExtResource("1")
+dateText = NodePath("Info/Date")
+detailText = NodePath("Info/Detail")
+winnerText = NodePath("Info/Winner")
+versionNote = NodePath("Info/VersionNote")
+keptToggle = NodePath("KeptToggle")
+watchButton = NodePath("WatchButton")
+deleteButton = NodePath("DeleteButton")
+
+[node name="Info" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Date" type="Label" parent="Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Winner" type="Label" parent="Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+
+[node name="VersionNote" type="Label" parent="Info"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallDimLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="KeptToggle" parent="." instance=ExtResource("2")]
+layout_mode = 2
+size_flags_vertical = 4
+OptionName = "Kept"
+
+[node name="Name" parent="KeptToggle"]
+custom_minimum_size = Vector2(40, 22)
+
+[node name="WatchButton" parent="." instance=ExtResource("3")]
+custom_minimum_size = Vector2(90, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PrimaryButton"
+
+[node name="Label" parent="WatchButton/Content"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Watch"
+
+[node name="DeleteButton" parent="." instance=ExtResource("3")]
+custom_minimum_size = Vector2(90, 30)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Label" parent="DeleteButton/Content"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Delete"
+
+[connection signal="pressed" from="WatchButton" to="." method="OnWatchPressed"]
+[connection signal="pressed" from="DeleteButton" to="." method="OnDeletePressed"]
+
+[editable path="KeptToggle"]
+[editable path="WatchButton"]
+[editable path="DeleteButton"]

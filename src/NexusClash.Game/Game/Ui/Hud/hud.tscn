@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/ArenaHudController.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_bar.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/BuildBar/build_bar.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/selection_panel.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Minimap/minimap.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/pause.png" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Ui/World/cursor_message_box.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/notice_line.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/hq_alert_banner.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://Game/Ui/World/placement_hint_chip.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/spectator_panel.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Playback/playback_bar.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
+
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("hudRoot", "stockpileBar", "topLeftButtons", "matchTimerText", "buildBar", "placementHint", "selectionView", "minimapView", "cursorMessage", "notice", "hqAlertPanel", "hqAlertText", "hudPauseButton", "hudControlsButton", "matchResultPanel", "matchResultText", "selectionBox", "spectatorPanel", "playbackBar", "idleFinder")]
+process_mode = 3
+layer = 10
+script = ExtResource("1")
+hudRoot = NodePath("ArenaHUD")
+stockpileBar = NodePath("ArenaHUD/StockpileBar/StockpileBarLogic")
+topLeftButtons = NodePath("ArenaHUD/TopLeftButtons")
+matchTimerText = NodePath("ArenaHUD/MatchTimer/Margin/Content/MatchTimerText")
+buildBar = NodePath("ArenaHUD/BuildBar/BuildBarLogic")
+placementHint = NodePath("ArenaHUD/PlacementHint/PlacementHintLogic")
+selectionView = NodePath("ArenaHUD/SelectionPanel/SelectionPanelLogic")
+minimapView = NodePath("ArenaHUD/Minimap/Content/Markers")
+cursorMessage = NodePath("ArenaHUD/CursorMessage/CursorMessageLogic")
+notice = NodePath("ArenaHUD/NoticeLine/NoticeLineLogic")
+hqAlertPanel = NodePath("ArenaHUD/HqAlertBanner")
+hqAlertText = NodePath("ArenaHUD/HqAlertBanner/Margin/Content/AlertText")
+hudPauseButton = NodePath("ArenaHUD/TopLeftButtons/HudPauseButton")
+hudControlsButton = NodePath("ArenaHUD/TopLeftButtons/HudControlsButton")
+matchResultPanel = NodePath("ArenaHUD/MatchResultBanner")
+matchResultText = NodePath("ArenaHUD/MatchResultBanner/Margin/Content/ResultText")
+selectionBox = NodePath("ArenaHUD/SelectionBox")
+spectatorPanel = NodePath("ArenaHUD/SpectatorPanel/SpectatorPanelLogic")
+playbackBar = NodePath("ArenaHUD/PlaybackBar/PlaybackBarLogic")
+idleFinder = NodePath("ArenaHUD/IdleFinder/IdleFinderLogic")
+
+[node name="ArenaHUD" type="Control" parent="."]
+layout_mode = 3
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="StockpileBar" parent="ArenaHUD" instance=ExtResource("2")]
+layout_mode = 1
+
+[node name="SpectatorPanel" parent="ArenaHUD" instance=ExtResource("13")]
+layout_mode = 1
+
+[node name="BuildBar" parent="ArenaHUD" instance=ExtResource("3")]
+layout_mode = 1
+
+[node name="PlacementHint" parent="ArenaHUD" instance=ExtResource("12")]
+visible = false
+layout_mode = 1
+
+[node name="PlaybackBar" parent="ArenaHUD" instance=ExtResource("14")]
+layout_mode = 1
+
+[node name="SelectionPanel" parent="ArenaHUD" instance=ExtResource("4")]
+layout_mode = 1
+
+[node name="Minimap" parent="ArenaHUD" instance=ExtResource("5")]
+layout_mode = 1
+
+[node name="TopLeftButtons" type="HBoxContainer" parent="ArenaHUD"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 14.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HudPauseButton" parent="ArenaHUD/TopLeftButtons" instance=ExtResource("6")]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+theme_type_variation = &"PanelButton"
+
+[node name="Label" parent="ArenaHUD/TopLeftButtons/HudPauseButton/Content" index="1"]
+visible = false
+
+[node name="Icon" parent="ArenaHUD/TopLeftButtons/HudPauseButton/Content" index="2"]
+visible = true
+modulate = Color(0.9411765, 0.96862745, 0.98039216, 1)
+custom_minimum_size = Vector2(18, 18)
+texture = ExtResource("7")
+
+[node name="HudControlsButton" parent="ArenaHUD/TopLeftButtons" instance=ExtResource("6")]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+theme_type_variation = &"PanelButton"
+
+[node name="Label" parent="ArenaHUD/TopLeftButtons/HudControlsButton/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonGlyphLabel"
+text = "?"
+
+[node name="IdleFinder" parent="ArenaHUD" instance=ExtResource("15")]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 64.0
+offset_right = 14.0
+offset_bottom = 64.0
+
+[node name="MatchTimer" parent="ArenaHUD" instance=ExtResource("11")]
+custom_minimum_size = Vector2(80, 42)
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -94.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 56.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"PillPanel"
+
+[node name="Margin" parent="ArenaHUD/MatchTimer" index="0"]
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="MatchTimerText" type="Label" parent="ArenaHUD/MatchTimer/Margin/Content" index="0"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"StockpileAmountLabel"
+text = "00:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CursorMessage" parent="ArenaHUD" instance=ExtResource("8")]
+visible = false
+layout_mode = 0
+
+[node name="NoticeLine" parent="ArenaHUD" instance=ExtResource("9")]
+layout_mode = 1
+
+[node name="HqAlertBanner" parent="ArenaHUD" instance=ExtResource("10")]
+layout_mode = 1
+
+[node name="MatchResultBanner" parent="ArenaHUD" instance=ExtResource("11")]
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BannerPanel"
+minWidth = 460.0
+
+[node name="Margin" parent="ArenaHUD/MatchResultBanner" index="0"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="ResultText" type="Label" parent="ArenaHUD/MatchResultBanner/Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SelectionBox" type="Panel" parent="ArenaHUD"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SelectionBox"
+
+[connection signal="pressed" from="ArenaHUD/TopLeftButtons/HudPauseButton" to="." method="OnHudPauseClicked"]
+[connection signal="pressed" from="ArenaHUD/TopLeftButtons/HudControlsButton" to="." method="OnHudControlsClicked"]
+
+[editable path="ArenaHUD/TopLeftButtons/HudPauseButton"]
+[editable path="ArenaHUD/TopLeftButtons/HudControlsButton"]
+[editable path="ArenaHUD/MatchTimer"]
+[editable path="ArenaHUD/MatchResultBanner"]

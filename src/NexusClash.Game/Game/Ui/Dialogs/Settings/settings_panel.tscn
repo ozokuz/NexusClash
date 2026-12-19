@@ -1,0 +1,279 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Dialogs/Settings/SettingsPanel.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiPanel.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+
+[node name="SettingsPanel" type="CanvasLayer" node_paths=PackedStringArray("screenRoot", "card", "volumeSlider", "volumeValueLabel", "uiScaleSlider", "uiScaleValueLabel", "qualityLowButton", "qualityMediumButton", "qualityHighButton", "fullscreenToggle", "fullscreenKnob", "doneButton")]
+process_mode = 3
+layer = 55
+script = ExtResource("1")
+screenRoot = NodePath("SettingsScreen")
+card = NodePath("SettingsScreen/Center/Card")
+volumeSlider = NodePath("SettingsScreen/Center/Card/Margin/Content/VolumeRow/VolumeSlider")
+volumeValueLabel = NodePath("SettingsScreen/Center/Card/Margin/Content/VolumeRow/VolumeValue")
+uiScaleSlider = NodePath("SettingsScreen/Center/Card/Margin/Content/UiScaleRow/UiScaleSlider")
+uiScaleValueLabel = NodePath("SettingsScreen/Center/Card/Margin/Content/UiScaleRow/UiScaleValue")
+qualityLowButton = NodePath("SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_Low")
+qualityMediumButton = NodePath("SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_Medium")
+qualityHighButton = NodePath("SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_High")
+fullscreenToggle = NodePath("SettingsScreen/Center/Card/Margin/Content/FullscreenRow/FullscreenToggle")
+fullscreenKnob = NodePath("SettingsScreen/Center/Card/Margin/Content/FullscreenRow/FullscreenToggle/Knob")
+doneButton = NodePath("SettingsScreen/Center/Card/Margin/Content/DoneButton")
+
+[node name="SettingsScreen" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="Panel" parent="SettingsScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Backdrop"
+
+[node name="Center" type="CenterContainer" parent="SettingsScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="SettingsScreen/Center" node_paths=PackedStringArray("content", "contentMargin", "topStrip")]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+script = ExtResource("2")
+content = NodePath("Margin/Content")
+contentMargin = NodePath("Margin")
+topStrip = NodePath("TopStrip")
+fixedWidth = 460.0
+
+[node name="Margin" type="MarginContainer" parent="SettingsScreen/Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 29
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" type="VBoxContainer" parent="SettingsScreen/Center/Card/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="SettingsScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2AccentLabel"
+text = "Settings"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Lead" type="Label" parent="SettingsScreen/Center/Card/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LeadMutedLabel"
+text = "Saved between sessions"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="SettingsScreen/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VolumeRow" type="HBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="SettingsScreen/Center/Card/Margin/Content/VolumeRow"]
+custom_minimum_size = Vector2(130, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
+text = "Master volume"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="VolumeSlider" type="HSlider" parent="SettingsScreen/Center/Card/Margin/Content/VolumeRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 1.0
+
+[node name="VolumeValue" type="Label" parent="SettingsScreen/Center/Card/Margin/Content/VolumeRow"]
+custom_minimum_size = Vector2(52, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsValueLabel"
+text = "80%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="UiScaleRow" type="HBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="SettingsScreen/Center/Card/Margin/Content/UiScaleRow"]
+custom_minimum_size = Vector2(130, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
+text = "UI scale"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="UiScaleSlider" type="HSlider" parent="SettingsScreen/Center/Card/Margin/Content/UiScaleRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 75.0
+max_value = 150.0
+step = 5.0
+value = 75.0
+
+[node name="UiScaleValue" type="Label" parent="SettingsScreen/Center/Card/Margin/Content/UiScaleRow"]
+custom_minimum_size = Vector2(52, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsValueLabel"
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="QualityRow" type="HBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow"]
+custom_minimum_size = Vector2(130, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
+text = "Quality"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="QualitySegments" type="PanelContainer" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentTrack"
+
+[node name="Row" type="HBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Quality_Low" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row" instance=ExtResource("4")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+
+[node name="Label" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_Low/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Low"
+
+[node name="Quality_Medium" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row" instance=ExtResource("4")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+
+[node name="Label" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_Medium/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Medium"
+
+[node name="Quality_High" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row" instance=ExtResource("4")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+
+[node name="Label" parent="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_High/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "High"
+
+[node name="FullscreenRow" type="HBoxContainer" parent="SettingsScreen/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="SettingsScreen/Center/Card/Margin/Content/FullscreenRow"]
+custom_minimum_size = Vector2(130, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsRowLabel"
+text = "Fullscreen"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="FullscreenToggle" parent="SettingsScreen/Center/Card/Margin/Content/FullscreenRow" instance=ExtResource("4")]
+custom_minimum_size = Vector2(46, 26)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_type_variation = &"ToggleButton"
+
+[node name="Label" parent="SettingsScreen/Center/Card/Margin/Content/FullscreenRow/FullscreenToggle/Content" index="1"]
+visible = false
+offset_left = 0.0
+offset_right = 0.0
+
+[node name="Knob" type="Panel" parent="SettingsScreen/Center/Card/Margin/Content/FullscreenRow/FullscreenToggle"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 22.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_type_variation = &"ToggleKnob"
+
+[node name="Spacer2" type="Control" parent="SettingsScreen/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DoneButton" parent="SettingsScreen/Center/Card/Margin/Content" instance=ExtResource("4")]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Label" parent="SettingsScreen/Center/Card/Margin/Content/DoneButton/Content" index="1"]
+text = "Done"
+
+[node name="TopStrip" parent="SettingsScreen/Center/Card" instance=ExtResource("3")]
+layout_mode = 2
+theme_type_variation = &"CardTopStripMask"
+
+[node name="Left" parent="SettingsScreen/Center/Card/TopStrip/StripRow" index="0"]
+theme_type_variation = &"TopStripPrimary"
+
+[connection signal="gui_input" from="SettingsScreen/Backdrop" to="." method="OnBackdropGuiInput"]
+[connection signal="value_changed" from="SettingsScreen/Center/Card/Margin/Content/VolumeRow/VolumeSlider" to="." method="OnVolumeChanged"]
+[connection signal="value_changed" from="SettingsScreen/Center/Card/Margin/Content/UiScaleRow/UiScaleSlider" to="." method="OnUiScaleChanged"]
+[connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_Low" to="." method="OnQualityPressed" binds= [0]]
+[connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_Medium" to="." method="OnQualityPressed" binds= [1]]
+[connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/QualityRow/QualitySegments/Row/Quality_High" to="." method="OnQualityPressed" binds= [2]]
+[connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/FullscreenRow/FullscreenToggle" to="." method="OnFullscreenPressed"]
+[connection signal="pressed" from="SettingsScreen/Center/Card/Margin/Content/DoneButton" to="." method="Close"]
