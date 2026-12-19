@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System;
 using System.Collections.Generic;
 using Godot;
@@ -24,7 +25,7 @@ public sealed partial class ReplayPlayer : Node, IMatchOrderFeed
     public const int SeekTicksPerFrame = 600;
 
     /// <summary>Match time between two keyframes: 30 s.</summary>
-    public const int KeyframeIntervalTicks = 30 * SimulationClock.TicksPerSecond;
+    public const int KeyframeIntervalTicks = 30 * TickRate.TicksPerSecond;
 
     private readonly List<MatchKeyframe> keyframes = new();
 

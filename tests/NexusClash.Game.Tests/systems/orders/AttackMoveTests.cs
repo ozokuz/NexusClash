@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -24,7 +25,7 @@ namespace NexusClash.Tests.Systems.Orders;
 [TestSuite]
 public sealed class AttackMoveTests
 {
-    private const int MaxTicks = SimulationClock.TicksPerSecond * 40;
+    private const int MaxTicks = TickRate.TicksPerSecond * 40;
 
     [TestCase]
     [RequireGodotRuntime]
@@ -114,7 +115,7 @@ public sealed class AttackMoveTests
             for (int tick = 0; tick < MaxTicks && attacker.CurrentAmmo > 0; tick++)
                 match.RunTicks(1);
 
-            for (int tick = 0; tick < SimulationClock.TicksPerSecond * 5; tick++)
+            for (int tick = 0; tick < TickRate.TicksPerSecond * 5; tick++)
             {
                 match.RunTicks(1);
                 wentToRearm |= attacker.Combat.State is CombatRobotState.Rearming or CombatRobotState.WaitingForAmmo;

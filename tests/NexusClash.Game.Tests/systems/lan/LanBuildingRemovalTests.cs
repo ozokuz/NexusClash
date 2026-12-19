@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
@@ -46,7 +47,7 @@ public sealed class LanBuildingRemovalTests
 
             AssertThat(hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestFactory.NetId, BuildingRemovalAction.Deconstruct, sendFeedbackToGuest: false)).IsTrue();
             AssertThat(guestFactory.IsDeconstructing).IsTrue();
-            hostMatch.RunTicks(SimulationClock.TicksPerSecond);
+            hostMatch.RunTicks(TickRate.TicksPerSecond);
             guestTurret.TakeDamage(1);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             int guestFactoryNetId = guestFactory.NetId;

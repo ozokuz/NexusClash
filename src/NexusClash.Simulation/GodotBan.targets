@@ -1,0 +1,32 @@
+<Project>
+  <!--
+    Keeps NexusClash.Simulation free of Godot (ADR 0011). The build fails if the project names a
+    Godot package or the game project, if any resolved reference (direct or transitive) is a Godot
+    or game assembly, or if a source file imports a Godot namespace.
+  -->
+  <Target Name="NexusClashForbidGodotProjectItems" BeforeTargets="ResolveProjectReferences;CoreCompile">
+    <ItemGroup>
+      <_GodotPackageReference Include="@(PackageReference)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('Godot', StringComparison.OrdinalIgnoreCase))" />
+      <_GodotProjectReference Include="@(ProjectReference)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('Godot', StringComparison.OrdinalIgnoreCase)) Or $([System.String]::Copy('%(Filename)').StartsWith('NexusClash.Game', StringComparison.OrdinalIgnoreCase))" />
+    </ItemGroup>
+    <Error Condition="'@(_GodotPackageReference)' != ''" Text="NexusClash.Simulation must not reference Godot (ADR 0011), but it references the package(s) @(_GodotPackageReference)." />
+    <Error Condition="'@(_GodotProjectReference)' != ''" Text="NexusClash.Simulation must not reference Godot (ADR 0011), but it references the project(s) @(_GodotProjectReference)." />
+  </Target>
+
+  <Target Name="NexusClashForbidGodotAssemblies" AfterTargets="ResolveAssemblyReferences" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_GodotAssemblyReference Include="@(ReferencePath)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('Godot', StringComparison.OrdinalIgnoreCase)) Or $([System.String]::Copy('%(Filename)').StartsWith('NexusClash.Game', StringComparison.OrdinalIgnoreCase))" />
+    </ItemGroup>
+    <Error Condition="'@(_GodotAssemblyReference)' != ''" Text="NexusClash.Simulation must not reference Godot (ADR 0011), but it resolves the assembly reference(s) @(_GodotAssemblyReference->'%(Filename)')." />
+  </Target>
+
+  <Target Name="NexusClashForbidGodotUsings" BeforeTargets="CoreCompile">
+    <ReadLinesFromFile File="%(Compile.FullPath)">
+      <Output TaskParameter="Lines" ItemName="_SimulationSourceLine" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_GodotUsingLine Include="@(_SimulationSourceLine)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '^\s*(global\s+)?using\s+(static\s+)?(\w+\s*=\s*)?(global::)?Godot\b'))" />
+    </ItemGroup>
+    <Error Condition="'@(_GodotUsingLine)' != ''" Text="NexusClash.Simulation must not use Godot (ADR 0011), but a source file contains: @(_GodotUsingLine)" />
+  </Target>
+</Project>

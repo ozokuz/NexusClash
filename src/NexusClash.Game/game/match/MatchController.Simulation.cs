@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System;
 using System.Collections.Generic;
 using Godot;
@@ -27,7 +28,7 @@ public sealed partial class MatchController
     public long CurrentTick => currentTick;
 
     /// <summary>Simulated match time: <see cref="CurrentTick"/> whole ticks.</summary>
-    public float ElapsedSeconds => currentTick * SimulationClock.TickSeconds;
+    public float ElapsedSeconds => TickRate.SecondsOf(currentTick);
 
     /// <summary>Simulated seconds per real second; 0 stops the clock, 2 runs two ticks per tick of time.</summary>
     public float SimulationSpeed
@@ -69,7 +70,7 @@ public sealed partial class MatchController
 
     private void RunTick()
     {
-        float dt = SimulationClock.TickSeconds;
+        float dt = TickRate.TickSeconds;
         LanSession? lan = ActiveLanSession;
         // The LAN Host's match starts once every Guest has loaded: no tick counts before then, so
         // a Replay of it starts at the same tick.

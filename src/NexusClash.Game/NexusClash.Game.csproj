@@ -13,6 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../NexusClash.Simulation/NexusClash.Simulation.csproj" />
     <!-- The Godot-backed tests in tests/NexusClash.Game.Tests exercise internal game types. -->
     <InternalsVisibleTo Include="NexusClash.Game.Tests" />
   </ItemGroup>

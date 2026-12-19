@@ -4,6 +4,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
 using NexusClash.Systems.Bot;
 using static GdUnit4.Assertions;
 
@@ -89,7 +90,7 @@ public sealed class MatchSeatsInMatchTests
         int cyanWood = match.GetSide(SideId.Cyan).Stockpile.Wood;
         int orangeWood = match.GetSide(SideId.Orange).Stockpile.Wood;
 
-        match.RunTicks(SimulationClock.TicksPerSecond * 2);
+        match.RunTicks(TickRate.TicksPerSecond * 2);
 
         AssertThat(match.GetSide(SideId.Cyan).Stockpile.Wood).IsLess(cyanWood);
         AssertThat(match.GetSide(SideId.Orange).Stockpile.Wood).IsLess(orangeWood);

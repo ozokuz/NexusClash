@@ -18,6 +18,12 @@ GAME_TESTS_PROJECT = Path("tests/NexusClash.Game.Tests")
 GAME_TESTS_APP_NAME = "NexusClash.Game.Tests"
 """The test project's application/config/name, which names its user:// folder and godot.log."""
 
+SIMULATION_TESTS = "tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj"
+"""The simulation library's xUnit project; it runs under plain `dotnet test`, without Godot."""
+
+GODOT_TESTS = f"{GAME_TESTS_PROJECT.as_posix()}/NexusClash.Game.Tests.csproj"
+"""The project holding the gdUnit4 suite, which needs GODOT_BIN and the .runsettings file."""
+
 
 def find_godot() -> Path:
     raw = os.environ.get("GODOT_BIN", "").strip()

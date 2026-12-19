@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -19,7 +20,7 @@ namespace NexusClash.Tests.Systems.Construction;
 [TestSuite]
 public sealed class DeconstructTests
 {
-    private static int TicksFor(float seconds) => Mathf.CeilToInt(seconds * SimulationClock.TicksPerSecond);
+    private static int TicksFor(float seconds) => Mathf.CeilToInt(seconds * TickRate.TicksPerSecond);
 
     private static Building CreateOperationalBuilding(ArenaBuildResult arena, SideId side, BuildingType type, Vector3 near)
     {

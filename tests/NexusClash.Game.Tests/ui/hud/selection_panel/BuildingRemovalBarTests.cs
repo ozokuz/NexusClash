@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -17,7 +18,7 @@ namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
 [TestSuite]
 public sealed class BuildingRemovalBarTests
 {
-    private static int TicksFor(float seconds) => Mathf.CeilToInt(seconds * SimulationClock.TicksPerSecond);
+    private static int TicksFor(float seconds) => Mathf.CeilToInt(seconds * TickRate.TicksPerSecond);
 
     [TestCase]
     [RequireGodotRuntime]

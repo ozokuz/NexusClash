@@ -11,6 +11,7 @@ from pathlib import Path
 TOOLS_DIR = Path(__file__).resolve().parents[1]
 CHECK_SCRIPT = TOOLS_DIR / "check.py"
 GODOT_ENV_SCRIPT = TOOLS_DIR / "godot_env.py"
+RUN_TESTS_SCRIPT = TOOLS_DIR / "run_tests.py"
 
 
 @unittest.skipUnless(os.name == "posix", "Executable fixtures use POSIX shell scripts")
@@ -24,6 +25,7 @@ class CheckCliTests(unittest.TestCase):
         self.check_script = self.root / "tools/check.py"
         shutil.copyfile(CHECK_SCRIPT, self.check_script)
         shutil.copyfile(GODOT_ENV_SCRIPT, self.root / "tools/godot_env.py")
+        shutil.copyfile(RUN_TESTS_SCRIPT, self.root / "tools/run_tests.py")
         # Hooks export GIT_DIR and friends; inheriting them would point `git init`
         # at the real repository and mark it bare.
         clean_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -31,6 +33,7 @@ class CheckCliTests(unittest.TestCase):
         self.bin = Path(temp.name) / "bin"
         self.bin.mkdir()
         self.env = {**clean_env, "PATH": os.pathsep.join((str(self.bin), clean_env["PATH"]))}
+        self.env.pop("GODOT_BIN", None)
         self.game = self.root / "src/NexusClash.Game"
         self.game.mkdir(parents=True)
         (self.game / "project.godot").write_text("config_version=5\n", encoding="utf-8")
@@ -66,9 +69,9 @@ class CheckCliTests(unittest.TestCase):
         )
         stub.chmod(0o755)
 
-    def run_check(self) -> subprocess.CompletedProcess[str]:
+    def run_check(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, str(self.check_script)],
+            [sys.executable, str(self.check_script), *args],
             cwd=self.root.parent,
             env=self.env,
             capture_output=True,
@@ -86,6 +89,46 @@ class CheckCliTests(unittest.TestCase):
             result.stdout,
         )
         self.assertIn(f"ruff check . in {self.root}", result.stdout)
+
+    def test_runs_the_xunit_suite_and_skips_gdunit4_without_godot(self) -> None:
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(
+            "dotnet test tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj"
+            f" in {self.root}",
+            result.stdout,
+        )
+        self.assertIn("Skipping the gdUnit4 suite: GODOT_BIN is not set.", result.stdout)
+        self.assertNotIn("--settings .runsettings", result.stdout)
+
+    def test_runs_both_suites_when_godot_is_available(self) -> None:
+        godot = self.bin / "godot"
+        godot.write_text("#!/bin/sh\n", encoding="utf-8")
+        self.env["GODOT_BIN"] = str(godot)
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("dotnet test tests/NexusClash.Simulation.Tests/", result.stdout)
+        self.assertIn(
+            "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
+            " --settings .runsettings"
+            f" in {self.root}",
+            result.stdout,
+        )
+
+    def test_no_godot_tests_skips_only_the_gdunit4_suite(self) -> None:
+        godot = self.bin / "godot"
+        godot.write_text("#!/bin/sh\n", encoding="utf-8")
+        self.env["GODOT_BIN"] = str(godot)
+
+        result = self.run_check("--no-godot-tests")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("dotnet test tests/NexusClash.Simulation.Tests/", result.stdout)
+        self.assertIn("Skipping the gdUnit4 suite (--no-godot-tests).", result.stdout)
+        self.assertNotIn("--settings .runsettings", result.stdout)
 
     def test_creates_venv_gdignore_when_venv_exists(self) -> None:
         venv_dir = self.root / ".venv"

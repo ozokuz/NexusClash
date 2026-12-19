@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- xUnit v3 tests for NexusClash.Simulation. They run under plain `dotnet test`, without Godot. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>NexusClash.Simulation.Tests</RootNamespace>
+    <!--
+      Run through VSTest (xunit.runner.visualstudio), like the gdUnit4 suite, so one `dotnet test`
+      over the solution runs both. xunit.v3 4.x would otherwise opt into Microsoft.Testing.Platform,
+      which the .NET 10 SDK refuses to run under VSTest.
+    -->
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/NexusClash.Simulation/NexusClash.Simulation.csproj" />
+  </ItemGroup>
+</Project>
