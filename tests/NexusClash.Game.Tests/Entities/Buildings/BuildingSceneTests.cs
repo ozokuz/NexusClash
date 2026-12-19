@@ -162,7 +162,7 @@ public sealed class BuildingSceneTests
     public void SideMaterialsAndHealthBarAnchorHeightMatchCyanAndOrange()
     {
         Node3D root = new() { Name = "BuildingSideMaterialTestRoot" };
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
         try
         {
             Building playerHq = ArenaBuilder.CreateBuildingNode("PHQ", Vector3.Zero, SideId.Cyan, BuildingType.HQ, config, root);
