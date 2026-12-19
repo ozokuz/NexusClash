@@ -64,7 +64,7 @@ public sealed class SelectionPanelTests
             AssertThat(view.MagazineBar.Icon.Texture).IsEqual(UiIcons.Good(GoodType.Ammo));
             AssertThat(view.CargoBar.Visible).IsFalse();
 
-            combat.Combat!.SetAmmoForTesting(3);
+            MatchStaging.SetAmmo(combat, 3);
             view.Refresh(input.Selection, side, match);
             AssertThat(view.MagazineBar.ValueText).IsEqual($"Magazine 3/{combat.MagazineCapacity}");
 
@@ -110,7 +110,7 @@ public sealed class SelectionPanelTests
             match.AddGoods(side.Side, GoodType.Wood, 500);
             match.AddGoods(side.Side, GoodType.Ore, 500);
             Building building = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
-            building.CompleteConstruction();
+            MatchStaging.FinishConstruction(building);
             RobotFactory? factory = building.RobotFactory;
             match.TrySpendGoods(side.Side, new GoodAmounts(0, 0, match.GoodsOf(side.Side).Crystal, match.GoodsOf(side.Side).Metal, 0));
 

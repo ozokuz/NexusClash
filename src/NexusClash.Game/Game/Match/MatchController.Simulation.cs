@@ -117,7 +117,7 @@ public sealed partial class MatchController
         // no tick counts before then, so a Replay of it starts at the same tick.
         if (lan != null && (lan.IsLanGuest || (lan.IsLanHost && !lan.IsGameplayReady)))
         {
-            _fogOfWar?.TickFog(TickRate.TickSeconds);
+            _fogOfWar?.Redraw();
             return;
         }
 
@@ -162,6 +162,21 @@ public sealed partial class MatchController
         ReconcileDepositViews();
         RefreshView();
         TickCompleted?.Invoke(this);
+    }
+
+    /// <summary>Redraws every view after <see cref="MatchStaging"/> changed the match between ticks.</summary>
+    internal void RedrawStaged()
+    {
+        if (_inTick || _simulation == null)
+        {
+            return;
+        }
+
+        _simulation.Fog.Refresh();
+        SyncBuildingViews([]);
+        SyncRobotViews();
+        _fogOfWar?.Redraw();
+        RefreshView();
     }
 
     /// <summary>

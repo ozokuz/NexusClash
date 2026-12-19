@@ -99,30 +99,11 @@ public sealed partial class MatchController
         return _robotViews;
     }
 
-    /// <summary>Pushes poses set on Robot nodes (staging, tests) into the match, unless a tick runs.</summary>
-    internal void AdoptStagedRobotPosesOutsideTick()
-    {
-        if (!_inTick && _simulation != null)
-        {
-            AdoptStagedRobotPoses();
-        }
-    }
-
-    /// <summary>Hands every pose set on a Robot node since the last redraw to the match.</summary>
-    private void AdoptStagedRobotPoses()
-    {
-        foreach (Robot robot in CollectRobotViews())
-        {
-            robot.AdoptStagedPose();
-        }
-    }
-
     /// <summary>Remembers where each Robot is drawn before the tick, so frames can draw between the last two ticks.</summary>
     private void BeginRobotViewTick()
     {
         foreach (Robot robot in CollectRobotViews())
         {
-            robot.AdoptStagedPose();
             robot.Mover?.BeginTick();
         }
     }

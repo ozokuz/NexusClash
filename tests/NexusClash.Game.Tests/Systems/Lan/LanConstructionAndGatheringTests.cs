@@ -151,7 +151,7 @@ public sealed class LanConstructionAndGatheringTests
             byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementRejection.None, "", accVal.PlacementPosition, false);
             byte[] snapSite = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
-            guestStation.CompleteConstruction();
+            MatchStaging.FinishConstruction(guestStation);
             byte[] snapCompleted = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);

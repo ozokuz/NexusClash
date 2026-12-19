@@ -154,7 +154,7 @@ public sealed class DeconstructTests
             AssertThat(hqReason).IsEqual(BuildingRemovalService.CannotDemolishHqReason);
             AssertThat(hq.IsAlive).IsTrue();
 
-            turret.TakeDamage(1);
+            MatchStaging.Damage(turret, 1);
             AssertThat(BuildingRemovalService.TryDemolish(turret, match, out string attackReason)).IsFalse();
             AssertThat(attackReason).Contains("Under attack");
             AssertThat(turret.IsAlive).IsTrue();
@@ -184,7 +184,7 @@ public sealed class DeconstructTests
             Building factory = CreateOperationalBuilding(arena, SideId.Cyan, BuildingType.MetalFactory, match.PlayerHq!.GlobalPosition + new Vector3(12f, 0f, 0f));
             match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0));
 
-            factory.TakeDamage(1);
+            MatchStaging.Damage(factory, 1);
             AssertThat(BuildingRemovalService.TryDeconstruct(factory, match, out string refused)).IsFalse();
             AssertThat(refused).Contains("Under attack");
             match.RunTicks(TicksFor(5.1f));
@@ -192,7 +192,7 @@ public sealed class DeconstructTests
             AssertThat(BuildingRemovalService.TryDeconstruct(factory, match, out _)).IsTrue();
             match.RunTicks(TicksFor(3f));
             float progressWhenHit = factory.DeconstructProgress;
-            factory.TakeDamage(1);
+            MatchStaging.Damage(factory, 1);
             AssertThat(factory.IsDeconstructPaused).IsTrue();
 
             // 3 s of work remain; under fire for 5 s, so 7 s later it is still standing.
@@ -254,7 +254,7 @@ public sealed class DeconstructTests
             AssertThat(recorded[0].Target).IsEqual(factory.Id.Value);
 
             match.RunTicks(TicksFor(2f));
-            factory.TakeDamage(1);
+            MatchStaging.Damage(factory, 1);
             match.RunTicks(TicksFor(1f));
             SimulationKeyframe keyframe = match.CaptureKeyframe();
             ulong hashAtKeyframe = match.ComputeStateHash();

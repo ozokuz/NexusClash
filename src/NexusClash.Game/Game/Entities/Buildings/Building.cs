@@ -247,24 +247,6 @@ public sealed partial class Building : SideEntity
         }
     }
 
-    /// <summary>Finishes construction at once (staging and tests): through the match when bound.</summary>
-    public void CompleteConstruction()
-    {
-        if (!_isUnderConstruction)
-        {
-            return;
-        }
-
-        if (_simulation != null && _simulation.FinishConstruction(Id) && BoundState is BuildingState state)
-        {
-            SyncView(state);
-            MatchController.FindFor(this)?.RefreshViewBetweenTicks();
-            return;
-        }
-
-        OnConstructionCompleted();
-    }
-
     private void OnConstructionCompleted()
     {
         _isUnderConstruction = false;
@@ -382,19 +364,6 @@ public sealed partial class Building : SideEntity
         }
 
         _viewShownOnce = true;
-    }
-
-    public void DestroyBuilding()
-    {
-        if (IsAlive)
-        {
-            TakeDamage(CurrentHp);
-        }
-        else
-        {
-            NotifyDestroyedOnce();
-            QueueFree();
-        }
     }
 
     public void SetNavObstacle(NavigationFootprint? obstacle)

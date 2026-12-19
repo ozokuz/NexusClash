@@ -45,7 +45,7 @@ public sealed class StandingsResultTests
     private static void DestroyHq(MatchController match, SideId side)
     {
         Building hq = match.GetHq(side)!;
-        hq.TakeDamage(hq.CurrentHp);
+        MatchStaging.Destroy(hq);
     }
 
     [TestCase]

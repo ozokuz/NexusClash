@@ -288,18 +288,22 @@ public static class ParityUiStaging
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         IReadOnlyList<Robot> workers = match.GetSide(SideId.Cyan).Robots;
 
-        arena.PlayerHq.TakeDamage(240);
+        MatchStaging.Damage(arena.PlayerHq, 240);
         Building? station = PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
-        station?.TakeDamage(40);
+        if (station != null)
+        {
+            MatchStaging.Damage(station, 40);
+        }
+
         if (workers.Count > 1)
         {
-            workers[0].TakeDamage(20);
-            workers[1].TakeDamage(52);
+            MatchStaging.Damage(workers[0], 20);
+            MatchStaging.Damage(workers[1], 52);
         }
 
         Robot guard = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 5f));
         Robot enemy = match.SpawnRobot(SideId.Orange, RobotType.Worker, hq + new Vector3(8f, 0f, 6f));
-        enemy?.TakeDamage(30);
+        MatchStaging.Damage(enemy, 30);
         arena.PlayerInput.Selection.SelectSingleRobot(guard);
     }
 
@@ -321,7 +325,7 @@ public static class ParityUiStaging
     private static Robot SpawnArmed(MatchController match, SideId side, Vector3 position)
     {
         Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, position);
-        robot.Combat?.SetAmmoForTesting(robot.MagazineCapacity);
+        MatchStaging.SetAmmo(robot, robot.MagazineCapacity);
         return robot;
     }
 
@@ -355,7 +359,7 @@ public static class ParityUiStaging
             return null;
         }
 
-        placed.CompleteConstruction();
+        MatchStaging.FinishConstruction(placed);
         return placed;
     }
 }

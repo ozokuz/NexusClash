@@ -45,13 +45,13 @@ public sealed class AutoRearmTests
             Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-6f, 0f, 6f));
 
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            attacker.Combat!.SetAmmoForTesting(2);
-            AssertThat(attacker.Combat.AutoRearm).IsFalse();
+            MatchStaging.SetAmmo(attacker, 2);
+            AssertThat(attacker.Combat!.AutoRearm).IsFalse();
             AssertThat(RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match).AllAccepted).IsTrue();
             AssertThat(attacker.Combat.AutoRearm).IsTrue();
 
             Building station = CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingType.WoodStation, basePos + new Vector3(8f, 0f, 3f));
-            station.TakeDamage(station.CurrentHp - 4 * attacker.Combat.DamagePerShot);
+            MatchStaging.Damage(station, station.CurrentHp - 4 * attacker.Combat.DamagePerShot);
             arena.FogOfWar.RefreshVisibility();
 
             Vector3 point = basePos + new Vector3(16f, 0f, 0f);
@@ -94,7 +94,7 @@ public sealed class AutoRearmTests
             Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
 
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            attacker.Combat!.SetAmmoForTesting(1);
+            MatchStaging.SetAmmo(attacker, 1);
             AssertThat(RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match).AllAccepted).IsTrue();
 
             Building station = CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingType.WoodStation, basePos + new Vector3(8f, 0f, 3f));
@@ -103,12 +103,12 @@ public sealed class AutoRearmTests
             Vector3 point = basePos + new Vector3(16f, 0f, 0f);
             AssertThat(RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, point).AllAccepted).IsTrue();
 
-            for (int tick = 0; tick < MaxTicks && attacker.Combat.State != CombatRobotState.Rearming; tick++)
+            for (int tick = 0; tick < MaxTicks && attacker.Combat!.State != CombatRobotState.Rearming; tick++)
             {
                 match.RunTicks(1);
             }
 
-            AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.Rearming);
+            AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Rearming);
             var route = PathMarkerRoute.For(attacker);
             AssertThat(route.Markers.Count).IsGreaterEqual(2);
             AssertThat(route.Markers[0].Kind).IsEqual(PathMarkerKind.Rearm);
@@ -186,7 +186,7 @@ public sealed class AutoRearmTests
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            attacker.Combat!.SetAmmoForTesting(1);
+            MatchStaging.SetAmmo(attacker, 1);
             RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match);
             CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingType.WoodStation, basePos + new Vector3(6f, 0f, 3f));
             arena.FogOfWar.RefreshVisibility();
@@ -205,7 +205,7 @@ public sealed class AutoRearmTests
 
             AssertThat(attacker.CurrentAmmo).IsEqual(0);
             AssertThat(attacker.OrderQueue.Count).IsEqual(0);
-            AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.Idle);
+            AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Idle);
             AssertThat(attacker.Mover!.IsMoving).IsFalse();
             AssertThat(IsNear(attacker, point)).IsFalse();
             AssertThat(IsNear(attacker, after)).IsFalse();
@@ -232,8 +232,8 @@ public sealed class AutoRearmTests
             CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-6f, 0f, 6f));
             Robot off = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
             Robot on = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos + new Vector3(0f, 0f, -2f));
-            off.Combat!.SetAmmoForTesting(1);
-            on.Combat!.SetAmmoForTesting(1);
+            MatchStaging.SetAmmo(off, 1);
+            MatchStaging.SetAmmo(on, 1);
             RobotCommandService.IssueSetAutoRearmOrder(new[] { on }, true, match);
             match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, basePos + new Vector3(4f, 0f, -1f));
             arena.FogOfWar.RefreshVisibility();
@@ -243,13 +243,13 @@ public sealed class AutoRearmTests
             for (int tick = 0; tick < TickRate.TicksPerSecond * 3; tick++)
             {
                 match.RunTicks(1);
-                offRearmed |= off.Combat.State is CombatRobotState.Rearming or CombatRobotState.WaitingForAmmo;
-                onRearmed |= on.Combat.State is CombatRobotState.Rearming or CombatRobotState.WaitingForAmmo;
+                offRearmed |= off.Combat!.State is CombatRobotState.Rearming or CombatRobotState.WaitingForAmmo;
+                onRearmed |= on.Combat!.State is CombatRobotState.Rearming or CombatRobotState.WaitingForAmmo;
             }
 
             AssertThat(off.CurrentAmmo).IsEqual(0);
             AssertThat(offRearmed).IsFalse();
-            AssertThat(off.Combat.State).IsEqual(CombatRobotState.Idle);
+            AssertThat(off.Combat!.State).IsEqual(CombatRobotState.Idle);
             AssertThat(onRearmed).IsTrue();
         }
         finally

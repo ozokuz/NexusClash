@@ -153,7 +153,7 @@ public sealed class LanMenuAndDisconnectTests
             MatchController match = nav.Arena!.MatchController;
             MatchFlowController? flow = nav.MatchFlow;
 
-            match.OrangeHq!.TakeDamage(match.OrangeHq.CurrentHp);
+            MatchStaging.Destroy(match.OrangeHq!);
             AssertThat(match.Result).IsEqual(MatchResult.Victory);
             AssertThat(flow!.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
 

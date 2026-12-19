@@ -128,18 +128,6 @@ public sealed partial class FogOfWarSystem : Node3D
         CleanupRenderingResources(deferred: true);
     }
 
-    /// <summary>Runs the match's Fog of war for one tick (timed reveals, sight, memory) and redraws it.</summary>
-    public void TickFog(float tickSeconds)
-    {
-        if (!EnsureInitialized())
-        {
-            return;
-        }
-
-        Fog?.Tick(tickSeconds);
-        Redraw();
-    }
-
     public void SetLocalViewerSide(SideId? side)
     {
         _localViewerSideOverride = side;
@@ -243,12 +231,6 @@ public sealed partial class FogOfWarSystem : Node3D
         if (!_initialized || _match == null)
         {
             return;
-        }
-
-        if (!_match.IsInTick)
-        {
-            _match.AdoptStagedRobotPosesOutsideTick();
-            Fog?.Refresh();
         }
 
         Redraw();

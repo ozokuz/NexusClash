@@ -165,7 +165,11 @@ internal static class LanTestHelper
             return;
         }
 
-        if (robot.IsInsideTree())
+        if (robot.IsBound && !robot.IsRemoteView)
+        {
+            MatchStaging.PlaceRobot(robot, position);
+        }
+        else if (robot.IsInsideTree())
         {
             robot.GlobalPosition = position;
         }
@@ -287,7 +291,7 @@ internal static class LanTestHelper
             throw new InvalidOperationException($"Failed to place {side} {type}: {val.Reason} {val.Message}");
         }
 
-        building.CompleteConstruction();
+        MatchStaging.FinishConstruction(building);
         return building;
     }
 

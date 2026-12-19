@@ -171,7 +171,7 @@ public sealed class SpectatorViewTests
         // A Robot Factory's info card is read-only: no queue controls, and its hotkeys do nothing.
         match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
         Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
-        factory.CompleteConstruction();
+        MatchStaging.FinishConstruction(factory);
         selection.SelectSingleBuilding(factory);
         SelectionPanelView card = nav.Hud!.SelectionView;
         AssertThat(card.IsVisible).IsTrue();
@@ -245,10 +245,10 @@ public sealed class SpectatorViewTests
         MatchFlowController flow = nav.MatchFlow!;
 
         // No Side is the Spectator's own, so no HQ-under-attack alert.
-        match.PlayerHq!.TakeDamage(1);
+        MatchStaging.Damage(match.PlayerHq!, 1);
         AssertThat(nav.Hud!.HqAlertPanel.Visible).IsFalse();
 
-        match.OrangeHq!.TakeDamage(match.OrangeHq.CurrentHp);
+        MatchStaging.Destroy(match.OrangeHq!);
 
         AssertThat(match.Result).IsEqual(MatchResult.Spectated);
         AssertThat(match.WinningSide).IsEqual(SideId.Cyan);

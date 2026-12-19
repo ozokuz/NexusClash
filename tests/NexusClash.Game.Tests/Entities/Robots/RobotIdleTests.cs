@@ -39,7 +39,7 @@ public sealed class RobotIdleTests
             Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(hqPos.X + 6f, 0f, hqPos.Z));
             AssertThat(worker.IsIdle(match)).IsTrue();
 
-            worker.TakeDamage(10);
+            MatchStaging.Damage(worker, 10);
             AssertThat(worker.IsIdle(match)).IsFalse();
 
             // Recovery delay (5 s) plus 10 HP at 5 HP/s, with margin.
@@ -67,7 +67,7 @@ public sealed class RobotIdleTests
             MatchController match = arena.MatchController;
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
             Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(hqPos.X + 20f, 0f, hqPos.Z + 20f));
-            worker.TakeDamage(10);
+            MatchStaging.Damage(worker, 10);
 
             AssertThat(worker.IsIdle(match)).IsTrue();
         }
@@ -121,7 +121,7 @@ public sealed class RobotIdleTests
             match.RunTicks(5);
             AssertThat(worker.IsIdle(match)).IsFalse();
 
-            station.DestroyBuilding();
+            MatchStaging.Destroy(station);
             match.RunTicks(2);
             AssertThat(worker.IsIdle(match)).IsTrue();
         }
@@ -217,7 +217,7 @@ public sealed class RobotIdleTests
             match.SetBotEnabled(false);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            attacker.Combat!.SetAmmoForTesting(attacker.MagazineCapacity);
+            MatchStaging.SetAmmo(attacker, attacker.MagazineCapacity);
             match.SpawnRobot(SideId.Orange, RobotType.Worker, basePos + new Vector3(3f, 0f, 0f));
             arena.FogOfWar.RefreshVisibility();
 
@@ -227,7 +227,7 @@ public sealed class RobotIdleTests
 
             // The enemy Worker is in weapon range, so the robot stops walking to fight it.
             match.RunTicks(2);
-            AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.AttackMoving);
+            AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.AttackMoving);
             AssertThat(attacker.Mover!.IsMoving).IsFalse();
             AssertThat(attacker.IsIdle(match)).IsFalse();
         }

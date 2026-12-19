@@ -113,7 +113,7 @@ public sealed class SimulationTickTests
         {
             (MatchController match, Robot walker, Building factory) = await StageMatchAsync(runner, root);
             Building damaged = match.PlayerHq!;
-            damaged.TakeDamage(40);
+            MatchStaging.Damage(damaged, 40);
 
             for (int run = 0; run < TotalTicks; run += ticksPerFrame)
             {

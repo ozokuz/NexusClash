@@ -46,12 +46,12 @@ public sealed class AlliedCombatTests
             MatchController match = arena.MatchController;
             Vector3 basePos = OpenGround.Near(match, Vector3.Zero, 14f);
             Robot cyan = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            cyan.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(cyan, 10);
             Robot orangeAlly = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, basePos + new Vector3(3f, 0f, 0f));
             Robot limeEnemy = match.SpawnRobot(SideId.Lime, RobotType.CombatRobot, basePos + new Vector3(6.5f, 0f, 0f));
             arena.FogOfWar.RefreshVisibility();
 
-            cyan.Combat.TickCombat(0.1f, match);
+            TestTicks.RunSeconds(match, 0.1f);
 
             AssertThat(orangeAlly.CurrentHp).IsEqual(orangeAlly.MaxHp);
             AssertThat(limeEnemy.CurrentHp).IsLess(limeEnemy.MaxHp);
@@ -72,7 +72,7 @@ public sealed class AlliedCombatTests
             MatchController match = arena.MatchController;
             Vector3 basePos = OpenGround.Near(match, Vector3.Zero, 14f);
             Robot cyan = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            cyan.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(cyan, 10);
             Robot orangeAlly = match.SpawnRobot(SideId.Orange, RobotType.Worker, basePos + new Vector3(3f, 0f, 0f));
             Robot magentaEnemy = match.SpawnRobot(SideId.Magenta, RobotType.Worker, basePos + new Vector3(-3f, 0f, 0f));
             arena.FogOfWar.RefreshVisibility();
@@ -105,7 +105,7 @@ public sealed class AlliedCombatTests
             Robot limeEnemy = match.SpawnRobot(SideId.Lime, RobotType.Worker, basePos + new Vector3(6f, 0f, 0f));
             arena.FogOfWar.RefreshVisibility();
 
-            turret.Turret!.TickTurret(0.1f, match);
+            TestTicks.RunSeconds(match, 0.1f);
 
             AssertThat(orangeAlly.CurrentHp).IsEqual(orangeAlly.MaxHp);
             AssertThat(limeEnemy.CurrentHp).IsLess(limeEnemy.MaxHp);

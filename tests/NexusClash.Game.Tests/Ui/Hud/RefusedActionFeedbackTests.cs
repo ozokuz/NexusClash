@@ -128,14 +128,14 @@ public sealed class RefusedActionFeedbackTests
             AssertThat(hud.Notice.IsVisible).IsFalse();
 
             // HQ under attack alert + 10s rate limit
-            match.PlayerHq!.TakeDamage(1);
+            MatchStaging.Damage(match.PlayerHq!, 1);
             AssertThat(hud.HqAlertPanel.Visible).IsTrue();
             AssertThat(audio.GetPlayCount(AudioCue.Alert)).IsEqual(1);
             fakeNow += 5f;
-            match.PlayerHq.TakeDamage(1);
+            MatchStaging.Damage(match.PlayerHq!, 1);
             AssertThat(audio.GetPlayCount(AudioCue.Alert)).IsEqual(1);
             fakeNow += 6f;
-            match.PlayerHq.TakeDamage(1);
+            MatchStaging.Damage(match.PlayerHq!, 1);
             AssertThat(audio.GetPlayCount(AudioCue.Alert)).IsEqual(2);
         }
         finally

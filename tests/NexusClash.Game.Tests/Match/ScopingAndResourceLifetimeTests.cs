@@ -119,9 +119,9 @@ public sealed class ScopingAndResourceLifetimeTests
 
         Robot combatB = arenaB.MatchController.SpawnRobot(
             SideId.Cyan, RobotType.CombatRobot, new Vector3(-28f, 0f, -28f), 0f);
-        combatB.Combat!.SetAmmoForTesting(0);
+        MatchStaging.SetAmmo(combatB, 0);
         // Directly notify via owning match when stopping with note
-        arenaB.MatchController.NotifyCombatRobotStoppedWithNote(combatB.Combat, "Out of Ammo");
+        arenaB.MatchController.NotifyCombatRobotStoppedWithNote(combatB.Combat!, "Out of Ammo");
 
         AssertThat(notesA.Count).IsEqual(0);
         AssertThat(notesB.Count).IsEqual(1);

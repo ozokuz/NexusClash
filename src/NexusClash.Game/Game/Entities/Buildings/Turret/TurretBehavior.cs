@@ -70,21 +70,6 @@ public sealed partial class TurretBehavior : Node
         _building ??= GetParentOrNull<Building>();
     }
 
-    /// <summary>Runs this Turret alone in the match, <paramref name="deltaTime"/> long (tests and staging), then plays its events.</summary>
-    public void TickTurret(float deltaTime, MatchController? match = null)
-    {
-        Building? owner = Building;
-        if (owner == null || owner.IsRemoteView || owner.Simulation == null)
-        {
-            return;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        owner.Simulation.TickTurret(owner.Id, controller != null && controller.HasMatchEnded, deltaTime);
-        controller?.RefreshView();
-        SyncView();
-    }
-
     /// <summary>Turns the head towards the Turret's target.</summary>
     internal void SyncView()
     {

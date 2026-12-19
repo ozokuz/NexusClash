@@ -117,21 +117,6 @@ public sealed partial class CombatRobotLogic : Node
         AmmoChanged?.Invoke(this);
     }
 
-    public void SetAmmoForTesting(int amount)
-    {
-        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
-        {
-            Simulation!.SetAmmo(_robot.Id, amount);
-            MatchController.FindFor(_robot)?.RefreshViewBetweenTicks();
-        }
-        else
-        {
-            _shownAmmo = Mathf.Clamp(amount, 0, MagazineCapacity);
-        }
-
-        NotifyAmmo();
-    }
-
     /// <summary>Shows the Order, Magazine and stop note of a LAN Guest's view of the Host's Combat robot.</summary>
     internal void ShowView(RobotDetail detail)
     {
@@ -149,113 +134,6 @@ public sealed partial class CombatRobotLogic : Node
 
     /// <summary>The Robot view redrew from the match: raises <see cref="AmmoChanged"/> when the Magazine changed.</summary>
     internal void ObserveSync() => NotifyAmmo();
-
-    /// <summary>Runs this robot's combat alone in the match, <paramref name="deltaTime"/> long (tests and staging), then plays its events.</summary>
-    public void TickCombat(float deltaTime, MatchController? match = null)
-    {
-        if (_robot == null || !_robot.IsAlive || _robot.IsRemoteView || !_robot.IsBound)
-        {
-            return;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        _robot.AdoptStagedPose();
-        Simulation!.TickCombat(_robot.Id, controller != null && controller.HasMatchEnded, deltaTime);
-        controller?.RefreshView();
-        if (_robot.SimulationState is RobotState state)
-        {
-            _robot.SyncView(state);
-        }
-    }
-
-    public void CancelOrdersForMoveOrder()
-    {
-        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
-        {
-            Simulation!.CancelCombatOrders(_robot.Id);
-        }
-    }
-
-    public bool TryIssueAttackOrder(SideEntity? target, out string failureReason, MatchController? match = null)
-    {
-        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsRemoteView)
-        {
-            failureReason = FormatRejection(CombatOrderRejection.NotACombatRobot, rearm: false);
-            return false;
-        }
-
-        if (target == null || !GodotObject.IsInstanceValid(target) || !target.IsAlive || !target.IsInsideTree())
-        {
-            failureReason = FormatRejection(CombatOrderRejection.InvalidTarget, rearm: false);
-            return false;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        _robot.AdoptStagedPose();
-        CombatOrderRejection rejection = Simulation!.Attack(_robot.Id, target.Id, controller != null && controller.HasMatchEnded);
-        controller?.RefreshView();
-        failureReason = FormatRejection(rejection, rearm: false);
-        return rejection == CombatOrderRejection.None;
-    }
-
-    public bool TryBeginRearm(MatchController? match = null)
-    {
-        if (_robot == null || !_robot.IsBound || _robot.IsRemoteView)
-        {
-            return false;
-        }
-
-        _robot.AdoptStagedPose();
-        bool started = Simulation!.BeginRearm(_robot.Id);
-        (match ?? MatchController.FindFor(this))?.RefreshView();
-        return started;
-    }
-
-    public bool TryIssueRearmOrder(Building? targetFactory, out string failureReason, MatchController? match = null)
-    {
-        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsRemoteView)
-        {
-            failureReason = FormatRejection(CombatOrderRejection.NotACombatRobot, rearm: true);
-            return false;
-        }
-
-        if (targetFactory != null && (!GodotObject.IsInstanceValid(targetFactory) || !targetFactory.IsAlive))
-        {
-            failureReason = FormatRejection(CombatOrderRejection.NotAMunitionsFactory, rearm: true);
-            return false;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        _robot.AdoptStagedPose();
-        EntityId station = targetFactory != null ? targetFactory.Id : EntityId.None;
-        CombatOrderRejection rejection = Simulation!.Rearm(_robot.Id, station, controller != null && controller.HasMatchEnded);
-        controller?.RefreshView();
-        NotifyAmmo();
-        failureReason = FormatRejection(rejection, rearm: true);
-        return rejection == CombatOrderRejection.None;
-    }
-
-    /// <summary>Starts an Attack-move to <paramref name="destination"/>; the mover is already walking there.</summary>
-    public void BeginAttackMove(Vector3 destination, float stoppingDistance)
-    {
-        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
-        {
-            Simulation!.BeginAttackMove(_robot.Id, destination.ToNumerics(), stoppingDistance);
-        }
-    }
-
-    /// <summary>Sets Auto-rearm; only the Auto-rearm Order (and a LAN Guest's snapshot) should call this.</summary>
-    internal void SetAutoRearm(bool enabled)
-    {
-        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
-        {
-            Simulation!.SetAutoRearm(_robot.Id, enabled);
-        }
-        else
-        {
-            _shownAutoRearm = enabled;
-        }
-    }
 
     private void NotifyAmmo()
     {

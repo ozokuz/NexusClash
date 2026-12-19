@@ -134,7 +134,7 @@ public sealed class ProductionTests
 
             Building factoryBuilding = VerifierPlacement.PlaceNear(
                 match, SideId.Cyan, BuildingType.RobotFactory, preferred, "Player RobotFactory");
-            factoryBuilding.CompleteConstruction();
+            MatchStaging.FinishConstruction(factoryBuilding);
 
             Robot? spawned = null;
             factoryBuilding.RobotFactory!.RobotSpawned += (_, robot) => spawned = robot;
@@ -212,7 +212,7 @@ public sealed class ProductionTests
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Complete construction -> operational Player Robot Factory responds to Z, X, P
-            site.CompleteConstruction();
+            MatchStaging.FinishConstruction(site);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsTrue();
             AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsTrue();
             AssertThat(site.RobotFactory!.WaitingCount).IsEqual(2);

@@ -159,7 +159,7 @@ public sealed class LanFogOfWarTests
             byte[] snapScoutEnemies = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.WarpRobot(guestScout, guestOrigin);
-            hostWorker.TakeDamage(15);
+            MatchStaging.Damage(hostWorker, 15);
             int mutatedHp = hostWorker.CurrentHp;
             hostFog.RefreshVisibility();
             byte[] snapRetreat = LanTestHelper.SerializeGuestSnapshot(hostSync);

@@ -1,6 +1,7 @@
 using System;
 using GdUnit4;
 using Godot;
+using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
@@ -106,13 +107,13 @@ public sealed class WorldHealthBarTests
 
             // Damage to 50% -> mid yellow; unselected still stays visible because damaged.
             hq.SetSelected(false);
-            hq.TakeDamage(50);
+            MatchStaging.Damage(hq, 50);
             AssertThat(bar.IsVisible).IsTrue();
             AssertFillColor(fill, _midColor);
             AssertThat(fill.Scale.X).IsEqualApprox(hq.HealthBarWidth * 0.5f, 0.01f);
 
             // Damage to 20% -> low red.
-            hq.TakeDamage(30);
+            MatchStaging.Damage(hq, 30);
             AssertFillColor(fill, _lowColor);
             AssertThat(fill.Scale.X).IsEqualApprox(hq.HealthBarWidth * 0.2f, 0.01f);
 

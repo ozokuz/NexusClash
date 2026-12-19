@@ -87,7 +87,7 @@ public sealed class PathMarkersTests
 
             // An Attack needs a target its Side sees: bring an enemy Robot into sight first.
             Robot enemy = match.GetRobots(SideId.Orange)[0];
-            enemy.GlobalPosition = OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f);
+            MatchStaging.PlaceRobot(enemy, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
             match.RunTicks(1);
             input.HandleRightClickTarget(root, first, shiftHeld: false);
             input.HandleRightClickTarget(root, second, shiftHeld: true);
@@ -166,7 +166,7 @@ public sealed class PathMarkersTests
             PathMarkers markers = AddPathMarkers(root, arena);
 
             Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, OpenGround.Near(match, arena.PlayerHq.GlobalPosition + new Vector3(6f, 0f, 6f), 1f));
-            combat.Combat!.SetAmmoForTesting(combat.MagazineCapacity);
+            MatchStaging.SetAmmo(combat, combat.MagazineCapacity);
             input.Selection.SelectSingleRobot(combat);
             Vector3 point = OpenGround.Near(match, combat.GlobalPosition + new Vector3(6f, 0f, 0f), 1f);
             input.HandleRightClickTarget(root, point, shiftHeld: false, ctrlHeld: true);

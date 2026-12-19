@@ -57,7 +57,7 @@ public sealed class LanCombatAndResultTests
                 hostMatch.PlayerHq.GlobalPosition + new Vector3(5f, 0f, 5f));
             Robot guestCombat = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, -5f));
-            hostCombat.Combat!.SetAmmoForTesting(18);
+            MatchStaging.SetAmmo(hostCombat, 18);
             hostMatch.FogOfWar.RefreshVisibility();
 
             // 1. Hidden Host HQ attack rejected
@@ -93,7 +93,7 @@ public sealed class LanCombatAndResultTests
 
             int hostHpBefore = hostCombat.CurrentHp;
             int shotsBeforeVisible = hostSync.CombatShotsSentToGuest;
-            guestCombat.Combat.TickCombat(0.1f, hostMatch);
+            TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostCombat.CurrentHp).IsLess(hostHpBefore);
             AssertThat(guestCombat.CurrentAmmo).IsEqual(guestCombat.MagazineCapacity - 1);
             AssertThat(hostSync.CombatShotsSentToGuest).IsEqual(shotsBeforeVisible + 1);
@@ -101,7 +101,7 @@ public sealed class LanCombatAndResultTests
             // Host Turret fires at Guest Combat robot
             int guestHpBefore = guestCombat.CurrentHp;
             int shotsBeforeTurret = hostSync.CombatShotsSentToGuest;
-            hostTurret.Turret!.TickTurret(0.1f, hostMatch);
+            TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(guestCombat.CurrentHp).IsLess(guestHpBefore);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(23);
             AssertThat(hostSync.CombatShotsSentToGuest).IsEqual(shotsBeforeTurret + 1);
@@ -152,7 +152,7 @@ public sealed class LanCombatAndResultTests
 
                 // Destroy losing HQ
                 Building losingHq = (hostWins ? hostMatch.OrangeHq : hostMatch.PlayerHq)!;
-                losingHq.TakeDamage(losingHq.CurrentHp);
+                MatchStaging.Destroy(losingHq);
 
                 SideId expectedWinner = hostWins ? SideId.Cyan : SideId.Orange;
                 MatchResult expectedHostResult = hostWins ? MatchResult.Victory : MatchResult.Defeat;

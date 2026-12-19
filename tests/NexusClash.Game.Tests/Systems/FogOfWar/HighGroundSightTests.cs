@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Systems.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Buildings.Turret;
@@ -91,11 +92,11 @@ public sealed class HighGroundSightTests
             Robot rampTopEnemy = match.SpawnRobot(SideId.Orange, RobotType.Worker, rampTop);
             fog.RefreshVisibility();
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, rampTopEnemy)).IsTrue();
-            rampScout.GlobalPosition = map.Terrain.OnGround(new Vector3(-20f, 0f, -20f).ToNumerics()).ToGodot();
-            rampTopEnemy.GlobalPosition = map.Terrain.OnGround(new Vector3(20f, 0f, -20f).ToNumerics()).ToGodot();
+            MatchStaging.PlaceRobot(rampScout, map.Terrain.OnGround(new Vector3(-20f, 0f, -20f).ToNumerics()).ToGodot());
+            MatchStaging.PlaceRobot(rampTopEnemy, map.Terrain.OnGround(new Vector3(20f, 0f, -20f).ToNumerics()).ToGodot());
 
             // Friendly unit reaches the high level -> plateau and enemy become visible in world and on Minimap.
-            lowPlayer.GlobalPosition = map.Terrain.OnGround(new Vector3(2f, 0f, -10f).ToNumerics()).ToGodot();
+            MatchStaging.PlaceRobot(lowPlayer, map.Terrain.OnGround(new Vector3(2f, 0f, -10f).ToNumerics()).ToGodot());
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
@@ -187,7 +188,7 @@ public sealed class HighGroundSightTests
             Vector3 highShooter1Pos = map.Terrain.OnGround(new Vector3(3f, 0f, -10f).ToNumerics()).ToGodot();
             Robot lowTarget1 = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, lowTarget1Pos);
             Robot highShooter1 = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, highShooter1Pos);
-            highShooter1.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(highShooter1, 10);
 
             // Pair 2: Orange Turret on High ground vs Player Worker on low ground.
             Vector3 lowTarget2Pos = map.Terrain.OnGround(new Vector3(-3f, 0f, 12f).ToNumerics()).ToGodot();
@@ -207,9 +208,10 @@ public sealed class HighGroundSightTests
             AssertThat(minimap.IsEntityVisibleOnMinimap(highTurret)).IsFalse();
 
             // High-ground Combat robot and Turret fire down at low targets.
-            AssertThat(highShooter1.Combat!.TryIssueAttackOrder(lowTarget1, out _, match)).IsTrue();
-            highShooter1.Combat.TickCombat(0.05f, match);
-            highTurret.Turret!.TickTurret(0.05f, match);
+            RobotCommandService.IssueAttackOrder(highShooter1, lowTarget1, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            TestTicks.RunSeconds(match, 0.05f);
+            TestTicks.RunSeconds(match, 0.05f);
             minimap.RefreshNow(match);
 
             // Both high-ground shooters are now revealed to Player (world, targeting, and Minimap).
@@ -222,13 +224,13 @@ public sealed class HighGroundSightTests
             AssertThat(minimap.IsEntityVisibleOnMinimap(highTurret)).IsTrue();
 
             // Still revealed halfway through the tuned duration.
-            fog.TickFog(1.0f);
+            TestTicks.RunSeconds(match, 1.0f);
             minimap.RefreshNow(match);
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, highShooter1)).IsTrue();
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, highTurret)).IsTrue();
 
             // Reveal ends after the tuned duration elapses.
-            fog.TickFog(1.1f);
+            TestTicks.RunSeconds(match, 1.1f);
             minimap.RefreshNow(match);
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, highShooter1)).IsFalse();
             AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, highTurret)).IsFalse();
@@ -242,16 +244,17 @@ public sealed class HighGroundSightTests
             Vector3 playerHighPos = map.Terrain.OnGround(new Vector3(3f, 0f, 26f).ToNumerics()).ToGodot();
             Vector3 orangeLowPos = map.Terrain.OnGround(new Vector3(-3f, 0f, 26f).ToNumerics()).ToGodot();
             Robot playerHigh = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, playerHighPos);
-            playerHigh.Combat!.SetAmmoForTesting(10);
+            MatchStaging.SetAmmo(playerHigh, 10);
             Robot orangeLow = match.SpawnRobot(SideId.Orange, RobotType.Worker, orangeLowPos);
             fog.RefreshVisibility();
             AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerHigh)).IsFalse();
 
-            AssertThat(playerHigh.Combat!.TryIssueAttackOrder(orangeLow, out _, match)).IsTrue();
-            playerHigh.Combat.TickCombat(0.05f, match);
+            RobotCommandService.IssueAttackOrder(playerHigh, orangeLow, match);
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            TestTicks.RunSeconds(match, 0.05f);
             AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerHigh)).IsTrue();
 
-            fog.TickFog(2.1f);
+            TestTicks.RunSeconds(match, 2.1f);
             AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerHigh)).IsFalse();
         }
         finally

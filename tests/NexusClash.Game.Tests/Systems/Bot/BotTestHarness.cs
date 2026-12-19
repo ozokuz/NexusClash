@@ -69,7 +69,7 @@ internal static class BotTestHarness
     public static Robot SpawnLoadedCombatRobot(MatchController match, SideId side, Vector3 pos)
     {
         Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, pos);
-        robot.Combat!.SetAmmoForTesting(robot.MagazineCapacity);
+        MatchStaging.SetAmmo(robot, robot.MagazineCapacity);
         return robot;
     }
 

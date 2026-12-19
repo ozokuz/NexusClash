@@ -80,7 +80,7 @@ public sealed class HotkeysTests
 
             // Robot Factory Z / X / P hotkeys
             Building factoryBuilding = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
-            factoryBuilding.CompleteConstruction();
+            MatchStaging.FinishConstruction(factoryBuilding);
             RobotFactory? factory = factoryBuilding.RobotFactory;
 
             selection.SelectSingleBuilding(factoryBuilding);
