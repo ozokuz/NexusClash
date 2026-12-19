@@ -606,11 +606,11 @@ public sealed partial class LanLoopbackTestDriver : Node
             string json = JsonSerializer.Serialize(new
             {
                 status,
-                _role,
-                _scenario,
-                _port,
+                role = _role,
+                scenario = _scenario,
+                port = _port,
                 message,
-                _mapFingerprint
+                mapFingerprint = _mapFingerprint
             }, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(_resultPath, json);
         }
