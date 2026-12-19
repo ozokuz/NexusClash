@@ -56,15 +56,6 @@ public sealed partial class MatchController
         _simulation?.AddTerrainObstacle(obstacle);
     }
 
-    /// <summary>A building left the match outside a tick (a test, an order): its footprint leaves the navmesh now, not at the end of the building step.</summary>
-    internal void ApplyBuildingRemovalsOutsideTick()
-    {
-        if (!_inTick)
-        {
-            _simulation?.ApplyBuildingRemovals();
-        }
-    }
-
     /// <summary>The obstacles a keyframe restore rebuilds the navmesh from: the match's buildings, then the scene's own footprints.</summary>
     private List<KeyValuePair<int, Simulation.Navigation.NavObstacle>> RestoredObstacles(SimulationMatch simulation)
     {

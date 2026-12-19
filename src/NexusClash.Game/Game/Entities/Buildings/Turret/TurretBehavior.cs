@@ -81,7 +81,7 @@ public sealed partial class TurretBehavior : Node
 
         MatchController? controller = match ?? MatchController.FindFor(this);
         owner.Simulation.TickTurret(owner.Id, controller != null && controller.HasMatchEnded, deltaTime);
-        controller?.PlayTickEvents();
+        controller?.RefreshView();
         SyncView();
     }
 

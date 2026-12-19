@@ -389,7 +389,6 @@ public sealed partial class BuildingPlacementController : Node
             localSide,
             _activeBuildingType,
             _lastValidation.PlacementPosition,
-            out _,
             out PlacementValidationResult result,
             match))
         {

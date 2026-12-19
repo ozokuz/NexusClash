@@ -41,9 +41,14 @@ public static class BuildingRemovalService
             return false;
         }
 
-        OrderOutcome outcome = controller.Submit(MatchOrders.ForBuilding(KindOf(action), building!, 0));
-        failureReason = OrderRejectionText.Format(outcome, building);
-        return outcome.Applied;
+        if (!Check(KindOf(action), building, controller, allowRemoteView: false, out failureReason))
+        {
+            return false;
+        }
+
+        controller.Submit(MatchOrders.ForBuilding(KindOf(action), building!, 0), outcome =>
+            controller.ReportRefusal(OrderRejectionText.Format(outcome, building)));
+        return true;
     }
 
     /// <summary>Whether a Deconstruct of <paramref name="building"/> may start now, and why not: the match's check, without giving the Order.</summary>

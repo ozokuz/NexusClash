@@ -231,7 +231,6 @@ public sealed partial class LanSession
         _messageHandlers[LanMessages.CmdAttackMoveOrder] = HandleAttackMoveOrderMessage;
         _messageHandlers[LanMessages.CmdSetAutoRearm] = HandleSetAutoRearmMessage;
         _messageHandlers[LanMessages.CmdQueuedOrder] = HandleQueuedOrderMessage;
-        _messageHandlers[LanMessages.HqDamagedAlert] = HandleHqDamagedAlertMessage;
         _messageHandlers[LanMessages.MatchResultEvent] = HandleMatchResultMessage;
         _messageHandlers[LanMessages.CommandFeedback] = HandleCommandFeedbackMessage;
         _messageHandlers[LanMessages.MatchLeave] = HandleMatchLeaveMessage;
@@ -479,14 +478,6 @@ public sealed partial class LanSession
         if (_mode == NetworkRole.LanHost)
         {
             RearmOrderReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleHqDamagedAlertMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanGuest)
-        {
-            HqDamagedAlertReceived?.Invoke(senderClientId, reader);
         }
     }
 

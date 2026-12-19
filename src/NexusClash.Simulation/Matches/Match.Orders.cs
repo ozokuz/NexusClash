@@ -1,16 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The one way in for orders (ADR 0009): local input, LAN Guests (through the Host, which only says
-/// which Side a peer controls), Bots and Replays all call <see cref="Submit"/>. It checks the order
-/// (the match has not ended, the issuer is not Defeated, owns every Robot and building it names, sees
-/// its target, can afford it, may place there), applies it at once, and answers with a tagged
-/// <see cref="OrderOutcome"/>. Applied orders and every outcome are collected for the tick's
+/// The one way in for orders (ADR 0009): local input and LAN Guests (through the Host, which only says
+/// which Side a peer controls) queue through <see cref="Submit"/>; Bots and Replays give theirs as
+/// order sources inside the tick. Every order is checked (the match has not ended, the issuer is not
+/// Defeated, owns every Robot and building it names, sees its target, can afford it, may place there)
+/// when it applies, and answered with a tagged <see cref="OrderOutcome"/>. Applied orders and every outcome are collected for the tick's
 /// <see cref="TickResult"/>. Orders a Robot later takes off its own queue follow from the queued
 /// order already applied, so they are never submitted again.
 /// </summary>
@@ -19,16 +20,12 @@ public sealed partial class Match
     private readonly List<AppliedOrder> _appliedOrders = new();
     private readonly List<OrderOutcome> _orderOutcomes = new();
 
-    /// <summary>Raised for every order <see cref="Submit"/> applied, as it applies: what a Replay records.</summary>
-    public event Action<AppliedOrder>? OrderApplied;
-
     /// <summary>
     /// Checks <paramref name="order"/> from <paramref name="issuer"/> and, when accepted, applies it now,
-    /// stamped with the current tick and <paramref name="phase"/>.
+    /// stamped with the tick running and the phase being run.
     /// </summary>
-    public OrderOutcome Submit(SideId issuer, MatchOrder order, OrderTag tag = default, MatchOrderPhase phase = MatchOrderPhase.BetweenTicks)
+    private OrderOutcome Apply(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        ArgumentNullException.ThrowIfNull(order);
         OrderRejection rejection = ValidateIssuer(issuer, order);
         OrderOutcome outcome = rejection != OrderRejection.None
             ? OrderOutcome.Refuse(tag, order.Kind, rejection, order.Robots.Count)
@@ -36,9 +33,7 @@ public sealed partial class Match
         _orderOutcomes.Add(outcome);
         if (outcome.Applied)
         {
-            AppliedOrder applied = new(_tick, phase, order);
-            _appliedOrders.Add(applied);
-            OrderApplied?.Invoke(applied);
+            _appliedOrders.Add(new AppliedOrder(_tick, _phase, order));
         }
 
         return outcome;
@@ -56,7 +51,27 @@ public sealed partial class Match
             return OrderRejection.NotOwned;
         }
 
+        if (!HasSaneNumbers(order))
+        {
+            return OrderRejection.InvalidOrder;
+        }
+
         return IsDefeated(issuer) ? OrderRejection.SideDefeated : OrderRejection.None;
+    }
+
+    /// <summary>
+    /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
+    /// a spacing or stopping distance longer than the map): orders from the wire are checked here, not by the network layer.
+    /// </summary>
+    private bool HasSaneNumbers(MatchOrder order)
+    {
+        Vector2 size = Map?.Size ?? Settings.MapSize;
+        float reach = SimMath.Max(size.X, size.Y);
+        Vector3 point = order.Point;
+        return float.IsFinite(point.X) && float.IsFinite(point.Y) && float.IsFinite(point.Z)
+            && SimMath.Abs(point.X) <= size.X * 0.5f && SimMath.Abs(point.Z) <= size.Y * 0.5f
+            && float.IsFinite(order.Spacing) && SimMath.Abs(order.Spacing) <= reach
+            && float.IsFinite(order.StoppingDistance) && SimMath.Abs(order.StoppingDistance) <= reach;
     }
 
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)

@@ -6,6 +6,8 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Navigation;
 
+using Xunit;
+
 namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>Builds matches for tests from Match settings, definition records and a pathfinder, as the game does.</summary>
@@ -133,20 +135,32 @@ internal static class TestMatches
 
     /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> near <paramref name="at"/>.</summary>
     public static OrderOutcome Place(Match match, SideId side, DefinitionId building, System.Numerics.Vector3 at, uint tag = 0) =>
-        match.Submit(side, MatchOrder.PlaceBuilding(side, OrderDefinitions.BuildingNumberOf(building), at), new OrderTag(tag));
+        Order(match, side, MatchOrder.PlaceBuilding(side, OrderDefinitions.BuildingNumberOf(building), at), new OrderTag(tag));
+
+    /// <summary>Queues <paramref name="order"/> from <paramref name="issuer"/>, runs the tick it applies in, and returns its outcome.</summary>
+    public static OrderOutcome Order(Match match, SideId issuer, MatchOrder order, OrderTag tag = default)
+    {
+        match.Submit(issuer, order, tag);
+        TickResult result = match.Step();
+        return result.Outcomes[0];
+    }
+
+    /// <summary>Sets <paramref name="side"/>'s side-wide Goods to <paramref name="amounts"/> through the match's Goods.</summary>
+    public static void SetGoods(Match match, SideId side, GoodAmounts amounts)
+    {
+        Assert.True(match.Goods.TryCharge(side, GoodsContext.SideWide, GoodsOf(match, side)));
+        match.Goods.Deposit(side, GoodsContext.SideWide, amounts);
+    }
 
     /// <summary>The Goods <paramref name="side"/> holds, side-wide.</summary>
     public static GoodAmounts GoodsOf(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide);
 
-    /// <summary>Runs <paramref name="ticks"/> whole ticks as the game does: the Side phase, the movement phase, Fog of war, then the tick count.</summary>
+    /// <summary>Runs <paramref name="ticks"/> whole ticks through the one tick path.</summary>
     public static void RunTicks(Match match, int ticks)
     {
         for (int i = 0; i < ticks; i++)
         {
-            match.RunSidePhase(matchEnded: false);
-            match.RunMovementPhase();
-            match.Fog.Tick(TickRate.TickSeconds);
-            match.AdvanceTick();
+            match.Step();
         }
     }
 

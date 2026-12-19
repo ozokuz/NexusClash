@@ -57,6 +57,9 @@ public sealed class NetCodecTests
             new CombatStopped(6, SideId.Cyan, Vector3.Zero, new EntityId(4), CombatStop.MagazineEmpty),
             new SideDefeated(7, SideId.Orange, Vector3.Zero, 2, MatchEndReason.HqDestroyed),
             new MatchEnded(8, SideId.Cyan, Vector3.Zero, outcome),
+            new ConstructionFinished(9, SideId.Lime, Vector3.UnitX, new EntityId(11)),
+            new HqDamaged(9, SideId.Cyan, Vector3.UnitZ, new EntityId(1), 25),
+            new RobotProduced(10, SideId.Cyan, Vector3.One, new EntityId(12), new EntityId(13)),
         ];
 
         using PacketWriter writer = new();

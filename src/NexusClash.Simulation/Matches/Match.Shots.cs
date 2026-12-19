@@ -24,48 +24,8 @@ public sealed partial class Match
 
     private readonly List<TickEvent> _tickEvents = new();
 
-    /// <summary>This tick's events the game already took, kept for the <see cref="TickResult"/>.</summary>
-    private readonly List<TickEvent> _eventsTaken = new();
-
-    /// <summary>How many of <see cref="_tickEvents"/> the last <see cref="AdvanceTick"/> already reported.</summary>
-    private int _tickEventsReported;
-
-    /// <summary>The events of this tick so far (and of calls made outside a tick since); cleared when the next Side phase starts.</summary>
+    /// <summary>The events of the tick running so far: what a Bot sees of the tick it gives orders in.</summary>
     public IReadOnlyList<TickEvent> TickEvents => _tickEvents;
-
-    /// <summary>Hands over the events gathered so far and forgets them: the game plays them once.</summary>
-    public List<TickEvent> TakeTickEvents()
-    {
-        List<TickEvent> taken = new(_tickEvents);
-        KeepUnreportedEvents();
-        return taken;
-    }
-
-    /// <summary>
-    /// Adds every event since the last <see cref="AdvanceTick"/> to <paramref name="into"/>, those the
-    /// game took included: what an order source sees of the tick it runs in.
-    /// </summary>
-    public void CollectEventsSinceLastTick(List<TickEvent> into)
-    {
-        ArgumentNullException.ThrowIfNull(into);
-        into.AddRange(_eventsTaken);
-        for (int i = _tickEventsReported; i < _tickEvents.Count; i++)
-        {
-            into.Add(_tickEvents[i]);
-        }
-    }
-
-    /// <summary>Moves the gathered events not yet in a <see cref="TickResult"/> to the taken ones and clears the gathered ones.</summary>
-    private void KeepUnreportedEvents()
-    {
-        for (int i = _tickEventsReported; i < _tickEvents.Count; i++)
-        {
-            _eventsTaken.Add(_tickEvents[i]);
-        }
-
-        _tickEvents.Clear();
-        _tickEventsReported = 0;
-    }
 
     /// <summary>
     /// True when a shot from <paramref name="shooter"/> at <paramref name="target"/> climbs across a
@@ -199,6 +159,10 @@ public sealed partial class Match
         {
             DamageBuilding(target, amount);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
+            if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
+            {
+                _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));
+            }
         }
     }
 }

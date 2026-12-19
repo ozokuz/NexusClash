@@ -111,13 +111,6 @@ public sealed partial class MatchController
     }
 
     /// <summary>
-    /// An HQ leaving the match without dying (a finished Deconstruct) Defeats its Side when it was
-    /// the last finished HQ. A running HQ Deconstruct never gets there alone: losing the other HQ
-    /// cancels it (<see cref="CancelHqDeconstructsWithoutAnotherHq"/>).
-    /// </summary>
-    private void HandleHqRemoved(Building hq) => HandleHqDied(hq);
-
-    /// <summary>
     /// Registers an HQ with the match: the starting HQ (the match's starting HQ id) becomes <see cref="GetHq"/>; a
     /// built HQ is only watched, so its damage raises the HQ alert and its loss can Defeat the Side.
     /// </summary>

@@ -24,8 +24,6 @@ public sealed partial class Match
 
     private readonly int[] _reservedRobotSlots = new int[SideIds.All.Count];
 
-    /// <summary>A Robot Factory finished a Robot: (factory, Robot). Raised inside the tick, right after the Robot joined the match.</summary>
-    public event Action<EntityId, EntityId>? RobotProduced;
 
     /// <summary>The Robot cap slots <paramref name="side"/>'s running Robot builds hold.</summary>
     public int ReservedRobotSlotsOf(SideId side) => _reservedRobotSlots[(int)side];
@@ -190,7 +188,7 @@ public sealed partial class Match
         ReleaseRobotSlot(building.Side);
         TryFindSpawnPoint(building, allowFallback: true, out Vector3 position, out float yaw);
         EntityId spawned = SpawnRobot(building.Side, robot, position, yaw);
-        RobotProduced?.Invoke(building.Id, spawned);
+        _tickEvents.Add(new RobotProduced(_tick, building.Side, position, building.Id, spawned));
     }
 
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)

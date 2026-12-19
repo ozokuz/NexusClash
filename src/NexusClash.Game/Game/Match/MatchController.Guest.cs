@@ -60,6 +60,10 @@ public sealed partial class MatchController
         ShowGuestSides(view);
         ShowGuestDeposits(view);
         _lastView = view;
+        if (_guestOutcome == null || view.Outcome.IsOver || view.Outcome.DefeatGroups.Count > _guestOutcome.DefeatGroups.Count)
+        {
+            _guestOutcome = view.Outcome;
+        }
 
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
         {
@@ -330,6 +334,9 @@ public sealed partial class MatchController
                         target.ShowHit(damaged.HpAfter, damaged.Amount);
                     }
 
+                    break;
+                case Simulation.Matches.HqDamaged alert:
+                    HqDamaged?.Invoke(alert.Side, alert.Hq, alert.Amount);
                     break;
             }
         }

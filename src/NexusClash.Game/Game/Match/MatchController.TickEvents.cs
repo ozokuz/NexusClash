@@ -17,20 +17,18 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    /// <summary>Plays every event the match raised since the last call, once; returns them all, unfiltered.</summary>
-    internal List<TickEvent> PlayTickEvents()
+    /// <summary>Plays the events of the tick that just ran, filtered to what the local viewer saw.</summary>
+    private void PlayTickEvents(IReadOnlyList<TickEvent> events)
     {
-        if (_simulation == null || _simulation.TickEvents.Count == 0)
+        if (_simulation == null || events.Count == 0)
         {
-            return [];
+            return;
         }
 
         List<SideDefeated> defeats = new();
         bool ended = false;
-        bool shotFired = false;
         // Only what the local viewer saw during the tick plays: a hidden shooter's shot keeps
         // its target end, and an entity that left sight plays no destruction.
-        List<TickEvent> events = _simulation.TakeTickEvents();
         LanSync?.CollectHostTickEvents(events);
 
         foreach (TickEvent tickEvent in Observer.FilterEvents(events, _lastView, _simulation, LocalViewer))
@@ -39,7 +37,6 @@ public sealed partial class MatchController
             {
                 case ShotFired shot:
                     CombatEffects.Play(this, shot);
-                    shotFired = true;
                     break;
                 case EntityDamaged damaged:
                     if (_views.TryGetEntity(damaged.Target, out SideEntity? target))
@@ -54,6 +51,9 @@ public sealed partial class MatchController
                         NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
                     }
 
+                    break;
+                case Simulation.Matches.HqDamaged alert:
+                    HqDamaged?.Invoke(alert.Side, alert.Hq, alert.Amount);
                     break;
                 case SideDefeated defeated:
                     defeats.Add(defeated);
@@ -70,12 +70,5 @@ public sealed partial class MatchController
             PlayMatchEnded();
         }
 
-        // A shot outside a tick (an order, a test) can reveal a High-ground shooter: show it now.
-        if (shotFired && !_inTick)
-        {
-            _fogOfWar?.Redraw();
-        }
-
-        return events;
     }
 }

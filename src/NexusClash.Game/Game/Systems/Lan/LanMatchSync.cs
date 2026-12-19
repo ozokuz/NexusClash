@@ -75,8 +75,6 @@ public sealed partial class LanMatchSync : Node
     public Vector3 LastReceivedShotEnd { get; private set; }
     public SideId LastReceivedShotSide { get; private set; }
     public bool LastReceivedShotMissed { get; private set; }
-    public int HqAlertsSentToGuest { get; private set; }
-    public int HqAlertsReceived { get; private set; }
 
     public void Initialize(MatchController? controller, LanSession? lanSession)
     {
@@ -94,7 +92,6 @@ public sealed partial class LanMatchSync : Node
         SubscribeSessionEvents(_session);
         if (_session.Mode == NetworkRole.LanHost && _match != null)
         {
-            _match.HqDamaged += HandleHostHqDamaged;
             _match.CombatRobotStoppedWithNote += HandleHostCombatRobotStoppedWithNote;
             _match.ViewUpdated += HandleHostViewUpdated;
             SurrenderSeatsLeftDuringMatch();
@@ -117,7 +114,6 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        _match.HqDamaged -= HandleHostHqDamaged;
         _match.CombatRobotStoppedWithNote -= HandleHostCombatRobotStoppedWithNote;
         _match.ViewUpdated -= HandleHostViewUpdated;
     }
@@ -165,7 +161,6 @@ public sealed partial class LanMatchSync : Node
         s.AttackMoveOrderReceived += HandleAttackMoveOrderReceived;
         s.SetAutoRearmReceived += HandleSetAutoRearmReceived;
         s.QueuedOrderReceived += HandleQueuedOrderReceived;
-        s.HqDamagedAlertReceived += HandleHqDamagedAlertReceived;
         s.MatchResultReceived += HandleMatchResultReceived;
         s.CommandFeedbackReceived += HandleCommandFeedbackReceived;
         s.SurrenderReceived += ApplySurrenderFromGuest;
@@ -192,7 +187,6 @@ public sealed partial class LanMatchSync : Node
         s.AttackMoveOrderReceived -= HandleAttackMoveOrderReceived;
         s.SetAutoRearmReceived -= HandleSetAutoRearmReceived;
         s.QueuedOrderReceived -= HandleQueuedOrderReceived;
-        s.HqDamagedAlertReceived -= HandleHqDamagedAlertReceived;
         s.MatchResultReceived -= HandleMatchResultReceived;
         s.CommandFeedbackReceived -= HandleCommandFeedbackReceived;
         s.SurrenderReceived -= ApplySurrenderFromGuest;
@@ -485,13 +479,13 @@ public sealed partial class LanMatchSync : Node
         }
 
         LanMessages.ReadPlaceBuilding(reader, out BuildingType buildingType, out Vector3 worldPosition, out bool keepPlacing);
-        ExecuteValidatedPlaceBuildingForSide(side, buildingType, worldPosition, keepPlacing, out _, out _, sendOutcomeToGuest: true);
+        ExecuteValidatedPlaceBuildingForSide(side, buildingType, worldPosition, keepPlacing, out _, sendOutcomeToGuest: true);
     }
 
     public bool ExecuteValidatedPlaceBuildingForSide(
         SideId senderSide, BuildingType buildingType, Vector3 worldPosition, bool keepPlacing,
-        [NotNullWhen(true)] out Building? placedBuilding, out PlacementValidationResult validation, bool sendOutcomeToGuest) =>
-        _hostCommands.ExecutePlaceBuilding(_match!, senderSide, buildingType, worldPosition, keepPlacing, out placedBuilding, out validation, sendOutcomeToGuest);
+        out PlacementValidationResult validation, bool sendOutcomeToGuest) =>
+        _hostCommands.ExecutePlaceBuilding(_match!, senderSide, buildingType, worldPosition, keepPlacing, out validation, sendOutcomeToGuest);
 
     private void SendPlacementOutcomeToGuest(bool accepted, PlacementRejection reason, string message, Vector3 placementPosition, bool keepPlacing)
     {
@@ -649,51 +643,6 @@ public sealed partial class LanMatchSync : Node
 
     public RearmOrderResult ExecuteValidatedRearmOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, int munitionsFactoryId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteRearmOrder(_match!, senderSide, robotIds, munitionsFactoryId, sendFeedbackToGuest);
-
-    private void HandleHostHqDamaged(Building hq, int damage)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanHost || hq == null || hq.Side == _session.LocalSeat)
-        {
-            return;
-        }
-
-        if (hq.Side == SideId.Orange)
-        {
-            HqAlertsSentToGuest++;
-        }
-
-        foreach (ulong guest in _session.GuestPeerIds)
-        {
-            if (_session.SeatOf(guest) != hq.Side)
-            {
-                continue;
-            }
-
-            using PacketWriter writer = new(16);
-            LanMessages.WriteHqDamagedAlert(writer, damage);
-            _session.SendMessageToGuest(guest, LanMessages.HqDamagedAlert, writer);
-        }
-    }
-
-    private void HandleHqDamagedAlertReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest)
-        {
-            return;
-        }
-
-        LanMessages.ReadHqDamagedAlert(reader, out int damage);
-        ApplyHqDamagedAlertOnGuest(damage);
-    }
-
-    public void ApplyHqDamagedAlertOnGuest(int damage)
-    {
-        HqAlertsReceived++;
-        if (_match != null)
-        {
-            _match.NotifyReplicatedHqDamaged(_match.LocalSide, damage);
-        }
-    }
 
     private void HandleHostCombatRobotStoppedWithNote(CombatRobotLogic combat, string note)
     {

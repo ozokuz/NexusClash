@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NexusClash.App;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Orders;
@@ -14,6 +15,9 @@ namespace NexusClash.Match;
 public sealed partial class MatchController
 {
     private bool _interrupted;
+
+    /// <summary>The LAN Guest's outcome, from the Host's views and result messages; null off a Guest.</summary>
+    private MatchOutcome? _guestOutcome;
 
     /// <summary>
     /// The Side whose defeat ended the match (the one that surrendered, when the match ended by
@@ -48,8 +52,38 @@ public sealed partial class MatchController
     /// <summary>On the LAN Guest, records Sides the Host reports Defeated together, so placings and the Spectator view follow the Host.</summary>
     public void ApplyReplicatedDefeat(System.Collections.Generic.IReadOnlyList<SideId> sidesTogether, MatchEndReason reason = MatchEndReason.HqDestroyed)
     {
-        _simulation?.ApplyReplicatedDefeat(sidesTogether, reason);
-        PlayTickEvents();
+        MatchOutcome before = Outcome;
+        List<SideId> fallen = new();
+        foreach (SideId side in sidesTogether)
+        {
+            if (!before.IsDefeated(side))
+            {
+                fallen.Add(side);
+            }
+        }
+
+        if (before.IsOver || fallen.Count == 0)
+        {
+            return;
+        }
+
+        int standing = 0;
+        foreach (SideId side in Sides)
+        {
+            if (!before.IsDefeated(side) && !fallen.Contains(side))
+            {
+                standing++;
+            }
+        }
+
+        _guestOutcome = before with { DefeatGroups = [.. before.DefeatGroups, [.. fallen]] };
+        List<Simulation.Matches.SideDefeated> defeats = new();
+        foreach (SideId side in fallen)
+        {
+            defeats.Add(new Simulation.Matches.SideDefeated(CurrentTick, side, System.Numerics.Vector3.Zero, standing + 1, reason));
+        }
+
+        PlayDefeats(defeats);
     }
 
     /// <summary>Applies the Host's result on the LAN Guest; a null <paramref name="winner"/> is a Draw.</summary>
@@ -60,8 +94,9 @@ public sealed partial class MatchController
             return;
         }
 
-        _simulation?.ApplyReplicatedEnd(winner is SideId won ? TeamOf(won) : null, reason);
-        PlayTickEvents();
+        TeamId? team = winner is SideId won ? TeamOf(won) : null;
+        _guestOutcome = Outcome with { IsOver = true, WinningTeam = team, IsDraw = team == null, EndReason = reason, FinalTick = CurrentTick };
+        PlayMatchEnded();
     }
 
     public void RecordMatchInterrupted(string reason)

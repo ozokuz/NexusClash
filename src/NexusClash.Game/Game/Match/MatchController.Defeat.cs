@@ -21,7 +21,7 @@ public sealed partial class MatchController
     public event Action<SideId>? SideDefeated;
 
     /// <summary>The match's outcome: the Defeated Sides and, once it is over, who won. The same for every viewer.</summary>
-    public MatchOutcome Outcome => _simulation?.Outcome ?? MatchOutcome.Ongoing;
+    public MatchOutcome Outcome => _guestOutcome ?? _simulation?.Outcome ?? MatchOutcome.Ongoing;
 
     /// <summary>True once <paramref name="side"/> is out of the match.</summary>
     public bool IsDefeated(SideId side) => Outcome.IsDefeated(side);
@@ -161,27 +161,11 @@ public sealed partial class MatchController
     }
 
     /// <summary>
-    /// An HQ view died or left outside a tick (a test, staging): the victory rule looks at once.
-    /// Inside a tick the Side phase ends with it.
-    /// </summary>
-    private void HandleHqDied(SideEntity entity)
-    {
-        if (HasMatchEnded || _inTick || _showingTick || _simulation == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
-        {
-            return;
-        }
-
-        _simulation!.EvaluateVictory();
-        PlayTickEvents();
-    }
-
-    /// <summary>
     /// Defeats <paramref name="sidesTogether"/> in one step for tests and staging, as the victory rule
     /// would: everything they have is destroyed and the match ends if one Team is left.
     /// </summary>
     internal void DefeatSides(IReadOnlyList<SideId> sidesTogether, MatchEndReason reason)
     {
         _simulation?.DefeatTogether(sidesTogether, reason);
-        PlayTickEvents();
     }
 }

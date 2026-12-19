@@ -155,7 +155,8 @@ public static class Observer
     /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
-    /// leaving sight never looks like a destruction. Combat stops are only for the Robot's own Team.
+    /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Robots are only
+    /// for the owner's Team; a finished building also for whoever sees it.
     /// </summary>
     public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
     {
@@ -264,10 +265,17 @@ public static class Observer
                     }
 
                     break;
-                case CombatStopped stopped:
-                    if (isTeam(stopped.Side))
+                case CombatStopped or HqDamaged or RobotProduced:
+                    if (isTeam(tickEvent.Side))
                     {
-                        visible.Add(stopped);
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
+                case ConstructionFinished finished:
+                    if (isTeam(finished.Side) || Saw(finished.Building))
+                    {
+                        visible.Add(finished);
                     }
 
                     break;

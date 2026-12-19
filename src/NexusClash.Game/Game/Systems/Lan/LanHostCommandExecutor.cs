@@ -50,12 +50,11 @@ internal sealed partial class LanHostCommandExecutor
         BuildingType buildingType,
         Vector3 worldPosition,
         bool keepPlacing,
-        [NotNullWhen(true)] out Building? placedBuilding,
         out PlacementValidationResult validation,
         bool sendOutcomeToGuest)
     {
         bool accepted = BuildingPlacementService.TryPlaceBuilding(
-            senderSide, buildingType, worldPosition, out placedBuilding, out validation, match);
+            senderSide, senderSide, buildingType, worldPosition, out validation, match);
 
         if (sendOutcomeToGuest)
         {
@@ -159,7 +158,10 @@ internal sealed partial class LanHostCommandExecutor
         return outcome.Applied;
     }
 
-    /// <summary>Submits <paramref name="order"/> as <paramref name="senderSide"/>'s and tells the Guest what was refused.</summary>
+    /// <summary>
+    /// Queues <paramref name="order"/> as <paramref name="senderSide"/>'s and tells the Guest what was
+    /// refused once its tick ran; the outcome returned only says the order was sent on.
+    /// </summary>
     private OrderOutcome SubmitAndReport(
         MatchController match,
         SideId senderSide,
@@ -169,13 +171,16 @@ internal sealed partial class LanHostCommandExecutor
         bool sendFeedbackToGuest,
         out string reason)
     {
-        OrderOutcome outcome = match.Submit(senderSide, order);
-        reason = OrderRejectionText.Format(outcome, target, order.IsQueued);
-        if (sendFeedbackToGuest && reason.Length > 0)
+        // The order applies on the next tick; its refusal, if any, goes back to the Guest then.
+        OrderTag tag = match.Submit(senderSide, order, outcome =>
         {
-            _sendFeedback(channel, reason);
-        }
-
-        return outcome;
+            string refusal = OrderRejectionText.Format(outcome, target, order.IsQueued);
+            if (sendFeedbackToGuest && refusal.Length > 0)
+            {
+                _sendFeedback(channel, refusal);
+            }
+        });
+        reason = string.Empty;
+        return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: System.Math.Max(1, order.Robots.Count));
     }
 }

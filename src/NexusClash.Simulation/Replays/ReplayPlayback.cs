@@ -45,7 +45,7 @@ public sealed class ReplayPlayback
         Replay = replay;
         Match = match;
         _orders = new RecordedOrderSource(replay);
-        _runner = new MatchRunner(match, [_orders]);
+        _runner = new MatchRunner(match, [_orders], record: false);
     }
 
     public Replay Replay { get; }
@@ -68,17 +68,20 @@ public sealed class ReplayPlayback
     public IReadOnlyList<SimulationKeyframe> Keyframes => _keyframes;
 
     /// <summary>Runs one tick and checks its hash; false when playback has finished.</summary>
-    public bool Step()
+    public bool Step() => StepResult() != null;
+
+    /// <summary>Runs one tick, checks its hash and returns what it closed; null when playback has finished.</summary>
+    public TickResult? StepResult()
     {
         if (IsFinished)
         {
-            return false;
+            return null;
         }
 
         TakeKeyframeIfDue();
-        _runner.Step();
+        TickResult result = _runner.Step();
         CheckHash();
-        return true;
+        return result;
     }
 
     /// <summary>Plays to the end or the first mismatch.</summary>
@@ -90,7 +93,7 @@ public sealed class ReplayPlayback
     }
 
     /// <summary>
-    /// Seeks to <paramref name="tick"/> (capped to the Replay): backward by restoring the nearest earlier
+    /// Seeks to <paramref name="tick"/> (capped to the Replay), its skipped ticks' results dropped: backward by restoring the nearest earlier
     /// keyframe, ahead from the latest keyframe when that is further on, then fast-forwarding the rest.
     /// False when out of sync.
     /// </summary>
@@ -165,7 +168,6 @@ public sealed class ReplayPlayback
     private void Restore(SimulationKeyframe keyframe)
     {
         Match.RestoreKeyframe(keyframe);
-        Match.TakeTickEvents();
 
         // The keyframe is taken before its tick's orders apply and after its hash was checked.
         _orders.RewindTo(keyframe.Tick);

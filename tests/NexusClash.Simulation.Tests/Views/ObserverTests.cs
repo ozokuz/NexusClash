@@ -267,6 +267,41 @@ public sealed class ObserverTests
     }
 
     [Fact]
+    public void AnHqUnderFireAlertsOnlyItsOwnTeamEvenUnseen()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, _east);
+        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _east + new Vector3(-6f, 0f, 0f));
+        match.SetAmmo(shooter, 5);
+        match.Attack(shooter, hq);
+
+        List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, TickRate.TicksPerSecond * 2);
+
+        HqDamaged alert = events.OfType<HqDamaged>().First();
+        Assert.Equal((hq, SideId.Orange, 10), (alert.Hq, alert.Side, alert.Amount));
+        Assert.Equal(events.OfType<HqDamaged>().Count(), Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Orange))).OfType<HqDamaged>().Count());
+        Assert.Empty(Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Cyan))).OfType<HqDamaged>());
+    }
+
+    [Fact]
+    public void AFinishedBuildingOrAProducedRobotOfAHiddenEnemyIsNotTold()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId building = match.AddBuilding(SideId.Orange, TestMatches.Station, _east);
+        EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east + new Vector3(3f, 0f, 0f));
+        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        match.Fog.Refresh();
+        TickEvent[] events =
+        [
+            new ConstructionFinished(0, SideId.Orange, _east, building),
+            new RobotProduced(0, SideId.Orange, _east, building, robot),
+        ];
+
+        Assert.Equal(2, Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Orange))).Count);
+        Assert.Empty(Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Cyan))));
+    }
+
+    [Fact]
     public void ASkirmishNeverLeaksAHiddenEntityDetailOrEvent()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
@@ -313,12 +348,7 @@ public sealed class ObserverTests
 
     private static List<TickEvent> RunTickWithFog(Match match)
     {
-        match.RunSidePhase(matchEnded: false);
-        match.RunMovementPhase();
-        match.Fog.Tick(TickRate.TickSeconds);
-        List<TickEvent> events = match.TakeTickEvents();
-        match.AdvanceTick();
-        return events;
+        return [.. match.Step().Events];
     }
 
     private static void AssertNoLeaks(Match match, MatchView view)

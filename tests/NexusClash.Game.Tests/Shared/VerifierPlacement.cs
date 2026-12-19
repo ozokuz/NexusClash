@@ -30,7 +30,7 @@ internal static class VerifierPlacement
             {
                 float angle = step * Mathf.Pi * 2f / steps;
                 Vector3 pos = preferred + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-                if (BuildingPlacementService.TryPlaceBuilding(side, type, pos, out Building? building, out PlacementValidationResult validation, match))
+                if (match.TryPlaceBuilding(side, type, pos, out Building? building, out PlacementValidationResult validation))
                 {
                     return building;
                 }

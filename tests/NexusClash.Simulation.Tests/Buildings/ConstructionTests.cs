@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
@@ -62,7 +63,10 @@ public sealed class ConstructionTests
 
         Tick(match, 10 * TickRate.TicksPerSecond - 1);
         Assert.True(match.GetBuilding(site).IsUnderConstruction);
-        Tick(match, 1);
+        TickResult finished = match.Step();
+
+        ConstructionFinished done = Assert.Single(finished.Events.OfType<ConstructionFinished>());
+        Assert.Equal((site, SideId.Cyan), (done.Building, done.Side));
 
         BuildingState building = match.GetBuilding(site);
         Assert.False(building.IsUnderConstruction);
@@ -78,10 +82,9 @@ public sealed class ConstructionTests
         EntityId site = PlaceSite(match);
         AddBuilder(match, site, new Vector3(8.2f, 0f, 6f));
 
-        for (int i = 0; i < TickRate.TicksPerSecond; i++)
-        {
-            match.TickBuildingsOf(SideId.Cyan, matchEnded: true);
-        }
+        TestMatches.Order(match, SideId.Orange, MatchOrder.Surrender(SideId.Orange));
+        Assert.True(match.Outcome.IsOver);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
 
         Assert.Equal(0f, match.GetBuilding(site).ConstructionElapsed);
     }
@@ -118,15 +121,6 @@ public sealed class ConstructionTests
 
     internal static void Tick(Match match, int ticks)
     {
-        for (int i = 0; i < ticks; i++)
-        {
-            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
-            {
-                match.TickBuildingsOf(side, matchEnded: false);
-            }
-
-            match.ApplyBuildingRemovals();
-            match.AdvanceTick();
-        }
+        TestMatches.RunTicks(match, ticks);
     }
 }

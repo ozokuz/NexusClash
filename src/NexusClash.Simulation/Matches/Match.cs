@@ -78,12 +78,6 @@ public sealed partial class Match
     /// <summary>The only door to every Side's Goods: charges, deposits and what is available.</summary>
     public ILogistics Goods => _stockpiles;
 
-    /// <summary>
-    /// Sets <paramref name="side"/>'s Goods outright. Only for a LAN Guest applying the Host's snapshot
-    /// and for staging tests; goes away when the Guest runs the simulation itself (#24).
-    /// </summary>
-    public void OverwriteGoods(SideId side, GoodAmounts amounts) => _stockpiles.Overwrite(side, amounts);
-
     /// <summary>Every Deposit, depleted ones included, in entity-id order.</summary>
     public IReadOnlyList<DepositState> Deposits => _deposits;
 
@@ -111,25 +105,6 @@ public sealed partial class Match
         return GetDeposit(id).Extract(amount);
     }
 
-    /// <summary>Runs one fixed tick.</summary>
-    public TickResult AdvanceTick()
-    {
-        long tick = _tick;
-        _tick++;
-        for (int i = _tickEventsReported; i < _tickEvents.Count; i++)
-        {
-            _eventsTaken.Add(_tickEvents[i]);
-        }
-
-        // The events still gathered stay readable until the next Side phase, but are reported only once.
-        _tickEventsReported = _tickEvents.Count;
-        TickResult result = new(tick, [.. _appliedOrders], [.. _orderOutcomes], [.. _eventsTaken]);
-        _appliedOrders.Clear();
-        _orderOutcomes.Clear();
-        _eventsTaken.Clear();
-        return result;
-    }
-
     /// <summary>A hash of the whole match state (ADR 0009), from the same walk as <see cref="CaptureKeyframe"/>.</summary>
     public ulong ComputeStateHash()
     {
@@ -153,6 +128,7 @@ public sealed partial class Match
         KeyframeReader reader = new(keyframe.CopyState());
         Walk(reader);
         reader.EnsureFinished();
+        ForgetTickInProgress();
         ViewEpoch++;
     }
 
@@ -163,7 +139,8 @@ public sealed partial class Match
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
     /// reserved Robot cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
-    /// and last the <see cref="Victory.MatchOutcome"/>. Each building carries its factory production.
+    /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
+    /// and last the orders queued for the next tick. Each building carries its factory production.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -195,6 +172,7 @@ public sealed partial class Match
             WalkProduction(walker);
             Fog.Walk(walker);
             WalkOutcome(walker);
+            WalkPendingOrders(walker);
             return;
         }
 
@@ -208,6 +186,7 @@ public sealed partial class Match
         WalkProduction(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
+        WalkPendingOrders(walker);
     }
 
     private void SpawnDeposits(GeneratedMap map)

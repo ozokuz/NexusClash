@@ -6,11 +6,12 @@ using NexusClash.Simulation.Orders;
 namespace NexusClash.Simulation.Replays;
 
 /// <summary>
-/// Records a match as it is played (ADR 0009): every order the match applies, with its tick and
-/// phase, and the state hash every <see cref="StateHashLog.IntervalTicks"/> ticks. Call
-/// <see cref="AfterTick"/> once every tick completes; <see cref="Finish"/> makes the Replay.
+/// Records a match as it is played (ADR 0009) from each tick's <see cref="TickResult"/>: every order
+/// the match applied, with its tick and phase, the state hash every
+/// <see cref="StateHashLog.IntervalTicks"/> ticks, and the hash after the tick the match ended in.
+/// <see cref="Finish"/> makes the Replay.
 /// </summary>
-public sealed class ReplayRecorder : IDisposable
+public sealed class ReplayRecorder
 {
     private readonly Match _match;
     private readonly List<AppliedOrder> _orders = new();
@@ -21,17 +22,31 @@ public sealed class ReplayRecorder : IDisposable
         ArgumentNullException.ThrowIfNull(match);
         _match = match;
         _hashes = new StateHashLog(hashIntervalTicks);
-        _match.OrderApplied += OnOrderApplied;
     }
 
     public IReadOnlyList<AppliedOrder> Orders => _orders;
 
     public StateHashLog Hashes => _hashes;
 
-    /// <summary>Records the state hash when the tick just completed is due one.</summary>
-    public void AfterTick() => _hashes.RecordIfDue(_match);
+    /// <summary>How many ticks the recording covers.</summary>
+    public long LengthTicks => _match.Tick;
 
-    /// <summary>Records the hash of the state after the final tick, unless the log has it already.</summary>
+    /// <summary>Records the tick <paramref name="result"/> closed: its applied orders, and the state hash when due or when the match ended in it.</summary>
+    public void Record(TickResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        _orders.AddRange(result.Applied);
+        _hashes.RecordIfDue(_match);
+        foreach (TickEvent tickEvent in result.Events)
+        {
+            if (tickEvent is MatchEnded)
+            {
+                RecordFinalHash();
+            }
+        }
+    }
+
+    /// <summary>Records the hash of the state now as the last one, unless the log has it already.</summary>
     public void RecordFinalHash()
     {
         if (!_hashes.Has(_match.Tick))
@@ -42,9 +57,4 @@ public sealed class ReplayRecorder : IDisposable
 
     /// <summary>The Replay recorded so far, under <paramref name="header"/>.</summary>
     public Replay Finish(ReplayHeader header) => new(header, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries]);
-
-    /// <summary>Stops recording orders.</summary>
-    public void Dispose() => _match.OrderApplied -= OnOrderApplied;
-
-    private void OnOrderApplied(AppliedOrder order) => _orders.Add(order);
 }

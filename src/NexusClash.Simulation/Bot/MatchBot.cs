@@ -22,7 +22,6 @@ public sealed class MatchBot : IOrderSource
     private readonly BotEconomyDirector _economy;
     private readonly BotCombatDirector _combat = new();
     private readonly List<EntityId> _autoRearmOffRobots = new();
-    private readonly List<TickEvent> _events = new();
     private float _decisionAccumulator;
 
     /// <summary>A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's.</summary>
@@ -140,10 +139,8 @@ public sealed class MatchBot : IOrderSource
     /// <summary>Damage to one of its HQs since the last tick recalls the Bot's Robots to it: the last HQ hit, once.</summary>
     private void AnswerHqDamage(BotWorld w)
     {
-        _events.Clear();
-        w.Match.CollectEventsSinceLastTick(_events);
         BuildingState? damagedHq = null;
-        foreach (TickEvent tickEvent in _events)
+        foreach (TickEvent tickEvent in w.Match.TickEvents)
         {
             if (tickEvent is EntityDamaged { Amount: > 0 } damaged
                 && damaged.Side == Side

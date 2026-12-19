@@ -238,6 +238,11 @@ public sealed partial class FogOfWar
                 team.MutableDiscoveredDeposits.Add(deposit.Id);
                 team.MutableLastSeenYields[deposit.Id] = deposit.RemainingYield;
             }
+            else if (deposit.IsDepleted && team.MutableDiscoveredDeposits.Contains(deposit.Id) && IsVisible(viewer, deposit.Position))
+            {
+                // A found Deposit seen empty is remembered empty, so its memory never shows the old yield again.
+                team.MutableLastSeenYields[deposit.Id] = 0;
+            }
         }
 
         SortedSet<EntityId> discovered = team.MutableDiscoveredBuildings;

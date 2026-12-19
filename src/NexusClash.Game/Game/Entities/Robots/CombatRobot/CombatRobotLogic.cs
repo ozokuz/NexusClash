@@ -161,7 +161,7 @@ public sealed partial class CombatRobotLogic : Node
         MatchController? controller = match ?? MatchController.FindFor(this);
         _robot.AdoptStagedPose();
         Simulation!.TickCombat(_robot.Id, controller != null && controller.HasMatchEnded, deltaTime);
-        controller?.PlayTickEvents();
+        controller?.RefreshView();
         if (_robot.SimulationState is RobotState state)
         {
             _robot.SyncView(state);
@@ -193,7 +193,7 @@ public sealed partial class CombatRobotLogic : Node
         MatchController? controller = match ?? MatchController.FindFor(this);
         _robot.AdoptStagedPose();
         CombatOrderRejection rejection = Simulation!.Attack(_robot.Id, target.Id, controller != null && controller.HasMatchEnded);
-        controller?.PlayTickEvents();
+        controller?.RefreshView();
         failureReason = FormatRejection(rejection, rearm: false);
         return rejection == CombatOrderRejection.None;
     }
@@ -207,7 +207,7 @@ public sealed partial class CombatRobotLogic : Node
 
         _robot.AdoptStagedPose();
         bool started = Simulation!.BeginRearm(_robot.Id);
-        (match ?? MatchController.FindFor(this))?.PlayTickEvents();
+        (match ?? MatchController.FindFor(this))?.RefreshView();
         return started;
     }
 
@@ -229,7 +229,7 @@ public sealed partial class CombatRobotLogic : Node
         _robot.AdoptStagedPose();
         EntityId station = targetFactory != null ? targetFactory.Id : EntityId.None;
         CombatOrderRejection rejection = Simulation!.Rearm(_robot.Id, station, controller != null && controller.HasMatchEnded);
-        controller?.PlayTickEvents();
+        controller?.RefreshView();
         NotifyAmmo();
         failureReason = FormatRejection(rejection, rearm: true);
         return rejection == CombatOrderRejection.None;

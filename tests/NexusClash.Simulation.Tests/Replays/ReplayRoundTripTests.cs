@@ -37,6 +37,43 @@ public sealed class ReplayRoundTripTests
     }
 
     [Fact]
+    public void AMatchEndedByASurrenderReplaysToTheSameEndAndItsFinalHash()
+    {
+        MatchRunner runner = BotMatches.Create(Seed);
+        runner.Run((5 * TickRate.TicksPerSecond) + 3);
+        runner.Match.Submit(SideId.Cyan, MatchOrder.Surrender(SideId.Cyan));
+
+        TickResult ended = runner.Step();
+
+        Assert.Contains(ended.Events, e => e is MatchEnded);
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(runner.Recorder!.Finish(Header(runner.Match.Tick))));
+        Assert.Equal(runner.Match.Tick, replay.Hashes[^1].Tick);
+        Assert.Equal(runner.Match.ComputeStateHash(), replay.Hashes[^1].Hash);
+
+        ReplayPlayback playback = new(replay, BotMatches.CreateMatch(Seed));
+        playback.PlayToEnd();
+
+        Assert.False(playback.IsOutOfSync);
+        Assert.Equal(replay.Hashes.Count, playback.VerifiedHashCount);
+        Assert.True(playback.Match.Outcome.IsOver);
+        Assert.Equal(runner.Match.Outcome.WinningTeam, playback.Match.Outcome.WinningTeam);
+        Assert.Equal(MatchEndReason.Surrendered, playback.Match.Outcome.EndReason);
+    }
+
+    [Fact]
+    public void AMatchEndedInsideATickRecordsTheHashAfterThatTick()
+    {
+        MatchRunner runner = BotMatches.Create(Seed);
+        runner.Run(7);
+        runner.Match.DamageBuilding(runner.Match.StartingHqOf(SideId.Orange), 1_000_000);
+
+        TickResult ended = runner.Step();
+
+        Assert.Contains(ended.Events, e => e is MatchEnded);
+        Assert.Equal(new StateHashEntry(runner.Match.Tick, runner.Match.ComputeStateHash()), runner.Recorder!.Hashes.Entries[^1]);
+    }
+
+    [Fact]
     public void ATamperedOrderGoesOutOfSyncAtTheFirstHashAfterIt()
     {
         Replay recorded = Record();
@@ -122,17 +159,13 @@ public sealed class ReplayRoundTripTests
     private static Replay Record(int seconds = Seconds)
     {
         MatchRunner runner = BotMatches.Create(Seed);
-        using ReplayRecorder recorder = new(runner.Match);
-        for (int i = 0; i < seconds * TickRate.TicksPerSecond - 3; i++)
-        {
-            runner.Step();
-            recorder.AfterTick();
-        }
-
+        ReplayRecorder recorder = runner.Recorder!;
+        runner.Run(seconds * TickRate.TicksPerSecond - 3);
         recorder.RecordFinalHash();
         Assert.NotEmpty(recorder.Orders);
-        ReplayHeader header = new(
-            SimulationVersion.Current, MapGenerator.Version, "test", 0, [], runner.Match.Tick, false, null, MatchEndReason.None);
-        return recorder.Finish(header);
+        return recorder.Finish(Header(runner.Match.Tick));
     }
+
+    private static ReplayHeader Header(long lengthTicks) =>
+        new(SimulationVersion.Current, MapGenerator.Version, "test", 0, [], lengthTicks, false, null, MatchEndReason.None);
 }

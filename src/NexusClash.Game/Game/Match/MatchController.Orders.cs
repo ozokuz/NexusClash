@@ -1,42 +1,31 @@
 using System;
 using System.Collections.Generic;
-using Godot;
-using NexusClash.Data;
-using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
-using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
-using NexusClash.World;
-using NexusClash.Simulation.Replays;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// Every order a Side gives passes through <see cref="Submit"/> (ADR 0009): the match checks and
-/// applies it, and this controller then updates the views it touched. Each applied order is raised
-/// as <see cref="OrderRecorded"/>, stamped with the tick and phase it applied on, so a Replay can
-/// record it. Playing a Replay, the match takes its orders from the Replay's order source instead:
-/// its Bots don't think, and it ignores any LAN session.
+/// Every order a Side gives passes through <see cref="Submit(SideId, MatchOrder, Action{OrderOutcome}?)"/>
+/// (ADR 0009): the match queues it with a fresh tag and checks and applies it on the next tick
+/// boundary; the tick's <see cref="TickResult"/> brings its outcome back to the caller. Each applied
+/// order is raised as <see cref="OrderRecorded"/>. Playing a Replay, the match takes its orders from
+/// the Replay's order source instead: its Bots don't think, and it ignores any LAN session.
 /// </summary>
 public sealed partial class MatchController
 {
+    private readonly Dictionary<uint, Action<OrderOutcome>> _answers = new();
     private IOrderSource? _recordedOrders;
     private IReadOnlyList<SideId> _recordedSidesKnowingEnemyHqs = [];
+    private uint _nextOrderTag = 1;
     private bool _inTick;
     private bool _simulationHalted;
 
-    private RunnerOrderSink? _botOrders;
+    /// <summary>Raised with the worded reason when an order this match's player gave was refused.</summary>
+    public event Action<string>? OrderRefused;
 
-    /// <summary>
-    /// Where the order sources' orders go (the seated Bots', a Replay's): through
-    /// <see cref="Submit(SideId, MatchOrder, OrderTag)"/>, so they show like any other.
-    /// </summary>
-    public IOrderSink BotOrders => _botOrders ??= new RunnerOrderSink(this);
-
-    /// <summary>Raised for every order the match applies while it runs, stamped with its tick.</summary>
+    /// <summary>Raised for every order the match applied in a tick, stamped with its tick and phase.</summary>
     public event Action<AppliedOrder>? OrderRecorded;
 
     /// <summary>True while the match plays recorded orders (a Replay) instead of taking new ones.</summary>
@@ -65,21 +54,19 @@ public sealed partial class MatchController
     /// <summary>Stops the simulation for good, even within a run of ticks: no further tick runs.</summary>
     public void HaltSimulation() => _simulationHalted = true;
 
-    /// <summary>Submits <paramref name="order"/> as its own Side's: the player's, a Bot's or a recorded one.</summary>
-    public OrderOutcome Submit(MatchOrder order, OrderTag tag = default)
+    /// <summary>Submits <paramref name="order"/> as its own Side's; <paramref name="answered"/> hears its outcome once its tick ran.</summary>
+    public OrderTag Submit(MatchOrder order, Action<OrderOutcome>? answered = null)
     {
         ArgumentNullException.ThrowIfNull(order);
-        return Submit(order.Side, order, tag);
+        return Submit(order.Side, order, answered);
     }
 
     /// <summary>
-    /// Submits <paramref name="order"/> from <paramref name="issuer"/> (a LAN Guest's Side, as the Host
-    /// authenticated it) to the match, which checks and applies it; then shows what it changed.
+    /// Queues <paramref name="order"/> from <paramref name="issuer"/> (a LAN Guest's Side, as the Host
+    /// authenticated it) for the next tick; <paramref name="answered"/> hears the match's outcome once
+    /// that tick ran. Returns the tag the outcome carries.
     /// </summary>
-    public OrderOutcome Submit(SideId issuer, MatchOrder order, OrderTag tag = default) =>
-        Submit(issuer, order, tag, MatchOrderPhase.BetweenTicks);
-
-    private OrderOutcome Submit(SideId issuer, MatchOrder order, OrderTag tag, MatchOrderPhase phase)
+    public OrderTag Submit(SideId issuer, MatchOrder order, Action<OrderOutcome>? answered = null)
     {
         ArgumentNullException.ThrowIfNull(order);
         if (!IsInitialized)
@@ -87,110 +74,45 @@ public sealed partial class MatchController
             InitializeMatch();
         }
 
+        OrderTag tag = new(_nextOrderTag++);
         if (_simulation == null)
         {
-            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder);
+            answered?.Invoke(OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder));
+            return tag;
         }
 
-        List<Robot> robots = ResolveRobots(order.Robots);
-        foreach (Robot robot in robots)
+        if (answered != null)
         {
-            robot.AdoptStagedPose();
+            _answers[tag.Value] = answered;
         }
 
-        OrderOutcome outcome = _simulation.Submit(issuer, order, tag, phase);
-        if (outcome.Applied)
+        _simulation.Submit(issuer, order, tag);
+        return tag;
+    }
+
+    /// <summary>Reports a refused order's worded <paramref name="reason"/> to the player; nothing when it is empty.</summary>
+    public void ReportRefusal(string reason)
+    {
+        if (!string.IsNullOrEmpty(reason))
         {
-            ShowApplied(order, outcome, robots);
-            if (!_inTick)
+            OrderRefused?.Invoke(reason);
+        }
+    }
+
+    /// <summary>Hands every outcome of the tick <paramref name="result"/> closed to whoever waits for it, and records the applied orders.</summary>
+    private void AnswerOrders(TickResult result)
+    {
+        foreach (AppliedOrder applied in result.Applied)
+        {
+            OrderRecorded?.Invoke(applied);
+        }
+
+        foreach (OrderOutcome outcome in result.Outcomes)
+        {
+            if (outcome.Tag.Value != 0 && _answers.Remove(outcome.Tag.Value, out Action<OrderOutcome>? answered))
             {
-                // Inside a tick the view is taken once the tick ends.
-                RefreshView();
+                answered(outcome);
             }
         }
-
-        return outcome;
-    }
-
-    /// <summary>Raises <see cref="OrderRecorded"/> for an order the match applied (wired to the match's own event).</summary>
-    private void OnOrderApplied(AppliedOrder applied) => OrderRecorded?.Invoke(applied);
-
-    /// <summary>The views an applied order changed, brought up to date, and what the match still leaves to the game.</summary>
-    private void ShowApplied(MatchOrder order, OrderOutcome outcome, List<Robot> robots)
-    {
-        TryGetBuilding(new EntityId(order.Target), out Building? building);
-        switch (order.Kind)
-        {
-            case MatchOrderKind.PlaceBuilding:
-                AddPlacedSite(order.Side, (BuildingType)order.Value, outcome.Created);
-                break;
-            case MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot or MatchOrderKind.PauseRobotFactory:
-                NotifyRobotCapChanges();
-                building?.RobotFactory?.NotifyProductionChanged();
-                break;
-            case MatchOrderKind.PauseAutomaticFactory:
-                building?.AutomaticFactory?.NotifyProductionChanged();
-                break;
-            case MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct:
-                if (building != null && building.BoundState is BuildingState state)
-                {
-                    building.SyncView(state);
-                }
-
-                ApplyBuildingRemovalsOutsideTick();
-                break;
-        }
-
-        foreach (Robot robot in robots)
-        {
-            if (GodotObject.IsInstanceValid(robot) && robot.SimulationState is RobotState state)
-            {
-                robot.SyncView(state);
-            }
-        }
-
-        PlayTickEvents();
-    }
-
-    /// <summary>The view of Construction site <paramref name="site"/> the match just started.</summary>
-    private void AddPlacedSite(SideId side, BuildingType type, EntityId site)
-    {
-        if (_simulation == null || Config == null || !_simulation.TryGetBuilding(site, out BuildingState state))
-        {
-            return;
-        }
-
-        Node container = BuildingsContainer ?? (Node)this;
-        Building building = ArenaBuilder.CreateBuildingNode(
-            $"{side}_{type}",
-            state.Position.ToGodot(),
-            side,
-            type,
-            Config,
-            container,
-            startUnderConstruction: true);
-        building.Bind(_simulation, site);
-        RegisterBuilding(building);
-    }
-
-    private List<Robot> ResolveRobots(IReadOnlyList<int> ids)
-    {
-        List<Robot> robots = new(ids.Count);
-        foreach (int id in ids)
-        {
-            if (TryGetRobot(new EntityId(id), out Robot? robot))
-            {
-                robots.Add(robot);
-            }
-        }
-
-        return robots;
-    }
-
-    /// <summary>Takes an order source's orders, stamped with the phase the runner is asking for.</summary>
-    private sealed class RunnerOrderSink(MatchController match) : IOrderSink
-    {
-        public OrderOutcome Submit(SideId issuer, MatchOrder order) =>
-            match.Submit(issuer, order, OrderTag.None, match._inTick && match._runner != null ? match._runner.Phase : MatchOrderPhase.BetweenTicks);
     }
 }

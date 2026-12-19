@@ -104,9 +104,8 @@ public sealed class LanConstructionAndGatheringTests
             bool fogAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(5f, 0f, 5f),
-                keepPlacing: false, out Building? fogB, out PlacementValidationResult fogVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult fogVal, sendOutcomeToGuest: false);
             AssertThat(fogAccepted).IsFalse();
-            AssertThat(fogB).IsNull();
             AssertThat(fogVal.Reason).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Equals(guestInitial)).IsTrue();
             byte[] wireRefused = LanTestHelper.SerializePlacementOutcome(false, fogVal.Reason, fogVal.Message, fogVal.PlacementPosition, false);
@@ -114,14 +113,14 @@ public sealed class LanConstructionAndGatheringTests
             // Refusal 2: Out of bounds
             bool oobAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, new Vector3(999f, 0f, 999f),
-                keepPlacing: false, out _, out PlacementValidationResult oobVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult oobVal, sendOutcomeToGuest: false);
             AssertThat(oobAccepted).IsFalse();
             AssertThat(oobVal.Reason).IsEqual(PlacementRejection.OutOfBounds);
 
             // Refusal 3: Blocked by building
             bool blockedAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, hostMatch.OrangeHq!.GlobalPosition,
-                keepPlacing: false, out _, out PlacementValidationResult blockedVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult blockedVal, sendOutcomeToGuest: false);
             AssertThat(blockedAccepted).IsFalse();
             AssertThat(blockedVal.Reason).IsEqual(PlacementRejection.BlockedByBuilding);
 
@@ -130,7 +129,7 @@ public sealed class LanConstructionAndGatheringTests
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-7f, 0f, -2f), PlacementRejection.InsufficientResources);
             bool unaffordableAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.RobotFactory, unaffordableSpot,
-                keepPlacing: false, out _, out PlacementValidationResult unaffVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult unaffVal, sendOutcomeToGuest: false);
             AssertThat(unaffordableAccepted).IsFalse();
             AssertThat(unaffVal.Reason).IsEqual(PlacementRejection.InsufficientResources);
 
@@ -139,8 +138,10 @@ public sealed class LanConstructionAndGatheringTests
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, -2f));
             bool accepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
                 SideId.Orange, BuildingType.WoodStation, validGuestSpot,
-                keepPlacing: false, out Building? guestStation, out PlacementValidationResult accVal, sendOutcomeToGuest: false);
+                keepPlacing: false, out PlacementValidationResult accVal, sendOutcomeToGuest: false);
             AssertThat(accepted).IsTrue();
+            hostMatch.RunTicks(1);
+            Building? guestStation = LanTestHelper.LastBuildingOf(hostMatch, SideId.Orange, BuildingType.WoodStation);
             AssertThat(guestStation).IsNotNull();
             AssertThat(guestStation!.Side).IsEqual(SideId.Orange);
             AssertThat(guestStation.IsUnderConstruction).IsTrue();

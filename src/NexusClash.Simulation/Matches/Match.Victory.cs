@@ -68,15 +68,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>
-    /// Records Sides the LAN Host reports Defeated together, without destroying anything (the Host's
-    /// snapshot removes it). Only for a LAN Guest, until it runs the simulation itself (#24).
-    /// </summary>
-    public void ApplyReplicatedDefeat(IReadOnlyList<SideId> sides, MatchEndReason reason) => RecordDefeat(sides, reason, destroy: false);
-
-    /// <summary>Ends the match as the LAN Host reports it; a null winner is a Draw. Only for a LAN Guest (#24).</summary>
-    public void ApplyReplicatedEnd(TeamId? winner, MatchEndReason reason) => EndMatch(winner, reason);
-
     /// <summary>Notes that <paramref name="building"/>, a finished HQ, left: the next evaluation looks at its Side.</summary>
     private void NoteHqLost(BuildingState building)
     {
@@ -209,7 +200,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Walks the outcome: over, winner, Draw, end reason, final tick, then the defeat groups.</summary>
+    /// <summary>Walks the outcome: over, winner, Draw, end reason, final tick, the defeat groups, then the HQ losses and Surrenders not yet evaluated.</summary>
     private void WalkOutcome(IStateWalker walker)
     {
         bool isOver = _outcome.IsOver;
@@ -244,8 +235,29 @@ public sealed partial class Match
         if (walker.IsReading)
         {
             _outcome = new MatchOutcome(isOver, winner < 0 ? null : new TeamId(winner), isDraw, (MatchEndReason)reason, [.. groups], finalTick);
-            _hqLosses.Clear();
-            _surrenders.Clear();
+        }
+
+        WalkSides(walker, _hqLosses);
+        WalkSides(walker, _surrenders);
+    }
+
+    private static void WalkSides(IStateWalker walker, List<SideId> sides)
+    {
+        int count = sides.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
+        {
+            sides.Clear();
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            int side = walker.IsReading ? 0 : (int)sides[i];
+            walker.Walk(ref side);
+            if (walker.IsReading)
+            {
+                sides.Add((SideId)side);
+            }
         }
     }
 

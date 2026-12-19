@@ -21,7 +21,6 @@ public sealed partial class Match
     private readonly Dictionary<EntityId, BuildingState> _buildingsById = new();
     private readonly EntityId[] _startingHqs = new EntityId[SideIds.All.Count];
     private readonly List<NavObstacle> _terrainObstacles = new();
-    private bool _removalsPending;
 
     /// <summary>Every building and Construction site in entity-id order; destroyed ones stay until <see cref="ApplyBuildingRemovals"/>.</summary>
     public IReadOnlyList<BuildingState> Buildings => _buildings;
@@ -157,11 +156,10 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of <paramref name="side"/>'s buildings in entity-id order: Deconstruct, then
-    /// construction, then recovery, then factory production, then <paramref name="afterEach"/> (the game's Turret
-    /// part) for each building still standing. <paramref name="matchEnded"/> stops progress and
+    /// construction, then recovery, then factory production, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
     /// recovery (until the match result moves in, #19).
     /// </summary>
-    public void TickBuildingsOf(SideId side, bool matchEnded, Action<BuildingState>? afterEach = null)
+    private void TickBuildingsOf(SideId side, bool matchEnded)
     {
         // Ticking may add buildings (a factory part never does today); walk a copy of the ids.
         foreach (EntityId id in BuildingIdsOf(side))
@@ -175,7 +173,6 @@ public sealed partial class Match
                     TickTurret(building, building.Turret, matchEnded, TickRate.TickSeconds);
                 }
 
-                afterEach?.Invoke(building);
             }
         }
     }
@@ -184,7 +181,7 @@ public sealed partial class Match
     /// Runs one tick of building <paramref name="id"/> alone: Deconstruct, then construction, then
     /// recovery, then its factory production. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
     /// </summary>
-    public void TickBuilding(EntityId id, bool matchEnded)
+    private void TickBuilding(EntityId id, bool matchEnded)
     {
         if (!_buildingsById.TryGetValue(id, out BuildingState? building) || !building.IsAlive)
         {
@@ -208,6 +205,7 @@ public sealed partial class Match
             if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
             {
                 ReleaseBuildersOf(building.Id);
+                _tickEvents.Add(new ConstructionFinished(_tick, building.Side, building.Position, building.Id));
             }
         }
 
@@ -221,14 +219,8 @@ public sealed partial class Match
     /// <see cref="EntityDestroyed"/> event. The movement phase ends with it; the game also calls it
     /// right after a building goes outside a tick.
     /// </summary>
-    public void ApplyBuildingRemovals()
+    private void ApplyBuildingRemovals()
     {
-        if (!_removalsPending)
-        {
-            return;
-        }
-
-        _removalsPending = false;
         int kept = 0;
         for (int i = 0; i < _buildings.Count; i++)
         {
@@ -244,6 +236,11 @@ public sealed partial class Match
             {
                 _tickEvents.Add(new EntityDestroyed(_tick, building.Side, building.Position, building.Id));
             }
+        }
+
+        if (kept == _buildings.Count)
+        {
+            return;
         }
 
         _buildings.RemoveRange(kept, _buildings.Count - kept);
@@ -376,7 +373,6 @@ public sealed partial class Match
         }
 
         Pathfinder.RemoveObstacle(building.Id.Value);
-        _removalsPending = true;
         EndProduction(building);
     }
 
@@ -466,7 +462,6 @@ public sealed partial class Match
                 _buildingsById.Add(building.Id, building);
             }
 
-            _removalsPending = false;
             RestoreNavigation(navigationVersion);
             return;
         }

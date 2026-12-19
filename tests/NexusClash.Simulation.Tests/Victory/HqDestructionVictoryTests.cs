@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Robots;
@@ -38,7 +39,7 @@ public sealed class HqDestructionVictoryTests
         TestMatches.RunTicks(match, 3);
         Destroy(match, hqs[SideId.Orange]);
 
-        match.RunSidePhase(matchEnded: false);
+        List<TickEvent> events = [.. match.Step().Events];
 
         Assert.True(match.Outcome.IsOver);
         Assert.Equal(MatchFormats.TeamOf(MatchFormat.OneVsOne, SideId.Cyan), match.Outcome.WinningTeam);
@@ -47,12 +48,10 @@ public sealed class HqDestructionVictoryTests
         Assert.Equal(3, match.Outcome.FinalTick);
         Assert.True(match.IsDefeated(SideId.Orange));
         Assert.False(match.TryGetRobot(worker, out RobotState doomed) && doomed.IsAlive);
-        SideDefeated defeated = Assert.Single(match.TickEvents.OfType<SideDefeated>());
+        SideDefeated defeated = Assert.Single(events.OfType<SideDefeated>());
         Assert.Equal((SideId.Orange, 2), (defeated.Side, defeated.Placing));
-        Assert.Equal(match.Outcome, Assert.Single(match.TickEvents.OfType<MatchEnded>()).Outcome);
+        Assert.Equal(match.Outcome, Assert.Single(events.OfType<MatchEnded>()).Outcome);
         Assert.DoesNotContain(match.Buildings, b => b.Side == SideId.Orange);
-
-        match.RunMovementPhase();
         Assert.False(match.TryGetRobot(worker, out _));
     }
 
@@ -87,11 +86,11 @@ public sealed class HqDestructionVictoryTests
         Match match = MatchWithHqs(MatchFormat.FreeForAllFour, out Dictionary<SideId, EntityId> hqs);
         Destroy(match, hqs[SideId.Orange]);
         Destroy(match, hqs[SideId.Lime]);
-        TestMatches.RunTicks(match, 1);
+        TickResult tick = match.Step();
 
         Assert.False(match.Outcome.IsOver);
         ValueListAssert(match.Outcome.DefeatGroups, [SideId.Orange, SideId.Lime]);
-        List<SideDefeated> events = DefeatEvents(match);
+        List<SideDefeated> events = [.. tick.Events.OfType<SideDefeated>()];
         Assert.All(events, e => Assert.Equal(3, e.Placing));
     }
 
@@ -101,7 +100,7 @@ public sealed class HqDestructionVictoryTests
         Match match = MatchWithHqs(MatchFormat.OneVsOne, out Dictionary<SideId, EntityId> hqs);
         Destroy(match, hqs[SideId.Cyan]);
         Destroy(match, hqs[SideId.Orange]);
-        match.RunSidePhase(matchEnded: false);
+        match.Step();
 
         Assert.True(match.Outcome.IsOver);
         Assert.True(match.Outcome.IsDraw);
@@ -113,13 +112,14 @@ public sealed class HqDestructionVictoryTests
     public void SurrenderDefeatsAtOnceButAnAllyKeepsTheTeamIn()
     {
         Match match = MatchWithHqs(MatchFormat.TwoVsTwo, out _);
-        match.Surrender(SideId.Cyan);
+        match.Submit(SideId.Cyan, MatchOrder.Surrender(SideId.Cyan));
+        TickResult tick = match.Step();
 
         Assert.True(match.IsDefeated(SideId.Cyan));
         Assert.False(match.Outcome.IsOver);
-        Assert.Equal(MatchEndReason.Surrendered, Assert.Single(match.TickEvents.OfType<SideDefeated>()).Reason);
+        Assert.Equal(MatchEndReason.Surrendered, Assert.Single(tick.Events.OfType<SideDefeated>()).Reason);
 
-        match.Surrender(SideId.Orange);
+        TestMatches.Order(match, SideId.Orange, MatchOrder.Surrender(SideId.Orange));
         Assert.True(match.Outcome.IsOver);
         Assert.Equal(MatchFormats.TeamOf(MatchFormat.TwoVsTwo, SideId.Lime), match.Outcome.WinningTeam);
         Assert.Equal(MatchEndReason.Surrendered, match.Outcome.EndReason);
@@ -159,10 +159,12 @@ public sealed class HqDestructionVictoryTests
     public void ADefeatedSideCannotSurrenderAgainOrBeDefeatedTwice()
     {
         Match match = MatchWithHqs(MatchFormat.TwoVsTwo, out _);
-        match.Surrender(SideId.Lime);
-        match.Surrender(SideId.Lime);
+        match.Submit(SideId.Lime, MatchOrder.Surrender(SideId.Lime));
+        match.Submit(SideId.Lime, MatchOrder.Surrender(SideId.Lime));
+        TickResult tick = match.Step();
 
-        Assert.Equal(SideId.Lime, Assert.Single(DefeatEvents(match)).Side);
+        Assert.Equal(OrderRejection.SideDefeated, tick.Outcomes[1].Rejection);
+        Assert.Equal(SideId.Lime, Assert.Single(tick.Events.OfType<SideDefeated>()).Side);
         ValueListAssert(match.Outcome.DefeatGroups, [SideId.Lime]);
         Assert.False(match.Outcome.IsOver);
     }
@@ -198,8 +200,6 @@ public sealed class HqDestructionVictoryTests
 
         Assert.True(match.IsWithinOwnHqHealRange(match.GetRobot(robot)));
     }
-
-    private static List<SideDefeated> DefeatEvents(Match match) => match.TickEvents.OfType<SideDefeated>().ToList();
 
     private static void ValueListAssert(IReadOnlyList<ValueList<SideId>> groups, SideId[] expected)
     {

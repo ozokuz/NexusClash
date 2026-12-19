@@ -446,11 +446,7 @@ public sealed partial class Building : SideEntity
         }
 
         var match = MatchController.FindFor(this);
-        if (_simulation != null)
-        {
-            match?.ApplyBuildingRemovalsOutsideTick();
-        }
-        else
+        if (_simulation == null)
         {
             match?.SyncNavigation();
         }

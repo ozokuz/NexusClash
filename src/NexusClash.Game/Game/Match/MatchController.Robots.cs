@@ -35,6 +35,16 @@ public sealed partial class MatchController
     /// <summary>A Robot Factory finished a Robot inside the tick: it gets its view now, and the factory's view hears of it.</summary>
     private void OnRobotProduced(EntityId factory, EntityId id)
     {
+        if (_views.TryGetRobot(id, out _))
+        {
+            return;
+        }
+
+        ShowProducedRobot(factory, id);
+    }
+
+    private void ShowProducedRobot(EntityId factory, EntityId id)
+    {
         RobotState state = _simulation!.GetRobot(id);
         Robot robot = SpawnRobotView(state);
         if (_fogOfWar != null && _fogOfWar.IsInitialized)
@@ -68,10 +78,6 @@ public sealed partial class MatchController
         }
 
         _simulation.DamageRobot(robot.Id, state.Hp);
-        if (!_inTick)
-        {
-            _simulation.ApplyRobotRemovals();
-        }
     }
 
     /// <summary>Every live, bound Robot view, in entity-id order.</summary>

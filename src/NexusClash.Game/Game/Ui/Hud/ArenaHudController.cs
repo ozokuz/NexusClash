@@ -458,10 +458,10 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
     }
 
-    private void HandleHqDamaged(Building hq, int damage)
+    private void HandleHqDamaged(SideId side, NexusClash.Simulation.Matches.EntityId hq, int damage)
     {
         SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
-        if (hq != null && hq.Side == controlledSide)
+        if (side == controlledSide)
         {
             ShowHqUnderAttackAlert();
         }

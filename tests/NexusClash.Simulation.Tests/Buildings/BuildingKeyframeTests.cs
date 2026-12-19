@@ -33,7 +33,7 @@ public sealed class BuildingKeyframeTests
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         EntityId placed = PlaceNearHq(match, SideId.Cyan, 1);
         match.DamageBuilding(match.StartingHqOf(SideId.Orange), 5000);
-        match.ApplyBuildingRemovals();
+        match.Step();
 
         match.RestoreKeyframe(keyframe);
 
@@ -65,13 +65,7 @@ public sealed class BuildingKeyframeTests
                 match.DamageBuilding(match.Buildings[^1].Id, 60);
             }
 
-            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
-            {
-                match.TickBuildingsOf(side, matchEnded: false);
-            }
-
-            match.ApplyBuildingRemovals();
-            match.AdvanceTick();
+            match.Step();
             hashes.Add(match.ComputeStateHash());
         }
 

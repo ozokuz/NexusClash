@@ -19,14 +19,13 @@ public sealed class RemovalTests
         match.DamageRobot(target, 115);
         match.SetAmmo(shooter, 5);
 
-        match.RunSidePhase(matchEnded: false);
-        Assert.True(match.TryGetRobot(target, out RobotState dead));
-        Assert.False(dead.IsAlive);
-        Assert.DoesNotContain(match.TickEvents, e => e is EntityDestroyed);
+        List<TickEvent> events = [.. match.Step().Events];
 
-        match.RunMovementPhase();
         Assert.False(match.TryGetRobot(target, out _));
-        EntityDestroyed destroyed = Assert.Single(match.TickEvents.OfType<EntityDestroyed>());
+        EntityDestroyed destroyed = Assert.Single(events.OfType<EntityDestroyed>());
+        // The killing hit comes first, the removal last: nothing moves after the removal point.
+        Assert.True(events.FindIndex(e => e is EntityDamaged d && d.Target == target) < events.IndexOf(destroyed));
+        Assert.Same(destroyed, events[^1]);
         Assert.Equal(target, destroyed.Entity);
         Assert.Equal(SideId.Orange, destroyed.Side);
     }
@@ -41,12 +40,11 @@ public sealed class RemovalTests
         match.SetAmmo(shooter, 5);
         match.Attack(shooter, turret);
 
-        match.RunSidePhase(matchEnded: false);
-        Assert.True(match.TryGetBuilding(turret, out _));
-        match.RunMovementPhase();
+        List<TickEvent> events = [.. match.Step().Events];
 
         Assert.False(match.TryGetBuilding(turret, out _));
-        Assert.Contains(match.TickEvents.OfType<EntityDestroyed>(), e => e.Entity == turret);
+        EntityDestroyed destroyed = Assert.Single(events.OfType<EntityDestroyed>(), e => e.Entity == turret);
+        Assert.Same(destroyed, events[^1]);
     }
 
     [Fact]

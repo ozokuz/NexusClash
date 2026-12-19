@@ -149,16 +149,9 @@ public sealed class LanCombatAndResultTests
                 LanMatchSync hostSync = hostMatch.LanSync!;
                 MatchFlowController? hostFlow = hostNav.MatchFlow;
 
-                // Damaging Host HQ does NOT send Guest HQ alert; damaging Guest HQ DOES
-                int alertsBefore = hostSync.HqAlertsSentToGuest;
-                hostMatch.PlayerHq!.TakeDamage(10);
-                AssertThat(hostSync.HqAlertsSentToGuest).IsEqual(alertsBefore);
-
-                hostMatch.OrangeHq!.TakeDamage(10);
-                AssertThat(hostSync.HqAlertsSentToGuest).IsEqual(alertsBefore + 1);
 
                 // Destroy losing HQ
-                Building losingHq = hostWins ? hostMatch.OrangeHq : hostMatch.PlayerHq;
+                Building losingHq = (hostWins ? hostMatch.OrangeHq : hostMatch.PlayerHq)!;
                 losingHq.TakeDamage(losingHq.CurrentHp);
 
                 SideId expectedWinner = hostWins ? SideId.Cyan : SideId.Orange;

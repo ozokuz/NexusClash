@@ -110,14 +110,11 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: each Side in Seat order runs its Robots in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>, with <paramref name="afterBuilding"/> for the
-    /// game's building parts), then the victory rule (<see cref="EvaluateVictory"/>). Clears
-    /// <see cref="TickEvents"/> first. <paramref name="matchEnded"/> (the match is over, or the game
-    /// was Interrupted) stops Orders, healing and construction.
+    /// buildings (<see cref="TickBuildingsOf"/>), then the victory rule (<see cref="EvaluateVictory"/>).
+    /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
-    public void RunSidePhase(bool matchEnded, Action<BuildingState>? afterBuilding = null)
+    private void RunSidePhase(bool matchEnded)
     {
-        KeepUnreportedEvents();
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
             foreach (EntityId id in RobotIdsOf(side))
@@ -125,7 +122,7 @@ public sealed partial class Match
                 TickRobot(id, matchEnded);
             }
 
-            TickBuildingsOf(side, matchEnded, afterBuilding);
+            TickBuildingsOf(side, matchEnded);
         }
 
         EvaluateVictory();
@@ -135,7 +132,7 @@ public sealed partial class Match
     /// Runs one tick of Robot <paramref name="id"/>'s Side-phase step alone: HQ healing, its Order
     /// queue, its Worker Order, then its combat. <see cref="RunSidePhase"/> runs it for every Robot.
     /// </summary>
-    public void TickRobot(EntityId id, bool matchEnded)
+    private void TickRobot(EntityId id, bool matchEnded)
     {
         if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive)
         {
@@ -159,7 +156,7 @@ public sealed partial class Match
     /// avoidance bends them all at once, every Robot moves, then dead Robots and destroyed buildings
     /// leave the match: the tick's one removal point.
     /// </summary>
-    public void RunMovementPhase()
+    private void RunMovementPhase()
     {
         MatchRulesRecord rules = Definitions.Rules;
         _avoidance ??= new RobotAvoidance(new AvoidanceTuning(
@@ -188,7 +185,7 @@ public sealed partial class Match
     }
 
     /// <summary>Drops dead Robots from <see cref="Robots"/> in entity-id order, each with an <see cref="EntityDestroyed"/> event.</summary>
-    public void ApplyRobotRemovals()
+    private void ApplyRobotRemovals()
     {
         int kept = 0;
         for (int i = 0; i < _robots.Count; i++)

@@ -291,6 +291,21 @@ internal static class LanTestHelper
         return building;
     }
 
+    /// <summary>The newest building of <paramref name="type"/> <paramref name="side"/> has, or null.</summary>
+    public static Building? LastBuildingOf(MatchController match, SideId side, BuildingType type)
+    {
+        Building? last = null;
+        foreach (Building building in match.GetBuildings(side))
+        {
+            if (building.Type == type && (last == null || last.Id.Value < building.Id.Value))
+            {
+                last = building;
+            }
+        }
+
+        return last;
+    }
+
     public static bool ContainsId(IReadOnlyList<int> ids, int target)
     {
         for (int i = 0; i < ids.Count; i++)

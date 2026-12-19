@@ -68,7 +68,7 @@ public sealed class SecondHqTests
 
             AssertThat(third.IsValid).IsFalse();
             AssertThat(third.Reason).IsEqual(PlacementRejection.BuildingLimitReached);
-            AssertThat(BuildingPlacementService.TryPlaceBuilding(SideId.Cyan, BuildingType.HQ, spot, out _, out _, match)).IsFalse();
+            AssertThat(BuildingPlacementService.TryPlaceBuilding(SideId.Cyan, BuildingType.HQ, spot, out _, match)).IsFalse();
             AssertThat(match.CountHqsAndSites(SideId.Cyan)).IsEqual(2);
 
             arena.PlacementController.BeginPlacement(BuildingType.HQ);
