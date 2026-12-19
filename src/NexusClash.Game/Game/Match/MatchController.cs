@@ -458,15 +458,7 @@ public sealed partial class MatchController : Node
 
         MatchSetup.SpawnDeposits(_simulation!, _map, Config, _nodes);
 
-        // The match made the opening Workers: each gets its view.
-        foreach (NexusClash.Simulation.Robots.RobotState worker in _simulation!.Robots)
-        {
-            if (!_nodes.Entities.TryGetRobot(worker.Id, out _))
-            {
-                _hostViews.SpawnRobotView(worker);
-            }
-        }
-
+        // The opening Workers the match made get their nodes from the first view (RefreshView).
         _fogOfWar?.SetLanMatch(lan != null && lan.IsLanMatch);
         _fogOfWar?.Initialize(this);
 

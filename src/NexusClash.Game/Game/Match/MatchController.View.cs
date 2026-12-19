@@ -39,11 +39,11 @@ public sealed partial class MatchController
         }
     }
 
-    /// <summary>Takes a new <see cref="LastView"/> from the simulation, redraws the buildings from it and raises <see cref="ViewUpdated"/>.</summary>
+    /// <summary>Takes a new <see cref="LastView"/> from the simulation, redraws the views from it and raises <see cref="ViewUpdated"/>.</summary>
     internal void RefreshView()
     {
         TakeView();
-        _hostViews?.DrawBuildings(_lastView);
+        _hostViews?.DrawView(_lastView);
         PublishView();
     }
 

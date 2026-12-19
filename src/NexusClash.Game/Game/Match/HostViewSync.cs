@@ -18,10 +18,12 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The views of a match that runs here (Solo, the LAN Host, a Replay): nodes bound to the match's
-/// Robots, buildings and Deposits by entity id. After every tick they reconcile against the local
-/// viewer's <see cref="MatchView"/>, making and freeing nodes; buildings through the same
-/// <see cref="BuildingViewSync"/> a LAN Guest uses, so they show only what the view shows. Robots
-/// draw between the last two ticks every frame. A restore (a new view epoch) resyncs every view.
+/// Robots, buildings and Deposits by entity id. After every tick, and after a change between ticks,
+/// they reconcile against the local viewer's <see cref="MatchView"/>, making and freeing nodes
+/// through the same <see cref="BuildingViewSync"/> and <see cref="RobotViewSync"/> a LAN Guest uses:
+/// a Robot gets its node once the view shows it, however the match made it (a factory, the debug
+/// menu, a restore). Robots draw between the last two ticks every frame. A restore (a new view
+/// epoch) resyncs every view.
 /// </summary>
 internal sealed class HostViewSync
 {
@@ -30,6 +32,7 @@ internal sealed class HostViewSync
     private readonly SimulationMatch _simulation;
     private readonly List<Robot> _robotViews = new();
     private readonly BuildingViewSync _buildings;
+    private readonly RobotViewSync _robots;
     private int _drawnViewEpoch;
 
     public HostViewSync(MatchController match, MatchViewNodes nodes, SimulationMatch simulation)
@@ -39,6 +42,7 @@ internal sealed class HostViewSync
         _simulation = simulation;
         _drawnViewEpoch = simulation.ViewEpoch;
         _buildings = new BuildingViewSync(match, nodes, AdoptBuilding);
+        _robots = new RobotViewSync(match, nodes);
     }
 
     /// <summary>Binds <paramref name="robot"/> to a Robot the match adds for it where the node stands.</summary>
@@ -117,14 +121,17 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>Gives every Robot a factory finished in the tick that closed with <paramref name="events"/> its view.</summary>
-    public void ShowProducedRobots(IReadOnlyList<TickEvent> events)
+    /// <summary>Tells each Robot Factory that finished a Robot in the tick that closed with <paramref name="events"/> of the Robot's node, once it has one.</summary>
+    public void NotifyProducedRobots(IReadOnlyList<TickEvent> events)
     {
         foreach (TickEvent tickEvent in events)
         {
-            if (tickEvent is RobotProduced produced && _simulation.TryGetRobot(produced.Robot, out _))
+            if (tickEvent is RobotProduced produced
+                && _nodes.Entities.TryGetRobot(produced.Robot, out Robot? robot)
+                && _nodes.Entities.TryGetBuilding(produced.Factory, out Building? factory)
+                && factory.RobotFactory != null)
             {
-                ShowProducedRobot(produced.Factory, produced.Robot);
+                factory.RobotFactory.NotifyRobotSpawned(robot);
             }
         }
     }
@@ -200,28 +207,6 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>A Robot Factory finished a Robot inside the tick: it gets its view now, and the factory's view hears of it.</summary>
-    private void ShowProducedRobot(EntityId factory, EntityId id)
-    {
-        if (_nodes.Entities.TryGetRobot(id, out _))
-        {
-            return;
-        }
-
-        RobotState state = _simulation.GetRobot(id);
-        Robot robot = SpawnRobotView(state);
-        if (_match.FogOfWar is { IsInitialized: true } fog)
-        {
-            SideId local = _match.LocalSide;
-            robot.SetVisibleToPlayer(state.Side == local || fog.IsFullMapRevealEnabled || fog.IsEntityVisibleTo(local, robot));
-        }
-
-        if (_nodes.Entities.TryGetBuilding(factory, out Building? view) && view.RobotFactory != null)
-        {
-            view.RobotFactory.NotifyRobotSpawned(robot);
-        }
-    }
-
     /// <summary>
     /// Draws the buildings as <paramref name="view"/> shows them, as a Guest or a Replay of the same
     /// viewer would (<see cref="BuildingViewSync"/>); one the viewer saw destroyed (<paramref name="destroyed"/>) dies.
@@ -234,8 +219,8 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>Draws the buildings as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
-    public void DrawBuildings(MatchView? view) => DrawBuildings(view, new HashSet<EntityId>());
+    /// <summary>Draws the buildings and Robots as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
+    public void DrawView(MatchView? view) => Draw(view, new HashSet<EntityId>());
 
     /// <summary>A node the view made for building <paramref name="shown"/> draws the match's building: it binds to it.</summary>
     private void AdoptBuilding(Building building, BuildingView shown)
@@ -249,9 +234,9 @@ internal sealed class HostViewSync
 
     /// <summary>
     /// Redraws every Robot view from <paramref name="view"/>: what the local viewer sees, so a Host
-    /// draws exactly what a Guest or a Replay of the same Side would. A Robot the viewer cannot see
-    /// stays where it was last seen; one the match no longer holds dies when the viewer saw it
-    /// destroyed (<paramref name="destroyed"/>), else just leaves.
+    /// draws exactly what a Guest or a Replay of the same Side would. A live Robot without a node
+    /// gets one. A Robot the viewer cannot see stays where it was last seen; one the match no longer
+    /// holds dies when the viewer saw it destroyed (<paramref name="destroyed"/>), else just leaves.
     /// </summary>
     private void DrawRobots(MatchView? view, HashSet<EntityId> destroyed)
     {
@@ -272,6 +257,27 @@ internal sealed class HostViewSync
             else
             {
                 robot.SyncLeft();
+            }
+        }
+
+        // Every live Robot the match holds has a node, however the match made it (the opening, a
+        // factory, the debug menu, a restore): one the viewer sees draws as the view shows it, and
+        // the fog hides the rest, as it hides every Robot out of sight.
+        foreach (RobotState state in _simulation.Robots)
+        {
+            if (!state.IsAlive || _nodes.Entities.TryGetRobot(state.Id, out _))
+            {
+                continue;
+            }
+
+            Robot robot = _robots.Make(state.Id, state.Side, state.Definition, state.Position.ToGodot(), state.Yaw, made =>
+            {
+                _match.KeepOnGround(made);
+                made.Bind(_simulation, state.Id);
+            });
+            if (view != null && view.TryGetRobot(state.Id, out RobotView shown))
+            {
+                robot.DrawView(shown);
             }
         }
     }
@@ -352,8 +358,8 @@ internal sealed class HostViewSync
 
     /// <summary>
     /// Brings the Robot nodes in line with the match after a restore: a node whose entity the match
-    /// no longer holds alive leaves, every live Robot without a node gets one, and the rest redraw
-    /// from the match. Buildings follow the next view (<see cref="DrawBuildings(MatchView?)"/>).
+    /// no longer holds alive leaves, and the rest redraw from the match. Robots without a node get
+    /// one, and buildings follow, with the next view (<see cref="DrawView(MatchView?)"/>).
     /// </summary>
     public void ResyncAfterRestore()
     {
@@ -368,17 +374,10 @@ internal sealed class HostViewSync
 
         foreach (RobotState state in _simulation.Robots)
         {
-            if (!state.IsAlive)
+            if (state.IsAlive && _nodes.Entities.TryGetRobot(state.Id, out Robot? robot))
             {
-                continue;
+                robot.RedrawAfterRestore(state);
             }
-
-            if (!_nodes.Entities.TryGetRobot(state.Id, out Robot? robot))
-            {
-                robot = SpawnRobotView(state);
-            }
-
-            robot.RedrawAfterRestore(state);
         }
 
         foreach (SideState side in _nodes.Sides.Values)
@@ -409,18 +408,6 @@ internal sealed class HostViewSync
         }
 
         return gone;
-    }
-
-    /// <summary>A new node drawing Robot <paramref name="state"/>, listed and registered with its Side.</summary>
-    public Robot SpawnRobotView(RobotState state)
-    {
-        RobotType type = DefinitionIds.RobotTypeOf(state.Definition);
-        Robot robot = ArenaBuilder.CreateRobotNode(state.Side, type, state.Position.ToGodot(), state.Yaw, _match.Config, _nodes.RobotParent);
-        robot.Name = $"{state.Side}_{type}_{state.Id.Value}";
-        _match.KeepOnGround(robot);
-        robot.Bind(_simulation, state.Id);
-        _nodes.Add(robot);
-        return robot;
     }
 
     /// <summary>Every live, bound Robot view, in entity-id order.</summary>
