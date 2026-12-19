@@ -6,6 +6,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
 using SimulationFog = NexusClash.Simulation.Fog.FogOfWar;
@@ -189,16 +190,15 @@ public sealed partial class FogOfWarSystem : Node3D
         return _initialized;
     }
 
-    /// <summary>Debug: the local Team has explored the whole Map and found every Deposit.</summary>
+    /// <summary>Debug: the local Team has explored the whole Map and found every Deposit, through a debug order a Replay records.</summary>
     public void ExploreWholeMap()
     {
-        SimulationFog? fog = MatchFog;
-        if (fog == null || _isLanMatch || _match == null || !IsPlaying(LocalViewerSide))
+        if (MatchFog == null || _isLanMatch || _match == null || !IsPlaying(LocalViewerSide))
         {
             return;
         }
 
-        fog.ExploreAll(LocalViewerSide);
+        _match.GiveDebugOrder(MatchOrder.DebugExploreMap(LocalViewerSide));
         Redraw();
     }
 

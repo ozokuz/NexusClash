@@ -170,25 +170,6 @@ public sealed partial class RobotFactory : Node
         ProductionChanged?.Invoke(this);
     }
 
-    internal static bool TryFindHqSpawnPoint(MatchController? controller, Building? hq, out Vector3 spawnPos, out float spawnYaw)
-    {
-        return TryFindSpawnPoint(hq, allowFallback: false, out spawnPos, out spawnYaw);
-    }
-
-    private static bool TryFindSpawnPoint(Building? building, bool allowFallback, out Vector3 spawnPos, out float spawnYaw)
-    {
-        spawnPos = Vector3.Zero;
-        spawnYaw = 0f;
-        if (building?.Simulation is not SimulationMatch simulation
-            || !simulation.TryFindSpawnPoint(building.Id, allowFallback, out System.Numerics.Vector3 position, out spawnYaw))
-        {
-            return false;
-        }
-
-        spawnPos = position.ToGodot();
-        return true;
-    }
-
     /// <summary>The match and building this factory's orders go to: on a LAN Guest too, which sends them to the Host.</summary>
     private bool TryGetBound(MatchController? match, out MatchController controller, out Building owner)
     {

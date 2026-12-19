@@ -92,6 +92,7 @@ public static class OrderRejectionText
                 : "Under attack",
             OrderRejection.HqNeedsAnotherHq => HqNeedsAnotherHq,
             OrderRejection.CannotDemolishHq => CannotDemolishHq,
+            OrderRejection.NoSpawnRoom => "No room to spawn",
             _ => "Can't do that",
         };
 

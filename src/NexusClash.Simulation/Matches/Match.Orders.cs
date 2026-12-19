@@ -94,6 +94,7 @@ public sealed partial class Match
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
+            MatchOrderKind.DebugSpawnRobot or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),
         };
     }

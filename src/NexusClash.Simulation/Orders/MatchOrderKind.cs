@@ -20,6 +20,11 @@ public enum MatchOrderKind : byte
     Demolish = 15,
     AttackMove = 16,
     SetAutoRearm = 17,
+
+    // The debug menu's tools: orders so a Replay records them; the game gives them only without LAN.
+    DebugSpawnRobot = 18,
+    DebugExploreMap = 19,
+    DebugAddGoods = 20,
 }
 
 /// <summary>
@@ -30,4 +35,12 @@ public enum MatchOrderPhase : byte
 {
     BetweenTicks = 0,
     Bots = 1,
+}
+
+/// <summary>Questions about a <see cref="MatchOrderKind"/>.</summary>
+public static class MatchOrderKinds
+{
+    /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
+    public static bool IsDebug(this MatchOrderKind kind) =>
+        kind is MatchOrderKind.DebugSpawnRobot or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods;
 }

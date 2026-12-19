@@ -55,6 +55,31 @@ public sealed partial class MatchController
         SetBotEnabled(false);
     }
 
+    /// <summary>
+    /// True when the debug menu's orders may be given: the match runs here, plays no Replay and has
+    /// no LAN session, so no human Guest plays it.
+    /// </summary>
+    public bool AllowsDebugOrders => _simulation != null && !IsPlayingRecordedOrders && !(ActiveLanSession?.IsLanMatch ?? false);
+
+    /// <summary>
+    /// Gives debug order <paramref name="order"/> and runs the tick it applies in, so the tool acts at
+    /// once; the Replay records it like any order. Returns its outcome, or null when
+    /// <see cref="AllowsDebugOrders"/> is false or a tick runs.
+    /// </summary>
+    public OrderOutcome? GiveDebugOrder(MatchOrder order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        if (!order.Kind.IsDebug() || !AllowsDebugOrders || _inTick)
+        {
+            return null;
+        }
+
+        OrderOutcome? outcome = null;
+        Submit(order, answer => outcome = answer);
+        RunTicks(1);
+        return outcome;
+    }
+
     /// <summary>Stops the simulation for good, even within a run of ticks: no further tick runs.</summary>
     public void HaltSimulation() => _simulationHalted = true;
 
@@ -68,7 +93,8 @@ public sealed partial class MatchController
     /// <summary>
     /// Queues <paramref name="order"/> from <paramref name="issuer"/> (a LAN Guest's Side, as the Host
     /// authenticated it) for the next tick; <paramref name="answered"/> hears the match's outcome once
-    /// that tick ran. Returns the tag the outcome carries.
+    /// that tick ran. Returns the tag the outcome carries. A Replay being played takes no orders, and
+    /// a LAN match no debug orders: both are refused at once.
     /// </summary>
     public OrderTag Submit(SideId issuer, MatchOrder order, Action<OrderOutcome>? answered = null)
     {
@@ -79,6 +105,12 @@ public sealed partial class MatchController
         }
 
         OrderTag tag = new(_nextOrderTag++);
+        if (IsPlayingRecordedOrders || (order.Kind.IsDebug() && (ActiveLanSession?.IsLanMatch ?? false)))
+        {
+            answered?.Invoke(OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder));
+            return tag;
+        }
+
         if (IsLanGuestView)
         {
             if (answered != null)
