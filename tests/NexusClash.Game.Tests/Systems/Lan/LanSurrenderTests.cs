@@ -145,6 +145,8 @@ public sealed class LanSurrenderTests
 
                 flow.ConfirmActionButton!.InvokeClick();
                 match.RunTicks(1);
+                // Leaving notifies the connected peer first, then shuts down after a brief flush.
+                AssertThat(LanTestHelper.PumpLoopback(() => loads.Count > 0)).IsTrue();
                 if (asHost)
                 {
                     AssertThat(match.Result).IsEqual(MatchResult.Defeat);
@@ -179,7 +181,8 @@ public sealed class LanSurrenderTests
 
             // The Guest's mid-match Quit to title: Surrender arrives first, then the departure.
             hostMatch.LanSync!.ApplySurrenderFromGuest(SideId.Orange);
-            session.SimulateConnectionInterruptedForTesting("Guest left the match.");
+            LanTestHelper.Partners[0].LeaveMatch();
+            AssertThat(LanTestHelper.PumpLoopback(() => session.GuestCount == 0)).IsTrue();
 
             AssertThat(hostMatch.Result).IsEqual(MatchResult.Victory);
             AssertThat(hostNav.MatchFlow!.CurrentScreen).IsEqual(MatchFlowScreen.Victory);

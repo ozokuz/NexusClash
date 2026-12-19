@@ -305,7 +305,7 @@ public sealed partial class LanSession
         }
     }
 
-    private void InterruptConnection(string reason, bool allowFromAnyLanPhase = false)
+    private void InterruptConnection(string reason)
     {
         var activeMatch = MatchController.FindFor(this);
         if (_isLeaving || _matchEnded || (activeMatch != null && activeMatch.HasMatchEnded))
@@ -313,7 +313,7 @@ public sealed partial class LanSession
             return;
         }
 
-        if (!allowFromAnyLanPhase && _phase != LanSessionPhase.LoadingArena && _phase != LanSessionPhase.Playing)
+        if (_phase != LanSessionPhase.LoadingArena && _phase != LanSessionPhase.Playing)
         {
             return;
         }

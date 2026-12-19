@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -48,9 +49,11 @@ public sealed class LanHighGroundTests
             var hostConfig = MatchConfig.FromRules(rules);
 
             LanSession session = LanSession.From(null)!;
-            session.ConfigureModeForTesting(NetworkRole.LanHost, LanSessionPhase.Playing);
+            MatchSettings oneVsOne = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest };
+            List<LanSession> hostSessions = LanTestHelper.ConnectLoopback(session, NetworkRole.LanHost, oneVsOne, SideId.Orange);
 
             ArenaBuildResult hostArena = await NavTestHelper.BuildArenaAndSyncAsync(hostRunner, hostRoot, hostConfig, map);
+            LanTestHelper.StartLoopbackMatch(hostSessions);
             MatchController hostMatch = hostArena.MatchController;
             hostMatch.InitializeMatch();
             hostMatch.LanSync!.Initialize(hostMatch, session);
@@ -104,8 +107,10 @@ public sealed class LanHighGroundTests
             Node3D guestRoot = new() { Name = "GuestRoot" };
             guestRunner.Scene().AddChild(guestRoot);
 
-            session.ConfigureModeForTesting(NetworkRole.LanGuest, LanSessionPhase.Playing);
+            LanTestHelper.CleanupLanAndUi(null);
+            List<LanSession> guestSessions = LanTestHelper.ConnectLoopback(session, NetworkRole.LanGuest, oneVsOne, SideId.Orange);
             ArenaBuildResult guestArena = await NavTestHelper.BuildArenaAndSyncAsync(guestRunner, guestRoot, MatchConfig.LoadDefault(), map);
+            LanTestHelper.StartLoopbackMatch(guestSessions);
             MatchController guestMatch = guestArena.MatchController;
             guestMatch.InitializeMatch();
             guestMatch.LanSync!.Initialize(guestMatch, session);
@@ -147,11 +152,7 @@ public sealed class LanHighGroundTests
         }
         finally
         {
-            var session = LanSession.From(null);
-            if (session != null && GodotObject.IsInstanceValid(session))
-            {
-                session.ShutdownSession(silent: true);
-            }
+            LanTestHelper.CleanupLanAndUi(null);
 
             if (GodotObject.IsInstanceValid(hostRunner.Scene()))
             {
