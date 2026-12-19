@@ -81,12 +81,15 @@ public sealed partial class MatchController
         OrderTag tag = new(_nextOrderTag++);
         if (IsLanGuestView)
         {
-            if (answered != null)
+            if (_lanSync?.SendOrderToHost(new TaggedOrder(tag, order)) != true)
+            {
+                answered?.Invoke(OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder));
+            }
+            else if (answered != null)
             {
                 _answers[tag.Value] = answered;
             }
 
-            _lanSync?.SendOrderToHost(new TaggedOrder(tag, order));
             return tag;
         }
 

@@ -60,6 +60,11 @@ public sealed partial class Match
                     return OrderRejection.InvalidRobotType;
                 }
 
+                if (building.RobotFactory!.Waiting.Count >= Definitions.Rules.MaxWaitingRobots)
+                {
+                    return OrderRejection.QueueFull;
+                }
+
                 EnqueueRobot(building.Id, robot);
                 return OrderRejection.None;
             case MatchOrderKind.CancelWaitingRobot:

@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;
@@ -116,6 +117,33 @@ public sealed class LanSurrenderTests
         {
             LanTestHelper.CleanupLanAndUi(hostRoot);
             LanTestHelper.CleanupLanAndUi(guestRoot);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ARefusedGuestSurrenderDoesNotAdvanceTheHost()
+    {
+        Node3D? hostRoot = null;
+        try
+        {
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
+            MatchController hostMatch = hostNav.Arena!.MatchController;
+            LanMatchSync hostSync = hostMatch.LanSync!;
+            LanSession orangeGuest = LanTestHelper.Partners[0];
+            long tickBefore = hostMatch.CurrentTick;
+
+            // The Orange Guest surrenders the Host's Side: refused, and decided on the Host's next tick, not at once.
+            LanTestHelper.SendOrder(orangeGuest, MatchOrder.Surrender(SideId.Cyan));
+            AssertThat(LanTestHelper.PumpLoopback(() => hostSync.OrdersReceived == 1)).IsTrue();
+
+            AssertThat(hostMatch.CurrentTick).IsEqual(tickBefore);
+            AssertThat(hostMatch.IsDefeated(SideId.Cyan)).IsFalse();
+            AssertThat(hostMatch.IsDefeated(SideId.Orange)).IsFalse();
+        }
+        finally
+        {
+            LanTestHelper.CleanupLanAndUi(hostRoot);
         }
     }
 

@@ -112,6 +112,7 @@ public sealed partial class Match
     private OrderRejection ResolveOwnRobots(SideId issuer, MatchOrder order, out List<RobotState> robots)
     {
         robots = new List<RobotState>(order.Robots.Count);
+        HashSet<EntityId> named = new(order.Robots.Count);
         foreach (EntityId id in order.Robots)
         {
             // A Robot the issuer can't see counts as no Robot, so the answer never tells what the fog hides.
@@ -126,7 +127,8 @@ public sealed partial class Match
                 return OrderRejection.NotOwned;
             }
 
-            if (!robots.Contains(robot))
+            // The set only answers "named before?"; the list keeps the order's own order.
+            if (named.Add(robot.Id))
             {
                 robots.Add(robot);
             }

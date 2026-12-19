@@ -24,33 +24,46 @@ public sealed partial class LanMatchSync
     /// <summary>On a Guest: how many orders it sent the Host.</summary>
     public int OrdersSentToHost { get; private set; }
 
-    /// <summary>On a Guest: sends <paramref name="tagged"/> to the Host.</summary>
-    public void SendOrderToHost(TaggedOrder tagged)
+    /// <summary>
+    /// On a Guest: sends <paramref name="tagged"/> to the Host. False when it could not go (no session, or
+    /// the match not playing yet), so no outcome will come back for it.
+    /// </summary>
+    public bool SendOrderToHost(TaggedOrder tagged)
     {
         if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
-            return;
+            return false;
         }
 
         OrdersSentToHost++;
         using PacketWriter writer = new(64 + (tagged.Order.Robots.Count * 4));
         OrderCodec.Write(writer, tagged);
         _session.SendMessageToHost(LanMessages.CmdOrder, writer);
+        return true;
     }
 
     private void HandleOrderReceived(ulong senderClientId, PacketReader reader)
     {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
+        if (_session == null || _session.Mode != NetworkRole.LanHost)
         {
             return;
         }
 
         TaggedOrder tagged = OrderCodec.Read(reader);
+        if (!TryGetCommandSide(senderClientId, out SideId side))
+        {
+            // A Spectator, or an order before the match plays: refused, so the Guest hears an outcome for every order.
+            SendOutcomeToGuest(senderClientId, OrderOutcome.Refuse(tagged.Tag, tagged.Order.Kind, OrderRejection.InvalidOrder));
+            return;
+        }
+
         OrdersReceived++;
         _match!.Submit(side, tagged.Order, outcome => SendOutcomeToGuest(senderClientId, outcome with { Tag = tagged.Tag }));
 
-        // A Surrender is decided at once, as the Host's own is (MatchController.Surrender).
-        if (tagged.Order.Kind == MatchOrderKind.Surrender && !_match.IsInTick && !_match.HasMatchEnded)
+        // A Guest's Surrender of its own, still-playing Side is decided at once, as the Host's own is
+        // (MatchController.Surrender); any other order, a refused Surrender included, waits for the next tick.
+        if (tagged.Order.Kind == MatchOrderKind.Surrender && tagged.Order.Side == side && !_match.IsDefeated(side)
+            && !_match.IsInTick && !_match.HasMatchEnded)
         {
             _match.RunTicks(1);
         }

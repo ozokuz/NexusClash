@@ -25,6 +25,9 @@ public sealed partial class MatchRulesResource : Resource
 
     [Export] public int StartingWorkers { get; set; }
     [Export] public int MaxRobotsPerSide { get; set; }
+
+    /// <summary>How many Robots may wait behind a Robot Factory's active build.</summary>
+    [Export] public int MaxWaitingRobots { get; set; }
     [Export] public int StartingWood { get; set; }
     [Export] public int StartingOre { get; set; }
     [Export] public int StartingCrystal { get; set; }
@@ -172,6 +175,7 @@ public sealed partial class MatchRulesResource : Resource
     {
         StartingWorkers = StartingWorkers,
         MaxRobotsPerSide = MaxRobotsPerSide,
+        MaxWaitingRobots = MaxWaitingRobots,
         StartingStockpile = DefinitionIds.AmountsOf(GetStartingStockpile()),
         MovingAvoidancePriority = MovingAvoidancePriority,
         IdleAvoidancePriority = IdleAvoidancePriority,

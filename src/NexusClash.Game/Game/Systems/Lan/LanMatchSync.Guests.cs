@@ -14,7 +14,6 @@ namespace NexusClash.Systems.Lan;
 /// </summary>
 public sealed partial class LanMatchSync
 {
-
     /// <summary>
     /// The view the Guest on <paramref name="guestPeerId"/> gets: its Seat's Side while that Side or an
     /// ally still plays, or null (everything) for a Spectator.
@@ -30,9 +29,9 @@ public sealed partial class LanMatchSync
     }
 
     /// <summary>
-    /// The Side the Guest on <paramref name="senderClientId"/> orders for: its Seat's. Whether that
-    /// Side may still give orders (the match over, the Side Defeated) is the match's to answer, and
-    /// the Guest hears the outcome.
+    /// The Side the Guest on <paramref name="senderClientId"/> orders for: its Seat's; none for a
+    /// Spectator or before the match plays. Whether that Side may still give orders (the match over,
+    /// the Side Defeated) is the match's to answer, and the Guest hears the outcome.
     /// </summary>
     private bool TryGetCommandSide(ulong senderClientId, out SideId side)
     {

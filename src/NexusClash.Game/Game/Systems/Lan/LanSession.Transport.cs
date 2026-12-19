@@ -218,7 +218,6 @@ public sealed partial class LanSession
         _messageHandlers[LanMessages.StateSnapshot] = HandleStateSnapshotMessage;
         _messageHandlers[LanMessages.CmdOrder] = HandleOrderMessage;
         _messageHandlers[LanMessages.OrderOutcome] = HandleOrderOutcomeMessage;
-        _messageHandlers[LanMessages.CommandFeedback] = HandleCommandFeedbackMessage;
         _messageHandlers[LanMessages.MatchLeave] = HandleMatchLeaveMessage;
         _messageHandlers[LanMessages.MatchSettingsUpdate] = HandleMatchSettingsMessage;
         _messageHandlers[LanMessages.MatchClosed] = HandleMatchClosedMessage;
@@ -374,14 +373,6 @@ public sealed partial class LanSession
         if (_mode == NetworkRole.LanGuest)
         {
             StateSnapshotReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleCommandFeedbackMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanGuest)
-        {
-            CommandFeedbackReceived?.Invoke(senderClientId, reader);
         }
     }
 
