@@ -28,32 +28,6 @@ public sealed class SideOnTheWireTests
     }
 
     [TestCase]
-    public void EverySideRoundTripsInAMatchResult()
-    {
-        foreach (SideId side in new[] { SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta })
-        {
-            using PacketWriter writer = new();
-            LanMessages.WriteMatchResult(writer, side, MatchEndReason.HqDestroyed);
-            using PacketReader reader = new(writer.ToArray());
-            LanMessages.ReadMatchResult(reader, out SideId? winner, out _);
-
-            AssertThat(winner).IsEqual(side);
-        }
-    }
-
-    [TestCase]
-    public void ADrawRoundTripsAsAMatchResultWithNoWinner()
-    {
-        using PacketWriter writer = new();
-        LanMessages.WriteMatchResult(writer, null, MatchEndReason.HqDestroyed);
-        using PacketReader reader = new(writer.ToArray());
-        LanMessages.ReadMatchResult(reader, out SideId? winner, out MatchEndReason reason);
-
-        AssertThat(winner).IsNull();
-        AssertThat(reason).IsEqual(MatchEndReason.HqDestroyed);
-    }
-
-    [TestCase]
     public void MatchSettingsWithEveryFormatRoundTrip()
     {
         foreach (MatchFormat format in new[] { MatchFormat.OneVsOne, MatchFormat.TwoVsTwo, MatchFormat.FreeForAllThree, MatchFormat.FreeForAllFour })

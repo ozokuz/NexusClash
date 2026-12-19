@@ -65,8 +65,10 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 
-            // A site finished out of sight stays undrawn.
+            // A site finished out of sight stays undrawn, and drawn as it was last seen.
             MatchStaging.FinishConstruction(centerOrangeSite);
+            AssertThat(centerOrangeSite.BoundState!.IsUnderConstruction).IsFalse();
+            AssertThat(centerOrangeSite.IsUnderConstruction).IsTrue();
             AssertThat(centerOrangeSite.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 

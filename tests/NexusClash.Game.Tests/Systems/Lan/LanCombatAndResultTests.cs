@@ -155,8 +155,7 @@ public sealed class LanCombatAndResultTests
                 MatchResult expectedHostResult = hostWins ? MatchResult.Victory : MatchResult.Defeat;
                 AssertThat(hostMatch.Result).IsEqual(expectedHostResult);
                 AssertThat(hostMatch.WinningSide).IsEqual(expectedWinner);
-                AssertThat(hostSync.MatchResultsSentToGuest).IsEqual(1);
-                byte[] resultBytes = hostSync.LastSentMatchResult;
+                byte[] resultBytes = LanTestHelper.SerializeLastTickForGuest(hostMatch);
                 AssertThat(hostFlow!.CurrentScreen).IsEqual(hostWins ? MatchFlowScreen.Victory : MatchFlowScreen.Defeat);
                 AssertThat(hostFlow.VictoryRestartButton!.Visible).IsFalse();
                 AssertThat(hostFlow.DefeatRestartButton!.Visible).IsFalse();
@@ -166,13 +165,13 @@ public sealed class LanCombatAndResultTests
                 LanTestHelper.CleanupLanAndUi(hostRoot);
                 hostRoot = null;
 
-                // Apply replicated MatchResult on Guest
+                // The Guest plays the end from the Host's snapshot of the ending tick
                 NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
                 MatchController guestMatch = guestNav.Arena!.MatchController;
                 LanMatchSync guestSync = guestMatch.LanSync!;
                 MatchFlowController? guestFlow = guestNav.MatchFlow;
 
-                LanTestHelper.ApplySerializedMatchResult(guestSync, resultBytes);
+                LanTestHelper.ApplySerializedSnapshot(guestSync, resultBytes);
                 MatchResult expectedGuestResult = hostWins ? MatchResult.Defeat : MatchResult.Victory;
                 AssertThat(guestMatch.Result).IsEqual(expectedGuestResult);
                 AssertThat(guestFlow!.CurrentScreen).IsEqual(hostWins ? MatchFlowScreen.Defeat : MatchFlowScreen.Victory);

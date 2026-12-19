@@ -65,25 +65,24 @@ public sealed partial class WorkerBehavior : Node
         State, TargetDeposit, AssignedStation, IsOneTimeDelivery, CargoType, AssignedConstructionSite, AttackTarget, OwnerRobot);
 
     /// <summary>Plays the delivery cue when the match unloaded this Worker's cargo since the last redraw.</summary>
-    internal void ObserveSync(RobotState state)
+    internal void ObserveSync(SideId side, RobotDetail? detail)
     {
-        WorkerJob? job = state.Worker;
-        if (job == null)
+        if (detail?.WorkerState is not WorkerState state)
         {
             return;
         }
 
-        if (_lastSyncedCargo > 0 && job.CargoAmount == 0 && _lastSyncedState == WorkerState.Unloading)
+        if (_lastSyncedCargo > 0 && detail.CargoAmount == 0 && _lastSyncedState == WorkerState.Unloading)
         {
             MatchController? controller = Controller;
-            if (controller != null && state.Side == controller.ControlledSide)
+            if (controller != null && side == controller.ControlledSide)
             {
                 NexusClashAudio.PlayCue(this, AudioCue.Gather);
             }
         }
 
-        _lastSyncedCargo = job.CargoAmount;
-        _lastSyncedState = job.State;
+        _lastSyncedCargo = detail.CargoAmount;
+        _lastSyncedState = state;
     }
 
     /// <summary>Shows <paramref name="state"/> and cargo on a Worker node outside any match (screenshot previews).</summary>

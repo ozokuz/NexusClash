@@ -8,6 +8,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -133,12 +134,19 @@ internal static class LanTestHelper
         guestSync.ApplyGuestSnapshot(DeserializeGuestSnapshot(bytes));
     }
 
-    public static void ApplySerializedMatchResult(LanMatchSync guestSync, byte[] bytes)
+    /// <summary>
+    /// The snapshot the 1v1 Guest (Orange) gets of <paramref name="host"/>'s last tick: its view and
+    /// the tick's events it saw (the defeats and the end among them).
+    /// </summary>
+    public static byte[] SerializeLastTickForGuest(MatchController host)
     {
-        using PacketReader reader = new(bytes);
-        LanMessages.ReadMatchResult(reader, out SideId? winningSide, out MatchEndReason reason);
-        guestSync.ApplyMatchResultOnGuest(winningSide, reason);
+        MatchView view = host.LanSync!.BuildGuestView();
+        return MatchSnapshot.Encode(view, [.. Observer.FilterEvents(host.LastTick!.Events, null, host.Simulation!, view.Viewer)]);
     }
+
+    /// <summary>A snapshot from the Host that shows only <paramref name="outcome"/> to <paramref name="viewer"/>, with <paramref name="events"/>.</summary>
+    public static MatchSnapshot OutcomeSnapshot(Viewer viewer, long tick, MatchOutcome outcome, params TickEvent[] events) =>
+        new(new MatchView(tick, 0, viewer, [], [], [], [], null, outcome), [.. events]);
 
     /// <summary>
     /// The Host's half of the one order path: <paramref name="order"/> as the Guest holding

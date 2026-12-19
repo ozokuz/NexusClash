@@ -11,9 +11,6 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>Sight: who sees what from where, and the cells each Team's sight covers.</summary>
 public sealed partial class FogOfWar
 {
-    /// <summary>Sight the match does not hold yet (a LAN Guest's proxies), until #24.</summary>
-    public IInterimSightSources? UnboundSight { get; set; }
-
     /// <summary>True when <paramref name="viewer"/>'s Team sees <paramref name="position"/> now.</summary>
     public bool IsVisible(SideId viewer, Vector3 position)
     {
@@ -156,7 +153,7 @@ public sealed partial class FogOfWar
         return false;
     }
 
-    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Robots, then buildings, then the game's.</summary>
+    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Robots, then buildings.</summary>
     private List<SightSource> TeamSources(SideId viewer)
     {
         IReadOnlyList<SideId> sides = TeamOf(viewer).Sides;
@@ -170,7 +167,6 @@ public sealed partial class FogOfWar
             }
         }
 
-        AddUnboundSources(sides, _sources);
         return _sources;
     }
 
@@ -182,19 +178,6 @@ public sealed partial class FogOfWar
             {
                 sources.Add(new SightSource(robot.Position, _match.Definitions.GetRobot(robot.Definition).SightRange));
             }
-        }
-    }
-
-    private void AddUnboundSources(IReadOnlyList<SideId> sides, List<SightSource> sources)
-    {
-        if (UnboundSight == null)
-        {
-            return;
-        }
-
-        foreach (SideId side in sides)
-        {
-            UnboundSight.AddSightSources(side, sources);
         }
     }
 
@@ -283,69 +266,6 @@ public sealed partial class FogOfWar
         }
     }
 
-    /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill.</summary>
-    private void StampCircle(VisibilityState[] grid, Vector3 center, float radius)
-    {
-        if (radius <= 0f)
-        {
-            return;
-        }
-
-        float radiusSquared = radius * radius;
-        int minX = SimMath.Max(0, (int)SimMath.Floor((center.X - radius - Origin.X) / CellSize));
-        int maxX = SimMath.Min(Width - 1, (int)SimMath.Ceiling((center.X + radius - Origin.X) / CellSize));
-        int minZ = SimMath.Max(0, (int)SimMath.Floor((center.Z - radius - Origin.Y) / CellSize));
-        int maxZ = SimMath.Min(Height - 1, (int)SimMath.Ceiling((center.Z + radius - Origin.Y) / CellSize));
-
-        MapTerrain? terrain = _match.Map?.Terrain;
-        bool checkElevation = terrain != null && terrain.MaxLevel > 0;
-        float observerHeight = checkElevation ? terrain!.HeightAt(center) : 0f;
-        if (checkElevation && observerHeight >= terrain!.MaxLevel * MapTerrain.LevelHeight - 0.01f)
-        {
-            checkElevation = false;
-        }
-
-        float[]? heights = checkElevation ? terrain!.CellHeightsIfElevated : null;
-        bool aligned = checkElevation && heights != null && Width == terrain!.CellsX && Height == terrain.CellsZ;
-
-        for (int z = minZ; z <= maxZ; z++)
-        {
-            float cellZ = Origin.Y + (z + 0.5f) * CellSize;
-            float dz = cellZ - center.Z;
-            float dzSquared = dz * dz;
-            int row = z * Width;
-            for (int x = minX; x <= maxX; x++)
-            {
-                int index = row + x;
-                if (grid[index] == VisibilityState.Visible)
-                {
-                    continue;
-                }
-
-                float cellX = Origin.X + (x + 0.5f) * CellSize;
-                float dx = cellX - center.X;
-                if (dx * dx + dzSquared > radiusSquared)
-                {
-                    continue;
-                }
-
-                if (!checkElevation)
-                {
-                    grid[index] = VisibilityState.Visible;
-                }
-                else if (aligned)
-                {
-                    if (heights![index] <= observerHeight + 0.01f
-                        || !terrain!.CrossesCliffUpwardToCell(center, observerHeight, x, z, heights))
-                    {
-                        grid[index] = VisibilityState.Visible;
-                    }
-                }
-                else if (!terrain!.CrossesCliffUpward(center, observerHeight, new Vector3(cellX, 0f, cellZ)))
-                {
-                    grid[index] = VisibilityState.Visible;
-                }
-            }
-        }
-    }
+    private void StampCircle(VisibilityState[] grid, Vector3 center, float radius) =>
+        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius);
 }

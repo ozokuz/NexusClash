@@ -10,7 +10,8 @@ namespace NexusClash.Match;
 /// <summary>
 /// The match over LAN (ADR 0001, ADR 0010): the Guest runs no simulation and starts with only its
 /// Team's HQs, the other HQs hidden until a view from the Host shows them (MatchController.Guest.cs);
-/// it learns each defeat from the Host so its placings match. Only the Host leaving interrupts the match.
+/// it plays each defeat and the end from the Host's snapshots, so its placings match. Only the Host
+/// leaving interrupts the match.
 /// </summary>
 public sealed partial class MatchController
 {
@@ -20,6 +21,7 @@ public sealed partial class MatchController
         _guestPoses.Clear();
         _guestEpoch = int.MinValue;
         _guestViewTick = long.MinValue;
+        _guestFog = null;
         foreach (SideId side in Sides)
         {
             _sides[side] = new SideState(side);
@@ -50,7 +52,7 @@ public sealed partial class MatchController
 
         _deposits.Clear();
 
-        _fogOfWar?.SetLanMatch(true, guestView: true);
+        _fogOfWar?.SetLanMatch(true);
         _fogOfWar?.Initialize(this);
         DisableBotsForLan();
         EnsureLanSync();

@@ -1,9 +1,13 @@
 using GdUnit4;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -118,7 +122,12 @@ public sealed class LanGuestCameraAndMinimapTests
             MinimapView minimap = nav.Hud!.Minimap;
             FogOfWarSystem? fog = match.FogOfWar;
 
+            // The Guest's fog comes only from the views the Host sends: nothing is explored before the first.
             fog!.RefreshVisibility();
+            AssertThat(fog.GetPlayerVisibilityAt(match.OrangeHq!.GlobalPosition)).IsEqual(VisibilityState.Unexplored);
+            BuildingView ownHq = TestViews.Building(1, SideId.Orange, BuildingType.HQ, match.OrangeHq.GlobalPosition, 1000, 1000);
+            match.ShowGuestSnapshot(new MatchSnapshot(
+                new MatchView(1, 0, Viewer.Of(SideId.Orange), [], [], [ownHq], [], null, MatchOutcome.Ongoing), []));
             minimap.RefreshNow(match);
 
             AssertThat(minimap.UpHeadingDegrees).IsEqual(MinimapTerrainShading.UpHeadingFor(cam.StartHeadingDegrees));

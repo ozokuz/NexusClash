@@ -182,8 +182,6 @@ public sealed class LanSeatsAndSpectatorsTests
         Capture(orange, view => orangeView = view);
         Capture(lime, view => limeView = view);
         Capture(spectator, view => spectatorView = view);
-        List<SideId> limeHeardDefeated = new();
-        lime.SidesDefeatedReceived += (sender, reader) => LanMessages.ReadSidesDefeated(reader, limeHeardDefeated, out MatchEndReason _);
 
         match.FogOfWar!.RefreshVisibility();
         match.LanSync!.SendSnapshotToGuest();
@@ -196,12 +194,14 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(CountRobots(match)).IsEqual(spectatorView!.Robots.Count);
         AssertThat(StockpilesIn(spectatorView)).IsEqual(4);
 
-        // The Orange Guest drops mid-match: Orange surrenders, Cyan plays on, and every Guest hears it.
+        // The Orange Guest drops mid-match: Orange surrenders, Cyan plays on, and every Guest sees it in its next snapshot.
         orange.ShutdownSession(silent: true);
-        AssertThat(Pump(() => match.IsDefeated(SideId.Orange) && limeHeardDefeated.Count == 1)).IsTrue();
+        AssertThat(Pump(() => match.IsDefeated(SideId.Orange))).IsTrue();
+        match.LanSync.SendSnapshotToGuest();
+        AssertThat(Pump(() => limeView!.Outcome.IsDefeated(SideId.Orange))).IsTrue();
         AssertThat(match.HasMatchEnded).IsFalse();
         AssertThat(match.EndReason).IsEqual(MatchEndReason.None);
-        AssertThat(limeHeardDefeated).ContainsExactly(SideId.Orange);
+        AssertThat(limeView!.Outcome.DefeatGroups.Count).IsEqual(1);
         AssertThat(Host.Phase).IsEqual(LanSessionPhase.Playing);
 
         // A Defeated Guest whose ally still plays keeps its Team's view.

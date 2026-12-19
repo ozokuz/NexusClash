@@ -35,9 +35,7 @@ public sealed partial class FogOfWar
         _match = match;
         Enabled = match.Settings.FogOfWar;
         Vector2 size = match.Map?.Size ?? match.Settings.MapSize;
-        Width = SimMath.Max(8, (int)SimMath.Round(size.X / CellSize));
-        Height = SimMath.Max(8, (int)SimMath.Round(size.Y / CellSize));
-        Origin = new Vector2(-size.X * 0.5f, -size.Y * 0.5f);
+        (Width, Height, Origin) = SightStamp.GridFor(size);
         _sidesKnowingEnemyHqs = new HashSet<SideId>(match.Settings.SidesKnowingEnemyHqs);
 
         List<TeamFog> teams = new();
@@ -65,6 +63,9 @@ public sealed partial class FogOfWar
 
     /// <summary>False when the match plays without Fog of war: everything is seen and nothing changes.</summary>
     public bool Enabled { get; }
+
+    /// <summary>The fog grid over a Map of <paramref name="mapSize"/> metres (X by Z): cells across, cells down and the corner of cell (0, 0).</summary>
+    public static (int Width, int Height, Vector2 Origin) GridFor(Vector2 mapSize) => SightStamp.GridFor(mapSize);
 
     /// <summary>Cells across the Map (X).</summary>
     public int Width { get; }
@@ -225,7 +226,6 @@ public sealed partial class FogOfWar
         StampBuildingSight(team, cells);
         _sources.Clear();
         AddRobotSources(team.Sides, _sources);
-        AddUnboundSources(team.Sides, _sources);
         foreach (SightSource source in _sources)
         {
             StampCircle(cells, source.Position, source.Range);

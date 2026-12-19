@@ -18,7 +18,7 @@ internal static class TestGoods
 
     public static void SetGoods(this MatchController match, SideId side, GoodAmounts amounts)
     {
-        match.OverwriteGoods(side, amounts);
+        MatchStaging.SetGoods(match, side, amounts);
         match.RefreshViewBetweenTicks();
     }
 

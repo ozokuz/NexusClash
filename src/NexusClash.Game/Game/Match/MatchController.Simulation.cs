@@ -37,7 +37,7 @@ public sealed partial class MatchController
     public event Action<MatchController>? TickCompleted;
 
     /// <summary>How many simulation ticks the match has run.</summary>
-    public long CurrentTick => _simulation?.Tick ?? 0;
+    public long CurrentTick => _simulation?.Tick ?? _lastView?.Tick ?? 0;
 
     /// <summary>Simulated match time: <see cref="CurrentTick"/> whole ticks.</summary>
     public float ElapsedSeconds => TickRate.SecondsOf(CurrentTick);
@@ -119,13 +119,6 @@ public sealed partial class MatchController
         // has closed still has no runner.
         if (_runner == null || (lan != null && (lan.IsLanGuest || (lan.IsLanHost && !lan.IsGameplayReady && !HasMatchEnded))))
         {
-            // The Guest's own fog follows the Host's replicated state until the Guest drops its local match.
-            if (lan != null && lan.IsLanGuest)
-            {
-                _simulation?.Fog.Tick(TickRate.TickSeconds);
-            }
-
-            _fogOfWar?.Redraw();
             return;
         }
 
@@ -157,6 +150,7 @@ public sealed partial class MatchController
             }
 
             PlayTickEvents(result.Events);
+            TakeView();
             SyncBuildingViews(result.Events);
             SyncRobotViews();
         }
@@ -165,10 +159,9 @@ public sealed partial class MatchController
             _showingTick = false;
         }
 
-        _fogOfWar?.Redraw();
         NotifyRobotCapChanges();
         ReconcileDepositViews();
-        RefreshView();
+        PublishView();
         TickCompleted?.Invoke(this);
     }
 
@@ -181,10 +174,10 @@ public sealed partial class MatchController
         }
 
         _simulation.Fog.Refresh();
+        TakeView();
         SyncBuildingViews([]);
         SyncRobotViews();
-        _fogOfWar?.Redraw();
-        RefreshView();
+        PublishView();
     }
 
     /// <summary>
@@ -226,7 +219,12 @@ public sealed partial class MatchController
 
             if (_simulation!.TryGetBuilding(view.Id, out BuildingState state))
             {
-                view.SyncView(state);
+                // Only what the local viewer sees now redraws: a building out of sight, or one its
+                // Team only remembers, keeps how it was last seen.
+                if (!state.IsAlive || IsSeenNow(view.Id))
+                {
+                    view.SyncView(state);
+                }
             }
             else
             {
@@ -234,6 +232,8 @@ public sealed partial class MatchController
             }
         }
     }
+
+    private bool IsSeenNow(EntityId id) => _lastView == null || _lastView.Sees(id);
 
     private void InterpolateDrawing(float fraction)
     {

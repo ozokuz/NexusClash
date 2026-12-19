@@ -49,10 +49,7 @@ public sealed partial class LanSession : Node
     public event Action? MatchStarted;
     public event Action<string>? ConnectionInterrupted;
     public event Action<ulong, PacketReader>? StateSnapshotReceived;
-    public event Action<ulong, PacketReader>? MatchResultReceived;
     public event Action<ulong, PacketReader>? CommandFeedbackReceived;
-    /// <summary>Raised on the Guest when the Host reports Sides Defeated together.</summary>
-    public event Action<ulong, PacketReader>? SidesDefeatedReceived;
 
     public NetworkRole Mode => _mode;
     public bool IsLanMatch => _mode != NetworkRole.Solo;

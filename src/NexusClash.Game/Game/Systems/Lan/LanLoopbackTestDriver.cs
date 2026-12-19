@@ -12,6 +12,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.Ui.Screens;
+using NexusClash.World;
 
 namespace NexusClash.Systems.Lan;
 
@@ -315,11 +316,18 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
+            // The Host draws only what Cyan sees: where the Guest's Worker stands comes from the match.
+            if (guestRobots[0].SimulationState is not { } guestWorker)
+            {
+                return;
+            }
+
+            Vector3 guestAt = guestWorker.Position.ToGodot();
             float hostMoved = hostRobots[0].GlobalPosition.DistanceTo(_initialWorkerPos);
-            float guestDistFromOrangeHq = guestRobots[0].GlobalPosition.DistanceTo(match.OrangeHq!.GlobalPosition);
+            float guestDistFromOrangeHq = guestAt.DistanceTo(match.OrangeHq!.GlobalPosition);
             if (hostMoved > 3f && guestDistFromOrangeHq > 8f)
             {
-                Vector3 nearGuest = guestRobots[0].GlobalPosition + new Vector3(-3f, 0f, -3f);
+                Vector3 nearGuest = guestAt + new Vector3(-3f, 0f, -3f);
                 MatchStaging.PlaceRobot(hostRobots[0], nearGuest);
                 match.FogOfWar?.RefreshVisibility();
                 match.LanSync?.SendSnapshotToGuest();

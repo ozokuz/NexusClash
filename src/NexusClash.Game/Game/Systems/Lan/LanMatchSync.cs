@@ -141,10 +141,8 @@ public sealed partial class LanMatchSync : Node
         s.StateSnapshotReceived += HandleStateSnapshotReceived;
         s.OrderReceived += HandleOrderReceived;
         s.OrderOutcomeReceived += HandleOrderOutcomeReceived;
-        s.MatchResultReceived += HandleMatchResultReceived;
         s.CommandFeedbackReceived += HandleCommandFeedbackReceived;
         s.SeatedGuestLeftMatch += ApplySurrenderFromGuest;
-        s.SidesDefeatedReceived += HandleSidesDefeatedReceived;
     }
 
     private void UnsubscribeSessionEvents(LanSession s)
@@ -153,10 +151,8 @@ public sealed partial class LanMatchSync : Node
         s.StateSnapshotReceived -= HandleStateSnapshotReceived;
         s.OrderReceived -= HandleOrderReceived;
         s.OrderOutcomeReceived -= HandleOrderOutcomeReceived;
-        s.MatchResultReceived -= HandleMatchResultReceived;
         s.CommandFeedbackReceived -= HandleCommandFeedbackReceived;
         s.SeatedGuestLeftMatch -= ApplySurrenderFromGuest;
-        s.SidesDefeatedReceived -= HandleSidesDefeatedReceived;
     }
 
     private void HandleMatchStarted()

@@ -104,7 +104,8 @@ public sealed class LanReplayTests
         AssertThat(RobotCommandService.IssueMoveOrder(cyanWorker, cyanWorker.GlobalPosition + new Vector3(4f, 0f, 3f)).AnyAccepted).IsTrue();
         match.RunTicks(25);
         Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
-        Vector3 before = orangeWorker.GlobalPosition;
+        // The Host plays Cyan and need not see the Guest's Worker: the match holds where it stands.
+        Vector3 before = orangeWorker.SimulationState!.Position.ToGodot();
         LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
             MatchOrderKind.Move, SideId.Orange, [orangeWorker.Id], (before + new Vector3(-3f, 0f, 4f)).ToNumerics(), 1f, 0.5f));
         AssertThat(Pump(() =>
@@ -113,7 +114,7 @@ public sealed class LanReplayTests
             return orangeWorker.Mover!.HasActivePath;
         })).IsTrue();
         match.RunTicks(120);
-        AssertThat(orangeWorker.GlobalPosition.DistanceTo(before)).IsGreater(0.5f);
+        AssertThat(orangeWorker.SimulationState!.Position.ToGodot().DistanceTo(before)).IsGreater(0.5f);
 
         // The Guest surrenders: the match ends, and its Replay reaches the Guest.
         LanTestHelper.SendOrder(_guest, MatchOrder.Surrender(SideId.Orange), tag: 2);

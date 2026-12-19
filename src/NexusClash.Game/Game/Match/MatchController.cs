@@ -273,7 +273,7 @@ public sealed partial class MatchController : Node
 
     /// <summary>
     /// The only door to every Side's Goods (the simulation's logistics): charges, deposits and what
-    /// is available, each at a building or location.
+    /// is available, each at a building or location. A LAN Guest runs no match, so it has none.
     /// </summary>
     public ILogistics Goods
     {
@@ -284,29 +284,29 @@ public sealed partial class MatchController : Node
                 InitializeMatch();
             }
 
-            return _simulation!.Goods;
+            return _simulation?.Goods ?? throw new InvalidOperationException("A LAN Guest runs no match: its Goods are in its view.");
         }
     }
 
-    /// <summary>Everything <paramref name="side"/> holds, side-wide: what the HUD and Bots read.</summary>
-    public GoodAmounts GoodsOf(SideId side) => Goods.Available(side, GoodsContext.SideWide);
-
     /// <summary>
-    /// Sets <paramref name="side"/>'s Goods outright: a LAN Guest applying the Host's snapshot, and
-    /// staging for tests and screenshots. Goes away when the Guest runs the simulation (#24).
+    /// Everything <paramref name="side"/> holds, side-wide. Where no match runs (a LAN Guest), what
+    /// the last view shows of it: its own Side's, nothing of another's.
     /// </summary>
-    public void OverwriteGoods(SideId side, GoodAmounts amounts)
+    public GoodAmounts GoodsOf(SideId side)
     {
         if (!_initialized)
         {
             InitializeMatch();
         }
 
-        // Staging (tests, screenshots) and the LAN Guest's copy of the Host's view: through the Goods door.
-        ILogistics goods = _simulation!.Goods;
-        goods.TryCharge(side, GoodsContext.SideWide, goods.Available(side, GoodsContext.SideWide));
-        goods.Deposit(side, GoodsContext.SideWide, amounts);
+        return _simulation != null
+            ? _simulation.Goods.Available(side, GoodsContext.SideWide)
+            : _lastView?.SideOf(side)?.Goods ?? default;
     }
+
+    /// <summary>What <paramref name="side"/> may spend at <paramref name="context"/>; side-wide from the last view where no match runs.</summary>
+    public GoodAmounts GoodsAt(SideId side, GoodsContext context) =>
+        _simulation != null ? _simulation.Goods.Available(side, context) : GoodsOf(side);
 
     public IReadOnlyList<Robot> GetRobots(SideId side)
     {
@@ -468,12 +468,14 @@ public sealed partial class MatchController : Node
         Definitions = _config.BuildDefinitions();
 
         LanSession? lan = ActiveLanSession;
-        CreateSimulation(lanGuest: lan != null && lan.IsLanGuest);
         if (lan != null && lan.IsLanGuest)
         {
+            // A LAN Guest runs no simulation: it draws the views the Host sends.
             InitializeAsLanGuest();
             return;
         }
+
+        CreateSimulation();
 
         foreach (SideId side in Sides)
         {

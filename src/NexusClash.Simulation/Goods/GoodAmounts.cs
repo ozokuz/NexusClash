@@ -50,6 +50,10 @@ public struct GoodAmounts
         return new GoodAmounts(counts[0], counts[1], counts[2], counts[3], counts[4]);
     }
 
+    /// <summary>True when these amounts hold at least <paramref name="cost"/> of every Good.</summary>
+    public readonly bool Covers(GoodAmounts cost) =>
+        Wood >= cost.Wood && Ore >= cost.Ore && Crystal >= cost.Crystal && Metal >= cost.Metal && Ammo >= cost.Ammo;
+
     public int Get(GoodType good)
     {
         return good switch

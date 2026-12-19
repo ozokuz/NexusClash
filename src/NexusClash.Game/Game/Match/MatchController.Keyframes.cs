@@ -64,11 +64,6 @@ public sealed partial class MatchController
         ResyncEntityViews();
         _simulationHalted = false;
 
-        if (_fogOfWar != null && _fogOfWar.IsInitialized)
-        {
-            _fogOfWar.Redraw();
-        }
-
         RefreshView();
         KeyframeRestored?.Invoke(keyframe);
     }

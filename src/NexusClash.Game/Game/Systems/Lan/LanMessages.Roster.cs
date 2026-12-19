@@ -18,8 +18,6 @@ public static partial class LanMessages
     /// <summary>Guest → Host: the Guest asks for an open Seat, or to spectate.</summary>
     public const string CmdTakeSeat = "NexusClash.CmdTakeSeat";
 
-    /// <summary>Host → every Guest: Sides Defeated together, so every results screen shows the same placings.</summary>
-    public const string SidesDefeated = "NexusClash.SidesDefeated";
 
     /// <summary>The byte sent for "no Seat": the Guest spectates.</summary>
     public const byte NoSeat = 0xFF;
@@ -61,31 +59,6 @@ public static partial class LanMessages
     {
         ArgumentNullException.ThrowIfNull(reader);
         return ReadSeat(reader);
-    }
-
-    public static void WriteSidesDefeated(PacketWriter writer, IReadOnlyList<SideId> sides, MatchEndReason reason)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(sides);
-        writer.Write((byte)reason);
-        writer.Write((byte)sides.Count);
-        foreach (SideId side in sides)
-        {
-            writer.Write((byte)side);
-        }
-    }
-
-    public static void ReadSidesDefeated(PacketReader reader, List<SideId> sides, out MatchEndReason reason)
-    {
-        ArgumentNullException.ThrowIfNull(reader);
-        ArgumentNullException.ThrowIfNull(sides);
-        sides.Clear();
-        reason = (MatchEndReason)reader.ReadByte();
-        int count = reader.ReadByte();
-        for (int i = 0; i < count; i++)
-        {
-            sides.Add((SideId)reader.ReadByte());
-        }
     }
 
     private static void WriteSeat(PacketWriter writer, SideId? seat) => writer.Write(seat is SideId side ? (byte)side : NoSeat);

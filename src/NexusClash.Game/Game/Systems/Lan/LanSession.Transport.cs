@@ -218,7 +218,6 @@ public sealed partial class LanSession
         _messageHandlers[LanMessages.StateSnapshot] = HandleStateSnapshotMessage;
         _messageHandlers[LanMessages.CmdOrder] = HandleOrderMessage;
         _messageHandlers[LanMessages.OrderOutcome] = HandleOrderOutcomeMessage;
-        _messageHandlers[LanMessages.MatchResultEvent] = HandleMatchResultMessage;
         _messageHandlers[LanMessages.CommandFeedback] = HandleCommandFeedbackMessage;
         _messageHandlers[LanMessages.MatchLeave] = HandleMatchLeaveMessage;
         _messageHandlers[LanMessages.MatchSettingsUpdate] = HandleMatchSettingsMessage;
@@ -229,7 +228,6 @@ public sealed partial class LanSession
         _messageHandlers[LanMessages.JoinRejected] = HandleJoinRejectedMessage;
         _messageHandlers[LanMessages.Roster] = HandleRosterMessage;
         _messageHandlers[LanMessages.CmdTakeSeat] = HandleTakeSeatMessage;
-        _messageHandlers[LanMessages.SidesDefeated] = HandleSidesDefeatedMessage;
         _messageHandlers[LanMessages.ReplayFile] = HandleReplayFileMessage;
     }
 
@@ -376,25 +374,6 @@ public sealed partial class LanSession
         if (_mode == NetworkRole.LanGuest)
         {
             StateSnapshotReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleMatchResultMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode != NetworkRole.LanGuest)
-        {
-            return;
-        }
-
-        NotifyMatchEnded();
-        MatchResultReceived?.Invoke(senderClientId, reader);
-    }
-
-    private void HandleSidesDefeatedMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanGuest)
-        {
-            SidesDefeatedReceived?.Invoke(senderClientId, reader);
         }
     }
 

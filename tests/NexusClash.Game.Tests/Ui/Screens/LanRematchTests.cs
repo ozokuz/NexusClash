@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using GdUnit4;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
@@ -43,6 +45,15 @@ public sealed class LanRematchTests
         SceneRoutes.SceneChanger = _loads.Add;
         _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
         _standInRoot = created;
+        // The stand-in Guest runs no match: it does what a Guest's match does with the snapshot that ends it.
+        LanSession standIn = _standIn;
+        standIn.StateSnapshotReceived += (_, reader) =>
+        {
+            if (standIn.IsLanGuest && MatchSnapshot.Decode(reader.ReadBytes(reader.Remaining)).View.Outcome.IsOver)
+            {
+                standIn.NotifyMatchEnded();
+            }
+        };
     }
 
     [AfterTest]
@@ -270,14 +281,31 @@ public sealed class LanRematchTests
         return flow;
     }
 
+    /// <summary>The stand-in Host sends its Guest the snapshot of the tick that ended the match: <paramref name="loser"/> fell and <paramref name="winner"/> won.</summary>
+    private void SendEnd(SideId winner, SideId loser, MatchEndReason reason)
+    {
+        MatchOutcome over = MatchOutcome.Ongoing with
+        {
+            IsOver = true,
+            WinningTeam = MatchFormats.TeamOf(MatchFormat.OneVsOne, winner),
+            EndReason = reason,
+            DefeatGroups = [[loser]],
+            FinalTick = 1,
+        };
+        MatchSnapshot end = LanTestHelper.OutcomeSnapshot(
+            Viewer.Of(SideId.Orange), 1, over, new SideDefeated(1, loser, default, 2, reason), new MatchEnded(1, loser, default, over));
+        byte[] payload = MatchSnapshot.Encode(end.View, [.. end.Events]);
+        using PacketWriter writer = new(payload.Length);
+        writer.WriteRaw(payload);
+        _standIn!.SendMessageToGuest(LanMessages.StateSnapshot, writer);
+    }
+
     /// <summary>The title is the Guest of the stand-in Host, which has just won the match.</summary>
     private MatchFlowController GuestOnResultScreen(ushort port)
     {
         MatchFlowController flow = GuestInMatch(port);
         _standIn!.NotifyMatchEnded();
-        using PacketWriter writer = new(16);
-        LanMessages.WriteMatchResult(writer, SideId.Cyan, MatchEndReason.HqDestroyed);
-        _standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        SendEnd(SideId.Cyan, SideId.Orange, MatchEndReason.HqDestroyed);
         Pump(() => flow.CurrentScreen == MatchFlowScreen.Defeat);
         _loads.Clear();
         return flow;
@@ -358,9 +386,7 @@ public sealed class LanRematchTests
 
         // The Host's mid-match Quit to title: Surrender broadcast, then the session leaves.
         _standIn!.NotifyMatchEnded();
-        using PacketWriter writer = new(16);
-        LanMessages.WriteMatchResult(writer, SideId.Orange, MatchEndReason.Surrendered);
-        _standIn.SendMessageToGuest(LanMessages.MatchResultEvent, writer);
+        SendEnd(SideId.Orange, SideId.Cyan, MatchEndReason.Surrendered);
         _standIn.LeaveMatch();
         Pump(() => Session.Mode == NetworkRole.Solo);
 
