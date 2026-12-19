@@ -12,14 +12,20 @@ namespace NexusClash.Simulation.Replays;
 /// mismatch stops playback out of sync. Every <see cref="KeyframeIntervalTicks"/> of match time
 /// played it keeps a keyframe in memory. <see cref="SeekTo"/> restores the nearest keyframe and
 /// fast-forwards, its ticks' events dropped.
+/// <para>
+/// It runs the match itself (<see cref="Step"/>, <see cref="SeekTo"/>), or a caller that runs the
+/// match's ticks (the game, which redraws as it goes) feeds <see cref="Orders"/> to its runner, calls
+/// <see cref="CheckTick"/> after every tick and seeks through <see cref="SeekStart"/> and
+/// <see cref="Rewound"/>.
+/// </para>
 /// </summary>
-public sealed class ReplayPlayback
+public sealed class ReplayPlayback : IOrderSource
 {
     /// <summary>Match time between two keyframes: 30 s.</summary>
     public const int KeyframeIntervalTicks = 30 * TickRate.TicksPerSecond;
 
     private readonly RecordedOrderSource _orders;
-    private readonly MatchRunner _runner;
+    private MatchRunner? _runner;
     private readonly List<SimulationKeyframe> _keyframes = new();
     private int _nextHash;
 
@@ -45,8 +51,13 @@ public sealed class ReplayPlayback
         Replay = replay;
         Match = match;
         _orders = new RecordedOrderSource(replay);
-        _runner = new MatchRunner(match, [_orders], record: false);
     }
+
+    /// <summary>
+    /// The order source of a match the caller runs: between ticks it takes a keyframe when one is due,
+    /// then it feeds the recorded orders of the tick and phase in.
+    /// </summary>
+    public IOrderSource Orders => this;
 
     public Replay Replay { get; }
     public Match Match { get; }
@@ -78,9 +89,9 @@ public sealed class ReplayPlayback
             return null;
         }
 
-        TakeKeyframeIfDue();
+        _runner ??= new MatchRunner(Match, [this], record: false);
         TickResult result = _runner.Step();
-        CheckHash();
+        CheckTick();
         return result;
     }
 
@@ -105,10 +116,10 @@ public sealed class ReplayPlayback
         }
 
         long target = SimMath.Clamp(tick, 0, LengthTicks);
-        SimulationKeyframe? start = LatestKeyframeAtOrBefore(target);
-        if (start != null && (target < Match.Tick || start.Tick > Match.Tick))
+        if (SeekStart(target) is SimulationKeyframe start)
         {
-            Restore(start);
+            Match.RestoreKeyframe(start);
+            Rewound(start);
         }
 
         while (Match.Tick < target && !IsOutOfSync)
@@ -117,6 +128,61 @@ public sealed class ReplayPlayback
         }
 
         return !IsOutOfSync;
+    }
+
+    /// <summary>
+    /// The keyframe a seek to <paramref name="target"/> restores before fast-forwarding: the nearest at
+    /// or before it, when the seek goes backward or that keyframe is further on than playback. Null
+    /// when playback just plays on to the target.
+    /// </summary>
+    public SimulationKeyframe? SeekStart(long target)
+    {
+        SimulationKeyframe? start = LatestKeyframeAtOrBefore(target);
+        return start != null && (target < Match.Tick || start.Tick > Match.Tick) ? start : null;
+    }
+
+    /// <summary>
+    /// After the match was put back to <paramref name="keyframe"/> (by the caller, which may redraw):
+    /// rewinds the order feed and the hash checks with it.
+    /// </summary>
+    public void Rewound(SimulationKeyframe keyframe)
+    {
+        ArgumentNullException.ThrowIfNull(keyframe);
+
+        // The keyframe is taken before its tick's orders apply and after its hash was checked.
+        _orders.RewindTo(keyframe.Tick);
+        _nextHash = 0;
+        while (_nextHash < Replay.Hashes.Count && Replay.Hashes[_nextHash].Tick <= keyframe.Tick)
+        {
+            _nextHash++;
+        }
+
+        VerifiedHashCount = _nextHash;
+    }
+
+    /// <summary>
+    /// Checks the hash recorded for the tick the match just ran, if any. False once out of sync, from
+    /// the first mismatch on.
+    /// </summary>
+    public bool CheckTick()
+    {
+        if (IsOutOfSync)
+        {
+            return false;
+        }
+
+        CheckHash();
+        return !IsOutOfSync;
+    }
+
+    void IOrderSource.Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
+    {
+        if (phase == MatchOrderPhase.BetweenTicks)
+        {
+            TakeKeyframeIfDue();
+        }
+
+        _orders.Produce(match, phase, sink);
     }
 
     private void TakeKeyframeIfDue()
@@ -162,21 +228,5 @@ public sealed class ReplayPlayback
         }
 
         return null;
-    }
-
-    /// <summary>Puts the match back to <paramref name="keyframe"/>, and the order feed and hash checks with it.</summary>
-    private void Restore(SimulationKeyframe keyframe)
-    {
-        Match.RestoreKeyframe(keyframe);
-
-        // The keyframe is taken before its tick's orders apply and after its hash was checked.
-        _orders.RewindTo(keyframe.Tick);
-        _nextHash = 0;
-        while (_nextHash < Replay.Hashes.Count && Replay.Hashes[_nextHash].Tick <= keyframe.Tick)
-        {
-            _nextHash++;
-        }
-
-        VerifiedHashCount = _nextHash;
     }
 }
