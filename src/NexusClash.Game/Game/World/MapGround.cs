@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.World;
 
@@ -53,7 +53,7 @@ public sealed partial class MapGround : StaticBody3D
     /// <summary>Flat tops: runs of walkable, non-Ramp cells of one level along each row.</summary>
     private static void AddLevelTops(MapTerrain terrain, List<Vector3> faces, SurfaceTool surface)
     {
-        Vector2 origin = terrain.Origin;
+        Vector2 origin = terrain.Origin.ToGodot();
         float cell = MapTerrain.CellSize;
         for (int z = 0; z < terrain.CellsZ; z++)
         {
@@ -92,13 +92,13 @@ public sealed partial class MapGround : StaticBody3D
 
     private static void AddRampTop(MapTerrain terrain, MapRamp ramp, List<Vector3> faces, SurfaceTool surface)
     {
-        Vector2 origin = terrain.Origin;
+        Vector2 origin = terrain.Origin.ToGodot();
         float cell = MapTerrain.CellSize;
         float x0 = origin.X + ramp.MinX * cell;
         float x1 = origin.X + (ramp.MinX + ramp.SizeX) * cell;
         float z0 = origin.Y + ramp.MinZ * cell;
         float z1 = origin.Y + (ramp.MinZ + ramp.SizeZ) * cell;
-        Vector3 Corner(float x, float z) => new(x, ramp.HeightAt(terrain, new Vector3(x, 0f, z)), z);
+        Vector3 Corner(float x, float z) => new(x, ramp.HeightAt(terrain, new System.Numerics.Vector3(x, 0f, z)), z);
         AddQuad(faces, surface, Corner(x0, z0), Corner(x1, z0), Corner(x1, z1), Corner(x0, z1));
     }
 
@@ -108,7 +108,7 @@ public sealed partial class MapGround : StaticBody3D
     /// </summary>
     private static void AddWalls(MapTerrain terrain, List<Vector3> solid, SurfaceTool surface)
     {
-        Vector2 origin = terrain.Origin;
+        Vector2 origin = terrain.Origin.ToGodot();
         float cell = MapTerrain.CellSize;
         for (int z = 0; z < terrain.CellsZ; z++)
         {
@@ -156,7 +156,7 @@ public sealed partial class MapGround : StaticBody3D
     private static float CornerHeight(MapTerrain terrain, int index, Vector2 corner)
     {
         MapRamp? ramp = terrain.RampAt(index);
-        return ramp == null ? terrain.CellHeight(index) : ramp.HeightAt(terrain, new Vector3(corner.X, 0f, corner.Y));
+        return ramp == null ? terrain.CellHeight(index) : ramp.HeightAt(terrain, new System.Numerics.Vector3(corner.X, 0f, corner.Y));
     }
 
     private static void AddQuad(List<Vector3>? faces, SurfaceTool surface, Vector3 a, Vector3 b, Vector3 c, Vector3 d)

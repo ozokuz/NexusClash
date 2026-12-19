@@ -1,5 +1,6 @@
 using Godot;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
@@ -71,7 +72,7 @@ public static class MinimapTerrainShading
     /// <summary>How much lighter the ground at <paramref name="world"/> is drawn for its height.</summary>
     public static float Lift(MapTerrain terrain, Vector3 world)
     {
-        return terrain.HeightAt(world) / MapTerrain.LevelHeight * LevelLightening;
+        return terrain.HeightAt(world.ToNumerics()) / MapTerrain.LevelHeight * LevelLightening;
     }
 
     /// <summary><paramref name="color"/> lightened by <paramref name="lift"/>, then darkened on a Cliff top.</summary>
@@ -84,7 +85,7 @@ public static class MinimapTerrainShading
     /// <summary>True on ground whose cell drops more than a step to a neighbouring cell inside the Map.</summary>
     public static bool IsCliffTop(MapTerrain terrain, Vector3 world)
     {
-        if (!terrain.TryWorldToCell(world, out int x, out int z))
+        if (!terrain.TryWorldToCell(world.ToNumerics(), out int x, out int z))
         {
             return false;
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Data;

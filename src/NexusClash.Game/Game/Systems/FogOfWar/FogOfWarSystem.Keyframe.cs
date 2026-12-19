@@ -4,6 +4,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
+using NexusClash.Simulation;
 
 namespace NexusClash.Systems.FogOfWar;
 

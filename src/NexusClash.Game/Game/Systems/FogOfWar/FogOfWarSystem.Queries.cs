@@ -6,7 +6,9 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Systems.FogOfWar;
 
@@ -491,7 +493,7 @@ public sealed partial class FogOfWarSystem
     private bool HasTerrainLineOfSight(Vector3 eyesPos, Vector3 targetPos)
     {
         MapTerrain? terrain = _match?.Map?.Terrain;
-        return terrain == null || !terrain.CrossesCliffUpward(eyesPos, targetPos);
+        return terrain == null || !terrain.CrossesCliffUpward(eyesPos.ToNumerics(), targetPos.ToNumerics());
     }
 
     private static Vector3 GetWorldPosition(Node3D node)

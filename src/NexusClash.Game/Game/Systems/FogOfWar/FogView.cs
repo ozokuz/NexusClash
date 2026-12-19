@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Match;
+using NexusClash.Simulation;
 
 namespace NexusClash.Systems.FogOfWar;
 

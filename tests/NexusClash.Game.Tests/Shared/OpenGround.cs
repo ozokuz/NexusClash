@@ -1,7 +1,9 @@
 using Godot;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
+
+using NexusClash.World;
 
 namespace NexusClash.Tests.Shared;
 
@@ -21,7 +23,7 @@ internal static class OpenGround
         GeneratedMap map = match.Map!;
         Vector3 best = preferred;
         float bestDistance = float.MaxValue;
-        Vector2 half = map.Size * 0.5f;
+        Vector2 half = (map.Size * 0.5f).ToGodot();
         for (float x = -half.X; x <= half.X; x += 2f)
         {
             for (float z = -half.Y; z <= half.Y; z += 2f)
@@ -51,7 +53,7 @@ internal static class OpenGround
             for (float dz = -clearance; dz <= clearance; dz += 1f)
             {
                 Vector3 point = center + new Vector3(dx, 0f, dz);
-                if (!map.Terrain.IsWalkableAt(point) || map.Terrain.HeightAt(point) != 0f)
+                if (!map.Terrain.IsWalkableAt(point.ToNumerics()) || map.Terrain.HeightAt(point.ToNumerics()) != 0f)
                 {
                     return false;
                 }
@@ -67,6 +69,6 @@ internal static class OpenGround
         }
 
         float sqr = clearance * clearance;
-        return map.PlayerHq.DistanceSquaredTo(center) >= sqr && map.OrangeHq.DistanceSquaredTo(center) >= sqr;
+        return map.PlayerHq.ToGodot().DistanceSquaredTo(center) >= sqr && map.OrangeHq.ToGodot().DistanceSquaredTo(center) >= sqr;
     }
 }

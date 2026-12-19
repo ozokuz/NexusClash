@@ -5,6 +5,7 @@ using System;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation;
 
 namespace NexusClash.Systems.Lan;
 

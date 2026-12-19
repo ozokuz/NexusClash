@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 
 namespace NexusClash.Systems.Lan;

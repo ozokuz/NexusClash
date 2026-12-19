@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Systems.Goods;

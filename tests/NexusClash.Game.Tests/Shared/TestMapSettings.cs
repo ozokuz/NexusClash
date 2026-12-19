@@ -1,5 +1,5 @@
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Tests.Shared;
 

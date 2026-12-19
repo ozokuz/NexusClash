@@ -6,6 +6,8 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.Minimap;

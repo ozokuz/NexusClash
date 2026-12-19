@@ -7,10 +7,11 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Systems.Construction;
 
@@ -65,7 +66,7 @@ public static class BuildingPlacementService
         MapTerrain? terrain = controller?.Map?.Terrain;
         if (terrain != null)
         {
-            pos = terrain.OnGround(pos);
+            pos = terrain.OnGround(pos.ToNumerics()).ToGodot();
         }
 
         if (Array.IndexOf(BuildingCatalog.BuildableTypes, type) < 0)
@@ -104,12 +105,12 @@ public static class BuildingPlacementService
         if (terrain != null)
         {
             float rampClearance = config.MapGeneration.RampBuildClearance;
-            if (terrain.IsNearRamp(pos, halfX, halfZ, rampClearance))
+            if (terrain.IsNearRamp(pos.ToNumerics(), halfX, halfZ, rampClearance))
             {
                 return new PlacementValidationResult(false, PlacementFailureReason.NearRamp, "Too close to a Ramp", pos);
             }
 
-            if (!terrain.IsLevelArea(pos, halfX, halfZ))
+            if (!terrain.IsLevelArea(pos.ToNumerics(), halfX, halfZ))
             {
                 return new PlacementValidationResult(false, PlacementFailureReason.UnbuildableGround, "Ground isn't level", pos);
             }

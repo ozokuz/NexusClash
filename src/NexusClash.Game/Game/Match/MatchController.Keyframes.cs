@@ -6,6 +6,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
 using NexusClash.World;
 
 namespace NexusClash.Match;

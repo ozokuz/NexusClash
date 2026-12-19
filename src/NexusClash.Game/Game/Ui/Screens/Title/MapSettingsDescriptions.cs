@@ -1,5 +1,5 @@
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Ui.Kit;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Ui.Screens.Title;
 

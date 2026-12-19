@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Kit;
 

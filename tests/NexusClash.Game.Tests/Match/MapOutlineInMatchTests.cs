@@ -4,11 +4,12 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.Minimap;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Match;

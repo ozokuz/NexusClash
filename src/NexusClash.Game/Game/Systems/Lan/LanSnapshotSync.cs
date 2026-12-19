@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Production;

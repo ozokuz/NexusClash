@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;

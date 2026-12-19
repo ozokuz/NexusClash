@@ -5,6 +5,7 @@ using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Bot;
 using static GdUnit4.Assertions;
 

@@ -2,7 +2,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 

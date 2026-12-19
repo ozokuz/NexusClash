@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.App;
 using NexusClash.Player;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;

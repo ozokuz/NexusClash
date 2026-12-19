@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Goods;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.World;
 
@@ -24,7 +26,7 @@ public static class DepositSpawner
         {
             GoodDefinition definition = config.GetGoodDefinition(cluster.Type.ToGoodType()) ?? Deposit.GetGoodDefinition(cluster.Type);
             int yield = config.GetDepositYield(cluster.Type);
-            foreach (Vector3 position in cluster.Deposits)
+            foreach (Vector3 position in cluster.Deposits.Select(deposit => deposit.ToGodot()))
             {
                 float yRotation = (float)appearance.Range(0.0, 360.0);
                 float scale = (float)appearance.Range(0.88, 1.14);

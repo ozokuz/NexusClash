@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -106,7 +107,7 @@ public sealed class AlliedFogTests
     /// <summary>Open ground at least 30 m from every HQ, so no opening Worker or HQ sees it.</summary>
     private static Vector3 FarFromEveryHq(MatchController match)
     {
-        Vector2 half = match.Map!.Size * 0.5f;
+        Vector2 half = (match.Map!.Size * 0.5f).ToGodot();
         for (float x = -half.X; x <= half.X; x += 4f)
         {
             for (float z = -half.Y; z <= half.Y; z += 4f)

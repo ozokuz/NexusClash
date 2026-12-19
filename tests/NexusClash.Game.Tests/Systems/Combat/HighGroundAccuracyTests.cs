@@ -5,11 +5,11 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Combat;
-using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Combat;
@@ -46,12 +46,12 @@ public sealed class HighGroundAccuracyTests
             await runner.SimulateFrames(1);
 
             // Spotter on High ground keeps the plateau target visible across all shots.
-            match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(8f, 0f, -10f)));
+            match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(8f, 0f, -10f).ToNumerics()).ToGodot());
 
             // Combat robot shooting up a Cliff (level 0 -> level 1).
-            Robot lowShooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
+            Robot lowShooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, -10f).ToNumerics()).ToGodot());
             lowShooter.Combat!.SetAmmoForTesting(2);
-            Robot highTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
+            Robot highTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(3f, 0f, -10f).ToNumerics()).ToGodot());
             match.FogOfWar!.RefreshVisibility();
 
             AssertThat(lowShooter.Combat.TryIssueAttackOrder(highTarget, out _, match)).IsTrue();
@@ -89,10 +89,10 @@ public sealed class HighGroundAccuracyTests
             AssertThat(robotMisses).IsGreater(0);
 
             // Turret shooting up a Cliff (level 0 -> level 1) also respects UphillMissChance and 1 Ammo/shot.
-            match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(8f, 0f, 12f)));
-            Building lowTurret = ArenaBuilder.CreateBuildingNode("LowTurret", map.Terrain.OnGround(new Vector3(-3f, 0f, 12f)), SideId.Cyan, BuildingType.Turret, config, arena.BuildingsRoot);
+            match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(8f, 0f, 12f).ToNumerics()).ToGodot());
+            Building lowTurret = ArenaBuilder.CreateBuildingNode("LowTurret", map.Terrain.OnGround(new Vector3(-3f, 0f, 12f).ToNumerics()).ToGodot(), SideId.Cyan, BuildingType.Turret, config, arena.BuildingsRoot);
             match.RegisterBuilding(lowTurret);
-            Robot highTurretTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(3f, 0f, 12f)));
+            Robot highTurretTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(3f, 0f, 12f).ToNumerics()).ToGodot());
             match.FogOfWar.RefreshVisibility();
 
             const int turretShots = 200;
@@ -149,21 +149,21 @@ public sealed class HighGroundAccuracyTests
             const int shotsPerCase = 20;
 
             // 1. Level ground (level 0 -> level 0).
-            Robot levelShooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-12f, 0f, -10f)));
-            Robot levelTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(-8f, 0f, -10f)));
+            Robot levelShooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-12f, 0f, -10f).ToNumerics()).ToGodot());
+            Robot levelTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(-8f, 0f, -10f).ToNumerics()).ToGodot());
             match.FogOfWar!.RefreshVisibility();
             AssertAllShotsHit(match, levelShooter, levelTarget, shotsPerCase);
 
             // 2. Downhill across Cliff (level 1 -> level 0).
-            Robot highShooter = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 14f)));
-            Robot lowTarget = match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(-3f, 0f, 14f)));
+            Robot highShooter = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 14f).ToNumerics()).ToGodot());
+            Robot lowTarget = match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(-3f, 0f, 14f).ToNumerics()).ToGodot());
             match.FogOfWar.RefreshVisibility();
             AssertAllShotsHit(match, highShooter, lowTarget, shotsPerCase);
 
             // 3. Straight up the Ramp (not across a Cliff).
             MapRamp ramp = map.Terrain.Ramps[0];
-            Robot rampShooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, ramp.BottomLanding(map.Terrain));
-            Robot rampTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, ramp.TopLanding(map.Terrain));
+            Robot rampShooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, ramp.BottomLanding(map.Terrain).ToGodot());
+            Robot rampTarget = match.SpawnRobot(SideId.Orange, RobotType.Worker, ramp.TopLanding(map.Terrain).ToGodot());
             match.FogOfWar.RefreshVisibility();
             AssertAllShotsHit(match, rampShooter, rampTarget, shotsPerCase);
         }
@@ -205,9 +205,9 @@ public sealed class HighGroundAccuracyTests
             MatchController match = arena.MatchController;
             match.InitializeMatch();
 
-            match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(8f, 0f, -10f)));
-            Robot shooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
-            Robot target = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
+            match.SpawnRobot(SideId.Cyan, RobotType.Worker, map.Terrain.OnGround(new Vector3(8f, 0f, -10f).ToNumerics()).ToGodot());
+            Robot shooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, -10f).ToNumerics()).ToGodot());
+            Robot target = match.SpawnRobot(SideId.Orange, RobotType.Worker, map.Terrain.OnGround(new Vector3(3f, 0f, -10f).ToNumerics()).ToGodot());
             match.FogOfWar!.RefreshVisibility();
             shooter.Combat!.SetAmmoForTesting(2);
             AssertThat(shooter.Combat.TryIssueAttackOrder(target, out _, match)).IsTrue();

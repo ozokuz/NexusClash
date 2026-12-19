@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Hud.Minimap;

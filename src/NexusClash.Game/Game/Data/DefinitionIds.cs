@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 

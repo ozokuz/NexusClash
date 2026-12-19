@@ -1,10 +1,10 @@
 using GdUnit4;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens.Title;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;

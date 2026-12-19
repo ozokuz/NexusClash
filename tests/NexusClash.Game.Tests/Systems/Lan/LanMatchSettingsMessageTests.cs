@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using GdUnit4;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;

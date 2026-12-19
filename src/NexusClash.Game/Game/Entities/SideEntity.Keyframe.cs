@@ -1,5 +1,5 @@
 using Godot;
-using NexusClash.Match;
+using NexusClash.Simulation;
 
 namespace NexusClash.Entities;
 

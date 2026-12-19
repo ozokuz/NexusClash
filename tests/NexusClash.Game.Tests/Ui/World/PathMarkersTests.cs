@@ -7,11 +7,12 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.World;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.World;

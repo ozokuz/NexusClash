@@ -4,7 +4,7 @@ using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
-using NexusClash.Match;
+using NexusClash.Simulation;
 
 namespace NexusClash.Systems.FogOfWar;
 

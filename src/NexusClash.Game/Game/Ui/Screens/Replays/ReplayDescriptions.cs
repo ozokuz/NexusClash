@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Screens.Result;
 using NexusClash.Ui.Screens.Title;

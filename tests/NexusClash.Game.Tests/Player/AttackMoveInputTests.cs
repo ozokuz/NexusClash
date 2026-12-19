@@ -6,6 +6,8 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.World;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.Minimap;
 using static GdUnit4.Assertions;
@@ -26,7 +28,7 @@ public sealed class AttackMoveInputTests
             (MatchController match, Robot combat, Robot worker) = StageSelection(nav);
             Camera3D camera = nav.GetViewport().GetCamera3D();
             Vector3 target = OpenGround.Near(match, camera.GlobalPosition + (-camera.GlobalBasis.Z * 5f), 3f);
-            target = match.Map!.Terrain.OnGround(target);
+            target = match.Map!.Terrain.OnGround(target.ToNumerics()).ToGodot();
             Vector2 screenPos = camera.UnprojectPosition(target);
 
             nav.PlayerInput._UnhandledInput(new InputEventMouseButton

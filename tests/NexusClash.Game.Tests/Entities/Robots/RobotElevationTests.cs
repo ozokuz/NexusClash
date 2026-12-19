@@ -5,10 +5,11 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Entities.Robots;
@@ -41,7 +42,7 @@ public sealed class RobotElevationTests
             AssertThat(orange.Count).IsGreater(0);
             foreach (Robot robot in orange)
             {
-                AssertThat(robot.GlobalPosition.Y).IsEqualApprox(map.Terrain.HeightAt(robot.GlobalPosition), 0.01f);
+                AssertThat(robot.GlobalPosition.Y).IsEqualApprox(map.Terrain.HeightAt(robot.GlobalPosition.ToNumerics()), 0.01f);
             }
 
             Robot walker = match.GetRobots(SideId.Cyan)[0];
@@ -53,8 +54,8 @@ public sealed class RobotElevationTests
             {
                 await runner.SimulateFrames(10);
                 Vector3 at = walker.GlobalPosition;
-                AssertThat(at.Y).OverrideFailureMessage($"Robot at {at} left the ground ({map.Terrain.HeightAt(at)})")
-                    .IsEqualApprox(map.Terrain.HeightAt(at), 0.01f);
+                AssertThat(at.Y).OverrideFailureMessage($"Robot at {at} left the ground ({map.Terrain.HeightAt(at.ToNumerics())})")
+                    .IsEqualApprox(map.Terrain.HeightAt(at.ToNumerics()), 0.01f);
             }
 
             Vector3 end = walker.GlobalPosition;

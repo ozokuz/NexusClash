@@ -1,7 +1,8 @@
 using GdUnit4;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Goods;
-using NexusClash.World.MapGeneration;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 

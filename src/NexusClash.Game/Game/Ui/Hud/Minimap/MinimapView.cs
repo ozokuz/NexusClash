@@ -5,10 +5,11 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.FogOfWar;
-using NexusClash.Systems.Goods;
 using NexusClash.Ui.Screens;
-using NexusClash.World.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
@@ -242,9 +243,9 @@ public sealed partial class MinimapView : Control
                 int pixel = py * texSide + px;
                 Vector3 world = MinimapTerrainShading.PixelToWorld(px, py, texSide, _arenaMin, _arenaSize, upHeading);
                 int cell = FogCellAt(world);
-                bool inside = cell >= 0 && (terrain == null || terrain.TryWorldToCell(world, out int tx, out int tz) && terrain.IsInside(tx, tz));
+                bool inside = cell >= 0 && (terrain == null || terrain.TryWorldToCell(world.ToNumerics(), out int tx, out int tz) && terrain.IsInside(tx, tz));
                 _pixelFogCells[pixel] = inside ? cell : -1;
-                _pixelObstacles[pixel] = inside && terrain != null && !terrain.IsWalkableAt(world);
+                _pixelObstacles[pixel] = inside && terrain != null && !terrain.IsWalkableAt(world.ToNumerics());
                 if (inside && terrain != null)
                 {
                     // Ramps shade smoothly between their levels; Cliff tops are drawn dark.

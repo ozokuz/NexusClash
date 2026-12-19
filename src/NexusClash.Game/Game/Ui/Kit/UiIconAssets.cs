@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 
 namespace NexusClash.Ui.Kit;
 

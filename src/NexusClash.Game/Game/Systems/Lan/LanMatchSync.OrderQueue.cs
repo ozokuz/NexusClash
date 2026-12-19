@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
 
 namespace NexusClash.Systems.Lan;

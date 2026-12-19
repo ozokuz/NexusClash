@@ -1,5 +1,5 @@
 using GdUnit4;
-using NexusClash.Match;
+using NexusClash.Simulation;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Match;

@@ -10,13 +10,13 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
 
@@ -120,16 +120,16 @@ public sealed partial class MatchController : Node
     public GeneratedMap? Map => _map;
 
     /// <summary>Width (X) and Depth (Z) of the Map's bounds in metres, centred on the origin.</summary>
-    public Vector2 MapSize => _map != null ? _map.Size : new Vector2(MatchSettings.Default.Map.Width, MatchSettings.Default.Map.EffectiveDepth);
+    public Vector2 MapSize => _map != null ? _map.Size.ToGodot() : new Vector2(MatchSettings.Default.Map.Width, MatchSettings.Default.Map.EffectiveDepth);
 
     /// <summary>True when every cell under the XZ rectangle is walkable ground inside the Map outline.</summary>
     public bool IsAreaInsideMap(Vector3 center, float halfX, float halfZ)
     {
-        return _map == null || _map.Terrain.IsAreaWalkable(center, halfX, halfZ);
+        return _map == null || _map.Terrain.IsAreaWalkable(center.ToNumerics(), halfX, halfZ);
     }
 
     /// <summary>Ground height of the Map at <paramref name="world"/>'s X and Z (0 without a Map).</summary>
-    public float GroundHeightAt(Vector3 world) => _map?.Terrain.HeightAt(world) ?? 0f;
+    public float GroundHeightAt(Vector3 world) => _map?.Terrain.HeightAt(world.ToNumerics()) ?? 0f;
 
     /// <summary><paramref name="world"/> moved up or down onto the Map's ground.</summary>
     public Vector3 OnGround(Vector3 world) => new(world.X, GroundHeightAt(world), world.Z);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Deposits;
+using NexusClash.Simulation;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Data;

@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using NexusClash.Ui.Kit;
 

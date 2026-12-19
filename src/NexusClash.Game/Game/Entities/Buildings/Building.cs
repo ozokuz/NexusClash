@@ -7,7 +7,7 @@ using NexusClash.Entities.Buildings.ConstructionSite;
 using NexusClash.Entities.Buildings.Turret;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 using NexusClash.Systems.Production;
 using NexusClash.World;
 using RobotFactoryComponent = NexusClash.Entities.Buildings.RobotFactory.RobotFactory;

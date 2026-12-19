@@ -3,7 +3,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.World;

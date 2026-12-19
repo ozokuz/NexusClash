@@ -5,7 +5,9 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Player;
 
@@ -206,7 +208,9 @@ internal static class PlayerWorldPicking
         Vector3 dir = mainCamera.ProjectRayNormal(screenPos);
         if (terrain != null)
         {
-            return terrain.TryIntersectRay(origin, dir, out groundPoint);
+            bool hitGround = terrain.TryIntersectRay(origin.ToNumerics(), dir.ToNumerics(), out System.Numerics.Vector3 terrainPoint);
+            groundPoint = terrainPoint.ToGodot();
+            return hitGround;
         }
 
         Plane groundPlane = new(Vector3.Up, 0f);

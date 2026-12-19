@@ -3,10 +3,11 @@ using GdUnit4;
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Bot;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Bot;
@@ -78,7 +79,7 @@ public sealed class BotEnemyTargetTests
         GeneratedMap map = new(
             twoLevels.Settings, twoLevels.Seed, twoLevels.Attempt, twoLevels.Terrain,
             twoLevels.PlayerHq, twoLevels.OrangeHq, twoLevels.Clusters,
-            extraHqs: new[] { twoLevels.Terrain.OnGround(_limeHq) });
+            extraHqs: new[] { twoLevels.Terrain.OnGround(_limeHq.ToNumerics()) });
         var config = MatchConfig.LoadDefault();
         config.Format = MatchFormat.FreeForAllThree;
         config.Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot);

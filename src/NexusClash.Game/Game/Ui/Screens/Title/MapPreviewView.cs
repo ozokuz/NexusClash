@@ -3,9 +3,11 @@ using System.Threading.Tasks;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Player;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Ui.Hud.Minimap;
 using NexusClash.World.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Screens.Title;
 
@@ -119,7 +121,7 @@ public sealed partial class MapPreviewView : Control
 
         Rect2 area = DrawArea();
         DrawTextureRect(_texture!, area, false);
-        (Vector2 areaMin, Vector2 areaSize) = MinimapTerrainShading.SquareArea(map.Size);
+        (Vector2 areaMin, Vector2 areaSize) = MinimapTerrainShading.SquareArea(map.Size.ToGodot());
         float scale = area.Size.X / 96f;
         foreach (GeneratedCluster cluster in map.Clusters)
         {
@@ -129,19 +131,19 @@ public sealed partial class MapPreviewView : Control
                 RawResourceType.Ore => "ore",
                 _ => "crystal"
             });
-            foreach (Vector3 deposit in cluster.Deposits)
+            foreach (System.Numerics.Vector3 deposit in cluster.Deposits)
             {
-                DrawCircle(ToLocal(deposit, area, areaMin, areaSize), Mathf.Max(1.6f, 1.2f * scale), tint);
+                DrawCircle(ToLocal(deposit.ToGodot(), area, areaMin, areaSize), Mathf.Max(1.6f, 1.2f * scale), tint);
             }
         }
 
-        foreach (Vector3 extraHq in map.ExtraHqs)
+        foreach (System.Numerics.Vector3 extraHq in map.ExtraHqs)
         {
-            DrawHq(extraHq, MapColor("enemy"), area, areaMin, areaSize, scale);
+            DrawHq(extraHq.ToGodot(), MapColor("enemy"), area, areaMin, areaSize, scale);
         }
 
-        DrawHq(map.GetHqPosition(SideId.Orange), MapColor("enemy"), area, areaMin, areaSize, scale);
-        DrawHq(map.GetHqPosition(SideId.Cyan), MapColor("player"), area, areaMin, areaSize, scale);
+        DrawHq(map.GetHqPosition(SideId.Orange).ToGodot(), MapColor("enemy"), area, areaMin, areaSize, scale);
+        DrawHq(map.GetHqPosition(SideId.Cyan).ToGodot(), MapColor("player"), area, areaMin, areaSize, scale);
     }
 
     private void DrawHq(Vector3 world, Color tint, Rect2 area, Vector2 areaMin, Vector2 areaSize, float scale)
@@ -239,7 +241,7 @@ public sealed partial class MapPreviewView : Control
 
         MapTerrain terrain = result.Map.Terrain;
         int upHeading = MinimapTerrainShading.UpHeadingFor(StartHeading.For(result.Map, request.ViewingSide));
-        (Vector2 areaMin, Vector2 areaSize) = MinimapTerrainShading.SquareArea(terrain.Size);
+        (Vector2 areaMin, Vector2 areaSize) = MinimapTerrainShading.SquareArea(terrain.Size.ToGodot());
         int side = Math.Max(1, Math.Max(terrain.CellsX, terrain.CellsZ));
         byte[] pixels = new byte[side * side * 4];
         for (int py = 0; py < side; py++)
@@ -248,9 +250,9 @@ public sealed partial class MapPreviewView : Control
             {
                 Vector3 world = MinimapTerrainShading.PixelToWorld(px, py, side, areaMin, areaSize, upHeading);
                 Color color = colors.Outside;
-                if (terrain.TryWorldToCell(world, out int x, out int z) && terrain.IsInside(x, z))
+                if (terrain.TryWorldToCell(world.ToNumerics(), out int x, out int z) && terrain.IsInside(x, z))
                 {
-                    Color ground = terrain.IsWalkableAt(world) ? colors.Ground : colors.Obstacle;
+                    Color ground = terrain.IsWalkableAt(world.ToNumerics()) ? colors.Ground : colors.Obstacle;
                     color = MinimapTerrainShading.Shade(ground, MinimapTerrainShading.Lift(terrain, world), MinimapTerrainShading.IsCliffTop(terrain, world));
                 }
 

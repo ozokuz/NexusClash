@@ -1,7 +1,9 @@
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Player;
 
@@ -19,7 +21,7 @@ public static class StartHeading
     public const float North = 180f;
 
     /// <summary>The Start heading for <paramref name="side"/> on <paramref name="map"/>.</summary>
-    public static float For(GeneratedMap map, SideId side) => FromHq(map.GetHqPosition(side));
+    public static float For(GeneratedMap map, SideId side) => FromHq(map.GetHqPosition(side).ToGodot());
 
     /// <summary>
     /// The Start heading of <paramref name="match"/>'s local side, from its Map or else its HQ;

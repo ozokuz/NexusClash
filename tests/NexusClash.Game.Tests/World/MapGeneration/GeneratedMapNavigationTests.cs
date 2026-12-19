@@ -6,6 +6,8 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World.MapGeneration;

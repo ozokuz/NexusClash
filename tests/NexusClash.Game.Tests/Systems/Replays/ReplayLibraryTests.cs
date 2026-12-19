@@ -4,6 +4,7 @@ using System.IO;
 using GdUnit4;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Replays;
 using static GdUnit4.Assertions;

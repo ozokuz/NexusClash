@@ -1,5 +1,5 @@
 using Godot;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 
 namespace NexusClash.Ui.Kit;
 
