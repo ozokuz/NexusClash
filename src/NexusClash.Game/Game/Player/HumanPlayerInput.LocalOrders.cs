@@ -25,18 +25,18 @@ public sealed partial class HumanPlayerInput
     {
         if (robots == null || robots.Count == 0)
         {
-            return new MoveOrderResult(0, 0, "No Robots selected", Array.Empty<Vector3>());
+            return new MoveOrderResult(0, 0, "No Robots selected");
         }
 
         if (IsSpectating)
         {
-            return new MoveOrderResult(0, robots.Count, SpectatingRefusal, Array.Empty<Vector3>());
+            return new MoveOrderResult(0, robots.Count, SpectatingRefusal);
         }
 
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
-            return new MoveOrderResult(0, robots.Count, "Match not ready", Array.Empty<Vector3>());
+            return new MoveOrderResult(0, robots.Count, "Match not ready");
         }
 
         float spacing = GroupSpacing.Configured(ActiveMatch);

@@ -99,7 +99,7 @@ public static class Observer
                     building.ConstructionProgress,
                     building.IsDeconstructing,
                     building.DeconstructProgress,
-                    team ? DetailOf(match, building, ownGoods: side == null || side == building.Side) : null));
+                    team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null));
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
@@ -332,7 +332,51 @@ public static class Observer
             combat?.AutoRearm ?? false,
             robot.Queue.Count,
             withRoute ? RouteOf(match, robot, viewer) : null,
-            ActivityOf(match, robot, viewer));
+            ActivityOf(match, robot, viewer),
+            TargetsOf(match, robot, viewer),
+            match.IsRobotIdle(robot.Id),
+            match.EndsWithLoopingOrder(robot.Id),
+            worker?.IsOneTimeDelivery ?? false,
+            worker != null && match.IsActivelyBuilding(robot.Id, worker.ConstructionSite));
+    }
+
+    /// <summary>What <paramref name="robot"/>'s Order works on, naming only what the viewer may know.</summary>
+    private static OrderTargets TargetsOf(Match match, RobotState robot, SideId? viewer)
+    {
+        EntityId Known(EntityId id) => TryLocate(match, id, viewer, out _) ? id : EntityId.None;
+        EntityId attack = EntityId.None;
+        EntityId rearm = EntityId.None;
+        if (robot.Combat is CombatState combat)
+        {
+            attack = combat.Target.IsLive ? Known(combat.Target.Id) : EntityId.None;
+            rearm = Known(combat.RearmStation);
+        }
+
+        if (robot.Worker is not WorkerJob worker)
+        {
+            return new OrderTargets(EntityId.None, EntityId.None, EntityId.None, attack, rearm);
+        }
+
+        return new OrderTargets(
+            Known(worker.Station),
+            KnownDeposit(match, worker.Deposit, viewer),
+            Known(worker.ConstructionSite),
+            Known(worker.AttackTarget),
+            rearm);
+    }
+
+    /// <summary><paramref name="id"/> when the viewer sees that Deposit or its Team found it; otherwise none.</summary>
+    private static EntityId KnownDeposit(Match match, EntityId id, SideId? viewer)
+    {
+        if (id.IsNone || !match.TryGetDeposit(id, out _))
+        {
+            return EntityId.None;
+        }
+
+        FogOfWar fog = match.Fog;
+        return viewer is not SideId side || !fog.Enabled || fog.IsDepositVisible(side, id) || fog.TeamOf(side).HasDiscoveredDeposit(id)
+            ? id
+            : EntityId.None;
     }
 
     /// <summary>What <paramref name="robot"/> is doing and on what, naming only what the viewer may know.</summary>
@@ -477,7 +521,7 @@ public static class Observer
     }
 
     /// <param name="ownGoods">False for an ally's building: it shows no amounts of that Side's Goods.</param>
-    private static BuildingDetail DetailOf(Match match, BuildingState building, bool ownGoods)
+    private static BuildingDetail DetailOf(Match match, BuildingState building, bool ownGoods, SideId? viewer)
     {
         FactoryView? robotFactory = null;
         if (building.RobotFactory is RobotFactoryState queue)
@@ -510,13 +554,13 @@ public static class Observer
         TurretView? turret = null;
         if (building.Turret is TurretState weapon)
         {
-            DefinitionId? target = !weapon.Target.IsNone && match.TryGetRobot(weapon.Target, out RobotState aimed) && aimed.IsAlive
-                ? aimed.Definition
-                : null;
+            // TryLocate finds only a live Robot the viewer sees, so neither its id nor its kind leaks.
+            bool aiming = TryLocate(match, weapon.Target, viewer, out _);
             turret = new TurretView(
                 weapon.OutOfAmmo,
                 ownGoods ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position)).Ammo : null,
-                target);
+                aiming ? DefinitionOf(match, weapon.Target) : null,
+                aiming ? weapon.Target : EntityId.None);
         }
 
         int builders = match.CountActiveBuilders(building.Id);

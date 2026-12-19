@@ -87,10 +87,13 @@ internal sealed class GuestViewSync
         _nodes.Deposits.Clear();
     }
 
-    /// <summary>Draws what the Host sent and returns the view, with its Team fog, that the match now shows.</summary>
-    public MatchView Show(MatchSnapshot snapshot, bool inTree)
+    /// <summary>
+    /// Draws <paramref name="view"/> (the Host's view with its Team fog, <see cref="WithFog"/>) and
+    /// the tick's <paramref name="events"/>. The views read what they show from
+    /// <see cref="MatchController.LastView"/>, so it must already be <paramref name="view"/>.
+    /// </summary>
+    public void Show(MatchView view, IReadOnlyList<TickEvent> events, bool inTree)
     {
-        MatchView view = WithFog(snapshot.View);
         bool sameTick = view.Epoch == _epoch && view.Tick == _viewTick;
         bool jump = view.Epoch != _epoch || view.Tick < _viewTick;
         long previousTick = _viewTick;
@@ -104,19 +107,18 @@ internal sealed class GuestViewSync
         _epoch = view.Epoch;
         _viewTick = view.Tick;
 
-        CollectDestroyed(snapshot.Events);
+        CollectDestroyed(events);
         ShowBuildings(view);
         ShowRobots(view, previousTick, sameTick, jump || !inTree);
-        ShowSides(view);
+        _nodes.ShowReservations(view);
         ShowDeposits(view);
-        return view;
     }
 
     /// <summary>
     /// <paramref name="view"/> with its viewer's Team fog, which the wire does not carry: worked out
     /// here from the views the Host sends, with the match's own sight function (<see cref="ViewFog"/>).
     /// </summary>
-    private MatchView WithFog(MatchView view)
+    public MatchView WithFog(MatchView view)
     {
         if (_match.FogOfWar == null || view.Viewer.Side is not SideId side)
         {
@@ -154,19 +156,6 @@ internal sealed class GuestViewSync
                 GuestPose pose = entry.Value;
                 MatchViewNodes.Place(robot, pose.From.Lerp(pose.To, t), Mathf.LerpAngle(pose.FromYaw, pose.ToYaw, t));
             }
-        }
-    }
-
-    private void ShowSides(MatchView view)
-    {
-        foreach (SideView side in view.Sides)
-        {
-            if (side.RobotCount == null || !_nodes.Sides.TryGetValue(side.Side, out SideState? state))
-            {
-                continue;
-            }
-
-            state.SetReplicatedReservedRobotSlots(Mathf.Max(0, (side.RobotCount ?? 0) - state.LiveRobotCount));
         }
     }
 

@@ -57,8 +57,8 @@ public sealed class AttackMoveInputTests
                 Position = screenPos,
             });
             match.RunTicks(1);
-            AssertThat(combat.OrderQueue.Count).IsEqual(1);
-            AssertThat(combat.OrderQueue.Last!.Value.Kind).IsEqual(RobotOrderKind.AttackMove);
+            AssertThat(combat.SimulationState!.Queue.Count).IsEqual(1);
+            AssertThat(combat.SimulationState!.Queue.Last!.Value.Kind).IsEqual(RobotOrderKind.AttackMove);
         }
         finally
         {

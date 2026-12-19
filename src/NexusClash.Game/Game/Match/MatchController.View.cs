@@ -51,7 +51,7 @@ public sealed partial class MatchController
         _lastView = _simulation == null ? null : Observer.Observe(_simulation, LocalViewer);
     }
 
-    /// <summary>Redraws the fog from <see cref="LastView"/> and raises <see cref="ViewUpdated"/>.</summary>
+    /// <summary>Takes each Side's Robot cap reservations and redraws the fog from <see cref="LastView"/>, then raises <see cref="ViewUpdated"/>.</summary>
     private void PublishView()
     {
         if (_lastView == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
@@ -59,6 +59,7 @@ public sealed partial class MatchController
             return;
         }
 
+        _nodes.ShowReservations(_lastView);
         _fogOfWar?.Redraw();
         ViewUpdated?.Invoke(_lastView);
     }

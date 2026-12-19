@@ -12,14 +12,14 @@ namespace NexusClash.Entities.Robots;
 
 /// <summary>
 /// The movement part of a Robot view. The simulation's <see cref="RobotMover"/> owns the path and
-/// moves the Robot inside the tick (ADR 0009, ADR 0012); this node forwards Orders to it by the
-/// Robot's entity id, reads its state back, and draws the body between the last two ticks.
+/// moves the Robot inside the tick (ADR 0009, ADR 0012); this node reads whether it moves and
+/// where to from the local viewer's match view, and draws the body between the last two ticks.
 /// </summary>
 public sealed partial class MoveToTarget : Node
 {
-    /// <summary>The Robot's radius for avoidance and collisions, in metres, before it joins a match.</summary>
+    /// <summary>The Robot's radius for avoidance and collisions, in metres, without a Robot Definition.</summary>
     [Export] private float _radius = 0.45f;
-    /// <summary>The Robot's height before it joins a match, in metres.</summary>
+    /// <summary>The Robot's height, in metres, without a Robot Definition.</summary>
     [Export] private float _height = 1.4f;
     [Export] private Node3D _body = null!;
     /// <summary>The drawn part of the Robot, offset each frame to interpolate between ticks.</summary>
@@ -43,34 +43,14 @@ public sealed partial class MoveToTarget : Node
 
     private Robot? OwnerRobot => _body as Robot;
 
-    private RobotState? State => OwnerRobot?.SimulationState;
+    public float Radius => OwnerRobot?.Definition?.Radius ?? _radius;
+    public float Height => OwnerRobot?.Definition?.Height ?? _height;
 
-    private RobotMover? Mover => State?.Mover;
+    /// <summary>True while the match view shows the Robot moving.</summary>
+    public bool IsMoving => OwnerRobot?.Shown?.IsMoving ?? false;
 
-    public float Radius => State?.Radius ?? _radius;
-    public float Height => State?.Height ?? _height;
-
-    /// <summary>False once the Robot died, while switched off, or for a LAN Guest's view of a Host Robot: it finds no path and takes no moves.</summary>
-    public bool NavigationEnabled => Mover?.NavigationEnabled ?? false;
-
-    public bool IsMoving => Mover?.IsMoving ?? false;
-    public Vector3 CurrentDestination => Mover?.Destination.ToGodot() ?? Vector3.Zero;
-    public bool HasActivePath => Mover?.HasActivePath ?? false;
-
-    /// <summary>This Robot's avoidance priority now, 0..1: higher makes way less. 0 outside a match.</summary>
-    public float AvoidancePriority => Mover?.AvoidancePriority ?? 0f;
-
-    /// <summary>The path being walked, from where the Order was given to the destination.</summary>
-    public IReadOnlyList<Vector3> Path => ToGodot(Mover?.Path);
-
-    /// <summary>The waypoints still ahead on the path, next first, ending at the destination.</summary>
-    public IReadOnlyList<Vector3> RemainingPath => ToGodot(Mover?.RemainingPath);
-
-    /// <summary>The velocity avoidance gave the Robot on the last tick, on the ground plane (x, z).</summary>
-    public Vector2 Velocity => Mover?.Velocity.ToGodot() ?? Vector2.Zero;
-
-    /// <summary>Maps a 0..99 avoidance priority (lower = higher precedence) onto 0..1 (higher = higher precedence).</summary>
-    public static float MapUnityAvoidancePriority(int unityPriority) => RobotMover.MapAvoidancePriority(unityPriority);
+    /// <summary>Where the Robot walks now, from its route in the match view (its own Side's only); zero when it stands.</summary>
+    public Vector3 CurrentDestination => OwnerRobot?.ShownDetail?.Route?.Destination?.ToGodot() ?? Vector3.Zero;
 
     /// <summary>Remembers where the body is before a tick moves it, for drawing between ticks.</summary>
     public void BeginTick()
@@ -109,19 +89,8 @@ public sealed partial class MoveToTarget : Node
         _visuals.Transform = current.AffineInverse() * drawn;
     }
 
-    public void ConfigureAgent()
-    {
-    }
-
-    public void ConfigurePriorities(int movingPriority, int idlePriority)
-    {
-    }
-
-    public void SetSpeed(float speed)
-    {
-    }
-
-    public float GetSampleRadius() => Mover?.SampleRadius ?? Mathf.Max(2f * _height, 1.5f);
+    /// <summary>How far from a point the navmesh is searched for a destination: twice the Robot's height, at least 1.5 m.</summary>
+    public float GetSampleRadius() => Mathf.Max(2f * Height, 1.5f);
 
     public bool TryValidateDestination(
         Vector3 targetPosition,
@@ -140,39 +109,6 @@ public sealed partial class MoveToTarget : Node
         sampledDestination = sampled.ToGodot();
         validPath = ToGodotArray(path);
         return true;
-    }
-
-    public bool TryMoveTo(Vector3 targetPosition, float stopDistance = 0.5f, float maxSampleDistance = -1f)
-    {
-        return Owner is Robot robot && robot.Simulation is Simulation.Matches.Match match
-            && match.MoveTowards(robot.Id, targetPosition.ToNumerics(), stopDistance, maxSampleDistance);
-    }
-
-    public bool TryMoveToValidated(Vector3 sampledDestination, Vector3[]? validPath, float stopDistance = 0.5f)
-    {
-        return Owner is Robot robot && robot.Simulation is Simulation.Matches.Match match
-            && match.MoveAlong(robot.Id, sampledDestination.ToNumerics(), ToNumericsArray(validPath), stopDistance);
-    }
-
-    public void Stop()
-    {
-        if (Owner is Robot robot && robot.Simulation is Simulation.Matches.Match match)
-        {
-            match.StopMoving(robot.Id);
-        }
-    }
-
-    public bool HasReachedDestination()
-    {
-        RobotMover? mover = Mover;
-        if (mover == null || !mover.IsMoving)
-        {
-            return true;
-        }
-
-        Vector3 at = Body != null && Body.IsInsideTree() ? Body.GlobalPosition : Body?.Position ?? Vector3.Zero;
-        Vector3 to = mover.Destination.ToGodot();
-        return new Vector2(to.X - at.X, to.Z - at.Z).Length() <= mover.StoppingDistance + 0.05f;
     }
 
     /// <summary>
@@ -244,22 +180,6 @@ public sealed partial class MoveToTarget : Node
         for (int i = 0; i < path.Length; i++)
         {
             converted[i] = path[i].ToNumerics();
-        }
-
-        return converted;
-    }
-
-    private static Vector3[] ToGodot(IReadOnlyList<System.Numerics.Vector3>? points)
-    {
-        if (points == null)
-        {
-            return [];
-        }
-
-        var converted = new Vector3[points.Count];
-        for (int i = 0; i < points.Count; i++)
-        {
-            converted[i] = points[i].ToGodot();
         }
 
         return converted;

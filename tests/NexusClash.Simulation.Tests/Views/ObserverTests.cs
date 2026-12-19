@@ -437,6 +437,8 @@ public sealed class ObserverTests
             if (MatchFormats.AreAllies(match.Settings.Format, robot.Side, side))
             {
                 Assert.NotNull(robot.Detail);
+                OrderTargets targets = robot.Detail!.Targets;
+                Assert.All([targets.Attack, targets.Station, targets.ConstructionSite, targets.RearmStation], id => AssertKnown(match, side, id));
                 continue;
             }
 
@@ -448,6 +450,7 @@ public sealed class ObserverTests
         {
             if (MatchFormats.AreAllies(match.Settings.Format, building.Side, side))
             {
+                AssertKnown(match, side, building.Detail?.Turret?.TargetId ?? EntityId.None);
                 continue;
             }
 
@@ -457,6 +460,15 @@ public sealed class ObserverTests
         }
 
         Assert.All(view.Sides.Where(s => s.Side != side), s => Assert.Null(s.Goods));
+    }
+
+    /// <summary>An id a view names must be a Robot the viewer sees or a building its Team found.</summary>
+    private static void AssertKnown(Match match, SideId viewer, EntityId id)
+    {
+        if (!id.IsNone)
+        {
+            Assert.True(match.Fog.IsVisibleTo(viewer, id) || match.Fog.HasDiscovered(viewer, id), $"{id} leaked to {viewer} at tick {match.Tick}.");
+        }
     }
 
     private static SideId? SideOfTarget(EntityId id, MatchView before, MatchView after)

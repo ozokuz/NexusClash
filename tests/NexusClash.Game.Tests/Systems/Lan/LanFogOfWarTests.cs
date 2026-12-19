@@ -144,9 +144,9 @@ public sealed class LanFogOfWarTests
             Vector3 guestOrigin = guestScout.GlobalPosition;
             Vector3 depositPos = guestTargetDeposit!.GlobalPosition;
             Vector3 nearHostHq = hostHq!.GlobalPosition + new Vector3(4f, 0f, 4f);
-            int hostWorkerId = hostWorker.Id.Value;
-            int hostHqId = hostHq.Id.Value;
-            int targetDepositId = guestTargetDeposit.Id.Value;
+            EntityId hostWorkerId = hostWorker.Id;
+            EntityId hostHqId = hostHq.Id;
+            EntityId targetDepositId = guestTargetDeposit.Id;
 
             hostFog.RefreshVisibility();
             byte[] snapOpening = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -190,7 +190,7 @@ public sealed class LanFogOfWarTests
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapScoutDeposit);
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedDepositIds, targetDepositId)).IsTrue();
-            AssertThat(guestMatch.TryGetDeposit(new EntityId(targetDepositId), out Deposit? guestDepositProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetDeposit(targetDepositId, out Deposit? guestDepositProxy)).IsTrue();
             AssertThat(guestDepositProxy!.PlayerVisibility).IsEqual(VisibilityState.Visible);
             AssertThat(guestMinimap.IsDepositVisibleOnMinimap(guestDepositProxy)).IsTrue();
             AssertThat(guestMinimap.IsDepositDimmedOnMinimap(guestDepositProxy)).IsFalse();
@@ -199,7 +199,7 @@ public sealed class LanFogOfWarTests
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostWorkerId)).IsTrue();
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyBuildingIds, hostHqId)).IsTrue();
-            AssertThat(guestMatch.TryGetRobot(new EntityId(hostWorkerId), out Robot? hostWorkerProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(hostWorkerId, out Robot? hostWorkerProxy)).IsTrue();
             AssertThat(hostWorkerProxy!.IsVisibleToPlayer).IsTrue();
             AssertThat(guestMatch.PlayerHq.Visible).IsTrue();
             AssertThat(guestMinimap.IsEntityVisibleOnMinimap(guestMatch.PlayerHq)).IsTrue();
@@ -210,14 +210,14 @@ public sealed class LanFogOfWarTests
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(guestSync.LastReceivedEnemyRobotCount).IsEqual(0);
             AssertThat(guestSync.LastReceivedEnemyBuildingCount).IsEqual(0);
-            AssertThat(guestMatch.TryGetRobot(new EntityId(hostWorkerId), out _)).IsFalse();
+            AssertThat(guestMatch.TryGetRobot(hostWorkerId, out _)).IsFalse();
             AssertThat(guestMatch.PlayerHq.Visible).IsFalse();
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedDepositIds, targetDepositId)).IsTrue();
 
             // Return: enemy reappears with updated HP
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapReturn);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(guestMatch.TryGetRobot(new EntityId(hostWorkerId), out Robot? returnedProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(hostWorkerId, out Robot? returnedProxy)).IsTrue();
             AssertThat(returnedProxy!.CurrentHp).IsEqual(mutatedHp);
             AssertThat(guestMatch.PlayerHq.Visible).IsTrue();
         }

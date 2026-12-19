@@ -53,7 +53,7 @@ public sealed class OrderQueueTests
             match.RunTicks(1);
 
             // The first click is the current Order, the other two wait in the queue.
-            AssertThat(worker.OrderQueue.Count).IsEqual(2);
+            AssertThat(worker.SimulationState!.Queue.Count).IsEqual(2);
             AssertThat(worker.Mover!.IsMoving).IsTrue();
         }
         finally
@@ -83,11 +83,11 @@ public sealed class OrderQueueTests
             input.HandleRightClickTarget(root, points[0], shiftHeld: true);
             input.HandleRightClickTarget(root, points[1], shiftHeld: true);
             match.RunTicks(1);
-            AssertThat(worker.OrderQueue.Count).IsEqual(1);
+            AssertThat(worker.SimulationState!.Queue.Count).IsEqual(1);
 
             input.HandleRightClickTarget(root, points[2], shiftHeld: false);
             match.RunTicks(1);
-            AssertThat(worker.OrderQueue.Count).IsEqual(0);
+            AssertThat(worker.SimulationState!.Queue.Count).IsEqual(0);
         }
         finally
         {
@@ -124,7 +124,7 @@ public sealed class OrderQueueTests
             AssertThat(gatherer.Worker!.AssignedStation).IsSame(station);
             input.HandleRightClickTarget(root, points[0], shiftHeld: true);
             match.RunTicks(1);
-            AssertThat(gatherer.OrderQueue.Count).IsEqual(0);
+            AssertThat(gatherer.SimulationState!.Queue.Count).IsEqual(0);
             AssertThat(gatherer.Worker.AssignedStation).IsSame(station);
             AssertThat(refusedAtCursor.Count).IsEqual(1);
 
@@ -133,11 +133,11 @@ public sealed class OrderQueueTests
             input.HandleRightClickTarget(root, points[1], shiftHeld: true);
             input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, shiftHeld: true);
             match.RunTicks(1);
-            AssertThat(queuer.OrderQueue.Count).IsEqual(1);
-            AssertThat(queuer.OrderQueue.Entries[0].Kind).IsEqual(RobotOrderKind.AssignWorker);
+            AssertThat(queuer.SimulationState!.Queue.Count).IsEqual(1);
+            AssertThat(queuer.SimulationState!.Queue.Entries[0].Kind).IsEqual(RobotOrderKind.AssignWorker);
             input.HandleRightClickTarget(root, points[2], shiftHeld: true);
             match.RunTicks(1);
-            AssertThat(queuer.OrderQueue.Count).IsEqual(1);
+            AssertThat(queuer.SimulationState!.Queue.Count).IsEqual(1);
             AssertThat(refusedAtCursor.Count).IsEqual(2);
             AssertThat(refusedAtCursor[1]).IsEqual(RobotCommandService.QueueAfterLoopingOrderRefusal);
         }
@@ -170,8 +170,8 @@ public sealed class OrderQueueTests
 
             AssertThat(input.HandleHotkey(ControlBindings.RearmCombatRobots, shiftHeld: true, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(combat.OrderQueue.Count).IsEqual(1);
-            AssertThat(combat.OrderQueue.Entries[0].Kind).IsEqual(RobotOrderKind.Rearm);
+            AssertThat(combat.SimulationState!.Queue.Count).IsEqual(1);
+            AssertThat(combat.SimulationState!.Queue.Entries[0].Kind).IsEqual(RobotOrderKind.Rearm);
         }
         finally
         {

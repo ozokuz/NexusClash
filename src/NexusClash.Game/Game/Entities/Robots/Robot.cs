@@ -30,7 +30,6 @@ public sealed partial class Robot : SideEntity
     private int _magazineCapacity;
     private bool _destructionNotified;
     private bool _isRemoteView;
-    private bool _shownIsMoving;
 
     public RobotType Type => _robotType;
 
@@ -51,11 +50,12 @@ public sealed partial class Robot : SideEntity
     public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (_robotType == RobotType.CombatRobot ? 1.95f : 1.75f);
     public override float HealthBarWidth => _robotType == RobotType.CombatRobot ? 1.35f : 1.15f;
 
+    /// <summary>What this Robot is doing, from the local viewer's match view.</summary>
     public RobotActivity Activity
     {
         get
         {
-            bool isMoving = _isRemoteView ? _shownIsMoving : (Mover != null && Mover.IsMoving);
+            bool isMoving = Mover != null && Mover.IsMoving;
 
             if (_robotType == RobotType.Worker && Worker != null)
             {
@@ -103,21 +103,6 @@ public sealed partial class Robot : SideEntity
     {
         get
         {
-            if (_isRemoteView)
-            {
-                if (_robotType == RobotType.Worker && Worker != null && Worker.State != WorkerState.Idle)
-                {
-                    return Worker.ActivityLabel;
-                }
-
-                if (_robotType == RobotType.CombatRobot && Combat != null && Combat.State != CombatRobotState.Idle)
-                {
-                    return Combat.ActivityLabel;
-                }
-
-                return _shownIsMoving ? "Moving" : "Idle";
-            }
-
             if (_robotType == RobotType.Worker && Worker != null)
             {
                 return Worker.ActivityLabel;
@@ -175,36 +160,6 @@ public sealed partial class Robot : SideEntity
         }
     }
 
-    public bool IsWithinOwnHqHealRange(MatchController? match = null)
-    {
-        return IsAlive && SimulationState is RobotState state && _simulation!.IsWithinOwnHqHealRange(state);
-    }
-
-    public bool IsIdleForHealing(MatchController? match = null)
-    {
-        if (!IsAlive || _isRemoteView)
-        {
-            return false;
-        }
-
-        if (Activity != RobotActivity.Idle)
-        {
-            return false;
-        }
-
-        if (Mover != null && Mover.IsMoving)
-        {
-            return false;
-        }
-
-        if (_robotType == RobotType.CombatRobot && Combat != null && Combat.IsAutoFiring(match))
-        {
-            return false;
-        }
-
-        return true;
-    }
-
     public void ConfigureRobot(SideId ownerSide, RobotType type, MatchConfig config)
     {
         _robotType = type;
@@ -231,8 +186,9 @@ public sealed partial class Robot : SideEntity
     }
 
     /// <summary>
-    /// Draws this node as a LAN Guest's view of the Host's Robot: no match runs behind it, so its
-    /// health, motion and, for the Guest's Team, its Order state come from <paramref name="view"/>.
+    /// Makes this node a LAN Guest's view of the Host's Robot: no match runs behind it, so it
+    /// shows its health from <paramref name="view"/>; everything else it reads from the Guest's
+    /// match view like any Robot view.
     /// </summary>
     internal void ShowView(RobotView view)
     {
@@ -243,26 +199,13 @@ public sealed partial class Robot : SideEntity
             _combatLogic?.SetProcess(false);
         }
 
-        _shownIsMoving = view.IsMoving;
         ShowHealth(view.Hp, view.MaxHp);
-        if (view.Detail is not RobotDetail detail)
+        if (view.Detail is RobotDetail detail && detail.MagazineCapacity > 0)
         {
-            return;
+            _magazineCapacity = detail.MagazineCapacity;
         }
 
-        if (_robotType == RobotType.Worker)
-        {
-            Worker?.ShowView(detail);
-        }
-        else if (_robotType == RobotType.CombatRobot && Combat != null)
-        {
-            if (detail.MagazineCapacity > 0)
-            {
-                _magazineCapacity = detail.MagazineCapacity;
-            }
-
-            Combat.ShowView(detail);
-        }
+        _combatLogic?.ObserveSync();
     }
 
     public override Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)

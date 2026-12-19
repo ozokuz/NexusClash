@@ -5,17 +5,17 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
-using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Entities.Robots.CombatRobot;
 
 /// <summary>
-/// The Combat robot part of a Robot view: it reads the match's <see cref="CombatState"/> for this
-/// Robot and forwards Attack, Rearm, Attack-move and Auto-rearm to the match, turning refusals into
-/// the UI's text. A LAN Guest's view is unbound and shows the state its match view holds.
+/// The Combat robot part of a Robot view: it reads the Robot's Order, Magazine and targets from the
+/// local viewer's match view (<see cref="RobotDetail"/>) on a Host, a Guest and in a Replay alike,
+/// and turns refusals of Attack, Rearm, Attack-move and Auto-rearm into the UI's text.
 /// </summary>
 public sealed partial class CombatRobotLogic : Node
 {
@@ -26,38 +26,31 @@ public sealed partial class CombatRobotLogic : Node
     [Export] private Robot _robot = null!;
     [Export] private MoveToTarget _mover = null!;
 
-    private CombatRobotState _shownState = CombatRobotState.Idle;
-    private int _shownAmmo;
-    private int _shownCapacity;
-    private string _shownNote = string.Empty;
-    private bool _shownAutoRearm;
+    private int _unboundCapacity;
     private int _lastSyncedAmmo = -1;
 
     public event Action<CombatRobotLogic>? AmmoChanged;
 
-    private CombatState? Bound => _robot != null && !_robot.IsRemoteView ? _robot.SimulationState?.Combat : null;
+    /// <summary>The Combat robot as the match view shows it; null outside a match or to another Team.</summary>
+    private RobotDetail? Shown => _robot?.ShownDetail is { CombatOrder: not null } detail ? detail : null;
 
-    private SimulationMatch? Simulation => _robot?.Simulation;
+    public CombatRobotState State => Shown?.CombatOrder is CombatOrder order ? (CombatRobotState)order : CombatRobotState.Idle;
+    public int MagazineCapacity => Shown is { MagazineCapacity: > 0 } detail
+        ? detail.MagazineCapacity
+        : (_unboundCapacity > 0 ? _unboundCapacity : Robot.GetDefinition(RobotType.CombatRobot).MagazineCapacity);
+    public int CurrentAmmo => Shown?.Ammo ?? 0;
+    public bool AutoRearm => Shown?.AutoRearm ?? false;
 
-    public CombatRobotState State => Bound is CombatState combat ? (CombatRobotState)combat.Order : _shownState;
-    public int MagazineCapacity => Bound?.MagazineCapacity ?? _shownCapacity;
-    public int CurrentAmmo => Bound?.Ammo ?? _shownAmmo;
-    public bool IsMagazineFull => CurrentAmmo >= MagazineCapacity;
-    public int DamagePerShot => Bound?.DamagePerShot ?? _robot.Config!.CombatRobotDamage;
-    public float ShotInterval => Bound?.ShotInterval ?? _robot.Config!.CombatRobotShotInterval;
-    public float WeaponRange => Bound?.WeaponRange ?? _robot.Config!.CombatRobotRange;
-    public float ShotCooldown => Bound?.ShotCooldown ?? 0f;
-    public bool AutoRearm => Bound?.AutoRearm ?? _shownAutoRearm;
+    /// <summary>The live target of its Attack Order the viewer sees; null with none, once the target is destroyed, or out of sight.</summary>
+    public SideEntity? ExplicitTarget => Shown is RobotDetail detail ? Resolve<SideEntity>(detail.Targets.Attack) : null;
 
-    /// <summary>The live target of its Attack Order; null with none or once the target is destroyed.</summary>
-    public SideEntity? ExplicitTarget => Bound is CombatState { Target.IsLive: true } combat ? Resolve<SideEntity>(combat.Target.Id) : null;
+    public Building? RearmFactory => Shown is RobotDetail detail ? Resolve<Building>(detail.Targets.RearmStation) : null;
+    public string LastStatusNote => Shown is RobotDetail detail ? FormatStop(detail.Stop) : string.Empty;
 
-    public SideEntity? ResumeAttackTarget => Bound is CombatState combat ? Resolve<SideEntity>(combat.ResumeTarget) : null;
-    public Building? RearmFactory => Bound is CombatState combat ? Resolve<Building>(combat.RearmStation) : null;
-    public string LastStatusNote => Bound is CombatState combat ? FormatStop(combat.Stop) : _shownNote;
-
-    /// <summary>The point this robot's Attack-move heads for; meaningful while <see cref="State"/> is <see cref="CombatRobotState.AttackMoving"/>.</summary>
-    public Vector3 AttackMovePoint => Bound?.AttackMovePoint.ToGodot() ?? Vector3.Zero;
+    /// <summary>The point this robot's Attack-move heads for, from its route; meaningful while <see cref="State"/> is <see cref="CombatRobotState.AttackMoving"/>.</summary>
+    public Vector3 AttackMovePoint => Shown?.Route?.Current is RoutePoint { Kind: MatchOrderKind.AttackMove } point
+        ? point.Point.ToGodot()
+        : Vector3.Zero;
 
     public string ActivityLabel => State switch
     {
@@ -99,37 +92,11 @@ public sealed partial class CombatRobotLogic : Node
         _ => rearm ? "Cannot rearm" : "Cannot attack target",
     };
 
-    public bool IsAutoFiring(MatchController? match = null)
-    {
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        return _robot != null && _robot.IsAlive && !_robot.IsRemoteView && _robot.IsBound
-            && (controller == null || !controller.HasMatchEnded) && Simulation!.IsAutoFiring(_robot.Id);
-    }
-
-    /// <summary>Kept for the Robot's set-up: a bound Combat robot's weapon comes from the match, which starts it with an empty Magazine.</summary>
+    /// <summary>Kept for the Robot's set-up: a Combat robot's Magazine comes from the match view; this sizes it outside a match.</summary>
     public void Configure(MatchConfig? config)
     {
-        _shownState = CombatRobotState.Idle;
-        _shownAmmo = 0;
-        _shownCapacity = Mathf.Max(1, config!.CombatRobotMagazineCapacity);
-        _shownNote = string.Empty;
-        _shownAutoRearm = false;
+        _unboundCapacity = Mathf.Max(1, config?.CombatRobotMagazineCapacity ?? Robot.GetDefinition(RobotType.CombatRobot).MagazineCapacity);
         AmmoChanged?.Invoke(this);
-    }
-
-    /// <summary>Shows the Order, Magazine and stop note of a LAN Guest's view of the Host's Combat robot.</summary>
-    internal void ShowView(RobotDetail detail)
-    {
-        if (detail.MagazineCapacity > 0)
-        {
-            _shownCapacity = detail.MagazineCapacity;
-        }
-
-        _shownAmmo = Mathf.Clamp(detail.Ammo ?? 0, 0, Mathf.Max(0, _shownCapacity));
-        _shownState = detail.CombatOrder is CombatOrder order ? (CombatRobotState)order : CombatRobotState.Idle;
-        _shownNote = FormatStop(detail.Stop);
-        _shownAutoRearm = detail.AutoRearm;
-        NotifyAmmo();
     }
 
     /// <summary>The Robot view redrew from the match: raises <see cref="AmmoChanged"/> when the Magazine changed.</summary>

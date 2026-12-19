@@ -476,7 +476,7 @@ internal static class LanTestHelper
         return last;
     }
 
-    public static bool ContainsId(IReadOnlyList<int> ids, int target)
+    public static bool ContainsId(IReadOnlyList<EntityId> ids, EntityId target)
     {
         for (int i = 0; i < ids.Count; i++)
         {

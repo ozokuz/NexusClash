@@ -9,14 +9,12 @@ public readonly struct MoveOrderResult
     public readonly int AcceptedCount;
     public readonly int RejectedCount;
     public readonly string FailureReason;
-    public readonly IReadOnlyList<Vector3> AssignedDestinations;
 
-    public MoveOrderResult(int acceptedCount, int rejectedCount, string failureReason, IReadOnlyList<Vector3> assignedDestinations)
+    public MoveOrderResult(int acceptedCount, int rejectedCount, string failureReason)
     {
         AcceptedCount = acceptedCount;
         RejectedCount = rejectedCount;
         FailureReason = failureReason;
-        AssignedDestinations = assignedDestinations;
     }
 
     public bool AnyAccepted => AcceptedCount > 0;

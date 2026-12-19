@@ -1,7 +1,9 @@
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
 
 namespace NexusClash.Systems.Construction;
@@ -52,7 +54,7 @@ public static class BuildingRemovalService
         return true;
     }
 
-    /// <summary>Whether a Deconstruct of <paramref name="building"/> may start now, and why not: the match's check, without giving the Order.</summary>
+    /// <summary>Whether a Deconstruct of <paramref name="building"/> may start now, and why not, as the match view shows it, without giving the Order.</summary>
     public static bool CanDeconstruct(Building? building, MatchController? match, out string failureReason) =>
         Check(MatchOrderKind.Deconstruct, building, match, allowRemoteView: false, out failureReason);
 
@@ -76,18 +78,12 @@ public static class BuildingRemovalService
             return false;
         }
 
-        OrderRejection rejection;
-        if (building!.IsRemoteView || building.Simulation == null)
-        {
-            // A LAN Guest's view: the Host's match decides; this only spares a pointless confirm.
-            rejection = kind == MatchOrderKind.Demolish && building.Type == Data.BuildingType.HQ ? OrderRejection.CannotDemolishHq
-                : building.IsUnderAttack ? OrderRejection.UnderAttack
-                : OrderRejection.None;
-        }
-        else
-        {
-            rejection = building.Simulation.CheckRemoval(building.Side, kind, building.Id);
-        }
+        // Judged from the local viewer's match view, on a Host and a LAN Guest alike; the match
+        // checks the Order again when it applies. With no view yet the match alone decides.
+        MatchController? controller = Resolve(building, match);
+        OrderRejection rejection = controller?.LastView is MatchView view && controller.Definitions is MatchDefinitions definitions
+            ? RemovalCheck.Of(view, definitions, building!.Side, kind, building.Id)
+            : OrderRejection.None;
 
         failureReason = OrderRejectionText.Format(kind, rejection, building);
         return rejection == OrderRejection.None;

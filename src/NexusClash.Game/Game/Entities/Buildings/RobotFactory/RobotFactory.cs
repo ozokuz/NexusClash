@@ -17,27 +17,21 @@ using SimulationMatch = NexusClash.Simulation.Matches.Match;
 namespace NexusClash.Entities.Buildings.RobotFactory;
 
 /// <summary>
-/// The view of a Robot Factory's Production queue. The match owns the queue
-/// (<see cref="RobotFactoryState"/>): one active build at a time, its Robot cap slot and cost taken
-/// when it starts, the finished Robot spawned on reachable navmesh next to the factory. Orders here
-/// are recorded for Replays and go to the match. A LAN Guest's view shows the Host's queue from its match view.
+/// The view of a Robot Factory's Production queue. The match owns the queue: one active build at
+/// a time, its Robot cap slot and cost taken when it starts, the finished Robot spawned on
+/// reachable navmesh next to the factory. This node reads it from the local viewer's match view
+/// (<see cref="FactoryView"/>) on a Host, a Guest and in a Replay alike; its orders are recorded
+/// for Replays and go to the match.
 /// </summary>
 public sealed partial class RobotFactory : Node
 {
     private readonly List<RobotType> _waitingQueue = new();
 
     [Export] private Building? _building;
-    private bool _hasActiveBuild;
-    private RobotType _activeRobotType;
-    private float _buildDuration;
-    private float _buildElapsed;
-    private RobotProductionBlockReason _blockReason;
-    private string _blockMessage = string.Empty;
-    private bool _isPaused;
 
     public event Action<RobotFactory>? ProductionChanged;
 
-    /// <summary>Raises <see cref="ProductionChanged"/> after an order changed this factory.</summary>
+    /// <summary>Raises <see cref="ProductionChanged"/> after an order or a new match view changed this factory.</summary>
     internal void NotifyProductionChanged() => ProductionChanged?.Invoke(this);
 
     /// <summary>A Robot this factory built joined the match (raised by the match controller).</summary>
@@ -45,24 +39,24 @@ public sealed partial class RobotFactory : Node
 
     public Building? Building => _building ??= GetParentOrNull<Building>();
 
-    /// <summary>The match's queue of this factory; null while unbound (a LAN Guest's view of a Host building) or once it left the match.</summary>
-    public RobotFactoryState? State => Building?.BoundState?.RobotFactory;
+    /// <summary>The factory's queue as the match view shows it; null outside a match or to another Team.</summary>
+    public FactoryView? Shown => Building?.ShownDetail?.RobotFactory;
 
-    public bool HasActiveBuild => State?.HasActiveBuild ?? _hasActiveBuild;
-    public RobotType ActiveRobotType => State is RobotFactoryState state ? (state.HasActiveBuild ? DefinitionIds.RobotTypeOf(state.ActiveRobot) : default) : _activeRobotType;
-    public float BuildDuration => State?.Duration ?? _buildDuration;
-    public float BuildElapsed => State?.Elapsed ?? _buildElapsed;
-    public float BuildProgress => !HasActiveBuild || BuildDuration <= 0f ? 0f : Mathf.Clamp(BuildElapsed / BuildDuration, 0f, 1f);
-    public float RemainingSeconds => HasActiveBuild ? Mathf.Max(0f, BuildDuration - BuildElapsed) : 0f;
+    public bool HasActiveBuild => Shown?.Active.HasValue ?? false;
+    public RobotType ActiveRobotType => Shown?.Active is DefinitionId active ? DefinitionIds.RobotTypeOf(active) : default;
+    public float BuildDuration => Shown is FactoryView view ? ProductionStatusText.Timing(view.Progress, view.RemainingSeconds).Duration : 0f;
+    public float BuildElapsed => Shown is FactoryView view ? ProductionStatusText.Timing(view.Progress, view.RemainingSeconds).Elapsed : 0f;
+    public float BuildProgress => HasActiveBuild ? Mathf.Clamp(Shown!.Progress, 0f, 1f) : 0f;
+    public float RemainingSeconds => HasActiveBuild ? Mathf.Max(0f, Shown!.RemainingSeconds) : 0f;
 
     public IReadOnlyList<RobotType> WaitingQueue
     {
         get
         {
-            if (State is RobotFactoryState state)
+            _waitingQueue.Clear();
+            if (Shown is FactoryView view)
             {
-                _waitingQueue.Clear();
-                foreach (DefinitionId robot in state.Waiting)
+                foreach (DefinitionId robot in view.Waiting)
                 {
                     _waitingQueue.Add(DefinitionIds.RobotTypeOf(robot));
                 }
@@ -72,29 +66,14 @@ public sealed partial class RobotFactory : Node
         }
     }
 
-    public int WaitingCount => State?.Waiting.Count ?? _waitingQueue.Count;
-    public RobotProductionBlockReason BlockReason => State is RobotFactoryState state ? ProductionStatusText.ReasonOf(state.Block) : _blockReason;
-
-    public string BlockMessage
-    {
-        get
-        {
-            if (State is not RobotFactoryState state)
-            {
-                return _blockMessage;
-            }
-
-            var match = MatchController.FindFor(this);
-            SideState? side = match != null && Building != null ? match.GetSide(Building.Side) : null;
-            return ProductionStatusText.Format(state.Block, state.Missing, side?.UsedRobotCap ?? 0, match?.MaxRobotsPerSide ?? 0);
-        }
-    }
+    public int WaitingCount => Shown?.Waiting.Count ?? 0;
+    public RobotProductionBlockReason BlockReason => Shown is FactoryView view ? ProductionStatusText.ReasonOf(view.Block) : default;
 
     /// <summary>
     /// A paused Robot Factory holds its Production queue: the active build stops
     /// advancing and no waiting entry starts. Nothing is refunded.
     /// </summary>
-    public bool IsPaused => State?.IsPaused ?? _isPaused;
+    public bool IsPaused => Shown?.IsPaused ?? false;
 
     /// <summary>
     /// Why the next queued robot cannot start ("Waiting for 3 Metal", "Robot cap
@@ -164,24 +143,6 @@ public sealed partial class RobotFactory : Node
     public override void _Ready()
     {
         BindToBuilding(_building ?? GetParentOrNull<Building>());
-    }
-
-    /// <summary>Shows the queue of a LAN Guest's view of the Host's Robot Factory.</summary>
-    internal void ShowView(FactoryView view)
-    {
-        _isPaused = view.IsPaused;
-        _hasActiveBuild = view.Active.HasValue;
-        _activeRobotType = view.Active is DefinitionId active ? DefinitionIds.RobotTypeOf(active) : default;
-        (_buildDuration, _buildElapsed) = ProductionStatusText.Timing(view.Progress, view.RemainingSeconds);
-        _blockReason = ProductionStatusText.ReasonOf(view.Block);
-        _blockMessage = ProductionStatusText.Format(view.Block, view.Missing);
-        _waitingQueue.Clear();
-        foreach (DefinitionId waiting in view.Waiting)
-        {
-            _waitingQueue.Add(DefinitionIds.RobotTypeOf(waiting));
-        }
-
-        ProductionChanged?.Invoke(this);
     }
 
     public bool EnqueueRobot(RobotType type, MatchController? match = null) =>

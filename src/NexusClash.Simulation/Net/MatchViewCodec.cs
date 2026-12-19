@@ -200,6 +200,15 @@ public static class MatchViewCodec
         writer.Write((byte)detail.Activity.Kind);
         WriteOptionalDefinition(writer, detail.Activity.Subject);
         WriteOptionalByte(writer, detail.Activity.Good is RawResourceType good ? (byte)good : null);
+        writer.Write(detail.Targets.Station);
+        writer.Write(detail.Targets.Deposit);
+        writer.Write(detail.Targets.ConstructionSite);
+        writer.Write(detail.Targets.Attack);
+        writer.Write(detail.Targets.RearmStation);
+        writer.Write(detail.IsIdle);
+        writer.Write(detail.EndsWithLoopingOrder);
+        writer.Write(detail.IsOneTimeDelivery);
+        writer.Write(detail.IsBuildingInReach);
         writer.Write(detail.Route != null);
         if (detail.Route is RouteView route)
         {
@@ -253,6 +262,12 @@ public static class MatchViewCodec
                 reader.ReadEnum<RobotActivityKind>(),
                 ReadOptionalDefinition(reader),
                 reader.ReadBool() ? reader.ReadEnum<RawResourceType>() : null);
+            var targets = new OrderTargets(
+                reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId());
+            bool isIdle = reader.ReadBool();
+            bool endsWithLoopingOrder = reader.ReadBool();
+            bool oneTimeDelivery = reader.ReadBool();
+            bool buildingInReach = reader.ReadBool();
             RouteView? route = null;
             if (reader.ReadBool())
             {
@@ -273,7 +288,8 @@ public static class MatchViewCodec
                 route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
             }
 
-            detail = new RobotDetail(workerState, cargo, cargoAmount, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity);
+            detail = new RobotDetail(workerState, cargo, cargoAmount, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
+                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach);
         }
 
         return new RobotView(id, side, definition, isWorker, position, yaw, hp, maxHp, moving, detail, teleportedAtTick);
@@ -307,6 +323,7 @@ public static class MatchViewCodec
                 writer.Write(turret.OutOfAmmo);
                 WriteOptional(writer, turret.StockpileAmmo);
                 WriteOptionalDefinition(writer, turret.Target);
+                writer.Write(turret.TargetId);
             }
 
             writer.Write(detail.UnderAttackSeconds);
@@ -336,7 +353,7 @@ public static class MatchViewCodec
             FactoryView? robotFactory = ReadFactory(reader);
             FactoryView? automaticFactory = ReadFactory(reader);
             TurretView? turret = reader.ReadBool()
-                ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader))
+                ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId())
                 : null;
             detail = new BuildingDetail(builders, secondsLeft, robotFactory, automaticFactory, turret, reader.ReadSingle());
         }

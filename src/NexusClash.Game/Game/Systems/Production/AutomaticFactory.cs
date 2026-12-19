@@ -10,53 +10,48 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Systems.Production;
 
 /// <summary>
-/// The view of a Metal or Munitions Factory's cycle. The match owns it
-/// (<see cref="AutomaticFactoryState"/>): inputs taken from the Side's Goods when a cycle starts,
-/// the output deposited when it ends. Pausing is recorded for Replays and goes to the match. A LAN
-/// Guest's view shows the Host's cycle from its match view.
+/// The view of a Metal or Munitions Factory's cycle. The match owns it: inputs taken from the
+/// Side's Goods when a cycle starts, the output deposited when it ends. This node reads it from
+/// the local viewer's match view (<see cref="FactoryView"/>) on a Host, a Guest and in a Replay
+/// alike; pausing is recorded for Replays and goes to the match.
 /// </summary>
 public sealed partial class AutomaticFactory : Node
 {
     [Export] private Building? _building;
-    private bool _isPaused;
-    private bool _isProducing;
-    private float _cycleDuration;
-    private float _cycleElapsed;
-    private string _blockReason = string.Empty;
 
     public event Action<AutomaticFactory>? ProductionChanged;
 
-    /// <summary>Raises <see cref="ProductionChanged"/> after an order changed this factory.</summary>
+    /// <summary>Raises <see cref="ProductionChanged"/> after an order or a new match view changed this factory.</summary>
     internal void NotifyProductionChanged() => ProductionChanged?.Invoke(this);
 
     public Building? Building => _building ??= GetParentOrNull<Building>();
 
-    /// <summary>The match's cycle of this factory; null while unbound (a LAN Guest's view of a Host building) or once it left the match.</summary>
-    public AutomaticFactoryState? State => Building?.BoundState?.AutomaticFactory;
+    /// <summary>The factory's cycle as the match view shows it; null outside a match or to another Team.</summary>
+    public FactoryView? Shown => Building?.ShownDetail?.AutomaticFactory;
 
-    public bool IsPaused => State?.IsPaused ?? _isPaused;
-    public bool IsProducing => State?.IsProducing ?? _isProducing;
-    public float CycleDuration => State?.Duration ?? _cycleDuration;
-    public float CycleElapsed => State?.Elapsed ?? _cycleElapsed;
-    public float Progress => !IsProducing || CycleDuration <= 0f ? 0f : Mathf.Clamp(CycleElapsed / CycleDuration, 0f, 1f);
-    public float RemainingSeconds => IsProducing ? Mathf.Max(0f, CycleDuration - CycleElapsed) : 0f;
+    public bool IsPaused => Shown?.IsPaused ?? false;
+    public bool IsProducing => Shown?.IsProducing ?? false;
+    public float CycleDuration => Shown is FactoryView view ? ProductionStatusText.Timing(view.Progress, view.RemainingSeconds).Duration : 0f;
+    public float CycleElapsed => Shown is FactoryView view ? ProductionStatusText.Timing(view.Progress, view.RemainingSeconds).Elapsed : 0f;
+    public float Progress => IsProducing ? Mathf.Clamp(Shown!.Progress, 0f, 1f) : 0f;
+    public float RemainingSeconds => IsProducing ? Mathf.Max(0f, Shown!.RemainingSeconds) : 0f;
 
     /// <summary>Why no cycle runs: "Paused", "Waiting for 2 Ore"; empty when nothing holds it up.</summary>
     public string BlockReason
     {
         get
         {
-            if (State is not AutomaticFactoryState state)
+            if (Shown is not FactoryView view)
             {
-                return _blockReason;
+                return string.Empty;
             }
 
-            if (state.IsPaused)
+            if (view.IsPaused)
             {
                 return "Paused";
             }
 
-            return state.IsProducing ? string.Empty : ProductionStatusText.Format(state.Block, state.Missing);
+            return view.IsProducing ? string.Empty : ProductionStatusText.Format(view.Block, view.Missing);
         }
     }
 
@@ -105,16 +100,6 @@ public sealed partial class AutomaticFactory : Node
     public override void _Ready()
     {
         _building ??= GetParentOrNull<Building>();
-    }
-
-    /// <summary>Shows the cycle of a LAN Guest's view of the Host's automatic factory.</summary>
-    internal void ShowView(FactoryView view)
-    {
-        _isPaused = view.IsPaused;
-        _isProducing = view.IsProducing;
-        (_cycleDuration, _cycleElapsed) = ProductionStatusText.Timing(view.Progress, view.RemainingSeconds);
-        _blockReason = view.IsPaused ? "Paused" : ProductionStatusText.Format(view.Block, view.Missing);
-        ProductionChanged?.Invoke(this);
     }
 
     public void SetPaused(bool paused)

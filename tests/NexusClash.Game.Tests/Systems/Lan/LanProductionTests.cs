@@ -66,12 +66,12 @@ public sealed class LanProductionTests
 
             TestTicks.RunSeconds(hostMatch, 3f);
             TestTicks.RunSeconds(hostMatch, 0.1f);
-            AssertThat(guestMetal.AutomaticFactory!.IsProducing).IsTrue();
-            AssertThat(Mathf.Abs(guestMetal.AutomaticFactory.Progress - 0.5f)).IsLess(0.05f);
+            AssertThat(guestMetal.BoundState!.AutomaticFactory!.IsProducing).IsTrue();
+            AssertThat(Mathf.Abs(guestMetal.BoundState!.AutomaticFactory!.Progress - 0.5f)).IsLess(0.05f);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Wood).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ore).IsEqual(0);
-            AssertThat(guestMunitions.AutomaticFactory!.IsProducing).IsFalse();
-            AssertThat(guestMunitions.AutomaticFactory.BlockReason).IsNotEmpty();
+            AssertThat(guestMunitions.BoundState!.AutomaticFactory!.IsProducing).IsFalse();
+            AssertThat(guestMunitions.BoundState!.AutomaticFactory!.Block).IsNotEqual(NexusClash.Simulation.Production.ProductionBlock.None);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostBefore)).IsTrue();
 
             // Put Guest scout in sight of Host's Metal Factory to ensure Host factory state is STILL never leaked
@@ -85,10 +85,10 @@ public sealed class LanProductionTests
             // Pause Guest Metal Factory
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(
                 MatchOrderKind.PauseAutomaticFactory, SideId.Orange, new EntityId(guestMetalId), 1)).Applied).IsTrue();
-            AssertThat(guestMetal.AutomaticFactory.IsPaused).IsTrue();
-            float progressPaused = guestMetal.AutomaticFactory.Progress;
+            AssertThat(guestMetal.BoundState!.AutomaticFactory!.IsPaused).IsTrue();
+            float progressPaused = guestMetal.BoundState!.AutomaticFactory!.Progress;
             TestTicks.RunSeconds(hostMatch, 10f);
-            AssertThat(Mathf.Abs(guestMetal.AutomaticFactory.Progress - progressPaused)).IsLess(0.001f);
+            AssertThat(Mathf.Abs(guestMetal.BoundState!.AutomaticFactory!.Progress - progressPaused)).IsLess(0.001f);
             byte[] snap2Paused = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             // Resume & complete Metal + Munitions cycles
@@ -101,7 +101,7 @@ public sealed class LanProductionTests
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Metal).IsEqual(1);
 
             TestTicks.RunSeconds(hostMatch, 0.1f);
-            AssertThat(guestMunitions.AutomaticFactory.IsProducing).IsTrue();
+            AssertThat(guestMunitions.BoundState!.AutomaticFactory!.IsProducing).IsTrue();
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Metal).IsEqual(1);
             TestTicks.RunSeconds(hostMatch, 6.1f);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(12);
@@ -178,21 +178,21 @@ public sealed class LanProductionTests
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrders.EnqueueRobot(guestRf, RobotType.CombatRobot)).Applied).IsTrue();
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrders.EnqueueRobot(guestRf, RobotType.Worker)).Applied).IsTrue();
 
-            AssertThat(guestRf.RobotFactory!.HasActiveBuild).IsTrue();
-            AssertThat(guestRf.RobotFactory.ActiveRobotType).IsEqual(RobotType.Worker);
-            AssertThat(guestRf.RobotFactory.WaitingQueue.Count).IsEqual(2);
+            AssertThat(guestRf.BoundState!.RobotFactory!.HasActiveBuild).IsTrue();
+            AssertThat(guestRf.BoundState!.RobotFactory!.ActiveRobot).IsEqual(DefinitionIds.Of(RobotType.Worker));
+            AssertThat(guestRf.BoundState!.RobotFactory!.Waiting.Count).IsEqual(2);
 
             // Cancel waiting entry 0 (CombatRobot)
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(
                 MatchOrderKind.CancelWaitingRobot, SideId.Orange, guestRf.Id, 0)).Applied).IsTrue();
-            AssertThat(guestRf.RobotFactory.WaitingQueue.Count).IsEqual(1);
-            AssertThat(guestRf.RobotFactory.WaitingQueue[0]).IsEqual(RobotType.Worker);
+            AssertThat(guestRf.BoundState!.RobotFactory!.Waiting.Count).IsEqual(1);
+            AssertThat(guestRf.BoundState!.RobotFactory!.Waiting[0]).IsEqual(DefinitionIds.Of(RobotType.Worker));
 
             int guestRfId = guestRf.Id.Value;
             byte[] snapQueue = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             // Complete active Worker build -> 5 live Guest Robots
-            TestTicks.RunSeconds(hostMatch, guestRf.RobotFactory.BuildDuration + 0.2f);
+            TestTicks.RunSeconds(hostMatch, guestRf.BoundState!.RobotFactory!.Duration + 0.2f);
             AssertThat(hostMatch.GetRobots(SideId.Orange).Count).IsEqual(5);
             byte[] snapSpawned = LanTestHelper.SerializeGuestSnapshot(hostSync);
 

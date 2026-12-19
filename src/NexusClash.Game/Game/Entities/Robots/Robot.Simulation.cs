@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Views;
+using NexusClash.Match;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
@@ -25,7 +26,10 @@ public sealed partial class Robot
 
     public bool IsBound => _simulation != null;
 
-    /// <summary>The Robot in the match; null when unbound or gone.</summary>
+    /// <summary>
+    /// The Robot in the match, for staging, tests and the match controller's own drawing only:
+    /// everything that shows or decides something about the Robot reads <see cref="Shown"/>.
+    /// </summary>
     public RobotState? SimulationState
     {
         get
@@ -38,6 +42,17 @@ public sealed partial class Robot
             return state;
         }
     }
+
+    /// <summary>
+    /// This Robot as the local viewer's <see cref="MatchController.LastView"/> shows it: on a Host,
+    /// a Guest and in a Replay alike. Null with no view yet, outside a match, or when the view does
+    /// not hold it (out of sight, or gone); its <see cref="RobotView.Detail"/> is null for another Team's Robot.
+    /// </summary>
+    public RobotView? Shown =>
+        !Id.IsNone && MatchController.FindFor(this)?.LastView is MatchView view && view.TryGetRobot(Id, out RobotView shown) ? shown : null;
+
+    /// <summary>What only the Robot's Team knows of it, as <see cref="Shown"/> holds it.</summary>
+    public RobotDetail? ShownDetail => Shown?.Detail;
 
     /// <summary>Makes this node the view of Robot <paramref name="id"/> of <paramref name="match"/>.</summary>
     internal void Bind(SimulationMatch match, EntityId id)

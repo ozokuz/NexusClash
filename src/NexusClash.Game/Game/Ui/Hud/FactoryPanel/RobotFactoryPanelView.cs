@@ -381,6 +381,6 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     private GoodAmounts? StockpileAmounts()
     {
-        return _side != null && _match != null ? _match.GoodsOf(_side.Side) : null;
+        return _side != null ? _match?.LastView?.SideOf(_side.Side)?.Goods : null;
     }
 }

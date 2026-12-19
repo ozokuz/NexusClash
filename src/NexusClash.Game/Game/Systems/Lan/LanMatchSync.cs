@@ -49,9 +49,9 @@ public sealed partial class LanMatchSync : Node
     public int LastReceivedEnemyRobotCount => _snapshots.LastReceivedEnemyRobotCount;
     public int LastReceivedEnemyBuildingCount => _snapshots.LastReceivedEnemyBuildingCount;
     public int LastReceivedDepositCount => _snapshots.LastReceivedDepositCount;
-    public IReadOnlyList<int> LastReceivedEnemyRobotIds => _snapshots.LastReceivedEnemyRobotIds;
-    public IReadOnlyList<int> LastReceivedEnemyBuildingIds => _snapshots.LastReceivedEnemyBuildingIds;
-    public IReadOnlyList<int> LastReceivedDepositIds => _snapshots.LastReceivedDepositIds;
+    public IReadOnlyList<EntityId> LastReceivedEnemyRobotIds => _snapshots.LastReceivedEnemyRobotIds;
+    public IReadOnlyList<EntityId> LastReceivedEnemyBuildingIds => _snapshots.LastReceivedEnemyBuildingIds;
+    public IReadOnlyList<EntityId> LastReceivedDepositIds => _snapshots.LastReceivedDepositIds;
     public GoodAmounts LastReceivedGuestStockpile => _snapshots.LastReceivedGuestStockpile;
     public string LastFeedbackMessage { get; private set; } = string.Empty;
     public int CombatShotsSentToGuest { get; private set; }

@@ -53,10 +53,14 @@ public sealed partial class MatchController
             InitializeMatch();
         }
 
-        _lastView = GuestViews.Show(snapshot, IsInsideTree());
+        MatchView view = GuestViews.WithFog(snapshot.View);
+
+        // The views read what they show from LastView, so it changes before they redraw.
+        _lastView = view;
+        GuestViews.Show(view, snapshot.Events, IsInsideTree());
         _fogOfWar?.Redraw();
         PlayViewedEvents(snapshot.Events);
-        ViewUpdated?.Invoke(_lastView);
+        ViewUpdated?.Invoke(view);
     }
 
     /// <summary>Draws the Guest's Robots between the last two snapshots, by the time since the newest came.</summary>

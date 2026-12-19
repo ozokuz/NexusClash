@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Match;
 
@@ -156,6 +157,20 @@ internal sealed class MatchViewNodes
         }
 
         return count;
+    }
+
+    /// <summary>Takes each Side's Robot cap reservations from <paramref name="view"/>: its Robot count less the live Robots, where the view shows the count.</summary>
+    public void ShowReservations(MatchView view)
+    {
+        foreach (SideView side in view.Sides)
+        {
+            if (side.RobotCount is not int robotCount || !Sides.TryGetValue(side.Side, out SideState? state))
+            {
+                continue;
+            }
+
+            state.SetReplicatedReservedRobotSlots(Mathf.Max(0, robotCount - state.LiveRobotCount));
+        }
     }
 
     /// <summary>Puts <paramref name="node"/> at <paramref name="position"/> facing <paramref name="yaw"/>, in or out of the tree.</summary>

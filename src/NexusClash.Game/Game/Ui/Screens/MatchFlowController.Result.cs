@@ -69,7 +69,7 @@ public sealed partial class MatchFlowController
 
         _resultRole = SessionRole;
         GoodAmounts? stockpile = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
-            ? _boundMatch.GoodsOf(_boundMatch.LocalSide)
+            ? _boundMatch.LastView?.SideOf(_boundMatch.LocalSide)?.Goods
             : null;
         MatchEndReason reason = _boundMatch?.EndReason ?? MatchEndReason.HqDestroyed;
         SideId? losingSide = _boundMatch?.LosingSide;

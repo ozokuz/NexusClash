@@ -40,6 +40,11 @@ public sealed record RobotView(
 /// <param name="QueuedOrders">How many Orders wait in its queue.</param>
 /// <param name="Activity">What it is doing now, for the UI to put into words.</param>
 /// <param name="Route">Where its Orders lead; null unless it is the viewer's own Side's (or a spectator's view).</param>
+/// <param name="Targets">What its Order works on, by id, naming only what the viewer may know.</param>
+/// <param name="IsIdle">True when it is Idle: no Order, an empty queue, not firing by itself and not recovering at an HQ.</param>
+/// <param name="EndsWithLoopingOrder">True when its last Order never ends by itself (Assign to Station), so nothing can be queued after it.</param>
+/// <param name="IsOneTimeDelivery">True while a Worker delivers its cargo once instead of working a Station.</param>
+/// <param name="IsBuildingInReach">True while a Worker stands in reach of its Construction site and builds it.</param>
 public sealed record RobotDetail(
     WorkerState? WorkerState,
     RawResourceType Cargo,
@@ -51,7 +56,25 @@ public sealed record RobotDetail(
     bool AutoRearm,
     int QueuedOrders,
     RouteView? Route,
-    RobotActivity Activity);
+    RobotActivity Activity,
+    OrderTargets Targets,
+    bool IsIdle,
+    bool EndsWithLoopingOrder,
+    bool IsOneTimeDelivery,
+    bool IsBuildingInReach);
+
+/// <summary>
+/// What a Robot's Order works on, by id, so a view can find the views of them: a Worker's Station,
+/// Deposit and Construction site, the Robot or building it attacks, and a Combat robot's Munitions
+/// Factory. An id the viewer may not know (a Robot it does not see now, a building or Deposit its
+/// Team never found) is <see cref="EntityId.None"/>.
+/// </summary>
+public readonly record struct OrderTargets(
+    EntityId Station,
+    EntityId Deposit,
+    EntityId ConstructionSite,
+    EntityId Attack,
+    EntityId RearmStation);
 
 /// <summary>What a Robot is doing, as the HUD names it.</summary>
 public enum RobotActivityKind
