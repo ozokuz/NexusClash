@@ -141,7 +141,7 @@ public sealed partial class RobotFactory : Node
 
     public void SetPaused(bool paused, MatchController? match = null)
     {
-        if (IsPaused == paused || !TryGetBound(match, out MatchController controller, out _, out Building owner))
+        if (IsPaused == paused || !TryGetBound(match, out MatchController controller, out Building owner))
         {
             return;
         }
@@ -185,19 +185,19 @@ public sealed partial class RobotFactory : Node
     }
 
     public bool EnqueueRobot(RobotType type, MatchController? match = null) =>
-        SubmitOrder(MatchOrderKind.EnqueueRobot, (int)type, match);
+        SubmitOrder(owner => MatchOrders.EnqueueRobot(owner, type), match);
 
     public bool RemoveWaitingEntry(int waitingIndex, MatchController? match = null) =>
-        SubmitOrder(MatchOrderKind.CancelWaitingRobot, waitingIndex, match);
+        SubmitOrder(owner => MatchOrders.ForBuilding(MatchOrderKind.CancelWaitingRobot, owner, waitingIndex), match);
 
-    private bool SubmitOrder(MatchOrderKind kind, int value, MatchController? match)
+    private bool SubmitOrder(System.Func<Building, MatchOrder> build, MatchController? match)
     {
-        if (!TryGetBound(match, out MatchController controller, out _, out Building owner))
+        if (!TryGetBound(match, out MatchController controller, out Building owner))
         {
             return false;
         }
 
-        controller.Submit(MatchOrders.ForBuilding(kind, owner, value), outcome =>
+        controller.Submit(build(owner), outcome =>
             controller.ReportRefusal(OrderRejectionText.Format(outcome, owner)));
         return true;
     }
@@ -234,17 +234,11 @@ public sealed partial class RobotFactory : Node
         return true;
     }
 
-    private bool TryGetBound(MatchController? match, out MatchController controller, out SimulationMatch simulation, out Building owner)
+    /// <summary>The match and building this factory's orders go to: on a LAN Guest too, which sends them to the Host.</summary>
+    private bool TryGetBound(MatchController? match, out MatchController controller, out Building owner)
     {
         controller = match ?? MatchController.FindFor(this)!;
-        simulation = null!;
         owner = Building!;
-        if (controller == null || owner == null || owner.Simulation is not SimulationMatch bound)
-        {
-            return false;
-        }
-
-        simulation = bound;
-        return true;
+        return controller != null && owner != null && !owner.Id.IsNone;
     }
 }

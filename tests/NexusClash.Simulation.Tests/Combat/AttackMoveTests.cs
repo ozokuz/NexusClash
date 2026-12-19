@@ -97,7 +97,7 @@ public sealed class AttackMoveTests
             match.DamageBuilding(building, match.GetBuilding(building).Hp - 1);
         }
 
-        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [attacker.Value, worker.Value], point, -1f, 0.5f));
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [attacker, worker], point, -1f, 0.5f));
 
         List<EntityId> deaths = new();
         bool workerAttacked = false;
@@ -132,7 +132,7 @@ public sealed class AttackMoveTests
         match.SetAmmo(attacker, 2);
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, at + new Vector3(8f, 0f, 3f));
 
-        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [attacker.Value], point, -1f, 0.5f));
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [attacker], point, -1f, 0.5f));
         List<TickEvent> events = new();
         bool wentToRearm = false;
         for (int tick = 0; tick < 25 * TickRate.TicksPerSecond; tick++)

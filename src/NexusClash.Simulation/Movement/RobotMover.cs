@@ -181,7 +181,7 @@ public sealed class RobotMover
     {
         int navigationVersion = match.Pathfinder.NavigationVersion;
         _lastSeenNavigationVersion = navigationVersion;
-        _agent.Id = _owner.Id.Value;
+        _agent.Id = _owner.Id;
         _agent.Radius = _owner.Radius > 0f ? _owner.Radius : match.Definitions.Rules.FallbackRobotRadius;
         _agent.MaxSpeed = _owner.Speed;
         _agent.Priority = _avoidancePriority;

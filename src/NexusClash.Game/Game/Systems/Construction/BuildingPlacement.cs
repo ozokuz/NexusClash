@@ -103,6 +103,29 @@ public static class BuildingPlacementService
     }
 
     /// <summary>
+    /// The placement result <paramref name="outcome"/> of <paramref name="side"/>'s order to place
+    /// <paramref name="type"/> at <paramref name="position"/> stands for, worded for the placement UI.
+    /// </summary>
+    public static PlacementValidationResult ResultOf(
+        MatchController controller, SideId side, BuildingType type, OrderOutcome outcome, Vector3 position)
+    {
+        ArgumentNullException.ThrowIfNull(controller);
+        if (outcome.Succeeded)
+        {
+            return new PlacementValidationResult(true, PlacementRejection.None, string.Empty, position);
+        }
+
+        PlacementRejection rejection = OrderRejections.ToPlacement(outcome.Rejection);
+        if (rejection == PlacementRejection.None || controller.Config == null)
+        {
+            // Not a placement reason (the Side was Defeated, say): the order's own wording.
+            return new PlacementValidationResult(false, PlacementRejection.UnbuildableGround, OrderRejectionText.Format(outcome), position);
+        }
+
+        return Result(controller, side, type, rejection, position);
+    }
+
+    /// <summary>
     /// True when <paramref name="side"/> already has as many of <paramref name="type"/> (Construction
     /// sites included) as a Side may have, e.g. two HQs; <paramref name="message"/> says so.
     /// </summary>

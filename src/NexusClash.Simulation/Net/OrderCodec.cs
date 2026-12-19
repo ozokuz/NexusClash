@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Net;
@@ -16,7 +17,7 @@ public static class OrderCodec
         writer.Write((byte)order.Kind);
         writer.Write(order.Side);
         writer.WriteCount(order.Robots.Count);
-        foreach (int robot in order.Robots)
+        foreach (EntityId robot in order.Robots)
         {
             writer.Write(robot);
         }
@@ -26,6 +27,7 @@ public static class OrderCodec
         writer.Write(order.Spacing);
         writer.Write(order.StoppingDistance);
         writer.Write(order.Value);
+        writer.WriteOptional(order.Definition);
     }
 
     public static TaggedOrder Read(PacketReader reader)
@@ -34,14 +36,14 @@ public static class OrderCodec
         OrderTag tag = new(reader.ReadUInt32());
         MatchOrderKind kind = reader.ReadEnum<MatchOrderKind>();
         SideId side = reader.ReadSide();
-        int[] robots = new int[reader.ReadCount()];
+        var robots = new EntityId[reader.ReadCount()];
         for (int i = 0; i < robots.Length; i++)
         {
-            robots[i] = reader.ReadInt32();
+            robots[i] = reader.ReadEntityId();
         }
 
         MatchOrder order = new(
-            kind, side, robots, reader.ReadInt32(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
-        return new TaggedOrder(tag, order);
+            kind, side, robots, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
+        return new TaggedOrder(tag, order with { Definition = reader.ReadOptionalDefinitionId() });
     }
 }

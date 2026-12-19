@@ -377,10 +377,15 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         MatchController? match = ActiveMatch;
-        if (lan != null && lan.IsLanGuest)
+        if (lan != null && lan.IsLanGuest && match != null)
         {
+            // The Guest can't check the Host's match, so the order goes as is and its outcome decides.
             _pendingPlacementScreenPos = screenPos;
-            match?.LanSync?.SendPlaceBuildingToHost(_activeBuildingType, _lastValidation.PlacementPosition, keepPlacing);
+            SideId side = match.LocalSide;
+            BuildingType type = _activeBuildingType;
+            Vector3 position = _lastValidation.PlacementPosition;
+            match.Submit(MatchOrders.PlaceBuilding(side, type, position), outcome =>
+                ApplyPlacementOutcome(BuildingPlacementService.ResultOf(match, side, type, outcome, position), keepPlacing));
             return true;
         }
 
@@ -419,18 +424,13 @@ public sealed partial class BuildingPlacementController : Node
     }
 
     /// <summary>
-    /// Applies the authoritative Host placement outcome received by a LAN Guest.
+    /// Applies the outcome of a LAN Guest's placement order, as the Host's match gave it.
     /// Accepted clears placement mode (unless Shift-kept); refused shows the cursor
     /// reason, leaves the Stockpile intact, and keeps the placement preview active.
     /// </summary>
-    public void ApplyNetworkPlacementOutcome(
-        bool accepted,
-        PlacementRejection reason,
-        string? message,
-        Vector3 placementPosition,
-        bool keepPlacing)
+    public void ApplyPlacementOutcome(PlacementValidationResult result, bool keepPlacing)
     {
-        if (accepted)
+        if (result.IsValid)
         {
             if (!_isPlacing)
             {
@@ -454,8 +454,8 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
-        _lastValidation = new PlacementValidationResult(false, reason, message ?? string.Empty, placementPosition);
-        _previewState = reason == PlacementRejection.InsufficientResources
+        _lastValidation = result;
+        _previewState = result.Reason == PlacementRejection.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
         if (_previewRenderers != null)
@@ -463,7 +463,7 @@ public sealed partial class BuildingPlacementController : Node
             BuildingPlacementPreview.SetPreviewState(_previewRenderers, _previewState);
         }
 
-        string displayReason = string.IsNullOrEmpty(message) ? "Cannot place here" : message;
+        string displayReason = string.IsNullOrEmpty(result.Message) ? "Cannot place here" : result.Message;
         PlacementRefusedAtCursor?.Invoke(displayReason, _pendingPlacementScreenPos);
     }
 

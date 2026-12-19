@@ -11,6 +11,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -139,23 +140,43 @@ internal static class LanTestHelper
         guestSync.ApplyMatchResultOnGuest(winningSide, reason);
     }
 
-    public static byte[] SerializePlacementOutcome(
-        bool accepted,
-        PlacementRejection reason,
-        string message,
-        Vector3 placementPosition,
-        bool keepPlacing)
+    /// <summary>
+    /// The Host's half of the one order path: <paramref name="order"/> as the Guest holding
+    /// <paramref name="side"/>'s Seat gives it, applied on the next tick; returns the match's outcome.
+    /// </summary>
+    public static OrderOutcome SubmitAsGuest(MatchController host, SideId side, MatchOrder order)
     {
-        using PacketWriter writer = new(256);
-        LanMessages.WritePlacementOutcome(writer, accepted, reason, message, placementPosition, keepPlacing);
-        return writer.ToArray();
+        host.Submit(side, order);
+        return TestTicks.ApplyOrders(host);
     }
 
-    public static void ApplySerializedPlacementOutcome(LanMatchSync guestSync, byte[] bytes)
+    /// <summary>Sends <paramref name="order"/> from <paramref name="guest"/> to the Host the way the game does, in the core order format.</summary>
+    public static void SendOrder(LanSession guest, MatchOrder order, uint tag = 1)
     {
-        using PacketReader reader = new(bytes);
-        LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementRejection reason, out string message, out Vector3 pos, out bool keepPlacing);
-        guestSync.ApplyPlacementOutcomeOnGuest(accepted, reason, message, pos, keepPlacing);
+        using PacketWriter writer = new(64);
+        OrderCodec.Write(writer, new TaggedOrder(new OrderTag(tag), order));
+        guest.SendMessageToHost(LanMessages.CmdOrder, writer);
+    }
+
+    /// <summary><paramref name="outcome"/> as a Guest reads it off the wire.</summary>
+    public static OrderOutcome OverTheWire(OrderOutcome outcome)
+    {
+        using PacketWriter writer = new(32);
+        OrderOutcomeCodec.Write(writer, outcome);
+        using PacketReader reader = new(writer.ToArray());
+        return OrderOutcomeCodec.Read(reader);
+    }
+
+    /// <summary>The ids of <paramref name="robots"/>, as an order names them.</summary>
+    public static EntityId[] Ids(params Robot[] robots)
+    {
+        var ids = new EntityId[robots.Length];
+        for (int i = 0; i < robots.Length; i++)
+        {
+            ids[i] = robots[i].Id;
+        }
+
+        return ids;
     }
 
     public static void WarpRobot(Robot robot, Vector3 position)

@@ -51,7 +51,7 @@ public sealed class BotDepletedStationTests
         }
 
         Assert.True(removed, "The depleted Wood Station still stands.");
-        Assert.Contains(applied, a => a.Phase == MatchOrderPhase.Bots && a.Order.Kind == MatchOrderKind.Deconstruct && a.Order.Target == station!.Id.Value);
+        Assert.Contains(applied, a => a.Phase == MatchOrderPhase.Bots && a.Order.Kind == MatchOrderKind.Deconstruct && a.Order.Target == station!.Id);
         Assert.DoesNotContain(applied, a => a.Order.Kind == MatchOrderKind.Demolish);
     }
 

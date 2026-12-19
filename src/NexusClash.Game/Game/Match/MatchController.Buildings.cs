@@ -18,7 +18,7 @@ namespace NexusClash.Match;
 public sealed partial class MatchController
 {
     private readonly List<(Node Owner, Simulation.Navigation.NavObstacle Obstacle)> _terrainObstacles = new();
-    private readonly Dictionary<Node, int> _terrainObstacleKeys = new();
+    private readonly Dictionary<Node, EntityId> _terrainObstacleKeys = new();
 
     /// <summary>
     /// Binds <paramref name="building"/> to the match: to the Side's starting HQ when it is that
@@ -67,7 +67,7 @@ public sealed partial class MatchController
     public void RemoveTerrainObstacle(Node owner)
     {
         _terrainObstacles.RemoveAll(entry => entry.Owner == owner);
-        if (_terrainObstacleKeys.Remove(owner, out int key))
+        if (_terrainObstacleKeys.Remove(owner, out EntityId key))
         {
             _simulation?.RemoveTerrainObstacle(key);
         }

@@ -6,7 +6,6 @@ using NexusClash.Match;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Views;
-using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Systems.Production;
 
@@ -120,7 +119,7 @@ public sealed partial class AutomaticFactory : Node
 
     public void SetPaused(bool paused)
     {
-        if (IsPaused == paused || Building is not Building owner || owner.Simulation is not SimulationMatch)
+        if (IsPaused == paused || Building is not Building owner || owner.Id.IsNone)
         {
             return;
         }

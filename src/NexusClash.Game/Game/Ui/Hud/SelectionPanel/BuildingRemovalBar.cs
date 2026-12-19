@@ -136,13 +136,6 @@ public sealed partial class BuildingRemovalBar : VBoxContainer
             return;
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-            _match?.LanSync?.SendBuildingRemovalToHost(target, action);
-            return;
-        }
-
         if (!BuildingRemovalService.TryApply(action, target, _match, out string reason))
         {
             RefusedAtCursor?.Invoke(reason, GetViewport().GetMousePosition());

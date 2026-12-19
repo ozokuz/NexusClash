@@ -103,7 +103,7 @@ public sealed class AutoRearmTests
             MatchOrder toggle = recorded[0];
             AssertThat(toggle.Kind).IsEqual(MatchOrderKind.SetAutoRearm);
             AssertThat(toggle.Value).IsEqual(1);
-            AssertThat(toggle.Robots).ContainsExactly(combat.Id.Value, worker.Id.Value);
+            AssertThat(toggle.Robots).ContainsExactly(combat.Id, worker.Id);
 
             SimulationKeyframe onFrame = match.CaptureKeyframe();
             match.RestoreKeyframe(offFrame);

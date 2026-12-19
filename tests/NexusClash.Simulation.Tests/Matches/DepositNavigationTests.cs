@@ -19,10 +19,10 @@ public sealed class DepositNavigationTests
         Match match = TestMatches.OnGeneratedMap();
 
         Assert.Equal(
-            match.Buildings.Select(b => b.Id.Value).Concat(match.Deposits.Select(d => d.Id.Value)).Order(),
+            match.Buildings.Select(b => b.Id).Concat(match.Deposits.Select(d => d.Id)).Order(),
             match.Pathfinder.Obstacles.Keys.Order());
         DepositState deposit = match.Deposits[0];
-        Assert.Equal(new NavObstacle(deposit.Position, match.Settings.DepositFootprint), match.Pathfinder.Obstacles[deposit.Id.Value]);
+        Assert.Equal(new NavObstacle(deposit.Position, match.Settings.DepositFootprint), match.Pathfinder.Obstacles[deposit.Id]);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class DepositNavigationTests
         Assert.True(Length(match.Pathfinder.FindPath(_from, _to)) > straight + 0.1f);
         match.Step();
 
-        Assert.False(match.Pathfinder.Obstacles.ContainsKey(deposit.Value));
+        Assert.False(match.Pathfinder.Obstacles.ContainsKey(deposit));
         Assert.Equal(straight, Length(match.Pathfinder.FindPath(_from, _to)), 2);
     }
 
@@ -79,7 +79,7 @@ public sealed class DepositNavigationTests
         Match match = TestMatches.OnFlatGround();
         float straight = Length(match.Pathfinder.FindPath(_from, _to));
 
-        int rock = match.AddTerrainObstacle(new NavObstacle(Vector3.Zero, new Vector2(2f, 2f)));
+        EntityId rock = match.AddTerrainObstacle(new NavObstacle(Vector3.Zero, new Vector2(2f, 2f)));
         Assert.True(Length(match.Pathfinder.FindPath(_from, _to)) > straight + 0.1f);
 
         match.RemoveTerrainObstacle(rock);

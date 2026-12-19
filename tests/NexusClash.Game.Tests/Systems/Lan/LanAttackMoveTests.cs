@@ -8,7 +8,9 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
+using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
+using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Net;
@@ -82,18 +84,12 @@ public sealed class LanAttackMoveTests
         match.OrderRecorded += order => recorded.Add(order.Order);
 
         // A Guest can't Attack-move the Host's Robots.
-        using (PacketWriter writer = new(32))
-        {
-            LanMessages.WriteMoveOrder(writer, [cyanWorker.Id.Value], cyanWorker.GlobalPosition + new Vector3(3f, 0f, 3f));
-            _guest.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
-        }
+        LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
+            MatchOrderKind.AttackMove, SideId.Orange, [cyanWorker.Id], (cyanWorker.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics(), 1f, 0.5f), tag: 1);
 
         Vector3 point = orangeCombat.GlobalPosition + new Vector3(-4f, 0f, 4f);
-        using (PacketWriter writer = new(32))
-        {
-            LanMessages.WriteMoveOrder(writer, [orangeCombat.Id.Value], point);
-            _guest.SendMessageToHost(LanMessages.CmdAttackMoveOrder, writer);
-        }
+        LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
+            MatchOrderKind.AttackMove, SideId.Orange, [orangeCombat.Id], point.ToNumerics(), 1f, 0.5f), tag: 2);
 
         AssertThat(Pump(() =>
         {
@@ -104,7 +100,7 @@ public sealed class LanAttackMoveTests
         MatchOrder attackMove = recorded.Find(order => order.Kind == MatchOrderKind.AttackMove)!;
         AssertThat(attackMove).IsNotNull();
         AssertThat(attackMove.Side).IsEqual(SideId.Orange);
-        AssertThat(attackMove.Robots).ContainsExactly(orangeCombat.Id.Value);
+        AssertThat(attackMove.Robots).ContainsExactly(orangeCombat.Id);
     }
 
     [TestCase(Timeout = 120000)]
@@ -126,28 +122,23 @@ public sealed class LanAttackMoveTests
         _guest.NotifyLocalArenaLoaded();
         AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && _guest.Phase == LanSessionPhase.Playing)).IsTrue();
 
-        string? feedback = null;
-        _guest.CommandFeedbackReceived += (sender, reader) =>
-        {
-            LanMessages.ReadCommandFeedback(reader, out LanFeedbackChannel _, out string message);
-            feedback = message;
-        };
+        OrderOutcome? answer = null;
+        _guest.OrderOutcomeReceived += (sender, reader) => answer = OrderOutcomeCodec.Read(reader);
         match.Surrender(SideId.Cyan);
         AssertThat(match.HasMatchEnded).IsTrue();
 
         Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
-        using (PacketWriter writer = new(32))
-        {
-            LanMessages.WriteMoveOrder(writer, [orangeWorker.Id.Value], orangeWorker.GlobalPosition + new Vector3(3f, 0f, 3f));
-            _guest.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
-        }
+        LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
+            MatchOrderKind.Move, SideId.Orange, [orangeWorker.Id], (orangeWorker.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics(), 1f, 0.5f), tag: 77);
 
-        // The match refuses it (Match has ended) and the Guest hears so.
+        // The match refuses it (Match has ended) and the Guest hears so, under its own tag.
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return feedback != null;
+            return answer != null;
         })).IsTrue();
-        AssertThat(feedback).IsEqual("Match has ended");
+        AssertThat(answer!.Value.Tag).IsEqual(new OrderTag(77));
+        AssertThat(answer.Value.Rejection).IsEqual(OrderRejection.MatchEnded);
+        AssertThat(OrderRejectionText.Format(answer.Value)).IsEqual("Match has ended");
     }
 }

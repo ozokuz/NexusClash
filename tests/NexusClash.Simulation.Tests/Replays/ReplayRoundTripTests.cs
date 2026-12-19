@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -114,7 +115,9 @@ public sealed class ReplayRoundTripTests
     [Fact]
     public void TheCodecRoundTripsEveryField()
     {
-        MatchOrder order = new(MatchOrderKind.AttackMove, SideId.Lime, [3, 9], 12, new System.Numerics.Vector3(1.5f, -2f, 3.25f), 1.6f, 2f, 7);
+        MatchOrder order = new(
+            MatchOrderKind.AttackMove, SideId.Lime, [new(3), new(9)], new EntityId(12), new System.Numerics.Vector3(1.5f, -2f, 3.25f), 1.6f, 2f, 7,
+            new DefinitionId("turret"));
         ReplayHeader header = new(
             SimulationVersion.Current, MapGenerator.Version, "1.2.3+sim9", 638_000_000_000_000_000L, [1, 2, 3], 900, true, SideId.Orange,
             MatchEndReason.HqDestroyed, Kept: true);
@@ -146,7 +149,7 @@ public sealed class ReplayRoundTripTests
     public void ACountLongerThanTheBytesLeftIsRejectedBeforeAnythingIsAllocated()
     {
         const int marker = 0x5EED_1234;
-        MatchOrder order = new(MatchOrderKind.Move, SideId.Cyan, [marker], 0, System.Numerics.Vector3.Zero, 1f, 0.5f, 0);
+        MatchOrder order = new(MatchOrderKind.Move, SideId.Cyan, [new EntityId(marker)], EntityId.None, System.Numerics.Vector3.Zero, 1f, 0.5f, 0);
         Replay replay = Record(seconds: 1);
         replay = new Replay(replay.Header, [new AppliedOrder(1, MatchOrderPhase.Bots, order)], replay.HashIntervalTicks, replay.Hashes);
         byte[] bytes = ReplayCodec.Encode(replay);

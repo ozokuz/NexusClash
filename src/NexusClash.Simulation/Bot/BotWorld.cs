@@ -21,7 +21,6 @@ internal sealed partial class BotWorld
     private readonly BotGroundPaths _paths;
     private readonly List<RobotState> _robots = new();
     private readonly List<BuildingState> _buildings = new();
-    private readonly int[] _single = new int[1];
 
     public BotWorld(Match match, SideId side, IOrderSink sink, BotGroundPaths paths)
     {
@@ -146,40 +145,28 @@ internal sealed partial class BotWorld
         Submit(MatchOrder.GroupMove(MatchOrderKind.AttackMove, Side, Ids(robots), point, -1f, stoppingDistance));
 
     public OrderOutcome ForRobot(MatchOrderKind kind, EntityId robot, EntityId target) =>
-        Submit(MatchOrder.ForRobots(kind, Side, One(robot), target.Value));
+        Submit(MatchOrder.ForRobots(kind, Side, One(robot), target));
 
     public OrderOutcome ForRobots(MatchOrderKind kind, IReadOnlyList<EntityId> robots, EntityId target) =>
-        Submit(MatchOrder.ForRobots(kind, Side, Ids(robots), target.Value));
+        Submit(MatchOrder.ForRobots(kind, Side, Ids(robots), target));
 
     public OrderOutcome SetAutoRearm(IReadOnlyList<EntityId> robots) => Submit(MatchOrder.SetAutoRearm(Side, Ids(robots), true));
 
     public OrderOutcome PlaceBuilding(DefinitionId building, Vector3 point) =>
-        Submit(MatchOrder.PlaceBuilding(Side, OrderDefinitions.BuildingNumberOf(building), point));
+        Submit(MatchOrder.PlaceBuilding(Side, building, point));
 
     public OrderOutcome EnqueueRobot(BuildingState factory, DefinitionId robot) =>
-        Submit(MatchOrder.ForBuilding(MatchOrderKind.EnqueueRobot, Side, factory.Id.Value, OrderDefinitions.RobotNumberOf(robot)));
+        Submit(MatchOrder.EnqueueRobot(Side, factory.Id, robot));
 
     public OrderOutcome Deconstruct(BuildingState building) =>
-        Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id.Value));
+        Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 
     public PlacementCheck CheckPlacement(DefinitionId building, Vector3 point) => Match.CheckPlacement(Side, building, point);
 
-    private int[] One(EntityId robot)
-    {
-        _single[0] = robot.Value;
-        return [.. _single];
-    }
+    private static EntityId[] One(EntityId robot) => [robot];
 
-    private static int[] Ids(IReadOnlyList<EntityId> robots)
-    {
-        int[] ids = new int[robots.Count];
-        for (int i = 0; i < robots.Count; i++)
-        {
-            ids[i] = robots[i].Value;
-        }
-
-        return ids;
-    }
+    /// <summary>A copy of <paramref name="robots"/>: an order keeps its own list.</summary>
+    private static EntityId[] Ids(IReadOnlyList<EntityId> robots) => [.. robots];
 
     // --- Ground paths -------------------------------------------------------------------------
 

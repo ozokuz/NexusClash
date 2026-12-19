@@ -332,11 +332,6 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (lan != null && lan.IsLanGuest)
-        {
-            _match?.LanSync?.SendRobotFactoryEnqueueToHost(target.Building, type);
-            return;
-        }
 
         target.EnqueueRobot(type, _match!);
         RefreshNow();
@@ -358,11 +353,6 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (lan != null && lan.IsLanGuest)
-        {
-            _match?.LanSync?.SendRobotFactoryCancelWaitingToHost(target.Building, index);
-            return;
-        }
 
         target.RemoveWaitingEntry(index, _match!);
         RefreshNow();
@@ -384,11 +374,6 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (lan != null && lan.IsLanGuest)
-        {
-            _match?.LanSync?.SendToggleFactoryPauseToHost(target.Building);
-            return;
-        }
 
         target.TogglePaused(_match!);
         RefreshNow();

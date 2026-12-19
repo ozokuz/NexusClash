@@ -123,7 +123,7 @@ public sealed partial class Match
         int extracted = deposit.Extract(amount);
         if (extracted > 0 && deposit.IsDepleted)
         {
-            Pathfinder.RemoveObstacle(deposit.Id.Value);
+            Pathfinder.RemoveObstacle(deposit.Id);
         }
 
         return extracted;
@@ -177,7 +177,7 @@ public sealed partial class Match
         walker.Walk(ref _nextEntityId);
         int navigationVersion = Pathfinder.NavigationVersion;
         walker.Walk(ref navigationVersion);
-        List<int> pendingRemovals = WalkPendingRemovals(walker);
+        List<EntityId> pendingRemovals = WalkPendingRemovals(walker);
         _stockpiles.Walk(walker);
 
         int depositCount = _deposits.Count;
@@ -234,7 +234,7 @@ public sealed partial class Match
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
         _deposits.Add(deposit);
         _depositsById.Add(deposit.Id, deposit);
-        Pathfinder.SetObstacle(deposit.Id.Value, ObstacleOf(deposit));
+        Pathfinder.SetObstacle(deposit.Id, ObstacleOf(deposit));
         return deposit;
     }
 

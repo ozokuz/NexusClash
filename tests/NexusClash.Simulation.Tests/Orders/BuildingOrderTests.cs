@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -19,7 +20,7 @@ public sealed class BuildingOrderTests
         Match match = TestMatches.OnFlatGround();
         TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(10, 0));
 
-        Assert.Equal(OrderRejection.InvalidBuildingType, TestMatches.Order(match, SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, 99, _open)).Rejection);
+        Assert.Equal(OrderRejection.InvalidBuildingType, TestMatches.Order(match, SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("no_such_building"), _open)).Rejection);
         Assert.Equal(OrderRejection.NotAffordable, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open).Rejection);
         Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, new Vector3(500f, 0f, 0f)).Rejection);
 
@@ -43,11 +44,12 @@ public sealed class BuildingOrderTests
         Assert.Equal(OrderRejection.NotOwned, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, enemy).Rejection);
         Assert.Equal(OrderRejection.NotARobotFactory, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, station).Rejection);
         Assert.Equal(OrderRejection.NotOperational, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, site).Rejection);
-        Assert.Equal(OrderRejection.InvalidRobotType, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 7).Rejection);
+        Assert.Equal(OrderRejection.InvalidRobotType, OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory).Rejection);
+        Assert.Equal(OrderRejection.InvalidRobotType, OrderTestMatches.Enqueue(match, SideId.Cyan, factory, new DefinitionId("no_such_robot")).Rejection);
         Assert.Equal(OrderRejection.InvalidWaitingIndex, OrderTestMatches.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, SideId.Cyan, factory, 0).Rejection);
 
-        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 0).Succeeded);
-        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 0).Succeeded);
+        Assert.True(OrderTestMatches.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
+        Assert.True(OrderTestMatches.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
         Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, SideId.Cyan, factory, 0).Succeeded);
         Assert.Empty(match.GetBuilding(factory).RobotFactory!.Waiting);
 

@@ -23,13 +23,7 @@ from godot_env import SOLUTION, ensure_venv_gdignore
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
-LINE_COUNT_ALLOWLIST: set[str] = {
-    # Pushed past the limit by the braces-always style pass; split them when next touched.
-    "src/NexusClash.Game/Game/Player/HumanPlayerInput.cs",
-    "src/NexusClash.Game/Game/Systems/Lan/LanLoopbackTestDriver.cs",
-    "src/NexusClash.Game/Game/Systems/Lan/LanMatchSync.cs",
-    "src/NexusClash.Game/Game/Systems/Lan/LanSession.Transport.cs",
-}
+LINE_COUNT_ALLOWLIST: set[str] = set()
 PROJECT_ROOTS = ("src", "tests")
 """Folders whose C# projects (each folder holding a `*.csproj`) the checker scans."""
 

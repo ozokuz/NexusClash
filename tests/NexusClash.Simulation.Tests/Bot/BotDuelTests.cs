@@ -29,7 +29,7 @@ public sealed class BotDuelTests
         MatchRunner runner = BotMatches.Create(Seed);
         Match match = runner.Match;
         SideId[] sides = MatchFormats.Sides(MatchFormat.OneVsOne).ToArray();
-        Dictionary<int, MatchOrderKind> lastOrderOfRobot = new();
+        Dictionary<EntityId, MatchOrderKind> lastOrderOfRobot = new();
         Dictionary<SideId, int> attackMoves = sides.ToDictionary(side => side, _ => 0);
         HashSet<SideId> rearmedByThemselves = new();
         Dictionary<SideId, BuildingState> secondHqs = new();
@@ -49,7 +49,7 @@ public sealed class BotDuelTests
 
                 if (order.Kind != MatchOrderKind.SetAutoRearm)
                 {
-                    foreach (int robot in order.Robots)
+                    foreach (EntityId robot in order.Robots)
                     {
                         lastOrderOfRobot[robot] = order.Kind;
                     }
@@ -59,7 +59,7 @@ public sealed class BotDuelTests
             foreach (RobotState robot in match.Robots)
             {
                 if (robot is { IsAlive: true, Combat.Order: CombatOrder.Rearming }
-                    && lastOrderOfRobot.TryGetValue(robot.Id.Value, out MatchOrderKind last) && last == MatchOrderKind.AttackMove)
+                    && lastOrderOfRobot.TryGetValue(robot.Id, out MatchOrderKind last) && last == MatchOrderKind.AttackMove)
                 {
                     rearmedByThemselves.Add(robot.Side);
                 }

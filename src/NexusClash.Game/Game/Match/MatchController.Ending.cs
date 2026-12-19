@@ -31,7 +31,7 @@ public sealed partial class MatchController
     /// Surrenders for <paramref name="side"/>: its Team loses if no ally still plays. Solo and the
     /// LAN Host order it and, between ticks, run the tick it applies on at once, so a Surrender from
     /// the pause menu, Quit to title or a Guest leaving is decided before the screen moves on. The
-    /// LAN Guest sends it to the Host, which applies and broadcasts it.
+    /// LAN Guest's Submit sends it to the Host, which applies and broadcasts it.
     /// </summary>
     public void Surrender(SideId side)
     {
@@ -40,15 +40,8 @@ public sealed partial class MatchController
             return;
         }
 
-        LanSession? lan = ActiveLanSession;
-        if (lan != null && lan.IsLanGuest)
-        {
-            _lanSync?.SendSurrenderToHost();
-            return;
-        }
-
         Submit(MatchOrder.Surrender(side));
-        if (!_inTick)
+        if (!IsLanGuestView && !_inTick)
         {
             RunTicks(1);
         }

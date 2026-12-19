@@ -16,9 +16,6 @@ public sealed partial class LanMatchSync
 {
     private readonly List<SideId> _receivedDefeatedSides = new();
 
-    /// <summary>The Guest whose command the Host is applying; its feedback goes back to it alone.</summary>
-    private ulong _commandPeer;
-
     public int DefeatsSentToGuests { get; private set; }
 
     /// <summary>
@@ -50,7 +47,6 @@ public sealed partial class LanMatchSync
         }
 
         side = seat;
-        _commandPeer = senderClientId;
         return true;
     }
 

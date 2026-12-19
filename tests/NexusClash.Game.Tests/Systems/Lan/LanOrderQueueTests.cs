@@ -28,40 +28,22 @@ public sealed class LanOrderQueueTests
         {
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController match = hostNav.Arena!.MatchController;
-            LanMatchSync hostSync = match.LanSync!;
             Robot guestWorker = match.GetRobots(SideId.Orange)[0];
             Robot hostWorker = match.GetRobots(SideId.Cyan)[0];
             Vector3[] points = OrderQueueTests.ThreePointsNear(match, guestWorker.GlobalPosition);
 
-            byte[] bytes;
-            using (PacketWriter writer = new(64))
-            {
-                LanMessages.WriteQueuedOrder(writer, MatchOrderKind.Move, [guestWorker.Id.Value], 0, points[1]);
-                bytes = writer.ToArray();
-            }
-
-            List<int> robotIds = new();
-            using (PacketReader reader = new(bytes))
-            {
-                LanMessages.ReadQueuedOrder(reader, out MatchOrderKind kind, robotIds, out int targetId, out Vector3 point);
-                AssertThat(kind).IsEqual(MatchOrderKind.Move);
-                AssertThat(robotIds).ContainsExactly(guestWorker.Id.Value);
-                AssertThat(targetId).IsEqual(0);
-                AssertThat(point).IsEqual(points[1]);
-            }
-
             // The first queued Order starts at once on an idle Robot; the next one waits its turn.
-            hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[0], false);
-            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrders.Queued(
+                MatchOrderKind.Move, [guestWorker], null, points[0], 1f, 0.5f)).Succeeded).IsTrue();
             AssertThat(guestWorker.Mover!.IsMoving).IsTrue();
-            hostSync.ExecuteValidatedQueuedOrderForSide(SideId.Orange, MatchOrderKind.Move, robotIds, 0, points[1], false);
-            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrders.Queued(
+                MatchOrderKind.Move, [guestWorker], null, points[1], 1f, 0.5f)).Succeeded).IsTrue();
             AssertThat(guestWorker.OrderQueue.Count).IsEqual(1);
 
             // A Guest can't queue Orders for the Host's Robots.
-            QueueOrderResult stolen = hostSync.ExecuteValidatedQueuedOrderForSide(
-                SideId.Orange, MatchOrderKind.Move, [hostWorker.Id.Value], 0, points[2], false);
-            OrderOutcome stolenOutcome = TestTicks.ApplyOrders(match);
+            OrderOutcome stolenOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrders.Queued(
+                MatchOrderKind.Move, [hostWorker], null, points[2], 1f, 0.5f) with
+            { Side = SideId.Orange });
             AssertThat(stolenOutcome.Applied).IsFalse();
             AssertThat(hostWorker.Mover!.IsMoving).IsFalse();
             AssertThat(hostWorker.OrderQueue.Count).IsEqual(0);

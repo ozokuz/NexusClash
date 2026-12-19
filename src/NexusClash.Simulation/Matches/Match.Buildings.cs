@@ -21,7 +21,7 @@ public sealed partial class Match
     private readonly List<BuildingState> _buildings = new();
     private readonly Dictionary<EntityId, BuildingState> _buildingsById = new();
     private readonly EntityId[] _startingHqs = new EntityId[SideIds.All.Count];
-    private readonly SortedDictionary<int, NavObstacle> _terrainObstacles = new();
+    private readonly SortedDictionary<EntityId, NavObstacle> _terrainObstacles = new();
     private int _nextTerrainObstacleKey = -1;
 
     /// <summary>Every building and Construction site in entity-id order; destroyed ones stay until <see cref="ApplyBuildingRemovals"/>.</summary>
@@ -60,9 +60,9 @@ public sealed partial class Match
     /// zero, for <see cref="RemoveTerrainObstacle"/>. Staged terrain is set-up, like the Map: it is
     /// neither keyframed nor hashed, and a restore keeps it.
     /// </summary>
-    public int AddTerrainObstacle(NavObstacle obstacle)
+    public EntityId AddTerrainObstacle(NavObstacle obstacle)
     {
-        int key = _nextTerrainObstacleKey--;
+        EntityId key = new(_nextTerrainObstacleKey--);
         _terrainObstacles.Add(key, obstacle);
         Pathfinder.SetObstacle(key, obstacle);
         Pathfinder.ApplyChanges();
@@ -70,7 +70,7 @@ public sealed partial class Match
     }
 
     /// <summary>Takes the staged obstacle <paramref name="key"/> back out of placement and the navmesh at once; false when there is none.</summary>
-    public bool RemoveTerrainObstacle(int key)
+    public bool RemoveTerrainObstacle(EntityId key)
     {
         if (!_terrainObstacles.Remove(key))
         {
@@ -291,18 +291,18 @@ public sealed partial class Match
     /// repath exactly as they did when the keyframe was taken. Footprints that were waiting to leave
     /// the navmesh wait again.
     /// </summary>
-    private void RestoreNavigation(int navigationVersion, List<int> pendingRemovals)
+    private void RestoreNavigation(int navigationVersion, List<EntityId> pendingRemovals)
     {
-        List<KeyValuePair<int, NavObstacle>> obstacles = new(_terrainObstacles);
-        List<KeyValuePair<int, NavObstacle>> removing = new();
+        List<KeyValuePair<EntityId, NavObstacle>> obstacles = new(_terrainObstacles);
+        List<KeyValuePair<EntityId, NavObstacle>> removing = new();
         foreach (DepositState deposit in _deposits)
         {
-            KeyValuePair<int, NavObstacle> entry = new(deposit.Id.Value, ObstacleOf(deposit));
+            KeyValuePair<EntityId, NavObstacle> entry = new(deposit.Id, ObstacleOf(deposit));
             if (!deposit.IsDepleted)
             {
                 obstacles.Add(entry);
             }
-            else if (pendingRemovals.Contains(deposit.Id.Value))
+            else if (pendingRemovals.Contains(deposit.Id))
             {
                 removing.Add(entry);
             }
@@ -310,12 +310,12 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
-            KeyValuePair<int, NavObstacle> entry = new(building.Id.Value, building.Obstacle);
+            KeyValuePair<EntityId, NavObstacle> entry = new(building.Id, building.Obstacle);
             if (building.IsAlive)
             {
                 obstacles.Add(entry);
             }
-            else if (pendingRemovals.Contains(building.Id.Value))
+            else if (pendingRemovals.Contains(building.Id))
             {
                 removing.Add(entry);
             }
@@ -370,7 +370,7 @@ public sealed partial class Match
             Fog?.DiscoverKnownEnemyHqs();
         }
 
-        Pathfinder.SetObstacle(building.Id.Value, building.Obstacle);
+        Pathfinder.SetObstacle(building.Id, building.Obstacle);
         return building;
     }
 
@@ -394,7 +394,7 @@ public sealed partial class Match
             CancelHqDeconstructsWithoutAnotherHq(building.Side);
         }
 
-        Pathfinder.RemoveObstacle(building.Id.Value);
+        Pathfinder.RemoveObstacle(building.Id);
         EndProduction(building);
     }
 
@@ -463,15 +463,15 @@ public sealed partial class Match
     /// The buildings whose footprints were taken out of the navmesh but wait for the next
     /// <see cref="ApplyBuildingRemovals"/> (or other rebuild), in id order: until then paths still go round them.
     /// </summary>
-    private List<int> WalkPendingRemovals(IStateWalker walker)
+    private List<EntityId> WalkPendingRemovals(IStateWalker walker)
     {
-        List<int> pending = new();
+        List<EntityId> pending = new();
         if (!walker.IsReading)
         {
-            foreach (int id in Pathfinder.PendingRemovals)
+            foreach (EntityId id in Pathfinder.PendingRemovals)
             {
                 // Positive ids are the match's buildings and Deposits; staged terrain never waits.
-                if (id > 0)
+                if (id.Value > 0)
                 {
                     pending.Add(id);
                 }
@@ -482,18 +482,18 @@ public sealed partial class Match
         walker.Walk(ref count);
         for (int i = 0; i < count; i++)
         {
-            int id = walker.IsReading ? 0 : pending[i];
+            int id = walker.IsReading ? 0 : pending[i].Value;
             walker.Walk(ref id);
             if (walker.IsReading)
             {
-                pending.Add(id);
+                pending.Add(new EntityId(id));
             }
         }
 
         return pending;
     }
 
-    private void WalkBuildings(IStateWalker walker, int navigationVersion, List<int> pendingRemovals)
+    private void WalkBuildings(IStateWalker walker, int navigationVersion, List<EntityId> pendingRemovals)
     {
         for (int i = 0; i < _startingHqs.Length; i++)
         {

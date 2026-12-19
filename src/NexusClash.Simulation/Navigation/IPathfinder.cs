@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Navigation;
 
@@ -16,13 +17,13 @@ public interface IPathfinder
     int NavigationVersion { get; }
 
     /// <summary>The obstacles in the navmesh (or waiting for <see cref="ApplyChanges"/>), by entity id.</summary>
-    IReadOnlyDictionary<int, NavObstacle> Obstacles { get; }
+    IReadOnlyDictionary<EntityId, NavObstacle> Obstacles { get; }
 
     /// <summary>
     /// The entity ids whose obstacles were removed since the last <see cref="ApplyChanges"/>: still
     /// in the navmesh until then, in id order.
     /// </summary>
-    IReadOnlyCollection<int> PendingRemovals { get; }
+    IReadOnlyCollection<EntityId> PendingRemovals { get; }
 
     /// <summary>The path from <paramref name="from"/> to <paramref name="to"/>, both snapped onto the navmesh.</summary>
     NavPath FindPath(Vector3 from, Vector3 to);
@@ -34,10 +35,10 @@ public interface IPathfinder
     bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null);
 
     /// <summary>Adds the obstacle for <paramref name="entityId"/>, or moves it to the new footprint.</summary>
-    void SetObstacle(int entityId, NavObstacle obstacle);
+    void SetObstacle(EntityId entityId, NavObstacle obstacle);
 
     /// <summary>Removes the obstacle for <paramref name="entityId"/>; false when it had none.</summary>
-    bool RemoveObstacle(int entityId);
+    bool RemoveObstacle(EntityId entityId);
 
     /// <summary>
     /// Rebuilds the tiles the obstacle changes since the last call touch and bumps
@@ -52,7 +53,7 @@ public interface IPathfinder
     /// <see cref="ApplyChanges"/>, as they did when the keyframe was taken.
     /// </summary>
     void Restore(
-        IEnumerable<KeyValuePair<int, NavObstacle>> obstacles,
-        IEnumerable<KeyValuePair<int, NavObstacle>> pendingRemovals,
+        IEnumerable<KeyValuePair<EntityId, NavObstacle>> obstacles,
+        IEnumerable<KeyValuePair<EntityId, NavObstacle>> pendingRemovals,
         int navigationVersion);
 }

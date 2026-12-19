@@ -88,7 +88,7 @@ public sealed class LanSurrenderTests
             guestFlow.ConfirmActionButton!.InvokeClick();
 
             // The Guest waits for the Host's result instead of ending the match itself.
-            AssertThat(guestSync.SurrendersSentToHost).IsEqual(1);
+            AssertThat(guestSync.OrdersSentToHost).IsEqual(1);
             AssertThat(guestMatch.HasMatchEnded).IsFalse();
 
             LanTestHelper.CleanupLanAndUi(guestRoot);
@@ -155,7 +155,7 @@ public sealed class LanSurrenderTests
                 }
                 else
                 {
-                    AssertThat(sync.SurrendersSentToHost).IsEqual(1);
+                    AssertThat(sync.OrdersSentToHost).IsEqual(1);
                 }
 
                 AssertThat(loads).ContainsExactly(new[] { SceneRoutes.TitleSceneName });

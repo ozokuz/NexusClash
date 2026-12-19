@@ -29,7 +29,7 @@ public sealed class AutoRearmTests
         match.SetAmmo(attacker, 2);
         Assert.False(match.GetRobot(attacker).Combat!.AutoRearm);
         ulong offHash = match.ComputeStateHash();
-        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [attacker.Value], true)).Succeeded);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [attacker], true)).Succeeded);
         Assert.True(match.GetRobot(attacker).Combat!.AutoRearm);
         Assert.NotEqual(offHash, match.ComputeStateHash());
 
@@ -64,12 +64,12 @@ public sealed class AutoRearmTests
         EntityId attacker = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _base);
         match.SetAmmo(attacker, 1);
         match.AddBuilding(SideId.Orange, TestMatches.Station, _base + new Vector3(6f, 0f, 3f));
-        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [attacker.Value], true)).Succeeded);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [attacker], true)).Succeeded);
         Vector3 point = _base + new Vector3(14f, 0f, 0f);
         Vector3 after = _base + new Vector3(0f, 0f, 10f);
         // The Move joins the queue behind the Attack-move in the same tick.
         match.Submit(SideId.Cyan, AttackMove(attacker, point));
-        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [attacker.Value], after, -1f, 0.5f) with { Value = MatchOrder.QueuedFlag });
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [attacker], after, -1f, 0.5f) with { Value = MatchOrder.QueuedFlag });
 
         List<TickEvent> events = new();
         for (int tick = 0; tick < 10 * TickRate.TicksPerSecond; tick++)
@@ -98,7 +98,7 @@ public sealed class AutoRearmTests
         EntityId on = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _base + new Vector3(0f, 0f, -2f));
         match.SetAmmo(off, 1);
         match.SetAmmo(on, 1);
-        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [on.Value], true)).Succeeded);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [on], true)).Succeeded);
         match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, _base + new Vector3(4f, 0f, -1f));
 
         bool offRearmed = false;
@@ -117,7 +117,7 @@ public sealed class AutoRearmTests
     }
 
     private static MatchOrder AttackMove(EntityId robot, Vector3 point) =>
-        MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [robot.Value], point, -1f, 0.5f);
+        MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [robot], point, -1f, 0.5f);
 
     private static bool IsMoving(Match match, EntityId robot) =>
         Observer.Observe(match, Viewer.Spectator).TryGetRobot(robot, out RobotView view) && view.IsMoving;

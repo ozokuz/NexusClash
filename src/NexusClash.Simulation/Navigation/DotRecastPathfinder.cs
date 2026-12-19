@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Matches;
 using DotRecast.Core.Numerics;
 using DotRecast.Detour;
 using DotRecast.Recast;
@@ -51,8 +52,8 @@ public sealed class DotRecastPathfinder : IPathfinder
     private readonly int _tilesX;
     private readonly int _tilesZ;
     private readonly DtMeshData?[] _tiles;
-    private readonly SortedDictionary<int, NavObstacle> _obstacles = new();
-    private readonly SortedSet<int> _pendingRemovals = new();
+    private readonly SortedDictionary<EntityId, NavObstacle> _obstacles = new();
+    private readonly SortedSet<EntityId> _pendingRemovals = new();
     private readonly SortedSet<int> _dirtyTiles = new();
     private readonly DtQueryDefaultFilter _filter = new();
     private readonly List<NavTile> _lastRebuiltTiles = new();
@@ -108,9 +109,9 @@ public sealed class DotRecastPathfinder : IPathfinder
 
     public int NavigationVersion { get; private set; }
 
-    public IReadOnlyDictionary<int, NavObstacle> Obstacles => _obstacles;
+    public IReadOnlyDictionary<EntityId, NavObstacle> Obstacles => _obstacles;
 
-    public IReadOnlyCollection<int> PendingRemovals => _pendingRemovals;
+    public IReadOnlyCollection<EntityId> PendingRemovals => _pendingRemovals;
 
     /// <summary>How many tiles the navmesh's grid has.</summary>
     public int TileCount => _tiles.Length;
@@ -163,7 +164,7 @@ public sealed class DotRecastPathfinder : IPathfinder
         return found;
     }
 
-    public void SetObstacle(int entityId, NavObstacle obstacle)
+    public void SetObstacle(EntityId entityId, NavObstacle obstacle)
     {
         if (_obstacles.TryGetValue(entityId, out NavObstacle old))
         {
@@ -180,7 +181,7 @@ public sealed class DotRecastPathfinder : IPathfinder
         MarkDirty(obstacle);
     }
 
-    public bool RemoveObstacle(int entityId)
+    public bool RemoveObstacle(EntityId entityId)
     {
         if (!_obstacles.Remove(entityId, out NavObstacle old))
         {
@@ -214,21 +215,21 @@ public sealed class DotRecastPathfinder : IPathfinder
     }
 
     public void Restore(
-        IEnumerable<KeyValuePair<int, NavObstacle>> obstacles,
-        IEnumerable<KeyValuePair<int, NavObstacle>> pendingRemovals,
+        IEnumerable<KeyValuePair<EntityId, NavObstacle>> obstacles,
+        IEnumerable<KeyValuePair<EntityId, NavObstacle>> pendingRemovals,
         int navigationVersion)
     {
         ArgumentNullException.ThrowIfNull(obstacles);
         ArgumentNullException.ThrowIfNull(pendingRemovals);
         _obstacles.Clear();
         _pendingRemovals.Clear();
-        foreach (KeyValuePair<int, NavObstacle> entry in obstacles)
+        foreach (KeyValuePair<EntityId, NavObstacle> entry in obstacles)
         {
             _obstacles.Add(entry.Key, entry.Value);
         }
 
-        List<int> removing = new();
-        foreach (KeyValuePair<int, NavObstacle> entry in pendingRemovals)
+        List<EntityId> removing = new();
+        foreach (KeyValuePair<EntityId, NavObstacle> entry in pendingRemovals)
         {
             _obstacles[entry.Key] = entry.Value;
             removing.Add(entry.Key);
@@ -237,7 +238,7 @@ public sealed class DotRecastPathfinder : IPathfinder
         _dirtyTiles.Clear();
         RebuildAllTiles();
         NavigationVersion = navigationVersion;
-        foreach (int id in removing)
+        foreach (EntityId id in removing)
         {
             RemoveObstacle(id);
         }

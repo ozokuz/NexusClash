@@ -101,7 +101,7 @@ public sealed class MatchKeyframeTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
-        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker.Value], new Vector3(10f, 0f, 0f), -1f, 0.5f), new OrderTag(4));
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f), -1f, 0.5f), new OrderTag(4));
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         TestMatches.RunTicks(match, 40);
         ulong uninterrupted = match.ComputeStateHash();
@@ -116,12 +116,30 @@ public sealed class MatchKeyframeTests
     }
 
     [Fact]
+    public void AQueuedPlacementKeepsItsBuildingDefinitionThroughAKeyframe()
+    {
+        Match match = TestMatches.OnFlatGround();
+        TestMatches.SetGoods(match, SideId.Cyan, new NexusClash.Simulation.Goods.GoodAmounts(100, 0));
+        match.Submit(SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, TestMatches.Station, new Vector3(6f, 0f, 6f)), new OrderTag(7));
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+
+        Match fresh = TestMatches.OnFlatGround();
+        fresh.RestoreKeyframe(keyframe);
+        TickResult result = fresh.Step();
+
+        OrderOutcome outcome = Assert.Single(result.Outcomes);
+        Assert.True(outcome.Succeeded);
+        Assert.Equal(TestMatches.Station, fresh.GetBuilding(outcome.Created).Definition);
+        Assert.Equal(TestMatches.Station, Assert.Single(result.Applied).Order.Definition);
+    }
+
+    [Fact]
     public void RestoringForgetsWhatTheAbandonedTimelineQueued()
     {
         Match match = TestMatches.OnFlatGround();
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
         SimulationKeyframe keyframe = match.CaptureKeyframe();
-        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker.Value], new Vector3(10f, 0f, 0f), -1f, 0.5f));
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f), -1f, 0.5f));
 
         match.RestoreKeyframe(keyframe);
         TickResult result = match.Step();

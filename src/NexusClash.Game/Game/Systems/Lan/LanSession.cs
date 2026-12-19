@@ -49,21 +49,8 @@ public sealed partial class LanSession : Node
     public event Action? MatchStarted;
     public event Action<string>? ConnectionInterrupted;
     public event Action<ulong, PacketReader>? StateSnapshotReceived;
-    public event Action<ulong, PacketReader>? MoveOrderReceived;
-    public event Action<ulong, PacketReader>? PlaceBuildingReceived;
-    public event Action<ulong, PacketReader>? PlacementOutcomeReceived;
-    public event Action<ulong, PacketReader>? AssignWorkerReceived;
-    public event Action<ulong, PacketReader>? BuildOrderReceived;
-    public event Action<ulong, PacketReader>? DeliverCargoReceived;
-    public event Action<ulong, PacketReader>? ToggleFactoryPauseReceived;
-    public event Action<ulong, PacketReader>? RobotFactoryEnqueueReceived;
-    public event Action<ulong, PacketReader>? RobotFactoryCancelWaitingReceived;
-    public event Action<ulong, PacketReader>? AttackOrderReceived;
-    public event Action<ulong, PacketReader>? RearmOrderReceived;
     public event Action<ulong, PacketReader>? MatchResultReceived;
     public event Action<ulong, PacketReader>? CommandFeedbackReceived;
-    /// <summary>Raised on the Host when a seated Guest surrenders, with that Guest's Side.</summary>
-    public event Action<SideId>? SurrenderReceived;
     /// <summary>Raised on the Guest when the Host reports Sides Defeated together.</summary>
     public event Action<ulong, PacketReader>? SidesDefeatedReceived;
 

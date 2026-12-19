@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
+using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
@@ -82,7 +83,7 @@ public sealed class NavigationAndStressTests
 
             // Profile one full navmesh rebuild of the arena with 20 buildings (as a keyframe restore does).
             var singleBakeWatch = Stopwatch.StartNew();
-            mapRid.Restore(new List<KeyValuePair<int, NavObstacle>>(mapRid.Obstacles), [], mapRid.NavigationVersion);
+            mapRid.Restore(new List<KeyValuePair<EntityId, NavObstacle>>(mapRid.Obstacles), [], mapRid.NavigationVersion);
             singleBakeWatch.Stop();
             double singleBakeMs = singleBakeWatch.Elapsed.TotalMilliseconds;
 

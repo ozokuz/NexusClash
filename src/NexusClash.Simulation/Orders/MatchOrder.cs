@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Orders;
 
 /// <summary>
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
-/// (a Replay, ADR 0009). <see cref="Target"/> is the id of the station, site, factory or attack
-/// target (0 for none); <see cref="Value"/> is the building or Robot type (<see cref="OrderDefinitions"/>),
+/// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
+/// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Robot
+/// definition a PlaceBuilding or EnqueueRobot order names, by its stable id; <see cref="Value"/> is
 /// the waiting index or the on/off flag, by <see cref="Kind"/>. An order for Robots given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Robot's Order queue instead
 /// of replacing its current Order.
@@ -15,12 +18,13 @@ namespace NexusClash.Simulation.Orders;
 public sealed record MatchOrder(
     MatchOrderKind Kind,
     SideId Side,
-    IReadOnlyList<int> Robots,
-    int Target = 0,
+    IReadOnlyList<EntityId> Robots,
+    EntityId Target = default,
     Vector3 Point = default,
     float Spacing = 0f,
     float StoppingDistance = 0f,
-    int Value = 0)
+    int Value = 0,
+    DefinitionId? Definition = null)
 {
     /// <summary>The <see cref="Value"/> bit of an order for Robots that joins their Order queues.</summary>
     public const int QueuedFlag = 1 << 30;
@@ -28,28 +32,32 @@ public sealed record MatchOrder(
     /// <summary>True for an order that joins its Robots' Order queues.</summary>
     public bool IsQueued => (Value & QueuedFlag) != 0;
 
-    /// <summary>An order for <paramref name="robots"/> of <paramref name="side"/> on <paramref name="target"/> (0 for none).</summary>
-    public static MatchOrder ForRobots(MatchOrderKind kind, SideId side, IReadOnlyList<int> robots, int target = 0) =>
+    /// <summary>An order for <paramref name="robots"/> of <paramref name="side"/> on <paramref name="target"/> (none by default).</summary>
+    public static MatchOrder ForRobots(MatchOrderKind kind, SideId side, IReadOnlyList<EntityId> robots, EntityId target = default) =>
         new(kind, side, robots, target);
 
     /// <summary>A Move or Attack-move of <paramref name="robots"/> to <paramref name="point"/>.</summary>
     public static MatchOrder GroupMove(
-        MatchOrderKind kind, SideId side, IReadOnlyList<int> robots, Vector3 point, float spacing, float stoppingDistance) =>
-        new(kind, side, robots, 0, point, spacing, stoppingDistance);
+        MatchOrderKind kind, SideId side, IReadOnlyList<EntityId> robots, Vector3 point, float spacing, float stoppingDistance) =>
+        new(kind, side, robots, EntityId.None, point, spacing, stoppingDistance);
 
     /// <summary>The Auto-rearm toggle for <paramref name="robots"/>: <see cref="Value"/> is 1 for on, 0 for off.</summary>
-    public static MatchOrder SetAutoRearm(SideId side, IReadOnlyList<int> robots, bool enabled) =>
+    public static MatchOrder SetAutoRearm(SideId side, IReadOnlyList<EntityId> robots, bool enabled) =>
         new(MatchOrderKind.SetAutoRearm, side, robots, Value: enabled ? 1 : 0);
 
-    /// <summary>A Construction site of building type <paramref name="buildingType"/> (<see cref="OrderDefinitions"/>) near <paramref name="point"/>.</summary>
-    public static MatchOrder PlaceBuilding(SideId side, int buildingType, Vector3 point) =>
-        new(MatchOrderKind.PlaceBuilding, side, Array.Empty<int>(), 0, point, Value: buildingType);
+    /// <summary>A Construction site of building definition <paramref name="building"/> near <paramref name="point"/>.</summary>
+    public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, Vector3 point) =>
+        new(MatchOrderKind.PlaceBuilding, side, Array.Empty<EntityId>(), EntityId.None, point, Definition: building);
 
     /// <summary>An order of <paramref name="kind"/> on building <paramref name="building"/>.</summary>
-    public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, int building, int value = 0) =>
-        new(kind, side, Array.Empty<int>(), building, Value: value);
+    public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, EntityId building, int value = 0) =>
+        new(kind, side, Array.Empty<EntityId>(), building, Value: value);
 
-    public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<int>());
+    /// <summary>Robot definition <paramref name="robot"/> joins Robot Factory <paramref name="factory"/>'s queue.</summary>
+    public static MatchOrder EnqueueRobot(SideId side, EntityId factory, DefinitionId robot) =>
+        new(MatchOrderKind.EnqueueRobot, side, Array.Empty<EntityId>(), factory, Definition: robot);
+
+    public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 }
 
 /// <summary>An order the match applied: after <see cref="Tick"/> ticks, in <see cref="Phase"/>. What a Replay logs.</summary>

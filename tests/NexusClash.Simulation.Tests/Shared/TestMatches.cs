@@ -152,7 +152,7 @@ internal static class TestMatches
 
     /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> near <paramref name="at"/>.</summary>
     public static OrderOutcome Place(Match match, SideId side, DefinitionId building, System.Numerics.Vector3 at, uint tag = 0) =>
-        Order(match, side, MatchOrder.PlaceBuilding(side, OrderDefinitions.BuildingNumberOf(building), at), new OrderTag(tag));
+        Order(match, side, MatchOrder.PlaceBuilding(side, building, at), new OrderTag(tag));
 
     /// <summary>Queues <paramref name="order"/> from <paramref name="issuer"/>, runs the tick it applies in, and returns its outcome.</summary>
     public static OrderOutcome Order(Match match, SideId issuer, MatchOrder order, OrderTag tag = default)

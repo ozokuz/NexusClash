@@ -112,10 +112,10 @@ public sealed partial class Match
     private OrderRejection ResolveOwnRobots(SideId issuer, MatchOrder order, out List<RobotState> robots)
     {
         robots = new List<RobotState>(order.Robots.Count);
-        foreach (int id in order.Robots)
+        foreach (EntityId id in order.Robots)
         {
             // A Robot the issuer can't see counts as no Robot, so the answer never tells what the fog hides.
-            if (!_robotsById.TryGetValue(new EntityId(id), out RobotState? robot) || !robot.IsAlive
+            if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive
                 || (robot.Side != issuer && !Fog.IsVisibleTo(issuer, robot.Id)))
             {
                 continue;
