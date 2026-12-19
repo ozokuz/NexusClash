@@ -370,9 +370,29 @@ public sealed partial class Match
     private void ReleaseFootprint(BuildingState building)
     {
         NoteHqLost(building);
+        if (IsHq(building) && !building.IsUnderConstruction)
+        {
+            CancelHqDeconstructsWithoutAnotherHq(building.Side);
+        }
+
         Pathfinder.RemoveObstacle(building.Id.Value);
         _removalsPending = true;
         EndProduction(building);
+    }
+
+    /// <summary>
+    /// An HQ may be Deconstructed only while its Side has another finished HQ: once that one is lost,
+    /// every running HQ Deconstruct of <paramref name="side"/> is cancelled at no cost.
+    /// </summary>
+    private void CancelHqDeconstructsWithoutAnotherHq(SideId side)
+    {
+        foreach (BuildingState other in _buildings)
+        {
+            if (other.Side == side && other.IsAlive && other.IsDeconstructing && IsHq(other) && !HasAnotherStandingHq(other))
+            {
+                other.CancelDeconstruct();
+            }
+        }
     }
 
     /// <summary>Puts <paramref name="fraction"/> of the building's cost, each Good rounded down, back into its Side's Goods there.</summary>

@@ -24,6 +24,9 @@ public sealed partial class MatchController
     private readonly SimulationClock _clock = new();
     private MatchRunner? _runner;
 
+    /// <summary>True while the views play the tick that just ran: what they show the match already did.</summary>
+    private bool _showingTick;
+
     /// <summary>Raised after every simulation tick, once <see cref="CurrentTick"/> counts it.</summary>
     public event Action<MatchController>? TickCompleted;
 
@@ -124,9 +127,18 @@ public sealed partial class MatchController
         }
 
         // Hits and deaths play first, as the tick dealt them; then every view redraws where the tick left it.
-        List<TickEvent> events = PlayTickEvents();
-        SyncBuildingViews(events);
-        SyncRobotViews();
+        _showingTick = true;
+        try
+        {
+            List<TickEvent> events = PlayTickEvents();
+            SyncBuildingViews(events);
+            SyncRobotViews();
+        }
+        finally
+        {
+            _showingTick = false;
+        }
+
         _fogOfWar?.Redraw();
         NotifyRobotCapChanges();
         ReconcileDepositViews();
