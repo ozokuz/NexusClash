@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -63,7 +64,7 @@ public sealed class MatchDeterminismTests
         StateHashLog first = await PlayAsync(settings, ticksPerFrame: 8);
         StateHashLog second = await PlayAsync(settings, ticksPerFrame: 45);
 
-        int expectedEntries = MatchSeconds * SimulationClock.TicksPerSecond / first.IntervalTicks;
+        int expectedEntries = MatchSeconds * TickRate.TicksPerSecond / first.IntervalTicks;
         AssertThat(first.Entries.Count).IsEqual(expectedEntries);
         AssertThat(second.Entries.Count).IsEqual(expectedEntries);
         StateHashEntry? difference = first.FirstDifferenceFrom(second);
@@ -93,7 +94,7 @@ public sealed class MatchDeterminismTests
             log.Attach(match);
             await runner.SimulateFrames(2);
 
-            int totalTicks = MatchSeconds * SimulationClock.TicksPerSecond;
+            int totalTicks = MatchSeconds * TickRate.TicksPerSecond;
             while (match.CurrentTick < totalTicks && !match.HasMatchEnded)
             {
                 match.RunTicks((int)System.Math.Min(ticksPerFrame, totalTicks - match.CurrentTick));

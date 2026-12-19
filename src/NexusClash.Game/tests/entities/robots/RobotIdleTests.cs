@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -42,7 +43,7 @@ public sealed class RobotIdleTests
             AssertThat(worker.IsIdle(match)).IsFalse();
 
             // Recovery delay (5 s) plus 10 HP at 5 HP/s, with margin.
-            match.RunTicks(SimulationClock.TicksPerSecond * 9);
+            match.RunTicks(TickRate.TicksPerSecond * 9);
             AssertThat(worker.IsDamaged).IsFalse();
             AssertThat(worker.IsIdle(match)).IsTrue();
         }
@@ -151,7 +152,7 @@ public sealed class RobotIdleTests
 
             AssertThat(BuildingRemovalService.TryDeconstruct(station, match, out string reason)).IsTrue();
             AssertThat(reason).IsEmpty();
-            for (int tick = 0; tick < SimulationClock.TicksPerSecond * 30 && match.GetBuildings(SideId.Cyan).Contains(station); tick++)
+            for (int tick = 0; tick < TickRate.TicksPerSecond * 30 && match.GetBuildings(SideId.Cyan).Contains(station); tick++)
             {
                 match.RunTicks(1);
             }
@@ -185,13 +186,13 @@ public sealed class RobotIdleTests
             match.RunTicks(5);
 
             AssertThat(BuildingRemovalService.TryDeconstruct(station, match, out _)).IsTrue();
-            match.RunTicks(SimulationClock.TicksPerSecond);
+            match.RunTicks(TickRate.TicksPerSecond);
             AssertThat(station.IsDeconstructing).IsTrue();
             AssertThat(worker.Worker!.AssignedStation).IsSame(station);
             AssertThat(worker.IsIdle(match)).IsFalse();
 
             AssertThat(BuildingRemovalService.TryCancelDeconstruct(station, match, out _)).IsTrue();
-            match.RunTicks(SimulationClock.TicksPerSecond);
+            match.RunTicks(TickRate.TicksPerSecond);
             AssertThat(worker.Worker.AssignedStation).IsSame(station);
             AssertThat(worker.IsIdle(match)).IsFalse();
         }

@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -22,7 +23,7 @@ namespace NexusClash.Tests.Systems.Bot;
 [RequireGodotRuntime]
 public sealed class BotDuelOrdersTests
 {
-    private const int TicksPerFrame = SimulationClock.TicksPerSecond * 2;
+    private const int TicksPerFrame = TickRate.TicksPerSecond * 2;
     private const float MaxMatchMinutes = 20f;
 
     [TestCase]
@@ -65,7 +66,7 @@ public sealed class BotDuelOrdersTests
                 }
             };
 
-            int maxTicks = Mathf.CeilToInt(MaxMatchMinutes * 60f * SimulationClock.TicksPerSecond);
+            int maxTicks = Mathf.CeilToInt(MaxMatchMinutes * 60f * TickRate.TicksPerSecond);
             while (!match.HasMatchEnded && match.CurrentTick < maxTicks
                 && (rearmedByThemselves.Count == 0 || builtSecondHq.Count < match.Sides.Count))
             {

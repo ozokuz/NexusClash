@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,7 +20,7 @@ namespace NexusClash.Tests.Systems.Bot;
 [RequireGodotRuntime]
 public sealed class BotDepletedStationTests
 {
-    private const int TicksPerFrame = SimulationClock.TicksPerSecond;
+    private const int TicksPerFrame = TickRate.TicksPerSecond;
 
     [TestCase]
     public async Task TheBotDeconstructsAStationWhoseDepositsRanOut()

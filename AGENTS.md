@@ -29,6 +29,8 @@ src/NexusClash.Game/      the Godot project: project.godot, NexusClash.Game.cspr
   game/                   game features (res://game/)
   tests/                  gdUnit4 tests, compiled into the game assembly (res://tests/)
   tools/                  Godot tool scenes and their C# bridges (res://tools/)
+src/NexusClash.Simulation/  the match simulation: plain C#, no Godot (the build fails if Godot is referenced)
+tests/NexusClash.Simulation.Tests/  xUnit v3 tests for the simulation, no Godot needed
 tools/                    Python tooling run with uv, plus tools/tests/
 docs/                     spec, vision, ADRs, agent docs
 ```
@@ -37,7 +39,7 @@ Open the Godot editor on `src/NexusClash.Game` (`godot --path src/NexusClash.Gam
 
 ### Coding standards
 
-Game features live in `src/NexusClash.Game/game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR. The entry point is [tools/check.py](tools/check.py).
+Game features live in `src/NexusClash.Game/game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR; it also runs the xUnit suite, and the gdUnit4 suite when `GODOT_BIN` is set (`--no-godot-tests` skips it). The entry point is [tools/check.py](tools/check.py).
 
 ### Tooling
 
@@ -54,16 +56,18 @@ Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** exe
 
 ### Tests
 
-C# tests mirror `game/` under `src/NexusClash.Game/tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and the full headless suite before opening a PR (`tools/run_tests.py` wraps `dotnet test` and prints `godot.log` on failure):
+Simulation tests are xUnit v3 in `tests/NexusClash.Simulation.Tests/` and need no Godot. Godot-backed C# tests mirror `game/` under `src/NexusClash.Game/tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and both suites before opening a PR (`tools/run_tests.py` wraps `dotnet test`, runs both suites, and prints `godot.log` when the gdUnit4 suite fails; `--suite simulation|godot` picks one):
 
 ```sh
+uv run tools/run_tests.py --suite simulation
 uv run tools/run_tests.py --filter "FullyQualifiedName~HudSceneTests"
 uv run tools/run_tests.py
 ```
 
-Or run GdUnit4 directly:
+Or run `dotnet test` directly (the solution runs both suites):
 
 ```sh
+dotnet test tests/NexusClash.Simulation.Tests
 dotnet test NexusClash.slnx --settings .runsettings --filter "FullyQualifiedName~HudSceneTests"
 dotnet test NexusClash.slnx --settings .runsettings
 ```

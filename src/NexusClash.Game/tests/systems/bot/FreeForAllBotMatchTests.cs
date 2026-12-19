@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -18,7 +19,7 @@ namespace NexusClash.Tests.Systems.Bot;
 [RequireGodotRuntime]
 public sealed class FreeForAllBotMatchTests
 {
-    private const int TicksPerFrame = SimulationClock.TicksPerSecond * 4;
+    private const int TicksPerFrame = TickRate.TicksPerSecond * 4;
     private const float MaxMatchMinutes = 25f;
 
     [TestCase]
@@ -36,7 +37,7 @@ public sealed class FreeForAllBotMatchTests
             match.SimulationSpeed = 0f; // Driven by RunTicks below, many ticks per frame.
 
             Stopwatch wall = Stopwatch.StartNew();
-            int maxTicks = Mathf.CeilToInt(MaxMatchMinutes * 60f * SimulationClock.TicksPerSecond);
+            int maxTicks = Mathf.CeilToInt(MaxMatchMinutes * 60f * TickRate.TicksPerSecond);
             while (!match.HasMatchEnded && match.CurrentTick < maxTicks)
             {
                 match.RunTicks(TicksPerFrame);

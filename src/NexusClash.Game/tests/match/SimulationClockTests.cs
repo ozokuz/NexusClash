@@ -1,5 +1,6 @@
 using GdUnit4;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Match;
@@ -13,13 +14,6 @@ namespace NexusClash.Tests.Match;
 public sealed class SimulationClockTests
 {
     [TestCase]
-    public void ClockRunsATickRateOfTwentyToThirtyHertz()
-    {
-        AssertThat(SimulationClock.TicksPerSecond).IsBetween(20, 30);
-        AssertThat(SimulationClock.TickSeconds).IsEqualApprox(1f / SimulationClock.TicksPerSecond, 1e-6f);
-    }
-
-    [TestCase]
     public void OneSecondOfFramesRunsOneSecondOfTicksHoweverItIsSplit()
     {
         SimulationClock smallFrames = new();
@@ -30,8 +24,8 @@ public sealed class SimulationClockTests
         SimulationClock oneFrame = new();
         int oneFrameTicks = oneFrame.Advance(1.0);
 
-        AssertThat(smallTicks).IsEqual(SimulationClock.TicksPerSecond);
-        AssertThat(oneFrameTicks).IsEqual(SimulationClock.TicksPerSecond);
+        AssertThat(smallTicks).IsEqual(TickRate.TicksPerSecond);
+        AssertThat(oneFrameTicks).IsEqual(TickRate.TicksPerSecond);
     }
 
     [TestCase]
@@ -39,7 +33,7 @@ public sealed class SimulationClockTests
     {
         SimulationClock clock = new();
 
-        int ticks = clock.Advance(SimulationClock.TickSeconds * 0.25);
+        int ticks = clock.Advance(TickRate.TickSeconds * 0.25);
 
         AssertThat(ticks).IsEqual(0);
         AssertThat(clock.InterpolationFraction).IsEqualApprox(0.25f, 1e-4f);
@@ -50,7 +44,7 @@ public sealed class SimulationClockTests
     {
         SimulationClock clock = new() { Speed = 8f };
 
-        int ticks = clock.Advance(SimulationClock.TickSeconds);
+        int ticks = clock.Advance(TickRate.TickSeconds);
 
         AssertThat(ticks).IsEqual(8);
     }

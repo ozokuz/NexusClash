@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -23,7 +24,7 @@ namespace NexusClash.Tests.Systems.Orders;
 [RequireGodotRuntime]
 public sealed class OrderQueueTests
 {
-    private const int MaxTicks = 60 * SimulationClock.TicksPerSecond;
+    private const int MaxTicks = 60 * TickRate.TicksPerSecond;
 
     [TestCase]
     public async Task ShiftRightClickAtThreeGroundPointsMakesARobotVisitThemInOrder()

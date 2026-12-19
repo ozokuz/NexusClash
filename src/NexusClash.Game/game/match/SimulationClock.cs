@@ -1,17 +1,17 @@
 using System;
+using NexusClash.Simulation;
 
 namespace NexusClash.Match;
 
 /// <summary>
 /// Turns frame time into whole fixed simulation ticks (ADR 0009). The match advances gameplay only
 /// in these ticks, so how frame time is split into frames never changes the result. A long frame,
-/// or a <see cref="Speed"/> above 1, runs several ticks in one frame.
+/// or a <see cref="Speed"/> above 1, runs several ticks in one frame. Real time stays in the game;
+/// the simulation only counts ticks of <see cref="TickRate.TickSeconds"/>.
 /// </summary>
 public sealed class SimulationClock
 {
-    public const int TicksPerSecond = 30;
-    public const float TickSeconds = 1f / TicksPerSecond;
-    private const double ExactTickSeconds = 1.0 / TicksPerSecond;
+    private const double ExactTickSeconds = 1.0 / TickRate.TicksPerSecond;
 
     /// <summary>Most ticks one frame may run; time beyond it is dropped so a stall can't snowball.</summary>
     public const int MaxTicksPerFrame = 64;
