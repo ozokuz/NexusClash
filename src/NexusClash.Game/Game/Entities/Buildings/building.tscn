@@ -1,6 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/Building.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/NavigationFootprint.cs" id="nav_footprint"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ConstructionSite/construction_site.tscn" id="2"]
 [ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="3"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/selection_indicator.tres" id="4"]
@@ -28,12 +29,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
 shape = SubResource("BoxShape3D_footprint")
 
-[node name="NavObstacle" type="NavigationObstacle3D" parent="." groups=["nav_source"]]
-height = 3.0
-vertices = PackedVector3Array(-2, 0, -2, 2, 0, -2, 2, 0, 2, -2, 0, 2)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
-avoidance_enabled = false
+[node name="NavObstacle" type="Node3D" parent="." groups=["nav_source"]]
+script = ExtResource("nav_footprint")
+_size = Vector2(4, 4)
 
 [node name="HealthBarAnchor" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

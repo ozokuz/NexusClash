@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Systems.Lan;
@@ -6,15 +7,17 @@ namespace NexusClash.Systems.Lan;
 /// <summary>
 /// The game and Map generator versions a LAN Guest must share with the Host. A seed only builds
 /// the same Map within one version (ADR 0008), so the join handshake turns away any mismatch.
+/// The game version carries the <see cref="SimulationVersion"/> (ADR 0011), so a Replay or Guest
+/// from another simulation version is refused like one from another game version.
 /// </summary>
 public sealed record LanBuildVersion(string GameVersion, int MapGeneratorVersion)
 {
     /// <summary>The version of this running build.</summary>
     public static LanBuildVersion Current => new(
-        ProjectSettings.GetSetting("application/config/version", string.Empty).AsString(),
+        $"{ProjectSettings.GetSetting("application/config/version", string.Empty).AsString()}+sim{SimulationVersion.Current}",
         MapGenerator.Version);
 
-    /// <summary>The version as shown to players, such as "v2.0.0 (Map generator 4)".</summary>
+    /// <summary>The version as shown to players, such as "v2.0.0+sim2 (Map generator 4)".</summary>
     public override string ToString() => $"v{GameVersion} (Map generator {MapGeneratorVersion})";
 
     /// <summary>The reason a Guest on <paramref name="guest"/> is turned away by a Host on <paramref name="host"/>.</summary>

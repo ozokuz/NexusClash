@@ -100,7 +100,7 @@ public static partial class RobotCommandService
 
         // Group move: first confirm the target area itself is near walkable navigation.
         MoveToTarget firstMover = validRobots[0].Mover!;
-        if (!MoveToTarget.TrySampleNavMesh(firstMover.ResolveNavigationMap(), targetPosition, firstMover.GetSampleRadius(), out Vector3 anchor))
+        if (!MoveToTarget.TrySampleNavMesh(firstMover.Pathfinder, targetPosition, firstMover.GetSampleRadius(), out Vector3 anchor))
         {
             return new MoveOrderResult(0, validRobots.Count, "Destination unreachable", Array.Empty<Vector3>());
         }

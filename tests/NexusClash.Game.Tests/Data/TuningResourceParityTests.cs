@@ -374,6 +374,5 @@ public sealed class TuningResourceParityTests
             deposit.Free();
         }
 
-        AssertThat(ArenaBuilder.CreateArenaNavigationMesh().AgentRadius).IsEqual(MapTerrain.AgentRadius);
     }
 }

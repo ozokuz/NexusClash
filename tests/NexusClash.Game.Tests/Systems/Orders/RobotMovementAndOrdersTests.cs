@@ -52,9 +52,7 @@ public sealed class RobotMovementAndOrdersTests
                 Robot r = playerWorkers[i];
                 AssertThat(r.Side).IsEqual(SideId.Cyan);
                 AssertThat(r.Type).IsEqual(RobotType.Worker);
-                AssertThat(r.Mover!.Agent).IsNotNull();
-                AssertThat(r.Mover.Agent!.AvoidanceEnabled).IsFalse();
-                AssertThat(r.Mover.AvoidancePriority).IsEqualApprox(expectedIdlePriority, 0.001f);
+                AssertThat(r.Mover!.AvoidancePriority).IsEqualApprox(expectedIdlePriority, 0.001f);
             }
         }
         finally

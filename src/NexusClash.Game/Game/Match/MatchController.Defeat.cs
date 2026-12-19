@@ -118,7 +118,7 @@ public sealed partial class MatchController
             _defeated.Add(side);
         }
 
-        BeginNavigationRebakeBatch();
+        BeginNavigationSyncBatch();
         try
         {
             foreach (SideId side in group)
@@ -128,7 +128,7 @@ public sealed partial class MatchController
         }
         finally
         {
-            EndNavigationRebakeBatch();
+            EndNavigationSyncBatch();
         }
         _fogOfWar?.FollowSpectating();
         foreach (SideId side in group)

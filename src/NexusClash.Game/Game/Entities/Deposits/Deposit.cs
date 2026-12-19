@@ -17,7 +17,7 @@ public sealed partial class Deposit : Node3D
     [Export] private Node3D _prop = null!;
     [Export] private StaticBody3D _hitBody = null!;
     [Export] private CollisionShape3D _hitShape = null!;
-    [Export] private NavigationObstacle3D? _navObstacle;
+    [Export] private NavigationFootprint? _navObstacle;
 
     private RawResourceType _resourceType;
     private int _maxYield;
@@ -39,7 +39,7 @@ public sealed partial class Deposit : Node3D
     public bool IsDepleted => _remainingYield <= 0;
     public Vector2 FootprintSize => _footprintSize;
     public StaticBody3D? HitBody => _hitBody;
-    public NavigationObstacle3D? NavObstacle => _navObstacle;
+    public NavigationFootprint? NavObstacle => _navObstacle;
     public VisibilityState PlayerVisibility => _playerVisibility;
     public bool IsDiscoveredByPlayer => _playerVisibility != VisibilityState.Unexplored;
     public bool IsRenderedForPlayer => !IsDepleted && (_revealToPlayer || IsDiscoveredByPlayer);
@@ -218,19 +218,10 @@ public sealed partial class Deposit : Node3D
     /// </summary>
     private void ApplyDepletedState(bool depleted)
     {
-        NavigationObstacle3D? obs = NavObstacle;
+        NavigationFootprint? obs = NavObstacle;
         if (obs != null && GodotObject.IsInstanceValid(obs))
         {
-            obs.CarveNavigationMesh = !depleted;
-            obs.AffectNavigationMesh = !depleted;
-            if (depleted && obs.IsInGroup(ArenaBuilder.NavSourceGroup))
-            {
-                obs.RemoveFromGroup(ArenaBuilder.NavSourceGroup);
-            }
-            else if (!depleted && !obs.IsInGroup(ArenaBuilder.NavSourceGroup))
-            {
-                obs.AddToGroup(ArenaBuilder.NavSourceGroup);
-            }
+            obs.BlocksNavigation = !depleted;
         }
 
         StaticBody3D? body = HitBody;

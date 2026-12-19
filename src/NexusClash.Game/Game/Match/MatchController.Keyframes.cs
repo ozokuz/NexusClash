@@ -83,7 +83,7 @@ public sealed partial class MatchController
         List<SideId[]> groups = _defeatGroups.ConvertAll(static group => group.ToArray());
         return new MatchKeyframe(
             _currentTick, _random.State, _result, _winningSide, _endReason, _interruptedReason, groups,
-            _navigationVersion, _netIds.NextNetId, sideFrames, robotFrames, buildingFrames, depositFrames,
+            NavigationVersion, _netIds.NextNetId, sideFrames, robotFrames, buildingFrames, depositFrames,
             _fogOfWar != null && _fogOfWar.IsInitialized ? _fogOfWar.CaptureKeyframe() : null);
     }
 
@@ -197,8 +197,7 @@ public sealed partial class MatchController
         _netIds.NextNetId = keyframe.NextNetId;
         _simulationHalted = false;
 
-        RebakeNavigationSync();
-        _navigationVersion = keyframe.NavigationVersion;
+        RestoreNavigation(keyframe.NavigationVersion);
         if (keyframe.Fog != null && _fogOfWar != null && _fogOfWar.IsInitialized)
         {
             _fogOfWar.RestoreKeyframe(keyframe.Fog, this);

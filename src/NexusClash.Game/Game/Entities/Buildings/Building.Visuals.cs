@@ -94,23 +94,7 @@ public sealed partial class Building
 
         if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
         {
-            float hx = footprint.X * 0.5f;
-            float hz = footprint.Y * 0.5f;
-            Vector3[] current = _navObstacle.Vertices;
-            if (current.Length != 4
-                || !Mathf.IsEqualApprox(current[0].X, -hx)
-                || !Mathf.IsEqualApprox(current[0].Z, -hz)
-                || !Mathf.IsEqualApprox(current[2].X, hx)
-                || !Mathf.IsEqualApprox(current[2].Z, hz))
-            {
-                _navObstacle.Vertices = new[]
-                {
-                    new Vector3(-hx, 0f, -hz),
-                    new Vector3(hx, 0f, -hz),
-                    new Vector3(hx, 0f, hz),
-                    new Vector3(-hx, 0f, hz)
-                };
-            }
+            _navObstacle.Size = footprint;
         }
     }
 

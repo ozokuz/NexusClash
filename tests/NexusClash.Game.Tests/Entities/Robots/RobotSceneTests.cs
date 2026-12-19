@@ -63,19 +63,15 @@ public sealed class RobotSceneTests
 
             // Exported behaviour and movement wiring
             AssertThat(playerWorker.Mover).IsNotNull();
-            AssertThat(playerWorker.Mover!.Agent).IsNotNull();
-            AssertThat(playerWorker.Mover.Agent!.AvoidanceEnabled).IsFalse();
-            AssertThat(playerWorker.Mover.Agent.Radius).IsEqualApprox(0.45f, 0.001f);
-            AssertThat(playerWorker.Mover.Agent.Height).IsEqualApprox(1.4f, 0.001f);
+            AssertThat(playerWorker.Mover!.Radius).IsEqualApprox(0.45f, 0.001f);
+            AssertThat(playerWorker.Mover.Height).IsEqualApprox(1.4f, 0.001f);
             AssertThat(playerWorker.Worker).IsNotNull();
             AssertThat(playerWorker.Combat).IsNull();
             AssertThat(playerWorker.HealthBarHeight).IsEqualApprox(1.75f, 0.001f);
 
             AssertThat(playerCombat.Mover).IsNotNull();
-            AssertThat(playerCombat.Mover!.Agent).IsNotNull();
-            AssertThat(playerCombat.Mover.Agent!.AvoidanceEnabled).IsFalse();
-            AssertThat(playerCombat.Mover.Agent.Radius).IsEqualApprox(0.5f, 0.001f);
-            AssertThat(playerCombat.Mover.Agent.Height).IsEqualApprox(1.5f, 0.001f);
+            AssertThat(playerCombat.Mover!.Radius).IsEqualApprox(0.5f, 0.001f);
+            AssertThat(playerCombat.Mover.Height).IsEqualApprox(1.5f, 0.001f);
             AssertThat(playerCombat.Combat).IsNotNull();
             AssertThat(playerCombat.Worker).IsNull();
             AssertThat(playerCombat.HealthBarHeight).IsEqualApprox(1.95f, 0.001f);
