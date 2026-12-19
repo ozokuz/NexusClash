@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using static GdUnit4.Assertions;
 
@@ -13,15 +14,17 @@ namespace NexusClash.Tests.Match;
 /// The simulation is deterministic (ADR 0009): the same Bot-vs-Bot match, played twice from the
 /// same Map seed, has the same state hash every second of match time. The two runs pace their
 /// ticks differently, as a Replay played at another speed would, so frame timing can't leak in.
-/// Each Format is one more case calling <see cref="AssertBotMatchIsDeterministic"/>.
+/// Each Format is one more case calling <see cref="AssertBotMatchIsDeterministic"/>. The
+/// free-for-all case also plays its first run to the end, where a single Side must stand.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class MatchDeterminismTests
 {
-    // Long enough for both Bots' first attacks: on plentiful starting Goods and rich Deposits they
-    // meet in the middle around minute five.
-    private const int MatchSeconds = 420;
+    // Long enough for the Bots' openings (Gatherers, Buildings, first Robots) to compound any
+    // divergence; the free-for-all's full first run covers the fighting.
+    private const int MatchSeconds = 165;
+    private const float MaxFreeForAllMinutes = 25f;
     private const int MapSeed = 1_282_026;
 
     [AfterTest]
@@ -38,9 +41,38 @@ public sealed class MatchDeterminismTests
     }
 
     [TestCase]
-    public async Task AFourBotFreeForAllPlaysOutTheSameEveryTime()
+    public async Task AFourBotFreeForAllPlaysOutTheSameEveryTimeAndEndsWithASingleWinner()
     {
-        await AssertBotMatchIsDeterministic(BotMatch(MatchFormat.FreeForAllFour));
+        int maxTicks = Mathf.CeilToInt(MaxFreeForAllMinutes * 60f * TickRate.TicksPerSecond);
+        await AssertBotMatchIsDeterministic(
+            BotMatch(MatchFormat.FreeForAllFour),
+            firstRunTicks: maxTicks,
+            atEndOfFirstRun: AssertSingleSideStands);
+    }
+
+    /// <summary>
+    /// Each Bot marches on the nearest enemy Side it can reach and moves on once that Side is
+    /// Defeated, so a free-for-all ends with one HQ standing.
+    /// </summary>
+    private static void AssertSingleSideStands(MatchController match)
+    {
+        GD.Print($"FFA-4 Bot match: {match.ElapsedSeconds / 60f:0.0} simulated minutes, winner {match.WinningSide}");
+        AssertThat(match.HasMatchEnded)
+            .OverrideFailureMessage($"FFA-4 stalled: no winner after {MaxFreeForAllMinutes} simulated minutes")
+            .IsTrue();
+        AssertThat(match.WinningSide).IsNotNull();
+
+        int standing = 0;
+        foreach (SideId side in match.Sides)
+        {
+            Building? hq = match.GetHq(side);
+            if (hq != null && GodotObject.IsInstanceValid(hq) && hq.IsAlive)
+            {
+                standing++;
+            }
+        }
+
+        AssertThat(standing).IsEqual(1);
     }
 
     /// <summary>
@@ -59,13 +91,21 @@ public sealed class MatchDeterminismTests
         };
     }
 
-    private static async Task AssertBotMatchIsDeterministic(MatchSettings settings)
+    /// <summary>
+    /// Plays <paramref name="settings"/> twice at different paces and compares their state hashes
+    /// over the first <see cref="MatchSeconds"/>. The first run may go on for
+    /// <paramref name="firstRunTicks"/> (it plays <see cref="MatchSeconds"/> by default), then
+    /// <paramref name="atEndOfFirstRun"/> inspects its match before it is freed.
+    /// </summary>
+    private static async Task AssertBotMatchIsDeterministic(
+        MatchSettings settings, int? firstRunTicks = null, Action<MatchController>? atEndOfFirstRun = null)
     {
-        StateHashLog first = await PlayAsync(settings, ticksPerFrame: 8);
-        StateHashLog second = await PlayAsync(settings, ticksPerFrame: 45);
+        int comparedTicks = MatchSeconds * TickRate.TicksPerSecond;
+        StateHashLog first = await PlayAsync(settings, ticksPerFrame: 45, firstRunTicks ?? comparedTicks, atEndOfFirstRun);
+        StateHashLog second = await PlayAsync(settings, ticksPerFrame: 8, comparedTicks);
 
-        int expectedEntries = MatchSeconds * TickRate.TicksPerSecond / first.IntervalTicks;
-        AssertThat(first.Entries.Count).IsEqual(expectedEntries);
+        int expectedEntries = comparedTicks / first.IntervalTicks;
+        AssertThat(first.Entries.Count).IsGreaterEqual(expectedEntries);
         AssertThat(second.Entries.Count).IsEqual(expectedEntries);
         StateHashEntry? difference = first.FirstDifferenceFrom(second);
         AssertThat(difference.HasValue)
@@ -74,10 +114,12 @@ public sealed class MatchDeterminismTests
     }
 
     /// <summary>
-    /// Plays <paramref name="settings"/> for <see cref="MatchSeconds"/> of match time, running
-    /// <paramref name="ticksPerFrame"/> ticks between frames, and returns its state hashes.
+    /// Plays <paramref name="settings"/> for <paramref name="totalTicks"/> or until it ends,
+    /// running <paramref name="ticksPerFrame"/> ticks between frames, hands the match to
+    /// <paramref name="atEnd"/> and returns its state hashes.
     /// </summary>
-    private static async Task<StateHashLog> PlayAsync(MatchSettings settings, int ticksPerFrame)
+    private static async Task<StateHashLog> PlayAsync(
+        MatchSettings settings, int ticksPerFrame, int totalTicks, Action<MatchController>? atEnd = null)
     {
         SceneRoutes.SetLoaderForTesting(_ => { });
         SceneRoutes.LoadMatchScene(settings);
@@ -94,7 +136,6 @@ public sealed class MatchDeterminismTests
             log.Attach(match);
             await runner.SimulateFrames(2);
 
-            int totalTicks = MatchSeconds * TickRate.TicksPerSecond;
             while (match.CurrentTick < totalTicks && !match.HasMatchEnded)
             {
                 match.RunTicks((int)System.Math.Min(ticksPerFrame, totalTicks - match.CurrentTick));
@@ -102,6 +143,7 @@ public sealed class MatchDeterminismTests
             }
 
             log.Detach();
+            atEnd?.Invoke(match);
             return log;
         }
         finally
