@@ -43,12 +43,16 @@ public sealed class ConstructionTests
         float progress = match.GetBuilding(site).ConstructionElapsed;
         Assert.True(progress > 0f);
 
-        // Out of reach, the builder isn't at work.
-        match.PlaceRobot(robot, new Vector3(-10f, 0f, -10f), 0f);
+        // A builder still walking there isn't at work.
+        TestOrders.Move(match, [robot], new Vector3(-10f, 0f, -10f));
+        EntityId walking = AddBuilder(match, site, new Vector3(-10f, 0f, 10f));
         Tick(match, TickRate.TicksPerSecond);
+        Assert.Equal(new[] { walking }, match.GetBuilding(site).Builders);
+        Assert.Equal(WorkerState.MovingToConstructionSite, match.GetRobot(walking).Worker!.State);
         Assert.Equal(progress, match.GetBuilding(site).ConstructionElapsed);
 
-        match.CancelWorkerOrder(robot);
+        // A builder given another Order leaves the site.
+        TestOrders.Move(match, [walking], new Vector3(-10f, 0f, 10f));
         Tick(match, TickRate.TicksPerSecond);
         Assert.Equal(progress, match.GetBuilding(site).ConstructionElapsed);
         Assert.Empty(match.GetBuilding(site).Builders);
@@ -72,7 +76,8 @@ public sealed class ConstructionTests
         Assert.False(building.IsUnderConstruction);
         Assert.True(building.IsOperational);
         Assert.Empty(building.Builders);
-        Assert.Equal(WorkerOrderRejection.AlreadyComplete, match.Build(match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(8.2f, 0f, 6f)), site));
+        EntityId late = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(8.2f, 0f, 6f));
+        Assert.Equal(OrderRejection.AlreadyComplete, TestOrders.For(match, MatchOrderKind.Build, [late], site).Rejection);
     }
 
     [Fact]
@@ -94,7 +99,7 @@ public sealed class ConstructionTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _open);
-        match.DamageBuilding(station, 100);
+        TestDamage.Deal(match, station, 100);
 
         Tick(match, 5 * TickRate.TicksPerSecond);
         Assert.Equal(100, match.GetBuilding(station).Hp);
@@ -111,11 +116,12 @@ public sealed class ConstructionTests
         return outcome.Created;
     }
 
-    /// <summary>A Worker of the site's Side standing in reach of it, building it.</summary>
+    /// <summary>A Worker of the site's Side standing at <paramref name="at"/>, its Build order on the site queued for the next tick.</summary>
     internal static EntityId AddBuilder(Match match, EntityId site, Vector3 at)
     {
-        EntityId robot = match.SpawnRobot(match.GetBuilding(site).Side, TestMatches.Worker, at);
-        Assert.Equal(WorkerOrderRejection.None, match.Build(robot, site));
+        SideId side = match.GetBuilding(site).Side;
+        EntityId robot = match.SpawnRobot(side, TestMatches.Worker, at);
+        match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.Build, side, [robot], site));
         return robot;
     }
 

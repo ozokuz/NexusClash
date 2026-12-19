@@ -13,8 +13,9 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private void TickWorker(RobotState worker, bool matchEnded, float dt = TickRate.TickSeconds)
+    private void TickWorker(RobotState worker, bool matchEnded)
     {
+        const float dt = TickRate.TickSeconds;
         if (matchEnded)
         {
             return;

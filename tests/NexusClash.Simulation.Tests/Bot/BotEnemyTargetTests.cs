@@ -46,9 +46,8 @@ public sealed class BotEnemyTargetTests
     {
         MatchRunner runner = FreeForAllThree(withRamp: true, SideId.Cyan);
         Match match = runner.Match;
-        EntityId lime = match.StartingHqOf(SideId.Lime);
-        match.DamageBuilding(lime, match.GetBuilding(lime).Hp);
-        runner.Step();
+        // Orange, which has no Bot here, destroys Lime's HQ.
+        TestDamage.Destroy(match, match.StartingHqOf(SideId.Lime), by: SideId.Orange);
 
         Assert.True(match.IsDefeated(SideId.Lime));
         Assert.False(match.IsDefeated(SideId.Orange));
@@ -79,7 +78,7 @@ public sealed class BotEnemyTargetTests
             Map = map,
             SidesKnowingEnemyHqs = MatchFormats.Sides(MatchFormat.FreeForAllThree),
         };
-        Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.Create()), new DotRecastPathfinder(map.Terrain));
         Vector3 hq = match.GetBuilding(match.StartingHqOf(botSide)).Position;
         var inward = Vector3.Normalize(new Vector3(-hq.X, 0f, -hq.Z));
         for (int i = 0; i < 6; i++)

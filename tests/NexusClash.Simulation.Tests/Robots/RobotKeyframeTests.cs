@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -58,7 +59,7 @@ public sealed class RobotKeyframeTests
         for (int i = 0; i < 3; i++)
         {
             EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-2f + i * 2f, 0f, 3f));
-            match.AssignWorker(worker, station);
+            TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         }
 
         List<EntityId> group = new();
@@ -67,11 +68,8 @@ public sealed class RobotKeyframeTests
             group.Add(match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(-12f + (i % 3) * 1.2f, 0f, -10f + (i / 3) * 1.2f)));
         }
 
-        match.Move(group, new Vector3(10f, 0f, 8f));
-        foreach (EntityId robot in group)
-        {
-            match.Enqueue(robot, new QueuedOrder(RobotOrderKind.Move, new Vector3(-10f, 0f, 10f), EntityId.None, 0.5f));
-        }
+        TestOrders.Move(match, [.. group], new Vector3(10f, 0f, 8f));
+        TestOrders.Queue(match, MatchOrderKind.Move, [.. group], point: new Vector3(-10f, 0f, 10f));
 
         return match;
     }

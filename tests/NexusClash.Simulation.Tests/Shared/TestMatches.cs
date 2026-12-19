@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
@@ -23,6 +24,9 @@ internal static class TestMatches
     public static readonly DefinitionId OreStation = new("ore_station");
     public static readonly DefinitionId Worker = new("worker");
     public static readonly DefinitionId CombatRobot = new("combat_robot");
+
+    /// <summary>A Combat robot fast enough to outrun every other Robot and too tough to fall on the way: for leaving sight.</summary>
+    public static readonly DefinitionId Runner = new("test_runner");
     public static readonly DefinitionId RobotFactory = new("robot_factory");
     public static readonly DefinitionId MetalFactory = new("metal_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
@@ -33,9 +37,9 @@ internal static class TestMatches
     /// Turret (at most one per Side, 12 damage every 1.2 s within 9 m), an Ore Station; a Robot Factory, a
     /// Metal Factory (2 Ore → 1 Metal, 4 s) and a Munitions Factory (1 Metal + 1 Crystal → 5 Ammo, 5 s); the
     /// Worker (30 Wood, 2 s) and the Combat robot (40 Ore + 10 Metal, 3 s); a Robot cap of 6; the shipped
-    /// construction, placement, recovery, movement and avoidance rules.
+    /// construction, placement, recovery, movement and avoidance rules; and the test Striker and Wrecker (<see cref="TestDamage"/>).
     /// </summary>
-    public static MatchDefinitions Definitions() => new(
+    public static MatchDefinitions Definitions() => TestDamage.WithAttackers(new(
         new MatchRulesRecord
         {
             StartingStockpile = [new GoodAmount(new DefinitionId("wood"), 200), new GoodAmount(new DefinitionId("ore"), 100)],
@@ -69,6 +73,7 @@ internal static class TestMatches
             OpeningWorkerSampleDistance = 6f,
             CombatRepathSeconds = 0.35f,
             CombatStoppingDistance = 0.2f,
+            MoveStoppingDistance = 0.5f,
             WeaponRangeTolerance = 0.05f,
             RearmReachTolerance = 0.15f,
             WorkerStopDistance = 0.25f,
@@ -99,6 +104,8 @@ internal static class TestMatches
             new RobotRecord { Id = CombatRobot, BuildSeconds = 3f,
                 BuildCost = [new GoodAmount(new DefinitionId("ore"), 40), new GoodAmount(new DefinitionId("metal"), 10)], MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
                 AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f },
+            new RobotRecord { Id = Runner, MaxHp = 1_000_000, Speed = 12f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
+                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f },
         ],
         buildings:
         [
@@ -124,7 +131,7 @@ internal static class TestMatches
                 Inputs = [new GoodAmount(new DefinitionId("ore"), 2)] },
             new FactoryRecipeRecord { Factory = MunitionsFactory, OutputGood = new DefinitionId("ammo"), OutputAmount = 5, CycleSeconds = 5f,
                 Inputs = [new GoodAmount(new DefinitionId("metal"), 1), new GoodAmount(new DefinitionId("crystal"), 1)] },
-        ]);
+        ]));
 
     /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
     public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)
@@ -168,6 +175,10 @@ internal static class TestMatches
         Assert.True(match.Goods.TryCharge(side, GoodsContext.SideWide, GoodsOf(match, side)));
         match.Goods.Deposit(side, GoodsContext.SideWide, amounts);
     }
+
+    /// <summary>The finished, standing HQs <paramref name="side"/> has.</summary>
+    public static int FinishedHqsOf(Match match, SideId side) => match.Buildings.Count(building =>
+        building.Side == side && building.IsAlive && !building.IsUnderConstruction && match.Definitions.GetBuilding(building.Definition).IsHq);
 
     /// <summary>The Goods <paramref name="side"/> holds, side-wide.</summary>
     public static GoodAmounts GoodsOf(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide);

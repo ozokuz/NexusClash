@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -17,6 +18,9 @@ public sealed class AutomaticFactoryTests
     }
 
     private static AutomaticFactoryState CycleOf(Match match, EntityId factory) => match.GetBuilding(factory).AutomaticFactory!;
+
+    private static OrderOutcome Pause(Match match, EntityId factory, bool paused) =>
+        TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, factory, paused ? 1 : 0);
 
     [Fact]
     public void AMetalFactoryChargesOreAtCycleStartAndDepositsMetalAtTheEnd()
@@ -80,17 +84,17 @@ public sealed class AutomaticFactoryTests
     public void APausedFactoryStartsNoCycleAndHoldsARunningOne()
     {
         (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 10));
-        Assert.True(match.SetFactoryPaused(factory, true));
+        Assert.True(Pause(match, factory, true).Succeeded);
 
         TestMatches.RunTicks(match, 10);
         Assert.False(CycleOf(match, factory).IsProducing);
         Assert.Equal(10, TestMatches.GoodsOf(match, SideId.Cyan).Ore);
 
-        match.SetFactoryPaused(factory, false);
+        Pause(match, factory, false);
         Assert.True(CycleOf(match, factory).IsProducing);
         TestMatches.RunTicks(match, 30);
         float elapsed = CycleOf(match, factory).Elapsed;
-        match.SetFactoryPaused(factory, true);
+        Pause(match, factory, true);
         TestMatches.RunTicks(match, 200);
         Assert.Equal(elapsed, CycleOf(match, factory).Elapsed);
         Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Cyan).Metal);

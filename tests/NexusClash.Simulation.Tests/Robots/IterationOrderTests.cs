@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -58,7 +59,8 @@ public sealed class IterationOrderTests
         foreach (int i in order)
         {
             Vector3 at = match.GetRobot(robots[i]).Position;
-            match.Move([robots[i]], new Vector3(-at.X, 0f, -at.Z));
+            SideId side = match.GetRobot(robots[i]).Side;
+            match.Submit(side, MatchOrder.GroupMove(MatchOrderKind.Move, side, [robots[i]], new Vector3(-at.X, 0f, -at.Z), -1f, TestOrders.StoppingDistance));
         }
 
         List<ulong> hashes = new();

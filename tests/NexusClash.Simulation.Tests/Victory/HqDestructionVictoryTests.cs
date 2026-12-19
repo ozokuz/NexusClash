@@ -29,7 +29,8 @@ public sealed class HqDestructionVictoryTests
         return match;
     }
 
-    private static void Destroy(Match match, EntityId building) => match.DamageBuilding(building, match.GetBuilding(building).Hp);
+    /// <summary>Queues a Wrecker's shot at <paramref name="building"/>, so the next tick destroys it.</summary>
+    private static void Destroy(Match match, EntityId building, SideId? by = null) => TestDamage.QueueDestroy(match, building, by: by);
 
     [Fact]
     public void LosingTheLastHqDefeatsTheSideAndTheOtherTeamWins()
@@ -177,7 +178,7 @@ public sealed class HqDestructionVictoryTests
         TestMatches.RunTicks(match, 1);
         match.Surrender(SideId.Cyan);
         Assert.False(match.Outcome.IsOver);
-        Destroy(match, hqs[SideId.Lime]);
+        Destroy(match, hqs[SideId.Lime], by: SideId.Magenta);
         TestMatches.RunTicks(match, 1);
 
         Assert.True(match.Outcome.IsOver);
@@ -194,11 +195,14 @@ public sealed class HqDestructionVictoryTests
         EntityId secondHq = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(20f, 0f, 20f), underConstruction: true);
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(24f, 0f, 20f));
 
-        Assert.False(match.IsWithinOwnHqHealRange(match.GetRobot(robot)));
+        TestDamage.Deal(match, robot, 20, from: new Vector3(24f, 0f, 26f));
+
+        // A damaged Robot within its own finished HQ's heal range is still busy recovering, so not idle.
+        Assert.True(match.IsRobotIdle(robot));
 
         match.FinishConstruction(secondHq);
 
-        Assert.True(match.IsWithinOwnHqHealRange(match.GetRobot(robot)));
+        Assert.False(match.IsRobotIdle(robot));
     }
 
     private static void ValueListAssert(IReadOnlyList<ValueList<SideId>> groups, SideId[] expected)

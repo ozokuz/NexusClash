@@ -28,7 +28,7 @@ public sealed class ElevatedMoveTests
         EntityId walker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, byCyanHq with { Y = 0f });
         Assert.Equal(0f, RobotOf(match, walker).Position.Y, 0.01f);
         Vector3 goal = new(14f, 0f, 4f);
-        Assert.True(OrderTestMatches.Move(match, SideId.Cyan, [walker], goal).Succeeded);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [walker], goal).Succeeded);
 
         for (int i = 0; i < 60 * TickRate.TicksPerSecond && RobotOf(match, walker).IsMoving; i++)
         {

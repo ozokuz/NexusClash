@@ -4,7 +4,6 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
-using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Robots;
@@ -18,7 +17,7 @@ public sealed class WorkerMeleeTests
     private static readonly Vector3 _base = new(-8f, 0f, -8f);
 
     private static OrderOutcome Attack(Match match, EntityId worker, EntityId target) =>
-        OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [worker], target);
+        TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [worker], target);
 
     [Fact]
     public void AWorkerNeverAttacksWhatItWasNotOrderedTo()
@@ -44,10 +43,10 @@ public sealed class WorkerMeleeTests
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _base + new Vector3(-4f, 0f, 0f));
         match.AddDeposit(RawResourceType.Wood, _base + new Vector3(2f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _base);
-        Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Gathering, 10f));
 
-        match.DamageRobot(worker, 15);
+        TestDamage.Deal(match, worker, 15);
         TestMatches.RunTicks(match, 3);
         Assert.Equal(WorkerState.Gathering, match.GetRobot(worker).Worker!.State);
 
@@ -83,7 +82,7 @@ public sealed class WorkerMeleeTests
         Assert.Equal(70, match.GetRobot(target).Hp);
         Assert.Equal(ammo, TestMatches.GoodsOf(match, SideId.Cyan).Ammo);
 
-        match.DamageRobot(target, 70);
+        TestDamage.Destroy(match, target);
         TestMatches.RunTicks(match, 2);
         job = match.GetRobot(worker).Worker!;
         Assert.Equal(WorkerState.Idle, job.State);
@@ -96,11 +95,12 @@ public sealed class WorkerMeleeTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _base);
-        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, _base + new Vector3(4f, 0f, 0f));
+        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Runner, _base + new Vector3(4f, 0f, 0f));
         TestMatches.RunTicks(match, 1);
         Assert.True(Attack(match, worker, target).Succeeded);
 
-        match.PlaceRobot(target, new Vector3(14f, 0f, 14f), 0f);
+        Assert.True(TestOrders.Move(match, [target], new Vector3(14f, 0f, 14f)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !match.Fog.IsVisibleTo(SideId.Cyan, target), 5f));
         TestMatches.RunTicks(match, 2);
 
         Assert.Equal(WorkerState.Idle, match.GetRobot(worker).Worker!.State);
@@ -124,8 +124,13 @@ public sealed class WorkerMeleeTests
         Assert.True(Attack(match, worker, hq).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(hq).Hp == hqHp - 5, 10f));
 
-        match.DamageBuilding(hq, match.GetBuilding(hq).Hp - 5);
-        Assert.True(TestMatches.RunUntil(match, () => match.Outcome.IsOver, 3f));
+        // The Worker steps away while a Striker takes the HQ down to its last 5 HP, then comes back for the blow.
+        Assert.True(TestOrders.Move(match, [worker], new Vector3(0f, 0f, 2f)).Succeeded);
+        TestDamage.Deal(match, hq, match.GetBuilding(hq).Hp - 5, from: new Vector3(10f, 0f, -5f));
+        Assert.Equal(5, match.GetBuilding(hq).Hp);
+        Assert.True(Attack(match, worker, hq).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.Outcome.IsOver, 5f));
+        Assert.Contains(match.Robots, robot => robot.Id == worker);
         Assert.Equal(MatchFormats.TeamOf(MatchFormat.OneVsOne, SideId.Cyan), match.Outcome.WinningTeam);
     }
 }

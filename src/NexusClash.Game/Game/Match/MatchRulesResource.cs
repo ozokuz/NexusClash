@@ -98,6 +98,8 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float CombatRepathSeconds { get; set; }
     /// <summary>How close, in metres, a Combat robot stops to the point it was sent to.</summary>
     [Export] public float CombatStoppingDistance { get; set; }
+    /// <summary>How close, in metres, a Robot given a Move or Attack-move order stops to its point unless the order says otherwise.</summary>
+    [Export] public float MoveStoppingDistance { get; set; }
     /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
     [Export] public float WeaponRangeTolerance { get; set; }
     /// <summary>Slack, in metres, past a Combat robot's rearm reach within which it can rearm.</summary>
@@ -213,6 +215,7 @@ public sealed partial class MatchRulesResource : Resource
         OpeningWorkerSampleDistance = OpeningWorkerSampleDistance,
         CombatRepathSeconds = CombatRepathSeconds,
         CombatStoppingDistance = CombatStoppingDistance,
+        MoveStoppingDistance = MoveStoppingDistance,
         WeaponRangeTolerance = WeaponRangeTolerance,
         RearmReachTolerance = RearmReachTolerance,
         WorkerStopDistance = WorkerStopDistance,

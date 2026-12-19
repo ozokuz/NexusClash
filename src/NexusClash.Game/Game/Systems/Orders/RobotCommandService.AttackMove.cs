@@ -16,6 +16,6 @@ public static partial class RobotCommandService
         IReadOnlyList<Robot>? robots,
         Vector3 targetPosition,
         float spacing = -1f,
-        float stoppingDistance = 0.5f) =>
+        float? stoppingDistance = null) =>
         IssueGroupMove(robots, targetPosition, spacing, stoppingDistance, MatchOrders.AttackMove);
 }

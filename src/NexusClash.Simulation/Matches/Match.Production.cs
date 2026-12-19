@@ -19,9 +19,6 @@ public sealed partial class Match
     private readonly int[] _reservedRobotSlots = new int[SideIds.All.Count];
 
 
-    /// <summary>The Robot cap slots <paramref name="side"/>'s running Robot builds hold.</summary>
-    public int ReservedRobotSlotsOf(SideId side) => _reservedRobotSlots[(int)side];
-
     /// <summary>What counts against <paramref name="side"/>'s Robot cap: its live Robots and its running Robot builds.</summary>
     public int RobotCountOf(SideId side)
     {
@@ -52,7 +49,7 @@ public sealed partial class Match
     }
 
     /// <summary>Takes the waiting entry at <paramref name="index"/> (0 = next to start) off the queue; nothing was charged for it.</summary>
-    public bool RemoveWaiting(EntityId factory, int index)
+    private bool RemoveWaiting(EntityId factory, int index)
     {
         if (!TryGetLiveFactory(factory, out BuildingState building, out RobotFactoryState queue) || !queue.RemoveWaiting(index))
         {
@@ -64,7 +61,7 @@ public sealed partial class Match
     }
 
     /// <summary>Pauses or resumes a Robot Factory or an automatic factory; false when nothing changed.</summary>
-    public bool SetFactoryPaused(EntityId factory, bool paused)
+    private bool SetFactoryPaused(EntityId factory, bool paused)
     {
         if (!_buildingsById.TryGetValue(factory, out BuildingState? building) || !building.IsAlive)
         {
@@ -105,20 +102,9 @@ public sealed partial class Match
         return TryFindSpawnPoint(state, allowFallback, out position, out yaw);
     }
 
-    /// <summary>
-    /// Runs one production step of <paramref name="seconds"/> for factory <paramref name="building"/>
-    /// alone, outside the tick: staging and tests. The tick runs a step of one tick in each factory's building slot.
-    /// </summary>
-    public void TickProduction(EntityId building, float seconds)
+    private void TickProduction(BuildingState building)
     {
-        if (_buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive)
-        {
-            TickProduction(state, seconds);
-        }
-    }
-
-    private void TickProduction(BuildingState building, float seconds)
-    {
+        const float seconds = TickRate.TickSeconds;
         if (building.RobotFactory is RobotFactoryState queue)
         {
             TickRobotFactory(building, queue, seconds);

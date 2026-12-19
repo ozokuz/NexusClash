@@ -256,6 +256,7 @@ OpeningWorkerSpacing = 2.5
 OpeningWorkerSampleDistance = 6.0
 CombatRepathSeconds = 0.35
 CombatStoppingDistance = 0.2
+MoveStoppingDistance = 0.5
 WeaponRangeTolerance = 0.05
 RearmReachTolerance = 0.15
 WorkerStopDistance = 0.25

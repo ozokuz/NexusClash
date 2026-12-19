@@ -2,8 +2,8 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
-using NexusClash.Simulation.Tests.Buildings;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Robots;
@@ -25,7 +25,7 @@ public sealed class WorkerGatherTests
         var goodType = good.ToGoodType();
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Get(goodType);
 
-        Assert.Equal(WorkerOrderRejection.None, match.AssignWorker(worker, station));
+        Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
         Assert.Equal(WorkerState.MovingToDeposit, match.GetRobot(worker).Worker!.State);
 
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Gathering, 10f));
@@ -49,7 +49,7 @@ public sealed class WorkerGatherTests
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
 
-        match.AssignWorker(worker, station);
+        TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         Assert.Equal(near, match.GetRobot(worker).Worker!.Deposit);
 
         // The near Deposit runs out with 4 in the cargo: it goes home, then on to the far Deposit.
@@ -69,14 +69,14 @@ public sealed class WorkerGatherTests
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
         match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
-        match.AssignWorker(worker, station);
+        TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 3, 10f));
-        match.Move([worker], new Vector3(-8f, 0f, -8f));
+        TestOrders.Move(match, [worker], new Vector3(-8f, 0f, -8f));
         int cargo = match.GetRobot(worker).Worker!.CargoAmount;
         Assert.True(cargo > 0);
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
 
-        Assert.Equal(WorkerOrderRejection.None, match.DeliverCargo(worker, station));
+        Assert.True(TestOrders.For(match, MatchOrderKind.DeliverCargo, [worker], station).Succeeded);
 
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Wood == before + cargo, 15f));
         WorkerJob job = match.GetRobot(worker).Worker!;
@@ -95,12 +95,12 @@ public sealed class WorkerGatherTests
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
         EntityId combat = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-3f, 0f, 3f));
 
-        Assert.Equal(WorkerOrderRejection.NotAWorker, match.AssignWorker(combat, station));
-        Assert.Equal(WorkerOrderRejection.EnemyStation, match.AssignWorker(worker, enemyStation));
-        Assert.Equal(WorkerOrderRejection.NotAStation, match.AssignWorker(worker, turret));
-        Assert.Equal(WorkerOrderRejection.StationUnderConstruction, match.AssignWorker(worker, site));
-        Assert.Equal(WorkerOrderRejection.NoReachableDeposit, match.AssignWorker(worker, station));
-        Assert.Equal(WorkerOrderRejection.NoCargo, match.DeliverCargo(worker, station));
+        Assert.Equal(OrderRejection.NotAWorker, TestOrders.For(match, MatchOrderKind.AssignWorker, [combat], station).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], enemyStation).Rejection);
+        Assert.Equal(OrderRejection.NotAStation, TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], turret).Rejection);
+        Assert.Equal(OrderRejection.StationUnderConstruction, TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], site).Rejection);
+        Assert.Equal(OrderRejection.NoReachableDeposit, TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Rejection);
+        Assert.Equal(OrderRejection.NoCargo, TestOrders.For(match, MatchOrderKind.DeliverCargo, [worker], station).Rejection);
     }
 
     [Fact]
@@ -110,11 +110,12 @@ public sealed class WorkerGatherTests
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
         match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
-        match.AssignWorker(worker, station);
+        TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 2, 10f));
 
-        match.DamageBuilding(station, 10_000);
-        match.TickWorker(worker, matchEnded: false);
+        // The Station falls in its owner's enemy's slot of the tick; the Worker sees it gone on its next one.
+        TestDamage.Destroy(match, station);
+        TestMatches.RunTicks(match, 1);
 
         WorkerJob job = match.GetRobot(worker).Worker!;
         Assert.Equal(WorkerState.Idle, job.State);
@@ -129,7 +130,7 @@ public sealed class WorkerGatherTests
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(6f, 0f, 6f), underConstruction: true);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-6f, 0f, -6f));
 
-        Assert.Equal(WorkerOrderRejection.None, match.Build(worker, site));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Build, [worker], site).Succeeded);
         Assert.Equal(WorkerState.MovingToConstructionSite, match.GetRobot(worker).Worker!.State);
 
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Building, 10f));
@@ -146,8 +147,8 @@ public sealed class WorkerGatherTests
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
         EntityId ally = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 6f));
 
-        Assert.Equal(WorkerOrderRejection.FriendlyTarget, match.WorkerAttack(worker, ally));
-        Assert.Equal(WorkerOrderRejection.None, match.WorkerAttack(worker, enemy));
+        Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.For(match, MatchOrderKind.Attack, [worker], ally).Rejection);
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [worker], enemy).Succeeded);
 
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(enemy).Hp < match.GetRobot(enemy).MaxHp, 10f));
         Assert.True(TestMatches.RunUntil(match, () => !match.TryGetRobot(enemy, out _), 30f));
@@ -161,10 +162,10 @@ public sealed class WorkerGatherTests
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
         match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
-        match.AssignWorker(worker, station);
+        TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 3, 10f));
 
-        match.Move([worker], new Vector3(-8f, 0f, -8f));
+        TestOrders.Move(match, [worker], new Vector3(-8f, 0f, -8f));
         WorkerJob job = match.GetRobot(worker).Worker!;
         int cargo = job.CargoAmount;
         Assert.Equal(WorkerState.Idle, job.State);
@@ -173,7 +174,7 @@ public sealed class WorkerGatherTests
         Assert.True(cargo is > 0 and < 10);
 
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
-        Assert.Equal(WorkerOrderRejection.None, match.AssignWorker(worker, station));
+        Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
         Assert.Equal(WorkerState.MovingToStation, match.GetRobot(worker).Worker!.State);
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Wood == before + cargo, 15f));
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Gathering, 15f));
@@ -191,7 +192,7 @@ public sealed class WorkerGatherTests
         match.SetWorkerCargo(worker, RawResourceType.Wood, 4);
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
 
-        Assert.Equal(WorkerOrderRejection.None, match.AssignWorker(worker, oreStation));
+        Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], oreStation).Succeeded);
         Assert.Equal(nearWoodStation, match.GetRobot(worker).Worker!.Station);
 
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Wood == before + 4, 10f));

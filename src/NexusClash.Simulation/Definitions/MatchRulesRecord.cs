@@ -78,6 +78,9 @@ public sealed record MatchRulesRecord
     /// <summary>How close, in metres, a Combat robot stops to the point it was sent to.</summary>
     public float CombatStoppingDistance { get; init; }
 
+    /// <summary>How close, in metres, a Robot given a Move or Attack-move order stops to its point unless the order says otherwise.</summary>
+    public float MoveStoppingDistance { get; init; }
+
     /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
     public float WeaponRangeTolerance { get; init; }
 

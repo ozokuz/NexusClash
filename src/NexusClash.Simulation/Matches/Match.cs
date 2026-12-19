@@ -73,9 +73,6 @@ public sealed partial class Match
     /// <summary>How many ticks the match has run.</summary>
     public long Tick => _tick;
 
-    /// <summary>The id the next new entity gets; part of every keyframe, so restoring rewinds it too.</summary>
-    public EntityId NextEntityId => new(_nextEntityId);
-
     /// <summary>
     /// Goes up by one at every <see cref="RestoreKeyframe"/>. Views keep the epoch they drew and fully
     /// resync when it moves. Not match state: neither keyframed nor hashed.

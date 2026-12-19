@@ -64,9 +64,9 @@ public sealed class ReplayRoundTripTests
     [Fact]
     public void AMatchEndedInsideATickRecordsTheHashAfterThatTick()
     {
-        MatchRunner runner = BotMatches.Create(Seed);
+        MatchRunner runner = BotMatches.Create(Seed, withAttackers: true);
         runner.Run(7);
-        runner.Match.DamageBuilding(runner.Match.StartingHqOf(SideId.Orange), 1_000_000);
+        TestDamage.QueueDestroy(runner.Match, runner.Match.StartingHqOf(SideId.Orange));
 
         TickResult ended = runner.Step();
 

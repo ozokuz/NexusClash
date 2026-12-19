@@ -2,6 +2,7 @@ using System.Numerics;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
@@ -29,7 +30,7 @@ public sealed class ViewFogTests
         match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east + new Vector3(2f, 0f, 8f));
         ViewFog guest = ForGuest(match, SideId.Cyan);
 
-        match.Move([worker], _east);
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], _east, -1f, TestOrders.StoppingDistance));
         for (int tick = 0; tick < 150; tick++)
         {
             TestMatches.RunTicks(match, 1);

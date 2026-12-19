@@ -88,8 +88,7 @@ public sealed class PlacementTests
 
         EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _open);
         Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
-        match.DamageRobot(robot, 1000);
-        match.Step();
+        TestDamage.Destroy(match, robot, from: _open + new Vector3(0f, 0f, -6f));
 
         match.AddBuilding(SideId.Orange, TestMatches.Station, _open + new Vector3(3f, 0f, 0f));
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
@@ -119,7 +118,8 @@ public sealed class PlacementTests
         match.Fog.Refresh();
 
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
-        Assert.True(match.AnyRobotIn(center, 1.5f, 1.5f, match.Definitions.Rules.PlacementRobotClearancePadding));
+        // The enemy's own Side, which sees it, is blocked by it.
+        Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Orange, TestMatches.Station, center).Rejection);
         Assert.Equal(withoutEnemy, match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection);
     }
 
@@ -178,7 +178,7 @@ public sealed class PlacementTests
         Assert.Equal(new EntityId(1), match.StartingHqOf(SideId.Cyan));
         Assert.Equal(new EntityId(2), match.StartingHqOf(SideId.Orange));
         Assert.Equal(match.Map!.PlayerHq, match.GetBuilding(new EntityId(1)).Position);
-        Assert.Equal(1, match.CountFinishedHqs(SideId.Cyan));
+        Assert.Equal(1, TestMatches.FinishedHqsOf(match, SideId.Cyan));
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, match.Map.PlayerHq).Rejection);
     }
 

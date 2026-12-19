@@ -4,7 +4,6 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Tests.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using Xunit;
@@ -27,7 +26,7 @@ public sealed class FogOfWarTests
         Assert.Equal(VisibilityState.Unexplored, match.Fog.CellAt(SideId.Cyan, _east));
         Assert.Equal(VisibilityState.Unexplored, match.Fog.CellAt(SideId.Orange, _west));
 
-        match.PlaceRobot(worker, _east, 0f);
+        TestOrders.WalkTo(match, worker, _east);
         match.Fog.Refresh();
         Assert.Equal(VisibilityState.Explored, match.Fog.CellAt(SideId.Cyan, _west));
         Assert.Equal(VisibilityState.Visible, match.Fog.CellAt(SideId.Cyan, _east));
@@ -44,7 +43,7 @@ public sealed class FogOfWarTests
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
         Assert.True(match.Fog.CanTarget(SideId.Cyan, enemy));
 
-        match.PlaceRobot(enemy, _east, 0f);
+        TestOrders.WalkTo(match, enemy, _east);
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
         Assert.False(match.Fog.CanTarget(SideId.Cyan, enemy));
         Assert.True(match.Fog.IsVisibleTo(SideId.Orange, enemy));
@@ -97,10 +96,9 @@ public sealed class FogOfWarTests
         Assert.False(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(enemy));
 
         EntityId builder = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west + new Vector3(-3f, 0f, 0f));
-        Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.Build, SideId.Cyan, [builder], site).Succeeded);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.Build, SideId.Cyan, [builder], site).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 20f));
-        match.PlaceRobot(builder, new Vector3(-14f, 0f, -14f), 0f);
-        TestMatches.RunTicks(match, 1);
+        TestOrders.WalkTo(match, builder, new Vector3(-14f, 0f, -14f));
 
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(enemy));
     }
@@ -119,7 +117,7 @@ public sealed class FogOfWarTests
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(station));
         Assert.True(match.Fog.CanTarget(SideId.Cyan, station));
 
-        match.DamageRobot(scout, match.GetRobot(scout).Hp);
+        TestDamage.Destroy(match, scout);
         TestMatches.RunTicks(match, 1);
 
         MatchView cyan = Observer.Observe(match, Viewer.Of(SideId.Cyan));
@@ -141,7 +139,7 @@ public sealed class FogOfWarTests
         Assert.True(cyan.HasDiscoveredDeposit(deposit));
         Assert.False(match.Fog.TeamOf(SideId.Orange).HasDiscoveredDeposit(deposit));
 
-        match.PlaceRobot(worker, _east, 0f);
+        TestOrders.WalkTo(match, worker, _east);
         match.ExtractFromDeposit(deposit, 20);
         match.Fog.Refresh();
 
@@ -150,7 +148,7 @@ public sealed class FogOfWarTests
         Assert.True(cyan.TryGetLastSeenYield(deposit, out int lastSeen));
         Assert.Equal(50, lastSeen);
 
-        match.PlaceRobot(worker, _west, 0f);
+        TestOrders.WalkTo(match, worker, _west);
         match.Fog.Refresh();
         Assert.True(cyan.TryGetLastSeenYield(deposit, out lastSeen));
         Assert.Equal(30, lastSeen);
@@ -175,20 +173,21 @@ public sealed class FogOfWarTests
     [Fact]
     public void AnEnemyBuildingDestroyedOutOfSightIsRememberedUntilItsSpotIsSeenAgain()
     {
-        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        // A third Side destroys it, so Cyan never sees it go.
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.FreeForAllThree);
+        SideId third = MatchFormats.Sides(MatchFormat.FreeForAllThree)[2];
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _west + new Vector3(6f, 0f, 0f));
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
 
         match.Fog.Refresh();
-        match.PlaceRobot(worker, _east + new Vector3(4f, 0f, 0f), 0f);
+        TestOrders.WalkTo(match, worker, _east + new Vector3(4f, 0f, 0f));
         match.Fog.Refresh();
 
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, station));
         Assert.True(match.Fog.HasDiscovered(SideId.Cyan, station));
         Assert.Contains(station, match.Fog.TeamOf(SideId.Cyan).DiscoveredBuildings);
 
-        match.DamageBuilding(station, 10_000);
-        match.Step();
+        TestDamage.Destroy(match, station, from: _west + new Vector3(6f, 0f, 5f), by: third);
         match.Fog.Refresh();
         TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
         Assert.Contains(station, cyan.DiscoveredBuildings);
@@ -198,11 +197,11 @@ public sealed class FogOfWarTests
         Assert.Equal(_west + new Vector3(6f, 0f, 0f), remembered.Position);
 
         // The memory survives a keyframe.
-        Match restored = TestMatches.OnFlatGround(fogOfWar: true);
+        Match restored = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.FreeForAllThree);
         restored.RestoreKeyframe(match.CaptureKeyframe());
         Assert.True(restored.Fog.TeamOf(SideId.Cyan).TryGetRememberedBuilding(station, out _));
 
-        match.PlaceRobot(worker, _west, 0f);
+        TestOrders.WalkTo(match, worker, _west);
         match.Fog.Refresh();
         Assert.DoesNotContain(station, cyan.DiscoveredBuildings);
         Assert.False(cyan.TryGetRememberedBuilding(station, out _));
@@ -270,7 +269,7 @@ public sealed class FogOfWarTests
         match.AddDeposit(RawResourceType.Wood, new Vector3(0f, 0f, 3f), 40);
         TestMatches.RunTicks(match, 2);
         match.Fog.Reveal(SideId.Cyan, enemy, 3f);
-        match.Move([worker], _east);
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], _east, -1f, TestOrders.StoppingDistance));
 
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         TestMatches.RunTicks(match, 90);

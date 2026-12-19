@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
@@ -25,6 +26,13 @@ public sealed class RobotFactoryTests
 
     private static RobotFactoryState QueueOf(Match match, EntityId factory) => match.GetBuilding(factory).RobotFactory!;
 
+    /// <summary>The cap slots Cyan's running builds hold: its Robot count less the Robots it has.</summary>
+    private static int ReservedSlots(Match match) =>
+        match.RobotCountOf(SideId.Cyan) - match.Robots.Count(robot => robot.Side == SideId.Cyan && robot.IsAlive);
+
+    private static OrderOutcome Pause(Match match, EntityId factory, bool paused) =>
+        TestOrders.OnBuilding(match, MatchOrderKind.PauseRobotFactory, factory, paused ? 1 : 0);
+
     [Fact]
     public void TheFirstEntryStartsAtOnceAndIsChargedOnce()
     {
@@ -38,7 +46,7 @@ public sealed class RobotFactoryTests
         Assert.Equal(TestMatches.Worker, queue.ActiveRobot);
         Assert.Single(queue.Waiting);
         Assert.Equal(70, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
-        Assert.Equal(1, match.ReservedRobotSlotsOf(SideId.Cyan));
+        Assert.Equal(1, ReservedSlots(match));
 
         TestMatches.RunTicks(match, 30);
         Assert.Equal(70, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
@@ -66,7 +74,7 @@ public sealed class RobotFactoryTests
         Assert.True(System.MathF.Abs(offset.X) >= 2f || System.MathF.Abs(offset.Z) >= 2f, "The Robot stands outside the footprint.");
         Assert.InRange(new Vector2(offset.X, offset.Z).Length(), 2f, 7f);
         Assert.True(match.Pathfinder.FindPath(robot.Position, Vector3.Zero).IsComplete);
-        Assert.Equal(0, match.ReservedRobotSlotsOf(SideId.Cyan));
+        Assert.Equal(0, ReservedSlots(match));
         Assert.False(QueueOf(match, factory).HasActiveBuild);
     }
 
@@ -90,8 +98,8 @@ public sealed class RobotFactoryTests
         match.EnqueueRobot(factory, TestMatches.CombatRobot);
         match.EnqueueRobot(factory, TestMatches.Worker);
 
-        Assert.True(match.RemoveWaiting(factory, 0));
-        Assert.False(match.RemoveWaiting(factory, 5));
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, factory, 0).Succeeded);
+        Assert.Equal(OrderRejection.InvalidWaitingIndex, TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, factory, 5).Rejection);
 
         RobotFactoryState queue = QueueOf(match, factory);
         Assert.Equal([TestMatches.Worker], queue.Waiting);
@@ -106,13 +114,13 @@ public sealed class RobotFactoryTests
         TestMatches.RunTicks(match, 10);
         float elapsed = QueueOf(match, factory).Elapsed;
 
-        Assert.True(match.SetFactoryPaused(factory, true));
-        Assert.False(match.SetFactoryPaused(factory, true));
+        Assert.True(Pause(match, factory, true).Succeeded);
+        Assert.Equal(OrderRejection.AlreadySet, Pause(match, factory, true).Rejection);
         TestMatches.RunTicks(match, 120);
         Assert.Equal(elapsed, QueueOf(match, factory).Elapsed);
         Assert.Empty(match.Robots);
 
-        match.SetFactoryPaused(factory, false);
+        Pause(match, factory, false);
         Assert.True(TestMatches.RunUntil(match, () => match.Robots.Count == 1, 3f));
     }
 
@@ -120,14 +128,14 @@ public sealed class RobotFactoryTests
     public void AnEntryQueuedWhilePausedIsChargedOnlyWhenTheFactoryResumes()
     {
         (Match match, EntityId factory) = MatchWithFactory(new GoodAmounts(100, 0));
-        match.SetFactoryPaused(factory, true);
+        Pause(match, factory, true);
 
         match.EnqueueRobot(factory, TestMatches.Worker);
         TestMatches.RunTicks(match, 5);
         Assert.False(QueueOf(match, factory).HasActiveBuild);
         Assert.Equal(100, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
 
-        match.SetFactoryPaused(factory, false);
+        Pause(match, factory, false);
         Assert.True(QueueOf(match, factory).HasActiveBuild);
         Assert.Empty(QueueOf(match, factory).Waiting);
         Assert.Equal(70, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
@@ -169,7 +177,7 @@ public sealed class RobotFactoryTests
         Assert.Equal(ProductionBlock.RobotCap, queue.Block);
         Assert.Equal(100, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
 
-        match.DamageRobot(robots[0], 1000);
+        TestDamage.Destroy(match, robots[0]);
         TestMatches.RunTicks(match, 1);
         Assert.True(queue.HasActiveBuild);
         Assert.Equal(TestMatches.MaxRobotsPerSide, match.RobotCountOf(SideId.Cyan));
@@ -199,9 +207,9 @@ public sealed class RobotFactoryTests
         match.EnqueueRobot(factory, TestMatches.Worker);
         match.EnqueueRobot(factory, TestMatches.Worker);
 
-        Assert.True(match.DamageBuilding(factory, 10_000));
+        TestDamage.Destroy(match, factory);
 
-        Assert.Equal(0, match.ReservedRobotSlotsOf(SideId.Cyan));
+        Assert.Equal(0, ReservedSlots(match));
         Assert.Equal(70, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
         Assert.False(match.EnqueueRobot(factory, TestMatches.Worker));
     }
@@ -241,7 +249,7 @@ public sealed class RobotFactoryTests
         RobotFactoryState queue = QueueOf(match, factory);
         Assert.True(queue.HasActiveBuild);
         Assert.Single(queue.Waiting);
-        Assert.Equal(1, match.ReservedRobotSlotsOf(SideId.Cyan));
+        Assert.Equal(1, ReservedSlots(match));
         Assert.Empty(match.Robots);
     }
 }

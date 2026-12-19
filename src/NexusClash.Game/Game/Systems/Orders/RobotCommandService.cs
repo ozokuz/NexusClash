@@ -20,7 +20,7 @@ namespace NexusClash.Systems.Orders;
 /// </summary>
 public static partial class RobotCommandService
 {
-    public static MoveOrderResult IssueMoveOrder(Robot? robot, Vector3 targetPosition, float stoppingDistance = 0.5f)
+    public static MoveOrderResult IssueMoveOrder(Robot? robot, Vector3 targetPosition, float? stoppingDistance = null)
     {
         if (robot == null)
         {
@@ -34,18 +34,22 @@ public static partial class RobotCommandService
         IReadOnlyList<Robot>? robots,
         Vector3 targetPosition,
         float spacing = -1f,
-        float stoppingDistance = 0.5f) =>
+        float? stoppingDistance = null) =>
         IssueGroupMove(robots, targetPosition, spacing, stoppingDistance, MatchOrders.Move);
 
-    /// <summary>The body shared by Move and Attack-move: submits the Order; it applies on the Host's next tick.</summary>
+    /// <summary>
+    /// The body shared by Move and Attack-move: submits the Order; it applies on the Host's next tick.
+    /// Without <paramref name="stoppingDistance"/> the Robots stop at the match rules' Move stopping distance.
+    /// </summary>
     private static MoveOrderResult IssueGroupMove(
         IReadOnlyList<Robot>? robots,
         Vector3 targetPosition,
         float spacing,
-        float stoppingDistance,
+        float? stoppingDistance,
         Func<IReadOnlyList<Robot>, Vector3, float, float, MatchOrder> build)
     {
-        OrderSummary summary = Submit(robots, null, null, list => build(list, targetPosition, spacing, stoppingDistance));
+        OrderSummary summary = Submit(
+            robots, null, null, list => build(list, targetPosition, spacing, stoppingDistance ?? MoveStoppingDistanceOf(null, list)));
         return new MoveOrderResult(summary.Accepted, summary.Refused, summary.Reason);
     }
 
@@ -143,6 +147,10 @@ public static partial class RobotCommandService
 
         return null;
     }
+
+    /// <summary>The match rules' Move stopping distance in <paramref name="match"/>, or else the match <paramref name="robots"/> are in.</summary>
+    private static float MoveStoppingDistanceOf(MatchController? match, IReadOnlyList<Robot> robots) =>
+        (match ?? FirstMatchOf(robots))?.Definitions?.Rules.MoveStoppingDistance ?? 0f;
 
     private static MatchController? FirstMatchOf(IReadOnlyList<Robot> robots)
     {

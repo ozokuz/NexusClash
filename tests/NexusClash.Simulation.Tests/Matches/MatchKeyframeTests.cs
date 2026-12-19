@@ -56,11 +56,12 @@ public sealed class MatchKeyframeTests
         HashSet<ulong> hashes = [match.ComputeStateHash()];
         Assert.Equal(match.ComputeStateHash(), match.ComputeStateHash());
 
-        match.DamageRobot(worker, 1);
+        TestDamage.Deal(match, worker, 1);
+        Assert.Equal(79, match.GetRobot(worker).Hp);
         hashes.Add(match.ComputeStateHash());
         match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, GoodType.Ore, 1);
         hashes.Add(match.ComputeStateHash());
-        Assert.True(OrderTestMatches.Move(match, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f)).Succeeded);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f)).Succeeded);
         hashes.Add(match.ComputeStateHash());
         TestMatches.RunTicks(match, 1);
         hashes.Add(match.ComputeStateHash());

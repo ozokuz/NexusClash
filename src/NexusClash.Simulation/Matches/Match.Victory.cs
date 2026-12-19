@@ -25,7 +25,7 @@ public sealed partial class Match
     public MatchOutcome Outcome => _outcome;
 
     /// <summary>The rule that decides Defeat and the match's end.</summary>
-    public IVictoryRule VictoryRule => _victoryRule ??= Settings.VictoryRule ?? new HqDestructionVictory();
+    private IVictoryRule VictoryRule => _victoryRule ??= Settings.VictoryRule ?? new HqDestructionVictory();
 
     /// <summary>True once <paramref name="side"/> is out of the match.</summary>
     public bool IsDefeated(SideId side) => _outcome.IsDefeated(side);
@@ -46,7 +46,7 @@ public sealed partial class Match
     /// Asks the victory rule about the HQ losses and Surrenders since the last evaluation. The Side
     /// phase ends with it; the game calls it after an HQ is lost outside a tick.
     /// </summary>
-    public void EvaluateVictory()
+    private void EvaluateVictory()
     {
         if (_hqLosses.Count == 0 && _surrenders.Count == 0)
         {
@@ -81,7 +81,7 @@ public sealed partial class Match
     /// Defeats <paramref name="sides"/> together outside the victory rule, and ends the match when at
     /// most one Team is left. Only for staging and tests.
     /// </summary>
-    public void DefeatTogether(IReadOnlyList<SideId> sides, MatchEndReason reason)
+    private void DefeatTogether(IReadOnlyList<SideId> sides, MatchEndReason reason)
     {
         DefeatAndDestroy(sides, reason);
         ApplyBuildingRemovals();

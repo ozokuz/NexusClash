@@ -39,23 +39,16 @@ public sealed class ObserverTests
     }
 
     [Fact]
-    public void ARobotPutSomewhereOutrightIsStampedWithTheTickAndOneThatWalksIsNot()
+    public void ARobotThatWalksIsNotStampedAsTeleported()
     {
         Match match = TestMatches.OnFlatGround();
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         TestMatches.RunTicks(match, 5);
-        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(
-            MatchOrderKind.Move, SideId.Cyan, [robot], _west + new Vector3(6f, 0f, 0f), -1f, 0.5f)).Applied);
+        Assert.True(TestOrders.Move(match, [robot], _west + new Vector3(6f, 0f, 0f)).Applied);
         TestMatches.RunTicks(match, 5);
+
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView walked));
         Assert.Equal(0, walked.TeleportedAtTick);
-
-        long before = match.Tick;
-        match.PlaceRobot(robot, _west + new Vector3(0f, 0f, 9f), 0f);
-        TestMatches.RunTicks(match, 3);
-
-        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView placed));
-        Assert.Equal(before, placed.TeleportedAtTick);
     }
 
     [Fact]
@@ -114,7 +107,9 @@ public sealed class ObserverTests
     [Fact]
     public void ARememberedEnemyBuildingShowsOnlyWhatAndWhereItIs()
     {
-        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        // A third Side does the damage, so Cyan never sees it done.
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.FreeForAllThree);
+        SideId third = MatchFormats.Sides(MatchFormat.FreeForAllThree)[2];
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _west + new Vector3(6f, 0f, 0f));
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         match.Fog.Refresh();
@@ -124,8 +119,8 @@ public sealed class ObserverTests
         Assert.NotNull(seen.Hp);
         Assert.Null(seen.Detail);
 
-        match.PlaceRobot(worker, _east, 0f);
-        match.DamageBuilding(station, 50);
+        TestOrders.WalkTo(match, worker, _east);
+        TestDamage.Deal(match, station, 50, from: _west + new Vector3(6f, 0f, -5f), by: third);
         match.Fog.Refresh();
         MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
 
@@ -138,8 +133,7 @@ public sealed class ObserverTests
         Assert.False(view.Sees(station));
 
         // Destroyed out of sight, it still shows as remembered: the Team hasn't seen it go.
-        match.DamageBuilding(station, 10_000);
-        match.Step();
+        TestDamage.Destroy(match, station, from: _west + new Vector3(6f, 0f, -5f), by: third);
         match.Fog.Refresh();
         MatchView afterLoss = Observer.Observe(match, Viewer.Of(SideId.Cyan));
         Assert.True(afterLoss.TryGetBuilding(station, out BuildingView ghost));
@@ -166,7 +160,7 @@ public sealed class ObserverTests
         EntityId hidden = match.AddDeposit(RawResourceType.Wood, _east, 50);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         match.Fog.Refresh();
-        match.PlaceRobot(worker, _east + new Vector3(0f, 0f, 14f), 0f);
+        TestOrders.WalkTo(match, worker, new Vector3(0f, 0f, 14f));
         match.ExtractFromDeposit(deposit, 20);
         match.Fog.Refresh();
 
@@ -249,7 +243,7 @@ public sealed class ObserverTests
         Assert.Equal(seen, Assert.Single(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan)))));
 
         // Once the target is in sight the whole shot shows.
-        match.PlaceRobot(target, _west + new Vector3(3f, 0f, 0f), 0f);
+        TestOrders.WalkTo(match, target, _west + new Vector3(3f, 0f, 0f));
         match.Fog.Refresh();
         Assert.Equal(shot, Assert.Single(Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan))));
     }
@@ -280,8 +274,7 @@ public sealed class ObserverTests
         EntityId raider = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _west + new Vector3(0f, 0f, 4f));
         EntityId turret = match.AddBuilding(SideId.Cyan, TestMatches.Turret, _west + new Vector3(0f, 0f, -6f));
         match.SetAmmo(raider, 10);
-        Assert.True(match.TryValidateDestination(raider, _west + new Vector3(4f, 0f, 4f), out Vector3 sampled, out Vector3[]? path));
-        match.StartAttackMove(raider, sampled, path);
+        Assert.True(TestOrders.Move(match, [raider], _west + new Vector3(4f, 0f, 4f), MatchOrderKind.AttackMove).Succeeded);
         match.Fog.Refresh();
 
         MatchView cyan = Observer.Observe(match, Viewer.Of(SideId.Cyan));
@@ -313,15 +306,17 @@ public sealed class ObserverTests
     [Fact]
     public void AnEntityThatLeftSightPlaysNoDestructionButOneSeenDyingDoes()
     {
-        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        // A third Side does the killing, so its Wreckers give Cyan no sight of the unseen Robot.
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.FreeForAllThree);
+        SideId third = MatchFormats.Sides(MatchFormat.FreeForAllThree)[2];
         match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         EntityId seen = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _west + new Vector3(5f, 0f, 0f));
         EntityId unseen = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
+        TestDamage.QueueDestroy(match, seen, by: third);
+        TestDamage.QueueDestroy(match, unseen, by: third);
         match.Fog.Refresh();
         MatchView before = Observer.Observe(match, Viewer.Of(SideId.Cyan));
 
-        match.DamageRobot(seen, 10_000);
-        match.DamageRobot(unseen, 10_000);
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 1);
         match.Fog.Refresh();
         MatchView after = Observer.Observe(match, Viewer.Of(SideId.Cyan));
@@ -351,7 +346,7 @@ public sealed class ObserverTests
         EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, _east);
         EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _east + new Vector3(-6f, 0f, 0f));
         match.SetAmmo(shooter, 5);
-        match.Attack(shooter, hq);
+        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], hq));
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, TickRate.TicksPerSecond * 2);
 
@@ -397,8 +392,7 @@ public sealed class ObserverTests
 
         foreach (EntityId raider in raiders)
         {
-            Assert.True(match.TryValidateDestination(raider, new Vector3(-12f, 0f, -8f), out Vector3 sampled, out Vector3[]? path));
-            match.StartAttackMove(raider, sampled, path);
+            match.Submit(SideId.Orange, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Orange, [raider], new Vector3(-12f, 0f, -8f), -1f, TestOrders.StoppingDistance));
         }
 
         Viewer[] viewers = [Viewer.Of(SideId.Cyan), Viewer.Of(SideId.Orange)];
