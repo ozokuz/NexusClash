@@ -111,8 +111,9 @@ public sealed partial class Match
     /// <summary>
     /// The Side phase of a tick: each Side in Seat order runs its Robots in entity-id order, then its
     /// buildings (<see cref="TickBuildingsOf"/>, with <paramref name="afterBuilding"/> for the
-    /// game's building parts). Clears <see cref="TickEvents"/> first.
-    /// <paramref name="matchEnded"/> stops Orders, healing and construction (until #19).
+    /// game's building parts), then the victory rule (<see cref="EvaluateVictory"/>). Clears
+    /// <see cref="TickEvents"/> first. <paramref name="matchEnded"/> (the match is over, or the game
+    /// was Interrupted) stops Orders, healing and construction.
     /// </summary>
     public void RunSidePhase(bool matchEnded, Action<BuildingState>? afterBuilding = null)
     {
@@ -126,6 +127,8 @@ public sealed partial class Match
 
             TickBuildingsOf(side, matchEnded, afterBuilding);
         }
+
+        EvaluateVictory();
     }
 
     /// <summary>

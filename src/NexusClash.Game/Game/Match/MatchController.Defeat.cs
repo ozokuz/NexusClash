@@ -1,32 +1,30 @@
 using System;
 using System.Collections.Generic;
-using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// Defeated Sides: a Side is Defeated when it has no finished HQ left or it surrenders, and everything it
-/// still has is destroyed at once. A Team loses when all its Sides are Defeated; the last Team
-/// standing wins. HQs destroyed during a simulation tick are resolved together at the end of that
-/// tick, so Sides that fall in the same tick share a placing and, if no Team is left, the match is a
-/// Draw.
+/// Defeated Sides, read from the match's <see cref="MatchOutcome"/>: its victory rule Defeats a
+/// Side that loses its last finished HQ or surrenders, destroys everything the Side has, and ends
+/// the match when one Team (or, in a Draw, none) is left. The controller only plays what it decided:
+/// <see cref="PlayVictoryEvents"/> raises <see cref="SideDefeated"/>, tells LAN Guests and ends the match here.
 /// </summary>
 public sealed partial class MatchController
 {
-    private readonly List<List<SideId>> _defeatGroups = new();
-    private readonly HashSet<SideId> _defeated = new();
-    private readonly List<SideId> _pendingHqDefeats = new();
-    private bool _runningTick;
-
     /// <summary>Raised once for every Side as it is Defeated, after its Robots and buildings are destroyed.</summary>
     public event Action<SideId>? SideDefeated;
 
+    /// <summary>The match's outcome: the Defeated Sides and, once it is over, who won. The same for every viewer.</summary>
+    public MatchOutcome Outcome => _simulation?.Outcome ?? MatchOutcome.Ongoing;
+
     /// <summary>True once <paramref name="side"/> is out of the match.</summary>
-    public bool IsDefeated(SideId side) => _defeated.Contains(side);
+    public bool IsDefeated(SideId side) => Outcome.IsDefeated(side);
 
     /// <summary>The Defeated Sides in the order they fell; Sides that fell together are in Seat order.</summary>
     public IReadOnlyList<SideId> DefeatedSides
@@ -34,7 +32,7 @@ public sealed partial class MatchController
         get
         {
             List<SideId> order = new();
-            foreach (List<SideId> group in _defeatGroups)
+            foreach (ValueList<SideId> group in Outcome.DefeatGroups)
             {
                 order.AddRange(group);
             }
@@ -51,11 +49,12 @@ public sealed partial class MatchController
     {
         get
         {
+            MatchOutcome outcome = Outcome;
             List<IReadOnlyList<SideId>> placings = new();
             List<SideId> standing = new();
             foreach (SideId side in Sides)
             {
-                if (!_defeated.Contains(side))
+                if (!outcome.IsDefeated(side))
                 {
                     standing.Add(side);
                 }
@@ -66,9 +65,9 @@ public sealed partial class MatchController
                 placings.Add(standing);
             }
 
-            for (int i = _defeatGroups.Count - 1; i >= 0; i--)
+            for (int i = outcome.DefeatGroups.Count - 1; i >= 0; i--)
             {
-                placings.Add(_defeatGroups[i]);
+                placings.Add(outcome.DefeatGroups[i]);
             }
 
             return placings;
@@ -76,17 +75,49 @@ public sealed partial class MatchController
     }
 
     /// <summary>The Team that won, or null before the end, in a Draw or for an Interrupted match.</summary>
-    public TeamId? WinningTeam => _winningSide is SideId winner ? TeamOf(winner) : null;
+    public TeamId? WinningTeam => _interrupted ? null : Outcome.WinningTeam;
+
+    /// <summary>
+    /// The winning Team's first Side still standing (its first Side if none is), or null before the
+    /// end, in a Draw or for an Interrupted match.
+    /// </summary>
+    public SideId? WinningSide
+    {
+        get
+        {
+            if (WinningTeam is not TeamId team)
+            {
+                return null;
+            }
+
+            SideId? first = null;
+            foreach (SideId side in Sides)
+            {
+                if (TeamOf(side) != team)
+                {
+                    continue;
+                }
+
+                first ??= side;
+                if (!IsDefeated(side))
+                {
+                    return side;
+                }
+            }
+
+            return first;
+        }
+    }
 
     /// <summary>The Sides of the winning Team in Seat order, Defeated allies included; empty without a winner.</summary>
-    public IReadOnlyList<SideId> WinningSides => _winningSide is SideId winner ? AlliesOf(winner) : Array.Empty<SideId>();
+    public IReadOnlyList<SideId> WinningSides => WinningSide is SideId winner ? AlliesOf(winner) : Array.Empty<SideId>();
 
     /// <summary>True when a Side of the local player's Team still plays, so a Defeated player sees only their Team's fog.</summary>
     public bool HasStandingAlly(SideId side)
     {
         foreach (SideId ally in AlliesOf(side))
         {
-            if (ally != side && !_defeated.Contains(ally))
+            if (ally != side && !IsDefeated(ally))
             {
                 return true;
             }
@@ -95,114 +126,44 @@ public sealed partial class MatchController
         return false;
     }
 
-    /// <summary>Defeats <paramref name="sidesTogether"/> in one step: they share a placing. Then checks for a winner.</summary>
-    internal void DefeatSides(IReadOnlyList<SideId> sidesTogether, MatchEndReason reason)
+    /// <summary>
+    /// Plays the match's Defeat events: the Spectator view follows, <see cref="SideDefeated"/> is
+    /// raised per Side, and the LAN Host tells its Guests about each group Defeated together.
+    /// </summary>
+    private void PlayDefeats(List<NexusClash.Simulation.Matches.SideDefeated> defeats)
     {
-        List<SideId> group = new();
-        foreach (SideId side in Sides)
-        {
-            if (!_defeated.Contains(side) && Contains(sidesTogether, side))
-            {
-                group.Add(side);
-            }
-        }
-
-        if (group.Count == 0)
+        if (defeats.Count == 0)
         {
             return;
         }
 
-        _defeatGroups.Add(group);
-        foreach (SideId side in group)
-        {
-            _defeated.Add(side);
-        }
-
-        BeginNavigationSyncBatch();
-        try
-        {
-            foreach (SideId side in group)
-            {
-                DestroyEverythingOf(side);
-            }
-        }
-        finally
-        {
-            EndNavigationSyncBatch();
-        }
         _fogOfWar?.FollowSpectating();
-        foreach (SideId side in group)
+        foreach (NexusClash.Simulation.Matches.SideDefeated defeat in defeats)
         {
-            SideDefeated?.Invoke(side);
+            SideDefeated?.Invoke(defeat.Side);
         }
 
-        if (ActiveLanSession != null && ActiveLanSession.IsLanHost)
-        {
-            _lanSync?.SendSidesDefeatedToGuests(group, reason);
-        }
-
-        ResolveLastTeamStanding(reason);
-    }
-
-    private void ResolveLastTeamStanding(MatchEndReason reason)
-    {
-        TeamId? standing = null;
-        SideId firstStanding = default;
-        foreach (SideId side in Sides)
-        {
-            if (_defeated.Contains(side))
-            {
-                continue;
-            }
-
-            if (standing == null)
-            {
-                standing = TeamOf(side);
-                firstStanding = side;
-            }
-            else if (standing != TeamOf(side))
-            {
-                return;
-            }
-        }
-
-        if (standing == null)
-        {
-            RecordAuthoritativeMatchDraw(reason);
-        }
-        else
-        {
-            RecordAuthoritativeMatchWinner(firstStanding, reason);
-        }
-    }
-
-    private void DestroyEverythingOf(SideId side)
-    {
-        if (!_sides.TryGetValue(side, out SideState? state))
+        if (ActiveLanSession == null || !ActiveLanSession.IsLanHost || _lanSync == null)
         {
             return;
         }
 
-        List<SideEntity> doomed = new();
-        foreach (Robot robot in state.Robots)
+        List<SideId> group = new();
+        for (int i = 0; i < defeats.Count; i++)
         {
-            doomed.Add(robot);
-        }
-
-        foreach (Building building in state.Buildings)
-        {
-            doomed.Add(building);
-        }
-
-        foreach (SideEntity entity in doomed)
-        {
-            if (GodotObject.IsInstanceValid(entity) && entity.IsAlive)
+            group.Add(defeats[i].Side);
+            if (i + 1 == defeats.Count || defeats[i + 1].Placing != defeats[i].Placing)
             {
-                entity.TakeDamage(entity.CurrentHp);
+                _lanSync.SendSidesDefeatedToGuests(group, defeats[i].Reason);
+                group = new();
             }
         }
     }
 
+    /// <summary>
+    /// An HQ died or left: any HQ Deconstruct that loses its partner HQ is cancelled, and outside a
+    /// tick the victory rule looks at once (inside a tick the Side phase ends with it).
+    /// </summary>
     private void HandleHqDied(SideEntity entity)
     {
         if (entity is Building lostHq)
@@ -210,58 +171,22 @@ public sealed partial class MatchController
             CancelHqDeconstructsWithoutAnotherHq(lostHq.Side);
         }
 
-        if (HasMatchEnded || (ActiveLanSession != null && ActiveLanSession.IsLanGuest) || entity is not Building hq
-            || _defeated.Contains(hq.Side) || CountFinishedHqs(hq.Side) > 0)
+        if (HasMatchEnded || _runningTick || _simulation == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))
         {
             return;
         }
 
-        if (_runningTick)
-        {
-            if (!_pendingHqDefeats.Contains(hq.Side))
-            {
-                _pendingHqDefeats.Add(hq.Side);
-            }
-
-            return;
-        }
-
-        DefeatSides([hq.Side], MatchEndReason.HqDestroyed);
+        _simulation!.EvaluateVictory();
+        PlayTickEvents();
     }
 
-    /// <summary>Defeats together every Side whose HQ fell during the tick that just ran.</summary>
-    private void ResolveHqDefeatsOfTick()
+    /// <summary>
+    /// Defeats <paramref name="sidesTogether"/> in one step for tests and staging, as the victory rule
+    /// would: everything they have is destroyed and the match ends if one Team is left.
+    /// </summary>
+    internal void DefeatSides(IReadOnlyList<SideId> sidesTogether, MatchEndReason reason)
     {
-        if (_pendingHqDefeats.Count == 0)
-        {
-            return;
-        }
-
-        List<SideId> fallen = new(_pendingHqDefeats);
-        _pendingHqDefeats.Clear();
-        if (!HasMatchEnded)
-        {
-            DefeatSides(fallen, MatchEndReason.HqDestroyed);
-        }
-    }
-
-    private void ResetDefeats()
-    {
-        _defeatGroups.Clear();
-        _defeated.Clear();
-        _pendingHqDefeats.Clear();
-    }
-
-    private static bool Contains(IReadOnlyList<SideId> list, SideId side)
-    {
-        for (int i = 0; i < list.Count; i++)
-        {
-            if (list[i] == side)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        _simulation?.DefeatTogether(sidesTogether, reason);
+        PlayTickEvents();
     }
 }

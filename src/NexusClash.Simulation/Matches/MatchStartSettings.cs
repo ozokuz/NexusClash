@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -29,4 +30,7 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
 
     /// <summary>Every Deposit's footprint, X by Z in metres, that placement keeps clear of.</summary>
     public Vector2 DepositFootprint { get; init; } = new(1.3f, 1.3f);
+
+    /// <summary>The rule that decides Defeat and the match's end; null is HQ destruction (<see cref="HqDestructionVictory"/>).</summary>
+    public IVictoryRule? VictoryRule { get; init; }
 }

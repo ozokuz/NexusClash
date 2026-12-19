@@ -8,7 +8,7 @@ namespace NexusClash.Systems.Replays;
 
 /// <summary>
 /// Records the match the Host runs (ADR 0009): every order each Side gives with its tick, and the
-/// state hash every second. When the match ends it saves the Replay to <see cref="Library"/> and,
+/// state hash every second and after the final tick. When the match ends it saves the Replay to <see cref="Library"/> and,
 /// as LAN Host, sends it to every Guest. A LAN Guest and a Replay being played record nothing.
 /// Authored in nav_scene.tscn; <see cref="NavSceneRoot"/> starts it.
 /// </summary>
@@ -78,8 +78,41 @@ public sealed partial class ReplayRecorder : Node
 
     private void OnOrderRecorded(RecordedOrder order) => _orders.Add(order);
 
+    /// <summary>
+    /// The match ended: a match that ends inside a tick is saved once that tick completes, so the
+    /// Replay's last state hash is the state after the final tick.
+    /// </summary>
     private void OnMatchEnded(MatchResult result)
     {
+        if (_match != null && _match.IsInTick)
+        {
+            _match.TickCompleted -= SaveAfterFinalTick;
+            _match.TickCompleted += SaveAfterFinalTick;
+            return;
+        }
+
+        Save();
+    }
+
+    /// <summary>
+    /// The match ended inside the tick that just completed: its state hash is recorded as the last
+    /// one. A match ended between ticks (a Surrender order) adds none, since playback feeds that order
+    /// at the start of a tick the Replay never runs.
+    /// </summary>
+    private void SaveAfterFinalTick(MatchController match)
+    {
+        match.TickCompleted -= SaveAfterFinalTick;
+        if (!_hashes.Has(match.CurrentTick))
+        {
+            _hashes.Record(match.CurrentTick, match.ComputeStateHash());
+        }
+
+        Save();
+    }
+
+    private void Save()
+    {
+
         Replay? replay = Snapshot();
         MatchController? ended = _match;
         Stop();
@@ -116,6 +149,7 @@ public sealed partial class ReplayRecorder : Node
         {
             _match.OrderRecorded -= OnOrderRecorded;
             _match.MatchEnded -= OnMatchEnded;
+            _match.TickCompleted -= SaveAfterFinalTick;
         }
 
         _match = null;

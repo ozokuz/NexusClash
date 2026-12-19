@@ -8,6 +8,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Ui.Screens;
 
