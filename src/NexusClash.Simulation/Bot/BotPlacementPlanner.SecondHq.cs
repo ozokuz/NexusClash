@@ -23,9 +23,9 @@ internal sealed partial class BotPlacementPlanner
         BuildingState? enemyHq = w.FindNearestEnemyHq();
         Vector3 away = enemyHq != null ? hqPos - enemyHq.Position : hqPos;
         away.Y = 0f;
-        float baseAngle = away.LengthSquared() > 0.01f ? BotWorld.Atan2(away.Z, away.X) : 0f;
+        float baseAngle = SimMath.LengthSquared(away) > 0.01f ? BotWorld.Atan2(away.Z, away.X) : 0f;
 
-        float[] radii = new float[Math.Max(1, w.Tuning.SecondHqRingCount)];
+        float[] radii = new float[SimMath.Max(1, w.Tuning.SecondHqRingCount)];
         for (int i = 0; i < radii.Length; i++)
         {
             radii[i] = w.Tuning.SecondHqMinDistance + (i * w.Tuning.SecondHqRingStep);

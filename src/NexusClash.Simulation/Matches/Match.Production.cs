@@ -292,7 +292,7 @@ public sealed partial class Match
         float baseRadius = SimMath.Max(halfX, halfZ);
 
         Vector3 forward = new(-center.X, 0f, -center.Z);
-        forward = forward.LengthSquared() > 0.01f ? Vector3.Normalize(forward) : Vector3.UnitZ;
+        forward = SimMath.LengthSquared(forward) > 0.01f ? SimMath.Normalize(forward) : Vector3.UnitZ;
         float baseAngle = (float)SimMath.Atan2(forward.Z, forward.X);
         float fallbackYaw = (float)SimMath.Atan2(forward.X, forward.Z);
 
@@ -360,7 +360,7 @@ public sealed partial class Match
             }
 
             Vector3 toCenter = new(-hq.Position.X, 0f, -hq.Position.Z);
-            Vector3 dir = toCenter.LengthSquared() > 0.01f ? Vector3.Normalize(toCenter) : Vector3.UnitZ;
+            Vector3 dir = SimMath.LengthSquared(toCenter) > 0.01f ? SimMath.Normalize(toCenter) : Vector3.UnitZ;
             Vector3 nearHq = hq.Position + dir * (SimMath.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f + 2f);
             return TrySampleNavMesh(nearHq, 6f, out reference);
         }

@@ -104,7 +104,7 @@ public sealed class ReplayPlayback
             return false;
         }
 
-        long target = Math.Clamp(tick, 0, LengthTicks);
+        long target = SimMath.Clamp(tick, 0, LengthTicks);
         SimulationKeyframe? start = LatestKeyframeAtOrBefore(target);
         if (start != null && (target < Match.Tick || start.Tick > Match.Tick))
         {

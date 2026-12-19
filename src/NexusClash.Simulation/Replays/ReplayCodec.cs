@@ -18,6 +18,9 @@ public static class ReplayCodec
     private const int FormatNumber = 2;
     private const int MaxCount = 50_000_000;
 
+    /// <summary>An order with no Robots: tick, phase, kind, Side, Robot count, target, point, spacing, stopping distance and value.</summary>
+    private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4;
+
     public static void Encode(Replay replay, Stream stream)
     {
         ArgumentNullException.ThrowIfNull(replay);
@@ -56,8 +59,8 @@ public static class ReplayCodec
     {
         return Read(stream, (reader, header) =>
         {
-            int orderCount = ReadCount(reader);
-            List<AppliedOrder> orders = new(Math.Min(orderCount, 4096));
+            int orderCount = ReadCount(reader, OrderMinBytes);
+            List<AppliedOrder> orders = new(SimMath.Min(orderCount, 4096));
             for (int i = 0; i < orderCount; i++)
             {
                 orders.Add(ReadOrder(reader));
@@ -69,8 +72,8 @@ public static class ReplayCodec
                 throw new InvalidDataException($"Hash interval {interval} is not a tick count.");
             }
 
-            int hashCount = ReadCount(reader);
-            List<StateHashEntry> hashes = new(Math.Min(hashCount, 4096));
+            int hashCount = ReadCount(reader, sizeof(long) + sizeof(ulong));
+            List<StateHashEntry> hashes = new(SimMath.Min(hashCount, 4096));
             for (int i = 0; i < hashCount; i++)
             {
                 hashes.Add(new StateHashEntry(reader.ReadInt64(), reader.ReadUInt64()));
@@ -220,7 +223,7 @@ public static class ReplayCodec
         MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
         MatchOrderKind kind = ReadEnum<MatchOrderKind>(reader.ReadByte());
         SideId side = ReadEnum<SideId>(reader.ReadByte());
-        int robotCount = ReadCount(reader);
+        int robotCount = ReadCount(reader, sizeof(int));
         int[] robots = new int[robotCount];
         for (int i = 0; i < robotCount; i++)
         {
@@ -233,12 +236,22 @@ public static class ReplayCodec
         return new AppliedOrder(tick, phase, order);
     }
 
-    private static int ReadCount(BinaryReader reader)
+    /// <summary>
+    /// Reads a count of items at least <paramref name="minBytesEach"/> long, refused when the bytes
+    /// left can't hold that many, so a forged count never allocates.
+    /// </summary>
+    private static int ReadCount(BinaryReader reader, int minBytesEach = 1)
     {
         int count = reader.ReadInt32();
         if (count < 0 || count > MaxCount)
         {
             throw new InvalidDataException($"{count} is not a count.");
+        }
+
+        Stream stream = reader.BaseStream;
+        if (stream.CanSeek && (long)count * minBytesEach > stream.Length - stream.Position)
+        {
+            throw new InvalidDataException($"{count} items don't fit in the bytes left.");
         }
 
         return count;

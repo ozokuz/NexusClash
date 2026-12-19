@@ -388,8 +388,14 @@ public sealed partial class LanMatchSync : Node
         _session.SendMessageToHost(LanMessages.CmdRearmOrder, writer);
     }
 
-    /// <summary>The view the Guest holding <paramref name="viewer"/>'s Seat receives (Orange, the 1v1 Guest's, unless given); null gives a Spectator's.</summary>
-    public MatchView BuildGuestView(SideId? viewer = SideId.Orange)
+    /// <summary>The view the first Guest Seat's Guest receives.</summary>
+    public MatchView BuildGuestView() => BuildGuestView(GuestSeats.GuestSide);
+
+    /// <summary>The Seats the LAN session set this match up with.</summary>
+    private MatchSeats GuestSeats => _session?.HostMatchSettings.Seats ?? MatchSeats.HostVsGuest;
+
+    /// <summary>The view the Guest holding <paramref name="viewer"/>'s Seat receives; null gives a Spectator's.</summary>
+    public MatchView BuildGuestView(SideId? viewer)
     {
         // Outside a tick the views may have moved (tests and staging): the fog catches up first.
         _match!.FogOfWar?.RefreshVisibility();
@@ -415,17 +421,35 @@ public sealed partial class LanMatchSync : Node
 
         _snapshots.CollectEvents(events);
 
-        // Diagnostics follow the 1v1 Guest's (Orange's) view, as before several Guests could join.
-        foreach (TickEvent tickEvent in Observer.FilterEvents(events, null, simulation, Viewer.Of(SideId.Orange)))
+        // Diagnostics count the shots any Guest Seat's view shows, each shot once.
+        HashSet<TickEvent> counted = new(ReferenceEqualityComparer.Instance);
+        foreach (SideId guestSide in GuestSeats.GuestSides)
         {
-            if (tickEvent is ShotFired shot)
+            foreach (TickEvent tickEvent in Observer.FilterEvents(events, null, simulation, Viewer.Of(guestSide)))
             {
-                CombatShotsSentToGuest++;
-                LastSentShotStart = shot.Position.ToGodot();
-                LastSentShotEnd = shot.TargetPoint.ToGodot();
-                LastSentShotMissed = !shot.Hit;
+                if (tickEvent is ShotFired shot && counted.Add(Original(events, shot)))
+                {
+                    CombatShotsSentToGuest++;
+                    LastSentShotStart = shot.Position.ToGodot();
+                    LastSentShotEnd = shot.TargetPoint.ToGodot();
+                    LastSentShotMissed = !shot.Hit;
+                }
             }
         }
+    }
+
+    /// <summary>The raw event a filtered shot came from (a shot into the fog is a masked copy), so allies' views count it once.</summary>
+    private static TickEvent Original(IReadOnlyList<TickEvent> events, ShotFired shot)
+    {
+        foreach (TickEvent raw in events)
+        {
+            if (raw is ShotFired original && original.Tick == shot.Tick && original.Shooter == shot.Shooter)
+            {
+                return original;
+            }
+        }
+
+        return shot;
     }
 
     private void HandleStateSnapshotReceived(ulong senderClientId, PacketReader reader)

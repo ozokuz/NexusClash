@@ -143,6 +143,35 @@ public sealed class ReplayRoundTripTests
     }
 
     [Fact]
+    public void ACountLongerThanTheBytesLeftIsRejectedBeforeAnythingIsAllocated()
+    {
+        const int marker = 0x5EED_1234;
+        MatchOrder order = new(MatchOrderKind.Move, SideId.Cyan, [marker], 0, System.Numerics.Vector3.Zero, 1f, 0.5f, 0);
+        Replay replay = Record(seconds: 1);
+        replay = new Replay(replay.Header, [new AppliedOrder(1, MatchOrderPhase.Bots, order)], replay.HashIntervalTicks, replay.Hashes);
+        byte[] bytes = ReplayCodec.Encode(replay);
+        int at = IndexOf(bytes, System.BitConverter.GetBytes(marker));
+        System.BitConverter.GetBytes(40_000_000).CopyTo(bytes, at - 4);
+
+        long before = System.GC.GetAllocatedBytesForCurrentThread();
+        Assert.Throws<InvalidDataException>(() => ReplayCodec.Decode(bytes));
+        Assert.True(System.GC.GetAllocatedBytesForCurrentThread() - before < 1_000_000);
+    }
+
+    private static int IndexOf(byte[] haystack, byte[] needle)
+    {
+        for (int i = 0; i + needle.Length <= haystack.Length; i++)
+        {
+            if (haystack.AsSpan(i, needle.Length).SequenceEqual(needle))
+            {
+                return i;
+            }
+        }
+
+        throw new System.InvalidOperationException("Marker not found.");
+    }
+
+    [Fact]
     public void AReplayFromAnotherSimulationVersionIsNotPlayed()
     {
         Replay replay = Record(seconds: 2);

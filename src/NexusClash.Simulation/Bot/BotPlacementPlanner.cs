@@ -103,7 +103,7 @@ internal sealed partial class BotPlacementPlanner
         Vector3 depositPos = targetDeposit.Position;
         Vector3 towardHq = w.Hq!.Position - depositPos;
         towardHq.Y = 0f;
-        float baseAngle = towardHq.LengthSquared() > 0.01f ? BotWorld.Atan2(towardHq.Z, towardHq.X) : 0f;
+        float baseAngle = SimMath.LengthSquared(towardHq) > 0.01f ? BotWorld.Atan2(towardHq.Z, towardHq.X) : 0f;
 
         const int angleSteps = 16;
         int depositLevel = w.LevelAt(depositPos);
@@ -116,7 +116,7 @@ internal sealed partial class BotPlacementPlanner
 
         foreach (float ringRadius in _stationRadii)
         {
-            float radius = Math.Min(ringRadius, maxStationRange - 1.2f);
+            float radius = SimMath.Min(ringRadius, maxStationRange - 1.2f);
             for (int s = 0; s < angleSteps; s++)
             {
                 float angle = BotWorld.GetAlternatingRingAngle(baseAngle, s, angleSteps);
@@ -179,7 +179,7 @@ internal sealed partial class BotPlacementPlanner
 
         Vector3 toCenter = -ownHq.Position;
         toCenter.Y = 0f;
-        float baseAngle = toCenter.LengthSquared() > 0.01f ? BotWorld.Atan2(toCenter.Z, toCenter.X) : 0f;
+        float baseAngle = SimMath.LengthSquared(toCenter) > 0.01f ? BotWorld.Atan2(toCenter.Z, toCenter.X) : 0f;
         return TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps);
     }
 
@@ -262,7 +262,7 @@ internal sealed partial class BotPlacementPlanner
         Vector3 depositPos = targetDeposit.Position;
         Vector3 towardHq = hqPos - depositPos;
         towardHq.Y = 0f;
-        Vector3 dir = towardHq.LengthSquared() > 0.01f ? SimMath.Normalize(towardHq) : new Vector3(0f, 0f, 1f);
+        Vector3 dir = SimMath.LengthSquared(towardHq) > 0.01f ? SimMath.Normalize(towardHq) : new Vector3(0f, 0f, 1f);
         Vector3 scoutGoal = Match.ClosestEdgePoint(depositPos, w.Match.Settings.DepositFootprint, hqPos) + dir * 2.5f;
         scoutGoal.Y = 0f;
 
@@ -333,8 +333,8 @@ internal sealed partial class BotPlacementPlanner
 
             float bHalfX = b.Footprint.X * 0.5f;
             float bHalfZ = b.Footprint.Y * 0.5f;
-            if (Math.Abs(candidate.X - b.Position.X) < (halfX + bHalfX + separation)
-                && Math.Abs(candidate.Z - b.Position.Z) < (halfZ + bHalfZ + separation))
+            if (SimMath.Abs(candidate.X - b.Position.X) < (halfX + bHalfX + separation)
+                && SimMath.Abs(candidate.Z - b.Position.Z) < (halfZ + bHalfZ + separation))
             {
                 return true;
             }

@@ -107,7 +107,7 @@ internal sealed partial class BotWorld
         }
 
         // Stable: equally near Deposits keep the order the match lists them in.
-        List<DepositState> nearest = new(System.Math.Min(max, found.Count));
+        List<DepositState> nearest = new(SimMath.Min(max, found.Count));
         foreach ((float _, DepositState deposit) in found.OrderBy(entry => entry.Meters))
         {
             if (nearest.Count >= max)
@@ -234,7 +234,7 @@ internal sealed partial class BotWorld
         Vector3 hqPos = ownHq.Position;
         Vector3 toCenter = -hqPos;
         toCenter.Y = 0f;
-        Vector3 dir = toCenter.LengthSquared() > 0.01f ? SimMath.Normalize(toCenter) : new Vector3(0f, 0f, -1f);
+        Vector3 dir = SimMath.LengthSquared(toCenter) > 0.01f ? SimMath.Normalize(toCenter) : new Vector3(0f, 0f, -1f);
         Vector3 desired = hqPos + dir * Tuning.RallyDistanceFromHq;
         return Match.TrySampleNavMesh(desired, 6f, out Vector3 sampled) ? sampled : desired;
     }

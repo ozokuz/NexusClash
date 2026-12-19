@@ -78,7 +78,7 @@ public sealed class MatchBot : IOrderSource
 
         _decisionAccumulator += TickRate.TickSeconds;
         float configured = _decisionInterval > 0f ? _decisionInterval : w.Tuning.DecisionInterval;
-        if (_decisionAccumulator >= Math.Max(0.05f, configured))
+        if (_decisionAccumulator >= SimMath.Max(0.05f, configured))
         {
             float step = _decisionAccumulator;
             _decisionAccumulator = 0f;

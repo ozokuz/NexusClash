@@ -305,7 +305,7 @@ public static class Observer
     private static ShotFired IntoTheFog(ShotFired shot)
     {
         Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
-        float length = flat.Length();
+        float length = SimMath.Length(flat);
         Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
         return shot with { Target = EntityId.None, TargetPoint = end, Hit = true };
     }
@@ -521,7 +521,7 @@ public static class Observer
         int builders = match.CountActiveBuilders(building.Id);
         float speed = BuildingState.ConstructionSpeedMultiplier(builders, match.Definitions.Rules);
         float secondsLeft = building.IsUnderConstruction && speed > 0f
-            ? System.MathF.Max(0f, building.ConstructionDuration - building.ConstructionElapsed) / speed
+            ? SimMath.Max(0f, building.ConstructionDuration - building.ConstructionElapsed) / speed
             : 0f;
         return new BuildingDetail(
             builders,

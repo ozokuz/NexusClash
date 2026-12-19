@@ -300,9 +300,9 @@ internal sealed partial class BotCombatDirector
             _readyAttackersBuffer.Add(r.Id);
         }
 
-        int normalThreshold = Math.Max(1, tuning.AttackLaunchCount);
-        int fallbackThreshold = Math.Max(1, tuning.FallbackLaunchCount);
-        float fallbackWait = Math.Max(1f, tuning.FallbackWaitSeconds);
+        int normalThreshold = SimMath.Max(1, tuning.AttackLaunchCount);
+        int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount);
+        float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
 
         bool normalReady = _readyAttackersBuffer.Count >= normalThreshold;
         bool fallbackReady = FallbackTimerRunning
@@ -381,7 +381,7 @@ internal sealed partial class BotCombatDirector
         return bestCombatThreat.IsNone ? bestOtherThreat : bestCombatThreat;
     }
 
-    private static int RequiredReserveCount(BotTuningRecord tuning) => Math.Max(0, tuning.ReserveCount);
+    private static int RequiredReserveCount(BotTuningRecord tuning) => SimMath.Max(0, tuning.ReserveCount);
 
     private int CountFullyLoadedReserve(BotWorld w)
     {
