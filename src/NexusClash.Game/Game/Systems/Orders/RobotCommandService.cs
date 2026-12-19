@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Simulation;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
@@ -154,7 +155,31 @@ public static partial class RobotCommandService
         }
 
         OrderOutcome outcome = controller.Submit(build(robots));
-        return new OrderSummary(outcome.Accepted, outcome.Refused, OrderRejectionText.Format(outcome, target, queued));
+        string? cargo = null;
+        string? stationGood = null;
+        if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation)
+        {
+            cargo = FirstWorkerOf(robots)?.Worker!.CargoType.ToString();
+            if (target != null && target.Simulation != null && target.Simulation.TryGetStationGood(target.Id, out RawResourceType good))
+            {
+                stationGood = good.ToString();
+            }
+        }
+
+        return new OrderSummary(outcome.Accepted, outcome.Refused, OrderRejectionText.Format(outcome, target, queued, cargo, stationGood));
+    }
+
+    private static Robot? FirstWorkerOf(IReadOnlyList<Robot> robots)
+    {
+        foreach (Robot robot in robots)
+        {
+            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.Worker != null)
+            {
+                return robot;
+            }
+        }
+
+        return null;
     }
 
     private static MatchController? FirstMatchOf(IReadOnlyList<Robot> robots)

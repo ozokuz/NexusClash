@@ -22,74 +22,76 @@ public static class OrderRejectionText
     public const string OnlyCombatRobotsHaveAutoRearm = "Only Combat robots have Auto-rearm";
 
     /// <summary>The text for <paramref name="outcome"/>'s rejection; empty when it has none.</summary>
-    public static string Format(OrderOutcome outcome, Building? target = null, bool queued = false) =>
-        Format(outcome.Kind, outcome.Rejection, target, queued);
+    public static string Format(OrderOutcome outcome, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null) =>
+        Format(outcome.Kind, outcome.Rejection, target, queued, cargo, stationGood);
 
     /// <summary>The text for <paramref name="rejection"/> of an order of <paramref name="kind"/> on <paramref name="target"/>.</summary>
-    public static string Format(MatchOrderKind kind, OrderRejection rejection, Building? target = null, bool queued = false) => rejection switch
-    {
-        OrderRejection.None => string.Empty,
-        OrderRejection.MatchEnded => "Match has ended",
-        OrderRejection.SideDefeated => "You have been Defeated",
-        OrderRejection.NotOwned => NotOwned(kind),
-        OrderRejection.NoRobots => "No valid Robots selected",
-        OrderRejection.InvalidTarget => kind switch
+    /// <remarks><paramref name="cargo"/> and <paramref name="stationGood"/> name the Goods in the cargo refusals when known.</remarks>
+    public static string Format(
+        MatchOrderKind kind, OrderRejection rejection, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null) => rejection switch
         {
-            MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => BuildingGone,
-            MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot or MatchOrderKind.PauseRobotFactory
-                or MatchOrderKind.PauseAutomaticFactory => "Invalid Factory",
-            _ => "Invalid target",
-        },
-        OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
-        OrderRejection.TargetNotVisible => "Target not visible",
-        OrderRejection.TargetUnreachable => "Target unreachable",
-        OrderRejection.DestinationUnreachable => "Destination unreachable",
-        OrderRejection.NotAWorker => queued ? WorkersOnly : kind switch
-        {
-            MatchOrderKind.Build => "Only Workers can build",
-            MatchOrderKind.DeliverCargo => "Only Workers can deliver cargo",
-            MatchOrderKind.Attack => "Only Workers can perform melee attacks",
-            _ => "Only Workers can work Resource Stations",
-        },
-        OrderRejection.NotACombatRobot => kind switch
-        {
-            MatchOrderKind.SetAutoRearm => OnlyCombatRobotsHaveAutoRearm,
-            MatchOrderKind.Attack => "Only Combat robots can attack",
-            _ => CombatRobotsOnlyRearm,
-        },
-        OrderRejection.NotAStation => "Not a Resource Station",
-        OrderRejection.StationUnderConstruction => "Station under construction",
-        OrderRejection.NoCargo => "No cargo to deliver",
-        OrderRejection.CargoMismatch => target != null ? $"Cargo does not match {target.DisplayName}" : "Cargo does not match the Station",
-        OrderRejection.StationUnreachable => "Station unreachable",
-        OrderRejection.NoCargoStation => "No reachable Station for cargo",
-        OrderRejection.NoReachableDeposit => "No reachable Deposit in range",
-        OrderRejection.InvalidConstructionSite => "Invalid Construction site",
-        OrderRejection.AlreadyComplete => "Building already complete",
-        OrderRejection.ConstructionSiteUnreachable => "Construction site unreachable",
-        OrderRejection.MagazineEmpty => "Magazine empty",
-        OrderRejection.MagazineFull => "Magazine already full",
-        OrderRejection.NotAMunitionsFactory => "Not a Munitions Factory",
-        OrderRejection.MunitionsFactoryUnderConstruction => "Munitions Factory under construction",
-        OrderRejection.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
-        OrderRejection.NoReachableMunitionsFactory => "No reachable Munitions Factory",
-        OrderRejection.NotQueueable => NotQueueable,
-        OrderRejection.AfterLoopingOrder => QueueAfterLoopingOrder,
-        OrderRejection.NotAFactory => "Invalid Factory",
-        OrderRejection.NotARobotFactory => "Invalid Robot Factory",
-        OrderRejection.NotOperational => "Factory not operational",
-        OrderRejection.InvalidRobotType => "Invalid Robot type",
-        OrderRejection.InvalidWaitingIndex => "Nothing waiting there",
-        OrderRejection.AlreadySet => string.Empty,
-        OrderRejection.AlreadyDeconstructing => AlreadyDeconstructing,
-        OrderRejection.NotDeconstructing => NotDeconstructing,
-        OrderRejection.UnderAttack => target != null && GodotObject.IsInstanceValid(target)
-            ? $"Under attack: wait {Mathf.CeilToInt(target.UnderAttackSecondsRemaining)} s"
-            : "Under attack",
-        OrderRejection.HqNeedsAnotherHq => HqNeedsAnotherHq,
-        OrderRejection.CannotDemolishHq => CannotDemolishHq,
-        _ => "Can't do that",
-    };
+            OrderRejection.None => string.Empty,
+            OrderRejection.MatchEnded => "Match has ended",
+            OrderRejection.SideDefeated => "You have been Defeated",
+            OrderRejection.NotOwned => NotOwned(kind),
+            OrderRejection.NoRobots => "No valid Robots selected",
+            OrderRejection.InvalidTarget => kind switch
+            {
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => BuildingGone,
+                MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot or MatchOrderKind.PauseRobotFactory
+                    or MatchOrderKind.PauseAutomaticFactory => "Invalid Factory",
+                _ => "Invalid target",
+            },
+            OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
+            OrderRejection.TargetNotVisible => "Target not visible",
+            OrderRejection.TargetUnreachable => "Target unreachable",
+            OrderRejection.DestinationUnreachable => "Destination unreachable",
+            OrderRejection.NotAWorker => queued ? WorkersOnly : kind switch
+            {
+                MatchOrderKind.Build => "Only Workers can build",
+                MatchOrderKind.DeliverCargo => "Only Workers can deliver cargo",
+                MatchOrderKind.Attack => "Only Workers can perform melee attacks",
+                _ => "Only Workers can work Resource Stations",
+            },
+            OrderRejection.NotACombatRobot => kind switch
+            {
+                MatchOrderKind.SetAutoRearm => OnlyCombatRobotsHaveAutoRearm,
+                MatchOrderKind.Attack => "Only Combat robots can attack",
+                _ => CombatRobotsOnlyRearm,
+            },
+            OrderRejection.NotAStation => "Not a Resource Station",
+            OrderRejection.StationUnderConstruction => "Station under construction",
+            OrderRejection.NoCargo => stationGood != null ? $"No {stationGood} cargo to deliver" : "No cargo to deliver",
+            OrderRejection.CargoMismatch => target != null ? $"Cargo does not match {target.DisplayName}" : "Cargo does not match the Station",
+            OrderRejection.StationUnreachable => "Station unreachable",
+            OrderRejection.NoCargoStation => cargo != null ? $"No reachable {cargo} Station for cargo" : "No reachable Station for cargo",
+            OrderRejection.NoReachableDeposit => "No reachable Deposit in range",
+            OrderRejection.InvalidConstructionSite => "Invalid Construction site",
+            OrderRejection.AlreadyComplete => "Building already complete",
+            OrderRejection.ConstructionSiteUnreachable => "Construction site unreachable",
+            OrderRejection.MagazineEmpty => "Magazine empty",
+            OrderRejection.MagazineFull => "Magazine already full",
+            OrderRejection.NotAMunitionsFactory => "Not a Munitions Factory",
+            OrderRejection.MunitionsFactoryUnderConstruction => "Munitions Factory under construction",
+            OrderRejection.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
+            OrderRejection.NoReachableMunitionsFactory => "No reachable Munitions Factory",
+            OrderRejection.NotQueueable => NotQueueable,
+            OrderRejection.AfterLoopingOrder => QueueAfterLoopingOrder,
+            OrderRejection.NotAFactory => "Invalid Factory",
+            OrderRejection.NotARobotFactory => "Invalid Robot Factory",
+            OrderRejection.NotOperational => "Factory not operational",
+            OrderRejection.InvalidRobotType => "Invalid Robot type",
+            OrderRejection.InvalidWaitingIndex => "Nothing waiting there",
+            OrderRejection.AlreadySet => string.Empty,
+            OrderRejection.AlreadyDeconstructing => AlreadyDeconstructing,
+            OrderRejection.NotDeconstructing => NotDeconstructing,
+            OrderRejection.UnderAttack => target != null && GodotObject.IsInstanceValid(target)
+                ? $"Under attack: wait {Mathf.CeilToInt(target.UnderAttackSecondsRemaining)} s"
+                : "Under attack",
+            OrderRejection.HqNeedsAnotherHq => HqNeedsAnotherHq,
+            OrderRejection.CannotDemolishHq => CannotDemolishHq,
+            _ => "Can't do that",
+        };
 
     private static string NotOwned(MatchOrderKind kind) => kind switch
     {

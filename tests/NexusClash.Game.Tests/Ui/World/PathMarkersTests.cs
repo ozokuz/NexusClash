@@ -84,10 +84,15 @@ public sealed class PathMarkersTests
             input.Selection.SelectSingleRobot(worker);
             Vector3 first = OpenGround.Near(match, worker.GlobalPosition + new Vector3(4f, 0f, 0f), 1f);
             Vector3 second = OpenGround.Near(match, worker.GlobalPosition + new Vector3(4f, 0f, 4f), 1f);
+
+            // An Attack needs a target its Side sees: bring an enemy Robot into sight first.
+            Robot enemy = match.GetRobots(SideId.Orange)[0];
+            enemy.GlobalPosition = OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f);
+            match.RunTicks(1);
             input.HandleRightClickTarget(root, first, shiftHeld: false);
             input.HandleRightClickTarget(root, second, shiftHeld: true);
             QueueOrderResult attack = input.IssueQueuedOrderForLocalPlayer(
-                [worker], MatchOrderKind.Attack, arena.OrangeHq, arena.OrangeHq.GlobalPosition);
+                [worker], MatchOrderKind.Attack, enemy, enemy.GlobalPosition);
             AssertThat(attack.AnyAccepted).IsTrue();
             markers.Refresh();
 
@@ -98,7 +103,7 @@ public sealed class PathMarkersTests
             AssertThat(route.QueuedChain.Count).IsEqual(3);
             AssertThat(Flat(route.QueuedChain[0], first)).IsLess(0.5f);
             AssertThat(Flat(route.QueuedChain[1], second)).IsLess(0.5f);
-            AssertThat(Flat(route.QueuedChain[2], arena.OrangeHq.GlobalPosition)).IsLess(0.01f);
+            AssertThat(Flat(route.QueuedChain[2], enemy.GlobalPosition)).IsLess(0.01f);
             AssertThat(markers.ColorOf(PathMarkerKind.Attack)).IsNotEqual(markers.ColorOf(PathMarkerKind.Move));
         }
         finally
