@@ -1,8 +1,10 @@
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;
@@ -64,6 +66,25 @@ public sealed class DefeatedSpectatorTests
 
         fog.ShowSpectatorView(FogView.FullReveal);
         AssertThat(fog.SpectatorView).IsEqual(team);
+
+        // What is shown is the Team's view: no enemy out of the Team's sight in the view or on the minimap.
+        match.RunTicks(1);
+        MatchView view = match.LastView!;
+        AssertThat(view.Viewer).IsEqual(Viewer.Of(SideId.Cyan));
+        nav.Hud.Minimap.RefreshNow(match);
+        int enemies = 0;
+        foreach (SideId enemy in match.EnemiesOf(SideId.Cyan))
+        {
+            SideEntity[] entities = [.. match.GetRobots(enemy), .. match.GetBuildings(enemy)];
+            foreach (SideEntity entity in entities)
+            {
+                enemies++;
+                AssertThat(view.Sees(entity.Id)).IsFalse();
+                AssertThat(nav.Hud.Minimap.IsEntityVisibleOnMinimap(entity)).IsFalse();
+            }
+        }
+
+        AssertThat(enemies).IsGreater(0);
     }
 
     [TestCase]
