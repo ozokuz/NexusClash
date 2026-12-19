@@ -78,4 +78,7 @@ public enum OrderRejection : byte
     UnderAttack = 102,
     HqNeedsAnotherHq = 103,
     CannotDemolishHq = 104,
+
+    // Debug orders.
+    NoSpawnRoom = 110,
 }

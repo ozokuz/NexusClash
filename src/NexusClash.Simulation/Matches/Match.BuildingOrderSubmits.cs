@@ -162,15 +162,22 @@ public sealed partial class Match
         return false;
     }
 
-    /// <remarks>An enemy building the issuer's Team hasn't found is refused as an id nothing has, so the answer never tells what the fog hides.</remarks>
+    /// <remarks>
+    /// Answered from what the issuer's Team knows: a building it doesn't know of is refused as an id
+    /// nothing has, and an enemy one it remembers as not owned until it sees it gone, so the answer
+    /// never tells what the fog hides.
+    /// </remarks>
     private OrderRejection ValidateOwnBuilding(SideId issuer, EntityId id, out BuildingState? building)
     {
-        if (!_buildingsById.TryGetValue(id, out building) || !building.IsAlive
-            || (building.Side != issuer && !Fog.HasDiscovered(issuer, id)))
+        if (!Fog.HasDiscovered(issuer, id))
         {
+            building = null;
             return OrderRejection.InvalidTarget;
         }
 
-        return building.Side == issuer ? OrderRejection.None : OrderRejection.NotOwned;
+        return TryGetOwnLiveBuilding(issuer, id, out building) ? OrderRejection.None : OrderRejection.NotOwned;
     }
+
+    private bool TryGetOwnLiveBuilding(SideId issuer, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BuildingState? building) =>
+        _buildingsById.TryGetValue(id, out building) && building.IsAlive && building.Side == issuer;
 }
