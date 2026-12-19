@@ -15,6 +15,7 @@ public sealed partial class CombatTracer : Node3D
 {
     private static readonly Dictionary<(SideId Side, bool IsMiss), StandardMaterial3D> _materials = new();
     private static BoxMesh? _sharedUnitBox;
+    private static readonly StringName Group = "combat_tracers";
 
     private static BoxMesh SharedUnitBox => _sharedUnitBox ??= new BoxMesh { Size = Vector3.One };
 
@@ -105,7 +106,18 @@ public sealed partial class CombatTracer : Node3D
         }
 
         container.AddChild(tracer);
+        tracer.AddToGroup(Group);
         return tracer;
+    }
+
+    /// <summary>Takes away every tracer still showing (a Replay seek drops the effects of the moment it left).</summary>
+    public static void ClearAll(SceneTree tree)
+    {
+        System.ArgumentNullException.ThrowIfNull(tree);
+        foreach (Node tracer in tree.GetNodesInGroup(Group))
+        {
+            tracer.QueueFree();
+        }
     }
 
     public override void _Process(double delta)

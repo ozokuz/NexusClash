@@ -230,7 +230,7 @@ public sealed partial class MatchController
             }
             else
             {
-                view.SyncGone(destroyed.Contains(view.Id));
+                view.SyncGone(destroyed.Contains(view.Id) && !EffectsSuppressed);
             }
         }
     }

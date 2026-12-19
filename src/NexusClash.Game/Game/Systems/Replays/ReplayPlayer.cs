@@ -147,6 +147,8 @@ public sealed partial class ReplayPlayer : Node, IOrderSource
             return false;
         }
 
+        // Nothing from the moment the seek leaves plays on.
+        _match.ClearRunningEffects();
         SimulationKeyframe? start = LatestKeyframeAtOrBefore(target);
         if (start != null && (target < _match.CurrentTick || start.Tick > _match.CurrentTick))
         {
@@ -168,7 +170,16 @@ public sealed partial class ReplayPlayer : Node, IOrderSource
         long remaining = target - _match.CurrentTick;
         if (remaining > 0 && !_match.IsSimulationHalted)
         {
-            _match.RunTicks((int)Math.Min(remaining, SeekTicksPerFrame));
+            // The skipped ticks redraw the views but play none of their effects.
+            _match.EffectsSuppressed = true;
+            try
+            {
+                _match.RunTicks((int)Math.Min(remaining, SeekTicksPerFrame));
+            }
+            finally
+            {
+                _match.EffectsSuppressed = false;
+            }
         }
 
         if (_match.CurrentTick >= target || _match.IsSimulationHalted)

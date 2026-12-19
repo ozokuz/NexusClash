@@ -117,6 +117,10 @@ public sealed partial class MatchController
             {
                 robot.SyncView(state);
             }
+            else if (EffectsSuppressed)
+            {
+                robot.SyncLeft();
+            }
             else
             {
                 robot.SyncRemoved();

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
@@ -17,6 +18,23 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
+    /// <summary>
+    /// True while ticks run only to reach a point (a Replay seek's fast-forward): their shots, hits
+    /// and deaths play no effects, and the views just redraw where the ticks left them.
+    /// </summary>
+    public bool EffectsSuppressed { get; set; }
+
+    /// <summary>Drops every running effect, tracers and sounds, so nothing from before a seek plays on.</summary>
+    public void ClearRunningEffects()
+    {
+        if (IsInsideTree())
+        {
+            CombatTracer.ClearAll(GetTree());
+        }
+
+        NexusClashAudio.From(this)?.StopAll();
+    }
+
     /// <summary>Plays the events of the tick that just ran, filtered to what the local viewer saw.</summary>
     private void PlayTickEvents(IReadOnlyList<TickEvent> events)
     {
@@ -42,7 +60,11 @@ public sealed partial class MatchController
                     ended = true;
                     break;
                 default:
-                    PlayEvent(tickEvent);
+                    if (!EffectsSuppressed)
+                    {
+                        PlayEvent(tickEvent);
+                    }
+
                     break;
             }
         }
