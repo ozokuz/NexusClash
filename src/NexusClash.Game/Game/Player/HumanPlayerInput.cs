@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
 using Godot;
+using NexusClash.Simulation.Views;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
@@ -43,6 +44,8 @@ public sealed partial class HumanPlayerInput : Node
     public SelectionManager Selection => _selection;
     public bool IsBoxDragging => _isBoxDragging;
 
+    private MatchView? _prunedView;
+
     private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
     private SideId LocalSide => ActiveMatch != null ? ActiveMatch.LocalSide : SideId.Cyan;
 
@@ -71,6 +74,7 @@ public sealed partial class HumanPlayerInput : Node
     public override void _Process(double delta)
     {
         _selection.PruneDeadEntities();
+        PruneSelectionToView();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
         {
@@ -79,6 +83,17 @@ public sealed partial class HumanPlayerInput : Node
         else if (_placementController != null && _placementController.IsPlacing)
         {
             CancelBoxDrag();
+        }
+    }
+
+    /// <summary>Once per new match view (each tick and each keyframe restore): drops selected entities the view no longer holds.</summary>
+    private void PruneSelectionToView()
+    {
+        MatchView? view = ActiveMatch?.LastView;
+        if (view != null && !ReferenceEquals(view, _prunedView))
+        {
+            _prunedView = view;
+            _selection.PruneMissing(view);
         }
     }
 

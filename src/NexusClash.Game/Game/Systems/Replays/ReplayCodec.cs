@@ -18,7 +18,7 @@ namespace NexusClash.Systems.Replays;
 public static class ReplayCodec
 {
     private const uint Magic = 0x50524352; // "RCRP"
-    private const int FormatNumber = 1;
+    private const int FormatNumber = 2;
 
     public static byte[] Encode(Replay replay)
     {
@@ -135,6 +135,12 @@ public static class ReplayCodec
         writer.Write(header.Winner is SideId winner ? (byte)winner : SideIds.NoSideByte);
         writer.Write((byte)header.EndReason);
         writer.Write(header.Kept);
+        writer.Write((byte)header.SidesKnowingEnemyHqs.Count);
+        foreach (SideId side in header.SidesKnowingEnemyHqs)
+        {
+            writer.Write((byte)side);
+        }
+
         return writer.ToArray();
     }
 
@@ -148,6 +154,12 @@ public static class ReplayCodec
         byte winner = reader.ReadByte();
         MatchEndReason endReason = ReadEnum<MatchEndReason>(reader.ReadByte());
         bool kept = reader.ReadBool();
+        var sidesKnowingEnemyHqs = new SideId[reader.ReadByte()];
+        for (int i = 0; i < sidesKnowingEnemyHqs.Length; i++)
+        {
+            sidesKnowingEnemyHqs[i] = ReadEnum<SideId>(reader.ReadByte());
+        }
+
         return new ReplayHeader(
             version,
             recordedAt,
@@ -156,7 +168,10 @@ public static class ReplayCodec
             finished,
             winner == SideIds.NoSideByte ? null : ReadEnum<SideId>(winner),
             endReason,
-            kept);
+            kept)
+        {
+            SidesKnowingEnemyHqs = sidesKnowingEnemyHqs,
+        };
     }
 
     private static void WriteOrder(LanPacketWriter writer, AppliedOrder recorded)

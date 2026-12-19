@@ -176,6 +176,7 @@ public sealed partial class MatchController
             _fogOfWar.Redraw();
         }
 
+        RefreshView();
         KeyframeRestored?.Invoke(keyframe);
     }
 

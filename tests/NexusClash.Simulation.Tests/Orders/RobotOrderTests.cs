@@ -68,9 +68,9 @@ public sealed class RobotOrderTests
 
         Assert.Equal(OrderRejection.InvalidTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], new EntityId(99)).Rejection);
         Assert.Equal(OrderRejection.FriendlyTarget, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], friend).Rejection);
-        EntityId hidden = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(28f, 0f, 28f));
-        match.Fog.Refresh();
-        Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], hidden).Rejection);
+        match.PlaceRobot(enemy, new Vector3(15f, 0f, 15f), 0f);
+        Assert.Equal(OrderRejection.TargetNotVisible, OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter], enemy).Rejection);
+        match.PlaceRobot(enemy, new Vector3(4f, 0f, 0f), 0f);
 
         Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [shooter, friend], enemy).Succeeded);
         Assert.Equal(CombatTarget.Live(enemy), match.GetRobot(shooter).Combat!.Target);

@@ -53,6 +53,8 @@ public static class BuildingPlacementService
         }
 
         SimulationOf(controller, out Simulation.Matches.Match simulation);
+        // The check asks the Fog of war: Robots posted on their nodes (staging, tests) see from there.
+        controller.AdoptStagedRobotPosesOutsideTick();
         PlacementCheck check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics());
         PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
             ? PlacementRejection.MatchEnded

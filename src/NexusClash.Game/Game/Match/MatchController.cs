@@ -513,6 +513,8 @@ public sealed partial class MatchController : Node
             EnsureLanSync();
             SubscribeLanSession();
         }
+
+        RefreshView();
     }
 
     public void NotifyReplicatedHqDamaged(SideId side, int amount)

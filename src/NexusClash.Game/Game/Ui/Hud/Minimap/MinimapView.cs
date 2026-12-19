@@ -8,6 +8,7 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
@@ -383,6 +384,13 @@ public sealed partial class MinimapView : Control
         }
 
         bool fullReveal = _match.FogOfWar!.IsFullMapRevealEnabled;
+        if (_match.LastView is MatchView view && !fullReveal)
+        {
+            DrawView(size, view);
+            return;
+        }
+
+        // A LAN Guest has no match view yet (#24), and the debug full reveal shows every node.
         foreach (Deposit deposit in _match.Deposits)
         {
             if (!CanDrawDeposit(deposit))
@@ -416,6 +424,55 @@ public sealed partial class MinimapView : Control
         foreach (SideId side in _match.AlliesOf(localSide))
         {
             DrawSide(size, side, MapColor("player"));
+        }
+    }
+
+    /// <summary>Draws the markers from the local viewer's match view: what it sees or remembers, the local Team on top.</summary>
+    private void DrawView(Vector2 size, MatchView view)
+    {
+        foreach (DepositView deposit in view.Deposits)
+        {
+            if (deposit.IsDepleted)
+            {
+                continue;
+            }
+
+            Color tint = deposit.Good switch
+            {
+                RawResourceType.Wood => MapColor("wood"),
+                RawResourceType.Ore => MapColor("ore"),
+                _ => MapColor("crystal")
+            };
+            if (!deposit.IsVisible)
+            {
+                tint.A = 160f / 255f;
+            }
+
+            DrawCircle(NormToLocal(WorldToNormalizedMapPoint(deposit.Position.ToGodot()), size), 2.6f, tint);
+        }
+
+        SideId localSide = _match!.LocalSide;
+        Color enemy = MapColor("enemy");
+        Color player = MapColor("player");
+        for (int pass = 0; pass < 2; pass++)
+        {
+            bool allies = pass == 1;
+            foreach (BuildingView building in view.Buildings)
+            {
+                if (_match.AreAllies(building.Side, localSide) == allies)
+                {
+                    Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(building.Position.ToGodot()), size);
+                    DrawRect(new Rect2(pt - new Vector2(3.5f, 3.5f), new Vector2(7f, 7f)), allies ? player : enemy, true);
+                }
+            }
+
+            foreach (RobotView robot in view.Robots)
+            {
+                if (_match.AreAllies(robot.Side, localSide) == allies)
+                {
+                    DrawCircle(NormToLocal(WorldToNormalizedMapPoint(robot.Position.ToGodot()), size), 2.4f, allies ? player : enemy);
+                }
+            }
         }
     }
 

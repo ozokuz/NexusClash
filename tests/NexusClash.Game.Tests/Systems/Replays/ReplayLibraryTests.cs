@@ -43,6 +43,7 @@ public sealed class ReplayLibraryTests
         Replay loaded = ReplayLibrary.Load(Library.Save(replay));
 
         AssertThat(loaded.Header).IsEqual(replay.Header);
+        AssertThat(loaded.Header.SidesKnowingEnemyHqs).ContainsExactly(SideId.Lime, SideId.Magenta);
         AssertThat(loaded.HashIntervalTicks).IsEqual(30);
         AssertThat(loaded.Hashes).ContainsExactly(new StateHashEntry(30, 0xDEADBEEFCAFEUL), new StateHashEntry(60, 7UL));
         AssertThat(loaded.Orders.Count).IsEqual(2);
@@ -150,7 +151,10 @@ public sealed class ReplayLibraryTests
             Seats = MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Guest, SeatOccupant.Bot, SeatOccupant.Bot),
             MapSeed = 77,
         };
-        ReplayHeader header = new(LanBuildVersion.Current, recordedAt, settings, 1800, true, SideId.Lime, MatchEndReason.HqDestroyed);
+        ReplayHeader header = new(LanBuildVersion.Current, recordedAt, settings, 1800, true, SideId.Lime, MatchEndReason.HqDestroyed)
+        {
+            SidesKnowingEnemyHqs = [SideId.Lime, SideId.Magenta],
+        };
         List<AppliedOrder> orders =
         [
             new(12, MatchOrderPhase.Bots, new MatchOrder(MatchOrderKind.Move, SideId.Lime, [5, 9], 0, new System.Numerics.Vector3(1.25f, 0.5f, -3f), -1f, 1.5f)),

@@ -233,7 +233,7 @@ public sealed partial class Match
             return OrderRejection.FriendlyTarget;
         }
 
-        return !Fog.CanTarget(issuer, target) ? OrderRejection.TargetNotVisible : OrderRejection.None;
+        return Fog.CanTarget(issuer, target) ? OrderRejection.None : OrderRejection.TargetNotVisible;
     }
 
     /// <summary>The issuer's own live building an order for Robots goes to: a Resource Station, a Construction site or a Munitions Factory.</summary>

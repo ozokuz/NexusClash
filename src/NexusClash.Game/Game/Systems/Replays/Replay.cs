@@ -1,6 +1,7 @@
 using NexusClash.Simulation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.Simulation.Orders;
@@ -21,6 +22,7 @@ namespace NexusClash.Systems.Replays;
 /// <param name="Winner">The winning Side, or null for a Draw or an unfinished match.</param>
 /// <param name="EndReason">How the winner won, or None.</param>
 /// <param name="Kept">True when the player asked to keep this Replay.</param>
+/// <remarks>Two headers are equal when every value is, <see cref="SidesKnowingEnemyHqs"/> compared in order.</remarks>
 public sealed record ReplayHeader(
     LanBuildVersion Version,
     DateTime RecordedAtUtc,
@@ -31,11 +33,31 @@ public sealed record ReplayHeader(
     MatchEndReason EndReason,
     bool Kept = false)
 {
+    /// <summary>
+    /// The Sides whose Team started knowing the enemy starting HQs, as the recorded match was made:
+    /// playback builds its Fog of war from these, not from who watches it.
+    /// </summary>
+    public IReadOnlyList<SideId> SidesKnowingEnemyHqs { get; init; } = [];
+
     /// <summary>The match's length in simulated seconds.</summary>
     public float LengthSeconds => LengthTicks / (float)TickRate.TicksPerSecond;
 
     /// <summary>True when this running build can play the Replay: it recorded it (ADR 0009).</summary>
     public bool IsPlayable => Version == LanBuildVersion.Current;
+
+    public bool Equals(ReplayHeader? other) =>
+        other is not null
+        && Version == other.Version
+        && RecordedAtUtc == other.RecordedAtUtc
+        && Equals(Settings, other.Settings)
+        && LengthTicks == other.LengthTicks
+        && Finished == other.Finished
+        && Winner == other.Winner
+        && EndReason == other.EndReason
+        && Kept == other.Kept
+        && SidesKnowingEnemyHqs.SequenceEqual(other.SidesKnowingEnemyHqs);
+
+    public override int GetHashCode() => HashCode.Combine(Version, RecordedAtUtc, Settings, LengthTicks, Finished, Winner, EndReason, Kept);
 }
 
 /// <summary>

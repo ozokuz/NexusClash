@@ -4,13 +4,15 @@ using NexusClash.Entities;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Combat;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// Plays the match's tick events on the views: shots become tracers, audio and LAN shot packets
-/// (<see cref="CombatEffects"/>), hits show on their target's view, and a Combat robot that stopped
+/// Plays the match's tick events on the views, filtered to what the local viewer saw
+/// (<see cref="Observer"/>): shots become tracers and audio (<see cref="CombatEffects"/>; the LAN
+/// Host sends every shot), hits show on their target's view, and a Combat robot that stopped
 /// reports why. Defeats and the match's end play last (<see cref="PlayDefeats"/>, <see cref="PlayMatchEnded"/>).
 /// </summary>
 public sealed partial class MatchController
@@ -26,7 +28,21 @@ public sealed partial class MatchController
         List<SideDefeated> defeats = new();
         bool ended = false;
         bool shotFired = false;
-        foreach (TickEvent tickEvent in _simulation.TakeTickEvents())
+        // Only what the local viewer saw during the tick plays: a hidden shooter's shot keeps
+        // its target end, and an entity that left sight plays no destruction.
+        List<TickEvent> events = _simulation.TakeTickEvents();
+        if (LanSync != null)
+        {
+            foreach (TickEvent tickEvent in events)
+            {
+                if (tickEvent is ShotFired raw)
+                {
+                    CombatEffects.SendToLan(this, raw);
+                }
+            }
+        }
+
+        foreach (TickEvent tickEvent in Observer.FilterEvents(events, _lastView, _simulation, LocalViewer))
         {
             switch (tickEvent)
             {

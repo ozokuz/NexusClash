@@ -1,10 +1,11 @@
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Orders;
 
-/// <summary>Order helpers: submitting by id..</summary>
+/// <summary>Order helpers: submitting orders by entity id.</summary>
 internal static class OrderTestMatches
 {
     public static OrderOutcome Submit(Match match, MatchOrderKind kind, SideId side, EntityId[] robots, EntityId target = default, uint tag = 0) =>

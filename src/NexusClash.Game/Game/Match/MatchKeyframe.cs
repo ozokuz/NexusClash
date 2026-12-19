@@ -9,8 +9,8 @@ namespace NexusClash.Match;
 /// <summary>
 /// The whole simulation state of a match at the start of one tick, held in memory while a Replay
 /// plays so seeking backward can restore it (ADR 0009): the simulation's match (tick, match RNG,
-/// entity ids, every Side's Goods and Deposits, the outcome and Defeated Sides), NetId and navigation counters, every
-/// Side's reserved Robot cap slots, Robots and buildings (the simulation keyframe holds the fog of war). Keyframes are never written to the Replay file.
+/// entity ids, every Side's Goods and Deposits, the fog of war, the outcome and Defeated Sides), NetId and navigation counters, every
+/// Side's reserved Robot cap slots, Robots and buildings. Keyframes are never written to the Replay file.
 /// <see cref="MatchController.CaptureKeyframe"/> takes one; <see cref="MatchController.RestoreKeyframe"/> puts it back.
 /// </summary>
 public sealed class MatchKeyframe
