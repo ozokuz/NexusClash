@@ -11,8 +11,8 @@ namespace NexusClash.Systems.Combat;
 /// <summary>
 /// Plays a <see cref="ShotFired"/> event the local viewer saw: the tracer (a miss lands off to one
 /// side, picked by this view's own random numbers, never the match's) and the Shoot cue when the
-/// shooter is visible to the player. A shot from a hidden shooter (no <see cref="ShotFired.Shooter"/>)
-/// draws no tracer.
+/// shooter is visible to the player. A shot from a hidden shooter reaches the views as an
+/// <see cref="UnseenShot"/> and draws no tracer.
 /// </summary>
 public static class CombatEffects
 {
@@ -22,11 +22,6 @@ public static class CombatEffects
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(shot);
-        if (shot.Shooter.IsNone)
-        {
-            return;
-        }
-
         Vector3 muzzle = shot.Position.ToGodot();
         Vector3 aim = shot.TargetPoint.ToGodot();
         Vector3 end = shot.Hit ? aim : MissEndpoint(muzzle, aim, _cosmetic);

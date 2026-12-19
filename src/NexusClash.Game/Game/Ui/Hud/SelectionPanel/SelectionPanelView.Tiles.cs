@@ -1,6 +1,6 @@
 using Godot;
 using NexusClash.App;
-using NexusClash.Entities.Robots;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
@@ -14,9 +14,9 @@ public sealed partial class SelectionPanelView
 
     public RobotTileGrid Tiles => _robotTiles;
 
-    private void OnRobotTileClicked(Robot robot, bool shiftHeld)
+    private void OnRobotTileClicked(EntityId robot, bool shiftHeld)
     {
-        if (_selection == null || robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+        if (_selection == null || !_selection.Contains(robot))
         {
             return;
         }
@@ -24,11 +24,11 @@ public sealed partial class SelectionPanelView
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (shiftHeld)
         {
-            _selection.ToggleRobot(robot);
+            _selection.RemoveRobot(robot);
         }
         else
         {
-            _selection.SelectSingleRobot(robot);
+            _selection.KeepOnly([robot]);
         }
 
         RefreshNow();

@@ -51,6 +51,7 @@ public sealed class NetCodecTests
         [
             new ShotFired(3, SideId.Cyan, new Vector3(1, 2, 3), new EntityId(4), new EntityId(5), new Vector3(6, 7, 8), true),
             new ShotFired(3, SideId.Orange, Vector3.One, EntityId.None, new EntityId(5), Vector3.UnitX, false),
+            new UnseenShot(3, SideId.Orange, Vector3.UnitY, new EntityId(5), true),
             new EntityDamaged(4, SideId.Orange, Vector3.UnitZ, new EntityId(9), EntityId.None, 12, 30),
             new EntityDestroyed(5, SideId.Orange, Vector3.UnitY, new EntityId(9)),
             new CombatStopped(6, SideId.Cyan, Vector3.Zero, new EntityId(4), CombatStop.MagazineEmpty),

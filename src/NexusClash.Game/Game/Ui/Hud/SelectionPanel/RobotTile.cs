@@ -4,6 +4,8 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -25,6 +27,8 @@ public sealed partial class RobotTile : Button
     [Export] private Panel _cargoFill = null!;
 
     private Robot? _robot;
+    private EntityId _robotId = EntityId.None;
+    private string _robotName = "Robot";
     private RobotType? _shownType;
     private float _hpFraction;
     private float _magazineFraction;
@@ -33,7 +37,11 @@ public sealed partial class RobotTile : Button
     /// <summary>Raised with this tile and whether Shift was held when it was clicked.</summary>
     public event Action<RobotTile, bool>? Clicked;
 
+    /// <summary>The bound Robot's node; null when the tile was bound from a view.</summary>
     public Robot? Robot => _robot;
+
+    /// <summary>The bound Robot's id; none when unbound.</summary>
+    public EntityId RobotId => _robotId;
     public float HpFraction => _hpFraction;
     public float MagazineFraction => _magazineFraction;
     public float CargoFraction => _cargoFraction;
@@ -46,7 +54,7 @@ public sealed partial class RobotTile : Button
         Pressed += () => Click(Input.IsKeyPressed(Key.Shift));
         UiKit.AddTooltip(this, () => new TooltipContent
         {
-            Title = _robot != null && GodotObject.IsInstanceValid(_robot) ? _robot.DisplayName : "Robot",
+            Title = _robotName,
             Body = "Click to select only this Robot.\nShift+click to remove it from the selection."
         });
     }
@@ -54,7 +62,7 @@ public sealed partial class RobotTile : Button
     /// <summary>Clicks the tile as the player would, with or without Shift held.</summary>
     public void Click(bool shiftHeld)
     {
-        if (_robot != null)
+        if (!_robotId.IsNone)
         {
             Clicked?.Invoke(this, shiftHeld);
         }
@@ -64,11 +72,9 @@ public sealed partial class RobotTile : Button
     public void Bind(Robot target)
     {
         _robot = target;
-        if (_shownType != target.Type)
-        {
-            _shownType = target.Type;
-            _robotIcon.Texture = UiIcons.Robot(target.Type);
-        }
+        _robotId = new EntityId(target.NetId);
+        _robotName = target.DisplayName;
+        ShowType(target.Type);
 
         _hpFraction = SetFill(_hpFill, target.HealthFraction, UiStyles.BarFillGreen);
 
@@ -92,10 +98,49 @@ public sealed partial class RobotTile : Button
         UiKit.SetActive(_autoRearmIndicator, combat && target.Combat != null && target.Combat.AutoRearm);
     }
 
+    /// <summary>Shows <paramref name="target"/>'s HP and, when its Team's, its Magazine, Cargo and Auto-rearm.</summary>
+    public void Bind(RobotView target, int carryCapacity)
+    {
+        _robot = null;
+        _robotId = target.Id;
+        _robotName = DefinitionIds.DisplayNameOf(target.Definition);
+        ShowType(target.IsWorker ? RobotType.Worker : RobotType.CombatRobot);
+        _hpFraction = SetFill(_hpFill, target.MaxHp > 0 ? target.Hp / (float)target.MaxHp : 0f, UiStyles.BarFillGreen);
+
+        RobotDetail? detail = target.Detail;
+        bool combat = !target.IsWorker && detail != null;
+        UiKit.SetActive(_magazineTrack, combat);
+        if (combat)
+        {
+            int capacity = detail!.MagazineCapacity;
+            _magazineFraction = SetFill(_magazineFill, capacity > 0 ? (detail.Ammo ?? 0) / (float)capacity : 0f, UiStyles.BarFillAmmo);
+        }
+
+        bool worker = target.IsWorker && detail != null;
+        UiKit.SetActive(_cargoTrack, worker);
+        if (worker)
+        {
+            var good = detail!.Cargo.ToGoodType();
+            _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFill(good));
+        }
+
+        UiKit.SetActive(_autoRearmIndicator, combat && detail!.AutoRearm);
+    }
+
     /// <summary>Forgets the bound Robot so a pooled tile holds no stale reference.</summary>
     public void Unbind()
     {
         _robot = null;
+        _robotId = EntityId.None;
+    }
+
+    private void ShowType(RobotType type)
+    {
+        if (_shownType != type)
+        {
+            _shownType = type;
+            _robotIcon.Texture = UiIcons.Robot(type);
+        }
     }
 
     private static float SetFill(Panel fill, float value, string variation)

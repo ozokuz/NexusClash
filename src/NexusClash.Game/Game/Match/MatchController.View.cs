@@ -21,6 +21,18 @@ public sealed partial class MatchController
     /// <summary>What the local viewer may know of the match as of the last tick; null before the match starts (or, on a LAN Guest, before the Host's first view).</summary>
     public MatchView? LastView => _lastView;
 
+    /// <summary>
+    /// Takes a new <see cref="LastView"/> after a change made between ticks (a Robot spawned, a
+    /// building placed, a test's set-up); inside a tick the view waits for the tick's end.
+    /// </summary>
+    internal void RefreshViewBetweenTicks()
+    {
+        if (!_inTick && _lastView != null)
+        {
+            RefreshView();
+        }
+    }
+
     /// <summary>Takes a new <see cref="LastView"/> from the simulation and raises <see cref="ViewUpdated"/>.</summary>
     internal void RefreshView()
     {

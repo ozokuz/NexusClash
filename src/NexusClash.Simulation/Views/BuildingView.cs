@@ -27,13 +27,23 @@ public sealed record BuildingView(
     float? DeconstructProgress,
     BuildingDetail? Detail);
 
-/// <summary>What only the building's Team (or a spectator) knows: its builders and factory state.</summary>
+/// <summary>
+/// What only the building's Team (or a spectator) knows: its builders, how long construction
+/// takes at their pace (0 when done or nobody builds), and its factory and Turret state.
+/// </summary>
 public sealed record BuildingDetail(
     int Builders,
+    float ConstructionSecondsLeft,
     FactoryView? RobotFactory,
     FactoryView? AutomaticFactory,
-    bool TurretOutOfAmmo,
+    TurretView? Turret,
     float UnderAttackSeconds);
+
+/// <summary>
+/// A Turret's state: whether its Side ran out of Ammo, the Ammo it can draw on, and the Definition
+/// of the Robot it fires at (null when none).
+/// </summary>
+public sealed record TurretView(bool OutOfAmmo, int StockpileAmmo, DefinitionId? Target);
 
 /// <summary>
 /// A factory's production: a Robot Factory's queue (<see cref="Waiting"/>, the build in progress)

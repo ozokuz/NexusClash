@@ -16,6 +16,7 @@ public static class TickEventCodec
         CombatStopped = 4,
         SideDefeated = 5,
         MatchEnded = 6,
+        UnseenShot = 7,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -58,6 +59,10 @@ public static class TickEventCodec
                 writer.Write(shot.TargetPoint);
                 writer.Write(shot.Hit);
                 break;
+            case UnseenShot unseen:
+                writer.Write(unseen.Target);
+                writer.Write(unseen.Hit);
+                break;
             case EntityDamaged damaged:
                 writer.Write(damaged.Target);
                 writer.Write(damaged.Source);
@@ -91,6 +96,7 @@ public static class TickEventCodec
         return kind switch
         {
             Kind.ShotFired => new ShotFired(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadBool()),
+            Kind.UnseenShot => new UnseenShot(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.EntityDamaged => new EntityDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt32()),
             Kind.EntityDestroyed => new EntityDestroyed(tick, side, position, reader.ReadEntityId()),
             Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
@@ -102,6 +108,7 @@ public static class TickEventCodec
     private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
     {
         ShotFired => Kind.ShotFired,
+        UnseenShot => Kind.UnseenShot,
         EntityDamaged => Kind.EntityDamaged,
         EntityDestroyed => Kind.EntityDestroyed,
         CombatStopped => Kind.CombatStopped,

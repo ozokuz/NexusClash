@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -20,11 +21,31 @@ public sealed partial class SelectionPanelView
 
     public UiButton AutoRearmButton => _autoRearmButton;
 
-    /// <summary>Shows the button for the selected Combat robots of the local player, read-only Spectators excepted.</summary>
-    private void RefreshAutoRearmButton(IReadOnlyList<Robot>? robots)
+    /// <summary>Shows the button for the selected Combat robots of the local player (from the view, or the nodes on a LAN Guest), read-only Spectators excepted.</summary>
+    private void RefreshAutoRearmButton(IReadOnlyList<Robot>? robots, IReadOnlyList<RobotView>? views)
     {
         int on = 0;
         int off = 0;
+        if (views != null && _side != null)
+        {
+            foreach (RobotView robot in views)
+            {
+                if (robot.IsWorker || robot.Detail == null || robot.Side != _side.Side)
+                {
+                    continue;
+                }
+
+                if (robot.Detail.AutoRearm)
+                {
+                    on++;
+                }
+                else
+                {
+                    off++;
+                }
+            }
+        }
+
         if (robots != null && _side != null)
         {
             foreach (Robot robot in robots)

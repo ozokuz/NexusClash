@@ -33,6 +33,7 @@ public sealed record RobotView(
 /// <param name="MagazineCapacity">A Combat robot's Magazine size; 0 for a Worker.</param>
 /// <param name="AutoRearm">A Combat robot's Auto-rearm setting.</param>
 /// <param name="QueuedOrders">How many Orders wait in its queue.</param>
+/// <param name="Activity">What it is doing now, for the UI to put into words.</param>
 /// <param name="Route">Where its Orders lead; null unless it is the viewer's own Side's (or a spectator's view).</param>
 public sealed record RobotDetail(
     WorkerState? WorkerState,
@@ -44,7 +45,33 @@ public sealed record RobotDetail(
     int MagazineCapacity,
     bool AutoRearm,
     int QueuedOrders,
-    RouteView? Route);
+    RouteView? Route,
+    RobotActivity Activity);
+
+/// <summary>What a Robot is doing, as the HUD names it.</summary>
+public enum RobotActivityKind
+{
+    Idle = 0,
+    Moving = 1,
+    AttackMoving = 2,
+    MovingToDeposit = 3,
+    Gathering = 4,
+    ReturningCargo = 5,
+    DeliveringCargo = 6,
+    Unloading = 7,
+    MovingToBuild = 8,
+    Building = 9,
+    Attacking = 10,
+    Rearming = 11,
+    WaitingForAmmo = 12,
+}
+
+/// <summary>
+/// A Robot's activity with what it works on: <see cref="Subject"/> is the Definition of the building
+/// or Robot it heads for, builds, unloads at or attacks (null when none or hidden from the viewer);
+/// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers.
+/// </summary>
+public readonly record struct RobotActivity(RobotActivityKind Kind, DefinitionId? Subject = null, RawResourceType? Good = null);
 
 /// <summary>One point on a Robot's route: the kind of Order and where it leads.</summary>
 public readonly record struct RoutePoint(MatchOrderKind Kind, Vector3 Point);

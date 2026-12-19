@@ -167,13 +167,55 @@ public sealed class ObserverTests
 
         IReadOnlyList<TickEvent> seen = Observer.FilterEvents([shot, damaged], null, orange);
 
-        ShotFired masked = Assert.Single(seen.OfType<ShotFired>());
-        Assert.Equal(EntityId.None, masked.Shooter);
-        Assert.Equal(targetPoint, masked.Position);
+        Assert.Empty(seen.OfType<ShotFired>());
+        UnseenShot masked = Assert.Single(seen.OfType<UnseenShot>());
+        Assert.Equal(new UnseenShot(0, SideId.Orange, targetPoint, target, true), masked);
         Assert.Equal(EntityId.None, Assert.Single(seen.OfType<EntityDamaged>()).Source);
         Assert.Equal(shot, Assert.Single(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan))).OfType<ShotFired>()));
         Assert.Equal(seen, Observer.FilterEvents([shot, damaged], null, match, Viewer.Of(SideId.Orange)));
         Assert.Equal([shot, damaged], Observer.FilterEvents([shot, damaged], null, match, Viewer.Spectator));
+    }
+
+    [Fact]
+    public void AnUnseenShotInFreeForAllDoesNotNameTheShootersSide()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.FreeForAllThree);
+        SideId third = MatchFormats.Sides(MatchFormat.FreeForAllThree)[2];
+        EntityId shooter = match.SpawnRobot(third, TestMatches.CombatRobot, _east);
+        EntityId target = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        match.Fog.Refresh();
+        ShotFired shot = new(0, third, _east, shooter, target, _west, false);
+
+        IReadOnlyList<TickEvent> seen = Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan));
+
+        UnseenShot masked = Assert.IsType<UnseenShot>(Assert.Single(seen));
+        Assert.Equal(SideId.Cyan, masked.Side);
+        Assert.False(masked.Hit);
+        Assert.Equal(seen, Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan))));
+    }
+
+    [Fact]
+    public void ActivityAndTurretStatusAreEnumsForTheUiToWord()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId idle = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId raider = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _west + new Vector3(0f, 0f, 4f));
+        EntityId turret = match.AddBuilding(SideId.Cyan, TestMatches.Turret, _west + new Vector3(0f, 0f, -6f));
+        match.SetAmmo(raider, 10);
+        Assert.True(match.TryValidateDestination(raider, _west + new Vector3(4f, 0f, 4f), out Vector3 sampled, out Vector3[]? path));
+        match.StartAttackMove(raider, sampled, path);
+        match.Fog.Refresh();
+
+        MatchView cyan = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+
+        Assert.True(cyan.TryGetRobot(idle, out RobotView worker));
+        Assert.Equal(new RobotActivity(RobotActivityKind.Idle), worker.Detail!.Activity);
+        Assert.True(cyan.TryGetRobot(raider, out RobotView combat));
+        Assert.Equal(RobotActivityKind.AttackMoving, combat.Detail!.Activity.Kind);
+        Assert.True(cyan.TryGetBuilding(turret, out BuildingView building));
+        TurretView weapon = Assert.IsType<TurretView>(building.Detail!.Turret);
+        Assert.Equal(TestMatches.GoodsOf(match, SideId.Cyan).Ammo, weapon.StockpileAmmo);
+        Assert.Null(weapon.Target);
     }
 
     [Fact]
@@ -309,13 +351,35 @@ public sealed class ObserverTests
         Assert.All(view.Sides.Where(s => s.Side != side), s => Assert.Null(s.Goods));
     }
 
+    private static SideId? SideOfTarget(EntityId id, MatchView before, MatchView after)
+    {
+        foreach (MatchView view in new[] { after, before })
+        {
+            if (view.TryGetRobot(id, out RobotView robot))
+            {
+                return robot.Side;
+            }
+
+            if (view.TryGetBuilding(id, out BuildingView building))
+            {
+                return building.Side;
+            }
+        }
+
+        return null;
+    }
+
     private static void AssertEventSeen(TickEvent tickEvent, MatchView before, MatchView after)
     {
         bool Saw(EntityId id) => after.Sees(id) || before.Sees(id);
         switch (tickEvent)
         {
             case ShotFired shot:
-                Assert.True(shot.Shooter.IsNone ? Saw(shot.Target) : Saw(shot.Shooter));
+                Assert.True(Saw(shot.Shooter));
+                break;
+            case UnseenShot unseen:
+                Assert.True(Saw(unseen.Target));
+                Assert.Equal(unseen.Side, SideOfTarget(unseen.Target, before, after));
                 break;
             case EntityDamaged damaged:
                 Assert.True(Saw(damaged.Target));
