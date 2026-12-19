@@ -52,7 +52,8 @@ class Shard:
 
 SHARDS = (
     Shard("match", ("Match.",)),
-    Shard("bot", ("Systems.Bot.",)),
+    # The Match namespace's Bot-vs-Bot playback-speed test runs here, where it balances the shards.
+    Shard("bot", ("Systems.Bot.", "Match.PlaybackSpeedBotMatchTests.")),
     # Every test that opens ENet ports stays in this one shard, so no two processes clash on a port.
     Shard("lan-ui", ("Ui.", "Systems.Lan.", "Systems.Replays.")),
     Shard("rest", ()),
@@ -60,10 +61,17 @@ SHARDS = (
 
 
 def shard_filter(shard: Shard) -> str:
-    if shard.namespaces:
-        return "|".join(_NS + ns for ns in shard.namespaces)
-    taken = (ns for other in SHARDS for ns in other.namespaces)
-    return "&".join(_NS.replace("~", "!~") + ns for ns in taken)
+    """The shard's namespaces, less any taken by a later shard; the last shard takes the rest."""
+    later = SHARDS[SHARDS.index(shard) + 1 :]
+    taken = [ns for other in later for ns in other.namespaces]
+    if not shard.namespaces:
+        taken = [ns for other in SHARDS for ns in other.namespaces]
+        return "&".join(_NS.replace("~", "!~") + ns for ns in taken)
+    own = "|".join(_NS + ns for ns in shard.namespaces)
+    excluded = [ns for ns in taken if any(ns.startswith(mine) for mine in shard.namespaces)]
+    if not excluded:
+        return own
+    return f"({own})&" + "&".join(_NS.replace("~", "!~") + ns for ns in excluded)
 
 
 def run(cmd: list[str]) -> int:

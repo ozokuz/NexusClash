@@ -111,11 +111,17 @@ class CheckCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("dotnet test tests/NexusClash.Simulation.Tests/", result.stdout)
         self.assertIn(
-            "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
-            " --settings .runsettings"
-            f" in {self.root}",
+            f"dotnet build tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj in {self.root}",
             result.stdout,
         )
+        self.assertEqual(
+            result.stdout.count(
+                "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
+                " --settings .runsettings --no-build"
+            ),
+            8,  # four shards, each echoed when started and by the fake dotnet
+        )
+        self.assertIn("All 4 gdUnit4 shards passed", result.stdout)
 
     def test_no_godot_tests_skips_only_the_gdunit4_suite(self) -> None:
         godot = self.bin / "godot"
