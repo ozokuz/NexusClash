@@ -93,6 +93,7 @@ internal static class MatchSetup
 
     public static void SpawnDeposits(
         MatchController match,
+        NexusClash.Simulation.Matches.Match simulation,
         GeneratedMap? map,
         MatchConfig? config,
         MatchNetIdRegistry netIds,
@@ -113,7 +114,7 @@ internal static class MatchSetup
             depositsContainer = container;
         }
 
-        List<Deposit> spawned = DepositSpawner.SpawnClusters(map, config, container);
+        List<Deposit> spawned = DepositSpawner.SpawnViews(simulation, map, config, container);
         for (int i = 0; i < spawned.Count; i++)
         {
             Deposit d = spawned[i];

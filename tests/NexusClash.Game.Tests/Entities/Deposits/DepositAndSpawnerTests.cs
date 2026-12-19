@@ -3,8 +3,11 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Entities.Deposits;
+using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -13,7 +16,7 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Entities.Deposits;
 
 [TestSuite]
-/// <summary>Exercises authored Deposits through extraction and the match's cluster rolls.</summary>
+/// <summary>Exercises Deposit views through extraction, the match's cluster rolls, and reconciling with the simulation.</summary>
 public sealed class DepositAndSpawnerTests
 {
     [TestCase]
@@ -23,9 +26,12 @@ public sealed class DepositAndSpawnerTests
         Node3D root = new() { Name = "DepositUnitRoot" };
         try
         {
+            var simulation = new NexusClash.Simulation.Matches.Match(
+                new MatchStartSettings(MatchFormat.OneVsOne, 1), MatchConfig.LoadDefault().BuildDefinitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1)));
             var deposit = Deposit.Instantiate(RawResourceType.Wood);
             deposit.Position = new Vector3(4f, 0f, -2f);
             root.AddChild(deposit);
+            deposit.Bind(simulation, simulation.AddDeposit(RawResourceType.Wood, deposit.Position.ToNumerics(), deposit.MaxYield));
 
             StaticBody3D hitBody = deposit.HitBody!;
             NavigationObstacle3D carver = deposit.NavObstacle!;
@@ -136,6 +142,50 @@ public sealed class DepositAndSpawnerTests
                 AssertThat(arena.MatchController.CountDepositsInRange(hq, RawResourceType.Wood, 30f)).IsGreater(0);
                 AssertThat(arena.MatchController.CountDepositsInRange(hq, RawResourceType.Ore, 30f)).IsGreater(0);
             }
+        }
+        finally
+        {
+            NavTestHelper.DisposeArenaRoot(root);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task DepositViewsReconcileWithTheSimulationEachTickAndResyncOnRestore()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "DepositViewTestScene" });
+        Node3D root = new() { Name = "DepositViewRoot" };
+        runner.Scene().AddChild(root);
+
+        try
+        {
+            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+            MatchController match = arena.MatchController;
+            match.InitializeMatch();
+            NexusClash.Simulation.Matches.Match simulation = match.Simulation!;
+
+            // One view per Deposit of the simulation, named by its entity id.
+            AssertThat(match.Deposits.Count).IsEqual(simulation.Deposits.Count);
+            foreach (DepositState state in simulation.Deposits)
+            {
+                AssertThat(match.TryGetDepositByNetId(state.Id.Value, out Deposit? view)).IsTrue();
+                AssertThat(view!.Id).IsEqual(state.Id);
+            }
+
+            Deposit target = match.Deposits[0];
+            MatchKeyframe keyframe = match.CaptureKeyframe();
+
+            // Yield taken inside the simulation shows on the view after the next tick.
+            simulation.ExtractFromDeposit(target.Id, target.MaxYield);
+            match.RunTicks(1);
+            AssertThat(target.IsDepleted).IsTrue();
+            AssertThat(target.Visible).IsFalse();
+
+            // Restoring moves the view epoch: the same node redraws the refilled Deposit.
+            match.RestoreKeyframe(keyframe);
+            AssertThat(target.RemainingYield).IsEqual(target.MaxYield);
+            AssertThat(target.Visible).IsTrue();
+            AssertThat(match.Deposits.Count).IsEqual(simulation.Deposits.Count);
         }
         finally
         {

@@ -2,13 +2,20 @@ using System;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Entities.Deposits;
 
-/// <summary>A finite source of one Raw resource, with a visual that shrinks as Workers extract it.</summary>
+/// <summary>
+/// The view of one Deposit: a visual that shrinks as Workers extract it. Its Yield lives in the
+/// simulation's <see cref="SimulationMatch"/> under <see cref="Id"/>; the node reads it from there
+/// and redraws in <see cref="SyncView"/>. A LAN Guest's Deposit has no match behind it and draws
+/// the Yield the Host sends instead.
+/// </summary>
 public sealed partial class Deposit : Node3D
 {
     [Export] private Vector2 _footprintSize;
@@ -19,9 +26,12 @@ public sealed partial class Deposit : Node3D
     [Export] private CollisionShape3D _hitShape = null!;
     [Export] private NavigationObstacle3D? _navObstacle;
 
+    // What the view last drew (or, unbound, was configured or replicated with); the match holds the real Yield.
     private RawResourceType _resourceType;
     private int _maxYield;
     private int _remainingYield;
+    private SimulationMatch? _match;
+    private EntityId _id;
     private int _netId;
     private VisibilityState _playerVisibility = VisibilityState.Visible;
     private bool _revealToPlayer;
@@ -33,16 +43,25 @@ public sealed partial class Deposit : Node3D
     public event Action<Deposit>? Depleted;
 
     public int NetId => _netId;
-    public RawResourceType ResourceType => _resourceType;
-    public int MaxYield => _maxYield;
-    public int RemainingYield => _remainingYield;
-    public bool IsDepleted => _remainingYield <= 0;
+
+    /// <summary>The Deposit's entity id in the match, or none for a Deposit no match holds (a LAN Guest's).</summary>
+    public EntityId Id => _id;
+
+    /// <summary>True when a match holds this Deposit's Yield.</summary>
+    public bool IsBound => _match != null;
+
+    public RawResourceType ResourceType => State?.Good ?? _resourceType;
+    public int MaxYield => State?.MaxYield ?? _maxYield;
+    public int RemainingYield => State?.RemainingYield ?? _remainingYield;
+    public bool IsDepleted => RemainingYield <= 0;
     public Vector2 FootprintSize => _footprintSize;
     public StaticBody3D? HitBody => _hitBody;
     public NavigationObstacle3D? NavObstacle => _navObstacle;
     public VisibilityState PlayerVisibility => _playerVisibility;
     public bool IsDiscoveredByPlayer => _playerVisibility != VisibilityState.Unexplored;
     public bool IsRenderedForPlayer => !IsDepleted && (_revealToPlayer || IsDiscoveredByPlayer);
+
+    private DepositState? State => _match != null && _match.TryGetDeposit(_id, out DepositState state) ? state : null;
 
     public static GoodDefinition GetGoodDefinition(RawResourceType type)
     {
@@ -127,43 +146,74 @@ public sealed partial class Deposit : Node3D
         _netId = id;
     }
 
-    internal void ApplyReplicatedYield(int replicatedRemaining)
+    /// <summary>Makes this node the view of Deposit <paramref name="id"/> of <paramref name="match"/>; its NetId becomes the id.</summary>
+    internal void Bind(SimulationMatch match, EntityId id)
     {
-        int clamped = Mathf.Clamp(replicatedRemaining, 0, _maxYield);
-        if (_remainingYield == clamped)
+        _match = match;
+        _id = id;
+        _netId = id.Value;
+        SyncView();
+    }
+
+    /// <summary>
+    /// Redraws the Deposit from the match: its size, and taking it off the navigation mesh, out of
+    /// collisions and out of sight once depleted (or back, after a restore refilled it).
+    /// </summary>
+    internal void SyncView()
+    {
+        DepositState? state = State;
+        if (state == null)
         {
             return;
         }
 
-        _remainingYield = clamped;
-        UpdateVisualScale();
-        Changed?.Invoke(this);
-
-        if (_remainingYield <= 0)
-        {
-            HandleDepletion();
-        }
+        _resourceType = state.Good;
+        _maxYield = state.MaxYield;
+        ShowYield(state.RemainingYield);
     }
 
+    internal void ApplyReplicatedYield(int replicatedRemaining)
+    {
+        ShowYield(Mathf.Clamp(replicatedRemaining, 0, _maxYield));
+    }
+
+    /// <summary>
+    /// Takes up to <paramref name="requestedAmount"/> Yield out of the Deposit in the match and
+    /// redraws it; returns how much came out (none when no match holds the Deposit).
+    /// </summary>
     public int Extract(int requestedAmount)
     {
-        if (requestedAmount <= 0 || _remainingYield <= 0)
+        if (_match == null)
         {
             return 0;
         }
 
-        int extracted = Mathf.Min(requestedAmount, _remainingYield);
-        _remainingYield -= extracted;
+        int extracted = _match.ExtractFromDeposit(_id, requestedAmount);
+        SyncView();
+        return extracted;
+    }
 
+    private void ShowYield(int remaining)
+    {
+        if (_remainingYield == remaining)
+        {
+            return;
+        }
+
+        bool wasDepleted = _remainingYield <= 0;
+        _remainingYield = remaining;
         UpdateVisualScale();
-        Changed?.Invoke(this);
+        bool depleted = _remainingYield <= 0;
+        if (wasDepleted && !depleted)
+        {
+            ApplyDepletedState(depleted: false);
+        }
 
-        if (_remainingYield <= 0)
+        Changed?.Invoke(this);
+        if (depleted && !wasDepleted)
         {
             HandleDepletion();
         }
-
-        return extracted;
     }
 
     public void SetPlayerVisibility(VisibilityState state, bool reveal = false)

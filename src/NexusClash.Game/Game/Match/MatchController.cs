@@ -110,7 +110,7 @@ public sealed partial class MatchController : Node
     public bool HasMatchEnded => _result != MatchResult.None;
     public IReadOnlyList<Deposit> Deposits => _deposits;
 
-    /// <summary>The match RNG for gameplay draws, seeded from the Map seed when the match initializes.</summary>
+    /// <summary>The match RNG for gameplay draws: the simulation's, seeded from the Map seed when the match initializes.</summary>
     public MatchRandom Random => _random;
 
     /// <summary>Randomness for looks only, such as tracer offsets; never use it for gameplay.</summary>
@@ -332,22 +332,6 @@ public sealed partial class MatchController : Node
         side.UnregisterRobot(robot);
     }
 
-    public void RegisterDeposit(Deposit? deposit)
-    {
-        if (deposit == null)
-        {
-            return;
-        }
-
-        _netIds.AssignDepositNetIdIfNeeded(deposit);
-        if (!_deposits.Contains(deposit))
-        {
-            _deposits.Add(deposit);
-            deposit.Depleted -= HandleDepositDepleted;
-            deposit.Depleted += HandleDepositDepleted;
-        }
-    }
-
     public bool TryGetRobotByNetId(int netId, out Robot? robot)
     {
         return _netIds.TryGetRobot(netId, out robot);
@@ -486,9 +470,9 @@ public sealed partial class MatchController : Node
         _netIds.Reset();
         _config ??= MatchConfig.LoadDefault();
         Definitions = _config.BuildDefinitions();
-        _random = new MatchRandom(_map?.Seed ?? _config.MapSeed);
 
         LanSession? lan = ActiveLanSession;
+        CreateSimulation(lanGuest: lan != null && lan.IsLanGuest);
         if (lan != null && lan.IsLanGuest)
         {
             InitializeAsLanGuest();
@@ -601,7 +585,7 @@ public sealed partial class MatchController : Node
     private void SpawnDeposits()
     {
         MatchSetup.SpawnDeposits(
-            this, _map, _config, _netIds, _deposits, ref _depositsContainer, HandleDepositDepleted);
+            this, _simulation!, _map, _config, _netIds, _deposits, ref _depositsContainer, HandleDepositDepleted);
     }
 
     private void HandleDepositDepleted(Deposit deposit)

@@ -74,16 +74,10 @@ public sealed partial class MatchController
         List<Robot.Keyframe> robotFrames = liveRobots.ConvertAll(robot => robot.CaptureKeyframe(this));
         List<Building.Keyframe> buildingFrames = liveBuildings.ConvertAll(building => building.CaptureKeyframe(this));
 
-        List<(int, int)> depositFrames = new();
-        foreach (Deposit deposit in _deposits)
-        {
-            depositFrames.Add((deposit.NetId, deposit.RemainingYield));
-        }
-
         List<SideId[]> groups = _defeatGroups.ConvertAll(static group => group.ToArray());
         return new MatchKeyframe(
-            _currentTick, _random.State, _result, _winningSide, _endReason, _interruptedReason, groups,
-            _navigationVersion, _netIds.NextNetId, sideFrames, robotFrames, buildingFrames, depositFrames,
+            _simulation!.CaptureKeyframe(), _result, _winningSide, _endReason, _interruptedReason, groups,
+            _navigationVersion, _netIds.NextNetId, sideFrames, robotFrames, buildingFrames,
             _fogOfWar != null && _fogOfWar.IsInitialized ? _fogOfWar.CaptureKeyframe() : null);
     }
 
@@ -152,13 +146,10 @@ public sealed partial class MatchController
             robotsById[frame.Entity.NetId] = FindOrSpawnRobot(frame);
         }
 
-        foreach ((int netId, int remaining) in keyframe.Deposits)
-        {
-            if (_netIds.TryGetDeposit(netId, out Deposit? deposit) && deposit != null)
-            {
-                deposit.RestoreKeyframeYield(remaining);
-            }
-        }
+        // The simulation's match restores the tick, RNG, entity ids and Deposits; a new view
+        // epoch has the Deposit views resync from it.
+        _simulation!.RestoreKeyframe(keyframe.Simulation);
+        ReconcileDepositViews();
 
         foreach (Building.Keyframe frame in keyframe.Buildings)
         {
@@ -182,8 +173,6 @@ public sealed partial class MatchController
             }
         }
 
-        _currentTick = keyframe.Tick;
-        _random.Restore(keyframe.RandomState);
         _result = keyframe.Result;
         _winningSide = keyframe.WinningSide;
         _endReason = keyframe.EndReason;
@@ -244,6 +233,12 @@ public sealed partial class MatchController
         if (reference.NetId == 0)
         {
             return null;
+        }
+
+        // Deposit ids come from the simulation's match and may share numbers with Robot and building NetIds.
+        if (typeof(T) == typeof(Deposit))
+        {
+            return _netIds.TryGetDeposit(reference.NetId, out Deposit? named) ? named as T : null;
         }
 
         if (_netIds.TryGetEntity(reference.NetId, out SideEntity? entity))
