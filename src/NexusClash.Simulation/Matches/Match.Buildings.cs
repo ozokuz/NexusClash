@@ -279,7 +279,7 @@ public sealed partial class Match
     /// game's own footprints (keys below one) kept, and puts the navigation version back, so Robots
     /// repath exactly as they did when the keyframe was taken.
     /// </summary>
-    private void RestoreNavigation(int navigationVersion)
+    private void RestoreNavigation(int navigationVersion, List<int> pendingRemovals)
     {
         List<KeyValuePair<int, NavObstacle>> obstacles = new();
         foreach (KeyValuePair<int, NavObstacle> entry in Pathfinder.Obstacles)
@@ -291,15 +291,20 @@ public sealed partial class Match
             }
         }
 
+        List<KeyValuePair<int, NavObstacle>> removing = new();
         foreach (BuildingState building in _buildings)
         {
             if (building.IsAlive)
             {
                 obstacles.Add(new KeyValuePair<int, NavObstacle>(building.Id.Value, building.Obstacle));
             }
+            else if (pendingRemovals.Contains(building.Id.Value))
+            {
+                removing.Add(new KeyValuePair<int, NavObstacle>(building.Id.Value, building.Obstacle));
+            }
         }
 
-        Pathfinder.Restore(obstacles, navigationVersion);
+        Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 
     private bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
@@ -439,7 +444,41 @@ public sealed partial class Match
         Pathfinder.ApplyChanges();
     }
 
-    private void WalkBuildings(IStateWalker walker, int navigationVersion)
+    /// <summary>
+    /// The buildings whose footprints were taken out of the navmesh but wait for the next
+    /// <see cref="ApplyBuildingRemovals"/> (or other rebuild), in id order: until then paths still go round them.
+    /// </summary>
+    private List<int> WalkPendingRemovals(IStateWalker walker)
+    {
+        List<int> pending = new();
+        if (!walker.IsReading)
+        {
+            foreach (int id in Pathfinder.PendingRemovals)
+            {
+                // Positive ids are the match's buildings; the game's own footprints never wait.
+                if (id > 0)
+                {
+                    pending.Add(id);
+                }
+            }
+        }
+
+        int count = pending.Count;
+        walker.Walk(ref count);
+        for (int i = 0; i < count; i++)
+        {
+            int id = walker.IsReading ? 0 : pending[i];
+            walker.Walk(ref id);
+            if (walker.IsReading)
+            {
+                pending.Add(id);
+            }
+        }
+
+        return pending;
+    }
+
+    private void WalkBuildings(IStateWalker walker, int navigationVersion, List<int> pendingRemovals)
     {
         for (int i = 0; i < _startingHqs.Length; i++)
         {
@@ -462,7 +501,7 @@ public sealed partial class Match
                 _buildingsById.Add(building.Id, building);
             }
 
-            RestoreNavigation(navigationVersion);
+            RestoreNavigation(navigationVersion, pendingRemovals);
             return;
         }
 

@@ -87,7 +87,7 @@ public sealed class NavigationAndStressTests
 
             // Profile one full navmesh rebuild of the arena with 20 buildings (as a keyframe restore does).
             var singleBakeWatch = Stopwatch.StartNew();
-            mapRid.Restore(new List<KeyValuePair<int, NavObstacle>>(mapRid.Obstacles), mapRid.NavigationVersion);
+            mapRid.Restore(new List<KeyValuePair<int, NavObstacle>>(mapRid.Obstacles), [], mapRid.NavigationVersion);
             singleBakeWatch.Stop();
             double singleBakeMs = singleBakeWatch.Elapsed.TotalMilliseconds;
 

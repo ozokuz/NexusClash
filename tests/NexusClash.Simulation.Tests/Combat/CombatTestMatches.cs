@@ -40,7 +40,7 @@ internal static class CombatTestMatches
         List<TickEvent> events = new();
         for (int i = 0; i < ticks; i++)
         {
-            events.AddRange(match.Step().Events);
+            events.AddRange(ScenarioKeyframes.Step(match).Events);
         }
 
         return events;

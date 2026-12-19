@@ -141,7 +141,7 @@ internal static class TestMatches
     public static OrderOutcome Order(Match match, SideId issuer, MatchOrder order, OrderTag tag = default)
     {
         match.Submit(issuer, order, tag);
-        TickResult result = match.Step();
+        TickResult result = ScenarioKeyframes.Step(match);
         return result.Outcomes[0];
     }
 
@@ -155,12 +155,12 @@ internal static class TestMatches
     /// <summary>The Goods <paramref name="side"/> holds, side-wide.</summary>
     public static GoodAmounts GoodsOf(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide);
 
-    /// <summary>Runs <paramref name="ticks"/> whole ticks through the one tick path.</summary>
+    /// <summary>Runs <paramref name="ticks"/> whole ticks through the one tick path, checking keyframes on the way.</summary>
     public static void RunTicks(Match match, int ticks)
     {
         for (int i = 0; i < ticks; i++)
         {
-            match.Step();
+            ScenarioKeyframes.Step(match);
         }
     }
 

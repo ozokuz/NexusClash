@@ -155,6 +155,7 @@ public sealed partial class Match
         walker.Walk(ref _nextEntityId);
         int navigationVersion = Pathfinder.NavigationVersion;
         walker.Walk(ref navigationVersion);
+        List<int> pendingRemovals = WalkPendingRemovals(walker);
         _stockpiles.Walk(walker);
 
         int depositCount = _deposits.Count;
@@ -172,7 +173,7 @@ public sealed partial class Match
             }
 
             Random.Restore(random);
-            WalkBuildings(walker, navigationVersion);
+            WalkBuildings(walker, navigationVersion, pendingRemovals);
             WalkRobots(walker);
             WalkProduction(walker);
             Fog.Walk(walker);
@@ -186,7 +187,7 @@ public sealed partial class Match
             deposit.Walk(walker);
         }
 
-        WalkBuildings(walker, navigationVersion);
+        WalkBuildings(walker, navigationVersion, pendingRemovals);
         WalkRobots(walker);
         WalkProduction(walker);
         Fog.Walk(walker);

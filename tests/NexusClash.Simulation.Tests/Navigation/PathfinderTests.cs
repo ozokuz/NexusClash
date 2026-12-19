@@ -213,7 +213,7 @@ public sealed class PathfinderTests
 
         var keyframe = live.Obstacles.ToDictionary(entry => entry.Key, entry => entry.Value);
         DotRecastPathfinder restored = new(map.Terrain);
-        restored.Restore(keyframe, live.NavigationVersion);
+        restored.Restore(keyframe, [], live.NavigationVersion);
 
         Assert.Equal(live.NavigationVersion, restored.NavigationVersion);
         AssertSamePaths(map, live, restored);
@@ -222,7 +222,7 @@ public sealed class PathfinderTests
         DotRecastPathfinder rewound = new(map.Terrain);
         rewound.SetObstacle(12345, new NavObstacle(map.PlayerHq, new Vector2(8f, 8f)));
         rewound.ApplyChanges();
-        rewound.Restore(keyframe, live.NavigationVersion);
+        rewound.Restore(keyframe, [], live.NavigationVersion);
         AssertSamePaths(map, live, rewound);
     }
 

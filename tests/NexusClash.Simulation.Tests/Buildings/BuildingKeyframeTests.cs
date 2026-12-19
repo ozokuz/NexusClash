@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -24,6 +26,29 @@ public sealed class BuildingKeyframeTests
         resumed.AddRange(Run(match, 150, 250));
 
         Assert.Equal(uninterrupted, resumed);
+    }
+
+    [Fact]
+    public void AKeyframeTakenWhileADestroyedBuildingWaitsToLeaveTheNavmeshCarriesThatOn()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId wall = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(0f, 0f, 0f));
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-10f, 0f, -10f));
+        Assert.True(match.DamageBuilding(wall, 5000));
+
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        Match twin = new(match.Settings, match.Definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        twin.RestoreKeyframe(keyframe);
+
+        // Until the next tick takes it out, the footprint still blocks paths in both.
+        NavPath around = match.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f));
+        Assert.True(around.Corners.Count > 2);
+        Assert.Equal(around.Corners, twin.Pathfinder.FindPath(new Vector3(-6f, 0f, 0f), new Vector3(6f, 0f, 0f)).Corners);
+        match.Step();
+        twin.Step();
+
+        Assert.Equal(match.Pathfinder.NavigationVersion, twin.Pathfinder.NavigationVersion);
+        Assert.Equal(match.ComputeStateHash(), twin.ComputeStateHash());
     }
 
     [Fact]

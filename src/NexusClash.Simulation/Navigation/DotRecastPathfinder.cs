@@ -52,6 +52,7 @@ public sealed class DotRecastPathfinder : IPathfinder
     private readonly int _tilesZ;
     private readonly DtMeshData?[] _tiles;
     private readonly SortedDictionary<int, NavObstacle> _obstacles = new();
+    private readonly SortedSet<int> _pendingRemovals = new();
     private readonly SortedSet<int> _dirtyTiles = new();
     private readonly DtQueryDefaultFilter _filter = new();
     private readonly List<NavTile> _lastRebuiltTiles = new();
@@ -108,6 +109,8 @@ public sealed class DotRecastPathfinder : IPathfinder
     public int NavigationVersion { get; private set; }
 
     public IReadOnlyDictionary<int, NavObstacle> Obstacles => _obstacles;
+
+    public IReadOnlyCollection<int> PendingRemovals => _pendingRemovals;
 
     /// <summary>How many tiles the navmesh's grid has.</summary>
     public int TileCount => _tiles.Length;
@@ -173,6 +176,7 @@ public sealed class DotRecastPathfinder : IPathfinder
         }
 
         _obstacles[entityId] = obstacle;
+        _pendingRemovals.Remove(entityId);
         MarkDirty(obstacle);
     }
 
@@ -183,6 +187,7 @@ public sealed class DotRecastPathfinder : IPathfinder
             return false;
         }
 
+        _pendingRemovals.Add(entityId);
         MarkDirty(old);
         return true;
     }
@@ -191,6 +196,7 @@ public sealed class DotRecastPathfinder : IPathfinder
     {
         if (_dirtyTiles.Count == 0)
         {
+            _pendingRemovals.Clear();
             return;
         }
 
@@ -202,22 +208,39 @@ public sealed class DotRecastPathfinder : IPathfinder
         }
 
         _dirtyTiles.Clear();
+        _pendingRemovals.Clear();
         AssembleNavMesh();
         NavigationVersion++;
     }
 
-    public void Restore(IEnumerable<KeyValuePair<int, NavObstacle>> obstacles, int navigationVersion)
+    public void Restore(
+        IEnumerable<KeyValuePair<int, NavObstacle>> obstacles,
+        IEnumerable<KeyValuePair<int, NavObstacle>> pendingRemovals,
+        int navigationVersion)
     {
         ArgumentNullException.ThrowIfNull(obstacles);
+        ArgumentNullException.ThrowIfNull(pendingRemovals);
         _obstacles.Clear();
+        _pendingRemovals.Clear();
         foreach (KeyValuePair<int, NavObstacle> entry in obstacles)
         {
             _obstacles.Add(entry.Key, entry.Value);
         }
 
+        List<int> removing = new();
+        foreach (KeyValuePair<int, NavObstacle> entry in pendingRemovals)
+        {
+            _obstacles[entry.Key] = entry.Value;
+            removing.Add(entry.Key);
+        }
+
         _dirtyTiles.Clear();
         RebuildAllTiles();
         NavigationVersion = navigationVersion;
+        foreach (int id in removing)
+        {
+            RemoveObstacle(id);
+        }
     }
 
     private void RebuildAllTiles()
