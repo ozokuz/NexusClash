@@ -199,7 +199,7 @@ public static class MatchStaging
             }
 
             most = Math.Max(most, (shots + shooters.Count - 1) / shooters.Count);
-            MatchOrder attack = MatchOrder.ForRobots(MatchOrderKind.Attack, enemy, [.. shooters.Select(shooter => shooter.Id)], target.Id);
+            var attack = MatchOrder.ForRobots(MatchOrderKind.Attack, enemy, [.. shooters.Select(shooter => shooter.Id)], target.Id);
             if (match.IsPlayingRecordedOrders)
             {
                 // A playing Replay refuses play's orders; staging wrecks it on purpose, through the match's own queue.
