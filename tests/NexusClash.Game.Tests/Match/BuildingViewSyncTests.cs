@@ -10,6 +10,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -21,6 +22,8 @@ namespace NexusClash.Tests.Match;
 /// <summary>
 /// The Host and a Guest make, keep and free building nodes from the same <c>MatchView</c> alike: a
 /// node for each building the view shows in sight, none for one its Team never saw or only remembers.
+/// A starting HQ the viewer saw destroyed dies, and a restore that brings it back, even in the same
+/// frame, draws it with a node that stays.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -91,6 +94,34 @@ public sealed class BuildingViewSyncTests
             LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, toGuest[i]);
             AssertThat(ListedBuildings(guest)).IsEqual(onHost[i]);
         }
+    }
+
+    [TestCase]
+    public void AStartingHqRestoredInTheFrameItDiedIsDrawnByANodeThatStays()
+    {
+        NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out Node3D guestRoot);
+        _root = guestRoot;
+        MatchController guest = guestNav.Arena!.MatchController;
+        Vector3 hqAt = guest.OrangeHq!.GlobalPosition;
+        var hq = new EntityId(7);
+
+        guest.ShowGuestSnapshot(HqSnapshot(10, 0, hq, hqAt, showHq: true));
+        guest.ShowGuestSnapshot(HqSnapshot(11, 0, hq, hqAt, showHq: false, new EntityDestroyed(11, SideId.Orange, hqAt.ToNumerics(), hq)));
+
+        // A Replay seeking back before the death, in the same frame.
+        guest.ShowGuestSnapshot(HqSnapshot(5, 1, hq, hqAt, showHq: true));
+
+        AssertThat(guest.TryGetBuilding(hq, out Building? drawn)).IsTrue();
+        AssertThat(drawn!.IsQueuedForDeletion()).IsFalse();
+        AssertThat(drawn.IsAlive).IsTrue();
+    }
+
+    /// <summary>Orange's view at <paramref name="tick"/>, showing its starting HQ <paramref name="hq"/> or not, with <paramref name="events"/>.</summary>
+    private static MatchSnapshot HqSnapshot(long tick, int epoch, EntityId hq, Vector3 at, bool showHq, params TickEvent[] events)
+    {
+        BuildingView[] buildings = showHq ? [TestViews.Building((int)hq.Value, SideId.Orange, BuildingType.HQ, at, 500, 500)] : [];
+        var view = new MatchView(tick, epoch, Viewer.Of(SideId.Orange), [], [], [.. buildings], [], null, MatchOutcome.Ongoing);
+        return new MatchSnapshot(view, [.. events]);
     }
 
     /// <summary>Places <paramref name="type"/> for <paramref name="side"/> near <paramref name="near"/> through the order path, with no tick run.</summary>
