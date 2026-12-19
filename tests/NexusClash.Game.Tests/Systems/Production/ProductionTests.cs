@@ -17,6 +17,10 @@ using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Tests.Systems.Production;
 
+/// <summary>
+/// Production in the views and input: a factory's countdown label and the Robot Factory hotkeys. The
+/// production rules are simulation tests (AutomaticFactoryTests, RobotFactoryTests).
+/// </summary>
 [TestSuite]
 public sealed class ProductionTests
 {
@@ -31,7 +35,7 @@ public sealed class ProductionTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void AutomaticFactoriesConsumeInputsAtCycleStartRespectPauseAndNeverGoNegative()
+    public void AProducingFactoryShowsItsCountdownToOneDecimal()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AutomaticFactoryTestScene" });
         Node3D host = new() { Name = "ProductionVerifierHost" };
@@ -44,121 +48,18 @@ public sealed class ProductionTests
             host.AddChild(match);
             match.ConfigureReferences(config, null, null, host, null, host);
             match.InitializeMatch();
-
-            // 1. Verify shared recipe tuning for both sides
-            AssertThat(config.TryGetAutomaticRecipe(BuildingType.MetalFactory, out FactoryRecipeTuning metalRecipe)).IsTrue();
-            AssertThat(metalRecipe.OutputGood).IsEqual(GoodType.Metal);
-            AssertThat(metalRecipe.OutputAmount).IsEqual(2);
-            AssertThat(metalRecipe.InputCost.Ore).IsEqual(2);
-            AssertThat(metalRecipe.InputCost.Wood).IsEqual(1);
-            AssertThat(Mathf.IsEqualApprox(metalRecipe.CycleSeconds, 6f)).IsTrue();
-
-            AssertThat(config.TryGetAutomaticRecipe(BuildingType.MunitionsFactory, out FactoryRecipeTuning ammoRecipe)).IsTrue();
-            AssertThat(ammoRecipe.OutputGood).IsEqual(GoodType.Ammo);
-            AssertThat(ammoRecipe.OutputAmount).IsEqual(12);
-            AssertThat(ammoRecipe.InputCost.Metal).IsEqual(1);
-            AssertThat(Mathf.IsEqualApprox(ammoRecipe.CycleSeconds, 6f)).IsTrue();
-
-            // 2. Two Metal Factories competing for single-cycle inputs: Stockpile never goes negative
-            SideState playerSide = match.GetSide(SideId.Cyan);
-            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
-
-            Building metalA = CreateTestBuilding(host, match, "MetalA", SideId.Cyan, BuildingType.MetalFactory, config);
-            Building metalB = CreateTestBuilding(host, match, "MetalB", SideId.Cyan, BuildingType.MetalFactory, config);
-
-            AssertThat(metalA.AutomaticFactory).IsNotNull();
-            AssertThat(metalB.AutomaticFactory).IsNotNull();
+            match.SetGoods(SideId.Cyan, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
+            Building metal = CreateTestBuilding(host, match, "MetalA", SideId.Cyan, BuildingType.MetalFactory, config);
 
             TestTicks.RunSeconds(match, 0.1f);
 
-            AssertThat(metalA.AutomaticFactory!.IsProducing).IsTrue();
-            AssertThat(metalB.AutomaticFactory!.IsProducing).IsFalse();
-            AssertThat(match.GoodsOf(playerSide.Side).Wood).IsEqual(0);
-            AssertThat(match.GoodsOf(playerSide.Side).Ore).IsEqual(0);
-
-            // Countdown shows one decimal ("5.9s left"), not "51s left" (#24)
-            string producingLabel = metalA.AutomaticFactory.GetStatusLabel(match);
-            string expectedCountdown = $"({metalA.AutomaticFactory.RemainingSeconds:0.0}s left)";
-            AssertThat(producingLabel).Contains(expectedCountdown);
-
-            // Pause control stops progress and resumes cleanly
-            metalA.AutomaticFactory.SetPaused(true);
-            match.RunTicks(1);
-            float elapsedBeforePause = metalA.AutomaticFactory.CycleElapsed;
-            TestTicks.RunSeconds(match, 10f);
-            AssertThat(Mathf.IsEqualApprox(metalA.AutomaticFactory.CycleElapsed, elapsedBeforePause)).IsTrue();
-            AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(0);
-
-            metalA.AutomaticFactory.SetPaused(false);
-            TestTicks.RunSeconds(match, 6f);
-            AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(2);
-
-            // Munitions Factory turns 1 Metal into 12 Ammo
-            Building ammoFac = CreateTestBuilding(host, match, "AmmoFac", SideId.Cyan, BuildingType.MunitionsFactory, config);
-            AssertThat(ammoFac.AutomaticFactory).IsNotNull();
-            TestTicks.RunSeconds(match, 0.1f);
-            AssertThat(ammoFac.AutomaticFactory!.IsProducing).IsTrue();
-            AssertThat(match.GoodsOf(playerSide.Side).Metal).IsEqual(1);
-            TestTicks.RunSeconds(match, 6f);
-            AssertThat(match.GoodsOf(playerSide.Side).Ammo).IsEqual(12);
+            // "5.9s left", not "51s left" (#24).
+            AssertThat(metal.AutomaticFactory!.IsProducing).IsTrue();
+            AssertThat(metal.AutomaticFactory.GetStatusLabel(match)).Contains($"({metal.AutomaticFactory.RemainingSeconds:0.0}s left)");
         }
         finally
         {
             NavTestHelper.DisposeArenaRoot(host);
-        }
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public async Task RobotFactorySpawnsNewRobotsOnReachableNavMeshOutsideFootprint()
-    {
-        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "RobotFactoryNavSpawnScene" });
-        Node3D root = new() { Name = "RobotFactoryNavSpawnRoot" };
-        runner.Scene().AddChild(root);
-
-        try
-        {
-            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
-            MatchController match = arena.MatchController;
-            match.InitializeMatch();
-            await runner.SimulateFrames(1);
-
-            SideState playerSide = match.GetSide(SideId.Cyan);
-            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
-            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
-            match.AddGoods(playerSide.Side, GoodType.Metal, 20);
-            match.AddGoods(playerSide.Side, GoodType.Crystal, 10);
-
-            Vector3 preferred = match.PlayerHq!.GlobalPosition + new Vector3(9f, 0f, 0f);
-            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
-
-            Building factoryBuilding = VerifierPlacement.PlaceNear(
-                match, SideId.Cyan, BuildingType.RobotFactory, preferred, "Player RobotFactory");
-            MatchStaging.FinishConstruction(factoryBuilding);
-
-            Robot? spawned = null;
-            factoryBuilding.RobotFactory!.RobotSpawned += (_, robot) => spawned = robot;
-
-            AssertThat(factoryBuilding.RobotFactory.EnqueueRobot(RobotType.Worker, match)).IsTrue();
-            TestTicks.RunSeconds(match, 15.1f);
-
-            AssertThat(spawned).IsNotNull();
-            Vector3 factoryPos = factoryBuilding.GlobalPosition;
-            Vector3 robotPos = spawned!.GlobalPosition;
-            float halfX = factoryBuilding.FootprintSize.X * 0.5f;
-            float halfZ = factoryBuilding.FootprintSize.Y * 0.5f;
-            bool insideFootprint = Mathf.Abs(robotPos.X - factoryPos.X) < halfX
-                && Mathf.Abs(robotPos.Z - factoryPos.Z) < halfZ;
-            AssertThat(insideFootprint).IsFalse();
-
-            bool reachableToCenter = spawned!.Mover!.TryValidateDestination(Vector3.Zero, out _, out Vector3[]? path);
-            AssertThat(reachableToCenter).IsTrue();
-            AssertThat(path).IsNotNull();
-            AssertThat(path!.Length > 0).IsTrue();
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(root);
         }
     }
 

@@ -16,12 +16,17 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.FogOfWar;
 
+/// <summary>
+/// Fog of war in the views: what is hidden is not drawn, the overlay texture follows the grid, the
+/// debug reveal works in solo play only, and a LAN Guest sees from its own Side. The sight rules
+/// themselves are simulation tests (FogOfWarTests, HighGroundSightTests, ObserverTests).
+/// </summary>
 [TestSuite]
 public sealed class FogOfWarTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public async Task SightRangesAndExplorationLifecycle()
+    public async Task HiddenEntitiesAreNotDrawnSeenOnesAreAndAFoundDepositStaysDrawn()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "FogLifecycleScene" });
         Node3D root = new() { Name = "FogLifecycleRoot" };
@@ -36,91 +41,40 @@ public sealed class FogOfWarTests
             await runner.SimulateFrames(1);
 
             FogOfWarSystem fog = match.FogOfWar!;
-            AssertThat(fog).IsNotNull();
             AssertThat(fog.IsInitialized).IsTrue();
-            AssertThat(fog.CellSize).IsEqualApprox(1f, 0.001f);
             AssertThat(fog.GridWidth).IsEqual(96);
             AssertThat(fog.GridHeight).IsEqual(96);
 
-            // Verify shared sight ranges on both sides.
-            AssertThat(match.PlayerHq!.SightRange).IsEqualApprox(18f, 0.001f);
-            AssertThat(match.OrangeHq!.SightRange).IsEqualApprox(18f, 0.001f);
-
-            Robot playerWorker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(-30f, 0f, -30f));
-            Robot playerCombat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(-40f, 0f, -40f));
-            Robot orangeWorker = match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(30f, 0f, 30f));
-            Robot orangeCombat = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, new Vector3(40f, 0f, 40f));
-
-            AssertThat(playerWorker.SightRange).IsEqualApprox(10f, 0.001f);
-            AssertThat(orangeWorker.SightRange).IsEqualApprox(10f, 0.001f);
-            AssertThat(playerCombat.SightRange).IsEqualApprox(12f, 0.001f);
-            AssertThat(orangeCombat.SightRange).IsEqualApprox(12f, 0.001f);
-
-            Building woodStation = ArenaBuilder.CreateBuildingNode("PWood", new Vector3(-42f, 0f, -38f), SideId.Cyan, BuildingType.WoodStation, config, arena.BuildingsRoot);
-            match.RegisterBuilding(woodStation);
-            Building metalFactory = ArenaBuilder.CreateBuildingNode("PMetal", new Vector3(-38f, 0f, -42f), SideId.Cyan, BuildingType.MetalFactory, config, arena.BuildingsRoot);
-            match.RegisterBuilding(metalFactory);
-            Building turret = ArenaBuilder.CreateBuildingNode("PTurret", new Vector3(-36f, 0f, -36f), SideId.Cyan, BuildingType.Turret, config, arena.BuildingsRoot);
-            match.RegisterBuilding(turret);
-
-            AssertThat(woodStation.SightRange).IsEqualApprox(10f, 0.001f);
-            AssertThat(metalFactory.SightRange).IsEqualApprox(10f, 0.001f);
-            AssertThat(turret.SightRange).IsEqualApprox(12f, 0.001f);
-
-            // Create an unexplored Deposit at (0, 0, 0) and register it on MatchController.
             Deposit centerDeposit = CreateTestDeposit(arena.DepositsRoot, new Vector3(0f, 0f, 0f), RawResourceType.Crystal);
             match.RegisterDeposit(centerDeposit);
-
-            // Place an Orange Robot, Orange Building, and Orange Construction site near center.
             Robot centerOrangeRobot = match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(2f, 0f, 0f));
             Building centerOrangeBuilding = ArenaBuilder.CreateBuildingNode("CenterOrangeStation", new Vector3(-2f, 0f, 4f), SideId.Orange, BuildingType.OreStation, config, arena.BuildingsRoot);
             match.RegisterBuilding(centerOrangeBuilding);
             Building centerOrangeSite = ArenaBuilder.CreateBuildingNode("CenterOrangeSite", new Vector3(4f, 0f, -4f), SideId.Orange, BuildingType.WoodStation, config, arena.BuildingsRoot, startUnderConstruction: true);
             match.RegisterBuilding(centerOrangeSite);
-
-            AssertThat(centerOrangeSite.IsUnderConstruction).IsTrue();
-            AssertThat(centerOrangeSite.SightRange).IsEqualApprox(6f, 0.001f);
-
             fog.RefreshVisibility();
 
-            // Unexplored checks.
+            // Unexplored: nothing there is drawn.
             AssertThat(fog.GetPlayerVisibilityAt(match.PlayerHq!.GlobalPosition)).IsEqual(VisibilityState.Visible);
-            AssertThat(fog.GetPlayerVisibilityAt(new Vector3(0f, 0f, 0f))).IsEqual(VisibilityState.Unexplored);
-            AssertThat(fog.GetPlayerVisibilityAt(match.OrangeHq!.GlobalPosition)).IsEqual(VisibilityState.Unexplored);
-
+            AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Unexplored);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Unexplored);
             AssertThat(centerDeposit.IsRenderedForPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerDeposit)).IsFalse();
-
             AssertThat(centerOrangeRobot.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeRobot)).IsFalse();
-            AssertThat(centerOrangeBuilding.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsFalse();
-            AssertThat(centerOrangeSite.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 
-            // Complete construction while still hidden -> must stay hidden and expand sight to 10m.
+            // A site finished out of sight stays undrawn.
             MatchStaging.FinishConstruction(centerOrangeSite);
-            AssertThat(centerOrangeSite.SightRange).IsEqualApprox(10f, 0.001f);
             AssertThat(centerOrangeSite.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeSite)).IsFalse();
 
-            // Exact 10m vs 12m boundary test against enemy Robot at (11.2, 0, -20) from scout at (0, 0, -20).
-            Robot boundaryEnemy = match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(11.2f, 0f, -20f));
-            MatchStaging.PlaceRobot(boundaryEnemy, new Vector3(11.2f, 0f, -20f));
-            MatchStaging.PlaceRobot(playerWorker, new Vector3(0f, 0f, -20f));
+            // In sight: drawn.
+            Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, Vector3.Zero);
+            MatchStaging.PlaceRobot(scout, Vector3.Zero);
             fog.RefreshVisibility();
-            AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, boundaryEnemy)).IsFalse();
-
-            MatchStaging.PlaceRobot(playerCombat, new Vector3(0f, 0f, -20f));
-            fog.RefreshVisibility();
-            AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, boundaryEnemy)).IsTrue();
-
-            // Scout center (0, 0, 0) with playerWorker.
-            MatchStaging.PlaceRobot(playerWorker, new Vector3(0f, 0f, 0f));
-            fog.RefreshVisibility();
-
-            AssertThat(fog.GetPlayerVisibilityAt(new Vector3(0f, 0f, 0f))).IsEqual(VisibilityState.Visible);
+            AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Visible);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Visible);
             AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
             AssertThat(centerOrangeRobot.IsVisibleToPlayer).IsTrue();
@@ -128,12 +82,10 @@ public sealed class FogOfWarTests
             AssertThat(centerOrangeBuilding.IsVisibleToPlayer).IsTrue();
             AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsTrue();
 
-            // Exit from sight: move both scouts back near Player HQ.
-            MatchStaging.PlaceRobot(playerWorker, new Vector3(-40f, 0f, -40f));
-            MatchStaging.PlaceRobot(playerCombat, new Vector3(-40f, 0f, -40f));
+            // Out of sight again: the found Deposit stays drawn, the enemy Robot and building do not.
+            MatchStaging.PlaceRobot(scout, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
-
-            AssertThat(fog.GetPlayerVisibilityAt(new Vector3(0f, 0f, 0f))).IsEqual(VisibilityState.Explored);
+            AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Explored);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Explored);
             AssertThat(centerDeposit.IsDiscoveredByPlayer).IsTrue();
             AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
@@ -141,86 +93,6 @@ public sealed class FogOfWarTests
             AssertThat(AnyVisualVisible(centerOrangeRobot)).IsFalse();
             AssertThat(centerOrangeBuilding.IsVisibleToPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerOrangeBuilding)).IsFalse();
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(root);
-        }
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public async Task OrangeSideSpecificSightDoesNotMutatePlayerExploration()
-    {
-        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "FogOrangeSightScene" });
-        Node3D root = new() { Name = "FogOrangeSightRoot" };
-        runner.Scene().AddChild(root);
-
-        try
-        {
-            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
-            MatchController match = arena.MatchController;
-            MatchConfig config = arena.Config;
-            match.InitializeMatch();
-            await runner.SimulateFrames(1);
-
-            FogOfWarSystem fog = match.FogOfWar!;
-
-            // The Bot starts knowing Player HQ, even without sight of it.
-            AssertThat(fog.HasSideDiscoveredBuilding(SideId.Orange, match.PlayerHq!)).IsTrue();
-            AssertThat(fog.CanSideTargetEntity(SideId.Orange, match.PlayerHq!)).IsTrue();
-            AssertThat(fog.IsEntityVisibleTo(SideId.Cyan, match.OrangeHq!)).IsFalse();
-
-            // Player builds a new building and has a Robot at (-10, 0, -25) (unknown to the Bot).
-            Building playerNewBuilding = ArenaBuilder.CreateBuildingNode(
-                "PlayerForwardFactory",
-                new Vector3(-10f, 0f, -25f),
-                SideId.Cyan,
-                BuildingType.RobotFactory,
-                config,
-                arena.BuildingsRoot);
-            match.RegisterBuilding(playerNewBuilding);
-            Robot playerForwardRobot = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(-12f, 0f, -25f));
-            MatchStaging.PlaceRobot(playerForwardRobot, new Vector3(-12f, 0f, -25f));
-            fog.RefreshVisibility();
-
-            AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerNewBuilding)).IsFalse();
-            AssertThat(fog.HasSideDiscoveredBuilding(SideId.Orange, playerNewBuilding)).IsFalse();
-            AssertThat(fog.IsEntityVisibleTo(SideId.Orange, playerForwardRobot)).IsFalse();
-
-            // Snapshot player exploration state at Orange scout location and Orange HQ before the Bot scouts.
-            Vector3 orangeScoutPos = new(-4f, 0f, -20f); // ~7.8m from playerNewBuilding, ~9.4m from playerForwardRobot
-            Vector3 farUnexploredPos = new(30f, 0f, 20f);
-            AssertThat(fog.GetPlayerVisibilityAt(farUnexploredPos)).IsEqual(VisibilityState.Unexplored);
-            AssertThat(fog.GetPlayerVisibilityAt(match.OrangeHq!.GlobalPosition)).IsEqual(VisibilityState.Unexplored);
-
-            // Spawn Orange scout at farUnexploredPos first (far from player), then move to orangeScoutPos.
-            Robot orangeScout = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, farUnexploredPos);
-            MatchStaging.PlaceRobot(orangeScout, farUnexploredPos);
-            fog.RefreshVisibility();
-            AssertThat(fog.GetPlayerVisibilityAt(farUnexploredPos)).IsEqual(VisibilityState.Unexplored);
-
-            MatchStaging.PlaceRobot(orangeScout, orangeScoutPos);
-            fog.RefreshVisibility();
-
-            // Query Orange side-specific sight.
-            List<Robot> orangeVisibleRobots = new();
-            List<Building> orangeVisibleBuildings = new();
-            List<Building> orangeDiscoveredBuildings = new();
-            fog.GetVisibleEnemyRobots(SideId.Orange, orangeVisibleRobots);
-            fog.GetVisibleEnemyBuildings(SideId.Orange, orangeVisibleBuildings);
-            fog.GetDiscoveredEnemyBuildings(SideId.Orange, orangeDiscoveredBuildings);
-
-            AssertThat(fog.QuerySideSightAndRecordDiscovery(SideId.Orange, playerNewBuilding)).IsTrue();
-            AssertThat(fog.HasSideDiscoveredBuilding(SideId.Orange, playerNewBuilding)).IsTrue();
-            AssertThat(orangeVisibleRobots.Contains(playerForwardRobot)).IsTrue();
-            AssertThat(orangeVisibleBuildings.Contains(playerNewBuilding)).IsTrue();
-            AssertThat(orangeDiscoveredBuildings.Contains(playerNewBuilding)).IsTrue();
-            AssertThat(orangeDiscoveredBuildings.Contains(match.PlayerHq!)).IsTrue();
-
-            // Verify player exploration state was NOT altered by Bot discovery.
-            AssertThat(fog.GetPlayerVisibilityAt(farUnexploredPos)).IsEqual(VisibilityState.Unexplored);
-            AssertThat(fog.GetPlayerVisibilityAt(match.OrangeHq!.GlobalPosition)).IsEqual(VisibilityState.Unexplored);
         }
         finally
         {
@@ -245,21 +117,9 @@ public sealed class FogOfWarTests
 
             FogOfWarSystem fog = match.FogOfWar!;
 
-            // Solo mode: hidden enemy cannot be targeted by Player, visible enemy can.
             Robot hiddenEnemy = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, new Vector3(10f, 0f, 10f));
             MatchStaging.PlaceRobot(hiddenEnemy, new Vector3(10f, 0f, 10f));
             fog.RefreshVisibility();
-
-            AssertThat(fog.CanSideTargetEntity(SideId.Cyan, hiddenEnemy)).IsFalse();
-
-            Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(8f, 0f, 10f));
-            MatchStaging.PlaceRobot(scout, new Vector3(8f, 0f, 10f));
-            fog.RefreshVisibility();
-
-            AssertThat(fog.CanSideTargetEntity(SideId.Cyan, hiddenEnemy)).IsTrue();
-            MatchStaging.PlaceRobot(scout, new Vector3(-40f, 0f, -40f));
-            fog.RefreshVisibility();
-            AssertThat(fog.CanSideTargetEntity(SideId.Cyan, hiddenEnemy)).IsFalse();
 
             // Solo debug actions work.
             Vector3 center = Vector3.Zero;
