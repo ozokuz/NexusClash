@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -35,6 +36,26 @@ public sealed class ObserverTests
         Assert.Null(enemy.Detail);
         Assert.False(view.TryGetRobot(far, out _));
         Assert.NotNull(view.Fog);
+    }
+
+    [Fact]
+    public void ARobotPutSomewhereOutrightIsStampedWithTheTickAndOneThatWalksIsNot()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        TestMatches.RunTicks(match, 5);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(
+            MatchOrderKind.Move, SideId.Cyan, [robot.Value], _west + new Vector3(6f, 0f, 0f), -1f, 0.5f)).Applied);
+        TestMatches.RunTicks(match, 5);
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView walked));
+        Assert.Equal(0, walked.TeleportedAtTick);
+
+        long before = match.Tick;
+        match.PlaceRobot(robot, _west + new Vector3(0f, 0f, 9f), 0f);
+        TestMatches.RunTicks(match, 3);
+
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView placed));
+        Assert.Equal(before, placed.TeleportedAtTick);
     }
 
     [Fact]

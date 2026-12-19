@@ -19,6 +19,7 @@ public sealed partial class MatchController
         _lastView = null;
         _guestPoses.Clear();
         _guestEpoch = int.MinValue;
+        _guestViewTick = long.MinValue;
         foreach (SideId side in Sides)
         {
             _sides[side] = new SideState(side);

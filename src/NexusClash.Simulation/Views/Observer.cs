@@ -69,7 +69,8 @@ public static class Observer
                 robot.Hp,
                 robot.MaxHp,
                 robot.Mover.IsMoving,
-                team ? DetailOf(match, robot, side == null || side == robot.Side, side) : null));
+                team ? DetailOf(match, robot, side == null || side == robot.Side, side) : null,
+                robot.TeleportedAtTick));
         }
 
         List<BuildingView> buildings = new();

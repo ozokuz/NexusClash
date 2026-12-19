@@ -21,6 +21,7 @@ public sealed class RobotState
     private bool _isWorker;
     private Vector3 _position;
     private float _yaw;
+    private long _teleportedAtTick;
     private float _speed;
     private float _radius;
     private float _height;
@@ -64,6 +65,19 @@ public sealed class RobotState
 
     /// <summary>The way it faces: the turn about the vertical axis, in radians (0 faces +z).</summary>
     public float Yaw { get => _yaw; set => _yaw = value; }
+
+    /// <summary>
+    /// The tick it was last put somewhere outright rather than walked there (0 if never): a view
+    /// draws it there at once instead of sliding it.
+    /// </summary>
+    public long TeleportedAtTick => _teleportedAtTick;
+
+    internal void Teleport(Vector3 position, float yaw, long tick)
+    {
+        _position = position;
+        _yaw = yaw;
+        _teleportedAtTick = tick;
+    }
 
     /// <summary>Metres per second.</summary>
     public float Speed => _speed;
@@ -195,6 +209,7 @@ public sealed class RobotState
         walker.Walk(ref _isWorker);
         walker.Walk(ref _position);
         walker.Walk(ref _yaw);
+        walker.Walk(ref _teleportedAtTick);
         walker.Walk(ref _speed);
         walker.Walk(ref _radius);
         walker.Walk(ref _height);

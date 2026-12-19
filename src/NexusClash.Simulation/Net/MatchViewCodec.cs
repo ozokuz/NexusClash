@@ -181,6 +181,7 @@ public static class MatchViewCodec
         writer.Write(robot.Hp);
         writer.Write(robot.MaxHp);
         writer.Write(robot.IsMoving);
+        writer.Write(robot.TeleportedAtTick);
         writer.Write(robot.Detail != null);
         if (robot.Detail is not RobotDetail detail)
         {
@@ -235,6 +236,7 @@ public static class MatchViewCodec
         int hp = reader.ReadInt32();
         int maxHp = reader.ReadInt32();
         bool moving = reader.ReadBool();
+        long teleportedAtTick = reader.ReadInt64();
         RobotDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -274,7 +276,7 @@ public static class MatchViewCodec
             detail = new RobotDetail(workerState, cargo, cargoAmount, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity);
         }
 
-        return new RobotView(id, side, definition, isWorker, position, yaw, hp, maxHp, moving, detail);
+        return new RobotView(id, side, definition, isWorker, position, yaw, hp, maxHp, moving, detail, teleportedAtTick);
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)

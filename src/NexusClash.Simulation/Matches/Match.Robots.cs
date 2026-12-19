@@ -87,8 +87,7 @@ public sealed partial class Match
     {
         if (_robotsById.TryGetValue(id, out RobotState? robot))
         {
-            robot.Position = position;
-            robot.Yaw = yaw;
+            robot.Teleport(position, yaw, _tick);
         }
     }
 

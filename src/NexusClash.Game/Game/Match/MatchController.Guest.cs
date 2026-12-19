@@ -25,18 +25,19 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private const float GuestSnapDistance = 4f;
-
     private readonly Dictionary<EntityId, GuestPose> _guestPoses = new();
     private readonly HashSet<EntityId> _guestShown = new();
     private readonly List<EntityId> _guestGone = new();
     private readonly HashSet<EntityId> _guestDestroyed = new();
     private ulong _guestViewArrivedMsec;
     private int _guestEpoch = int.MinValue;
+    private long _guestViewTick = long.MinValue;
+    private float _guestViewSpanSeconds = NexusClash.Simulation.TickRate.TickSeconds;
 
+    /// <summary>Where a Robot stood in the snapshot before the newest, and where it stands in the newest.</summary>
     private readonly record struct GuestPose(Vector3 From, float FromYaw, Vector3 To, float ToYaw);
 
-    /// <summary>How far from <paramref name="side"/>'s scene HQ a Host HQ may stand and still be drawn by it.</summary>
+    /// <summary>How far from a Side's scene HQ a Host HQ may stand and still be drawn by it.</summary>
     private const float SceneHqMatchDistance = 0.5f;
 
     /// <summary>
@@ -64,13 +65,24 @@ public sealed partial class MatchController
         }
 
         MatchView view = snapshot.View;
-        bool jump = view.Epoch != _guestEpoch;
+        bool sameTick = view.Epoch == _guestEpoch && view.Tick == _guestViewTick;
+        bool jump = view.Epoch != _guestEpoch || view.Tick < _guestViewTick;
+        long previousTick = _guestViewTick;
+        if (!sameTick)
+        {
+            // A second snapshot of the same tick (after an order) leaves the slide under way alone.
+            _guestViewSpanSeconds = jump
+                ? NexusClash.Simulation.TickRate.TickSeconds
+                : (view.Tick - previousTick) * NexusClash.Simulation.TickRate.TickSeconds;
+            _guestViewArrivedMsec = Time.GetTicksMsec();
+        }
+
         _guestEpoch = view.Epoch;
-        _guestViewArrivedMsec = Time.GetTicksMsec();
+        _guestViewTick = view.Tick;
 
         CollectGuestDestroyed(snapshot.Events);
         ShowGuestBuildings(view);
-        ShowGuestRobots(view, jump || !IsInsideTree());
+        ShowGuestRobots(view, previousTick, sameTick, jump || !IsInsideTree());
         ShowGuestSides(view);
         ShowGuestDeposits(view);
         _lastView = view;
@@ -88,16 +100,24 @@ public sealed partial class MatchController
         ViewUpdated?.Invoke(view);
     }
 
-    /// <summary>Moves the Guest's Robots along from the last view towards the newest, by the time since it came.</summary>
+    /// <summary>
+    /// Draws the Guest's Robots between the last two snapshots: from where the one before put them
+    /// towards the newest, over the ticks between the two, by the time since the newest came.
+    /// </summary>
     internal void InterpolateGuestViews()
+    {
+        InterpolateGuestViews((Time.GetTicksMsec() - _guestViewArrivedMsec) / 1000f);
+    }
+
+    /// <summary>Draws the Guest's Robots <paramref name="secondsSinceArrival"/> after the newest snapshot came.</summary>
+    internal void InterpolateGuestViews(float secondsSinceArrival)
     {
         if (_guestPoses.Count == 0)
         {
             return;
         }
 
-        float seconds = (Time.GetTicksMsec() - _guestViewArrivedMsec) / 1000f;
-        float t = Mathf.Clamp(seconds / NexusClash.Simulation.TickRate.TickSeconds, 0f, 1f);
+        float t = Mathf.Clamp(secondsSinceArrival / _guestViewSpanSeconds, 0f, 1f);
         foreach (KeyValuePair<EntityId, GuestPose> entry in _guestPoses)
         {
             if (_views.TryGetRobot(entry.Key, out Robot? robot))
@@ -122,7 +142,7 @@ public sealed partial class MatchController
         }
     }
 
-    private void ShowGuestRobots(MatchView view, bool jump)
+    private void ShowGuestRobots(MatchView view, long previousTick, bool sameTick, bool jump)
     {
         _guestShown.Clear();
         foreach (RobotView shown in view.Robots)
@@ -138,16 +158,18 @@ public sealed partial class MatchController
             }
 
             robot.ShowView(shown);
-            Vector3 from = PositionOf(robot);
-            float fromYaw = robot.IsInsideTree() ? robot.GlobalRotation.Y : robot.Rotation.Y;
-            if (jump || from.DistanceTo(to) > GuestSnapDistance)
+            // Teleported at or after the snapshot before (which may have been taken before the
+            // teleport, in the same tick), or the views resync: no slide from where it was.
+            if (jump || shown.TeleportedAtTick >= previousTick || !_guestPoses.TryGetValue(id, out GuestPose last))
             {
                 Place(robot, to, shown.Yaw);
-                from = to;
-                fromYaw = shown.Yaw;
+                _guestPoses[id] = new GuestPose(to, shown.Yaw, to, shown.Yaw);
+                continue;
             }
 
-            _guestPoses[id] = new GuestPose(from, fromYaw, to, shown.Yaw);
+            _guestPoses[id] = sameTick
+                ? last with { To = to, ToYaw = shown.Yaw }
+                : new GuestPose(last.To, last.ToYaw, to, shown.Yaw);
         }
 
         CollectNotShown(_views.RobotIds);
