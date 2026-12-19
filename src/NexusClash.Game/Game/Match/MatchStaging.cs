@@ -199,7 +199,16 @@ public static class MatchStaging
             }
 
             most = Math.Max(most, (shots + shooters.Count - 1) / shooters.Count);
-            match.Submit(MatchOrder.ForRobots(MatchOrderKind.Attack, enemy, [.. shooters.Select(shooter => shooter.Id)], target.Id), outcomes.Add);
+            MatchOrder attack = MatchOrder.ForRobots(MatchOrderKind.Attack, enemy, [.. shooters.Select(shooter => shooter.Id)], target.Id);
+            if (match.IsPlayingRecordedOrders)
+            {
+                // A playing Replay refuses play's orders; staging wrecks it on purpose, through the match's own queue.
+                simulation.Submit(enemy, attack);
+            }
+            else
+            {
+                match.Submit(attack, outcomes.Add);
+            }
         }
 
         List<Robot> all = [.. volleys.SelectMany(volley => volley.Shooters)];
