@@ -131,8 +131,8 @@ public sealed class BuildingOrderTests
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(8f, 0f, 0f));
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 4f));
         Assert.True(OrderTestMatches.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
-        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 0).Succeeded);
-        Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory, 0).Succeeded);
+        Assert.True(OrderTestMatches.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
+        Assert.True(OrderTestMatches.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
         Assert.Equal(2, CapCount(match));
 
         Assert.True(OrderTestMatches.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
