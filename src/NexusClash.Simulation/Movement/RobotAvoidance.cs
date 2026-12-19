@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Movement;
 
@@ -268,13 +269,13 @@ public sealed class RobotAvoidance
     }
 
     /// <summary>A fixed direction for two agents on the same spot, opposite for each of them.</summary>
-    private static Vector2 TieBreakDirection(int selfId, int otherId)
+    private static Vector2 TieBreakDirection(EntityId selfId, EntityId otherId)
     {
-        return selfId < otherId ? new Vector2(1f, 0f) : new Vector2(-1f, 0f);
+        return selfId.CompareTo(otherId) < 0 ? new Vector2(1f, 0f) : new Vector2(-1f, 0f);
     }
 
     /// <summary>Head-on: both agents pass on their right; a standstill breaks the tie by id.</summary>
-    private static Vector2 RightOf(Vector2 heading, int selfId, int otherId)
+    private static Vector2 RightOf(Vector2 heading, EntityId selfId, EntityId otherId)
     {
         if (heading == Vector2.Zero)
         {

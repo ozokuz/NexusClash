@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Movement;
 
@@ -9,7 +10,7 @@ namespace NexusClash.Simulation.Movement;
 public sealed class AvoidanceAgent
 {
     /// <summary>The Robot's entity id; agents resolve and visit neighbours in ascending id order.</summary>
-    public int Id { get; set; }
+    public EntityId Id { get; set; }
 
     public Vector2 Position { get; set; }
 

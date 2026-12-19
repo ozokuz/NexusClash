@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Movement;
 
 namespace NexusClash.Simulation.Tests.Movement;
@@ -27,7 +28,7 @@ public sealed class RobotAvoidanceTests
         CrowdRun again = RunCrossingCrowds(reverseInsertion: false);
         CrowdRun reversed = RunCrossingCrowds(reverseInsertion: true);
 
-        foreach ((int robotId, Vector2 position) in inOrder.Positions)
+        foreach ((EntityId robotId, Vector2 position) in inOrder.Positions)
         {
             Assert.Equal(position, again.Positions[robotId]);
             Assert.Equal(position, reversed.Positions[robotId]);
@@ -47,8 +48,8 @@ public sealed class RobotAvoidanceTests
     public void AMovingRobotGoesAroundAnIdleOneWhichBarelyMoves()
     {
         RobotAvoidance avoidance = NewAvoidance();
-        AvoidanceAgent idle = new() { Id = 7, Position = Vector2.Zero, Radius = Radius, MaxSpeed = Speed };
-        AvoidanceAgent walker = new() { Id = 8, Position = new Vector2(-5f, 0.05f), Radius = Radius, MaxSpeed = Speed, IsMoving = true };
+        AvoidanceAgent idle = new() { Id = new EntityId(7), Position = Vector2.Zero, Radius = Radius, MaxSpeed = Speed };
+        AvoidanceAgent walker = new() { Id = new EntityId(8), Position = new Vector2(-5f, 0.05f), Radius = Radius, MaxSpeed = Speed, IsMoving = true };
         Vector2 goal = new(5f, 0.05f);
         float closest = float.MaxValue;
 
@@ -74,12 +75,12 @@ public sealed class RobotAvoidanceTests
     public void AMovingRobotBoxedInByIdleRobotsShovesThroughToItsGoal()
     {
         RobotAvoidance avoidance = NewAvoidance();
-        AvoidanceAgent walker = new() { Id = 1, Position = Vector2.Zero, Radius = Radius, MaxSpeed = Speed, IsMoving = true };
+        AvoidanceAgent walker = new() { Id = new EntityId(1), Position = Vector2.Zero, Radius = Radius, MaxSpeed = Speed, IsMoving = true };
         List<AvoidanceAgent> idle = new();
         Vector2[] around = [new(0.92f, 0f), new(-0.92f, 0f), new(0f, 0.92f), new(0f, -0.92f), new(1.84f, 0f), new(0.92f, 0.92f), new(0.92f, -0.92f)];
         for (int i = 0; i < around.Length; i++)
         {
-            idle.Add(new AvoidanceAgent { Id = 10 + i, Position = around[i], Radius = Radius, MaxSpeed = Speed });
+            idle.Add(new AvoidanceAgent { Id = new EntityId(10 + i), Position = around[i], Radius = Radius, MaxSpeed = Speed });
         }
 
         Vector2 goal = new(4f, 0f);
@@ -110,7 +111,7 @@ public sealed class RobotAvoidanceTests
         }
     }
 
-    private sealed record CrowdRun(Dictionary<int, Vector2> Positions, float ClosestApproach, float WorstGoalMiss);
+    private sealed record CrowdRun(Dictionary<EntityId, Vector2> Positions, float ClosestApproach, float WorstGoalMiss);
 
     private static CrowdRun RunCrossingCrowds(bool reverseInsertion)
     {
@@ -120,8 +121,8 @@ public sealed class RobotAvoidanceTests
             float z = (i - (RobotsPerCrowd - 1) * 0.5f) * 1.2f;
             Vector2 west = new(-7f, z);
             Vector2 east = new(7f, z);
-            walkers.Add((new AvoidanceAgent { Id = 100 + 2 * i, Position = west, Radius = Radius, MaxSpeed = Speed, IsMoving = true }, east));
-            walkers.Add((new AvoidanceAgent { Id = 101 + 2 * i, Position = east, Radius = Radius, MaxSpeed = Speed, IsMoving = true }, west));
+            walkers.Add((new AvoidanceAgent { Id = new EntityId(100 + 2 * i), Position = west, Radius = Radius, MaxSpeed = Speed, IsMoving = true }, east));
+            walkers.Add((new AvoidanceAgent { Id = new EntityId(101 + 2 * i), Position = east, Radius = Radius, MaxSpeed = Speed, IsMoving = true }, west));
         }
 
         RobotAvoidance avoidance = NewAvoidance();
@@ -146,7 +147,7 @@ public sealed class RobotAvoidanceTests
             closest = Math.Min(closest, ClosestPair(walkers));
         }
 
-        Dictionary<int, Vector2> positions = new();
+        Dictionary<EntityId, Vector2> positions = new();
         float worstMiss = 0f;
         foreach ((AvoidanceAgent agent, Vector2 goal) in walkers)
         {

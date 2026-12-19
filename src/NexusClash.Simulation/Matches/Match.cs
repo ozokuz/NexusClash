@@ -155,7 +155,7 @@ public sealed partial class Match
         walker.Walk(ref _nextEntityId);
         int navigationVersion = Pathfinder.NavigationVersion;
         walker.Walk(ref navigationVersion);
-        List<int> pendingRemovals = WalkPendingRemovals(walker);
+        List<EntityId> pendingRemovals = WalkPendingRemovals(walker);
         _stockpiles.Walk(walker);
 
         int depositCount = _deposits.Count;

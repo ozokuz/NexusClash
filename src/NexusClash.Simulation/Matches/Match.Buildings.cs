@@ -279,7 +279,7 @@ public sealed partial class Match
     /// game's own footprints (keys below one) kept, and puts the navigation version back, so Robots
     /// repath exactly as they did when the keyframe was taken.
     /// </summary>
-    private void RestoreNavigation(int navigationVersion, List<int> pendingRemovals)
+    private void RestoreNavigation(int navigationVersion, List<EntityId> pendingRemovals)
     {
         List<KeyValuePair<EntityId, NavObstacle>> obstacles = new();
         foreach (KeyValuePair<EntityId, NavObstacle> entry in Pathfinder.Obstacles)
@@ -298,7 +298,7 @@ public sealed partial class Match
             {
                 obstacles.Add(new KeyValuePair<EntityId, NavObstacle>(building.Id, building.Obstacle));
             }
-            else if (pendingRemovals.Contains(building.Id.Value))
+            else if (pendingRemovals.Contains(building.Id))
             {
                 removing.Add(new KeyValuePair<EntityId, NavObstacle>(building.Id, building.Obstacle));
             }
@@ -448,9 +448,9 @@ public sealed partial class Match
     /// The buildings whose footprints were taken out of the navmesh but wait for the next
     /// <see cref="ApplyBuildingRemovals"/> (or other rebuild), in id order: until then paths still go round them.
     /// </summary>
-    private List<int> WalkPendingRemovals(IStateWalker walker)
+    private List<EntityId> WalkPendingRemovals(IStateWalker walker)
     {
-        List<int> pending = new();
+        List<EntityId> pending = new();
         if (!walker.IsReading)
         {
             foreach (EntityId id in Pathfinder.PendingRemovals)
@@ -458,7 +458,7 @@ public sealed partial class Match
                 // Positive ids are the match's buildings; the game's own footprints never wait.
                 if (id.Value > 0)
                 {
-                    pending.Add(id.Value);
+                    pending.Add(id);
                 }
             }
         }
@@ -467,18 +467,18 @@ public sealed partial class Match
         walker.Walk(ref count);
         for (int i = 0; i < count; i++)
         {
-            int id = walker.IsReading ? 0 : pending[i];
+            int id = walker.IsReading ? 0 : pending[i].Value;
             walker.Walk(ref id);
             if (walker.IsReading)
             {
-                pending.Add(id);
+                pending.Add(new EntityId(id));
             }
         }
 
         return pending;
     }
 
-    private void WalkBuildings(IStateWalker walker, int navigationVersion, List<int> pendingRemovals)
+    private void WalkBuildings(IStateWalker walker, int navigationVersion, List<EntityId> pendingRemovals)
     {
         for (int i = 0; i < _startingHqs.Length; i++)
         {
