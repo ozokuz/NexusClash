@@ -25,7 +25,7 @@ public sealed class GameSettingsTests
         string previousPath = settings.SettingsPath;
         try
         {
-            settings.SetSettingsPathForTesting(testPath);
+            settings.UseSettingsPath(testPath);
             if (FileAccess.FileExists(testPath))
             {
                 DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(testPath));
@@ -62,7 +62,7 @@ public sealed class GameSettingsTests
             {
                 DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(testPath));
             }
-            settings.SetSettingsPathForTesting(previousPath);
+            settings.UseSettingsPath(previousPath);
             settings.Reload();
             settings.ApplyAll();
         }
@@ -81,7 +81,7 @@ public sealed class GameSettingsTests
         GameSettings standIn = new() { Name = "TestSettingsStandIn" };
         try
         {
-            standIn.SetSettingsPathForTesting(standInPath);
+            standIn.UseSettingsPath(standInPath);
             if (FileAccess.FileExists(standInPath))
             {
                 DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(standInPath));
@@ -147,7 +147,7 @@ public sealed class GameSettingsTests
         GameSettings standIn = new() { Name = "MatchSettingsStandIn" };
         try
         {
-            standIn.SetSettingsPathForTesting(path);
+            standIn.UseSettingsPath(path);
             DeleteIfExists(path);
 
             standIn.Reload();
@@ -179,7 +179,7 @@ public sealed class GameSettingsTests
             GameSettings restarted = new() { Name = "MatchSettingsRestarted" };
             try
             {
-                restarted.SetSettingsPathForTesting(path);
+                restarted.UseSettingsPath(path);
                 AssertThat(restarted.MatchSettings).IsEqual(chosen);
 
                 // Every setting is remembered except the Map seed, which Match setup draws afresh.

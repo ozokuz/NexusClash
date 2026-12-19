@@ -21,11 +21,14 @@ public sealed partial class LanSession
     /// <summary>Raised on the Host after it turned away a Guest on another version, with a notice for Match setup.</summary>
     public event Action<string>? GuestTurnedAway;
 
-    /// <summary>The version this session reports and checks on join: this build's, unless a test set another.</summary>
+    /// <summary>The version this session reports and checks on join: this build's, unless <see cref="UseBuildVersion"/> set another.</summary>
     public LanBuildVersion BuildVersion => _buildVersionOverride ?? LanBuildVersion.Current;
 
-    /// <summary>Makes this session act as a build on <paramref name="version"/>; null restores this build's.</summary>
-    public void SetBuildVersionForTesting(LanBuildVersion? version)
+    /// <summary>
+    /// Makes this session report and check <paramref name="version"/> on join, as a build on that
+    /// version would (the LAN loopback's version scenario plays an older Guest); null restores this build's.
+    /// </summary>
+    public void UseBuildVersion(LanBuildVersion? version)
     {
         _buildVersionOverride = version;
     }

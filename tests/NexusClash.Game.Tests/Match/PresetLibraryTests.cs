@@ -212,7 +212,7 @@ public sealed class PresetLibraryTests
         GameSettings restarted = new() { Name = "PresetsRestarted" };
         try
         {
-            standIn.SetSettingsPathForTesting(path);
+            standIn.UseSettingsPath(path);
             AssertThat(standIn.Presets.MapPresets.Count).IsEqual(PresetLibrary.BuiltIn.MapPresets.Count);
 
             PresetLibrary saved = standIn.Presets
@@ -220,7 +220,7 @@ public sealed class PresetLibraryTests
                 .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island"));
             standIn.SetPresets(saved);
 
-            restarted.SetSettingsPathForTesting(path);
+            restarted.UseSettingsPath(path);
             AssertThat(restarted.Presets.FindMap("Island")).IsEqual(saved.FindMap("Island"));
             AssertThat(restarted.Presets.FindMatch("Rush")).IsEqual(saved.FindMatch("Rush"));
             AssertThat(restarted.Presets.MapPresets.Select(p => p.Name).ToArray())

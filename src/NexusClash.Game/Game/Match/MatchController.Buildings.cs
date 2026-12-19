@@ -17,7 +17,8 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private readonly List<Simulation.Navigation.NavObstacle> _terrainObstacles = new();
+    private readonly List<(Node Owner, Simulation.Navigation.NavObstacle Obstacle)> _terrainObstacles = new();
+    private readonly Dictionary<Node, EntityId> _terrainObstacleKeys = new();
 
     /// <summary>
     /// Binds <paramref name="building"/> to the match: to the Side's starting HQ when it is that
@@ -49,16 +50,35 @@ public sealed partial class MatchController
         building.Bind(_simulation, id);
     }
 
-    /// <summary>Lists a static obstacle staged after the Map was made, so placement keeps clear of it.</summary>
-    public void AddTerrainObstacle(Simulation.Navigation.NavObstacle obstacle)
+    /// <summary>
+    /// Hands the match a static obstacle staged after the Map was made, drawn by <paramref name="owner"/>:
+    /// placement keeps clear of it and the navmesh is cut round it once the match runs.
+    /// </summary>
+    public void AddTerrainObstacle(Node owner, Simulation.Navigation.NavObstacle obstacle)
     {
-        _terrainObstacles.Add(obstacle);
-        _simulation?.AddTerrainObstacle(obstacle);
+        _terrainObstacles.Add((owner, obstacle));
+        if (_simulation != null)
+        {
+            _terrainObstacleKeys[owner] = _simulation.AddTerrainObstacle(obstacle);
+        }
     }
 
-    /// <summary>The obstacles a keyframe restore rebuilds the navmesh from: the match's buildings, then the scene's own footprints.</summary>
-    private List<KeyValuePair<EntityId, Simulation.Navigation.NavObstacle>> RestoredObstacles(SimulationMatch simulation)
+    /// <summary>Takes the obstacle <paramref name="owner"/> staged back out of the match.</summary>
+    public void RemoveTerrainObstacle(Node owner)
     {
-        return new List<KeyValuePair<EntityId, Simulation.Navigation.NavObstacle>>(simulation.BuildingObstacles());
+        _terrainObstacles.RemoveAll(entry => entry.Owner == owner);
+        if (_terrainObstacleKeys.Remove(owner, out EntityId key))
+        {
+            _simulation?.RemoveTerrainObstacle(key);
+        }
+    }
+
+    /// <summary>Hands a freshly built match the obstacles staged before it existed, in the order they came.</summary>
+    private void AddStagedTerrainObstacles(SimulationMatch simulation)
+    {
+        foreach ((Node owner, Simulation.Navigation.NavObstacle obstacle) in _terrainObstacles)
+        {
+            _terrainObstacleKeys[owner] = simulation.AddTerrainObstacle(obstacle);
+        }
     }
 }

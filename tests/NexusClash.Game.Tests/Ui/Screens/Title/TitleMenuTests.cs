@@ -116,7 +116,7 @@ public sealed class TitleMenuTests
 
             // Create Match opens Match setup, whose Start routes to NavScene
             string? loadedScene = null;
-            SceneRoutes.SetLoaderForTesting(s => loadedScene = s);
+            SceneRoutes.SceneChanger = s => loadedScene = s;
             title.CreateMatchButton.InvokeClick();
             AssertThat(title.IsMatchSetupOpen).IsTrue();
             AssertThat(loadedScene).IsNull();

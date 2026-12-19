@@ -30,7 +30,7 @@ public sealed partial class LanLoopbackTestDriver
     {
         if (!string.IsNullOrEmpty(_guestGameVersion))
         {
-            LanSession.From(this)?.SetBuildVersionForTesting(new LanBuildVersion(_guestGameVersion, MapGenerator.Version));
+            LanSession.From(this)?.UseBuildVersion(new LanBuildVersion(_guestGameVersion, MapGenerator.Version));
         }
     }
 

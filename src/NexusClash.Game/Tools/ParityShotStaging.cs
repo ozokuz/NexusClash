@@ -99,7 +99,7 @@ public static class ParityShotStaging
         }
 
         var settings = GameSettings.From(null);
-        settings?.SetSettingsPathForTesting(settingsPath);
+        settings?.UseSettingsPath(settingsPath);
         settings?.Reload();
         settings?.SetFullscreen(false);
     }

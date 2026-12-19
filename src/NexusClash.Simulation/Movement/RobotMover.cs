@@ -17,7 +17,6 @@ namespace NexusClash.Simulation.Movement;
 /// </summary>
 public sealed class RobotMover
 {
-    private const float EndpointReachTolerance = 1.15f;
     private const float AngularSpeedRadians = (float)(2 * SimMath.Pi);
 
     private readonly RobotState _owner;
@@ -141,7 +140,7 @@ public sealed class RobotMover
         }
 
         Vector3 end = found[^1];
-        if (FlatDistance(end, snappedTarget) > EndpointReachTolerance)
+        if (FlatDistance(end, snappedTarget) > match.Definitions.Rules.PathEndpointTolerance)
         {
             return false;
         }

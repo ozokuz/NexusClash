@@ -13,9 +13,10 @@ namespace NexusClash.Simulation.Matches;
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
 /// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
 /// entities moved in so far (Robots, buildings with their factory production, and Deposits), and every Side's Goods behind <see cref="Goods"/>.
-/// Keyframes and the state hash come from one walk over that state. Building footprints go into the
-/// pathfinder under their entity ids; the game still pushes the Deposits' and keyframes the
-/// navigation version.
+/// Keyframes and the state hash come from one walk over that state. The match alone pushes obstacles
+/// into the pathfinder: every building's, Construction site's and undepleted Deposit's footprint under
+/// its entity id, in entity-id order, applied in one batch per change point, and rebuilt exactly
+/// from the walked state after a restore.
 /// </summary>
 public sealed partial class Match
 {
@@ -42,6 +43,7 @@ public sealed partial class Match
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
+            Pathfinder.ApplyChanges();
         }
 
         Fog = new FogOfWar(this);
@@ -101,14 +103,34 @@ public sealed partial class Match
     /// <summary>Adds a Deposit of <paramref name="good"/> holding <paramref name="yield"/>.</summary>
     public EntityId AddDeposit(RawResourceType good, Vector3 position, int yield)
     {
-        return CreateDeposit(good, position, yield).Id;
+        EntityId id = CreateDeposit(good, position, yield).Id;
+        Pathfinder.ApplyChanges();
+        return id;
     }
 
     /// <summary>Takes up to <paramref name="amount"/> Yield out of Deposit <paramref name="id"/>; returns how much came out.</summary>
     public int ExtractFromDeposit(EntityId id, int amount)
     {
-        return GetDeposit(id).Extract(amount);
+        return Extract(GetDeposit(id), amount);
     }
+
+    /// <summary>
+    /// Takes up to <paramref name="amount"/> Yield out of <paramref name="deposit"/>. A Deposit this
+    /// depletes leaves the navmesh with the tick's other removals.
+    /// </summary>
+    private int Extract(DepositState deposit, int amount)
+    {
+        int extracted = deposit.Extract(amount);
+        if (extracted > 0 && deposit.IsDepleted)
+        {
+            Pathfinder.RemoveObstacle(deposit.Id);
+        }
+
+        return extracted;
+    }
+
+    /// <summary>The footprint Deposit <paramref name="deposit"/> cuts out of the navmesh.</summary>
+    private NavObstacle ObstacleOf(DepositState deposit) => new(deposit.Position, Settings.DepositFootprint);
 
     /// <summary>A hash of the whole match state (ADR 0009), from the same walk as <see cref="CaptureKeyframe"/>.</summary>
     public ulong ComputeStateHash()
@@ -212,6 +234,7 @@ public sealed partial class Match
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
         _deposits.Add(deposit);
         _depositsById.Add(deposit.Id, deposit);
+        Pathfinder.SetObstacle(deposit.Id, ObstacleOf(deposit));
         return deposit;
     }
 

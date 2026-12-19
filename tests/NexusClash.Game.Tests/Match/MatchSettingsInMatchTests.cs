@@ -26,8 +26,8 @@ public sealed class MatchSettingsInMatchTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
         if (_host != null && GodotObject.IsInstanceValid(_host))
         {
             _host.GetParent()?.RemoveChild(_host);
@@ -39,7 +39,7 @@ public sealed class MatchSettingsInMatchTests
     private NavSceneRoot LoadMatch(MatchSettings settings)
     {
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         SceneRoutes.LoadMatchScene(settings);
         AssertThat(loaded).IsEqual(SceneRoutes.MatchSceneName);
 

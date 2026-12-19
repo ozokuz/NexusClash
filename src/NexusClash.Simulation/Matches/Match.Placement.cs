@@ -182,7 +182,7 @@ public sealed partial class Match
             }
         }
 
-        foreach (NavObstacle obstacle in _terrainObstacles)
+        foreach (NavObstacle obstacle in _terrainObstacles.Values)
         {
             if (Overlaps(obstacle, center, reachX, reachZ))
             {

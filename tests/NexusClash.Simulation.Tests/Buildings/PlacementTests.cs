@@ -119,6 +119,8 @@ public sealed class PlacementTests
         EntityId deposit = match.AddDeposit(RawResourceType.Wood, _open, 5);
 
         match.ExtractFromDeposit(deposit, 5);
+        // Its footprint leaves the navmesh with the tick's other removals.
+        match.Step();
 
         Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
     }

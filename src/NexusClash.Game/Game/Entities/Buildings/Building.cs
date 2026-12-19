@@ -396,7 +396,7 @@ public sealed partial class Building : SideEntity
         NotifyDestroyedOnce();
     }
 
-    /// <summary>Stops this building blocking navigation and hits, and syncs the match's navigation.</summary>
+    /// <summary>Stops this building's footprint and hit body counting; the match takes its obstacle out of the navmesh.</summary>
     private void ReleaseFootprint()
     {
         NavigationFootprint? obs = NavObstacle;
@@ -410,17 +410,6 @@ public sealed partial class Building : SideEntity
         {
             body.CollisionLayer = 0;
             body.CollisionMask = 0;
-        }
-
-        if (_isRemoteView)
-        {
-            return;
-        }
-
-        var match = MatchController.FindFor(this);
-        if (_simulation == null)
-        {
-            match?.SyncNavigation();
         }
     }
 
