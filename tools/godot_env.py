@@ -46,23 +46,41 @@ def ensure_venv_gdignore(root: Path) -> None:
             gdignore.write_text("", encoding="utf-8")
 
 
-def find_godot_log(app_name: str = "NexusClash") -> Path:
-    """Return the default Godot user-data log file path for the Godot project named app_name."""
+def godot_data_env(data_home: Path) -> dict[str, str] | None:
+    """Return the environment variables that move Godot's user data under data_home.
+
+    Godot keeps user:// (settings, presets, replays, logs/godot.log) under XDG_DATA_HOME on Linux
+    and APPDATA on Windows. macOS has no such variable, so it returns None there.
+    """
     if sys.platform == "win32":
-        base = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming"))
+        return {"APPDATA": str(data_home)}
+    if sys.platform == "darwin":
+        return None
+    return {"XDG_DATA_HOME": str(data_home)}
+
+
+def find_godot_log(app_name: str = "NexusClash", data_home: Path | None = None) -> Path:
+    """Return the Godot user-data log file path for the Godot project named app_name.
+
+    data_home is the folder a godot_data_env() environment pointed Godot at, if any.
+    """
+    if sys.platform == "win32":
+        base = data_home or Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming"))
         return base / f"Godot/app_userdata/{app_name}/logs/godot.log"
     if sys.platform == "darwin":
         return (
             Path.home()
             / f"Library/Application Support/Godot/app_userdata/{app_name}/logs/godot.log"
         )
-    xdg = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
+    xdg = data_home or Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
     return xdg / f"godot/app_userdata/{app_name}/logs/godot.log"
 
 
-def tail_godot_log(max_lines: int = 80, app_name: str = "NexusClash") -> str | None:
+def tail_godot_log(
+    max_lines: int = 80, app_name: str = "NexusClash", data_home: Path | None = None
+) -> str | None:
     """Return the last max_lines of app_name's godot.log, or None if unavailable."""
-    log_path = find_godot_log(app_name)
+    log_path = find_godot_log(app_name, data_home)
     if not log_path.is_file():
         return None
     try:

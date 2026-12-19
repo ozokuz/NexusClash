@@ -8,13 +8,21 @@ Usage:
 
 The simulation suite needs no GODOT_BIN. A --filter applies to both suites; a suite it matches
 nothing in still passes, so filtering by one suite's test name works without --suite.
+
+Without --filter the gdUnit4 suite runs as parallel shards: one build, then one `dotnet test
+--no-build` (and so one Godot process) per shard, each with its own Godot user-data folder under
+TestResults/gdunit-shards/. With --filter, or on macOS, it runs as a single process.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
+import shutil
 import subprocess
 import sys
+import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from godot_env import (
@@ -24,11 +32,38 @@ from godot_env import (
     ensure_venv_gdignore,
     find_godot,
     find_godot_log,
+    godot_data_env,
     tail_godot_log,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
 SUITES = ("all", "simulation", "godot")
+SHARDS_DIR = ROOT / "TestResults" / "gdunit-shards"
+
+_NS = "FullyQualifiedName~NexusClash.Tests."
+
+
+@dataclass(frozen=True)
+class Shard:
+    name: str
+    namespaces: tuple[str, ...]
+    """Namespaces under NexusClash.Tests; an empty tuple takes every test no other shard takes."""
+
+
+SHARDS = (
+    Shard("match", ("Match.",)),
+    Shard("bot", ("Systems.Bot.",)),
+    # Every test that opens ENet ports stays in this one shard, so no two processes clash on a port.
+    Shard("lan-ui", ("Ui.", "Systems.Lan.", "Systems.Replays.")),
+    Shard("rest", ()),
+)
+
+
+def shard_filter(shard: Shard) -> str:
+    if shard.namespaces:
+        return "|".join(_NS + ns for ns in shard.namespaces)
+    taken = (ns for other in SHARDS for ns in other.namespaces)
+    return "&".join(_NS.replace("~", "!~") + ns for ns in taken)
 
 
 def run(cmd: list[str]) -> int:
@@ -43,26 +78,79 @@ def run_simulation_suite(test_filter: str, extra: list[str]) -> int:
     return run(cmd + extra)
 
 
+def godot_test_command(
+    test_filter: str, extra: list[str], *, results_dir: Path | None = None
+) -> list[str]:
+    cmd = ["dotnet", "test", GODOT_TESTS, "--settings", ".runsettings"]
+    if results_dir is not None:
+        cmd.extend(["--no-build", "--results-directory", str(results_dir)])
+    if test_filter:
+        cmd.extend(["--filter", test_filter])
+    return cmd + extra
+
+
+def print_godot_log(log_lines: int, data_home: Path | None = None, label: str = "") -> None:
+    tail = tail_godot_log(log_lines, GAME_TESTS_APP_NAME, data_home)
+    if tail:
+        log_path = find_godot_log(GAME_TESTS_APP_NAME, data_home)
+        heading = f"Last {log_lines} lines of {log_path}" + (f" ({label})" if label else "")
+        print(f"\n--- {heading} ---\n{tail}", file=sys.stderr, flush=True)
+
+
 def run_godot_suite(test_filter: str, extra: list[str], log_lines: int) -> int:
     find_godot()
-    cmd = ["dotnet", "test", GODOT_TESTS, "--settings", ".runsettings"]
+    if not test_filter and godot_data_env(SHARDS_DIR) is not None:
+        return run_godot_shards(extra, log_lines)
+    cmd = godot_test_command(test_filter, extra)
     if test_filter:
         # A filter aimed at the simulation suite must not fail this one for finding nothing.
-        cmd.extend(["--filter", test_filter])
-    cmd.extend(extra)
-    if test_filter:
         cmd.extend([] if "--" in extra else ["--"])
         cmd.append("RunConfiguration.TreatNoTestsAsError=false")
     returncode = run(cmd)
     if returncode != 0:
-        tail = tail_godot_log(log_lines, GAME_TESTS_APP_NAME)
-        if tail:
-            log_path = find_godot_log(GAME_TESTS_APP_NAME)
-            print(
-                f"\n--- Last {log_lines} lines of {log_path} ---\n{tail}",
-                file=sys.stderr,
-            )
+        print_godot_log(log_lines)
     return returncode
+
+
+def run_godot_shards(extra: list[str], log_lines: int) -> int:
+    returncode = run(["dotnet", "build", GODOT_TESTS])
+    if returncode != 0:
+        return returncode
+
+    shutil.rmtree(SHARDS_DIR, ignore_errors=True)
+    started = time.monotonic()
+    running: list[tuple[Shard, Path, Path, subprocess.Popen[bytes]]] = []
+    for shard in SHARDS:
+        shard_dir = SHARDS_DIR / shard.name
+        data_home = shard_dir / "userdata"
+        data_home.mkdir(parents=True)
+        env = os.environ | (godot_data_env(data_home) or {})
+        output_path = shard_dir / "output.log"
+        cmd = godot_test_command(shard_filter(shard), extra, results_dir=shard_dir / "results")
+        print(f"Starting shard {shard.name}: {' '.join(cmd)}", flush=True)
+        with output_path.open("wb") as output:
+            process = subprocess.Popen(
+                cmd, cwd=ROOT, env=env, stdout=output, stderr=subprocess.STDOUT
+            )
+        running.append((shard, data_home, output_path, process))
+
+    failed: list[str] = []
+    for shard, data_home, output_path, process in running:
+        code = process.wait()
+        elapsed = time.monotonic() - started
+        status = "passed" if code == 0 else f"FAILED (exit {code})"
+        print(f"\n=== Shard {shard.name} {status} after {elapsed:.0f} s ===", flush=True)
+        print(output_path.read_text(encoding="utf-8", errors="replace"), flush=True)
+        if code != 0:
+            failed.append(shard.name)
+            print_godot_log(log_lines, data_home, f"shard {shard.name}")
+
+    total = time.monotonic() - started
+    if failed:
+        print(f"gdUnit4 shards failed: {', '.join(failed)} ({total:.0f} s)", file=sys.stderr)
+        return 1
+    print(f"All {len(SHARDS)} gdUnit4 shards passed in {total:.0f} s.", flush=True)
+    return 0
 
 
 def main() -> int:
