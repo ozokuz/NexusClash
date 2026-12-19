@@ -52,9 +52,6 @@ public sealed partial class Building : SideEntity
     private int _viewActiveBuilderCount;
     private SimulationMatch? _simulation;
 
-    public event Action<Building>? ConstructionCompleted;
-    public event Action<Building>? Destroyed;
-
     public BuildingType Type => _buildingType;
 
     /// <summary>True once the view draws a building of the simulation's match.</summary>
@@ -253,7 +250,7 @@ public sealed partial class Building : SideEntity
     /// <summary>
     /// The local viewer saw the match finish this building's construction (its
     /// <see cref="ConstructionFinished"/> event): the view finishes it now if it has not yet, the
-    /// local player's own building plays the Build cue, and <see cref="ConstructionCompleted"/> is raised.
+    /// local player's own building plays the Build cue.
     /// </summary>
     internal void ShowConstructionFinished()
     {
@@ -277,7 +274,6 @@ public sealed partial class Building : SideEntity
         {
             NexusClashAudio.PlayCue(this, AudioCue.Build);
         }
-        ConstructionCompleted?.Invoke(this);
     }
 
     private int GetActiveBuilderCount()
@@ -411,7 +407,6 @@ public sealed partial class Building : SideEntity
 
         _destructionNotified = true;
         MatchController.FindFor(this)?.UnregisterBuilding(this);
-        Destroyed?.Invoke(this);
     }
 
 }

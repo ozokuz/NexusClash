@@ -43,13 +43,6 @@ public sealed partial class Building
     public SimulationMatch? Simulation => _simulation;
 
     /// <summary>
-    /// The building in the match, for staging, tests and the match controller's own drawing only:
-    /// everything that shows or decides something about the building reads <see cref="Shown"/>.
-    /// </summary>
-    internal BuildingState? BoundState =>
-        _simulation != null && _simulation.TryGetBuilding(Id, out BuildingState state) ? state : null;
-
-    /// <summary>
     /// This building as the local viewer's <see cref="MatchController.LastView"/> shows it: on a
     /// Host, a Guest and in a Replay alike. Null with no view yet, outside a match, or when the view
     /// does not hold it; its <see cref="BuildingView.Detail"/> is null for another Team's building.
