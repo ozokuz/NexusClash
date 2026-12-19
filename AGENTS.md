@@ -27,8 +27,8 @@ Directory.Packages.props  central package versions
 global.json               pinned .NET SDK (the Godot.NET.Sdk version sits in the csproj)
 src/NexusClash.Game/      the Godot project: project.godot, NexusClash.Game.csproj, export_presets.cfg
   game/                   game features (res://game/)
-  tests/                  gdUnit4 tests, compiled into the game assembly (res://tests/)
   tools/                  Godot tool scenes and their C# bridges (res://tools/)
+tests/NexusClash.Game.Tests/  Godot-backed gdUnit4 tests: their own Godot project referencing the game
 tools/                    Python tooling run with uv, plus tools/tests/
 docs/                     spec, vision, ADRs, agent docs
 ```
@@ -54,7 +54,7 @@ Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** exe
 
 ### Tests
 
-C# tests mirror `game/` under `src/NexusClash.Game/tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and the full headless suite before opening a PR (`tools/run_tests.py` wraps `dotnet test` and prints `godot.log` on failure):
+Godot-backed C# tests live in `tests/NexusClash.Game.Tests`, a separate Godot project that references the game csproj. gdUnit4's multi-project support mounts the game into the test project's `res://` at test time, so game scenes and Resources load by their usual `res://` and `uid://` paths while the game assembly carries no test code. Tests mirror `game/` (`tests/NexusClash.Game.Tests/match/` for `game/match/`), with helpers in `shared/`; a test file must not share a `res://` path with a game file. Godot reads some settings, such as the window size, only at engine start; those come from the test project's own `project.godot`, which repeats them. Run targeted tests during iteration and the full headless suite before opening a PR (`tools/run_tests.py` wraps `dotnet test` and prints `godot.log` on failure):
 
 ```sh
 uv run tools/run_tests.py --filter "FullyQualifiedName~HudSceneTests"

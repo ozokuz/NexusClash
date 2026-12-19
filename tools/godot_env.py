@@ -12,6 +12,12 @@ SOLUTION = "NexusClash.slnx"
 GAME_PROJECT = Path("src/NexusClash.Game")
 """The Godot project (project.godot, its csproj and all res:// content), relative to the root."""
 
+GAME_TESTS_PROJECT = Path("tests/NexusClash.Game.Tests")
+"""The Godot-backed gdUnit4 test project: its own Godot project, mounting the game at test time."""
+
+GAME_TESTS_APP_NAME = "NexusClash.Game.Tests"
+"""The test project's application/config/name, which names its user:// folder and godot.log."""
+
 
 def find_godot() -> Path:
     raw = os.environ.get("GODOT_BIN", "").strip()
@@ -34,23 +40,23 @@ def ensure_venv_gdignore(root: Path) -> None:
             gdignore.write_text("", encoding="utf-8")
 
 
-def find_godot_log() -> Path:
-    """Return the default Godot user-data log file path for NexusClash."""
+def find_godot_log(app_name: str = "NexusClash") -> Path:
+    """Return the default Godot user-data log file path for the Godot project named app_name."""
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming"))
-        return base / "Godot/app_userdata/NexusClash/logs/godot.log"
+        return base / f"Godot/app_userdata/{app_name}/logs/godot.log"
     if sys.platform == "darwin":
         return (
             Path.home()
-            / "Library/Application Support/Godot/app_userdata/NexusClash/logs/godot.log"
+            / f"Library/Application Support/Godot/app_userdata/{app_name}/logs/godot.log"
         )
     xdg = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-    return xdg / "godot/app_userdata/NexusClash/logs/godot.log"
+    return xdg / f"godot/app_userdata/{app_name}/logs/godot.log"
 
 
-def tail_godot_log(max_lines: int = 80) -> str | None:
-    """Return the last max_lines of NexusClash's godot.log, or None if unavailable."""
-    log_path = find_godot_log()
+def tail_godot_log(max_lines: int = 80, app_name: str = "NexusClash") -> str | None:
+    """Return the last max_lines of app_name's godot.log, or None if unavailable."""
+    log_path = find_godot_log(app_name)
     if not log_path.is_file():
         return None
     try:

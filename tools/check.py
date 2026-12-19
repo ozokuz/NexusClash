@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from godot_env import GAME_PROJECT, SOLUTION, ensure_venv_gdignore
+from godot_env import GAME_PROJECT, GAME_TESTS_PROJECT, SOLUTION, ensure_venv_gdignore
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
@@ -18,7 +18,8 @@ SNAKE_CASE_RE = re.compile(r"^[a-z0-9_]+$")
 PASCAL_CS_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*$")
 ASSET_SUFFIXES = {".tscn", ".tres", ".png", ".svg", ".webp", ".gdshader", ".shader"}
 GAME_DIR = f"{GAME_PROJECT.as_posix()}/game/"
-TESTS_DIR = f"{GAME_PROJECT.as_posix()}/tests/"
+TESTS_DIR = f"{GAME_TESTS_PROJECT.as_posix()}/"
+GODOT_PROJECTS = (GAME_PROJECT, GAME_TESTS_PROJECT)
 
 CLASS_DECL_RE = re.compile(
     r"^\s*(?:(?:public|internal|private|protected|partial|file|new)\s+)*class\s+(\w+)",
@@ -97,7 +98,8 @@ def check_naming_conventions(relative_paths: list[str]) -> bool:
     checked_dirs: set[str] = set()
     for relative_path in relative_paths:
         # Folders are checked from res:// down; the project folder itself is a .NET name.
-        rel = Path(relative_path).relative_to(GAME_PROJECT)
+        project = next(p for p in GODOT_PROJECTS if Path(relative_path).is_relative_to(p))
+        rel = Path(relative_path).relative_to(project)
         for idx in range(len(rel.parts) - 1):
             dir_key = "/".join(rel.parts[: idx + 1])
             if dir_key in checked_dirs:
@@ -105,7 +107,7 @@ def check_naming_conventions(relative_paths: list[str]) -> bool:
             checked_dirs.add(dir_key)
             part = rel.parts[idx]
             if not SNAKE_CASE_RE.match(part):
-                folder = f"{GAME_PROJECT.as_posix()}/{dir_key}"
+                folder = f"{project.as_posix()}/{dir_key}"
                 print(f"{folder}: folder name '{part}' must be snake_case")
                 passed = False
 

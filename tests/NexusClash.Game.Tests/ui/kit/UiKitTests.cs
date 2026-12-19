@@ -61,7 +61,7 @@ public sealed class UiKitTests
         AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Title.Variation))).IsEqual("Exo2-Bold.ttf");
         AssertThat(FontPath(theme.GetFont("font", UiTextStyle.Heading2.Variation))).IsEqual("Exo2-ExtraBold.ttf");
 
-        string oflPath = ProjectSettings.GlobalizePath("res://game/ui/kit/fonts/OFL.txt");
+        string oflPath = GameProjectFiles.GlobalizePath("res://game/ui/kit/fonts/OFL.txt");
         AssertThat(File.Exists(oflPath)).IsTrue();
     }
 

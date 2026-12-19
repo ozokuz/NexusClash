@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from godot_env import (
+    GAME_TESTS_APP_NAME,
     SOLUTION,
     ensure_venv_gdignore,
     find_godot,
@@ -55,10 +56,11 @@ def main() -> int:
     print(f"Running {' '.join(cmd)}", flush=True)
     result = subprocess.run(cmd, cwd=ROOT, check=False)
     if result.returncode != 0:
-        tail = tail_godot_log(args.log_lines)
+        tail = tail_godot_log(args.log_lines, GAME_TESTS_APP_NAME)
         if tail:
+            log_path = find_godot_log(GAME_TESTS_APP_NAME)
             print(
-                f"\n--- Last {args.log_lines} lines of {find_godot_log()} ---\n{tail}",
+                f"\n--- Last {args.log_lines} lines of {log_path} ---\n{tail}",
                 file=sys.stderr,
             )
     return result.returncode

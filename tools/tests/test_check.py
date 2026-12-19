@@ -30,6 +30,8 @@ class CheckCliTests(unittest.TestCase):
         self.env = {**os.environ, "PATH": os.pathsep.join((str(self.bin), os.environ["PATH"]))}
         self.game = self.root / "src/NexusClash.Game"
         self.game.mkdir(parents=True)
+        self.tests = self.root / "tests/NexusClash.Game.Tests"
+        self.tests.mkdir(parents=True)
         self.stub("dotnet")
         self.stub("ruff")
 
@@ -70,10 +72,10 @@ class CheckCliTests(unittest.TestCase):
         self.assertTrue((venv_dir / ".gdignore").is_file())
 
     def test_new_oversized_files_fail_the_check(self) -> None:
-        for folder in ("game", "tests"):
-            (self.game / folder).mkdir()
-            (self.game / folder / "Oversized.cs").write_text("// line\n" * 600 + "// last")
-            (self.game / folder / "AtLimit.cs").write_text("// line\n" * 600)
+        for folder in (self.game / "game", self.tests):
+            folder.mkdir(exist_ok=True)
+            (folder / "Oversized.cs").write_text("// line\n" * 600 + "// last")
+            (folder / "AtLimit.cs").write_text("// line\n" * 600)
         (self.root / ".gitignore").write_text("Generated.cs\n")
         (self.game / "game/Generated.cs").write_text("// line\n" * 601)
         (self.game / "game/texture.png").write_bytes(b"\0\n" * 601)
@@ -81,8 +83,8 @@ class CheckCliTests(unittest.TestCase):
         result = self.run_check()
 
         self.assertEqual(result.returncode, 1, result.stdout)
-        for folder in ("game", "tests"):
-            self.assertIn(f"src/NexusClash.Game/{folder}/Oversized.cs: 601 lines", result.stdout)
+        for folder in ("src/NexusClash.Game/game", "tests/NexusClash.Game.Tests"):
+            self.assertIn(f"{folder}/Oversized.cs: 601 lines", result.stdout)
         self.assertNotIn("AtLimit.cs", result.stdout)
         self.assertNotIn("Generated.cs", result.stdout)
         self.assertNotIn("texture.png", result.stdout)
@@ -119,6 +121,22 @@ class CheckCliTests(unittest.TestCase):
         self.assertIn("folder name 'BadFolder' must be snake_case", result.stdout)
         self.assertIn("bad_script.cs: C# filename must be PascalCase", result.stdout)
         self.assertIn("BadScene.tscn: asset filename must be snake_case", result.stdout)
+
+    def test_naming_conventions_check_test_project_folders_from_its_res_root(self) -> None:
+        (self.tests / "match").mkdir()
+        (self.tests / "match/CoreMatchTests.cs").write_text("// ok\n")
+        (self.tests / "BadFolder").mkdir()
+        (self.tests / "BadFolder/SampleTests.cs").write_text("// ok\n")
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(
+            "tests/NexusClash.Game.Tests/BadFolder: folder name 'BadFolder' must be snake_case",
+            result.stdout,
+        )
+        self.assertNotIn("NexusClash.Game.Tests: folder name", result.stdout)
+        self.assertNotIn("'match'", result.stdout)
 
     def test_csharp_standards_catch_unsealed_getnode_and_missing_summary(self) -> None:
         (self.game / "game/match").mkdir(parents=True)

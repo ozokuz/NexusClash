@@ -13,12 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="gdUnit4.api" />
-    <PackageReference Include="gdUnit4.test.adapter" />
-    <PackageReference Include="gdUnit4.analyzers">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <!-- The Godot-backed tests in tests/NexusClash.Game.Tests exercise internal game types. -->
+    <InternalsVisibleTo Include="NexusClash.Game.Tests" />
   </ItemGroup>
 </Project>
