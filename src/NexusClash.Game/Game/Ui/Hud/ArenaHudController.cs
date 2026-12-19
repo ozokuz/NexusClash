@@ -544,9 +544,12 @@ public sealed partial class ArenaHudController : CanvasLayer
     private GoodAmounts? PlayerStockpileAmounts()
     {
         MatchController? match = GoodsMatch();
-        return _playerSide != null && match != null && GodotObject.IsInstanceValid(match) && match.IsInitialized
-            ? match.GoodsOf(_playerSide.Side)
-            : null;
+        if (_playerSide == null || match == null || !GodotObject.IsInstanceValid(match) || !match.IsInitialized)
+        {
+            return null;
+        }
+
+        return match.LastView is { } view ? view.SideOf(_playerSide.Side)?.Goods : match.GoodsOf(_playerSide.Side);
     }
 
     private void RefreshSelectionPanel()

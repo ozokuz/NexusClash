@@ -411,8 +411,10 @@ public sealed partial class MatchController : Node
             InitializeMatch();
         }
 
-        return MatchSetup.SpawnRobot(
+        Robot robot = MatchSetup.SpawnRobot(
             this, _netIds, _sides, _config, _robotsContainer, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
+        RefreshViewBetweenTicks();
+        return robot;
     }
 
     internal Robot SpawnReplicatedRobotProxy(int netId, SideId side, RobotType type, Vector3 worldPosition, float yawRadians)
@@ -463,7 +465,9 @@ public sealed partial class MatchController : Node
         [NotNullWhen(true)] out Building? placedBuilding,
         out PlacementValidationResult validation)
     {
-        return BuildingPlacementService.TryPlaceBuilding(side, type, worldPosition, out placedBuilding, out validation, this);
+        bool placed = BuildingPlacementService.TryPlaceBuilding(side, type, worldPosition, out placedBuilding, out validation, this);
+        RefreshViewBetweenTicks();
+        return placed;
     }
 
     public void InitializeMatch()

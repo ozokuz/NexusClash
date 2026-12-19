@@ -485,8 +485,14 @@ public static class Observer
                 target);
         }
 
+        int builders = match.CountActiveBuilders(building.Id);
+        float speed = BuildingState.ConstructionSpeedMultiplier(builders, match.Definitions.Rules);
+        float secondsLeft = building.IsUnderConstruction && speed > 0f
+            ? System.MathF.Max(0f, building.ConstructionDuration - building.ConstructionElapsed) / speed
+            : 0f;
         return new BuildingDetail(
-            match.CountActiveBuilders(building.Id),
+            builders,
+            secondsLeft,
             robotFactory,
             automatic,
             turret);

@@ -27,9 +27,13 @@ public sealed record BuildingView(
     float? DeconstructProgress,
     BuildingDetail? Detail);
 
-/// <summary>What only the building's Team (or a spectator) knows: its builders, factory and Turret state.</summary>
+/// <summary>
+/// What only the building's Team (or a spectator) knows: its builders, how long construction
+/// takes at their pace (0 when done or nobody builds), and its factory and Turret state.
+/// </summary>
 public sealed record BuildingDetail(
     int Builders,
+    float ConstructionSecondsLeft,
     FactoryView? RobotFactory,
     FactoryView? AutomaticFactory,
     TurretView? Turret);

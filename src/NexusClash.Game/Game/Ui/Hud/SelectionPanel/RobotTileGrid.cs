@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -26,15 +28,15 @@ public sealed partial class RobotTileGrid : VBoxContainer
     private readonly List<RobotTile> _combatPool = new();
     private readonly List<RobotTile> _shown = new();
 
-    /// <summary>Raised with the clicked tile's Robot and whether Shift was held.</summary>
-    public event Action<Robot, bool>? TileClicked;
+    /// <summary>Raised with the clicked tile's Robot id and whether Shift was held.</summary>
+    public event Action<EntityId, bool>? TileClicked;
 
     public int TileCount => _shown.Count;
     public RobotTile Tile(int index) => _shown[index];
     public bool IsMoreShown => _moreText.Visible;
     public string MoreText => _moreText.Text;
 
-    /// <summary>Shows a tile for each alive Robot of <paramref name="robots"/>, grouped by type.</summary>
+    /// <summary>Shows a tile for each alive Robot node of <paramref name="robots"/>, grouped by type (a LAN Guest, which has no view).</summary>
     public void ShowRobots(IReadOnlyList<Robot> robots)
     {
         _shown.Clear();
@@ -65,6 +67,36 @@ public sealed partial class RobotTileGrid : VBoxContainer
             }
         }
 
+        FinishShowing(alive, workers, combat);
+    }
+
+    /// <summary>Shows a tile for each Robot of <paramref name="robots"/> (taken from a view), grouped by type.</summary>
+    public void ShowRobots(IReadOnlyList<RobotView> robots, int carryCapacity)
+    {
+        _shown.Clear();
+        int workers = 0;
+        int combat = 0;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            bool isWorker = pass == 0;
+            foreach (RobotView robot in robots)
+            {
+                if (robot.IsWorker != isWorker || _shown.Count >= MaxTiles)
+                {
+                    continue;
+                }
+
+                RobotTile tile = TileAt(isWorker ? _workerPool : _combatPool, isWorker ? _workerTiles : _combatTiles, isWorker ? workers++ : combat++);
+                tile.Bind(robot, carryCapacity);
+                _shown.Add(tile);
+            }
+        }
+
+        FinishShowing(robots.Count, workers, combat);
+    }
+
+    private void FinishShowing(int alive, int workers, int combat)
+    {
         HideUnused(_workerPool, workers);
         HideUnused(_combatPool, combat);
         UiKit.SetActive(_workerTiles, workers > 0);
@@ -101,9 +133,9 @@ public sealed partial class RobotTileGrid : VBoxContainer
 
     private void OnTileClicked(RobotTile tile, bool shiftHeld)
     {
-        if (tile.Robot != null)
+        if (!tile.RobotId.IsNone)
         {
-            TileClicked?.Invoke(tile.Robot, shiftHeld);
+            TileClicked?.Invoke(tile.RobotId, shiftHeld);
         }
     }
 }
