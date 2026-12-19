@@ -66,6 +66,7 @@ public sealed partial class Building
         }
 
         SyncHp(state.Hp, state.MaxHp);
+        _turretBehavior?.SyncView();
         if (wasUnderConstruction && !_isUnderConstruction)
         {
             if (raiseEvents)
@@ -89,6 +90,12 @@ public sealed partial class Building
             UpdateConstructionVisualProgress();
         }
     }
+
+    /// <summary>The simulation's match this view draws, once bound.</summary>
+    internal SimulationMatch? Simulation => _simulation;
+
+    /// <summary>The building in the match; null when unbound or gone.</summary>
+    internal BuildingState? SimulationState => BoundState;
 
     private BuildingState? BoundState =>
         _simulation != null && _simulation.TryGetBuilding(_id, out BuildingState state) ? state : null;

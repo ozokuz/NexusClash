@@ -1,5 +1,4 @@
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.Turret;
 using NexusClash.Match;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Systems.Production;
@@ -11,23 +10,21 @@ public sealed partial class Building
 {
     /// <summary>
     /// A building's node in a keyframe (ADR 0009): what the view shows and the parts it still runs
-    /// (factory or Turret). The simulation's match keyframes the building itself.
+    /// (factories). The simulation's match keyframes the building itself.
     /// </summary>
     internal sealed record Keyframe(
         EntityKeyframe Entity,
         BuildingType Type,
         float OperationalSightRange,
         AutomaticFactory.Keyframe? AutomaticFactory,
-        RobotFactoryComponent.Keyframe? RobotFactory,
-        TurretBehavior.Keyframe? Turret);
+        RobotFactoryComponent.Keyframe? RobotFactory);
 
     internal Keyframe CaptureKeyframe(MatchController match) => new(
         CaptureEntityKeyframe(),
         _buildingType,
         _operationalSightRange,
         _automaticFactory?.CaptureKeyframe(),
-        _robotFactory?.CaptureKeyframe(),
-        _turretBehavior?.CaptureKeyframe(match));
+        _robotFactory?.CaptureKeyframe());
 
     /// <summary>
     /// Puts this view back to <paramref name="keyframe"/> and redraws it from its restored building.
@@ -46,11 +43,6 @@ public sealed partial class Building
         if (keyframe.RobotFactory != null)
         {
             _robotFactory?.RestoreKeyframe(keyframe.RobotFactory);
-        }
-
-        if (keyframe.Turret != null)
-        {
-            _turretBehavior?.RestoreKeyframe(keyframe.Turret, match);
         }
 
         if (BoundState is BuildingState state)

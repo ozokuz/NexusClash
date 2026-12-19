@@ -55,7 +55,6 @@ public sealed partial class MatchController : Node
     private string _interruptedReason = string.Empty;
     private SideId? _localSideOverride;
     private MatchRandom _random = new(0);
-    private readonly System.Random _cosmeticRandom = new();
 
     public event Action<MatchResult>? MatchEnded;
     public event Action<Building, int>? HqDamaged;
@@ -125,9 +124,6 @@ public sealed partial class MatchController : Node
 
     /// <summary>The match RNG for gameplay draws: the simulation's, seeded from the Map seed when the match initializes.</summary>
     public MatchRandom Random => _random;
-
-    /// <summary>Randomness for looks only, such as tracer offsets; never use it for gameplay.</summary>
-    public System.Random CosmeticRandom => _cosmeticRandom;
 
     /// <summary>The generated Map this match is played on: terrain, HQ positions and Clusters.</summary>
     public GeneratedMap? Map => _map;

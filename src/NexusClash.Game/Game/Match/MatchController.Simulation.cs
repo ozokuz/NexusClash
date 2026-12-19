@@ -98,6 +98,7 @@ public sealed partial class MatchController
                     // Sides in Seat order: each Robot by entity id (healing, queue, Worker or combat),
                     // then each building; then destroyed buildings leave the match and the navmesh.
                     _simulation!.RunSidePhase(HasMatchEnded, AfterBuildingTick);
+                    PlayTickEvents();
                 }
                 finally
                 {
@@ -113,6 +114,7 @@ public sealed partial class MatchController
                 try
                 {
                     _simulation.RunMovementPhase();
+                    PlayTickEvents();
                 }
                 finally
                 {
@@ -134,9 +136,13 @@ public sealed partial class MatchController
         TickCompleted?.Invoke(this);
     }
 
-    /// <summary>A building's slot of the Side phase is done: its view redraws and runs its node parts (Turret, factories).</summary>
+    /// <summary>
+    /// A building's slot of the Side phase is done: the hits so far play, then its view redraws and
+    /// runs its node parts (factories). The match fired a Turret in its slot already.
+    /// </summary>
     private void AfterBuildingTick(Simulation.Buildings.BuildingState state)
     {
+        PlayTickEvents();
         if (!_netIds.TryGetBuilding(state.Id.Value, out Entities.Buildings.Building? view) || view == null
             || !GodotObject.IsInstanceValid(view) || !view.IsInsideTree())
         {

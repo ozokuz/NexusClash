@@ -76,6 +76,7 @@ public sealed partial class WorkerBehavior : Node
         bool ended = controller != null && controller.HasMatchEnded;
         owner.AdoptStagedPose();
         owner.Simulation!.TickWorker(owner.Id, ended, Mathf.Max(0f, deltaTime));
+        controller?.PlayTickEvents();
 
         if (owner.SimulationState is RobotState state)
         {

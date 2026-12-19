@@ -210,6 +210,15 @@ public abstract partial class SideEntity : Node3D
         }
     }
 
+    /// <summary>Shows a hit the match dealt (a shot or melee blow) that left <paramref name="hpAfter"/> HP; nothing once dead.</summary>
+    internal void ShowHit(int hpAfter, int amount)
+    {
+        if (IsAlive)
+        {
+            ApplyDamage(hpAfter, amount);
+        }
+    }
+
     /// <summary>Takes the HP the simulation holds without a hit (recovery): only the health events and bar.</summary>
     protected void SyncHp(int hp, int maxHp)
     {
