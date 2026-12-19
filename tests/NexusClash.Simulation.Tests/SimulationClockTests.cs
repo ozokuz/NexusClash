@@ -1,78 +1,82 @@
-using GdUnit4;
-using NexusClash.Match;
-using static GdUnit4.Assertions;
-
-namespace NexusClash.Tests.Match;
+namespace NexusClash.Simulation.Tests;
 
 /// <summary>
 /// The simulation clock turns frame time into whole simulation ticks: how the time is split into
 /// frames never changes how many ticks run, a long frame runs several ticks, and the leftover
 /// fraction of a tick is what drawing interpolates by.
 /// </summary>
-[TestSuite]
 public sealed class SimulationClockTests
 {
-    [TestCase]
+    [Fact]
     public void ClockRunsATickRateOfTwentyToThirtyHertz()
     {
-        AssertThat(SimulationClock.TicksPerSecond).IsBetween(20, 30);
-        AssertThat(SimulationClock.TickSeconds).IsEqualApprox(1f / SimulationClock.TicksPerSecond, 1e-6f);
+        Assert.InRange(SimulationClock.TicksPerSecond, 20, 30);
+        Assert.Equal(1f / SimulationClock.TicksPerSecond, SimulationClock.TickSeconds, 1e-6f);
     }
 
-    [TestCase]
+    [Fact]
     public void OneSecondOfFramesRunsOneSecondOfTicksHoweverItIsSplit()
     {
         SimulationClock smallFrames = new();
         int smallTicks = 0;
         for (int i = 0; i < 144; i++)
+        {
             smallTicks += smallFrames.Advance(1.0 / 144.0);
+        }
 
         SimulationClock oneFrame = new();
         int oneFrameTicks = oneFrame.Advance(1.0);
 
-        AssertThat(smallTicks).IsEqual(SimulationClock.TicksPerSecond);
-        AssertThat(oneFrameTicks).IsEqual(SimulationClock.TicksPerSecond);
+        Assert.Equal(SimulationClock.TicksPerSecond, smallTicks);
+        Assert.Equal(SimulationClock.TicksPerSecond, oneFrameTicks);
     }
 
-    [TestCase]
+    [Fact]
     public void AFrameShorterThanATickRunsNoTickAndReportsHowFarIntoTheTickItIs()
     {
         SimulationClock clock = new();
 
         int ticks = clock.Advance(SimulationClock.TickSeconds * 0.25);
 
-        AssertThat(ticks).IsEqual(0);
-        AssertThat(clock.InterpolationFraction).IsEqualApprox(0.25f, 1e-4f);
+        Assert.Equal(0, ticks);
+        Assert.Equal(0.25f, clock.InterpolationFraction, 1e-4f);
     }
 
-    [TestCase]
+    [Fact]
     public void SpeedRunsSeveralTicksPerFrame()
     {
         SimulationClock clock = new() { Speed = 8f };
 
         int ticks = clock.Advance(SimulationClock.TickSeconds);
 
-        AssertThat(ticks).IsEqual(8);
+        Assert.Equal(8, ticks);
     }
 
-    [TestCase]
+    [Fact]
     public void ZeroSpeedOrZeroFrameTimeRunsNoTicks()
     {
         SimulationClock paused = new() { Speed = 0f };
-        AssertThat(paused.Advance(1.0)).IsEqual(0);
+        Assert.Equal(0, paused.Advance(1.0));
 
         SimulationClock frozen = new();
-        AssertThat(frozen.Advance(0.0)).IsEqual(0);
+        Assert.Equal(0, frozen.Advance(0.0));
     }
 
-    [TestCase]
+    [Fact]
     public void AVeryLongFrameIsCappedSoTheGameCanCatchUp()
     {
         SimulationClock clock = new();
 
         int ticks = clock.Advance(60.0);
 
-        AssertThat(ticks).IsEqual(SimulationClock.MaxTicksPerFrame);
-        AssertThat(clock.Advance(0.0)).IsEqual(0);
+        Assert.Equal(SimulationClock.MaxTicksPerFrame, ticks);
+        Assert.Equal(0, clock.Advance(0.0));
+    }
+
+    [Fact]
+    public void TicksConvertToSimulatedSeconds()
+    {
+        Assert.Equal(2f, SimulationClock.SecondsOf(60), 1e-6f);
+        Assert.Equal(0f, SimulationClock.SecondsOf(0));
     }
 }

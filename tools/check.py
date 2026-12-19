@@ -1,7 +1,16 @@
-"""Verify C# formatting, Python lint, tool tests, line limits, and mechanical coding standards."""
+"""Verify C# formatting, Python lint, tool tests, line limits, mechanical coding standards, and run
+the xUnit and gdUnit4 test suites.
+
+Usage:
+  uv run tools/check.py
+  uv run tools/check.py --no-godot-tests
+
+The gdUnit4 suite needs GODOT_BIN; without it (or with --no-godot-tests) only the xUnit suite runs.
+"""
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import subprocess
@@ -195,7 +204,29 @@ def check_tool_tests() -> bool:
     return run_check(sys.executable, "-m", "unittest", "discover", "-s", "tools/tests")
 
 
+def check_test_suites(godot_tests: bool) -> bool:
+    run_tests = (sys.executable, "tools/run_tests.py")
+    passed = run_check(*run_tests, "--suite", "simulation")
+    if not godot_tests:
+        print("Skipping the gdUnit4 suite (--no-godot-tests).", flush=True)
+    elif not os.environ.get("GODOT_BIN", "").strip():
+        print("Skipping the gdUnit4 suite: GODOT_BIN is not set.", flush=True)
+    else:
+        passed = run_check(*run_tests, "--suite", "godot") and passed
+    return passed
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run NexusClash's repository checks and both test suites."
+    )
+    parser.add_argument(
+        "--no-godot-tests",
+        action="store_true",
+        help="Skip the gdUnit4 suite (the xUnit simulation suite still runs).",
+    )
+    args = parser.parse_args()
+
     ensure_venv_gdignore(ROOT)
     relative_paths = list_project_files(GAME_DIR, TESTS_DIR)
     results = [
@@ -205,6 +236,7 @@ def main() -> int:
         check_line_counts(relative_paths) if relative_paths is not None else False,
         check_naming_conventions(relative_paths) if relative_paths is not None else False,
         check_csharp_standards(relative_paths) if relative_paths is not None else False,
+        check_test_suites(godot_tests=not args.no_godot_tests),
     ]
     return 0 if all(results) else 1
 

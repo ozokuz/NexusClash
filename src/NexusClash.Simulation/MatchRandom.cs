@@ -1,4 +1,4 @@
-namespace NexusClash.Match;
+namespace NexusClash.Simulation;
 
 /// <summary>
 /// The match's only source of gameplay randomness (ADR 0009): a SplitMix64 stream seeded from the
@@ -11,6 +11,7 @@ public sealed class MatchRandom
 
     private ulong state;
 
+    /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
     public MatchRandom(int seed)
     {
         state = ((ulong)(uint)seed * 0x9E3779B97F4A7C15UL) ^ SeedSalt;
@@ -22,6 +23,7 @@ public sealed class MatchRandom
     /// <summary>Puts the generator back to <paramref name="restored"/>, a <see cref="State"/> read earlier.</summary>
     public void Restore(ulong restored) => state = restored;
 
+    /// <summary>The next 64 uniformly random bits.</summary>
     public ulong NextUInt64()
     {
         state += 0x9E3779B97F4A7C15UL;

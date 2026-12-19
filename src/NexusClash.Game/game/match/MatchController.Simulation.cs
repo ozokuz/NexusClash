@@ -1,3 +1,4 @@
+using NexusClash.Simulation;
 using System;
 using System.Collections.Generic;
 using Godot;
@@ -27,7 +28,7 @@ public sealed partial class MatchController
     public long CurrentTick => currentTick;
 
     /// <summary>Simulated match time: <see cref="CurrentTick"/> whole ticks.</summary>
-    public float ElapsedSeconds => currentTick * SimulationClock.TickSeconds;
+    public float ElapsedSeconds => SimulationClock.SecondsOf(currentTick);
 
     /// <summary>Simulated seconds per real second; 0 stops the clock, 2 runs two ticks per tick of time.</summary>
     public float SimulationSpeed
