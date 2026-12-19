@@ -13,8 +13,8 @@ namespace NexusClash.Tests.Match;
 
 /// <summary>
 /// Matches with more than two Sides, loaded from Match setup the way the title screen loads them:
-/// every Side gets its own HQ, Stockpile and opening Workers, a Bot plays every Bot Seat, and
-/// allies are told apart from enemies by Team.
+/// every Side gets its own HQ and opening Workers and a Bot plays every Bot Seat. Which Sides are
+/// allies is a simulation rule (MatchFormatsTests).
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -81,15 +81,5 @@ public sealed class TeamMatchTests
             AssertThat(bot!.Enabled).IsTrue();
             AssertThat(bot.Side).IsEqual(side);
         }
-    }
-
-    [TestCase]
-    public void AlliesAreTheSidesOnTheSameTeam()
-    {
-        MatchController match = LoadMatch(MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo));
-
-        AssertThat(match.AreAllies(SideId.Cyan, SideId.Orange)).IsTrue();
-        AssertThat(match.AreAllies(SideId.Cyan, SideId.Lime)).IsFalse();
-        AssertThat(match.EnemiesOf(SideId.Magenta)).ContainsExactly(SideId.Cyan, SideId.Orange);
     }
 }

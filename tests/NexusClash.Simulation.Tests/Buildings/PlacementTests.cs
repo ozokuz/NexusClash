@@ -60,6 +60,17 @@ public sealed class PlacementTests
     }
 
     [Fact]
+    public void ASecondHqMayBePlacedButNotAThirdWhileTheSecondIsStillASite()
+    {
+        Match match = TestMatches.OnFlatGround();
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-10f, 0f, -10f));
+
+        Assert.True(TestMatches.Place(match, SideId.Cyan, TestMatches.Hq, new Vector3(8f, 0f, -8f), 1).Succeeded);
+
+        Assert.Equal(PlacementRejection.BuildingLimitReached, match.CheckPlacement(SideId.Cyan, TestMatches.Hq, new Vector3(8f, 0f, 8f)).Rejection);
+    }
+
+    [Fact]
     public void OutsideTheMapIsRefused()
     {
         Match match = TestMatches.OnGeneratedMap();
