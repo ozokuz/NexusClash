@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
@@ -29,4 +30,16 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
 
     /// <summary>Every Deposit's footprint, X by Z in metres, that placement keeps clear of.</summary>
     public Vector2 DepositFootprint { get; init; } = new(1.3f, 1.3f);
+
+    /// <summary>False plays without Fog of war: every Side sees everything (tests and staging).</summary>
+    public bool FogOfWar { get; init; } = true;
+
+    /// <summary>The Map's size, X by Z in metres, when the match has no <see cref="Map"/>; the Fog of war grid covers it.</summary>
+    public Vector2 MapSize { get; init; } = new(64f, 64f);
+
+    /// <summary>
+    /// The Sides that know where the enemy starting HQs are from the start and may target them
+    /// unseen: the Bots' Sides outside LAN. Decided when the match is made.
+    /// </summary>
+    public IReadOnlyList<SideId> SidesKnowingEnemyHqs { get; init; } = [];
 }

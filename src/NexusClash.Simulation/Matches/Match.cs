@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
@@ -42,6 +43,9 @@ public sealed partial class Match
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
         }
+
+        Fog = new FogOfWar(this);
+        Fog.DiscoverKnownEnemyHqs();
     }
 
     public MatchStartSettings Settings { get; }
@@ -52,6 +56,9 @@ public sealed partial class Match
 
     /// <summary>The generated Map the match is played on, if it has one.</summary>
     public GeneratedMap? Map => Settings.Map;
+
+    /// <summary>The match's Fog of war: each Team's sight and memory, and the sight rules.</summary>
+    public FogOfWar Fog { get; }
 
     /// <summary>The match's only source of gameplay randomness.</summary>
     public MatchRandom Random { get; }
@@ -143,7 +150,9 @@ public sealed partial class Match
     /// in Seat order, Goods in <see cref="GoodType"/> order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Robots in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
-    /// reserved Robot cap slots (Seat order). Each building carries its factory production.
+    /// reserved Robot cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
+    /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order).
+    /// Each building carries its factory production.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -171,6 +180,7 @@ public sealed partial class Match
             WalkBuildings(walker);
             WalkRobots(walker);
             WalkProduction(walker);
+            Fog.Walk(walker);
             return;
         }
 
@@ -182,6 +192,7 @@ public sealed partial class Match
         WalkBuildings(walker);
         WalkRobots(walker);
         WalkProduction(walker);
+        Fog.Walk(walker);
     }
 
     private void SpawnDeposits(GeneratedMap map)

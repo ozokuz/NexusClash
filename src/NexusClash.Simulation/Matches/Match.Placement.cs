@@ -77,7 +77,7 @@ public sealed partial class Match
         }
 
         // Sight before anything that could reveal what the fog hides.
-        if (NodeQueries != null && !NodeQueries.IsFootprintVisible(side, position, halfX, halfZ))
+        if (!Fog.IsFootprintVisible(side, position, halfX, halfZ))
         {
             return PlacementRejection.InFogOfWar;
         }

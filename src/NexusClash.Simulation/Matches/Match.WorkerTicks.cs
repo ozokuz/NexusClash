@@ -413,7 +413,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (NodeQueries != null && !NodeQueries.CanTarget(worker.Side, job.AttackTarget))
+        if (!Fog.CanTarget(worker.Side, job.AttackTarget))
         {
             return false;
         }
