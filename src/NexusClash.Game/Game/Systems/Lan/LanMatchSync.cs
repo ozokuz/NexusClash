@@ -248,10 +248,6 @@ public sealed partial class LanMatchSync : Node
                 LastReceivedShotEnd = shot.TargetPoint.ToGodot();
                 LastReceivedShotSide = shot.Side;
                 LastReceivedShotMissed = !shot.Hit;
-                if (shot.Hit)
-                {
-                    NexusClashAudio.PlayCue(this, AudioCue.Hit);
-                }
             }
         }
     }
