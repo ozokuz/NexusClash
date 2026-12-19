@@ -212,7 +212,7 @@ public sealed class FogOfWarTests
     /// <summary>A 1v1 match on 32 m of ground whose east half (x ≥ 0) is one Level up.</summary>
     private static Match OnStep()
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(32, 32);
+        var terrain = MapTerrain.CreateFlat(32, 32);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             for (int x = 16; x < terrain.CellsX; x++)

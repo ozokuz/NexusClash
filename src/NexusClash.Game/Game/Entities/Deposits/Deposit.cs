@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;

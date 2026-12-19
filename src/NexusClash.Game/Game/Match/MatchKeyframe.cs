@@ -3,7 +3,6 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
-using NexusClash.Systems.FogOfWar;
 
 namespace NexusClash.Match;
 
@@ -11,7 +10,7 @@ namespace NexusClash.Match;
 /// The whole simulation state of a match at the start of one tick, held in memory while a Replay
 /// plays so seeking backward can restore it (ADR 0009): the simulation's match (tick, match RNG,
 /// entity ids, every Side's Goods and Deposits), the outcome and Defeated Sides, NetId and navigation counters, every
-/// Side's reserved Robot cap slots, Robots and buildings, and the fog of war. Keyframes are never written to the Replay file.
+/// Side's reserved Robot cap slots, Robots and buildings (the simulation keyframe holds the fog of war). Keyframes are never written to the Replay file.
 /// <see cref="MatchController.CaptureKeyframe"/> takes one; <see cref="MatchController.RestoreKeyframe"/> puts it back.
 /// </summary>
 public sealed class MatchKeyframe
@@ -29,8 +28,7 @@ public sealed class MatchKeyframe
         int navigationVersion,
         IReadOnlyList<SideKeyframe> sides,
         IReadOnlyList<Robot.Keyframe> robots,
-        IReadOnlyList<Building.Keyframe> buildings,
-        FogOfWarSystem.Keyframe? fog)
+        IReadOnlyList<Building.Keyframe> buildings)
     {
         Simulation = simulation;
         Result = result;
@@ -42,7 +40,6 @@ public sealed class MatchKeyframe
         Sides = sides;
         Robots = robots;
         Buildings = buildings;
-        Fog = fog;
     }
 
     /// <summary>The tick the keyframe was taken at: <see cref="MatchController.CurrentTick"/> before that tick ran.</summary>
@@ -63,6 +60,4 @@ public sealed class MatchKeyframe
 
     /// <summary>Every live building's view, in NetId (entity id) order.</summary>
     internal IReadOnlyList<Building.Keyframe> Buildings { get; }
-
-    internal FogOfWarSystem.Keyframe? Fog { get; }
 }

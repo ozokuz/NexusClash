@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;

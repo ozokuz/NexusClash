@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;

@@ -1,23 +1,21 @@
 using System.Collections.Generic;
 using Godot;
-using NexusClash.App;
-using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Fog;
 using NexusClash.World;
+using SimulationFog = NexusClash.Simulation.Fog.FogOfWar;
 
 namespace NexusClash.Systems.FogOfWar;
 
 /// <summary>
-/// Match-lifetime service tracking player exploration versus current sight across the arena,
-/// driving scene fog rendering and Deposit/enemy visibility, and providing sight queries for every
-/// Side. Current sight, Exploration, discovered enemy buildings and timed reveals are shared per
-/// Team: an ally's Robots and Buildings see for the whole Team. Other Teams' sight queries never
-/// mutate the local player's exploration state.
+/// Draws the match's Fog of war (the simulation's <see cref="SimulationFog"/>) for the local viewer:
+/// the fog texture from the viewer's Team cells (or, for a Spectator, the chosen <see cref="FogView"/>),
+/// and which Deposits, Robots and buildings show. Debug full reveal stays here. The sight questions
+/// it answers for nodes go to the match.
 /// </summary>
 public sealed partial class FogOfWarSystem : Node3D
 {
@@ -29,10 +27,12 @@ public sealed partial class FogOfWarSystem : Node3D
     [Export] private Color _fogColor = new(0.04f, 0.06f, 0.09f, 1f);
     [Export(PropertyHint.Range, "0,1,0.01")] private float _unexploredAlpha = 0.98f;
     [Export(PropertyHint.Range, "0,1,0.01")] private float _exploredAlpha = 0.56f;
-    [Export] private float _cellSize = 1f;
+
+    private const float RevealFogHoleRadius = 2.5f;
 
     private int _gridWidth;
     private int _gridHeight;
+    private float _cellSize = SimulationFog.CellSize;
     private Vector2 _arenaOrigin;
     private Vector2 _arenaSize;
 
@@ -43,21 +43,8 @@ public sealed partial class FogOfWarSystem : Node3D
     private ShaderMaterial? _fogMaterial;
     private MeshInstance3D? _fogVolumeMesh;
 
-    private sealed class TeamBuildingSightCache
-    {
-        public ulong Fingerprint;
-        public int[] VisibleCells = [];
-    }
-
-    private readonly HashSet<Deposit> _playerDiscoveredDeposits = new();
-    private readonly Dictionary<TeamId, HashSet<Building>> _discoveredEnemyBuildings = new();
-    private readonly List<Building> _pruneBuffer = new();
-    private readonly Dictionary<TeamId, Dictionary<SideEntity, float>> _revealedEnemies = new();
-    private readonly List<SideEntity> _revealPruneBuffer = new();
-    private readonly Dictionary<TeamId, TeamBuildingSightCache> _buildingSightCache = new();
-    private VisibilityState[]? _buildingScratchGrid;
-    private readonly List<int> _buildingCellsBuffer = new();
-    private const float RevealFogHoleRadius = 2.5f;
+    // A LAN Guest's Deposits are the Host's proxies: the Guest remembers which it was sent.
+    private readonly HashSet<Deposit> _proxyDiscoveredDeposits = new();
 
     private SideId? _localViewerSideOverride;
     private bool _isLanMatch;
@@ -84,6 +71,9 @@ public sealed partial class FogOfWarSystem : Node3D
     public bool IsLanMatch => _isLanMatch;
     public SideId LocalViewerSide => _localViewerSideOverride ?? (_match != null ? _match.LocalSide : SideId.Cyan);
     public SideId LocalSide => LocalViewerSide;
+
+    /// <summary>The match's Fog of war, once this system is initialized.</summary>
+    private SimulationFog? Fog => _initialized ? _match?.Simulation?.Fog : null;
 
     /// <summary>Resolves the FogOfWarSystem for <paramref name="context"/> via its MatchController or group.</summary>
     public static FogOfWarSystem? FindFor(Node? context)
@@ -138,24 +128,16 @@ public sealed partial class FogOfWarSystem : Node3D
         CleanupRenderingResources(deferred: true);
     }
 
-    /// <summary>Advances temporary reveals by one simulation tick and refreshes what each Side sees.</summary>
+    /// <summary>Runs the match's Fog of war for one tick (timed reveals, sight, memory) and redraws it.</summary>
     public void TickFog(float tickSeconds)
     {
-        if (!_initialized)
+        if (!EnsureInitialized())
         {
-            MatchController? controller = _match ?? MatchController.FindFor(this);
-            if (controller != null && controller.IsInitialized)
-            {
-                Initialize(controller);
-            }
-            else
-            {
-                return;
-            }
+            return;
         }
 
-        AdvanceReveals(tickSeconds);
-        RefreshVisibility();
+        Fog?.Tick(tickSeconds);
+        Redraw();
     }
 
     public void SetLocalViewerSide(SideId? side)
@@ -163,7 +145,7 @@ public sealed partial class FogOfWarSystem : Node3D
         _localViewerSideOverride = side;
         if (_initialized)
         {
-            RefreshVisibility();
+            Redraw();
         }
     }
 
@@ -180,17 +162,18 @@ public sealed partial class FogOfWarSystem : Node3D
 
     public void Initialize(MatchController? controller, bool createOverlayVisual = true)
     {
-        if (controller == null)
+        if (controller?.Simulation == null)
         {
             return;
         }
 
         _match = controller;
-        _arenaSize = controller.MapSize;
-        _arenaOrigin = new Vector2(-_arenaSize.X * 0.5f, -_arenaSize.Y * 0.5f);
-        _cellSize = Mathf.Max(0.5f, _cellSize);
-        _gridWidth = Mathf.Max(8, Mathf.RoundToInt(_arenaSize.X / _cellSize));
-        _gridHeight = Mathf.Max(8, Mathf.RoundToInt(_arenaSize.Y / _cellSize));
+        SimulationFog fog = controller.Simulation.Fog;
+        _gridWidth = fog.Width;
+        _gridHeight = fog.Height;
+        _cellSize = SimulationFog.CellSize;
+        _arenaOrigin = fog.Origin.ToGodot();
+        _arenaSize = new Vector2(_gridWidth * _cellSize, _gridHeight * _cellSize);
 
         _playerGrid = new VisibilityState[_gridWidth * _gridHeight];
         _textureBytes = new byte[_gridWidth * _gridHeight];
@@ -198,36 +181,8 @@ public sealed partial class FogOfWarSystem : Node3D
         _textureUploadPending = false;
         _visualVersion++;
         IsFullMapRevealEnabled = false;
-
-        _playerDiscoveredDeposits.Clear();
-        _discoveredEnemyBuildings.Clear();
-        _revealedEnemies.Clear();
-        _buildingSightCache.Clear();
-        _buildingScratchGrid = null;
+        _proxyDiscoveredDeposits.Clear();
         ResetSpectatorView(controller);
-
-        // Spec: The Bot knows the generated Map, rolled Deposits and the enemy starting HQ locations;
-        // the local player's Team doesn't. In LAN matches the Guest is a human player and must NOT
-        // start knowing the Host's HQ.
-        if (!_isLanMatch)
-        {
-            foreach (SideId side in _match.Sides)
-            {
-                if (IsLocalTeam(side))
-                {
-                    continue;
-                }
-
-                foreach (SideId enemy in _match.EnemiesOf(side))
-                {
-                    Building? enemyHq = _match.GetHq(enemy);
-                    if (enemyHq != null)
-                    {
-                        GetDiscoveredBuildingsSet(side).Add(enemyHq);
-                    }
-                }
-            }
-        }
 
         CleanupRenderingResources();
         if (createOverlayVisual)
@@ -239,32 +194,33 @@ public sealed partial class FogOfWarSystem : Node3D
         RefreshVisibility();
     }
 
+    private bool EnsureInitialized()
+    {
+        if (_initialized)
+        {
+            return true;
+        }
+
+        MatchController? controller = _match ?? MatchController.FindFor(this);
+        if (controller != null && controller.IsInitialized)
+        {
+            Initialize(controller);
+        }
+
+        return _initialized;
+    }
+
+    /// <summary>Debug: the local Team has explored the whole Map and found every Deposit.</summary>
     public void ExploreWholeMap()
     {
-        if (!_initialized || _isLanMatch || _playerGrid == null || _match == null)
+        SimulationFog? fog = Fog;
+        if (fog == null || _isLanMatch || _match == null || !IsPlaying(LocalViewerSide))
         {
             return;
         }
 
-        for (int i = 0; i < _playerGrid.Length; i++)
-        {
-            if (_playerGrid[i] == VisibilityState.Unexplored)
-            {
-                _playerGrid[i] = VisibilityState.Explored;
-            }
-        }
-
-        IReadOnlyList<Deposit> deposits = _match.Deposits;
-        for (int i = 0; i < deposits.Count; i++)
-        {
-            Deposit deposit = deposits[i];
-            if (deposit != null && GodotObject.IsInstanceValid(deposit) && !deposit.IsDepleted)
-            {
-                _playerDiscoveredDeposits.Add(deposit);
-            }
-        }
-
-        RefreshVisibility();
+        fog.ExploreAll(LocalViewerSide);
+        Redraw();
     }
 
     public void ToggleFullMapReveal()
@@ -275,10 +231,31 @@ public sealed partial class FogOfWarSystem : Node3D
         }
 
         IsFullMapRevealEnabled = !IsFullMapRevealEnabled;
-        RefreshVisibility();
+        Redraw();
     }
 
+    /// <summary>
+    /// Works the match's sight out again from where things stand now (staging and tests move them
+    /// outside a tick), then redraws.
+    /// </summary>
     public void RefreshVisibility()
+    {
+        if (!_initialized || _match == null)
+        {
+            return;
+        }
+
+        if (!_match.IsInTick)
+        {
+            _match.AdoptStagedRobotPosesOutsideTick();
+            Fog?.Refresh();
+        }
+
+        Redraw();
+    }
+
+    /// <summary>Redraws the fog texture, the Deposits and which Robots and buildings show from the match's fog as it is.</summary>
+    public void Redraw()
     {
         if (!_initialized || _match == null || _playerGrid == null)
         {
@@ -287,24 +264,13 @@ public sealed partial class FogOfWarSystem : Node3D
 
         if (_spectatorView != null)
         {
-            RefreshSpectatorVisibility();
+            RedrawSpectatorView();
             return;
         }
 
-        // 1. Downgrade previously visible player cells to Explored (never touches Unexplored).
-        for (int i = 0; i < _playerGrid.Length; i++)
-        {
-            if (_playerGrid[i] == VisibilityState.Visible)
-            {
-                _playerGrid[i] = VisibilityState.Explored;
-            }
-        }
-
-        // 2. Stamp the current sight of every Side on the local Team into the local fog grid.
         SideId localSide = LocalViewerSide;
-        StampTeamVision(_playerGrid, localSide);
+        ComposeGrid(IsPlaying(localSide) ? [localSide] : []);
 
-        // 3. Update Deposit visibility for the local player.
         IReadOnlyList<Deposit> deposits = _match.Deposits;
         for (int i = 0; i < deposits.Count; i++)
         {
@@ -314,223 +280,72 @@ public sealed partial class FogOfWarSystem : Node3D
                 continue;
             }
 
-            VisibilityState discovery = GetDepositPlayerVisibility(deposit);
-            if (discovery == VisibilityState.Visible)
-            {
-                _playerDiscoveredDeposits.Add(deposit);
-            }
-
-            deposit.SetPlayerVisibility(discovery, IsFullMapRevealEnabled);
+            deposit.SetPlayerVisibility(GetDepositPlayerVisibility(deposit), IsFullMapRevealEnabled);
         }
 
-        // 4. Update entity rendering visibility for the local player.
         foreach (SideId side in _match.Sides)
         {
             ApplyPlayerEntityVisibility(side, alwaysVisible: _match.AreAllies(side, localSide));
         }
 
-        // 5. Update the other Teams' building discovery (isolated from player exploration).
-        foreach (SideId side in _match.Sides)
-        {
-            if (!IsLocalTeam(side) && IsFirstOfTeam(side))
-            {
-                UpdateSideBuildingDiscovery(side);
-            }
-        }
-
-        foreach (HashSet<Building> discovered in _discoveredEnemyBuildings.Values)
-        {
-            PruneDeadDiscoveredBuildings(discovered);
-        }
-
-        // 6. Upload player fog texture to GPU if active.
         UploadFogTexture();
     }
 
-    /// <summary>True when <paramref name="side"/> is on the local player's Team; never while spectating.</summary>
-    private bool IsLocalTeam(SideId side) => _spectatorView == null && MatchController.AreAllied(_match, side, LocalViewerSide);
-
-    /// <summary>True when no Side before <paramref name="side"/> in Seat order is on its Team.</summary>
-    private bool IsFirstOfTeam(SideId side) => AlliesOf(side)[0] == side;
-
-    /// <summary>The Sides on <paramref name="side"/>'s Team, itself included.</summary>
-    private IReadOnlyList<SideId> AlliesOf(SideId side) => _match != null ? _match.AlliesOf(side) : [side];
-
-    private void StampTeamVision(VisibilityState[] grid, SideId teamSide)
+    /// <summary>True when <paramref name="side"/> plays this match, so it has a Team fog.</summary>
+    private bool IsPlaying(SideId side)
     {
         if (_match == null)
         {
-            return;
+            return false;
         }
 
-        IReadOnlyList<SideId> allies = AlliesOf(teamSide);
-        StampCachedTeamBuildingVision(grid, TeamOf(teamSide), allies);
-
-        for (int s = 0; s < allies.Count; s++)
+        foreach (SideId playing in _match.Sides)
         {
-            IReadOnlyList<Robot> robots = _match.GetRobots(allies[s]);
-            for (int i = 0; i < robots.Count; i++)
+            if (playing == side)
             {
-                Robot r = robots[i];
-                if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive)
-                {
-                    StampCircle(grid, GetWorldPosition(r), r.SightRange);
-                }
+                return true;
             }
         }
+
+        return false;
     }
 
-    private void StampCachedTeamBuildingVision(VisibilityState[] grid, TeamId team, IReadOnlyList<SideId> allies)
+    /// <summary>Draws into the rendered grid the best of what the Teams of <paramref name="sides"/> have of each cell.</summary>
+    private void ComposeGrid(IReadOnlyList<SideId> sides)
     {
-        if (_match == null)
+        if (_playerGrid == null)
         {
             return;
         }
 
-        ulong fingerprint = ComputeTeamBuildingFingerprint(allies);
-        if (!_buildingSightCache.TryGetValue(team, out TeamBuildingSightCache? cache))
-        {
-            cache = new TeamBuildingSightCache { Fingerprint = ~fingerprint };
-            _buildingSightCache[team] = cache;
-        }
-
-        if (cache.Fingerprint != fingerprint)
-        {
-            int cellCount = _gridWidth * _gridHeight;
-            if (_buildingScratchGrid == null || _buildingScratchGrid.Length != cellCount)
-            {
-                _buildingScratchGrid = new VisibilityState[cellCount];
-            }
-            else
-            {
-                System.Array.Clear(_buildingScratchGrid, 0, cellCount);
-            }
-
-            for (int s = 0; s < allies.Count; s++)
-            {
-                IReadOnlyList<Building> buildings = _match.GetBuildings(allies[s]);
-                for (int i = 0; i < buildings.Count; i++)
-                {
-                    Building b = buildings[i];
-                    if (b != null && GodotObject.IsInstanceValid(b) && b.IsAlive)
-                    {
-                        StampCircle(_buildingScratchGrid, GetWorldPosition(b), b.SightRange);
-                    }
-                }
-            }
-
-            _buildingCellsBuffer.Clear();
-            for (int i = 0; i < cellCount; i++)
-            {
-                if (_buildingScratchGrid[i] == VisibilityState.Visible)
-                {
-                    _buildingCellsBuffer.Add(i);
-                }
-            }
-
-            cache.VisibleCells = _buildingCellsBuffer.ToArray();
-            cache.Fingerprint = fingerprint;
-        }
-
-        int[] cells = cache.VisibleCells;
-        for (int i = 0; i < cells.Length; i++)
-        {
-            grid[cells[i]] = VisibilityState.Visible;
-        }
-    }
-
-    private ulong ComputeTeamBuildingFingerprint(IReadOnlyList<SideId> allies)
-    {
-        ulong hash = 14695981039346656037UL;
-        const ulong prime = 1099511628211UL;
-        for (int s = 0; s < allies.Count; s++)
-        {
-            IReadOnlyList<Building> buildings = _match!.GetBuildings(allies[s]);
-            for (int i = 0; i < buildings.Count; i++)
-            {
-                Building b = buildings[i];
-                if (b == null || !GodotObject.IsInstanceValid(b) || !b.IsAlive)
-                {
-                    continue;
-                }
-
-                Vector3 pos = GetWorldPosition(b);
-                hash = (hash ^ (ulong)b.GetInstanceId()) * prime;
-                hash = (hash ^ (uint)System.BitConverter.SingleToInt32Bits(b.SightRange)) * prime;
-                hash = (hash ^ (uint)System.BitConverter.SingleToInt32Bits(pos.X)) * prime;
-                hash = (hash ^ (uint)System.BitConverter.SingleToInt32Bits(pos.Z)) * prime;
-            }
-        }
-
-        return hash;
-    }
-
-    private void StampCircle(VisibilityState[] grid, Vector3 worldCenter, float radius)
-    {
-        if (radius <= 0f)
+        System.Array.Fill(_playerGrid, VisibilityState.Unexplored);
+        SimulationFog? fog = Fog;
+        if (fog == null)
         {
             return;
         }
 
-        float radiusSqr = radius * radius;
-        int minX = Mathf.Max(0, Mathf.FloorToInt((worldCenter.X - radius - _arenaOrigin.X) / _cellSize));
-        int maxX = Mathf.Min(_gridWidth - 1, Mathf.CeilToInt((worldCenter.X + radius - _arenaOrigin.X) / _cellSize));
-        int minZ = Mathf.Max(0, Mathf.FloorToInt((worldCenter.Z - radius - _arenaOrigin.Y) / _cellSize));
-        int maxZ = Mathf.Min(_gridHeight - 1, Mathf.CeilToInt((worldCenter.Z + radius - _arenaOrigin.Y) / _cellSize));
-
-        MapTerrain? terrain = _match?.Map?.Terrain;
-        bool checkElevation = terrain != null && terrain.MaxLevel > 0;
-        float observerHeight = checkElevation ? terrain!.HeightAt(worldCenter.ToNumerics()) : 0f;
-        if (checkElevation && observerHeight >= terrain!.MaxLevel * MapTerrain.LevelHeight - 0.01f)
+        if (!fog.Enabled)
         {
-            checkElevation = false;
+            System.Array.Fill(_playerGrid, VisibilityState.Visible);
+            return;
         }
 
-        float[]? terrainHeights = checkElevation ? terrain!.CellHeightsIfElevated : null;
-        bool alignedWithTerrain = checkElevation
-            && terrainHeights != null
-            && _gridWidth == terrain!.CellsX
-            && _gridHeight == terrain.CellsZ
-            && Mathf.IsEqualApprox(_cellSize, MapTerrain.CellSize)
-            && _arenaOrigin.IsEqualApprox(terrain.Origin.ToGodot());
-
-        for (int z = minZ; z <= maxZ; z++)
+        HashSet<TeamFog> drawn = new();
+        for (int s = 0; s < sides.Count; s++)
         {
-            float cellWorldZ = _arenaOrigin.Y + (z + 0.5f) * _cellSize;
-            float dz = cellWorldZ - worldCenter.Z;
-            float dzSqr = dz * dz;
-            int rowOffset = z * _gridWidth;
-
-            for (int x = minX; x <= maxX; x++)
+            TeamFog team = fog.TeamOf(sides[s]);
+            if (!drawn.Add(team))
             {
-                int idx = rowOffset + x;
-                if (grid[idx] == VisibilityState.Visible)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                float cellWorldX = _arenaOrigin.X + (x + 0.5f) * _cellSize;
-                float dx = cellWorldX - worldCenter.X;
-                if (dx * dx + dzSqr > radiusSqr)
+            IReadOnlyList<VisibilityState> cells = team.Cells;
+            for (int i = 0; i < _playerGrid.Length; i++)
+            {
+                if (cells[i] > _playerGrid[i])
                 {
-                    continue;
-                }
-
-                if (!checkElevation)
-                {
-                    grid[idx] = VisibilityState.Visible;
-                }
-                else if (alignedWithTerrain)
-                {
-                    if (terrainHeights![idx] <= observerHeight + 0.01f
-                        || !terrain!.CrossesCliffUpwardToCell(worldCenter.ToNumerics(), observerHeight, x, z, terrainHeights))
-                    {
-                        grid[idx] = VisibilityState.Visible;
-                    }
-                }
-                else if (!terrain!.CrossesCliffUpward(worldCenter.ToNumerics(), observerHeight, new System.Numerics.Vector3(cellWorldX, 0f, cellWorldZ)))
-                {
-                    grid[idx] = VisibilityState.Visible;
+                    _playerGrid[i] = cells[i];
                 }
             }
         }
@@ -568,10 +383,6 @@ public sealed partial class FogOfWarSystem : Node3D
 
             bool visible = alwaysVisible || IsEntityVisibleTo(localSide, b);
             b.SetVisibleToPlayer(visible || IsFullMapRevealEnabled);
-            if (!alwaysVisible && visible)
-            {
-                GetDiscoveredBuildingsSet(localSide).Add(b);
-            }
         }
     }
 }
