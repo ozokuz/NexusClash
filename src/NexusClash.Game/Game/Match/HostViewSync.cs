@@ -21,8 +21,8 @@ namespace NexusClash.Match;
 /// Robots, buildings and Deposits by entity id. After every tick, and after a change between ticks,
 /// they reconcile against the local viewer's <see cref="MatchView"/>, making and freeing nodes
 /// through the same <see cref="BuildingViewSync"/> and <see cref="RobotViewSync"/> a LAN Guest uses:
-/// a Robot gets its node once the view shows it, however the match made it (a factory, the debug
-/// menu, a restore). Robots draw between the last two ticks every frame. A restore (a new view
+/// a Robot has a node exactly while the view shows it, however the match made it (a factory, the
+/// debug menu, a restore), so the Host's scene tree holds no Robot its viewer can't see. Robots draw between the last two ticks every frame. A restore (a new view
 /// epoch) resyncs every view.
 /// </summary>
 internal sealed class HostViewSync
@@ -233,22 +233,23 @@ internal sealed class HostViewSync
     }
 
     /// <summary>
-    /// Redraws every Robot view from <paramref name="view"/>: what the local viewer sees, so a Host
-    /// draws exactly what a Guest or a Replay of the same Side would. A live Robot without a node
-    /// gets one. A Robot the viewer cannot see stays where it was last seen; one the match no longer
-    /// holds dies when the viewer saw it destroyed (<paramref name="destroyed"/>), else just leaves.
+    /// Makes, redraws and frees the Robot nodes from <paramref name="view"/> alone, as a LAN Guest
+    /// does: a Robot the viewer sees has a node drawn as the view shows it, and one it does not see
+    /// has none. A node whose Robot leaves the view dies when the viewer saw it destroyed
+    /// (<paramref name="destroyed"/>), else just goes; a Robot the viewer has never seen never gets one.
     /// </summary>
     private void DrawRobots(MatchView? view, HashSet<EntityId> destroyed)
     {
+        if (view == null)
+        {
+            return;
+        }
+
         foreach (Robot robot in CollectRobotViews())
         {
-            if (view != null && view.TryGetRobot(robot.Id, out RobotView shown))
+            if (view.TryGetRobot(robot.Id, out RobotView shown))
             {
                 robot.DrawView(shown);
-            }
-            else if (_simulation.TryGetRobot(robot.Id, out RobotState state) && state.IsAlive)
-            {
-                continue;
             }
             else if (destroyed.Contains(robot.Id))
             {
@@ -260,25 +261,19 @@ internal sealed class HostViewSync
             }
         }
 
-        // Every live Robot the match holds has a node, however the match made it (the opening, a
-        // factory, the debug menu, a restore): one the viewer sees draws as the view shows it, and
-        // the fog hides the rest, as it hides every Robot out of sight.
-        foreach (RobotState state in _simulation.Robots)
+        foreach (RobotView shown in view.Robots)
         {
-            if (!state.IsAlive || _nodes.Entities.TryGetRobot(state.Id, out _))
+            if (_nodes.Entities.TryGetRobot(shown.Id, out _))
             {
                 continue;
             }
 
-            Robot robot = _robots.Make(state.Id, state.Side, state.Definition, state.Position.ToGodot(), state.Yaw, made =>
+            Robot robot = _robots.Make(shown.Id, shown.Side, shown.Definition, shown.Position.ToGodot(), shown.Yaw, made =>
             {
                 _match.KeepOnGround(made);
-                made.Bind(_simulation, state.Id);
+                made.Bind(_simulation, shown.Id);
             });
-            if (view != null && view.TryGetRobot(state.Id, out RobotView shown))
-            {
-                robot.DrawView(shown);
-            }
+            robot.DrawView(shown);
         }
     }
 

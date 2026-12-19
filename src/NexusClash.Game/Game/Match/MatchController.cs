@@ -374,6 +374,11 @@ public sealed partial class MatchController : Node
     /// <summary>The live node drawing Robot or building <paramref name="id"/>.</summary>
     public bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SideEntity? entity) => _nodes.Entities.TryGetEntity(id, out entity);
 
+    /// <summary>
+    /// Spawns a <paramref name="type"/> of <paramref name="side"/> and returns its node. The views
+    /// draw only what the local viewer sees, so a Robot spawned out of its sight loses the node at
+    /// once: stage one by id with <see cref="MatchStaging.SpawnRobot"/>.
+    /// </summary>
     public Robot SpawnRobot(
         SideId side,
         RobotType type,

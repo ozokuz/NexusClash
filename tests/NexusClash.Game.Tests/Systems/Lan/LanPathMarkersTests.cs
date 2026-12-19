@@ -32,12 +32,12 @@ public sealed class LanPathMarkersTests
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
-            Robot guestWorker = hostMatch.GetRobots(SideId.Orange)[0];
-            int workerId = guestWorker.Id.Value;
-            Vector3[] points = OrderQueueTests.ThreePointsNear(hostMatch, guestWorker.GlobalPosition);
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrders.Queued(MatchOrderKind.Move, [guestWorker], null, points[0], 1f, 0.5f)).Succeeded).IsTrue();
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrders.Queued(MatchOrderKind.Move, [guestWorker], null, points[1], 1f, 0.5f)).Succeeded).IsTrue();
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrders.Queued(MatchOrderKind.Move, [guestWorker], null, points[2], 1f, 0.5f)).Succeeded).IsTrue();
+            EntityId guestWorker = TestRobots.Of(hostMatch, SideId.Orange)[0].Id;
+            int workerId = guestWorker.Value;
+            Vector3[] points = OrderQueueTests.ThreePointsNear(hostMatch, TestRobots.PositionOf(hostMatch, guestWorker));
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestRobots.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[0])).Succeeded).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestRobots.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[1])).Succeeded).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestRobots.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[2])).Succeeded).IsTrue();
             hostMatch.RunTicks(2);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             LanTestHelper.CleanupLanAndUi(hostRoot);

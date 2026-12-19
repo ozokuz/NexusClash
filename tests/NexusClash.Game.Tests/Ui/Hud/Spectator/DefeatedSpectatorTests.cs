@@ -1,3 +1,5 @@
+using NexusClash.Entities.Buildings;
+using NexusClash.Simulation.Robots;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -75,12 +77,18 @@ public sealed class DefeatedSpectatorTests
         int enemies = 0;
         foreach (SideId enemy in match.EnemiesOf(SideId.Cyan))
         {
-            SideEntity[] entities = [.. match.GetRobots(enemy), .. match.GetBuildings(enemy)];
-            foreach (SideEntity entity in entities)
+            // The Host draws only what the view shows, so an enemy out of sight has no node at all.
+            foreach (RobotState robot in TestRobots.Of(match, enemy))
             {
                 enemies++;
-                AssertThat(view.Sees(entity.Id)).IsFalse();
-                AssertThat(nav.Hud.Minimap.IsEntityVisibleOnMinimap(entity)).IsFalse();
+                AssertThat(view.Sees(robot.Id)).IsFalse();
+                AssertThat(match.TryGetRobot(robot.Id, out _)).IsFalse();
+            }
+
+            foreach (Building building in match.GetBuildings(enemy))
+            {
+                AssertThat(view.Sees(building.Id)).IsFalse();
+                AssertThat(nav.Hud.Minimap.IsEntityVisibleOnMinimap(building)).IsFalse();
             }
         }
 
