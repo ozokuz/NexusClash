@@ -101,7 +101,7 @@ public sealed class ReplayPlaybackTests
             AssertThat(match.FogOfWar!.SpectatorView!.IsFullReveal).IsTrue();
             foreach (SideId side in match.SideIds)
             {
-                AssertThat(match.BotFor(side) == null || !match.BotFor(side)!.BotEnabled).IsTrue();
+                AssertThat(match.BotFor(side) == null || !match.BotFor(side)!.Enabled).IsTrue();
             }
 
             AssertThat(nav.ReplayRecorder!.IsRecording).IsFalse();

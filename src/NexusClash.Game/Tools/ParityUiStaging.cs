@@ -36,7 +36,7 @@ public static class ParityUiStaging
 
         ArenaBuildResult arena = navRoot.Arena!;
         // No autonomous Bot decisions while staging; the camera ignores edge panning.
-        arena.BotController?.SetProcess(false);
+        arena.MatchController.SetBotEnabled(false);
         arena.CameraController.SetProcess(false);
         arena.CameraController.CenterOn(arena.PlayerHq.GlobalPosition);
         return navRoot;

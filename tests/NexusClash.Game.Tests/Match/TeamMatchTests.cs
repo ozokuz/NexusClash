@@ -6,7 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Match;
@@ -76,10 +76,10 @@ public sealed class TeamMatchTests
         AssertThat(match.BotFor(SideId.Cyan)).IsNull();
         foreach (SideId side in new[] { SideId.Orange, SideId.Lime, SideId.Magenta })
         {
-            BotController? bot = match.BotFor(side);
+            MatchBot? bot = match.BotFor(side);
             AssertThat(bot).IsNotNull();
-            AssertThat(bot!.BotEnabled).IsTrue();
-            AssertThat(bot.ControlledSide).IsEqual(side);
+            AssertThat(bot!.Enabled).IsTrue();
+            AssertThat(bot.Side).IsEqual(side);
         }
     }
 

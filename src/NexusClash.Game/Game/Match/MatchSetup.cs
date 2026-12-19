@@ -7,7 +7,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
 
@@ -142,60 +142,22 @@ internal static class MatchSetup
         }
     }
 
-    /// <summary>
-    /// Has a Bot play every Seat a Bot holds: <paramref name="orangeBot"/> (the match scene's Bot)
-    /// plays Orange, and a Bot added beside it plays each other Bot Seat. Fills <paramref name="seatedBots"/> by Side.
-    /// </summary>
-    public static void SeatBots(
-        MatchController match,
-        MatchSeats seats,
-        BotController? orangeBot,
-        bool enabled,
-        Dictionary<SideId, BotController> seatedBots)
+    /// <summary>Has a Bot play every Seat a Bot holds, unless Bots are off for the match. Fills <paramref name="seatedBots"/> by Side.</summary>
+    public static void SeatBots(MatchSeats seats, bool enabled, Dictionary<SideId, MatchBot> seatedBots)
     {
         seatedBots.Clear();
-        if (orangeBot == null)
-        {
-            return;
-        }
-
-        bool orangeIsBot = enabled && seats[SideId.Orange] == SeatOccupant.Bot;
-        orangeBot.SetBotEnabled(orangeIsBot);
-        if (orangeIsBot)
-        {
-            orangeBot.ConfigureSide(SideId.Orange, match);
-            seatedBots[SideId.Orange] = orangeBot;
-        }
-
         if (!enabled)
         {
             return;
         }
 
-        // One Bot per Bot Seat: the scene authors Orange's, so the others join it for this match only.
         for (int i = 0; i < seats.Count; i++)
         {
             var side = (SideId)i;
-            if (side == SideId.Orange || seats[side] != SeatOccupant.Bot)
+            if (seats[side] == SeatOccupant.Bot)
             {
-                continue;
+                seatedBots[side] = new MatchBot(side);
             }
-
-            BotController bot = new() { Name = $"{side}BotController" };
-            bot.ConfigureSide(side, match);
-            (orangeBot.GetParent() ?? match).AddChild(bot);
-            bot.SetBotEnabled(true);
-            seatedBots[side] = bot;
-        }
-    }
-
-    public static void DisableBotForLan(BotController? botController, ref bool botEnabledForMatch)
-    {
-        botEnabledForMatch = false;
-        if (botController != null)
-        {
-            botController.SetBotEnabled(false);
-            botController.SetProcess(false);
         }
     }
 

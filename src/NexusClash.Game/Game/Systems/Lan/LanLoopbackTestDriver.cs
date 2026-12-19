@@ -258,9 +258,9 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            if (match.BotController != null && match.BotController.IsProcessing())
+            if (match.BotFor(SideId.Orange) != null)
             {
-                Fail("BotController must be disabled on Host in LAN mode.");
+                Fail("No Bot may play the Guest's Seat on the Host in LAN mode.");
                 return;
             }
 
@@ -384,9 +384,9 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            if (match.BotController != null && match.BotController.IsProcessing())
+            if (match.BotFor(SideId.Cyan) != null || match.BotFor(SideId.Orange) != null)
             {
-                Fail("BotController must be disabled on Guest in LAN mode.");
+                Fail("No Bot may play on the Guest in LAN mode.");
                 return;
             }
 

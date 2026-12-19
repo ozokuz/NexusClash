@@ -2,7 +2,6 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Player;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -25,7 +24,6 @@ public sealed partial class NavSceneRoot : Node3D
     [Export] public MatchRulesResource? MatchRules { get; set; }
     [Export] private MatchController? _matchController;
     [Export] private FogOfWarSystem? _fogOfWar;
-    [Export] private BotController? _botController;
     [Export] private BuildingPlacementController? _placementController;
     [Export] private HumanPlayerInput? _playerInput;
     [Export] private MatchFlowController? _matchFlow;
@@ -39,7 +37,6 @@ public sealed partial class NavSceneRoot : Node3D
     public string MapFailureReason { get; private set; } = string.Empty;
     public MatchController MatchController => _matchController ?? Arena!.MatchController;
     public FogOfWarSystem FogOfWar => _fogOfWar ?? Arena!.FogOfWar;
-    public BotController BotController => _botController ?? Arena!.BotController;
     public BuildingPlacementController PlacementController => _placementController ?? Arena!.PlacementController;
     public HumanPlayerInput PlayerInput => _playerInput ?? Arena!.PlayerInput;
     public NexusClashAudio? Audio => NexusClashAudio.From(this);
@@ -98,14 +95,12 @@ public sealed partial class NavSceneRoot : Node3D
             initializeMatch: initializeMatch,
             existingMatchController: _matchController,
             existingFogOfWar: _fogOfWar,
-            existingBotController: _botController,
             existingPlacementController: _placementController,
             existingPlayerInput: _playerInput,
             map: generated.Map);
 
         _matchController = Arena.MatchController;
         _fogOfWar = Arena.FogOfWar;
-        _botController = Arena.BotController;
         _placementController = Arena.PlacementController;
         _playerInput = Arena.PlayerInput;
 

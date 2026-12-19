@@ -7,7 +7,6 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.World.MapGeneration;
@@ -38,7 +37,6 @@ public static class ArenaBuilder
         bool initializeMatch = false,
         MatchController? existingMatchController = null,
         FogOfWarSystem? existingFogOfWar = null,
-        BotController? existingBotController = null,
         BuildingPlacementController? existingPlacementController = null,
         HumanPlayerInput? existingPlayerInput = null,
         GeneratedMap? map = null)
@@ -114,12 +112,6 @@ public static class ArenaBuilder
             EnsureSystemsRoot().AddChild(fogOfWar);
         }
 
-        BotController botController = existingBotController ?? new BotController { Name = "BotController" };
-        if (existingBotController == null)
-        {
-            EnsureSystemsRoot().AddChild(botController);
-        }
-
         MatchController matchController = existingMatchController ?? new MatchController { Name = "MatchController" };
         if (existingMatchController == null)
         {
@@ -134,8 +126,7 @@ public static class ArenaBuilder
             depositsRoot,
             robotsRoot,
             map,
-            fogOfWar,
-            botController);
+            fogOfWar);
         foreach (Building hq in extraHqs)
         {
             matchController.ConfigureHq(hq.Side, hq);
@@ -181,7 +172,6 @@ public static class ArenaBuilder
             CameraController = cameraController,
             MatchController = matchController,
             FogOfWar = fogOfWar,
-            BotController = botController,
             PlacementController = placementController,
             PlayerInput = playerInput,
             Environment = environment

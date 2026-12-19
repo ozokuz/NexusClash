@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -26,6 +27,9 @@ public sealed partial class Match
     /// <summary>This tick's events the game already took, kept for the <see cref="TickResult"/>.</summary>
     private readonly List<TickEvent> _eventsTaken = new();
 
+    /// <summary>How many of <see cref="_tickEvents"/> the last <see cref="AdvanceTick"/> already reported.</summary>
+    private int _tickEventsReported;
+
     /// <summary>The events of this tick so far (and of calls made outside a tick since); cleared when the next Side phase starts.</summary>
     public IReadOnlyList<TickEvent> TickEvents => _tickEvents;
 
@@ -33,9 +37,34 @@ public sealed partial class Match
     public List<TickEvent> TakeTickEvents()
     {
         List<TickEvent> taken = new(_tickEvents);
-        _eventsTaken.AddRange(_tickEvents);
-        _tickEvents.Clear();
+        KeepUnreportedEvents();
         return taken;
+    }
+
+    /// <summary>
+    /// Adds every event since the last <see cref="AdvanceTick"/> to <paramref name="into"/>, those the
+    /// game took included: what an order source sees of the tick it runs in.
+    /// </summary>
+    public void CollectEventsSinceLastTick(List<TickEvent> into)
+    {
+        ArgumentNullException.ThrowIfNull(into);
+        into.AddRange(_eventsTaken);
+        for (int i = _tickEventsReported; i < _tickEvents.Count; i++)
+        {
+            into.Add(_tickEvents[i]);
+        }
+    }
+
+    /// <summary>Moves the gathered events not yet in a <see cref="TickResult"/> to the taken ones and clears the gathered ones.</summary>
+    private void KeepUnreportedEvents()
+    {
+        for (int i = _tickEventsReported; i < _tickEvents.Count; i++)
+        {
+            _eventsTaken.Add(_tickEvents[i]);
+        }
+
+        _tickEvents.Clear();
+        _tickEventsReported = 0;
     }
 
     /// <summary>

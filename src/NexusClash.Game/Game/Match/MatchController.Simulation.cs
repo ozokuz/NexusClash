@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Robots;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
 using NexusClash.Systems.Lan;
 using NexusClash.Simulation.Orders;
 
@@ -106,7 +106,7 @@ public sealed partial class MatchController
                     _runningTick = false;
                 }
 
-                TickBots(dt);
+                TickBots();
 
                 // Every Robot moves at once, steering around each other; dead Robots then leave the match.
                 AdoptStagedRobotPoses();
@@ -154,14 +154,14 @@ public sealed partial class MatchController
         view.SyncView(state);
     }
 
-    /// <summary>The Bot step: recorded Bot orders when playing a Replay, then each seated Bot in Side order and the scene's Bot if no Seat holds it.</summary>
-    private void TickBots(float dt)
+    /// <summary>The Bot step: recorded Bot orders when playing a Replay, then each seated Bot in Side order.</summary>
+    private void TickBots()
     {
         _inBotStep = true;
         try
         {
             FeedOrders(MatchOrderPhase.Bots);
-            AdvanceBots(dt);
+            AdvanceBots();
         }
         finally
         {
@@ -169,29 +169,19 @@ public sealed partial class MatchController
         }
     }
 
-    private void AdvanceBots(float dt)
+    private void AdvanceBots()
     {
-        bool sceneBotSeated = false;
-        foreach (SideId side in Sides)
+        if (_simulation == null || !IsInitialized || HasMatchEnded)
         {
-            if (!_seatedBots.TryGetValue(side, out BotController? bot) || !GodotObject.IsInstanceValid(bot))
-            {
-                continue;
-            }
-
-            if (IsDefeated(side))
-            {
-                sceneBotSeated |= bot == _botController;
-                continue;
-            }
-
-            sceneBotSeated |= bot == _botController;
-            bot.AdvanceTick(dt, this);
+            return;
         }
 
-        if (!sceneBotSeated && _botController != null && GodotObject.IsInstanceValid(_botController))
+        foreach (SideId side in Sides)
         {
-            _botController.AdvanceTick(dt, this);
+            if (_seatedBots.TryGetValue(side, out MatchBot? bot))
+            {
+                bot.Produce(_simulation, MatchOrderPhase.Bots, BotOrders);
+            }
         }
     }
 
