@@ -35,13 +35,14 @@ public static class BuildingRemovalService
     public static bool TryApply(BuildingRemovalAction action, Building? building, MatchController? match, out string failureReason)
     {
         MatchController? controller = Resolve(building, match);
-        if (!IsPresent(building) || controller == null)
+        if (!IsPresent(building, allowRemoteView: true) || controller == null)
         {
             failureReason = BuildingGoneReason;
             return false;
         }
 
-        if (!Check(KindOf(action), building, controller, allowRemoteView: false, out failureReason))
+        // A LAN Guest's own building is a view of the Host's: its order goes to the Host, whose match decides.
+        if (!Check(KindOf(action), building, controller, allowRemoteView: true, out failureReason))
         {
             return false;
         }

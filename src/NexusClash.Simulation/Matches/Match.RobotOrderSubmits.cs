@@ -47,7 +47,7 @@ public sealed partial class Match
     private OrderOutcome SubmitWorkerOrder(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnRobots(issuer, order, out List<RobotState> robots);
-        EntityId target = new(order.Target);
+        EntityId target = order.Target;
         if (rejection == OrderRejection.None)
         {
             rejection = ValidateOwnBuildingTarget(issuer, order.Kind, target);
@@ -82,7 +82,7 @@ public sealed partial class Match
     private OrderOutcome SubmitAttack(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnRobots(issuer, order, out List<RobotState> robots);
-        EntityId target = new(order.Target);
+        EntityId target = order.Target;
         if (rejection == OrderRejection.None)
         {
             rejection = ValidateAttackTarget(issuer, target);
@@ -108,7 +108,7 @@ public sealed partial class Match
     private OrderOutcome SubmitRearm(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnRobots(issuer, order, out List<RobotState> robots);
-        EntityId station = new(order.Target);
+        EntityId station = order.Target;
         if (rejection == OrderRejection.None && !station.IsNone)
         {
             rejection = ValidateOwnBuildingTarget(issuer, order.Kind, station);
@@ -163,7 +163,7 @@ public sealed partial class Match
     private OrderOutcome SubmitQueued(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnRobots(issuer, order, out List<RobotState> robots);
-        EntityId target = new(order.Target);
+        EntityId target = order.Target;
         var kind = (RobotOrderKind)order.Kind;
         if (rejection == OrderRejection.None)
         {

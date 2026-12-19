@@ -68,7 +68,7 @@ public sealed class BotDepletedStationTests
             AssertThat(removed).OverrideFailureMessage("The depleted Wood Station still stands").IsTrue();
             AssertThat(recorded.Exists(r => r.Phase == MatchOrderPhase.Bots
                 && r.Order.Kind == MatchOrderKind.Deconstruct
-                && r.Order.Target == stationId)).IsTrue();
+                && r.Order.Target.Value == stationId)).IsTrue();
             AssertThat(recorded.Exists(r => r.Order.Kind == MatchOrderKind.Demolish)).IsFalse();
         }
         finally

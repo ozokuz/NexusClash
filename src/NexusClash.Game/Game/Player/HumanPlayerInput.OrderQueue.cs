@@ -84,12 +84,6 @@ public sealed partial class HumanPlayerInput
             return new QueueOrderResult(0, robots.Count, refusal);
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            ActiveMatch?.LanSync?.SendQueuedOrderToHost(robots, kind, target, point);
-            return new QueueOrderResult(robots.Count, 0, string.Empty);
-        }
-
         float spacing = GroupSpacing.Configured(ActiveMatch);
         QueueOrderResult result = RobotCommandService.EnqueueOrder(robots, kind, target, point, ActiveMatch, spacing);
         if (!result.AnyAccepted || result.RejectedCount > 0)

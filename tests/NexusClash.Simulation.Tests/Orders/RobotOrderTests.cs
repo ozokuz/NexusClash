@@ -104,8 +104,8 @@ public sealed class RobotOrderTests
         EntityId combat = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _from);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _to);
 
-        Assert.Equal(OrderRejection.NotACombatRobot, TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [worker.Value], true)).Rejection);
-        OrderOutcome mixed = TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [combat.Value, worker.Value], false));
+        Assert.Equal(OrderRejection.NotACombatRobot, TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [worker], true)).Rejection);
+        OrderOutcome mixed = TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [combat, worker], false));
 
         Assert.Equal((1, 1), (mixed.Accepted, mixed.Refused));
         Assert.False(match.GetRobot(combat).Combat!.AutoRearm);

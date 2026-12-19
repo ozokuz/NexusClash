@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using System.Text;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
 
@@ -15,11 +17,14 @@ namespace NexusClash.Simulation.Replays;
 public static class ReplayCodec
 {
     private const uint Magic = 0x50524352; // "RCRP"
-    private const int FormatNumber = 2;
+    private const int FormatNumber = 3;
     private const int MaxCount = 50_000_000;
 
-    /// <summary>An order with no Robots: tick, phase, kind, Side, Robot count, target, point, spacing, stopping distance and value.</summary>
-    private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4;
+    /// <summary>
+    /// An order with no Robots: tick, phase, kind, Side, Robot count, target, point, spacing, stopping
+    /// distance, value and an empty definition id.
+    /// </summary>
+    private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4 + 1;
 
     public static void Encode(Replay replay, Stream stream)
     {
@@ -203,18 +208,19 @@ public static class ReplayCodec
         writer.Write((byte)order.Kind);
         writer.Write((byte)order.Side);
         writer.Write(order.Robots.Count);
-        foreach (int id in order.Robots)
+        foreach (EntityId id in order.Robots)
         {
-            writer.Write(id);
+            writer.Write(id.Value);
         }
 
-        writer.Write(order.Target);
+        writer.Write(order.Target.Value);
         writer.Write(order.Point.X);
         writer.Write(order.Point.Y);
         writer.Write(order.Point.Z);
         writer.Write(order.Spacing);
         writer.Write(order.StoppingDistance);
         writer.Write(order.Value);
+        writer.Write(order.Definition?.Value ?? string.Empty);
     }
 
     private static AppliedOrder ReadOrder(BinaryReader reader)
@@ -224,16 +230,29 @@ public static class ReplayCodec
         MatchOrderKind kind = ReadEnum<MatchOrderKind>(reader.ReadByte());
         SideId side = ReadEnum<SideId>(reader.ReadByte());
         int robotCount = ReadCount(reader, sizeof(int));
-        int[] robots = new int[robotCount];
+        var robots = new EntityId[robotCount];
         for (int i = 0; i < robotCount; i++)
         {
-            robots[i] = reader.ReadInt32();
+            robots[i] = new EntityId(reader.ReadInt32());
         }
 
-        int target = reader.ReadInt32();
+        EntityId target = new(reader.ReadInt32());
         Vector3 point = new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
         MatchOrder order = new(kind, side, robots, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
-        return new AppliedOrder(tick, phase, order);
+        string definition = reader.ReadString();
+        return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) });
+    }
+
+    private static DefinitionId ReadDefinitionId(string value)
+    {
+        try
+        {
+            return new DefinitionId(value);
+        }
+        catch (ArgumentException e)
+        {
+            throw new InvalidDataException(e.Message, e);
+        }
     }
 
     /// <summary>

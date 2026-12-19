@@ -16,9 +16,9 @@ namespace NexusClash.Match;
 /// </summary>
 public sealed partial class MatchController
 {
-    private readonly Dictionary<ulong, int> _obstacleKeys = new();
-    private readonly HashSet<int> _liveObstacleKeys = new();
-    private readonly List<int> _staleObstacleKeys = new();
+    private readonly Dictionary<ulong, EntityId> _obstacleKeys = new();
+    private readonly HashSet<EntityId> _liveObstacleKeys = new();
+    private readonly List<EntityId> _staleObstacleKeys = new();
     private IPathfinder? _pathfinder;
     private int _nextObstacleKey = -1;
     private bool _deferNavigationSync;
@@ -52,9 +52,9 @@ public sealed partial class MatchController
         foreach (NavigationFootprint footprint in BlockingFootprints())
         {
             ulong instanceId = footprint.GetInstanceId();
-            if (!_obstacleKeys.TryGetValue(instanceId, out int key))
+            if (!_obstacleKeys.TryGetValue(instanceId, out EntityId key))
             {
-                key = _nextObstacleKey--;
+                key = new EntityId(_nextObstacleKey--);
                 _obstacleKeys[instanceId] = key;
             }
 
@@ -67,16 +67,16 @@ public sealed partial class MatchController
         }
 
         _staleObstacleKeys.Clear();
-        foreach (int key in _pathfinder.Obstacles.Keys)
+        foreach (EntityId key in _pathfinder.Obstacles.Keys)
         {
             // Positive keys are the match's buildings.
-            if (key < 0 && !_liveObstacleKeys.Contains(key))
+            if (key.Value < 0 && !_liveObstacleKeys.Contains(key))
             {
                 _staleObstacleKeys.Add(key);
             }
         }
 
-        foreach (int key in _staleObstacleKeys)
+        foreach (EntityId key in _staleObstacleKeys)
         {
             _pathfinder.RemoveObstacle(key);
         }
@@ -118,26 +118,26 @@ public sealed partial class MatchController
 
         _obstacleKeys.Clear();
         _nextObstacleKey = -1;
-        List<KeyValuePair<int, NavObstacle>> obstacles = _simulation != null
+        List<KeyValuePair<EntityId, NavObstacle>> obstacles = _simulation != null
             ? RestoredObstacles(_simulation)
-            : new List<KeyValuePair<int, NavObstacle>>();
+            : new List<KeyValuePair<EntityId, NavObstacle>>();
         if (IsInsideTree())
         {
             foreach (NavigationFootprint footprint in BlockingFootprints())
             {
-                int key = _nextObstacleKey--;
+                EntityId key = new(_nextObstacleKey--);
                 _obstacleKeys[footprint.GetInstanceId()] = key;
-                obstacles.Add(new KeyValuePair<int, NavObstacle>(key, footprint.ToObstacle()));
+                obstacles.Add(new KeyValuePair<EntityId, NavObstacle>(key, footprint.ToObstacle()));
             }
         }
 
         // The match restored its buildings' waiting removals: the rebuild keeps them waiting.
-        List<KeyValuePair<int, NavObstacle>> pending = new();
-        foreach (int id in _pathfinder.PendingRemovals)
+        List<KeyValuePair<EntityId, NavObstacle>> pending = new();
+        foreach (EntityId id in _pathfinder.PendingRemovals)
         {
-            if (_simulation != null && _simulation.TryGetBuilding(new EntityId(id), out Simulation.Buildings.BuildingState? building))
+            if (_simulation != null && _simulation.TryGetBuilding(id, out Simulation.Buildings.BuildingState? building))
             {
-                pending.Add(new KeyValuePair<int, NavObstacle>(id, building.Obstacle));
+                pending.Add(new KeyValuePair<EntityId, NavObstacle>(id, building.Obstacle));
             }
         }
 

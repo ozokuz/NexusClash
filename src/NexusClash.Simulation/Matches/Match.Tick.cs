@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Matches;
@@ -126,7 +127,7 @@ public sealed partial class Match
     {
         int kind = order == null ? 0 : (int)order.Kind;
         int side = order == null ? 0 : (int)order.Side;
-        int target = order?.Target ?? 0;
+        int target = order?.Target.Value ?? 0;
         System.Numerics.Vector3 point = order?.Point ?? default;
         float spacing = order?.Spacing ?? 0f;
         float stopping = order?.StoppingDistance ?? 0f;
@@ -138,18 +139,22 @@ public sealed partial class Match
         walker.Walk(ref spacing);
         walker.Walk(ref stopping);
         walker.Walk(ref value);
+        string definition = order?.Definition?.Value ?? string.Empty;
+        walker.Walk(ref definition);
         int robotCount = order?.Robots.Count ?? 0;
         walker.Walk(ref robotCount);
-        int[] robots = new int[robotCount];
+        var robots = new EntityId[robotCount];
         for (int i = 0; i < robotCount; i++)
         {
-            int id = order == null ? 0 : order.Robots[i];
+            int id = order == null ? 0 : order.Robots[i].Value;
             walker.Walk(ref id);
-            robots[i] = id;
+            robots[i] = new EntityId(id);
         }
 
         return walker.IsReading
-            ? new MatchOrder((MatchOrderKind)kind, (SideId)side, robots, target, point, spacing, stopping, value)
+            ? new MatchOrder(
+                (MatchOrderKind)kind, (SideId)side, robots, new EntityId(target), point, spacing, stopping, value,
+                definition.Length == 0 ? null : new DefinitionId(definition))
             : order!;
     }
 

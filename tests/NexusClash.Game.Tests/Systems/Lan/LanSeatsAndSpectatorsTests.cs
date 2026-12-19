@@ -11,6 +11,7 @@ using NexusClash.Simulation.Views;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
+using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Victory;
@@ -204,7 +205,7 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(Host.Phase).IsEqual(LanSessionPhase.Playing);
 
         // A Defeated Guest whose ally still plays keeps its Team's view.
-        lime.SendMessageToHost(LanMessages.CmdSurrender, null);
+        LanTestHelper.SendOrder(lime, MatchOrder.Surrender(SideId.Lime));
         AssertThat(Pump(() => match.IsDefeated(SideId.Lime))).IsTrue();
         AssertThat(match.HasMatchEnded).IsFalse();
         MatchView? seen = limeView;

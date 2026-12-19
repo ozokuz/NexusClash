@@ -55,7 +55,7 @@ public sealed class ReplayLibraryTests
         AssertThat(move.Phase).IsEqual(MatchOrderPhase.Bots);
         AssertThat(move.Order.Kind).IsEqual(MatchOrderKind.Move);
         AssertThat(move.Order.Side).IsEqual(SideId.Lime);
-        AssertThat(move.Order.Robots).ContainsExactly(5, 9);
+        AssertThat(move.Order.Robots).ContainsExactly(new NexusClash.Simulation.Matches.EntityId(5), new NexusClash.Simulation.Matches.EntityId(9));
         AssertThat(move.Order.Point.ToGodot()).IsEqual(new Vector3(1.25f, 0.5f, -3f));
         AssertThat(move.Order.Spacing).IsEqual(-1f);
         AssertThat(move.Order.StoppingDistance).IsEqual(1.5f);
@@ -158,7 +158,7 @@ public sealed class ReplayLibraryTests
             settings, [SideId.Lime, SideId.Magenta], recordedAt, 1800, true, SideId.Lime, MatchEndReason.HqDestroyed);
         List<AppliedOrder> orders =
         [
-            new(12, MatchOrderPhase.Bots, new MatchOrder(MatchOrderKind.Move, SideId.Lime, [5, 9], 0, new System.Numerics.Vector3(1.25f, 0.5f, -3f), -1f, 1.5f)),
+            new(12, MatchOrderPhase.Bots, new MatchOrder(MatchOrderKind.Move, SideId.Lime, [new NexusClash.Simulation.Matches.EntityId(5), new NexusClash.Simulation.Matches.EntityId(9)], default, new System.Numerics.Vector3(1.25f, 0.5f, -3f), -1f, 1.5f)),
             new(40, MatchOrderPhase.BetweenTicks, MatchOrder.Surrender(SideId.Orange)),
         ];
         return new Replay(header, orders, 30, [new StateHashEntry(30, 0xDEADBEEFCAFEUL), new StateHashEntry(60, 7UL)]);

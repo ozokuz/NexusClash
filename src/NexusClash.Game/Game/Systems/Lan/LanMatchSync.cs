@@ -39,14 +39,6 @@ public sealed partial class LanMatchSync : Node
     private LanSession? _session;
 
     private readonly LanSnapshotSync _snapshots = new();
-    private readonly LanHostCommandExecutor _hostCommands;
-    private readonly List<int> _sendRobotIdBuffer = new();
-    private readonly List<int> _receivedRobotIds = new();
-
-    public LanMatchSync()
-    {
-        _hostCommands = new LanHostCommandExecutor(SendFeedbackToGuest, SendPlacementOutcomeToGuest, SendSnapshotToGuest);
-    }
 
     // Observable diagnostics for automated verification.
     public int SnapshotsSent => _snapshots.SnapshotsSent;
@@ -62,10 +54,6 @@ public sealed partial class LanMatchSync : Node
     public IReadOnlyList<int> LastReceivedDepositIds => _snapshots.LastReceivedDepositIds;
     public GoodAmounts LastReceivedGuestStockpile => _snapshots.LastReceivedGuestStockpile;
     public string LastFeedbackMessage { get; private set; } = string.Empty;
-    public int PlacementOutcomesReceived { get; private set; }
-    public bool LastPlacementAccepted { get; private set; }
-    public PlacementRejection LastPlacementRejection { get; private set; }
-    public string LastPlacementMessage { get; private set; } = string.Empty;
     public int CombatShotsSentToGuest { get; private set; }
     public Vector3 LastSentShotStart { get; private set; }
     public Vector3 LastSentShotEnd { get; private set; }
@@ -96,6 +84,10 @@ public sealed partial class LanMatchSync : Node
             _match.ViewUpdated += HandleHostViewUpdated;
             SurrenderSeatsLeftDuringMatch();
         }
+        else if (_session.Mode == NetworkRole.LanGuest && _match != null)
+        {
+            _match.OrderRefused += HandleGuestOrderRefused;
+        }
     }
 
     public override void _ExitTree()
@@ -116,6 +108,7 @@ public sealed partial class LanMatchSync : Node
 
         _match.CombatRobotStoppedWithNote -= HandleHostCombatRobotStoppedWithNote;
         _match.ViewUpdated -= HandleHostViewUpdated;
+        _match.OrderRefused -= HandleGuestOrderRefused;
     }
 
     /// <summary>On the Host: the match moved on (a tick, or an order between ticks), so the Guests are due its view.</summary>
@@ -146,24 +139,10 @@ public sealed partial class LanMatchSync : Node
     {
         s.MatchStarted += HandleMatchStarted;
         s.StateSnapshotReceived += HandleStateSnapshotReceived;
-        s.MoveOrderReceived += HandleMoveOrderReceived;
-        s.PlaceBuildingReceived += HandlePlaceBuildingReceived;
-        s.PlacementOutcomeReceived += HandlePlacementOutcomeReceived;
-        s.AssignWorkerReceived += HandleAssignWorkerReceived;
-        s.BuildOrderReceived += HandleBuildOrderReceived;
-        s.DeliverCargoReceived += HandleDeliverCargoReceived;
-        s.ToggleFactoryPauseReceived += HandleToggleFactoryPauseReceived;
-        s.BuildingRemovalReceived += HandleBuildingRemovalReceived;
-        s.RobotFactoryEnqueueReceived += HandleRobotFactoryEnqueueReceived;
-        s.RobotFactoryCancelWaitingReceived += HandleRobotFactoryCancelWaitingReceived;
-        s.AttackOrderReceived += HandleAttackOrderReceived;
-        s.RearmOrderReceived += HandleRearmOrderReceived;
-        s.AttackMoveOrderReceived += HandleAttackMoveOrderReceived;
-        s.SetAutoRearmReceived += HandleSetAutoRearmReceived;
-        s.QueuedOrderReceived += HandleQueuedOrderReceived;
+        s.OrderReceived += HandleOrderReceived;
+        s.OrderOutcomeReceived += HandleOrderOutcomeReceived;
         s.MatchResultReceived += HandleMatchResultReceived;
         s.CommandFeedbackReceived += HandleCommandFeedbackReceived;
-        s.SurrenderReceived += ApplySurrenderFromGuest;
         s.SeatedGuestLeftMatch += ApplySurrenderFromGuest;
         s.SidesDefeatedReceived += HandleSidesDefeatedReceived;
     }
@@ -172,24 +151,10 @@ public sealed partial class LanMatchSync : Node
     {
         s.MatchStarted -= HandleMatchStarted;
         s.StateSnapshotReceived -= HandleStateSnapshotReceived;
-        s.MoveOrderReceived -= HandleMoveOrderReceived;
-        s.PlaceBuildingReceived -= HandlePlaceBuildingReceived;
-        s.PlacementOutcomeReceived -= HandlePlacementOutcomeReceived;
-        s.AssignWorkerReceived -= HandleAssignWorkerReceived;
-        s.BuildOrderReceived -= HandleBuildOrderReceived;
-        s.DeliverCargoReceived -= HandleDeliverCargoReceived;
-        s.ToggleFactoryPauseReceived -= HandleToggleFactoryPauseReceived;
-        s.BuildingRemovalReceived -= HandleBuildingRemovalReceived;
-        s.RobotFactoryEnqueueReceived -= HandleRobotFactoryEnqueueReceived;
-        s.RobotFactoryCancelWaitingReceived -= HandleRobotFactoryCancelWaitingReceived;
-        s.AttackOrderReceived -= HandleAttackOrderReceived;
-        s.RearmOrderReceived -= HandleRearmOrderReceived;
-        s.AttackMoveOrderReceived -= HandleAttackMoveOrderReceived;
-        s.SetAutoRearmReceived -= HandleSetAutoRearmReceived;
-        s.QueuedOrderReceived -= HandleQueuedOrderReceived;
+        s.OrderReceived -= HandleOrderReceived;
+        s.OrderOutcomeReceived -= HandleOrderOutcomeReceived;
         s.MatchResultReceived -= HandleMatchResultReceived;
         s.CommandFeedbackReceived -= HandleCommandFeedbackReceived;
-        s.SurrenderReceived -= ApplySurrenderFromGuest;
         s.SeatedGuestLeftMatch -= ApplySurrenderFromGuest;
         s.SidesDefeatedReceived -= HandleSidesDefeatedReceived;
     }
@@ -200,192 +165,6 @@ public sealed partial class LanMatchSync : Node
         {
             SendSnapshotToGuest();
         }
-    }
-
-    private static bool CollectRobotIds(IReadOnlyList<Robot>? robots, List<int> destination)
-    {
-        destination.Clear();
-        if (robots == null || robots.Count == 0)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < robots.Count; i++)
-        {
-            Robot r = robots[i];
-            if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && !r.Id.IsNone)
-            {
-                destination.Add(r.Id.Value);
-            }
-        }
-
-        return destination.Count > 0;
-    }
-
-    public void SendMoveOrderToHost(IReadOnlyList<Robot> robots, Vector3 targetPoint)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (!CollectRobotIds(robots, _sendRobotIdBuffer))
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteMoveOrder(writer, _sendRobotIdBuffer, targetPoint);
-        _session.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
-    }
-
-    public void SendPlaceBuildingToHost(BuildingType buildingType, Vector3 worldPosition, bool keepPlacing)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(64);
-        LanMessages.WritePlaceBuilding(writer, buildingType, worldPosition, keepPlacing);
-        _session.SendMessageToHost(LanMessages.CmdPlaceBuilding, writer);
-    }
-
-    public void SendAssignWorkerToHost(IReadOnlyList<Robot> robots, Building? station)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (station == null || station.Id.IsNone || !CollectRobotIds(robots, _sendRobotIdBuffer))
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteAssignWorker(writer, _sendRobotIdBuffer, station.Id.Value);
-        _session.SendMessageToHost(LanMessages.CmdAssignWorker, writer);
-    }
-
-    public void SendBuildOrderToHost(IReadOnlyList<Robot> robots, Building? site)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (site == null || site.Id.IsNone || !CollectRobotIds(robots, _sendRobotIdBuffer))
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteBuildOrder(writer, _sendRobotIdBuffer, site.Id.Value);
-        _session.SendMessageToHost(LanMessages.CmdBuildOrder, writer);
-    }
-
-    public void SendDeliverCargoToHost(IReadOnlyList<Robot> robots, Building? station)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (station == null || station.Id.IsNone || !CollectRobotIds(robots, _sendRobotIdBuffer))
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteDeliverCargo(writer, _sendRobotIdBuffer, station.Id.Value);
-        _session.SendMessageToHost(LanMessages.CmdDeliverCargo, writer);
-    }
-
-    public void SendToggleFactoryPauseToHost(Building? factoryBuilding)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (factoryBuilding == null || factoryBuilding.Id.IsNone)
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(16);
-        LanMessages.WriteToggleFactoryPause(writer, factoryBuilding.Id.Value);
-        _session.SendMessageToHost(LanMessages.CmdToggleFactoryPause, writer);
-    }
-
-    public void SendRobotFactoryEnqueueToHost(Building? factoryBuilding, RobotType robotType)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (factoryBuilding == null || factoryBuilding.Id.IsNone)
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(16);
-        LanMessages.WriteRobotFactoryEnqueue(writer, factoryBuilding.Id.Value, robotType);
-        _session.SendMessageToHost(LanMessages.CmdRobotFactoryEnqueue, writer);
-    }
-
-    public void SendRobotFactoryCancelWaitingToHost(Building? factoryBuilding, int waitingIndex)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (factoryBuilding == null || factoryBuilding.Id.IsNone || waitingIndex < 0)
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(16);
-        LanMessages.WriteRobotFactoryCancelWaiting(writer, factoryBuilding.Id.Value, waitingIndex);
-        _session.SendMessageToHost(LanMessages.CmdRobotFactoryCancelWaiting, writer);
-    }
-
-    public void SendAttackOrderToHost(IReadOnlyList<Robot> robots, SideEntity? target)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (target == null || !target.IsAlive || target.Id.IsNone || !CollectRobotIds(robots, _sendRobotIdBuffer))
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteAttackOrder(writer, _sendRobotIdBuffer, target.Id.Value);
-        _session.SendMessageToHost(LanMessages.CmdAttackOrder, writer);
-    }
-
-    public void SendRearmOrderToHost(IReadOnlyList<Robot> robots, Building? munitionsFactory)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
-        {
-            return;
-        }
-
-        if (!CollectRobotIds(robots, _sendRobotIdBuffer))
-        {
-            return;
-        }
-
-        int factoryId = munitionsFactory != null && !munitionsFactory.Id.IsNone ? munitionsFactory.Id.Value : 0;
-        using PacketWriter writer = new(32 + _sendRobotIdBuffer.Count * 4);
-        LanMessages.WriteRearmOrder(writer, _sendRobotIdBuffer, factoryId);
-        _session.SendMessageToHost(LanMessages.CmdRearmOrder, writer);
     }
 
     /// <summary>The view the first Guest Seat's Guest receives.</summary>
@@ -481,193 +260,6 @@ public sealed partial class LanMatchSync : Node
         }
     }
 
-    private void HandleMoveOrderReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadMoveOrder(reader, _receivedRobotIds, out Vector3 targetPoint);
-        ExecuteValidatedMoveOrderForSide(side, _receivedRobotIds, targetPoint, sendFeedbackToGuest: true);
-    }
-
-    public MoveOrderResult ExecuteValidatedMoveOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, Vector3 targetPoint, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteMoveOrder(_match!, senderSide, robotIds, targetPoint, sendFeedbackToGuest);
-
-    private void HandlePlaceBuildingReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadPlaceBuilding(reader, out BuildingType buildingType, out Vector3 worldPosition, out bool keepPlacing);
-        ExecuteValidatedPlaceBuildingForSide(side, buildingType, worldPosition, keepPlacing, out _, sendOutcomeToGuest: true);
-    }
-
-    public bool ExecuteValidatedPlaceBuildingForSide(
-        SideId senderSide, BuildingType buildingType, Vector3 worldPosition, bool keepPlacing,
-        out PlacementValidationResult validation, bool sendOutcomeToGuest) =>
-        _hostCommands.ExecutePlaceBuilding(_match!, senderSide, buildingType, worldPosition, keepPlacing, out validation, sendOutcomeToGuest);
-
-    private void SendPlacementOutcomeToGuest(bool accepted, PlacementRejection reason, string message, Vector3 placementPosition, bool keepPlacing)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanHost || !_session.HasGuest)
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(256);
-        LanMessages.WritePlacementOutcome(writer, accepted, reason, message, placementPosition, keepPlacing);
-        _session.SendMessageToGuest(_commandPeer, LanMessages.PlacementOutcome, writer);
-    }
-
-    private void HandlePlacementOutcomeReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanGuest)
-        {
-            return;
-        }
-
-        LanMessages.ReadPlacementOutcome(reader, out bool accepted, out PlacementRejection reason, out string message, out Vector3 placementPosition, out bool keepPlacing);
-        ApplyPlacementOutcomeOnGuest(accepted, reason, message, placementPosition, keepPlacing);
-    }
-
-    public void ApplyPlacementOutcomeOnGuest(bool accepted, PlacementRejection reason, string? message, Vector3 placementPosition, bool keepPlacing)
-    {
-        PlacementOutcomesReceived++;
-        LastPlacementAccepted = accepted;
-        LastPlacementRejection = reason;
-        LastPlacementMessage = message ?? string.Empty;
-        if (!accepted && !string.IsNullOrEmpty(message))
-        {
-            LastFeedbackMessage = message;
-        }
-
-        BuildingPlacementController? placement = FindNodeInContext<BuildingPlacementController>();
-        if (placement != null)
-        {
-            placement.ApplyNetworkPlacementOutcome(accepted, reason, message ?? string.Empty, placementPosition, keepPlacing);
-        }
-        else if (!accepted && !string.IsNullOrEmpty(message))
-        {
-            FindNodeInContext<ArenaHudController>()?.RefuseAtCursor(message, Vector2.Zero);
-        }
-    }
-
-    private void HandleAssignWorkerReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadAssignWorker(reader, _receivedRobotIds, out int stationId);
-        ExecuteValidatedAssignWorkerForSide(side, _receivedRobotIds, stationId, sendFeedbackToGuest: true);
-    }
-
-    public AssignWorkerOrderResult ExecuteValidatedAssignWorkerForSide(SideId senderSide, IReadOnlyList<int> robotIds, int stationId, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteAssignWorker(_match!, senderSide, robotIds, stationId, sendFeedbackToGuest);
-
-    private void HandleBuildOrderReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadBuildOrder(reader, _receivedRobotIds, out int siteId);
-        ExecuteValidatedBuildOrderForSide(side, _receivedRobotIds, siteId, sendFeedbackToGuest: true);
-    }
-
-    public BuildOrderResult ExecuteValidatedBuildOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, int siteId, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteBuildOrder(_match!, senderSide, robotIds, siteId, sendFeedbackToGuest);
-
-    private void HandleDeliverCargoReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadDeliverCargo(reader, _receivedRobotIds, out int stationId);
-        ExecuteValidatedDeliverCargoForSide(side, _receivedRobotIds, stationId, sendFeedbackToGuest: true);
-    }
-
-    public DeliverCargoOrderResult ExecuteValidatedDeliverCargoForSide(SideId senderSide, IReadOnlyList<int> robotIds, int stationId, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteDeliverCargo(_match!, senderSide, robotIds, stationId, sendFeedbackToGuest);
-
-    private void HandleToggleFactoryPauseReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadToggleFactoryPause(reader, out int buildingId);
-        ExecuteValidatedToggleFactoryPauseForSide(side, buildingId, sendFeedbackToGuest: true);
-    }
-
-    public bool ExecuteValidatedToggleFactoryPauseForSide(SideId senderSide, int buildingId, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteToggleFactoryPause(_match!, senderSide, buildingId, sendFeedbackToGuest);
-
-    private void HandleRobotFactoryEnqueueReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadRobotFactoryEnqueue(reader, out int buildingId, out RobotType robotType);
-        ExecuteValidatedRobotFactoryEnqueueForSide(side, buildingId, robotType, sendFeedbackToGuest: true);
-    }
-
-    public bool ExecuteValidatedRobotFactoryEnqueueForSide(SideId senderSide, int buildingId, RobotType robotType, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteRobotFactoryEnqueue(_match!, senderSide, buildingId, robotType, sendFeedbackToGuest);
-
-    private void HandleRobotFactoryCancelWaitingReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadRobotFactoryCancelWaiting(reader, out int buildingId, out int waitingIndex);
-        ExecuteValidatedRobotFactoryCancelWaitingForSide(side, buildingId, waitingIndex, sendFeedbackToGuest: true);
-    }
-
-    public bool ExecuteValidatedRobotFactoryCancelWaitingForSide(SideId senderSide, int buildingId, int waitingIndex, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteRobotFactoryCancelWaiting(_match!, senderSide, buildingId, waitingIndex, sendFeedbackToGuest);
-
-    private void HandleAttackOrderReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadAttackOrder(reader, _receivedRobotIds, out int targetId);
-        ExecuteValidatedAttackOrderForSide(side, _receivedRobotIds, targetId, sendFeedbackToGuest: true);
-    }
-
-    public AttackOrderResult ExecuteValidatedAttackOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, int targetId, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteAttackOrder(_match!, senderSide, robotIds, targetId, sendFeedbackToGuest);
-
-    private void HandleRearmOrderReceived(ulong senderClientId, PacketReader reader)
-    {
-        if (!TryGetCommandSide(senderClientId, out SideId side))
-        {
-            return;
-        }
-
-        LanMessages.ReadRearmOrder(reader, _receivedRobotIds, out int munitionsFactoryId);
-        ExecuteValidatedRearmOrderForSide(side, _receivedRobotIds, munitionsFactoryId, sendFeedbackToGuest: true);
-    }
-
-    public RearmOrderResult ExecuteValidatedRearmOrderForSide(SideId senderSide, IReadOnlyList<int> robotIds, int munitionsFactoryId, bool sendFeedbackToGuest) =>
-        _hostCommands.ExecuteRearmOrder(_match!, senderSide, robotIds, munitionsFactoryId, sendFeedbackToGuest);
-
     private void HandleHostCombatRobotStoppedWithNote(CombatRobotLogic combat, string note)
     {
         if (_session == null || _session.Mode != NetworkRole.LanHost || combat == null || string.IsNullOrEmpty(note))
@@ -691,18 +283,6 @@ public sealed partial class LanMatchSync : Node
             LanMessages.WriteCommandFeedback(writer, LanFeedbackChannel.Notice, note);
             _session.SendMessageToGuest(guest, LanMessages.CommandFeedback, writer);
         }
-    }
-
-    private void SendFeedbackToGuest(LanFeedbackChannel channel, string message)
-    {
-        if (_session == null || _session.Mode != NetworkRole.LanHost || !_session.HasGuest)
-        {
-            return;
-        }
-
-        using PacketWriter writer = new(256);
-        LanMessages.WriteCommandFeedback(writer, channel, message);
-        _session.SendMessageToGuest(_commandPeer, LanMessages.CommandFeedback, writer);
     }
 
     private void HandleCommandFeedbackReceived(ulong senderClientId, PacketReader reader)

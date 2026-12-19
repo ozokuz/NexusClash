@@ -103,55 +103,45 @@ public sealed class LanConstructionAndGatheringTests
             GoodAmounts hostInitial = hostMatch.GoodsOf(SideId.Cyan);
 
             // Refusal 1: Fog of war
-            bool fogAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
-                SideId.Orange, BuildingType.WoodStation,
-                hostMatch.PlayerHq!.GlobalPosition + new Vector3(5f, 0f, 5f),
-                keepPlacing: false, out PlacementValidationResult fogVal, sendOutcomeToGuest: false);
-            AssertThat(fogAccepted).IsFalse();
-            AssertThat(fogVal.Reason).IsEqual(PlacementRejection.InFogOfWar);
+            Vector3 fogSpot = hostMatch.PlayerHq!.GlobalPosition + new Vector3(5f, 0f, 5f);
+            OrderOutcome fogOutcome = LanTestHelper.SubmitAsGuest(
+                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, fogSpot));
+            AssertThat(fogOutcome.Applied).IsFalse();
+            AssertThat(OrderRejections.ToPlacement(fogOutcome.Rejection)).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Equals(guestInitial)).IsTrue();
-            byte[] wireRefused = LanTestHelper.SerializePlacementOutcome(false, fogVal.Reason, fogVal.Message, fogVal.PlacementPosition, false);
 
             // Refusal 2: Out of bounds
-            bool oobAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
-                SideId.Orange, BuildingType.WoodStation, new Vector3(999f, 0f, 999f),
-                keepPlacing: false, out PlacementValidationResult oobVal, sendOutcomeToGuest: false);
-            AssertThat(oobAccepted).IsFalse();
-            AssertThat(oobVal.Reason).IsEqual(PlacementRejection.OutOfBounds);
+            OrderOutcome oobOutcome = LanTestHelper.SubmitAsGuest(
+                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, new Vector3(999f, 0f, 999f)));
+            AssertThat(oobOutcome.Applied).IsFalse();
 
             // Refusal 3: Blocked by building
-            bool blockedAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
-                SideId.Orange, BuildingType.WoodStation, hostMatch.OrangeHq!.GlobalPosition,
-                keepPlacing: false, out PlacementValidationResult blockedVal, sendOutcomeToGuest: false);
-            AssertThat(blockedAccepted).IsFalse();
-            AssertThat(blockedVal.Reason).IsEqual(PlacementRejection.BlockedByBuilding);
+            OrderOutcome blockedOutcome = LanTestHelper.SubmitAsGuest(
+                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, hostMatch.OrangeHq!.GlobalPosition));
+            AssertThat(OrderRejections.ToPlacement(blockedOutcome.Rejection)).IsEqual(PlacementRejection.BlockedByBuilding);
 
             // Refusal 4: Insufficient resources
             Vector3 unaffordableSpot = LanTestHelper.FindSpotWithReason(hostMatch, SideId.Orange, BuildingType.RobotFactory,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-7f, 0f, -2f), PlacementRejection.InsufficientResources);
-            bool unaffordableAccepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
-                SideId.Orange, BuildingType.RobotFactory, unaffordableSpot,
-                keepPlacing: false, out PlacementValidationResult unaffVal, sendOutcomeToGuest: false);
-            AssertThat(unaffordableAccepted).IsFalse();
-            AssertThat(unaffVal.Reason).IsEqual(PlacementRejection.InsufficientResources);
+            OrderOutcome unaffordableOutcome = LanTestHelper.SubmitAsGuest(
+                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.RobotFactory, unaffordableSpot));
+            AssertThat(OrderRejections.ToPlacement(unaffordableOutcome.Rejection)).IsEqual(PlacementRejection.InsufficientResources);
 
             // Accepted placement
             Vector3 validGuestSpot = LanTestHelper.FindValidBuildSpot(hostMatch, SideId.Orange, BuildingType.WoodStation,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, -2f));
-            bool accepted = hostSync.ExecuteValidatedPlaceBuildingForSide(
-                SideId.Orange, BuildingType.WoodStation, validGuestSpot,
-                keepPlacing: false, out PlacementValidationResult accVal, sendOutcomeToGuest: false);
-            OrderOutcome acceptedOutcome = TestTicks.ApplyOrders(hostMatch);
-            AssertThat(accepted).IsTrue();
+            OrderOutcome acceptedOutcome = LanTestHelper.SubmitAsGuest(
+                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, validGuestSpot));
+            AssertThat(acceptedOutcome.Succeeded).IsTrue();
             hostMatch.RunTicks(1);
             Building? guestStation = LanTestHelper.LastBuildingOf(hostMatch, SideId.Orange, BuildingType.WoodStation);
             AssertThat(guestStation).IsNotNull();
             AssertThat(guestStation!.Side).IsEqual(SideId.Orange);
             AssertThat(guestStation.IsUnderConstruction).IsTrue();
+            AssertThat(acceptedOutcome.Created).IsEqual(guestStation.Id);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Equals(hostInitial)).IsTrue();
 
             int stationId = guestStation.Id.Value;
-            byte[] wireAccepted = LanTestHelper.SerializePlacementOutcome(true, PlacementRejection.None, "", accVal.PlacementPosition, false);
             byte[] snapSite = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             MatchStaging.FinishConstruction(guestStation);
@@ -167,14 +157,19 @@ public sealed class LanConstructionAndGatheringTests
             BuildingPlacementController guestPlacement = guestNav.Arena.PlacementController;
 
             guestPlacement.BeginPlacement(BuildingType.WoodStation);
-            LanTestHelper.ApplySerializedPlacementOutcome(guestSync, wireRefused);
+            guestPlacement.ApplyPlacementOutcome(
+                BuildingPlacementService.ResultOf(
+                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(fogOutcome), fogSpot),
+                keepPlacing: false);
             AssertThat(guestPlacement.IsPlacing).IsTrue();
-            AssertThat(guestSync.LastPlacementAccepted).IsFalse();
-            AssertThat(guestSync.LastPlacementRejection).IsEqual(PlacementRejection.InFogOfWar);
+            AssertThat(guestPlacement.LastValidation.Reason).IsEqual(PlacementRejection.InFogOfWar);
+            AssertThat(guestPlacement.LastValidation.Message).IsEqual("In fog of war");
 
-            LanTestHelper.ApplySerializedPlacementOutcome(guestSync, wireAccepted);
+            guestPlacement.ApplyPlacementOutcome(
+                BuildingPlacementService.ResultOf(
+                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(acceptedOutcome), validGuestSpot),
+                keepPlacing: false);
             AssertThat(guestPlacement.IsPlacing).IsFalse();
-            AssertThat(guestSync.LastPlacementAccepted).IsTrue();
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapSite);
             AssertThat(guestMatch.TryGetBuilding(new EntityId(stationId), out Building? proxySite)).IsTrue();
@@ -214,21 +209,18 @@ public sealed class LanConstructionAndGatheringTests
             Robot guestWorker = match.GetRobots(SideId.Orange)[0];
 
             // Guest cannot assign Host's Worker
-            AssignWorkerOrderResult badWorker = sync.ExecuteValidatedAssignWorkerForSide(
-                SideId.Orange, new[] { hostWorker.Id.Value }, guestStation.Id.Value, sendFeedbackToGuest: false);
-            OrderOutcome badWorkerOutcome = TestTicks.ApplyOrders(match);
+            OrderOutcome badWorkerOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
+                MatchOrderKind.AssignWorker, SideId.Orange, [hostWorker.Id], guestStation.Id));
             AssertThat(badWorkerOutcome.Applied).IsFalse();
 
             // Guest cannot assign to Host's Station
-            AssignWorkerOrderResult badStation = sync.ExecuteValidatedAssignWorkerForSide(
-                SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
-            OrderOutcome badStationOutcome = TestTicks.ApplyOrders(match);
+            OrderOutcome badStationOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
+                MatchOrderKind.AssignWorker, SideId.Orange, [guestWorker.Id], hostStation.Id));
             AssertThat(badStationOutcome.Applied).IsFalse();
 
             // Guest cannot deliver cargo to Host's Station
-            DeliverCargoOrderResult badDeliver = sync.ExecuteValidatedDeliverCargoForSide(
-                SideId.Orange, new[] { guestWorker.Id.Value }, hostStation.Id.Value, sendFeedbackToGuest: false);
-            OrderOutcome badDeliverOutcome = TestTicks.ApplyOrders(match);
+            OrderOutcome badDeliverOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
+                MatchOrderKind.DeliverCargo, SideId.Orange, [guestWorker.Id], hostStation.Id));
             AssertThat(badDeliverOutcome.Applied).IsFalse();
         }
         finally

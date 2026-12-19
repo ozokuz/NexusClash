@@ -57,6 +57,9 @@ public sealed class PacketWriter : IDisposable
 
     public void Write(DefinitionId id) => _writer.Write(id.Value);
 
+    /// <summary>Writes <paramref name="id"/>, or an empty string for none.</summary>
+    public void WriteOptional(DefinitionId? id) => _writer.Write(id?.Value ?? string.Empty);
+
     public void Write(SideId side) => _writer.Write((byte)side);
 
     /// <summary>A nullable Side: <see cref="SideIds.NoSideByte"/> for none.</summary>

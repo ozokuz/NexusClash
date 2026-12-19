@@ -9,7 +9,7 @@ public sealed partial class Match
 {
     private OrderOutcome SubmitPlaceBuilding(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        if (!OrderDefinitions.TryGetBuilding(order.Value, out DefinitionId definition))
+        if (order.Definition is not DefinitionId definition || !Definitions.HasBuilding(definition))
         {
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidBuildingType);
         }
@@ -22,7 +22,7 @@ public sealed partial class Match
 
     private OrderOutcome SubmitFactoryOrder(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        EntityId id = new(order.Target);
+        EntityId id = order.Target;
         OrderRejection rejection = ValidateOwnBuilding(issuer, id, out BuildingState? building);
         if (rejection == OrderRejection.None)
         {
@@ -55,7 +55,7 @@ public sealed partial class Match
         switch (order.Kind)
         {
             case MatchOrderKind.EnqueueRobot:
-                if (!OrderDefinitions.TryGetRobot(order.Value, out DefinitionId robot))
+                if (order.Definition is not DefinitionId robot || !Definitions.HasRobot(robot))
                 {
                     return OrderRejection.InvalidRobotType;
                 }
@@ -94,7 +94,7 @@ public sealed partial class Match
 
     private OrderOutcome SubmitRemoval(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        EntityId id = new(order.Target);
+        EntityId id = order.Target;
         OrderRejection rejection = CheckRemoval(issuer, order.Kind, id);
         if (rejection != OrderRejection.None)
         {

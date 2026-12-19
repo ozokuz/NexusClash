@@ -247,12 +247,6 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            match?.LanSync?.SendRobotFactoryEnqueueToHost(factory.Building, type);
-            return true;
-        }
-
         return factory.EnqueueRobot(type, match);
     }
 
@@ -268,12 +262,6 @@ public sealed partial class HumanPlayerInput : Node
         if (factory == null)
         {
             return false;
-        }
-
-        if (lan != null && lan.IsLanGuest)
-        {
-            match?.LanSync?.SendToggleFactoryPauseToHost(factory.Building);
-            return true;
         }
 
         factory.TogglePaused(match);
@@ -430,12 +418,6 @@ public sealed partial class HumanPlayerInput : Node
             return new MoveOrderResult(0, robots.Count, "Match not ready", Array.Empty<Vector3>());
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            ActiveMatch?.LanSync?.SendMoveOrderToHost(robots, worldPoint);
-            return new MoveOrderResult(robots.Count, 0, string.Empty, Array.Empty<Vector3>());
-        }
-
         float spacing = GroupSpacing.Configured(ActiveMatch);
 
         MoveOrderResult result = RobotCommandService.IssueMoveOrder(robots, worldPoint, spacing);
@@ -480,12 +462,6 @@ public sealed partial class HumanPlayerInput : Node
             return new AssignWorkerOrderResult(0, robots.Count, "Match not ready");
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            ActiveMatch?.LanSync?.SendAssignWorkerToHost(robots, station);
-            return new AssignWorkerOrderResult(robots.Count, 0, string.Empty);
-        }
-
         AssignWorkerOrderResult assignResult = RobotCommandService.IssueAssignWorkerOrder(robots, station);
         if (!assignResult.AnyAccepted || assignResult.RejectedCount > 0)
         {
@@ -514,12 +490,6 @@ public sealed partial class HumanPlayerInput : Node
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
             return new BuildOrderResult(0, robots.Count, "Match not ready");
-        }
-
-        if (lan != null && lan.IsLanGuest)
-        {
-            ActiveMatch?.LanSync?.SendBuildOrderToHost(robots, site);
-            return new BuildOrderResult(robots.Count, 0, string.Empty);
         }
 
         BuildOrderResult buildResult = RobotCommandService.IssueBuildOrder(robots, site);
@@ -552,12 +522,6 @@ public sealed partial class HumanPlayerInput : Node
             return new DeliverCargoOrderResult(0, robots.Count, "Match not ready");
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            ActiveMatch?.LanSync?.SendDeliverCargoToHost(robots, station);
-            return new DeliverCargoOrderResult(robots.Count, 0, string.Empty);
-        }
-
         DeliverCargoOrderResult deliverResult = RobotCommandService.IssueDeliverCargoOrder(robots, station);
         if (!deliverResult.AnyAccepted || deliverResult.RejectedCount > 0)
         {
@@ -588,12 +552,6 @@ public sealed partial class HumanPlayerInput : Node
             return new AttackOrderResult(0, robots.Count, "Match not ready");
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            (match ?? ActiveMatch)?.LanSync?.SendAttackOrderToHost(robots, target);
-            return new AttackOrderResult(robots.Count, 0, string.Empty);
-        }
-
         AttackOrderResult attackResult = RobotCommandService.IssueAttackOrder(robots, target, match ?? ActiveMatch);
         if (!attackResult.AnyAccepted || attackResult.RejectedCount > 0)
         {
@@ -617,12 +575,6 @@ public sealed partial class HumanPlayerInput : Node
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
             return false;
-        }
-
-        if (lan != null && lan.IsLanGuest)
-        {
-            (match ?? ActiveMatch)?.LanSync?.SendRearmOrderToHost(robots, munitionsFactory);
-            return true;
         }
 
         RearmOrderResult rearmResult = RobotCommandService.IssueRearmOrder(robots, munitionsFactory, match ?? ActiveMatch);

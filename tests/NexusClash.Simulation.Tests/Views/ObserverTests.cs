@@ -45,7 +45,7 @@ public sealed class ObserverTests
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         TestMatches.RunTicks(match, 5);
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(
-            MatchOrderKind.Move, SideId.Cyan, [robot.Value], _west + new Vector3(6f, 0f, 0f), -1f, 0.5f)).Applied);
+            MatchOrderKind.Move, SideId.Cyan, [robot], _west + new Vector3(6f, 0f, 0f), -1f, 0.5f)).Applied);
         TestMatches.RunTicks(match, 5);
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(robot, out RobotView walked));
         Assert.Equal(0, walked.TeleportedAtTick);

@@ -86,17 +86,8 @@ public sealed class LanAutoRearmTests
         match.OrderRecorded += order => recorded.Add(order.Order);
 
         // A Guest can't toggle the Host's Robots.
-        using (PacketWriter writer = new(16))
-        {
-            LanMessages.WriteSetAutoRearm(writer, [cyanCombat.Id.Value], true);
-            _guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
-        }
-
-        using (PacketWriter writer = new(16))
-        {
-            LanMessages.WriteSetAutoRearm(writer, [orangeCombat.Id.Value], true);
-            _guest.SendMessageToHost(LanMessages.CmdSetAutoRearm, writer);
-        }
+        LanTestHelper.SendOrder(_guest, MatchOrder.SetAutoRearm(SideId.Orange, [cyanCombat.Id], true), tag: 1);
+        LanTestHelper.SendOrder(_guest, MatchOrder.SetAutoRearm(SideId.Orange, [orangeCombat.Id], true), tag: 2);
 
         AssertThat(Pump(() =>
         {
@@ -108,7 +99,7 @@ public sealed class LanAutoRearmTests
         AssertThat(toggle).IsNotNull();
         AssertThat(toggle.Side).IsEqual(SideId.Orange);
         AssertThat(toggle.Value).IsEqual(1);
-        AssertThat(toggle.Robots).ContainsExactly(orangeCombat.Id.Value);
+        AssertThat(toggle.Robots).ContainsExactly(orangeCombat.Id);
     }
 
     [TestCase]
@@ -125,8 +116,7 @@ public sealed class LanAutoRearmTests
             Robot on = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, near);
             Robot off = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, near + new Vector3(2f, 0f, 0f));
 
-            AutoRearmOrderResult result = hostSync.ExecuteValidatedSetAutoRearmForSide(SideId.Orange, new[] { on.Id.Value }, true, false);
-            OrderOutcome resultOutcome = TestTicks.ApplyOrders(hostMatch);
+            OrderOutcome resultOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.SetAutoRearm(SideId.Orange, [on.Id], true));
             AssertThat(resultOutcome.Succeeded).IsTrue();
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             int onId = on.Id.Value;

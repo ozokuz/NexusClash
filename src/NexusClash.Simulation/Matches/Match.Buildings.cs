@@ -263,13 +263,13 @@ public sealed partial class Match
     }
 
     /// <summary>The navmesh obstacles of every live building, by entity id: what a keyframe restore puts back.</summary>
-    public IEnumerable<KeyValuePair<int, NavObstacle>> BuildingObstacles()
+    public IEnumerable<KeyValuePair<EntityId, NavObstacle>> BuildingObstacles()
     {
         foreach (BuildingState building in _buildings)
         {
             if (building.IsAlive)
             {
-                yield return new KeyValuePair<int, NavObstacle>(building.Id.Value, building.Obstacle);
+                yield return new KeyValuePair<EntityId, NavObstacle>(building.Id, building.Obstacle);
             }
         }
     }
@@ -281,26 +281,26 @@ public sealed partial class Match
     /// </summary>
     private void RestoreNavigation(int navigationVersion, List<int> pendingRemovals)
     {
-        List<KeyValuePair<int, NavObstacle>> obstacles = new();
-        foreach (KeyValuePair<int, NavObstacle> entry in Pathfinder.Obstacles)
+        List<KeyValuePair<EntityId, NavObstacle>> obstacles = new();
+        foreach (KeyValuePair<EntityId, NavObstacle> entry in Pathfinder.Obstacles)
         {
             // Positive keys are entity ids; the game keys its own footprints below one.
-            if (entry.Key <= 0)
+            if (entry.Key.Value <= 0)
             {
                 obstacles.Add(entry);
             }
         }
 
-        List<KeyValuePair<int, NavObstacle>> removing = new();
+        List<KeyValuePair<EntityId, NavObstacle>> removing = new();
         foreach (BuildingState building in _buildings)
         {
             if (building.IsAlive)
             {
-                obstacles.Add(new KeyValuePair<int, NavObstacle>(building.Id.Value, building.Obstacle));
+                obstacles.Add(new KeyValuePair<EntityId, NavObstacle>(building.Id, building.Obstacle));
             }
             else if (pendingRemovals.Contains(building.Id.Value))
             {
-                removing.Add(new KeyValuePair<int, NavObstacle>(building.Id.Value, building.Obstacle));
+                removing.Add(new KeyValuePair<EntityId, NavObstacle>(building.Id, building.Obstacle));
             }
         }
 
@@ -353,7 +353,7 @@ public sealed partial class Match
             Fog?.DiscoverKnownEnemyHqs();
         }
 
-        Pathfinder.SetObstacle(building.Id.Value, building.Obstacle);
+        Pathfinder.SetObstacle(building.Id, building.Obstacle);
         return building;
     }
 
@@ -377,7 +377,7 @@ public sealed partial class Match
             CancelHqDeconstructsWithoutAnotherHq(building.Side);
         }
 
-        Pathfinder.RemoveObstacle(building.Id.Value);
+        Pathfinder.RemoveObstacle(building.Id);
         EndProduction(building);
     }
 
@@ -453,12 +453,12 @@ public sealed partial class Match
         List<int> pending = new();
         if (!walker.IsReading)
         {
-            foreach (int id in Pathfinder.PendingRemovals)
+            foreach (EntityId id in Pathfinder.PendingRemovals)
             {
                 // Positive ids are the match's buildings; the game's own footprints never wait.
-                if (id > 0)
+                if (id.Value > 0)
                 {
-                    pending.Add(id);
+                    pending.Add(id.Value);
                 }
             }
         }

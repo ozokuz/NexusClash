@@ -50,12 +50,6 @@ public sealed partial class HumanPlayerInput
             return new MoveOrderResult(0, robots.Count, "Match not ready", Array.Empty<Vector3>());
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            ActiveMatch?.LanSync?.SendAttackMoveOrderToHost(robots, worldPoint);
-            return new MoveOrderResult(robots.Count, 0, string.Empty, Array.Empty<Vector3>());
-        }
-
         float spacing = GroupSpacing.Configured(ActiveMatch);
 
         MoveOrderResult result = RobotCommandService.IssueAttackMoveOrder(robots, worldPoint, spacing);

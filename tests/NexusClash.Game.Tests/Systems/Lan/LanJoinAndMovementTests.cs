@@ -14,6 +14,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
+using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Screens.Title;
@@ -272,16 +273,14 @@ public sealed class LanJoinAndMovementTests
             AssertThat(visibleEnemies).IsEqual(0);
 
             // Ownership rejection
-            MoveOrderResult badOwner = sync.ExecuteValidatedMoveOrderForSide(
-                SideId.Orange, new[] { hostWorker.Id.Value }, Vector3.Zero, sendFeedbackToGuest: false);
-            OrderOutcome badOwnerOutcome = TestTicks.ApplyOrders(match);
+            OrderOutcome badOwnerOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.GroupMove(
+                MatchOrderKind.Move, SideId.Orange, [hostWorker.Id], System.Numerics.Vector3.Zero, 1f, 0.5f));
             AssertThat(badOwnerOutcome.Applied).IsFalse();
             AssertThat(badOwnerOutcome.Refused).IsGreater(0);
 
             // Unreachable rejection
-            MoveOrderResult unreachable = sync.ExecuteValidatedMoveOrderForSide(
-                SideId.Orange, new[] { guestWorker.Id.Value }, new Vector3(500f, 0f, 500f), sendFeedbackToGuest: false);
-            OrderOutcome unreachableOutcome = TestTicks.ApplyOrders(match);
+            OrderOutcome unreachableOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.GroupMove(
+                MatchOrderKind.Move, SideId.Orange, [guestWorker.Id], new System.Numerics.Vector3(500f, 0f, 500f), 1f, 0.5f));
             AssertThat(unreachableOutcome.Applied).IsFalse();
         }
         finally

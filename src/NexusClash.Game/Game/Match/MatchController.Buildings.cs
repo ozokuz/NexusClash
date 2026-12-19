@@ -57,8 +57,8 @@ public sealed partial class MatchController
     }
 
     /// <summary>The obstacles a keyframe restore rebuilds the navmesh from: the match's buildings, then the scene's own footprints.</summary>
-    private List<KeyValuePair<int, Simulation.Navigation.NavObstacle>> RestoredObstacles(SimulationMatch simulation)
+    private List<KeyValuePair<EntityId, Simulation.Navigation.NavObstacle>> RestoredObstacles(SimulationMatch simulation)
     {
-        return new List<KeyValuePair<int, Simulation.Navigation.NavObstacle>>(simulation.BuildingObstacles());
+        return new List<KeyValuePair<EntityId, Simulation.Navigation.NavObstacle>>(simulation.BuildingObstacles());
     }
 }

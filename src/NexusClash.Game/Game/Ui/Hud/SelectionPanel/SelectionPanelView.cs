@@ -384,11 +384,6 @@ public sealed partial class SelectionPanelView : Node
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (lan != null && lan.IsLanGuest)
-        {
-            _match?.LanSync?.SendToggleFactoryPauseToHost(selected);
-            return;
-        }
 
         selected.AutomaticFactory?.TogglePaused();
         RefreshNow();

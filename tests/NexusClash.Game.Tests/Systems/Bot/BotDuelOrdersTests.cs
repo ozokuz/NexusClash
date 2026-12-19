@@ -11,6 +11,7 @@ using NexusClash.Match;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Bot;
@@ -40,7 +41,7 @@ public sealed class BotDuelOrdersTests
             match.InitializeMatch();
             match.SimulationSpeed = 0f; // Driven by RunTicks below.
 
-            Dictionary<int, MatchOrderKind> lastOrderOfRobot = new();
+            Dictionary<EntityId, MatchOrderKind> lastOrderOfRobot = new();
             Dictionary<SideId, int> botAttackMoves = new();
             HashSet<SideId> rearmedByThemselves = new();
             HashSet<SideId> builtSecondHq = new();
@@ -68,9 +69,9 @@ public sealed class BotDuelOrdersTests
 
                 if (order.Kind != MatchOrderKind.SetAutoRearm)
                 {
-                    foreach (int robotId in order.Robots)
+                    foreach (EntityId robot in order.Robots)
                     {
-                        lastOrderOfRobot[robotId] = order.Kind;
+                        lastOrderOfRobot[robot] = order.Kind;
                     }
                 }
             };
@@ -90,7 +91,7 @@ public sealed class BotDuelOrdersTests
                         }
 
                         if (robot.Combat.State == CombatRobotState.Rearming
-                            && lastOrderOfRobot.TryGetValue(robot.Id.Value, out MatchOrderKind last)
+                            && lastOrderOfRobot.TryGetValue(robot.Id, out MatchOrderKind last)
                             && last == MatchOrderKind.AttackMove)
                         {
                             rearmedByThemselves.Add(side);

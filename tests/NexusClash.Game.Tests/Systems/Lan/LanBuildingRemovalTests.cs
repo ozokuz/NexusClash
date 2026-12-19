@@ -42,17 +42,13 @@ public sealed class LanBuildingRemovalTests
             Building guestTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Orange, BuildingType.Turret,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-2f, 0f, -6f));
 
-            hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, hostTurret.Id.Value, BuildingRemovalAction.Demolish, sendFeedbackToGuest: false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
-            hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, hostTurret.Id.Value, BuildingRemovalAction.Deconstruct, sendFeedbackToGuest: false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.Demolish, SideId.Orange, hostTurret.Id)).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, SideId.Orange, hostTurret.Id)).Applied).IsFalse();
             AssertThat(hostTurret.IsAlive).IsTrue();
             AssertThat(hostTurret.IsDeconstructing).IsFalse();
-            hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, hostMatch.OrangeHq.Id.Value, BuildingRemovalAction.Demolish, sendFeedbackToGuest: false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.Demolish, SideId.Orange, hostMatch.OrangeHq.Id)).Applied).IsFalse();
 
-            hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestFactory.Id.Value, BuildingRemovalAction.Deconstruct, sendFeedbackToGuest: false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, SideId.Orange, guestFactory.Id)).Applied).IsTrue();
             AssertThat(guestFactory.IsDeconstructing).IsTrue();
             hostMatch.RunTicks(TickRate.TicksPerSecond);
             MatchStaging.Damage(guestTurret, 1);
@@ -60,11 +56,9 @@ public sealed class LanBuildingRemovalTests
             int guestFactoryId = guestFactory.Id.Value;
             int guestTurretId = guestTurret.Id.Value;
 
-            hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestFactory.Id.Value, BuildingRemovalAction.CancelDeconstruct, sendFeedbackToGuest: false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.CancelDeconstruct, SideId.Orange, guestFactory.Id)).Applied).IsTrue();
             AssertThat(guestFactory.IsOperational).IsTrue();
-            hostSync.ExecuteValidatedBuildingRemovalForSide(SideId.Orange, guestTurret.Id.Value, BuildingRemovalAction.Demolish, sendFeedbackToGuest: false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.Demolish, SideId.Orange, guestTurret.Id)).Applied).IsFalse();
             AssertThat(guestTurret.IsAlive).IsTrue();
 
             LanTestHelper.CleanupLanAndUi(hostRoot);

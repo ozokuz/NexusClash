@@ -57,9 +57,17 @@ public sealed class PacketReader : IDisposable
 
     public EntityId ReadEntityId() => new(ReadInt32());
 
-    public DefinitionId ReadDefinitionId()
+    public DefinitionId ReadDefinitionId() => ToDefinitionId(ReadString());
+
+    /// <summary>Reads a definition id written by <see cref="PacketWriter.WriteOptional(DefinitionId?)"/>: null for none.</summary>
+    public DefinitionId? ReadOptionalDefinitionId()
     {
         string value = ReadString();
+        return value.Length == 0 ? null : ToDefinitionId(value);
+    }
+
+    private static DefinitionId ToDefinitionId(string value)
+    {
         try
         {
             return new DefinitionId(value);

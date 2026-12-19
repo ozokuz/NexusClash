@@ -9,6 +9,8 @@ using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Systems.Replays;
+using NexusClash.Simulation.Orders;
+using NexusClash.World;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Victory;
@@ -103,11 +105,8 @@ public sealed class LanReplayTests
         match.RunTicks(25);
         Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
         Vector3 before = orangeWorker.GlobalPosition;
-        using (PacketWriter writer = new(32))
-        {
-            LanMessages.WriteMoveOrder(writer, [orangeWorker.Id.Value], before + new Vector3(-3f, 0f, 4f));
-            _guest.SendMessageToHost(LanMessages.CmdMoveOrder, writer);
-        }
+        LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
+            MatchOrderKind.Move, SideId.Orange, [orangeWorker.Id], (before + new Vector3(-3f, 0f, 4f)).ToNumerics(), 1f, 0.5f));
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
@@ -117,7 +116,7 @@ public sealed class LanReplayTests
         AssertThat(orangeWorker.GlobalPosition.DistanceTo(before)).IsGreater(0.5f);
 
         // The Guest surrenders: the match ends, and its Replay reaches the Guest.
-        _guest.SendMessageToHost(LanMessages.CmdSurrender, null);
+        LanTestHelper.SendOrder(_guest, MatchOrder.Surrender(SideId.Orange), tag: 2);
         AssertThat(Pump(() => match.HasMatchEnded && received.Count == 1)).IsTrue();
         ReplayEntry hostCopy = nav.ReplayRecorder.Saved!;
         AssertThat(received[0].Header.Winner).IsEqual(SideId.Cyan);

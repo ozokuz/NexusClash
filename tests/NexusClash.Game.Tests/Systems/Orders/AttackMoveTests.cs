@@ -165,7 +165,7 @@ public sealed class AttackMoveTests
             MatchOrder attackMove = recorded[0];
             AssertThat(attackMove.Kind).IsEqual(MatchOrderKind.AttackMove);
             AssertThat(attackMove.Point.ToGodot()).IsEqual(point);
-            AssertThat(attackMove.Robots).ContainsExactly(attacker.Id.Value);
+            AssertThat(attackMove.Robots).ContainsExactly(attacker.Id);
 
             RobotCommandService.IssueMoveOrder(attacker, basePos + new Vector3(-8f, 0f, 0f));
             match.RunTicks(1);

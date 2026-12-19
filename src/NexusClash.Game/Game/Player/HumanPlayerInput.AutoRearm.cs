@@ -57,12 +57,6 @@ public sealed partial class HumanPlayerInput
             return new AutoRearmOrderResult(0, robots.Count, "Match not ready");
         }
 
-        if (lan != null && lan.IsLanGuest)
-        {
-            ActiveMatch?.LanSync?.SendSetAutoRearmToHost(robots, enabled);
-            return new AutoRearmOrderResult(robots.Count, 0, string.Empty);
-        }
-
         AutoRearmOrderResult result = RobotCommandService.IssueSetAutoRearmOrder(robots, enabled, ActiveMatch);
         if (!result.AnyAccepted)
         {

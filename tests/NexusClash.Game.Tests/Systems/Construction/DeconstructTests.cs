@@ -256,7 +256,7 @@ public sealed class DeconstructTests
             // The refused Demolish changed nothing, so it is not recorded.
             AssertThat(recorded.Count).IsEqual(1);
             AssertThat(recorded[0].Kind).IsEqual(MatchOrderKind.Deconstruct);
-            AssertThat(recorded[0].Target).IsEqual(factory.Id.Value);
+            AssertThat(recorded[0].Target).IsEqual(factory.Id);
 
             match.RunTicks(TicksFor(2f));
             MatchStaging.Damage(factory, 1);

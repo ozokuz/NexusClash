@@ -6,6 +6,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
 
@@ -21,7 +22,7 @@ public static class MatchOrders
         MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideOf(robots), IdsOf(robots), target.ToNumerics(), spacing, stoppingDistance);
 
     public static MatchOrder ForRobots(MatchOrderKind kind, IReadOnlyList<Robot> robots, SideEntity? target) =>
-        MatchOrder.ForRobots(kind, SideOf(robots), IdsOf(robots), target != null && GodotObject.IsInstanceValid(target) ? target.Id.Value : 0);
+        MatchOrder.ForRobots(kind, SideOf(robots), IdsOf(robots), target != null && GodotObject.IsInstanceValid(target) ? target.Id : EntityId.None);
 
     /// <summary>An order of <paramref name="kind"/> for <paramref name="robots"/> that joins their Order queues.</summary>
     public static MatchOrder Queued(
@@ -39,10 +40,14 @@ public static class MatchOrders
         MatchOrder.SetAutoRearm(SideOf(robots), IdsOf(robots), enabled);
 
     public static MatchOrder PlaceBuilding(SideId side, BuildingType type, Vector3 position) =>
-        MatchOrder.PlaceBuilding(side, (int)type, position.ToNumerics());
+        MatchOrder.PlaceBuilding(side, DefinitionIds.Of(type), position.ToNumerics());
 
     public static MatchOrder ForBuilding(MatchOrderKind kind, Building building, int value) =>
-        MatchOrder.ForBuilding(kind, building.Side, building.Id.Value, value);
+        MatchOrder.ForBuilding(kind, building.Side, building.Id, value);
+
+    /// <summary>A Robot of <paramref name="type"/> joins <paramref name="factory"/>'s queue.</summary>
+    public static MatchOrder EnqueueRobot(Building factory, RobotType type) =>
+        MatchOrder.EnqueueRobot(factory.Side, factory.Id, DefinitionIds.Of(type));
 
     private static SideId SideOf(IReadOnlyList<Robot> robots)
     {
@@ -58,14 +63,14 @@ public static class MatchOrders
     }
 
     /// <summary>The entity ids of the Robots still there, in order; a freed Robot would have been skipped anyway.</summary>
-    private static int[] IdsOf(IReadOnlyList<Robot> robots)
+    private static EntityId[] IdsOf(IReadOnlyList<Robot> robots)
     {
-        List<int> ids = new(robots.Count);
+        List<EntityId> ids = new(robots.Count);
         foreach (Robot robot in robots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot))
             {
-                ids.Add(robot.Id.Value);
+                ids.Add(robot.Id);
             }
         }
 

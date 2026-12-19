@@ -63,9 +63,9 @@ public sealed class BuildingKeyframeTests
         match.RestoreKeyframe(keyframe);
 
         Assert.False(match.TryGetBuilding(placed, out _));
-        Assert.False(match.Pathfinder.Obstacles.ContainsKey(placed.Value));
+        Assert.False(match.Pathfinder.Obstacles.ContainsKey(placed));
         Assert.Equal(
-            match.Buildings.Select(b => b.Id.Value).Order(),
+            match.Buildings.Select(b => b.Id).Order(),
             match.Pathfinder.Obstacles.Keys.Order());
     }
 

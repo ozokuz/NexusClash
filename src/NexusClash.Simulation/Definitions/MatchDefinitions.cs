@@ -53,6 +53,12 @@ public sealed class MatchDefinitions
 
     public BuildingRecord GetBuilding(DefinitionId id) => Get(_buildingsById, id, "building");
 
+    /// <summary>True when <paramref name="id"/> names one of the match's Robot definitions.</summary>
+    public bool HasRobot(DefinitionId id) => _robotsById.ContainsKey(id);
+
+    /// <summary>True when <paramref name="id"/> names one of the match's building definitions.</summary>
+    public bool HasBuilding(DefinitionId id) => _buildingsById.ContainsKey(id);
+
     /// <summary>The recipe the building <paramref name="factory"/> runs, if it runs one.</summary>
     public bool TryGetRecipe(DefinitionId factory, [NotNullWhen(true)] out FactoryRecipeRecord? recipe)
     {

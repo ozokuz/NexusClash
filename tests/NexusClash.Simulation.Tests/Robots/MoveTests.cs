@@ -86,7 +86,7 @@ public sealed class MoveTests
         int version = match.GetRobot(robot).Mover.PathNavigationVersion;
 
         // A wall across the straight line, leaving a way round.
-        match.Pathfinder.SetObstacle(-1, new NavObstacle(new Vector3(0f, 0f, 0f), new Vector2(2f, 16f)));
+        match.Pathfinder.SetObstacle(new EntityId(-1), new NavObstacle(new Vector3(0f, 0f, 0f), new Vector2(2f, 16f)));
         match.Pathfinder.ApplyChanges();
         TestMatches.RunTicks(match, 1);
 

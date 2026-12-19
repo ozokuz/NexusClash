@@ -2,14 +2,18 @@ using System;
 using System.Collections.Generic;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Systems.Lan;
 
 namespace NexusClash.Match;
 
 /// <summary>
 /// Every order a Side gives passes through <see cref="Submit(SideId, MatchOrder, Action{OrderOutcome}?)"/>
 /// (ADR 0009): the match queues it with a fresh tag and checks and applies it on the next tick
-/// boundary; the tick's <see cref="TickResult"/> brings its outcome back to the caller. Each applied
+/// boundary; the tick's <see cref="TickResult"/> brings its outcome back to the caller. On a LAN
+/// Guest the same call sends the order to the Host (<see cref="LanMatchSync.SendOrderToHost"/>),
+/// whose outcome comes back under the same tag through <see cref="AnswerForwardedOrder"/>. Each applied
 /// order is raised as <see cref="OrderRecorded"/>. Playing a Replay, the match takes its orders from
 /// the Replay's order source instead: its Bots don't think, and it ignores any LAN session.
 /// </summary>
@@ -75,6 +79,17 @@ public sealed partial class MatchController
         }
 
         OrderTag tag = new(_nextOrderTag++);
+        if (IsLanGuestView)
+        {
+            if (answered != null)
+            {
+                _answers[tag.Value] = answered;
+            }
+
+            _lanSync?.SendOrderToHost(new TaggedOrder(tag, order));
+            return tag;
+        }
+
         if (_simulation == null)
         {
             answered?.Invoke(OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder));
@@ -96,6 +111,15 @@ public sealed partial class MatchController
         if (!string.IsNullOrEmpty(reason))
         {
             OrderRefused?.Invoke(reason);
+        }
+    }
+
+    /// <summary>On a LAN Guest: the Host's outcome of an order this match sent it, handed to whoever waits for it.</summary>
+    public void AnswerForwardedOrder(OrderOutcome outcome)
+    {
+        if (outcome.Tag.Value != 0 && _answers.Remove(outcome.Tag.Value, out Action<OrderOutcome>? answered))
+        {
+            answered(outcome);
         }
     }
 

@@ -216,25 +216,11 @@ public sealed partial class LanSession
         _messageHandlers[LanMessages.ArenaReady] = HandleArenaReadyMessage;
         _messageHandlers[LanMessages.MatchStart] = HandleMatchStartMessage;
         _messageHandlers[LanMessages.StateSnapshot] = HandleStateSnapshotMessage;
-        _messageHandlers[LanMessages.CmdMoveOrder] = HandleMoveOrderMessage;
-        _messageHandlers[LanMessages.CmdPlaceBuilding] = HandlePlaceBuildingMessage;
-        _messageHandlers[LanMessages.PlacementOutcome] = HandlePlacementOutcomeMessage;
-        _messageHandlers[LanMessages.CmdAssignWorker] = HandleAssignWorkerMessage;
-        _messageHandlers[LanMessages.CmdBuildOrder] = HandleBuildOrderMessage;
-        _messageHandlers[LanMessages.CmdDeliverCargo] = HandleDeliverCargoMessage;
-        _messageHandlers[LanMessages.CmdToggleFactoryPause] = HandleToggleFactoryPauseMessage;
-        _messageHandlers[LanMessages.CmdBuildingRemoval] = HandleBuildingRemovalMessage;
-        _messageHandlers[LanMessages.CmdRobotFactoryEnqueue] = HandleRobotFactoryEnqueueMessage;
-        _messageHandlers[LanMessages.CmdRobotFactoryCancelWaiting] = HandleRobotFactoryCancelWaitingMessage;
-        _messageHandlers[LanMessages.CmdAttackOrder] = HandleAttackOrderMessage;
-        _messageHandlers[LanMessages.CmdRearmOrder] = HandleRearmOrderMessage;
-        _messageHandlers[LanMessages.CmdAttackMoveOrder] = HandleAttackMoveOrderMessage;
-        _messageHandlers[LanMessages.CmdSetAutoRearm] = HandleSetAutoRearmMessage;
-        _messageHandlers[LanMessages.CmdQueuedOrder] = HandleQueuedOrderMessage;
+        _messageHandlers[LanMessages.CmdOrder] = HandleOrderMessage;
+        _messageHandlers[LanMessages.OrderOutcome] = HandleOrderOutcomeMessage;
         _messageHandlers[LanMessages.MatchResultEvent] = HandleMatchResultMessage;
         _messageHandlers[LanMessages.CommandFeedback] = HandleCommandFeedbackMessage;
         _messageHandlers[LanMessages.MatchLeave] = HandleMatchLeaveMessage;
-        _messageHandlers[LanMessages.CmdSurrender] = HandleSurrenderMessage;
         _messageHandlers[LanMessages.MatchSettingsUpdate] = HandleMatchSettingsMessage;
         _messageHandlers[LanMessages.MatchClosed] = HandleMatchClosedMessage;
         _messageHandlers[LanMessages.GuestLeave] = HandleGuestLeaveMessage;
@@ -393,94 +379,6 @@ public sealed partial class LanSession
         }
     }
 
-    private void HandleMoveOrderMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            MoveOrderReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandlePlaceBuildingMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            PlaceBuildingReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandlePlacementOutcomeMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanGuest)
-        {
-            PlacementOutcomeReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleAssignWorkerMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            AssignWorkerReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleBuildOrderMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            BuildOrderReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleDeliverCargoMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            DeliverCargoReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleToggleFactoryPauseMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            ToggleFactoryPauseReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleRobotFactoryEnqueueMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            RobotFactoryEnqueueReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleRobotFactoryCancelWaitingMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            RobotFactoryCancelWaitingReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleAttackOrderMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            AttackOrderReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
-    private void HandleRearmOrderMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost)
-        {
-            RearmOrderReceived?.Invoke(senderClientId, reader);
-        }
-    }
-
     private void HandleMatchResultMessage(ulong senderClientId, PacketReader reader)
     {
         if (_mode != NetworkRole.LanGuest)
@@ -490,14 +388,6 @@ public sealed partial class LanSession
 
         NotifyMatchEnded();
         MatchResultReceived?.Invoke(senderClientId, reader);
-    }
-
-    private void HandleSurrenderMessage(ulong senderClientId, PacketReader reader)
-    {
-        if (_mode == NetworkRole.LanHost && SeatOf(senderClientId) is SideId side)
-        {
-            SurrenderReceived?.Invoke(side);
-        }
     }
 
     private void HandleSidesDefeatedMessage(ulong senderClientId, PacketReader reader)

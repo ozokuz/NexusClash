@@ -62,27 +62,21 @@ public sealed class LanCombatAndResultTests
             hostMatch.FogOfWar.RefreshVisibility();
 
             // 1. Hidden Host HQ attack rejected
-            hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMatch.PlayerHq.Id.Value, false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [guestCombat.Id], hostMatch.PlayerHq.Id)).Applied).IsFalse();
             // 2. Ownership rejection
-            hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, guestCombat.Id.Value, false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [hostCombat.Id], guestCombat.Id)).Applied).IsFalse();
             // 3. Friendly-fire rejection
-            hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, guestMunitions.Id.Value, false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [guestCombat.Id], guestMunitions.Id)).Applied).IsFalse();
 
             // 4. Rearm validation
-            hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostMunitions.Id.Value, false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
-            hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { hostCombat.Id.Value }, 0, false);
-            AssertThat(TestTicks.ApplyOrders(hostMatch).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [guestCombat.Id], hostMunitions.Id)).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [hostCombat.Id], EntityId.None)).Applied).IsFalse();
 
             // 6. Valid rearm fills empty magazine from Guest's 24 opening Ammo
             LanTestHelper.WarpRobot(guestCombat, guestMunitions.GlobalPosition + new Vector3(-2.4f, 0f, 0f));
             AssertThat(guestCombat.CurrentAmmo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(24);
-            RearmOrderResult validRearm = hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, 0, false);
-            OrderOutcome validRearmOutcome = TestTicks.ApplyOrders(hostMatch);
+            OrderOutcome validRearmOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [guestCombat.Id], EntityId.None));
             AssertThat(validRearmOutcome.Applied).IsTrue();
             AssertThat(guestCombat.CurrentAmmo).IsEqual(guestCombat.MagazineCapacity);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(0);
@@ -97,8 +91,7 @@ public sealed class LanCombatAndResultTests
             int hostHpBefore = hostCombat.CurrentHp;
             int guestHpBefore = guestCombat.CurrentHp;
             int shotsBeforeVisible = hostSync.CombatShotsSentToGuest;
-            AttackOrderResult validAttack = hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.Id.Value }, hostCombat.Id.Value, false);
-            OrderOutcome validAttackOutcome = TestTicks.ApplyOrders(hostMatch);
+            OrderOutcome validAttackOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [guestCombat.Id], hostCombat.Id));
             AssertThat(validAttackOutcome.Applied).IsTrue();
             AssertThat(guestCombat.Combat!.State).IsEqual(CombatRobotState.Attacking);
 

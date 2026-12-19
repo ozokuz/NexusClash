@@ -152,7 +152,7 @@ public sealed class PlacementTests
         Assert.True(site.IsUnderConstruction);
         Assert.Equal(0f, site.ConstructionElapsed);
         Assert.Equal(new GoodAmounts(150, 100), TestMatches.GoodsOf(match, SideId.Cyan));
-        Assert.True(match.Pathfinder.Obstacles.ContainsKey(site.Id.Value));
+        Assert.True(match.Pathfinder.Obstacles.ContainsKey(site.Id));
         Assert.True(Length(match.Pathfinder.FindPath(from, to)) > straight + 0.1f);
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Orange, TestMatches.Station, _open).Rejection);
     }
