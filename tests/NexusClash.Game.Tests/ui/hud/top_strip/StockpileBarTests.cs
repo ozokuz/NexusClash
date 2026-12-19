@@ -28,7 +28,7 @@ public sealed class StockpileBarTests
     [RequireGodotRuntime]
     public void NoAbbreviatedGoodsFormatsOrGlossaryAvoidedTermsInScripts()
     {
-        string gameDir = ProjectSettings.GlobalizePath("res://game");
+        string gameDir = GameProjectFiles.GlobalizePath("res://game");
         string[] banned = { "}W ", "}M ", "W:{", "}O)", "}C," };
         string[] avoided = { "Not enough resources", "Your base" };
 
@@ -55,7 +55,7 @@ public sealed class StockpileBarTests
         {
             Texture2D? tex = UiIcons.Get(icon);
             AssertThat(tex).IsNotNull();
-            string abs = ProjectSettings.GlobalizePath(UiIcons.ResourcePathFor(icon));
+            string abs = GameProjectFiles.GlobalizePath(UiIcons.ResourcePathFor(icon));
             AssertThat(File.Exists(abs)).IsTrue();
         }
 

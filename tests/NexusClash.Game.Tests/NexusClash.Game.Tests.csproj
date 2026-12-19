@@ -1,0 +1,33 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!--
+    The Godot-backed tests. gdUnit4 mounts the referenced game project at test runtime, so its
+    res:// content, uid:// paths, scripts, autoloads and project settings are available here while
+    the game assembly carries no test code. Like the game csproj, the Sdk carries its version and the
+    TargetFramework is set here so Godot's project upgrader leaves this file alone.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <RootNamespace>NexusClash.Tests</RootNamespace>
+    <!--
+      Both Godot assemblies generate an internal GodotPlugins.Game.Main, and InternalsVisibleTo
+      makes the game's copy visible here; the test assembly's own copy is the one it should use.
+    -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/NexusClash.Game/NexusClash.Game.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="gdUnit4.api" />
+    <PackageReference Include="gdUnit4.test.adapter" />
+    <PackageReference Include="gdUnit4.analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

@@ -18,7 +18,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from godot_env import GAME_PROJECT, SOLUTION, ensure_venv_gdignore
+from godot_env import GAME_PROJECT, GAME_TESTS_PROJECT, SOLUTION, ensure_venv_gdignore
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
@@ -30,7 +30,7 @@ PENDING_STYLE_DIAGNOSTICS = ("IDE0007", "IDE0011", "IDE1006")
 """New .editorconfig style rules left out of `dotnet format` until the C# style pass applies them:
 `var` when apparent, braces always and naming (`_camelCase` private fields)."""
 
-SNAKE_CASE_FOLDER_PROJECTS = {GAME_PROJECT.as_posix()}
+SNAKE_CASE_FOLDER_PROJECTS = {GAME_PROJECT.as_posix(), GAME_TESTS_PROJECT.as_posix()}
 """Godot projects that still use snake_case folders; the folder rename makes them PascalCase."""
 
 UNNAMESPACED_FOLDERS = {"game"}

@@ -26,7 +26,7 @@ public sealed class UiServiceLifetimeTests
     public void TooltipServiceIsTheProjectAutoload()
     {
         SceneTree tree = (SceneTree)Engine.GetMainLoop();
-        AssertThat(ProjectSettings.GetSetting("autoload/" + TooltipService.AutoloadName).AsString())
+        AssertThat(GameProjectSettings.Get("autoload/" + TooltipService.AutoloadName).AsString())
             .IsEqual("*" + TooltipService.AutoloadPath);
 
         Node3D host = new() { Name = "TooltipLookupHost" };

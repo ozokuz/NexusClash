@@ -27,6 +27,7 @@ namespace NexusClash.Tests.Player;
 public sealed class HotkeysTests
 {
     [TestCase]
+    [RequireGodotRuntime]
     public void ControlBindingsSectionsContainExpectedOrderAndKeys()
     {
         HashSet<string> keys = new();

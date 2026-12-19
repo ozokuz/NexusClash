@@ -10,6 +10,7 @@
     <Project Path="src/NexusClash.Simulation/NexusClash.Simulation.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj" />
     <Project Path="tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj" />
   </Folder>
 </Solution>

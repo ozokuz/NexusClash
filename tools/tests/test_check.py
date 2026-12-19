@@ -112,7 +112,8 @@ class CheckCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("dotnet test tests/NexusClash.Simulation.Tests/", result.stdout)
         self.assertIn(
-            f"dotnet test src/NexusClash.Game/NexusClash.Game.csproj --settings .runsettings"
+            "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
+            " --settings .runsettings"
             f" in {self.root}",
             result.stdout,
         )
@@ -219,6 +220,26 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("Shot.cs", result.stdout)
         self.assertNotIn("Map.cs", result.stdout)
         self.assertNotIn("ShotTests.cs", result.stdout)
+
+    def test_godot_test_project_keeps_snake_case_folders_until_the_rename(self) -> None:
+        tests = self.root / "tests/NexusClash.Game.Tests"
+        (tests / "project.godot").parent.mkdir(parents=True)
+        (tests / "project.godot").write_text("config_version=5\n", encoding="utf-8")
+        self.write_csproj(tests, "NexusClash.Tests", sdk="Godot.NET.Sdk/4.7.2")
+        self.write_cs(
+            tests / "world/map_generation/MapTests.cs", "NexusClash.Tests.World.MapGeneration"
+        )
+        self.write_cs(tests / "BadFolder/SampleTests.cs", "NexusClash.Tests.BadFolder")
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(
+            "tests/NexusClash.Game.Tests/BadFolder: folder name 'BadFolder' must be snake_case",
+            result.stdout,
+        )
+        self.assertNotIn("MapTests.cs", result.stdout)
+        self.assertNotIn("map_generation", result.stdout)
 
     def test_xml_summaries_are_required_outside_test_projects(self) -> None:
         bare = "public sealed class {0}\n{{\n}}\n"

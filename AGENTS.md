@@ -27,10 +27,10 @@ Directory.Packages.props  central package versions
 global.json               pinned .NET SDK (the Godot.NET.Sdk version sits in the csproj)
 src/NexusClash.Game/      the Godot project: project.godot, NexusClash.Game.csproj, export_presets.cfg
   game/                   game features (res://game/)
-  tests/                  gdUnit4 tests, compiled into the game assembly (res://tests/)
   tools/                  Godot tool scenes and their C# bridges (res://tools/)
 src/NexusClash.Simulation/  the match simulation: plain C#, no Godot (the build fails if Godot is referenced)
 tests/NexusClash.Simulation.Tests/  xUnit v3 tests for the simulation, no Godot needed
+tests/NexusClash.Game.Tests/  Godot-backed gdUnit4 tests: their own Godot project referencing the game
 tools/                    Python tooling run with uv, plus tools/tests/
 docs/                     spec, vision, ADRs, agent docs
 ```
@@ -56,7 +56,7 @@ Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** exe
 
 ### Tests
 
-Simulation tests are xUnit v3 in `tests/NexusClash.Simulation.Tests/` and need no Godot. Godot-backed C# tests mirror `game/` under `src/NexusClash.Game/tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and both suites before opening a PR (`tools/run_tests.py` wraps `dotnet test`, runs both suites, and prints `godot.log` when the gdUnit4 suite fails; `--suite simulation|godot` picks one):
+Simulation tests are xUnit v3 in `tests/NexusClash.Simulation.Tests/` and need no Godot. Godot-backed C# tests live in `tests/NexusClash.Game.Tests`, a separate Godot project that references the game csproj. gdUnit4's multi-project support mounts the game into the test project's `res://` at test time, so game scenes and Resources load by their usual `res://` and `uid://` paths while the game assembly carries no test code. Tests mirror `game/` (`tests/NexusClash.Game.Tests/match/` for `game/match/`), with helpers in `shared/`; a test file must not share a `res://` path with a game file. Godot reads some settings only at engine start: the window size comes from the test project's own `project.godot`, which repeats it, the test-project autoload `shared/GameThemeInstaller.cs` applies the game's theme, and tests that check the game's configuration read its `project.godot` through `shared/GameProjectSettings.cs`. Run targeted tests during iteration and both suites before opening a PR (`tools/run_tests.py` wraps `dotnet test`, runs both suites, and prints `godot.log` when the gdUnit4 suite fails; `--suite simulation|godot` picks one):
 
 ```sh
 uv run tools/run_tests.py --suite simulation

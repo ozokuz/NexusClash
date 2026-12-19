@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from godot_env import (
+    GAME_TESTS_APP_NAME,
     GODOT_TESTS,
     SIMULATION_TESTS,
     ensure_venv_gdignore,
@@ -54,10 +55,11 @@ def run_godot_suite(test_filter: str, extra: list[str], log_lines: int) -> int:
         cmd.append("RunConfiguration.TreatNoTestsAsError=false")
     returncode = run(cmd)
     if returncode != 0:
-        tail = tail_godot_log(log_lines)
+        tail = tail_godot_log(log_lines, GAME_TESTS_APP_NAME)
         if tail:
+            log_path = find_godot_log(GAME_TESTS_APP_NAME)
             print(
-                f"\n--- Last {log_lines} lines of {find_godot_log()} ---\n{tail}",
+                f"\n--- Last {log_lines} lines of {log_path} ---\n{tail}",
                 file=sys.stderr,
             )
     return returncode

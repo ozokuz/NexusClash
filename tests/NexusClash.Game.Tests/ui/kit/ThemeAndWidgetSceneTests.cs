@@ -16,25 +16,36 @@ namespace NexusClash.Tests.Ui.Kit;
 public sealed class ThemeAndWidgetSceneTests
 {
     private const string ThemePath = "res://game/ui/kit/theme.tres";
+    private const string Exo2Path = "res://game/ui/kit/fonts/Exo2-Regular.ttf";
 
     [TestCase]
     [RequireGodotRuntime]
     public void ProjectDefaultThemeIsTheKitThemeWithExo2()
     {
-        AssertThat((string)ProjectSettings.GetSetting("gui/theme/custom")).IsEqual(ThemePath);
+        AssertThat(GameProjectSettings.Get("gui/theme/custom").AsString()).IsEqual(ThemePath);
 
-        Theme theme = ThemeDB.GetProjectTheme();
-        AssertThat(theme).IsNotNull();
+        Theme theme = GameProjectSettings.LoadTheme();
         AssertThat(theme.ResourcePath).IsEqual(ThemePath);
         AssertThat(theme.DefaultFontSize).IsEqual(14);
-        AssertThat(theme.DefaultFont.ResourcePath).IsEqual("res://game/ui/kit/fonts/Exo2-Regular.ttf");
+        AssertThat(theme.DefaultFont.ResourcePath).IsEqual(Exo2Path);
+
+        Control control = new();
+        try
+        {
+            AssertThat(control.GetThemeDefaultFont().ResourcePath).IsEqual(Exo2Path);
+            AssertThat(control.GetThemeDefaultFontSize()).IsEqual(14);
+        }
+        finally
+        {
+            control.Free();
+        }
     }
 
     [TestCase]
     [RequireGodotRuntime]
     public void ThemeStyleBoxesAreStandaloneResourcesGroupedByUsage()
     {
-        Theme theme = ThemeDB.GetProjectTheme();
+        Theme theme = GameProjectSettings.LoadTheme();
         List<string> embedded = new();
         foreach (string type in theme.GetStyleboxTypeList())
         {

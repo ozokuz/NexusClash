@@ -33,7 +33,7 @@ public sealed class BuildBarTests
         BuildPreviewSet.ClearCache();
         foreach (BuildingType type in BuildingCatalog.BuildableTypes)
         {
-            string absPath = ProjectSettings.GlobalizePath(BuildPreviewSet.ResourcePathFor(type));
+            string absPath = GameProjectFiles.GlobalizePath(BuildPreviewSet.ResourcePathFor(type));
             AssertThat(File.Exists(absPath)).IsTrue();
 
             Texture2D tex = BuildPreviewSet.Get(type)!;
@@ -44,7 +44,7 @@ public sealed class BuildBarTests
 
         // Transparent corners, opaque teal building in center
         Image img = new();
-        string woodAbs = ProjectSettings.GlobalizePath(BuildPreviewSet.ResourcePathFor(BuildingType.WoodStation));
+        string woodAbs = GameProjectFiles.GlobalizePath(BuildPreviewSet.ResourcePathFor(BuildingType.WoodStation));
         AssertThat(img.Load(woodAbs)).IsEqual(Error.Ok);
         AssertThat(img.GetPixel(1, 1).A).IsLess(0.01f);
         Color center = img.GetPixel(img.GetWidth() / 2, img.GetHeight() / 2);

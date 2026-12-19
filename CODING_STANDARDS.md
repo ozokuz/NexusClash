@@ -38,7 +38,7 @@ Remove a file from the line-count allowlist when it falls within the limit, and 
 **Migration notes.** Two rules are still being rolled out, and the checker marks both with a constant so the follow-up tickets can switch them on:
 
 - The new C# style rules (`var` when apparent, braces always, `_camelCase` private fields) are warnings in `.editorconfig`. The checker leaves them out of `dotnet format` through `PENDING_STYLE_DIAGNOSTICS` until the mechanical style pass applies them and makes them errors.
-- `NexusClash.Game` still has snake_case folders, listed in `SNAKE_CASE_FOLDER_PROJECTS`. Its namespaces already follow the PascalCase form of each folder, with `game/` adding no segment: `game/world/map_generation/` is `NexusClash.World.MapGeneration`. The folder rename makes them PascalCase and drops the exception.
+- `NexusClash.Game` and `NexusClash.Game.Tests` still have snake_case folders, listed in `SNAKE_CASE_FOLDER_PROJECTS`. Their namespaces already follow the PascalCase form of each folder, with `game/` adding no segment: `game/world/map_generation/` is `NexusClash.World.MapGeneration`, and the test project's `world/map_generation/` is `NexusClash.Tests.World.MapGeneration`. The folder rename makes them PascalCase and drops the exception.
 
 ## C# style
 
@@ -131,6 +131,6 @@ tools/          tool scenes and their C# bridges (res://tools/)
 - Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes.
 - Determinism-sensitive scenarios also check that two runs give the same state hashes and that a keyframe restore continues to the same hash as an uninterrupted run.
 - gdUnit4 tests cover only scenes, views, input and Resource conversion. They need `GODOT_BIN` and run headless through `uv run tools/run_tests.py`.
-- Test folders mirror the folders of the project under test, with shared helpers in `Shared/` (`tests/shared/` in the Godot project until its folder rename). A test class is named after its subject with a `Tests` suffix.
+- Test folders mirror the folders of the project under test, with shared helpers in `Shared/` (`shared/` in `NexusClash.Game.Tests` until its folder rename). A test class is named after its subject with a `Tests` suffix.
 - Tests don't depend on each other or on run order, and share no static state.
 - Python tooling has unit tests in `tools/tests/`, run by the checker.

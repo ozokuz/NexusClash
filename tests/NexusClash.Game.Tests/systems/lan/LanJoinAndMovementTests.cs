@@ -269,6 +269,7 @@ public sealed class LanJoinAndMovementTests
     }
 
     [TestCase]
+    [RequireGodotRuntime]
     public void LargeStateSnapshotRoundTripSerialization()
     {
         LanStateSnapshot original = new()
