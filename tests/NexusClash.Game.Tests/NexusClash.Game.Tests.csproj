@@ -9,7 +9,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <RootNamespace>NexusClash</RootNamespace>
+    <RootNamespace>NexusClash.Tests</RootNamespace>
     <!--
       Both Godot assemblies generate an internal GodotPlugins.Game.Main, and InternalsVisibleTo
       makes the game's copy visible here; the test assembly's own copy is the one it should use.
