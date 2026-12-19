@@ -1,0 +1,442 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>
+/// Writes and reads a <see cref="MatchView"/> for a LAN Guest. The Team's fog grid is not sent
+/// (story 48): a decoded view's <see cref="MatchView.Fog"/> is null and the Guest works its fog out
+/// from the sight of the entities in the view.
+/// </summary>
+public static class MatchViewCodec
+{
+    public static void Write(PacketWriter writer, MatchView view)
+    {
+        System.ArgumentNullException.ThrowIfNull(writer);
+        System.ArgumentNullException.ThrowIfNull(view);
+        writer.Write(view.Tick);
+        writer.Write(view.Epoch);
+        writer.Write(view.Viewer.Side);
+
+        writer.WriteCount(view.Sides.Count);
+        foreach (SideView side in view.Sides)
+        {
+            WriteSide(writer, side);
+        }
+
+        writer.WriteCount(view.Robots.Count);
+        foreach (RobotView robot in view.Robots)
+        {
+            WriteRobot(writer, robot);
+        }
+
+        writer.WriteCount(view.Buildings.Count);
+        foreach (BuildingView building in view.Buildings)
+        {
+            WriteBuilding(writer, building);
+        }
+
+        writer.WriteCount(view.Deposits.Count);
+        foreach (DepositView deposit in view.Deposits)
+        {
+            writer.Write(deposit.Id);
+            writer.Write((byte)deposit.Good);
+            writer.Write(deposit.Position);
+            writer.Write(deposit.MaxYield);
+            writer.Write(deposit.Yield);
+            writer.Write(deposit.IsVisible);
+        }
+
+        WriteOutcome(writer, view.Outcome);
+    }
+
+    /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
+    public static MatchView Read(PacketReader reader)
+    {
+        System.ArgumentNullException.ThrowIfNull(reader);
+        long tick = reader.ReadInt64();
+        int epoch = reader.ReadInt32();
+        SideId? viewerSide = reader.ReadOptionalSide();
+        Viewer viewer = viewerSide is SideId side ? Viewer.Of(side) : Viewer.Spectator;
+
+        SideView[] sides = new SideView[reader.ReadCount()];
+        for (int i = 0; i < sides.Length; i++)
+        {
+            sides[i] = ReadSide(reader);
+        }
+
+        RobotView[] robots = new RobotView[reader.ReadCount()];
+        for (int i = 0; i < robots.Length; i++)
+        {
+            robots[i] = ReadRobot(reader);
+        }
+
+        BuildingView[] buildings = new BuildingView[reader.ReadCount()];
+        for (int i = 0; i < buildings.Length; i++)
+        {
+            buildings[i] = ReadBuilding(reader);
+        }
+
+        DepositView[] deposits = new DepositView[reader.ReadCount()];
+        for (int i = 0; i < deposits.Length; i++)
+        {
+            deposits[i] = new DepositView(
+                reader.ReadEntityId(),
+                reader.ReadEnum<RawResourceType>(),
+                reader.ReadVector3(),
+                reader.ReadInt32(),
+                reader.ReadInt32(),
+                reader.ReadBool());
+        }
+
+        MatchOutcome outcome = ReadOutcome(reader);
+        return new MatchView(tick, epoch, viewer, [.. sides], [.. robots], [.. buildings], [.. deposits], null, outcome);
+    }
+
+    public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)
+    {
+        System.ArgumentNullException.ThrowIfNull(writer);
+        System.ArgumentNullException.ThrowIfNull(outcome);
+        writer.Write(outcome.IsOver);
+        WriteOptional(writer, outcome.WinningTeam?.Index);
+        writer.Write(outcome.IsDraw);
+        writer.Write((byte)outcome.EndReason);
+        writer.WriteCount(outcome.DefeatGroups.Count);
+        foreach (ValueList<SideId> group in outcome.DefeatGroups)
+        {
+            writer.WriteCount(group.Count);
+            foreach (SideId side in group)
+            {
+                writer.Write(side);
+            }
+        }
+
+        writer.Write(outcome.FinalTick);
+    }
+
+    public static MatchOutcome ReadOutcome(PacketReader reader)
+    {
+        System.ArgumentNullException.ThrowIfNull(reader);
+        bool isOver = reader.ReadBool();
+        int? winner = ReadOptionalInt(reader);
+        bool isDraw = reader.ReadBool();
+        MatchEndReason reason = reader.ReadEnum<MatchEndReason>();
+        ValueList<SideId>[] groups = new ValueList<SideId>[reader.ReadCount()];
+        for (int i = 0; i < groups.Length; i++)
+        {
+            SideId[] group = new SideId[reader.ReadCount()];
+            for (int j = 0; j < group.Length; j++)
+            {
+                group[j] = reader.ReadSide();
+            }
+
+            groups[i] = [.. group];
+        }
+
+        long finalTick = reader.ReadInt64();
+        return new MatchOutcome(isOver, winner is int team ? new TeamId(team) : null, isDraw, reason, [.. groups], finalTick);
+    }
+
+    private static void WriteSide(PacketWriter writer, SideView side)
+    {
+        writer.Write(side.Side);
+        writer.Write(side.Team.Index);
+        writer.Write(side.IsDefeated);
+        writer.Write(side.Goods.HasValue);
+        if (side.Goods is GoodAmounts goods)
+        {
+            WriteGoods(writer, goods);
+        }
+
+        WriteOptional(writer, side.RobotCount);
+        writer.Write(side.RobotCap);
+    }
+
+    private static SideView ReadSide(PacketReader reader)
+    {
+        SideId side = reader.ReadSide();
+        TeamId team = new(reader.ReadInt32());
+        bool defeated = reader.ReadBool();
+        GoodAmounts? goods = reader.ReadBool() ? ReadGoods(reader) : null;
+        return new SideView(side, team, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32());
+    }
+
+    private static void WriteRobot(PacketWriter writer, RobotView robot)
+    {
+        writer.Write(robot.Id);
+        writer.Write(robot.Side);
+        writer.Write(robot.Definition);
+        writer.Write(robot.IsWorker);
+        writer.Write(robot.Position);
+        writer.Write(robot.Yaw);
+        writer.Write(robot.Hp);
+        writer.Write(robot.MaxHp);
+        writer.Write(robot.IsMoving);
+        writer.Write(robot.Detail != null);
+        if (robot.Detail is not RobotDetail detail)
+        {
+            return;
+        }
+
+        WriteOptionalByte(writer, detail.WorkerState is WorkerState state ? (byte)state : null);
+        writer.Write((byte)detail.Cargo);
+        writer.Write(detail.CargoAmount);
+        WriteOptionalByte(writer, detail.CombatOrder is CombatOrder order ? (byte)order : null);
+        writer.Write((byte)detail.Stop);
+        WriteOptional(writer, detail.Ammo);
+        writer.Write(detail.MagazineCapacity);
+        writer.Write(detail.AutoRearm);
+        writer.Write(detail.QueuedOrders);
+        writer.Write(detail.Route != null);
+        if (detail.Route is RouteView route)
+        {
+            WriteOptionalPoint(writer, route.Current);
+            writer.Write(route.Destination.HasValue);
+            if (route.Destination is Vector3 destination)
+            {
+                writer.Write(destination);
+            }
+
+            writer.WriteCount(route.Path.Count);
+            foreach (Vector3 point in route.Path)
+            {
+                writer.Write(point);
+            }
+
+            writer.WriteCount(route.Queued.Count);
+            foreach (RoutePoint point in route.Queued)
+            {
+                writer.Write((byte)point.Kind);
+                writer.Write(point.Point);
+            }
+        }
+    }
+
+    private static RobotView ReadRobot(PacketReader reader)
+    {
+        var id = reader.ReadEntityId();
+        SideId side = reader.ReadSide();
+        DefinitionId definition = reader.ReadDefinitionId();
+        bool isWorker = reader.ReadBool();
+        Vector3 position = reader.ReadVector3();
+        float yaw = reader.ReadSingle();
+        int hp = reader.ReadInt32();
+        int maxHp = reader.ReadInt32();
+        bool moving = reader.ReadBool();
+        RobotDetail? detail = null;
+        if (reader.ReadBool())
+        {
+            WorkerState? workerState = reader.ReadBool() ? reader.ReadEnum<WorkerState>() : null;
+            RawResourceType cargo = reader.ReadEnum<RawResourceType>();
+            int cargoAmount = reader.ReadInt32();
+            CombatOrder? combatOrder = reader.ReadBool() ? reader.ReadEnum<CombatOrder>() : null;
+            CombatStop stop = reader.ReadEnum<CombatStop>();
+            int? ammo = ReadOptionalInt(reader);
+            int magazine = reader.ReadInt32();
+            bool autoRearm = reader.ReadBool();
+            int queued = reader.ReadInt32();
+            RouteView? route = null;
+            if (reader.ReadBool())
+            {
+                RoutePoint? current = ReadOptionalPoint(reader);
+                Vector3? destination = reader.ReadBool() ? reader.ReadVector3() : null;
+                Vector3[] path = new Vector3[reader.ReadCount()];
+                for (int i = 0; i < path.Length; i++)
+                {
+                    path[i] = reader.ReadVector3();
+                }
+
+                RoutePoint[] queuedPoints = new RoutePoint[reader.ReadCount()];
+                for (int i = 0; i < queuedPoints.Length; i++)
+                {
+                    queuedPoints[i] = new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3());
+                }
+
+                route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
+            }
+
+            detail = new RobotDetail(workerState, cargo, cargoAmount, combatOrder, stop, ammo, magazine, autoRearm, queued, route);
+        }
+
+        return new RobotView(id, side, definition, isWorker, position, yaw, hp, maxHp, moving, detail);
+    }
+
+    private static void WriteBuilding(PacketWriter writer, BuildingView building)
+    {
+        writer.Write(building.Id);
+        writer.Write(building.Side);
+        writer.Write(building.Definition);
+        writer.Write(building.Position);
+        writer.Write(building.Yaw);
+        writer.Write(building.Footprint);
+        writer.Write(building.IsRemembered);
+        WriteOptional(writer, building.Hp);
+        writer.Write(building.MaxHp);
+        WriteOptionalBool(writer, building.IsUnderConstruction);
+        WriteOptional(writer, building.ConstructionProgress);
+        WriteOptionalBool(writer, building.IsDeconstructing);
+        WriteOptional(writer, building.DeconstructProgress);
+        writer.Write(building.Detail != null);
+        if (building.Detail is BuildingDetail detail)
+        {
+            writer.Write(detail.Builders);
+            WriteFactory(writer, detail.RobotFactory);
+            WriteFactory(writer, detail.AutomaticFactory);
+            writer.Write(detail.TurretOutOfAmmo);
+        }
+    }
+
+    private static BuildingView ReadBuilding(PacketReader reader)
+    {
+        var id = reader.ReadEntityId();
+        SideId side = reader.ReadSide();
+        DefinitionId definition = reader.ReadDefinitionId();
+        Vector3 position = reader.ReadVector3();
+        float yaw = reader.ReadSingle();
+        Vector2 footprint = reader.ReadVector2();
+        bool remembered = reader.ReadBool();
+        int? hp = ReadOptionalInt(reader);
+        int maxHp = reader.ReadInt32();
+        bool? underConstruction = ReadOptionalBool(reader);
+        float? constructionProgress = ReadOptionalFloat(reader);
+        bool? deconstructing = ReadOptionalBool(reader);
+        float? deconstructProgress = ReadOptionalFloat(reader);
+        BuildingDetail? detail = null;
+        if (reader.ReadBool())
+        {
+            detail = new BuildingDetail(reader.ReadInt32(), ReadFactory(reader), ReadFactory(reader), reader.ReadBool());
+        }
+
+        return new BuildingView(
+            id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail);
+    }
+
+    private static void WriteFactory(PacketWriter writer, FactoryView? factory)
+    {
+        writer.Write(factory != null);
+        if (factory == null)
+        {
+            return;
+        }
+
+        writer.WriteCount(factory.Waiting.Count);
+        foreach (DefinitionId waiting in factory.Waiting)
+        {
+            writer.Write(waiting);
+        }
+
+        writer.Write(factory.Active.HasValue);
+        if (factory.Active is DefinitionId active)
+        {
+            writer.Write(active);
+        }
+
+        writer.Write(factory.IsProducing);
+        writer.Write(factory.Progress);
+        writer.Write(factory.RemainingSeconds);
+        writer.Write(factory.IsPaused);
+        writer.Write((byte)factory.Block);
+        WriteGoods(writer, factory.Missing);
+    }
+
+    private static FactoryView? ReadFactory(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        DefinitionId[] waiting = new DefinitionId[reader.ReadCount()];
+        for (int i = 0; i < waiting.Length; i++)
+        {
+            waiting[i] = reader.ReadDefinitionId();
+        }
+
+        DefinitionId? active = reader.ReadBool() ? reader.ReadDefinitionId() : null;
+        return new FactoryView(
+            [.. waiting],
+            active,
+            reader.ReadBool(),
+            reader.ReadSingle(),
+            reader.ReadSingle(),
+            reader.ReadBool(),
+            reader.ReadEnum<ProductionBlock>(),
+            ReadGoods(reader));
+    }
+
+    private static void WriteGoods(PacketWriter writer, GoodAmounts goods)
+    {
+        writer.Write(goods.Wood);
+        writer.Write(goods.Ore);
+        writer.Write(goods.Crystal);
+        writer.Write(goods.Metal);
+        writer.Write(goods.Ammo);
+    }
+
+    private static GoodAmounts ReadGoods(PacketReader reader) =>
+        new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+
+    private static void WriteOptionalPoint(PacketWriter writer, RoutePoint? point)
+    {
+        writer.Write(point.HasValue);
+        if (point is RoutePoint value)
+        {
+            writer.Write((byte)value.Kind);
+            writer.Write(value.Point);
+        }
+    }
+
+    private static RoutePoint? ReadOptionalPoint(PacketReader reader) =>
+        reader.ReadBool() ? new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3()) : null;
+
+    private static void WriteOptional(PacketWriter writer, int? value)
+    {
+        writer.Write(value.HasValue);
+        if (value is int set)
+        {
+            writer.Write(set);
+        }
+    }
+
+    private static void WriteOptional(PacketWriter writer, float? value)
+    {
+        writer.Write(value.HasValue);
+        if (value is float set)
+        {
+            writer.Write(set);
+        }
+    }
+
+    private static void WriteOptionalByte(PacketWriter writer, byte? value)
+    {
+        writer.Write(value.HasValue);
+        if (value is byte set)
+        {
+            writer.Write(set);
+        }
+    }
+
+    private static void WriteOptionalBool(PacketWriter writer, bool? value) =>
+        writer.Write(value switch { null => (byte)2, true => (byte)1, false => (byte)0 });
+
+    private static int? ReadOptionalInt(PacketReader reader) => reader.ReadBool() ? reader.ReadInt32() : null;
+
+    private static float? ReadOptionalFloat(PacketReader reader) => reader.ReadBool() ? reader.ReadSingle() : null;
+
+    private static bool? ReadOptionalBool(PacketReader reader) => reader.ReadByte() switch
+    {
+        0 => false,
+        1 => true,
+        2 => null,
+        byte other => throw new System.IO.InvalidDataException($"{other} is not an optional bool."),
+    };
+}
