@@ -46,7 +46,6 @@ public sealed class WorkerStationOrdersTests
             arena.BuildingsRoot,
             startUnderConstruction);
         arena.MatchController.RegisterBuilding(building);
-        arena.MatchController.SyncNavigation();
         return building;
     }
 

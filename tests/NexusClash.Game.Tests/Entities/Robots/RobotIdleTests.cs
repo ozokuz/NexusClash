@@ -253,7 +253,6 @@ public sealed class RobotIdleTests
             "IdleTestWoodStation", pos, SideId.Cyan, BuildingType.WoodStation, arena.Config, arena.BuildingsRoot,
             startUnderConstruction: false);
         match.RegisterBuilding(station);
-        match.SyncNavigation();
         return station;
     }
 

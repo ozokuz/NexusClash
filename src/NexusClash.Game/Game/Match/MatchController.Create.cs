@@ -35,6 +35,7 @@ public sealed partial class MatchController
             StartingStockpile = lanGuest ? default(GoodAmounts) : _config.StartingStockpile,
             StartingWorkers = Mathf.Max(0, _config.StartingWorkers),
             RampBuildClearance = _config.MapGeneration.RampBuildClearance,
+            DepositFootprint = _config.MapGeneration.DepositFootprint,
             FogOfWar = _fogOfWar != null,
             MapSize = MapSize.ToNumerics(),
             SidesKnowingEnemyHqs = SidesKnowingEnemyHqs(),
@@ -43,10 +44,7 @@ public sealed partial class MatchController
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
         _simulation = new SimulationMatch(settings, Definitions!, pathfinder);
         _simulation.Fog.UnboundSight = this;
-        foreach (NavObstacle obstacle in _terrainObstacles)
-        {
-            _simulation.AddTerrainObstacle(obstacle);
-        }
+        AddStagedTerrainObstacles(_simulation);
         _drawnViewEpoch = _simulation.ViewEpoch;
     }
 }

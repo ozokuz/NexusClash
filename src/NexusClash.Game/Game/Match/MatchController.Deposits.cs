@@ -38,8 +38,6 @@ public sealed partial class MatchController
         if (!_deposits.Contains(deposit))
         {
             _deposits.Add(deposit);
-            deposit.Depleted -= HandleDepositDepleted;
-            deposit.Depleted += HandleDepositDepleted;
         }
     }
 

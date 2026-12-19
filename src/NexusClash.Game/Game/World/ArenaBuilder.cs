@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.World.MapGeneration;
@@ -147,9 +148,6 @@ public static class ArenaBuilder
         playerInput.ConfigureReferences(cameraController, matchController, placementController);
         cameraController.SetSelection(playerInput.Selection);
 
-        // 8. Push the HQ footprints into the match's pathfinder
-        matchController.SyncNavigation();
-
         if (initializeMatch)
         {
             matchController.InitializeMatch();
@@ -191,8 +189,8 @@ public static class ArenaBuilder
     }
 
     /// <summary>
-    /// Places a box obstacle (a hit body and a terrain <see cref="NavigationFootprint"/>) at
-    /// <paramref name="worldPosition"/> and syncs <paramref name="match"/>'s navigation at once.
+    /// Places a box obstacle (a hit body) at <paramref name="worldPosition"/> and stages its footprint
+    /// in <paramref name="match"/>, which cuts it out of the navmesh at once.
     /// </summary>
     public static Node3D AddBoxObstacleAndSync(
         MatchController match,
@@ -205,9 +203,9 @@ public static class ArenaBuilder
     {
         Node3D obstacleRoot = AddBoxObstacle(parent, name, new Vector3(worldPosition.X, 0f, worldPosition.Z),
             size, material ?? CreateSolidMaterial(ObstacleColor), yRotationDegrees);
-        var footprint = NavigationFootprint.Attach(obstacleRoot, new Vector2(size.X, size.Z), isTerrain: true);
-        match.AddTerrainObstacle(footprint.ToObstacle());
-        match.SyncNavigation();
+        Vector3 center = obstacleRoot.IsInsideTree() ? obstacleRoot.GlobalPosition : obstacleRoot.Position;
+        float yaw = obstacleRoot.IsInsideTree() ? obstacleRoot.GlobalRotation.Y : obstacleRoot.Rotation.Y;
+        match.AddTerrainObstacle(obstacleRoot, new NavObstacle(center.ToNumerics(), new Vector2(size.X, size.Z).ToNumerics(), yaw));
         return obstacleRoot;
     }
 
@@ -245,19 +243,18 @@ public static class ArenaBuilder
     }
 
     /// <summary>
-    /// Removes an obstacle node from the scene tree at once and syncs <paramref name="match"/>'s
-    /// navigation, so its footprint is walkable again on the same frame.
+    /// Removes an obstacle node from the scene tree at once and takes its footprint out of
+    /// <paramref name="match"/>, so it is walkable again on the same frame.
     /// </summary>
     public static void RemoveObstacleAndSync(MatchController match, Node obstacleNode)
     {
-        if (obstacleNode != null && GodotObject.IsInstanceValid(obstacleNode))
+        match.RemoveTerrainObstacle(obstacleNode);
+        if (GodotObject.IsInstanceValid(obstacleNode))
         {
             Node parent = obstacleNode.GetParent();
             parent?.RemoveChild(obstacleNode);
             obstacleNode.QueueFree();
         }
-
-        match.SyncNavigation();
     }
 
     public static Robot CreateRobotNode(

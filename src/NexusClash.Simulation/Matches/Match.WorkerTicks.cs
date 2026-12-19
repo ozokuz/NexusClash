@@ -111,7 +111,7 @@ public sealed partial class Match
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
             job.GatherUnitTimer -= secondsPerUnit;
-            int extracted = deposit.Extract(1);
+            int extracted = Extract(deposit, 1);
             if (extracted <= 0)
             {
                 break;
