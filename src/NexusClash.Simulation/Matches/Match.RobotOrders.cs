@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
@@ -126,7 +127,10 @@ public sealed partial class Match
             ClearWorkerOrder(state);
         }
 
-        RobotParts?.CancelCombatOrders(robot);
+        if (state.Combat != null)
+        {
+            CancelCombatOrders(state.Combat);
+        }
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
     }
 
@@ -279,8 +283,20 @@ public sealed partial class Match
                 return DeliverCargo(id, order.Target) == WorkerOrderRejection.None;
             case RobotOrderKind.Attack when robot.IsWorker:
                 return WorkerAttack(id, order.Target) == WorkerOrderRejection.None;
+            case RobotOrderKind.Attack:
+                return Attack(id, order.Target) == CombatOrderRejection.None;
+            case RobotOrderKind.Rearm:
+                return Rearm(id, order.Target) == CombatOrderRejection.None;
+            case RobotOrderKind.AttackMove:
+                if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath))
+                {
+                    StartAttackMove(id, attackPoint, attackPath, order.StoppingDistance);
+                    return true;
+                }
+
+                return false;
             default:
-                return RobotParts != null && RobotParts.StartCombatOrder(id, order);
+                return false;
         }
     }
 }

@@ -25,6 +25,9 @@ public sealed record BuildingRecord
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
     public bool IsRobotFactory { get; init; }
+
+    /// <summary>True for the Munitions Factory: Combat robots Rearm there from the Side's Ammo.</summary>
+    public bool IsMunitionsFactory { get; init; }
     public int WeaponDamage { get; init; }
     public float ShotInterval { get; init; }
     public float WeaponRange { get; init; }

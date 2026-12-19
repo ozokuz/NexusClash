@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
@@ -51,7 +52,11 @@ public sealed class BuildingState
         _hp = _maxHp;
         _constructionDuration = underConstruction ? SimMath.Max(0f, record.ConstructionSeconds) : 0f;
         _isUnderConstruction = _constructionDuration > 0f;
+        Turret = record.WeaponDamage > 0 ? new TurretState() : null;
     }
+
+    /// <summary>A Turret's weapon; null for a building without one.</summary>
+    public TurretState? Turret { get; private set; }
 
     public EntityId Id => _id;
     public SideId Side => _side;
@@ -290,6 +295,14 @@ public sealed class BuildingState
         walker.Walk(ref _deconstructDuration);
         walker.Walk(ref _deconstructElapsed);
         walker.Walk(ref _underAttackRemaining);
+        bool hasTurret = Turret != null;
+        walker.Walk(ref hasTurret);
+        if (walker.IsReading)
+        {
+            Turret = hasTurret ? new TurretState() : null;
+        }
+
+        Turret?.Walk(walker);
 
         int builderCount = _builders.Count;
         walker.Walk(ref builderCount);

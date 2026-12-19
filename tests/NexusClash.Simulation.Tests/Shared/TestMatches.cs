@@ -17,12 +17,13 @@ internal static class TestMatches
     public static readonly DefinitionId Station = new("wood_station");
     public static readonly DefinitionId Turret = new("turret");
     public static readonly DefinitionId OreStation = new("ore_station");
+    public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
     public static readonly DefinitionId Worker = new("worker");
     public static readonly DefinitionId CombatRobot = new("combat_robot");
 
     /// <summary>
     /// Wood, Ore and Crystal with their Deposit yields; an HQ, a Wood Station (50 Wood, 10 s) and a
-    /// Turret (at most one per Side), an Ore Station; the shipped Worker and Combat robot; the shipped
+    /// Turret (at most one per Side, 12 damage every 1.2 s within 9 m), an Ore Station, a Munitions Factory; the shipped Worker and Combat robot; the shipped
     /// construction, placement, recovery, movement and avoidance rules; no recipes.
     /// </summary>
     public static MatchDefinitions Definitions() => new(
@@ -77,7 +78,10 @@ internal static class TestMatches
             new BuildingRecord { Id = OreStation, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
                 StationGood = new DefinitionId("ore"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
             new BuildingRecord { Id = Turret, Buildable = true, MaxPerSide = 1, MaxHp = 300, ConstructionSeconds = 8f, FootprintWidth = 2f, FootprintDepth = 2f,
-                Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)] },
+                Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)],
+                WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f },
+            new BuildingRecord { Id = MunitionsFactory, Buildable = true, MaxHp = 400, ConstructionSeconds = 20f, FootprintWidth = 3f, FootprintDepth = 3f,
+                IsMunitionsFactory = true, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
         ],
         recipes: []);
 
