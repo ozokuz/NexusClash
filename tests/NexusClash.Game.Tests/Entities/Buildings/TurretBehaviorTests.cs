@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.SelectionPanel;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Entities.Buildings;
@@ -47,6 +48,6 @@ public sealed class TurretBehaviorTests
         // Cyan's view holds no Stockpile for its ally's Turret, which has Ammo to fire.
         AssertThat(turret.Shown!.Detail!.Turret!.StockpileAmmo).IsNull();
         AssertThat(turret.Shown.Detail.Turret.OutOfAmmo).IsFalse();
-        AssertThat(turret.Turret!.GetStatusLabel()).IsEqual("Ready");
+        AssertThat(StatusText.Turret(turret.Shown.Detail.Turret)).IsEqual("Ready");
     }
 }
