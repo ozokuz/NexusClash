@@ -8,8 +8,8 @@ namespace NexusClash.World;
 /// <summary>
 /// The ground of a generated Map: stepped tops at each cell's Elevation level, sloped Ramps,
 /// Cliff walls wherever ground drops to a lower neighbour, and sides falling away at the Map
-/// edge. Only the walkable tops and the Ramps are the navmesh source, so the outline replaces
-/// the old border walls and Robots change level only over Ramps.
+/// edge. The walkable tops and Ramps come from the simulation's <see cref="WalkableGround"/>, which
+/// is also the pathfinder's navmesh source; the walls here are only drawn and collided with.
 /// </summary>
 public sealed partial class MapGround : StaticBody3D
 {
@@ -30,10 +30,9 @@ public sealed partial class MapGround : StaticBody3D
         SurfaceTool surface = new();
         surface.Begin(Mesh.PrimitiveType.Triangles);
 
-        AddLevelTops(terrain, faces, surface);
-        foreach (MapRamp ramp in terrain.Ramps)
+        foreach (GroundQuad quad in WalkableGround.Quads(terrain))
         {
-            AddRampTop(terrain, ramp, faces, surface);
+            AddQuad(faces, surface, quad.A.ToGodot(), quad.B.ToGodot(), quad.C.ToGodot(), quad.D.ToGodot());
         }
 
         ground._walkableFaces = faces.ToArray();
@@ -48,58 +47,6 @@ public sealed partial class MapGround : StaticBody3D
             Shape = new ConcavePolygonShape3D { Data = solid.ToArray(), BackfaceCollision = true }
         });
         return ground;
-    }
-
-    /// <summary>Flat tops: runs of walkable, non-Ramp cells of one level along each row.</summary>
-    private static void AddLevelTops(MapTerrain terrain, List<Vector3> faces, SurfaceTool surface)
-    {
-        Vector2 origin = terrain.Origin.ToGodot();
-        float cell = MapTerrain.CellSize;
-        for (int z = 0; z < terrain.CellsZ; z++)
-        {
-            int x = 0;
-            while (x < terrain.CellsX)
-            {
-                if (!IsFlatTop(terrain, x, z))
-                {
-                    x++;
-                    continue;
-                }
-
-                int start = x;
-                int level = terrain.LevelAt(terrain.Index(x, z));
-                while (x < terrain.CellsX && IsFlatTop(terrain, x, z) && terrain.LevelAt(terrain.Index(x, z)) == level)
-                {
-                    x++;
-                }
-
-                float y = level * MapTerrain.LevelHeight;
-                float x0 = origin.X + start * cell;
-                float x1 = origin.X + x * cell;
-                float z0 = origin.Y + z * cell;
-                float z1 = z0 + cell;
-                AddQuad(faces, surface,
-                    new Vector3(x0, y, z0), new Vector3(x1, y, z0), new Vector3(x1, y, z1), new Vector3(x0, y, z1));
-            }
-        }
-    }
-
-    private static bool IsFlatTop(MapTerrain terrain, int x, int z)
-    {
-        int index = terrain.Index(x, z);
-        return terrain.IsWalkable(index) && !terrain.IsRamp(index);
-    }
-
-    private static void AddRampTop(MapTerrain terrain, MapRamp ramp, List<Vector3> faces, SurfaceTool surface)
-    {
-        Vector2 origin = terrain.Origin.ToGodot();
-        float cell = MapTerrain.CellSize;
-        float x0 = origin.X + ramp.MinX * cell;
-        float x1 = origin.X + (ramp.MinX + ramp.SizeX) * cell;
-        float z0 = origin.Y + ramp.MinZ * cell;
-        float z1 = origin.Y + (ramp.MinZ + ramp.SizeZ) * cell;
-        Vector3 Corner(float x, float z) => new(x, ramp.HeightAt(terrain, new System.Numerics.Vector3(x, 0f, z)), z);
-        AddQuad(faces, surface, Corner(x0, z0), Corner(x1, z0), Corner(x1, z1), Corner(x0, z1));
     }
 
     /// <summary>
