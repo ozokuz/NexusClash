@@ -46,4 +46,24 @@ internal static class TestElevationMaps
             new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, cyanHq, orange,
             clusters ?? Array.Empty<GeneratedCluster>(), extraHqs: extras);
     }
+
+    /// <summary>
+    /// A 64 m square with a north–south ridge: cells x = 30–31 (world x -2 to 0) are level 1 and
+    /// x = 32–33 (world x 0 to 2) level 2, with no Ramp. The HQs stand at (-20, -20) and (20, -20).
+    /// </summary>
+    public static GeneratedMap RidgeMap()
+    {
+        var terrain = MapTerrain.CreateFlat(64, 64);
+        for (int z = 0; z < terrain.CellsZ; z++)
+        {
+            terrain.SetLevel(terrain.Index(30, z), 1);
+            terrain.SetLevel(terrain.Index(31, z), 1);
+            terrain.SetLevel(terrain.Index(32, z), 2);
+            terrain.SetLevel(terrain.Index(33, z), 2);
+        }
+
+        Vector3 cyanHq = terrain.OnGround(new Vector3(-20f, 0f, -20f));
+        Vector3 orangeHq = terrain.OnGround(new Vector3(20f, 0f, -20f));
+        return new GeneratedMap(new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, cyanHq, orangeHq, Array.Empty<GeneratedCluster>());
+    }
 }
