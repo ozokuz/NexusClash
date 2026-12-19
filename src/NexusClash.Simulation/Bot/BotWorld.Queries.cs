@@ -1,0 +1,269 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Bot;
+
+/// <summary>Read-only queries the Bot's directors share.</summary>
+internal sealed partial class BotWorld
+{
+    /// <summary>Live Deposits of <paramref name="good"/> within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
+    public int CountDepositsInRange(Vector3 center, RawResourceType good, float range)
+    {
+        float rangeSqr = range * range;
+        int count = 0;
+        foreach (DepositState deposit in Match.Deposits)
+        {
+            if (!deposit.IsDepleted && deposit.Good == good && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    public bool HasActiveOrBuildingStationServingDeposits(DefinitionId stationType, RawResourceType good)
+    {
+        float range = Rules.ResourceStationDepositRange;
+        foreach (BuildingState b in _buildings)
+        {
+            if (b.IsAlive && b.Definition == stationType && CountDepositsInRange(b.Position, good, range) > 0)
+            {
+                return true;
+            }
+        }
+
+        // If no matching Deposit remains anywhere on the map, don't block the rest of the tech tree.
+        return FindNearestAvailableDeposit(good) == null;
+    }
+
+    public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId stationType, RawResourceType good)
+    {
+        float range = Rules.ResourceStationDepositRange;
+        foreach (BuildingState b in _buildings)
+        {
+            if (b.IsOperational && b.Definition == stationType && CountDepositsInRange(b.Position, good, range) > 0)
+            {
+                return b;
+            }
+        }
+
+        return null;
+    }
+
+    public BuildingState? FindOperationalStationByResource(RawResourceType good)
+    {
+        DefinitionId stationType = BotDefinitions.StationFor(good);
+        foreach (BuildingState b in _buildings)
+        {
+            if (b.IsOperational && b.Definition == stationType)
+            {
+                return b;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The matching Deposit the Side's Workers reach soonest from its HQ, by the ground path they
+    /// walk, not the straight line. Deposits no path reaches are skipped.
+    /// </summary>
+    public DepositState? FindNearestAvailableDeposit(RawResourceType good)
+    {
+        List<DepositState> nearest = NearestAvailableDeposits(good, 1);
+        return nearest.Count > 0 ? nearest[0] : null;
+    }
+
+    /// <summary>Up to <paramref name="max"/> matching Deposits in the order the Side's Workers reach them from its HQ.</summary>
+    public List<DepositState> NearestAvailableDeposits(RawResourceType good, int max)
+    {
+        List<(float Meters, DepositState Deposit)> found = new();
+        if (Hq == null)
+        {
+            return new List<DepositState>();
+        }
+
+        Vector2 footprint = Match.Settings.DepositFootprint;
+        foreach (DepositState d in Match.Deposits)
+        {
+            if (d.IsDepleted || d.Good != good)
+            {
+                continue;
+            }
+
+            float meters = ApproachFromHq(Hq, d.Position, footprint);
+            if (!float.IsInfinity(meters))
+            {
+                found.Add((meters, d));
+            }
+        }
+
+        // Stable: equally near Deposits keep the order the match lists them in.
+        List<DepositState> nearest = new(System.Math.Min(max, found.Count));
+        foreach ((float _, DepositState deposit) in found.OrderBy(entry => entry.Meters))
+        {
+            if (nearest.Count >= max)
+            {
+                break;
+            }
+
+            nearest.Add(deposit);
+        }
+
+        return nearest;
+    }
+
+    public int CountBuildings(DefinitionId type) => _buildings.Count(b => b.IsAlive && b.Definition == type);
+
+    public int CountOperationalBuildings(DefinitionId type) => _buildings.Count(b => b.IsOperational && b.Definition == type);
+
+    public int CountLiveRobots(DefinitionId type) => _robots.Count(r => r.IsAlive && r.Definition == type);
+
+    public int CountQueuedOrBuildingRobots(DefinitionId type)
+    {
+        int count = 0;
+        foreach (BuildingState b in _buildings)
+        {
+            if (!b.IsAlive || b.RobotFactory is not RobotFactoryState factory)
+            {
+                continue;
+            }
+
+            if (factory.HasActiveBuild && factory.ActiveRobot == type)
+            {
+                count++;
+            }
+
+            foreach (DefinitionId waiting in factory.Waiting)
+            {
+                if (waiting == type)
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
+    public int CountHqsAndSites() => CountBuildings(BotDefinitions.Hq);
+
+    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Combat: CombatState combat } && combat.MagazineCapacity > 0 && combat.Ammo >= combat.MagazineCapacity;
+
+    public static bool IsRearming(CombatState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
+
+    /// <summary>True when the Combat robot's Attack Order is on <paramref name="target"/>, still alive.</summary>
+    public static bool IsAttacking(CombatState combat, EntityId target) =>
+        combat.Order == CombatOrder.Attacking && combat.Target.IsLive && combat.Target.Id == target;
+
+    /// <summary>
+    /// The HQ of the enemy Side the attack groups march on: of the enemy Sides not yet Defeated, the
+    /// HQ nearest by the ground path from the Side's own HQ; HQs no ground path reaches are skipped.
+    /// Allies are never picked. The Bot knows each enemy's starting HQ; an HQ an enemy built counts
+    /// once the Bot has seen it, or once that enemy has no known HQ left.
+    /// </summary>
+    public BuildingState? FindNearestEnemyHq()
+    {
+        BuildingState? ownHq = Hq is { IsAlive: true } ? Hq : null;
+        BuildingState? nearest = null;
+        float bestMeters = float.PositiveInfinity;
+        foreach (SideId enemy in MatchFormats.EnemiesOf(Match.Settings.Format, Side))
+        {
+            if (Match.IsDefeated(enemy))
+            {
+                continue;
+            }
+
+            List<BuildingState> enemyHqs = FinishedHqsOf(enemy);
+            bool anyKnown = false;
+            foreach (BuildingState hq in enemyHqs)
+            {
+                anyKnown |= IsKnownEnemyHq(hq);
+            }
+
+            foreach (BuildingState hq in enemyHqs)
+            {
+                if (anyKnown && !IsKnownEnemyHq(hq))
+                {
+                    continue;
+                }
+
+                Vector2 footprint = new(hq.Footprint.X, hq.Footprint.Y);
+                float meters = ownHq != null
+                    ? ApproachFromHq(ownHq, hq.Position, footprint)
+                    : HorizontalDistance(hq.Position, Vector3.Zero);
+                if (meters < bestMeters)
+                {
+                    bestMeters = meters;
+                    nearest = hq;
+                }
+            }
+        }
+
+        return nearest;
+    }
+
+    private List<BuildingState> FinishedHqsOf(SideId side)
+    {
+        List<BuildingState> hqs = new();
+        foreach (BuildingState building in Match.Buildings)
+        {
+            if (building.Side == side && building.IsAlive && !building.IsUnderConstruction && building.Definition == BotDefinitions.Hq)
+            {
+                hqs.Add(building);
+            }
+        }
+
+        return hqs;
+    }
+
+    private bool IsKnownEnemyHq(BuildingState hq) =>
+        hq.Id == Match.StartingHqOf(hq.Side) || Match.Fog.HasDiscovered(Side, hq.Id);
+
+    public Vector3 GetHqRallyPoint(BuildingState ownHq)
+    {
+        Vector3 hqPos = ownHq.Position;
+        Vector3 toCenter = -hqPos;
+        toCenter.Y = 0f;
+        Vector3 dir = toCenter.LengthSquared() > 0.01f ? SimMath.Normalize(toCenter) : new Vector3(0f, 0f, -1f);
+        Vector3 desired = hqPos + dir * Tuning.RallyDistanceFromHq;
+        return Match.TrySampleNavMesh(desired, 6f, out Vector3 sampled) ? sampled : desired;
+    }
+
+    public void PruneDeadRobots(List<EntityId> list) => list.RemoveAll(id => !IsLive(id));
+
+    /// <summary>The live enemy Robots the Side sees now, in entity-id order.</summary>
+    public void GetVisibleEnemyRobots(List<RobotState> results)
+    {
+        results.Clear();
+        foreach (RobotState robot in Match.Robots)
+        {
+            if (robot.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, robot.Side, Side) && IsVisible(robot.Id))
+            {
+                results.Add(robot);
+            }
+        }
+    }
+
+    /// <summary>The live enemy buildings the Side sees now, in entity-id order.</summary>
+    public void GetVisibleEnemyBuildings(List<BuildingState> results)
+    {
+        results.Clear();
+        foreach (BuildingState building in Match.Buildings)
+        {
+            if (building.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, building.Side, Side) && IsVisible(building.Id))
+            {
+                results.Add(building);
+            }
+        }
+    }
+}

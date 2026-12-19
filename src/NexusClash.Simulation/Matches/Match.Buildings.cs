@@ -277,34 +277,32 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Puts every live building's footprint, and only those, into the pathfinder under its id (after a restore).</summary>
-    private void SyncBuildingObstacles()
+    /// <summary>
+    /// Rebuilds the navmesh after a restore from every live building's footprint under its id, the
+    /// game's own footprints (keys below one) kept, and puts the navigation version back, so Robots
+    /// repath exactly as they did when the keyframe was taken.
+    /// </summary>
+    private void RestoreNavigation(int navigationVersion)
     {
-        List<int> stale = new();
-        foreach (int key in Pathfinder.Obstacles.Keys)
+        List<KeyValuePair<int, NavObstacle>> obstacles = new();
+        foreach (KeyValuePair<int, NavObstacle> entry in Pathfinder.Obstacles)
         {
-            // Positive keys are entity ids; the game keys its own footprints below zero.
-            if (key > 0 && !(_buildingsById.TryGetValue(new EntityId(key), out BuildingState? building) && building.IsAlive))
+            // Positive keys are entity ids; the game keys its own footprints below one.
+            if (entry.Key <= 0)
             {
-                stale.Add(key);
+                obstacles.Add(entry);
             }
-        }
-
-        foreach (int key in stale)
-        {
-            Pathfinder.RemoveObstacle(key);
         }
 
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive
-                && (!Pathfinder.Obstacles.TryGetValue(building.Id.Value, out NavObstacle current) || current != building.Obstacle))
+            if (building.IsAlive)
             {
-                Pathfinder.SetObstacle(building.Id.Value, building.Obstacle);
+                obstacles.Add(new KeyValuePair<int, NavObstacle>(building.Id.Value, building.Obstacle));
             }
         }
 
-        Pathfinder.ApplyChanges();
+        Pathfinder.Restore(obstacles, navigationVersion);
     }
 
     private bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
@@ -425,7 +423,7 @@ public sealed partial class Match
         Pathfinder.ApplyChanges();
     }
 
-    private void WalkBuildings(IStateWalker walker)
+    private void WalkBuildings(IStateWalker walker, int navigationVersion)
     {
         for (int i = 0; i < _startingHqs.Length; i++)
         {
@@ -449,7 +447,7 @@ public sealed partial class Match
             }
 
             _removalsPending = false;
-            SyncBuildingObstacles();
+            RestoreNavigation(navigationVersion);
             return;
         }
 

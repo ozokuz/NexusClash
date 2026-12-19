@@ -1,0 +1,345 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Bot;
+
+/// <summary>Searches for valid, unthreatened building placements and dispatches station scouts for the Bot.</summary>
+internal sealed partial class BotPlacementPlanner
+{
+    private const int RingAngleSteps = 16;
+
+    /// <summary>How many of the nearest matching Deposits the Bot looks beside for a Station site.</summary>
+    private const int StationDepositsTried = 4;
+
+    private readonly float[] _nearHqRadii = { 7.5f, 10.5f, 13.5f, 17.0f, 21.0f, 25.0f };
+    private readonly float[] _stationRadii = { 4.2f, 5.5f, 7.0f, 8.5f, 10.0f };
+    private readonly List<RobotState> _visibleEnemyRobotsBuffer = new();
+    private EntityId _stationScoutWorker;
+    private EntityId _stationScoutTargetDeposit;
+
+    public void Reset()
+    {
+        ClearStationScout();
+    }
+
+    public bool IsActiveStationScout(BotWorld w, EntityId robot)
+    {
+        if (robot.IsNone || _stationScoutWorker != robot)
+        {
+            return false;
+        }
+
+        if (!w.IsLive(robot)
+            || !w.Match.TryGetDeposit(_stationScoutTargetDeposit, out DepositState deposit)
+            || deposit.IsDepleted)
+        {
+            ClearStationScout();
+            return false;
+        }
+
+        return true;
+    }
+
+    public void ClearStationScout()
+    {
+        _stationScoutWorker = EntityId.None;
+        _stationScoutTargetDeposit = EntityId.None;
+    }
+
+    /// <summary>
+    /// Places a Station by the nearest matching Deposit with a site in sight on its level, passing
+    /// over Deposits with no room. When none of the nearest has one but some sites are still
+    /// fogged, a Worker scouts the nearest such Deposit.
+    /// </summary>
+    public bool TryPlaceResourceStation(BotWorld w, DefinitionId stationType, RawResourceType good)
+    {
+        if (!w.CanAfford(w.BuildingCost(stationType)) || w.Hq == null)
+        {
+            return false;
+        }
+
+        DepositState? fogged = null;
+        foreach (DepositState targetDeposit in w.NearestAvailableDeposits(good, StationDepositsTried))
+        {
+            if (TryFindStationSpot(w, stationType, good, targetDeposit, out Vector3 spot, out bool blockedByFog))
+            {
+                bool placed = w.PlaceBuilding(stationType, spot).Applied;
+                if (placed && _stationScoutTargetDeposit == targetDeposit.Id)
+                {
+                    ClearStationScout();
+                }
+
+                return placed;
+            }
+
+            if (blockedByFog)
+            {
+                fogged ??= targetDeposit;
+            }
+        }
+
+        if (fogged != null && w.Hq != null)
+        {
+            DispatchStationScout(w, fogged, w.Hq.Position);
+        }
+
+        return false;
+    }
+
+    private bool TryFindStationSpot(
+        BotWorld w,
+        DefinitionId stationType,
+        RawResourceType good,
+        DepositState targetDeposit,
+        out Vector3 bestSpot,
+        out bool anyBlockedByFog)
+    {
+        float maxStationRange = w.Rules.ResourceStationDepositRange;
+        Vector3 depositPos = targetDeposit.Position;
+        Vector3 towardHq = w.Hq!.Position - depositPos;
+        towardHq.Y = 0f;
+        float baseAngle = towardHq.LengthSquared() > 0.01f ? BotWorld.Atan2(towardHq.Z, towardHq.X) : 0f;
+
+        const int angleSteps = 16;
+        int depositLevel = w.LevelAt(depositPos);
+
+        bestSpot = Vector3.Zero;
+        int bestServedDeposits = -1;
+        float bestHqMeters = float.MaxValue;
+        bool foundSpot = false;
+        anyBlockedByFog = false;
+
+        foreach (float ringRadius in _stationRadii)
+        {
+            float radius = Math.Min(ringRadius, maxStationRange - 1.2f);
+            for (int s = 0; s < angleSteps; s++)
+            {
+                float angle = BotWorld.GetAlternatingRingAngle(baseAngle, s, angleSteps);
+                Vector3 candidate = BotWorld.OnRing(depositPos, angle, radius);
+
+                PlacementCheck validation = w.CheckPlacement(stationType, candidate);
+                if (!validation.IsValid)
+                {
+                    if (validation.Rejection == PlacementRejection.InFogOfWar)
+                    {
+                        anyBlockedByFog = true;
+                    }
+
+                    continue;
+                }
+
+                if (IsSpotThreatenedByVisibleEnemy(w, validation.Position, w.Tuning.PlacementThreatRadius))
+                {
+                    continue;
+                }
+
+                // Workers shuttle between the station and its Deposits: keep it on their level, not
+                // across a Cliff, and somewhere the HQ's Workers can walk to.
+                if (w.LevelAt(validation.Position) != depositLevel)
+                {
+                    continue;
+                }
+
+                float hqMeters = w.FromHq(w.Hq!, validation.Position);
+                if (float.IsInfinity(hqMeters))
+                {
+                    continue;
+                }
+
+                int served = w.CountDepositsInRange(validation.Position, good, maxStationRange);
+                if (served <= 0)
+                {
+                    continue;
+                }
+
+                if (!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && hqMeters < bestHqMeters))
+                {
+                    foundSpot = true;
+                    bestSpot = validation.Position;
+                    bestServedDeposits = served;
+                    bestHqMeters = hqMeters;
+                }
+            }
+        }
+
+        return foundSpot;
+    }
+
+    public bool TryPlaceNearHq(BotWorld w, DefinitionId type, BuildingState? ownHq)
+    {
+        if (ownHq == null)
+        {
+            return false;
+        }
+
+        Vector3 toCenter = -ownHq.Position;
+        toCenter.Y = 0f;
+        float baseAngle = toCenter.LengthSquared() > 0.01f ? BotWorld.Atan2(toCenter.Z, toCenter.X) : 0f;
+        return TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps);
+    }
+
+    /// <summary>
+    /// Places <paramref name="type"/> at the first valid, safe, short-walk spot on rings of
+    /// <paramref name="radii"/> around <paramref name="ownHq"/>, trying angles nearest
+    /// <paramref name="baseAngle"/> first; only the first <paramref name="anglesPerRing"/> of the
+    /// <see cref="RingAngleSteps"/> angles alternating out from it are tried.
+    /// </summary>
+    private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing)
+    {
+        BotTuningRecord tuning = w.Tuning;
+        if (!w.CanAfford(w.BuildingCost(type)))
+        {
+            return false;
+        }
+
+        Vector3 hqPos = ownHq.Position;
+        Vector2 footprint = w.Footprint(type);
+
+        // Pass 1: prefer extra breathing room between buildings so navmesh lanes stay wide.
+        // Pass 2: accept any valid placement if the HQ perimeter is tight.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            bool requireExtraSpacing = pass == 0;
+            foreach (float radius in radii)
+            {
+                for (int s = 0; s < anglesPerRing; s++)
+                {
+                    float angle = BotWorld.GetAlternatingRingAngle(baseAngle, s, RingAngleSteps);
+                    Vector3 candidate = BotWorld.OnRing(hqPos, angle, radius);
+
+                    PlacementCheck validation = w.CheckPlacement(type, candidate);
+                    if (!validation.IsValid)
+                    {
+                        continue;
+                    }
+
+                    if (IsSpotThreatenedByVisibleEnemy(w, validation.Position, tuning.PlacementThreatRadius))
+                    {
+                        continue;
+                    }
+
+                    // Skip spots that are close as the crow flies but a long walk away, such as up a
+                    // Cliff whose Ramp is on the far side.
+                    if (!IsShortWalkFromHq(w, ownHq, validation.Position, tuning.MaxBuildDetourFactor))
+                    {
+                        continue;
+                    }
+
+                    if (requireExtraSpacing && IsTooCloseToFriendlyBuilding(w, validation.Position, footprint, tuning.PreferredBuildingSeparation))
+                    {
+                        continue;
+                    }
+
+                    if (w.PlaceBuilding(type, validation.Position).Applied)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsShortWalkFromHq(BotWorld w, BuildingState hq, Vector3 spot, float maxDetourFactor)
+    {
+        float straight = BotWorld.HorizontalDistance(hq.Position, spot);
+        return w.FromHq(hq, spot) <= straight * maxDetourFactor;
+    }
+
+    private void DispatchStationScout(BotWorld w, DepositState targetDeposit, Vector3 hqPos)
+    {
+        if (targetDeposit.IsDepleted)
+        {
+            return;
+        }
+
+        Vector3 depositPos = targetDeposit.Position;
+        Vector3 towardHq = hqPos - depositPos;
+        towardHq.Y = 0f;
+        Vector3 dir = towardHq.LengthSquared() > 0.01f ? SimMath.Normalize(towardHq) : new Vector3(0f, 0f, 1f);
+        Vector3 scoutGoal = Match.ClosestEdgePoint(depositPos, w.Match.Settings.DepositFootprint, hqPos) + dir * 2.5f;
+        scoutGoal.Y = 0f;
+
+        if (w.Robot(_stationScoutWorker) is { IsAlive: true, IsWorker: true } scout && _stationScoutTargetDeposit == targetDeposit.Id)
+        {
+            bool nearGoal = BotWorld.HorizontalSqrDistance(scout.Position, scoutGoal) <= 3.5f * 3.5f;
+            if (!nearGoal && !scout.Mover.HasActivePath)
+            {
+                w.Move(scout.Id, scoutGoal, 1.5f);
+            }
+
+            return;
+        }
+
+        RobotState? bestWorker = null;
+        int bestPriority = int.MaxValue;
+        float bestDistSqr = float.MaxValue;
+        foreach (RobotState r in w.Robots)
+        {
+            if (!r.IsAlive || r.Worker is not WorkerJob job)
+            {
+                continue;
+            }
+
+            bool isIdle = job.State == WorkerState.Idle || w.Building(job.Station) is not { IsOperational: true };
+            int priority = isIdle ? 0 : (job.HasCargo ? 2 : 1);
+            float distSqr = BotWorld.HorizontalSqrDistance(r.Position, scoutGoal);
+            if (priority < bestPriority || (priority == bestPriority && distSqr < bestDistSqr))
+            {
+                bestPriority = priority;
+                bestDistSqr = distSqr;
+                bestWorker = r;
+            }
+        }
+
+        if (bestWorker != null && w.Move(bestWorker.Id, scoutGoal, 1.5f).Applied)
+        {
+            _stationScoutWorker = bestWorker.Id;
+            _stationScoutTargetDeposit = targetDeposit.Id;
+        }
+    }
+
+    private bool IsSpotThreatenedByVisibleEnemy(BotWorld w, Vector3 worldPos, float radius)
+    {
+        w.GetVisibleEnemyRobots(_visibleEnemyRobotsBuffer);
+        float radiusSqr = radius * radius;
+        foreach (RobotState enemy in _visibleEnemyRobotsBuffer)
+        {
+            if (enemy.Definition == BotDefinitions.CombatRobot && BotWorld.HorizontalSqrDistance(enemy.Position, worldPos) <= radiusSqr)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsTooCloseToFriendlyBuilding(BotWorld w, Vector3 candidate, Vector2 footprint, float separation)
+    {
+        float halfX = footprint.X * 0.5f;
+        float halfZ = footprint.Y * 0.5f;
+        foreach (BuildingState b in w.Buildings)
+        {
+            if (!b.IsAlive)
+            {
+                continue;
+            }
+
+            float bHalfX = b.Footprint.X * 0.5f;
+            float bHalfZ = b.Footprint.Y * 0.5f;
+            if (Math.Abs(candidate.X - b.Position.X) < (halfX + bHalfX + separation)
+                && Math.Abs(candidate.Z - b.Position.Z) < (halfZ + bHalfZ + separation))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

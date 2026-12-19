@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 
@@ -8,14 +9,14 @@ namespace NexusClash.Simulation.Goods;
 [Serializable]
 public struct GoodAmounts
 {
-    private static readonly Dictionary<DefinitionId, GoodType> _goodsById = new()
+    private static readonly FrozenDictionary<DefinitionId, GoodType> _goodsById = new Dictionary<DefinitionId, GoodType>
     {
         [new DefinitionId("wood")] = GoodType.Wood,
         [new DefinitionId("ore")] = GoodType.Ore,
         [new DefinitionId("crystal")] = GoodType.Crystal,
         [new DefinitionId("metal")] = GoodType.Metal,
         [new DefinitionId("ammo")] = GoodType.Ammo,
-    };
+    }.ToFrozenDictionary();
 
     public int Wood;
     public int Ore;

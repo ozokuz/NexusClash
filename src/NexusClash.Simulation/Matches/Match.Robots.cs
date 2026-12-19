@@ -117,8 +117,7 @@ public sealed partial class Match
     /// </summary>
     public void RunSidePhase(bool matchEnded, Action<BuildingState>? afterBuilding = null)
     {
-        _eventsTaken.AddRange(_tickEvents);
-        _tickEvents.Clear();
+        KeepUnreportedEvents();
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
             foreach (EntityId id in RobotIdsOf(side))
@@ -385,7 +384,7 @@ public sealed partial class Match
     }
 
     /// <summary>The nearest point of a footprint centred on <paramref name="center"/> to <paramref name="from"/>.</summary>
-    private static Vector3 ClosestEdgePoint(Vector3 center, Vector2 footprint, Vector3 from)
+    internal static Vector3 ClosestEdgePoint(Vector3 center, Vector2 footprint, Vector3 from)
     {
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
