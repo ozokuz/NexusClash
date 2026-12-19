@@ -25,7 +25,7 @@ public enum MatchOrderKind : byte
     DebugSpawnRobot = 18,
     DebugExploreMap = 19,
     DebugAddGoods = 20,
-    DebugDestroyRobot = 21,
+    DebugDestroy = 21,
 }
 
 /// <summary>
@@ -44,5 +44,5 @@ public static class MatchOrderKinds
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>
         kind is MatchOrderKind.DebugSpawnRobot or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods
-            or MatchOrderKind.DebugDestroyRobot;
+            or MatchOrderKind.DebugDestroy;
 }

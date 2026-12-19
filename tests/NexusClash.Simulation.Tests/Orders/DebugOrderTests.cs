@@ -14,7 +14,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Orders;
 
 /// <summary>
-/// The debug menu's tools (spawn or destroy a Robot, explore the Map, add Goods) are orders like any other: the
+/// The debug menu's tools (spawn a Robot, destroy a Robot or building, explore the Map, add Goods) are orders like any other: the
 /// match applies them on a tick boundary and a Replay records them, so a Solo match that used them
 /// plays back in sync.
 /// </summary>
@@ -77,7 +77,7 @@ public sealed class DebugOrderTests
         Match match = BotMatches.CreateMatch(Seed);
         EntityId robot = FirstRobotOf(match, SideId.Cyan);
 
-        match.Submit(SideId.Cyan, MatchOrder.DebugDestroyRobot(SideId.Cyan, robot));
+        match.Submit(SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, robot));
         TickResult result = ScenarioKeyframes.Step(match);
 
         Assert.Equal(OrderRejection.None, result.Outcomes[0].Rejection);
@@ -86,32 +86,50 @@ public sealed class DebugOrderTests
     }
 
     [Fact]
-    public void ADebugDestroyOfAnyIdButTheIssuersOwnLiveRobotIsRefusedAlike()
+    public void ADebugDestroyDestroysTheIssuersOwnBuildingAndItsLastHqsLossEndsTheMatch()
     {
         Match match = BotMatches.CreateMatch(Seed);
-        EntityId enemy = FirstRobotOf(match, SideId.Orange);
-        EntityId ownHq = match.StartingHqOf(SideId.Cyan);
+        EntityId hq = match.StartingHqOf(SideId.Orange);
 
-        OrderRejection onNothing = TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroyRobot(SideId.Cyan, new EntityId(9_999))).Rejection;
+        match.Submit(SideId.Orange, MatchOrder.DebugDestroy(SideId.Orange, hq));
+        TickResult result = ScenarioKeyframes.Step(match);
 
-        Assert.NotEqual(OrderRejection.None, onNothing);
-        Assert.Equal(onNothing, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroyRobot(SideId.Cyan, enemy)).Rejection);
-        Assert.Equal(onNothing, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroyRobot(SideId.Cyan, ownHq)).Rejection);
-        Assert.True(match.TryGetRobot(enemy, out _));
-        Assert.True(match.TryGetBuilding(ownHq, out _));
+        Assert.Equal(OrderRejection.None, result.Outcomes[0].Rejection);
+        Assert.False(match.TryGetBuilding(hq, out _));
+        Assert.False(match.Pathfinder.Obstacles.ContainsKey(hq));
+        Assert.Contains(result.Events, tickEvent => tickEvent is EntityDestroyed destroyed && destroyed.Entity == hq);
+        Assert.True(match.Outcome.IsOver);
+        Assert.Equal(MatchEndReason.HqDestroyed, match.Outcome.EndReason);
+        Assert.Equal(MatchFormats.TeamOf(MatchFormat.OneVsOne, SideId.Cyan), match.Outcome.WinningTeam);
     }
 
     [Fact]
-    public void OnlyADebugDestroyStillAppliesOnceTheMatchHasEnded()
+    public void ADebugDestroyOfAnyIdButTheIssuersOwnLiveRobotOrBuildingIsRefusedAlike()
     {
-        Match match = BotMatches.CreateMatch(Seed, withAttackers: true);
-        TestDamage.Destroy(match, match.StartingHqOf(SideId.Orange));
+        Match match = BotMatches.CreateMatch(Seed);
+        EntityId enemy = FirstRobotOf(match, SideId.Orange);
+        EntityId enemyHq = match.StartingHqOf(SideId.Orange);
+
+        OrderRejection onNothing = TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, new EntityId(9_999))).Rejection;
+
+        Assert.NotEqual(OrderRejection.None, onNothing);
+        Assert.Equal(onNothing, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, enemy)).Rejection);
+        Assert.Equal(onNothing, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, enemyHq)).Rejection);
+        Assert.True(match.TryGetRobot(enemy, out _));
+        Assert.True(match.TryGetBuilding(enemyHq, out _));
+    }
+
+    [Fact]
+    public void NoOrderAppliesOnceTheMatchHasEnded()
+    {
+        Match match = BotMatches.CreateMatch(Seed);
+        TestMatches.Order(match, SideId.Orange, MatchOrder.DebugDestroy(SideId.Orange, match.StartingHqOf(SideId.Orange)));
         Assert.True(match.Outcome.IsOver);
         EntityId robot = FirstRobotOf(match, SideId.Cyan);
 
         Assert.Equal(OrderRejection.MatchEnded, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugAddGoods(SideId.Cyan, 50)).Rejection);
-        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroyRobot(SideId.Cyan, robot)).Rejection);
-        Assert.False(match.TryGetRobot(robot, out _));
+        Assert.Equal(OrderRejection.MatchEnded, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, robot)).Rejection);
+        Assert.True(match.TryGetRobot(robot, out _));
     }
 
     [Fact]
@@ -122,7 +140,7 @@ public sealed class DebugOrderTests
         runner.Match.Submit(SideId.Cyan, MatchOrder.DebugExploreMap(SideId.Cyan));
         runner.Match.Submit(SideId.Cyan, MatchOrder.DebugAddGoods(SideId.Cyan, 50));
         runner.Match.Submit(SideId.Cyan, MatchOrder.DebugSpawnRobot(SideId.Cyan, runner.Match.StartingHqOf(SideId.Cyan), TestMatches.CombatRobot));
-        runner.Match.Submit(SideId.Cyan, MatchOrder.DebugDestroyRobot(SideId.Cyan, FirstRobotOf(runner.Match, SideId.Cyan)));
+        runner.Match.Submit(SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, FirstRobotOf(runner.Match, SideId.Cyan)));
         runner.Run(5 * TickRate.TicksPerSecond);
         Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(runner.Recorder!.Finish(Header(runner.Match.Tick))));
 

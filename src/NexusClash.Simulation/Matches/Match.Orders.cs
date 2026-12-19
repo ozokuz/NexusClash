@@ -41,8 +41,7 @@ public sealed partial class Match
 
     private OrderRejection ValidateIssuer(SideId issuer, MatchOrder order)
     {
-        // Past the end only a debug destroy still applies: staging clears the Robots it made to end a match.
-        if (_outcome.IsOver && order.Kind != MatchOrderKind.DebugDestroyRobot)
+        if (_outcome.IsOver)
         {
             return OrderRejection.MatchEnded;
         }
