@@ -55,6 +55,17 @@ internal sealed class HashingWalker : IStateWalker
         Walk(ref value.Y);
         Walk(ref value.Z);
     }
+
+    public void Walk(ref string value)
+    {
+        int length = value.Length;
+        Walk(ref length);
+        foreach (char c in value)
+        {
+            ulong bits = c;
+            Walk(ref bits);
+        }
+    }
 }
 
 /// <summary>Writes walked values into keyframe bytes.</summary>
@@ -87,6 +98,8 @@ internal sealed class KeyframeWriter : IStateWalker
         _writer.Write(value.Z);
     }
 
+    public void Walk(ref string value) => _writer.Write(value);
+
     /// <summary>Everything written so far.</summary>
     public byte[] ToArray()
     {
@@ -118,6 +131,8 @@ internal sealed class KeyframeReader : IStateWalker
     public void Walk(ref bool value) => value = _reader.ReadBoolean();
 
     public void Walk(ref Vector3 value) => value = new Vector3(_reader.ReadSingle(), _reader.ReadSingle(), _reader.ReadSingle());
+
+    public void Walk(ref string value) => value = _reader.ReadString();
 
     /// <summary>Throws unless every byte was read: a keyframe that doesn't fit the walk is corrupt.</summary>
     public void EnsureFinished()

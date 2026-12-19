@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Tests.Shared;
+
+namespace NexusClash.Simulation.Tests.Buildings;
+
+/// <summary>Buildings, Construction sites and their builders are keyframed and hashed with the rest of the match.</summary>
+public sealed class BuildingKeyframeTests
+{
+    [Fact]
+    public void CaptureRestoreAndContinueEqualsAnUninterruptedRun()
+    {
+        List<ulong> uninterrupted = Run(TestMatches.OnGeneratedMap(), 0, 400);
+
+        Match match = TestMatches.OnGeneratedMap();
+        List<ulong> resumed = Run(match, 0, 150);
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        Run(match, 150, 100);
+        match.RestoreKeyframe(keyframe);
+        resumed.AddRange(Run(match, 150, 250));
+
+        Assert.Equal(uninterrupted, resumed);
+    }
+
+    [Fact]
+    public void RestoringPutsTheFootprintsBackIntoThePathfinder()
+    {
+        Match match = TestMatches.OnGeneratedMap();
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        EntityId placed = PlaceNearHq(match, SideId.Cyan, 1);
+        match.DamageBuilding(match.StartingHqOf(SideId.Orange), 5000);
+        match.ApplyBuildingRemovals();
+
+        match.RestoreKeyframe(keyframe);
+
+        Assert.False(match.TryGetBuilding(placed, out _));
+        Assert.False(match.Pathfinder.Obstacles.ContainsKey(placed.Value));
+        Assert.Equal(
+            match.Buildings.Select(b => b.Id.Value).Order(),
+            match.Pathfinder.Obstacles.Keys.Order());
+    }
+
+    /// <summary>Places a Wood Station near each HQ on a schedule, builds and damages them, hashing after each tick.</summary>
+    private static List<ulong> Run(Match match, int start, int ticks)
+    {
+        List<ulong> hashes = new();
+        for (int i = start; i < start + ticks; i++)
+        {
+            if (i % 50 == 10)
+            {
+                PlaceNearHq(match, (i / 50) % 2 == 0 ? SideId.Cyan : SideId.Orange, i / 50);
+            }
+
+            foreach (BuildingState building in match.Buildings.Where(b => b.IsUnderConstruction && b.IsAlive).ToList())
+            {
+                match.AssignBuilder(building.Id, new EntityId(1000 + i % 3));
+            }
+
+            if (i % 37 == 0 && match.Buildings.Count > 2)
+            {
+                match.DamageBuilding(match.Buildings[^1].Id, 60);
+            }
+
+            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+            {
+                match.TickBuildingsOf(side, matchEnded: false);
+            }
+
+            match.ApplyBuildingRemovals();
+            match.AdvanceTick();
+            hashes.Add(match.ComputeStateHash());
+        }
+
+        return hashes;
+    }
+
+    private static EntityId PlaceNearHq(Match match, SideId side, int ring)
+    {
+        Vector3 hq = match.GetBuilding(match.StartingHqOf(side)).Position;
+        for (int attempt = 0; attempt < 64; attempt++)
+        {
+            float angle = attempt * 0.7f + ring;
+            float distance = 6f + (attempt % 8);
+            Vector3 at = hq + new Vector3(System.MathF.Cos(angle) * distance, 0f, System.MathF.Sin(angle) * distance);
+            OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(attempt, side, TestMatches.Station, at));
+            if (outcome.Succeeded)
+            {
+                return outcome.Created;
+            }
+        }
+
+        return EntityId.None;
+    }
+}

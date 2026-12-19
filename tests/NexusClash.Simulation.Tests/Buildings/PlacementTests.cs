@@ -1,0 +1,163 @@
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Tests.Shared;
+
+namespace NexusClash.Simulation.Tests.Buildings;
+
+/// <summary>Placement: a side-effect-free check with a reason for each refusal, and an order that charges Goods and blocks the navmesh.</summary>
+public sealed class PlacementTests
+{
+    private static readonly Vector3 Open = new(6f, 0f, 6f);
+
+    [Fact]
+    public void OpenGroundIsAccepted()
+    {
+        Match match = TestMatches.OnFlatGround();
+
+        PlacementCheck check = match.CheckPlacement(SideId.Cyan, TestMatches.Station, Open);
+
+        Assert.Equal(PlacementRejection.None, check.Rejection);
+        Assert.Equal(Open, check.Position);
+    }
+
+    [Fact]
+    public void CheckingChangesNoState()
+    {
+        Match match = TestMatches.OnGeneratedMap();
+        ulong before = match.ComputeStateHash();
+        int navigation = match.Pathfinder.NavigationVersion;
+
+        for (int i = 0; i < 20; i++)
+        {
+            match.CheckPlacement(SideId.Cyan, TestMatches.Station, new Vector3(i * 3f - 30f, 0f, i * 2f - 20f));
+        }
+
+        Assert.Equal(before, match.ComputeStateHash());
+        Assert.Equal(navigation, match.Pathfinder.NavigationVersion);
+    }
+
+    [Fact]
+    public void AnUnknownOrUnbuildableDefinitionIsRefused()
+    {
+        Match match = TestMatches.OnFlatGround();
+
+        Assert.Equal(PlacementRejection.InvalidBuildingType, match.CheckPlacement(SideId.Cyan, new DefinitionId("castle"), Open).Rejection);
+    }
+
+    [Fact]
+    public void TheLimitPerSideCountsConstructionSites()
+    {
+        Match match = TestMatches.OnFlatGround();
+        Assert.True(match.PlaceBuilding(new PlaceBuildingOrder(1, SideId.Cyan, TestMatches.Turret, Open)).Succeeded);
+
+        Assert.Equal(PlacementRejection.BuildingLimitReached, match.CheckPlacement(SideId.Cyan, TestMatches.Turret, new Vector3(-8f, 0f, -8f)).Rejection);
+        Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Orange, TestMatches.Turret, new Vector3(-8f, 0f, -8f)).Rejection);
+    }
+
+    [Fact]
+    public void OutsideTheMapIsRefused()
+    {
+        Match match = TestMatches.OnGeneratedMap();
+
+        Assert.Equal(PlacementRejection.OutOfBounds, match.CheckPlacement(SideId.Cyan, TestMatches.Station, new Vector3(5000f, 0f, 0f)).Rejection);
+    }
+
+    [Fact]
+    public void FogRobotsBuildingsDepositsAndObstaclesEachRefuse()
+    {
+        Match match = TestMatches.OnFlatGround();
+        BuildingTestQueries nodes = new();
+        match.NodeQueries = nodes;
+
+        nodes.BlindSides.Add(SideId.Cyan);
+        Assert.Equal(PlacementRejection.InFogOfWar, match.CheckPlacement(SideId.Cyan, TestMatches.Station, Open).Rejection);
+        nodes.BlindSides.Clear();
+
+        nodes.Robots.Add(Open);
+        Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, Open).Rejection);
+        nodes.Robots.Clear();
+
+        match.AddBuilding(SideId.Orange, TestMatches.Station, Open + new Vector3(3f, 0f, 0f));
+        Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, Open).Rejection);
+
+        Vector3 elsewhere = new(-6f, 0f, -6f);
+        match.AddDeposit(RawResourceType.Wood, elsewhere + new Vector3(1.5f, 0f, 0f), 10);
+        Assert.Equal(PlacementRejection.BlockedByDeposit, match.CheckPlacement(SideId.Cyan, TestMatches.Station, elsewhere).Rejection);
+
+        Vector3 third = new(-6f, 0f, 8f);
+        match.AddTerrainObstacle(new NavObstacle(third + new Vector3(2f, 0f, 0f), new Vector2(1f, 1f)));
+        Assert.Equal(PlacementRejection.BlockedByObstacle, match.CheckPlacement(SideId.Cyan, TestMatches.Station, third).Rejection);
+    }
+
+    [Fact]
+    public void ADepletedDepositNoLongerBlocks()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId deposit = match.AddDeposit(RawResourceType.Wood, Open, 5);
+
+        match.ExtractFromDeposit(deposit, 5);
+
+        Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Cyan, TestMatches.Station, Open).Rejection);
+    }
+
+    [Fact]
+    public void UnaffordablePlacementIsRefusedAndChargesNothing()
+    {
+        Match match = TestMatches.OnFlatGround();
+        match.OverwriteGoods(SideId.Cyan, new GoodAmounts(10, 0));
+
+        OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(7, SideId.Cyan, TestMatches.Station, Open));
+
+        Assert.Equal(new OrderOutcome(7, PlacementRejection.InsufficientResources, EntityId.None), outcome);
+        Assert.Equal(new GoodAmounts(10, 0), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Empty(match.Buildings);
+    }
+
+    [Fact]
+    public void AcceptedPlacementChargesGoodsStartsASiteAndBlocksThePathfinder()
+    {
+        Match match = TestMatches.OnFlatGround();
+        Vector3 from = new(0f, 0f, 6f);
+        Vector3 to = new(12f, 0f, 6f);
+        float straight = Length(match.Pathfinder.FindPath(from, to));
+
+        OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(3, SideId.Cyan, TestMatches.Station, Open));
+
+        Assert.True(outcome.Succeeded);
+        Assert.Equal(3, outcome.Tag);
+        BuildingState site = match.GetBuilding(outcome.Created);
+        Assert.True(site.IsUnderConstruction);
+        Assert.Equal(0f, site.ConstructionElapsed);
+        Assert.Equal(new GoodAmounts(150, 100), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.True(match.Pathfinder.Obstacles.ContainsKey(site.Id.Value));
+        Assert.True(Length(match.Pathfinder.FindPath(from, to)) > straight + 0.1f);
+        Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Orange, TestMatches.Station, Open).Rejection);
+    }
+
+    [Fact]
+    public void TheMapsHqsComeFirstInSeatOrder()
+    {
+        Match match = TestMatches.OnGeneratedMap();
+
+        Assert.Equal(new EntityId(1), match.StartingHqOf(SideId.Cyan));
+        Assert.Equal(new EntityId(2), match.StartingHqOf(SideId.Orange));
+        Assert.Equal(match.Map!.PlayerHq, match.GetBuilding(new EntityId(1)).Position);
+        Assert.Equal(1, match.CountFinishedHqs(SideId.Cyan));
+        Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, match.Map.PlayerHq).Rejection);
+    }
+
+    internal static float Length(NavPath path)
+    {
+        float length = 0f;
+        for (int i = 1; i < path.Corners.Count; i++)
+        {
+            length += Vector3.Distance(path.Corners[i - 1], path.Corners[i]);
+        }
+
+        return length;
+    }
+}

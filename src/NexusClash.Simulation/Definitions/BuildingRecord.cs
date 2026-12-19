@@ -21,6 +21,8 @@ public sealed record BuildingRecord
 
     /// <summary>The Good this building gathers as a Resource Station; null when it is not one.</summary>
     public DefinitionId? StationGood { get; init; }
+    /// <summary>True for the HQ: each Side starts with one where the Map puts it, and loses when it has no finished HQ.</summary>
+    public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
     public bool IsRobotFactory { get; init; }
     public int WeaponDamage { get; init; }

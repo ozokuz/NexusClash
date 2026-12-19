@@ -103,6 +103,8 @@ public sealed class SideStockpilesTests
     public void RestoringAKeyframePutsTheGoodsBack()
     {
         Match match = TestMatches.OnFlatGround();
+        match.OverwriteGoods(SideId.Cyan, default);
+        match.OverwriteGoods(SideId.Orange, default);
         match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, new GoodAmounts(5, 6, 7, 8, 9));
         ulong hash = match.ComputeStateHash();
         SimulationKeyframe keyframe = match.CaptureKeyframe();
