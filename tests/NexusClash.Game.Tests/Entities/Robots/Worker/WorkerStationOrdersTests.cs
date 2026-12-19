@@ -30,9 +30,8 @@ public sealed class WorkerStationOrdersTests
         string name,
         bool startUnderConstruction = false)
     {
-        IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
         Vector3 pos = preferredPosition;
-        if (MoveToTarget.TrySampleNavMesh(mapRid, preferredPosition, 8f, out Vector3 snapped))
+        if (arena.MatchController.Simulation!.TrySampleNavMesh(preferredPosition.ToNumerics(), 8f, out System.Numerics.Vector3 snapped))
         {
             pos = new Vector3(snapped.X, 0f, snapped.Z);
         }

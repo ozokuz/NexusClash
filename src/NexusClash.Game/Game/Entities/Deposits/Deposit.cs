@@ -27,7 +27,6 @@ public sealed partial class Deposit : Node3D
     [Export] private Node3D _prop = null!;
     [Export] private StaticBody3D _hitBody = null!;
     [Export] private CollisionShape3D _hitShape = null!;
-    [Export] private NavigationFootprint? _navObstacle;
 
     // What the view last drew (or, unbound, was configured with or shown from a LAN Guest's match view); the match holds the real Yield.
     private RawResourceType _resourceType;
@@ -56,7 +55,6 @@ public sealed partial class Deposit : Node3D
     public bool IsDepleted => RemainingYield <= 0;
     public Vector2 FootprintSize => _footprintSize;
     public StaticBody3D? HitBody => _hitBody;
-    public NavigationFootprint? NavObstacle => _navObstacle;
     public VisibilityState PlayerVisibility => _playerVisibility;
     public bool IsDiscoveredByPlayer => _playerVisibility != VisibilityState.Unexplored;
     public bool IsRenderedForPlayer => !IsDepleted && (_revealToPlayer || IsDiscoveredByPlayer);
@@ -129,16 +127,10 @@ public sealed partial class Deposit : Node3D
 
     /// <summary>
     /// Makes this node a LAN Guest's view of the Host's Deposit: its hit box stays centred on the
-    /// ground and it carves no navigation, as no match runs behind it.
+    /// ground, as no match runs behind it.
     /// </summary>
     internal void BecomeRemoteView(DepositView view)
     {
-        if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
-        {
-            _navObstacle.Free();
-        }
-
-        _navObstacle = null;
         _hitBody.Position = Vector3.Zero;
         var shape = (BoxShape3D)_hitShape.Shape!;
         _hitShape.Shape = new BoxShape3D { Size = new Vector3(_footprintSize.X, shape.Size.Y, _footprintSize.Y) };
@@ -161,8 +153,8 @@ public sealed partial class Deposit : Node3D
     }
 
     /// <summary>
-    /// Redraws the Deposit from the match: its size, and taking it off the navigation mesh, out of
-    /// collisions and out of sight once depleted (or back, after a restore refilled it).
+    /// Redraws the Deposit from the match: its size, and taking it out of collisions and out of
+    /// sight once depleted (or back, after a restore refilled it). The match owns its navmesh footprint.
     /// </summary>
     internal void SyncView()
     {
@@ -269,17 +261,11 @@ public sealed partial class Deposit : Node3D
     }
 
     /// <summary>
-    /// Takes a depleted Deposit off the navigation mesh, out of collisions and out of sight, or
-    /// puts a refilled one (a restored keyframe) back.
+    /// Takes a depleted Deposit out of collisions and out of sight, or puts a refilled one (a
+    /// restored keyframe) back.
     /// </summary>
     private void ApplyDepletedState(bool depleted)
     {
-        NavigationFootprint? obs = NavObstacle;
-        if (obs != null && GodotObject.IsInstanceValid(obs))
-        {
-            obs.BlocksNavigation = !depleted;
-        }
-
         StaticBody3D? body = HitBody;
         if (body != null && GodotObject.IsInstanceValid(body))
         {

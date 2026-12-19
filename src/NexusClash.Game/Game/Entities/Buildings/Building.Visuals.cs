@@ -91,11 +91,6 @@ public sealed partial class Building
         {
             shapeNode.Shape = new BoxShape3D { Size = new Vector3(footprint.X, existingBox.Size.Y, footprint.Y) };
         }
-
-        if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
-        {
-            _navObstacle.Size = footprint;
-        }
     }
 
     private void UpdateConstructionVisualProgress()

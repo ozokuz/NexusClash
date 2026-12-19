@@ -19,10 +19,7 @@ _turretBehavior = NodePath("TurretBehavior")
 [node name="CollisionShape3D" parent="HitBody" index="0"]
 shape = SubResource("BoxShape3D_turret")
 
-[node name="NavObstacle" parent="." index="1"]
-_size = Vector2(2.5, 2.5)
-
-[node name="HealthBarAnchor" parent="." index="2"]
+[node name="HealthBarAnchor" parent="." index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
 
 [node name="Base" type="MeshInstance3D" parent="OperationalVisuals" index="0"]

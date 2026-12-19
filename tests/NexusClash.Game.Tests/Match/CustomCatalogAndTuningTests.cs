@@ -137,8 +137,6 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(box.Size.X).IsEqualApprox(5f, 0.001f);
         AssertThat(box.Size.Z).IsEqualApprox(4f, 0.001f);
 
-        AssertThat(turret.NavObstacle!.Size).IsEqual(new Vector2(5f, 4f));
-
         // 4. LAN proxy paths also use custom MatchConfig definitions
         Robot proxyRobot = match.GuestViews.ShowRobot(TestViews.Robot(901, SideId.Orange, RobotType.Worker, new Vector3(20f, 0f, 20f)));
         AssertThat(proxyRobot.Definition).IsSame(customWorker);

@@ -28,7 +28,7 @@ public sealed class MapGroundElevationTests
     {
         await WithArena(withRamp: true, (arena, terrain) =>
         {
-            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
+            IPathfinder mapRid = NavTestHelper.TerrainPathfinder(arena);
             Vector3[] path = NavTestHelper.FindPath(mapRid, _lowPoint, _highPoint);
 
             AssertThat(path.Length).IsGreater(1);
@@ -52,7 +52,7 @@ public sealed class MapGroundElevationTests
     {
         await WithArena(withRamp: false, (arena, _) =>
         {
-            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
+            IPathfinder mapRid = NavTestHelper.TerrainPathfinder(arena);
             Vector3[] path = NavTestHelper.FindPath(mapRid, _lowPoint, _highPoint);
 
             // The best the low ground offers stops short of the high level.

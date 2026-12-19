@@ -27,9 +27,10 @@ internal static class MatchSetup
         bool registerImmediately)
     {
         Vector3 spawnPos = match.OnGround(worldPosition);
-        if (match.TrySampleNavigation(spawnPos, 6f, out Vector3 sampled))
+        if (match.Simulation is { } simulation
+            && simulation.TrySampleNavMesh(spawnPos.ToNumerics(), 6f, out System.Numerics.Vector3 sampled))
         {
-            spawnPos = match.OnGround(sampled);
+            spawnPos = match.OnGround(sampled.ToGodot());
         }
 
         Robot robot = ArenaBuilder.CreateRobotNode(side, type, spawnPos, yawRadians, match.Config, nodes.RobotParent);

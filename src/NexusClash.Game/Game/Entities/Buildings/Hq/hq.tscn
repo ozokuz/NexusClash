@@ -10,7 +10,7 @@ _buildingType = 0
 _footprintSize = Vector2(4, 4)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
 
-[node name="HealthBarAnchor" parent="." index="2"]
+[node name="HealthBarAnchor" parent="." index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)
 
 [node name="Body" type="MeshInstance3D" parent="OperationalVisuals" index="0"]

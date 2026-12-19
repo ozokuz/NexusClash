@@ -27,17 +27,9 @@ public sealed partial class MoveToTarget : Node
 
     private Transform3D _previousTransform;
     private bool _hasPreviousTransform;
-    private IPathfinder? _pathfinder;
 
     /// <summary>Ground height under a point, for drawing routes on the ground; null keeps a point's height.</summary>
     public Func<Vector3, float>? GroundHeight { get; set; }
-
-    /// <summary>The pathfinder this Robot paths through: the one the match gave it, else its match's.</summary>
-    public IPathfinder? Pathfinder
-    {
-        get => _pathfinder ??= MatchController.FindFor(Body)?.Pathfinder;
-        set => _pathfinder = value;
-    }
 
     public Node3D? Body => _body;
 
@@ -89,9 +81,6 @@ public sealed partial class MoveToTarget : Node
         _visuals.Transform = current.AffineInverse() * drawn;
     }
 
-    /// <summary>How far from a point the navmesh is searched for a destination: twice the Robot's height, at least 1.5 m.</summary>
-    public float GetSampleRadius() => Mathf.Max(2f * Height, 1.5f);
-
     public bool TryValidateDestination(
         Vector3 targetPosition,
         out Vector3 sampledDestination,
@@ -109,48 +98,6 @@ public sealed partial class MoveToTarget : Node
         sampledDestination = sampled.ToGodot();
         validPath = ToGodotArray(path);
         return true;
-    }
-
-    /// <summary>
-    /// The navmesh point nearest <paramref name="targetPosition"/>, when it lies within
-    /// <paramref name="maxSampleDistance"/> across the ground; false without a pathfinder.
-    /// </summary>
-    public static bool TrySampleNavMesh(IPathfinder? pathfinder, Vector3 targetPosition, float maxSampleDistance, out Vector3 sampledPosition)
-    {
-        sampledPosition = targetPosition;
-        if (pathfinder == null)
-        {
-            return false;
-        }
-
-        float vertical = Mathf.Max(maxSampleDistance, 2.5f);
-        System.Numerics.Vector3 extents = new(maxSampleDistance, vertical, maxSampleDistance);
-        if (!pathfinder.TryFindNearestPoint(targetPosition.ToNumerics(), out System.Numerics.Vector3 nearest, extents))
-        {
-            return false;
-        }
-
-        Vector3 closest = nearest.ToGodot();
-        if (new Vector2(closest.X - targetPosition.X, closest.Z - targetPosition.Z).Length() > maxSampleDistance)
-        {
-            return false;
-        }
-
-        sampledPosition = closest;
-        return true;
-    }
-
-    /// <summary>The corners of the path from <paramref name="from"/> to <paramref name="to"/>; empty when there is none.</summary>
-    public static Vector3[] FindPath(IPathfinder pathfinder, Vector3 from, Vector3 to)
-    {
-        IReadOnlyList<System.Numerics.Vector3> corners = pathfinder.FindPath(from.ToNumerics(), to.ToNumerics()).Corners;
-        var path = new Vector3[corners.Count];
-        for (int i = 0; i < corners.Count; i++)
-        {
-            path[i] = corners[i].ToGodot();
-        }
-
-        return path;
     }
 
     internal static Vector3[]? ToGodotArray(System.Numerics.Vector3[]? path)

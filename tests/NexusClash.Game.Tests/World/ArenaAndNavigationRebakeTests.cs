@@ -36,7 +36,6 @@ public sealed class ArenaAndNavigationRebakeTests
             AssertThat(arena.OrangeHq.GlobalPosition).IsEqual(arena.Map.OrangeHq.ToGodot());
             AssertThat(arena.MatchController.Map).IsSame(arena.Map);
             AssertThat(arena.MatchController.MapSize).IsEqual(new Vector2(96f, 96f));
-            AssertThat(arena.MatchController.Pathfinder).IsSame(mapRid);
 
             // The open centre of a Round map is on the NavMesh.
             Vector3 centerClosest = NavTestHelper.ClosestPoint(mapRid, Vector3.Zero);
@@ -80,7 +79,7 @@ public sealed class ArenaAndNavigationRebakeTests
             config.MapSettings = MatchSettings.Default.Map with { ObstacleDensity = 100, ObstacleBias = 100 };
             config.MapSeed = 17;
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, config);
-            IPathfinder navMap = NavTestHelper.Pathfinder(arena);
+            IPathfinder navMap = NavTestHelper.TerrainPathfinder(arena);
             PhysicsDirectSpaceState3D space = root.GetWorld3D().DirectSpaceState;
             AssertThat(arena.Map.Obstacles.Count).IsGreater(0);
             foreach (GeneratedObstacle obstacle in arena.Map.Obstacles)

@@ -159,7 +159,6 @@ public sealed partial class MatchController : Node
         if (robot.Mover != null)
         {
             robot.Mover.GroundHeight = GroundHeightAt;
-            robot.Mover.Pathfinder = _pathfinder;
         }
     }
 

@@ -36,10 +36,6 @@ public sealed class BuildingSceneTests
                 AssertThat(instance.Type).IsEqual(type);
                 AssertThat(instance.FootprintSize).IsEqual(def.FootprintSize);
                 AssertThat(instance.HitBody).IsNotNull();
-                AssertThat(instance.NavObstacle).IsNotNull();
-                AssertThat(instance.NavObstacle!.IsInGroup(ArenaBuilder.NavSourceGroup)).IsTrue();
-                AssertThat(instance.NavObstacle.BlocksNavigation).IsTrue();
-                AssertThat(instance.NavObstacle.Size).IsEqual(def.FootprintSize);
                 AssertThat(instance.OperationalVisuals).IsNotNull();
                 AssertThat(instance.OperationalVisuals!.GetChildCount()).IsGreater(0);
                 AssertThat(instance.ConstructionVisuals).IsNotNull();

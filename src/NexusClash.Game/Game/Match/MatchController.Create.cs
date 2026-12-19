@@ -17,6 +17,9 @@ public sealed partial class MatchController
 {
     private SimulationMatch? _simulation;
 
+    /// <summary>The pathfinder built from the Map's terrain (ADR 0012), handed to the simulation; null without a Map.</summary>
+    private IPathfinder? _pathfinder;
+
     /// <summary>The simulation of this match, built when it initializes; null before that.</summary>
     public SimulationMatch? Simulation => _simulation;
 

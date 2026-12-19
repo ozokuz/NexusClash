@@ -21,8 +21,6 @@ namespace NexusClash.World;
 /// </summary>
 public static class ArenaBuilder
 {
-    public const string NavSourceGroup = "nav_source";
-
     public static readonly Color BackgroundColor = Color.Color8(32, 45, 54, 255);
     public static readonly Color GroundColor = Color.Color8(113, 127, 105, 255);
     public static readonly Color ObstacleColor = Color.Color8(83, 91, 101, 255);

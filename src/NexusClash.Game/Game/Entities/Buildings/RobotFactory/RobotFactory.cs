@@ -170,12 +170,6 @@ public sealed partial class RobotFactory : Node
         ProductionChanged?.Invoke(this);
     }
 
-    /// <summary>Where a Robot made here would spawn now, on reachable navmesh next to the factory.</summary>
-    public bool TryFindReachableSpawnPoint(MatchController? controller, out Vector3 spawnPos, out float spawnYaw)
-    {
-        return TryFindSpawnPoint(Building, allowFallback: true, out spawnPos, out spawnYaw);
-    }
-
     internal static bool TryFindHqSpawnPoint(MatchController? controller, Building? hq, out Vector3 spawnPos, out float spawnYaw)
     {
         return TryFindSpawnPoint(hq, allowFallback: false, out spawnPos, out spawnYaw);

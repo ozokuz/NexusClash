@@ -94,36 +94,6 @@ public static partial class RobotCommandService
         return new RearmOrderResult(summary.Accepted, summary.Refused, summary.Reason);
     }
 
-    public static bool TryFindAttackPoint(
-        MoveToTarget? mover,
-        SideEntity? target,
-        float weaponRange,
-        out Vector3 sampledPoint,
-        out Vector3[]? validPath)
-    {
-        return OrderNavigationPoints.TryFindAttackPoint(mover, target, weaponRange, out sampledPoint, out validPath);
-    }
-
-    public static bool TryFindInteractionPoint(
-        MoveToTarget? mover,
-        Building? target,
-        float interactionReach,
-        out Vector3 sampledPoint,
-        out Vector3[]? validPath)
-    {
-        return OrderNavigationPoints.TryFindInteractionPoint(mover, target, interactionReach, out sampledPoint, out validPath);
-    }
-
-    public static bool TryFindInteractionPoint(
-        MoveToTarget? mover,
-        Deposit? target,
-        float interactionReach,
-        out Vector3 sampledPoint,
-        out Vector3[]? validPath)
-    {
-        return OrderNavigationPoints.TryFindInteractionPoint(mover, target, interactionReach, out sampledPoint, out validPath);
-    }
-
     /// <summary>
     /// Submits the order <paramref name="build"/> makes for the selection to the selection's match, as
     /// its own Side's; a refusal is worded for <paramref name="target"/>.

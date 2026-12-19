@@ -18,11 +18,6 @@ public sealed partial class Building
     {
         _simulation = match;
         SetId(id);
-        if (_navObstacle != null && GodotObject.IsInstanceValid(_navObstacle))
-        {
-            _navObstacle.BlocksNavigation = false;
-        }
-
         if (match.TryGetBuilding(id, out BuildingState state))
         {
             SyncView(state, raiseEvents: false);

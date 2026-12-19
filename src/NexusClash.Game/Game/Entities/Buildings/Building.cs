@@ -32,7 +32,6 @@ public sealed partial class Building : SideEntity
     [Export] public BuildingDefinition? Definition { get; set; }
     [Export] private StaticBody3D? _hitBody;
     [Export] private CollisionShape3D? _hitShape;
-    [Export] private NavigationFootprint? _navObstacle;
     [Export] private Node3D? _healthBarAnchor;
     [Export] private Node3D? _operationalVisuals;
     [Export] private ConstructionSiteVisuals? _constructionVisuals;
@@ -65,7 +64,6 @@ public sealed partial class Building : SideEntity
     /// <summary>Whether this node shows a LAN Guest's view of a Host building rather than a building of a local match.</summary>
     public bool IsRemoteView => _isRemoteView;
     public Vector2 FootprintSize => _footprintSize;
-    public NavigationFootprint? NavObstacle => _navObstacle;
     public StaticBody3D? HitBody => _hitBody;
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
     public RobotFactoryComponent? RobotFactory => _robotFactory;
@@ -317,12 +315,6 @@ public sealed partial class Building : SideEntity
     internal void BecomeRemoteView()
     {
         _isRemoteView = true;
-        NavigationFootprint? obstacle = NavObstacle;
-        if (obstacle != null)
-        {
-            obstacle.BlocksNavigation = false;
-        }
-
         _automaticFactory?.SetProcess(false);
         _robotFactory?.SetProcess(false);
         _turretBehavior?.SetProcess(false);
@@ -367,11 +359,6 @@ public sealed partial class Building : SideEntity
         _viewShownOnce = true;
     }
 
-    public void SetNavObstacle(NavigationFootprint? obstacle)
-    {
-        _navObstacle = obstacle;
-    }
-
     public void SetHitBody(StaticBody3D? body)
     {
         _hitBody = body;
@@ -394,15 +381,9 @@ public sealed partial class Building : SideEntity
         NotifyDestroyedOnce();
     }
 
-    /// <summary>Stops this building's footprint and hit body counting; the match takes its obstacle out of the navmesh.</summary>
+    /// <summary>Takes this building's hit body out of collisions; the match takes its footprint out of the navmesh.</summary>
     private void ReleaseFootprint()
     {
-        NavigationFootprint? obs = NavObstacle;
-        if (obs != null && GodotObject.IsInstanceValid(obs))
-        {
-            obs.BlocksNavigation = false;
-        }
-
         StaticBody3D? body = HitBody;
         if (body != null && GodotObject.IsInstanceValid(body))
         {

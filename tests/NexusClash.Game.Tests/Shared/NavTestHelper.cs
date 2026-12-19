@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -26,12 +27,16 @@ internal static class NavTestHelper
         return arena;
     }
 
-    /// <summary>The match's pathfinder; fails the test when the arena has none.</summary>
-    public static IPathfinder Pathfinder(ArenaBuildResult arena) => Pathfinder(arena.MatchController);
+    /// <summary>The simulation's pathfinder; fails the test before the match initializes.</summary>
+    public static IPathfinder Pathfinder(ArenaBuildResult arena) =>
+        arena.MatchController.Simulation?.Pathfinder
+        ?? throw new System.InvalidOperationException("Initialize the match before reading its pathfinder.");
 
-    /// <summary>The match's pathfinder; fails the test when the match has none.</summary>
-    public static IPathfinder Pathfinder(MatchController match) =>
-        match.Pathfinder ?? throw new System.InvalidOperationException("The match has no pathfinder.");
+    /// <summary>
+    /// A pathfinder built from the arena Map's terrain alone, as the match builds its own: for checks
+    /// on the Map's ground before any building or Deposit footprint is cut in.
+    /// </summary>
+    public static IPathfinder TerrainPathfinder(ArenaBuildResult arena) => new DotRecastPathfinder(arena.Map.Terrain);
 
     /// <summary>
     /// The navmesh point nearest <paramref name="point"/>, or a point at infinity when there is no
@@ -45,8 +50,17 @@ internal static class NavTestHelper
     }
 
     /// <summary>The corners of the path from <paramref name="from"/> to <paramref name="to"/>; empty when there is none.</summary>
-    public static Vector3[] FindPath(IPathfinder pathfinder, Vector3 from, Vector3 to) =>
-        MoveToTarget.FindPath(pathfinder, from, to);
+    public static Vector3[] FindPath(IPathfinder pathfinder, Vector3 from, Vector3 to)
+    {
+        IReadOnlyList<System.Numerics.Vector3> corners = pathfinder.FindPath(from.ToNumerics(), to.ToNumerics()).Corners;
+        var path = new Vector3[corners.Count];
+        for (int i = 0; i < corners.Count; i++)
+        {
+            path[i] = corners[i].ToGodot();
+        }
+
+        return path;
+    }
 
     public static void DisposeArenaRoot(Node3D root)
     {

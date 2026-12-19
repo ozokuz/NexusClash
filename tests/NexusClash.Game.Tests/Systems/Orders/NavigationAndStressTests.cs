@@ -36,9 +36,9 @@ public sealed class NavigationAndStressTests
         try
         {
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
-            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             MatchController match = arena.MatchController;
             match.InitializeMatch();
+            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
             await runner.SimulateFrames(1);
 
             // 2. Place 18 more buildings (total 20 buildings including PlayerHQ + OrangeHQ) with navigation footprints.
@@ -88,8 +88,8 @@ public sealed class NavigationAndStressTests
             double singleBakeMs = singleBakeWatch.Elapsed.TotalMilliseconds;
 
             // 3. Spawn up to 100 agents total (50 Player, 50 Orange) on the baked NavMesh.
-            SpawnStressRobots(match, mapRid, SideId.Cyan, match.PlayerHq.GlobalPosition, 50);
-            SpawnStressRobots(match, mapRid, SideId.Orange, match.OrangeHq.GlobalPosition, 50);
+            SpawnStressRobots(match, SideId.Cyan, match.PlayerHq.GlobalPosition, 50);
+            SpawnStressRobots(match, SideId.Orange, match.OrangeHq.GlobalPosition, 50);
 
             int totalAgents = match.GetRobots(SideId.Cyan).Count + match.GetRobots(SideId.Orange).Count;
             AssertThat(totalAgents).IsGreaterEqual(100);
@@ -195,7 +195,7 @@ public sealed class NavigationAndStressTests
         return false;
     }
 
-    private static void SpawnStressRobots(MatchController match, IPathfinder mapRid, SideId side, Vector3 anchor, int targetTotal)
+    private static void SpawnStressRobots(MatchController match, SideId side, Vector3 anchor, int targetTotal)
     {
         Vector3 toCenter = Vector3.Zero - anchor;
         toCenter.Y = 0f;
@@ -216,10 +216,12 @@ public sealed class NavigationAndStressTests
                 continue;
             }
 
-            if (!MoveToTarget.TrySampleNavMesh(mapRid, candidate, 3f, out Vector3 snapped))
+            if (!match.Simulation!.TrySampleNavMesh(candidate.ToNumerics(), 3f, out System.Numerics.Vector3 sampled))
             {
                 continue;
             }
+
+            Vector3 snapped = sampled.ToGodot();
 
             RobotType type = (index % 2 == 0) ? RobotType.CombatRobot : RobotType.Worker;
             match.SpawnRobot(side, type, snapped, yaw);
