@@ -64,8 +64,8 @@ public sealed class LanHighGroundTests
             MatchStaging.SetAmmo(guestLow, 10);
             Robot hostHigh = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
             MatchStaging.SetAmmo(hostHigh, 10);
-            int hostHighId = hostHigh.Id.Value;
-            int guestLowId = guestLow.Id.Value;
+            EntityId hostHighId = hostHigh.Id;
+            EntityId guestLowId = guestLow.Id;
 
             hostFog.RefreshVisibility();
             byte[] snapHidden = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -120,19 +120,19 @@ public sealed class LanHighGroundTests
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapHidden);
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostHighId)).IsFalse();
-            AssertThat(guestMatch.TryGetRobot(new EntityId(hostHighId), out _)).IsFalse();
+            AssertThat(guestMatch.TryGetRobot(hostHighId, out _)).IsFalse();
 
             // 2. While revealed: Guest receives and renders Host high-ground unit in world and on Minimap.
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapRevealed);
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostHighId)).IsTrue();
-            AssertThat(guestMatch.TryGetRobot(new EntityId(hostHighId), out Robot? hostHighProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetRobot(hostHighId, out Robot? hostHighProxy)).IsTrue();
             AssertThat(hostHighProxy!.IsVisibleToPlayer).IsTrue();
             AssertThat(guestMinimap.IsEntityVisibleOnMinimap(hostHighProxy)).IsTrue();
 
             // 3. Uphill miss shot event replicates miss feedback on Guest.
             int missedBefore = CombatTracer.MissedSpawnedCount;
-            ShotFired miss = new(0, SideId.Orange, missStart.ToNumerics(), new EntityId(guestLowId), new EntityId(hostHighId), missEnd.ToNumerics(), false);
+            ShotFired miss = new(0, SideId.Orange, missStart.ToNumerics(), guestLowId, hostHighId, missEnd.ToNumerics(), false);
             MatchSnapshot revealed = LanTestHelper.DeserializeGuestSnapshot(snapRevealed);
             guestSync.ApplyGuestSnapshot(MatchSnapshot.Decode(MatchSnapshot.Encode(revealed.View, [miss])));
 
@@ -143,7 +143,7 @@ public sealed class LanHighGroundTests
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapExpired);
             guestMinimap.RefreshNow(guestMatch);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostHighId)).IsFalse();
-            AssertThat(guestMatch.TryGetRobot(new EntityId(hostHighId), out _)).IsFalse();
+            AssertThat(guestMatch.TryGetRobot(hostHighId, out _)).IsFalse();
         }
         finally
         {
