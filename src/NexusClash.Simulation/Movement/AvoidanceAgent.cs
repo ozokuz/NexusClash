@@ -1,6 +1,6 @@
-using Godot;
+using System.Numerics;
 
-namespace NexusClash.Systems.Movement;
+namespace NexusClash.Simulation.Movement;
 
 /// <summary>
 /// One Robot as <see cref="RobotAvoidance"/> sees it, on the ground plane (x, z). Its
@@ -8,8 +8,8 @@ namespace NexusClash.Systems.Movement;
 /// </summary>
 public sealed class AvoidanceAgent
 {
-    /// <summary>Stable match-wide id; agents resolve and visit neighbours in ascending NetId order.</summary>
-    public int NetId { get; set; }
+    /// <summary>The Robot's entity id; agents resolve and visit neighbours in ascending id order.</summary>
+    public int Id { get; set; }
 
     public Vector2 Position { get; set; }
 

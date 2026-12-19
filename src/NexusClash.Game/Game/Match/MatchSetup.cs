@@ -40,6 +40,7 @@ internal static class MatchSetup
         match.KeepOnGround(robot);
         robot.Name = $"{side}_{type}_{sides[side].Robots.Count + 1}";
 
+        match.BindRobot(robot);
         netIds.AssignRobotNetIdIfNeeded(robot);
         if (registerImmediately)
         {

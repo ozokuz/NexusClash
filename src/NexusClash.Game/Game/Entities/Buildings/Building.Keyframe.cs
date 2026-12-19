@@ -38,7 +38,6 @@ public sealed partial class Building
         RestoreEntityKeyframe(keyframe.Entity);
         _operationalSightRange = keyframe.OperationalSightRange;
         _destructionNotified = false;
-        _assignedBuilders.Clear();
         if (keyframe.AutomaticFactory != null)
         {
             _automaticFactory?.RestoreKeyframe(keyframe.AutomaticFactory);

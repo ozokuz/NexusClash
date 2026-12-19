@@ -10,6 +10,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Systems.Bot;
 

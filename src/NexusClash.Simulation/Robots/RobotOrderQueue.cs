@@ -1,13 +1,14 @@
 using System.Collections.Generic;
-using NexusClash.Match;
+using System.Numerics;
+using NexusClash.Simulation.Matches;
 
-namespace NexusClash.Entities.Robots;
+namespace NexusClash.Simulation.Robots;
 
 /// <summary>
 /// A Robot's Order queue: the Orders it carries out one after another once its current Order is
-/// done. Simulation state: part of the state hash and of Replay keyframes.
+/// done. Simulation state: part of the state hash and of keyframes.
 /// </summary>
-public sealed partial class RobotOrderQueue
+public sealed class RobotOrderQueue
 {
     private readonly List<QueuedOrder> _entries = new();
 
@@ -41,28 +42,43 @@ public sealed partial class RobotOrderQueue
     }
 
     /// <summary>Takes every waiting Order out, leaving the queue empty; <see cref="Restore"/> puts them back.</summary>
-    internal QueuedOrder[] TakeAll()
+    public QueuedOrder[] TakeAll()
     {
         QueuedOrder[] taken = [.. _entries];
         _entries.Clear();
         return taken;
     }
 
-    internal void Restore(IEnumerable<QueuedOrder> orders)
+    public void Restore(IEnumerable<QueuedOrder> orders)
     {
         _entries.Clear();
         _entries.AddRange(orders);
     }
 
-    public void AppendStateHash(StateHasher hasher)
+    internal void Walk(IStateWalker walker)
     {
-        hasher.Add(_entries.Count);
-        foreach (QueuedOrder entry in _entries)
+        int count = _entries.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
         {
-            hasher.Add((int)entry.Kind);
-            hasher.Add(entry.Point);
-            hasher.Add(entry.Target);
-            hasher.Add(entry.StoppingDistance);
+            _entries.Clear();
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            QueuedOrder entry = walker.IsReading ? default : _entries[i];
+            int kind = (int)entry.Kind;
+            Vector3 point = entry.Point;
+            int target = entry.Target.Value;
+            float stopping = entry.StoppingDistance;
+            walker.Walk(ref kind);
+            walker.Walk(ref point);
+            walker.Walk(ref target);
+            walker.Walk(ref stopping);
+            if (walker.IsReading)
+            {
+                _entries.Add(new QueuedOrder((RobotOrderKind)kind, point, new EntityId(target), stopping));
+            }
         }
     }
 }

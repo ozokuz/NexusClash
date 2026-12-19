@@ -23,7 +23,7 @@ public sealed partial class Match
     private readonly List<NavObstacle> _terrainObstacles = new();
     private bool _removalsPending;
 
-    /// <summary>The Robots and sight the match still asks the game for; null sees no Robots and everywhere.</summary>
+    /// <summary>The sight the match still asks the game for; null sees everywhere.</summary>
     public IInterimNodeQueries? NodeQueries { get; set; }
 
     /// <summary>Every building and Construction site in entity-id order; destroyed ones stay until <see cref="ApplyBuildingRemovals"/>.</summary>
@@ -198,7 +198,10 @@ public sealed partial class Match
 
         if (building.IsUnderConstruction && !building.IsDeconstructing)
         {
-            building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules);
+            if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
+            {
+                ReleaseBuildersOf(building.Id);
+            }
         }
 
         building.AdvanceRecovery(tickSeconds, rules);
@@ -303,17 +306,16 @@ public sealed partial class Match
         return ids;
     }
 
+    /// <summary>How many Workers stand at Construction site <paramref name="site"/> building it now.</summary>
+    public int CountActiveBuilders(EntityId site) =>
+        _buildingsById.TryGetValue(site, out BuildingState? state) ? CountActiveBuilders(state) : 0;
+
     private int CountActiveBuilders(BuildingState site)
     {
-        if (NodeQueries == null)
-        {
-            return site.Builders.Count;
-        }
-
         int active = 0;
         foreach (EntityId robot in site.Builders)
         {
-            if (NodeQueries.IsActivelyBuilding(robot, site.Id))
+            if (IsActivelyBuilding(robot, site.Id))
             {
                 active++;
             }

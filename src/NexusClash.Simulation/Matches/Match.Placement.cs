@@ -82,7 +82,7 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
-        if (NodeQueries != null && NodeQueries.AnyRobotIn(position, halfX, halfZ, rules.PlacementRobotClearancePadding))
+        if (AnyRobotIn(position, halfX, halfZ, rules.PlacementRobotClearancePadding))
         {
             return PlacementRejection.BlockedByRobot;
         }

@@ -362,8 +362,9 @@ public sealed partial class MatchController : Node
             return;
         }
 
-        _netIds.AssignRobotNetIdIfNeeded(robot);
         KeepOnGround(robot);
+        BindRobot(robot);
+        _netIds.AssignRobotNetIdIfNeeded(robot);
         GetSide(robot.Side).RegisterRobot(robot);
     }
 
@@ -376,6 +377,7 @@ public sealed partial class MatchController : Node
 
         _netIds.UnregisterRobotIfMatches(robot);
         side.UnregisterRobot(robot);
+        RemoveRobotOf(robot);
     }
 
     public bool TryGetRobotByNetId(int netId, out Robot? robot)

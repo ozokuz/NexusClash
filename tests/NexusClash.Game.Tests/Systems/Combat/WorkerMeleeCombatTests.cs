@@ -15,6 +15,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tests.Systems.Combat;
 

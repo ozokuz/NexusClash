@@ -1,0 +1,169 @@
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Tests.Buildings;
+using NexusClash.Simulation.Tests.Shared;
+
+namespace NexusClash.Simulation.Tests.Robots;
+
+/// <summary>Workers assigned to a Resource Station gather from Deposits in its range, carry the Goods back and unload them, Deposit after Deposit.</summary>
+public sealed class WorkerGatherTests
+{
+    private static readonly Vector3 _stationAt = new(0f, 0f, 0f);
+
+    [Theory]
+    [InlineData(RawResourceType.Wood)]
+    [InlineData(RawResourceType.Ore)]
+    public void AWorkerGathersAndDeliversItsStationsGood(RawResourceType good)
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId station = match.AddBuilding(SideId.Cyan, good == RawResourceType.Wood ? TestMatches.Station : TestMatches.OreStation, _stationAt);
+        match.AddDeposit(good, new Vector3(6f, 0f, 0f), 100);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-4f, 0f, 2f));
+        var goodType = good.ToGoodType();
+        int before = TestMatches.GoodsOf(match, SideId.Cyan).Get(goodType);
+
+        Assert.Equal(WorkerOrderRejection.None, match.AssignWorker(worker, station));
+        Assert.Equal(WorkerState.MovingToDeposit, match.GetRobot(worker).Worker!.State);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Gathering, 10f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.MovingToStation, 10f));
+        Assert.Equal(10, match.GetRobot(worker).Worker!.CargoAmount);
+        Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Get(goodType) == before + 10, 10f));
+
+        WorkerJob job = match.GetRobot(worker).Worker!;
+        Assert.Equal(0, job.CargoAmount);
+        Assert.Equal(station, job.Station);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Gathering, 10f));
+    }
+
+    [Fact]
+    public void ADepletedDepositSendsTheWorkerToTheNextOneThenIdleWhenNoneIsLeft()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
+        EntityId near = match.AddDeposit(RawResourceType.Wood, new Vector3(4f, 0f, 0f), 4);
+        EntityId far = match.AddDeposit(RawResourceType.Wood, new Vector3(-7f, 0f, 0f), 3);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
+        int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
+
+        match.AssignWorker(worker, station);
+        Assert.Equal(near, match.GetRobot(worker).Worker!.Deposit);
+
+        // The near Deposit runs out with 4 in the cargo: it goes home, then on to the far Deposit.
+        Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Wood == before + 4, 20f));
+        Assert.True(match.GetDeposit(near).IsDepleted);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.Deposit == far, 5f));
+
+        Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Wood == before + 7, 30f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Idle, 5f));
+        Assert.True(match.GetRobot(worker).Worker!.Deposit.IsNone);
+    }
+
+    [Fact]
+    public void AWorkerOnlyPicksDepositsItsSideCanSee()
+    {
+        Match match = TestMatches.OnFlatGround();
+        BuildingTestQueries sight = new();
+        match.NodeQueries = sight;
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
+        sight.Hidden.Add(match.AddDeposit(RawResourceType.Wood, new Vector3(4f, 0f, 0f), 50));
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
+
+        Assert.Equal(WorkerOrderRejection.NoReachableDeposit, match.AssignWorker(worker, station));
+    }
+
+    [Fact]
+    public void DeliverCargoUnloadsOnceThenTheWorkerStands()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
+        match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
+        match.AssignWorker(worker, station);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 3, 10f));
+        match.Move([worker], new Vector3(-8f, 0f, -8f));
+        int cargo = match.GetRobot(worker).Worker!.CargoAmount;
+        Assert.True(cargo > 0);
+        int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
+
+        Assert.Equal(WorkerOrderRejection.None, match.DeliverCargo(worker, station));
+
+        Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Wood == before + cargo, 15f));
+        WorkerJob job = match.GetRobot(worker).Worker!;
+        Assert.Equal(WorkerState.Idle, job.State);
+        Assert.True(job.Station.IsNone);
+    }
+
+    [Fact]
+    public void StationOrdersAreRefusedWithTheirReasons()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
+        EntityId enemyStation = match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(8f, 0f, 8f));
+        EntityId turret = match.AddBuilding(SideId.Cyan, TestMatches.Turret, new Vector3(-8f, 0f, 8f));
+        EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, -8f), underConstruction: true);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
+        EntityId combat = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-3f, 0f, 3f));
+
+        Assert.Equal(WorkerOrderRejection.NotAWorker, match.AssignWorker(combat, station));
+        Assert.Equal(WorkerOrderRejection.EnemyStation, match.AssignWorker(worker, enemyStation));
+        Assert.Equal(WorkerOrderRejection.NotAStation, match.AssignWorker(worker, turret));
+        Assert.Equal(WorkerOrderRejection.StationUnderConstruction, match.AssignWorker(worker, site));
+        Assert.Equal(WorkerOrderRejection.NoReachableDeposit, match.AssignWorker(worker, station));
+        Assert.Equal(WorkerOrderRejection.NoCargo, match.DeliverCargo(worker, station));
+    }
+
+    [Fact]
+    public void AWorkerStopsWithItsCargoOnItsNextTickWhenItsStationIsDestroyed()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
+        match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
+        match.AssignWorker(worker, station);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 2, 10f));
+
+        match.DamageBuilding(station, 10_000);
+        match.TickWorker(worker, matchEnded: false);
+
+        WorkerJob job = match.GetRobot(worker).Worker!;
+        Assert.Equal(WorkerState.Idle, job.State);
+        Assert.True(job.CargoAmount >= 2);
+        Assert.False(match.GetRobot(worker).Mover.IsMoving);
+    }
+
+    [Fact]
+    public void WorkersBuildAConstructionSiteToTheEndAndStandTheTickItFinishes()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(6f, 0f, 6f), underConstruction: true);
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-6f, 0f, -6f));
+
+        Assert.Equal(WorkerOrderRejection.None, match.Build(worker, site));
+        Assert.Equal(WorkerState.MovingToConstructionSite, match.GetRobot(worker).Worker!.State);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Building, 10f));
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 12f));
+        Assert.Equal(WorkerState.Idle, match.GetRobot(worker).Worker!.State);
+        Assert.True(match.GetRobot(worker).Worker!.ConstructionSite.IsNone);
+    }
+
+    [Fact]
+    public void AWorkerFightsAnEnemyRobotInMelee()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-4f, 0f, 0f));
+        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
+        EntityId ally = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 6f));
+
+        Assert.Equal(WorkerOrderRejection.FriendlyTarget, match.WorkerAttack(worker, ally));
+        Assert.Equal(WorkerOrderRejection.None, match.WorkerAttack(worker, enemy));
+
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(enemy).Hp < match.GetRobot(enemy).MaxHp, 10f));
+        Assert.True(TestMatches.RunUntil(match, () => !match.TryGetRobot(enemy, out _), 30f));
+        Assert.Equal(WorkerState.Idle, match.GetRobot(worker).Worker!.State);
+    }
+}

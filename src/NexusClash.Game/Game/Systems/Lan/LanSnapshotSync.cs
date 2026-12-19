@@ -14,6 +14,7 @@ using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Production;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Systems.Lan;
 

@@ -5,6 +5,9 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
+using NexusClash.World;
 
 namespace NexusClash.Systems.Orders;
 
@@ -66,7 +69,11 @@ public static partial class RobotCommandService
         for (int i = 0; i < validRobots.Count; i++)
         {
             Robot robot = validRobots[i];
-            QueuedOrder entry = new(kind, points[i], target, stoppingDistance);
+            QueuedOrder entry = new(
+                (RobotOrderKind)kind,
+                points[i].ToNumerics(),
+                target != null && GodotObject.IsInstanceValid(target) ? new EntityId(target.NetId) : EntityId.None,
+                stoppingDistance);
             string reason;
             bool robotAccepted;
             if (robot.EndsWithLoopingOrder)
@@ -81,6 +88,10 @@ public static partial class RobotCommandService
             else if (!robot.HasCurrentOrder && robot.OrderQueue.Count == 0)
             {
                 robotAccepted = RunQueuedOrder(robot, entry, controller, out reason);
+            }
+            else if (robot.IsBound)
+            {
+                robotAccepted = robot.Simulation!.Enqueue(robot.Id, entry) == QueueRejection.None;
             }
             else
             {
@@ -106,40 +117,37 @@ public static partial class RobotCommandService
         return new QueueOrderResult(accepted, rejected, failure);
     }
 
-    /// <summary>
-    /// Takes queued Orders off <paramref name="robot"/>'s queue and starts them, until one is under way
-    /// or the queue is empty; a queued Order that no longer applies (its target is gone) is skipped.
-    /// </summary>
-    public static void StartNextQueuedOrder(Robot robot, MatchController? match)
-    {
-        while (!robot.HasCurrentOrder && robot.OrderQueue.TryTakeNext(out QueuedOrder entry))
-        {
-            // The order paths clear a Robot's queue when they take a new Order; keep the rest of it.
-            QueuedOrder[] rest = robot.OrderQueue.TakeAll();
-            RunQueuedOrder(robot, entry, match, out _);
-            robot.OrderQueue.Restore(rest);
-        }
-    }
-
     /// <summary>A plain order a Robot takes replaces its current Order and clears its Order queue.</summary>
     private static void ReplaceOrders(Robot robot) => robot.OrderQueue.Clear();
 
-    private static bool RunQueuedOrder(Robot robot, QueuedOrder entry, MatchController? match, out string reason)
+    /// <summary>
+    /// Starts queued Order <paramref name="entry"/> as <paramref name="robot"/>'s current Order
+    /// through the plain order paths, unrecorded; false when it no longer applies.
+    /// </summary>
+    internal static bool RunQueuedOrder(Robot robot, QueuedOrder entry, MatchController? match, out string reason)
     {
         string failure = string.Empty;
         bool accepted = false;
+        SideEntity? target = null;
+        MatchController? controller = match ?? MatchController.FindFor(robot);
+        if (!entry.Target.IsNone && controller != null)
+        {
+            controller.TryGetEntityByNetId(entry.Target.Value, out target);
+        }
+
+        Vector3 point = entry.Point.ToGodot();
         void Run()
         {
             Robot[] one = [robot];
-            var building = entry.Target as Building;
-            switch (entry.Kind)
+            var building = target as Building;
+            switch ((MatchOrderKind)entry.Kind)
             {
                 case MatchOrderKind.Move:
-                    MoveOrderResult move = IssueMoveOrder(one, entry.Point, -1f, entry.StoppingDistance);
+                    MoveOrderResult move = IssueMoveOrder(one, point, -1f, entry.StoppingDistance);
                     (accepted, failure) = (move.AnyAccepted, move.FailureReason);
                     break;
                 case MatchOrderKind.AttackMove:
-                    MoveOrderResult attackMove = IssueAttackMoveOrder(one, entry.Point, -1f, entry.StoppingDistance);
+                    MoveOrderResult attackMove = IssueAttackMoveOrder(one, point, -1f, entry.StoppingDistance);
                     (accepted, failure) = (attackMove.AnyAccepted, attackMove.FailureReason);
                     break;
                 case MatchOrderKind.AssignWorker when building != null:
@@ -155,7 +163,7 @@ public static partial class RobotCommandService
                     (accepted, failure) = (deliver.AnyAccepted, deliver.FailureReason);
                     break;
                 case MatchOrderKind.Attack:
-                    AttackOrderResult attack = IssueAttackOrder(one, entry.Target, match);
+                    AttackOrderResult attack = IssueAttackOrder(one, target, match);
                     (accepted, failure) = (attack.AnyAccepted, attack.FailureReason);
                     break;
                 case MatchOrderKind.Rearm:
@@ -168,9 +176,9 @@ public static partial class RobotCommandService
             }
         }
 
-        if (match != null)
+        if (controller != null)
         {
-            match.ApplyWithoutRecording(Run);
+            controller.ApplyWithoutRecording(Run);
         }
         else
         {
@@ -194,34 +202,25 @@ public static partial class RobotCommandService
     /// <summary>Each Robot's own spot around <paramref name="target"/>, as a plain group move would give them.</summary>
     private static Vector3[] QueuedMoveSlots(List<Robot> robots, Vector3 target, float spacing, MatchController? match)
     {
-        Vector3[] slots = FilledWith(target, robots.Count);
-        if (robots.Count == 1)
+        if (robots.Count == 1 || !robots[0].IsBound)
         {
-            return slots;
+            return FilledWith(target, robots.Count);
         }
 
-        MoveToTarget firstMover = robots[0].Mover!;
-        if (!MoveToTarget.TrySampleNavMesh(firstMover.Pathfinder, target, firstMover.GetSampleRadius(), out Vector3 anchor))
+        List<EntityId> ids = new(robots.Count);
+        foreach (Robot robot in robots)
         {
-            return slots;
+            ids.Add(robot.Id);
         }
 
-        List<Vector3> offsets = OrderNavigationPoints.BuildGroupCandidateOffsets(robots.Count, GroupSpacing.Resolve(spacing, match));
-        List<Vector3> claimed = new(robots.Count);
-        for (int i = 0; i < robots.Count; i++)
+        System.Numerics.Vector3[] slots = robots[0].Simulation!.QueuedMoveSlots(ids, target.ToNumerics(), GroupSpacing.Resolve(spacing, match));
+        var points = new Vector3[slots.Length];
+        for (int i = 0; i < slots.Length; i++)
         {
-            if (OrderNavigationPoints.TryFindDistinctReachableSlot(robots[i].Mover!, anchor, offsets, claimed, out Vector3 slot, out _))
-            {
-                claimed.Add(slot);
-                slots[i] = slot;
-            }
-            else
-            {
-                slots[i] = anchor;
-            }
+            points[i] = slots[i].ToGodot();
         }
 
-        return slots;
+        return points;
     }
 
     private static Vector3[] FilledWith(Vector3 point, int count)

@@ -11,6 +11,7 @@ using NexusClash.World;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.Minimap;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tests.Player;
 
@@ -55,7 +56,7 @@ public sealed class AttackMoveInputTests
                 Position = screenPos,
             });
             AssertThat(combat.OrderQueue.Count).IsEqual(1);
-            AssertThat(combat.OrderQueue.Last!.Value.Kind).IsEqual(MatchOrderKind.AttackMove);
+            AssertThat(combat.OrderQueue.Last!.Value.Kind).IsEqual(RobotOrderKind.AttackMove);
         }
         finally
         {

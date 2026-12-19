@@ -3,6 +3,8 @@ using Godot;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
+using NexusClash.Simulation.Robots;
+using NexusClash.World;
 
 namespace NexusClash.Entities.Robots;
 
@@ -24,10 +26,17 @@ public sealed partial class Robot
         MoveToTarget? mover = Mover;
         Vector3? destination = mover != null && mover.IsMoving ? OnGround(mover.CurrentDestination) : null;
         List<OrderPoint> queued = new(OrderQueue.Count);
+        var match = MatchController.FindFor(this);
         foreach (QueuedOrder order in OrderQueue.Entries)
         {
-            Vector3 point = IsPlaced(order.Target) ? order.Target!.GlobalPosition : order.Point;
-            queued.Add(new OrderPoint(order.Kind, point));
+            SideEntity? target = null;
+            if (!order.Target.IsNone && match != null)
+            {
+                match.TryGetEntityByNetId(order.Target.Value, out target);
+            }
+
+            Vector3 point = IsPlaced(target) ? target!.GlobalPosition : order.Point.ToGodot();
+            queued.Add(new OrderPoint((MatchOrderKind)order.Kind, point));
         }
 
         return new RobotOrderRoute(DescribeCurrentOrder(), destination, queued);

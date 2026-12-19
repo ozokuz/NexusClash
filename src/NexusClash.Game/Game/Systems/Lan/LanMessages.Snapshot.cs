@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Systems.Lan;
 

@@ -1,4 +1,7 @@
 using NexusClash.Match;
+using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Matches;
+using NexusClash.World;
 
 namespace NexusClash.Entities.Robots.CombatRobot;
 
@@ -34,7 +37,7 @@ public sealed partial class CombatRobotLogic
 
         if (resumeAttackMove)
         {
-            owner.OrderQueue.Prepend(new QueuedOrder(MatchOrderKind.AttackMove, _attackMovePoint, null, _attackMoveStoppingDistance));
+            owner.OrderQueue.Prepend(new QueuedOrder(RobotOrderKind.AttackMove, _attackMovePoint.ToNumerics(), EntityId.None, _attackMoveStoppingDistance));
         }
 
         if (!BeginRearming(owner, activeMover, targetToResume, controller))

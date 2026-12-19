@@ -1,11 +1,12 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Buildings;
 
-/// <summary>Construction: builders by Robot id, speed with diminishing returns, progress kept when builders leave (ADR 0003).</summary>
+/// <summary>Construction: Workers at work build it, speed with diminishing returns, progress kept when builders leave (ADR 0003).</summary>
 public sealed class ConstructionTests
 {
     private static readonly Vector3 _open = new(6f, 0f, 6f);
@@ -18,9 +19,10 @@ public sealed class ConstructionTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId site = PlaceSite(match);
+        Vector3[] spots = [new(8.2f, 0f, 6f), new(3.8f, 0f, 6f), new(6f, 0f, 8.2f)];
         for (int i = 0; i < builders; i++)
         {
-            match.AssignBuilder(site, new EntityId(100 + i));
+            AddBuilder(match, site, spots[i]);
         }
 
         Tick(match, TickRate.TicksPerSecond);
@@ -33,19 +35,18 @@ public sealed class ConstructionTests
     public void ASiteWithoutBuildersAtWorkKeepsItsProgress()
     {
         Match match = TestMatches.OnFlatGround();
-        BuildingTestQueries nodes = new();
-        match.NodeQueries = nodes;
         EntityId site = PlaceSite(match);
-        EntityId robot = new(100);
-        match.AssignBuilder(site, robot);
+        EntityId robot = AddBuilder(match, site, new Vector3(8.2f, 0f, 6f));
         Tick(match, TickRate.TicksPerSecond);
         float progress = match.GetBuilding(site).ConstructionElapsed;
+        Assert.True(progress > 0f);
 
-        nodes.IdleBuilders.Add(robot);
+        // Out of reach, the builder isn't at work.
+        match.PlaceRobot(robot, new Vector3(-10f, 0f, -10f), 0f);
         Tick(match, TickRate.TicksPerSecond);
         Assert.Equal(progress, match.GetBuilding(site).ConstructionElapsed);
 
-        match.ReleaseBuilder(site, robot);
+        match.CancelWorkerOrder(robot);
         Tick(match, TickRate.TicksPerSecond);
         Assert.Equal(progress, match.GetBuilding(site).ConstructionElapsed);
         Assert.Empty(match.GetBuilding(site).Builders);
@@ -56,7 +57,7 @@ public sealed class ConstructionTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId site = PlaceSite(match);
-        match.AssignBuilder(site, new EntityId(100));
+        AddBuilder(match, site, new Vector3(8.2f, 0f, 6f));
 
         Tick(match, 10 * TickRate.TicksPerSecond - 1);
         Assert.True(match.GetBuilding(site).IsUnderConstruction);
@@ -66,7 +67,7 @@ public sealed class ConstructionTests
         Assert.False(building.IsUnderConstruction);
         Assert.True(building.IsOperational);
         Assert.Empty(building.Builders);
-        Assert.False(match.AssignBuilder(site, new EntityId(101)));
+        Assert.Equal(WorkerOrderRejection.AlreadyComplete, match.Build(match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(8.2f, 0f, 6f)), site));
     }
 
     [Fact]
@@ -74,7 +75,7 @@ public sealed class ConstructionTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId site = PlaceSite(match);
-        match.AssignBuilder(site, new EntityId(100));
+        AddBuilder(match, site, new Vector3(8.2f, 0f, 6f));
 
         for (int i = 0; i < TickRate.TicksPerSecond; i++)
         {
@@ -104,6 +105,14 @@ public sealed class ConstructionTests
         OrderOutcome outcome = match.PlaceBuilding(new PlaceBuildingOrder(0, side, TestMatches.Station, _open));
         Assert.True(outcome.Succeeded, outcome.Rejection.ToString());
         return outcome.Created;
+    }
+
+    /// <summary>A Worker of the site's Side standing in reach of it, building it.</summary>
+    internal static EntityId AddBuilder(Match match, EntityId site, Vector3 at)
+    {
+        EntityId robot = match.SpawnRobot(match.GetBuilding(site).Side, TestMatches.Worker, at);
+        Assert.Equal(WorkerOrderRejection.None, match.Build(robot, site));
+        return robot;
     }
 
     internal static void Tick(Match match, int ticks)

@@ -15,6 +15,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tests.Systems.Lan;
 

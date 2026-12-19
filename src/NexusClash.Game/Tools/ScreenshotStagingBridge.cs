@@ -13,6 +13,7 @@ using NexusClash.Systems.Goods;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.World;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tools;
 

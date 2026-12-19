@@ -51,7 +51,6 @@ public sealed partial class Building : SideEntity
     private bool _isNetworkProxy;
     private bool _replicatedStateAppliedOnce;
     private int _replicatedActiveBuilderCount;
-    private readonly List<WorkerBehavior> _assignedBuilders = new();
     private SimulationMatch? _simulation;
     private EntityId _id;
 
@@ -281,7 +280,6 @@ public sealed partial class Building : SideEntity
             NexusClashAudio.PlayCue(this, AudioCue.Build);
         }
         ConstructionCompleted?.Invoke(this);
-        _assignedBuilders.Clear();
     }
 
     /// <summary>
@@ -300,39 +298,6 @@ public sealed partial class Building : SideEntity
         _automaticFactory?.TickProduction(tickSeconds, match);
     }
 
-    internal void RegisterBuilder(WorkerBehavior worker)
-    {
-        if (worker == null)
-        {
-            return;
-        }
-
-        if (_simulation != null && worker.OwnerRobot is Robots.Robot robot && robot.NetId > 0)
-        {
-            _simulation.AssignBuilder(_id, new EntityId(robot.NetId));
-        }
-
-        if (!_assignedBuilders.Contains(worker))
-        {
-            _assignedBuilders.Add(worker);
-        }
-    }
-
-    internal void UnregisterBuilder(WorkerBehavior worker)
-    {
-        if (worker == null)
-        {
-            return;
-        }
-
-        if (_simulation != null && worker.OwnerRobot is Robots.Robot robot && robot.NetId > 0)
-        {
-            _simulation.ReleaseBuilder(_id, new EntityId(robot.NetId));
-        }
-
-        _assignedBuilders.Remove(worker);
-    }
-
     private int GetActiveBuilderCount()
     {
         if (!_isUnderConstruction || !IsAlive)
@@ -345,38 +310,7 @@ public sealed partial class Building : SideEntity
             return _replicatedActiveBuilderCount;
         }
 
-        if (BoundState is BuildingState state)
-        {
-            var match = MatchController.FindFor(this);
-            int working = 0;
-            foreach (EntityId builder in state.Builders)
-            {
-                if (match == null || match.IsActivelyBuilding(builder, _id))
-                {
-                    working++;
-                }
-            }
-
-            return working;
-        }
-
-        int active = 0;
-        for (int i = _assignedBuilders.Count - 1; i >= 0; i--)
-        {
-            WorkerBehavior worker = _assignedBuilders[i];
-            if (worker == null || !GodotObject.IsInstanceValid(worker))
-            {
-                _assignedBuilders.RemoveAt(i);
-                continue;
-            }
-
-            if (worker.IsActivelyBuilding(this))
-            {
-                active++;
-            }
-        }
-
-        return active;
+        return _simulation != null ? _simulation.CountActiveBuilders(_id) : 0;
     }
 
     public void SetNetworkProxyMode(bool proxy)
