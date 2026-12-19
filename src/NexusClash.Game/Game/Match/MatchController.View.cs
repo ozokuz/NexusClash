@@ -17,10 +17,11 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Who the local player watches as: their Side's Team, or a spectator once they hold no Seat or
-    /// are Defeated. A Defeated player whose ally still stands keeps their Team's view.
+    /// are Defeated. A Defeated player whose ally still stands keeps their Team's view. Solo's debug
+    /// full-map reveal watches as a spectator too, so every Robot and building is drawn.
     /// </summary>
     public Viewer LocalViewer =>
-        IsSpectating && !(HoldsSeat && HasStandingAlly(LocalSide))
+        (IsSpectating && !(HoldsSeat && HasStandingAlly(LocalSide))) || _fogOfWar is { IsFullMapRevealEnabled: true }
             ? Viewer.Spectator
             : Viewer.Of(_fogOfWar?.LocalViewerSide ?? LocalSide);
 

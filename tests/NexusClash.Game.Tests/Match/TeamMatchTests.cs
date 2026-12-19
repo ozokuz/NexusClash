@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Robots;
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
@@ -70,8 +71,9 @@ public sealed class TeamMatchTests
 
             hqPositions.Add(hq.GlobalPosition);
 
-            AssertThat(match.GetRobots(side).Count).IsGreater(0);
-            AssertThat(match.GetRobots(side)[0].Type).IsEqual(RobotType.Worker);
+            List<RobotState> robots = TestRobots.Of(match, side);
+            AssertThat(robots.Count).IsGreater(0);
+            AssertThat(DefinitionIds.RobotTypeOf(robots[0].Definition)).IsEqual(RobotType.Worker);
         }
 
         AssertThat(match.BotFor(SideId.Cyan)).IsNull();

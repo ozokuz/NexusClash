@@ -245,10 +245,10 @@ public sealed class LanJoinAndMovementTests
             AssertThat(enemyBuildings).IsEqual(0);
 
             Robot hostWorker = match.GetRobots(SideId.Cyan)[0];
-            Robot guestWorker = match.GetRobots(SideId.Orange)[0];
+            EntityId guestWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
             Vector3 originalHostPos = hostWorker.GlobalPosition;
 
-            LanTestHelper.WarpRobot(hostWorker, guestWorker.GlobalPosition + new Vector3(-3f, 0f, -3f));
+            LanTestHelper.WarpRobot(hostWorker, TestRobots.PositionOf(match, guestWorker) + new Vector3(-3f, 0f, -3f));
             snap = sync.BuildGuestView();
             int visibleEnemies = 0;
             foreach (RobotView r in snap.Robots)
@@ -280,7 +280,7 @@ public sealed class LanJoinAndMovementTests
 
             // Unreachable rejection
             OrderOutcome unreachableOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.GroupMove(
-                MatchOrderKind.Move, SideId.Orange, [guestWorker.Id], new System.Numerics.Vector3(500f, 0f, 500f), 1f, 0.5f));
+                MatchOrderKind.Move, SideId.Orange, [guestWorker], new System.Numerics.Vector3(500f, 0f, 500f), 1f, 0.5f));
             AssertThat(unreachableOutcome.Applied).IsFalse();
         }
         finally

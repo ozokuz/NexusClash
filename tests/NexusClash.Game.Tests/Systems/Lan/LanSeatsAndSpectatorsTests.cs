@@ -353,13 +353,7 @@ public sealed class LanSeatsAndSpectatorsTests
         int count = 0;
         foreach (SideId side in match.Sides)
         {
-            foreach (Robot robot in match.GetRobots(side))
-            {
-                if (robot.IsAlive && !robot.Id.IsNone)
-                {
-                    count++;
-                }
-            }
+            count += TestRobots.Of(match, side).Count;
         }
 
         return count;

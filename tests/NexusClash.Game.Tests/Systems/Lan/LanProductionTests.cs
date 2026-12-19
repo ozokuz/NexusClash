@@ -42,8 +42,8 @@ public sealed class LanProductionTests
 
             // The Guest's scout walks into sight of where the Host's Metal Factory goes before any factory
             // runs, and stays: the Host's factory state must never leak to the Guest all the same.
-            Robot guestScout = hostMatch.GetRobots(SideId.Orange)[0];
-            LanTestHelper.WarpRobot(guestScout, hostMatch.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 6f));
+            EntityId guestScout = TestRobots.Of(hostMatch, SideId.Orange)[0].Id;
+            LanTestHelper.WarpRobot(hostMatch, guestScout, hostMatch.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 6f));
 
             hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 250, ore: 200, crystal: 40, metal: 15, ammo: 0));
             hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 150, crystal: 10, metal: 0, ammo: 0));
@@ -193,7 +193,7 @@ public sealed class LanProductionTests
 
             // Complete active Worker build -> 5 live Guest Robots
             TestTicks.RunSeconds(hostMatch, hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.Duration + 0.2f);
-            AssertThat(hostMatch.GetRobots(SideId.Orange).Count).IsEqual(5);
+            AssertThat(TestRobots.Of(hostMatch, SideId.Orange).Count).IsEqual(5);
             byte[] snapSpawned = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);

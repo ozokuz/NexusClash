@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Robots;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -38,11 +39,12 @@ public sealed class RobotElevationTests
             await runner.SimulateFrames(1);
 
             // The Orange side's opening Robots spawn by their HQ on the high level.
-            IReadOnlyList<Robot> orange = match.GetRobots(SideId.Orange);
+            // Cyan doesn't see them, so the match holds them without nodes.
+            List<RobotState> orange = TestRobots.Of(match, SideId.Orange);
             AssertThat(orange.Count).IsGreater(0);
-            foreach (Robot robot in orange)
+            foreach (RobotState robot in orange)
             {
-                AssertThat(robot.GlobalPosition.Y).IsEqualApprox(map.Terrain.HeightAt(robot.GlobalPosition.ToNumerics()), 0.01f);
+                AssertThat(robot.Position.Y).IsEqualApprox(map.Terrain.HeightAt(robot.Position), 0.01f);
             }
 
             Robot walker = match.GetRobots(SideId.Cyan)[0];
