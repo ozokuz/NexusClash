@@ -17,3 +17,7 @@ That makes the simulation deterministic on one game version. All gameplay advanc
 - Seeking backward restores in-memory state keyframes taken during playback, so every piece of simulation state, RNG state included, must be capturable and restorable exactly.
 - ADR 0001's reasons for a single Host simulation still stand for LAN. Determinism isn't relied on between machines, only between a recording and its playback.
 - Pause and playback speed come from the same fixed tick, but only a Solo match with no human in a Seat offers them. A LAN match runs at normal speed even when Bots hold every Seat and the Guests only spectate. Guests draw the Host's state snapshots, which are sent and interpolated on real time, so the Host's clock must not run ahead of them.
+
+## Note (spec 1, 2026-12)
+
+Since ADR 0011 the whole match runs in `NexusClash.Simulation`, so this decision now lives there: the core `MatchRunner` plays recorded orders as one of its order sources, and keyframes (`SimulationKeyframe`), state hashes, the Replay file format (`ReplayCodec`) and the playback rules (`ReplayPlayback`) are all core types. The game only records the header's Match settings, drives the clock and draws the result. A change that can alter how a match plays out bumps `SimulationVersion`, and a Replay plays only on its own simulation version as well as its own Game version.
