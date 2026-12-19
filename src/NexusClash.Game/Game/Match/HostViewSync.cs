@@ -93,18 +93,6 @@ internal sealed class HostViewSync
         deposit.Bind(_simulation, _simulation.AddDeposit(deposit.ResourceType, position.ToNumerics(), deposit.MaxYield));
     }
 
-    /// <summary>A Robot view left the match outside its death (freed by a test, a restore): its Robot leaves the match too.</summary>
-    public void Release(Robot robot)
-    {
-        if (!robot.IsBound || robot.Simulation != _simulation
-            || !_simulation.TryGetRobot(robot.Id, out RobotState state) || !state.IsAlive)
-        {
-            return;
-        }
-
-        _simulation.DamageRobot(robot.Id, state.Hp);
-    }
-
     /// <summary>
     /// Registers an HQ view: the starting HQ (the match's starting HQ id) becomes its Side's scene
     /// HQ, which <see cref="MatchController.GetHq"/> returns.
