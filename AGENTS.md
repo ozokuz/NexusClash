@@ -16,7 +16,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Project
 
-A science-fantasy RTS and colony-logistics game built with **Godot 4.7.2 .NET (C#)**, evolved from the [RoboClash](https://git.nrth.xyz/ozoku/RoboClash) codebase with a clean git history. See [docs/vision.md](docs/vision.md) for the NexusClash design direction (multi-mode structure, asymmetric factions, environments, logistics, and v1 vertical slice). Units move on Godot's navigation mesh.
+A science-fantasy RTS and colony-logistics game built with **Godot 4.7.2 .NET (C#)**, evolved from the [RoboClash](https://git.nrth.xyz/ozoku/RoboClash) codebase with a clean git history. See [docs/vision.md](docs/vision.md) for the NexusClash design direction (multi-mode structure, asymmetric factions, environments, logistics, and v1 vertical slice). The match simulation is a Godot-free C# library with DotRecast pathfinding ([ADR 0011](docs/adr/0011-simulation-is-a-plain-csharp-library.md), [ADR 0012](docs/adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)).
 
 ### Coding standards
 
