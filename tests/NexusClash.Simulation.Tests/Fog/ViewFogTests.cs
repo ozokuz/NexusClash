@@ -61,7 +61,7 @@ public sealed class ViewFogTests
     [Fact]
     public void ACliffBlocksTheGuestsSightUphillAsItBlocksTheHosts()
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(32, 32);
+        var terrain = MapTerrain.CreateFlat(32, 32);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             for (int x = 16; x < terrain.CellsX; x++)
