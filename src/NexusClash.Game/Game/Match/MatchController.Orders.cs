@@ -20,7 +20,7 @@ namespace NexusClash.Match;
 /// record it. Playing a Replay, the match takes its orders from an <see cref="IMatchOrderFeed"/>
 /// instead: its Bots don't think, and it ignores any LAN session.
 /// </summary>
-public sealed partial class MatchController : IInterimOrderQueries
+public sealed partial class MatchController
 {
     private IMatchOrderFeed? _orderFeed;
     private bool _inTick;
@@ -118,9 +118,6 @@ public sealed partial class MatchController : IInterimOrderQueries
                 break;
             case MatchOrderKind.PauseAutomaticFactory:
                 building?.AutomaticFactory?.NotifyProductionChanged();
-                break;
-            case MatchOrderKind.Surrender:
-                DefeatSides([order.Side], MatchEndReason.Surrendered);
                 break;
             case MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct:
                 if (building != null && building.BoundState is BuildingState state)

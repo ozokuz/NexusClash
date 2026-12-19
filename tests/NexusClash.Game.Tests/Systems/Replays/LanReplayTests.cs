@@ -11,6 +11,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Systems.Replays;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Systems.Replays;
 

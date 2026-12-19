@@ -11,6 +11,7 @@ using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Ui.Screens;
 
@@ -124,7 +125,7 @@ public sealed class LanRematchTests
     private MatchFlowController HostOnResultScreen(ushort port)
     {
         MatchFlowController flow = HostStartsMatch(HostWithGuest(port));
-        MatchOf(flow).RecordAuthoritativeMatchWinner(SideId.Cyan, MatchEndReason.HqDestroyed);
+        MatchOf(flow).Surrender(SideId.Orange);
         AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
         Pump(() => _standIn!.Phase == LanSessionPhase.OnResultScreen);
         _loads.Clear();

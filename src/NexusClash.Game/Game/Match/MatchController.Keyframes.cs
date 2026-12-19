@@ -76,9 +76,8 @@ public sealed partial class MatchController
         List<Robot.Keyframe> robotFrames = liveRobots.ConvertAll(robot => robot.CaptureKeyframe(this));
         List<Building.Keyframe> buildingFrames = liveBuildings.ConvertAll(building => building.CaptureKeyframe(this));
 
-        List<SideId[]> groups = _defeatGroups.ConvertAll(static group => group.ToArray());
         return new MatchKeyframe(
-            _simulation!.CaptureKeyframe(), _result, _winningSide, _endReason, _interruptedReason, groups,
+            _simulation!.CaptureKeyframe(),
             NavigationVersion, sideFrames, robotFrames, buildingFrames,
             _fogOfWar != null && _fogOfWar.IsInitialized ? _fogOfWar.CaptureKeyframe() : null);
     }
@@ -170,16 +169,6 @@ public sealed partial class MatchController
             }
         }
 
-        _result = keyframe.Result;
-        _winningSide = keyframe.WinningSide;
-        _endReason = keyframe.EndReason;
-        _interruptedReason = keyframe.InterruptedReason;
-        ResetDefeats();
-        foreach (SideId[] group in keyframe.DefeatGroups)
-        {
-            _defeatGroups.Add(new List<SideId>(group));
-            _defeated.UnionWith(group);
-        }
         _simulationHalted = false;
 
         RestoreNavigation(keyframe.NavigationVersion);

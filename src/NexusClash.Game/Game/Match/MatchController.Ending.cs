@@ -1,20 +1,30 @@
 using NexusClash.App;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Victory;
 using NexusClash.Systems.Lan;
 
 namespace NexusClash.Match;
 
-/// <summary>How the match ends: a winner with its end reason (HQ destroyed or Surrender), or Interrupted.</summary>
+/// <summary>
+/// How the match ends here: the match's victory rule ends it with a winner or a Draw (HQ destroyed or
+/// Surrender), and the session can Interrupt it. <see cref="Result"/> is what that means for the
+/// local Seat or Spectator.
+/// </summary>
 public sealed partial class MatchController
 {
+    private bool _interrupted;
+
+    /// <summary>True while the match runs one of its tick phases: HQ losses then wait for the Side phase's own evaluation.</summary>
+    private bool _runningTick;
+
     /// <summary>
     /// The Side whose defeat ended the match (the one that surrendered, when the match ended by
-    /// Surrender), or null before the end. A LAN Guest, which only hears the winner, names its enemy.
+    /// Surrender), or null before the end.
     /// </summary>
-    public SideId? LosingSide => _defeatGroups.Count > 0 && HasMatchEnded
-        ? _defeatGroups[^1][0]
-        : _winningSide is SideId winner ? EnemiesOf(winner)[0] : null;
+    public SideId? LosingSide => HasMatchEnded && Outcome.DefeatGroups.Count > 0
+        ? Outcome.DefeatGroups[^1][0]
+        : WinningSide is SideId winner ? EnemiesOf(winner)[0] : null;
 
     /// <summary>
     /// Surrenders for <paramref name="side"/>: it is Defeated at once, and its Team loses if no ally
@@ -38,26 +48,11 @@ public sealed partial class MatchController
         Submit(MatchOrder.Surrender(side));
     }
 
-    public void RecordAuthoritativeMatchWinner(SideId winner, MatchEndReason reason) => RecordAuthoritativeOutcome(winner, reason);
-
-    /// <summary>Ends the match with no winner: the last Teams standing were all Defeated in the same tick.</summary>
-    public void RecordAuthoritativeMatchDraw(MatchEndReason reason) => RecordAuthoritativeOutcome(null, reason);
-
-    private void RecordAuthoritativeOutcome(SideId? winner, MatchEndReason reason)
+    /// <summary>On the LAN Guest, records Sides the Host reports Defeated together, so placings and the Spectator view follow the Host.</summary>
+    public void ApplyReplicatedDefeat(System.Collections.Generic.IReadOnlyList<SideId> sidesTogether, MatchEndReason reason = MatchEndReason.HqDestroyed)
     {
-        if (HasMatchEnded)
-        {
-            return;
-        }
-
-        LanSession? lan = ActiveLanSession;
-        lan?.NotifyMatchEnded();
-        if (lan != null && lan.IsLanHost && _lanSync != null)
-        {
-            _lanSync.SendMatchResultToGuest(winner, reason);
-        }
-
-        RecordWinner(winner, reason);
+        _simulation?.ApplyReplicatedDefeat(sidesTogether, reason);
+        PlayTickEvents();
     }
 
     /// <summary>Applies the Host's result on the LAN Guest; a null <paramref name="winner"/> is a Draw.</summary>
@@ -68,33 +63,8 @@ public sealed partial class MatchController
             return;
         }
 
-        ActiveLanSession?.NotifyMatchEnded();
-        RecordWinner(winner, reason);
-    }
-
-    public void RecordMatchResult(MatchResult outcome)
-    {
-        if (outcome == MatchResult.None || HasMatchEnded)
-        {
-            return;
-        }
-
-        _result = outcome;
-        StopAllRobotsOnMatchEnd();
-        if (_result == MatchResult.Victory || _result == MatchResult.Spectated)
-        {
-            NexusClashAudio.PlayCue(this, AudioCue.Victory);
-        }
-        else if (_result == MatchResult.Defeat || _result == MatchResult.Draw)
-        {
-            NexusClashAudio.PlayCue(this, AudioCue.Defeat);
-        }
-        else if (_result == MatchResult.Interrupted)
-        {
-            NexusClashAudio.PlayCue(this, AudioCue.Error);
-        }
-
-        MatchEnded?.Invoke(_result);
+        _simulation?.ApplyReplicatedEnd(winner is SideId won ? TeamOf(won) : null, reason);
+        PlayTickEvents();
     }
 
     public void RecordMatchInterrupted(string reason)
@@ -107,15 +77,40 @@ public sealed partial class MatchController
         _interruptedReason = string.IsNullOrEmpty(reason)
             ? "Connection to the other player was lost."
             : reason;
-        RecordMatchResult(MatchResult.Interrupted);
+        _interrupted = true;
+        AnnounceMatchEnd();
     }
 
-    private void RecordWinner(SideId? winner, MatchEndReason reason)
+    /// <summary>The match's victory rule ended it: the LAN Host tells its Guests, then the end plays here.</summary>
+    private void PlayMatchEnded()
     {
-        _winningSide = winner;
-        _endReason = reason;
-        RecordMatchResult(!HoldsSeat ? (winner == null ? MatchResult.Draw : MatchResult.Spectated)
-            : winner is not SideId won ? MatchResult.Draw
-            : AreAllies(won, LocalSide) ? MatchResult.Victory : MatchResult.Defeat);
+        LanSession? lan = ActiveLanSession;
+        lan?.NotifyMatchEnded();
+        if (lan != null && lan.IsLanHost && _lanSync != null)
+        {
+            _lanSync.SendMatchResultToGuest(WinningSide, EndReason);
+        }
+
+        AnnounceMatchEnd();
+    }
+
+    private void AnnounceMatchEnd()
+    {
+        MatchResult result = Result;
+        StopAllRobotsOnMatchEnd();
+        if (result == MatchResult.Victory || result == MatchResult.Spectated)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.Victory);
+        }
+        else if (result == MatchResult.Defeat || result == MatchResult.Draw)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.Defeat);
+        }
+        else if (result == MatchResult.Interrupted)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.Error);
+        }
+
+        MatchEnded?.Invoke(result);
     }
 }

@@ -13,6 +13,7 @@ using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Ui.World;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Shared;
 

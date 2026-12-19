@@ -4,6 +4,7 @@ using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Systems.Lan;
 
@@ -97,8 +98,8 @@ public sealed partial class LanMatchSync
             return;
         }
 
-        LanMessages.ReadSidesDefeated(reader, _receivedDefeatedSides, out _);
-        _match?.ApplyReplicatedDefeat(_receivedDefeatedSides);
+        LanMessages.ReadSidesDefeated(reader, _receivedDefeatedSides, out MatchEndReason reason);
+        _match?.ApplyReplicatedDefeat(_receivedDefeatedSides, reason);
     }
 
     /// <summary>True when the Guest viewing as <paramref name="viewer"/> (everything with null) should see this shot.</summary>

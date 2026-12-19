@@ -6,6 +6,7 @@ using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Systems.Replays;
 

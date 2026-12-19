@@ -5,6 +5,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Ui.Screens.Result;
 

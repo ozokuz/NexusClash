@@ -6,7 +6,7 @@ using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Orders;
 
-/// <summary>Order helpers: submitting by id, and stand-ins for the match result and fog the game still answers.</summary>
+/// <summary>Order helpers: submitting by id, and a stand-in for the fog the game still answers.</summary>
 internal static class OrderTestMatches
 {
     public static OrderOutcome Submit(Match match, MatchOrderKind kind, SideId side, EntityId[] robots, EntityId target = default, uint tag = 0) =>
@@ -36,16 +36,6 @@ internal static class OrderTestMatches
 
         return ids;
     }
-}
-
-/// <summary>The match result as the game would answer it: set a Side Defeated or end the match.</summary>
-internal sealed class FakeOrderQueries : IInterimOrderQueries
-{
-    public HashSet<SideId> Defeated { get; } = new();
-
-    public bool HasMatchEnded { get; set; }
-
-    public bool IsDefeated(SideId side) => Defeated.Contains(side);
 }
 
 /// <summary>Fog as the game would answer it: every entity in <see cref="Hidden"/> is hidden from every Side.</summary>

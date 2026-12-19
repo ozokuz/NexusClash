@@ -20,6 +20,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Match;
 
@@ -49,9 +50,6 @@ public sealed partial class MatchController : Node
     private readonly List<Deposit> _deposits = new();
     private readonly MatchNetIdRegistry _netIds = new();
     private bool _initialized;
-    private MatchResult _result = MatchResult.None;
-    private SideId? _winningSide;
-    private MatchEndReason _endReason = MatchEndReason.None;
     private string _interruptedReason = string.Empty;
     private SideId? _localSideOverride;
     private MatchRandom _random = new(0);
@@ -115,11 +113,16 @@ public sealed partial class MatchController : Node
     public Node3D? DepositsContainer => _depositsContainer;
     public Node3D? RobotsContainer => _robotsContainer;
     public bool IsInitialized => _initialized;
-    public MatchResult Result => _result;
-    public SideId? WinningSide => _winningSide;
-    public MatchEndReason EndReason => _endReason;
+
+    /// <summary>What the match's end means for the local Seat (or Spectator): None until it ends.</summary>
+    public MatchResult Result => _interrupted ? MatchResult.Interrupted : MatchResults.For(Outcome, HoldsSeat ? LocalSide : null, Format);
+
+    /// <summary>Why the match ended; None before the end and for an Interrupted match.</summary>
+    public MatchEndReason EndReason => _interrupted ? MatchEndReason.None : Outcome.EndReason;
     public string InterruptedReason => _interruptedReason;
-    public bool HasMatchEnded => _result != MatchResult.None;
+
+    /// <summary>True once the match is over or the session Interrupted it.</summary>
+    public bool HasMatchEnded => _interrupted || Outcome.IsOver;
     public IReadOnlyList<Deposit> Deposits => _deposits;
 
     /// <summary>The match RNG for gameplay draws: the simulation's, seeded from the Map seed when the match initializes.</summary>
@@ -471,11 +474,8 @@ public sealed partial class MatchController : Node
         }
 
         _initialized = true;
-        _result = MatchResult.None;
-        _winningSide = null;
-        _endReason = MatchEndReason.None;
+        _interrupted = false;
         _interruptedReason = string.Empty;
-        ResetDefeats();
         _netIds.Reset();
         _config ??= MatchConfig.LoadDefault();
         Definitions = _config.BuildDefinitions();

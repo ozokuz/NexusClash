@@ -148,7 +148,7 @@ public sealed partial class Match
     /// in Seat order, Goods in <see cref="GoodType"/> order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Robots in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
-    /// reserved Robot cap slots (Seat order). Each building carries its factory production.
+    /// reserved Robot cap slots (Seat order), and last the <see cref="Victory.MatchOutcome"/>. Each building carries its factory production.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -176,6 +176,7 @@ public sealed partial class Match
             WalkBuildings(walker);
             WalkRobots(walker);
             WalkProduction(walker);
+            WalkOutcome(walker);
             return;
         }
 
@@ -187,6 +188,7 @@ public sealed partial class Match
         WalkBuildings(walker);
         WalkRobots(walker);
         WalkProduction(walker);
+        WalkOutcome(walker);
     }
 
     private void SpawnDeposits(GeneratedMap map)

@@ -142,11 +142,11 @@ public static class ParityUiStaging
                 break;
 
             case "screen_victory":
-                match.RecordMatchResult(MatchResult.Victory);
+                match.Surrender(match.EnemiesOf(match.LocalSide)[0]);
                 break;
 
             case "screen_defeat":
-                match.RecordMatchResult(MatchResult.Defeat);
+                match.Surrender(match.LocalSide);
                 break;
         }
 

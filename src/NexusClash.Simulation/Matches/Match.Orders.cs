@@ -19,9 +19,6 @@ public sealed partial class Match
     private readonly List<AppliedOrder> _appliedOrders = new();
     private readonly List<OrderOutcome> _orderOutcomes = new();
 
-    /// <summary>Match result questions validation still asks the game (until #19); none means no end and no Defeats.</summary>
-    public IInterimOrderQueries? OrderQueries { get; set; }
-
     /// <summary>Raised for every order <see cref="Submit"/> applied, as it applies: what a Replay records.</summary>
     public event Action<AppliedOrder>? OrderApplied;
 
@@ -49,7 +46,7 @@ public sealed partial class Match
 
     private OrderRejection ValidateIssuer(SideId issuer, MatchOrder order)
     {
-        if (OrderQueries != null && OrderQueries.HasMatchEnded)
+        if (_outcome.IsOver)
         {
             return OrderRejection.MatchEnded;
         }
@@ -59,7 +56,7 @@ public sealed partial class Match
             return OrderRejection.NotOwned;
         }
 
-        return OrderQueries != null && OrderQueries.IsDefeated(issuer) ? OrderRejection.SideDefeated : OrderRejection.None;
+        return IsDefeated(issuer) ? OrderRejection.SideDefeated : OrderRejection.None;
     }
 
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
@@ -81,10 +78,15 @@ public sealed partial class Match
                 or MatchOrderKind.PauseRobotFactory or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
-            // The Defeat itself is the game's until the match result moves in (#19).
-            MatchOrderKind.Surrender => new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1),
+            MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),
         };
+    }
+
+    private OrderOutcome SubmitSurrender(SideId issuer, OrderTag tag)
+    {
+        Surrender(issuer);
+        return new OrderOutcome(tag, MatchOrderKind.Surrender, OrderRejection.None, Accepted: 1);
     }
 
     /// <summary>

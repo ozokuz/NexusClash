@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -26,19 +28,20 @@ public sealed class SubmitTests
     }
 
     [Fact]
-    public void NoOrderIsTakenAfterTheMatchEndsOrFromADefeatedSide()
+    public void NoOrderIsTakenFromADefeatedSideOrAfterTheMatchEnds()
     {
-        Match match = TestMatches.OnFlatGround();
-        FakeOrderQueries result = new();
-        match.OrderQueries = result;
+        Match match = new(
+            new MatchStartSettings(MatchFormat.FreeForAllThree, 7), TestMatches.Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
         EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
 
-        result.Defeated.Add(SideId.Cyan);
+        Assert.True(match.Submit(SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Succeeded);
+        Assert.True(match.IsDefeated(SideId.Cyan));
         Assert.Equal(OrderRejection.SideDefeated, OrderTestMatches.Move(match, SideId.Cyan, [robot], _to).Rejection);
         Assert.Equal(OrderRejection.SideDefeated, match.Submit(SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Rejection);
 
-        result.HasMatchEnded = true;
-        Assert.Equal(OrderRejection.MatchEnded, OrderTestMatches.Move(match, SideId.Orange, [robot], _to).Rejection);
+        Assert.True(match.Submit(SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
+        Assert.True(match.Outcome.IsOver);
+        Assert.Equal(OrderRejection.MatchEnded, match.Submit(SideId.Lime, MatchOrder.Surrender(SideId.Lime)).Rejection);
     }
 
     [Fact]
@@ -101,10 +104,12 @@ public sealed class SubmitTests
     }
 
     [Fact]
-    public void SurrenderIsAcceptedForTheGameToApply()
+    public void SurrenderDefeatsTheIssuer()
     {
         Match match = TestMatches.OnFlatGround();
 
         Assert.True(match.Submit(SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
+        Assert.True(match.IsDefeated(SideId.Orange));
+        Assert.True(match.Outcome.IsOver);
     }
 }

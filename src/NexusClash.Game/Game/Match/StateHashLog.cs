@@ -49,6 +49,9 @@ public sealed class StateHashLog
         _attached = null;
     }
 
+    /// <summary>True when the log holds the state after <paramref name="tick"/> already.</summary>
+    public bool Has(long tick) => _entries.Count > 0 && _entries[^1].Tick == tick;
+
     /// <summary>Records <paramref name="hash"/> as the state after <paramref name="tick"/>.</summary>
     public void Record(long tick, ulong hash) => _entries.Add(new StateHashEntry(tick, hash));
 

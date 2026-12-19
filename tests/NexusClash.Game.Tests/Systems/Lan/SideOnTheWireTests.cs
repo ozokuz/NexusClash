@@ -4,6 +4,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Systems.Lan;
 

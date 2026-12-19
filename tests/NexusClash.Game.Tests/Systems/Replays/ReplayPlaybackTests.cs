@@ -10,6 +10,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Systems.Replays;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Tests.Systems.Replays;
 

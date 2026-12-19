@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Robots;
@@ -10,7 +11,7 @@ namespace NexusClash.Match;
 /// <summary>
 /// Plays the match's tick events on the views: shots become tracers, audio and LAN shot packets
 /// (<see cref="CombatEffects"/>), hits show on their target's view, and a Combat robot that stopped
-/// reports why.
+/// reports why. Defeats and the match's end play last (<see cref="PlayDefeats"/>, <see cref="PlayMatchEnded"/>).
 /// </summary>
 public sealed partial class MatchController
 {
@@ -22,6 +23,8 @@ public sealed partial class MatchController
             return;
         }
 
+        List<SideDefeated> defeats = new();
+        bool ended = false;
         foreach (TickEvent tickEvent in _simulation.TakeTickEvents())
         {
             switch (tickEvent)
@@ -43,7 +46,19 @@ public sealed partial class MatchController
                     }
 
                     break;
+                case SideDefeated defeated:
+                    defeats.Add(defeated);
+                    break;
+                case NexusClash.Simulation.Matches.MatchEnded:
+                    ended = true;
+                    break;
             }
+        }
+
+        PlayDefeats(defeats);
+        if (ended)
+        {
+            PlayMatchEnded();
         }
     }
 }
