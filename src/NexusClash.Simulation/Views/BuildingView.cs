@@ -36,7 +36,8 @@ public sealed record BuildingDetail(
     float ConstructionSecondsLeft,
     FactoryView? RobotFactory,
     FactoryView? AutomaticFactory,
-    TurretView? Turret);
+    TurretView? Turret,
+    float UnderAttackSeconds);
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of Ammo, the Ammo it can draw on, and the Definition

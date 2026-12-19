@@ -43,8 +43,8 @@ public sealed partial class FogOfWarSystem : Node3D
     private ShaderMaterial? _fogMaterial;
     private MeshInstance3D? _fogVolumeMesh;
 
-    // A LAN Guest's Deposits are the Host's proxies: the Guest remembers which it was sent.
-    private readonly HashSet<Deposit> _proxyDiscoveredDeposits = new();
+    // A LAN Guest's Deposits are views of the Host's: the Guest remembers which it was sent.
+    private readonly HashSet<Deposit> _remoteDiscoveredDeposits = new();
 
     private SideId? _localViewerSideOverride;
     private bool _isLanMatch;
@@ -149,14 +149,14 @@ public sealed partial class FogOfWarSystem : Node3D
         }
     }
 
-    /// <summary>Marks a LAN match; <paramref name="guestView"/> on a Guest, whose enemy proxies are only those the Host let it see.</summary>
+    /// <summary>Marks a LAN match; <paramref name="guestView"/> on a Guest, whose enemy views are only those the Host let it see.</summary>
     public void SetLanMatch(bool lanMatch, bool guestView = false)
     {
         _isLanMatch = lanMatch;
         _isLanGuestView = lanMatch && guestView;
     }
 
-    /// <summary>True on a LAN Guest in a Seat looking through <paramref name="viewingSide"/>'s Team: the Host filtered enemy proxies for it.</summary>
+    /// <summary>True on a LAN Guest in a Seat looking through <paramref name="viewingSide"/>'s Team: the Host filtered the enemy views for it.</summary>
     private bool IsHostFilteredFor(SideId viewingSide) =>
         _isLanGuestView && _match != null && _match.HoldsSeat && _match.AreAllies(viewingSide, LocalViewerSide);
 
@@ -181,7 +181,7 @@ public sealed partial class FogOfWarSystem : Node3D
         _textureUploadPending = false;
         _visualVersion++;
         IsFullMapRevealEnabled = false;
-        _proxyDiscoveredDeposits.Clear();
+        _remoteDiscoveredDeposits.Clear();
         ResetSpectatorView(controller);
 
         CleanupRenderingResources();

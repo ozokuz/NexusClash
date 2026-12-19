@@ -7,13 +7,15 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Views;
+
 
 namespace NexusClash.Entities.Robots.Worker;
 
 /// <summary>
 /// The view of a Worker Robot's orders: the match runs its Station assignment, Deposit trips,
 /// unloading, construction work and melee attacks (<see cref="WorkerJob"/>); this node reads them
-/// back as nodes, forwards orders, and holds the replicated state of a LAN Guest proxy.
+/// back as nodes, forwards orders, and holds what a LAN Guest's match view shows of the Host's Worker.
 /// </summary>
 public sealed partial class WorkerBehavior : Node
 {
@@ -21,32 +23,32 @@ public sealed partial class WorkerBehavior : Node
 
     [Export] private Robot _robot = null!;
 
-    private WorkerState _proxyState = WorkerState.Idle;
-    private RawResourceType _proxyCargoType = RawResourceType.Wood;
-    private int _proxyCargoAmount;
-    private bool _proxyOneTimeDelivery;
-    private Building? _proxyStation;
-    private Building? _proxyConstructionSite;
+    private WorkerState _shownState = WorkerState.Idle;
+    private RawResourceType _shownCargoType = RawResourceType.Wood;
+    private int _shownCargoAmount;
+    private bool _shownOneTimeDelivery;
+    private Building? _shownStation;
+    private Building? _shownConstructionSite;
 
     private int _lastSyncedCargo;
     private WorkerState _lastSyncedState = WorkerState.Idle;
 
     internal Robot? OwnerRobot => _robot;
 
-    private WorkerJob? Job => OwnerRobot != null && !OwnerRobot.IsNetworkProxy ? OwnerRobot.SimulationState?.Worker : null;
+    private WorkerJob? Job => OwnerRobot != null && !OwnerRobot.IsRemoteView ? OwnerRobot.SimulationState?.Worker : null;
 
     private MatchController? Controller => MatchController.FindFor(OwnerRobot ?? (Node)this);
 
-    public WorkerState State => Job?.State ?? _proxyState;
-    public Building? AssignedStation => Job is WorkerJob job ? ResolveBuilding(job.Station) : _proxyStation;
-    public Building? AssignedConstructionSite => Job is WorkerJob job ? ResolveBuilding(job.ConstructionSite) : _proxyConstructionSite;
+    public WorkerState State => Job?.State ?? _shownState;
+    public Building? AssignedStation => Job is WorkerJob job ? ResolveBuilding(job.Station) : _shownStation;
+    public Building? AssignedConstructionSite => Job is WorkerJob job ? ResolveBuilding(job.ConstructionSite) : _shownConstructionSite;
     public Deposit? TargetDeposit => Job is WorkerJob job ? ResolveDeposit(job.Deposit) : null;
     public SideEntity? AttackTarget => Job is WorkerJob job ? ResolveEntity(job.AttackTarget) : null;
     public float MeleeCooldown => Job?.MeleeCooldown ?? 0f;
-    public RawResourceType CargoType => Job?.CargoType ?? _proxyCargoType;
-    public int CargoAmount => Job?.CargoAmount ?? _proxyCargoAmount;
+    public RawResourceType CargoType => Job?.CargoType ?? _shownCargoType;
+    public int CargoAmount => Job?.CargoAmount ?? _shownCargoAmount;
     public bool HasCargo => CargoAmount > 0;
-    public bool IsOneTimeDelivery => Job?.IsOneTimeDelivery ?? _proxyOneTimeDelivery;
+    public bool IsOneTimeDelivery => Job?.IsOneTimeDelivery ?? _shownOneTimeDelivery;
 
     public bool IsActivelyBuilding(Building? site)
     {
@@ -67,7 +69,7 @@ public sealed partial class WorkerBehavior : Node
     public void TickWorker(float deltaTime, MatchController? match = null)
     {
         Robot? owner = OwnerRobot;
-        if (owner == null || !owner.IsAlive || owner.IsNetworkProxy || !owner.IsBound)
+        if (owner == null || !owner.IsAlive || owner.IsRemoteView || !owner.IsBound)
         {
             return;
         }
@@ -167,26 +169,34 @@ public sealed partial class WorkerBehavior : Node
         return Accept(rejection, null, requireCargo: false, out failureReason);
     }
 
-    public void ApplyReplicatedState(
-        WorkerState replicatedState,
-        RawResourceType replicatedCargoType,
-        int replicatedCargoAmount,
-        Building? replicatedAssignedStation,
-        bool replicatedOneTimeDelivery = false,
-        Building? replicatedConstructionSite = null)
+    /// <summary>Shows the job and cargo of a LAN Guest's view of the Host's Worker.</summary>
+    internal void ShowView(RobotDetail detail)
     {
-        _proxyState = replicatedState;
-        _proxyCargoType = replicatedCargoType;
-        _proxyCargoAmount = Mathf.Max(0, replicatedCargoAmount);
-        _proxyStation = replicatedAssignedStation;
-        _proxyOneTimeDelivery = replicatedOneTimeDelivery;
-        _proxyConstructionSite = replicatedConstructionSite;
+        _shownState = detail.WorkerState ?? WorkerState.Idle;
+        _shownCargoType = detail.Cargo;
+        _shownCargoAmount = Mathf.Max(0, detail.CargoAmount);
+        _shownStation = null;
+        _shownOneTimeDelivery = false;
+        _shownConstructionSite = null;
+    }
 
-        // A Worker the match runs takes only the cargo (staging); its Order stays the match's.
-        if (OwnerRobot is Robot owner && owner.IsBound && !owner.IsNetworkProxy)
+    /// <summary>
+    /// Stages this Worker for tests and screenshots: a Worker the match runs takes only the cargo
+    /// (its Order stays the match's); one outside a match also shows <paramref name="state"/> and its station.
+    /// </summary>
+    public void Stage(WorkerState state, RawResourceType cargo, int amount, Building? station = null, bool oneTimeDelivery = false)
+    {
+        if (OwnerRobot is Robot owner && owner.IsBound && !owner.IsRemoteView)
         {
-            owner.Simulation!.SetWorkerCargo(owner.Id, replicatedCargoType, replicatedCargoAmount);
+            owner.Simulation!.SetWorkerCargo(owner.Id, cargo, amount);
+            return;
         }
+
+        _shownState = state;
+        _shownCargoType = cargo;
+        _shownCargoAmount = Mathf.Max(0, amount);
+        _shownStation = station;
+        _shownOneTimeDelivery = oneTimeDelivery;
     }
 
     public void CancelAssignmentForMoveOrder() => CancelActiveOrderPreservingCargo();
@@ -194,7 +204,7 @@ public sealed partial class WorkerBehavior : Node
     public void CancelActiveOrderPreservingCargo()
     {
         Robot? owner = OwnerRobot;
-        if (owner != null && owner.IsBound && !owner.IsNetworkProxy)
+        if (owner != null && owner.IsBound && !owner.IsRemoteView)
         {
             owner.Simulation!.CancelWorkerOrder(owner.Id);
         }

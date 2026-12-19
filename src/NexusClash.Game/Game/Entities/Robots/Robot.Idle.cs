@@ -16,18 +16,18 @@ public sealed partial class Robot
             return false;
         }
 
-        if (!_isNetworkProxy && IsBound)
+        if (!_isRemoteView && IsBound)
         {
             return _simulation!.IsRobotIdle(_id) && !(Combat != null && Combat.IsAutoFiring(match));
         }
 
-        // A LAN Guest's Robots are proxies: only their replicated activity is known.
-        if (_isNetworkProxy ? Activity != RobotActivity.Idle : HasCurrentOrder)
+        // A LAN Guest's Robots are views of the Host's: only the activity their match view shows is known.
+        if (_isRemoteView ? Activity != RobotActivity.Idle : HasCurrentOrder)
         {
             return false;
         }
 
-        if (!_isNetworkProxy && Combat != null && Combat.IsAutoFiring(match))
+        if (!_isRemoteView && Combat != null && Combat.IsAutoFiring(match))
         {
             return false;
         }

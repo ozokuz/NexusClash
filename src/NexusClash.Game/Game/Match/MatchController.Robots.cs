@@ -22,7 +22,7 @@ public sealed partial class MatchController
     /// <summary>Binds <paramref name="robot"/> to a Robot the match adds for it where the node stands.</summary>
     internal void BindRobot(Robot robot)
     {
-        if (_simulation == null || robot.IsBound || robot.IsNetworkProxy)
+        if (_simulation == null || robot.IsBound || robot.IsRemoteView)
         {
             return;
         }
@@ -90,7 +90,7 @@ public sealed partial class MatchController
         {
             foreach (Robot robot in side.Robots)
             {
-                if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsBound && !robot.IsNetworkProxy)
+                if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsBound && !robot.IsRemoteView)
                 {
                     _robotViews.Add(robot);
                 }

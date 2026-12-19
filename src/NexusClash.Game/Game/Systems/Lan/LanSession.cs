@@ -28,7 +28,7 @@ public sealed partial class LanSession : Node
     private MultiplayerPeer.ConnectionStatus _lastGuestStatus = MultiplayerPeer.ConnectionStatus.Disconnected;
     private float _connectElapsed;
 
-    private MatchMode _mode = MatchMode.Solo;
+    private NetworkRole _mode = NetworkRole.Solo;
     private LanSessionPhase _phase = LanSessionPhase.Idle;
     private ushort _hostPort = DefaultPort;
     private string _hostAddressDisplay = string.Empty;
@@ -59,7 +59,6 @@ public sealed partial class LanSession : Node
     public event Action<ulong, LanPacketReader>? RobotFactoryCancelWaitingReceived;
     public event Action<ulong, LanPacketReader>? AttackOrderReceived;
     public event Action<ulong, LanPacketReader>? RearmOrderReceived;
-    public event Action<ulong, LanPacketReader>? CombatShotEventReceived;
     public event Action<ulong, LanPacketReader>? HqDamagedAlertReceived;
     public event Action<ulong, LanPacketReader>? MatchResultReceived;
     public event Action<ulong, LanPacketReader>? CommandFeedbackReceived;
@@ -68,10 +67,10 @@ public sealed partial class LanSession : Node
     /// <summary>Raised on the Guest when the Host reports Sides Defeated together.</summary>
     public event Action<ulong, LanPacketReader>? SidesDefeatedReceived;
 
-    public MatchMode Mode => _mode;
-    public bool IsLanMatch => _mode != MatchMode.Solo;
-    public bool IsLanHost => _mode == MatchMode.LanHost;
-    public bool IsLanGuest => _mode == MatchMode.LanGuest;
+    public NetworkRole Mode => _mode;
+    public bool IsLanMatch => _mode != NetworkRole.Solo;
+    public bool IsLanHost => _mode == NetworkRole.LanHost;
+    public bool IsLanGuest => _mode == NetworkRole.LanGuest;
     /// <summary>The Side the local player sees the match as: their Seat's, or Cyan while spectating.</summary>
     public SideId LocalSide => LocalSeat ?? SideId.Cyan;
     public bool IsGameplayReady => !IsLanMatch || (_phase == LanSessionPhase.Playing && !_isLeaving);
@@ -88,7 +87,7 @@ public sealed partial class LanSession : Node
     public bool IsOnResultScreen => IsLanMatch && _phase == LanSessionPhase.OnResultScreen;
     public ENetMultiplayerPeer? Peer => _peer;
     public bool IsListening => _peer != null && _peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected;
-    public bool IsConnectedClient => _mode == MatchMode.LanGuest
+    public bool IsConnectedClient => _mode == NetworkRole.LanGuest
         && _peer != null
         && _peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected;
 
@@ -141,7 +140,7 @@ public sealed partial class LanSession : Node
     /// Fakes a LAN role without sockets: a 1v1 between the Host (Cyan) and a Guest who holds
     /// <paramref name="guestSeat"/> (Orange unless given; null spectates).
     /// </summary>
-    public void ConfigureModeForTesting(MatchMode testMode, LanSessionPhase testPhase = LanSessionPhase.Playing, SideId? guestSeat = SideId.Orange)
+    public void ConfigureModeForTesting(NetworkRole testMode, LanSessionPhase testPhase = LanSessionPhase.Playing, SideId? guestSeat = SideId.Orange)
     {
         ShutdownTransportOnly();
         ForgetRoster();
@@ -150,7 +149,7 @@ public sealed partial class LanSession : Node
         _matchEnded = false;
         _isLeaving = false;
         _hostMatchSettings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest };
-        if (testMode == MatchMode.LanGuest)
+        if (testMode == NetworkRole.LanGuest)
         {
             _localGuestNumber = 1;
             _localSeat = guestSeat;
@@ -204,7 +203,7 @@ public sealed partial class LanSession : Node
         BindPeerCallbacks();
         RegisterMessageHandlers();
 
-        _mode = MatchMode.LanHost;
+        _mode = NetworkRole.LanHost;
         SetPhase(LanSessionPhase.HostingWaiting, WaitingForGuestStatus);
         return true;
     }
@@ -249,7 +248,7 @@ public sealed partial class LanSession : Node
         BindPeerCallbacks();
         RegisterMessageHandlers();
 
-        _mode = MatchMode.LanGuest;
+        _mode = NetworkRole.LanGuest;
         SetPhase(LanSessionPhase.Connecting, $"Connecting to {_hostAddressDisplay}...");
         return true;
     }
@@ -273,7 +272,7 @@ public sealed partial class LanSession : Node
         }
 
         bool sentLeaveNotice = false;
-        if (_mode == MatchMode.LanHost && HasGuest && IsListening)
+        if (_mode == NetworkRole.LanHost && HasGuest && IsListening)
         {
             foreach (ulong guest in GuestPeerIds)
             {
@@ -282,7 +281,7 @@ public sealed partial class LanSession : Node
 
             sentLeaveNotice = true;
         }
-        else if (_mode == MatchMode.LanGuest && IsConnectedClient)
+        else if (_mode == NetworkRole.LanGuest && IsConnectedClient)
         {
             SendReasonMessage(LanMessages.MatchLeave, (int)HostPeerId, "Guest left the match.");
             sentLeaveNotice = true;
@@ -323,7 +322,7 @@ public sealed partial class LanSession : Node
     /// </summary>
     public void SimulateConnectionInterruptedForTesting(string reason)
     {
-        if (_mode == MatchMode.Solo)
+        if (_mode == NetworkRole.Solo)
         {
             return;
         }
@@ -335,7 +334,7 @@ public sealed partial class LanSession : Node
     {
         ShutdownTransportOnly();
 
-        _mode = MatchMode.Solo;
+        _mode = NetworkRole.Solo;
         ForgetRoster();
         _matchEnded = false;
         _isLeaving = false;
@@ -363,12 +362,12 @@ public sealed partial class LanSession : Node
             return;
         }
 
-        if (_mode == MatchMode.LanHost)
+        if (_mode == NetworkRole.LanHost)
         {
             _hostArenaLoaded = true;
             TryBeginArenaPlay();
         }
-        else if (_mode == MatchMode.LanGuest)
+        else if (_mode == NetworkRole.LanGuest)
         {
             if (IsConnectedClient)
             {
@@ -380,7 +379,7 @@ public sealed partial class LanSession : Node
     /// <summary>On the Host, sends <paramref name="messageName"/> to every connected Guest.</summary>
     public void SendMessageToGuest(string messageName, LanPacketWriter? payloadWriter)
     {
-        if (_mode != MatchMode.LanHost || !HasGuest || !IsListening)
+        if (_mode != NetworkRole.LanHost || !HasGuest || !IsListening)
         {
             return;
         }
@@ -395,7 +394,7 @@ public sealed partial class LanSession : Node
     /// <summary>On the Host, sends <paramref name="messageName"/> to the one Guest on <paramref name="guestPeerId"/>.</summary>
     public void SendMessageToGuest(ulong guestPeerId, string messageName, LanPacketWriter? payloadWriter)
     {
-        if (_mode != MatchMode.LanHost || !_guests.ContainsKey((long)guestPeerId) || !IsListening)
+        if (_mode != NetworkRole.LanHost || !_guests.ContainsKey((long)guestPeerId) || !IsListening)
         {
             return;
         }
@@ -405,7 +404,7 @@ public sealed partial class LanSession : Node
 
     public void SendMessageToHost(string messageName, LanPacketWriter? payloadWriter)
     {
-        if (_mode != MatchMode.LanGuest || !IsConnectedClient)
+        if (_mode != NetworkRole.LanGuest || !IsConnectedClient)
         {
             return;
         }

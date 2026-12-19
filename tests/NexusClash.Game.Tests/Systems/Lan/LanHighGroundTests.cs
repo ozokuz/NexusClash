@@ -6,6 +6,8 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Systems.Combat;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -44,7 +46,7 @@ public sealed class LanHighGroundTests
             var hostConfig = MatchConfig.FromRules(rules);
 
             LanSession session = LanSession.From(null)!;
-            session.ConfigureModeForTesting(MatchMode.LanHost, LanSessionPhase.Playing);
+            session.ConfigureModeForTesting(NetworkRole.LanHost, LanSessionPhase.Playing);
 
             ArenaBuildResult hostArena = await NavTestHelper.BuildArenaAndSyncAsync(hostRunner, hostRoot, hostConfig, map);
             MatchController hostMatch = hostArena.MatchController;
@@ -61,6 +63,7 @@ public sealed class LanHighGroundTests
             Robot hostHigh = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
             hostHigh.Combat!.SetAmmoForTesting(10);
             int hostHighNetId = hostHigh.NetId;
+            int guestLowNetId = guestLow.NetId;
 
             hostFog.RefreshVisibility();
             byte[] snapHidden = LanTestHelper.SerializeGuestSnapshot(hostSync);
@@ -95,7 +98,7 @@ public sealed class LanHighGroundTests
             Node3D guestRoot = new() { Name = "GuestRoot" };
             guestRunner.Scene().AddChild(guestRoot);
 
-            session.ConfigureModeForTesting(MatchMode.LanGuest, LanSessionPhase.Playing);
+            session.ConfigureModeForTesting(NetworkRole.LanGuest, LanSessionPhase.Playing);
             ArenaBuildResult guestArena = await NavTestHelper.BuildArenaAndSyncAsync(guestRunner, guestRoot, MatchConfig.LoadDefault(), map);
             MatchController guestMatch = guestArena.MatchController;
             guestMatch.InitializeMatch();
@@ -123,13 +126,9 @@ public sealed class LanHighGroundTests
 
             // 3. Uphill miss shot event replicates miss feedback on Guest.
             CombatTracer.ResetDiagnosticsForTesting();
-            using (LanPacketWriter writer = new(48))
-            {
-                LanMessages.WriteCombatShotEvent(writer, missStart, missEnd, SideId.Orange, isMiss: true);
-                LanPacketReader reader = new(writer.ToArray());
-                LanMessages.ReadCombatShotEvent(reader, out Vector3 rxStart, out Vector3 rxEnd, out SideId rxSide, out bool rxMiss);
-                guestSync.ApplyCombatShotEventOnGuest(rxStart, rxEnd, rxSide, rxMiss);
-            }
+            ShotFired miss = new(0, SideId.Orange, missStart.ToNumerics(), new EntityId(guestLowNetId), new EntityId(hostHighNetId), missEnd.ToNumerics(), false);
+            MatchSnapshot revealed = LanTestHelper.DeserializeGuestSnapshot(snapRevealed);
+            guestSync.ApplyGuestSnapshot(MatchSnapshot.Decode(MatchSnapshot.Encode(revealed.View, [miss])));
 
             AssertThat(guestSync.LastReceivedShotMissed).IsTrue();
             AssertThat(CombatTracer.MissedSpawnedCount).IsEqual(1);

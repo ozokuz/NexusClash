@@ -495,6 +495,7 @@ public static class Observer
             secondsLeft,
             robotFactory,
             automatic,
-            turret);
+            turret,
+            building.UnderAttackRemaining);
     }
 }

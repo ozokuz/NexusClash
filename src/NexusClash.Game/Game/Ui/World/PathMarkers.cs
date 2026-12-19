@@ -113,10 +113,10 @@ public sealed partial class PathMarkers : Node3D
                 continue;
             }
 
-            // The match view holds routes for the viewer's own Robots only; a LAN Guest has no view
-            // yet (#24) and draws what the Host replicated.
+            // The match view holds routes for the viewer's own Robots only (a LAN Guest's comes
+            // from the Host); with no view yet the Robot describes its own.
             PathMarkerRoute route;
-            if (view == null || robot.IsNetworkProxy)
+            if (view == null)
             {
                 route = PathMarkerRoute.For(robot);
             }

@@ -112,7 +112,7 @@ public sealed class BuildingSceneTests
             AssertThat(core!.Scale.Y).IsEqualApprox(0.3f, 0.001f);
             AssertThat(core.Position.Y).IsEqualApprox(0.39f, 0.001f);
 
-            site.ApplyReplicatedState(site.MaxHp, site.MaxHp, underConstruction: true, progress: 0.5f);
+            site.StageConstruction(0.5f);
             AssertThat(core.Scale.Y).IsEqualApprox(0.825f, 0.001f);
             AssertThat(core.Position.Y).IsEqualApprox(0.6525f, 0.001f);
 

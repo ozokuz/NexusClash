@@ -131,7 +131,7 @@ public sealed class LeaveMatchSetupTests
         AssertThat(title.IsMatchSetupOpen).IsFalse();
 
         bool told = LanTestHelper.PumpUntil(
-            () => closedReason != null && Session.Mode == MatchMode.Solo, TimeoutMs, Session, _standIn);
+            () => closedReason != null && Session.Mode == NetworkRole.Solo, TimeoutMs, Session, _standIn);
         AssertThat(told).IsTrue();
         AssertThat(closedReason).IsEqual(MatchClosedReason.HostClosed);
         AssertThat(Session.IsListening).IsFalse();
@@ -160,7 +160,7 @@ public sealed class LeaveMatchSetupTests
         bool closed = LanTestHelper.PumpUntil(() => !title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(closed).IsTrue();
 
-        AssertThat(Session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(Session.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(title.NoticeLabel.Visible).IsTrue();
         AssertThat(title.NoticeLabel.Text).IsEqual("Host closed the match");
         AssertThat(title.CreateMatchButton.Interactable).IsTrue();
@@ -189,7 +189,7 @@ public sealed class LeaveMatchSetupTests
         AssertThat(title.IsMatchSetupOpen).IsFalse();
 
         bool hostWaiting = LanTestHelper.PumpUntil(
-            () => _standIn!.Phase == LanSessionPhase.HostingWaiting && Session.Mode == MatchMode.Solo, TimeoutMs, Session, _standIn!);
+            () => _standIn!.Phase == LanSessionPhase.HostingWaiting && Session.Mode == NetworkRole.Solo, TimeoutMs, Session, _standIn!);
         AssertThat(hostWaiting).IsTrue();
         AssertThat(_standIn!.HasGuest).IsFalse();
         AssertThat(_standIn.IsListening).IsTrue();
@@ -204,7 +204,7 @@ public sealed class LeaveMatchSetupTests
 
         _standIn!.LeaveAsGuest();
         bool waiting = LanTestHelper.PumpUntil(
-            () => Session.Phase == LanSessionPhase.HostingWaiting && _standIn.Mode == MatchMode.Solo, TimeoutMs, Session, _standIn);
+            () => Session.Phase == LanSessionPhase.HostingWaiting && _standIn.Mode == NetworkRole.Solo, TimeoutMs, Session, _standIn);
         AssertThat(waiting).IsTrue();
 
         AssertThat(title.IsMatchSetupOpen).IsTrue();

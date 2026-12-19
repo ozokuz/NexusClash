@@ -1,0 +1,137 @@
+using System;
+using System.IO;
+using System.Numerics;
+using System.Text;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>
+/// Reads a packet written by <see cref="PacketWriter"/>. Every read past the end, bad count or
+/// unknown enum value throws <see cref="InvalidDataException"/>, so a decoder fails cleanly on a
+/// truncated or corrupt packet.
+/// </summary>
+public sealed class PacketReader : IDisposable
+{
+    /// <summary>The most items a count in a packet may claim.</summary>
+    public const int MaxCount = 1_000_000;
+
+    private readonly MemoryStream _stream;
+    private readonly BinaryReader _reader;
+
+    public PacketReader(byte[]? data, int offset = 0, int count = -1)
+    {
+        int length = count >= 0 ? count : (data != null ? data.Length - offset : 0);
+        _stream = new MemoryStream(data ?? Array.Empty<byte>(), offset, length, writable: false);
+        _reader = new BinaryReader(_stream, Encoding.UTF8, leaveOpen: true);
+    }
+
+    public bool HasRemaining => _stream.Position < _stream.Length;
+
+    public int Remaining => (int)(_stream.Length - _stream.Position);
+
+    public byte ReadByte() => Guard(static r => r.ReadByte());
+    public bool ReadBool() => Guard(static r => r.ReadBoolean());
+    public int ReadInt32() => Guard(static r => r.ReadInt32());
+    public uint ReadUInt32() => Guard(static r => r.ReadUInt32());
+    public long ReadInt64() => Guard(static r => r.ReadInt64());
+    public ulong ReadUInt64() => Guard(static r => r.ReadUInt64());
+    public float ReadSingle() => Guard(static r => r.ReadSingle());
+    public string ReadString() => Guard(static r => r.ReadString());
+
+    /// <summary>Reads <paramref name="count"/> bytes.</summary>
+    public byte[] ReadBytes(int count)
+    {
+        if (count < 0 || count > Remaining)
+        {
+            throw new InvalidDataException($"{count} bytes is more than the packet holds.");
+        }
+
+        return _reader.ReadBytes(count);
+    }
+
+    public Vector2 ReadVector2() => new(ReadSingle(), ReadSingle());
+
+    public Vector3 ReadVector3() => new(ReadSingle(), ReadSingle(), ReadSingle());
+
+    public EntityId ReadEntityId() => new(ReadInt32());
+
+    public DefinitionId ReadDefinitionId()
+    {
+        string value = ReadString();
+        try
+        {
+            return new DefinitionId(value);
+        }
+        catch (ArgumentException e)
+        {
+            throw new InvalidDataException(e.Message, e);
+        }
+    }
+
+    public SideId ReadSide() => ReadEnum<SideId>();
+
+    public SideId? ReadOptionalSide()
+    {
+        byte raw = ReadByte();
+        return raw == SideIds.NoSideByte ? null : ToEnum<SideId>(raw);
+    }
+
+    /// <summary>Reads a count no larger than <see cref="MaxCount"/> or the bytes left.</summary>
+    public int ReadCount()
+    {
+        int count = ReadInt32();
+        if (count < 0 || count > MaxCount || count > Remaining)
+        {
+            throw new InvalidDataException($"{count} is not a count.");
+        }
+
+        return count;
+    }
+
+    /// <summary>Reads a byte-sized enum value, refusing an undefined one.</summary>
+    public T ReadEnum<T>() where T : struct, Enum => ToEnum<T>(ReadByte());
+
+    /// <summary>Throws unless every byte was read.</summary>
+    public void ExpectEnd()
+    {
+        if (HasRemaining)
+        {
+            throw new InvalidDataException($"{Remaining} bytes left over.");
+        }
+    }
+
+    public void Dispose()
+    {
+        _reader.Dispose();
+        _stream.Dispose();
+    }
+
+    private static T ToEnum<T>(byte raw) where T : struct, Enum
+    {
+        var value = (T)Enum.ToObject(typeof(T), raw);
+        if (!Enum.IsDefined(value))
+        {
+            throw new InvalidDataException($"Unknown {typeof(T).Name} value {raw}.");
+        }
+
+        return value;
+    }
+
+    private T Guard<T>(Func<BinaryReader, T> read)
+    {
+        try
+        {
+            return read(_reader);
+        }
+        catch (EndOfStreamException e)
+        {
+            throw new InvalidDataException("The packet ends early.", e);
+        }
+        catch (FormatException e)
+        {
+            throw new InvalidDataException("The packet holds a bad string.", e);
+        }
+    }
+}

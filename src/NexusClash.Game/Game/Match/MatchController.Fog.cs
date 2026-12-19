@@ -11,7 +11,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// What the match's Fog of war needs from the game: which Sides know the enemy starting HQs (fixed
-/// when the match is made) and, on a LAN Guest, where the Host's proxies see from.
+/// when the match is made) and, on a LAN Guest, where its views of the Host's Team entities see from.
 /// </summary>
 public sealed partial class MatchController : IInterimSightSources
 {

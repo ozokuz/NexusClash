@@ -10,6 +10,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Production;
 using NexusClash.World;
 using RobotFactoryComponent = NexusClash.Entities.Buildings.RobotFactory.RobotFactory;
@@ -22,7 +23,7 @@ namespace NexusClash.Entities.Buildings;
 /// Game/Entities/Buildings/. Once bound to the simulation's match it draws that building's state
 /// (HP, construction, Deconstruct) and sends damage, builders and Deconstructs to the match; the
 /// match runs its factory production and fires its Turret, and its factory and Turret parts are
-/// views over that. A LAN Guest's proxies stay unbound and draw the Host's replicated state.
+/// views over that. A LAN Guest's views stay unbound and draw its match view (<see cref="ShowView"/>).
 /// </summary>
 public sealed partial class Building : SideEntity
 {
@@ -48,9 +49,9 @@ public sealed partial class Building : SideEntity
     private float _constructionElapsed;
     private float _operationalSightRange;
     private bool _destructionNotified;
-    private bool _isNetworkProxy;
-    private bool _replicatedStateAppliedOnce;
-    private int _replicatedActiveBuilderCount;
+    private bool _isRemoteView;
+    private bool _viewShownOnce;
+    private int _viewActiveBuilderCount;
     private SimulationMatch? _simulation;
     private EntityId _id;
 
@@ -65,7 +66,8 @@ public sealed partial class Building : SideEntity
     /// <summary>The building's entity id in the match; none while unbound.</summary>
     public EntityId Id => _id;
 
-    public bool IsNetworkProxy => _isNetworkProxy;
+    /// <summary>Whether this node shows a LAN Guest's view of a Host building rather than a building of a local match.</summary>
+    public bool IsRemoteView => _isRemoteView;
     public Vector2 FootprintSize => _footprintSize;
     public NavigationFootprint? NavObstacle => _navObstacle;
     public StaticBody3D? HitBody => _hitBody;
@@ -271,7 +273,7 @@ public sealed partial class Building : SideEntity
     {
         _isUnderConstruction = false;
         _constructionElapsed = _constructionDuration;
-        _replicatedActiveBuilderCount = 0;
+        _viewActiveBuilderCount = 0;
         SetSightRange(_operationalSightRange);
         ApplyVisualState();
         var match = MatchController.FindFor(this);
@@ -290,51 +292,72 @@ public sealed partial class Building : SideEntity
             return 0;
         }
 
-        if (_isNetworkProxy)
+        if (_isRemoteView)
         {
-            return _replicatedActiveBuilderCount;
+            return _viewActiveBuilderCount;
         }
 
         return _simulation != null ? _simulation.CountActiveBuilders(_id) : 0;
     }
 
-    public void SetNetworkProxyMode(bool proxy)
+    /// <summary>
+    /// Draws this node as a LAN Guest's view of the Host's building: no match runs behind it, so it
+    /// takes no part in navigation or production and shows what <paramref name="view"/> holds. A
+    /// remembered building (seen before, out of sight now) keeps what it last showed.
+    /// </summary>
+    internal void ShowView(BuildingView view)
     {
-        _isNetworkProxy = proxy;
-        if (!proxy)
+        if (!_isRemoteView)
+        {
+            BecomeRemoteView();
+        }
+
+        if (view.IsRemembered || view.Hp is not int hp)
         {
             return;
         }
 
+        ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
+        ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
+        if (view.Detail is BuildingDetail detail)
+        {
+            if (detail.RobotFactory is FactoryView queue)
+            {
+                _robotFactory?.ShowView(queue);
+            }
+
+            if (detail.AutomaticFactory is FactoryView cycle)
+            {
+                _automaticFactory?.ShowView(cycle);
+            }
+        }
+    }
+
+    /// <summary>Makes this node a LAN Guest's view of a Host building before any view of it arrives.</summary>
+    internal void BecomeRemoteView()
+    {
+        _isRemoteView = true;
         NavigationFootprint? obstacle = NavObstacle;
         if (obstacle != null)
         {
             obstacle.BlocksNavigation = false;
         }
 
-        if (_automaticFactory != null)
-        {
-            _automaticFactory.SetProcess(false);
-        }
-
-        if (_robotFactory != null)
-        {
-            _robotFactory.SetProcess(false);
-        }
-
-        if (_turretBehavior != null)
-        {
-            _turretBehavior.SetProcess(false);
-        }
+        _automaticFactory?.SetProcess(false);
+        _robotFactory?.SetProcess(false);
+        _turretBehavior?.SetProcess(false);
     }
 
-    internal void ApplyReplicatedState(int replicatedHp, int replicatedMaxHp, bool underConstruction, float progress, int activeBuilderCount = 0)
+    /// <summary>Stages this building outside a match (screenshots, tests) as a Construction site <paramref name="progress"/> built.</summary>
+    internal void StageConstruction(float progress) => ShowConstruction(MaxHp, MaxHp, underConstruction: true, progress, activeBuilderCount: 0);
+
+    private void ShowConstruction(int hp, int maxHp, bool underConstruction, float progress, int activeBuilderCount)
     {
-        ApplyReplicatedHealth(replicatedHp, replicatedMaxHp);
+        ShowHealth(hp, maxHp);
         bool wasUnderConstruction = _isUnderConstruction;
         bool stateChanged = wasUnderConstruction != underConstruction;
         _isUnderConstruction = underConstruction;
-        _replicatedActiveBuilderCount = underConstruction ? Mathf.Max(0, activeBuilderCount) : 0;
+        _viewActiveBuilderCount = underConstruction ? Mathf.Max(0, activeBuilderCount) : 0;
         if (_constructionDuration > 0f)
         {
             _constructionElapsed = underConstruction
@@ -351,7 +374,7 @@ public sealed partial class Building : SideEntity
             SetSightRange(_isUnderConstruction ? siteSight : _operationalSightRange);
             ApplyVisualState();
 
-            if (wasUnderConstruction && !_isUnderConstruction && _replicatedStateAppliedOnce)
+            if (wasUnderConstruction && !_isUnderConstruction && _viewShownOnce)
             {
                 ConstructionCompleted?.Invoke(this);
             }
@@ -362,7 +385,7 @@ public sealed partial class Building : SideEntity
             UpdateConstructionVisualProgress();
         }
 
-        _replicatedStateAppliedOnce = true;
+        _viewShownOnce = true;
     }
 
     /// <summary>
@@ -430,7 +453,7 @@ public sealed partial class Building : SideEntity
             body.CollisionMask = 0;
         }
 
-        if (_isNetworkProxy)
+        if (_isRemoteView)
         {
             return;
         }

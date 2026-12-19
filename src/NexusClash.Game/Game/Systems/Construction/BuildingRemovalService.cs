@@ -48,32 +48,32 @@ public static class BuildingRemovalService
 
     /// <summary>Whether a Deconstruct of <paramref name="building"/> may start now, and why not: the match's check, without giving the Order.</summary>
     public static bool CanDeconstruct(Building? building, MatchController? match, out string failureReason) =>
-        Check(MatchOrderKind.Deconstruct, building, match, allowNetworkProxy: false, out failureReason);
+        Check(MatchOrderKind.Deconstruct, building, match, allowRemoteView: false, out failureReason);
 
     /// <summary>
     /// Whether <paramref name="building"/> may be Demolished now, and why not. With
-    /// <paramref name="allowNetworkProxy"/> a LAN Guest's view of its own building is checked too
+    /// <paramref name="allowRemoteView"/> a LAN Guest's view of its own building is checked too
     /// (HQ and under-attack only), so its UI can ask to confirm before sending the Order to the Host.
     /// </summary>
-    public static bool CanDemolish(Building? building, out string failureReason, bool allowNetworkProxy = false) =>
-        Check(MatchOrderKind.Demolish, building, null, allowNetworkProxy, out failureReason);
+    public static bool CanDemolish(Building? building, out string failureReason, bool allowRemoteView = false) =>
+        Check(MatchOrderKind.Demolish, building, null, allowRemoteView, out failureReason);
 
     /// <summary>The refusal for a building still inside its under-attack window, with whole seconds left.</summary>
     public static string UnderAttackReason(Building building) =>
         OrderRejectionText.Format(MatchOrderKind.Demolish, OrderRejection.UnderAttack, building);
 
-    private static bool Check(MatchOrderKind kind, Building? building, MatchController? match, bool allowNetworkProxy, out string failureReason)
+    private static bool Check(MatchOrderKind kind, Building? building, MatchController? match, bool allowRemoteView, out string failureReason)
     {
-        if (!IsPresent(building, allowNetworkProxy))
+        if (!IsPresent(building, allowRemoteView))
         {
             failureReason = BuildingGoneReason;
             return false;
         }
 
         OrderRejection rejection;
-        if (building!.IsNetworkProxy || building.Simulation == null)
+        if (building!.IsRemoteView || building.Simulation == null)
         {
-            // A LAN Guest's proxy: the Host's match decides; this only spares a pointless confirm.
+            // A LAN Guest's view: the Host's match decides; this only spares a pointless confirm.
             rejection = kind == MatchOrderKind.Demolish && building.Type == Data.BuildingType.HQ ? OrderRejection.CannotDemolishHq
                 : building.IsUnderAttack ? OrderRejection.UnderAttack
                 : OrderRejection.None;
@@ -95,9 +95,9 @@ public static class BuildingRemovalService
         _ => (MatchOrderKind)0,
     };
 
-    private static bool IsPresent(Building? building, bool allowNetworkProxy = false) =>
+    private static bool IsPresent(Building? building, bool allowRemoteView = false) =>
         building != null && GodotObject.IsInstanceValid(building) && building.IsAlive
-        && (allowNetworkProxy || !building.IsNetworkProxy);
+        && (allowRemoteView || !building.IsRemoteView);
 
     private static MatchController? Resolve(Building? building, MatchController? match) =>
         match ?? (building != null && GodotObject.IsInstanceValid(building) ? MatchController.FindFor(building) : null);

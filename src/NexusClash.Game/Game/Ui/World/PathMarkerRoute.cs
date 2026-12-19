@@ -129,7 +129,7 @@ public sealed class PathMarkerRoute
     private static void AddRemainingPath(Robot robot, Vector3 destination, List<Vector3> into)
     {
         MoveToTarget? mover = robot.Mover;
-        IReadOnlyList<Vector3> remaining = robot.IsNetworkProxy || mover == null
+        IReadOnlyList<Vector3> remaining = robot.IsRemoteView || mover == null
             ? PathOnGuest(robot, destination)
             : mover.RemainingPath;
         if (remaining.Count == 0)
@@ -144,7 +144,7 @@ public sealed class PathMarkerRoute
         }
     }
 
-    /// <summary>The navigation path from a proxy Robot to <paramref name="destination"/> on the Guest's own map; empty when none.</summary>
+    /// <summary>The navigation path from a LAN Guest's view of a Robot to <paramref name="destination"/> on the Guest's own map; empty when none.</summary>
     private static IReadOnlyList<Vector3> PathOnGuest(Robot robot, Vector3 destination)
     {
         IPathfinder? pathfinder = robot.Mover?.Pathfinder;

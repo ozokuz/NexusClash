@@ -9,7 +9,7 @@ public sealed partial class LanSession
 
     private void HandleQueuedOrderMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode == MatchMode.LanHost)
+        if (_mode == NetworkRole.LanHost)
         {
             QueuedOrderReceived?.Invoke(senderClientId, reader);
         }

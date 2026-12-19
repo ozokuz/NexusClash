@@ -208,7 +208,7 @@ public sealed class WorkerConstructionTests
             WarpRobot(w1, edgeSpot, mapRid);
 
             // Give w1 retained Wood cargo and confirm valid build order preserves cargo.
-            w1.Worker!.ApplyReplicatedState(WorkerState.Idle, RawResourceType.Wood, 4, null);
+            w1.Worker!.Stage(WorkerState.Idle, RawResourceType.Wood, 4);
             AssertThat(RobotCommandService.IssueBuildOrder(w1, site).AllAccepted).IsTrue();
             AssertThat(w1.Worker.CargoAmount).IsEqual(4);
             AssertThat(w1.Worker.CargoType).IsEqual(RawResourceType.Wood);

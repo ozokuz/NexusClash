@@ -30,7 +30,7 @@ public sealed partial class LanSession
 
     private void HandleReplayFileMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanGuest)
+        if (_mode != NetworkRole.LanGuest)
         {
             return;
         }

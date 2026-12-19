@@ -33,9 +33,9 @@ public sealed class LanMapAgreementTests
         using LanPacketReader reader = new(writer.ToArray());
         MatchSettings received = LanMessages.ReadMatchSettings(reader);
 
-        GeneratedMap hostMap = BuildMap(MatchMode.LanHost, _hostSettings);
-        GeneratedMap guestMap = BuildMap(MatchMode.LanGuest, received);
-        GeneratedMap soloMap = BuildMap(MatchMode.Solo, _hostSettings with { Seats = MatchSeats.HostVsBot });
+        GeneratedMap hostMap = BuildMap(NetworkRole.LanHost, _hostSettings);
+        GeneratedMap guestMap = BuildMap(NetworkRole.LanGuest, received);
+        GeneratedMap soloMap = BuildMap(NetworkRole.Solo, _hostSettings with { Seats = MatchSeats.HostVsBot });
 
         AssertThat(received.MapSeed).IsEqual(90017);
         AssertThat(received.Map).IsEqual(_hostSettings.Map);
@@ -46,13 +46,13 @@ public sealed class LanMapAgreementTests
         AssertThat(hostMap.Settings.Shape).IsEqual(MapShape.Hourglass);
     }
 
-    private static GeneratedMap BuildMap(MatchMode mode, MatchSettings settings)
+    private static GeneratedMap BuildMap(NetworkRole mode, MatchSettings settings)
     {
         Node3D? host = null;
         try
         {
             SceneRoutes.UseMatchSettings(settings);
-            NavSceneRoot nav = mode == MatchMode.Solo
+            NavSceneRoot nav = mode == NetworkRole.Solo
                 ? UiTestHelper.CreateMatchScene(out host)
                 : LanTestHelper.CreateLanMatchScene(mode, out host);
             GeneratedMap map = nav.MatchController.Map!;

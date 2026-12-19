@@ -271,7 +271,7 @@ public sealed partial class LanSession
 
     private void HandleRosterMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanGuest)
+        if (_mode != NetworkRole.LanGuest)
         {
             return;
         }
@@ -292,7 +292,7 @@ public sealed partial class LanSession
 
     private void HandleTakeSeatMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanHost || !_guests.TryGetValue((long)senderClientId, out GuestSlot? slot))
+        if (_mode != NetworkRole.LanHost || !_guests.TryGetValue((long)senderClientId, out GuestSlot? slot))
         {
             return;
         }

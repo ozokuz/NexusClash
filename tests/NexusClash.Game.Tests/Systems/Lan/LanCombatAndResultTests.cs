@@ -35,7 +35,7 @@ public sealed class LanCombatAndResultTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
@@ -66,15 +66,7 @@ public sealed class LanCombatAndResultTests
             // 3. Friendly-fire rejection
             AssertThat(hostSync.ExecuteValidatedAttackOrderForSide(SideId.Orange, new[] { guestCombat.NetId }, guestMunitions.NetId, false).AnyAccepted).IsFalse();
 
-            // 4. Hidden combat shot filtering
-            int shotsBeforeHidden = hostSync.CombatShotsSentToGuest;
-            Vector3 hiddenStart = hostCombat.GlobalPosition + Vector3.Up * 1.2f;
-            Vector3 hiddenEnd = hostMunitions.GlobalPosition + Vector3.Up * 0.9f;
-            AssertThat(hostSync.ShouldReplicateShotToGuest(hostCombat, hostMunitions, hiddenStart, hiddenEnd)).IsFalse();
-            hostSync.NotifyHostCombatShot(hostCombat, hostMunitions, hiddenStart, hiddenEnd);
-            AssertThat(hostSync.CombatShotsSentToGuest).IsEqual(shotsBeforeHidden);
-
-            // 5. Rearm validation
+            // 4. Rearm validation
             AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { guestCombat.NetId }, hostMunitions.NetId, false).AnyAccepted).IsFalse();
             AssertThat(hostSync.ExecuteValidatedRearmOrderForSide(SideId.Orange, new[] { hostCombat.NetId }, 0, false).AnyAccepted).IsFalse();
 
@@ -123,7 +115,7 @@ public sealed class LanCombatAndResultTests
             hostRoot = null;
 
             // Phase B: Verify Guest proxies (own ammo replicated, enemy ammo NOT leaked)
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanMatchSync guestSync = guestMatch.LanSync!;
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapBytes);
@@ -151,7 +143,7 @@ public sealed class LanCombatAndResultTests
             Node3D? guestRoot = null;
             try
             {
-                NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+                NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
                 MatchController hostMatch = hostNav.Arena!.MatchController;
                 LanMatchSync hostSync = hostMatch.LanSync!;
                 MatchFlowController? hostFlow = hostNav.MatchFlow;
@@ -184,7 +176,7 @@ public sealed class LanCombatAndResultTests
                 hostRoot = null;
 
                 // Apply replicated MatchResult on Guest
-                NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+                NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
                 MatchController guestMatch = guestNav.Arena!.MatchController;
                 LanMatchSync guestSync = guestMatch.LanSync!;
                 MatchFlowController? guestFlow = guestNav.MatchFlow;

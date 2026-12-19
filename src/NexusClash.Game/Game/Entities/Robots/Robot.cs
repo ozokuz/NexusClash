@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Robots;
 
@@ -28,11 +29,12 @@ public sealed partial class Robot : SideEntity
 
     private int _magazineCapacity;
     private bool _destructionNotified;
-    private bool _isNetworkProxy;
-    private bool _proxyIsMoving;
+    private bool _isRemoteView;
+    private bool _shownIsMoving;
 
     public RobotType Type => _robotType;
-    public bool IsNetworkProxy => _isNetworkProxy;
+    /// <summary>Whether this node shows a LAN Guest's view of a Host Robot rather than a Robot of a local match.</summary>
+    public bool IsRemoteView => _isRemoteView;
     public MoveToTarget? Mover => _mover;
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatRobotLogic? Combat => _combatLogic;
@@ -50,7 +52,7 @@ public sealed partial class Robot : SideEntity
     {
         get
         {
-            bool isMoving = _isNetworkProxy ? _proxyIsMoving : (Mover != null && Mover.IsMoving);
+            bool isMoving = _isRemoteView ? _shownIsMoving : (Mover != null && Mover.IsMoving);
 
             if (_robotType == RobotType.Worker && Worker != null)
             {
@@ -98,7 +100,7 @@ public sealed partial class Robot : SideEntity
     {
         get
         {
-            if (_isNetworkProxy)
+            if (_isRemoteView)
             {
                 if (_robotType == RobotType.Worker && Worker != null && Worker.State != WorkerState.Idle)
                 {
@@ -110,7 +112,7 @@ public sealed partial class Robot : SideEntity
                     return Combat.ActivityLabel;
                 }
 
-                return _proxyIsMoving ? "Moving" : "Idle";
+                return _shownIsMoving ? "Moving" : "Idle";
             }
 
             if (_robotType == RobotType.Worker && Worker != null)
@@ -192,7 +194,7 @@ public sealed partial class Robot : SideEntity
 
     public bool IsIdleForHealing(MatchController? match = null)
     {
-        if (!IsAlive || _isNetworkProxy)
+        if (!IsAlive || _isRemoteView)
         {
             return false;
         }
@@ -218,7 +220,7 @@ public sealed partial class Robot : SideEntity
     /// <summary>Runs the match's HQ healing of this Robot alone, <paramref name="seconds"/> long (tests).</summary>
     public void TickHqHealing(float seconds, MatchController? match = null)
     {
-        if (_simulation == null || _isNetworkProxy || !IsAlive || seconds <= 0f)
+        if (_simulation == null || _isRemoteView || !IsAlive || seconds <= 0f)
         {
             return;
         }
@@ -267,64 +269,39 @@ public sealed partial class Robot : SideEntity
 
     }
 
-    public void SetNetworkProxyMode(bool proxy)
+    /// <summary>
+    /// Draws this node as a LAN Guest's view of the Host's Robot: no match runs behind it, so its
+    /// health, motion and, for the Guest's Team, its Order state come from <paramref name="view"/>.
+    /// </summary>
+    internal void ShowView(RobotView view)
     {
-        _isNetworkProxy = proxy;
-        if (!proxy)
+        if (!_isRemoteView)
+        {
+            _isRemoteView = true;
+            _workerBehavior?.SetProcess(false);
+            _combatLogic?.SetProcess(false);
+        }
+
+        _shownIsMoving = view.IsMoving;
+        ShowHealth(view.Hp, view.MaxHp);
+        if (view.Detail is not RobotDetail detail)
         {
             return;
         }
 
-        if (_workerBehavior != null)
+        if (_robotType == RobotType.Worker)
         {
-            _workerBehavior.SetProcess(false);
+            Worker?.ShowView(detail);
         }
-
-        if (_combatLogic != null)
+        else if (_robotType == RobotType.CombatRobot && Combat != null)
         {
-            _combatLogic.SetProcess(false);
+            if (detail.MagazineCapacity > 0)
+            {
+                _magazineCapacity = detail.MagazineCapacity;
+            }
+
+            Combat.ShowView(detail);
         }
-    }
-
-    public void ApplyReplicatedState(int replicatedHp, int replicatedMaxHp, bool isMoving)
-    {
-        _proxyIsMoving = isMoving;
-        ApplyReplicatedHealth(replicatedHp, replicatedMaxHp);
-    }
-
-    public void ApplyReplicatedWorkerState(
-        WorkerState workerState,
-        RawResourceType cargoType,
-        int cargoAmount,
-        Building? assignedStation,
-        bool isOneTimeDelivery = false,
-        Building? assignedConstructionSite = null)
-    {
-        if (_robotType != RobotType.Worker || Worker == null)
-        {
-            return;
-        }
-
-        Worker.ApplyReplicatedState(workerState, cargoType, cargoAmount, assignedStation, isOneTimeDelivery, assignedConstructionSite);
-    }
-
-    public void ApplyReplicatedCombatState(
-        CombatRobotState combatState,
-        int currentAmmo,
-        int magazineCapacityValue,
-        string statusNote)
-    {
-        if (_robotType != RobotType.CombatRobot || Combat == null)
-        {
-            return;
-        }
-
-        if (magazineCapacityValue > 0)
-        {
-            _magazineCapacity = magazineCapacityValue;
-        }
-
-        Combat.ApplyReplicatedState(combatState, currentAmmo, magazineCapacityValue, statusNote);
     }
 
     public override Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)

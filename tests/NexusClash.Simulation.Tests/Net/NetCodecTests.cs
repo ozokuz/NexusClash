@@ -1,0 +1,155 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Views;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Net;
+
+/// <summary>What the LAN Host sends decodes to what it encoded, and a cut packet fails cleanly.</summary>
+public sealed class NetCodecTests
+{
+    public static TheoryData<int> Ticks => new() { 0, 60, 600, 1800 };
+
+    [Theory]
+    [MemberData(nameof(Ticks))]
+    public void BotDuelViewsRoundTripForEveryViewer(int ticks)
+    {
+        MatchRunner runner = BotMatches.Create(seed: 7);
+        List<TickEvent> events = new();
+        for (int i = 0; i < ticks; i++)
+        {
+            events.AddRange(runner.Step().Events);
+        }
+
+        foreach (Viewer viewer in new[] { Viewer.Of(SideId.Cyan), Viewer.Of(SideId.Orange), Viewer.Spectator })
+        {
+            MatchView view = Observer.Observe(runner.Match, viewer);
+            IReadOnlyList<TickEvent> seen = Observer.FilterEvents(events, null, view);
+
+            var decoded = MatchSnapshot.Decode(MatchSnapshot.Encode(view, [.. seen]));
+
+            Assert.Equal(view with { Fog = null }, decoded.View);
+            Assert.Equal(seen, decoded.Events);
+            Assert.Equal(view.Tick, decoded.Tick);
+        }
+    }
+
+    [Fact]
+    public void EveryTickEventKindRoundTrips()
+    {
+        MatchOutcome outcome = new(true, new TeamId(1), false, MatchEndReason.Surrendered, [[SideId.Cyan], [SideId.Orange, SideId.Lime]], 900);
+        TickEvent[] events =
+        [
+            new ShotFired(3, SideId.Cyan, new Vector3(1, 2, 3), new EntityId(4), new EntityId(5), new Vector3(6, 7, 8), true),
+            new ShotFired(3, SideId.Orange, Vector3.One, EntityId.None, new EntityId(5), Vector3.UnitX, false),
+            new UnseenShot(3, SideId.Orange, Vector3.UnitY, new EntityId(5), true),
+            new EntityDamaged(4, SideId.Orange, Vector3.UnitZ, new EntityId(9), EntityId.None, 12, 30),
+            new EntityDestroyed(5, SideId.Orange, Vector3.UnitY, new EntityId(9)),
+            new CombatStopped(6, SideId.Cyan, Vector3.Zero, new EntityId(4), CombatStop.MagazineEmpty),
+            new SideDefeated(7, SideId.Orange, Vector3.Zero, 2, MatchEndReason.HqDestroyed),
+            new MatchEnded(8, SideId.Cyan, Vector3.Zero, outcome),
+        ];
+
+        using PacketWriter writer = new();
+        TickEventCodec.WriteAll(writer, events);
+        using PacketReader reader = new(writer.ToArray());
+
+        Assert.Equal(events, TickEventCodec.ReadAll(reader));
+        Assert.False(reader.HasRemaining);
+    }
+
+    [Fact]
+    public void OrdersRoundTripWithTheirTag()
+    {
+        MatchOrder[] orders =
+        [
+            MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Orange, [3, 4, 9], new Vector3(1.5f, 0f, -2f), 1.25f, 0.5f),
+            MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [7], 12) with { Value = MatchOrder.QueuedFlag },
+            MatchOrder.PlaceBuilding(SideId.Cyan, 3, new Vector3(4f, 0f, 5f)),
+            MatchOrder.ForBuilding(MatchOrderKind.EnqueueRobot, SideId.Lime, 22, 1),
+            MatchOrder.SetAutoRearm(SideId.Cyan, [1, 2], true),
+            MatchOrder.Surrender(SideId.Magenta),
+        ];
+
+        uint tag = 40;
+        foreach (MatchOrder order in orders)
+        {
+            using PacketWriter writer = new();
+            OrderCodec.Write(writer, new TaggedOrder(new OrderTag(++tag), order));
+            using PacketReader reader = new(writer.ToArray());
+
+            TaggedOrder decoded = OrderCodec.Read(reader);
+
+            Assert.Equal(new OrderTag(tag), decoded.Tag);
+            Assert.Equal(order with { Robots = [] }, decoded.Order with { Robots = [] });
+            Assert.Equal(order.Robots, decoded.Order.Robots);
+            Assert.False(reader.HasRemaining);
+        }
+    }
+
+    [Fact]
+    public void OrderOutcomesRoundTrip()
+    {
+        OrderOutcome[] outcomes =
+        [
+            new(new OrderTag(1), MatchOrderKind.PlaceBuilding, OrderRejection.None, new EntityId(31), 1, 0),
+            OrderOutcome.Refuse(new OrderTag(2), MatchOrderKind.Attack, OrderRejection.InvalidTarget, 3),
+        ];
+
+        foreach (OrderOutcome outcome in outcomes)
+        {
+            using PacketWriter writer = new();
+            OrderOutcomeCodec.Write(writer, outcome);
+            using PacketReader reader = new(writer.ToArray());
+
+            Assert.Equal(outcome, OrderOutcomeCodec.Read(reader));
+        }
+    }
+
+    [Fact]
+    public void TheHandshakeRoundTripsAndCarriesBothVersions()
+    {
+        var handshake = Handshake.Current("1.2.3");
+        using PacketWriter writer = new();
+        handshake.Write(writer);
+        using PacketReader reader = new(writer.ToArray());
+
+        var decoded = Handshake.Read(reader);
+
+        Assert.Equal(handshake, decoded);
+        Assert.Equal(SimulationVersion.Current, decoded.SimulationVersion);
+        Assert.Equal(Simulation.MapGeneration.MapGenerator.Version, decoded.MapGeneratorVersion);
+    }
+
+    [Fact]
+    public void EveryCutOfASnapshotFailsToDecodeCleanly()
+    {
+        MatchRunner runner = BotMatches.Create(seed: 11);
+        List<TickEvent> events = new();
+        for (int i = 0; i < 300; i++)
+        {
+            events.AddRange(runner.Step().Events);
+        }
+
+        MatchView view = Observer.Observe(runner.Match, Viewer.Of(SideId.Cyan));
+        byte[] bytes = MatchSnapshot.Encode(view, [.. Observer.FilterEvents(events, null, view)]);
+
+        for (int length = 0; length < bytes.Length; length += 1 + (length / 16))
+        {
+            byte[] cut = bytes.Take(length).ToArray();
+            Assert.Throws<InvalidDataException>(() => MatchSnapshot.Decode(cut));
+        }
+
+        byte[] longer = [.. bytes, 0];
+        Assert.Throws<InvalidDataException>(() => MatchSnapshot.Decode(longer));
+    }
+}

@@ -9,7 +9,7 @@ public sealed partial class LanSession
 
     private void HandleSetAutoRearmMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode == MatchMode.LanHost)
+        if (_mode == NetworkRole.LanHost)
         {
             SetAutoRearmReceived?.Invoke(senderClientId, reader);
         }

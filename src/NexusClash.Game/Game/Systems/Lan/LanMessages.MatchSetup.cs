@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Systems.Lan;
@@ -54,15 +55,24 @@ public static partial class LanMessages
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(version);
-        writer.Write(version.GameVersion);
-        writer.Write(version.MapGeneratorVersion);
+        using PacketWriter handshake = new(64);
+        version.ToHandshake().Write(handshake);
+        writer.WriteRaw(handshake.ToArray());
     }
 
     /// <summary>Reads a version written by <see cref="WriteJoinRequest"/>.</summary>
     public static LanBuildVersion ReadJoinRequest(LanPacketReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
-        return new LanBuildVersion(reader.ReadString(), reader.ReadInt32());
+        using PacketReader handshake = new(reader.ReadBytes(reader.Remaining));
+        try
+        {
+            return LanBuildVersion.From(Handshake.Read(handshake));
+        }
+        catch (InvalidDataException e)
+        {
+            throw new EndOfStreamException(e.Message, e);
+        }
     }
 
     public static void WriteMatchSettings(LanPacketWriter writer, MatchSettings settings)

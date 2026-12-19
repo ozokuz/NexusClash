@@ -27,18 +27,15 @@ public sealed class SideOnTheWireTests
     }
 
     [TestCase]
-    public void EverySideRoundTripsInAShotEventAndAMatchResult()
+    public void EverySideRoundTripsInAMatchResult()
     {
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta })
         {
             using LanPacketWriter writer = new();
-            LanMessages.WriteCombatShotEvent(writer, Vector3.Zero, Vector3.One, side);
             LanMessages.WriteMatchResult(writer, side, MatchEndReason.HqDestroyed);
             using LanPacketReader reader = new(writer.ToArray());
-            LanMessages.ReadCombatShotEvent(reader, out _, out _, out SideId shooter, out _);
             LanMessages.ReadMatchResult(reader, out SideId? winner, out _);
 
-            AssertThat(shooter).IsEqual(side);
             AssertThat(winner).IsEqual(side);
         }
     }

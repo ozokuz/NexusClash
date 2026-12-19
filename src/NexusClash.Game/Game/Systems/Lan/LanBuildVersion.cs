@@ -1,20 +1,32 @@
 using Godot;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Net;
 
 namespace NexusClash.Systems.Lan;
 
 /// <summary>
 /// The game and Map generator versions a LAN Guest must share with the Host. A seed only builds
 /// the same Map within one version (ADR 0008), so the join handshake turns away any mismatch.
-/// The game version carries the <see cref="SimulationVersion"/> (ADR 0011), so a Replay or Guest
-/// from another simulation version is refused like one from another game version.
+/// The game version carries the <see cref="Simulation.SimulationVersion"/> (ADR 0011), so a Replay or Guest
+/// from another simulation version is refused like one from another game version; over LAN it
+/// travels as the core <see cref="Handshake"/>, which names the simulation version on its own too.
 /// </summary>
-public sealed record LanBuildVersion(string GameVersion, int MapGeneratorVersion)
+public sealed record LanBuildVersion(string GameVersion, int MapGeneratorVersion, int SimulationVersion = Simulation.SimulationVersion.Current)
 {
+    /// <summary>The join handshake a Guest on this version sends.</summary>
+    public Handshake ToHandshake() => new(GameVersion, SimulationVersion, MapGeneratorVersion);
+
+    /// <summary>The version a Guest's <paramref name="handshake"/> names.</summary>
+    public static LanBuildVersion From(Handshake handshake)
+    {
+        System.ArgumentNullException.ThrowIfNull(handshake);
+        return new LanBuildVersion(handshake.Build, handshake.MapGeneratorVersion, handshake.SimulationVersion);
+    }
+
     /// <summary>The version of this running build.</summary>
     public static LanBuildVersion Current => new(
-        $"{ProjectSettings.GetSetting("application/config/version", string.Empty).AsString()}+sim{SimulationVersion.Current}",
+        $"{ProjectSettings.GetSetting("application/config/version", string.Empty).AsString()}+sim{Simulation.SimulationVersion.Current}",
         MapGenerator.Version);
 
     /// <summary>The version as shown to players, such as "v2.0.0+sim2 (Map generator 4)".</summary>

@@ -144,13 +144,13 @@ public sealed class RobotSceneTests
             AssertThat(soloCombat.Definition).IsNotNull();
             AssertThat(soloCombat.Definition!.Type).IsEqual(RobotType.CombatRobot);
             AssertThat(soloCombat.Combat).IsNotNull();
-            AssertThat(soloCombat.IsNetworkProxy).IsFalse();
+            AssertThat(soloCombat.IsRemoteView).IsFalse();
 
             // LAN Guest proxy spawn
-            Robot proxyCombat = match.SpawnReplicatedRobotProxy(999, SideId.Orange, RobotType.CombatRobot, new Vector3(18f, 0f, 18f), 0f);
+            Robot proxyCombat = match.ShowGuestRobot(TestViews.Robot(999, SideId.Orange, RobotType.CombatRobot, new Vector3(18f, 0f, 18f)));
             AssertThat(proxyCombat.Definition).IsNotNull();
             AssertThat(proxyCombat.Definition!.Type).IsEqual(RobotType.CombatRobot);
-            AssertThat(proxyCombat.IsNetworkProxy).IsTrue();
+            AssertThat(proxyCombat.IsRemoteView).IsTrue();
             var proxyMat = proxyCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
             AssertThat(proxyMat).IsNotNull();
             AssertThat(proxyMat!.AlbedoColor).IsEqual(Color.Color8(234, 112, 52, 255));

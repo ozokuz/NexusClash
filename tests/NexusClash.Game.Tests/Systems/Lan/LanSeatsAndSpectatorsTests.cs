@@ -5,6 +5,10 @@ using NexusClash.App;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Views;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -171,25 +175,25 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(match.BotFor(SideId.Orange)).IsNull();
         AssertThat(match.BotFor(SideId.Lime)).IsNull();
 
-        LanStateSnapshot orangeView = new();
-        LanStateSnapshot limeView = new();
-        LanStateSnapshot spectatorView = new();
-        Capture(orange, orangeView);
-        Capture(lime, limeView);
-        Capture(spectator, spectatorView);
+        MatchView? orangeView = null;
+        MatchView? limeView = null;
+        MatchView? spectatorView = null;
+        Capture(orange, view => orangeView = view);
+        Capture(lime, view => limeView = view);
+        Capture(spectator, view => spectatorView = view);
         List<SideId> limeHeardDefeated = new();
         lime.SidesDefeatedReceived += (sender, reader) => LanMessages.ReadSidesDefeated(reader, limeHeardDefeated, out MatchEndReason _);
 
         match.FogOfWar!.RefreshVisibility();
         match.LanSync!.SendSnapshotToGuest();
-        AssertThat(Pump(() => orangeView.Sequence > 0 && limeView.Sequence > 0 && spectatorView.Sequence > 0)).IsTrue();
+        AssertThat(Pump(() => orangeView != null && limeView != null && spectatorView != null)).IsTrue();
 
-        AssertTeamView(match, orangeView, SideId.Orange);
-        AssertTeamView(match, limeView, SideId.Lime);
-        AssertThat(orangeView.GuestStockpile).IsEqual(match.GoodsOf(SideId.Orange));
-        AssertThat(orangeView.SideStockpiles.Count).IsEqual(0);
-        AssertThat(CountRobots(match)).IsEqual(spectatorView.Robots.Count);
-        AssertThat(spectatorView.SideStockpiles.Count).IsEqual(4);
+        AssertTeamView(match, orangeView!, SideId.Orange);
+        AssertTeamView(match, limeView!, SideId.Lime);
+        AssertThat(orangeView!.SideOf(SideId.Orange)!.Goods).IsEqual(match.GoodsOf(SideId.Orange));
+        AssertThat(StockpilesIn(orangeView)).IsEqual(1);
+        AssertThat(CountRobots(match)).IsEqual(spectatorView!.Robots.Count);
+        AssertThat(StockpilesIn(spectatorView)).IsEqual(4);
 
         // The Orange Guest drops mid-match: Orange surrenders, Cyan plays on, and every Guest hears it.
         orange.ShutdownSession(silent: true);
@@ -203,10 +207,10 @@ public sealed class LanSeatsAndSpectatorsTests
         lime.SendMessageToHost(LanMessages.CmdSurrender, null);
         AssertThat(Pump(() => match.IsDefeated(SideId.Lime))).IsTrue();
         AssertThat(match.HasMatchEnded).IsFalse();
-        uint seen = limeView.Sequence;
+        MatchView? seen = limeView;
         match.LanSync.SendSnapshotToGuest();
-        AssertThat(Pump(() => limeView.Sequence > seen)).IsTrue();
-        AssertTeamView(match, limeView, SideId.Lime);
+        AssertThat(Pump(() => !ReferenceEquals(limeView, seen))).IsTrue();
+        AssertTeamView(match, limeView!, SideId.Lime);
 
         // A Spectator dropping changes nothing.
         spectator.ShutdownSession(silent: true);
@@ -283,13 +287,13 @@ public sealed class LanSeatsAndSpectatorsTests
         // Guests follow the Host's snapshots, so a LAN match plays at normal speed (ADR 0009).
         AssertThat(match.CanChangePlaybackSpeed).IsFalse();
 
-        LanStateSnapshot spectatorView = new();
-        Capture(spectator, spectatorView);
+        MatchView? spectatorView = null;
+        Capture(spectator, view => spectatorView = view);
         match.FogOfWar!.RefreshVisibility();
         match.LanSync!.SendSnapshotToGuest();
-        AssertThat(Pump(() => spectatorView.Sequence > 0)).IsTrue();
-        AssertThat(spectatorView.Robots.Count).IsEqual(CountRobots(match));
-        AssertThat(spectatorView.SideStockpiles.Count).IsEqual(2);
+        AssertThat(Pump(() => spectatorView != null)).IsTrue();
+        AssertThat(spectatorView!.Robots.Count).IsEqual(CountRobots(match));
+        AssertThat(StockpilesIn(spectatorView)).IsEqual(2);
     }
 
     [TestCase]
@@ -316,8 +320,23 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertThat(spectator.Phase).IsEqual(LanSessionPhase.Playing);
     }
 
-    private static void Capture(LanSession guest, LanStateSnapshot into) =>
-        guest.StateSnapshotReceived += (_, reader) => LanMessages.ReadStateSnapshot(reader, into);
+    private static void Capture(LanSession guest, System.Action<MatchView> into) =>
+        guest.StateSnapshotReceived += (_, reader) => into(MatchSnapshot.Decode(reader.ReadBytes(reader.Remaining)).View);
+
+    /// <summary>How many Sides' Stockpiles <paramref name="view"/> shows.</summary>
+    private static int StockpilesIn(MatchView view)
+    {
+        int count = 0;
+        foreach (SideView side in view.Sides)
+        {
+            if (side.Goods != null)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
 
     private static int CountRobots(MatchController match)
     {
@@ -340,34 +359,31 @@ public sealed class LanSeatsAndSpectatorsTests
     /// <paramref name="view"/> holds every Robot of <paramref name="side"/>'s Team and only those
     /// enemy Robots the Team sees on the Host.
     /// </summary>
-    private static void AssertTeamView(MatchController match, LanStateSnapshot view, SideId side)
+    private static void AssertTeamView(MatchController match, MatchView view, SideId side)
     {
-        FogOfWarSystem fog = match.FogOfWar!;
+        SimulationMatch simulation = match.Simulation!;
         HashSet<int> sent = new();
-        foreach (LanRobotState robot in view.Robots)
+        foreach (RobotView robot in view.Robots)
         {
-            sent.Add(robot.NetId);
+            sent.Add(robot.Id.Value);
         }
 
         int allies = 0;
-        foreach (SideId other in match.Sides)
+        foreach (RobotState robot in simulation.Robots)
         {
-            foreach (Robot robot in match.GetRobots(other))
+            if (!robot.IsAlive)
             {
-                if (!robot.IsAlive || robot.NetId <= 0)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                if (match.AreAllies(other, side))
-                {
-                    allies++;
-                    AssertThat(sent.Contains(robot.NetId)).IsTrue();
-                }
-                else
-                {
-                    AssertThat(sent.Contains(robot.NetId)).IsEqual(fog.IsEntityVisibleTo(side, robot));
-                }
+            if (match.AreAllies(robot.Side, side))
+            {
+                allies++;
+                AssertThat(sent.Contains(robot.Id.Value)).IsTrue();
+            }
+            else
+            {
+                AssertThat(sent.Contains(robot.Id.Value)).IsEqual(simulation.Fog.IsVisibleTo(side, robot.Id));
             }
         }
 

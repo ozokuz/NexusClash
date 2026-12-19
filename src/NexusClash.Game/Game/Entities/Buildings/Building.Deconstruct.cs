@@ -35,7 +35,7 @@ public sealed partial class Building
     /// </summary>
     public override void TakeDamage(int amount)
     {
-        if (_simulation != null && !_isNetworkProxy)
+        if (_simulation != null && !_isRemoteView)
         {
             if (amount <= 0 || !IsAlive)
             {
@@ -52,7 +52,7 @@ public sealed partial class Building
             return;
         }
 
-        if (amount > 0 && IsAlive && !_isNetworkProxy)
+        if (amount > 0 && IsAlive && !_isRemoteView)
         {
             _underAttackRemaining = Mathf.Max(_underAttackRemaining, GetUnderAttackSeconds(MatchController.FindFor(this)));
         }
@@ -97,18 +97,13 @@ public sealed partial class Building
     }
 
     /// <summary>On a LAN Guest: shows the Host's Deconstruct progress and under-attack countdown.</summary>
-    internal void ApplyReplicatedRemovalState(bool deconstructing, float progress, float underAttackSeconds)
+    private void ShowRemoval(bool deconstructing, float progress, float underAttackSeconds)
     {
-        if (!_isNetworkProxy)
-        {
-            return;
-        }
-
+        _underAttackRemaining = Mathf.Max(0f, underAttackSeconds);
         bool changed = _isDeconstructing != deconstructing;
         _isDeconstructing = deconstructing;
         _deconstructDuration = deconstructing ? 1f : 0f;
         _deconstructElapsed = deconstructing ? Mathf.Clamp(progress, 0f, 1f) : 0f;
-        _underAttackRemaining = Mathf.Max(0f, underAttackSeconds);
         if (changed)
         {
             ApplyVisualState();

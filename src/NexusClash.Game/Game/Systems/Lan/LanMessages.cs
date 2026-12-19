@@ -32,7 +32,6 @@ public static partial class LanMessages
     public const string CmdAttackOrder = "NexusClash.CmdAttackOrder";
     public const string CmdRearmOrder = "NexusClash.CmdRearmOrder";
     public const string CmdAttackMoveOrder = "NexusClash.CmdAttackMoveOrder";
-    public const string CombatShotEvent = "NexusClash.CombatShotEvent";
     public const string HqDamagedAlert = "NexusClash.HqDamagedAlert";
     public const string MatchResultEvent = "NexusClash.MatchResultEvent";
     public const string CommandFeedback = "NexusClash.CommandFeedback";
@@ -210,22 +209,6 @@ public static partial class LanMessages
     {
         ReadRobotNetIds(reader, robotNetIds);
         munitionsFactoryNetId = reader.ReadInt32();
-    }
-
-    public static void WriteCombatShotEvent(LanPacketWriter writer, Vector3 startPos, Vector3 endPos, SideId shooterSide, bool isMiss = false)
-    {
-        writer.Write(startPos);
-        writer.Write(endPos);
-        writer.Write((byte)shooterSide);
-        writer.Write(isMiss);
-    }
-
-    public static void ReadCombatShotEvent(LanPacketReader reader, out Vector3 startPos, out Vector3 endPos, out SideId shooterSide, out bool isMiss)
-    {
-        startPos = reader.ReadVector3();
-        endPos = reader.ReadVector3();
-        shooterSide = (SideId)reader.ReadByte();
-        isMiss = reader.ReadBool();
     }
 
     public static void WriteHqDamagedAlert(LanPacketWriter writer, int damage)

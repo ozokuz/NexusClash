@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
@@ -7,13 +8,16 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The match over LAN (ADR 0001, ADR 0010): the Guest runs no simulation and starts with only its
-/// Team's HQs, the other HQs hidden until a snapshot shows them; it learns each defeat from the
-/// Host so its placings match. Only the Host leaving interrupts the match.
+/// Team's HQs, the other HQs hidden until a view from the Host shows them (MatchController.Guest.cs);
+/// it learns each defeat from the Host so its placings match. Only the Host leaving interrupts the match.
 /// </summary>
 public sealed partial class MatchController
 {
     private void InitializeAsLanGuest()
     {
+        _lastView = null;
+        _guestPoses.Clear();
+        _guestEpoch = int.MinValue;
         foreach (SideId side in Sides)
         {
             _sides[side] = new SideState(side);
@@ -22,16 +26,22 @@ public sealed partial class MatchController
         foreach (SideId side in Sides)
         {
             Building? hq = GetHq(side);
+            if (hq == null)
+            {
+                continue;
+            }
+
+            // The scene HQ draws the Host's starting HQ: the Guest's match holds no buildings to bind it to.
+            hq.BecomeRemoteView();
+            hq.SetNetId(HostStartingHqNetId(side));
             if (HoldsSeat && AreAllies(side, LocalSide))
             {
-                // A proxy under the Host's starting HQ id: the Guest's match holds no buildings to bind it to.
-                hq?.SetNetworkProxyMode(true);
-                hq?.SetNetId(MatchReplicationProxy.HostStartingHqNetId(side));
                 ConfigureAndRegisterHq(hq, side);
             }
             else
             {
-                MatchReplicationProxy.ConfigureHiddenEnemyHqOnGuest(hq, side, _config);
+                hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, _config);
+                HideSceneHq(hq);
             }
         }
 

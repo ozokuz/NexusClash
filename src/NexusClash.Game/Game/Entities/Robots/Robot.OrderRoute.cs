@@ -11,17 +11,15 @@ namespace NexusClash.Entities.Robots;
 
 public sealed partial class Robot
 {
-    private RobotOrderRoute _replicatedOrderRoute = RobotOrderRoute.None;
-
     /// <summary>
-    /// Where this Robot's Orders lead now. A LAN Guest's proxy answers with what the Host last sent
-    /// (<see cref="ApplyReplicatedOrderRoute"/>).
+    /// Where this Robot's Orders lead now. A LAN Guest's view has none of its own: its route comes
+    /// in the match view (<see cref="Simulation.Views.RouteView"/>).
     /// </summary>
     public RobotOrderRoute DescribeOrderRoute()
     {
-        if (_isNetworkProxy)
+        if (_isRemoteView)
         {
-            return _replicatedOrderRoute;
+            return RobotOrderRoute.None;
         }
 
         MoveToTarget? mover = Mover;
@@ -41,15 +39,6 @@ public sealed partial class Robot
         }
 
         return new RobotOrderRoute(DescribeCurrentOrder(), destination, queued);
-    }
-
-    /// <summary>On a LAN Guest: the route the Host sent for this Robot of the Guest's own Side.</summary>
-    public void ApplyReplicatedOrderRoute(RobotOrderRoute route)
-    {
-        if (_isNetworkProxy)
-        {
-            _replicatedOrderRoute = route;
-        }
     }
 
     /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>

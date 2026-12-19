@@ -10,6 +10,11 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Views;
+using NexusClash.World;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 using NexusClash.Systems.Combat;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
@@ -21,7 +26,8 @@ using NexusClash.Ui.Hud;
 namespace NexusClash.Systems.Lan;
 
 /// <summary>
-/// Host-authoritative state replication and Guest-to-Host command router for LAN matches.
+/// Host-authoritative state replication and Guest-to-Host command router for LAN matches: the
+/// Host sends each Guest its match view and the events it saw after each tick (LanSnapshotSync).
 /// Attached to MatchController during LAN matches. Enforces ADR 0001 (Host runs simulation)
 /// and ADR 0005 (raw ENet packets; a seated Guest receives only its own Stockpile, enemy entities
 /// only in its Team's Current sight, and discovered Deposits). Each Guest's orders apply to the Side
@@ -29,11 +35,8 @@ namespace NexusClash.Systems.Lan;
 /// </summary>
 public sealed partial class LanMatchSync : Node
 {
-    private const float SnapshotIntervalSeconds = 0.05f; // 20 Hz
-
     private MatchController? _match;
     private LanSession? _session;
-    private float _snapshotTimer;
 
     private readonly LanSnapshotSync _snapshots = new();
     private readonly LanHostCommandExecutor _hostCommands;
@@ -48,6 +51,8 @@ public sealed partial class LanMatchSync : Node
     // Observable diagnostics for automated verification.
     public int SnapshotsSent => _snapshots.SnapshotsSent;
     public int SnapshotsReceived => _snapshots.SnapshotsReceived;
+    public int LastSnapshotBytes => _snapshots.LastSnapshotBytes;
+    public MatchSnapshot? LastReceivedSnapshot => _snapshots.LastReceived;
     public int LastReceivedFriendlyRobotCount => _snapshots.LastReceivedFriendlyRobotCount;
     public int LastReceivedEnemyRobotCount => _snapshots.LastReceivedEnemyRobotCount;
     public int LastReceivedEnemyBuildingCount => _snapshots.LastReceivedEnemyBuildingCount;
@@ -78,7 +83,6 @@ public sealed partial class LanMatchSync : Node
         DetachMatchEvents();
         _match = controller;
         _session = lanSession;
-        _snapshotTimer = 0f;
         _snapshots.Reset();
 
         if (_session == null)
@@ -88,10 +92,11 @@ public sealed partial class LanMatchSync : Node
 
         UnsubscribeSessionEvents(_session);
         SubscribeSessionEvents(_session);
-        if (_session.Mode == MatchMode.LanHost && _match != null)
+        if (_session.Mode == NetworkRole.LanHost && _match != null)
         {
             _match.HqDamaged += HandleHostHqDamaged;
             _match.CombatRobotStoppedWithNote += HandleHostCombatRobotStoppedWithNote;
+            _match.ViewUpdated += HandleHostViewUpdated;
             SurrenderSeatsLeftDuringMatch();
         }
     }
@@ -114,7 +119,11 @@ public sealed partial class LanMatchSync : Node
 
         _match.HqDamaged -= HandleHostHqDamaged;
         _match.CombatRobotStoppedWithNote -= HandleHostCombatRobotStoppedWithNote;
+        _match.ViewUpdated -= HandleHostViewUpdated;
     }
+
+    /// <summary>On the Host: the match moved on (a tick, or an order between ticks), so the Guests are due its view.</summary>
+    private void HandleHostViewUpdated(MatchView view) => _snapshots.MarkTickEnded();
 
     public override void _Process(double delta)
     {
@@ -123,22 +132,17 @@ public sealed partial class LanMatchSync : Node
             return;
         }
 
-        float dt = (float)delta;
-        if (_session.Mode == MatchMode.LanHost)
+        if (_session.Mode == NetworkRole.LanHost)
         {
-            if (_session.Phase == LanSessionPhase.Playing && _session.HasGuest)
+            // Snapshots go out on tick boundaries: once a frame, after the frame's ticks ran.
+            if (_session.Phase == LanSessionPhase.Playing && _session.HasGuest && _snapshots.HasPending)
             {
-                _snapshotTimer += dt;
-                if (_snapshotTimer >= SnapshotIntervalSeconds)
-                {
-                    _snapshotTimer = 0f;
-                    SendSnapshotToGuest();
-                }
+                SendSnapshotToGuest();
             }
         }
-        else if (_session.Mode == MatchMode.LanGuest)
+        else if (_session.Mode == NetworkRole.LanGuest)
         {
-            _snapshots.UpdateProxyRobotInterpolation(_match, dt);
+            _match.InterpolateGuestViews();
         }
     }
 
@@ -161,7 +165,6 @@ public sealed partial class LanMatchSync : Node
         s.AttackMoveOrderReceived += HandleAttackMoveOrderReceived;
         s.SetAutoRearmReceived += HandleSetAutoRearmReceived;
         s.QueuedOrderReceived += HandleQueuedOrderReceived;
-        s.CombatShotEventReceived += HandleCombatShotEventReceived;
         s.HqDamagedAlertReceived += HandleHqDamagedAlertReceived;
         s.MatchResultReceived += HandleMatchResultReceived;
         s.CommandFeedbackReceived += HandleCommandFeedbackReceived;
@@ -189,7 +192,6 @@ public sealed partial class LanMatchSync : Node
         s.AttackMoveOrderReceived -= HandleAttackMoveOrderReceived;
         s.SetAutoRearmReceived -= HandleSetAutoRearmReceived;
         s.QueuedOrderReceived -= HandleQueuedOrderReceived;
-        s.CombatShotEventReceived -= HandleCombatShotEventReceived;
         s.HqDamagedAlertReceived -= HandleHqDamagedAlertReceived;
         s.MatchResultReceived -= HandleMatchResultReceived;
         s.CommandFeedbackReceived -= HandleCommandFeedbackReceived;
@@ -200,9 +202,8 @@ public sealed partial class LanMatchSync : Node
 
     private void HandleMatchStarted()
     {
-        if (_session != null && _session.Mode == MatchMode.LanHost)
+        if (_session != null && _session.Mode == NetworkRole.LanHost)
         {
-            _snapshotTimer = 0f;
             SendSnapshotToGuest();
         }
     }
@@ -229,7 +230,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendMoveOrderToHost(IReadOnlyList<Robot> robots, Vector3 targetPoint)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -246,7 +247,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendPlaceBuildingToHost(BuildingType buildingType, Vector3 worldPosition, bool keepPlacing)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -258,7 +259,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendAssignWorkerToHost(IReadOnlyList<Robot> robots, Building? station)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -275,7 +276,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendBuildOrderToHost(IReadOnlyList<Robot> robots, Building? site)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -292,7 +293,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendDeliverCargoToHost(IReadOnlyList<Robot> robots, Building? station)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -309,7 +310,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendToggleFactoryPauseToHost(Building? factoryBuilding)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -326,7 +327,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendRobotFactoryEnqueueToHost(Building? factoryBuilding, RobotType robotType)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -343,7 +344,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendRobotFactoryCancelWaitingToHost(Building? factoryBuilding, int waitingIndex)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -360,7 +361,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendAttackOrderToHost(IReadOnlyList<Robot> robots, SideEntity? target)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -377,7 +378,7 @@ public sealed partial class LanMatchSync : Node
 
     public void SendRearmOrderToHost(IReadOnlyList<Robot> robots, Building? munitionsFactory)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest || !_session.IsGameplayReady)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest || !_session.IsGameplayReady)
         {
             return;
         }
@@ -393,13 +394,74 @@ public sealed partial class LanMatchSync : Node
         _session.SendMessageToHost(LanMessages.CmdRearmOrder, writer);
     }
 
-    /// <summary>Builds the snapshot the Guest holding <paramref name="viewer"/>'s Seat receives (Orange, the 1v1 Guest's, unless given); null builds a Spectator's.</summary>
-    public void BuildGuestSnapshot(LanStateSnapshot target, SideId? viewer = SideId.Orange) => _snapshots.BuildSnapshot(_match!, target, viewer);
-    public void SendSnapshotToGuest() => _snapshots.SendSnapshotsToGuests(_match, _session, ViewerOf);
-    public void ApplyGuestSnapshot(LanStateSnapshot snapshot) => _snapshots.ApplyGuestSnapshot(_match!, snapshot, IsInsideTree());
+    /// <summary>The view the Guest holding <paramref name="viewer"/>'s Seat receives (Orange, the 1v1 Guest's, unless given); null gives a Spectator's.</summary>
+    public MatchView BuildGuestView(SideId? viewer = SideId.Orange)
+    {
+        // Outside a tick the views may have moved (tests and staging): the fog catches up first.
+        _match!.FogOfWar?.RefreshVisibility();
+        return LanSnapshotSync.ViewFor(_match.Simulation!, viewer);
+    }
 
-    private void HandleStateSnapshotReceived(ulong senderClientId, LanPacketReader reader) =>
-        _snapshots.HandleStateSnapshotReceived(_match, _session, reader, IsInsideTree());
+    public void SendSnapshotToGuest() => _snapshots.SendSnapshotsToGuests(_match, _session, ViewerOf);
+
+    /// <summary>On a Guest: draws <paramref name="snapshot"/> as if the Host had just sent it.</summary>
+    public void ApplyGuestSnapshot(MatchSnapshot snapshot)
+    {
+        _snapshots.ShowSnapshot(_match!, snapshot);
+        CountReceivedShots(snapshot);
+    }
+
+    /// <summary>On the Host: keeps the tick's raw events for the Guests' next snapshots.</summary>
+    public void CollectHostTickEvents(IReadOnlyList<TickEvent> events)
+    {
+        if (_session == null || _session.Mode != NetworkRole.LanHost || _match?.Simulation is not SimulationMatch simulation)
+        {
+            return;
+        }
+
+        _snapshots.CollectEvents(events);
+
+        // Diagnostics follow the 1v1 Guest's (Orange's) view, as before several Guests could join.
+        foreach (TickEvent tickEvent in Observer.FilterEvents(events, null, simulation, Viewer.Of(SideId.Orange)))
+        {
+            if (tickEvent is ShotFired shot)
+            {
+                CombatShotsSentToGuest++;
+                LastSentShotStart = shot.Position.ToGodot();
+                LastSentShotEnd = shot.TargetPoint.ToGodot();
+                LastSentShotMissed = !shot.Hit;
+            }
+        }
+    }
+
+    private void HandleStateSnapshotReceived(ulong senderClientId, LanPacketReader reader)
+    {
+        int before = _snapshots.SnapshotsReceived;
+        _snapshots.HandleStateSnapshotReceived(_match, _session, reader);
+        if (_snapshots.SnapshotsReceived != before && _snapshots.LastReceived is MatchSnapshot snapshot)
+        {
+            CountReceivedShots(snapshot);
+        }
+    }
+
+    private void CountReceivedShots(MatchSnapshot snapshot)
+    {
+        foreach (TickEvent tickEvent in snapshot.Events)
+        {
+            if (tickEvent is ShotFired shot)
+            {
+                CombatShotsReceived++;
+                LastReceivedShotStart = shot.Position.ToGodot();
+                LastReceivedShotEnd = shot.TargetPoint.ToGodot();
+                LastReceivedShotSide = shot.Side;
+                LastReceivedShotMissed = !shot.Hit;
+                if (shot.Hit)
+                {
+                    NexusClashAudio.PlayCue(this, AudioCue.Hit);
+                }
+            }
+        }
+    }
 
     private void HandleMoveOrderReceived(ulong senderClientId, LanPacketReader reader)
     {
@@ -433,7 +495,7 @@ public sealed partial class LanMatchSync : Node
 
     private void SendPlacementOutcomeToGuest(bool accepted, PlacementRejection reason, string message, Vector3 placementPosition, bool keepPlacing)
     {
-        if (_session == null || _session.Mode != MatchMode.LanHost || !_session.HasGuest)
+        if (_session == null || _session.Mode != NetworkRole.LanHost || !_session.HasGuest)
         {
             return;
         }
@@ -445,7 +507,7 @@ public sealed partial class LanMatchSync : Node
 
     private void HandlePlacementOutcomeReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {
             return;
         }
@@ -588,40 +650,9 @@ public sealed partial class LanMatchSync : Node
     public RearmOrderResult ExecuteValidatedRearmOrderForSide(SideId senderSide, IReadOnlyList<int> robotNetIds, int munitionsFactoryNetId, bool sendFeedbackToGuest) =>
         _hostCommands.ExecuteRearmOrder(_match!, senderSide, robotNetIds, munitionsFactoryNetId, sendFeedbackToGuest);
 
-    private void HandleCombatShotEventReceived(ulong senderClientId, LanPacketReader reader)
-    {
-        if (_session == null || _session.Mode != MatchMode.LanGuest)
-        {
-            return;
-        }
-
-        LanMessages.ReadCombatShotEvent(reader, out Vector3 startPos, out Vector3 endPos, out SideId shooterSide, out bool isMiss);
-        ApplyCombatShotEventOnGuest(startPos, endPos, shooterSide, isMiss);
-    }
-
-    public void ApplyCombatShotEventOnGuest(Vector3 startPos, Vector3 endPos, SideId shooterSide, bool isMiss = false)
-    {
-        CombatShotsReceived++;
-        LastReceivedShotStart = startPos;
-        LastReceivedShotEnd = endPos;
-        LastReceivedShotSide = shooterSide;
-        LastReceivedShotMissed = isMiss;
-
-        CombatTracer.Spawn(startPos, endPos, shooterSide, isMiss: isMiss);
-        if (startPos.DistanceTo(endPos) >= 0.05f)
-        {
-            NexusClashAudio.PlayCue(this, AudioCue.Shoot);
-        }
-
-        if (!isMiss)
-        {
-            NexusClashAudio.PlayCue(this, AudioCue.Hit);
-        }
-    }
-
     private void HandleHostHqDamaged(Building hq, int damage)
     {
-        if (_session == null || _session.Mode != MatchMode.LanHost || hq == null || hq.Side == _session.LocalSeat)
+        if (_session == null || _session.Mode != NetworkRole.LanHost || hq == null || hq.Side == _session.LocalSeat)
         {
             return;
         }
@@ -646,7 +677,7 @@ public sealed partial class LanMatchSync : Node
 
     private void HandleHqDamagedAlertReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {
             return;
         }
@@ -666,7 +697,7 @@ public sealed partial class LanMatchSync : Node
 
     private void HandleHostCombatRobotStoppedWithNote(CombatRobotLogic combat, string note)
     {
-        if (_session == null || _session.Mode != MatchMode.LanHost || combat == null || string.IsNullOrEmpty(note))
+        if (_session == null || _session.Mode != NetworkRole.LanHost || combat == null || string.IsNullOrEmpty(note))
         {
             return;
         }
@@ -691,7 +722,7 @@ public sealed partial class LanMatchSync : Node
 
     private void SendFeedbackToGuest(LanFeedbackChannel channel, string message)
     {
-        if (_session == null || _session.Mode != MatchMode.LanHost || !_session.HasGuest)
+        if (_session == null || _session.Mode != NetworkRole.LanHost || !_session.HasGuest)
         {
             return;
         }
@@ -703,7 +734,7 @@ public sealed partial class LanMatchSync : Node
 
     private void HandleCommandFeedbackReceived(ulong senderClientId, LanPacketReader reader)
     {
-        if (_session == null || _session.Mode != MatchMode.LanGuest)
+        if (_session == null || _session.Mode != NetworkRole.LanGuest)
         {
             return;
         }

@@ -34,7 +34,7 @@ public sealed class LanFogOfWarTests
         Node3D? hostRoot = null;
         try
         {
-            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController match = nav.Arena!.MatchController;
             FogOfWarSystem fog = match.FogOfWar!;
             MinimapView minimap = nav.Hud!.Minimap;
@@ -128,7 +128,7 @@ public sealed class LanFogOfWarTests
         try
         {
             // Phase A: Host builds wire snapshots
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
             FogOfWarSystem hostFog = hostMatch.FogOfWar!;
@@ -171,7 +171,7 @@ public sealed class LanFogOfWarTests
             hostRoot = null;
 
             // Phase B: Guest replays wire snapshots
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanMatchSync guestSync = guestMatch.LanSync!;
             FogOfWarSystem guestFog = guestMatch.FogOfWar!;
@@ -233,7 +233,7 @@ public sealed class LanFogOfWarTests
         Node3D? hostRoot = null;
         try
         {
-            NavSceneRoot lanNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot lanNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             FogOfWarSystem lanFog = lanNav.Arena!.MatchController.FogOfWar!;
             MatchFlowController? lanFlow = lanNav.MatchFlow;
 

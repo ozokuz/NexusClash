@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Views;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
@@ -14,7 +15,7 @@ namespace NexusClash.Entities.Robots.CombatRobot;
 /// <summary>
 /// The Combat robot part of a Robot view: it reads the match's <see cref="CombatState"/> for this
 /// Robot and forwards Attack, Rearm, Attack-move and Auto-rearm to the match, turning refusals into
-/// the UI's text. A LAN Guest's proxy is unbound and shows the state the Host sent.
+/// the UI's text. A LAN Guest's view is unbound and shows the state its match view holds.
 /// </summary>
 public sealed partial class CombatRobotLogic : Node
 {
@@ -25,35 +26,35 @@ public sealed partial class CombatRobotLogic : Node
     [Export] private Robot _robot = null!;
     [Export] private MoveToTarget _mover = null!;
 
-    private CombatRobotState _proxyState = CombatRobotState.Idle;
-    private int _proxyAmmo;
-    private int _proxyCapacity;
-    private string _proxyNote = string.Empty;
-    private bool _proxyAutoRearm;
+    private CombatRobotState _shownState = CombatRobotState.Idle;
+    private int _shownAmmo;
+    private int _shownCapacity;
+    private string _shownNote = string.Empty;
+    private bool _shownAutoRearm;
     private int _lastSyncedAmmo = -1;
 
     public event Action<CombatRobotLogic>? AmmoChanged;
 
-    private CombatState? Bound => _robot != null && !_robot.IsNetworkProxy ? _robot.SimulationState?.Combat : null;
+    private CombatState? Bound => _robot != null && !_robot.IsRemoteView ? _robot.SimulationState?.Combat : null;
 
     private SimulationMatch? Simulation => _robot?.Simulation;
 
-    public CombatRobotState State => Bound is CombatState combat ? (CombatRobotState)combat.Order : _proxyState;
-    public int MagazineCapacity => Bound?.MagazineCapacity ?? (_proxyCapacity > 0 ? _proxyCapacity : MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
-    public int CurrentAmmo => Bound?.Ammo ?? _proxyAmmo;
+    public CombatRobotState State => Bound is CombatState combat ? (CombatRobotState)combat.Order : _shownState;
+    public int MagazineCapacity => Bound?.MagazineCapacity ?? (_shownCapacity > 0 ? _shownCapacity : MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
+    public int CurrentAmmo => Bound?.Ammo ?? _shownAmmo;
     public bool IsMagazineFull => CurrentAmmo >= MagazineCapacity;
     public int DamagePerShot => Bound?.DamagePerShot ?? MatchConfigSnapshot.GetDefault().CombatRobotDamage;
     public float ShotInterval => Bound?.ShotInterval ?? MatchConfigSnapshot.GetDefault().CombatRobotShotInterval;
     public float WeaponRange => Bound?.WeaponRange ?? MatchConfigSnapshot.GetDefault().CombatRobotRange;
     public float ShotCooldown => Bound?.ShotCooldown ?? 0f;
-    public bool AutoRearm => Bound?.AutoRearm ?? _proxyAutoRearm;
+    public bool AutoRearm => Bound?.AutoRearm ?? _shownAutoRearm;
 
     /// <summary>The live target of its Attack Order; null with none or once the target is destroyed.</summary>
     public SideEntity? ExplicitTarget => Bound is CombatState { Target.IsLive: true } combat ? Resolve<SideEntity>(combat.Target.Id) : null;
 
     public SideEntity? ResumeAttackTarget => Bound is CombatState combat ? Resolve<SideEntity>(combat.ResumeTarget) : null;
     public Building? RearmFactory => Bound is CombatState combat ? Resolve<Building>(combat.RearmStation) : null;
-    public string LastStatusNote => Bound is CombatState combat ? FormatStop(combat.Stop) : _proxyNote;
+    public string LastStatusNote => Bound is CombatState combat ? FormatStop(combat.Stop) : _shownNote;
 
     /// <summary>The point this robot's Attack-move heads for; meaningful while <see cref="State"/> is <see cref="CombatRobotState.AttackMoving"/>.</summary>
     public Vector3 AttackMovePoint => Bound?.AttackMovePoint.ToGodot() ?? Vector3.Zero;
@@ -101,46 +102,48 @@ public sealed partial class CombatRobotLogic : Node
     public bool IsAutoFiring(MatchController? match = null)
     {
         MatchController? controller = match ?? MatchController.FindFor(this);
-        return _robot != null && _robot.IsAlive && !_robot.IsNetworkProxy && _robot.IsBound
+        return _robot != null && _robot.IsAlive && !_robot.IsRemoteView && _robot.IsBound
             && (controller == null || !controller.HasMatchEnded) && Simulation!.IsAutoFiring(_robot.Id);
     }
 
     /// <summary>Kept for the Robot's set-up: a bound Combat robot's weapon comes from the match, which starts it with an empty Magazine.</summary>
     public void Configure(MatchConfig? config)
     {
-        _proxyState = CombatRobotState.Idle;
-        _proxyAmmo = 0;
-        _proxyCapacity = Mathf.Max(1, config?.CombatRobotMagazineCapacity ?? MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
-        _proxyNote = string.Empty;
-        _proxyAutoRearm = false;
+        _shownState = CombatRobotState.Idle;
+        _shownAmmo = 0;
+        _shownCapacity = Mathf.Max(1, config?.CombatRobotMagazineCapacity ?? MatchConfigSnapshot.GetDefault().CombatRobotMagazineCapacity);
+        _shownNote = string.Empty;
+        _shownAutoRearm = false;
         AmmoChanged?.Invoke(this);
     }
 
     public void SetAmmoForTesting(int amount)
     {
-        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
+        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
         {
             Simulation!.SetAmmo(_robot.Id, amount);
             MatchController.FindFor(_robot)?.RefreshViewBetweenTicks();
         }
         else
         {
-            _proxyAmmo = Mathf.Clamp(amount, 0, MagazineCapacity);
+            _shownAmmo = Mathf.Clamp(amount, 0, MagazineCapacity);
         }
 
         NotifyAmmo();
     }
 
-    internal void ApplyReplicatedState(CombatRobotState replicatedState, int replicatedAmmo, int replicatedCapacity, string statusNote)
+    /// <summary>Shows the Order, Magazine and stop note of a LAN Guest's view of the Host's Combat robot.</summary>
+    internal void ShowView(RobotDetail detail)
     {
-        if (replicatedCapacity > 0)
+        if (detail.MagazineCapacity > 0)
         {
-            _proxyCapacity = replicatedCapacity;
+            _shownCapacity = detail.MagazineCapacity;
         }
 
-        _proxyAmmo = Mathf.Clamp(replicatedAmmo, 0, Mathf.Max(0, _proxyCapacity));
-        _proxyState = replicatedState;
-        _proxyNote = statusNote ?? string.Empty;
+        _shownAmmo = Mathf.Clamp(detail.Ammo ?? 0, 0, Mathf.Max(0, _shownCapacity));
+        _shownState = detail.CombatOrder is CombatOrder order ? (CombatRobotState)order : CombatRobotState.Idle;
+        _shownNote = FormatStop(detail.Stop);
+        _shownAutoRearm = detail.AutoRearm;
         NotifyAmmo();
     }
 
@@ -150,7 +153,7 @@ public sealed partial class CombatRobotLogic : Node
     /// <summary>Runs this robot's combat alone in the match, <paramref name="deltaTime"/> long (tests and staging), then plays its events.</summary>
     public void TickCombat(float deltaTime, MatchController? match = null)
     {
-        if (_robot == null || !_robot.IsAlive || _robot.IsNetworkProxy || !_robot.IsBound)
+        if (_robot == null || !_robot.IsAlive || _robot.IsRemoteView || !_robot.IsBound)
         {
             return;
         }
@@ -167,7 +170,7 @@ public sealed partial class CombatRobotLogic : Node
 
     public void CancelOrdersForMoveOrder()
     {
-        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
+        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
         {
             Simulation!.CancelCombatOrders(_robot.Id);
         }
@@ -175,7 +178,7 @@ public sealed partial class CombatRobotLogic : Node
 
     public bool TryIssueAttackOrder(SideEntity? target, out string failureReason, MatchController? match = null)
     {
-        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsNetworkProxy)
+        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsRemoteView)
         {
             failureReason = FormatRejection(CombatOrderRejection.NotACombatRobot, rearm: false);
             return false;
@@ -197,7 +200,7 @@ public sealed partial class CombatRobotLogic : Node
 
     public bool TryBeginRearm(MatchController? match = null)
     {
-        if (_robot == null || !_robot.IsBound || _robot.IsNetworkProxy)
+        if (_robot == null || !_robot.IsBound || _robot.IsRemoteView)
         {
             return false;
         }
@@ -210,7 +213,7 @@ public sealed partial class CombatRobotLogic : Node
 
     public bool TryIssueRearmOrder(Building? targetFactory, out string failureReason, MatchController? match = null)
     {
-        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsNetworkProxy)
+        if (_robot == null || !_robot.IsAlive || !_robot.IsBound || _robot.IsRemoteView)
         {
             failureReason = FormatRejection(CombatOrderRejection.NotACombatRobot, rearm: true);
             return false;
@@ -235,7 +238,7 @@ public sealed partial class CombatRobotLogic : Node
     /// <summary>Starts an Attack-move to <paramref name="destination"/>; the mover is already walking there.</summary>
     public void BeginAttackMove(Vector3 destination, float stoppingDistance)
     {
-        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
+        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
         {
             Simulation!.BeginAttackMove(_robot.Id, destination.ToNumerics(), stoppingDistance);
         }
@@ -244,13 +247,13 @@ public sealed partial class CombatRobotLogic : Node
     /// <summary>Sets Auto-rearm; only the Auto-rearm Order (and a LAN Guest's snapshot) should call this.</summary>
     internal void SetAutoRearm(bool enabled)
     {
-        if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
+        if (_robot != null && _robot.IsBound && !_robot.IsRemoteView)
         {
             Simulation!.SetAutoRearm(_robot.Id, enabled);
         }
         else
         {
-            _proxyAutoRearm = enabled;
+            _shownAutoRearm = enabled;
         }
     }
 

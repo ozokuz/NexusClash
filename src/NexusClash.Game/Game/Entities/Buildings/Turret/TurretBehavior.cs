@@ -74,7 +74,7 @@ public sealed partial class TurretBehavior : Node
     public void TickTurret(float deltaTime, MatchController? match = null)
     {
         Building? owner = Building;
-        if (owner == null || owner.IsNetworkProxy || owner.Simulation == null)
+        if (owner == null || owner.IsRemoteView || owner.Simulation == null)
         {
             return;
         }

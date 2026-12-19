@@ -159,7 +159,7 @@ public sealed partial class LanSession
 
     private void HandleMatchSettingsMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanGuest)
+        if (_mode != NetworkRole.LanGuest)
         {
             return;
         }
@@ -190,7 +190,7 @@ public sealed partial class LanSession
 
     private void HandleMatchClosedMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanGuest)
+        if (_mode != NetworkRole.LanGuest)
         {
             return;
         }
@@ -202,7 +202,7 @@ public sealed partial class LanSession
 
     private void HandleGuestLeaveMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanHost || !_guests.ContainsKey((long)senderClientId))
+        if (_mode != NetworkRole.LanHost || !_guests.ContainsKey((long)senderClientId))
         {
             return;
         }
@@ -252,7 +252,7 @@ public sealed partial class LanSession
 
     private void HandleReturnToMatchSetupMessage(ulong senderClientId, LanPacketReader reader)
     {
-        if (_mode != MatchMode.LanGuest || _phase != LanSessionPhase.OnResultScreen)
+        if (_mode != NetworkRole.LanGuest || _phase != LanSessionPhase.OnResultScreen)
         {
             return;
         }

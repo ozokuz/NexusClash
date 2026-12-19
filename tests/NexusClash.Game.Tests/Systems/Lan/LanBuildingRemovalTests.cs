@@ -26,7 +26,7 @@ public sealed class LanBuildingRemovalTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
@@ -62,7 +62,7 @@ public sealed class LanBuildingRemovalTests
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
 
@@ -89,7 +89,7 @@ public sealed class LanBuildingRemovalTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             hostMatch.SetGoods(SideId.Orange, new GoodAmounts(500, 500));
@@ -100,7 +100,7 @@ public sealed class LanBuildingRemovalTests
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
             AssertThat(guestMatch.TryGetBuildingByNetId(guestTurretNetId, out Building? turretProxy)).IsTrue();

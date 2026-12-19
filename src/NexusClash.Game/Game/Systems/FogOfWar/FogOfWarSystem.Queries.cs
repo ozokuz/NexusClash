@@ -15,7 +15,7 @@ namespace NexusClash.Systems.FogOfWar;
 
 /// <summary>
 /// Sight questions about nodes, answered by the match's Fog of war through the nodes' entity ids.
-/// Nodes the match does not hold (a LAN Guest's proxies) are judged by where they stand.
+/// Nodes the match does not hold (a LAN Guest's views of the Host's entities) are judged by where they stand.
 /// </summary>
 public sealed partial class FogOfWarSystem
 {
@@ -49,7 +49,7 @@ public sealed partial class FogOfWarSystem
     {
         if (deposit != null && GodotObject.IsInstanceValid(deposit) && !deposit.IsDepleted)
         {
-            _proxyDiscoveredDeposits.Add(deposit);
+            _remoteDiscoveredDeposits.Add(deposit);
         }
     }
 
@@ -69,7 +69,7 @@ public sealed partial class FogOfWarSystem
         SimulationFog? fog = Fog;
         bool discovered = deposit.IsBound && fog != null && IsPlaying(local)
             ? fog.TeamOf(local).HasDiscoveredDeposit(new EntityId(deposit.NetId))
-            : _proxyDiscoveredDeposits.Contains(deposit) || IsExploredByPlayer(GetWorldPosition(deposit));
+            : _remoteDiscoveredDeposits.Contains(deposit) || IsExploredByPlayer(GetWorldPosition(deposit));
         return discovered ? VisibilityState.Explored : VisibilityState.Unexplored;
     }
 
@@ -109,9 +109,9 @@ public sealed partial class FogOfWarSystem
             return fog.IsVisibleTo(viewingSide, id);
         }
 
-        // On a seated LAN Guest, the Host filters enemy proxies for its Team via LanStateSnapshot
-        // (including timed High-ground reveals), so any live visible enemy proxy is visible.
-        if (IsHostFilteredFor(viewingSide) && IsNetworkProxy(target))
+        // On a seated LAN Guest, the Host filters the enemy views for its Team in its match view
+        // (including timed High-ground reveals), so any live visible enemy view is visible.
+        if (IsHostFilteredFor(viewingSide) && IsRemoteView(target))
         {
             return true;
         }
@@ -300,8 +300,8 @@ public sealed partial class FogOfWarSystem
         }
     }
 
-    private static bool IsNetworkProxy(SideEntity entity) =>
-        (entity is Robot robot && robot.IsNetworkProxy) || (entity is Building building && building.IsNetworkProxy);
+    private static bool IsRemoteView(SideEntity entity) =>
+        (entity is Robot robot && robot.IsRemoteView) || (entity is Building building && building.IsRemoteView);
 
     private bool WorldToCell(Vector3 worldPos, out int cx, out int cz)
     {

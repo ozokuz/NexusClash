@@ -28,7 +28,7 @@ public sealed class LanPathMarkersTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
             Robot guestWorker = hostMatch.GetRobots(SideId.Orange)[0];
@@ -43,7 +43,7 @@ public sealed class LanPathMarkersTests
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             HumanPlayerInput input = guestNav.Arena.PlayerInput;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);

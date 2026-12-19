@@ -5,6 +5,8 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
@@ -30,7 +32,7 @@ public sealed class LanProductionTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
@@ -101,16 +103,22 @@ public sealed class LanProductionTests
             hostRoot = null;
 
             // Phase B: Replay on Guest
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanMatchSync guestSync = guestMatch.LanSync!;
 
-            LanStateSnapshot decoded1 = LanTestHelper.DeserializeGuestSnapshot(snap1Running);
-            AssertThat(decoded1.GuestAutoFactories.Count).IsEqual(2);
-            foreach (LanAutoFactoryState af in decoded1.GuestAutoFactories)
+            MatchSnapshot decoded1 = LanTestHelper.DeserializeGuestSnapshot(snap1Running);
+            int automaticFactories = 0;
+            foreach (BuildingView building in decoded1.View.Buildings)
             {
-                AssertThat(af.BuildingNetId).IsNotEqual(hostMetalNetId);
+                if (building.Detail?.AutomaticFactory != null)
+                {
+                    automaticFactories++;
+                    AssertThat(building.Id.Value).IsNotEqual(hostMetalNetId);
+                }
             }
+
+            AssertThat(automaticFactories).IsEqual(2);
 
             guestSync.ApplyGuestSnapshot(decoded1);
             AssertThat(guestMatch.GoodsOf(SideId.Cyan).Equals(default(GoodAmounts))).IsTrue();
@@ -141,7 +149,7 @@ public sealed class LanProductionTests
         Node3D? guestRoot = null;
         try
         {
-            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
+            NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
@@ -182,7 +190,7 @@ public sealed class LanProductionTests
             LanTestHelper.CleanupLanAndUi(hostRoot);
             hostRoot = null;
 
-            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(MatchMode.LanGuest, out guestRoot);
+            NavSceneRoot guestNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out guestRoot);
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanMatchSync guestSync = guestMatch.LanSync!;
 

@@ -4,7 +4,6 @@ using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation.Matches;
-using NexusClash.Systems.Lan;
 using NexusClash.World;
 
 namespace NexusClash.Systems.Combat;
@@ -13,7 +12,7 @@ namespace NexusClash.Systems.Combat;
 /// Plays a <see cref="ShotFired"/> event the local viewer saw: the tracer (a miss lands off to one
 /// side, picked by this view's own random numbers, never the match's) and the Shoot cue when the
 /// shooter is visible to the player. A shot from a hidden shooter reaches the views as an
-/// <see cref="UnseenShot"/> and draws no tracer. <see cref="SendToLan"/> sends the LAN Host's shot packet for every shot.
+/// <see cref="UnseenShot"/> and draws no tracer.
 /// </summary>
 public static class CombatEffects
 {
@@ -32,28 +31,6 @@ public static class CombatEffects
         if (shooter != null && GodotObject.IsInstanceValid(shooter) && shooter.IsVisibleToPlayer)
         {
             NexusClashAudio.PlayCue(shooter, AudioCue.Shoot);
-        }
-    }
-
-    /// <summary>On the LAN Host: sends <paramref name="shot"/> (unfiltered: each Guest judges it by its own sight) to the Guests.</summary>
-    public static void SendToLan(MatchController match, ShotFired shot)
-    {
-        ArgumentNullException.ThrowIfNull(match);
-        ArgumentNullException.ThrowIfNull(shot);
-        match.TryGetEntityByNetId(shot.Shooter.Value, out SideEntity? shooter);
-        match.TryGetEntityByNetId(shot.Target.Value, out SideEntity? target);
-        if (shooter == null || !GodotObject.IsInstanceValid(shooter))
-        {
-            return;
-        }
-
-        Vector3 muzzle = shot.Position.ToGodot();
-        Vector3 aim = shot.TargetPoint.ToGodot();
-        Vector3 end = shot.Hit ? aim : MissEndpoint(muzzle, aim, _cosmetic);
-        var lan = LanSession.From(shooter);
-        if (lan != null && lan.IsLanHost && match.LanSync != null)
-        {
-            match.LanSync.NotifyHostCombatShot(shooter, target, muzzle, end, !shot.Hit);
         }
     }
 

@@ -185,7 +185,7 @@ public sealed class MatchSetupTests
         setup.ChooseSeat(SideId.Orange, SeatOccupant.Bot);
         AssertThat(setup.IsLan).IsFalse();
         AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Bot");
-        AssertThat(session.Mode).IsEqual(MatchMode.Solo);
+        AssertThat(session.Mode).IsEqual(NetworkRole.Solo);
         AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Bot");
 
         setup.Preview.WaitForMap();

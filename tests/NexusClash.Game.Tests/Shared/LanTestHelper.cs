@@ -9,6 +9,8 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -19,7 +21,7 @@ namespace NexusClash.Tests.Shared;
 
 internal static class LanTestHelper
 {
-    public static NavSceneRoot CreateLanMatchScene(MatchMode mode, out Node3D host, LanSessionPhase phase = LanSessionPhase.Playing)
+    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host, LanSessionPhase phase = LanSessionPhase.Playing)
     {
         LanSession session = LanSession.From(null)!;
         session.ConfigureModeForTesting(mode, phase);
@@ -27,7 +29,7 @@ internal static class LanTestHelper
     }
 
     /// <summary>A LAN match scene for <paramref name="settings"/>; a faked Guest holds <paramref name="guestSeat"/> (null: spectates).</summary>
-    public static NavSceneRoot CreateLanMatchScene(MatchMode mode, out Node3D host, MatchSettings settings, SideId? guestSeat)
+    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host, MatchSettings settings, SideId? guestSeat)
     {
         LanSession session = LanSession.From(null)!;
         session.ConfigureModeForTesting(mode, LanSessionPhase.Playing, guestSeat);
@@ -119,22 +121,11 @@ internal static class LanTestHelper
             timeoutMs, host, guest);
     }
 
-    public static byte[] SerializeGuestSnapshot(LanMatchSync hostSync)
-    {
-        LanStateSnapshot snap = new();
-        hostSync.BuildGuestSnapshot(snap);
-        using LanPacketWriter writer = new(4096);
-        LanMessages.WriteStateSnapshot(writer, snap);
-        return writer.ToArray();
-    }
+    /// <summary>The snapshot the 1v1 Guest (Orange) would get from <paramref name="hostSync"/> now, with <paramref name="events"/>.</summary>
+    public static byte[] SerializeGuestSnapshot(LanMatchSync hostSync, params TickEvent[] events) =>
+        MatchSnapshot.Encode(hostSync.BuildGuestView(), events);
 
-    public static LanStateSnapshot DeserializeGuestSnapshot(byte[] bytes)
-    {
-        LanStateSnapshot decoded = new();
-        using LanPacketReader reader = new(bytes);
-        LanMessages.ReadStateSnapshot(reader, decoded);
-        return decoded;
-    }
+    public static MatchSnapshot DeserializeGuestSnapshot(byte[] bytes) => MatchSnapshot.Decode(bytes);
 
     public static void ApplySerializedSnapshot(LanMatchSync guestSync, byte[] bytes)
     {

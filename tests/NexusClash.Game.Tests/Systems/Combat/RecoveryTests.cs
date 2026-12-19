@@ -166,12 +166,7 @@ public sealed class RecoveryTests
             TickBuilding(siteB, 2.5f, 0.1f, match);
             AssertThat(siteB.CurrentHp).IsEqual(170);
 
-            // 4. Network proxy buildings never regenerate locally
-            siteB.SetNetworkProxyMode(true);
-            TickBuilding(siteB, 10f, 0.2f, match);
-            AssertThat(siteB.CurrentHp).IsEqual(170);
-
-            // 5. Destroyed building never heals
+            // 4. Destroyed building never heals
             int beforeDestroyHp = station.CurrentHp;
             station.TakeDamage(beforeDestroyHp);
             AssertThat(station.IsAlive).IsFalse();
@@ -380,13 +375,7 @@ public sealed class RecoveryTests
             TickRobot(combat, 2.0f, 0.1f, match);
             AssertThat(combat.CurrentHp).IsEqual(90);
 
-            // 6. Network proxy Robot never heals locally
-            combat.SetNetworkProxyMode(true);
-            TickRobot(combat, 10f, 0.1f, match);
-            AssertThat(combat.CurrentHp).IsEqual(90);
-
-            // 7. Destroyed Robot never heals
-            combat.SetNetworkProxyMode(false);
+            // 6. Destroyed Robot never heals
             combat.TakeDamage(combat.CurrentHp);
             AssertThat(combat.IsAlive).IsFalse();
             AssertThat(combat.CurrentHp).IsEqual(0);

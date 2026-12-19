@@ -25,4 +25,12 @@ public static class ProductionStatusText
         ProductionBlock.MissingGoods => RobotProductionBlockReason.InsufficientResources,
         _ => RobotProductionBlockReason.None,
     };
+
+    /// <summary>A cycle's length and time run so far, from a factory view's <paramref name="progress"/> (0 to 1) and seconds left.</summary>
+    public static (float Duration, float Elapsed) Timing(float progress, float remainingSeconds)
+    {
+        float done = Godot.Mathf.Clamp(progress, 0f, 1f);
+        float duration = done < 1f ? remainingSeconds / (1f - done) : remainingSeconds;
+        return (duration, duration * done);
+    }
 }
