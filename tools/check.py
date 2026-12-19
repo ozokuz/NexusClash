@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -312,14 +313,34 @@ def check_tool_tests() -> bool:
 
 def check_test_suites(godot_tests: bool) -> bool:
     run_tests = (sys.executable, "tools/run_tests.py")
-    passed = run_check(*run_tests, "--suite", "simulation")
+    simulation = (*run_tests, "--suite", "simulation")
     if not godot_tests:
         print("Skipping the gdUnit4 suite (--no-godot-tests).", flush=True)
     elif not os.environ.get("GODOT_BIN", "").strip():
         print("Skipping the gdUnit4 suite: GODOT_BIN is not set.", flush=True)
     else:
-        passed = run_check(*run_tests, "--suite", "godot") and passed
-    return passed
+        return run_suites_concurrently(simulation, (*run_tests, "--suite", "godot"))
+    return run_check(*simulation)
+
+
+def run_suites_concurrently(simulation: tuple[str, ...], godot: tuple[str, ...]) -> bool:
+    """Run the xUnit suite in the background while the gdUnit4 suite runs, then print its output."""
+    print(f"Running {' '.join(simulation)} (in the background)", flush=True)
+    with tempfile.TemporaryFile() as output:
+        try:
+            background = subprocess.Popen(
+                simulation, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT
+            )
+        except OSError as error:
+            print(f"Could not run {simulation[0]}: {error}", file=sys.stderr)
+            return False
+        godot_passed = run_check(*godot)
+        simulation_passed = background.wait() == 0
+        output.seek(0)
+        print(f"\n=== Output of {' '.join(simulation)} ===", flush=True)
+        sys.stdout.buffer.write(output.read())
+        sys.stdout.flush()
+    return simulation_passed and godot_passed
 
 
 def main() -> int:
