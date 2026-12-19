@@ -28,7 +28,7 @@ internal static class UiTestHelper
         GameSettings settings = GameSettings.From(null)!;
         string previous = settings.SettingsPath;
         DeleteUserFile(testPath);
-        settings.SetSettingsPathForTesting(testPath);
+        settings.UseSettingsPath(testPath);
         settings.Reload();
         return new SettingsRestore(settings, previous, testPath);
     }
@@ -45,7 +45,7 @@ internal static class UiTestHelper
     {
         public void Dispose()
         {
-            settings.SetSettingsPathForTesting(previousPath);
+            settings.UseSettingsPath(previousPath);
             settings.Reload();
             DeleteUserFile(testPath);
         }
@@ -75,8 +75,8 @@ internal static class UiTestHelper
     public static void CleanupUiSingletonsAndHost(Node host)
     {
         Engine.TimeScale = 1.0;
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
 
         FreeAll<SettingsPanel>(UiGroups.SettingsPanel);
         FreeAll<ControlsOverlay>(UiGroups.ControlsOverlay);
@@ -86,7 +86,7 @@ internal static class UiTestHelper
         var audio = NexusClashAudio.From(host);
         if (audio != null && GodotObject.IsInstanceValid(audio))
         {
-            audio.SetClockForTesting(null);
+            audio.Clock = null;
             audio.ResetPlayCounts();
         }
         FreeIfValid(host);

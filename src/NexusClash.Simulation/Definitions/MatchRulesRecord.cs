@@ -65,4 +65,55 @@ public sealed record MatchRulesRecord
 
     /// <summary>Deposit yield Match setting: the Deposit yield multiplier at each level, lowest first.</summary>
     public ValueList<float> DepositYieldMultipliers { get; init; } = [];
+
+    /// <summary>How far past its HQ's footprint an opening Worker stands, in metres.</summary>
+    public float OpeningWorkerSpacing { get; init; }
+
+    /// <summary>How far from its spot an opening Worker may be moved onto the navmesh, in metres.</summary>
+    public float OpeningWorkerSampleDistance { get; init; }
+
+    /// <summary>Seconds a Combat robot chasing a target or a rearm point waits before it paths again.</summary>
+    public float CombatRepathSeconds { get; init; }
+
+    /// <summary>How close, in metres, a Combat robot stops to the point it was sent to.</summary>
+    public float CombatStoppingDistance { get; init; }
+
+    /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
+    public float WeaponRangeTolerance { get; init; }
+
+    /// <summary>Slack, in metres, past a Combat robot's rearm reach within which it can rearm.</summary>
+    public float RearmReachTolerance { get; init; }
+
+    /// <summary>How close, in metres, a Worker stops to the Deposit, Station or site point it was sent to.</summary>
+    public float WorkerStopDistance { get; init; }
+
+    /// <summary>How close, in metres, a Worker stops to the point it melee-attacks from.</summary>
+    public float MeleeStopDistance { get; init; }
+
+    /// <summary>Seconds a Worker on an Order waits before it paths to its target again.</summary>
+    public float WorkerRepathSeconds { get; init; }
+
+    /// <summary>How far, in metres, a path may end from its goal and still count as reaching it.</summary>
+    public float PathEndpointTolerance { get; init; }
+
+    /// <summary>The shortest a Robot build or automatic factory cycle runs, in seconds.</summary>
+    public float MinimumProductionSeconds { get; init; }
+
+    /// <summary>How far past a Robot Factory's footprint each ring of spawn spots lies, in metres, nearest first.</summary>
+    public ValueList<float> SpawnRingMargins { get; init; } = [];
+
+    /// <summary>How many spawn spots each ring round a Robot Factory has.</summary>
+    public int SpawnRingSteps { get; init; }
+
+    /// <summary>The closest any two Robots of a group Order are sent to each other, in metres.</summary>
+    public float MinimumGroupSpacing { get; init; }
+
+    /// <summary>The closest two Order points picked for one group are to each other, in metres.</summary>
+    public float OrderPointSeparation { get; init; }
+
+    /// <summary>How many rings of candidate points round a goal an Order point search tries.</summary>
+    public int OrderPointRings { get; init; }
+
+    /// <summary>How many candidate points each ring of an Order point search has.</summary>
+    public int OrderPointAngleSteps { get; init; }
 }

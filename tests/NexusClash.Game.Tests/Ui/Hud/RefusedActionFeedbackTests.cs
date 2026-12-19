@@ -35,7 +35,7 @@ public sealed class RefusedActionFeedbackTests
         {
             NexusClashAudio audio = nav.Audio!;
             float fakeNow = 100f;
-            audio.SetClockForTesting(() => fakeNow);
+            audio.Clock = () => fakeNow;
             audio.ResetPlayCounts();
 
             AudioStream? error = audio.GetClip(AudioCue.Error);
@@ -81,7 +81,7 @@ public sealed class RefusedActionFeedbackTests
             BuildingPlacementController placement = nav.Arena!.PlacementController;
 
             float fakeNow = 100f;
-            audio.SetClockForTesting(() => fakeNow);
+            audio.Clock = () => fakeNow;
             audio.ResetPlayCounts();
 
             // Refused placement flashes cursor box and plays Error (not notice line)

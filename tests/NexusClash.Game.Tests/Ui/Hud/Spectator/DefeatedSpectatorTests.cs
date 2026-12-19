@@ -29,7 +29,7 @@ public sealed class DefeatedSpectatorTests
         }
 
         _host = null;
-        SceneRoutes.ResetMatchSettingsForTesting();
+        TestSceneRoutes.Reset();
     }
 
     private NavSceneRoot StartMatch(MatchFormat format)
@@ -37,7 +37,7 @@ public sealed class DefeatedSpectatorTests
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Format = format, Seats = MatchSeats.DefaultFor(format) });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         return nav;
     }
 

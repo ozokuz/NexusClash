@@ -15,11 +15,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private const float CombatRepathSeconds = 0.35f;
-    private const float CombatStoppingDistance = 0.2f;
-    private const float RangeTolerance = 0.05f;
-    private const float RearmReachTolerance = 0.15f;
-
     /// <summary>Gives Combat robot <paramref name="id"/> an Attack Order on Robot or building <paramref name="target"/>.</summary>
     public CombatOrderRejection Attack(EntityId id, EntityId target, bool matchEnded = false)
     {
@@ -143,7 +138,7 @@ public sealed partial class Match
 
         Vector3 point = robot.Position;
         Vector3[]? path = null;
-        bool inRange = shape.DistanceToEdge(robot.Position) <= combat.WeaponRange + RangeTolerance;
+        bool inRange = shape.DistanceToEdge(robot.Position) <= combat.WeaponRange + Definitions.Rules.WeaponRangeTolerance;
         if (!inRange && !TryFindAttackPoint(robot, shape, combat.WeaponRange, out point, out path))
         {
             return CombatOrderRejection.TargetUnreachable;
@@ -173,7 +168,7 @@ public sealed partial class Match
         }
         else
         {
-            robot.Mover.TryMoveToValidated(this, point, path, CombatStoppingDistance);
+            robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
         }
 
         return CombatOrderRejection.None;
@@ -282,7 +277,7 @@ public sealed partial class Match
             return;
         }
 
-        if (shape.DistanceToEdge(robot.Position) <= combat.WeaponRange + RangeTolerance)
+        if (shape.DistanceToEdge(robot.Position) <= combat.WeaponRange + Definitions.Rules.WeaponRangeTolerance)
         {
             if (robot.Mover.IsMoving)
             {
@@ -311,10 +306,10 @@ public sealed partial class Match
 
         if (!robot.Mover.IsMoving || combat.RepathCooldown <= 0f)
         {
-            combat.RepathCooldown = CombatRepathSeconds;
+            combat.RepathCooldown = Definitions.Rules.CombatRepathSeconds;
             if (TryFindAttackPoint(robot, shape, combat.WeaponRange, out Vector3 point, out Vector3[]? path))
             {
-                robot.Mover.TryMoveToValidated(this, point, path, CombatStoppingDistance);
+                robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
             }
             else
             {
@@ -423,7 +418,7 @@ public sealed partial class Match
 
         void Consider(EntityId id, Vector3 at, int priority, float distance)
         {
-            if (priority > bestPriority || distance > range + RangeTolerance
+            if (priority > bestPriority || distance > range + Definitions.Rules.WeaponRangeTolerance
                 || (priority == bestPriority && distance >= bestDistance) || !IsVisibleTo(robot.Side, id))
             {
                 return;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
@@ -12,16 +13,9 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private const float MinDistinctSeparation = 0.85f;
-    private const int MaxCandidateRings = 5;
-    private const int AngleSteps = 12;
-
-    /// <summary>The closest any two Robots of a group Order are sent to each other, in metres.</summary>
-    public const float MinimumGroupSpacing = 1.2f;
-
-    /// <summary>The spacing a group Order uses: <paramref name="requested"/> when positive, else the rules', never under <see cref="MinimumGroupSpacing"/>.</summary>
+    /// <summary>The spacing a group Order uses: <paramref name="requested"/> when positive, else the rules', never under the rules' <see cref="MatchRulesRecord.MinimumGroupSpacing"/>.</summary>
     public float ResolveGroupSpacing(float requested) =>
-        SimMath.Max(requested > 0f ? requested : Definitions.Rules.GroupDestinationSpacing, MinimumGroupSpacing);
+        SimMath.Max(requested > 0f ? requested : Definitions.Rules.GroupDestinationSpacing, Definitions.Rules.MinimumGroupSpacing);
 
     /// <summary>
     /// A navmesh point within <paramref name="reach"/> of the edge of a footprint centred on
@@ -64,7 +58,7 @@ public sealed partial class Match
     }
 
     /// <summary>The offsets around a group move's point that its Robots are offered, nearest first.</summary>
-    public static List<Vector3> GroupCandidateOffsets(int robotCount, float spacing)
+    private List<Vector3> GroupCandidateOffsets(int robotCount, float spacing)
     {
         List<Vector3> offsets = new(SimMath.Max(robotCount * 3, 24));
         if (robotCount <= 4)
@@ -81,7 +75,7 @@ public sealed partial class Match
             offsets.Add(Vector3.Zero);
         }
 
-        for (int ring = 1; ring <= MaxCandidateRings; ring++)
+        for (int ring = 1; ring <= Definitions.Rules.OrderPointRings; ring++)
         {
             float radius = ring * spacing;
             int slotsInRing = SimMath.Max(6, ring * 6);
@@ -115,7 +109,7 @@ public sealed partial class Match
         }
 
         float sampleRadius = state.Mover.SampleRadius;
-        float minSeparationSquared = MinDistinctSeparation * MinDistinctSeparation;
+        float minSeparationSquared = Definitions.Rules.OrderPointSeparation * Definitions.Rules.OrderPointSeparation;
         foreach (Vector3 offset in offsets)
         {
             if (state.Mover.TryValidateDestination(this, anchor + offset, out Vector3 sampled, out Vector3[]? found, sampleRadius)
@@ -154,7 +148,7 @@ public sealed partial class Match
         foreach (float preferred in standoffs)
         {
             float standoff = SimMath.Min(preferred, reach - 0.1f);
-            for (int i = 0; i < AngleSteps; i++)
+            for (int i = 0; i < Definitions.Rules.OrderPointAngleSteps; i++)
             {
                 Vector3 direction = Direction(preferredAngle, i);
                 Vector3 edge = ProjectRayToBoxEdge(center, halfX, halfZ, direction);
@@ -206,7 +200,7 @@ public sealed partial class Match
 
         foreach (float standoff in standoffs)
         {
-            for (int i = 0; i < AngleSteps; i++)
+            for (int i = 0; i < Definitions.Rules.OrderPointAngleSteps; i++)
             {
                 Vector3 direction = Direction(preferredAngle, i);
                 Vector3 edge = target.IsBox
@@ -257,10 +251,10 @@ public sealed partial class Match
     }
 
     /// <summary>The <paramref name="step"/>th direction tried around a target: the preferred one, then alternately either side of it.</summary>
-    private static Vector3 Direction(float preferredAngle, int step)
+    private Vector3 Direction(float preferredAngle, int step)
     {
         int stepIndex = step == 0 ? 0 : (step % 2 == 1 ? (step + 1) / 2 : -(step / 2));
-        float angle = preferredAngle + stepIndex * ((float)(SimMath.Pi * 2.0) / AngleSteps);
+        float angle = preferredAngle + stepIndex * ((float)(SimMath.Pi * 2.0) / Definitions.Rules.OrderPointAngleSteps);
         return new Vector3((float)SimMath.Cos(angle), 0f, (float)SimMath.Sin(angle));
     }
 

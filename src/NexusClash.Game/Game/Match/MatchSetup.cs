@@ -69,8 +69,7 @@ internal static class MatchSetup
         MatchConfig? config,
         EntityViews views,
         List<Deposit> deposits,
-        ref Node3D? depositsContainer,
-        Action<Deposit> onDepleted)
+        ref Node3D? depositsContainer)
     {
         deposits.Clear();
         if (map == null || config == null || map.Clusters.Count == 0)
@@ -88,17 +87,10 @@ internal static class MatchSetup
         List<Deposit> spawned = DepositSpawner.SpawnViews(simulation, map, config, container);
         for (int i = 0; i < spawned.Count; i++)
         {
-            Deposit d = spawned[i];
-            views.Add(d);
-            d.Depleted -= onDepleted;
-            d.Depleted += onDepleted;
+            views.Add(spawned[i]);
         }
 
         deposits.AddRange(spawned);
-        if (spawned.Count > 0)
-        {
-            match.SyncNavigation();
-        }
     }
 
     /// <summary>Has a Bot play every Seat a Bot holds, unless Bots are off for the match. Fills <paramref name="seatedBots"/> by Side.</summary>

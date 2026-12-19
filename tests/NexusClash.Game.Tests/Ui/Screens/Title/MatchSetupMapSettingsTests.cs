@@ -64,7 +64,7 @@ public sealed class MatchSetupMapSettingsTests
     private string? StartAndCaptureLoad(MatchSetupPanel setup)
     {
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         setup.StartButton.InvokeClick();
         return loaded;
     }

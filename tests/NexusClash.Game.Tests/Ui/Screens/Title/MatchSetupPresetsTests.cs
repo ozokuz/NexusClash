@@ -60,7 +60,7 @@ public sealed class MatchSetupPresetsTests
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
         _host = created;
         _title = scene.TitleController;
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         _title.CreateMatchButton.InvokeClick();
         return _title.MatchSetup;
     }

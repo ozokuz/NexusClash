@@ -25,18 +25,13 @@ public sealed partial class NexusClashAudio : Node
     private readonly float[] _lastPlayTimes = new float[CueCount];
     private readonly Dictionary<AudioCue, int> _playCounts = new(CueCount);
 
-    private Func<float>? _clock;
-
     public event Action<AudioCue>? CuePlayed;
 
     /// <summary>
-    /// Replaces the unscaled-time clock used for rate limits (tests step it by hand).
-    /// Null restores wall-clock unscaled seconds via Time.GetTicksMsec().
+    /// The unscaled seconds cue rate limits are measured in; null (the default) is the engine's wall
+    /// clock, Time.GetTicksMsec(). A host that steps time itself supplies its own.
     /// </summary>
-    public void SetClockForTesting(Func<float>? testClock)
-    {
-        _clock = testClock;
-    }
+    public Func<float>? Clock { get; set; }
 
     public override void _EnterTree()
     {
@@ -71,7 +66,7 @@ public sealed partial class NexusClashAudio : Node
             return;
         }
 
-        float now = _clock != null ? _clock() : (float)(Time.GetTicksMsec() / 1000.0);
+        float now = Clock != null ? Clock() : (float)(Time.GetTicksMsec() / 1000.0);
         float minInterval = GetMinimumInterval(cue);
         if (minInterval > 0f && now - _lastPlayTimes[index] < minInterval)
         {

@@ -40,15 +40,15 @@ public sealed class SuppressedEffectsTests
             MatchStaging.SetAmmo(target, 24);
             RobotCommandService.IssueAttackOrder(shooter, target, match);
 
-            CombatTracer.ResetDiagnosticsForTesting();
+            int spawnedBefore = CombatTracer.SpawnedCount;
             match.EffectsSuppressed = true;
             TestTicks.RunSeconds(match, 3f);
             match.EffectsSuppressed = false;
             AssertThat(target.CurrentHp).IsLess(target.MaxHp);
-            AssertThat(CombatTracer.SpawnedCount).IsEqual(0);
+            AssertThat(CombatTracer.SpawnedCount).IsEqual(spawnedBefore);
 
             TestTicks.RunSeconds(match, 3f);
-            AssertThat(CombatTracer.SpawnedCount).IsGreater(0);
+            AssertThat(CombatTracer.SpawnedCount).IsGreater(spawnedBefore);
 
             var running = CombatTracer.Spawn(at + Vector3.Up, at + new Vector3(4f, 1f, 0f), SideId.Cyan, match);
             AssertThat(running).IsNotNull();

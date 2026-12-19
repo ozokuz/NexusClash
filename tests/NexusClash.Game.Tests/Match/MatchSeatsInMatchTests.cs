@@ -25,8 +25,8 @@ public sealed class MatchSeatsInMatchTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
         if (_host != null && GodotObject.IsInstanceValid(_host))
         {
             _host.GetParent()?.RemoveChild(_host);
@@ -37,7 +37,7 @@ public sealed class MatchSeatsInMatchTests
 
     private MatchController LoadMatch(MatchSeats seats)
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { Seats = seats });
 
         _host = new Node3D { Name = "MatchSeatsHost" };

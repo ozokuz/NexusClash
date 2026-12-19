@@ -64,7 +64,6 @@ public sealed partial class MatchController
         ResyncEntityViews();
         _simulationHalted = false;
 
-        RestoreNavigation(_simulation.Pathfinder.NavigationVersion);
         RefreshView();
         KeyframeRestored?.Invoke(keyframe);
     }

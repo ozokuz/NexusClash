@@ -57,7 +57,7 @@ public sealed class GameFlowTests
 
             // Pause menu confirmation for Restart & Quit
             List<string> loads = new();
-            SceneRoutes.SetLoaderForTesting(loads.Add);
+            SceneRoutes.SceneChanger = loads.Add;
             flow.PauseRestartButton!.InvokeClick();
             AssertThat(loads.Count).IsEqual(0);
             AssertThat(flow.IsConfirmVisible).IsTrue();
@@ -82,7 +82,7 @@ public sealed class GameFlowTests
             flow.ConfirmActionButton.InvokeClick();
             AssertThat(loads.Count).IsEqual(2);
             AssertThat(loads[1]).IsEqual(SceneRoutes.TitleSceneName);
-            SceneRoutes.SetLoaderForTesting(null);
+            SceneRoutes.SceneChanger = null;
 
             // Settings over pause menu hides the pause card; Esc closes Settings, stays paused
             flow.PauseSettingsButton!.InvokeClick();
@@ -196,7 +196,7 @@ public sealed class GameFlowTests
     {
         GameSettings settings = GameSettings.From(null)!;
         string tempPath = Path.Combine(Path.GetTempPath(), $"nexusclash_settings_test_{Guid.NewGuid():N}.cfg");
-        settings.SetSettingsPathForTesting(tempPath);
+        settings.UseSettingsPath(tempPath);
         settings.Reload();
 
         var tree = (SceneTree)Engine.GetMainLoop();
@@ -239,7 +239,7 @@ public sealed class GameFlowTests
         finally
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
-            settings.SetSettingsPathForTesting(null);
+            settings.UseSettingsPath(null);
             settings.Reload();
             settings.ApplyAll();
             if (File.Exists(tempPath))

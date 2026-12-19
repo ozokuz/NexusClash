@@ -105,7 +105,7 @@ public sealed class EnvironmentGraphicsTests
 
         try
         {
-            settings.SetSettingsPathForTesting(tempPath);
+            settings.UseSettingsPath(tempPath);
             settings.Reload();
             settings.SetQuality(QualityPreset.Medium);
 
@@ -160,7 +160,7 @@ public sealed class EnvironmentGraphicsTests
                 File.Delete(tempPath);
             }
 
-            settings.SetSettingsPathForTesting(previousPath);
+            settings.UseSettingsPath(previousPath);
             settings.Reload();
         }
     }

@@ -45,7 +45,7 @@ public sealed class LanMatchSetupTests
     {
         _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
         _loads.Clear();
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
         _standInRoot = created;
     }
@@ -65,7 +65,7 @@ public sealed class LanMatchSetupTests
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
         _titleHost = created;
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         return scene.TitleController;
     }
 
@@ -314,7 +314,7 @@ public sealed class LanMatchSetupTests
     public void JoinMatchOnAnotherVersionKeepsTheDialogOpenWithTheReason()
     {
         AssertThat(_standIn!.StartHost(17856)).IsTrue();
-        _standIn.SetBuildVersionForTesting(new LanBuildVersion("9.9.9", MapGenerator.Version));
+        _standIn.UseBuildVersion(new LanBuildVersion("9.9.9", MapGenerator.Version));
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
@@ -388,7 +388,7 @@ public sealed class LanMatchSetupTests
     {
         TitleScreenController title = OpenTitle();
         MatchSetupPanel setup = HostInLanMode(title, 17858);
-        _standIn!.SetBuildVersionForTesting(new LanBuildVersion("1.0.0", MapGenerator.Version));
+        _standIn!.UseBuildVersion(new LanBuildVersion("1.0.0", MapGenerator.Version));
 
         AssertThat(_standIn.StartGuest("127.0.0.1:17858")).IsTrue();
         bool rejected = LanTestHelper.PumpUntil(() => _standIn.Phase == LanSessionPhase.Idle, TimeoutMs, Session, _standIn);

@@ -28,8 +28,8 @@ public sealed class PlaybackSpeedBotMatchTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     /// <summary>Where a match ended: everything but Robot positions, the positions in spawn order, and the state hash.</summary>
@@ -55,7 +55,7 @@ public sealed class PlaybackSpeedBotMatchTests
     /// <summary>Plays <see cref="TotalTicks"/> ticks of a Bot-vs-Bot match and describes where it ended.</summary>
     private static async Task<MatchOutcome> PlayBotMatchAsync(int ticksPerFrame)
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { Seats = MatchSeats.BotVsBot });
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "BotMatchSpeedScene" });
         Node3D host = new() { Name = "BotMatchSpeedHost" };

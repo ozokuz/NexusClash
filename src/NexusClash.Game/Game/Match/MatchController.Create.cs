@@ -29,6 +29,7 @@ public sealed partial class MatchController
         StartingStockpile = _config.StartingStockpile,
         StartingWorkers = Mathf.Max(0, _config.StartingWorkers),
         RampBuildClearance = _config.MapGeneration.RampBuildClearance,
+        DepositFootprint = _config.MapGeneration.DepositFootprint,
         FogOfWar = _fogOfWar != null,
         MapSize = MapSize.ToNumerics(),
         SidesKnowingEnemyHqs = SidesKnowingEnemyHqs(),
@@ -40,10 +41,7 @@ public sealed partial class MatchController
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
         _simulation = new SimulationMatch(StartSettings(), Definitions!, pathfinder);
-        foreach (NavObstacle obstacle in _terrainObstacles)
-        {
-            _simulation.AddTerrainObstacle(obstacle);
-        }
+        AddStagedTerrainObstacles(_simulation);
         _drawnViewEpoch = _simulation.ViewEpoch;
     }
 }

@@ -8,6 +8,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Bot;
 using static GdUnit4.Assertions;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Match;
 
@@ -25,8 +26,8 @@ public sealed class TeamMatchTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
         if (_host != null && GodotObject.IsInstanceValid(_host))
         {
             _host.GetParent()?.RemoveChild(_host);
@@ -37,7 +38,7 @@ public sealed class TeamMatchTests
 
     private MatchController LoadMatch(MatchFormat format, MatchSeats seats)
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { Format = format, Seats = seats });
 
         _host = new Node3D { Name = "TeamMatchHost" };

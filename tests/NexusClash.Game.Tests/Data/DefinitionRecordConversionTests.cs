@@ -222,10 +222,44 @@ public sealed class DefinitionRecordConversionTests
             CrystalDepositsPerClusterMax = 2,
             StartingResourcesMultipliers = [0.5f, 1f, 2f],
             DepositYieldMultipliers = [0.6f, 1f, 1.5f],
+            OpeningWorkerSpacing = 3f,
+            OpeningWorkerSampleDistance = 7f,
+            CombatRepathSeconds = 0.4f,
+            CombatStoppingDistance = 0.3f,
+            WeaponRangeTolerance = 0.06f,
+            RearmReachTolerance = 0.2f,
+            WorkerStopDistance = 0.35f,
+            MeleeStopDistance = 0.25f,
+            WorkerRepathSeconds = 0.45f,
+            PathEndpointTolerance = 1.2f,
+            MinimumProductionSeconds = 0.1f,
+            SpawnRingMargins = [1f, 2f],
+            SpawnRingSteps = 8,
+            MinimumGroupSpacing = 1.3f,
+            OrderPointSeparation = 0.9f,
+            OrderPointRings = 4,
+            OrderPointAngleSteps = 10,
         };
 
         MatchRulesRecord record = rules.ToRecord();
 
+        AssertThat(record.OpeningWorkerSpacing).IsEqual(3f);
+        AssertThat(record.OpeningWorkerSampleDistance).IsEqual(7f);
+        AssertThat(record.CombatRepathSeconds).IsEqual(0.4f);
+        AssertThat(record.CombatStoppingDistance).IsEqual(0.3f);
+        AssertThat(record.WeaponRangeTolerance).IsEqual(0.06f);
+        AssertThat(record.RearmReachTolerance).IsEqual(0.2f);
+        AssertThat(record.WorkerStopDistance).IsEqual(0.35f);
+        AssertThat(record.MeleeStopDistance).IsEqual(0.25f);
+        AssertThat(record.WorkerRepathSeconds).IsEqual(0.45f);
+        AssertThat(record.PathEndpointTolerance).IsEqual(1.2f);
+        AssertThat(record.MinimumProductionSeconds).IsEqual(0.1f);
+        AssertThat(record.SpawnRingMargins).IsEqual(Floats(1f, 2f));
+        AssertThat(record.SpawnRingSteps).IsEqual(8);
+        AssertThat(record.MinimumGroupSpacing).IsEqual(1.3f);
+        AssertThat(record.OrderPointSeparation).IsEqual(0.9f);
+        AssertThat(record.OrderPointRings).IsEqual(4);
+        AssertThat(record.OrderPointAngleSteps).IsEqual(10);
         AssertThat(record.StartingWorkers).IsEqual(4);
         AssertThat(record.MaxRobotsPerSide).IsEqual(60);
         AssertThat(record.StartingStockpile).IsEqual(Amounts(new GoodAmount(_wood, 150), new GoodAmount(_crystal, 10)));
@@ -316,6 +350,31 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.Rules.UphillMissChance).IsEqual(config.UphillMissChance);
         AssertThat(definitions.Rules.PlaybackSpeeds.ToArray()).IsEqual(config.PlaybackSpeeds.ToArray());
         AssertThat(definitions.BotTuning).IsEqual(ExpectedBotTuningRecordFromValues(config.BotTuning));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TheShippedRulesAuthorTheOrderCombatAndProductionTuning()
+    {
+        MatchRulesRecord record = MatchConfig.LoadDefaultRules().ToRecord();
+
+        AssertThat(record.OpeningWorkerSpacing).IsEqual(2.5f);
+        AssertThat(record.OpeningWorkerSampleDistance).IsEqual(6f);
+        AssertThat(record.CombatRepathSeconds).IsEqual(0.35f);
+        AssertThat(record.CombatStoppingDistance).IsEqual(0.2f);
+        AssertThat(record.WeaponRangeTolerance).IsEqual(0.05f);
+        AssertThat(record.RearmReachTolerance).IsEqual(0.15f);
+        AssertThat(record.WorkerStopDistance).IsEqual(0.25f);
+        AssertThat(record.MeleeStopDistance).IsEqual(0.2f);
+        AssertThat(record.WorkerRepathSeconds).IsEqual(0.35f);
+        AssertThat(record.PathEndpointTolerance).IsEqual(1.15f);
+        AssertThat(record.MinimumProductionSeconds).IsEqual(0.05f);
+        AssertThat(record.SpawnRingMargins).IsEqual(Floats(0.9f, 1.7f, 2.6f, 3.8f));
+        AssertThat(record.SpawnRingSteps).IsEqual(16);
+        AssertThat(record.MinimumGroupSpacing).IsEqual(1.2f);
+        AssertThat(record.OrderPointSeparation).IsEqual(0.85f);
+        AssertThat(record.OrderPointRings).IsEqual(5);
+        AssertThat(record.OrderPointAngleSteps).IsEqual(12);
     }
 
     [TestCase]

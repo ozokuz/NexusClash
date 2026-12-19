@@ -45,7 +45,7 @@ public sealed class LanReplayTests
     [BeforeTest]
     public void SetUp()
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         foreach (ReplayEntry entry in new ReplayLibrary(GuestReplays).List())
         {
             ReplayLibrary.Delete(entry.Path);
@@ -64,8 +64,8 @@ public sealed class LanReplayTests
 
         _sceneHost = null;
         Host.ShutdownSession(silent: true);
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     private bool Pump(System.Func<bool> condition) => LanTestHelper.PumpUntil(condition, TimeoutMs, Host, _guest!);

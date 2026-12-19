@@ -36,8 +36,8 @@ public sealed class MatchSetupFormatsTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
         LanSession.From(null)?.ShutdownSession(silent: true);
         if (_host != null)
         {
@@ -92,7 +92,7 @@ public sealed class MatchSetupFormatsTests
         setup.Preview.WaitForMap();
         AssertThat(setup.StartButton.Interactable).IsTrue();
         string? loaded = null;
-        SceneRoutes.SetLoaderForTesting(s => loaded = s);
+        SceneRoutes.SceneChanger = s => loaded = s;
         setup.StartButton.InvokeClick();
         AssertThat(loaded).IsEqual(SceneRoutes.MatchSceneName);
         AssertThat(SceneRoutes.CurrentMatchSettings.Format).IsEqual(MatchFormat.TwoVsTwo);
