@@ -52,7 +52,7 @@ public sealed class SpectatorViewTests
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         _loads.Clear();
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         return nav;
     }
 
@@ -97,7 +97,7 @@ public sealed class SpectatorViewTests
         AssertThat(cyanWorker.IsVisibleToPlayer).IsTrue();
         AssertThat(orangeWorker.IsVisibleToPlayer).IsTrue();
         AssertThat(limeWorker.IsVisibleToPlayer).IsFalse();
-        SceneRoutes.ResetMatchSettingsForTesting();
+        TestSceneRoutes.Reset();
     }
 
     [TestCase]

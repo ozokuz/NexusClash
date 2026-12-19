@@ -35,7 +35,7 @@ public sealed class LanMatchSetupSessionTests
     {
         _host = LanSession.From(null)!;
         _loads.Clear();
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         _guest = LanTestHelper.CreateStandInSession(out Node3D created);
         _guestRoot = created;
     }
@@ -45,8 +45,8 @@ public sealed class LanMatchSetupSessionTests
     {
         LanTestHelper.FreeStandInSession(_guest, _guestRoot);
         _host.ShutdownSession(silent: true);
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     private void Join(ushort port)
@@ -125,7 +125,7 @@ public sealed class LanMatchSetupSessionTests
         AssertThat(Fingerprint(changed)).IsNotEqual(Fingerprint(obstacles));
 
         _host.BeginMatch();
-        SceneRoutes.ResetMatchSettingsForTesting();
+        TestSceneRoutes.Reset();
         bool guestLoading = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.LoadingArena, TimeoutMs, _host, _guest);
         AssertThat(guestLoading).IsTrue();
         AssertThat(SceneRoutes.CurrentMatchSettings).IsEqual(changed);

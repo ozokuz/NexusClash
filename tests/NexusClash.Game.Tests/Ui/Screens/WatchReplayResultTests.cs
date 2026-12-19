@@ -43,7 +43,7 @@ public sealed class WatchReplayResultTests
         }
 
         _host = null;
-        SceneRoutes.ResetMatchSettingsForTesting();
+        TestSceneRoutes.Reset();
     }
 
     private NavSceneRoot StartMatch(int seed)
@@ -66,7 +66,7 @@ public sealed class WatchReplayResultTests
     {
         NavSceneRoot nav = StartMatch(4242);
         List<string> loads = new();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        SceneRoutes.SceneChanger = loads.Add;
         AssertThat(nav.MatchFlow!.VictoryScreen.WatchReplayButton.Visible).IsFalse();
 
         DestroyHq(nav.MatchController, SideId.Orange);

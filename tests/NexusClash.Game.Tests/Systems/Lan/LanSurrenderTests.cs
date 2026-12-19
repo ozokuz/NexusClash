@@ -136,7 +136,7 @@ public sealed class LanSurrenderTests
                 MatchFlowController flow = nav.MatchFlow!;
                 LanSession session = LanSession.From(root)!;
                 List<string> loads = new();
-                SceneRoutes.SetLoaderForTesting(loads.Add);
+                SceneRoutes.SceneChanger = loads.Add;
 
                 flow.PauseMatch();
                 flow.PauseQuitButton!.InvokeClick();
@@ -163,7 +163,7 @@ public sealed class LanSurrenderTests
             }
             finally
             {
-                SceneRoutes.SetLoaderForTesting(null);
+                SceneRoutes.SceneChanger = null;
                 LanTestHelper.CleanupLanAndUi(root);
             }
         }

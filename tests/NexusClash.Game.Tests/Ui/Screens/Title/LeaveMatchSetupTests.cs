@@ -35,7 +35,7 @@ public sealed class LeaveMatchSetupTests
     {
         _isolatedSettings = UiTestHelper.UseIsolatedSettings(TestSettingsPath);
         _loads.Clear();
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
         _standInRoot = created;
     }
@@ -56,7 +56,7 @@ public sealed class LeaveMatchSetupTests
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D created);
         _titleHost = created;
-        SceneRoutes.SetLoaderForTesting(_loads.Add);
+        SceneRoutes.SceneChanger = _loads.Add;
         return scene.TitleController;
     }
 

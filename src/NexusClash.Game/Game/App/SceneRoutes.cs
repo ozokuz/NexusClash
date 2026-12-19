@@ -18,7 +18,12 @@ public static class SceneRoutes
     public const string MatchSceneName = "NavScene";
     public const string MatchScenePath = "res://Game/Match/nav_scene.tscn";
 
-    private static Action<string>? _loaderForTesting;
+    /// <summary>
+    /// Takes over scene changes by scene name in place of loading the scene file into the SceneTree;
+    /// null (the default) loads the file. A host that must keep its own scene, such as a headless
+    /// test runner, routes the transitions here.
+    /// </summary>
+    public static Action<string>? SceneChanger { get; set; }
 
     /// <summary>The Match settings the next (or current) match scene is built with.</summary>
     public static MatchSettings CurrentMatchSettings { get; private set; } = MatchSettings.Default;
@@ -85,24 +90,12 @@ public static class SceneRoutes
         CurrentReplay = null;
     }
 
-    public static void ResetMatchSettingsForTesting()
-    {
-        CurrentMatchSettings = MatchSettings.Default;
-        CurrentReplay = null;
-        _openMatchSetupOnTitle = false;
-    }
-
-    public static void SetLoaderForTesting(Action<string>? loader)
-    {
-        _loaderForTesting = loader;
-    }
-
     private static void Load(string sceneName, string scenePath)
     {
         Engine.TimeScale = 1.0;
-        if (_loaderForTesting != null)
+        if (SceneChanger != null)
         {
-            _loaderForTesting(sceneName);
+            SceneChanger(sceneName);
             return;
         }
 

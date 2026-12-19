@@ -4,6 +4,7 @@ using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using static GdUnit4.Assertions;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Match;
 
@@ -21,8 +22,8 @@ public sealed class PlaybackSpeedTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
         if (_host != null && GodotObject.IsInstanceValid(_host))
         {
             _host.GetParent()?.RemoveChild(_host);
@@ -33,7 +34,7 @@ public sealed class PlaybackSpeedTests
 
     private MatchController LoadMatch(MatchSeats seats)
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(MatchSettings.Default with { Seats = seats });
 
         _host = new Node3D { Name = "PlaybackSpeedHost" };

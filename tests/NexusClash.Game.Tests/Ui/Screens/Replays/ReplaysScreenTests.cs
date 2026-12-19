@@ -140,7 +140,7 @@ public sealed class ReplaysScreenTests
         Library.Save(Sample(new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc), MatchFormat.OneVsOne, MatchSeats.HostVsBot, 5, 1800, SideId.Cyan));
         List<string> loads = new();
         TitleScreenController title = OpenReplays();
-        SceneRoutes.SetLoaderForTesting(loads.Add);
+        SceneRoutes.SceneChanger = loads.Add;
 
         title.Replays.Rows[0].WatchButton.InvokeClick();
 

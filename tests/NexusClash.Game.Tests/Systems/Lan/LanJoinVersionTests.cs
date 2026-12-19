@@ -37,15 +37,15 @@ public sealed class LanJoinVersionTests
     public void TearDown()
     {
         LanTestHelper.FreeStandInSession(_guest, _guestRoot);
-        _host.SetBuildVersionForTesting(null);
+        _host.UseBuildVersion(null);
         _host.ShutdownSession(silent: true);
     }
 
     [TestCase]
     public void GuestOnAnotherGameVersionIsTurnedAwayWithTheReason()
     {
-        _host.SetBuildVersionForTesting(new LanBuildVersion("2.0.0", 4));
-        _guest!.SetBuildVersionForTesting(new LanBuildVersion("1.9.0", 4));
+        _host.UseBuildVersion(new LanBuildVersion("2.0.0", 4));
+        _guest!.UseBuildVersion(new LanBuildVersion("1.9.0", 4));
         _host.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
 
         AssertThat(_host.StartHost(17861)).IsTrue();
@@ -66,7 +66,7 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void GuestOnAnotherMapGeneratorVersionIsTurnedAway()
     {
-        _guest!.SetBuildVersionForTesting(new LanBuildVersion(LanBuildVersion.Current.GameVersion, MapGenerator.Version + 1));
+        _guest!.UseBuildVersion(new LanBuildVersion(LanBuildVersion.Current.GameVersion, MapGenerator.Version + 1));
 
         AssertThat(_host.StartHost(17862)).IsTrue();
         AssertThat(_guest.StartGuest("127.0.0.1:17862")).IsTrue();
@@ -162,12 +162,12 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void HostStillAcceptsAMatchingGuestAfterTurningOneAway()
     {
-        _guest!.SetBuildVersionForTesting(new LanBuildVersion("0.0.1", MapGenerator.Version));
+        _guest!.UseBuildVersion(new LanBuildVersion("0.0.1", MapGenerator.Version));
         AssertThat(_host.StartHost(17863)).IsTrue();
         AssertThat(_guest.StartGuest("127.0.0.1:17863")).IsTrue();
         AssertThat(LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest)).IsTrue();
 
-        _guest.SetBuildVersionForTesting(null);
+        _guest.UseBuildVersion(null);
         AssertThat(_guest.StartGuest("127.0.0.1:17863")).IsTrue();
         bool joined = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.InMatchSetup && _host.HasGuest, TimeoutMs, _host, _guest);
 

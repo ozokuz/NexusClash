@@ -8,6 +8,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Replays;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Match;
 
@@ -32,8 +33,8 @@ public sealed class MatchDeterminismTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     [TestCase]
@@ -123,7 +124,7 @@ public sealed class MatchDeterminismTests
     private static async Task<StateHashLog> PlayAsync(
         MatchSettings settings, int ticksPerFrame, int totalTicks, Action<MatchController>? atEnd = null)
     {
-        SceneRoutes.SetLoaderForTesting(_ => { });
+        SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(settings);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "DeterminismScene" });
         var nav = NavSceneRoot.Instantiate();

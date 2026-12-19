@@ -13,6 +13,7 @@ using NexusClash.Systems.Replays;
 using NexusClash.Ui.Hud.Playback;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Replays;
+using NexusClash.Tests.Shared;
 
 namespace NexusClash.Tests.Systems.Replays;
 
@@ -34,8 +35,8 @@ public sealed class ReplayKeyframeTests
     [AfterTest]
     public void TearDown()
     {
-        SceneRoutes.SetLoaderForTesting(null);
-        SceneRoutes.ResetMatchSettingsForTesting();
+        SceneRoutes.SceneChanger = null;
+        TestSceneRoutes.Reset();
     }
 
     private static async Task<Replay> RecordedBotMatchAsync() =>
@@ -169,7 +170,7 @@ public sealed class ReplayKeyframeTests
 
         public static async Task<PlaybackScene> OpenAsync(Replay replay)
         {
-            SceneRoutes.SetLoaderForTesting(_ => { });
+            SceneRoutes.SceneChanger = _ => { };
             SceneRoutes.LoadReplay(replay);
             ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplayKeyframeScene" });
             var nav = NavSceneRoot.Instantiate();
