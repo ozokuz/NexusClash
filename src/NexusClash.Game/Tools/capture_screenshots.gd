@@ -162,7 +162,6 @@ func _settle_window_size() -> void:
 
 
 func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) -> bool:
-	bridge.call("TeardownShot", stage)
 	for child in stage.get_children():
 		stage.remove_child(child)
 		child.free()
