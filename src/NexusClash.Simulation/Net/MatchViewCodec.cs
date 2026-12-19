@@ -303,7 +303,7 @@ public static class MatchViewCodec
             if (detail.Turret is TurretView turret)
             {
                 writer.Write(turret.OutOfAmmo);
-                writer.Write(turret.StockpileAmmo);
+                WriteOptional(writer, turret.StockpileAmmo);
                 WriteOptionalDefinition(writer, turret.Target);
             }
 
@@ -334,7 +334,7 @@ public static class MatchViewCodec
             FactoryView? robotFactory = ReadFactory(reader);
             FactoryView? automaticFactory = ReadFactory(reader);
             TurretView? turret = reader.ReadBool()
-                ? new TurretView(reader.ReadBool(), reader.ReadInt32(), ReadOptionalDefinition(reader))
+                ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader))
                 : null;
             detail = new BuildingDetail(builders, secondsLeft, robotFactory, automaticFactory, turret, reader.ReadSingle());
         }

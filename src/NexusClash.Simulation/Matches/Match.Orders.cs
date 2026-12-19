@@ -106,15 +106,17 @@ public sealed partial class Match
 
     /// <summary>
     /// The live Robots <paramref name="order"/> names, each once, in order; <see cref="OrderRejection.NotOwned"/>
-    /// when any of them is another Side's, <see cref="OrderRejection.NoRobots"/> when none is left.
-    /// Dead or unknown ids are skipped: a Robot may die between the order and its tick.
+    /// when any of them is another Side's Robot the issuer sees, <see cref="OrderRejection.NoRobots"/> when none is left.
+    /// Dead, unknown and unseen ids are skipped: a Robot may die between the order and its tick.
     /// </summary>
     private OrderRejection ResolveOwnRobots(SideId issuer, MatchOrder order, out List<RobotState> robots)
     {
         robots = new List<RobotState>(order.Robots.Count);
         foreach (int id in order.Robots)
         {
-            if (!_robotsById.TryGetValue(new EntityId(id), out RobotState? robot) || !robot.IsAlive)
+            // A Robot the issuer can't see counts as no Robot, so the answer never tells what the fog hides.
+            if (!_robotsById.TryGetValue(new EntityId(id), out RobotState? robot) || !robot.IsAlive
+                || (robot.Side != issuer && !Fog.IsVisibleTo(issuer, robot.Id)))
             {
                 continue;
             }

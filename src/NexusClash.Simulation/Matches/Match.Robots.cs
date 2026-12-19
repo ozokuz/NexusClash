@@ -243,11 +243,13 @@ public sealed partial class Match
     }
 
     /// <summary>True when a live Robot's circle, grown by <paramref name="padding"/>, touches the rectangle.</summary>
-    public bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding)
+    public bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding) => AnyRobotIn(center, halfX, halfZ, padding, _ => true);
+
+    private bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
     {
         foreach (RobotState robot in _robots)
         {
-            if (!robot.IsAlive)
+            if (!robot.IsAlive || !counts(robot.Id))
             {
                 continue;
             }

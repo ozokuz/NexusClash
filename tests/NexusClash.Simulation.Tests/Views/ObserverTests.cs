@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Combat;
 using NexusClash.Simulation.Tests.Shared;
@@ -62,6 +63,31 @@ public sealed class ObserverTests
         Assert.NotNull(allied.Detail);
         Assert.Null(allied.Detail!.Route);
         Assert.Null(view.SideOf(ally)!.Goods);
+    }
+
+    [Fact]
+    public void AnAllysTurretAndFactoryDoNotShowItsGoods()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.TwoVsTwo);
+        SideId ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[1];
+        TestMatches.SetGoods(match, ally, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
+        EntityId turret = match.AddBuilding(ally, TestMatches.Turret, _west);
+        EntityId factory = match.AddBuilding(ally, TestMatches.MetalFactory, _west + new Vector3(0f, 0f, 8f));
+        TestMatches.RunTicks(match, 2);
+
+        MatchView cyan = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        MatchView own = Observer.Observe(match, Viewer.Of(ally));
+
+        Assert.True(cyan.TryGetBuilding(turret, out BuildingView alliedTurret));
+        Assert.Null(alliedTurret.Detail!.Turret!.StockpileAmmo);
+        Assert.True(own.TryGetBuilding(turret, out BuildingView ownTurret));
+        Assert.Equal(30, ownTurret.Detail!.Turret!.StockpileAmmo);
+
+        Assert.True(cyan.TryGetBuilding(factory, out BuildingView alliedFactory));
+        Assert.True(own.TryGetBuilding(factory, out BuildingView ownFactory));
+        Assert.NotEqual(default, ownFactory.Detail!.AutomaticFactory!.Missing);
+        Assert.Equal(default, alliedFactory.Detail!.AutomaticFactory!.Missing);
+        Assert.Equal(ownFactory.Detail.AutomaticFactory.Block, alliedFactory.Detail.AutomaticFactory.Block);
     }
 
     [Fact]
@@ -171,9 +197,31 @@ public sealed class ObserverTests
         UnseenShot masked = Assert.Single(seen.OfType<UnseenShot>());
         Assert.Equal(new UnseenShot(0, SideId.Orange, targetPoint, target, true), masked);
         Assert.Equal(EntityId.None, Assert.Single(seen.OfType<EntityDamaged>()).Source);
-        Assert.Equal(shot, Assert.Single(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan))).OfType<ShotFired>()));
         Assert.Equal(seen, Observer.FilterEvents([shot, damaged], null, match, Viewer.Of(SideId.Orange)));
         Assert.Equal([shot, damaged], Observer.FilterEvents([shot, damaged], null, match, Viewer.Spectator));
+    }
+
+    [Fact]
+    public void AShotIntoTheFogNeitherNamesNorPlacesItsTarget()
+    {
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _west);
+        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
+        match.Fog.Refresh();
+        Vector3 muzzle = _west + new Vector3(0f, 1.2f, 0f);
+        ShotFired shot = new(0, SideId.Cyan, muzzle, shooter, target, _east + new Vector3(0f, 1f, 0f), false);
+
+        ShotFired seen = Assert.IsType<ShotFired>(Assert.Single(Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan))));
+
+        Assert.Equal(EntityId.None, seen.Target);
+        Assert.True(Vector3.Distance(muzzle, seen.TargetPoint) <= Observer.ShotIntoFogLength + 0.001f);
+        Assert.True(seen.Hit);
+        Assert.Equal(seen, Assert.Single(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(SideId.Cyan)))));
+
+        // Once the target is in sight the whole shot shows.
+        match.PlaceRobot(target, _west + new Vector3(3f, 0f, 0f), 0f);
+        match.Fog.Refresh();
+        Assert.Equal(shot, Assert.Single(Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan))));
     }
 
     [Fact]

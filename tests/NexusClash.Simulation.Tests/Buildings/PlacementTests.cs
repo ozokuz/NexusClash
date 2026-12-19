@@ -93,6 +93,26 @@ public sealed class PlacementTests
     }
 
     [Fact]
+    public void AnEnemyRobotHiddenJustPastTheFootprintIsNotRevealedByTheCheck()
+    {
+        // The footprint is in sight, the enemy's clearance ring reaches it from the fog: the answer
+        // must be the one the placing Side would get if the enemy weren't there.
+        Match match = TestMatches.OnFlatGround(fogOfWar: true);
+        Vector3 worker = new(-12f, 0f, 0f);
+        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
+        Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
+        match.Fog.Refresh();
+        PlacementRejection withoutEnemy = match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection;
+
+        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, center + new Vector3(2f, 0f, 1f));
+        match.Fog.Refresh();
+
+        Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
+        Assert.True(match.AnyRobotIn(center, 1.5f, 1.5f, match.Definitions.Rules.PlacementRobotClearancePadding));
+        Assert.Equal(withoutEnemy, match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection);
+    }
+
+    [Fact]
     public void ADepletedDepositNoLongerBlocks()
     {
         Match match = TestMatches.OnFlatGround();

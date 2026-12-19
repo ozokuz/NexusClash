@@ -19,6 +19,9 @@ namespace NexusClash.Simulation.Views;
 /// </summary>
 public static class Observer
 {
+    /// <summary>How far a shot into the fog shows from the muzzle of a shooter the viewer sees.</summary>
+    public const float ShotIntoFogLength = 1.5f;
+
     /// <summary>What <paramref name="viewer"/> may know of <paramref name="match"/> now.</summary>
     public static MatchView Observe(Match match, Viewer viewer)
     {
@@ -95,7 +98,7 @@ public static class Observer
                     building.ConstructionProgress,
                     building.IsDeconstructing,
                     building.DeconstructProgress,
-                    team ? DetailOf(match, building) : null));
+                    team ? DetailOf(match, building, ownGoods: side == null || side == building.Side) : null));
             }
             else if (fog.HasDiscovered(side!.Value, building.Id))
             {
@@ -243,7 +246,7 @@ public static class Observer
                 case ShotFired shot:
                     if (Saw(shot.Shooter))
                     {
-                        visible.Add(shot);
+                        visible.Add(Saw(shot.Target) ? shot : IntoTheFog(shot));
                     }
                     else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
                     {
@@ -287,6 +290,18 @@ public static class Observer
         }
 
         return visible;
+    }
+
+    /// <summary>
+    /// A seen shooter's shot at something the viewer doesn't see: no target, and only a flash this
+    /// long from the muzzle the way it fired, so neither the id nor the distance leaks.
+    /// </summary>
+    private static ShotFired IntoTheFog(ShotFired shot)
+    {
+        Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
+        float length = flat.Length();
+        Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
+        return shot with { Target = EntityId.None, TargetPoint = end, Hit = true };
     }
 
     private static bool IsTeam(MatchFormat format, SideId? viewer, SideId owner) =>
@@ -451,7 +466,8 @@ public static class Observer
         return false;
     }
 
-    private static BuildingDetail DetailOf(Match match, BuildingState building)
+    /// <param name="ownGoods">False for an ally's building: it shows no amounts of that Side's Goods.</param>
+    private static BuildingDetail DetailOf(Match match, BuildingState building, bool ownGoods)
     {
         FactoryView? robotFactory = null;
         if (building.RobotFactory is RobotFactoryState queue)
@@ -464,7 +480,7 @@ public static class Observer
                 queue.RemainingSeconds,
                 queue.IsPaused,
                 queue.Block,
-                queue.Missing);
+                ownGoods ? queue.Missing : default);
         }
 
         FactoryView? automatic = null;
@@ -478,7 +494,7 @@ public static class Observer
                 cycle.RemainingSeconds,
                 cycle.IsPaused,
                 cycle.Block,
-                cycle.Missing);
+                ownGoods ? cycle.Missing : default);
         }
 
         TurretView? turret = null;
@@ -489,7 +505,7 @@ public static class Observer
                 : null;
             turret = new TurretView(
                 weapon.OutOfAmmo,
-                match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position)).Ammo,
+                ownGoods ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position)).Ammo : null,
                 target);
         }
 

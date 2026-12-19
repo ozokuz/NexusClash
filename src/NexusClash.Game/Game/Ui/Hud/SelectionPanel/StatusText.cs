@@ -39,17 +39,23 @@ public static class StatusText
     /// <summary>Why a Combat robot stopped; empty when it did not.</summary>
     public static string Stop(CombatStop stop) => CombatRobotLogic.FormatStop(stop);
 
-    /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile".</summary>
+    /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
     public static string Turret(TurretView turret)
     {
-        if (turret.StockpileAmmo <= 0)
+        if (turret.StockpileAmmo is not int stockpile)
+        {
+            return turret.OutOfAmmo ? "No Ammo in Stockpile"
+                : turret.Target is { } aimed ? $"Firing at {DefinitionIds.DisplayNameOf(aimed)}" : "Ready";
+        }
+
+        if (stockpile <= 0)
         {
             return "No Ammo in Stockpile";
         }
 
         return turret.Target is { } target
-            ? $"Firing at {DefinitionIds.DisplayNameOf(target)}  •  Stockpile Ammo: {turret.StockpileAmmo}"
-            : $"Ready  •  Stockpile Ammo: {turret.StockpileAmmo}";
+            ? $"Firing at {DefinitionIds.DisplayNameOf(target)}  •  Stockpile Ammo: {stockpile}"
+            : $"Ready  •  Stockpile Ammo: {stockpile}";
     }
 
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "Waiting: …", "Idle".</summary>

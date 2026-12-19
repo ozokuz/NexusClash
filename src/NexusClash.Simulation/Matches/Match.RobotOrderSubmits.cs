@@ -221,14 +221,10 @@ public sealed partial class Match
     }
 
     /// <summary>An attack target: a live Robot or building of an enemy Team that <paramref name="issuer"/> may target (not hidden by fog).</summary>
+    /// <remarks>An id nothing has and an enemy the issuer can't target are refused alike, so the answer never tells what the fog hides.</remarks>
     private OrderRejection ValidateAttackTarget(SideId issuer, EntityId target)
     {
-        if (!TryGetTarget(target, out TargetShape shape))
-        {
-            return OrderRejection.InvalidTarget;
-        }
-
-        if (MatchFormats.AreAllies(Settings.Format, shape.Side, issuer))
+        if (TryGetTarget(target, out TargetShape shape) && MatchFormats.AreAllies(Settings.Format, shape.Side, issuer))
         {
             return OrderRejection.FriendlyTarget;
         }
@@ -237,9 +233,11 @@ public sealed partial class Match
     }
 
     /// <summary>The issuer's own live building an order for Robots goes to: a Resource Station, a Construction site or a Munitions Factory.</summary>
+    /// <remarks>An enemy building the issuer's Team hasn't found is refused as an id nothing has.</remarks>
     private OrderRejection ValidateOwnBuildingTarget(SideId issuer, MatchOrderKind kind, EntityId target)
     {
-        if (!_buildingsById.TryGetValue(target, out BuildingState? building) || !building.IsAlive)
+        if (!_buildingsById.TryGetValue(target, out BuildingState? building) || !building.IsAlive
+            || (building.Side != issuer && !Fog.HasDiscovered(issuer, target)))
         {
             return kind switch
             {
