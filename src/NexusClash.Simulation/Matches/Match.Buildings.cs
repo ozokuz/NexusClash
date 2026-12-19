@@ -23,9 +23,6 @@ public sealed partial class Match
     private readonly List<NavObstacle> _terrainObstacles = new();
     private bool _removalsPending;
 
-    /// <summary>The sight the match still asks the game for; null sees everywhere.</summary>
-    public IInterimNodeQueries? NodeQueries { get; set; }
-
     /// <summary>Every building and Construction site in entity-id order; destroyed ones stay until <see cref="ApplyBuildingRemovals"/>.</summary>
     public IReadOnlyList<BuildingState> Buildings => _buildings;
 
@@ -347,6 +344,8 @@ public sealed partial class Match
         if (record.IsHq && _startingHqs[(int)side].IsNone)
         {
             _startingHqs[(int)side] = building.Id;
+            // Null while the constructor places the Map's HQs; it then discovers them itself.
+            Fog?.DiscoverKnownEnemyHqs();
         }
 
         Pathfinder.SetObstacle(building.Id.Value, building.Obstacle);

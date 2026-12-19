@@ -136,7 +136,7 @@ public sealed partial class Match
             return CombatOrderRejection.FriendlyTarget;
         }
 
-        if (NodeQueries != null && !NodeQueries.CanTarget(robot.Side, target))
+        if (!Fog.CanTarget(robot.Side, target))
         {
             return CombatOrderRejection.TargetNotVisible;
         }
@@ -267,7 +267,7 @@ public sealed partial class Match
             return;
         }
 
-        if (NodeQueries != null && !NodeQueries.CanTarget(robot.Side, target))
+        if (!Fog.CanTarget(robot.Side, target))
         {
             combat.Target = CombatTarget.None;
             robot.Mover.Stop(this);

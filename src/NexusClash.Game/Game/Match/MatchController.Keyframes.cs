@@ -78,8 +78,7 @@ public sealed partial class MatchController
 
         return new MatchKeyframe(
             _simulation!.CaptureKeyframe(),
-            NavigationVersion, sideFrames, robotFrames, buildingFrames,
-            _fogOfWar != null && _fogOfWar.IsInitialized ? _fogOfWar.CaptureKeyframe() : null);
+            NavigationVersion, sideFrames, robotFrames, buildingFrames);
     }
 
     /// <summary>
@@ -172,9 +171,9 @@ public sealed partial class MatchController
         _simulationHalted = false;
 
         RestoreNavigation(keyframe.NavigationVersion);
-        if (keyframe.Fog != null && _fogOfWar != null && _fogOfWar.IsInitialized)
+        if (_fogOfWar != null && _fogOfWar.IsInitialized)
         {
-            _fogOfWar.RestoreKeyframe(keyframe.Fog, this);
+            _fogOfWar.Redraw();
         }
 
         KeyframeRestored?.Invoke(keyframe);

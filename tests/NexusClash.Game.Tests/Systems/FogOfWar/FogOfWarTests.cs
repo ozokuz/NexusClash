@@ -8,6 +8,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -285,8 +286,8 @@ public sealed class FogOfWarTests
             AssertThat(fog.GetPlayerVisibilityAt(match.PlayerHq!.GlobalPosition)).IsEqual(VisibilityState.Unexplored);
             AssertThat(match.OrangeHq!.IsVisibleToPlayer).IsTrue();
             AssertThat(match.PlayerHq!.IsVisibleToPlayer).IsFalse();
-            AssertThat(fog.CanSideTargetEntity(SideId.Orange, match.PlayerHq!)).IsFalse();
-            AssertThat(fog.HasSideDiscoveredBuilding(SideId.Orange, match.PlayerHq!)).IsFalse();
+            // Who knows the enemy starting HQs is a Match setting fixed when the match is made
+            // (xUnit FogOfWarTests.OnlySidesThatKnowTheEnemyHqsMayTargetThemUnseen).
 
             // Debug actions must be disabled in LAN mode.
             fog.ToggleFullMapReveal();

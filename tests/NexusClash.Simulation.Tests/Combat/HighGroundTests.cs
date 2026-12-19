@@ -4,7 +4,6 @@ using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Tests.Buildings;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Combat;
@@ -99,11 +98,9 @@ public sealed class HighGroundTests
     }
 
     [Fact]
-    public void AMissIsAShotEventWithoutDamageAndAHighGroundShooterIsRevealed()
+    public void AMissIsAShotEventWithoutDamage()
     {
         Match match = CombatTestMatches.OnTwoLevelMap(uphillMissChance: 1f, revealSeconds: 2f);
-        BuildingTestQueries sight = new();
-        match.NodeQueries = sight;
         EntityId low = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
         EntityId high = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
         match.SetAmmo(low, 5);
@@ -115,6 +112,22 @@ public sealed class HighGroundTests
         Assert.False(up.Hit);
         Assert.True(events.OfType<ShotFired>().Single(s => s.Shooter == high).Hit);
         Assert.DoesNotContain(events.OfType<EntityDamaged>(), d => d.Source == low);
-        Assert.Contains((SideId.Cyan, high, 2f), sight.Reveals);
+    }
+
+    [Fact]
+    public void AHighGroundShooterIsRevealedToItsTargetsTeam()
+    {
+        Match match = CombatTestMatches.OnTwoLevelMap(uphillMissChance: 1f, revealSeconds: 2f, fogOfWar: true);
+        EntityId low = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
+        EntityId high = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
+        match.SetAmmo(high, 5);
+        Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, high));
+
+        List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 1);
+
+        Assert.True(events.OfType<ShotFired>().Single(s => s.Shooter == high).Hit);
+        Assert.Equal(2f, match.Fog.TeamOf(SideId.Cyan).Reveals[high]);
+        Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, high));
+        Assert.True(match.Fog.IsVisibleTo(SideId.Orange, low));
     }
 }

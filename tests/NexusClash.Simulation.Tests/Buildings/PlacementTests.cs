@@ -69,13 +69,10 @@ public sealed class PlacementTests
     [Fact]
     public void FogRobotsBuildingsDepositsAndObstaclesEachRefuse()
     {
-        Match match = TestMatches.OnFlatGround();
-        BuildingTestQueries nodes = new();
-        match.NodeQueries = nodes;
+        Match fogged = TestMatches.OnFlatGround(fogOfWar: true);
+        Assert.Equal(PlacementRejection.InFogOfWar, fogged.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
 
-        nodes.BlindSides.Add(SideId.Cyan);
-        Assert.Equal(PlacementRejection.InFogOfWar, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
-        nodes.BlindSides.Clear();
+        Match match = TestMatches.OnFlatGround();
 
         EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _open);
         Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);

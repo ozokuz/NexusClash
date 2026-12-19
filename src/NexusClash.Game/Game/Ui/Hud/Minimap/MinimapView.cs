@@ -6,6 +6,7 @@ using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Screens;

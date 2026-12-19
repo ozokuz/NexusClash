@@ -12,8 +12,11 @@ namespace NexusClash.Simulation.Tests.Combat;
 /// <summary>Matches and helpers for combat tests.</summary>
 internal static class CombatTestMatches
 {
-    /// <summary>A 1v1 match on <see cref="TestElevationMaps.TwoLevelMap"/> with the given uphill miss chance and High-ground reveal.</summary>
-    public static Match OnTwoLevelMap(float uphillMissChance, float revealSeconds = 2f, int seed = 4242)
+    /// <summary>
+    /// A 1v1 match on <see cref="TestElevationMaps.TwoLevelMap"/> with the given uphill miss chance and
+    /// High-ground reveal; without Fog of war unless <paramref name="fogOfWar"/>.
+    /// </summary>
+    public static Match OnTwoLevelMap(float uphillMissChance, float revealSeconds = 2f, int seed = 4242, bool fogOfWar = false)
     {
         GeneratedMap map = TestElevationMaps.TwoLevelMap();
         MatchDefinitions shipped = TestMatches.Definitions();
@@ -24,7 +27,7 @@ internal static class CombatTestMatches
             shipped.Robots,
             shipped.Buildings,
             []);
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, definitions, new DotRecastPathfinder(map.Terrain));
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map, FogOfWar = fogOfWar }, definitions, new DotRecastPathfinder(map.Terrain));
     }
 
     public static void AddAmmo(Match match, SideId side, int amount) => match.Goods.Deposit(side, GoodsContext.SideWide, GoodType.Ammo, amount);

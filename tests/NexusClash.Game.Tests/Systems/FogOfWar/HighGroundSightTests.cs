@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings.Turret;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;

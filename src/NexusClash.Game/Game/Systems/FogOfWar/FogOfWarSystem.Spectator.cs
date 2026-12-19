@@ -7,17 +7,17 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 
 namespace NexusClash.Systems.FogOfWar;
 
 /// <summary>
-/// The Spectator's Fog of war: while the local player controls no Side, every Side keeps its own
-/// explored grid (shared with its allies, as for players) and the rendered fog shows the chosen <see cref="FogView"/>, either the whole Map
+/// The Spectator's Fog of war: while the local player controls no Side, every Team keeps its own
+/// fog in the match (as for players) and the rendered fog shows the chosen <see cref="FogView"/>, either the whole Map
 /// or what a set of Sides sees together. Switching views only changes what is shown.
 /// </summary>
 public sealed partial class FogOfWarSystem
 {
-    private readonly Dictionary<SideId, VisibilityState[]> _sideGrids = new();
     private FogView? _spectatorView;
 
     /// <summary>What the Spectator's fog shows, or null when the local player controls a Side.</summary>
@@ -58,7 +58,7 @@ public sealed partial class FogOfWarSystem
         }
 
         _spectatorView = view;
-        RefreshVisibility();
+        Redraw();
         SpectatorViewChanged?.Invoke(view);
     }
 
@@ -91,13 +91,12 @@ public sealed partial class FogOfWarSystem
 
     private void ResetSpectatorView(MatchController controller)
     {
-        _sideGrids.Clear();
         _spectatorView = controller.IsSpectating ? FogView.FullReveal : null;
     }
 
     /// <summary>
     /// Follows a Side's defeat: a player whose own Side is Defeated switches to the Spectator view,
-    /// keeping their Team's Exploration, and a view no longer offered gives way to the first choice.
+    /// keeping their Team's view, and a view no longer offered gives way to the first choice.
     /// </summary>
     internal void FollowSpectating()
     {
@@ -106,20 +105,11 @@ public sealed partial class FogOfWarSystem
             return;
         }
 
-        if (_spectatorView == null && _playerGrid != null)
-        {
-            foreach (SideId ally in _match.AlliesOf(_match.LocalSide))
-            {
-                _sideGrids[ally] = (VisibilityState[])_playerGrid.Clone();
-            }
-
-            _spectatorView = FogView.FullReveal;
-        }
-
+        _spectatorView ??= FogView.FullReveal;
         IReadOnlyList<FogView> choices = SpectatorViewChoices;
-        FogView view = ContainsView(choices, _spectatorView!) ? _spectatorView! : choices[0];
+        FogView view = ContainsView(choices, _spectatorView) ? _spectatorView : choices[0];
         _spectatorView = view;
-        RefreshVisibility();
+        Redraw();
         SpectatorViewChanged?.Invoke(view);
     }
 
@@ -136,25 +126,23 @@ public sealed partial class FogOfWarSystem
         return false;
     }
 
-    private void RefreshSpectatorVisibility()
+    private void RedrawSpectatorView()
     {
         if (_match == null || _playerGrid == null || _spectatorView == null)
         {
             return;
         }
 
-        IReadOnlyList<SideId> allSides = _match.SideIds;
-        for (int i = 0; i < allSides.Count; i++)
+        bool fullReveal = _spectatorView.IsFullReveal;
+        if (fullReveal)
         {
-            if (IsFirstOfTeam(allSides[i]))
-            {
-                RefreshTeamGrid(allSides[i]);
-            }
+            Array.Fill(_playerGrid, VisibilityState.Visible);
+        }
+        else
+        {
+            ComposeGrid(_spectatorView.Sides);
         }
 
-        ComposeViewedGrid(_spectatorView);
-
-        bool fullReveal = _spectatorView.IsFullReveal;
         IReadOnlyList<Deposit> deposits = _match.Deposits;
         for (int i = 0; i < deposits.Count; i++)
         {
@@ -172,79 +160,13 @@ public sealed partial class FogOfWarSystem
             deposit.SetPlayerVisibility(state, fullReveal);
         }
 
+        IReadOnlyList<SideId> allSides = _match.SideIds;
         for (int i = 0; i < allSides.Count; i++)
         {
-            SideId side = allSides[i];
-            ApplySpectatorEntityVisibility(side);
-            if (IsFirstOfTeam(side))
-            {
-                UpdateSideBuildingDiscovery(side);
-            }
-        }
-
-        foreach (HashSet<Building> discovered in _discoveredEnemyBuildings.Values)
-        {
-            PruneDeadDiscoveredBuildings(discovered);
+            ApplySpectatorEntityVisibility(allSides[i]);
         }
 
         UploadFogTexture();
-    }
-
-    private void RefreshTeamGrid(SideId leaderSide)
-    {
-        if (!_sideGrids.TryGetValue(leaderSide, out VisibilityState[]? grid))
-        {
-            grid = new VisibilityState[_gridWidth * _gridHeight];
-            _sideGrids[leaderSide] = grid;
-        }
-
-        for (int i = 0; i < grid.Length; i++)
-        {
-            if (grid[i] == VisibilityState.Visible)
-            {
-                grid[i] = VisibilityState.Explored;
-            }
-        }
-
-        // Sight and Exploration are shared per Team: stamp once and share the grid across allies.
-        IReadOnlyList<SideId> allies = AlliesOf(leaderSide);
-        for (int i = 0; i < allies.Count; i++)
-        {
-            _sideGrids[allies[i]] = grid;
-        }
-
-        StampTeamVision(grid, leaderSide);
-    }
-
-    private void ComposeViewedGrid(FogView view)
-    {
-        if (_playerGrid == null)
-        {
-            return;
-        }
-
-        if (view.IsFullReveal)
-        {
-            Array.Fill(_playerGrid, VisibilityState.Visible);
-            return;
-        }
-
-        Array.Fill(_playerGrid, VisibilityState.Unexplored);
-        for (int s = 0; s < view.Sides.Count; s++)
-        {
-            if (!_sideGrids.TryGetValue(view.Sides[s], out VisibilityState[]? grid))
-            {
-                continue;
-            }
-
-            for (int i = 0; i < _playerGrid.Length; i++)
-            {
-                if (grid[i] > _playerGrid[i])
-                {
-                    _playerGrid[i] = grid[i];
-                }
-            }
-        }
     }
 
     private void ApplySpectatorEntityVisibility(SideId side)

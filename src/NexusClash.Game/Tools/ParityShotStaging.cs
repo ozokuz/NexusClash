@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Fog;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;

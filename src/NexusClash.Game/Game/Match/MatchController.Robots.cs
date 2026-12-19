@@ -102,6 +102,15 @@ public sealed partial class MatchController
     }
 
     /// <summary>Hands every pose set on a Robot node since the last redraw to the match.</summary>
+    /// <summary>Pushes poses set on Robot nodes (staging, tests) into the match, unless a tick runs.</summary>
+    internal void AdoptStagedRobotPosesOutsideTick()
+    {
+        if (!_inTick && !_runningTick && _simulation != null)
+        {
+            AdoptStagedRobotPoses();
+        }
+    }
+
     private void AdoptStagedRobotPoses()
     {
         foreach (Robot robot in CollectRobotViews())
@@ -147,35 +156,4 @@ public sealed partial class MatchController
 
         return false;
     }
-
-    public bool CanTarget(SideId side, EntityId target)
-    {
-        if (_fogOfWar == null || !_fogOfWar.IsInitialized)
-        {
-            return true;
-        }
-
-        return _netIds.TryGetEntity(target.Value, out SideEntity? entity) && _fogOfWar.CanSideTargetEntity(side, entity);
-    }
-
-    public bool IsVisibleTo(SideId side, EntityId entity)
-    {
-        if (_fogOfWar == null || !_fogOfWar.IsInitialized)
-        {
-            return true;
-        }
-
-        return _netIds.TryGetEntity(entity.Value, out SideEntity? node) && node != null && _fogOfWar.IsEntityVisibleTo(side, node);
-    }
-
-    public void Reveal(SideId side, EntityId entity, float seconds)
-    {
-        if (_fogOfWar != null && _netIds.TryGetEntity(entity.Value, out SideEntity? node) && node != null)
-        {
-            _fogOfWar.RevealEntityToSide(side, node, seconds);
-        }
-    }
-
-    public bool IsDepositVisible(EntityId deposit) =>
-        !_netIds.TryGetDeposit(deposit.Value, out Deposit? node) || node == null || !GodotObject.IsInstanceValid(node) || node.Visible;
 }

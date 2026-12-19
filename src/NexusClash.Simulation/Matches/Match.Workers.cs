@@ -146,7 +146,7 @@ public sealed partial class Match
             return WorkerOrderRejection.FriendlyTarget;
         }
 
-        if (NodeQueries != null && !NodeQueries.CanTarget(worker.Side, target))
+        if (!Fog.CanTarget(worker.Side, target))
         {
             return WorkerOrderRejection.TargetNotVisible;
         }
@@ -363,7 +363,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsDepleted || deposit.Good != good || (NodeQueries != null && !NodeQueries.IsDepositVisible(deposit.Id)))
+            if (deposit.IsDepleted || deposit.Good != good)
             {
                 continue;
             }
