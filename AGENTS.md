@@ -18,9 +18,26 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 A science-fantasy RTS and colony-logistics game built with **Godot 4.7.2 .NET (C#)**, evolved from the [RoboClash](https://git.nrth.xyz/ozoku/RoboClash) codebase with a clean git history. See [docs/vision.md](docs/vision.md) for the NexusClash design direction (multi-mode structure, asymmetric factions, environments, logistics, and v1 vertical slice). The match simulation is a Godot-free C# library with DotRecast pathfinding ([ADR 0011](docs/adr/0011-simulation-is-a-plain-csharp-library.md), [ADR 0012](docs/adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)).
 
+### Repo layout
+
+```text
+NexusClash.slnx           solution
+Directory.Build.props     shared build settings: net10.0, latest C#, nullable, warnings as errors
+Directory.Packages.props  central package versions
+global.json               pinned .NET SDK (the Godot.NET.Sdk version sits in the csproj)
+src/NexusClash.Game/      the Godot project: project.godot, NexusClash.Game.csproj, export_presets.cfg
+  game/                   game features (res://game/)
+  tests/                  gdUnit4 tests, compiled into the game assembly (res://tests/)
+  tools/                  Godot tool scenes and their C# bridges (res://tools/)
+tools/                    Python tooling run with uv, plus tools/tests/
+docs/                     spec, vision, ADRs, agent docs
+```
+
+Open the Godot editor on `src/NexusClash.Game` (`godot --path src/NexusClash.Game`). All `res://` paths are relative to that folder. Exports go to `builds/` at the repo root.
+
 ### Coding standards
 
-Game features live in `game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR. The entry point is [tools/check.py](tools/check.py).
+Game features live in `src/NexusClash.Game/game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR. The entry point is [tools/check.py](tools/check.py).
 
 ### Tooling
 
@@ -37,7 +54,7 @@ Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** exe
 
 ### Tests
 
-C# tests mirror `game/` under `tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and the full headless suite before opening a PR (`tools/run_tests.py` wraps `dotnet test` and prints `godot.log` on failure):
+C# tests mirror `game/` under `src/NexusClash.Game/tests/`, with helpers in `tests/shared/`. Run targeted tests during iteration and the full headless suite before opening a PR (`tools/run_tests.py` wraps `dotnet test` and prints `godot.log` on failure):
 
 ```sh
 uv run tools/run_tests.py --filter "FullyQualifiedName~HudSceneTests"
@@ -47,6 +64,6 @@ uv run tools/run_tests.py
 Or run GdUnit4 directly:
 
 ```sh
-dotnet test NexusClash.sln --settings .runsettings --filter "FullyQualifiedName~HudSceneTests"
-dotnet test NexusClash.sln --settings .runsettings
+dotnet test NexusClash.slnx --settings .runsettings --filter "FullyQualifiedName~HudSceneTests"
+dotnet test NexusClash.slnx --settings .runsettings
 ```

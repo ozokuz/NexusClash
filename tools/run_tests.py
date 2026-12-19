@@ -13,7 +13,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from godot_env import ensure_venv_gdignore, find_godot, find_godot_log, tail_godot_log
+from godot_env import (
+    SOLUTION,
+    ensure_venv_gdignore,
+    find_godot,
+    find_godot_log,
+    tail_godot_log,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -41,7 +47,7 @@ def main() -> int:
     ensure_venv_gdignore(ROOT)
     find_godot()
 
-    cmd = ["dotnet", "test", "NexusClash.sln", "--settings", ".runsettings"]
+    cmd = ["dotnet", "test", SOLUTION, "--settings", ".runsettings"]
     if args.test_filter:
         cmd.extend(["--filter", args.test_filter])
     cmd.extend(extra)

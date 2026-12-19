@@ -1,21 +1,22 @@
 <Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!--
+    Language version, nullable and warnings-as-errors come from Directory.Build.props.
+    Godot's project upgrader rewrites this file unless the Sdk carries its version and the
+    TargetFramework is set here, so both stay in this file and must match Directory.Build.props.
+  -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <TargetFramework Condition=" '$(GodotTargetPlatform)' == 'android' ">net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <LangVersion>latest</LangVersion>
-    <Nullable>enable</Nullable>
-    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <RootNamespace>NexusClash</RootNamespace>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Library/**;Builds/**;Logs/**;UserSettings/**;Assets/**;.venv/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageReference Include="gdUnit4.api" Version="5.1.0-rc7" />
-    <PackageReference Include="gdUnit4.test.adapter" Version="3.2.0" />
-    <PackageReference Include="gdUnit4.analyzers" Version="1.1.0">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="gdUnit4.api" />
+    <PackageReference Include="gdUnit4.test.adapter" />
+    <PackageReference Include="gdUnit4.analyzers">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from godot_env import ensure_venv_gdignore
+from godot_env import GAME_PROJECT, SOLUTION, ensure_venv_gdignore
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
@@ -17,6 +17,8 @@ LINE_COUNT_ALLOWLIST: set[str] = set()
 SNAKE_CASE_RE = re.compile(r"^[a-z0-9_]+$")
 PASCAL_CS_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*$")
 ASSET_SUFFIXES = {".tscn", ".tres", ".png", ".svg", ".webp", ".gdshader", ".shader"}
+GAME_DIR = f"{GAME_PROJECT.as_posix()}/game/"
+TESTS_DIR = f"{GAME_PROJECT.as_posix()}/tests/"
 
 CLASS_DECL_RE = re.compile(
     r"^\s*(?:(?:public|internal|private|protected|partial|file|new)\s+)*class\s+(\w+)",
@@ -62,7 +64,7 @@ def list_project_files(*roots: str) -> list[str] | None:
 
 
 def check_line_counts(relative_paths: list[str]) -> bool:
-    print(f"Checking the {LINE_LIMIT}-line limit in game/ and tests/", flush=True)
+    print(f"Checking the {LINE_LIMIT}-line limit in {GAME_DIR} and {TESTS_DIR}", flush=True)
     passed = True
     for relative_path in relative_paths:
         path = ROOT / relative_path
@@ -94,7 +96,8 @@ def check_naming_conventions(relative_paths: list[str]) -> bool:
     passed = True
     checked_dirs: set[str] = set()
     for relative_path in relative_paths:
-        rel = Path(relative_path)
+        # Folders are checked from res:// down; the project folder itself is a .NET name.
+        rel = Path(relative_path).relative_to(GAME_PROJECT)
         for idx in range(len(rel.parts) - 1):
             dir_key = "/".join(rel.parts[: idx + 1])
             if dir_key in checked_dirs:
@@ -102,7 +105,8 @@ def check_naming_conventions(relative_paths: list[str]) -> bool:
             checked_dirs.add(dir_key)
             part = rel.parts[idx]
             if not SNAKE_CASE_RE.match(part):
-                print(f"{dir_key}: folder name '{part}' must be snake_case")
+                folder = f"{GAME_PROJECT.as_posix()}/{dir_key}"
+                print(f"{folder}: folder name '{part}' must be snake_case")
                 passed = False
 
         suffix = rel.suffix.lower()
@@ -147,7 +151,7 @@ def check_csharp_standards(relative_paths: list[str]) -> bool:
             passed = False
             continue
 
-        in_game = relative_path.startswith("game/")
+        in_game = relative_path.startswith(GAME_DIR)
         lines = contents.splitlines()
 
         for match in CLASS_DECL_RE.finditer(contents):
@@ -193,9 +197,9 @@ def check_tool_tests() -> bool:
 
 def main() -> int:
     ensure_venv_gdignore(ROOT)
-    relative_paths = list_project_files("game/", "tests/")
+    relative_paths = list_project_files(GAME_DIR, TESTS_DIR)
     results = [
-        run_check("dotnet", "format", "NexusClash.sln", "--verify-no-changes"),
+        run_check("dotnet", "format", SOLUTION, "--verify-no-changes"),
         run_check("ruff", "check", "."),
         check_tool_tests(),
         check_line_counts(relative_paths) if relative_paths is not None else False,

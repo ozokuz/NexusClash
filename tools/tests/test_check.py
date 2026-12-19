@@ -28,6 +28,8 @@ class CheckCliTests(unittest.TestCase):
         self.bin = Path(temp.name) / "bin"
         self.bin.mkdir()
         self.env = {**os.environ, "PATH": os.pathsep.join((str(self.bin), os.environ["PATH"]))}
+        self.game = self.root / "src/NexusClash.Game"
+        self.game.mkdir(parents=True)
         self.stub("dotnet")
         self.stub("ruff")
 
@@ -54,7 +56,7 @@ class CheckCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(
-            f"dotnet format NexusClash.sln --verify-no-changes in {self.root}", result.stdout
+            f"dotnet format NexusClash.slnx --verify-no-changes in {self.root}", result.stdout
         )
         self.assertIn(f"ruff check . in {self.root}", result.stdout)
 
@@ -69,18 +71,18 @@ class CheckCliTests(unittest.TestCase):
 
     def test_new_oversized_files_fail_the_check(self) -> None:
         for folder in ("game", "tests"):
-            (self.root / folder).mkdir()
-            (self.root / folder / "Oversized.cs").write_text("// line\n" * 600 + "// last")
-            (self.root / folder / "AtLimit.cs").write_text("// line\n" * 600)
+            (self.game / folder).mkdir()
+            (self.game / folder / "Oversized.cs").write_text("// line\n" * 600 + "// last")
+            (self.game / folder / "AtLimit.cs").write_text("// line\n" * 600)
         (self.root / ".gitignore").write_text("Generated.cs\n")
-        (self.root / "game/Generated.cs").write_text("// line\n" * 601)
-        (self.root / "game/texture.png").write_bytes(b"\0\n" * 601)
+        (self.game / "game/Generated.cs").write_text("// line\n" * 601)
+        (self.game / "game/texture.png").write_bytes(b"\0\n" * 601)
 
         result = self.run_check()
 
         self.assertEqual(result.returncode, 1, result.stdout)
         for folder in ("game", "tests"):
-            self.assertIn(f"{folder}/Oversized.cs: 601 lines", result.stdout)
+            self.assertIn(f"src/NexusClash.Game/{folder}/Oversized.cs: 601 lines", result.stdout)
         self.assertNotIn("AtLimit.cs", result.stdout)
         self.assertNotIn("Generated.cs", result.stdout)
         self.assertNotIn("texture.png", result.stdout)
@@ -90,22 +92,26 @@ class CheckCliTests(unittest.TestCase):
         self.check_script.write_text(
             contents.replace(
                 "LINE_COUNT_ALLOWLIST: set[str] = set()",
-                'LINE_COUNT_ALLOWLIST: set[str] = {"game/world/ArenaBuilding.cs"}',
+                "LINE_COUNT_ALLOWLIST: set[str] = "
+                '{"src/NexusClash.Game/game/world/ArenaBuilding.cs"}',
             ),
             encoding="utf-8",
         )
-        (self.root / "game/world").mkdir(parents=True)
-        (self.root / "game/world/ArenaBuilding.cs").write_text("// line\n" * 623)
+        (self.game / "game/world").mkdir(parents=True)
+        (self.game / "game/world/ArenaBuilding.cs").write_text("// line\n" * 623)
 
         result = self.run_check()
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("game/world/ArenaBuilding.cs: 623 lines (allowlisted)", result.stdout)
+        self.assertIn(
+            "src/NexusClash.Game/game/world/ArenaBuilding.cs: 623 lines (allowlisted)",
+            result.stdout,
+        )
 
     def test_naming_conventions_reject_invalid_folder_and_file_names(self) -> None:
-        (self.root / "game/BadFolder").mkdir(parents=True)
-        (self.root / "game/BadFolder/bad_script.cs").write_text("// ok\n")
-        (self.root / "game/BadFolder/BadScene.tscn").write_text("[gd_scene]\n")
+        (self.game / "game/BadFolder").mkdir(parents=True)
+        (self.game / "game/BadFolder/bad_script.cs").write_text("// ok\n")
+        (self.game / "game/BadFolder/BadScene.tscn").write_text("[gd_scene]\n")
 
         result = self.run_check()
 
@@ -115,8 +121,8 @@ class CheckCliTests(unittest.TestCase):
         self.assertIn("BadScene.tscn: asset filename must be snake_case", result.stdout)
 
     def test_csharp_standards_catch_unsealed_getnode_and_missing_summary(self) -> None:
-        (self.root / "game/match").mkdir(parents=True)
-        (self.root / "game/match/Sample.cs").write_text(
+        (self.game / "game/match").mkdir(parents=True)
+        (self.game / "game/match/Sample.cs").write_text(
             "public class Sample\n"
             "{\n"
             '    public void Run() { GetNode("Child/Path"); GetNode("%OkUnique"); }\n'
@@ -133,8 +139,8 @@ class CheckCliTests(unittest.TestCase):
         self.assertIn("type 'Sample' is missing an XML <summary>", result.stdout)
 
     def test_external_failures_still_report_the_other_checks(self) -> None:
-        (self.root / "game").mkdir()
-        (self.root / "game/arena.tscn").write_text("line\n" * 600)
+        (self.game / "game").mkdir()
+        (self.game / "game/arena.tscn").write_text("line\n" * 600)
         for failing_command in ("dotnet", "ruff"):
             with self.subTest(failing_command=failing_command):
                 self.stub(failing_command, exit_status=2)
@@ -142,7 +148,7 @@ class CheckCliTests(unittest.TestCase):
                 result = self.run_check()
 
                 self.assertEqual(result.returncode, 1, result.stdout)
-                self.assertIn("dotnet format NexusClash.sln --verify-no-changes", result.stdout)
+                self.assertIn("dotnet format NexusClash.slnx --verify-no-changes", result.stdout)
                 self.assertIn(f"ruff check . in {self.root}", result.stdout)
                 self.assertIn("Checking the 600-line limit", result.stdout)
                 self.stub(failing_command)

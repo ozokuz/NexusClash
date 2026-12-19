@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from godot_env import ensure_venv_gdignore, find_godot
+from godot_env import GAME_PROJECT, SOLUTION, ensure_venv_gdignore, find_godot
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -31,7 +31,7 @@ def main() -> None:
     # Build C# assembly so Godot can instantiate BuildPreviewBridge.
     run_step(
         "Build C# assembly",
-        ["dotnet", "build", str(ROOT / "NexusClash.sln"), "--verbosity", "quiet"],
+        ["dotnet", "build", str(ROOT / SOLUTION), "--verbosity", "quiet"],
     )
 
     # Render one build preview per buildable building on Godot's GPU viewport (not --headless).
@@ -40,7 +40,7 @@ def main() -> None:
         [
             str(godot_bin),
             "--path",
-            str(ROOT),
+            str(ROOT / GAME_PROJECT),
             "--windowed",
             "--resolution",
             "320x240",
@@ -54,7 +54,7 @@ def main() -> None:
     capture_cmd = [
         str(godot_bin),
         "--path",
-        str(ROOT),
+        str(ROOT / GAME_PROJECT),
         "--windowed",
         "--resolution",
         "1280x720",
