@@ -30,6 +30,7 @@ public sealed partial class MatchController
     private readonly Dictionary<EntityId, GuestPose> _guestPoses = new();
     private readonly HashSet<EntityId> _guestShown = new();
     private readonly List<EntityId> _guestGone = new();
+    private readonly HashSet<EntityId> _guestDestroyed = new();
     private ulong _guestViewArrivedMsec;
     private int _guestEpoch = int.MinValue;
 
@@ -55,6 +56,7 @@ public sealed partial class MatchController
         _guestEpoch = view.Epoch;
         _guestViewArrivedMsec = Time.GetTicksMsec();
 
+        CollectGuestDestroyed(snapshot.Events);
         ShowGuestBuildings(view);
         ShowGuestRobots(view, jump || !IsInsideTree());
         ShowGuestSides(view);
@@ -147,7 +149,15 @@ public sealed partial class MatchController
                     side.UnregisterRobot(robot);
                 }
 
-                robot.QueueFree();
+                // A Robot destroyed in sight dies on screen; one that only left sight just goes.
+                if (_guestDestroyed.Contains(id))
+                {
+                    robot.ShowDestroyed();
+                }
+                else
+                {
+                    robot.QueueFree();
+                }
             }
         }
     }
@@ -248,6 +258,12 @@ public sealed partial class MatchController
             side.UnregisterBuilding(building);
         }
 
+        if (_guestDestroyed.Contains(id))
+        {
+            building.ShowDestroyed();
+            return;
+        }
+
         if (building.Type == BuildingType.HQ && id == HostStartingHqId(building.Side))
         {
             // Keep the scene HQ so it can come back cleanly if scouted again.
@@ -318,26 +334,24 @@ public sealed partial class MatchController
         return container;
     }
 
-    /// <summary>Plays the shots and hits the Host saw this Guest see; defeats and the end come in their own messages.</summary>
+    /// <summary>Plays the moments the Host saw this Guest see, as the Host plays its own; defeats and the end come in their own messages.</summary>
     private void PlayGuestEvents(IReadOnlyList<TickEvent> events)
     {
         foreach (TickEvent tickEvent in events)
         {
-            switch (tickEvent)
-            {
-                case ShotFired shot:
-                    CombatEffects.Play(this, shot);
-                    break;
-                case EntityDamaged damaged:
-                    if (_views.TryGetEntity(damaged.Target, out SideEntity? target))
-                    {
-                        target.ShowHit(damaged.HpAfter, damaged.Amount);
-                    }
+            PlayEvent(tickEvent);
+        }
+    }
 
-                    break;
-                case Simulation.Matches.HqDamaged alert:
-                    HqDamaged?.Invoke(alert.Side, alert.Hq, alert.Amount);
-                    break;
+    /// <summary>The entities this snapshot's events say were destroyed (not just out of sight now).</summary>
+    private void CollectGuestDestroyed(IReadOnlyList<TickEvent> events)
+    {
+        _guestDestroyed.Clear();
+        foreach (TickEvent tickEvent in events)
+        {
+            if (tickEvent is EntityDestroyed destroyed)
+            {
+                _guestDestroyed.Add(destroyed.Entity);
             }
         }
     }

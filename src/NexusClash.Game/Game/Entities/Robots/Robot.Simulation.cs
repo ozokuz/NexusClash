@@ -58,11 +58,7 @@ public sealed partial class Robot
     {
         if (!state.IsAlive)
         {
-            if (IsAlive)
-            {
-                ApplyDamage(0, CurrentHp);
-            }
-
+            ShowDestroyed();
             return;
         }
 
@@ -99,12 +95,6 @@ public sealed partial class Robot
     }
 
     /// <summary>The match no longer holds this Robot: it dies here if it has not already.</summary>
-    internal void SyncRemoved()
-    {
-        if (IsAlive)
-        {
-            ApplyDamage(0, CurrentHp);
-        }
-    }
+    internal void SyncRemoved() => ShowDestroyed();
 
 }

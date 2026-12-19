@@ -114,7 +114,7 @@ public sealed partial class Building
 
         if (destroyed)
         {
-            ApplyDamage(0, CurrentHp);
+            ShowDestroyed();
         }
         else
         {

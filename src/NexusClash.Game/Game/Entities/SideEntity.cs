@@ -153,6 +153,15 @@ public abstract partial class SideEntity : Node3D
         return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
+    /// <summary>Shows this entity's death (the destroyed cue and effects, then the view goes) once the match says it was destroyed.</summary>
+    internal void ShowDestroyed()
+    {
+        if (IsAlive)
+        {
+            ApplyDamage(0, CurrentHp);
+        }
+    }
+
     /// <summary>Shows a hit on a node outside any match (screenshot previews); a match's views only draw its HP.</summary>
     internal void ShowUnboundHit(int amount)
     {
