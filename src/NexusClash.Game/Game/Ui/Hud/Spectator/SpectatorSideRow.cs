@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Kit;
 
@@ -8,7 +9,8 @@ namespace NexusClash.Ui.Hud.Spectator;
 
 /// <summary>
 /// One Side in the Spectator's side panel, authored in spectator_side_row.tscn: the Side's name
-/// in its colour, its Stockpile and Robots/Robot cap (a Stockpile bar) and its building count.
+/// in its colour, its Stockpile and Robots/Robot cap (a Stockpile bar) and its building count, read
+/// from the spectator's <see cref="MatchView"/>.
 /// </summary>
 public sealed partial class SpectatorSideRow : HBoxContainer
 {
@@ -17,6 +19,7 @@ public sealed partial class SpectatorSideRow : HBoxContainer
     [Export] private Label _buildingsLabel = null!;
 
     private SideState? _side;
+    private MatchController? _match;
 
     public string SideName => _nameLabel.Text;
     public StockpileBarView Stockpile => _stockpile;
@@ -26,6 +29,7 @@ public sealed partial class SpectatorSideRow : HBoxContainer
     public void Bind(SideState sideState, int robotCap, MatchController match)
     {
         _side = sideState;
+        _match = match;
         UiKit.SetText(_nameLabel, SideNames.Of(sideState.Side));
         _nameLabel.ThemeTypeVariation = (sideState.Side == SideId.Orange ? UiTextStyle.Heading2Enemy : UiTextStyle.Heading2Player).Variation;
         _stockpile.Bind(sideState, robotCap, match);
@@ -42,7 +46,20 @@ public sealed partial class SpectatorSideRow : HBoxContainer
             return;
         }
 
-        int count = _side.Buildings.Count;
+        int count = _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView is MatchView view
+            ? CountBuildings(view, _side.Side)
+            : _side.Buildings.Count;
         UiKit.SetText(_buildingsLabel, count == 1 ? "1 building" : $"{count} buildings");
+    }
+
+    private static int CountBuildings(MatchView view, SideId side)
+    {
+        int count = 0;
+        foreach (BuildingView building in view.Buildings)
+        {
+            count += building.Side == side && !building.IsRemembered ? 1 : 0;
+        }
+
+        return count;
     }
 }

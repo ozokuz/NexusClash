@@ -9,6 +9,8 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Production;
@@ -127,6 +129,14 @@ public sealed partial class SelectionPanelView : Node
             return;
         }
 
+        if (_match?.LastView is MatchView view)
+        {
+            RefreshFromView(view);
+            return;
+        }
+
+        // A LAN Guest has no view yet: its card reads the proxy nodes.
+
         if (_selection.HasBuildingSelection)
         {
             Building? building = _selection.SelectedBuilding;
@@ -137,7 +147,7 @@ public sealed partial class SelectionPanelView : Node
             }
 
             Show();
-            RefreshAutoRearmButton(null);
+            RefreshAutoRearmButton(null, null);
             ShowBuilding(building);
             _removalBar.Refresh(building, _side != null && _match != null && building.Side == _match.ControlledSide, _match);
             RefitAndAnchor();
@@ -156,14 +166,14 @@ public sealed partial class SelectionPanelView : Node
             }
 
             Show();
-            RefreshAutoRearmButton(robots);
+            RefreshAutoRearmButton(robots, null);
             ShowRobot(single);
             RefitAndAnchor();
             return;
         }
 
         Show();
-        RefreshAutoRearmButton(robots);
+        RefreshAutoRearmButton(robots, null);
         ShowRobotGroups(robots);
         RefitAndAnchor();
     }
@@ -388,6 +398,20 @@ public sealed partial class SelectionPanelView : Node
     {
         if (_selection == null)
         {
+            return;
+        }
+
+        if (_match?.LastView != null)
+        {
+            List<EntityId> ids = SelectedIdsOf(type);
+            if (ids.Count == 0)
+            {
+                return;
+            }
+
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            _selection.KeepOnly(ids);
+            RefreshNow();
             return;
         }
 

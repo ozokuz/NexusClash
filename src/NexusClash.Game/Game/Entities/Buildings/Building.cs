@@ -260,6 +260,7 @@ public sealed partial class Building : SideEntity
         if (_simulation != null && _simulation.FinishConstruction(_id) && BoundState is BuildingState state)
         {
             SyncView(state);
+            MatchController.FindFor(this)?.RefreshViewBetweenTicks();
             return;
         }
 

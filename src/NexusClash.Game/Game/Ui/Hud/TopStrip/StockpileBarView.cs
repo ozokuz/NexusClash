@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
 
@@ -13,7 +14,8 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
 /// top centre with an icon and number per good, then the Robot cap as used/cap (amber at the cap).
 /// The script binds the Side's Goods and Robot cap to the authored entries. The Goods have no change
-/// event: the bar polls them from the match every frame and redraws only when they change.
+/// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
+/// only when they change.
 /// </summary>
 public sealed partial class StockpileBarView : Node
 {
@@ -36,7 +38,7 @@ public sealed partial class StockpileBarView : Node
     public TextureRect? IconOf(GoodType good) => _icons.TryGetValue(good, out TextureRect? rect) ? rect : null;
     public string RobotCapText => _robotCapUsed.Text + _robotCapMax.Text;
     public Color RobotCapColor => _robotCapUsed.GetThemeColor("font_color");
-    public bool IsAtRobotCap => _side != null && _side.UsedRobotCap >= _maxRobots;
+    public bool IsAtRobotCap => _side != null && UsedRobotCap() >= _maxRobots;
 
     public override void _Ready()
     {
@@ -66,8 +68,18 @@ public sealed partial class StockpileBarView : Node
             _side.RobotCapChanged -= HandleRobotCapChanged;
         }
 
+        if (_match != null && GodotObject.IsInstanceValid(_match))
+        {
+            _match.ViewUpdated -= HandleViewUpdated;
+        }
+
         _side = sideState;
         _match = match;
+        if (_match != null)
+        {
+            _match.ViewUpdated += HandleViewUpdated;
+        }
+
         _maxRobots = robotCap;
         _shownGoods = null;
         if (_side != null)
@@ -94,6 +106,8 @@ public sealed partial class StockpileBarView : Node
 
     private void HandleRobotCapChanged(SideState _) => Refresh();
 
+    private void HandleViewUpdated(MatchView _) => Refresh();
+
     public void Refresh()
     {
         if (_side == null)
@@ -107,7 +121,7 @@ public sealed partial class StockpileBarView : Node
             ShowGoods(goods.Value);
         }
 
-        UiKit.SetText(_robotCapUsed, _side.UsedRobotCap.ToString());
+        UiKit.SetText(_robotCapUsed, UsedRobotCap().ToString());
         UiKit.SetText(_robotCapMax, "/" + _maxRobots);
         string capVariation = (IsAtRobotCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
         if (_robotCapUsed.ThemeTypeVariation != capVariation)
@@ -116,10 +130,28 @@ public sealed partial class StockpileBarView : Node
         }
     }
 
-    private GoodAmounts? CurrentGoods() =>
-        _side != null && _match != null && GodotObject.IsInstanceValid(_match) && _match.IsInitialized
-            ? _match.GoodsOf(_side.Side)
-            : null;
+    /// <summary>The Side's Goods as the local viewer's <see cref="MatchView"/> shows them (the match itself on a LAN Guest).</summary>
+    private GoodAmounts? CurrentGoods()
+    {
+        if (_side == null || _match == null || !GodotObject.IsInstanceValid(_match) || !_match.IsInitialized)
+        {
+            return null;
+        }
+
+        return _match.LastView is MatchView view ? view.SideOf(_side.Side)?.Goods : _match.GoodsOf(_side.Side);
+    }
+
+    private int UsedRobotCap()
+    {
+        if (_side == null)
+        {
+            return 0;
+        }
+
+        return _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView?.SideOf(_side.Side)?.RobotCount is int count
+            ? count
+            : _side.UsedRobotCap;
+    }
 
     private void ShowGoods(GoodAmounts goods)
     {

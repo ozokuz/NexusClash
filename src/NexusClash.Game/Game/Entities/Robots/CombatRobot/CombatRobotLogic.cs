@@ -121,6 +121,7 @@ public sealed partial class CombatRobotLogic : Node
         if (_robot != null && _robot.IsBound && !_robot.IsNetworkProxy)
         {
             Simulation!.SetAmmo(_robot.Id, amount);
+            MatchController.FindFor(_robot)?.RefreshViewBetweenTicks();
         }
         else
         {

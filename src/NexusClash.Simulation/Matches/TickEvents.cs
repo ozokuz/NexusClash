@@ -15,6 +15,15 @@ public abstract record TickEvent(long Tick, SideId Side, Vector3 Position);
 public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, bool Hit)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// A shot from a shooter the viewer did not see came in at <paramref name="Target"/> of
+/// <paramref name="Side"/> (the target's Side), aimed at <paramref name="Position"/>;
+/// <paramref name="Hit"/> is false for a miss. The fog filter turns such a <see cref="ShotFired"/>
+/// into this, so nothing of the shooter (who it is, where it stands, whose it is) reaches the viewer.
+/// </summary>
+public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, bool Hit)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Target"/> of <paramref name="Side"/> took <paramref name="Amount"/> damage from <paramref name="Source"/>, leaving <paramref name="HpAfter"/>.</summary>
 public sealed record EntityDamaged(long Tick, SideId Side, Vector3 Position, EntityId Target, EntityId Source, int Amount, int HpAfter)
     : TickEvent(Tick, Side, Position);

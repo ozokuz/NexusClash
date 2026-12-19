@@ -121,7 +121,7 @@ public sealed class AutoRearmToggleTests
         for (int i = 0; i < panel.Tiles.TileCount; i++)
         {
             RobotTile tile = panel.Tiles.Tile(i);
-            if (tile.Robot == robot)
+            if (tile.RobotId == SelectionManager.IdOf(robot))
             {
                 return tile;
             }

@@ -43,9 +43,9 @@ public sealed class RobotTileGridTests
             AssertThat(grid.IsMoreShown).IsFalse();
 
             // Grouped by type: Workers first, then Combat robots.
-            AssertThat(grid.Tile(0).Robot).IsSame(workerA);
-            AssertThat(grid.Tile(1).Robot).IsSame(workerB);
-            AssertThat(grid.Tile(2).Robot).IsSame(combat);
+            AssertThat(grid.Tile(0).RobotId).IsEqual(SelectionManager.IdOf(workerA));
+            AssertThat(grid.Tile(1).RobotId).IsEqual(SelectionManager.IdOf(workerB));
+            AssertThat(grid.Tile(2).RobotId).IsEqual(SelectionManager.IdOf(combat));
             AssertThat(grid.Tile(0).IsCargoShown).IsTrue();
             AssertThat(grid.Tile(0).IsMagazineShown).IsFalse();
             AssertThat(grid.Tile(2).IsMagazineShown).IsTrue();

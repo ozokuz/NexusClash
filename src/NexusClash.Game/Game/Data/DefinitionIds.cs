@@ -41,6 +41,33 @@ public static class DefinitionIds
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
     };
 
+    /// <summary>The building type with id <paramref name="id"/>; false for an id that is not a building's.</summary>
+    public static bool TryGetBuildingType(DefinitionId id, out BuildingType building)
+    {
+        foreach (BuildingType each in Enum.GetValues<BuildingType>())
+        {
+            if (Of(each) == id)
+            {
+                building = each;
+                return true;
+            }
+        }
+
+        building = default;
+        return false;
+    }
+
+    /// <summary>The display name of the Robot or building with id <paramref name="id"/>.</summary>
+    public static string DisplayNameOf(DefinitionId id)
+    {
+        if (TryGetBuildingType(id, out BuildingType building))
+        {
+            return BuildingCatalog.GetDisplayName(building);
+        }
+
+        return id.Value is "worker" or "combat_robot" ? BuildingCatalog.GetRobotDisplayName(RobotTypeOf(id)) : id.Value;
+    }
+
     public static DefinitionId Of(BuildingType building) => new(building switch
     {
         BuildingType.HQ => "hq",
