@@ -91,7 +91,7 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        GoodAmounts combatCost = GoodAmounts.From(w.CombatRobotRecord.BuildCost);
+        var combatCost = GoodAmounts.From(w.CombatRobotRecord.BuildCost);
         int metalFactories = w.CountBuildings(BotDefinitions.MetalFactory);
         if (metalFactories < tuning.MaxMetalFactories
             && stockpile.Metal < combatCost.Metal * tuning.SecondRobotFactoryCostMultiplier

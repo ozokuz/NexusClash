@@ -68,7 +68,6 @@ public sealed class CoreMatchTests
 
             AssertThat(navA.MatchController).IsNotNull();
             AssertThat(navA.FogOfWar).IsNotNull();
-            AssertThat(navA.BotController).IsNotNull();
             AssertThat(navA.PlacementController).IsNotNull();
             AssertThat(navA.PlayerInput).IsNotNull();
 

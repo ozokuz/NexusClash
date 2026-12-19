@@ -3,7 +3,6 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 
@@ -26,7 +25,6 @@ public sealed class ArenaBuildResult
     public RtsCameraController CameraController { get; init; } = null!;
     public MatchController MatchController { get; init; } = null!;
     public FogOfWarSystem FogOfWar { get; init; } = null!;
-    public BotController BotController { get; init; } = null!;
     public BuildingPlacementController PlacementController { get; init; } = null!;
     public HumanPlayerInput PlayerInput { get; init; } = null!;
     public ArenaEnvironmentResult Environment { get; init; } = null!;

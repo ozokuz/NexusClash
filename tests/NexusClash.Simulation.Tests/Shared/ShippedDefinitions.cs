@@ -133,14 +133,27 @@ internal static class ShippedDefinitions
 
     private static BuildingRecord Station(string id, string good, int wood, int ore, float seconds) => new()
     {
-        Id = new DefinitionId(id), Buildable = true, Cost = [Amount("wood", wood), Amount("ore", ore)], ConstructionSeconds = seconds,
-        MaxHp = 160, SightRange = 10f, FootprintWidth = 3f, FootprintDepth = 3f, StationGood = new DefinitionId(good),
+        Id = new DefinitionId(id),
+        Buildable = true,
+        Cost = [Amount("wood", wood), Amount("ore", ore)],
+        ConstructionSeconds = seconds,
+        MaxHp = 160,
+        SightRange = 10f,
+        FootprintWidth = 3f,
+        FootprintDepth = 3f,
+        StationGood = new DefinitionId(good),
     };
 
     private static BuildingRecord Factory(string id) => new()
     {
-        Id = new DefinitionId(id), Buildable = true, Cost = [Amount("wood", 40), Amount("ore", 25)], ConstructionSeconds = 12f,
-        MaxHp = 240, SightRange = 10f, FootprintWidth = 4f, FootprintDepth = 4f,
+        Id = new DefinitionId(id),
+        Buildable = true,
+        Cost = [Amount("wood", 40), Amount("ore", 25)],
+        ConstructionSeconds = 12f,
+        MaxHp = 240,
+        SightRange = 10f,
+        FootprintWidth = 4f,
+        FootprintDepth = 4f,
     };
 
     private static FactoryRecipeRecord[] Recipes() =>

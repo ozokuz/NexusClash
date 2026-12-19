@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://Game/Match/NavSceneRoot.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Systems/FogOfWar/FogOfWarSystem.cs" id="2"]
-[ext_resource type="Script" path="res://Game/Systems/Bot/BotController.cs" id="3"]
 [ext_resource type="Script" path="res://Game/Match/MatchController.cs" id="4"]
 [ext_resource type="Script" path="res://Game/Systems/Construction/BuildingPlacementController.cs" id="5"]
 [ext_resource type="Script" path="res://Game/Player/HumanPlayerInput.cs" id="6"]
@@ -13,11 +12,10 @@
 [ext_resource type="Script" path="res://Game/Systems/Replays/ReplayPlayer.cs" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/path_markers.tscn" id="12"]
 
-[node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_botController", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
+[node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
 script = ExtResource("1")
 _matchController = NodePath("MatchSystems/MatchController")
 _fogOfWar = NodePath("MatchSystems/FogOfWarSystem")
-_botController = NodePath("MatchSystems/BotController")
 _placementController = NodePath("MatchSystems/BuildingPlacementController")
 _playerInput = NodePath("MatchSystems/HumanPlayerInput")
 _matchFlow = NodePath("MatchFlowController")
@@ -31,14 +29,9 @@ _replayPlayer = NodePath("MatchSystems/ReplayPlayer")
 script = ExtResource("2")
 _match = NodePath("../MatchController")
 
-[node name="BotController" type="Node" parent="MatchSystems" node_paths=PackedStringArray("_boundMatch") groups=["match_bot_controller"]]
-script = ExtResource("3")
-_boundMatch = NodePath("../MatchController")
-
-[node name="MatchController" type="Node" parent="MatchSystems" node_paths=PackedStringArray("_fogOfWar", "_botController", "_lanSync") groups=["match_controller"]]
+[node name="MatchController" type="Node" parent="MatchSystems" node_paths=PackedStringArray("_fogOfWar", "_lanSync") groups=["match_controller"]]
 script = ExtResource("4")
 _fogOfWar = NodePath("../FogOfWarSystem")
-_botController = NodePath("../BotController")
 _lanSync = NodePath("LanMatchSync")
 
 [node name="LanMatchSync" type="Node" parent="MatchSystems/MatchController"]

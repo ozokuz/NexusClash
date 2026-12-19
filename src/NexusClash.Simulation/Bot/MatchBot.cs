@@ -98,6 +98,21 @@ public sealed class MatchBot : IOrderSource
         }
     }
 
+    /// <summary>
+    /// Answers damage to the Bot's HQ <paramref name="hq"/> now: what the Bot does for a shot at it,
+    /// for damage dealt outside a shot, which raises no tick event.
+    /// </summary>
+    public void HearHqDamaged(Match match, IOrderSink sink, EntityId hq)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        ArgumentNullException.ThrowIfNull(sink);
+        BotWorld w = World(match, sink);
+        if (Enabled && !match.Outcome.IsOver && w.Building(hq) is BuildingState building && building.Side == Side && building.Definition == BotDefinitions.Hq)
+        {
+            _combat.OnHqDamaged(w, building, MatchElapsedSeconds);
+        }
+    }
+
     private BotWorld World(Match match, IOrderSink sink) => new(match, Side, sink, _paths);
 
     private void Decide(BotWorld w, float deltaTime)

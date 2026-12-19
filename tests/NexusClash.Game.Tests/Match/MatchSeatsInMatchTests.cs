@@ -5,7 +5,8 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
-using NexusClash.Systems.Bot;
+using NexusClash.Simulation.Bot;
+using NexusClash.Tests.Systems.Bot;
 using static GdUnit4.Assertions;
 using NexusClash.Tests.Shared;
 
@@ -54,10 +55,10 @@ public sealed class MatchSeatsInMatchTests
         AssertThat(match.IsSpectating).IsFalse();
         AssertThat(match.LocalSide).IsEqual(SideId.Cyan);
         AssertThat(match.BotFor(SideId.Cyan)).IsNull();
-        BotController? orange = match.BotFor(SideId.Orange);
+        MatchBot? orange = match.BotFor(SideId.Orange);
         AssertThat(orange).IsNotNull();
-        AssertThat(orange!.BotEnabled).IsTrue();
-        AssertThat(orange.ControlledSide).IsEqual(SideId.Orange);
+        AssertThat(orange!.Enabled).IsTrue();
+        AssertThat(orange.Side).IsEqual(SideId.Orange);
     }
 
     [TestCase]
@@ -68,10 +69,10 @@ public sealed class MatchSeatsInMatchTests
         AssertThat(match.IsSpectating).IsTrue();
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {
-            BotController? bot = match.BotFor(side);
+            MatchBot? bot = match.BotFor(side);
             AssertThat(bot).IsNotNull();
-            AssertThat(bot!.BotEnabled).IsTrue();
-            AssertThat(bot.ControlledSide).IsEqual(side);
+            AssertThat(bot!.Enabled).IsTrue();
+            AssertThat(bot.Side).IsEqual(side);
 
             // Each Bot opens by building on its own Side.
             int woodBefore = match.GoodsOf(side).Wood;

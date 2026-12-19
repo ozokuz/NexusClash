@@ -39,12 +39,16 @@ public sealed partial class MatchController
 
         _fogOfWar?.SetLanMatch(true, guestView: true);
         _fogOfWar?.Initialize(this);
-        DisableBotControllerForLan();
+        DisableBotsForLan();
         EnsureLanSync();
         SubscribeLanSession();
     }
 
-    private void DisableBotControllerForLan() => MatchSetup.DisableBotForLan(_botController, ref _botEnabledForMatch);
+    private void DisableBotsForLan()
+    {
+        _botEnabledForMatch = false;
+        _seatedBots.Clear();
+    }
 
     private void EnsureLanSync() => _lanSync = MatchSetup.EnsureLanSync(this, _lanSync);
 

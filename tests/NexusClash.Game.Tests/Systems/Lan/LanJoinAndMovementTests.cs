@@ -27,7 +27,6 @@ namespace NexusClash.Tests.Systems.Lan;
 /// - Host snapshot filtering (only own entities + enemies in Current sight)
 /// - Host move-order validation (side ownership + NavMesh reachability)
 /// - Large StateSnapshot round-trip serialization
-/// - BotController disabled in LAN mode
 /// </summary>
 [TestSuite]
 public sealed class LanJoinAndMovementTests
@@ -200,7 +199,7 @@ public sealed class LanJoinAndMovementTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void HostSnapshotFilteringMoveValidationAndBotDisabled()
+    public void HostSnapshotFilteringAndMoveValidation()
     {
         Node3D? hostRoot = null;
         try
@@ -208,8 +207,6 @@ public sealed class LanJoinAndMovementTests
             NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(MatchMode.LanHost, out hostRoot);
             MatchController match = nav.Arena!.MatchController;
             LanMatchSync sync = match.LanSync!;
-
-            AssertThat(match.BotController != null && match.BotController.IsProcessing()).IsFalse();
 
             LanStateSnapshot snap = new();
             sync.BuildGuestSnapshot(snap);

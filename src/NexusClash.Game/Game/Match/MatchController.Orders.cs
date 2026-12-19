@@ -27,6 +27,11 @@ public sealed partial class MatchController
     private bool _inBotStep;
     private bool _simulationHalted;
 
+    private BotOrderSink? _botOrders;
+
+    /// <summary>Where the seated Bots' orders go: through <see cref="Submit(SideId, MatchOrder, OrderTag)"/>, so they show like any other.</summary>
+    public IOrderSink BotOrders => _botOrders ??= new BotOrderSink(this);
+
     /// <summary>Raised for every order the match applies while it runs, stamped with its tick.</summary>
     public event Action<AppliedOrder>? OrderRecorded;
 
@@ -176,4 +181,9 @@ public sealed partial class MatchController
     }
 
     private void FeedOrders(MatchOrderPhase phase) => _orderFeed?.FeedOrders(this, phase);
+
+    private sealed class BotOrderSink(MatchController match) : IOrderSink
+    {
+        public OrderOutcome Submit(SideId issuer, MatchOrder order) => match.Submit(issuer, order);
+    }
 }
