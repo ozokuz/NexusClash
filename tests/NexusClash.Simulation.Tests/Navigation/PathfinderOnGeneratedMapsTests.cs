@@ -25,7 +25,7 @@ public sealed class PathfinderOnGeneratedMapsTests
     [Fact]
     public void EveryHqReachesEveryOtherHqOnGeneratedMaps()
     {
-        List<string> problems = new();
+        List<(MapSettings Settings, MatchFormat Format, int Seed)> maps = new();
         foreach (MapSettings settings in _settings)
         {
             foreach (MatchFormat format in new[] { MatchFormat.OneVsOne, MatchFormat.FreeForAllFour })
@@ -33,31 +33,44 @@ public sealed class PathfinderOnGeneratedMapsTests
                 int seeds = format == MatchFormat.OneVsOne ? 2 : 1;
                 for (int seed = 1; seed <= seeds; seed++)
                 {
-                    MapGenerationResult result = MapGenerator.Generate(settings, seed * 7919, TestMapRules.Shipped() with { Format = format });
-                    Assert.True(result.Succeeded, $"{settings.Shape} {format} seed {seed}: {result.FailureReason}");
-                    GeneratedMap map = result.Map;
-                    DotRecastPathfinder pathfinder = new(map.Terrain);
-                    IReadOnlyList<SideId> sides = MatchFormats.Sides(format);
-                    for (int i = 0; i < sides.Count; i++)
-                    {
-                        for (int j = i + 1; j < sides.Count; j++)
-                        {
-                            Vector3 from = map.GetHqPosition(sides[i]);
-                            Vector3 to = map.GetHqPosition(sides[j]);
-                            NavPath path = pathfinder.FindPath(from, to);
-                            string where = $"{settings.Shape} levels {settings.ElevationLevels} {format} seed {seed} {sides[i]}->{sides[j]}";
-                            if (!path.IsComplete)
-                            {
-                                problems.Add($"{where}: no complete path");
-                                continue;
-                            }
+                    maps.Add((settings, format, seed));
+                }
+            }
+        }
 
-                            Vector3 end = path.Corners[^1];
-                            if (Vector2.Distance(new Vector2(end.X, end.Z), new Vector2(to.X, to.Z)) > 0.5f)
-                            {
-                                problems.Add($"{where}: path ends at {end}, not at the HQ {to}");
-                            }
-                        }
+        // Each Map is generated and its navmesh built on its own core; the checks below still run per Map.
+        (MapGenerationResult Result, DotRecastPathfinder? Pathfinder)[] built = ParallelWork.Run(maps, m =>
+        {
+            MapGenerationResult result = MapGenerator.Generate(m.Settings, m.Seed * 7919, TestMapRules.Shipped() with { Format = m.Format });
+            return (result, result.Succeeded ? new DotRecastPathfinder(result.Map.Terrain) : null);
+        });
+
+        List<string> problems = new();
+        for (int m = 0; m < maps.Count; m++)
+        {
+            (MapSettings settings, MatchFormat format, int seed) = maps[m];
+            (MapGenerationResult result, DotRecastPathfinder? pathfinder) = built[m];
+            Assert.True(result.Succeeded, $"{settings.Shape} {format} seed {seed}: {result.FailureReason}");
+            GeneratedMap map = result.Map;
+            IReadOnlyList<SideId> sides = MatchFormats.Sides(format);
+            for (int i = 0; i < sides.Count; i++)
+            {
+                for (int j = i + 1; j < sides.Count; j++)
+                {
+                    Vector3 from = map.GetHqPosition(sides[i]);
+                    Vector3 to = map.GetHqPosition(sides[j]);
+                    NavPath path = pathfinder!.FindPath(from, to);
+                    string where = $"{settings.Shape} levels {settings.ElevationLevels} {format} seed {seed} {sides[i]}->{sides[j]}";
+                    if (!path.IsComplete)
+                    {
+                        problems.Add($"{where}: no complete path");
+                        continue;
+                    }
+
+                    Vector3 end = path.Corners[^1];
+                    if (Vector2.Distance(new Vector2(end.X, end.Z), new Vector2(to.X, to.Z)) > 0.5f)
+                    {
+                        problems.Add($"{where}: path ends at {end}, not at the HQ {to}");
                     }
                 }
             }
