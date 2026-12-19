@@ -1,7 +1,7 @@
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 
 namespace NexusClash.Entities.Robots.Worker;
 

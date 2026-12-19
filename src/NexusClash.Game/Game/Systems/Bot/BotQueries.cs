@@ -7,7 +7,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 
 namespace NexusClash.Systems.Bot;
 

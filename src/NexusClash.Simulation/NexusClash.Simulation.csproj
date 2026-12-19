@@ -8,5 +8,9 @@
     <RootNamespace>NexusClash.Simulation</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="NexusClash.Simulation.Tests" />
+  </ItemGroup>
+
   <Import Project="GodotBan.targets" />
 </Project>

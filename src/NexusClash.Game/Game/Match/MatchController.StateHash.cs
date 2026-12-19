@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
 
 namespace NexusClash.Match;
 

@@ -2,7 +2,7 @@ using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Ui.Screens.Title;
 

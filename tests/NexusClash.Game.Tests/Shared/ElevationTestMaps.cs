@@ -1,6 +1,8 @@
 using System;
 using Godot;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
+
+using NexusClash.World;
 
 namespace NexusClash.Tests.Shared;
 
@@ -33,10 +35,10 @@ internal static class ElevationTestMaps
             terrain.AddRamp(new MapRamp(0, RampMinX, RampMinZ, 4, 5, RampUphill.PlusX));
         }
 
-        Vector3 playerHq = terrain.OnGround(new Vector3(-20f, 0f, -20f));
-        Vector3 orange = terrain.OnGround(orangeHq ?? new Vector3(20f, 0f, -20f));
+        Vector3 playerHq = terrain.OnGround(new Vector3(-20f, 0f, -20f).ToNumerics()).ToGodot();
+        Vector3 orange = terrain.OnGround((orangeHq ?? new Vector3(20f, 0f, -20f)).ToNumerics()).ToGodot();
         MapSettings settings = new(MapShape.Square, 64, 64);
-        return new GeneratedMap(settings, 1, 0, terrain, playerHq, orange, clusters ?? Array.Empty<GeneratedCluster>());
+        return new GeneratedMap(settings, 1, 0, terrain, playerHq.ToNumerics(), orange.ToNumerics(), clusters ?? Array.Empty<GeneratedCluster>());
     }
 
     /// <summary>
@@ -54,9 +56,9 @@ internal static class ElevationTestMaps
             terrain.SetLevel(terrain.Index(33, z), 2);
         }
 
-        Vector3 playerHq = terrain.OnGround(new Vector3(-20f, 0f, -20f));
-        Vector3 orangeHq = terrain.OnGround(new Vector3(20f, 0f, -20f));
+        Vector3 playerHq = terrain.OnGround(new Vector3(-20f, 0f, -20f).ToNumerics()).ToGodot();
+        Vector3 orangeHq = terrain.OnGround(new Vector3(20f, 0f, -20f).ToNumerics()).ToGodot();
         MapSettings settings = new(MapShape.Square, 64, 64);
-        return new GeneratedMap(settings, 1, 0, terrain, playerHq, orangeHq, Array.Empty<GeneratedCluster>());
+        return new GeneratedMap(settings, 1, 0, terrain, playerHq.ToNumerics(), orangeHq.ToNumerics(), Array.Empty<GeneratedCluster>());
     }
 }

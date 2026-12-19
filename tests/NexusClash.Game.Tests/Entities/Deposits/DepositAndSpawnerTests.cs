@@ -3,11 +3,11 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Entities.Deposits;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.FogOfWar;
-using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Entities.Deposits;
@@ -111,7 +111,7 @@ public sealed class DepositAndSpawnerTests
                 AssertThat(d.NetId).IsGreater(0);
                 AssertThat(arena.MatchController.TryGetDepositByNetId(d.NetId, out Deposit? byId)).IsTrue();
                 AssertThat(byId).IsSame(d);
-                AssertThat(arena.Map.Terrain.IsWalkableAt(d.GlobalPosition)).IsTrue();
+                AssertThat(arena.Map.Terrain.IsWalkableAt(d.GlobalPosition.ToNumerics())).IsTrue();
 
                 switch (d.ResourceType)
                 {

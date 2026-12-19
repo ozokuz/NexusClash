@@ -21,6 +21,15 @@
     <ProjectReference Include="../../src/NexusClash.Game/NexusClash.Game.csproj" />
   </ItemGroup>
 
+  <!--
+    The simulation tests' Map rules and settings, written as plain records. Linking them here lets
+    MapGenerationRulesConfigTests check that converting match_rules.tres gives exactly those records.
+  -->
+  <ItemGroup>
+    <Compile Include="../NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
+    <Compile Include="../NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="gdUnit4.api" />

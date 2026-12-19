@@ -6,11 +6,11 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Match;

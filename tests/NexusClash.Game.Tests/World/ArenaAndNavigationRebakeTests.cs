@@ -1,10 +1,10 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Tests.Shared;
 using NexusClash.Match;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.World;
@@ -30,8 +30,8 @@ public sealed class ArenaAndNavigationRebakeTests
 
             AssertThat(arena.Ground).IsNotNull();
             AssertThat(arena.NavigationRegion.NavigationMesh.GetPolygonCount()).IsGreater(0);
-            AssertThat(arena.PlayerHq.GlobalPosition).IsEqual(arena.Map.PlayerHq);
-            AssertThat(arena.OrangeHq.GlobalPosition).IsEqual(arena.Map.OrangeHq);
+            AssertThat(arena.PlayerHq.GlobalPosition).IsEqual(arena.Map.PlayerHq.ToGodot());
+            AssertThat(arena.OrangeHq.GlobalPosition).IsEqual(arena.Map.OrangeHq.ToGodot());
             AssertThat(arena.MatchController.Map).IsSame(arena.Map);
             AssertThat(arena.MatchController.MapSize).IsEqual(new Vector2(96f, 96f));
             AssertThat(mapRid.IsValid).IsTrue();
@@ -47,14 +47,14 @@ public sealed class ArenaAndNavigationRebakeTests
             AssertThat(new Vector2(cornerClosest.X, cornerClosest.Z).Length()).IsLessEqual(48.5f);
 
             // A ground path joins the two HQs' approaches.
-            Vector3 start = arena.Map.PlayerHq.MoveToward(arena.Map.OrangeHq, 5f);
-            Vector3 goal = arena.Map.OrangeHq.MoveToward(arena.Map.PlayerHq, 5f);
+            Vector3 start = arena.Map.PlayerHq.ToGodot().MoveToward(arena.Map.OrangeHq.ToGodot(), 5f);
+            Vector3 goal = arena.Map.OrangeHq.ToGodot().MoveToward(arena.Map.PlayerHq.ToGodot(), 5f);
             Vector3[] path = NavigationServer3D.MapGetPath(mapRid, start, goal, optimize: true);
             AssertThat(path.Length).IsGreater(1);
             AssertThat(new Vector2(path[^1].X - goal.X, path[^1].Z - goal.Z).Length()).IsLess(1.0f);
 
             // The Player HQ's centre is carved out of the NavMesh.
-            Vector3 hqPoint = arena.Map.PlayerHq;
+            Vector3 hqPoint = arena.Map.PlayerHq.ToGodot();
             Vector3 hqClosest = NavigationServer3D.MapGetClosestPoint(mapRid, hqPoint);
             AssertThat(new Vector2(hqClosest.X - hqPoint.X, hqClosest.Z - hqPoint.Z).Length()).IsGreater(1.5f);
         }
@@ -83,7 +83,7 @@ public sealed class ArenaAndNavigationRebakeTests
             AssertThat(arena.Map.Obstacles.Count).IsGreater(0);
             foreach (GeneratedObstacle obstacle in arena.Map.Obstacles)
             {
-                Vector3 center = obstacle.GroundCenter;
+                Vector3 center = obstacle.GroundCenter.ToGodot();
                 Vector3 closest = NavigationServer3D.MapGetClosestPoint(navMap, center);
                 AssertThat(new Vector2(closest.X - center.X, closest.Z - center.Z).Length()).IsGreater(1.4f);
 
@@ -94,8 +94,8 @@ public sealed class ArenaAndNavigationRebakeTests
                 AssertThat(hit["position"].AsVector3().Y).IsEqualApprox(center.Y + obstacle.Size.Y, 0.01f);
             }
 
-            Vector3 start = arena.Map.PlayerHq.MoveToward(arena.Map.OrangeHq, 5f);
-            Vector3 goal = arena.Map.OrangeHq.MoveToward(arena.Map.PlayerHq, 5f);
+            Vector3 start = arena.Map.PlayerHq.ToGodot().MoveToward(arena.Map.OrangeHq.ToGodot(), 5f);
+            Vector3 goal = arena.Map.OrangeHq.ToGodot().MoveToward(arena.Map.PlayerHq.ToGodot(), 5f);
             Vector3[] path = NavigationServer3D.MapGetPath(navMap, start, goal, optimize: true);
             AssertThat(path.Length).IsGreater(1);
             AssertThat(path[^1].DistanceTo(goal)).IsLess(1.0f);

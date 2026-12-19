@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;

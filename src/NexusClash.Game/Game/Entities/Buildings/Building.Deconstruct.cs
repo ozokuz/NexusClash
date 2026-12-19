@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Entities.Buildings;

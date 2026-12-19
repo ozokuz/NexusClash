@@ -1,0 +1,357 @@
+using System;
+using System.Collections.Generic;
+
+using System.Numerics;
+
+namespace NexusClash.Simulation.MapGeneration;
+
+/// <summary>
+/// Ground-path distance from one cell over the ground a Robot can actually walk: the navmesh is
+/// baked for a <see cref="MapTerrain.AgentRadius"/> of half a cell, so a Robot's centre can only
+/// stand where the whole circle around it is on walkable ground of one continuous height.
+/// <para>
+/// The field runs over the grid's cell corners. A corner is clear when the four cells around it
+/// are walkable, meet at the corner within <see cref="MapTerrain.AgentMaxClimb"/> (so never across
+/// a Cliff or a Ramp's side), and it isn't inside a solid footprint (a Deposit or an HQ). Paths
+/// take 8-connected steps between clear corners and never cut a corner a straight step couldn't
+/// take. A corridor one cell wide therefore has no clear corner and is closed, as it is on the
+/// navmesh. A cell's distance is that of its nearest reachable corner.
+/// </para>
+/// <para>
+/// Footprints block exactly what they cover, as their navmesh carve does (no agent radius is
+/// added to a carve), and no step between two clear corners crosses a footprint at least a metre
+/// across. A gap beside a footprint only opens where a corner falls in it; the rules keep the
+/// Deposits of one Cluster at least a Robot's width apart (<see cref="MapGenerationRules.Problem"/>).
+/// </para>
+/// Costs are integers (10 straight, 14 diagonal) so the field is the same on every machine.
+/// </summary>
+public sealed class GroundDistanceField
+{
+    public const int StraightCost = 10;
+    public const int DiagonalCost = 14;
+    public const int Unreachable = int.MaxValue;
+
+    /// <summary>From a cell corner to the cell's centre, rounded: half a diagonal step.</summary>
+    private const int CornerToCentreCost = 7;
+
+    private readonly MapTerrain _terrain;
+    private readonly int _cornersX;
+    private readonly bool[] _clear;
+    private readonly int[] _cost;
+
+    private GroundDistanceField(MapTerrain terrain, bool[] clear, int[] cost)
+    {
+        this._terrain = terrain;
+        _cornersX = terrain.CellsX + 1;
+        this._clear = clear;
+        this._cost = cost;
+    }
+
+    /// <summary>
+    /// The ground distance from <paramref name="sourceCell"/>. A source the Robot's circle can't
+    /// stand on (beside a wall, or inside <paramref name="solidFootprints"/>) starts from the
+    /// nearest ground it can, as a Robot snaps onto the navmesh.
+    /// </summary>
+    /// <param name="solidFootprints">World XZ rectangles nothing walks through, such as Deposits and HQs.</param>
+    public static GroundDistanceField From(MapTerrain terrain, int sourceCell, IReadOnlyList<GroundRect>? solidFootprints = null)
+    {
+        int cornersX = terrain.CellsX + 1;
+        int cornersZ = terrain.CellsZ + 1;
+        bool[] clear = ClearCorners(terrain, cornersX, cornersZ, solidFootprints);
+        int[] cost = new int[cornersX * cornersZ];
+        Array.Fill(cost, Unreachable);
+        GroundDistanceField field = new(terrain, clear, cost);
+        PriorityQueue<int, int> open = new();
+        field.Seed(sourceCell, open);
+        while (open.TryDequeue(out int corner, out int current))
+        {
+            if (current != cost[corner])
+            {
+                continue;
+            }
+
+            int x = corner % cornersX;
+            int z = corner / cornersX;
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (dx == 0 && dz == 0)
+                    {
+                        continue;
+                    }
+
+                    if (!field.IsClear(x + dx, z + dz))
+                    {
+                        continue;
+                    }
+
+                    bool diagonal = dx != 0 && dz != 0;
+                    if (diagonal && (!field.IsClear(x + dx, z) || !field.IsClear(x, z + dz)))
+                    {
+                        continue;
+                    }
+
+                    int n = (z + dz) * cornersX + x + dx;
+                    int next = current + (diagonal ? DiagonalCost : StraightCost);
+                    if (next < cost[n])
+                    {
+                        cost[n] = next;
+                        open.Enqueue(n, next);
+                    }
+                }
+            }
+        }
+
+        return field;
+    }
+
+    public bool IsReachable(int index) => CostAt(index) != Unreachable;
+
+    /// <summary>
+    /// True when a Robot can stand somewhere on cell <paramref name="index"/> at all: one of its
+    /// corners is clear. Walkable cells without room (a strip one cell wide, the cells along a
+    /// wall) are margin no Robot's centre ever reaches.
+    /// </summary>
+    public bool HasRoomToStand(int index)
+    {
+        int x = _terrain.XOf(index);
+        int z = _terrain.ZOf(index);
+        return _clear[z * _cornersX + x] || _clear[z * _cornersX + x + 1]
+            || _clear[(z + 1) * _cornersX + x] || _clear[(z + 1) * _cornersX + x + 1];
+    }
+
+    /// <summary>Ground-path cost to the centre of cell <paramref name="index"/>, via its nearest reachable corner.</summary>
+    public int CostAt(int index)
+    {
+        int x = _terrain.XOf(index);
+        int z = _terrain.ZOf(index);
+        int best = Unreachable;
+        for (int dz = 0; dz <= 1; dz++)
+        {
+            for (int dx = 0; dx <= 1; dx++)
+            {
+                best = SimMath.Min(best, _cost[(z + dz) * _cornersX + x + dx]);
+            }
+        }
+
+        return best == Unreachable ? Unreachable : best + CornerToCentreCost;
+    }
+
+    /// <summary>Ground-path distance in metres, or <see cref="float.PositiveInfinity"/> when unreachable.</summary>
+    public float MetersAt(int index) => ToMeters(CostAt(index));
+
+    /// <summary>
+    /// Ground-path distance to where a Robot can stand within <paramref name="reach"/> of the
+    /// edge of a <paramref name="footprint"/> centred on <paramref name="center"/>, as a Worker
+    /// walks up to a Deposit; <see cref="float.PositiveInfinity"/> when no such spot is reachable.
+    /// </summary>
+    public float ApproachMeters(Vector3 center, Vector2 footprint, float reach)
+    {
+        Vector2 origin = _terrain.Origin;
+        Vector2 half = footprint * 0.5f;
+        float range = SimMath.Max(half.X, half.Y) + reach;
+        int minX = SimMath.Max(0, (int)SimMath.Floor((center.X - range - origin.X) / MapTerrain.CellSize));
+        int maxX = SimMath.Min(_terrain.CellsX, (int)SimMath.Ceiling((center.X + range - origin.X) / MapTerrain.CellSize));
+        int minZ = SimMath.Max(0, (int)SimMath.Floor((center.Z - range - origin.Y) / MapTerrain.CellSize));
+        int maxZ = SimMath.Min(_terrain.CellsZ, (int)SimMath.Ceiling((center.Z + range - origin.Y) / MapTerrain.CellSize));
+        int best = Unreachable;
+        for (int z = minZ; z <= maxZ; z++)
+        {
+            for (int x = minX; x <= maxX; x++)
+            {
+                int corner = z * _cornersX + x;
+                if (_cost[corner] >= best)
+                {
+                    continue;
+                }
+
+                float gapX = SimMath.Max(0f, SimMath.Abs(origin.X + x * MapTerrain.CellSize - center.X) - half.X);
+                float gapZ = SimMath.Max(0f, SimMath.Abs(origin.Y + z * MapTerrain.CellSize - center.Z) - half.Y);
+                if (gapX * gapX + gapZ * gapZ <= reach * reach)
+                {
+                    best = _cost[corner];
+                }
+            }
+        }
+
+        return ToMeters(best);
+    }
+
+    /// <summary>
+    /// True when every spot a Robot could reach in <paramref name="earlier"/> and can still stand
+    /// on is still reachable here: whatever was added since only took ground away where it stands,
+    /// without cutting off ground beyond it.
+    /// </summary>
+    public bool StillReachesEverywhere(GroundDistanceField earlier)
+    {
+        for (int corner = 0; corner < _cost.Length; corner++)
+        {
+            if (_clear[corner] && earlier._cost[corner] != Unreachable && _cost[corner] == Unreachable)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static float ToMeters(int cost)
+    {
+        return cost == Unreachable ? float.PositiveInfinity : cost * MapTerrain.CellSize / StraightCost;
+    }
+
+    private bool IsClear(int x, int z) => x >= 0 && z >= 0 && x < _cornersX && z <= _terrain.CellsZ && _clear[z * _cornersX + x];
+
+    /// <summary>
+    /// Seeds the corners of <paramref name="sourceCell"/>, or of the nearest cell by ground with a
+    /// clear corner when the source has none.
+    /// </summary>
+    private void Seed(int sourceCell, PriorityQueue<int, int> open)
+    {
+        if (!_terrain.IsWalkable(sourceCell))
+        {
+            return;
+        }
+
+        int[] walked = new int[_terrain.CellCount];
+        Array.Fill(walked, Unreachable);
+        PriorityQueue<int, int> cells = new();
+        walked[sourceCell] = 0;
+        cells.Enqueue(sourceCell, 0);
+        while (cells.TryDequeue(out int cell, out int current))
+        {
+            if (current != walked[cell])
+            {
+                continue;
+            }
+
+            if (SeedCorners(cell, current + CornerToCentreCost, open))
+            {
+                return;
+            }
+
+            int x = _terrain.XOf(cell);
+            int z = _terrain.ZOf(cell);
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if ((dx == 0 && dz == 0) || !_terrain.InGrid(x + dx, z + dz))
+                    {
+                        continue;
+                    }
+
+                    int n = _terrain.Index(x + dx, z + dz);
+                    if (!_terrain.CanStep(cell, n))
+                    {
+                        continue;
+                    }
+
+                    int next = current + (dx != 0 && dz != 0 ? DiagonalCost : StraightCost);
+                    if (next < walked[n])
+                    {
+                        walked[n] = next;
+                        cells.Enqueue(n, next);
+                    }
+                }
+            }
+        }
+    }
+
+    private bool SeedCorners(int cell, int startCost, PriorityQueue<int, int> open)
+    {
+        int x = _terrain.XOf(cell);
+        int z = _terrain.ZOf(cell);
+        bool seeded = false;
+        for (int dz = 0; dz <= 1; dz++)
+        {
+            for (int dx = 0; dx <= 1; dx++)
+            {
+                int corner = (z + dz) * _cornersX + x + dx;
+                if (_clear[corner] && startCost < _cost[corner])
+                {
+                    _cost[corner] = startCost;
+                    open.Enqueue(corner, startCost);
+                    seeded = true;
+                }
+            }
+        }
+
+        return seeded;
+    }
+
+    private static bool[] ClearCorners(MapTerrain terrain, int cornersX, int cornersZ, IReadOnlyList<GroundRect>? solidFootprints)
+    {
+        bool[] clear = new bool[cornersX * cornersZ];
+        Vector2 origin = terrain.Origin;
+        for (int z = 1; z < cornersZ - 1; z++)
+        {
+            for (int x = 1; x < cornersX - 1; x++)
+            {
+                Vector3 point = new(origin.X + x * MapTerrain.CellSize, 0f, origin.Y + z * MapTerrain.CellSize);
+                clear[z * cornersX + x] = IsGroundClear(terrain, x, z, point);
+            }
+        }
+
+        if (solidFootprints != null)
+        {
+            foreach (GroundRect footprint in solidFootprints)
+            {
+                BlockFootprint(clear, cornersX, cornersZ, origin, footprint);
+            }
+        }
+
+        return clear;
+    }
+
+    /// <summary>The four cells around corner (x, z) are walkable and meet there within a Robot's climb.</summary>
+    private static bool IsGroundClear(MapTerrain terrain, int x, int z, Vector3 point)
+    {
+        float low = float.MaxValue;
+        float high = float.MinValue;
+        for (int dz = -1; dz <= 0; dz++)
+        {
+            for (int dx = -1; dx <= 0; dx++)
+            {
+                int cell = terrain.Index(x + dx, z + dz);
+                if (!terrain.IsWalkable(cell))
+                {
+                    return false;
+                }
+
+                float height = terrain.SurfaceHeight(cell, point);
+                low = SimMath.Min(low, height);
+                high = SimMath.Max(high, height);
+            }
+        }
+
+        return high - low <= MapTerrain.AgentMaxClimb;
+    }
+
+    /// <summary>Clears every corner strictly inside <paramref name="footprint"/>.</summary>
+    private static void BlockFootprint(bool[] clear, int cornersX, int cornersZ, Vector2 origin, GroundRect footprint)
+    {
+        int minX = SimMath.Max(0, (int)SimMath.Floor((footprint.Position.X - origin.X) / MapTerrain.CellSize));
+        int maxX = SimMath.Min(cornersX - 1, (int)SimMath.Ceiling((footprint.End.X - origin.X) / MapTerrain.CellSize));
+        int minZ = SimMath.Max(0, (int)SimMath.Floor((footprint.Position.Y - origin.Y) / MapTerrain.CellSize));
+        int maxZ = SimMath.Min(cornersZ - 1, (int)SimMath.Ceiling((footprint.End.Y - origin.Y) / MapTerrain.CellSize));
+        for (int z = minZ; z <= maxZ; z++)
+        {
+            float worldZ = origin.Y + z * MapTerrain.CellSize;
+            if (worldZ <= footprint.Position.Y || worldZ >= footprint.End.Y)
+            {
+                continue;
+            }
+
+            for (int x = minX; x <= maxX; x++)
+            {
+                float worldX = origin.X + x * MapTerrain.CellSize;
+                if (worldX > footprint.Position.X && worldX < footprint.End.X)
+                {
+                    clear[z * cornersX + x] = false;
+                }
+            }
+        }
+    }
+}

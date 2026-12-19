@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Combat;
 using NexusClash.Systems.Goods;
 

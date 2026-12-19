@@ -4,9 +4,9 @@ using GdUnit4;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.World;
@@ -36,7 +36,7 @@ public sealed class MapGroundElevationTests
 
             // The path crosses the Ramp's cells on its way up.
             bool usedRamp = false;
-            ForEachSample(path, point => usedRamp |= terrain.TryWorldToCell(point, out int x, out int z)
+            ForEachSample(path, point => usedRamp |= terrain.TryWorldToCell(point.ToNumerics(), out int x, out int z)
                 && terrain.IsRamp(terrain.Index(x, z)));
             AssertThat(usedRamp).IsTrue();
 
@@ -80,7 +80,8 @@ public sealed class MapGroundElevationTests
 
             // The view ray through the focus meets the high ground first, short of the base plane.
             Vector3 forward = -camera.GlobalTransform.Basis.Z;
-            AssertThat(terrain.TryIntersectRay(camera.GlobalPosition, forward, out Vector3 hit)).IsTrue();
+            AssertThat(terrain.TryIntersectRay(camera.GlobalPosition.ToNumerics(), forward.ToNumerics(), out System.Numerics.Vector3 terrainHit)).IsTrue();
+            Vector3 hit = terrainHit.ToGodot();
             AssertThat(hit.Y).IsEqualApprox(MapTerrain.LevelHeight, 0.05f);
             AssertThat(hit.DistanceTo(camera.GlobalPosition)).IsLess(camera.FocusPoint.DistanceTo(camera.GlobalPosition));
         });
@@ -94,7 +95,7 @@ public sealed class MapGroundElevationTests
     {
         ForEachSample(path, point =>
         {
-            float ground = terrain.HeightAt(point);
+            float ground = terrain.HeightAt(point.ToNumerics());
             AssertThat(Math.Abs(point.Y - ground)).OverrideFailureMessage(
                 $"Path point {point} is {point.Y - ground:0.00} m off the ground; it crossed a Cliff.").IsLess(1f);
         });

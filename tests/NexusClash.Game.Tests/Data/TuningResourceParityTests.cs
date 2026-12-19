@@ -6,6 +6,8 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.World;
 using NexusClash.World.MapGeneration;
 using NexusClash.Systems.Goods;
@@ -352,8 +354,8 @@ public sealed class TuningResourceParityTests
         AssertThat(rules.ClusterSpreadMinTarget).IsEqual(0.22);
         AssertThat(rules.ClusterSpreadBandWidth).IsEqual(0.14);
         AssertThat(rules.ObstacleShapes.Count).IsEqual(3);
-        AssertThat(rules.ObstacleShapes[1]).IsEqual(new Vector3(3f, 3f, 7f));
-        AssertThat(rules.HqFootprint).IsEqual(new Vector2(4f, 4f));
+        AssertThat(rules.ObstacleShapes[1]).IsEqual(new Vector3(3f, 3f, 7f).ToNumerics());
+        AssertThat(rules.HqFootprint).IsEqual(new Vector2(4f, 4f).ToNumerics());
         AssertThat(rules.Problem()).IsEmpty();
     }
 
@@ -368,7 +370,7 @@ public sealed class TuningResourceParityTests
         foreach (GoodType raw in new[] { GoodType.Wood, GoodType.Ore, GoodType.Crystal })
         {
             Deposit deposit = GoodCatalog.GetDepositDefinition(raw)!.Value.Scene.Instantiate<Deposit>();
-            AssertThat(deposit.FootprintSize).IsEqual(rules.DepositFootprint);
+            AssertThat(deposit.FootprintSize).IsEqual(rules.DepositFootprint.ToGodot());
             deposit.Free();
         }
 

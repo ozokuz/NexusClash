@@ -4,8 +4,9 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Goods;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Match;

@@ -2,7 +2,8 @@ using System.Runtime.CompilerServices;
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Systems.Bot;
 
@@ -25,7 +26,7 @@ internal static class BotGroundPaths
             return BotQueries.HorizontalDistance(BotQueries.GetWorldPosition(hq), point);
         }
 
-        if (!terrain.TryWorldToCell(point, out int x, out int z))
+        if (!terrain.TryWorldToCell(point.ToNumerics(), out int x, out int z))
         {
             return float.PositiveInfinity;
         }
@@ -45,17 +46,17 @@ internal static class BotGroundPaths
             return BotQueries.HorizontalDistance(BotQueries.GetWorldPosition(hq), center);
         }
 
-        return FieldFor(terrain, hq).ApproachMeters(center, footprint, controller.Config!.WorkerInteractionReach);
+        return FieldFor(terrain, hq).ApproachMeters(center.ToNumerics(), footprint.ToNumerics(), controller.Config!.WorkerInteractionReach);
     }
 
     /// <summary>The Elevation level under <paramref name="point"/>; 0 without a generated Map.</summary>
-    public static int LevelAt(MatchController controller, Vector3 point) => controller.Map?.Terrain.LevelAt(point) ?? 0;
+    public static int LevelAt(MatchController controller, Vector3 point) => controller.Map?.Terrain.LevelAt(point.ToNumerics()) ?? 0;
 
     private static GroundDistanceField FieldFor(MapTerrain terrain, Building hq)
     {
         return _fields.GetValue(hq, building =>
         {
-            terrain.TryWorldToCell(BotQueries.GetWorldPosition(building), out int x, out int z);
+            terrain.TryWorldToCell(BotQueries.GetWorldPosition(building).ToNumerics(), out int x, out int z);
             return GroundDistanceField.From(terrain, terrain.Index(x, z));
         });
     }

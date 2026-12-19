@@ -6,12 +6,12 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Match;
 using NexusClash.Systems.Bot;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 using static NexusClash.Tests.Systems.Bot.BotTestHarness;
 
@@ -96,16 +96,16 @@ public sealed class BotOnElevatedMapTests
         }
 
         terrain.AddRamp(new MapRamp(0, 30, 28, 3, 4, RampUphill.PlusZ));
-        Vector3 strip = terrain.OnGround(new Vector3(-0.5f, 0f, 4.5f));
+        Vector3 strip = terrain.OnGround(new Vector3(-0.5f, 0f, 4.5f).ToNumerics()).ToGodot();
         Vector3 open = new(28f, 0f, 16f);
         GeneratedCluster[] clusters =
         {
-            new(RawResourceType.Crystal, ClusterRole.Contested, null, new[] { strip }),
-            new(RawResourceType.Crystal, ClusterRole.Contested, null, new[] { open })
+            new(RawResourceType.Crystal, ClusterRole.Contested, null, new[] { strip.ToNumerics() }),
+            new(RawResourceType.Crystal, ClusterRole.Contested, null, new[] { open.ToNumerics() })
         };
         GeneratedMap map = new(
             new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain,
-            new Vector3(-20f, 0f, -20f), new Vector3(12f, 0f, -6f), clusters);
+            new Vector3(-20f, 0f, -20f).ToNumerics(), new Vector3(12f, 0f, -6f).ToNumerics(), clusters);
 
         await WithArena(map, match =>
         {
@@ -137,7 +137,7 @@ public sealed class BotOnElevatedMapTests
         throw new System.InvalidOperationException("No Crystal Station.");
     }
 
-    private static GeneratedCluster Wood(Vector3 at) => new(RawResourceType.Wood, ClusterRole.Contested, null, new[] { at });
+    private static GeneratedCluster Wood(Vector3 at) => new(RawResourceType.Wood, ClusterRole.Contested, null, new[] { at.ToNumerics() });
 
     private static async Task WithArena(GeneratedMap map, System.Action<MatchController> check)
     {

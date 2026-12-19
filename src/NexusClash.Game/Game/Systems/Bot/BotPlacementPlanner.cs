@@ -6,6 +6,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;

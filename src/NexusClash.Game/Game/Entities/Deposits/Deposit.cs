@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;
 using NexusClash.World;

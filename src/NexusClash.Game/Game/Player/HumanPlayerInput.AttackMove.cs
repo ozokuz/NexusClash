@@ -5,6 +5,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
+using NexusClash.World;
 
 namespace NexusClash.Player;
 
@@ -24,7 +25,7 @@ public sealed partial class HumanPlayerInput
 
         if (ActiveMatch?.Map?.Terrain is { } terrain)
         {
-            worldPoint = terrain.OnGround(worldPoint);
+            worldPoint = terrain.OnGround(worldPoint.ToNumerics()).ToGodot();
         }
 
         IssueRightClickOrder(attackMove ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, worldPoint, queued, null);

@@ -5,6 +5,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Dialogs.FieldGuide;

@@ -1,7 +1,7 @@
 using System;
 using Godot;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Ui.Screens.Title;
 

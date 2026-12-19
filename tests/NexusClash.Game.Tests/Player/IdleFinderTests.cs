@@ -7,6 +7,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;

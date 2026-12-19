@@ -6,7 +6,9 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Systems.FogOfWar;
 
@@ -478,7 +480,7 @@ public sealed partial class FogOfWarSystem : Node3D
 
         MapTerrain? terrain = _match?.Map?.Terrain;
         bool checkElevation = terrain != null && terrain.MaxLevel > 0;
-        float observerHeight = checkElevation ? terrain!.HeightAt(worldCenter) : 0f;
+        float observerHeight = checkElevation ? terrain!.HeightAt(worldCenter.ToNumerics()) : 0f;
         if (checkElevation && observerHeight >= terrain!.MaxLevel * MapTerrain.LevelHeight - 0.01f)
         {
             checkElevation = false;
@@ -490,7 +492,7 @@ public sealed partial class FogOfWarSystem : Node3D
             && _gridWidth == terrain!.CellsX
             && _gridHeight == terrain.CellsZ
             && Mathf.IsEqualApprox(_cellSize, MapTerrain.CellSize)
-            && _arenaOrigin.IsEqualApprox(terrain.Origin);
+            && _arenaOrigin.IsEqualApprox(terrain.Origin.ToGodot());
 
         for (int z = minZ; z <= maxZ; z++)
         {
@@ -521,12 +523,12 @@ public sealed partial class FogOfWarSystem : Node3D
                 else if (alignedWithTerrain)
                 {
                     if (terrainHeights![idx] <= observerHeight + 0.01f
-                        || !terrain!.CrossesCliffUpwardToCell(worldCenter, observerHeight, x, z, terrainHeights))
+                        || !terrain!.CrossesCliffUpwardToCell(worldCenter.ToNumerics(), observerHeight, x, z, terrainHeights))
                     {
                         grid[idx] = VisibilityState.Visible;
                     }
                 }
-                else if (!terrain!.CrossesCliffUpward(worldCenter, observerHeight, new Vector3(cellWorldX, 0f, cellWorldZ)))
+                else if (!terrain!.CrossesCliffUpward(worldCenter.ToNumerics(), observerHeight, new System.Numerics.Vector3(cellWorldX, 0f, cellWorldZ)))
                 {
                     grid[idx] = VisibilityState.Visible;
                 }

@@ -2,6 +2,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;

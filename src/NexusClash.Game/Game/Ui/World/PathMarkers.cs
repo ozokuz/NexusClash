@@ -4,6 +4,7 @@ using NexusClash.App;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
 
 namespace NexusClash.Ui.World;
 

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Match;
 

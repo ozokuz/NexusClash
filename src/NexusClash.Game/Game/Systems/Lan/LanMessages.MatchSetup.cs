@@ -1,7 +1,8 @@
 using System;
 using System.IO;
 using NexusClash.Match;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Systems.Lan;
 

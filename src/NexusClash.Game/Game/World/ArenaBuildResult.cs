@@ -2,10 +2,10 @@ using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.World;
 

@@ -6,7 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 
 namespace NexusClash.Entities.Robots;
 

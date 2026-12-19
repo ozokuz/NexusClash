@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 
 namespace NexusClash.Systems.Replays;

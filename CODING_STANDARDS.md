@@ -79,9 +79,9 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 ```text
 Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusClash.World.MapGeneration
   App/          app-lifetime autoloads and boot, including scene routes, settings and audio
-  Match/        match scene, MatchController, MatchConfig, SideState, SideId, match_rules.tres
+  Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres
   World/        match world building, environment and Deposit spawning
-    MapGeneration/  the seeded Map generator, its stages and fairness checks
+    MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
     Robots/     Robot base, Worker/, CombatRobot/
     Buildings/  Building base, Hq/, ResourceStation/, MetalFactory/,

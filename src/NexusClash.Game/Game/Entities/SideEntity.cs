@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Ui.World;
 
 namespace NexusClash.Entities;

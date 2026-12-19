@@ -3,8 +3,9 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Match;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
-using NexusClash.World.MapGeneration;
+using NexusClash.World;
 
 namespace NexusClash.Systems.Combat;
 
@@ -24,8 +25,8 @@ public static class CombatShotResolver
     public static bool IsUphillCliffShot(MapTerrain? terrain, Vector3 shooterPos, Vector3 targetPos)
     {
         return terrain != null
-            && terrain.IsHighGroundOver(targetPos, shooterPos)
-            && terrain.CrossesCliffUpward(shooterPos, targetPos);
+            && terrain.IsHighGroundOver(targetPos.ToNumerics(), shooterPos.ToNumerics())
+            && terrain.CrossesCliffUpward(shooterPos.ToNumerics(), targetPos.ToNumerics());
     }
 
     public static void ResolveShot(
@@ -40,7 +41,7 @@ public static class CombatShotResolver
         Vector3 targetPos = GetWorldPosition(target);
         MapTerrain? terrain = match?.Map?.Terrain;
 
-        if (terrain != null && terrain.IsHighGroundOver(shooterPos, targetPos))
+        if (terrain != null && terrain.IsHighGroundOver(shooterPos.ToNumerics(), targetPos.ToNumerics()))
         {
             float revealSeconds = match?.Config?.HighGroundRevealSeconds ?? 0f;
             if (revealSeconds > 0f)

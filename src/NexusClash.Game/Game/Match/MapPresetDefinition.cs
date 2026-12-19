@@ -1,5 +1,5 @@
 using Godot;
-using NexusClash.World.MapGeneration;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Match;
 

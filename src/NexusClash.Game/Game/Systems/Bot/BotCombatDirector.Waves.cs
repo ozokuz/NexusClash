@@ -5,6 +5,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Orders;
 
 namespace NexusClash.Systems.Bot;

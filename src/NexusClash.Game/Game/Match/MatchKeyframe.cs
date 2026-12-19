@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Goods;
 

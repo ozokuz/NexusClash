@@ -2,9 +2,10 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
+using NexusClash.World;
 using NexusClash.Tests.Shared;
-using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;
@@ -55,8 +56,8 @@ public sealed class LanMapAgreementTests
                 ? UiTestHelper.CreateMatchScene(out host)
                 : LanTestHelper.CreateLanMatchScene(mode, out host);
             GeneratedMap map = nav.MatchController.Map!;
-            AssertThat(nav.Arena!.PlayerHq.GlobalPosition).IsEqual(map.PlayerHq);
-            AssertThat(nav.Arena.OrangeHq.GlobalPosition).IsEqual(map.OrangeHq);
+            AssertThat(nav.Arena!.PlayerHq.GlobalPosition).IsEqual(map.PlayerHq.ToGodot());
+            AssertThat(nav.Arena.OrangeHq.GlobalPosition).IsEqual(map.OrangeHq.ToGodot());
             return map;
         }
         finally

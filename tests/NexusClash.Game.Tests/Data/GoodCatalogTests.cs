@@ -1,5 +1,6 @@
 using GdUnit4;
 using NexusClash.Data;
+using NexusClash.Simulation;
 using NexusClash.Systems.Goods;
 using static GdUnit4.Assertions;
 

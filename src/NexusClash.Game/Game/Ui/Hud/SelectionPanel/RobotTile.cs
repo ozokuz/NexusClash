@@ -3,7 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.Worker;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;

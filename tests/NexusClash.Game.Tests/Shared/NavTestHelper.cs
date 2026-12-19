@@ -2,8 +2,8 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Tests.Shared;
 

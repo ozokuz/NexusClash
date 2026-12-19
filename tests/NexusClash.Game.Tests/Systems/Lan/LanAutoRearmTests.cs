@@ -5,6 +5,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;

@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using Godot;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.World.MapGeneration;
 
@@ -76,7 +78,7 @@ public sealed partial class MapGenerationDefinition : Resource
 
     /// <summary>
     /// A plain snapshot for the generator. The HQ footprint and Deposit count ranges come from the
-    /// match rules, not from here; <see cref="MapGenerationRules.FromConfig"/> fills them in.
+    /// match rules, not from here; <see cref="MapGenerationRulesConfig"/> fills them in.
     /// </summary>
     public MapGenerationRules ToRules()
     {
@@ -110,7 +112,7 @@ public sealed partial class MapGenerationDefinition : Resource
             OreClusterRadius = OreClusterRadius,
             CrystalClusterRadius = CrystalClusterRadius,
             DepositSpacingInCluster = DepositSpacingInCluster,
-            DepositFootprint = DepositFootprint,
+            DepositFootprint = DepositFootprint.ToNumerics(),
             DepositStepMin = DepositStepMin,
             DepositStepMax = DepositStepMax,
             DepositSpacingBetweenClusters = DepositSpacingBetweenClusters,
@@ -140,10 +142,10 @@ public sealed partial class MapGenerationDefinition : Resource
             ObstacleCellsPerShape = ObstacleCellsPerShape,
             ObstacleClearanceCells = ObstacleClearanceCells,
             ObstacleMiddleBandSharpness = ObstacleMiddleBandSharpness,
-            ObstacleShapes = Array.AsReadOnly((Vector3[])ObstacleShapes.Clone()),
-            HqFootprint = Vector2.Zero,
+            ObstacleShapes = Array.AsReadOnly(ObstacleShapes.Select(shape => shape.ToNumerics()).ToArray()),
+            HqFootprint = System.Numerics.Vector2.Zero,
             InteractionReach = 0f,
-            StationFootprint = Vector2.Zero,
+            StationFootprint = System.Numerics.Vector2.Zero,
             StationReach = 0f,
             WoodDeposits = default,
             OreDeposits = default,

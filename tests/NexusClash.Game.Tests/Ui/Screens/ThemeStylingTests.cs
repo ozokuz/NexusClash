@@ -6,7 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Dialogs.FieldGuide;

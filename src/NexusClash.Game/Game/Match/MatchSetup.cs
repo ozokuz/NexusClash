@@ -5,10 +5,11 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
 

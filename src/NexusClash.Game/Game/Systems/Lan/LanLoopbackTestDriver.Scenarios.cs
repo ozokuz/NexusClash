@@ -1,9 +1,10 @@
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Systems.Lan;
 

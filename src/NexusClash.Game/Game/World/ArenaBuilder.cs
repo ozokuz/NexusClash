@@ -5,10 +5,11 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Bot;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
-using NexusClash.Systems.Goods;
 using NexusClash.World.MapGeneration;
 
 namespace NexusClash.World;
@@ -74,19 +75,19 @@ public static class ArenaBuilder
         for (int i = 0; i < map.Obstacles.Count; i++)
         {
             GeneratedObstacle obstacle = map.Obstacles[i];
-            AddBoxObstacle(terrainRoot, $"Obstacle{i + 1}", obstacle.GroundCenter, obstacle.Size, obstacleMaterial);
+            AddBoxObstacle(terrainRoot, $"Obstacle{i + 1}", obstacle.GroundCenter.ToGodot(), obstacle.Size.ToGodot(), obstacleMaterial);
         }
 
         // 3. HQs where the generator placed them
         Node3D buildingsRoot = new() { Name = "Buildings" };
         arenaRoot.AddChild(buildingsRoot);
-        Building playerHq = CreateHq("PlayerHQ", map.PlayerHq, SideId.Cyan, config, buildingsRoot);
-        Building orangeHq = CreateHq("OrangeHQ", map.OrangeHq, SideId.Orange, config, buildingsRoot);
+        Building playerHq = CreateHq("PlayerHQ", map.PlayerHq.ToGodot(), SideId.Cyan, config, buildingsRoot);
+        Building orangeHq = CreateHq("OrangeHQ", map.OrangeHq.ToGodot(), SideId.Orange, config, buildingsRoot);
         List<Building> extraHqs = new();
         for (int i = 0; i < map.ExtraHqs.Count; i++)
         {
             var side = (SideId)(i + 2);
-            extraHqs.Add(CreateHq($"{side}HQ", map.ExtraHqs[i], side, config, buildingsRoot));
+            extraHqs.Add(CreateHq($"{side}HQ", map.ExtraHqs[i].ToGodot(), side, config, buildingsRoot));
         }
 
         // 4. Runtime Deposits container (filled from the Map's Clusters when the match initializes)

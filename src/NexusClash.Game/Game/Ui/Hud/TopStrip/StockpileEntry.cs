@@ -1,5 +1,5 @@
 using Godot;
-using NexusClash.Systems.Goods;
+using NexusClash.Simulation;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.TopStrip;

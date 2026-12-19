@@ -4,9 +4,10 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Movement;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
 
