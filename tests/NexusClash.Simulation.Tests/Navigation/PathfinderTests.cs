@@ -57,7 +57,7 @@ public sealed class PathfinderTests
         {
             for (int step = 0; step <= 50; step++)
             {
-                Vector3 point = Vector3.Lerp(path.Corners[i - 1], path.Corners[i], step / 50f);
+                var point = Vector3.Lerp(path.Corners[i - 1], path.Corners[i], step / 50f);
                 Assert.False(
                     System.MathF.Abs(point.X) < 3f - Epsilon && System.MathF.Abs(point.Z) < 3f - Epsilon,
                     $"the path crosses the obstacle at {point}");
@@ -94,7 +94,7 @@ public sealed class PathfinderTests
     [Fact]
     public void TheNearestPointSnapsOffBlockedCellsAndOntoTheRightLevel()
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(32, 32);
+        var terrain = MapTerrain.CreateFlat(32, 32);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             for (int x = 0; x < terrain.CellsX; x++)
@@ -147,7 +147,7 @@ public sealed class PathfinderTests
     {
         // Two open rooms joined by a corridor through a solid wall. The navmesh's agent radius and
         // the generator's reachability rule come from MapTerrain, so they agree on narrow gaps.
-        MapTerrain terrain = MapTerrain.CreateFlat(40, 24);
+        var terrain = MapTerrain.CreateFlat(40, 24);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             for (int x = 18; x < 22; x++)
@@ -211,7 +211,7 @@ public sealed class PathfinderTests
         live.SetObstacle(999, new NavObstacle(map.Terrain.GroundPoint(map.Terrain.Index(map.Terrain.CellsX / 2, map.Terrain.CellsZ / 2)), new Vector2(3f, 3f)));
         live.ApplyChanges();
 
-        Dictionary<int, NavObstacle> keyframe = live.Obstacles.ToDictionary(entry => entry.Key, entry => entry.Value);
+        var keyframe = live.Obstacles.ToDictionary(entry => entry.Key, entry => entry.Value);
         DotRecastPathfinder restored = new(map.Terrain);
         restored.Restore(keyframe, live.NavigationVersion);
 
@@ -267,7 +267,7 @@ public sealed class PathfinderTests
     /// <summary>Level 0 west of x = 0 and level 1 east of it, with an optional Ramp up eastwards at the south.</summary>
     private static MapTerrain SteppedTerrain(bool withRamp)
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(40, 24);
+        var terrain = MapTerrain.CreateFlat(40, 24);
         for (int z = 0; z < terrain.CellsZ; z++)
         {
             for (int x = 20; x < terrain.CellsX; x++)
@@ -316,8 +316,8 @@ public sealed class PathfinderTests
     /// <summary>Paths between every pair of HQs and from each HQ to every Cluster are equal to the bit.</summary>
     private static void AssertSamePaths(GeneratedMap map, IPathfinder expected, IPathfinder actual)
     {
-        List<Vector3> points = MatchFormats.Sides(MatchFormat.FreeForAllFour).Select(map.GetHqPosition).ToList();
-        List<Vector3> targets = points.Concat(map.Clusters.Select(cluster => cluster.Deposits[0] + new Vector3(3f, 0f, 3f))).ToList();
+        var points = MatchFormats.Sides(MatchFormat.FreeForAllFour).Select(map.GetHqPosition).ToList();
+        var targets = points.Concat(map.Clusters.Select(cluster => cluster.Deposits[0] + new Vector3(3f, 0f, 3f))).ToList();
         int compared = 0;
         foreach (Vector3 from in points)
         {

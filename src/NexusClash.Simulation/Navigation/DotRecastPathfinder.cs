@@ -137,14 +137,14 @@ public sealed class DotRecastPathfinder : IPathfinder
             _query.ClosestPointOnPoly(polys[polyCount - 1], end, out end, out _);
         }
 
-        DtStraightPath[] straight = new DtStraightPath[MaxCorners];
+        var straight = new DtStraightPath[MaxCorners];
         status = _query.FindStraightPath(start, end, polys, polyCount, straight, out int cornerCount, MaxCorners, 0);
         if (status.Failed() || cornerCount == 0)
         {
             return NavPath.None;
         }
 
-        Vector3[] corners = new Vector3[cornerCount];
+        var corners = new Vector3[cornerCount];
         for (int i = 0; i < cornerCount; i++)
         {
             corners[i] = ToNumerics(straight[i].pos);
