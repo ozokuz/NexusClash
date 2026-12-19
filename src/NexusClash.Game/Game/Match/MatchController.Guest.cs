@@ -36,12 +36,24 @@ public sealed partial class MatchController
 
     private readonly record struct GuestPose(Vector3 From, float FromYaw, Vector3 To, float ToYaw);
 
+    /// <summary>How far from <paramref name="side"/>'s scene HQ a Host HQ may stand and still be drawn by it.</summary>
+    private const float SceneHqMatchDistance = 0.5f;
+
     /// <summary>
-    /// The id of <paramref name="side"/>'s starting HQ on the Host: the match makes the Map's HQs
-    /// before anything else, in Seat order, so it is the Seat number, 1 to 4. The Guest's scene HQ
-    /// draws it.
+    /// Whether the Host's HQ <paramref name="shown"/> is <paramref name="side"/>'s starting HQ: the one
+    /// standing where the Map put the scene HQ. The scene HQ keeps the first id it draws.
     /// </summary>
-    internal static EntityId HostStartingHqId(SideId side) => new((int)side + 1);
+    private static bool IsSceneHqOf(Building sceneHq, BuildingView shown)
+    {
+        if (!sceneHq.Id.IsNone)
+        {
+            return sceneHq.Id == shown.Id;
+        }
+
+        Vector3 at = shown.Position.ToGodot();
+        Vector3 scene = sceneHq.IsInsideTree() ? sceneHq.GlobalPosition : sceneHq.Position;
+        return new Vector2(at.X - scene.X, at.Z - scene.Z).Length() <= SceneHqMatchDistance;
+    }
 
     /// <summary>Draws what the Host sent: every view from <see cref="MatchSnapshot.View"/>, then the events.</summary>
     internal void ShowGuestSnapshot(MatchSnapshot snapshot)
@@ -223,8 +235,9 @@ public sealed partial class MatchController
         }
 
         BuildingType type = DefinitionIds.BuildingTypeOf(shown.Definition);
-        if (type == BuildingType.HQ && id == HostStartingHqId(shown.Side)
-            && _hqs.GetValueOrDefault(shown.Side) is Building sceneHq && GodotObject.IsInstanceValid(sceneHq))
+        if (type == BuildingType.HQ
+            && _hqs.GetValueOrDefault(shown.Side) is Building sceneHq && GodotObject.IsInstanceValid(sceneHq)
+            && IsSceneHqOf(sceneHq, shown))
         {
             // The scene's HQ draws the starting HQ: it comes back into view when scouted.
             sceneHq.Visible = true;
@@ -264,7 +277,7 @@ public sealed partial class MatchController
             return;
         }
 
-        if (building.Type == BuildingType.HQ && id == HostStartingHqId(building.Side))
+        if (building == _hqs.GetValueOrDefault(building.Side))
         {
             // Keep the scene HQ so it can come back cleanly if scouted again.
             HideSceneHq(building);

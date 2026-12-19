@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.Lan;
 
 namespace NexusClash.Match;
@@ -31,9 +32,10 @@ public sealed partial class MatchController
                 continue;
             }
 
-            // The scene HQ draws the Host's starting HQ: the Guest's match holds no buildings to bind it to.
+            // The scene HQ draws the Host's starting HQ: the Guest's match holds no buildings to bind it
+            // to, and it takes the Host's id from the first view that shows it.
             hq.BecomeRemoteView();
-            hq.SetId(HostStartingHqId(side));
+            hq.SetId(EntityId.None);
             if (HoldsSeat && AreAllies(side, LocalSide))
             {
                 ConfigureAndRegisterHq(hq, side);
