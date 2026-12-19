@@ -10,9 +10,10 @@ using NexusClash.World;
 namespace NexusClash.Systems.Combat;
 
 /// <summary>
-/// Plays a <see cref="ShotFired"/> event: the tracer (a miss lands off to one side, picked by this
-/// view's own random numbers, never the match's), the Shoot cue when the shooter is visible to the
-/// player, and the LAN Host's shot packet.
+/// Plays a <see cref="ShotFired"/> event the local viewer saw: the tracer (a miss lands off to one
+/// side, picked by this view's own random numbers, never the match's) and the Shoot cue when the
+/// shooter is visible to the player. A shot from a hidden shooter (no <see cref="ShotFired.Shooter"/>)
+/// draws no tracer. <see cref="SendToLan"/> sends the LAN Host's shot packet for every shot.
 /// </summary>
 public static class CombatEffects
 {
@@ -20,11 +21,30 @@ public static class CombatEffects
 
     public static void Play(MatchController match, ShotFired shot)
     {
+        ArgumentNullException.ThrowIfNull(match);
+        ArgumentNullException.ThrowIfNull(shot);
+        if (shot.Shooter.IsNone)
+        {
+            return;
+        }
+
         Vector3 muzzle = shot.Position.ToGodot();
         Vector3 aim = shot.TargetPoint.ToGodot();
         Vector3 end = shot.Hit ? aim : MissEndpoint(muzzle, aim, _cosmetic);
         CombatTracer.Spawn(muzzle, end, shot.Side, isMiss: !shot.Hit);
 
+        match.TryGetEntityByNetId(shot.Shooter.Value, out SideEntity? shooter);
+        if (shooter != null && GodotObject.IsInstanceValid(shooter) && shooter.IsVisibleToPlayer)
+        {
+            NexusClashAudio.PlayCue(shooter, AudioCue.Shoot);
+        }
+    }
+
+    /// <summary>On the LAN Host: sends <paramref name="shot"/> (unfiltered: each Guest judges it by its own sight) to the Guests.</summary>
+    public static void SendToLan(MatchController match, ShotFired shot)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        ArgumentNullException.ThrowIfNull(shot);
         match.TryGetEntityByNetId(shot.Shooter.Value, out SideEntity? shooter);
         match.TryGetEntityByNetId(shot.Target.Value, out SideEntity? target);
         if (shooter == null || !GodotObject.IsInstanceValid(shooter))
@@ -32,11 +52,9 @@ public static class CombatEffects
             return;
         }
 
-        if (shooter.IsVisibleToPlayer)
-        {
-            NexusClashAudio.PlayCue(shooter, AudioCue.Shoot);
-        }
-
+        Vector3 muzzle = shot.Position.ToGodot();
+        Vector3 aim = shot.TargetPoint.ToGodot();
+        Vector3 end = shot.Hit ? aim : MissEndpoint(muzzle, aim, _cosmetic);
         var lan = LanSession.From(shooter);
         if (lan != null && lan.IsLanHost && match.LanSync != null)
         {

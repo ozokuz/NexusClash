@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using System;
 using Godot;
+using NexusClash.Simulation.Views;
+using NexusClash.World;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation.Navigation;
 
@@ -66,6 +69,57 @@ public sealed class PathMarkerRoute
             {
                 queuedChain.Add(order.Point);
                 markers.Add(new PathMarker(order.Point, PathMarkerKinds.ForOrder(order.Kind)));
+            }
+        }
+
+        return new PathMarkerRoute(robot, currentPath, queuedChain, markers);
+    }
+
+    /// <summary>
+    /// Builds the route of <paramref name="robot"/> from its own Side's <paramref name="route"/> in
+    /// the match view, starting the line where the Robot is drawn.
+    /// </summary>
+    public static PathMarkerRoute FromView(Robot robot, RouteView route)
+    {
+        ArgumentNullException.ThrowIfNull(robot);
+        ArgumentNullException.ThrowIfNull(route);
+        MoveToTarget? mover = robot.Mover;
+        List<Vector3> currentPath = new();
+        List<Vector3> queuedChain = new();
+        List<PathMarker> markers = new();
+        Vector3 chainStart = robot.GlobalPosition;
+
+        if (route.Destination is System.Numerics.Vector3 destination)
+        {
+            currentPath.Add(robot.GlobalPosition);
+            if (route.Path.Count == 0)
+            {
+                currentPath.Add(OnGround(mover, destination.ToGodot()));
+            }
+
+            foreach (System.Numerics.Vector3 waypoint in route.Path)
+            {
+                currentPath.Add(OnGround(mover, waypoint.ToGodot()));
+            }
+
+            chainStart = currentPath[^1];
+        }
+
+        if (route.Current is RoutePoint current)
+        {
+            Vector3 point = OnGround(mover, current.Point.ToGodot());
+            markers.Add(new PathMarker(point, PathMarkerKinds.ForOrder(current.Kind)));
+            chainStart = point;
+        }
+
+        if (route.Queued.Count > 0)
+        {
+            queuedChain.Add(chainStart);
+            foreach (RoutePoint order in route.Queued)
+            {
+                Vector3 point = OnGround(mover, order.Point.ToGodot());
+                queuedChain.Add(point);
+                markers.Add(new PathMarker(point, PathMarkerKinds.ForOrder(order.Kind)));
             }
         }
 

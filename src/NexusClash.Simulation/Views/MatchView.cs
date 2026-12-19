@@ -1,0 +1,99 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Victory;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>
+/// What one <see cref="Viewer"/> may know of a match after a tick (<see cref="Observer.Observe"/>):
+/// every Side's public standing, the Robots, buildings and Deposits it sees or remembers, its
+/// Team's fog, and the match's outcome. Hidden details are null, never stale values; everything
+/// here may be drawn as is. Records compare by value, except <see cref="Fog"/> (by reference).
+/// </summary>
+/// <param name="Tick">The match tick the view was taken after.</param>
+/// <param name="Epoch">The match's <see cref="Match.ViewEpoch"/>: it moves when a keyframe restore rewinds the match.</param>
+/// <param name="Viewer">Who the view is for.</param>
+/// <param name="Sides">Every Side of the match, in Seat order.</param>
+/// <param name="Robots">The live Robots the viewer sees, in entity-id order.</param>
+/// <param name="Buildings">The buildings the viewer sees or remembers, in entity-id order.</param>
+/// <param name="Deposits">The Deposits the viewer sees or has found, in entity-id order.</param>
+/// <param name="Fog">The viewer's Team's fog (shared, live); null for a spectator or without Fog of war.</param>
+/// <param name="Outcome">The match's outcome so far.</param>
+public sealed record MatchView(
+    long Tick,
+    int Epoch,
+    Viewer Viewer,
+    ValueList<SideView> Sides,
+    ValueList<RobotView> Robots,
+    ValueList<BuildingView> Buildings,
+    ValueList<DepositView> Deposits,
+    TeamFog? Fog,
+    MatchOutcome Outcome)
+{
+    public bool TryGetRobot(EntityId id, out RobotView robot)
+    {
+        robot = Find(Robots, id, static r => r.Id)!;
+        return robot != null;
+    }
+
+    public bool TryGetBuilding(EntityId id, out BuildingView building)
+    {
+        building = Find(Buildings, id, static b => b.Id)!;
+        return building != null;
+    }
+
+    public bool TryGetDeposit(EntityId id, out DepositView deposit)
+    {
+        deposit = Find(Deposits, id, static d => d.Id)!;
+        return deposit != null;
+    }
+
+    /// <summary>True when a Robot or building <paramref name="id"/> is in the view (seen or remembered).</summary>
+    public bool Contains(EntityId id) => TryGetRobot(id, out _) || TryGetBuilding(id, out _);
+
+    /// <summary>True when Robot or building <paramref name="id"/> is seen now (not only remembered).</summary>
+    public bool Sees(EntityId id) =>
+        TryGetRobot(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
+
+    public SideView? SideOf(SideId side)
+    {
+        foreach (SideView view in Sides)
+        {
+            if (view.Side == side)
+            {
+                return view;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Binary search: every list is in entity-id order.</summary>
+    private static T? Find<T>(ValueList<T> items, EntityId id, System.Func<T, EntityId> idOf)
+        where T : class
+    {
+        int low = 0;
+        int high = items.Count - 1;
+        while (low <= high)
+        {
+            int mid = (low + high) >> 1;
+            int compare = idOf(items[mid]).CompareTo(id);
+            if (compare == 0)
+            {
+                return items[mid];
+            }
+
+            if (compare < 0)
+            {
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
+
+        return null;
+    }
+}

@@ -92,6 +92,11 @@ public sealed partial class MatchController
         if (outcome.Applied)
         {
             ShowApplied(order, outcome, robots);
+            if (!_inTick)
+            {
+                // Inside a tick the view is taken once the tick ends.
+                RefreshView();
+            }
         }
 
         return outcome;

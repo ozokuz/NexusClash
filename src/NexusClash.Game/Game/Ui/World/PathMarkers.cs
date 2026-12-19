@@ -5,7 +5,9 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Ui.World;
 
@@ -103,6 +105,7 @@ public sealed partial class PathMarkers : Node3D
         }
 
         SideId side = _matchController.LocalSide;
+        MatchView? view = _matchController.LastView;
         foreach (Robot robot in _playerInput.Selection.SelectedRobots)
         {
             if (!GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Side != side)
@@ -110,7 +113,22 @@ public sealed partial class PathMarkers : Node3D
                 continue;
             }
 
-            var route = PathMarkerRoute.For(robot);
+            // The match view holds routes for the viewer's own Robots only; a LAN Guest has no view
+            // yet (#24) and draws what the Host replicated.
+            PathMarkerRoute route;
+            if (view == null || robot.IsNetworkProxy)
+            {
+                route = PathMarkerRoute.For(robot);
+            }
+            else if (view.TryGetRobot(new EntityId(robot.NetId), out RobotView robotView) && robotView.Detail?.Route is RouteView orders)
+            {
+                route = PathMarkerRoute.FromView(robot, orders);
+            }
+            else
+            {
+                continue;
+            }
+
             if (!route.IsEmpty)
             {
                 _routes.Add(route);

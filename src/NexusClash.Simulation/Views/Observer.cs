@@ -1,0 +1,402 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>
+/// The fog filter: what a <see cref="Viewer"/> may know of a match (<see cref="Observe"/>) and of
+/// its tick events (<see cref="FilterEvents(IEnumerable{TickEvent}, MatchView?, MatchView)"/>). Another Team's entities appear only while seen
+/// (buildings and Deposits also while remembered), and never with their details.
+/// </summary>
+public static class Observer
+{
+    /// <summary>What <paramref name="viewer"/> may know of <paramref name="match"/> now.</summary>
+    public static MatchView Observe(Match match, Viewer viewer)
+    {
+        System.ArgumentNullException.ThrowIfNull(match);
+        System.ArgumentNullException.ThrowIfNull(viewer);
+        FogOfWar fog = match.Fog;
+        SideId? side = viewer.Side;
+        MatchFormat format = match.Settings.Format;
+        TeamFog? teamFog = side is SideId own && fog.Enabled ? fog.TeamOf(own) : null;
+
+        List<SideView> sides = new();
+        foreach (SideId each in MatchFormats.Sides(format))
+        {
+            bool mine = side == null || side == each;
+            sides.Add(new SideView(
+                each,
+                MatchFormats.TeamOf(format, each),
+                match.IsDefeated(each),
+                mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
+                mine ? match.RobotCountOf(each) : null,
+                match.Definitions.Rules.MaxRobotsPerSide));
+        }
+
+        List<RobotView> robots = new();
+        foreach (RobotState robot in match.Robots)
+        {
+            if (!robot.IsAlive)
+            {
+                continue;
+            }
+
+            bool team = IsTeam(format, side, robot.Side);
+            if (!team && !fog.IsVisibleTo(side!.Value, robot.Id))
+            {
+                continue;
+            }
+
+            robots.Add(new RobotView(
+                robot.Id,
+                robot.Side,
+                robot.Definition,
+                robot.IsWorker,
+                robot.Position,
+                robot.Yaw,
+                robot.Hp,
+                robot.MaxHp,
+                robot.Mover.IsMoving,
+                team ? DetailOf(match, robot, side == null || side == robot.Side, side) : null));
+        }
+
+        List<BuildingView> buildings = new();
+        foreach (BuildingState building in match.Buildings)
+        {
+            if (!building.IsAlive)
+            {
+                continue;
+            }
+
+            bool team = IsTeam(format, side, building.Side);
+            bool seen = team || fog.IsVisibleTo(side!.Value, building.Id);
+            if (seen)
+            {
+                buildings.Add(new BuildingView(
+                    building.Id,
+                    building.Side,
+                    building.Definition,
+                    building.Position,
+                    building.Yaw,
+                    building.Footprint,
+                    false,
+                    building.Hp,
+                    building.MaxHp,
+                    building.IsUnderConstruction,
+                    building.ConstructionProgress,
+                    building.IsDeconstructing,
+                    building.DeconstructProgress,
+                    team ? DetailOf(match, building) : null));
+            }
+            else if (fog.HasDiscovered(side!.Value, building.Id))
+            {
+                buildings.Add(new BuildingView(
+                    building.Id,
+                    building.Side,
+                    building.Definition,
+                    building.Position,
+                    building.Yaw,
+                    building.Footprint,
+                    true,
+                    null,
+                    building.MaxHp,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null));
+            }
+        }
+
+        List<DepositView> deposits = new();
+        foreach (DepositState deposit in match.Deposits)
+        {
+            if (side == null || !fog.Enabled)
+            {
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true));
+                continue;
+            }
+
+            if (fog.IsDepositVisible(side.Value, deposit.Id) || (deposit.IsDepleted && teamFog!.HasDiscoveredDeposit(deposit.Id) && fog.IsVisible(side.Value, deposit.Position)))
+            {
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true));
+            }
+            else if (teamFog!.HasDiscoveredDeposit(deposit.Id))
+            {
+                int yield = teamFog.TryGetLastSeenYield(deposit.Id, out int seen) ? seen : deposit.MaxYield;
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, false));
+            }
+        }
+
+        return new MatchView(
+            match.Tick,
+            match.ViewEpoch,
+            viewer,
+            [.. sides],
+            [.. robots],
+            [.. buildings],
+            [.. deposits],
+            teamFog,
+            match.Outcome);
+    }
+
+    /// <summary>
+    /// The events of a tick <paramref name="after"/>'s viewer may know, judged by what it saw during
+    /// the tick: an entity counts as seen when it was in <paramref name="before"/> (the view taken
+    /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
+    /// unseen shooter at a seen target keeps only its target end (<see cref="ShotFired.Shooter"/>
+    /// none, origin moved to the target point); a destroyed entity plays only when it was seen, so
+    /// leaving sight never looks like a destruction. Combat stops are only for the Robot's own Team.
+    /// </summary>
+    public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
+    {
+        System.ArgumentNullException.ThrowIfNull(after);
+        SideId? viewer = after.Viewer.Side;
+        TeamId? team = viewer is SideId side ? after.SideOf(side)?.Team : null;
+        return Filter(events, after.Viewer, before, after.Epoch, after.Sees, owner => after.SideOf(owner)?.Team == team);
+    }
+
+    /// <summary>
+    /// As <see cref="FilterEvents(IEnumerable{TickEvent}, MatchView?, MatchView)"/>, judging what
+    /// <paramref name="viewer"/> sees now straight from <paramref name="match"/>'s fog: for events
+    /// played inside a tick, before its view is taken.
+    /// </summary>
+    public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, Match match, Viewer viewer)
+    {
+        System.ArgumentNullException.ThrowIfNull(match);
+        System.ArgumentNullException.ThrowIfNull(viewer);
+        MatchFormat format = match.Settings.Format;
+        if (viewer.Side is not SideId side)
+        {
+            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true);
+        }
+
+        return Filter(
+            events,
+            viewer,
+            before,
+            match.ViewEpoch,
+            id => match.Fog.IsVisibleTo(side, id),
+            owner => MatchFormats.AreAllies(format, owner, side));
+    }
+
+    private static List<TickEvent> Filter(
+        IEnumerable<TickEvent> events,
+        Viewer viewer,
+        MatchView? before,
+        int epoch,
+        System.Func<EntityId, bool> seesNow,
+        System.Func<SideId, bool> isTeam)
+    {
+        System.ArgumentNullException.ThrowIfNull(events);
+        List<TickEvent> visible = new();
+        if (viewer.IsSpectator)
+        {
+            visible.AddRange(events);
+            return visible;
+        }
+
+        bool Saw(EntityId id) => !id.IsNone && (seesNow(id) || (before != null && before.Epoch == epoch && before.Sees(id)));
+        foreach (TickEvent tickEvent in events)
+        {
+            switch (tickEvent)
+            {
+                case ShotFired shot:
+                    if (Saw(shot.Shooter))
+                    {
+                        visible.Add(shot);
+                    }
+                    else if (Saw(shot.Target))
+                    {
+                        visible.Add(shot with { Shooter = EntityId.None, Position = shot.TargetPoint });
+                    }
+
+                    break;
+                case EntityDamaged damaged:
+                    if (Saw(damaged.Target))
+                    {
+                        visible.Add(damaged.Source.IsNone || Saw(damaged.Source) ? damaged : damaged with { Source = EntityId.None });
+                    }
+
+                    break;
+                case EntityDestroyed destroyed:
+                    if (Saw(destroyed.Entity))
+                    {
+                        visible.Add(destroyed);
+                    }
+
+                    break;
+                case CombatStopped stopped:
+                    if (isTeam(stopped.Side))
+                    {
+                        visible.Add(stopped);
+                    }
+
+                    break;
+                default:
+                    // Defeats and the match's end are public.
+                    visible.Add(tickEvent);
+                    break;
+            }
+        }
+
+        return visible;
+    }
+
+    private static bool IsTeam(MatchFormat format, SideId? viewer, SideId owner) =>
+        viewer == null || MatchFormats.AreAllies(format, viewer.Value, owner);
+
+    private static RobotDetail DetailOf(Match match, RobotState robot, bool withRoute, SideId? viewer)
+    {
+        WorkerJob? worker = robot.Worker;
+        CombatState? combat = robot.Combat;
+        return new RobotDetail(
+            worker?.State,
+            worker?.CargoType ?? default,
+            worker?.CargoAmount ?? 0,
+            combat?.Order,
+            combat?.Stop ?? CombatStop.None,
+            combat?.Ammo,
+            combat?.MagazineCapacity ?? 0,
+            combat?.AutoRearm ?? false,
+            robot.Queue.Count,
+            withRoute ? RouteOf(match, robot, viewer) : null);
+    }
+
+    private static RouteView RouteOf(Match match, RobotState robot, SideId? viewer)
+    {
+        Vector3? destination = robot.Mover.IsMoving ? robot.Mover.Destination : null;
+        List<RoutePoint> queued = new(robot.Queue.Count);
+        foreach (QueuedOrder order in robot.Queue.Entries)
+        {
+            Vector3 point = TryLocate(match, order.Target, viewer, out Vector3 at) ? at : order.Point;
+            queued.Add(new RoutePoint((MatchOrderKind)order.Kind, point));
+        }
+
+        return new RouteView(CurrentOf(match, robot, destination, viewer), destination, [.. robot.Mover.RemainingPath], [.. queued]);
+    }
+
+    /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>
+    private static RoutePoint? CurrentOf(Match match, RobotState robot, Vector3? destination, SideId? viewer)
+    {
+        EntityId target = EntityId.None;
+        MatchOrderKind kind = MatchOrderKind.Move;
+        if (robot.Combat is CombatState combat)
+        {
+            switch (combat.Order)
+            {
+                case CombatOrder.AttackMoving:
+                    return new RoutePoint(MatchOrderKind.AttackMove, combat.AttackMovePoint);
+                case CombatOrder.Attacking:
+                    target = combat.Target.IsLive ? combat.Target.Id : EntityId.None;
+                    kind = MatchOrderKind.Attack;
+                    break;
+                case CombatOrder.Rearming:
+                case CombatOrder.WaitingForAmmo:
+                    target = combat.RearmStation;
+                    kind = MatchOrderKind.Rearm;
+                    break;
+            }
+        }
+
+        if (robot.Worker is WorkerJob worker)
+        {
+            switch (worker.State)
+            {
+                case WorkerState.Attacking:
+                    target = worker.AttackTarget;
+                    kind = MatchOrderKind.Attack;
+                    break;
+                case WorkerState.MovingToConstructionSite:
+                case WorkerState.Building:
+                    target = worker.ConstructionSite;
+                    kind = MatchOrderKind.Build;
+                    break;
+                case WorkerState.MovingToDeposit:
+                case WorkerState.Gathering:
+                case WorkerState.MovingToStation:
+                case WorkerState.Unloading:
+                    target = worker.Station;
+                    kind = MatchOrderKind.AssignWorker;
+                    break;
+            }
+        }
+
+        if (TryLocate(match, target, viewer, out Vector3 point))
+        {
+            return new RoutePoint(kind, point);
+        }
+
+        return destination is Vector3 walking ? new RoutePoint(kind, walking) : null;
+    }
+
+    /// <summary>Where live Robot or building <paramref name="id"/> stands, when the viewer may know it.</summary>
+    private static bool TryLocate(Match match, EntityId id, SideId? viewer, out Vector3 position)
+    {
+        position = default;
+        if (id.IsNone)
+        {
+            return false;
+        }
+
+        if (match.TryGetRobot(id, out RobotState robot) && robot.IsAlive)
+        {
+            position = robot.Position;
+            return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
+        }
+
+        if (match.TryGetBuilding(id, out BuildingState building) && building.IsAlive)
+        {
+            position = building.Position;
+            return viewer == null || match.Fog.HasDiscovered(viewer.Value, id);
+        }
+
+        return false;
+    }
+
+    private static BuildingDetail DetailOf(Match match, BuildingState building)
+    {
+        FactoryView? robotFactory = null;
+        if (building.RobotFactory is RobotFactoryState queue)
+        {
+            robotFactory = new FactoryView(
+                [.. queue.Waiting],
+                queue.HasActiveBuild ? queue.ActiveRobot : null,
+                queue.HasActiveBuild,
+                queue.Progress,
+                queue.RemainingSeconds,
+                queue.IsPaused,
+                queue.Block,
+                queue.Missing);
+        }
+
+        FactoryView? automatic = null;
+        if (building.AutomaticFactory is AutomaticFactoryState cycle)
+        {
+            automatic = new FactoryView(
+                [],
+                null,
+                cycle.IsProducing,
+                cycle.Progress,
+                cycle.RemainingSeconds,
+                cycle.IsPaused,
+                cycle.Block,
+                cycle.Missing);
+        }
+
+        return new BuildingDetail(
+            match.CountActiveBuilders(building.Id),
+            robotFactory,
+            automatic,
+            building.Turret?.OutOfAmmo ?? false);
+    }
+}

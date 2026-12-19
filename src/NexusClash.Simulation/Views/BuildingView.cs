@@ -1,0 +1,51 @@
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Production;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>
+/// A building the viewer sees now, or an enemy one its Team found earlier and remembers
+/// (<see cref="IsRemembered"/>): a remembered building shows only what never changes (what and
+/// where it is); its HP and progress are null. <see cref="Detail"/> is null for another Team's building.
+/// </summary>
+public sealed record BuildingView(
+    EntityId Id,
+    SideId Side,
+    DefinitionId Definition,
+    Vector3 Position,
+    float Yaw,
+    Vector2 Footprint,
+    bool IsRemembered,
+    int? Hp,
+    int MaxHp,
+    bool? IsUnderConstruction,
+    float? ConstructionProgress,
+    bool? IsDeconstructing,
+    float? DeconstructProgress,
+    BuildingDetail? Detail);
+
+/// <summary>What only the building's Team (or a spectator) knows: its builders and factory state.</summary>
+public sealed record BuildingDetail(
+    int Builders,
+    FactoryView? RobotFactory,
+    FactoryView? AutomaticFactory,
+    bool TurretOutOfAmmo);
+
+/// <summary>
+/// A factory's production: a Robot Factory's queue (<see cref="Waiting"/>, the build in progress)
+/// or an automatic factory's cycle.
+/// </summary>
+/// <param name="Active">The Robot being built; null when none (or for an automatic factory).</param>
+/// <param name="IsProducing">True while a build or cycle runs.</param>
+public sealed record FactoryView(
+    ValueList<DefinitionId> Waiting,
+    DefinitionId? Active,
+    bool IsProducing,
+    float Progress,
+    float RemainingSeconds,
+    bool IsPaused,
+    ProductionBlock Block,
+    GoodAmounts Missing);
