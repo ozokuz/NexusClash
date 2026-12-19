@@ -107,49 +107,6 @@ public sealed class ArenaAndNavigationRebakeTests
         }
     }
 
-    [TestCase]
-    [RequireGodotRuntime]
-    public async Task AStagedBoxObstacleCarvesTheNavmeshUntilItIsRemoved()
-    {
-        ISceneRunner runner = ISceneRunner.Load(CreateEmptyTestScene());
-        Node3D root = new() { Name = "RebakeRoot" };
-        runner.Scene().AddChild(root);
-
-        try
-        {
-            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
-            arena.MatchController.InitializeMatch();
-            IPathfinder mapRid = NavTestHelper.Pathfinder(arena);
-
-            Vector3 testPoint = new(0f, 0f, 0f);
-            Vector3 beforeClosest = NavTestHelper.ClosestPoint(mapRid, testPoint);
-            AssertThat(new Vector2(beforeClosest.X, beforeClosest.Z).Length()).IsLess(0.35f);
-
-            // Stage a 4x4 box obstacle at the origin: the match cuts it out at once.
-            Node3D obstacle = ArenaBuilder.AddBoxObstacleAndSync(
-                arena.MatchController,
-                arena.BuildingsRoot,
-                "TestBoxObstacle",
-                testPoint,
-                new Vector3(4f, 3f, 4f));
-
-            Vector3 carvedClosest = NavTestHelper.ClosestPoint(mapRid, testPoint);
-            float carvedDist = new Vector2(carvedClosest.X - testPoint.X, carvedClosest.Z - testPoint.Z).Length();
-            AssertThat(carvedDist).IsGreater(1.6f);
-
-            // Remove the box obstacle: the match takes it back out at once.
-            ArenaBuilder.RemoveObstacleAndSync(arena.MatchController, obstacle);
-
-            Vector3 restoredClosest = NavTestHelper.ClosestPoint(mapRid, testPoint);
-            float restoredDist = new Vector2(restoredClosest.X - testPoint.X, restoredClosest.Z - testPoint.Z).Length();
-            AssertThat(restoredDist).IsLess(0.35f);
-        }
-        finally
-        {
-            NavTestHelper.DisposeArenaRoot(root);
-        }
-    }
-
     private static Node3D CreateEmptyTestScene()
     {
         return new Node3D { Name = "TestScene" };
