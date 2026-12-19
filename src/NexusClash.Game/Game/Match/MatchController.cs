@@ -322,6 +322,9 @@ public sealed partial class MatchController : Node
                 || _fogOfWar.IsEntityVisibleTo(local, building);
             building.SetVisibleToPlayer(visible);
         }
+
+        // It draws what the view shows of it from now on.
+        RefreshViewBetweenTicks();
     }
 
     public void UnregisterBuilding(Building? building)

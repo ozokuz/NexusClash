@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -72,11 +73,13 @@ public sealed class ConstructionFinishedTests
         MatchController host = hostNav.Arena!.MatchController;
         Vector3 spot = LanTestHelper.FindValidBuildSpot(host, SideId.Orange, BuildingType.WoodStation,
             host.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
-        AssertThat(host.TryPlaceBuilding(SideId.Orange, BuildingType.WoodStation, spot, out Building? site, out _)).IsTrue();
-        EntityId id = site!.Id;
-        Vector3 at = site.GlobalPosition;
+        OrderOutcome placed = LanTestHelper.SubmitAsGuest(
+            host, SideId.Orange, MatchOrder.PlaceBuilding(SideId.Orange, DefinitionIds.Of(BuildingType.WoodStation), spot.ToNumerics()));
+        AssertThat(placed.Succeeded).IsTrue();
+        EntityId id = placed.Created;
+        Vector3 at = host.Simulation!.GetBuilding(id).Position.ToGodot();
         byte[] underConstruction = MatchSnapshot.Encode(host.LanSync!.BuildGuestView(), []);
-        MatchStaging.FinishConstruction(site);
+        MatchStaging.FinishConstruction(host, id);
         byte[] finished = MatchSnapshot.Encode(
             host.LanSync.BuildGuestView(), [new ConstructionFinished(host.CurrentTick, SideId.Orange, at.ToNumerics(), id)]);
         LanTestHelper.CleanupLanAndUi(hostRoot);

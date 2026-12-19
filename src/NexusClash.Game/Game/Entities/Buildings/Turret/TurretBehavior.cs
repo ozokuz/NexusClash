@@ -2,14 +2,13 @@ using Godot;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
-using NexusClash.Ui.Hud.SelectionPanel;
 
 namespace NexusClash.Entities.Buildings.Turret;
 
 /// <summary>
 /// The Turret part of a building view: it reads the Turret from the local viewer's match view
-/// (<see cref="TurretView"/>), turns the Turret head towards its target and shows its status. The
-/// match fires the Turret in its building's slot of the Side phase, 1 Ammo per shot from the Side's Goods.
+/// (<see cref="TurretView"/>) and turns the Turret head towards its target. The match fires the
+/// Turret in its building's slot of the Side phase, 1 Ammo per shot from the Side's Goods.
 /// </summary>
 public sealed partial class TurretBehavior : Node
 {
@@ -20,8 +19,6 @@ public sealed partial class TurretBehavior : Node
 
     /// <summary>The Turret as the match view shows it; null outside a match or to another Team.</summary>
     private TurretView? Shown => Building?.ShownDetail?.Turret;
-
-    public bool IsOutOfAmmo => Shown?.OutOfAmmo ?? false;
 
     /// <summary>The enemy Robot it aims at; null when nothing is in range.</summary>
     public Robot? CurrentTarget
@@ -37,23 +34,6 @@ public sealed partial class TurretBehavior : Node
             return controller != null && controller.TryGetRobot(turret.TargetId, out Robot? robot)
                 && robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive ? robot : null;
         }
-    }
-
-    public string GetStatusLabel(MatchController? match = null)
-    {
-        Building? owner = Building;
-        if (owner == null || !owner.IsAlive)
-        {
-            return "Destroyed";
-        }
-
-        if (owner.IsUnderConstruction)
-        {
-            return "Under construction";
-        }
-
-        // An ally's Turret shows no Stockpile: the selection card's status line says the same.
-        return Shown is TurretView turret ? StatusText.Turret(turret) : "No Ammo in Stockpile";
     }
 
     public override void _Ready()

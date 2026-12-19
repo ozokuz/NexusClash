@@ -18,6 +18,7 @@ using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Ui.World;
 using NexusClash.Simulation.Victory;
+using NexusClash.World;
 
 namespace NexusClash.Tests.Shared;
 
@@ -449,16 +450,34 @@ internal static class LanTestHelper
         throw new InvalidOperationException($"Could not find spot with reason {expectedReason} for {side} {type}.");
     }
 
+    /// <summary>A finished <paramref name="type"/> of <paramref name="side"/> near <paramref name="preferredOrigin"/>, drawn by the local viewer.</summary>
     public static Building PlaceOperationalBuilding(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
     {
-        Vector3 spot = FindValidBuildSpot(match, side, type, preferredOrigin);
-        if (!match.TryPlaceBuilding(side, type, spot, out Building? building, out PlacementValidationResult val))
+        EntityId id = PlaceOperational(match, side, type, preferredOrigin);
+        if (!match.TryGetBuilding(id, out Building? building))
         {
-            throw new InvalidOperationException($"Failed to place {side} {type}: {val.Reason} {val.Message}");
+            throw new InvalidOperationException($"The local viewer does not see {side}'s {type}.");
         }
 
-        MatchStaging.FinishConstruction(building);
         return building;
+    }
+
+    /// <summary>
+    /// Places a finished <paramref name="type"/> for <paramref name="side"/> near
+    /// <paramref name="preferredOrigin"/> through the order path; its id, seen by the local viewer or not.
+    /// </summary>
+    public static EntityId PlaceOperational(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    {
+        Vector3 spot = FindValidBuildSpot(match, side, type, preferredOrigin);
+        match.Submit(side, MatchOrder.PlaceBuilding(side, DefinitionIds.Of(type), spot.ToNumerics()));
+        OrderOutcome outcome = TestTicks.ApplyOrders(match);
+        if (!outcome.Succeeded)
+        {
+            throw new InvalidOperationException($"Failed to place {side} {type}: {outcome.Rejection}");
+        }
+
+        MatchStaging.FinishConstruction(match, outcome.Created);
+        return outcome.Created;
     }
 
     /// <summary>The newest building of <paramref name="type"/> <paramref name="side"/> has, or null.</summary>

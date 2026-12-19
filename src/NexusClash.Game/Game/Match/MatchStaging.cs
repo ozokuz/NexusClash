@@ -45,14 +45,19 @@ public static class MatchStaging
             return [];
         }
 
-        MatchController match = ControllerOf(entity);
+        return Damage(ControllerOf(entity), entity.Id, amount);
+    }
+
+    /// <summary>Deals <paramref name="amount"/> damage to Robot or building <paramref name="target"/> of <paramref name="match"/>, as <see cref="Damage(SideEntity, int)"/> does.</summary>
+    public static IReadOnlyList<Robot> Damage(MatchController match, EntityId target, int amount)
+    {
         int damage = ShotDamage(match);
         if (amount <= 0 || amount % damage != 0)
         {
             throw new ArgumentOutOfRangeException(nameof(amount), amount, $"Staged damage comes in whole Combat robot shots of {damage}.");
         }
 
-        return WithBotsHeld(match, () => Shoot(match, [(entity, amount / damage)]));
+        return WithBotsHeld(match, () => Shoot(match, [(target, amount / damage)]));
     }
 
     /// <summary>
@@ -66,7 +71,7 @@ public static class MatchStaging
         MatchController match = ControllerOf(entities[0]);
         SimulationMatch simulation = SimulationOf(match);
         int damage = ShotDamage(match);
-        WithBotsHeld(match, () => Shoot(match, [.. entities.Select(entity => (entity, (HpOf(simulation, entity.Id) + damage - 1) / damage))]));
+        WithBotsHeld(match, () => Shoot(match, [.. entities.Select(entity => (entity.Id, (HpOf(simulation, entity.Id) + damage - 1) / damage))]));
         foreach (SideEntity entity in entities)
         {
             if (HpOf(simulation, entity.Id) > 0)
@@ -139,8 +144,13 @@ public static class MatchStaging
             return;
         }
 
-        MatchController match = ControllerOf(site);
-        SimulationOf(match).FinishConstruction(site.Id);
+        FinishConstruction(ControllerOf(site), site.Id);
+    }
+
+    /// <summary>Finishes Construction site <paramref name="site"/> of <paramref name="match"/> at once, whether or not its viewer sees it.</summary>
+    public static void FinishConstruction(MatchController match, EntityId site)
+    {
+        SimulationOf(match).FinishConstruction(site);
         match.RedrawStaged();
     }
 
@@ -166,13 +176,13 @@ public static class MatchStaging
     /// they see it, then each takes its share of the shots and an Attack order, and ticks run until
     /// every shot has landed or every target is gone. Returns the shooters.
     /// </summary>
-    private static List<Robot> Shoot(MatchController match, IReadOnlyList<(SideEntity Target, int Shots)> targets)
+    private static List<Robot> Shoot(MatchController match, IReadOnlyList<(EntityId Target, int Shots)> targets)
     {
         SimulationMatch simulation = SimulationOf(match);
-        List<(SideEntity Target, int Shots, SideId Enemy, List<Robot> Shooters)> volleys = [];
-        foreach ((SideEntity target, int shots) in targets)
+        List<(EntityId Target, int Shots, SideId Enemy, List<Robot> Shooters)> volleys = [];
+        foreach ((EntityId target, int shots) in targets)
         {
-            SideId side = SideOf(simulation, target.Id, out System.Numerics.Vector3 center, out float halfSize);
+            SideId side = SideOf(simulation, target, out System.Numerics.Vector3 center, out float halfSize);
             SideId enemy = MatchFormats.EnemiesOf(simulation.Settings.Format, side).First(other => !simulation.IsDefeated(other));
             List<Robot> shooters = [];
             foreach (System.Numerics.Vector3 spot in ShooterSpots(simulation, center, halfSize, Math.Min(shots, MostShooters)))
@@ -182,7 +192,7 @@ public static class MatchStaging
 
             if (shooters.Count == 0)
             {
-                throw new InvalidOperationException($"No ground around {target.Name} to shoot it from.");
+                throw new InvalidOperationException($"No ground around {target} to shoot it from.");
             }
 
             volleys.Add((target, shots, enemy, shooters));
@@ -191,7 +201,7 @@ public static class MatchStaging
         match.RunTicks(1);
         int most = 0;
         List<OrderOutcome> outcomes = [];
-        foreach ((SideEntity target, int shots, SideId enemy, List<Robot> shooters) in volleys)
+        foreach ((EntityId target, int shots, SideId enemy, List<Robot> shooters) in volleys)
         {
             for (int i = 0; i < shooters.Count; i++)
             {
@@ -199,7 +209,7 @@ public static class MatchStaging
             }
 
             most = Math.Max(most, (shots + shooters.Count - 1) / shooters.Count);
-            var attack = MatchOrder.ForRobots(MatchOrderKind.Attack, enemy, [.. shooters.Select(shooter => shooter.Id)], target.Id);
+            var attack = MatchOrder.ForRobots(MatchOrderKind.Attack, enemy, [.. shooters.Select(shooter => shooter.Id)], target);
             if (match.IsPlayingRecordedOrders)
             {
                 // A playing Replay refuses play's orders; staging wrecks it on purpose, through the match's own queue.
@@ -217,7 +227,7 @@ public static class MatchStaging
         for (int i = 0; i <= ticks; i++)
         {
             match.RunTicks(1);
-            bool targetsGone = volleys.TrueForAll(volley => HpOf(simulation, volley.Target.Id) <= 0);
+            bool targetsGone = volleys.TrueForAll(volley => HpOf(simulation, volley.Target) <= 0);
             bool shotsFired = all.TrueForAll(shooter => !simulation.TryGetRobot(shooter.Id, out RobotState state) || state.Combat!.Ammo == 0);
             if (targetsGone || shotsFired)
             {

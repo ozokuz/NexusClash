@@ -13,6 +13,7 @@ using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
+using NexusClash.World;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;
@@ -49,29 +50,33 @@ public sealed class LanFogDestructionTests
         MatchController host = hostNav.Arena!.MatchController;
         host.SetBotEnabled(false);
         host.SetGoods(SideId.Lime, new GoodAmounts(500, 500));
-        Building factory = LanTestHelper.PlaceOperationalBuilding(host, SideId.Lime, BuildingType.MetalFactory,
+        EntityId id = LanTestHelper.PlaceOperational(host, SideId.Lime, BuildingType.MetalFactory,
             host.GetHq(SideId.Lime)!.GlobalPosition + new Vector3(6f, 0f, 2f));
-        EntityId id = factory.Id;
+        AssertThat(host.TryGetBuilding(id, out _)).IsFalse();
         int hostDeaths = 0;
-        factory.Died += _ => hostDeaths++;
 
         Robot cyanScout = host.GetRobots(SideId.Cyan)[0];
         Robot orangeScout = host.GetRobots(SideId.Orange)[0];
         Vector3 cyanHome = cyanScout.GlobalPosition;
         Vector3 orangeHome = orangeScout.GlobalPosition;
-        Vector3 at = factory.GlobalPosition;
+        Vector3 at = host.Simulation!.GetBuilding(id).Position.ToGodot();
         List<byte[]> toGuest = new();
 
         LanTestHelper.WarpRobot(cyanScout, at + new Vector3(-4f, 0f, -4f));
         LanTestHelper.WarpRobot(orangeScout, at + new Vector3(4f, 0f, -4f));
         host.RunTicks(1);
         AssertThat(host.LastView!.Sees(id)).IsTrue();
+        AssertThat(host.TryGetBuilding(id, out Building? factory)).IsTrue();
+        factory!.Died += _ => hostDeaths++;
         toGuest.Add(LastTickForOrange(host));
 
+        // Out of sight, the Host keeps no node of it: it only remembers it.
         LanTestHelper.WarpRobot(cyanScout, cyanHome);
         LanTestHelper.WarpRobot(orangeScout, orangeHome);
         host.RunTicks(1);
         toGuest.Add(LastTickForOrange(host));
+        AssertRemembered(host.LastView!, id);
+        AssertThat(host.TryGetBuilding(id, out _)).IsFalse();
 
         // Lime demolishes it itself, so no Side sees it go.
         host.Submit(MatchOrder.ForBuilding(MatchOrderKind.Demolish, SideId.Lime, id));
@@ -81,7 +86,7 @@ public sealed class LanFogDestructionTests
 
         AssertRemembered(host.LastView!, id);
         AssertThat(hostDeaths).IsEqual(0);
-        AssertThat(factory.IsVisibleToPlayer).IsFalse();
+        AssertThat(host.TryGetBuilding(id, out _)).IsFalse();
 
         // Seen again, the spot is empty: the building goes without dying.
         LanTestHelper.WarpRobot(cyanScout, at + new Vector3(-4f, 0f, -4f));
@@ -105,6 +110,7 @@ public sealed class LanFogDestructionTests
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, toGuest[1]);
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, toGuest[2]);
         AssertRemembered(guest.LastView!, id);
+        AssertThat(guest.TryGetBuilding(id, out _)).IsFalse();
         AssertThat(guestDeaths).IsEqual(0);
     }
 

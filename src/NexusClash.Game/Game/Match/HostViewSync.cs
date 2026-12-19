@@ -18,9 +18,10 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The views of a match that runs here (Solo, the LAN Host, a Replay): nodes bound to the match's
-/// Robots, buildings and Deposits by entity id. After every tick they reconcile against the match
-/// and the local viewer's <see cref="MatchView"/>, making and freeing nodes; Robots draw between
-/// the last two ticks every frame. A restore (a new view epoch) resyncs every view.
+/// Robots, buildings and Deposits by entity id. After every tick they reconcile against the local
+/// viewer's <see cref="MatchView"/>, making and freeing nodes; buildings through the same
+/// <see cref="BuildingViewSync"/> a LAN Guest uses, so they show only what the view shows. Robots
+/// draw between the last two ticks every frame. A restore (a new view epoch) resyncs every view.
 /// </summary>
 internal sealed class HostViewSync
 {
@@ -28,6 +29,7 @@ internal sealed class HostViewSync
     private readonly MatchViewNodes _nodes;
     private readonly SimulationMatch _simulation;
     private readonly List<Robot> _robotViews = new();
+    private readonly BuildingViewSync _buildings;
     private int _drawnViewEpoch;
 
     public HostViewSync(MatchController match, MatchViewNodes nodes, SimulationMatch simulation)
@@ -36,6 +38,7 @@ internal sealed class HostViewSync
         _nodes = nodes;
         _simulation = simulation;
         _drawnViewEpoch = simulation.ViewEpoch;
+        _buildings = new BuildingViewSync(match, nodes, AdoptBuilding);
     }
 
     /// <summary>Binds <paramref name="robot"/> to a Robot the match adds for it where the node stands.</summary>
@@ -220,51 +223,27 @@ internal sealed class HostViewSync
     }
 
     /// <summary>
-    /// Redraws every building view the local viewer sees from the match: construction, Deconstruct
-    /// and HP. One out of sight keeps how it was last seen. A view whose building is dead or gone
-    /// dies when the viewer saw it destroyed (<paramref name="destroyed"/>), stays while the viewer's
-    /// Team still remembers it, and otherwise leaves.
+    /// Draws the buildings as <paramref name="view"/> shows them, as a Guest or a Replay of the same
+    /// viewer would (<see cref="BuildingViewSync"/>); one the viewer saw destroyed (<paramref name="destroyed"/>) dies.
     /// </summary>
     private void DrawBuildings(MatchView? view, HashSet<EntityId> destroyed)
     {
-        List<Building> views = new();
-        foreach (SideState side in _nodes.Sides.Values)
+        if (view != null)
         {
-            views.AddRange(side.Buildings);
+            _buildings.Show(view, destroyed);
         }
+    }
 
-        foreach (BuildingState state in _simulation.Buildings)
+    /// <summary>Draws the buildings as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
+    public void DrawBuildings(MatchView? view) => DrawBuildings(view, new HashSet<EntityId>());
+
+    /// <summary>A node the view made for building <paramref name="shown"/> draws the match's building: it binds to it.</summary>
+    private void AdoptBuilding(Building building, BuildingView shown)
+    {
+        building.Bind(_simulation, shown.Id);
+        if (building.Type == BuildingType.HQ)
         {
-            // A Construction site an order placed this tick gets its view now.
-            if (state.IsAlive && !_nodes.Entities.TryGetBuilding(state.Id, out _))
-            {
-                SpawnBuildingView(state);
-            }
-        }
-
-        foreach (Building building in views)
-        {
-            if (!GodotObject.IsInstanceValid(building) || !building.IsBound || building.IsRemoteView || !building.IsInsideTree())
-            {
-                continue;
-            }
-
-            bool held = _simulation.TryGetBuilding(building.Id, out BuildingState state);
-            if (held && state.IsAlive)
-            {
-                if (view == null || view.Sees(building.Id))
-                {
-                    building.SyncView(state);
-                }
-            }
-            else if (destroyed.Contains(building.Id))
-            {
-                building.SyncGone(destroyed: true);
-            }
-            else if (view == null || !view.TryGetBuilding(building.Id, out _))
-            {
-                building.SyncGone(destroyed: false);
-            }
+            RegisterHq(building);
         }
     }
 
@@ -372,9 +351,9 @@ internal sealed class HostViewSync
     }
 
     /// <summary>
-    /// Brings the Robot and building nodes in line with the match after a restore: a node whose
-    /// entity the match no longer holds alive leaves, every live entity without a node gets one,
-    /// and the rest redraw from the match.
+    /// Brings the Robot nodes in line with the match after a restore: a node whose entity the match
+    /// no longer holds alive leaves, every live Robot without a node gets one, and the rest redraw
+    /// from the match. Buildings follow the next view (<see cref="DrawBuildings(MatchView?)"/>).
     /// </summary>
     public void ResyncAfterRestore()
     {
@@ -385,21 +364,6 @@ internal sealed class HostViewSync
             _nodes.Sides[entity.Side].Unlist(entity);
             entity.GetParent()?.RemoveChild(entity);
             entity.QueueFree();
-        }
-
-        foreach (BuildingState state in _simulation.Buildings)
-        {
-            if (!state.IsAlive)
-            {
-                continue;
-            }
-
-            if (!_nodes.Entities.TryGetBuilding(state.Id, out Building? building))
-            {
-                building = SpawnBuildingView(state);
-            }
-
-            building.RedrawAfterRestore(state);
         }
 
         foreach (RobotState state in _simulation.Robots)
@@ -423,7 +387,7 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>The Robot and building nodes whose entity the match no longer holds alive, or holds as another kind.</summary>
+    /// <summary>The Robot nodes whose entity the match no longer holds alive, or holds as another kind.</summary>
     private List<SideEntity> CollectViewsGone()
     {
         List<SideEntity> gone = new();
@@ -442,20 +406,6 @@ internal sealed class HostViewSync
                     gone.Add(robot);
                 }
             }
-
-            foreach (Building building in side.Buildings)
-            {
-                if (!GodotObject.IsInstanceValid(building) || building.IsRemoteView)
-                {
-                    continue;
-                }
-
-                if (!building.IsAlive || !_simulation.TryGetBuilding(building.Id, out BuildingState state) || !state.IsAlive
-                    || state.Definition != DefinitionIds.Of(building.Type))
-                {
-                    gone.Add(building);
-                }
-            }
         }
 
         return gone;
@@ -471,28 +421,6 @@ internal sealed class HostViewSync
         robot.Bind(_simulation, state.Id);
         _nodes.Add(robot);
         return robot;
-    }
-
-    /// <summary>A new node drawing building <paramref name="state"/>, listed and registered with its Side.</summary>
-    private Building SpawnBuildingView(BuildingState state)
-    {
-        BuildingType type = DefinitionIds.BuildingTypeOf(state.Definition);
-        Building building = ArenaBuilder.CreateBuildingNode(
-            $"{state.Side}_{type}_{state.Id.Value}",
-            state.Position.ToGodot(),
-            state.Side,
-            type,
-            _match.Config,
-            _nodes.BuildingParent,
-            startUnderConstruction: state.IsUnderConstruction);
-        building.Bind(_simulation, state.Id);
-        _nodes.Add(building);
-        if (type == BuildingType.HQ)
-        {
-            RegisterHq(building);
-        }
-
-        return building;
     }
 
     /// <summary>Every live, bound Robot view, in entity-id order.</summary>

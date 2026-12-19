@@ -20,10 +20,10 @@ namespace NexusClash.Entities.Buildings;
 
 /// <summary>
 /// The view of a building or Construction site, authored as inherited scenes under
-/// Game/Entities/Buildings/. Once bound to the simulation's match it draws that building's state
-/// (HP, construction, Deconstruct) and sends damage, builders and Deconstructs to the match; the
+/// Game/Entities/Buildings/. On the Host, a Guest and in a Replay alike it draws the building as the
+/// local viewer's match view shows it (<see cref="ShowView"/>): HP, construction and Deconstruct; the
 /// match runs its factory production and fires its Turret, and its factory and Turret parts are
-/// views over that. A LAN Guest's views stay unbound and draw its match view (<see cref="ShowView"/>).
+/// views over that. A node on the Host is bound to the match it draws; a LAN Guest's is a remote view.
 /// </summary>
 public sealed partial class Building : SideEntity
 {
@@ -291,17 +291,11 @@ public sealed partial class Building : SideEntity
     }
 
     /// <summary>
-    /// Draws this node as a LAN Guest's view of the Host's building: no match runs behind it, so it
-    /// takes no part in navigation or production and shows what <paramref name="view"/> holds. A
-    /// remembered building (seen before, out of sight now) keeps what it last showed.
+    /// Draws the building as <paramref name="view"/> shows it. A remembered building (seen before,
+    /// out of sight now) keeps what it last showed.
     /// </summary>
     internal void ShowView(BuildingView view)
     {
-        if (!_isRemoteView)
-        {
-            BecomeRemoteView();
-        }
-
         if (view.IsRemembered || view.Hp is not int hp)
         {
             return;
