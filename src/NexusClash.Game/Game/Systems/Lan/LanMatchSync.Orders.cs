@@ -49,8 +49,10 @@ public sealed partial class LanMatchSync
         OrdersReceived++;
         _match!.Submit(side, tagged.Order, outcome => SendOutcomeToGuest(senderClientId, outcome with { Tag = tagged.Tag }));
 
-        // A Surrender is decided at once, as the Host's own is (MatchController.Surrender).
-        if (tagged.Order.Kind == MatchOrderKind.Surrender && !_match.IsInTick && !_match.HasMatchEnded)
+        // A Guest's Surrender of its own, still-playing Side is decided at once, as the Host's own is
+        // (MatchController.Surrender); any other order, a refused Surrender included, waits for the next tick.
+        if (tagged.Order.Kind == MatchOrderKind.Surrender && tagged.Order.Side == side && !_match.IsDefeated(side)
+            && !_match.IsInTick && !_match.HasMatchEnded)
         {
             _match.RunTicks(1);
         }
