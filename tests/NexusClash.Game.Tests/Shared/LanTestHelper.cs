@@ -147,7 +147,7 @@ internal static class LanTestHelper
     {
         for (int attempt = 0; attempt < 32; attempt++)
         {
-            var port = (ushort)(LoopbackPortBase + (_nextLoopbackPort++ % LoopbackPortCount));
+            ushort port = (ushort)(LoopbackPortBase + (_nextLoopbackPort++ % LoopbackPortCount));
             if (host.StartHost(port))
             {
                 return port;
