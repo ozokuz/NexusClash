@@ -115,6 +115,15 @@ public sealed class ObserverTests
         Assert.Null(remembered.Hp);
         Assert.Null(remembered.ConstructionProgress);
         Assert.False(view.Sees(station));
+
+        // Destroyed out of sight, it still shows as remembered: the Team hasn't seen it go.
+        match.DamageBuilding(station, 10_000);
+        match.Step();
+        match.Fog.Refresh();
+        MatchView afterLoss = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        Assert.True(afterLoss.TryGetBuilding(station, out BuildingView ghost));
+        Assert.True(ghost.IsRemembered);
+        Assert.Equal(remembered, ghost);
     }
 
     [Fact]

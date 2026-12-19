@@ -127,7 +127,7 @@ public sealed class FogOfWarTests
     }
 
     [Fact]
-    public void AnEnemyBuildingStaysFoundOutOfSightUntilItIsDestroyed()
+    public void AnEnemyBuildingDestroyedOutOfSightIsRememberedUntilItsSpotIsSeenAgain()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _west + new Vector3(6f, 0f, 0f));
@@ -144,7 +144,22 @@ public sealed class FogOfWarTests
         match.DamageBuilding(station, 10_000);
         match.Step();
         match.Fog.Refresh();
-        Assert.DoesNotContain(station, match.Fog.TeamOf(SideId.Cyan).DiscoveredBuildings);
+        TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
+        Assert.Contains(station, cyan.DiscoveredBuildings);
+        Assert.True(cyan.TryGetRememberedBuilding(station, out RememberedBuilding remembered));
+        Assert.Equal(SideId.Orange, remembered.Side);
+        Assert.Equal(TestMatches.Station, remembered.Definition);
+        Assert.Equal(_west + new Vector3(6f, 0f, 0f), remembered.Position);
+
+        // The memory survives a keyframe.
+        Match restored = TestMatches.OnFlatGround(fogOfWar: true);
+        restored.RestoreKeyframe(match.CaptureKeyframe());
+        Assert.True(restored.Fog.TeamOf(SideId.Cyan).TryGetRememberedBuilding(station, out _));
+
+        match.PlaceRobot(worker, _west, 0f);
+        match.Fog.Refresh();
+        Assert.DoesNotContain(station, cyan.DiscoveredBuildings);
+        Assert.False(cyan.TryGetRememberedBuilding(station, out _));
     }
 
     [Fact]

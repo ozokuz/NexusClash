@@ -100,23 +100,29 @@ public static class Observer
                     building.DeconstructProgress,
                     team ? DetailOf(match, building, ownGoods: side == null || side == building.Side) : null));
             }
-            else if (fog.HasDiscovered(side!.Value, building.Id))
+            else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
-                buildings.Add(new BuildingView(
-                    building.Id,
-                    building.Side,
-                    building.Definition,
-                    building.Position,
-                    building.Yaw,
-                    building.Footprint,
-                    true,
-                    null,
-                    building.MaxHp,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null));
+                buildings.Add(Remembered(building.Id, memory));
+            }
+        }
+
+        // Found buildings destroyed out of the Team's sight still show as it remembers them.
+        if (teamFog != null)
+        {
+            bool added = false;
+            foreach (EntityId id in teamFog.DiscoveredBuildings)
+            {
+                if ((!match.TryGetBuilding(id, out BuildingState live) || !live.IsAlive)
+                    && teamFog.TryGetRememberedBuilding(id, out RememberedBuilding memory))
+                {
+                    buildings.Add(Remembered(id, memory));
+                    added = true;
+                }
+            }
+
+            if (added)
+            {
+                buildings.Sort(static (a, b) => a.Id.CompareTo(b.Id));
             }
         }
 
@@ -303,6 +309,9 @@ public static class Observer
         Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
         return shot with { Target = EntityId.None, TargetPoint = end, Hit = true };
     }
+
+    private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
+        new(id, memory.Side, memory.Definition, memory.Position, memory.Yaw, memory.Footprint, true, null, memory.MaxHp, null, null, null, null, null);
 
     private static bool IsTeam(MatchFormat format, SideId? viewer, SideId owner) =>
         viewer == null || MatchFormats.AreAllies(format, viewer.Value, owner);
