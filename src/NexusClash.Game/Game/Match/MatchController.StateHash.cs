@@ -1,29 +1,28 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// The state hash of the simulation (ADR 0009): every Side's Stockpile, Robots and buildings, the
-/// Deposits, the Defeated Sides and the match RNG, folded in Side order and by NetId. Replays
+/// The state hash of the simulation (ADR 0009): the simulation's match (tick, RNG, entity ids,
+/// Deposits), every Side's Stockpile, Robots and buildings and the Defeated Sides, folded in Side order and by NetId. Replays
 /// record it every few ticks and compare it on playback; the determinism test compares two runs.
 /// </summary>
 public sealed partial class MatchController
 {
     private readonly List<Robot> _hashRobots = new();
     private readonly List<Building> _hashBuildings = new();
-    private readonly List<Deposit> _hashDeposits = new();
 
     /// <summary>A hash of the whole simulation state as it stands after the last tick.</summary>
     public ulong ComputeStateHash()
     {
         StateHasher hasher = new();
-        hasher.Add(_currentTick);
-        hasher.Add(_random.State);
+        // The simulation's match walks its own state: the tick, the RNG, the next entity id,
+        // navigation and the Deposits.
+        hasher.Add(_simulation?.ComputeStateHash() ?? 0UL);
         hasher.Add((int)_result);
         hasher.Add(_winningSide.HasValue ? (int)_winningSide.Value + 1 : 0);
         hasher.Add((int)_endReason);
@@ -74,17 +73,6 @@ public sealed partial class MatchController
             {
                 building.AppendStateHash(hasher);
             }
-        }
-
-        _hashDeposits.Clear();
-        // Deposits stay listed when depleted and freed; NetId and Yield are plain fields, so a
-        // freed Deposit hashes the same as one still waiting for the end of the frame.
-        _hashDeposits.AddRange(_deposits);
-        _hashDeposits.Sort(static (a, b) => a.NetId.CompareTo(b.NetId));
-        foreach (Deposit deposit in _hashDeposits)
-        {
-            hasher.Add(deposit.NetId);
-            hasher.Add(deposit.RemainingYield);
         }
 
         return hasher.Value;

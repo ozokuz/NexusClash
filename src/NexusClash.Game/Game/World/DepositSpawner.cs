@@ -1,40 +1,46 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.Goods;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.World;
 
 /// <summary>
-/// Instantiates the Deposits of a <see cref="GeneratedMap"/>'s Clusters. Positions come from the
-/// generator; the rotation and size jitter of each Deposit are drawn from the Map seed too.
+/// Instantiates the views of a match's Deposits, which the simulation placed from the
+/// <see cref="GeneratedMap"/>'s Clusters. The rotation and size jitter of each Deposit are drawn
+/// from the Map seed, in entity-id order.
 /// </summary>
 public static class DepositSpawner
 {
     private const int AppearanceSeedSalt = 0x5EED;
 
-    public static List<Deposit> SpawnClusters(GeneratedMap map, MatchConfig config, Node3D container)
+    /// <summary>One view per Deposit of <paramref name="match"/>, bound to it by entity id.</summary>
+    public static List<Deposit> SpawnViews(SimulationMatch match, GeneratedMap map, MatchConfig config, Node3D container)
     {
         List<Deposit> spawned = new();
         MapRandom appearance = new(MapRandom.DeriveAttemptSeed(map.Seed, map.Attempt) ^ AppearanceSeedSalt);
-        int nextDepositIndex = 1;
-        foreach (GeneratedCluster cluster in map.Clusters)
+        foreach (DepositState state in match.Deposits)
         {
-            GoodDefinition definition = config.GetGoodDefinition(cluster.Type.ToGoodType()) ?? Deposit.GetGoodDefinition(cluster.Type);
-            int yield = config.GetDepositYield(cluster.Type);
-            foreach (Vector3 position in cluster.Deposits.Select(deposit => deposit.ToGodot()))
-            {
-                float yRotation = (float)appearance.Range(0.0, 360.0);
-                float scale = (float)appearance.Range(0.88, 1.14);
-                spawned.Add(CreateDeposit(cluster.Type, definition, position, yRotation, scale, container, nextDepositIndex++, yield));
-            }
+            float yRotation = (float)appearance.Range(0.0, 360.0);
+            float scale = (float)appearance.Range(0.88, 1.14);
+            spawned.Add(SpawnView(match, state, config, container, yRotation, scale));
         }
 
         return spawned;
+    }
+
+    /// <summary>A view of <paramref name="state"/>, bound to it, with the given appearance.</summary>
+    public static Deposit SpawnView(SimulationMatch match, DepositState state, MatchConfig config, Node3D container, float yRotationDegrees = 0f, float scaleMultiplier = 1f)
+    {
+        GoodDefinition definition = config.GetGoodDefinition(state.Good.ToGoodType()) ?? Deposit.GetGoodDefinition(state.Good);
+        Deposit deposit = CreateDeposit(state.Good, definition, state.Position.ToGodot(), yRotationDegrees, scaleMultiplier, container, state.Id.Value, state.MaxYield);
+        deposit.Bind(match, state.Id);
+        return deposit;
     }
 
     internal static Deposit CreateDeposit(

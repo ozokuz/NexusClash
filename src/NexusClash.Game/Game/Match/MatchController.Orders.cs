@@ -62,7 +62,7 @@ public sealed partial class MatchController
             GD.PushWarning($"{order.Kind} order given inside a tick outside the Bot step; a Replay can't place it exactly.");
         }
 
-        OrderRecorded.Invoke(new RecordedOrder(_currentTick, _inBotStep ? MatchOrderPhase.Bots : MatchOrderPhase.BetweenTicks, order));
+        OrderRecorded.Invoke(new RecordedOrder(CurrentTick, _inBotStep ? MatchOrderPhase.Bots : MatchOrderPhase.BetweenTicks, order));
     }
 
     /// <summary>Applies a recorded <paramref name="order"/> through the same path that first applied it.</summary>

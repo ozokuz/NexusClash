@@ -11,7 +11,8 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The fixed simulation tick (ADR 0009): one loop advances every Robot, building, the Bot and Fog
-/// of war, in a fixed order (Sides in Seat order), a whole tick at a time. Frames only decide how many ticks run and how
+/// of war, in a fixed order (Sides in Seat order), a whole tick at a time, then ticks the
+/// simulation's match and reconciles the Deposit views against it. Frames only decide how many ticks run and how
 /// far drawing is between the last two.
 /// </summary>
 public sealed partial class MatchController
@@ -19,16 +20,15 @@ public sealed partial class MatchController
     private readonly SimulationClock _clock = new();
     private readonly List<Robot> _tickRobots = new();
     private readonly List<Building> _tickBuildings = new();
-    private long _currentTick;
 
     /// <summary>Raised after every simulation tick, once <see cref="CurrentTick"/> counts it.</summary>
     public event Action<MatchController>? TickCompleted;
 
     /// <summary>How many simulation ticks the match has run.</summary>
-    public long CurrentTick => _currentTick;
+    public long CurrentTick => _simulation?.Tick ?? 0;
 
     /// <summary>Simulated match time: <see cref="CurrentTick"/> whole ticks.</summary>
-    public float ElapsedSeconds => TickRate.SecondsOf(_currentTick);
+    public float ElapsedSeconds => TickRate.SecondsOf(CurrentTick);
 
     /// <summary>Simulated seconds per real second; 0 stops the clock, 2 runs two ticks per tick of time.</summary>
     public float SimulationSpeed
@@ -116,7 +116,8 @@ public sealed partial class MatchController
             _inTick = false;
         }
 
-        _currentTick++;
+        _simulation!.AdvanceTick();
+        ReconcileDepositViews();
         TickCompleted?.Invoke(this);
     }
 
