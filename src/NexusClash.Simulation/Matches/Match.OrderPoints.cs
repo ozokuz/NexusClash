@@ -141,6 +141,11 @@ public sealed partial class Match
     {
         point = center;
         path = null;
+        if (!robot.Mover.NavigationEnabled)
+        {
+            return false;
+        }
+
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
         float sampleRadius = SimMath.Max(1.2f, robot.Mover.SampleRadius * 0.65f);
@@ -178,6 +183,11 @@ public sealed partial class Match
     {
         point = Vector3.Zero;
         path = null;
+        if (!robot.Mover.NavigationEnabled)
+        {
+            return false;
+        }
+
         Vector3 center = target.Center;
         float preferredAngle = PreferredAngle(robot.Position, center);
         float sampleRadius = SimMath.Max(1.5f, robot.Mover.SampleRadius * 0.75f);

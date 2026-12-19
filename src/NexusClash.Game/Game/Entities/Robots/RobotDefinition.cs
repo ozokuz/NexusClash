@@ -30,6 +30,12 @@ public sealed partial class RobotDefinition : Resource
     [Export] public float AttackRange { get; set; }
     [Export] public int MagazineCapacity { get; set; }
     [Export] public float InteractionReach { get; set; }
+
+    /// <summary>The Robot's radius for avoidance, picking and reach, in metres.</summary>
+    [Export] public float Radius { get; set; } = 0.45f;
+
+    /// <summary>The Robot's height, which sets how far destinations are sampled onto the navmesh, in metres.</summary>
+    [Export] public float Height { get; set; } = 1.4f;
     [Export] public Texture2D? Icon { get; set; }
     [Export] public PackedScene? Scene { get; set; }
 
@@ -54,5 +60,8 @@ public sealed partial class RobotDefinition : Resource
         AttackRange = AttackRange,
         MagazineCapacity = MagazineCapacity,
         InteractionReach = InteractionReach,
+        IsWorker = Type == RobotType.Worker,
+        Radius = Radius,
+        Height = Height,
     };
 }

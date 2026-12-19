@@ -15,6 +15,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tools;
 

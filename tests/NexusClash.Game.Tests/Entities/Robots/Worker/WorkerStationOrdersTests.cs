@@ -16,6 +16,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tests.Entities.Robots.Worker;
 
@@ -208,6 +209,7 @@ public sealed class WorkerStationOrdersTests
             int oreCargo = worker.Worker.CargoAmount;
             AssertThat(oreCargo).IsGreater(0);
             oreStation.TakeDamage(oreStation.MaxHp);
+            worker.Worker.TickWorker(0.1f, match); // the Worker notices its lost Station on its next tick
 
             input.IssueResourceStationRightClickForLocalPlayer(input.Selection.SelectedRobots, woodStation, altHeld: false);
             AssertThat(lastNotice).Contains("No reachable Ore Station");
@@ -353,6 +355,7 @@ public sealed class WorkerStationOrdersTests
 
             woodStationB.TakeDamage(woodStationB.MaxHp);
             AssertThat(woodStationB.IsAlive).IsFalse();
+            unreachableWoodWorker.Worker.TickWorker(0.1f, match); // noticed on the Worker's next tick
             AssertThat(unreachableWoodWorker.Worker.State).IsEqual(WorkerState.Idle);
             AssertThat(unreachableWoodWorker.Worker.AssignedStation).IsNull();
             AssertThat(unreachableWoodWorker.Worker.IsOneTimeDelivery).IsFalse();

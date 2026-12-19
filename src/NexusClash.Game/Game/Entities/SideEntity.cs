@@ -225,7 +225,7 @@ public abstract partial class SideEntity : Node3D
         RefreshHealthBar();
     }
 
-    public int Heal(int amount)
+    public virtual int Heal(int amount)
     {
         if (amount <= 0 || !IsAlive || _currentHp >= _maxHp)
         {

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
@@ -14,8 +13,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The building views of the simulation's match: nodes bound to its buildings by entity id, the
-/// building step of the tick, and what the match still asks the nodes (Robots until #16, sight
-/// until #21).
+/// building step of the tick, and what the match still asks the nodes (sight until #21).
 /// </summary>
 public sealed partial class MatchController : IInterimNodeQueries
 {
@@ -51,28 +49,6 @@ public sealed partial class MatchController : IInterimNodeQueries
         building.Bind(_simulation, id);
     }
 
-    /// <summary>
-    /// The building step of a Side's tick: the match runs construction, recovery and Deconstruct of
-    /// each building in entity-id order, and each view redraws and runs its node parts (Turret, factories).
-    /// </summary>
-    private void TickBuildingsOf(SideId side, float dt)
-    {
-        _simulation!.TickBuildingsOf(side, HasMatchEnded, state =>
-        {
-            if (!_netIds.TryGetBuilding(state.Id.Value, out Building? view) || view == null
-                || !GodotObject.IsInstanceValid(view) || !view.IsInsideTree())
-            {
-                return;
-            }
-
-            view.SyncView(state);
-            if (state.IsAlive)
-            {
-                view.TickParts(dt, this);
-            }
-        });
-    }
-
     /// <summary>Lists a static obstacle staged after the Map was made, so placement keeps clear of it.</summary>
     public void AddTerrainObstacle(Simulation.Navigation.NavObstacle obstacle)
     {
@@ -87,36 +63,6 @@ public sealed partial class MatchController : IInterimNodeQueries
         {
             _simulation?.ApplyBuildingRemovals();
         }
-    }
-
-    public bool AnyRobotIn(System.Numerics.Vector3 center, float halfX, float halfZ, float padding)
-    {
-        foreach (SideId side in Sides)
-        {
-            if (!_sides.TryGetValue(side, out SideState? state))
-            {
-                continue;
-            }
-
-            foreach (Robot robot in state.Robots)
-            {
-                if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
-                {
-                    continue;
-                }
-
-                float r = (robot.Mover != null ? robot.Mover.Radius : 0.45f) + padding;
-                Vector3 at = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
-                float dx = at.X - Mathf.Clamp(at.X, center.X - halfX, center.X + halfX);
-                float dz = at.Z - Mathf.Clamp(at.Z, center.Z - halfZ, center.Z + halfZ);
-                if ((dx * dx) + (dz * dz) <= r * r)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     public bool IsFootprintVisible(SideId side, System.Numerics.Vector3 center, float halfX, float halfZ)
@@ -135,14 +81,6 @@ public sealed partial class MatchController : IInterimNodeQueries
             && fog.IsPositionVisibleTo(side, c + new Vector3(-insetX, 0f, insetZ))
             && fog.IsPositionVisibleTo(side, c + new Vector3(insetX, 0f, -insetZ))
             && fog.IsPositionVisibleTo(side, c + new Vector3(-insetX, 0f, -insetZ));
-    }
-
-    public bool IsActivelyBuilding(EntityId robot, EntityId site)
-    {
-        return _netIds.TryGetRobot(robot.Value, out Robot? builder) && builder != null && GodotObject.IsInstanceValid(builder)
-            && builder.Worker != null
-            && _netIds.TryGetBuilding(site.Value, out Building? building)
-            && builder.Worker.IsActivelyBuilding(building);
     }
 
     /// <summary>The obstacles a keyframe restore rebuilds the navmesh from: the match's buildings, then the scene's own footprints.</summary>

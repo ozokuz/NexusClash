@@ -26,5 +26,7 @@ AttackInterval = 1.0
 AttackRange = 7.0
 MagazineCapacity = 24
 InteractionReach = 1.25
+Radius = 0.5
+Height = 1.5
 Icon = ExtResource("2")
 Scene = ExtResource("3")

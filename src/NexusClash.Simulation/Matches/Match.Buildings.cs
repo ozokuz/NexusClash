@@ -198,7 +198,10 @@ public sealed partial class Match
 
         if (building.IsUnderConstruction && !building.IsDeconstructing)
         {
-            building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules);
+            if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
+            {
+                ReleaseBuildersOf(building.Id);
+            }
         }
 
         building.AdvanceRecovery(tickSeconds, rules);
@@ -302,6 +305,10 @@ public sealed partial class Match
 
         return ids;
     }
+
+    /// <summary>How many Workers stand at Construction site <paramref name="site"/> building it now.</summary>
+    public int CountActiveBuilders(EntityId site) =>
+        _buildingsById.TryGetValue(site, out BuildingState? state) ? CountActiveBuilders(state) : 0;
 
     private int CountActiveBuilders(BuildingState site)
     {

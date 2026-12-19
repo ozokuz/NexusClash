@@ -22,7 +22,7 @@ public sealed class WorkerGatherTests
         EntityId station = match.AddBuilding(SideId.Cyan, good == RawResourceType.Wood ? TestMatches.Station : TestMatches.OreStation, _stationAt);
         match.AddDeposit(good, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-4f, 0f, 2f));
-        GoodType goodType = good.ToGoodType();
+        var goodType = good.ToGoodType();
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Get(goodType);
 
         Assert.Equal(WorkerOrderRejection.None, match.AssignWorker(worker, station));
@@ -117,7 +117,7 @@ public sealed class WorkerGatherTests
     }
 
     [Fact]
-    public void AWorkerKeepsItsCargoWhenItsStationIsDestroyed()
+    public void AWorkerStopsWithItsCargoOnItsNextTickWhenItsStationIsDestroyed()
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
@@ -127,7 +127,7 @@ public sealed class WorkerGatherTests
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 2, 10f));
 
         match.DamageBuilding(station, 10_000);
-        TestMatches.RunTicks(match, 1);
+        match.TickWorker(worker, matchEnded: false);
 
         WorkerJob job = match.GetRobot(worker).Worker!;
         Assert.Equal(WorkerState.Idle, job.State);
@@ -136,7 +136,7 @@ public sealed class WorkerGatherTests
     }
 
     [Fact]
-    public void WorkersBuildAConstructionSiteToTheEnd()
+    public void WorkersBuildAConstructionSiteToTheEndAndStandTheTickItFinishes()
     {
         Match match = TestMatches.OnFlatGround();
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(6f, 0f, 6f), underConstruction: true);
@@ -147,7 +147,6 @@ public sealed class WorkerGatherTests
 
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Building, 10f));
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 12f));
-        TestMatches.RunTicks(match, 1);
         Assert.Equal(WorkerState.Idle, match.GetRobot(worker).Worker!.State);
         Assert.True(match.GetRobot(worker).Worker!.ConstructionSite.IsNone);
     }

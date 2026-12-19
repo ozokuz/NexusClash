@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Entities.Robots;
 
@@ -41,6 +42,7 @@ public sealed partial class Robot : SideEntity
     public float CollisionRadius => Mover != null
         ? Mathf.Max(0.25f, Mover.Radius)
         : (_robotType == RobotType.CombatRobot ? 0.5f : 0.45f);
+    public float MoveSpeedOrDefault => _moveSpeed;
     public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (_robotType == RobotType.CombatRobot ? 1.95f : 1.75f);
     public override float HealthBarWidth => _robotType == RobotType.CombatRobot ? 1.35f : 1.15f;
 
@@ -174,63 +176,19 @@ public sealed partial class Robot : SideEntity
                 _moveSpeed = _robotType == RobotType.Worker ? defaults.WorkerSpeed : defaults.CombatRobotSpeed;
             }
         }
-        _mover?.SetSpeed(_moveSpeed);
     }
 
-    /// <summary>
-    /// Advances this Robot's healing, orders and combat by one simulation tick. The match moves
-    /// every Robot afterwards, all at once, so they can steer around each other.
-    /// </summary>
-    public void TickSimulation(float tickSeconds, MatchController match)
-    {
-        if (_isNetworkProxy)
-        {
-            return;
-        }
-
-        _mover?.BeginTick();
-        TickHqHealing(tickSeconds, match);
-        TickOrderQueue(match);
-        _workerBehavior?.TickWorker(tickSeconds, match);
-        _combatLogic?.TickCombat(tickSeconds, match);
-    }
-
-    /// <summary>Adds this Robot, its movement and its Worker or Combat robot orders to the state hash.</summary>
+    /// <summary>Adds what still runs on this node, its Combat robot part, to the state hash; the match hashes the Robot itself.</summary>
     public void AppendStateHash(StateHasher hasher)
     {
-        AppendEntityStateHash(hasher);
-        hasher.Add((int)_robotType);
-        hasher.Add(_moveSpeed);
-        _mover?.AppendStateHash(hasher);
-        _workerBehavior?.AppendStateHash(hasher);
+        hasher.Add(NetId);
+        hasher.Add(_magazineCapacity);
         _combatLogic?.AppendStateHash(hasher);
-        OrderQueue.AppendStateHash(hasher);
     }
 
     public bool IsWithinOwnHqHealRange(MatchController? match = null)
     {
-        if (!IsAlive)
-        {
-            return false;
-        }
-
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller == null)
-        {
-            return false;
-        }
-
-        float healRange = controller.Config != null ? controller.Config.RobotHqHealRange : MatchConfigSnapshot.GetDefault().RobotHqHealRange;
-        Vector3 pos = IsInsideTree() ? GlobalPosition : Position;
-        foreach (Building ownHq in controller.GetFinishedHqs(Side))
-        {
-            if (ownHq.IsOperational && ownHq.GetHorizontalDistanceToEdge(pos) <= healRange + 0.001f)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return IsAlive && SimulationState is RobotState state && _simulation!.IsWithinOwnHqHealRange(state);
     }
 
     public bool IsIdleForHealing(MatchController? match = null)
@@ -258,36 +216,23 @@ public sealed partial class Robot : SideEntity
         return true;
     }
 
-    public void TickHqHealing(float deltaTime, MatchController? match = null)
+    /// <summary>Runs the match's HQ healing of this Robot alone, <paramref name="seconds"/> long (tests).</summary>
+    public void TickHqHealing(float seconds, MatchController? match = null)
     {
-        if (!IsAlive || _isNetworkProxy || deltaTime <= 0f)
+        if (_simulation == null || _isNetworkProxy || !IsAlive || seconds <= 0f)
         {
             return;
         }
 
         MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller != null && controller.HasMatchEnded)
+        bool ended = controller != null && controller.HasMatchEnded;
+        AdoptStagedPose();
+        _simulation.TickHealing(_id, ended, seconds);
+
+        if (SimulationState is RobotState state)
         {
-            return;
+            SyncHp(state.Hp, state.MaxHp);
         }
-
-        MatchConfig? config = controller?.Config;
-        MatchConfigSnapshot? defaults = config == null ? MatchConfigSnapshot.GetDefault() : null;
-        float delaySeconds = config != null ? config.RecoveryDelaySeconds : defaults!.RecoveryDelaySeconds;
-        float healPerSecond = config != null ? config.RobotHqHealPerSecond : defaults!.RobotHqHealPerSecond;
-
-        float eligibleDelta = AdvanceRecoveryTimer(deltaTime, delaySeconds);
-        if (!IsDamaged || eligibleDelta <= 0f || healPerSecond <= 0f
-            || !IsIdleForHealing(controller) || !IsWithinOwnHqHealRange(controller))
-        {
-            if (!IsDamaged || !IsIdleForHealing(controller) || !IsWithinOwnHqHealRange(controller))
-            {
-                ClearHealRemainder();
-            }
-            return;
-        }
-
-        ApplyFractionalHealing(healPerSecond * eligibleDelta);
     }
 
     public void ConfigureRobot(SideId ownerSide, RobotType type, MatchConfig? config)
@@ -321,16 +266,6 @@ public sealed partial class Robot : SideEntity
             Combat.Configure(config);
         }
 
-        MoveToTarget? targetMover = Mover;
-        if (targetMover != null)
-        {
-            targetMover.ConfigureAgent();
-            if (config != null)
-            {
-                targetMover.ConfigurePriorities(config.MovingAvoidancePriority, config.IdleAvoidancePriority);
-            }
-            targetMover.SetSpeed(_moveSpeed);
-        }
     }
 
     public void SetNetworkProxyMode(bool proxy)
@@ -339,13 +274,6 @@ public sealed partial class Robot : SideEntity
         if (!proxy)
         {
             return;
-        }
-
-        MoveToTarget? targetMover = Mover;
-        if (targetMover != null)
-        {
-            targetMover.NavigationEnabled = false;
-            targetMover.SetPhysicsProcess(false);
         }
 
         if (_workerBehavior != null)
@@ -418,12 +346,6 @@ public sealed partial class Robot : SideEntity
 
     protected override void OnBeforeDeath()
     {
-        _workerBehavior?.HandleRobotDied();
-        Mover?.Stop();
-        if (Mover != null)
-        {
-            Mover.NavigationEnabled = false;
-        }
         NotifyDestroyedOnce();
     }
 

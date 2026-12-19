@@ -133,7 +133,7 @@ public sealed partial class MatchController
             }
         }
 
-        // The simulation's match restores the tick, RNG, entity ids, Goods, Deposits and buildings;
+        // The simulation's match restores the tick, RNG, entity ids, Goods, Deposits, buildings and Robots;
         // a new view epoch has the Deposit views resync from it.
         _simulation!.RestoreKeyframe(keyframe.Simulation);
         ReconcileDepositViews();
@@ -278,14 +278,15 @@ public sealed partial class MatchController
         int netId = frame.Entity.NetId;
         if (_netIds.TryGetRobot(netId, out Robot? existing) && existing != null && IsLive(existing))
         {
+            existing.Bind(_simulation!, new EntityId(netId));
             return existing;
         }
 
         Node parent = _robotsContainer ?? (Node)this;
         Robot robot = ArenaBuilder.CreateRobotNode(frame.Entity.Side, frame.Type, frame.Entity.Position, frame.Entity.Rotation.Y, _config, parent);
         robot.Name = $"{frame.Entity.Side}_{frame.Type}_Net{netId}";
-        robot.SetNetId(netId);
         KeepOnGround(robot);
+        robot.Bind(_simulation!, new EntityId(netId));
         _netIds.SetRobot(netId, robot);
         return robot;
     }

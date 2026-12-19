@@ -227,7 +227,7 @@ public sealed partial class Match
     public Vector3[] FindPath(Vector3 from, Vector3 to)
     {
         IReadOnlyList<Vector3> corners = Pathfinder.FindPath(from, to).Corners;
-        Vector3[] path = new Vector3[corners.Count];
+        var path = new Vector3[corners.Count];
         for (int i = 0; i < corners.Count; i++)
         {
             path[i] = corners[i];
@@ -318,7 +318,16 @@ public sealed partial class Match
             && !(RobotParts != null && RobotParts.IsCombatBusy(robot.Id));
     }
 
-    private void TickHqHealing(RobotState robot, bool matchEnded)
+    /// <summary>Runs only the HQ healing step of Robot <paramref name="id"/>, <paramref name="seconds"/> long (a tick by default).</summary>
+    public void TickHealing(EntityId id, bool matchEnded, float seconds = TickRate.TickSeconds)
+    {
+        if (_robotsById.TryGetValue(id, out RobotState? robot) && robot.IsAlive)
+        {
+            TickHqHealing(robot, matchEnded, seconds);
+        }
+    }
+
+    private void TickHqHealing(RobotState robot, bool matchEnded, float seconds = TickRate.TickSeconds)
     {
         if (matchEnded)
         {
@@ -326,7 +335,7 @@ public sealed partial class Match
         }
 
         MatchRulesRecord rules = Definitions.Rules;
-        float eligible = robot.AdvanceRecoveryTimer(TickRate.TickSeconds, rules.RecoveryDelaySeconds);
+        float eligible = robot.AdvanceRecoveryTimer(seconds, rules.RecoveryDelaySeconds);
         bool idle = IsIdleForHealing(robot);
         bool inRange = idle && IsWithinOwnHqHealRange(robot);
         if (!robot.IsDamaged || eligible <= 0f || rules.RobotHqHealPerSecond <= 0f || !idle || !inRange)

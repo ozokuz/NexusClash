@@ -14,6 +14,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tests.Systems.Orders;
 
@@ -131,7 +132,7 @@ public sealed class OrderQueueTests
             input.HandleRightClickTarget(root, points[1], shiftHeld: true);
             input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, shiftHeld: true);
             AssertThat(queuer.OrderQueue.Count).IsEqual(1);
-            AssertThat(queuer.OrderQueue.Entries[0].Kind).IsEqual(MatchOrderKind.AssignWorker);
+            AssertThat(queuer.OrderQueue.Entries[0].Kind).IsEqual(RobotOrderKind.AssignWorker);
             input.HandleRightClickTarget(root, points[2], shiftHeld: true);
             AssertThat(queuer.OrderQueue.Count).IsEqual(1);
             AssertThat(refusedAtCursor.Count).IsEqual(2);
@@ -165,7 +166,7 @@ public sealed class OrderQueueTests
 
             AssertThat(input.HandleHotkey(ControlBindings.RearmCombatRobots, shiftHeld: true, match)).IsTrue();
             AssertThat(combat.OrderQueue.Count).IsEqual(1);
-            AssertThat(combat.OrderQueue.Entries[0].Kind).IsEqual(MatchOrderKind.Rearm);
+            AssertThat(combat.OrderQueue.Entries[0].Kind).IsEqual(RobotOrderKind.Rearm);
         }
         finally
         {

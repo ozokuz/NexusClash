@@ -8,7 +8,6 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
-using NexusClash.Systems.Movement;
 
 namespace NexusClash.Match;
 
@@ -63,9 +62,6 @@ public sealed partial class MatchConfig : Resource
     public float AvoidanceSeparationWeight;
     public float WaypointReachDistance;
     public float FallbackRobotRadius;
-
-    /// <summary>How hard Robots steer around each other in the simulation tick.</summary>
-    public AvoidanceTuning Avoidance => new(AvoidanceNeighbourDistance, AvoidanceTimeHorizon, AvoidanceSideStepWeight, AvoidanceSeparationWeight);
 
     // Worker
     public int WorkerMaxHp;

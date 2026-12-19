@@ -40,7 +40,7 @@ public sealed partial class Match
     /// </summary>
     public IReadOnlyList<MoveSlot?> PlanMove(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
     {
-        MoveSlot?[] slots = new MoveSlot?[robots.Count];
+        var slots = new MoveSlot?[robots.Count];
         if (robots.Count == 0)
         {
             return slots;
@@ -82,7 +82,7 @@ public sealed partial class Match
     /// </summary>
     public Vector3[] QueuedMoveSlots(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
     {
-        Vector3[] slots = new Vector3[robots.Count];
+        var slots = new Vector3[robots.Count];
         for (int i = 0; i < slots.Length; i++)
         {
             slots[i] = point;
@@ -150,6 +150,27 @@ public sealed partial class Match
         if (_robotsById.TryGetValue(robot, out RobotState? state))
         {
             state.Mover.Stop(this);
+        }
+    }
+
+    /// <summary>
+    /// Turns Robot <paramref name="robot"/>'s navigation off (it stops, finds no path and takes no
+    /// moves) or back on; a dead Robot's stays off.
+    /// </summary>
+    public void SetNavigationEnabled(EntityId robot, bool enabled)
+    {
+        if (!_robotsById.TryGetValue(robot, out RobotState? state))
+        {
+            return;
+        }
+
+        if (!enabled)
+        {
+            state.Mover.Disable(this);
+        }
+        else if (state.IsAlive)
+        {
+            state.Mover.Enable();
         }
     }
 

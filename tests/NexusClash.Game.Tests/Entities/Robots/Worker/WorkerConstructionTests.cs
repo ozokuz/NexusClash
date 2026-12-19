@@ -16,6 +16,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Tests.Entities.Robots.Worker;
 
@@ -336,7 +337,7 @@ public sealed class WorkerConstructionTests
             AssertThat(w1.Worker.AssignedStation).IsSame(woodStation);
             AssertThat(w1.Worker.State).IsNotEqual(WorkerState.Idle);
 
-            // Site destruction sends assigned Workers idle and synchronously rebakes navmesh.
+            // Site destruction sends assigned Workers idle on their next tick and synchronously rebakes navmesh.
             Building turretSite = VerifierPlacement.PlaceNear(
                 match,
                 SideId.Cyan,
@@ -351,6 +352,7 @@ public sealed class WorkerConstructionTests
             AssertThat(w2.Worker.State).IsEqual(WorkerState.Building);
 
             turretSite.DestroyBuilding();
+            w2.Worker.TickWorker(0.05f, match); // the Worker notices its lost site on its next tick
             AssertThat(w2.Worker.State).IsEqual(WorkerState.Idle);
             AssertThat(w2.Worker.AssignedConstructionSite).IsNull();
 
