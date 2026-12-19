@@ -250,6 +250,8 @@ public sealed class MatchSetupMapSettingsTests
     public void SettingsWithNoValidMapDisableStartAndShowTheReason()
     {
         MatchSetupPanel setup = OpenSetup();
+        // A fixed seed: not every random seed gives a valid Hourglass Map at width 96.
+        TypeSeed(setup, "424242");
         setup.MapControls.ShapeRow.Pick((int)MapShape.Hourglass);
         setup.MapControls.WidthRow.Slider.Value = 48;
 
