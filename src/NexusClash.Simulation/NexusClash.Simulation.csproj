@@ -9,6 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Pathfinding (ADR 0012). Only the simulation references DotRecast; the game reaches it through IPathfinder. -->
+    <PackageReference Include="DotRecast.Core" />
+    <PackageReference Include="DotRecast.Recast" />
+    <PackageReference Include="DotRecast.Detour" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="NexusClash.Simulation.Tests" />
   </ItemGroup>
 

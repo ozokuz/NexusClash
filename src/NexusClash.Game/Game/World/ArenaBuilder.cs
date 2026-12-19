@@ -216,7 +216,7 @@ public static class ArenaBuilder
         return new NavigationMesh
         {
             AgentRadius = MapTerrain.AgentRadius,
-            AgentHeight = 1.5f,
+            AgentHeight = MapTerrain.AgentHeight,
             AgentMaxClimb = MapTerrain.AgentMaxClimb,
             AgentMaxSlope = 45f,
             CellSize = 0.25f,

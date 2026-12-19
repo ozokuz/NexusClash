@@ -1,0 +1,336 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Tests.Shared;
+
+namespace NexusClash.Simulation.Tests.Navigation;
+
+/// <summary>
+/// The DotRecast pathfinder on authored terrain: obstacles block and unblock paths, nearest points
+/// snap onto walkable ground, Cliffs and Ramps follow the Map generator's agent size, identical
+/// inputs give identical paths, a restore gives the same paths as the changes it replays, and an
+/// obstacle change rebuilds only the tiles it touches.
+/// </summary>
+public sealed class PathfinderTests
+{
+    private const float Epsilon = 0.01f;
+
+    [Fact]
+    public void AnObstacleAcrossTheMapBlocksThePathAndRemovingItReopensIt()
+    {
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(48, 16));
+        Vector3 from = new(-15f, 0f, 0f);
+        Vector3 to = new(15f, 0f, 0f);
+        Assert.True(pathfinder.FindPath(from, to).IsComplete);
+
+        pathfinder.SetObstacle(7, new NavObstacle(Vector3.Zero, new Vector2(2f, 20f)));
+        pathfinder.ApplyChanges();
+
+        NavPath blocked = pathfinder.FindPath(from, to);
+        Assert.False(blocked.IsComplete);
+        Assert.True(blocked.Corners[^1].X < -1f + Epsilon, $"the blocked path should stop before the wall, not at {blocked.Corners[^1]}");
+        Assert.Equal(1, pathfinder.NavigationVersion);
+
+        Assert.True(pathfinder.RemoveObstacle(7));
+        pathfinder.ApplyChanges();
+
+        NavPath reopened = pathfinder.FindPath(from, to);
+        Assert.True(reopened.IsComplete);
+        Assert.Equal(2, reopened.Corners.Count);
+        Assert.Equal(2, pathfinder.NavigationVersion);
+    }
+
+    [Fact]
+    public void APathGoesAroundAnObstacleInTheWay()
+    {
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(48, 32));
+        pathfinder.SetObstacle(1, new NavObstacle(Vector3.Zero, new Vector2(6f, 6f)));
+        pathfinder.ApplyChanges();
+
+        NavPath path = pathfinder.FindPath(new Vector3(-15f, 0f, 0f), new Vector3(15f, 0f, 0f));
+
+        Assert.True(path.IsComplete);
+        Assert.True(path.Corners.Count > 2, "the path should turn at the obstacle's corners");
+        for (int i = 1; i < path.Corners.Count; i++)
+        {
+            for (int step = 0; step <= 50; step++)
+            {
+                Vector3 point = Vector3.Lerp(path.Corners[i - 1], path.Corners[i], step / 50f);
+                Assert.False(
+                    System.MathF.Abs(point.X) < 3f - Epsilon && System.MathF.Abs(point.Z) < 3f - Epsilon,
+                    $"the path crosses the obstacle at {point}");
+            }
+        }
+    }
+
+    [Fact]
+    public void ARotatedObstacleBlocksItsTurnedFootprint()
+    {
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(48, 16));
+        // A wall 2 m thick and 20 m long, along X until turned a quarter turn to lie across the Map.
+        pathfinder.SetObstacle(3, new NavObstacle(Vector3.Zero, new Vector2(20f, 2f), System.MathF.PI * 0.5f));
+        pathfinder.ApplyChanges();
+
+        Assert.False(pathfinder.FindPath(new Vector3(-15f, 0f, 0f), new Vector3(15f, 0f, 0f)).IsComplete);
+    }
+
+    [Fact]
+    public void TheNearestPointSnapsOutOfAnObstacleOntoTheGround()
+    {
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(32, 32));
+        pathfinder.SetObstacle(1, new NavObstacle(new Vector3(4f, 0f, 4f), new Vector2(4f, 4f)));
+        pathfinder.ApplyChanges();
+
+        Assert.True(pathfinder.TryFindNearestPoint(new Vector3(4.5f, 1.5f, 4.2f), out Vector3 nearest));
+
+        Assert.True(
+            System.MathF.Abs(nearest.X - 4f) >= 2f - Epsilon || System.MathF.Abs(nearest.Z - 4f) >= 2f - Epsilon,
+            $"{nearest} is still inside the obstacle");
+        Assert.Equal(0f, nearest.Y, 0.3f);
+    }
+
+    [Fact]
+    public void TheNearestPointSnapsOffBlockedCellsAndOntoTheRightLevel()
+    {
+        MapTerrain terrain = MapTerrain.CreateFlat(32, 32);
+        for (int z = 0; z < terrain.CellsZ; z++)
+        {
+            for (int x = 0; x < terrain.CellsX; x++)
+            {
+                if (x >= 20)
+                {
+                    terrain.SetLevel(terrain.Index(x, z), 1);
+                }
+                else if (x is >= 6 and < 10 && z is >= 6 and < 10)
+                {
+                    terrain.SetBlocked(terrain.Index(x, z), true);
+                }
+            }
+        }
+
+        DotRecastPathfinder pathfinder = new(terrain);
+
+        Vector3 blocked = terrain.CellCenter(7, 7);
+        Assert.True(pathfinder.TryFindNearestPoint(blocked, out Vector3 offBlocked));
+        Assert.True(terrain.IsWalkableAt(offBlocked), $"{offBlocked} is on a blocked cell");
+
+        Vector3 high = terrain.CellCenter(26, 16) + new Vector3(0f, MapTerrain.LevelHeight + 0.6f, 0f);
+        Assert.True(pathfinder.TryFindNearestPoint(high, out Vector3 onHigh));
+        Assert.Equal(MapTerrain.LevelHeight, onHigh.Y, 0.3f);
+
+        Assert.False(pathfinder.TryFindNearestPoint(new Vector3(200f, 0f, 200f), out _));
+    }
+
+    [Fact]
+    public void ACliffBlocksPathsBetweenLevelsAndARampJoinsThem()
+    {
+        Vector3 low = new(-10f, 0f, 0f);
+        Vector3 high = new(10f, MapTerrain.LevelHeight, 0f);
+
+        DotRecastPathfinder cliffOnly = new(SteppedTerrain(withRamp: false));
+        Assert.False(cliffOnly.FindPath(low, high).IsComplete);
+
+        MapTerrain terrain = SteppedTerrain(withRamp: true);
+        NavPath overRamp = new DotRecastPathfinder(terrain).FindPath(low, high);
+        Assert.True(overRamp.IsComplete);
+        Assert.Contains(overRamp.Corners, corner => corner.Y > 0.2f && corner.Y < MapTerrain.LevelHeight - 0.2f
+            || terrain.IsRamp(CellOf(terrain, corner)));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ACorridorIsOpenExactlyWhenTheMapGeneratorsGroundPathsUseIt(int corridorCells)
+    {
+        // Two open rooms joined by a corridor through a solid wall. The navmesh's agent radius and
+        // the generator's reachability rule come from MapTerrain, so they agree on narrow gaps.
+        MapTerrain terrain = MapTerrain.CreateFlat(40, 24);
+        for (int z = 0; z < terrain.CellsZ; z++)
+        {
+            for (int x = 18; x < 22; x++)
+            {
+                if (z < 12 || z >= 12 + corridorCells)
+                {
+                    terrain.SetBlocked(terrain.Index(x, z), true);
+                }
+            }
+        }
+
+        int source = terrain.Index(5, 12);
+        int target = terrain.Index(34, 12);
+        bool generatorReaches = GroundDistanceField.From(terrain, source).IsReachable(target);
+        bool navmeshReaches = new DotRecastPathfinder(terrain).FindPath(terrain.CellCenter(source), terrain.CellCenter(target)).IsComplete;
+
+        Assert.Equal(generatorReaches, navmeshReaches);
+    }
+
+    [Fact]
+    public void IdenticalInputsGiveIdenticalPathsWhateverOrderObstaclesArrive()
+    {
+        GeneratedMap map = ElevatedMap();
+        List<KeyValuePair<int, NavObstacle>> obstacles = ObstaclesAround(map);
+
+        DotRecastPathfinder inOrder = new(map.Terrain);
+        foreach (KeyValuePair<int, NavObstacle> entry in obstacles)
+        {
+            inOrder.SetObstacle(entry.Key, entry.Value);
+        }
+
+        inOrder.ApplyChanges();
+
+        DotRecastPathfinder reversed = new(map.Terrain);
+        foreach (KeyValuePair<int, NavObstacle> entry in Enumerable.Reverse(obstacles))
+        {
+            reversed.SetObstacle(entry.Key, entry.Value);
+            reversed.ApplyChanges();
+        }
+
+        AssertSamePaths(map, inOrder, reversed);
+    }
+
+    [Fact]
+    public void RebuildingAfterARestoreGivesTheSamePathsAsTheChangesItReplaces()
+    {
+        GeneratedMap map = ElevatedMap();
+        List<KeyValuePair<int, NavObstacle>> obstacles = ObstaclesAround(map);
+
+        DotRecastPathfinder live = new(map.Terrain);
+        foreach (KeyValuePair<int, NavObstacle> entry in obstacles)
+        {
+            live.SetObstacle(entry.Key, entry.Value);
+            live.ApplyChanges();
+        }
+
+        // Some come down, one moves, and a new one goes up in the same batch.
+        live.RemoveObstacle(obstacles[0].Key);
+        live.RemoveObstacle(obstacles[3].Key);
+        live.SetObstacle(obstacles[5].Key, obstacles[5].Value with { Center = obstacles[5].Value.Center + new Vector3(2f, 0f, 1f) });
+        live.SetObstacle(999, new NavObstacle(map.Terrain.GroundPoint(map.Terrain.Index(map.Terrain.CellsX / 2, map.Terrain.CellsZ / 2)), new Vector2(3f, 3f)));
+        live.ApplyChanges();
+
+        Dictionary<int, NavObstacle> keyframe = live.Obstacles.ToDictionary(entry => entry.Key, entry => entry.Value);
+        DotRecastPathfinder restored = new(map.Terrain);
+        restored.Restore(keyframe, live.NavigationVersion);
+
+        Assert.Equal(live.NavigationVersion, restored.NavigationVersion);
+        AssertSamePaths(map, live, restored);
+
+        // Restoring over a live pathfinder (rewinding a Replay) gives the same again.
+        DotRecastPathfinder rewound = new(map.Terrain);
+        rewound.SetObstacle(12345, new NavObstacle(map.PlayerHq, new Vector2(8f, 8f)));
+        rewound.ApplyChanges();
+        rewound.Restore(keyframe, live.NavigationVersion);
+        AssertSamePaths(map, live, rewound);
+    }
+
+    [Fact]
+    public void AddingOrRemovingOneBuildingRebuildsOnlyTheTilesItTouches()
+    {
+        // 64 x 64 m: four by four tiles of 16 m, with tile edges at -32, -16, 0, 16 and 32.
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
+        Assert.Equal(16, pathfinder.TileCount);
+
+        pathfinder.SetObstacle(1, new NavObstacle(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f)));
+        pathfinder.ApplyChanges();
+        Assert.Equal(new[] { new NavTile(0, 2) }, pathfinder.LastRebuiltTiles);
+
+        pathfinder.RemoveObstacle(1);
+        pathfinder.ApplyChanges();
+        Assert.Equal(new[] { new NavTile(0, 2) }, pathfinder.LastRebuiltTiles);
+
+        // A building straddling a tile edge rebuilds the tiles on both sides.
+        pathfinder.SetObstacle(2, new NavObstacle(new Vector3(0f, 0f, 8f), new Vector2(4f, 4f)));
+        pathfinder.ApplyChanges();
+        Assert.Equal(new[] { new NavTile(1, 2), new NavTile(2, 2) }, pathfinder.LastRebuiltTiles);
+    }
+
+    [Fact]
+    public void ApplyingWithoutChangesKeepsTheNavigationVersion()
+    {
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(32, 32));
+        NavObstacle obstacle = new(new Vector3(4f, 0f, 4f), new Vector2(2f, 2f));
+        pathfinder.SetObstacle(1, obstacle);
+        pathfinder.ApplyChanges();
+
+        pathfinder.ApplyChanges();
+        pathfinder.SetObstacle(1, obstacle);
+        pathfinder.ApplyChanges();
+        Assert.False(pathfinder.RemoveObstacle(2));
+        pathfinder.ApplyChanges();
+
+        Assert.Equal(1, pathfinder.NavigationVersion);
+    }
+
+    /// <summary>Level 0 west of x = 0 and level 1 east of it, with an optional Ramp up eastwards at the south.</summary>
+    private static MapTerrain SteppedTerrain(bool withRamp)
+    {
+        MapTerrain terrain = MapTerrain.CreateFlat(40, 24);
+        for (int z = 0; z < terrain.CellsZ; z++)
+        {
+            for (int x = 20; x < terrain.CellsX; x++)
+            {
+                terrain.SetLevel(terrain.Index(x, z), 1);
+            }
+        }
+
+        if (withRamp)
+        {
+            terrain.AddRamp(new MapRamp(0, 14, 2, 6, 3, RampUphill.PlusX));
+        }
+
+        return terrain;
+    }
+
+    private static int CellOf(MapTerrain terrain, Vector3 point)
+    {
+        terrain.TryWorldToCell(point, out int x, out int z);
+        return terrain.Index(SimMath.Clamp(x, 0, terrain.CellsX - 1), SimMath.Clamp(z, 0, terrain.CellsZ - 1));
+    }
+
+    private static GeneratedMap ElevatedMap()
+    {
+        MapSettings settings = TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = 2, ElevationCoverage = 40, ObstacleDensity = 30 };
+        MapGenerationResult result = MapGenerator.Generate(settings, 4242, TestMapRules.Shipped() with { Format = MatchFormat.FreeForAllFour });
+        Assert.True(result.Succeeded, result.FailureReason);
+        return result.Map;
+    }
+
+    /// <summary>Building-like footprints on each Cluster's first Deposit, as obstacles keyed by made-up entity ids.</summary>
+    private static List<KeyValuePair<int, NavObstacle>> ObstaclesAround(GeneratedMap map)
+    {
+        List<KeyValuePair<int, NavObstacle>> obstacles = new();
+        int id = 100;
+        foreach (GeneratedCluster cluster in map.Clusters)
+        {
+            obstacles.Add(new(id, new NavObstacle(cluster.Deposits[0], new Vector2(3f, 2f), id % 3 * 0.4f)));
+            id += 7;
+        }
+
+        Assert.True(obstacles.Count >= 6);
+        return obstacles;
+    }
+
+    /// <summary>Paths between every pair of HQs and from each HQ to every Cluster are equal to the bit.</summary>
+    private static void AssertSamePaths(GeneratedMap map, IPathfinder expected, IPathfinder actual)
+    {
+        List<Vector3> points = MatchFormats.Sides(MatchFormat.FreeForAllFour).Select(map.GetHqPosition).ToList();
+        List<Vector3> targets = points.Concat(map.Clusters.Select(cluster => cluster.Deposits[0] + new Vector3(3f, 0f, 3f))).ToList();
+        int compared = 0;
+        foreach (Vector3 from in points)
+        {
+            foreach (Vector3 to in targets)
+            {
+                NavPath a = expected.FindPath(from, to);
+                NavPath b = actual.FindPath(from, to);
+                Assert.Equal(a.IsComplete, b.IsComplete);
+                Assert.Equal(a.Corners, b.Corners);
+                compared += a.Corners.Count;
+            }
+        }
+
+        Assert.True(compared > 0);
+    }
+}

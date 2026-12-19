@@ -34,12 +34,17 @@ public sealed partial class MapTerrain
 
     /// <summary>
     /// The radius of the Robot the navmesh is baked for. Half a cell, so a Robot's centre fits
-    /// only where four cells meet on clear ground (see <see cref="GroundDistanceField"/>).
+    /// only where four cells meet on clear ground (see <see cref="GroundDistanceField"/>). The one
+    /// authority for the agent size: the generator's reachability checks and the pathfinder's
+    /// navmesh both read it, as do <see cref="AgentMaxClimb"/> and <see cref="AgentHeight"/>.
     /// </summary>
     public const float AgentRadius = CellSize * 0.5f;
 
     /// <summary>The largest ledge the navmesh lets a Robot climb; anything taller is a wall.</summary>
     public const float AgentMaxClimb = 0.25f;
+
+    /// <summary>The headroom the navmesh needs above walkable ground.</summary>
+    public const float AgentHeight = 1.5f;
 
     private readonly List<MapRamp> _ramps = new();
     private byte[]? _levels;
