@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Profiling;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Views;
@@ -27,6 +28,25 @@ public static class Observer
     {
         System.ArgumentNullException.ThrowIfNull(match);
         System.ArgumentNullException.ThrowIfNull(viewer);
+        ISimulationProfiler? profiler = match.Profiler;
+        if (profiler == null)
+        {
+            return ObserveCore(match, viewer);
+        }
+
+        profiler.BeginSection(SimulationProfileSection.Observe);
+        try
+        {
+            return ObserveCore(match, viewer);
+        }
+        finally
+        {
+            profiler.EndSection(SimulationProfileSection.Observe);
+        }
+    }
+
+    private static MatchView ObserveCore(Match match, Viewer viewer)
+    {
         FogOfWar fog = match.Fog;
         SideId? side = viewer.Side;
         MatchFormat format = match.Settings.Format;

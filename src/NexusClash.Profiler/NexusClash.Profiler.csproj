@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Headless simulation profiler CLI invoked by tools/profile_sim.py.
+    References only NexusClash.Simulation (no Godot).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>NexusClash.Profiler</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../NexusClash.Simulation/NexusClash.Simulation.csproj" />
+  </ItemGroup>
+
+  <!-- Reuse the shipped simulation definitions and map rules verified against match_rules.tres. -->
+  <ItemGroup>
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedDefinitions.cs" Link="Linked/ShippedDefinitions.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
+  </ItemGroup>
+</Project>

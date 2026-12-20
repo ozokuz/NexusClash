@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Profiling;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -164,11 +165,17 @@ public sealed partial class Match
     /// </summary>
     private void TickBuildingsOf(SideId side, bool matchEnded)
     {
+        ISimulationProfiler? profiler = _profiler;
         // Ticking may add buildings (a factory part never does today); walk a copy of the ids.
         foreach (EntityId id in BuildingIdsOf(side))
         {
             BuildingState building = _buildingsById[id];
-            if (building.IsAlive)
+            if (!building.IsAlive)
+            {
+                continue;
+            }
+
+            if (profiler == null)
             {
                 TickBuilding(id, matchEnded);
                 if (building.Turret != null)
@@ -176,6 +183,30 @@ public sealed partial class Match
                     TickTurret(building, building.Turret, matchEnded);
                 }
 
+                continue;
+            }
+
+            profiler.BeginSection(SimulationProfileSection.BuildingsAndProduction);
+            try
+            {
+                TickBuilding(id, matchEnded);
+            }
+            finally
+            {
+                profiler.EndSection(SimulationProfileSection.BuildingsAndProduction);
+            }
+
+            if (building.Turret != null)
+            {
+                profiler.BeginSection(SimulationProfileSection.CombatAndShots);
+                try
+                {
+                    TickTurret(building, building.Turret, matchEnded);
+                }
+                finally
+                {
+                    profiler.EndSection(SimulationProfileSection.CombatAndShots);
+                }
             }
         }
     }
