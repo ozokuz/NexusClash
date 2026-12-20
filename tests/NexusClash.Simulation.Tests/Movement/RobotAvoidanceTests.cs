@@ -21,7 +21,7 @@ public sealed class RobotAvoidanceTests
     private const float Radius = 0.45f;
     private const float Speed = 3f;
 
-    private static RobotAvoidance NewAvoidance() => new(new AvoidanceTuning(4f, 1f, 2f, 0.3f, 0.9f));
+    private static RobotAvoidance NewAvoidance() => new(new AvoidanceTuning(4f, 1f, 2f, 0.3f, 0.9f, 10));
 
     [Fact]
     public void TwoRunsOfACrossingCrowdEndBitForBitIdenticalWhateverTheOrderRobotsWereAdded()

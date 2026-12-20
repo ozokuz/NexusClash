@@ -37,6 +37,9 @@ public sealed record MatchRulesRecord
     /// </summary>
     public float AvoidancePairClearanceShare { get; init; }
 
+    /// <summary>How many of the nearest Robots a Robot keeps clear of (RVO2's maxNeighbors).</summary>
+    public int AvoidanceMaxNeighbours { get; init; }
+
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     public float WaypointReachDistance { get; init; }
 

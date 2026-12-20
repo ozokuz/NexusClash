@@ -27,6 +27,7 @@ internal static class ShippedDefinitions
         AvoidanceWallTimeHorizon = 2f,
         AvoidanceFootprintWallSlack = 0.3f,
         AvoidancePairClearanceShare = 0.9f,
+        AvoidanceMaxNeighbours = 10,
         WaypointReachDistance = 0.5f,
         FallbackRobotRadius = 0.45f,
         ResourceStationDepositRange = 12f,

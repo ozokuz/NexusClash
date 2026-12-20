@@ -61,6 +61,7 @@ public sealed partial class MatchConfig : Resource
     public float AvoidanceWallTimeHorizon;
     public float AvoidanceFootprintWallSlack;
     public float AvoidancePairClearanceShare;
+    public int AvoidanceMaxNeighbours;
     public float WaypointReachDistance;
     public float FallbackRobotRadius;
 
@@ -234,6 +235,7 @@ public sealed partial class MatchConfig : Resource
         AvoidanceWallTimeHorizon = rules.AvoidanceWallTimeHorizon;
         AvoidanceFootprintWallSlack = rules.AvoidanceFootprintWallSlack;
         AvoidancePairClearanceShare = rules.AvoidancePairClearanceShare;
+        AvoidanceMaxNeighbours = rules.AvoidanceMaxNeighbours;
         WaypointReachDistance = rules.WaypointReachDistance;
         FallbackRobotRadius = rules.FallbackRobotRadius;
 

@@ -255,7 +255,8 @@ public sealed partial class Match
                 rules.AvoidanceTimeHorizon,
                 rules.AvoidanceWallTimeHorizon,
                 rules.AvoidanceFootprintWallSlack,
-                rules.AvoidancePairClearanceShare));
+                rules.AvoidancePairClearanceShare,
+                rules.AvoidanceMaxNeighbours));
             _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
         }
 

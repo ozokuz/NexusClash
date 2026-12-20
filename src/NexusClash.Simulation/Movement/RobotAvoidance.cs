@@ -19,9 +19,6 @@ public sealed class RobotAvoidance
 {
     private const float TieEpsilon = 1e-4f;
 
-    /// <summary>How many of the nearest Robots an agent takes into account (RVO2's maxNeighbors).</summary>
-    private const int MaxNeighbours = 10;
-
     private readonly AvoidanceTuning _tuning;
     private readonly List<AvoidanceAgent> _agents = new();
     private readonly AvoidanceWalls _walls = new();
@@ -279,12 +276,12 @@ public sealed class RobotAvoidance
                         at--;
                     }
 
-                    if (at < MaxNeighbours)
+                    if (at < _tuning.MaxNeighbours)
                     {
                         _neighbours.Insert(at, (distanceSquared, j));
-                        if (_neighbours.Count > MaxNeighbours)
+                        if (_neighbours.Count > _tuning.MaxNeighbours)
                         {
-                            _neighbours.RemoveAt(MaxNeighbours);
+                            _neighbours.RemoveAt(_tuning.MaxNeighbours);
                         }
                     }
                 }

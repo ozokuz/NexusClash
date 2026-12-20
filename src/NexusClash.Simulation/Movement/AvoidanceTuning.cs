@@ -6,9 +6,11 @@ namespace NexusClash.Simulation.Movement;
 /// <param name="WallTimeHorizon">How many seconds ahead a Robot keeps clear of walls (ORCA's obstacle time horizon).</param>
 /// <param name="FootprintWallSlack">How much less than its radius a Robot keeps clear of a footprint, in metres.</param>
 /// <param name="PairClearanceShare">The share of their summed radii two Robots keep apart.</param>
+/// <param name="MaxNeighbours">How many of the nearest Robots a Robot keeps clear of.</param>
 public readonly record struct AvoidanceTuning(
     float NeighbourDistance,
     float TimeHorizon,
     float WallTimeHorizon,
     float FootprintWallSlack,
-    float PairClearanceShare);
+    float PairClearanceShare,
+    int MaxNeighbours);
