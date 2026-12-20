@@ -77,7 +77,7 @@ public sealed partial class NavSceneRoot : Node3D
         MatchRulesResource rules = MatchRules ?? MatchConfig.LoadDefaultRules();
         var config = MatchConfig.FromRules(rules);
         settings.ApplyTo(config, rules);
-        MapGenerationResult generated = MapGenerator.Generate(config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config));
+        MapGenerationResult generated = ArenaBuilder.TryGenerateMap(config);
         if (!generated.Succeeded)
         {
             // Match setup keeps Start disabled for such settings (#108); this guards debug overrides.

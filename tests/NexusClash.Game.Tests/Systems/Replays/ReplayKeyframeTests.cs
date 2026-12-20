@@ -180,9 +180,10 @@ public sealed class ReplayKeyframeTests
         {
             for (int frame = 0; frame < 200 && Player.IsSeeking; frame++)
             {
-                await Runner.SimulateFrames(1);
+                Player.AdvanceSeek();
             }
 
+            await Runner.SimulateFrames(1);
             AssertThat(Player.IsSeeking).IsFalse();
         }
 

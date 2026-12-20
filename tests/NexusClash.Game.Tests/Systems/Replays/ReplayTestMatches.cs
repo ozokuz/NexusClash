@@ -43,8 +43,7 @@ public static class ReplayTestMatches
             long totalTicks = seconds * TickRate.TicksPerSecond;
             while (match.CurrentTick < totalTicks && !match.HasMatchEnded)
             {
-                match.RunTicks((int)Math.Min(24, totalTicks - match.CurrentTick));
-                await runner.SimulateFrames(1);
+                match.RunTicks((int)Math.Min(300, totalTicks - match.CurrentTick));
             }
 
             return nav.ReplayRecorder.Snapshot()!;
@@ -75,9 +74,9 @@ public static class ReplayTestMatches
             while (!match.IsSimulationHalted && match.CurrentTick < replay.Header.LengthTicks)
             {
                 match.RunTicks(ticksPerFrame);
-                await runner.SimulateFrames(1);
             }
 
+            await runner.SimulateFrames(1);
             inspect?.Invoke(nav);
         }
         finally

@@ -138,7 +138,7 @@ public sealed class ReplayPlaybackTests
         AssertThat(player.SeekTo(target)).IsTrue();
         for (int frame = 0; frame < 10 && player.IsSeeking; frame++)
         {
-            await runner.SimulateFrames(1);
+            player.AdvanceSeek();
         }
 
         AssertThat(player.IsSeeking).IsFalse();
@@ -148,8 +148,10 @@ public sealed class ReplayPlaybackTests
         AssertThat(player.SeekTo(replay.Header.LengthTicks * 2)).IsTrue();
         for (int frame = 0; frame < 10 && player.IsSeeking; frame++)
         {
-            await runner.SimulateFrames(1);
+            player.AdvanceSeek();
         }
+
+        await runner.SimulateFrames(1);
 
         AssertThat(match.CurrentTick).IsEqual(replay.Header.LengthTicks);
         AssertThat(player.IsOutOfSync).IsFalse();

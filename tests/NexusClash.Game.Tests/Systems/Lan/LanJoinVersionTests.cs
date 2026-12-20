@@ -48,8 +48,8 @@ public sealed class LanJoinVersionTests
         _guest!.UseBuildVersion(new LanBuildVersion("1.9.0", 4));
         _host.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest });
 
-        AssertThat(_host.StartHost(17861)).IsTrue();
-        AssertThat(_guest.StartGuest("127.0.0.1:17861")).IsTrue();
+        ushort port = LanTestHelper.HostOnFreePort(_host);
+        AssertThat(_guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool rejected = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest);
 
         AssertThat(rejected).IsTrue();
@@ -68,8 +68,8 @@ public sealed class LanJoinVersionTests
     {
         _guest!.UseBuildVersion(new LanBuildVersion(LanBuildVersion.Current.GameVersion, MapGenerator.Version + 1));
 
-        AssertThat(_host.StartHost(17862)).IsTrue();
-        AssertThat(_guest.StartGuest("127.0.0.1:17862")).IsTrue();
+        ushort port = LanTestHelper.HostOnFreePort(_host);
+        AssertThat(_guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool rejected = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest);
 
         AssertThat(rejected).IsTrue();
@@ -124,8 +124,8 @@ public sealed class LanJoinVersionTests
     {
         string? hostNotice = null;
         _host.GuestTurnedAway += notice => hostNotice = notice;
-        AssertThat(_host.StartHost(17865)).IsTrue();
-        using var oldGuest = PreHandshakeLanPeer.Guest(17865);
+        ushort port = LanTestHelper.HostOnFreePort(_host);
+        using var oldGuest = PreHandshakeLanPeer.Guest(port);
 
         // The old Guest never sends its version; once the join wait runs out the Host answers with
         // the one closing message that build understands, then drops it.
@@ -153,7 +153,7 @@ public sealed class LanJoinVersionTests
                 return true;
             }
 
-            OS.DelayMsec(5);
+            OS.DelayMsec(1);
         }
 
         return condition();
@@ -163,12 +163,12 @@ public sealed class LanJoinVersionTests
     public void HostStillAcceptsAMatchingGuestAfterTurningOneAway()
     {
         _guest!.UseBuildVersion(new LanBuildVersion("0.0.1", MapGenerator.Version));
-        AssertThat(_host.StartHost(17863)).IsTrue();
-        AssertThat(_guest.StartGuest("127.0.0.1:17863")).IsTrue();
+        ushort port = LanTestHelper.HostOnFreePort(_host);
+        AssertThat(_guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         AssertThat(LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest)).IsTrue();
 
         _guest.UseBuildVersion(null);
-        AssertThat(_guest.StartGuest("127.0.0.1:17863")).IsTrue();
+        AssertThat(_guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool joined = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.InMatchSetup && _host.HasGuest, TimeoutMs, _host, _guest);
 
         AssertThat(joined).IsTrue();

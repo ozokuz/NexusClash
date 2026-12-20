@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Tests.Shared;
@@ -85,12 +86,14 @@ public sealed class MapValidityTests
         // 1 seed in 12 failed every try (#28).
         MapGenerationRules rules = TestMapRules.Shipped();
         MapSettings settings = TestMapSettings.Standard(MapShape.Hourglass, 96, 96);
+        int[] seeds = Enumerable.Range(1, 60).ToArray();
+        bool[] succeeded = ParallelWork.Run(seeds, seed => MapGenerator.Generate(settings, seed, rules).Succeeded);
         List<int> failed = new();
-        for (int seed = 1; seed <= 60; seed++)
+        for (int i = 0; i < seeds.Length; i++)
         {
-            if (!MapGenerator.Generate(settings, seed, rules).Succeeded)
+            if (!succeeded[i])
             {
-                failed.Add(seed);
+                failed.Add(seeds[i]);
             }
         }
 

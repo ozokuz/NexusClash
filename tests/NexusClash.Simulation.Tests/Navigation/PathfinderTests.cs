@@ -430,4 +430,24 @@ public sealed class PathfinderTests
 
         Assert.True(compared > 0);
     }
+
+    [Fact]
+    public void CloningABasePathfinderGivesIndependentCopiesWithIdenticalPaths()
+    {
+        GeneratedMap map = ElevatedMap();
+        DotRecastPathfinder original = new(map.Terrain);
+        DotRecastPathfinder first = original.Clone();
+        DotRecastPathfinder second = original.Clone();
+
+        AssertSamePaths(map, original, first);
+
+        // Carving footprints into one clone does not affect the base pathfinder or another clone.
+        first.SetFootprint(new EntityId(1), new NavFootprint(map.PlayerHq, new Vector2(6f, 6f)));
+        first.ApplyChanges();
+
+        Assert.Empty(original.Footprints);
+        Assert.Empty(second.Footprints);
+        AssertSamePaths(map, original, second);
+        Assert.Throws<System.InvalidOperationException>(() => first.Clone());
+    }
 }

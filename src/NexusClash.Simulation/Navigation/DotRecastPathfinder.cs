@@ -59,6 +59,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
     private static readonly Vector3 _defaultSearchExtents = new(4f, MapTerrain.LevelHeight * 2f, 4f);
 
+    private readonly float[] _vertices;
+    private readonly int[] _faces;
     private readonly RcSampleInputGeomProvider _geometry;
     private readonly RcConfig _config;
     private readonly RcVec3f _boundsMin;
@@ -85,6 +87,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             throw new ArgumentException("The Map has no walkable ground.", nameof(terrain));
         }
 
+        _vertices = vertices;
+        _faces = faces;
         _geometry = new RcSampleInputGeomProvider(vertices, faces);
         // The tile grid covers the whole Map grid, so tiles line up with cells whatever the outline.
         Vector2 origin = terrain.Origin;
@@ -122,6 +126,35 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _tiles = new DtMeshData?[_tilesX * _tilesZ];
         RebuildAllTiles();
         _terrainWalls = CollectWalls();
+    }
+
+    private DotRecastPathfinder(DotRecastPathfinder source)
+    {
+        _vertices = source._vertices;
+        _faces = source._faces;
+        _geometry = new RcSampleInputGeomProvider(_vertices, _faces);
+        _config = source._config;
+        _boundsMin = source._boundsMin;
+        _boundsMax = source._boundsMax;
+        _tilesX = source._tilesX;
+        _tilesZ = source._tilesZ;
+        _tiles = (DtMeshData?[])source._tiles.Clone();
+        _terrainWalls = source._terrainWalls;
+        AssembleNavMesh();
+    }
+
+    /// <summary>
+    /// Returns an independent copy of a freshly built pathfinder (no footprints carved yet),
+    /// reusing its voxelised tiles and assembling a fresh Detour navmesh.
+    /// </summary>
+    public DotRecastPathfinder Clone()
+    {
+        if (_footprints.Count != 0 || _baked.Count != 0 || _pendingRemovals.Count != 0)
+        {
+            throw new InvalidOperationException("Only a clean pathfinder with no footprints can be cloned.");
+        }
+
+        return new DotRecastPathfinder(this);
     }
 
     public int NavigationVersion { get; private set; }

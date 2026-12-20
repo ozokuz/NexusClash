@@ -258,7 +258,7 @@ public sealed class MatchSetupPresetsTests
         SaveIslandAndRush();
         _standIn = LanTestHelper.CreateStandInSession(out Node3D created);
         _standInRoot = created;
-        AssertThat(_standIn.StartHost(17861)).IsTrue();
+        ushort port = LanTestHelper.HostOnFreePort(_standIn);
         MatchSettings hostChoice = new(StartingResourcesLevel.Meager, DepositYieldLevel.Standard)
         {
             Seats = MatchSeats.HostVsGuest,
@@ -272,7 +272,7 @@ public sealed class MatchSetupPresetsTests
         _host = titleHost;
         _title = scene.TitleController;
         _title.JoinMatchButton.InvokeClick();
-        _title.JoinMatch.AddressInput.Text = "127.0.0.1:17861";
+        _title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
         _title.JoinMatch.ConnectButton.InvokeClick();
         AssertThat(LanTestHelper.PumpUntil(() => _title.IsMatchSetupOpen, TimeoutMs, LanSession.From(null)!, _standIn)).IsTrue();
 

@@ -21,10 +21,16 @@ public sealed class PersistedKeyframeTests
     private const int Seed = 4242;
     private const int Interval = 10 * TickRate.TicksPerSecond;
 
+    private static readonly Lazy<Replay> _replay25 = new(() => Record(seconds: 25));
+    private static readonly Lazy<Replay> _replay12 = new(() => Record(seconds: 12));
+
+    private static Replay Replay25 => _replay25.Value;
+    private static Replay Replay12 => _replay12.Value;
+
     [Fact]
     public void TheRecorderKeepsAKeyframeEveryIntervalMatchingTheRecordedHashes()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
 
         Assert.Equal(new long[] { Interval, 2 * Interval }, replay.Keyframes.Select(k => k.Tick));
         foreach (SimulationKeyframe keyframe in replay.Keyframes)
@@ -36,7 +42,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void TheFileCarriesTheKeyframesCompressedAndTheyRestoreToTheRecordedHashes()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
         byte[] bytes = ReplayCodec.Encode(replay);
 
         Replay decoded = ReplayCodec.Decode(bytes);
@@ -61,7 +67,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AFileCutShortInsideTheKeyframesIsRejected()
     {
-        byte[] bytes = ReplayCodec.Encode(Record(seconds: 12));
+        byte[] bytes = ReplayCodec.Encode(Replay12);
 
         Assert.Throws<InvalidDataException>(() => ReplayCodec.Decode(bytes[..^20]));
     }
@@ -69,7 +75,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void SeekingForwardOnAFreshReplayStartsFromTheNearestPersistedKeyframe()
     {
-        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(Record(seconds: 25)));
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(Replay25));
         long target = (2 * Interval) + 50;
         ReplayPlayback straight = new(replay, BotMatches.CreateMatch(Seed));
         straight.SeekTo(target);
@@ -90,7 +96,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void APersistedKeyframeThatDisagreesWithTheRecordedHashGoesOutOfSyncAtItsTick()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
         StateHashEntry[] hashes = [.. replay.Hashes.Select(h => h.Tick == Interval ? h with { Hash = h.Hash ^ 1 } : h)];
         Replay tampered = new(replay.Header, replay.Orders, replay.HashIntervalTicks, hashes, replay.Keyframes);
         ReplayPlayback playback = new(tampered, BotMatches.CreateMatch(Seed));
@@ -104,7 +110,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void SeekingBeforeTheFirstPersistedKeyframePlaysFromTheStart()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
         ReplayPlayback playback = new(replay, BotMatches.CreateMatch(Seed));
 
         Assert.True(playback.SeekTo(Interval - 1));
@@ -116,7 +122,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AStreamThatCannotSeekDecodesTheSameKeyframes()
     {
-        byte[] bytes = ReplayCodec.Encode(Record(seconds: 12));
+        byte[] bytes = ReplayCodec.Encode(Replay12);
 
         Replay decoded = ReplayCodec.Decode(new ForwardOnlyStream(bytes));
 
@@ -126,7 +132,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AKeyframeOnATickWithNoRecordedHashIsRejected()
     {
-        Replay replay = Record(seconds: 12);
+        Replay replay = Replay12;
         Replay unhashed = new(
             replay.Header, replay.Orders, replay.HashIntervalTicks, [.. replay.Hashes.Where(h => h.Tick != Interval)], replay.Keyframes);
 
@@ -136,7 +142,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AKeyframeWhoseStateWontUnpackGoesOutOfSyncAtItsTickAndLeavesTheMatchAlone()
     {
-        byte[] bytes = ReplayCodec.Encode(Record(seconds: 25));
+        byte[] bytes = ReplayCodec.Encode(Replay25);
 
         // The last Keyframe's compressed state ends the file.
         bytes.AsSpan(bytes.Length - 64).Fill(0xFF);
