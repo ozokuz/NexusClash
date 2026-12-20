@@ -17,7 +17,10 @@ namespace NexusClash.Simulation.Tests.Bot;
 /// <summary>
 /// A 2v2 match with a Bot in every Seat runs: each Bot builds up its own Side and fights the other
 /// Team, and no shot or blow ever hits an ally.
+/// An eight-minute marathon, in the Soak category: the default suite covers its stages through
+/// <see cref="MidGameCombatStageTests"/> and <see cref="EarlyEconomyStageTests"/>.
 /// </summary>
+[Trait("Category", "Soak")]
 public sealed class TwoVsTwoBotMatchTests
 {
     [Fact]

@@ -4,10 +4,16 @@ Usage:
   uv run tools/run_tests.py
   uv run tools/run_tests.py --suite simulation
   uv run tools/run_tests.py --filter "FullyQualifiedName~HudSceneTests"
+  uv run tools/run_tests.py --suite simulation --filter "Category=Soak"
+  uv run tools/run_tests.py --soak
   uv run tools/run_tests.py --log-lines 120 -- --verbosity normal
 
 The simulation suite needs no GODOT_BIN. A --filter applies to both suites; a suite it matches
 nothing in still passes, so filtering by one suite's test name works without --suite.
+
+The simulation suite leaves out its Soak tests ([Trait("Category", "Soak")]), the multi-minute Bot
+marathons, unless --soak is given or the --filter picks by Category: --filter "Category=Soak" runs
+only them.
 
 Without --filter the gdUnit4 suite runs as parallel shards: one build, then one `dotnet test
 --no-build` (and so one Godot process) per shard, each with its own Godot user-data folder under
@@ -42,6 +48,7 @@ SUITES = ("all", "simulation", "godot")
 SHARDS_DIR = ROOT / "TestResults" / "gdunit-shards"
 
 _NS = "FullyQualifiedName~NexusClash.Tests."
+SOAK_EXCLUSION = "Category!=Soak"
 
 
 @dataclass(frozen=True)
@@ -78,6 +85,15 @@ def shard_filter(shard: Shard) -> str:
 def run(cmd: list[str]) -> int:
     print(f"Running {' '.join(cmd)}", flush=True)
     return subprocess.run(cmd, cwd=ROOT, check=False).returncode
+
+
+def simulation_filter(test_filter: str, soak: bool) -> str:
+    """The filter less the Soak tests, unless soak is set or the filter picks by Category itself."""
+    if soak or "Category" in test_filter:
+        return test_filter
+    if test_filter:
+        return f"({test_filter})&{SOAK_EXCLUSION}"
+    return SOAK_EXCLUSION
 
 
 def run_simulation_suite(test_filter: str, extra: list[str]) -> int:
@@ -182,6 +198,11 @@ def main() -> int:
         help="Optional dotnet test --filter expression (e.g. FullyQualifiedName~HudSceneTests).",
     )
     parser.add_argument(
+        "--soak",
+        action="store_true",
+        help="Also run the simulation suite's Soak tests (Category=Soak), left out by default.",
+    )
+    parser.add_argument(
         "--log-lines",
         type=int,
         default=80,
@@ -195,7 +216,7 @@ def main() -> int:
 
     results: list[int] = []
     if args.suite in ("all", "simulation"):
-        results.append(run_simulation_suite(args.test_filter, extra))
+        results.append(run_simulation_suite(simulation_filter(args.test_filter, args.soak), extra))
     if args.suite in ("all", "godot"):
         results.append(run_godot_suite(args.test_filter, extra, args.log_lines))
     return next((code for code in results if code != 0), 0)

@@ -17,7 +17,10 @@ namespace NexusClash.Simulation.Tests.Bot;
 /// <summary>
 /// Bots play by a player's Orders: attack waves Attack-move and Rearm by themselves (Auto-rearm),
 /// each Bot builds a second HQ once its economy is established, and a Bot never Demolishes.
+/// A twenty-minute marathon, in the Soak category: the default suite covers its stages through
+/// <see cref="MidGameCombatStageTests"/> and <see cref="BaseExpansionStageTests"/>.
 /// </summary>
+[Trait("Category", "Soak")]
 public sealed class BotDuelTests
 {
     private const int Seed = 4242;

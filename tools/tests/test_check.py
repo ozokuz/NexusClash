@@ -99,12 +99,42 @@ class CheckCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(
             "dotnet test tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj"
-            " --configuration Release"
+            " --configuration Release --filter Category!=Soak"
             f" in {self.root}",
             result.stdout,
         )
         self.assertIn("Skipping the gdUnit4 suite: GODOT_BIN is not set.", result.stdout)
         self.assertNotIn("--settings .runsettings", result.stdout)
+
+    def run_tests(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(self.root / "tools/run_tests.py"), "--suite", "simulation", *args],
+            cwd=self.root.parent,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_run_tests_runs_the_soak_tests_only_when_asked(self) -> None:
+        simulation = (
+            "dotnet test tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj"
+            " --configuration Release"
+        )
+
+        default = self.run_tests()
+        soak_only = self.run_tests("--filter", "Category=Soak")
+        everything = self.run_tests("--soak")
+        by_name = self.run_tests("--filter", "FullyQualifiedName~Bot")
+
+        for result in (default, soak_only, everything, by_name):
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{simulation} --filter Category!=Soak in", default.stdout)
+        self.assertIn(f"{simulation} --filter Category=Soak in", soak_only.stdout)
+        self.assertIn(f"{simulation} in", everything.stdout)
+        self.assertIn(
+            f"{simulation} --filter (FullyQualifiedName~Bot)&Category!=Soak in", by_name.stdout
+        )
 
     def test_runs_both_suites_when_godot_is_available(self) -> None:
         self.stub("godot")
