@@ -133,7 +133,7 @@ _Avoid_: Home Cluster
 ## Robots
 
 **Robot**:
-Any mobile unit. The **Robot Factory** manufactures additional **Robots** during normal play.
+Any mobile unit. The **Robot Factory** manufactures additional **Robots** during normal play. Every **Robot** is at most half a **Build grid** cell wide.
 _Avoid_: Unit
 
 **Worker**:
@@ -253,7 +253,7 @@ An impassable feature on the ground of a **Map**, such as a rock or ridge, apart
 _Avoid_: Blocker, doodad
 
 **Build grid**:
-The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage one **Robot** wide.
+The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage two **Robots** wide.
 _Avoid_: Placement grid, tile grid
 
 **Minimap**:

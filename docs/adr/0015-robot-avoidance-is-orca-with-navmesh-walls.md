@@ -23,3 +23,5 @@ The yield shares are kept: a moving Robot does less of the avoidance against a s
   - **Standing Robots run ORCA too**, with no preferred velocity, and read a moving Robot by where it wants to go rather than how it moves. ORCA never lets two Robots touch, so the old overlap shove never fired, and a mover could wait for ever beside a Robot standing on its way.
   - **Robots aim a radius out from path corners**, on the outside of the turn, the reserve option above. Corners sit on a footprint's bare edge, which the walls now keep Robots off, so aiming at the corner itself stalled them against it.
   - **Footprint walls keep 0.3 m less than the Robot's radius, and Robots keep 90% of their summed radii apart.** At full clearance a one-cell gap is a lane of no width, and groups deadlocked at its mouth. Large groups still go through a one-cell gap slowly (a follow-up).
+
+Partly superseded by [ADR 0016](0016-robots-are-half-a-build-grid-cell-wide.md): Robots are now half a cell wide, so the footprint wall slack and the reduced pair clearance are no longer needed.
