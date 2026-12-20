@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 
@@ -16,6 +17,8 @@ namespace NexusClash.Simulation.Tests.Movement;
 public sealed class GroupMoveArrivalTests
 {
     private const int SettleSeconds = 30;
+    private const float TotalStuckSeconds = 8f;
+    private const float WorstStuckSeconds = 2f;
 
     [Fact]
     public void EveryRobotOfAGroupMoveArrivesAndStops()
@@ -47,6 +50,75 @@ public sealed class GroupMoveArrivalTests
         TestMatches.RunTicks(match, SettleSeconds * 2 * TickRate.TicksPerSecond);
         AssertAllStopped(match, acrossMap, "across the map");
     }
+
+    [Fact]
+    public void AGroupFlowsThroughAGapBetweenBuildingsWithoutRobotsStandingStuck()
+    {
+        Match match = TestMatches.OnFlatGround();
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, -3.5f));
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, 3.5f));
+        List<EntityId> group = [];
+        for (int i = 0; i < 20; i++)
+        {
+            group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-10f - (i % 4 * 1.2f), 0f, -2f + (i / 4 * 1.2f))));
+        }
+
+        Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(10f, 0f, 0f)).Accepted);
+
+        // Before the fix: 25.7 s stuck in all, one Robot 3.6 s.
+        Dictionary<EntityId, float> stuck = SecondsStuck(match, group, SettleSeconds);
+        Assert.All(group, id => Assert.False(match.GetRobot(id).Mover.IsMoving, $"Robot {id.Value} never arrived"));
+        Assert.True(stuck.Values.Sum() < TotalStuckSeconds, $"{stuck.Values.Sum():0.0} s stuck in all");
+        Assert.True(stuck.Values.Max() < WorstStuckSeconds, $"a Robot stuck for {stuck.Values.Max():0.0} s");
+    }
+
+    /// <summary>
+    /// Runs until every Robot of <paramref name="group"/> has stopped, or <paramref name="maxSeconds"/>,
+    /// and returns how long each spent stuck: moving, yet covering under a quarter of its speed along
+    /// what is left of its path.
+    /// </summary>
+    private static Dictionary<EntityId, float> SecondsStuck(Match match, List<EntityId> group, int maxSeconds)
+    {
+        var stuckTicks = group.ToDictionary(id => id, _ => 0);
+        var left = group.ToDictionary(id => id, id => PathLeft(match.GetRobot(id)));
+        for (int tick = 0; tick < maxSeconds * TickRate.TicksPerSecond && group.Any(id => match.GetRobot(id).Mover.IsMoving); tick++)
+        {
+            TestMatches.RunTicks(match, 1);
+            foreach (EntityId id in group)
+            {
+                RobotState robot = match.GetRobot(id);
+                if (!robot.Mover.IsMoving)
+                {
+                    continue;
+                }
+
+                float now = PathLeft(robot);
+                if (left[id] - now < robot.Speed * 0.25f / TickRate.TicksPerSecond)
+                {
+                    stuckTicks[id]++;
+                }
+
+                left[id] = now;
+            }
+        }
+
+        return stuckTicks.ToDictionary(pair => pair.Key, pair => pair.Value / (float)TickRate.TicksPerSecond);
+    }
+
+    private static float PathLeft(RobotState robot)
+    {
+        Vector3 at = robot.Position;
+        float length = 0f;
+        foreach (Vector3 waypoint in robot.Mover.RemainingPath)
+        {
+            length += FlatDistance(at, waypoint);
+            at = waypoint;
+        }
+
+        return length + FlatDistance(at, robot.Mover.Destination);
+    }
+
+    private static float FlatDistance(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
 
     private static EntityId Spawn(Match match, Vector3 near)
     {

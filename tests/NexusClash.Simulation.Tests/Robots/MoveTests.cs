@@ -106,20 +106,94 @@ public sealed class MoveTests
         TestMatches.RunTicks(match, 4);
         int version = match.GetRobot(robot).Mover.PathNavigationVersion;
 
-        // A wall across the straight line, leaving a way round.
-        match.Pathfinder.SetObstacle(new EntityId(-1), new NavObstacle(new Vector3(0f, 0f, 0f), new Vector2(2f, 16f)));
-        match.Pathfinder.ApplyChanges();
+        // A wall of HQs across the straight line, leaving a way round. Buildings, not a bare navmesh
+        // obstacle, so a keyframe restores the wall with them.
+        foreach (float z in (float[])[-6f, -2f, 2f, 6f])
+        {
+            match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, z));
+        }
+
         TestMatches.RunTicks(match, 1);
 
         RobotState state = match.GetRobot(robot);
         Assert.NotEqual(version, state.Mover.PathNavigationVersion);
         foreach (Vector3 corner in state.Mover.Path)
         {
-            Assert.False(System.MathF.Abs(corner.X) < 1f && System.MathF.Abs(corner.Z) < 8f, $"path crosses the wall at {corner}");
+            Assert.False(System.MathF.Abs(corner.X) < 1.9f && System.MathF.Abs(corner.Z) < 8f, $"path crosses the wall at {corner}");
         }
 
         Assert.True(TestMatches.RunUntil(match, () => !match.GetRobot(robot).Mover.IsMoving, 30f));
         Assert.True(match.GetRobot(robot).Position.X > 8f);
+    }
+
+    [Fact]
+    public void ARobotAlreadyBesideACornerGoesRoundItInsteadOfThroughTheBuilding()
+    {
+        Match match = TestMatches.OnFlatGround();
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, Vector3.Zero);
+
+        // Within reach of the HQ's south-west corner, on the west side: the way on is round that corner,
+        // not straight at the next one.
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-2f, 0f, -1.6f));
+        Assert.True(TestOrders.Move(match, [robot], new Vector3(10f, 0f, -1f)).Succeeded);
+
+        Assert.True(TestMatches.RunUntil(match, () =>
+        {
+            Vector3 at = match.GetRobot(robot).Position;
+            Assert.False(System.MathF.Abs(at.X) < 1.95f && System.MathF.Abs(at.Z) < 1.95f, $"inside the HQ at {at}");
+            return !match.GetRobot(robot).Mover.IsMoving;
+        }, 10f));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EachRobotOfAGroupMoveTakesASpotOnItsOwnSideSoNoPathsCross(bool queued)
+    {
+        Match match = TestMatches.OnFlatGround();
+        List<EntityId> group = new();
+        for (int i = 0; i < 12; i++)
+        {
+            group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-10f - (i % 4) * 1.2f, 0f, -2f + (i / 4) * 1.2f)));
+        }
+
+        List<Vector3> starts = group.ConvertAll(id => match.GetRobot(id).Position);
+        var point = new Vector3(10f, 0f, 0f);
+        MatchOrder move = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [.. group], point, -1f, 0f) with { Value = queued ? MatchOrder.QueuedFlag : 0 };
+        Assert.Equal(group.Count, TestMatches.Order(match, SideId.Cyan, move).Accepted);
+
+        List<Vector3> spots = group.ConvertAll(id => match.GetRobot(id).Mover.Destination);
+        for (int i = 0; i < group.Count; i++)
+        {
+            for (int j = i + 1; j < group.Count; j++)
+            {
+                Assert.False(
+                    Cross(starts[i], spots[i], starts[j], spots[j]),
+                    $"Robot {group[i].Value} ({starts[i]} to {spots[i]}) crosses Robot {group[j].Value} ({starts[j]} to {spots[j]})");
+            }
+        }
+    }
+
+    [Fact]
+    public void AStandingRobotHasNoPathLeft()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+
+        IReadOnlyList<Vector3> left = match.GetRobot(robot).Mover.RemainingPath;
+
+        Assert.Empty(left);
+        foreach (Vector3 _ in left)
+        {
+            Assert.Fail("a standing Robot has no waypoints left");
+        }
+    }
+
+    /// <summary>True when the ground-plane segments a1-a2 and b1-b2 cross.</summary>
+    private static bool Cross(Vector3 a1, Vector3 a2, Vector3 b1, Vector3 b2)
+    {
+        static float Side(Vector3 p, Vector3 q, Vector3 r) => ((q.X - p.X) * (r.Z - p.Z)) - ((q.Z - p.Z) * (r.X - p.X));
+        return Side(a1, a2, b1) * Side(a1, a2, b2) < 0f && Side(b1, b2, a1) * Side(b1, b2, a2) < 0f;
     }
 
     private static void AssertSpread(IReadOnlyList<Vector3> points, float apart)

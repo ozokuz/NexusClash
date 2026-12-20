@@ -10,14 +10,18 @@ namespace NexusClash.Simulation.Movement;
 /// <summary>
 /// Moves one Robot along a path from the match's <see cref="IPathfinder"/> inside the tick (ADR
 /// 0009, ADR 0012). The path is queried when an Order is given, kept here and walked waypoint by
-/// waypoint; it is queried again when the navigation version moves. Each tick's path velocity is
-/// bent around other Robots by <see cref="RobotAvoidance"/> before the Robot moves.
+/// waypoint; it is queried again when the navigation version moves, and from where the Robot
+/// stands when other Robots pushed it somewhere its next waypoint is behind an obstacle. Each tick's
+/// path velocity is bent around other Robots by <see cref="RobotAvoidance"/> before the Robot moves.
 /// Avoidance priorities come as the match rules' 0..99 numbers (lower = higher precedence) and map
 /// onto 0..1 (higher = higher precedence): moving 40 → 0.60, idle 60 → 0.40.
 /// </summary>
 public sealed class RobotMover
 {
     private const float AngularSpeedRadians = (float)(2 * SimMath.Pi);
+
+    /// <summary>A waypoint this close is reached whatever lies beyond it, in metres (a path found from where the Robot stands starts there).</summary>
+    private const float StandingOnWaypoint = 0.05f;
 
     private readonly RobotState _owner;
     private readonly AvoidanceAgent _agent = new();
@@ -59,7 +63,9 @@ public sealed class RobotMover
 
     /// <summary>The waypoints still ahead, next first, ending at the destination; empty when not moving along a path.</summary>
     public IReadOnlyList<Vector3> RemainingPath =>
-        HasActivePath && _waypointIndex < _path.Length ? new ArraySegment<Vector3>(_path, _waypointIndex, _path.Length - _waypointIndex) : [];
+        HasActivePath && _waypointIndex < _path.Length
+            ? new ArraySegment<Vector3>(_path, _waypointIndex, _path.Length - _waypointIndex)
+            : Array.Empty<Vector3>(); // Not `[]`: as the other branch's type that is a default ArraySegment, which throws when enumerated.
 
     /// <summary>This Robot's avoidance priority now, 0..1: higher makes way less.</summary>
     public float AvoidancePriority => _avoidancePriority;
@@ -204,13 +210,17 @@ public sealed class RobotMover
             _waypointIndex = 0;
         }
 
-        float reach = match.Definitions.Rules.WaypointReachDistance;
-        while (_waypointIndex < _path.Length && FlatDistance(_path[_waypointIndex], position) <= reach)
+        AdvanceWaypoints(match, position);
+        if (!match.Pathfinder.IsStraightWalkable(position, NextTarget()))
         {
-            _waypointIndex++;
+            // Pushed off its path (avoidance bent it round other Robots): the next waypoint is behind
+            // an obstacle now, so find the way on from where the Robot stands.
+            _path = match.FindPath(position, _destination);
+            _waypointIndex = 0;
+            AdvanceWaypoints(match, position);
         }
 
-        Vector3 next = _waypointIndex < _path.Length ? _path[_waypointIndex] : _destination;
+        Vector3 next = NextTarget();
         Vector2 toNext = new(next.X - position.X, next.Z - position.Z);
         _agent.PreferredVelocity = SimMath.LengthSquared(toNext) > 0.0001f
             ? FlatVectors.Scale(FlatVectors.Normalized(toNext), _owner.Speed)
@@ -218,6 +228,47 @@ public sealed class RobotMover
         _agent.IsMoving = true;
         return _agent;
     }
+
+    /// <summary>
+    /// Ticks off the waypoints the Robot has reached. A waypoint is a corner round an obstacle, so it
+    /// counts as reached once the Robot is within reach of it or past it, and only if the way on to the
+    /// target after it is clear from where the Robot stands: a Robot beside the corner on the near
+    /// side still has it to round.
+    /// </summary>
+    private void AdvanceWaypoints(Match match, Vector3 position)
+    {
+        float reach = match.Definitions.Rules.WaypointReachDistance;
+        while (_waypointIndex < _path.Length)
+        {
+            Vector3 corner = _path[_waypointIndex];
+            Vector3 after = TargetAfter(_waypointIndex);
+            float distance = FlatDistance(corner, position);
+            bool reached = distance <= StandingOnWaypoint
+                || ((distance <= reach || IsPast(position, corner, after)) && match.Pathfinder.IsStraightWalkable(position, after));
+            if (!reached)
+            {
+                break;
+            }
+
+            _waypointIndex++;
+        }
+    }
+
+    /// <summary>
+    /// True when <paramref name="position"/> lies beyond <paramref name="corner"/> on the way to
+    /// <paramref name="after"/>: other Robots pushed this one round the corner before it got within reach.
+    /// </summary>
+    private static bool IsPast(Vector3 position, Vector3 corner, Vector3 after)
+    {
+        Vector2 fromCorner = new(position.X - corner.X, position.Z - corner.Z);
+        Vector2 onward = new(after.X - corner.X, after.Z - corner.Z);
+        return FlatVectors.Dot(fromCorner, onward) > 0f;
+    }
+
+    /// <summary>The waypoint the Robot heads for now: the next one on its path, else the destination.</summary>
+    private Vector3 NextTarget() => _waypointIndex < _path.Length ? _path[_waypointIndex] : _destination;
+
+    private Vector3 TargetAfter(int waypoint) => waypoint + 1 < _path.Length ? _path[waypoint + 1] : _destination;
 
     /// <summary>
     /// The second half of a movement tick: moves the Robot by the velocity avoidance resolved,
