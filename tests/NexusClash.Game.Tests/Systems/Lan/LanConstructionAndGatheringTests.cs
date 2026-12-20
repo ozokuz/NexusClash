@@ -205,7 +205,7 @@ public sealed class LanConstructionAndGatheringTests
                 match.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
 
             Robot hostWorker = match.GetRobots(SideId.Cyan)[0];
-            Robot guestWorker = match.GetRobots(SideId.Orange)[0];
+            EntityId guestWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
 
             // Guest cannot assign Host's Worker
             OrderOutcome badWorkerOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
@@ -214,12 +214,12 @@ public sealed class LanConstructionAndGatheringTests
 
             // Guest cannot assign to Host's Station
             OrderOutcome badStationOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
-                MatchOrderKind.AssignWorker, SideId.Orange, [guestWorker.Id], hostStation.Id));
+                MatchOrderKind.AssignWorker, SideId.Orange, [guestWorker], hostStation.Id));
             AssertThat(badStationOutcome.Applied).IsFalse();
 
             // Guest cannot deliver cargo to Host's Station
             OrderOutcome badDeliverOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
-                MatchOrderKind.DeliverCargo, SideId.Orange, [guestWorker.Id], hostStation.Id));
+                MatchOrderKind.DeliverCargo, SideId.Orange, [guestWorker], hostStation.Id));
             AssertThat(badDeliverOutcome.Applied).IsFalse();
         }
         finally

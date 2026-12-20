@@ -325,6 +325,9 @@ internal static class LanTestHelper
         return ids;
     }
 
+    /// <summary>Walks Robot <paramref name="id"/> of the Host's <paramref name="match"/> to <paramref name="position"/>, seen or not.</summary>
+    public static void WarpRobot(MatchController match, EntityId id, Vector3 position) => MatchStaging.WalkRobot(match, id, position);
+
     public static void WarpRobot(Robot robot, Vector3 position)
     {
         if (robot == null)

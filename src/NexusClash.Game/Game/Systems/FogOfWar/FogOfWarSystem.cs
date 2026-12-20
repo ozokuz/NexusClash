@@ -211,7 +211,9 @@ public sealed partial class FogOfWarSystem : Node3D
         }
 
         IsFullMapRevealEnabled = !IsFullMapRevealEnabled;
-        Redraw();
+
+        // The local viewer watches as a spectator while the map is revealed: the views follow.
+        RefreshVisibility();
     }
 
     /// <summary>

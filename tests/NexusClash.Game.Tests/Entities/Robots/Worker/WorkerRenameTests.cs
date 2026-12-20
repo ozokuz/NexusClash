@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Robots;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System;
@@ -94,7 +95,16 @@ public sealed class WorkerRenameTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
+            // Orange's Workers are out of Cyan's sight: the match holds them without nodes.
+            List<RobotState> orange = TestRobots.Of(match, SideId.Orange);
+            AssertThat(orange.Count).IsEqual(4);
+            foreach (RobotState robot in orange)
+            {
+                AssertThat(DefinitionIds.RobotTypeOf(robot.Definition)).IsEqual(RobotType.Worker);
+                AssertThat(robot.MaxHp).IsEqual(80);
+            }
+
+            foreach (SideId side in new[] { SideId.Cyan })
             {
                 IReadOnlyList<Robot> robots = match.GetSide(side).Robots;
                 AssertThat(robots.Count).IsEqual(4);

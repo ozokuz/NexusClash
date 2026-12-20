@@ -32,10 +32,12 @@ public sealed class SelectionViewTests
             SelectionManager selection = new();
 
             Robot worker = match.GetRobots(SideId.Cyan)[0];
-            Robot enemy = match.GetRobots(SideId.Orange)[0];
-            Vector3 enemyHome = enemy.GlobalPosition;
-            MatchStaging.WalkRobot(enemy, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
+            EntityId enemyId = TestRobots.Of(match, SideId.Orange)[0].Id;
+            Vector3 enemyHome = TestRobots.PositionOf(match, enemyId);
+            MatchStaging.WalkRobot(match, enemyId, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
             match.RunTicks(1);
+            AssertThat(match.TryGetRobot(enemyId, out Robot? seenEnemy)).IsTrue();
+            Robot enemy = seenEnemy!;
             AssertThat(match.LastView!.TryGetRobot(enemy.Id, out _)).IsTrue();
             AssertThat(match.LastView.TryGetRobot(enemy.Id, out RobotView? seen) && seen.Detail == null).IsTrue();
 
@@ -44,7 +46,7 @@ public sealed class SelectionViewTests
             AssertThat(selection.SelectedRobots.Count).IsEqual(2);
 
             SimulationKeyframe keyframe = match.CaptureKeyframe();
-            MatchStaging.WalkRobot(enemy, enemyHome);
+            MatchStaging.WalkRobot(match, enemyId, enemyHome);
             match.RunTicks(1);
             selection.PruneMissing(match.LastView!);
             AssertThat(selection.SelectedRobots).ContainsExactly(worker);

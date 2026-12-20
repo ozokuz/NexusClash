@@ -56,14 +56,14 @@ public sealed class LanFogDestructionTests
         int hostDeaths = 0;
 
         Robot cyanScout = host.GetRobots(SideId.Cyan)[0];
-        Robot orangeScout = host.GetRobots(SideId.Orange)[0];
+        EntityId orangeScout = TestRobots.Of(host, SideId.Orange)[0].Id;
         Vector3 cyanHome = cyanScout.GlobalPosition;
-        Vector3 orangeHome = orangeScout.GlobalPosition;
+        Vector3 orangeHome = TestRobots.PositionOf(host, orangeScout);
         Vector3 at = host.Simulation!.GetBuilding(id).Position.ToGodot();
         List<byte[]> toGuest = new();
 
         LanTestHelper.WarpRobot(cyanScout, at + new Vector3(-4f, 0f, -4f));
-        LanTestHelper.WarpRobot(orangeScout, at + new Vector3(4f, 0f, -4f));
+        LanTestHelper.WarpRobot(host, orangeScout, at + new Vector3(4f, 0f, -4f));
         host.RunTicks(1);
         AssertThat(host.LastView!.Sees(id)).IsTrue();
         AssertThat(host.TryGetBuilding(id, out Building? factory)).IsTrue();
@@ -72,7 +72,7 @@ public sealed class LanFogDestructionTests
 
         // Out of sight, the Host keeps no node of it: it only remembers it.
         LanTestHelper.WarpRobot(cyanScout, cyanHome);
-        LanTestHelper.WarpRobot(orangeScout, orangeHome);
+        LanTestHelper.WarpRobot(host, orangeScout, orangeHome);
         host.RunTicks(1);
         toGuest.Add(LastTickForOrange(host));
         AssertRemembered(host.LastView!, id);

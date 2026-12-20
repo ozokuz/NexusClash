@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Matches;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -87,9 +88,11 @@ public sealed class PathMarkersTests
             Vector3 second = OpenGround.Near(match, worker.GlobalPosition + new Vector3(4f, 0f, 4f), 1f);
 
             // An Attack needs a target its Side sees: bring an enemy Robot into sight first.
-            Robot enemy = match.GetRobots(SideId.Orange)[0];
-            MatchStaging.WalkRobot(enemy, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
+            EntityId enemyId = TestRobots.Of(match, SideId.Orange)[0].Id;
+            MatchStaging.WalkRobot(match, enemyId, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
             match.RunTicks(1);
+            AssertThat(match.TryGetRobot(enemyId, out Robot? seenEnemy)).IsTrue();
+            Robot enemy = seenEnemy!;
             input.HandleRightClickTarget(root, first, shiftHeld: false);
             input.HandleRightClickTarget(root, second, shiftHeld: true);
             QueueOrderResult attack = input.IssueQueuedOrderForLocalPlayer(

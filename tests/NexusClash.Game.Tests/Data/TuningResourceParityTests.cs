@@ -334,8 +334,8 @@ public sealed class TuningResourceParityTests
     {
         var rules = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
 
-        AssertThat(rules.HourglassWaistMin).IsEqual(0.3);
-        AssertThat(rules.HourglassWaistMax).IsEqual(0.45);
+        AssertThat(rules.HourglassWaistMin).IsEqual(0.45);
+        AssertThat(rules.HourglassWaistMax).IsEqual(0.55);
         AssertThat(rules.IrregularHarmonics).IsEqual(4);
         AssertThat(rules.IrregularMinRadius).IsEqual(0.65);
         AssertThat(rules.HqNearlyFarthestShare).IsEqual(0.92f);

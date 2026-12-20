@@ -26,7 +26,7 @@ namespace NexusClash.Tests.Systems.Construction;
 /// simulation tests (PlacementTests).
 /// </summary>
 [TestSuite]
-public sealed class BuildingPlacementTests
+public sealed partial class BuildingPlacementTests
 {
     [TestCase]
     [RequireGodotRuntime]
@@ -90,6 +90,73 @@ public sealed class BuildingPlacementTests
         {
             NavTestHelper.DisposeArenaRoot(root);
         }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task FreeingTheMatchSceneWhilePlacingABuildingDoesNotCrash()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementTeardownScene" });
+        Node3D stage = new() { Name = "PlacementTeardownStage" };
+        runner.Scene().AddChild(stage);
+
+        var nav = NavSceneRoot.Instantiate();
+        stage.AddChild(nav);
+        await runner.SimulateFrames(2);
+
+        BuildingPlacementController placement = nav.PlacementController;
+        placement.BeginPlacement(BuildingType.Turret);
+        AssertThat(placement.IsPlacing).IsTrue();
+        Node3D? ghost = placement.PreviewObject;
+        AssertThat(ghost).IsNotNull();
+
+        // As a scene change or the capture tool does: remove the match scene, then free it.
+        // Freeing the HQs ends the match, which cancels placement mid-removal.
+        stage.RemoveChild(nav);
+        nav.Free();
+        await runner.SimulateFrames(2);
+
+        AssertThat(GodotObject.IsInstanceValid(ghost)).IsFalse();
+        stage.GetParent()?.RemoveChild(stage);
+        stage.Free();
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task CancellingPlacementWhileTheGhostsParentLeavesTheTreeDoesNotCrash()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementBusyParentScene" });
+        Node3D stage = new() { Name = "PlacementBusyParentStage" };
+        runner.Scene().AddChild(stage);
+
+        var nav = NavSceneRoot.Instantiate();
+        stage.AddChild(nav);
+        await runner.SimulateFrames(2);
+
+        BuildingPlacementController placement = nav.PlacementController;
+        placement.BeginPlacement(BuildingType.Turret);
+        Node3D ghost = placement.PreviewObject!;
+        Node ghostParent = ghost.GetParent();
+
+        // Anything that ends the match while the match scene leaves the tree (an HQ going away,
+        // a LAN disconnect) cancels placement while the ghost's parent is busy removing children.
+        var canceller = new CallOnExitTree(placement.CancelPlacement);
+        ghostParent.AddChild(canceller);
+        ghostParent.MoveChild(canceller, 0);
+
+        stage.RemoveChild(nav);
+        AssertThat(placement.IsPlacing).IsFalse();
+        nav.Free();
+        await runner.SimulateFrames(2);
+
+        AssertThat(GodotObject.IsInstanceValid(ghost)).IsFalse();
+        stage.GetParent()?.RemoveChild(stage);
+        stage.Free();
+    }
+
+    private sealed partial class CallOnExitTree(Action action) : Node
+    {
+        public override void _ExitTree() => action();
     }
 
     [TestCase]

@@ -87,7 +87,10 @@ public sealed class NavigationAndStressTests
             singleBakeWatch.Stop();
             double singleBakeMs = singleBakeWatch.Elapsed.TotalMilliseconds;
 
-            // 3. Spawn up to 100 agents total (50 Player, 50 Orange) on the baked NavMesh.
+            // 3. Spawn up to 100 agents total (50 Player, 50 Orange) on the baked NavMesh. The debug
+            // full-map reveal draws every Robot, Orange's included, so both sides take orders by node.
+            match.FogOfWar!.ToggleFullMapReveal();
+            AssertThat(match.FogOfWar.IsFullMapRevealEnabled).IsTrue();
             SpawnStressRobots(match, SideId.Cyan, match.PlayerHq.GlobalPosition, 50);
             SpawnStressRobots(match, SideId.Orange, match.OrangeHq.GlobalPosition, 50);
 

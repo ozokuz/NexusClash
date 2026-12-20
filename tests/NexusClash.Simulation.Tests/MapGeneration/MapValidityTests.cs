@@ -72,10 +72,29 @@ public sealed class MapValidityTests
         Assert.True(round.IsWalkableAt(new Vector3(0f, 0f, 49f)));
         Assert.False(round.IsWalkableAt(new Vector3(-45f, 0f, -45f)));
 
-        // An Hourglass is pinched across its longer side: its waist is far narrower than its ends.
+        // An Hourglass is pinched across its longer side: its waist is at most a little over half its ends.
         MapTerrain hourglass = MapGenerator.Generate(TestMapSettings.Standard(MapShape.Hourglass, 96, 128), 5, rules).Map!.Terrain;
-        Assert.True(WalkableAcross(hourglass, 0f) < WalkableAcross(hourglass, 60f) / 2);
+        Assert.True(WalkableAcross(hourglass, 0f) < WalkableAcross(hourglass, 60f) * 2 / 3);
         Assert.True(hourglass.IsWalkableAt(Vector3.Zero));
+    }
+
+    [Fact]
+    public void EverySeedGivesAStandardHourglassAtItsSmallestSize()
+    {
+        // A narrower waist left a 96 m Hourglass too little ground for the Standard Clusters: about
+        // 1 seed in 12 failed every try (#28).
+        MapGenerationRules rules = TestMapRules.Shipped();
+        MapSettings settings = TestMapSettings.Standard(MapShape.Hourglass, 96, 96);
+        List<int> failed = new();
+        for (int seed = 1; seed <= 60; seed++)
+        {
+            if (!MapGenerator.Generate(settings, seed, rules).Succeeded)
+            {
+                failed.Add(seed);
+            }
+        }
+
+        Assert.Empty(failed);
     }
 
     [Fact]

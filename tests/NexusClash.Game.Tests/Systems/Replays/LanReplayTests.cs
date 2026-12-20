@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Matches;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -103,18 +104,18 @@ public sealed class LanReplayTests
         Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
         AssertThat(RobotCommandService.IssueMoveOrder(cyanWorker, cyanWorker.GlobalPosition + new Vector3(4f, 0f, 3f)).AnyAccepted).IsTrue();
         match.RunTicks(25);
-        Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
-        // The Host plays Cyan and need not see the Guest's Worker: the match holds where it stands.
-        Vector3 before = orangeWorker.SimulationState!.Position.ToGodot();
+        // The Host plays Cyan and need not see the Guest's Worker, so it has no node: the match holds where it stands.
+        EntityId orangeWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
+        Vector3 before = TestRobots.PositionOf(match, orangeWorker);
         LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
-            MatchOrderKind.Move, SideId.Orange, [orangeWorker.Id], (before + new Vector3(-3f, 0f, 4f)).ToNumerics(), 1f, 0.5f));
+            MatchOrderKind.Move, SideId.Orange, [orangeWorker], (before + new Vector3(-3f, 0f, 4f)).ToNumerics(), 1f, 0.5f));
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return orangeWorker.SimulationState!.Mover.HasActivePath;
+            return TestRobots.State(match, orangeWorker).Mover.HasActivePath;
         })).IsTrue();
         match.RunTicks(120);
-        AssertThat(orangeWorker.SimulationState!.Position.ToGodot().DistanceTo(before)).IsGreater(0.5f);
+        AssertThat(TestRobots.PositionOf(match, orangeWorker).DistanceTo(before)).IsGreater(0.5f);
 
         // The Guest surrenders: the match ends, and its Replay reaches the Guest.
         LanTestHelper.SendOrder(_guest, MatchOrder.Surrender(SideId.Orange), tag: 2);

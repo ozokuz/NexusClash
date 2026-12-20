@@ -90,7 +90,7 @@ public sealed partial class BuildingPlacementController : Node
 
     public override void _ExitTree()
     {
-        ClearPreviewObject(deferred: true);
+        ClearPreviewObject();
     }
 
     public override void _Process(double delta)
@@ -467,22 +467,17 @@ public sealed partial class BuildingPlacementController : Node
         PlacementRefusedAtCursor?.Invoke(displayReason, _pendingPlacementScreenPos);
     }
 
-    private void ClearPreviewObject(bool deferred = false)
+    /// <summary>
+    /// Hides the ghost and queues it for deletion. Never frees it at once: placement can be
+    /// cancelled while the match scene leaves the tree (the match ends as its HQs go), when the
+    /// ghost's parent is busy removing children and can neither remove nor free it.
+    /// </summary>
+    private void ClearPreviewObject()
     {
-        if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject))
+        if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject) && !_previewObject.IsQueuedForDeletion())
         {
-            if (deferred)
-            {
-                if (!_previewObject.IsQueuedForDeletion())
-                {
-                    _previewObject.QueueFree();
-                }
-            }
-            else
-            {
-                _previewObject.GetParent()?.RemoveChild(_previewObject);
-                _previewObject.Free();
-            }
+            _previewObject.Visible = false;
+            _previewObject.QueueFree();
         }
         _previewObject = null;
         _previewRenderers = null;
