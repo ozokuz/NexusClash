@@ -16,16 +16,20 @@ namespace NexusClash.Simulation.Tests.Replays;
 /// them compressed with a seek table, and a freshly opened Replay seeks forward from the nearest one,
 /// checking its state hash against the recording.
 /// </summary>
-public sealed class PersistedKeyframeTests
+public sealed class PersistedKeyframeTests(PersistedKeyframeTests.RecordedReplaysFixture fixture)
+    : IClassFixture<PersistedKeyframeTests.RecordedReplaysFixture>
 {
     private const int Seed = 4242;
     private const int Interval = 10 * TickRate.TicksPerSecond;
 
-    private static readonly Lazy<Replay> _replay25 = new(() => Record(seconds: 25));
-    private static readonly Lazy<Replay> _replay12 = new(() => Record(seconds: 12));
+    private Replay Replay25 => fixture.Replay25;
+    private Replay Replay12 => fixture.Replay12;
 
-    private static Replay Replay25 => _replay25.Value;
-    private static Replay Replay12 => _replay12.Value;
+    public sealed class RecordedReplaysFixture
+    {
+        public Replay Replay25 { get; } = Record(seconds: 25);
+        public Replay Replay12 { get; } = Record(seconds: 12);
+    }
 
     [Fact]
     public void TheRecorderKeepsAKeyframeEveryIntervalMatchingTheRecordedHashes()

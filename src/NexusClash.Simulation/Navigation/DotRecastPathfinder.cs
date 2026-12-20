@@ -138,9 +138,50 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _boundsMax = source._boundsMax;
         _tilesX = source._tilesX;
         _tilesZ = source._tilesZ;
-        _tiles = (DtMeshData?[])source._tiles.Clone();
+        _tiles = new DtMeshData?[source._tiles.Length];
+        for (int i = 0; i < source._tiles.Length; i++)
+        {
+            _tiles[i] = CloneTile(source._tiles[i]);
+        }
+
         _terrainWalls = source._terrainWalls;
         AssembleNavMesh();
+    }
+
+    private static DtMeshData? CloneTile(DtMeshData? tile)
+    {
+        if (tile == null)
+        {
+            return null;
+        }
+
+        var polys = new DtPoly[tile.polys.Length];
+        for (int i = 0; i < tile.polys.Length; i++)
+        {
+            DtPoly source = tile.polys[i];
+            DtPoly copy = new(source.index, source.verts.Length)
+            {
+                firstLink = DtDetour.DT_NULL_LINK,
+                flags = source.flags,
+                vertCount = source.vertCount,
+                areaAndtype = source.areaAndtype,
+            };
+            Array.Copy(source.verts, copy.verts, source.verts.Length);
+            Array.Copy(source.neis, copy.neis, source.neis.Length);
+            polys[i] = copy;
+        }
+
+        return new DtMeshData
+        {
+            header = tile.header,
+            polys = polys,
+            verts = tile.verts,
+            detailMeshes = tile.detailMeshes,
+            detailVerts = tile.detailVerts,
+            detailTris = tile.detailTris,
+            bvTree = tile.bvTree,
+            offMeshCons = tile.offMeshCons,
+        };
     }
 
     /// <summary>

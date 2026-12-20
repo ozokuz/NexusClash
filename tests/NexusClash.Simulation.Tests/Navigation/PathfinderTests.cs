@@ -441,8 +441,14 @@ public sealed class PathfinderTests
 
         AssertSamePaths(map, original, first);
 
-        // Carving footprints into one clone does not affect the base pathfinder or another clone.
-        first.SetFootprint(new EntityId(1), new NavFootprint(map.PlayerHq, new Vector2(6f, 6f)));
+        // Carving footprints across multiple tiles in one clone rewrites its link heads without
+        // affecting the base pathfinder or another clone.
+        List<KeyValuePair<EntityId, NavFootprint>> obstacles = ObstaclesAround(map);
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in obstacles)
+        {
+            first.SetFootprint(entry.Key, entry.Value);
+        }
+
         first.ApplyChanges();
 
         Assert.Empty(original.Footprints);
