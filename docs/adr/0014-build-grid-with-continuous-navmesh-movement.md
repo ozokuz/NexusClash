@@ -13,4 +13,5 @@ Buildings, **Construction sites**, **Deposits**, and future roads snap to an int
 - `PlaceBuilding` orders carry integer grid coordinates and a 90° orientation instead of continuous world XZ floats, bumping `SimulationVersion` and invalidating older **Replays** and **Map seeds** (allowed by ADRs 0008 and 0009).
 - Map generation snaps **HQs** and **Deposits** to the Build grid so static footprints and occupancy are consistent from tick 0.
 - The **Bot**'s building placement search operates on grid cells rather than continuous offsets.
+- A one-cell gap between two buildings is a passage one **Robot** wide. Anything that changes how footprints cut the navmesh, such as growing holes by the agent radius, must keep it open.
 - Godot's placement preview snaps the ghost to the Build grid, displays a local grid overlay with valid/invalid cell tinting, and rotates 90° with `R`.
