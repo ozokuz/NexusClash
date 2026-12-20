@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Replays;
 using static GdUnit4.Assertions;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Replays;
@@ -71,10 +72,12 @@ public sealed class ReplayPlaybackTests
     {
         Replay replay = await RecordedBotMatchAsync();
         List<AppliedOrder> orders = new(replay.Orders);
-        int moved = orders.FindIndex(o => o.Order.Kind == MatchOrderKind.Move);
-        AssertThat(moved).IsGreaterEqual(0);
-        AppliedOrder original = orders[moved];
-        orders[moved] = original with { Order = original.Order with { Point = original.Order.Point + new System.Numerics.Vector3(6f, 0f, 6f) } };
+        // Every Bot match places buildings; moving one six cells over changes the match from there.
+        int placed = orders.FindIndex(o => o.Order.Kind == MatchOrderKind.PlaceBuilding);
+        AssertThat(placed).IsGreaterEqual(0);
+        AppliedOrder original = orders[placed];
+        BuildPlacement placement = original.Order.Placement;
+        orders[placed] = original with { Order = original.Order with { Placement = placement with { GridX = placement.GridX + 6, GridZ = placement.GridZ + 6 } } };
         Replay tampered = new(replay.Header, orders, replay.HashIntervalTicks, replay.Hashes);
 
         ReplayTestMatches.Outcome outcome = await ReplayTestMatches.PlayToOutcomeAsync(tampered);

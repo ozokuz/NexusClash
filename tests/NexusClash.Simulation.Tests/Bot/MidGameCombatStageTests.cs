@@ -29,7 +29,8 @@ public sealed class MidGameCombatStageTests
     [Fact]
     public void InTwoVsTwoEveryTeamAndATurretHitTheEnemyAndNoShotOrBlowEverHitsAnAlly()
     {
-        Fight fight = PlayFight(MatchFormat.TwoVsTwo, map: null);
+        // On this seed's Map a wave comes past a Turret early; on many others none does within the fight.
+        Fight fight = PlayFight(MatchFormat.TwoVsTwo, map: null, seed: 9);
 
         AssertEveryTeamHitTheEnemy(fight, MatchFormat.TwoVsTwo);
         Assert.True(fight.TurretHit, $"No Turret hit an enemy within {FightSeconds} s.");

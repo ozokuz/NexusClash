@@ -36,9 +36,9 @@ public sealed class DepositAndSpawnerTests
             deposit.Position = new Vector3(4f, 0f, -2f);
             root.AddChild(deposit);
 
-            // Closest edge point clamps onto the 1.3x1.3 footprint.
+            // Closest edge point clamps onto the 2x2 footprint.
             Vector3 edge = deposit.GetClosestEdgePoint(new Vector3(10f, 0f, -2f));
-            AssertThat(edge.X).IsEqualApprox(4f + 0.65f, 0.001f);
+            AssertThat(edge.X).IsEqualApprox(4f + 1f, 0.001f);
             AssertThat(edge.Z).IsEqualApprox(-2f, 0.001f);
 
             // Visibility toggling (for Fog of War #52).

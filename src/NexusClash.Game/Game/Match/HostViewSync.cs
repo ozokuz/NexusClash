@@ -102,7 +102,10 @@ internal sealed class HostViewSync
         building.Bind(_simulation, id);
     }
 
-    /// <summary>Binds <paramref name="deposit"/> to a Deposit the match adds for it, when no match holds it yet.</summary>
+    /// <summary>
+    /// Binds <paramref name="deposit"/> to a Deposit the match adds for it, when no match holds it
+    /// yet, and moves it onto the Build grid spot the match snapped it to.
+    /// </summary>
     public void Bind(Deposit deposit)
     {
         if (deposit.IsBound)
@@ -110,8 +113,20 @@ internal sealed class HostViewSync
             return;
         }
 
-        Vector3 position = deposit.IsInsideTree() ? deposit.GlobalPosition : deposit.Position;
-        deposit.Bind(_simulation, _simulation.AddDeposit(deposit.ResourceType, position.ToNumerics(), deposit.MaxYield));
+        bool inTree = deposit.IsInsideTree();
+        Vector3 position = inTree ? deposit.GlobalPosition : deposit.Position;
+        EntityId id = _simulation.AddDeposit(deposit.ResourceType, position.ToNumerics(), deposit.MaxYield);
+        Vector3 snapped = _simulation.GetDeposit(id).Position.ToGodot();
+        if (inTree)
+        {
+            deposit.GlobalPosition = snapped;
+        }
+        else
+        {
+            deposit.Position = snapped;
+        }
+
+        deposit.Bind(_simulation, id);
     }
 
     /// <summary>

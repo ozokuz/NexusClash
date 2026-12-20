@@ -275,12 +275,7 @@ internal sealed partial class BotPlacementPlanner
             return;
         }
 
-        Vector3 depositPos = targetDeposit.Position;
-        Vector3 towardHq = hqPos - depositPos;
-        towardHq.Y = 0f;
-        Vector3 dir = SimMath.LengthSquared(towardHq) > 0.01f ? SimMath.Normalize(towardHq) : new Vector3(0f, 0f, 1f);
-        Vector3 scoutGoal = Match.ClosestEdgePoint(depositPos, w.Match.Settings.DepositFootprint, hqPos) + dir * 2.5f;
-        scoutGoal.Y = 0f;
+        Vector3 scoutGoal = ScoutGoalBeside(w, targetDeposit.Position, hqPos);
 
         if (w.Robot(_stationScoutWorker) is { IsAlive: true, IsWorker: true } scout && _stationScoutTargetDeposit == targetDeposit.Id)
         {
@@ -319,6 +314,37 @@ internal sealed partial class BotPlacementPlanner
             _stationScoutWorker = bestWorker.Id;
             _stationScoutTargetDeposit = targetDeposit.Id;
         }
+    }
+
+    /// <summary>
+    /// Where a station scout stands to see round a Deposit: a little out from its footprint, on the
+    /// Deposit's own level so a Cliff doesn't hide the sites, and somewhere the HQ's Workers walk
+    /// to; the HQ side is tried first. Falls back to the HQ side when no such point is found.
+    /// </summary>
+    private static Vector3 ScoutGoalBeside(BotWorld w, Vector3 depositPos, Vector3 hqPos)
+    {
+        const float standOff = 2.5f;
+        const int angleSteps = 16;
+        Vector3 towardHq = hqPos - depositPos;
+        towardHq.Y = 0f;
+        Vector3 dir = SimMath.LengthSquared(towardHq) > 0.01f ? SimMath.Normalize(towardHq) : new Vector3(0f, 0f, 1f);
+        Vector2 footprint = w.Match.Settings.DepositFootprint;
+        float radius = SimMath.Max(footprint.X, footprint.Y) * 0.5f + standOff;
+        float baseAngle = BotWorld.Atan2(dir.Z, dir.X);
+        int level = w.LevelAt(depositPos);
+        for (int s = 0; s < angleSteps; s++)
+        {
+            Vector3 goal = BotWorld.OnRing(depositPos, BotWorld.GetAlternatingRingAngle(baseAngle, s, angleSteps), radius);
+            goal.Y = 0f;
+            if (w.LevelAt(goal) == level && (w.Hq is not BuildingState hq || !float.IsInfinity(w.FromHq(hq, goal))))
+            {
+                return goal;
+            }
+        }
+
+        Vector3 fallback = Match.ClosestEdgePoint(depositPos, footprint, hqPos) + dir * standOff;
+        fallback.Y = 0f;
+        return fallback;
     }
 
     private bool IsSpotThreatenedByVisibleEnemy(BotWorld w, Vector3 worldPos, float radius)

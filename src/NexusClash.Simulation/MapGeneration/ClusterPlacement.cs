@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -101,6 +102,7 @@ public static partial class ClusterPlacement
         private readonly int _baseElevation;
         private readonly double _spreadTarget;
         private readonly MapGenerationRules _rules;
+        private readonly BuildGrid _grid;
 
         public Placement(MapDraft draft, MapRandom random)
         {
@@ -108,6 +110,7 @@ public static partial class ClusterPlacement
             this._random = random;
             _terrain = draft.Terrain;
             _rules = draft.Rules;
+            _grid = new BuildGrid(_terrain.CellsX, _terrain.CellsZ, _terrain.Origin);
             _fields = draft.HqFields;
             _sides = draft.Sides;
             float toleranceMeters = SimMath.Min(_rules.ClusterPairTolerance, SimMath.Max(1f, _rules.NearestGoodTolerance));
@@ -277,11 +280,9 @@ public static partial class ClusterPlacement
                         candidate = Offset(anchor, SimMath.Sqrt(_random.NextDouble()) * radius);
                     }
 
-                    // Deposits stand on the Build grid (ADR 0014): at the centre of the cell they fall in.
-                    if (_terrain.TryWorldToCell(candidate, out int cellX, out int cellZ))
-                    {
-                        candidate = _terrain.CellCenter(cellX, cellZ);
-                    }
+                    // Deposits stand on the Build grid (ADR 0014): their footprint covers whole cells,
+                    // so an even footprint's centre sits on a cell corner.
+                    candidate = _grid.SnapFootprint(candidate, _rules.DepositFootprint);
 
                     // Snapping can carry a candidate just past the cluster's spread.
                     if (slot > 0 && SimMath.DistanceSquared(candidate, anchor) > radius * radius)
@@ -313,16 +314,7 @@ public static partial class ClusterPlacement
 
         private bool IsDepositValid(Vector3 position, int anchorElevation, List<Vector3> sameCluster, List<Vector3>? pending)
         {
-            if (!_terrain.TryWorldToCell(position, out int x, out int z))
-            {
-                return false;
-            }
-
-            int cell = _terrain.Index(x, z);
-            if (!_terrain.IsWalkable(cell) || _terrain.FlatDistanceMeters(cell) < _rules.DepositCliffClearance
-                || !IsReachableFromEveryHq(cell)
-                || _draft.CellElevation(cell) != anchorElevation
-                || IsNearHq(position, _rules.DepositHqClearance))
+            if (IsNearHq(position, _rules.DepositHqClearance) || !CoversOpenGround(position, anchorElevation))
             {
                 return false;
             }
@@ -330,6 +322,34 @@ public static partial class ClusterPlacement
             return !IsWithin(position, sameCluster, _rules.DepositSpacingInCluster)
                 && !IsWithin(position, _deposits, _rules.DepositSpacingBetweenClusters)
                 && (pending == null || !IsWithin(position, pending, _rules.DepositSpacingBetweenClusters));
+        }
+
+        /// <summary>True when every cell under a Deposit at <paramref name="position"/> is open, flat, reachable ground on <paramref name="elevation"/>.</summary>
+        private bool CoversOpenGround(Vector3 position, int elevation)
+        {
+            // Nudged half a cell in from the footprint's edges, so each sample lands inside a covered cell.
+            Vector2 half = _rules.DepositFootprint * 0.5f;
+            if (!_terrain.TryWorldToCell(new Vector3(position.X - half.X + MapTerrain.CellSize * 0.5f, 0f, position.Z - half.Y + MapTerrain.CellSize * 0.5f), out int minX, out int minZ)
+                || !_terrain.TryWorldToCell(new Vector3(position.X + half.X - MapTerrain.CellSize * 0.5f, 0f, position.Z + half.Y - MapTerrain.CellSize * 0.5f), out int maxX, out int maxZ))
+            {
+                return false;
+            }
+
+            for (int z = minZ; z <= maxZ; z++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    int cell = _terrain.Index(x, z);
+                    if (!_terrain.IsWalkable(cell) || _terrain.FlatDistanceMeters(cell) < _rules.DepositCliffClearance
+                        || !IsReachableFromEveryHq(cell)
+                        || _draft.CellElevation(cell) != elevation)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         }
 
         private static bool IsWithin(Vector3 position, List<Vector3> others, float distance)
