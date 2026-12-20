@@ -37,10 +37,12 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public int MovingAvoidancePriority { get; set; }
     [Export] public int IdleAvoidancePriority { get; set; }
     [Export] public float GroupDestinationSpacing { get; set; }
-    [Export] public float AvoidanceNeighbourDistance { get; set; } = 4f;
-    [Export] public float AvoidanceTimeHorizon { get; set; } = 1.5f;
-    [Export] public float AvoidanceSideStepWeight { get; set; } = 2f;
-    [Export] public float AvoidanceSeparationWeight { get; set; } = 1f;
+    [Export] public float AvoidanceNeighbourDistance { get; set; }
+    [Export] public float AvoidanceTimeHorizon { get; set; }
+    [Export] public float AvoidanceWallTimeHorizon { get; set; }
+    [Export] public float AvoidanceFootprintWallSlack { get; set; }
+    [Export] public float AvoidancePairClearanceShare { get; set; }
+    [Export] public int AvoidanceMaxNeighbours { get; set; }
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     [Export] public float WaypointReachDistance { get; set; } = 0.5f;
     /// <summary>The avoidance radius of a Robot whose mover has no radius set, in metres.</summary>
@@ -183,8 +185,10 @@ public sealed partial class MatchRulesResource : Resource
         GroupDestinationSpacing = GroupDestinationSpacing,
         AvoidanceNeighbourDistance = AvoidanceNeighbourDistance,
         AvoidanceTimeHorizon = AvoidanceTimeHorizon,
-        AvoidanceSideStepWeight = AvoidanceSideStepWeight,
-        AvoidanceSeparationWeight = AvoidanceSeparationWeight,
+        AvoidanceWallTimeHorizon = AvoidanceWallTimeHorizon,
+        AvoidanceFootprintWallSlack = AvoidanceFootprintWallSlack,
+        AvoidancePairClearanceShare = AvoidancePairClearanceShare,
+        AvoidanceMaxNeighbours = AvoidanceMaxNeighbours,
         WaypointReachDistance = WaypointReachDistance,
         FallbackRobotRadius = FallbackRobotRadius,
         ResourceStationDepositRange = ResourceStationDepositRange,

@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Navigation;
 /// turned by <see cref="YawRadians"/> about the vertical axis. The hole is the footprint itself,
 /// not grown by the agent radius, as Godot's carving obstacles did.
 /// </summary>
-public readonly record struct NavObstacle(Vector3 Center, Vector2 Size, float YawRadians = 0f)
+public readonly record struct NavFootprint(Vector3 Center, Vector2 Size, float YawRadians = 0f)
 {
     /// <summary>The footprint's corners on the ground plane (X, Z), counter-clockwise seen from above.</summary>
     public Vector2[] Corners()

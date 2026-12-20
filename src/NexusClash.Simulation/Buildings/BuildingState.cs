@@ -116,7 +116,7 @@ public sealed class BuildingState
     public AutomaticFactoryState? AutomaticFactory { get; private set; }
 
     /// <summary>The hole the footprint cuts in the navmesh: its cells, so no yaw (a quarter turn is already in <see cref="Footprint"/>).</summary>
-    public NavObstacle Obstacle => new(_position, _footprint);
+    public NavFootprint NavFootprint => new(_position, _footprint);
 
     /// <summary>How fast construction goes with <paramref name="activeBuilders"/> at work: 0 with none, then towards the rules' maximum.</summary>
     public static float ConstructionSpeedMultiplier(int activeBuilders, MatchRulesRecord rules)

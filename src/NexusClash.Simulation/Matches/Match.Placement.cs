@@ -237,7 +237,7 @@ public sealed partial class Match
         {
             foreach (GeneratedObstacle obstacle in Map.Obstacles)
             {
-                if (Overlaps(new NavObstacle(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)), center, reachX, reachZ))
+                if (Overlaps(new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)), center, reachX, reachZ))
                 {
                     return true;
                 }
@@ -247,7 +247,7 @@ public sealed partial class Match
         return false;
     }
 
-    private static bool Overlaps(NavObstacle obstacle, Vector3 center, float reachX, float reachZ)
+    private static bool Overlaps(NavFootprint obstacle, Vector3 center, float reachX, float reachZ)
     {
         float minX = float.MaxValue;
         float maxX = float.MinValue;

@@ -2,15 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Movement;
 
 /// <summary>
-/// Deterministic Robot avoidance, resolved inside the simulation tick (ADR 0009, spike #127).
-/// Each tick the match adds every Robot, then <see cref="Resolve"/> computes every moving agent's
-/// new velocity from last tick's positions and velocities (a Jacobi step) before applying any of
-/// them. It runs on one thread, orders agents by entity id and visits neighbours through a grid whose
-/// cells list agents in ascending id, so the same inputs always give bit-identical velocities.
+/// Deterministic Robot avoidance, resolved inside the simulation tick (ADR 0009, spike #127): RVO2's
+/// ORCA with walls from footprints and the terrain (ADR 0015). Each tick the match adds every
+/// Robot, then <see cref="Resolve"/> computes every moving agent's new velocity from last tick's
+/// positions and velocities (a Jacobi step) before applying any of them; standing agents, with no
+/// preferred velocity, step aside for moving ones. It runs on one thread, orders agents by entity id, and takes neighbours and
+/// walls nearest first with ties broken by id and wall order, so the same inputs always give
+/// bit-identical velocities.
 /// </summary>
 public sealed class RobotAvoidance
 {
@@ -18,6 +21,11 @@ public sealed class RobotAvoidance
 
     private readonly AvoidanceTuning _tuning;
     private readonly List<AvoidanceAgent> _agents = new();
+    private readonly AvoidanceWalls _walls = new();
+    private readonly List<OrcaLine> _lines = new();
+    private readonly List<OrcaLine> _projectedLines = new();
+    private readonly List<(float DistanceSquared, int Index)> _nearWalls = new();
+    private readonly List<(float DistanceSquared, int Index)> _neighbours = new();
     private Vector2[] _nextVelocity = Array.Empty<Vector2>();
     private int[] _agentCell = Array.Empty<int>();
     private int[] _cellStart = Array.Empty<int>();
@@ -29,13 +37,26 @@ public sealed class RobotAvoidance
 
     public RobotAvoidance(AvoidanceTuning tuning)
     {
-        if (tuning.NeighbourDistance <= 0f || tuning.TimeHorizon <= 0f)
+        if (tuning.NeighbourDistance <= 0f || tuning.TimeHorizon <= 0f || tuning.WallTimeHorizon <= 0f)
         {
-            throw new ArgumentOutOfRangeException(nameof(tuning), "Avoidance needs a positive neighbour distance and time horizon.");
+            throw new ArgumentOutOfRangeException(nameof(tuning), "Avoidance needs a positive neighbour distance and time horizons.");
         }
 
         _tuning = tuning;
     }
+
+    /// <summary>
+    /// Sets the terrain's walls (Cliffs, the Map's edge, Obstacles), already eroded by the agent
+    /// radius when the navmesh was baked: they keep a Robot's centre on the walkable side, so Ramps
+    /// don't narrow twice. They never change during a match.
+    /// </summary>
+    public void SetTerrainWalls(IReadOnlyList<NavWall> walls) => _walls.SetTerrain(walls);
+
+    /// <summary>
+    /// Sets the footprints (buildings, Construction sites, Deposits) in entity-id order. They cut
+    /// the navmesh at their bare size, so their walls keep a Robot's radius clear, less the tuning's slack.
+    /// </summary>
+    public void SetFootprints(IEnumerable<NavFootprint> footprints) => _walls.SetFootprints(footprints);
 
     /// <summary>The agents of this tick, in ascending id once resolved.</summary>
     public IReadOnlyList<AvoidanceAgent> Agents => _agents;
@@ -50,8 +71,8 @@ public sealed class RobotAvoidance
     }
 
     /// <summary>
-    /// Gives every moving agent this tick's velocity in <see cref="AvoidanceAgent.Velocity"/>:
-    /// its preferred velocity bent around its neighbours. Agents that aren't moving get zero.
+    /// Gives every agent this tick's velocity in <see cref="AvoidanceAgent.Velocity"/>: its preferred
+    /// velocity bent around its neighbours and walls. Agents that aren't moving prefer to stand still.
     /// Positions are left for the caller to advance.
     /// </summary>
     public void Resolve(float tickSeconds)
@@ -72,7 +93,7 @@ public sealed class RobotAvoidance
         BuildGrid();
         for (int i = 0; i < _agents.Count; i++)
         {
-            _nextVelocity[i] = _agents[i].IsMoving ? ResolveVelocity(i, tickSeconds) : ResolveShove(i, tickSeconds);
+            _nextVelocity[i] = ResolveVelocity(i, tickSeconds);
         }
 
         for (int i = 0; i < _agents.Count; i++)
@@ -142,35 +163,92 @@ public sealed class RobotAvoidance
     private Vector2 ResolveVelocity(int index, float tickSeconds)
     {
         AvoidanceAgent self = _agents[index];
-        Vector2 steer = Vector2.Zero;
-        (int cx, int cz) = CellOf(self.Position);
-        for (int z = SimMath.Max(0, cz - 1); z <= SimMath.Min(_gridHeight - 1, cz + 1); z++)
+        OrcaVector position = ToOrca(self.Position);
+        OrcaVector velocity = ToOrca(self.Velocity);
+        _lines.Clear();
+
+        // Walls first: they must hold even when the Robots around leave no velocity that keeps clear of them all.
+        float invWallHorizon = 1f / _tuning.WallTimeHorizon;
+        OrcaVector preferred = ToOrca(self.PreferredVelocity);
+        _walls.Near(position, (_tuning.WallTimeHorizon * self.MaxSpeed) + self.Radius, _nearWalls);
+        foreach ((_, int wall) in _nearWalls)
         {
-            for (int x = SimMath.Max(0, cx - 1); x <= SimMath.Min(_gridWidth - 1, cx + 1); x++)
+            bool isFootprint = wall < _walls.FootprintWallCount;
+            float clearance = isFootprint ? SimMath.Max(self.Radius - _tuning.FootprintWallSlack, 0f) : 0f;
+            Orca.AddWallLine(_lines, _walls[wall], position, velocity, clearance, invWallHorizon);
+            if (isFootprint)
             {
-                int c = z * _gridWidth + x;
-                for (int k = _cellStart[c]; k < _cellStart[c + 1]; k++)
-                {
-                    int j = _cellAgents[k];
-                    if (j != index)
-                    {
-                        steer = FlatVectors.Add(steer, SteerAway(self, _agents[j], tickSeconds));
-                    }
-                }
+                preferred = SlideRoundNearEnd(_walls[wall], position, preferred, self.Radius, clearance);
             }
         }
 
-        return FlatVectors.LimitLength(FlatVectors.Add(self.PreferredVelocity, steer), self.MaxSpeed);
+        int wallLines = _lines.Count;
+        FindNeighbours(index);
+        float invTimeHorizon = 1f / _tuning.TimeHorizon;
+        float invTickSeconds = 1f / tickSeconds;
+        foreach ((_, int j) in _neighbours)
+        {
+            AvoidanceAgent other = _agents[j];
+            OrcaVector relativePosition = ToOrca(other.Position) - position;
+            if (relativePosition.LengthSquared < TieEpsilon * TieEpsilon)
+            {
+                // On the same spot: the tie direction says which way each of them goes.
+                Vector2 away = TieBreakDirection(self.Id, other.Id);
+                relativePosition = -TieEpsilon * new OrcaVector(away.X, away.Y);
+            }
+
+            // A standing Robot reads a moving one by where it wants to go, not by how it moves: one
+            // pressing into it from a standstill then shoves it aside, rather than the two waiting on
+            // each other for ever.
+            Vector2 otherVelocity = !self.IsMoving && other.IsMoving ? other.PreferredVelocity : other.Velocity;
+            _lines.Add(Orca.AgentLine(
+                relativePosition, velocity, ToOrca(otherVelocity), (self.Radius + other.Radius) * _tuning.PairClearanceShare, invTimeHorizon, invTickSeconds, YieldShare(self, other)));
+        }
+
+        OrcaVector result = Orca.Solve(_lines, _projectedLines, wallLines, self.MaxSpeed, preferred);
+        return new Vector2(result.X, result.Y);
     }
 
     /// <summary>
-    /// How far an agent standing still is shoved this tick: it gives way to the Robots pressing into
-    /// it, so a moving Robot can push through a crowd of idle ones instead of being walled in.
+    /// Turns the part of <paramref name="preferred"/> heading into footprint wall <paramref name="wall"/>
+    /// along it, towards its near end, when the Robot is close to the wall and within
+    /// <paramref name="clearance"/> of that end. A path runs at no clearance, so it can graze a
+    /// footprint's corner and lead a Robot straight into the face beyond it. ORCA alone slides a Robot
+    /// along a face only as far as its preferred velocity leans that way, which is next to nothing
+    /// when the Robot heads squarely into the face, so it stops there for good.
     /// </summary>
-    private Vector2 ResolveShove(int index, float tickSeconds)
+    private static OrcaVector SlideRoundNearEnd(OrcaWall wall, OrcaVector position, OrcaVector preferred, float radius, float clearance)
     {
+        // The wall's walkable side is on its right.
+        OrcaVector outward = new(wall.Direction.Y, -wall.Direction.X);
+        float into = preferred * outward;
+        OrcaVector offset = position - wall.Start;
+        if (into >= 0f || offset * outward >= radius)
+        {
+            return preferred;
+        }
+
+        float along = offset * wall.Direction;
+        float length = (wall.End - wall.Start) * wall.Direction;
+        if (along > -clearance && along < clearance)
+        {
+            return preferred + into * wall.Direction;
+        }
+
+        if (along > length - clearance && along < length + clearance)
+        {
+            return preferred - into * wall.Direction;
+        }
+
+        return preferred;
+    }
+
+    /// <summary>Fills <see cref="_neighbours"/> with the nearest agents within the neighbour distance, nearest first, ties by id.</summary>
+    private void FindNeighbours(int index)
+    {
+        _neighbours.Clear();
         AvoidanceAgent self = _agents[index];
-        Vector2 shove = Vector2.Zero;
+        float rangeSquared = _tuning.NeighbourDistance * _tuning.NeighbourDistance;
         (int cx, int cz) = CellOf(self.Position);
         for (int z = SimMath.Max(0, cz - 1); z <= SimMath.Min(_gridHeight - 1, cz + 1); z++)
         {
@@ -180,90 +258,46 @@ public sealed class RobotAvoidance
                 for (int k = _cellStart[c]; k < _cellStart[c + 1]; k++)
                 {
                     int j = _cellAgents[k];
-                    if (j != index)
+                    if (j == index)
                     {
-                        shove = FlatVectors.Add(shove, Overlap(self, _agents[j], tickSeconds));
+                        continue;
+                    }
+
+                    float distanceSquared = SimMath.LengthSquared(FlatVectors.Subtract(_agents[j].Position, self.Position));
+                    if (distanceSquared >= rangeSquared)
+                    {
+                        continue;
+                    }
+
+                    int at = _neighbours.Count;
+                    while (at > 0 && (_neighbours[at - 1].DistanceSquared > distanceSquared
+                        || (_neighbours[at - 1].DistanceSquared == distanceSquared && _neighbours[at - 1].Index > j)))
+                    {
+                        at--;
+                    }
+
+                    if (at < _tuning.MaxNeighbours)
+                    {
+                        _neighbours.Insert(at, (distanceSquared, j));
+                        if (_neighbours.Count > _tuning.MaxNeighbours)
+                        {
+                            _neighbours.RemoveAt(_tuning.MaxNeighbours);
+                        }
                     }
                 }
             }
         }
-
-        return FlatVectors.LimitLength(shove, self.MaxSpeed);
     }
 
-    /// <summary>The share of an overlap with <paramref name="other"/> that <paramref name="self"/> undoes this tick.</summary>
-    private Vector2 Overlap(AvoidanceAgent self, AvoidanceAgent other, float tickSeconds)
-    {
-        Vector2 offset = FlatVectors.Subtract(self.Position, other.Position);
-        float distance = SimMath.Length(offset);
-        float minDistance = self.Radius + other.Radius;
-        if (distance >= minDistance)
-        {
-            return Vector2.Zero;
-        }
-
-        Vector2 away = distance > TieEpsilon ? FlatVectors.Divide(offset, distance) : TieBreakDirection(self.Id, other.Id);
-        return FlatVectors.Scale(FlatVectors.Scale(FlatVectors.Scale(away, (minDistance - distance) / tickSeconds), YieldShare(self, other)), _tuning.SeparationWeight);
-    }
-
-    /// <summary>How <paramref name="self"/> steers to keep clear of <paramref name="other"/> this tick.</summary>
-    private Vector2 SteerAway(AvoidanceAgent self, AvoidanceAgent other, float tickSeconds)
-    {
-        Vector2 offset = FlatVectors.Subtract(self.Position, other.Position);
-        float distance = SimMath.Length(offset);
-        if (distance > _tuning.NeighbourDistance)
-        {
-            return Vector2.Zero;
-        }
-
-        float share = YieldShare(self, other);
-        float minDistance = self.Radius + other.Radius;
-        if (distance < minDistance)
-        {
-            // Already overlapping: push apart, each side taking its share of the overlap.
-            Vector2 away = distance > TieEpsilon ? FlatVectors.Divide(offset, distance) : TieBreakDirection(self.Id, other.Id);
-            return FlatVectors.Scale(FlatVectors.Scale(FlatVectors.Scale(away, (minDistance - distance) / tickSeconds), share), _tuning.SeparationWeight);
-        }
-
-        Vector2 relativeVelocity = FlatVectors.Subtract(self.Velocity, other.Velocity);
-        float closingSpeedSquared = SimMath.LengthSquared(relativeVelocity);
-        if (closingSpeedSquared < 1e-6f)
-        {
-            return Vector2.Zero;
-        }
-
-        float timeToClosest = -FlatVectors.Dot(offset, relativeVelocity) / closingSpeedSquared;
-        if (timeToClosest <= 0f || timeToClosest > _tuning.TimeHorizon)
-        {
-            return Vector2.Zero;
-        }
-
-        Vector2 closest = FlatVectors.Add(offset, FlatVectors.Scale(relativeVelocity, timeToClosest));
-        float missBy = SimMath.Length(closest);
-        if (missBy >= minDistance)
-        {
-            return Vector2.Zero;
-        }
-
-        // On course to touch within the horizon: sidestep away from the predicted contact, harder
-        // the sooner and the deeper it is.
-        Vector2 sideways = missBy > TieEpsilon ? FlatVectors.Divide(closest, missBy) : RightOf(FlatVectors.Normalized(relativeVelocity), self.Id, other.Id);
-        float urgency = (1f - timeToClosest / _tuning.TimeHorizon) * ((minDistance - missBy) / minDistance);
-        return FlatVectors.Scale(sideways, self.MaxSpeed * urgency * share * _tuning.SideStepWeight);
-    }
+    private static OrcaVector ToOrca(Vector2 v) => new(v.X, v.Y);
 
     /// <summary>
-    /// How much of a near miss or overlap <paramref name="self"/> takes on. Two agents of the same
-    /// kind (both moving, or both standing) split it by Priority. A moving agent dodges a standing
-    /// one alone, but once they overlap the standing one is shoved by its share, so it gives way.
+    /// How much of a near miss or overlap <paramref name="self"/> takes on: its ORCA responsibility,
+    /// split by Priority. A moving agent does less of it than a standing one it meets, so the
+    /// standing one steps aside.
     /// </summary>
     private static float YieldShare(AvoidanceAgent self, AvoidanceAgent other)
     {
-        if (self.IsMoving && !other.IsMoving)
-        {
-            return 1f;
-        }
-
         float total = self.Priority + other.Priority;
         return total > 0f ? other.Priority / total : 0.5f;
     }
@@ -272,16 +306,5 @@ public sealed class RobotAvoidance
     private static Vector2 TieBreakDirection(EntityId selfId, EntityId otherId)
     {
         return selfId.CompareTo(otherId) < 0 ? new Vector2(1f, 0f) : new Vector2(-1f, 0f);
-    }
-
-    /// <summary>Head-on: both agents pass on their right; a standstill breaks the tie by id.</summary>
-    private static Vector2 RightOf(Vector2 heading, EntityId selfId, EntityId otherId)
-    {
-        if (heading == Vector2.Zero)
-        {
-            return TieBreakDirection(selfId, otherId);
-        }
-
-        return new Vector2(heading.Y, -heading.X);
     }
 }

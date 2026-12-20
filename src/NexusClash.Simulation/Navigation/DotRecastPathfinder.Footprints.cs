@@ -7,18 +7,18 @@ using NexusClash.Simulation.Profiling;
 namespace NexusClash.Simulation.Navigation;
 
 /// <summary>
-/// The obstacle side of <see cref="DotRecastPathfinder"/>: obstacles change by entity id, mark the
+/// The footprint side of <see cref="DotRecastPathfinder"/>: footprints change by entity id, mark the
 /// tiles they reach dirty, and <see cref="ApplyChanges"/> or <see cref="Restore"/> voxelise only
-/// those tiles again. The pathfinder remembers the obstacles its tiles were built with, so a restore
-/// rebuilds only where the restored obstacles differ from them.
+/// those tiles again. The pathfinder remembers the footprints its tiles were built with, so a restore
+/// rebuilds only where the restored footprints differ from them.
 /// </summary>
 public sealed partial class DotRecastPathfinder
 {
-    public void SetObstacle(EntityId entityId, NavObstacle obstacle)
+    public void SetFootprint(EntityId entityId, NavFootprint footprint)
     {
-        if (_obstacles.TryGetValue(entityId, out NavObstacle old))
+        if (_footprints.TryGetValue(entityId, out NavFootprint old))
         {
-            if (old == obstacle)
+            if (old == footprint)
             {
                 return;
             }
@@ -26,14 +26,14 @@ public sealed partial class DotRecastPathfinder
             MarkDirty(old);
         }
 
-        _obstacles[entityId] = obstacle;
+        _footprints[entityId] = footprint;
         _pendingRemovals.Remove(entityId);
-        MarkDirty(obstacle);
+        MarkDirty(footprint);
     }
 
-    public bool RemoveObstacle(EntityId entityId)
+    public bool RemoveFootprint(EntityId entityId)
     {
-        if (!_obstacles.Remove(entityId, out NavObstacle old))
+        if (!_footprints.Remove(entityId, out NavFootprint old))
         {
             return false;
         }
@@ -57,27 +57,27 @@ public sealed partial class DotRecastPathfinder
     }
 
     public void Restore(
-        IEnumerable<KeyValuePair<EntityId, NavObstacle>> obstacles,
-        IEnumerable<KeyValuePair<EntityId, NavObstacle>> pendingRemovals,
+        IEnumerable<KeyValuePair<EntityId, NavFootprint>> footprints,
+        IEnumerable<KeyValuePair<EntityId, NavFootprint>> pendingRemovals,
         int navigationVersion)
     {
-        ArgumentNullException.ThrowIfNull(obstacles);
+        ArgumentNullException.ThrowIfNull(footprints);
         ArgumentNullException.ThrowIfNull(pendingRemovals);
-        _obstacles.Clear();
+        _footprints.Clear();
         _pendingRemovals.Clear();
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in obstacles)
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in footprints)
         {
-            _obstacles.Add(entry.Key, entry.Value);
+            _footprints.Add(entry.Key, entry.Value);
         }
 
         List<EntityId> removing = new();
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in pendingRemovals)
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in pendingRemovals)
         {
-            _obstacles[entry.Key] = entry.Value;
+            _footprints[entry.Key] = entry.Value;
             removing.Add(entry.Key);
         }
 
-        // Changes not yet applied never reached the tiles: what counts is how the restored obstacles
+        // Changes not yet applied never reached the tiles: what counts is how the restored footprints
         // differ from those the tiles were built with.
         _dirtyTiles.Clear();
         MarkDirtyAgainstBaked();
@@ -90,11 +90,11 @@ public sealed partial class DotRecastPathfinder
         NavigationVersion = navigationVersion;
         foreach (EntityId id in removing)
         {
-            RemoveObstacle(id);
+            RemoveFootprint(id);
         }
     }
 
-    /// <summary>Voxelises the dirty tiles again, puts the navmesh together and remembers the obstacles it was built with.</summary>
+    /// <summary>Voxelises the dirty tiles again, puts the navmesh together and remembers the footprints it was built with.</summary>
     private void RebuildDirtyTiles()
     {
         ISimulationProfiler? profiler = Profiler;
@@ -118,20 +118,20 @@ public sealed partial class DotRecastPathfinder
         }
     }
 
-    /// <summary>Marks the tiles of every obstacle that was added, removed or moved since the tiles were built.</summary>
+    /// <summary>Marks the tiles of every footprint that was added, removed or moved since the tiles were built.</summary>
     private void MarkDirtyAgainstBaked()
     {
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in _baked)
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in _baked)
         {
-            if (!_obstacles.TryGetValue(entry.Key, out NavObstacle now) || now != entry.Value)
+            if (!_footprints.TryGetValue(entry.Key, out NavFootprint now) || now != entry.Value)
             {
                 MarkDirty(entry.Value);
             }
         }
 
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in _obstacles)
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in _footprints)
         {
-            if (!_baked.TryGetValue(entry.Key, out NavObstacle then) || then != entry.Value)
+            if (!_baked.TryGetValue(entry.Key, out NavFootprint then) || then != entry.Value)
             {
                 MarkDirty(entry.Value);
             }
@@ -141,16 +141,16 @@ public sealed partial class DotRecastPathfinder
     private void RememberBaked()
     {
         _baked.Clear();
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in _obstacles)
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in _footprints)
         {
             _baked.Add(entry.Key, entry.Value);
         }
     }
 
-    /// <summary>Marks every tile whose voxelised area (the tile plus its border) the obstacle's volume reaches.</summary>
-    private void MarkDirty(NavObstacle obstacle)
+    /// <summary>Marks every tile whose voxelised area (the tile plus its border) the footprint's volume reaches.</summary>
+    private void MarkDirty(NavFootprint footprint)
     {
-        Vector2[] corners = obstacle.Corners();
+        Vector2[] corners = footprint.Corners();
         Vector2 min = corners[0];
         Vector2 max = corners[0];
         foreach (Vector2 corner in corners)

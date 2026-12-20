@@ -40,7 +40,7 @@ public sealed class DestructionTests
 
         Assert.Contains(destroyed.Events, e => e is EntityDestroyed gone && gone.Entity == station);
         Assert.False(match.TryGetBuilding(station, out _));
-        Assert.False(match.Pathfinder.Obstacles.ContainsKey(station));
+        Assert.False(match.Pathfinder.Footprints.ContainsKey(station));
         Assert.Equal(straight, PlacementTests.Length(match.Pathfinder.FindPath(from, to)), 2);
         Assert.Equal(PlacementRejection.None, match.CheckPlacement(SideId.Orange, TestMatches.Station, _open).Rejection);
     }

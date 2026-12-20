@@ -13,14 +13,14 @@ namespace NexusClash.Simulation.Navigation;
 
 /// <summary>
 /// <see cref="IPathfinder"/> on a tiled DotRecast navmesh built from a Map's
-/// <see cref="WalkableGround"/>, with obstacles as unwalkable convex volumes.
+/// <see cref="WalkableGround"/>, with footprints as unwalkable convex volumes.
 ///
 /// Determinism: tiles are voxelised one at a time, convex volumes go in entity-id order, and after
 /// any change the Detour navmesh is put together afresh from every tile's data in row-major order.
 /// So the navmesh (down to its polygon references and link order, which A* ties depend on) is the
 /// same whether it came from a series of changes or from one <see cref="Restore"/>. Only the tiles
-/// an obstacle change touches are voxelised again, a restore's included (it diffs the restored
-/// obstacles against those the tiles were built with); assembling the navmesh is cheap.
+/// a footprint change touches are voxelised again, a restore's included (it diffs the restored
+/// footprints against those the tiles were built with); assembling the navmesh is cheap.
 /// </summary>
 public sealed partial class DotRecastPathfinder : IPathfinder
 {
@@ -33,7 +33,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// <summary>The steepest ground the navmesh walks, in degrees.</summary>
     public const float MaxSlopeDegrees = 45f;
 
-    /// <summary>Tile edge in voxels (16 m): an obstacle change rebuilds the few tiles it overlaps.</summary>
+    /// <summary>Tile edge in voxels (16 m): a footprint change rebuilds the few tiles it overlaps.</summary>
     public const int TileVoxels = 64;
 
     private const int VertsPerPoly = 6;
@@ -53,9 +53,9 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// <summary>How far beside a start on the navmesh's edge a straight walk is tried again, in metres.</summary>
     private const float EdgeNudge = 0.05f;
 
-    /// <summary>How far below and above an obstacle's ground point it cuts the navmesh, in metres.</summary>
-    private const float ObstacleDepth = 0.5f;
-    private const float ObstacleRise = MapTerrain.LevelHeight * 0.75f;
+    /// <summary>How far below and above a footprint's ground point it cuts the navmesh, in metres.</summary>
+    private const float FootprintDepth = 0.5f;
+    private const float FootprintRise = MapTerrain.LevelHeight * 0.75f;
 
     private static readonly Vector3 _defaultSearchExtents = new(4f, MapTerrain.LevelHeight * 2f, 4f);
 
@@ -66,10 +66,10 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private readonly int _tilesX;
     private readonly int _tilesZ;
     private readonly DtMeshData?[] _tiles;
-    private readonly SortedDictionary<EntityId, NavObstacle> _obstacles = new();
+    private readonly SortedDictionary<EntityId, NavFootprint> _footprints = new();
 
-    /// <summary>The obstacles the tiles were last built with: <see cref="_obstacles"/> as of the last rebuild.</summary>
-    private readonly SortedDictionary<EntityId, NavObstacle> _baked = new();
+    /// <summary>The footprints the tiles were last built with: <see cref="_footprints"/> as of the last rebuild.</summary>
+    private readonly SortedDictionary<EntityId, NavFootprint> _baked = new();
     private readonly SortedSet<EntityId> _pendingRemovals = new();
     private readonly SortedSet<int> _dirtyTiles = new();
     private readonly DtQueryDefaultFilter _filter = new();
@@ -121,11 +121,12 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _tilesZ = (voxelsZ + TileVoxels - 1) / TileVoxels;
         _tiles = new DtMeshData?[_tilesX * _tilesZ];
         RebuildAllTiles();
+        _terrainWalls = CollectWalls();
     }
 
     public int NavigationVersion { get; private set; }
 
-    public IReadOnlyDictionary<EntityId, NavObstacle> Obstacles => _obstacles;
+    public IReadOnlyDictionary<EntityId, NavFootprint> Footprints => _footprints;
 
     public IReadOnlyCollection<EntityId> PendingRemovals => _pendingRemovals;
 
@@ -306,25 +307,25 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         AssembleNavMesh();
     }
 
-    /// <summary>Puts every obstacle into the geometry as an unwalkable volume, in entity-id order.</summary>
+    /// <summary>Puts every footprint into the geometry as an unwalkable volume, in entity-id order.</summary>
     private void SyncConvexVolumes()
     {
         _geometry.ClearConvexVolumes();
-        foreach (NavObstacle obstacle in _obstacles.Values)
+        foreach (NavFootprint footprint in _footprints.Values)
         {
-            Vector2[] corners = obstacle.Corners();
+            Vector2[] corners = footprint.Corners();
             float[] verts = new float[corners.Length * 3];
             for (int i = 0; i < corners.Length; i++)
             {
                 verts[i * 3] = corners[i].X;
-                verts[i * 3 + 1] = obstacle.Center.Y;
+                verts[i * 3 + 1] = footprint.Center.Y;
                 verts[i * 3 + 2] = corners[i].Y;
             }
 
             _geometry.AddConvexVolume(
                 verts,
-                obstacle.Center.Y - ObstacleDepth,
-                obstacle.Center.Y + ObstacleRise,
+                footprint.Center.Y - FootprintDepth,
+                footprint.Center.Y + FootprintRise,
                 new RcAreaModification(RcRecast.RC_NULL_AREA));
         }
     }
