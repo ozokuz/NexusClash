@@ -21,3 +21,8 @@ That makes the simulation deterministic on one game version. All gameplay advanc
 ## Note (spec 1, 2026-12)
 
 Since ADR 0011 the whole match runs in `NexusClash.Simulation`, so this decision now lives there: the core `MatchRunner` plays recorded orders as one of its order sources, and keyframes (`SimulationKeyframe`), state hashes, the Replay file format (`ReplayCodec`) and the playback rules (`ReplayPlayback`) are all core types. The game only records the header's Match settings, drives the clock and draws the result. A change that can alter how a match plays out bumps `SimulationVersion`, and a Replay plays only on its own simulation version as well as its own Game version.
+
+## Note (persisted Keyframes, 2026-12)
+
+To avoid re-simulating from tick 0 when seeking forward on a freshly opened **Replay**, `.rcreplay` (FormatNumber 4) embeds compressed periodic **Keyframes** (captured live during recording, default every 60 s of match time) alongside a tick→offset seek table. The **Host** sends the same `.rcreplay` file to **Guests** at match end so Guests get instant seeking too. Seeking to a persisted Keyframe verifies its state hash against the recorded `StateHashEntry` at that tick (`OutOfSyncTick` on mismatch), and `DotRecastPathfinder.Restore` diffs building/Deposit obstacles so only changed navmesh tiles re-voxelize. The alternative—a separate local sidecar cache—was rejected so Replays remain self-contained and seek immediately on first open.
+
