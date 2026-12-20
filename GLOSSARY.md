@@ -252,6 +252,10 @@ Ground on a higher **Elevation level** than the observer. Robots and buildings c
 An impassable feature on the ground of a **Map**, such as a rock or ridge, apart from **Cliffs**.
 _Avoid_: Blocker, doodad
 
+**Build grid**:
+The square grid on the **Map** that buildings, **Deposits**, and roads snap to.
+_Avoid_: Placement grid, tile grid
+
 **Minimap**:
 A top-down view of the map that shares the player's **Fog of war** and shows the area covered by the gameplay camera. It is turned so that its top is roughly the player's **Start heading**, and it stays that way for the whole match. A **Spectator**'s Minimap is not turned.
 
@@ -289,6 +293,10 @@ _Avoid_: Snapshot (that is a MatchView sent to a **Guest**)
 
 **Observe**:
 To make a **MatchView** from the match for one viewer.
+
+**Keyframe**:
+A full saved state of a match at one **Simulation tick**, used by a **Replay** to seek without re-simulating from the start.
+_Avoid_: Snapshot (that is a **MatchView** sent to a **Guest**), checkpoint
 
 **NetworkRole**:
 Whether this machine runs a **Solo match**, hosts a **LAN match** or joins one as a **Guest**. Only a Solo match or a **Host** runs the simulation; a Guest draws the MatchViews the Host sends.
