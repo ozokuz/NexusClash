@@ -42,8 +42,14 @@ public readonly record struct BuildGrid(int CellsX, int CellsZ, Vector2 Origin)
     public static (int X, int Z) CellsOf(BuildingRecord record, BuildRotation rotation)
     {
         System.ArgumentNullException.ThrowIfNull(record);
-        int width = SimMath.Max(1, record.WidthCells);
-        int depth = SimMath.Max(1, record.DepthCells);
+        return CellsOf(record.WidthCells, record.DepthCells, rotation);
+    }
+
+    /// <summary>The cells a <paramref name="widthCells"/> by <paramref name="depthCells"/> footprint covers along X and Z once turned by <paramref name="rotation"/>.</summary>
+    public static (int X, int Z) CellsOf(int widthCells, int depthCells, BuildRotation rotation)
+    {
+        int width = SimMath.Max(1, widthCells);
+        int depth = SimMath.Max(1, depthCells);
         return rotation.IsSideways() ? (depth, width) : (width, depth);
     }
 

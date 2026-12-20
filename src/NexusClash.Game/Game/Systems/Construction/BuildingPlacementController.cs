@@ -31,8 +31,8 @@ public sealed partial class BuildingPlacementController : Node
     private BuildingType _activeBuildingType;
     private Node3D? _previewObject;
     private MeshInstance3D[]? _previewRenderers;
-    private PlacementGridOverlay? _gridOverlay;
-    private readonly List<PlacementOverlayCell> _overlayCells = new();
+    private BuildGridOverlay? _gridOverlay;
+    private readonly List<BuildGridOverlayCell> _overlayCells = new();
     private BuildRotation _rotation;
     private Vector3 _lastGroundPoint;
     private Vector2 _lastScreenPos;
@@ -58,7 +58,7 @@ public sealed partial class BuildingPlacementController : Node
     public BuildRotation Rotation => _rotation;
 
     /// <summary>The Build grid drawn under the ghost (null when not placing). For verifiers.</summary>
-    public PlacementGridOverlay? GridOverlay => _gridOverlay;
+    public BuildGridOverlay? GridOverlay => _gridOverlay;
 
     private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
 
@@ -268,7 +268,7 @@ public sealed partial class BuildingPlacementController : Node
         Node previewParent = match?.BuildingsContainer?.GetParent() ?? GetParent() ?? this;
         previewParent.AddChild(_previewObject);
         _previewObject.Visible = false;
-        _gridOverlay = new PlacementGridOverlay();
+        _gridOverlay = new BuildGridOverlay();
         previewParent.AddChild(_gridOverlay.Root);
         _gridOverlay.Hide();
 
@@ -514,11 +514,6 @@ public sealed partial class BuildingPlacementController : Node
     }
 
     /// <summary>
-    /// Hides the ghost and queues it for deletion. Never frees it at once: placement can be
-    /// cancelled while the match scene leaves the tree (the match ends as its HQs go), when the
-    /// ghost's parent is busy removing children and can neither remove nor free it.
-    /// </summary>
-    /// <summary>
     /// Draws the Build grid round the checked placement: the footprint's cells and a ring of one cell
     /// round them, each tinted by whether that cell alone is free for <paramref name="side"/>.
     /// </summary>
@@ -532,9 +527,8 @@ public sealed partial class BuildingPlacementController : Node
 
         BuildGrid grid = match.Simulation?.BuildGrid ?? BuildGrid.For(match.StartSettings());
         MapTerrain? terrain = match.Map?.Terrain;
-        Vector2 footprint = match.Config.GetBuildingFootprint(_activeBuildingType);
-        int cellsX = Math.Max(1, Mathf.RoundToInt(_rotation.IsSideways() ? footprint.Y : footprint.X));
-        int cellsZ = Math.Max(1, Mathf.RoundToInt(_rotation.IsSideways() ? footprint.X : footprint.Y));
+        Vector2I footprintCells = match.Config.GetBuildingDefinition(_activeBuildingType)?.FootprintCells ?? Vector2I.One;
+        (int cellsX, int cellsZ) = BuildGrid.CellsOf(footprintCells.X, footprintCells.Y, _rotation);
         BuildPlacement placement = _lastValidation.Placement;
         _overlayCells.Clear();
         for (int z = placement.GridZ - 1; z <= placement.GridZ + cellsZ; z++)
@@ -549,13 +543,18 @@ public sealed partial class BuildingPlacementController : Node
 
                 bool isFootprint = x >= placement.GridX && x < placement.GridX + cellsX && z >= placement.GridZ && z < placement.GridZ + cellsZ;
                 bool isFree = BuildingPlacementService.CheckCell(side, x, z, match) == PlacementRejection.None;
-                _overlayCells.Add(new PlacementOverlayCell(center.ToGodot(), isFootprint, isFree));
+                _overlayCells.Add(new BuildGridOverlayCell(center.ToGodot(), isFootprint, isFree));
             }
         }
 
         _gridOverlay.Show(_overlayCells);
     }
 
+    /// <summary>
+    /// Hides the ghost and queues it for deletion. Never frees it at once: placement can be
+    /// cancelled while the match scene leaves the tree (the match ends as its HQs go), when the
+    /// ghost's parent is busy removing children and can neither remove nor free it.
+    /// </summary>
     private void ClearPreviewObject()
     {
         if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject) && !_previewObject.IsQueuedForDeletion())

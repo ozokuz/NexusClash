@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -117,7 +119,7 @@ public sealed class ReplayRoundTripTests
     {
         MatchOrder order = new(
             MatchOrderKind.AttackMove, SideId.Lime, [new(3), new(9)], new EntityId(12), new System.Numerics.Vector3(1.5f, -2f, 3.25f), 1.6f, 2f, 7,
-            new DefinitionId("turret"));
+            new DefinitionId("turret"), new BuildPlacement(-4, 57, BuildRotation.Deg90));
         ReplayHeader header = new(
             SimulationVersion.Current, MapGenerator.Version, "1.2.3+sim9", 638_000_000_000_000_000L, [1, 2, 3], 900, true, SideId.Orange,
             MatchEndReason.HqDestroyed, Kept: true);
@@ -134,6 +136,34 @@ public sealed class ReplayRoundTripTests
         Assert.Equal(order.Robots, read.Order.Robots);
         Assert.Equal(replay.Hashes, decoded.Hashes);
         Assert.Equal(header with { Settings = decoded.Header.Settings }, ReplayCodec.DecodeHeader(ReplayCodec.Encode(replay)) with { Settings = decoded.Header.Settings });
+    }
+
+    [Fact]
+    public void ATurnedBuildingReplaysOnTheSameCellsAndTurn()
+    {
+        MatchRunner runner = BotMatches.Create(Seed);
+        runner.Run(3);
+        Match match = runner.Match;
+        var station = new DefinitionId("wood_station");
+        System.Numerics.Vector3 hq = match.Buildings.First(b => b.Side == SideId.Cyan).Position;
+        PlacementCheck check = match.CheckPlacement(SideId.Cyan, station, hq + new System.Numerics.Vector3(8f, 0f, 0f), BuildRotation.Deg270);
+        Assert.Equal(PlacementRejection.None, check.Rejection);
+        match.Submit(SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, station, check.Placement));
+        long placedTick = match.Tick + 1;
+        runner.Run(TickRate.TicksPerSecond);
+        runner.Recorder!.RecordFinalHash();
+
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(runner.Recorder.Finish(Header(match.Tick))));
+        ReplayPlayback playback = new(replay, BotMatches.CreateMatch(Seed));
+        Assert.True(playback.SeekTo(placedTick));
+
+        Assert.Contains(replay.Orders, o => o.Order.Kind == MatchOrderKind.PlaceBuilding && o.Order.Placement == check.Placement);
+        BuildingState placed = Assert.Single(playback.Match.Buildings, b => b.Definition == station && b.Placement == check.Placement);
+        Assert.Equal(check.Position, placed.Position);
+        Assert.Equal(BuildRotation.Deg270.Yaw(), placed.Yaw);
+        playback.PlayToEnd();
+        Assert.False(playback.IsOutOfSync);
+        Assert.Equal(replay.Hashes.Count, playback.VerifiedHashCount);
     }
 
     [Fact]
