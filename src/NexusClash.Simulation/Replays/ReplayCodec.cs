@@ -12,12 +12,19 @@ namespace NexusClash.Simulation.Replays;
 
 /// <summary>
 /// The Replay file: a magic and format number, the <see cref="ReplayHeader"/> length-prefixed so a
-/// list can read it alone, then the orders and the state hashes. Little-endian throughout.
+/// list can read it alone, then the orders, the state hashes and the persisted Keyframes.
+/// Little-endian throughout.
+/// <para>
+/// The Keyframes (format 4) come as a seek table, then their Brotli-compressed states back to back.
+/// Each table entry holds the tick, the state hash, where its state starts in the block that
+/// follows, its compressed length and its unpacked length. A decoded Keyframe keeps its state
+/// compressed until a seek restores it, and is written back byte for byte.
+/// </para>
 /// </summary>
 public static class ReplayCodec
 {
     private const uint Magic = 0x50524352; // "RCRP"
-    private const int FormatNumber = 3;
+    private const int FormatNumber = 4;
     private const int MaxCount = 50_000_000;
 
     /// <summary>
@@ -25,6 +32,9 @@ public static class ReplayCodec
     /// distance, value and an empty definition id.
     /// </summary>
     private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4 + 1;
+
+    /// <summary>A seek table entry: tick, state hash, offset, compressed length and unpacked length.</summary>
+    private const int SeekEntryBytes = 8 + 8 + 4 + 4 + 4;
 
     public static void Encode(Replay replay, Stream stream)
     {
@@ -50,7 +60,110 @@ public static class ReplayCodec
             writer.Write(entry.Tick);
             writer.Write(entry.Hash);
         }
+
+        WriteKeyframes(writer, replay.Keyframes);
     }
+
+    private static void WriteKeyframes(BinaryWriter writer, IReadOnlyList<SimulationKeyframe> keyframes)
+    {
+        byte[][] states = new byte[keyframes.Count][];
+        writer.Write(keyframes.Count);
+        int offset = 0;
+        for (int i = 0; i < keyframes.Count; i++)
+        {
+            SimulationKeyframe keyframe = keyframes[i];
+            states[i] = keyframe.Compressed();
+            writer.Write(keyframe.Tick);
+            writer.Write(keyframe.StateHash);
+            writer.Write(offset);
+            writer.Write(states[i].Length);
+            writer.Write(keyframe.StateLength);
+            offset = checked(offset + states[i].Length);
+        }
+
+        writer.Write(offset);
+        foreach (byte[] state in states)
+        {
+            writer.Write(state);
+        }
+    }
+
+    /// <summary>
+    /// Reads the seek table and the compressed states. Every Keyframe must stand on a tick the file
+    /// recorded a state hash for, the hash a seek checks the restored state against.
+    /// </summary>
+    private static List<SimulationKeyframe> ReadKeyframes(BinaryReader reader, IReadOnlyList<StateHashEntry> hashes)
+    {
+        int count = ReadCount(reader, SeekEntryBytes);
+        var table = new SeekEntry[count];
+        int hash = 0;
+        for (int i = 0; i < count; i++)
+        {
+            SeekEntry entry = new(reader.ReadInt64(), reader.ReadUInt64(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            if (i > 0 && entry.Tick <= table[i - 1].Tick)
+            {
+                throw new InvalidDataException("The Keyframes are not in tick order.");
+            }
+
+            while (hash < hashes.Count && hashes[hash].Tick < entry.Tick)
+            {
+                hash++;
+            }
+
+            if (hash >= hashes.Count || hashes[hash].Tick != entry.Tick)
+            {
+                throw new InvalidDataException($"The Keyframe at tick {entry.Tick} has no recorded state hash.");
+            }
+
+            table[i] = entry;
+        }
+
+        byte[] block = ReadBlock(reader, ReadCount(reader, 1, int.MaxValue));
+        List<SimulationKeyframe> keyframes = new(count);
+        foreach (SeekEntry entry in table)
+        {
+            if (entry.Offset < 0 || entry.Length < 0 || (long)entry.Offset + entry.Length > block.Length)
+            {
+                throw new InvalidDataException($"The Keyframe at tick {entry.Tick} lies outside the file.");
+            }
+
+            keyframes.Add(SimulationKeyframe.FromCompressed(
+                entry.Tick, entry.StateHash, block.AsSpan(entry.Offset, entry.Length).ToArray(), entry.StateLength));
+        }
+
+        return keyframes;
+    }
+
+    /// <summary>
+    /// Reads <paramref name="length"/> bytes. A stream that can't seek had its length unchecked, so
+    /// it is read in chunks and a forged length allocates only as much as the stream really holds.
+    /// </summary>
+    private static byte[] ReadBlock(BinaryReader reader, int length)
+    {
+        if (reader.BaseStream.CanSeek)
+        {
+            byte[] bytes = reader.ReadBytes(length);
+            return bytes.Length == length ? bytes : throw new EndOfStreamException();
+        }
+
+        using MemoryStream block = new();
+        byte[] chunk = new byte[81920];
+        while (block.Length < length)
+        {
+            int read = reader.Read(chunk, 0, (int)SimMath.Min(chunk.Length, length - block.Length));
+            if (read == 0)
+            {
+                throw new EndOfStreamException();
+            }
+
+            block.Write(chunk, 0, read);
+        }
+
+        return block.ToArray();
+    }
+
+    /// <summary>A seek table entry: where a Keyframe's compressed state lies in the block after the table.</summary>
+    private readonly record struct SeekEntry(long Tick, ulong StateHash, int Offset, int Length, int StateLength);
 
     public static byte[] Encode(Replay replay)
     {
@@ -84,12 +197,13 @@ public static class ReplayCodec
                 hashes.Add(new StateHashEntry(reader.ReadInt64(), reader.ReadUInt64()));
             }
 
+            List<SimulationKeyframe> keyframes = ReadKeyframes(reader, hashes);
             if (reader.BaseStream.CanSeek && reader.BaseStream.Position != reader.BaseStream.Length)
             {
-                throw new InvalidDataException("Unexpected bytes after the state hashes.");
+                throw new InvalidDataException("Unexpected bytes after the Keyframes.");
             }
 
-            return new Replay(header, orders, interval, hashes);
+            return new Replay(header, orders, interval, hashes, keyframes);
         });
     }
 
@@ -259,10 +373,10 @@ public static class ReplayCodec
     /// Reads a count of items at least <paramref name="minBytesEach"/> long, refused when the bytes
     /// left can't hold that many, so a forged count never allocates.
     /// </summary>
-    private static int ReadCount(BinaryReader reader, int minBytesEach = 1)
+    private static int ReadCount(BinaryReader reader, int minBytesEach = 1, int maxCount = MaxCount)
     {
         int count = reader.ReadInt32();
-        if (count < 0 || count > MaxCount)
+        if (count < 0 || count > maxCount)
         {
             throw new InvalidDataException($"{count} is not a count.");
         }

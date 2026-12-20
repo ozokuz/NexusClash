@@ -249,6 +249,66 @@ public sealed class PathfinderTests
     }
 
     [Fact]
+    public void ARestoreRebuildsOnlyTheTilesWhoseObstaclesChanged()
+    {
+        // 64 x 64 m: four by four tiles of 16 m, with tile edges at -32, -16, 0, 16 and 32.
+        NavObstacle kept = new(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f));
+        NavObstacle moving = new(new Vector3(24f, 0f, -24f), new Vector2(4f, 4f));
+        NavObstacle leaving = new(new Vector3(-24f, 0f, -24f), new Vector2(4f, 4f));
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
+        pathfinder.SetObstacle(new EntityId(1), kept);
+        pathfinder.SetObstacle(new EntityId(2), moving);
+        pathfinder.SetObstacle(new EntityId(3), leaving);
+        pathfinder.ApplyChanges();
+
+        // Obstacle 2 moves a tile up, obstacle 3 is gone and obstacle 4 is new; obstacle 1 stays put.
+        NavObstacle moved = moving with { Center = new Vector3(24f, 0f, -8f) };
+        NavObstacle arriving = new(new Vector3(24f, 0f, 24f), new Vector2(4f, 4f));
+        Dictionary<EntityId, NavObstacle> keyframe = new()
+        {
+            [new EntityId(1)] = kept,
+            [new EntityId(2)] = moved,
+            [new EntityId(4)] = arriving,
+        };
+        pathfinder.Restore(keyframe, [], 7);
+
+        Assert.Equal(new[] { new NavTile(0, 0), new NavTile(3, 0), new NavTile(3, 1), new NavTile(3, 3) }, pathfinder.LastRebuiltTiles);
+        Assert.Equal(7, pathfinder.NavigationVersion);
+        DotRecastPathfinder fresh = new(MapTerrain.CreateFlat(64, 64));
+        fresh.Restore(keyframe, [], 7);
+        for (float x = -28f; x <= 28f; x += 8f)
+        {
+            Vector3 from = new(x, 0f, -28f);
+            Vector3 to = new(-x, 0f, 28f);
+            Assert.Equal(fresh.FindPath(from, to).Corners, pathfinder.FindPath(from, to).Corners);
+        }
+
+        // Restoring the same obstacles again voxelises nothing.
+        pathfinder.Restore(keyframe, [], 7);
+        Assert.Empty(pathfinder.LastRebuiltTiles);
+    }
+
+    [Fact]
+    public void ARestoreOverUnappliedChangesRebuildsAgainstWhatTheNavmeshHolds()
+    {
+        NavObstacle baked = new(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f));
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
+        pathfinder.SetObstacle(new EntityId(1), baked);
+        pathfinder.ApplyChanges();
+
+        // Removed but not applied: the navmesh still holds it, and the keyframe has it back.
+        pathfinder.RemoveObstacle(new EntityId(1));
+        pathfinder.SetObstacle(new EntityId(2), new NavObstacle(new Vector3(24f, 0f, 24f), new Vector2(4f, 4f)));
+        pathfinder.Restore(new Dictionary<EntityId, NavObstacle> { [new EntityId(1)] = baked }, [], 1);
+
+        Assert.Empty(pathfinder.LastRebuiltTiles);
+        Assert.Empty(pathfinder.PendingRemovals);
+        pathfinder.ApplyChanges();
+        Assert.Empty(pathfinder.LastRebuiltTiles);
+        Assert.Equal(1, pathfinder.NavigationVersion);
+    }
+
+    [Fact]
     public void ApplyingWithoutChangesKeepsTheNavigationVersion()
     {
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(32, 32));
