@@ -17,4 +17,4 @@ Combat robots were a full Build grid cell wide (radius 0.5 m), so a one-cell gap
 - This supersedes ADR 0015's concession (footprint walls 0.3 m short of the radius, Robots 90% of their summed radii apart). ADR 0014's one-cell passage is now two Robots wide.
 - Robot models shrink to match. Speed, weapon ranges and formation spacing are unchanged, so Robots look faster and groups look denser. That needs playtesting.
 - The navmesh still erodes terrain by 0.5 m (`MapTerrain.AgentRadius`), so Robots keep more room than they need from **Cliffs** and the **Map**'s edge until a follow-up shrinks it.
-- A future Robot wider than half a cell is a new decision, because one-cell gaps would block it.
+- A future Robot wider than half a cell is a new decision. It could still pass a one-cell gap alone, but two could no longer go through abreast, and as its width nears a full cell the lane narrows towards nothing again (#47).
