@@ -6,6 +6,7 @@ using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Profiling;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -23,6 +24,7 @@ public sealed partial class Match
     private readonly List<DepositState> _deposits = new();
     private readonly Dictionary<EntityId, DepositState> _depositsById = new();
     private readonly SideStockpiles _stockpiles;
+    private ISimulationProfiler? _profiler;
     private long _tick;
     private int _nextEntityId = 1;
 
@@ -60,6 +62,23 @@ public sealed partial class Match
 
     /// <summary>The match's pathfinder over the Map.</summary>
     public IPathfinder Pathfinder { get; }
+
+    /// <summary>
+    /// Optional profiler hook (null by default). Never part of match state, keyframes or state
+    /// hashes; assigning it also wires <see cref="DotRecastPathfinder.Profiler"/> when applicable.
+    /// </summary>
+    public ISimulationProfiler? Profiler
+    {
+        get => _profiler;
+        set
+        {
+            _profiler = value;
+            if (Pathfinder is DotRecastPathfinder dotRecast)
+            {
+                dotRecast.Profiler = value;
+            }
+        }
+    }
 
     /// <summary>The generated Map the match is played on, if it has one.</summary>
     public GeneratedMap? Map => Settings.Map;
@@ -132,9 +151,25 @@ public sealed partial class Match
     /// <summary>A hash of the whole match state (ADR 0009), from the same walk as <see cref="CaptureKeyframe"/>.</summary>
     public ulong ComputeStateHash()
     {
-        HashingWalker hasher = new();
-        Walk(hasher);
-        return hasher.Value;
+        ISimulationProfiler? profiler = _profiler;
+        if (profiler == null)
+        {
+            HashingWalker hasher = new();
+            Walk(hasher);
+            return hasher.Value;
+        }
+
+        profiler.BeginSection(SimulationProfileSection.StateHashing);
+        try
+        {
+            HashingWalker hasher = new();
+            Walk(hasher);
+            return hasher.Value;
+        }
+        finally
+        {
+            profiler.EndSection(SimulationProfileSection.StateHashing);
+        }
     }
 
     /// <summary>The whole match state now, between two ticks.</summary>

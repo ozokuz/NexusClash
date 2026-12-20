@@ -6,6 +6,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Profiling;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
@@ -178,13 +179,44 @@ public sealed partial class Match
 
         TickHqHealing(robot, matchEnded);
         TickOrderQueue(robot);
+        ISimulationProfiler? profiler = _profiler;
         if (robot.Worker != null)
         {
-            TickWorker(robot, matchEnded);
+            if (profiler == null)
+            {
+                TickWorker(robot, matchEnded);
+            }
+            else
+            {
+                profiler.BeginSection(SimulationProfileSection.WorkersAndGathering);
+                try
+                {
+                    TickWorker(robot, matchEnded);
+                }
+                finally
+                {
+                    profiler.EndSection(SimulationProfileSection.WorkersAndGathering);
+                }
+            }
         }
         else if (robot.Combat != null)
         {
-            TickCombat(robot, robot.Combat, matchEnded);
+            if (profiler == null)
+            {
+                TickCombat(robot, robot.Combat, matchEnded);
+            }
+            else
+            {
+                profiler.BeginSection(SimulationProfileSection.CombatAndShots);
+                try
+                {
+                    TickCombat(robot, robot.Combat, matchEnded);
+                }
+                finally
+                {
+                    profiler.EndSection(SimulationProfileSection.CombatAndShots);
+                }
+            }
         }
     }
 
@@ -194,6 +226,26 @@ public sealed partial class Match
     /// leave the match: the tick's one removal point.
     /// </summary>
     private void RunMovementPhase()
+    {
+        ISimulationProfiler? profiler = _profiler;
+        if (profiler == null)
+        {
+            RunMovementPhaseCore();
+            return;
+        }
+
+        profiler.BeginSection(SimulationProfileSection.MovementAndAvoidance);
+        try
+        {
+            RunMovementPhaseCore();
+        }
+        finally
+        {
+            profiler.EndSection(SimulationProfileSection.MovementAndAvoidance);
+        }
+    }
+
+    private void RunMovementPhaseCore()
     {
         MatchRulesRecord rules = Definitions.Rules;
         _avoidance ??= new RobotAvoidance(new AvoidanceTuning(

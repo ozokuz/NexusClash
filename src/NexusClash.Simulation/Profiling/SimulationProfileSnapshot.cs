@@ -1,0 +1,31 @@
+using System.Collections.Generic;
+
+namespace NexusClash.Simulation.Profiling;
+
+/// <summary>Aggregated timing and allocation metrics for one <see cref="SimulationProfileSection"/>.</summary>
+public sealed record SimulationSectionStats(
+    SimulationProfileSection Section,
+    double TotalMs,
+    double MsPerTick,
+    double PercentOfTotal,
+    long CallCount,
+    long TotalAllocatedBytes,
+    double AllocatedBytesPerTick);
+
+/// <summary>
+/// Immutable summary of a profiled simulation run: per-tick latency percentiles, allocations and
+/// exclusive per-subsystem breakdowns.
+/// </summary>
+public sealed record SimulationProfileSnapshot(
+    int TickCount,
+    double TotalTickMs,
+    double TotalMeasuredMs,
+    double MeanTickMs,
+    double P50TickMs,
+    double P95TickMs,
+    double P99TickMs,
+    double MaxTickMs,
+    long TotalTickAllocatedBytes,
+    long TotalMeasuredAllocatedBytes,
+    double AllocatedBytesPerTick,
+    IReadOnlyList<SimulationSectionStats> Sections);

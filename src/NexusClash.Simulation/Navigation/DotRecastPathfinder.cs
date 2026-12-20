@@ -7,6 +7,7 @@ using DotRecast.Detour;
 using DotRecast.Recast;
 using DotRecast.Recast.Geom;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Profiling;
 
 namespace NexusClash.Simulation.Navigation;
 
@@ -130,84 +131,105 @@ public sealed class DotRecastPathfinder : IPathfinder
     /// <summary>The tiles the last <see cref="ApplyChanges"/> or <see cref="Restore"/> voxelised again, row-major.</summary>
     public IReadOnlyList<NavTile> LastRebuiltTiles => _lastRebuiltTiles;
 
+    /// <summary>Optional profiler hook (null by default) for navmesh rebuilds and path queries.</summary>
+    public ISimulationProfiler? Profiler { get; set; }
+
     public NavPath FindPath(Vector3 from, Vector3 to)
     {
-        if (!TryFindNearestPoly(from, _defaultSearchExtents, out long startRef, out RcVec3f start)
-            || !TryFindNearestPoly(to, _defaultSearchExtents, out long endRef, out RcVec3f end))
+        ISimulationProfiler? profiler = Profiler;
+        profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
+        try
         {
-            return NavPath.None;
-        }
+            if (!TryFindNearestPoly(from, _defaultSearchExtents, out long startRef, out RcVec3f start)
+                || !TryFindNearestPoly(to, _defaultSearchExtents, out long endRef, out RcVec3f end))
+            {
+                return NavPath.None;
+            }
 
-        long[] polys = new long[MaxPathPolys];
-        DtStatus status = _query.FindPath(startRef, endRef, start, end, _filter, polys, out int polyCount, MaxPathPolys);
-        if (status.Failed() || polyCount == 0)
+            long[] polys = new long[MaxPathPolys];
+            DtStatus status = _query.FindPath(startRef, endRef, start, end, _filter, polys, out int polyCount, MaxPathPolys);
+            if (status.Failed() || polyCount == 0)
+            {
+                return NavPath.None;
+            }
+
+            bool complete = polys[polyCount - 1] == endRef;
+            if (!complete)
+            {
+                // Head for the reachable point nearest the end instead.
+                _query.ClosestPointOnPoly(polys[polyCount - 1], end, out end, out _);
+            }
+
+            var straight = new DtStraightPath[MaxCorners];
+            status = _query.FindStraightPath(start, end, polys, polyCount, straight, out int cornerCount, MaxCorners, 0);
+            if (status.Failed() || cornerCount == 0)
+            {
+                return NavPath.None;
+            }
+
+            var corners = new Vector3[cornerCount];
+            for (int i = 0; i < cornerCount; i++)
+            {
+                corners[i] = ToNumerics(straight[i].pos);
+            }
+
+            return new NavPath(corners, complete);
+        }
+        finally
         {
-            return NavPath.None;
+            profiler?.EndSection(SimulationProfileSection.NavPathQuery);
         }
-
-        bool complete = polys[polyCount - 1] == endRef;
-        if (!complete)
-        {
-            // Head for the reachable point nearest the end instead.
-            _query.ClosestPointOnPoly(polys[polyCount - 1], end, out end, out _);
-        }
-
-        var straight = new DtStraightPath[MaxCorners];
-        status = _query.FindStraightPath(start, end, polys, polyCount, straight, out int cornerCount, MaxCorners, 0);
-        if (status.Failed() || cornerCount == 0)
-        {
-            return NavPath.None;
-        }
-
-        var corners = new Vector3[cornerCount];
-        for (int i = 0; i < cornerCount; i++)
-        {
-            corners[i] = ToNumerics(straight[i].pos);
-        }
-
-        return new NavPath(corners, complete);
     }
 
     public bool IsStraightWalkable(Vector3 from, Vector3 to)
     {
-        if (!TryFindNearestPoly(from, _defaultSearchExtents, out long startRef, out RcVec3f start))
+        ISimulationProfiler? profiler = Profiler;
+        profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
+        try
         {
-            return false;
-        }
+            if (!TryFindNearestPoly(from, _defaultSearchExtents, out long startRef, out RcVec3f start))
+            {
+                return false;
+            }
 
-        RcVec3f end = ToRecast(to);
-        Vector2 way = new(end.X - start.X, end.Z - start.Z);
-        float length = SimMath.Length(way);
-        if (length <= StraightWalkTolerance)
-        {
-            return true;
-        }
-
-        if (!IsBlockedHeadOn(startRef, start, end, length, out bool hitAtStart))
-        {
-            return true;
-        }
-
-        if (!hitAtStart)
-        {
-            return false;
-        }
-
-        // The ray starts on the navmesh's edge (a Robot clamped onto a wall, or on a corner), where a hit
-        // at the very start says little about which edge faces it. Try again from just beside the start,
-        // either side of the ray: the way is clear when either gets there.
-        Vector2 side = new(-way.Y / length * EdgeNudge, way.X / length * EdgeNudge);
-        foreach (Vector2 nudge in (ReadOnlySpan<Vector2>)[side, -side])
-        {
-            Vector3 beside = new(start.X + nudge.X, start.Y, start.Z + nudge.Y);
-            if (TryFindNearestPoly(beside, _defaultSearchExtents, out long besideRef, out RcVec3f besideStart)
-                && !IsBlockedHeadOn(besideRef, besideStart, end, SimMath.Length(new Vector2(end.X - besideStart.X, end.Z - besideStart.Z)), out _))
+            RcVec3f end = ToRecast(to);
+            Vector2 way = new(end.X - start.X, end.Z - start.Z);
+            float length = SimMath.Length(way);
+            if (length <= StraightWalkTolerance)
             {
                 return true;
             }
-        }
 
-        return false;
+            if (!IsBlockedHeadOn(startRef, start, end, length, out bool hitAtStart))
+            {
+                return true;
+            }
+
+            if (!hitAtStart)
+            {
+                return false;
+            }
+
+            // The ray starts on the navmesh's edge (a Robot clamped onto a wall, or on a corner), where a hit
+            // at the very start says little about which edge faces it. Try again from just beside the start,
+            // either side of the ray: the way is clear when either gets there.
+            Vector2 side = new(-way.Y / length * EdgeNudge, way.X / length * EdgeNudge);
+            foreach (Vector2 nudge in (ReadOnlySpan<Vector2>)[side, -side])
+            {
+                Vector3 beside = new(start.X + nudge.X, start.Y, start.Z + nudge.Y);
+                if (TryFindNearestPoly(beside, _defaultSearchExtents, out long besideRef, out RcVec3f besideStart)
+                    && !IsBlockedHeadOn(besideRef, besideStart, end, SimMath.Length(new Vector2(end.X - besideStart.X, end.Z - besideStart.Z)), out _))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        finally
+        {
+            profiler?.EndSection(SimulationProfileSection.NavPathQuery);
+        }
     }
 
     /// <summary>
@@ -251,9 +273,18 @@ public sealed class DotRecastPathfinder : IPathfinder
 
     public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null)
     {
-        bool found = TryFindNearestPoly(point, halfExtents ?? _defaultSearchExtents, out _, out RcVec3f snapped);
-        nearest = found ? ToNumerics(snapped) : point;
-        return found;
+        ISimulationProfiler? profiler = Profiler;
+        profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
+        try
+        {
+            bool found = TryFindNearestPoly(point, halfExtents ?? _defaultSearchExtents, out _, out RcVec3f snapped);
+            nearest = found ? ToNumerics(snapped) : point;
+            return found;
+        }
+        finally
+        {
+            profiler?.EndSection(SimulationProfileSection.NavPathQuery);
+        }
     }
 
     public void SetObstacle(EntityId entityId, NavObstacle obstacle)
@@ -293,17 +324,26 @@ public sealed class DotRecastPathfinder : IPathfinder
             return;
         }
 
-        SyncConvexVolumes();
-        _lastRebuiltTiles.Clear();
-        foreach (int index in _dirtyTiles)
+        ISimulationProfiler? profiler = Profiler;
+        profiler?.BeginSection(SimulationProfileSection.NavmeshRebuild);
+        try
         {
-            BuildTile(index % _tilesX, index / _tilesX);
-        }
+            SyncConvexVolumes();
+            _lastRebuiltTiles.Clear();
+            foreach (int index in _dirtyTiles)
+            {
+                BuildTile(index % _tilesX, index / _tilesX);
+            }
 
-        _dirtyTiles.Clear();
-        _pendingRemovals.Clear();
-        AssembleNavMesh();
-        NavigationVersion++;
+            _dirtyTiles.Clear();
+            _pendingRemovals.Clear();
+            AssembleNavMesh();
+            NavigationVersion++;
+        }
+        finally
+        {
+            profiler?.EndSection(SimulationProfileSection.NavmeshRebuild);
+        }
     }
 
     public void Restore(
@@ -328,7 +368,17 @@ public sealed class DotRecastPathfinder : IPathfinder
         }
 
         _dirtyTiles.Clear();
-        RebuildAllTiles();
+        ISimulationProfiler? profiler = Profiler;
+        profiler?.BeginSection(SimulationProfileSection.NavmeshRebuild);
+        try
+        {
+            RebuildAllTiles();
+        }
+        finally
+        {
+            profiler?.EndSection(SimulationProfileSection.NavmeshRebuild);
+        }
+
         NavigationVersion = navigationVersion;
         foreach (EntityId id in removing)
         {

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Profiling;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -41,6 +43,9 @@ public sealed partial class Match
         }
 
         _inStep = true;
+        ISimulationProfiler? profiler = _profiler;
+        long tick = _tick;
+        profiler?.BeginTick(tick);
         try
         {
             _phase = MatchOrderPhase.BetweenTicks;
@@ -55,11 +60,28 @@ public sealed partial class Match
             RunSidePhase(_outcome.IsOver);
             RunSources(sources, MatchOrderPhase.Bots);
             RunMovementPhase();
-            Fog.Tick(TickRate.TickSeconds);
+            if (profiler == null)
+            {
+                Fog.Tick(TickRate.TickSeconds);
+            }
+            else
+            {
+                profiler.BeginSection(SimulationProfileSection.FogOfWar);
+                try
+                {
+                    Fog.Tick(TickRate.TickSeconds);
+                }
+                finally
+                {
+                    profiler.EndSection(SimulationProfileSection.FogOfWar);
+                }
+            }
+
             return CloseTick();
         }
         finally
         {
+            profiler?.EndTick(tick);
             _inStep = false;
         }
     }
@@ -73,9 +95,35 @@ public sealed partial class Match
 
         _phase = phase;
         SourceSink sink = new(this);
+        ISimulationProfiler? profiler = _profiler;
+        if (profiler == null || phase != MatchOrderPhase.Bots)
+        {
+            foreach (IOrderSource source in sources)
+            {
+                source.Produce(this, phase, sink);
+            }
+
+            return;
+        }
+
         foreach (IOrderSource source in sources)
         {
-            source.Produce(this, phase, sink);
+            if (source is MatchBot)
+            {
+                profiler.BeginSection(SimulationProfileSection.BotAi);
+                try
+                {
+                    source.Produce(this, phase, sink);
+                }
+                finally
+                {
+                    profiler.EndSection(SimulationProfileSection.BotAi);
+                }
+            }
+            else
+            {
+                source.Produce(this, phase, sink);
+            }
         }
     }
 

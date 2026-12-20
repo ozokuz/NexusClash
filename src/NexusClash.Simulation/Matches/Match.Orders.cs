@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Profiling;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
@@ -25,6 +26,25 @@ public sealed partial class Match
     /// stamped with the tick running and the phase being run.
     /// </summary>
     private OrderOutcome Apply(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        ISimulationProfiler? profiler = _profiler;
+        if (profiler == null)
+        {
+            return ApplyCore(issuer, order, tag);
+        }
+
+        profiler.BeginSection(SimulationProfileSection.OrderApplication);
+        try
+        {
+            return ApplyCore(issuer, order, tag);
+        }
+        finally
+        {
+            profiler.EndSection(SimulationProfileSection.OrderApplication);
+        }
+    }
+
+    private OrderOutcome ApplyCore(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ValidateIssuer(issuer, order);
         OrderOutcome outcome = rejection != OrderRejection.None
