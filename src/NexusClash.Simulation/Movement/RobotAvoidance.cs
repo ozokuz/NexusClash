@@ -172,11 +172,17 @@ public sealed class RobotAvoidance
 
         // Walls first: they must hold even when the Robots around leave no velocity that keeps clear of them all.
         float invWallHorizon = 1f / _tuning.WallTimeHorizon;
+        OrcaVector preferred = ToOrca(self.PreferredVelocity);
         _walls.Near(position, (_tuning.WallTimeHorizon * self.MaxSpeed) + self.Radius, _nearWalls);
         foreach ((_, int wall) in _nearWalls)
         {
-            float clearance = wall < _walls.FootprintWallCount ? SimMath.Max(self.Radius - _tuning.FootprintWallSlack, 0f) : 0f;
+            bool isFootprint = wall < _walls.FootprintWallCount;
+            float clearance = isFootprint ? SimMath.Max(self.Radius - _tuning.FootprintWallSlack, 0f) : 0f;
             Orca.AddWallLine(_lines, _walls[wall], position, velocity, clearance, invWallHorizon);
+            if (isFootprint)
+            {
+                preferred = SlideRoundNearEnd(_walls[wall], position, preferred, self.Radius, clearance);
+            }
         }
 
         int wallLines = _lines.Count;
@@ -202,8 +208,42 @@ public sealed class RobotAvoidance
                 relativePosition, velocity, ToOrca(otherVelocity), (self.Radius + other.Radius) * _tuning.PairClearanceShare, invTimeHorizon, invTickSeconds, YieldShare(self, other)));
         }
 
-        OrcaVector result = Orca.Solve(_lines, _projectedLines, wallLines, self.MaxSpeed, ToOrca(self.PreferredVelocity));
+        OrcaVector result = Orca.Solve(_lines, _projectedLines, wallLines, self.MaxSpeed, preferred);
         return new Vector2(result.X, result.Y);
+    }
+
+    /// <summary>
+    /// Turns the part of <paramref name="preferred"/> heading into footprint wall <paramref name="wall"/>
+    /// along it, towards its near end, when the Robot is close to the wall and within
+    /// <paramref name="clearance"/> of that end. A path runs at no clearance, so it can graze a
+    /// footprint's corner and lead a Robot straight into the face beyond it. ORCA alone slides a Robot
+    /// along a face only as far as its preferred velocity leans that way, which is next to nothing
+    /// when the Robot heads squarely into the face, so it stops there for good.
+    /// </summary>
+    private static OrcaVector SlideRoundNearEnd(OrcaWall wall, OrcaVector position, OrcaVector preferred, float radius, float clearance)
+    {
+        // The wall's walkable side is on its right.
+        OrcaVector outward = new(wall.Direction.Y, -wall.Direction.X);
+        float into = preferred * outward;
+        OrcaVector offset = position - wall.Start;
+        if (into >= 0f || offset * outward >= radius)
+        {
+            return preferred;
+        }
+
+        float along = offset * wall.Direction;
+        float length = (wall.End - wall.Start) * wall.Direction;
+        if (along > -clearance && along < clearance)
+        {
+            return preferred + into * wall.Direction;
+        }
+
+        if (along > length - clearance && along < length + clearance)
+        {
+            return preferred - into * wall.Direction;
+        }
+
+        return preferred;
     }
 
     /// <summary>Fills <see cref="_neighbours"/> with the nearest agents within the neighbour distance, nearest first, ties by id.</summary>

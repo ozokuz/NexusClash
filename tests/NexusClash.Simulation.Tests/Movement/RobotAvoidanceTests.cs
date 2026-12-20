@@ -140,6 +140,27 @@ public sealed class RobotAvoidanceTests
     }
 
     [Fact]
+    public void ARobotHeadingIntoAFootprintJustInsideItsCornerSlipsRoundTheCorner()
+    {
+        // A path down the footprint's left side, x = -2, as a path at no clearance runs; the Robot has
+        // strayed 3 cm the footprint's side of it and so heads squarely into its top face.
+        RobotAvoidance avoidance = NewAvoidance();
+        avoidance.SetFootprints([new NavFootprint(Vector3.Zero, new Vector2(4f, 2f))]);
+        AvoidanceAgent walker = new() { Id = new EntityId(1), Position = new Vector2(-1.97f, 4f), Radius = Radius, MaxSpeed = Speed, IsMoving = true };
+
+        for (int tick = 0; tick < Ticks; tick++)
+        {
+            walker.PreferredVelocity = new Vector2(0f, -Speed);
+            avoidance.Clear();
+            avoidance.Add(walker);
+            avoidance.Resolve(TickSeconds);
+            walker.Position += walker.Velocity * TickSeconds;
+        }
+
+        Assert.True(walker.Position.Y < -2f, $"ended at {walker.Position}");
+    }
+
+    [Fact]
     public void ARobotHeadingIntoATerrainWallSlidesAlongItWithoutCrossing()
     {
         RobotAvoidance avoidance = NewAvoidance();
