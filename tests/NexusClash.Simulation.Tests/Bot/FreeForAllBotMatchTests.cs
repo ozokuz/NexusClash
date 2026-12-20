@@ -16,7 +16,10 @@ namespace NexusClash.Simulation.Tests.Bot;
 /// <summary>
 /// Each Bot marches on the nearest enemy Side it can reach and moves on once that Side is Defeated,
 /// so a four-Bot free-for-all plays to its end with one Side standing.
+/// A forty-minute marathon, in the Soak category: the default suite covers its stages through
+/// <see cref="LateGameAssaultStageTests"/> and <see cref="BotDecisionTests"/>.
 /// </summary>
+[Trait("Category", "Soak")]
 public sealed class FreeForAllBotMatchTests
 {
     private const int MapSeed = 1_282_026;

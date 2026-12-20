@@ -10,7 +10,10 @@ namespace NexusClash.Simulation.Tests.Bot;
 /// <summary>
 /// Bots play whole matches through the runner, several at once in one process (the library holds no
 /// static state), and each match played twice from its seed gives the same state hash every second.
+/// Eight matches of minutes each, in the Soak category: the default suite plays
+/// <see cref="BotVsBotSmokeTests"/> instead.
 /// </summary>
+[Trait("Category", "Soak")]
 public sealed class BotVsBotTests
 {
     private const int OneVsOneSeconds = 330;

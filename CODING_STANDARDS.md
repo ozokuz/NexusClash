@@ -130,6 +130,7 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 
 - Test behaviour through public interfaces: give orders, advance ticks, and assert on order outcomes, tick events, the match result and what a viewer observes. Don't reach into private state.
 - Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes.
+- A test of a later stage of a match starts there: it stages the stage with the Scenario Builder (`Shared/Scenarios/`) instead of playing a match from the start to reach it. A whole match played from the start for minutes is a Soak test (`[Trait("Category", "Soak")]`), which default runs leave out.
 - Determinism-sensitive scenarios also check that two runs give the same state hashes and that a keyframe restore continues to the same hash as an uninterrupted run.
 - gdUnit4 tests cover only scenes, views, input and Resource conversion. They need `GODOT_BIN` and run headless through `uv run tools/run_tests.py`.
 - Test folders mirror the folders of the project under test, with shared helpers in `Shared/`. A test class is named after its subject with a `Tests` suffix.

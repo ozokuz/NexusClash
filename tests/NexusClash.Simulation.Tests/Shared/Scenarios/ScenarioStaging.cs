@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Robots;
+
+namespace NexusClash.Simulation.Tests.Shared.Scenarios;
+
+/// <summary>
+/// The staging steps <see cref="ScenarioBuilder"/> declares, done on a match before its first tick.
+/// Buildings go only where <see cref="Match.CheckPlacement"/> finds room, on their HQ's level and a
+/// gap clear of every other building, so Workers and Robots can still walk between them. Staging
+/// sees through Fog of war and pays nothing, so a spot refused only for fog or cost still counts
+/// when nothing hidden stands in the way.
+/// </summary>
+internal static class ScenarioStaging
+{
+    /// <summary>Ground kept clear round each staged building, as the Bot keeps it.</summary>
+    private const float BuildingGap = 2f;
+    private const float RingStep = 1f;
+    private const int AngleSteps = 24;
+    private const float RobotSpacing = 1.4f;
+
+    public static void SetGoods(Match match, SideId side, GoodAmounts goods)
+    {
+        if (!match.Goods.TryCharge(side, GoodsContext.SideWide, match.Goods.Available(side, GoodsContext.SideWide)))
+        {
+            throw new InvalidOperationException($"Could not empty {side}'s Goods.");
+        }
+
+        match.Goods.Deposit(side, GoodsContext.SideWide, goods);
+    }
+
+    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished)
+    {
+        BuildingState hq = HqOf(match, side);
+        float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f;
+        Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + 30f, hq.Position.Y, TowardCentre(hq.Position))
+            ?? throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
+        return match.AddBuilding(side, building, spot, underConstruction: !finished);
+    }
+
+    public static EntityId AddStation(Match match, SideId side, RawResourceType good, int workers)
+    {
+        BuildingState hq = HqOf(match, side);
+        DefinitionId station = StationFor(match, good);
+        float range = match.Definitions.Rules.ResourceStationDepositRange;
+        foreach (DepositState deposit in match.Deposits
+            .Where(d => d.Good == good && d.RemainingYield > 0 && MathF.Abs(match.GroundHeightAt(d.Position) - hq.Position.Y) < 0.1f)
+            .OrderBy(d => Horizontal(d.Position, hq.Position)))
+        {
+            Vector3 towardHq = hq.Position - deposit.Position;
+            if (FindSpot(match, side, station, deposit.Position, 2.5f, range - 2f, hq.Position.Y, towardHq) is Vector3 spot)
+            {
+                EntityId id = match.AddBuilding(side, station, spot);
+                AssignWorkers(match, side, id, workers);
+                return id;
+            }
+        }
+
+        throw new InvalidOperationException($"No room for {side}'s {station} by any {good} Deposit on its level.");
+    }
+
+    public static IReadOnlyList<EntityId> SpawnNearHq(Match match, SideId side, DefinitionId robot, int count, bool loaded, SideId besideHqOf)
+    {
+        BuildingState hq = HqOf(match, besideHqOf);
+        Vector3 forward = TowardCentre(hq.Position);
+        float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + 2f;
+        List<EntityId> spawned = new();
+        for (float radius = start; spawned.Count < count && radius < start + 30f; radius += RobotSpacing)
+        {
+            foreach (Vector3 point in Ring(hq.Position, radius, forward))
+            {
+                if (spawned.Count == count)
+                {
+                    break;
+                }
+
+                if (!match.TrySampleNavMesh(point, 0.5f, out Vector3 sampled))
+                {
+                    continue;
+                }
+
+                sampled.Y = match.GroundHeightAt(sampled);
+                if (MathF.Abs(sampled.Y - match.GroundHeightAt(hq.Position)) < 0.1f
+                    && !match.Robots.Any(r => r.IsAlive && Horizontal(r.Position, sampled) < RobotSpacing))
+                {
+                    float yaw = MathF.Atan2(forward.X, forward.Z);
+                    EntityId id = match.SpawnRobot(side, robot, sampled, yaw);
+                    if (loaded && match.GetRobot(id).Combat is { } combat)
+                    {
+                        match.SetAmmo(id, combat.MagazineCapacity);
+                    }
+
+                    spawned.Add(id);
+                }
+            }
+        }
+
+        if (spawned.Count < count)
+        {
+            throw new InvalidOperationException($"No room for {count} of {side}'s {robot} in front of its HQ.");
+        }
+
+        return spawned;
+    }
+
+    /// <summary>
+    /// Queues <paramref name="side"/>'s order assigning <paramref name="count"/> Workers to
+    /// <paramref name="station"/> for the first tick: idle Workers not yet given one, then new ones.
+    /// </summary>
+    private static void AssignWorkers(Match match, SideId side, EntityId station, int count)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+
+        HashSet<EntityId> taken = [.. match.PendingOrders.SelectMany(order => order.Order.Robots)];
+        List<EntityId> workers = [.. match.Robots
+            .Where(r => r.IsAlive && r.Side == side && r.Worker != null && !taken.Contains(r.Id) && match.IsRobotIdle(r.Id))
+            .OrderBy(r => r.Id.Value)
+            .Select(r => r.Id)
+            .Take(count)];
+        if (workers.Count < count)
+        {
+            workers.AddRange(SpawnNearHq(match, side, WorkerDefinition(match), count - workers.Count, loaded: false, side));
+        }
+
+        match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.AssignWorker, side, workers, station));
+    }
+
+    /// <summary>
+    /// The first spot from <paramref name="around"/>, ring by ring outwards and on each ring from
+    /// <paramref name="preferred"/> round both ways, where <paramref name="building"/> may be placed on
+    /// ground at <paramref name="level"/>, clear of every other building by the gap.
+    /// </summary>
+    private static Vector3? FindSpot(Match match, SideId side, DefinitionId building, Vector3 around, float minRadius, float maxRadius, float level, Vector3 preferred)
+    {
+        BuildingRecord record = match.Definitions.GetBuilding(building);
+        for (float radius = minRadius; radius <= maxRadius; radius += RingStep)
+        {
+            foreach (Vector3 point in Ring(around, radius, preferred))
+            {
+                PlacementCheck check = match.CheckPlacement(side, building, point);
+                if (check.Rejection is PlacementRejection.None or PlacementRejection.InFogOfWar or PlacementRejection.InsufficientResources
+                    && MathF.Abs(check.Position.Y - level) < 0.1f
+                    && KeepsClear(match, record, check.Position)
+                    && HasRoom(match, record, check.Position))
+                {
+                    return check.Position;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static IEnumerable<Vector3> Ring(Vector3 around, float radius, Vector3 preferred)
+    {
+        float baseAngle = preferred.LengthSquared() > 0.01f ? MathF.Atan2(preferred.Z, preferred.X) : 0f;
+        for (int i = 0; i < AngleSteps; i++)
+        {
+            // 0, +1, -1, +2, -2, … steps from the preferred direction.
+            int step = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1);
+            float angle = baseAngle + (step * MathF.Tau / AngleSteps);
+            yield return around + new Vector3(MathF.Cos(angle) * radius, 0f, MathF.Sin(angle) * radius);
+        }
+    }
+
+    private static bool KeepsClear(Match match, BuildingRecord record, Vector3 at)
+    {
+        foreach (BuildingState other in match.Buildings)
+        {
+            if (!other.IsAlive)
+            {
+                continue;
+            }
+
+            float gapX = MathF.Abs(other.Position.X - at.X) - ((other.Footprint.X + record.FootprintWidth) * 0.5f);
+            float gapZ = MathF.Abs(other.Position.Z - at.Z) - ((other.Footprint.Y + record.FootprintDepth) * 0.5f);
+            if (gapX < BuildingGap && gapZ < BuildingGap)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// No Robot, Deposit or Obstacle within the footprint and the placement padding: what
+    /// <see cref="Match.CheckPlacement"/> checks past the fog, here for everything, seen or not.
+    /// </summary>
+    private static bool HasRoom(Match match, BuildingRecord record, Vector3 at)
+    {
+        MatchRulesRecord rules = match.Definitions.Rules;
+        float halfX = record.FootprintWidth * 0.5f;
+        float halfZ = record.FootprintDepth * 0.5f;
+        Vector2 deposit = match.Settings.DepositFootprint;
+        return !match.Robots.Any(r => r.IsAlive && Within(r.Position, at, halfX + rules.PlacementRobotClearancePadding + 0.5f, halfZ + rules.PlacementRobotClearancePadding + 0.5f))
+            && !match.Deposits.Any(d => !d.IsDepleted
+                && Within(d.Position, at, halfX + (deposit.X * 0.5f) + rules.PlacementDepositClearancePadding, halfZ + (deposit.Y * 0.5f) + rules.PlacementDepositClearancePadding))
+            && !(match.Map?.Obstacles.Any(o => Within(o.GroundCenter, at,
+                halfX + (o.Size.X * 0.5f) + rules.PlacementObstacleClearancePadding, halfZ + (o.Size.Z * 0.5f) + rules.PlacementObstacleClearancePadding)) ?? false);
+    }
+
+    private static bool Within(Vector3 point, Vector3 center, float reachX, float reachZ) =>
+        MathF.Abs(point.X - center.X) < reachX && MathF.Abs(point.Z - center.Z) < reachZ;
+
+    private static BuildingState HqOf(Match match, SideId side) => match.GetBuilding(match.StartingHqOf(side));
+
+    private static DefinitionId StationFor(Match match, RawResourceType good) =>
+        match.Definitions.Buildings.First(b => b.StationGood == new DefinitionId(good.ToString().ToLowerInvariant())).Id;
+
+    private static DefinitionId WorkerDefinition(Match match) => match.Definitions.Robots.First(r => r.IsWorker).Id;
+
+    private static Vector3 TowardCentre(Vector3 from) => new(-from.X, 0f, -from.Z);
+
+    private static float Horizontal(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
+}
