@@ -12,6 +12,7 @@ TOOLS_DIR = Path(__file__).resolve().parents[1]
 CHECK_SCRIPT = TOOLS_DIR / "check.py"
 GODOT_ENV_SCRIPT = TOOLS_DIR / "godot_env.py"
 RUN_TESTS_SCRIPT = TOOLS_DIR / "run_tests.py"
+SETUP_WORKTREE_SCRIPT = TOOLS_DIR / "setup_worktree.py"
 
 
 @unittest.skipUnless(os.name == "posix", "Executable fixtures use POSIX shell scripts")
@@ -26,6 +27,7 @@ class CheckCliTests(unittest.TestCase):
         shutil.copyfile(CHECK_SCRIPT, self.check_script)
         shutil.copyfile(GODOT_ENV_SCRIPT, self.root / "tools/godot_env.py")
         shutil.copyfile(RUN_TESTS_SCRIPT, self.root / "tools/run_tests.py")
+        shutil.copyfile(SETUP_WORKTREE_SCRIPT, self.root / "tools/setup_worktree.py")
         # Hooks export GIT_DIR and friends; inheriting them would point `git init`
         # at the real repository and mark it bare.
         clean_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -40,6 +42,8 @@ class CheckCliTests(unittest.TestCase):
         self.write_csproj(self.game, "NexusClash", sdk="Godot.NET.Sdk/4.7.2")
         self.stub("dotnet")
         self.stub("ruff")
+        ignores = ".godot/\nTestResults/\n__pycache__/\n"
+        (self.root / ".gitignore").write_text(ignores, encoding="utf-8")
 
     def write_csproj(self, project: Path, root_namespace: str | None = None, sdk: str = "") -> None:
         project.mkdir(parents=True, exist_ok=True)
@@ -103,13 +107,14 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("--settings .runsettings", result.stdout)
 
     def test_runs_both_suites_when_godot_is_available(self) -> None:
-        godot = self.bin / "godot"
-        godot.write_text("#!/bin/sh\n", encoding="utf-8")
-        self.env["GODOT_BIN"] = str(godot)
+        self.stub("godot")
+        self.env["GODOT_BIN"] = str(self.bin / "godot")
 
         result = self.run_check()
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # A worktree without a .godot cache is imported before the gdUnit4 suite runs.
+        self.assertIn(f"--path {self.game} --import", result.stdout)
         self.assertIn("dotnet test tests/NexusClash.Simulation.Tests/", result.stdout)
         self.assertIn(
             f"dotnet build tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj in {self.root}",
@@ -123,6 +128,42 @@ class CheckCliTests(unittest.TestCase):
             8,  # four shards, each echoed when started and by the fake dotnet
         )
         self.assertIn("All 4 gdUnit4 shards passed", result.stdout)
+
+    def test_a_full_pass_stamps_the_tree_for_status(self) -> None:
+        self.stub("godot")
+        self.env["GODOT_BIN"] = str(self.bin / "godot")
+        for project in ("src/NexusClash.Game", "tests/NexusClash.Game.Tests"):
+            (self.root / project / ".godot").mkdir(parents=True)
+
+        self.assertEqual(self.run_check("--status").returncode, 1)
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Stamped tree", result.stdout)
+        status = self.run_check("--status")
+        self.assertEqual(status.returncode, 0, status.stdout)
+        self.assertIn("static, xunit, gdunit4", status.stdout)
+
+        (self.game / "Changed.txt").write_text("edit\n", encoding="utf-8")
+        self.assertEqual(self.run_check("--status").returncode, 1)
+
+    def test_status_rejects_a_run_without_gdunit4(self) -> None:
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        status = self.run_check("--status")
+        self.assertEqual(status.returncode, 1, status.stdout)
+        self.assertIn("not a full pass", status.stdout)
+
+    def test_a_failing_run_writes_no_stamp_and_reports_stage_times(self) -> None:
+        self.stub("ruff", exit_status=1)
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("Stamped tree", result.stdout)
+        self.assertIn("--- ruff: FAILED in", result.stdout)
+        self.assertIn("Stage times:", result.stdout)
 
     def test_no_godot_tests_skips_only_the_gdunit4_suite(self) -> None:
         godot = self.bin / "godot"

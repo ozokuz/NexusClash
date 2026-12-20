@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from godot_env import GAME_PROJECT, SOLUTION, find_godot
+from setup_worktree import ensure_imported
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,6 +36,8 @@ def godot_args(argv: list[str]) -> list[str]:
 
 def main() -> None:
     godot_bin = find_godot()
+    if not ensure_imported(ROOT):
+        raise SystemExit("The Godot import failed; see the output above.")
     subprocess.run(
         ["dotnet", "build", str(ROOT / SOLUTION), "--verbosity", "quiet"],
         check=True,
