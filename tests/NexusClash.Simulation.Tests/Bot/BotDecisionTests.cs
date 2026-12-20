@@ -84,7 +84,7 @@ public sealed class BotDecisionTests
         List<AppliedOrder> applied = new();
         bool replaced = staged.RunUntil(
             () => !match.TryGetBuilding(station.Id, out BuildingState left) || !left.IsAlive
-                ? match.Buildings.Any(b => b.IsAlive && b.Side == SideId.Cyan && b.Definition == TestMatches.Station)
+                ? match.Buildings.Any(b => b.IsOperational && b.Side == SideId.Cyan && b.Definition == TestMatches.Station)
                 : false,
             60f,
             result => applied.AddRange(result.Applied));

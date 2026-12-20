@@ -65,7 +65,7 @@ uv run tools/run_tests.py
 uv run tools/run_tests.py --suite simulation --filter "Category=Soak"
 ```
 
-Multi-minute whole-match Bot tests are **Soak** tests (`[Trait("Category", "Soak")]`). `run_tests.py` and `check.py` leave them out unless you pass `--filter "Category=Soak"` (only them) or `--soak` (everything); plain `dotnet test` runs them. To test a stage of a match, stage it with the Scenario Builder in `tests/NexusClash.Simulation.Tests/Shared/Scenarios/` (`StageScenarios`) rather than playing minutes to reach it. `StageScenarios.All` is the catalogue a profiler plays.
+Multi-minute whole-match Bot tests are **Soak** tests (`[Trait("Category", "Soak")]`). `check.py` always leaves them out. `run_tests.py` leaves them out too unless its `--filter` picks by Category (`--filter "Category=Soak"` runs only them) or you pass `--soak` (everything). Plain `dotnet test` runs them. To test a stage of a match, stage it with the Scenario Builder in `tests/NexusClash.Simulation.Tests/Shared/Scenarios/` (`StageScenarios`) rather than playing minutes to reach it. `StageScenarios.All` is the catalogue a profiler plays.
 
 Or run `dotnet test` directly (the solution runs both suites):
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 
@@ -14,6 +15,13 @@ internal static class StageScenarios
 {
     public const int DefaultSeed = 4242;
 
+    // The shipped definition ids the stages stage, declared here so the folder needs no test helper.
+    public static readonly DefinitionId MetalFactory = new("metal_factory");
+    public static readonly DefinitionId RobotFactory = new("robot_factory");
+    public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
+    public static readonly DefinitionId Turret = new("turret");
+    public static readonly DefinitionId CombatRobot = new("combat_robot");
+
     /// <summary>A full Reserve (2) and a full attack wave (4) of the shipped Bot tuning.</summary>
     public const int ArmySize = 6;
 
@@ -28,7 +36,7 @@ internal static class StageScenarios
         new("MidGameCombat", 120f, () => MidGameCombat()),
         new("LateGameAssault", 240f, () => LateGameAssault()),
         new("BotDecisions", 60f,
-            () => BotDecisions().WithRobots(SideId.Cyan, TestMatches.CombatRobot, ArmySize)),
+            () => BotDecisions().WithRobots(SideId.Cyan, CombatRobot, ArmySize)),
     ];
 
     /// <summary>
@@ -45,7 +53,7 @@ internal static class StageScenarios
     /// </summary>
     public static ScenarioBuilder BaseExpansion(MatchFormat format = MatchFormat.OneVsOne, int seed = DefaultSeed) =>
         ScenarioBuilder.OnGeneratedMap(seed, format).ForEachSide((builder, side) => EstablishedBase(builder, side)
-            .WithRobots(side, TestMatches.CombatRobot, 2)
+            .WithRobots(side, CombatRobot, 2)
             .WithGoods(side, new GoodAmounts(wood: 200, ore: 150, crystal: 20, metal: 10, ammo: 24))
             .WithBot(side));
 
@@ -63,8 +71,8 @@ internal static class StageScenarios
         }
 
         return builder.ForEachSide((b, side) => EstablishedBase(b, side)
-            .WithBuilding(side, TestMatches.Turret)
-            .WithRobots(side, TestMatches.CombatRobot, ArmySize)
+            .WithBuilding(side, Turret)
+            .WithRobots(side, CombatRobot, ArmySize)
             .WithGoods(side, new GoodAmounts(wood: 100, ore: 100, crystal: 20, metal: 20, ammo: 96))
             .WithBot(side));
     }
@@ -77,8 +85,8 @@ internal static class StageScenarios
     /// </summary>
     public static ScenarioBuilder LateGameAssault(MatchFormat format = MatchFormat.OneVsOne, int seed = DefaultSeed) =>
         ScenarioBuilder.OnGeneratedMap(seed, format)
-            .ForEachSide((b, side) => EstablishedBase(b, side).WithBuilding(side, TestMatches.Turret).WithRobots(side, TestMatches.CombatRobot, Defenders))
-            .WithRobots(SideId.Cyan, TestMatches.CombatRobot, ArmySize)
+            .ForEachSide((b, side) => EstablishedBase(b, side).WithBuilding(side, Turret).WithRobots(side, CombatRobot, Defenders))
+            .WithRobots(SideId.Cyan, CombatRobot, ArmySize)
             .WithGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 192))
             .WithBot(SideId.Cyan);
 
@@ -96,7 +104,7 @@ internal static class StageScenarios
         .WithStation(side, RawResourceType.Wood, workers: 2)
         .WithStation(side, RawResourceType.Ore, workers: 2)
         .WithStation(side, RawResourceType.Crystal, workers: 1)
-        .WithBuilding(side, TestMatches.MetalFactory)
-        .WithBuilding(side, TestMatches.RobotFactory)
-        .WithBuilding(side, TestMatches.MunitionsFactory);
+        .WithBuilding(side, MetalFactory)
+        .WithBuilding(side, RobotFactory)
+        .WithBuilding(side, MunitionsFactory);
 }

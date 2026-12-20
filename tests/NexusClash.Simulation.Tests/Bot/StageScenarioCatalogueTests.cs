@@ -7,8 +7,9 @@ namespace NexusClash.Simulation.Tests.Bot;
 
 /// <summary>
 /// Every stage in the <see cref="StageScenarios.All"/> catalogue, the scenarios a profiler plays,
-/// builds and plays, and played twice it ends on the same state hash. The stage tests play the
-/// stages further; here each plays its first <see cref="PlaySeconds"/>.
+/// builds and plays, and played twice, or from a keyframe of its staging restored into a fresh match,
+/// it ends on the same state hash. The stage tests play the stages further; here each plays its first
+/// <see cref="PlaySeconds"/>.
 /// </summary>
 public sealed class StageScenarioCatalogueTests
 {
@@ -23,13 +24,23 @@ public sealed class StageScenarioCatalogueTests
     }
 
     [Fact]
-    public void EveryStagePlaysTheSameTwice()
+    public void EveryStagePlaysTheSameTwiceAndFromAKeyframeOfItsStaging()
     {
         StageScenario[] runs = [.. StageScenarios.All, .. StageScenarios.All];
+        bool[] restored = [.. StageScenarios.All.Select(_ => false), .. StageScenarios.All.Select(_ => true)];
 
-        (string Name, long Tick, ulong Hash)[] played = ParallelWork.Run(runs, stage =>
+        (string Name, long Tick, ulong Hash)[] played = ParallelWork.Run([.. runs.Zip(restored)], run =>
         {
-            StagedMatch staged = stage.Play(PlaySeconds);
+            (StageScenario stage, bool fromKeyframe) = run;
+            StagedMatch staged = stage.Declare().Build();
+            if (fromKeyframe)
+            {
+                ulong stagedHash = staged.Match.ComputeStateHash();
+                staged = staged.RestoredTwin();
+                Assert.Equal(stagedHash, staged.Match.ComputeStateHash());
+            }
+
+            staged.RunFor(PlaySeconds);
             return (stage.Name, staged.Match.Tick, staged.Match.ComputeStateHash());
         });
 
