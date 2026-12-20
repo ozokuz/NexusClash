@@ -157,6 +157,11 @@ public sealed class LanConstructionAndGatheringTests
             BuildingPlacementController guestPlacement = guestNav.Arena.PlacementController;
 
             guestPlacement.BeginPlacement(BuildingType.WoodStation);
+            AssertThat(guestMatch.LastView).IsNull();
+            AssertThat(guestPlacement.TryConfirmPlacementAt(validGuestSpot, new Vector2(220f, 220f))).IsFalse();
+            AssertThat(guestPlacement.IsPlacing).IsTrue();
+            AssertThat(guestPlacement.LastValidation.Message).IsEqual("Waiting for the Host");
+
             guestPlacement.ApplyPlacementOutcome(
                 BuildingPlacementService.ResultOf(
                     guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(fogOutcome), fogSpot, new BuildPlacement(7, 9, BuildRotation.Deg90)),

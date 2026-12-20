@@ -425,6 +425,13 @@ public sealed partial class BuildingPlacementController : Node
         MatchController? match = ActiveMatch;
         if (lan != null && lan.IsLanGuest && match != null)
         {
+            // Until the Host's first view arrives the Guest knows no Build grid cell to name.
+            if (match.LastView == null)
+            {
+                PlacementRefusedAtCursor?.Invoke(_lastValidation.Message, screenPos);
+                return false;
+            }
+
             // The Guest can't check the Host's match, so the order goes as is and its outcome decides.
             _pendingPlacementScreenPos = screenPos;
             SideId side = match.LocalSide;
