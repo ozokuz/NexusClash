@@ -121,6 +121,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _tilesZ = (voxelsZ + TileVoxels - 1) / TileVoxels;
         _tiles = new DtMeshData?[_tilesX * _tilesZ];
         RebuildAllTiles();
+        _terrainWalls = CollectWalls();
     }
 
     public int NavigationVersion { get; private set; }

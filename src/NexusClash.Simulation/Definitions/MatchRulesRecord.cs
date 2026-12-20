@@ -18,9 +18,12 @@ public sealed record MatchRulesRecord
     public int IdleAvoidancePriority { get; init; }
     public float GroupDestinationSpacing { get; init; }
     public float AvoidanceNeighbourDistance { get; init; }
+
+    /// <summary>How many seconds ahead a Robot keeps clear of other Robots (ORCA's time horizon).</summary>
     public float AvoidanceTimeHorizon { get; init; }
-    public float AvoidanceSideStepWeight { get; init; }
-    public float AvoidanceSeparationWeight { get; init; }
+
+    /// <summary>How many seconds ahead a Robot keeps clear of buildings and terrain edges (ORCA's obstacle time horizon).</summary>
+    public float AvoidanceWallTimeHorizon { get; init; }
 
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     public float WaypointReachDistance { get; init; }

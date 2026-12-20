@@ -19,6 +19,42 @@ public sealed class PathfinderTests
     private const float Epsilon = 0.01f;
 
     [Fact]
+    public void TerrainWallsRunRoundTheMapsEdgeFacingInAndIgnoreFootprints()
+    {
+        var terrain = MapTerrain.CreateFlat(48, 16);
+        DotRecastPathfinder pathfinder = new(terrain);
+        Vector2 min = terrain.Origin;
+        Vector2 max = terrain.Origin + terrain.Size;
+        Vector2 centre = (min + max) * 0.5f;
+
+        float length = 0f;
+        foreach (NavWall wall in pathfinder.TerrainWalls)
+        {
+            Vector2 start = new(wall.Start.X, wall.Start.Z);
+            Vector2 end = new(wall.End.X, wall.End.Z);
+            length += Vector2.Distance(start, end);
+            foreach (Vector2 point in (Vector2[])[start, end])
+            {
+                float fromEdge = System.MathF.Min(System.MathF.Min(point.X - min.X, max.X - point.X), System.MathF.Min(point.Y - min.Y, max.Y - point.Y));
+                Assert.InRange(fromEdge, MapTerrain.AgentRadius - 0.3f, MapTerrain.AgentRadius + 0.3f);
+            }
+
+            // The walkable side is on the right going from Start to End (X right, Z up): towards the middle here.
+            Vector2 along = end - start;
+            var right = Vector2.Normalize(new Vector2(along.Y, -along.X));
+            Vector2 middle = (start + end) * 0.5f;
+            Assert.True(Vector2.Distance(middle + right, centre) < Vector2.Distance(middle, centre), $"wall {start} → {end} faces out");
+        }
+
+        Assert.InRange(length, 2f * (48f + 16f) - 4f, 2f * (48f + 16f));
+
+        NavWall[] before = [.. pathfinder.TerrainWalls];
+        pathfinder.SetFootprint(new EntityId(1), new NavFootprint(Vector3.Zero, new Vector2(4f, 4f)));
+        pathfinder.ApplyChanges();
+        Assert.Equal(before, pathfinder.TerrainWalls);
+    }
+
+    [Fact]
     public void AnObstacleAcrossTheMapBlocksThePathAndRemovingItReopensIt()
     {
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(48, 16));

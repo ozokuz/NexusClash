@@ -23,6 +23,9 @@ public sealed class RobotMover
     /// <summary>A waypoint this close is reached whatever lies beyond it, in metres (a path found from where the Robot stands starts there).</summary>
     private const float StandingOnWaypoint = 0.05f;
 
+    /// <summary>A path that turns less than this at a waypoint (the squared gap between unit headings) runs straight on through it.</summary>
+    private const float StraightOnSquared = 0.0001f;
+
     private readonly RobotState _owner;
     private readonly AvoidanceAgent _agent = new();
     private bool _isMoving;
@@ -220,7 +223,7 @@ public sealed class RobotMover
             AdvanceWaypoints(match, position);
         }
 
-        Vector3 next = NextTarget();
+        Vector3 next = AimPoint();
         Vector2 toNext = new(next.X - position.X, next.Z - position.Z);
         _agent.PreferredVelocity = SimMath.LengthSquared(toNext) > 0.0001f
             ? FlatVectors.Scale(FlatVectors.Normalized(toNext), _owner.Speed)
@@ -233,11 +236,12 @@ public sealed class RobotMover
     /// Ticks off the waypoints the Robot has reached. A waypoint is a corner round an obstacle, so it
     /// counts as reached once the Robot is within reach of it or past it, and only if the way on to the
     /// target after it is clear from where the Robot stands: a Robot beside the corner on the near
-    /// side still has it to round.
+    /// side still has it to round. A corner on a footprint lies on its bare edge, which avoidance keeps
+    /// the Robot's radius clear of, so the reach is measured from that radius out.
     /// </summary>
     private void AdvanceWaypoints(Match match, Vector3 position)
     {
-        float reach = match.Definitions.Rules.WaypointReachDistance;
+        float reach = _agent.Radius + match.Definitions.Rules.WaypointReachDistance;
         while (_waypointIndex < _path.Length)
         {
             Vector3 corner = _path[_waypointIndex];
@@ -263,6 +267,34 @@ public sealed class RobotMover
         Vector2 fromCorner = new(position.X - corner.X, position.Z - corner.Z);
         Vector2 onward = new(after.X - corner.X, after.Z - corner.Z);
         return FlatVectors.Dot(fromCorner, onward) > 0f;
+    }
+
+    /// <summary>
+    /// Where the Robot steers for now: its next waypoint moved out by its radius on the outside of the
+    /// turn the path makes there, else the destination. A corner round a footprint lies on its bare
+    /// edge, which avoidance keeps the Robot's radius clear of, so the Robot aims where its centre can
+    /// go: down the middle of a gap one Robot wide, a radius out from a building's corner.
+    /// </summary>
+    private Vector3 AimPoint()
+    {
+        Vector3 corner = NextTarget();
+        if (_waypointIndex == 0 || _waypointIndex >= _path.Length)
+        {
+            return corner;
+        }
+
+        Vector3 before = _path[_waypointIndex - 1];
+        Vector3 after = TargetAfter(_waypointIndex);
+        Vector2 inward = FlatVectors.Normalized(new Vector2(corner.X - before.X, corner.Z - before.Z));
+        Vector2 onward = FlatVectors.Normalized(new Vector2(after.X - corner.X, after.Z - corner.Z));
+        Vector2 outside = FlatVectors.Subtract(inward, onward);
+        if (SimMath.LengthSquared(outside) < StraightOnSquared)
+        {
+            return corner;
+        }
+
+        Vector2 offset = FlatVectors.Scale(FlatVectors.Normalized(outside), _agent.Radius);
+        return new Vector3(corner.X + offset.X, corner.Y, corner.Z + offset.Y);
     }
 
     /// <summary>The waypoint the Robot heads for now: the next one on its path, else the destination.</summary>

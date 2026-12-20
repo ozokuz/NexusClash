@@ -248,8 +248,13 @@ public sealed partial class Match
     private void RunMovementPhaseCore()
     {
         MatchRulesRecord rules = Definitions.Rules;
-        _avoidance ??= new RobotAvoidance(new AvoidanceTuning(
-            rules.AvoidanceNeighbourDistance, rules.AvoidanceTimeHorizon, rules.AvoidanceSideStepWeight, rules.AvoidanceSeparationWeight));
+        if (_avoidance == null)
+        {
+            _avoidance = new RobotAvoidance(new AvoidanceTuning(rules.AvoidanceNeighbourDistance, rules.AvoidanceTimeHorizon, rules.AvoidanceWallTimeHorizon));
+            _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
+        }
+
+        _avoidance.SetFootprints(FootprintsInIdOrder());
         _avoidance.Clear();
         foreach (RobotState robot in _robots)
         {
@@ -271,6 +276,18 @@ public sealed partial class Match
 
         ApplyRobotRemovals();
         ApplyBuildingRemovals();
+    }
+
+    /// <summary>The footprints in the navmesh, in entity-id order: the order their avoidance walls are visited in.</summary>
+    private IEnumerable<NavFootprint> FootprintsInIdOrder()
+    {
+        IReadOnlyDictionary<EntityId, NavFootprint> footprints = Pathfinder.Footprints;
+        List<EntityId> ids = new(footprints.Keys);
+        ids.Sort();
+        foreach (EntityId id in ids)
+        {
+            yield return footprints[id];
+        }
     }
 
     /// <summary>Drops dead Robots from <see cref="Robots"/> in entity-id order, each with an <see cref="EntityDestroyed"/> event.</summary>
