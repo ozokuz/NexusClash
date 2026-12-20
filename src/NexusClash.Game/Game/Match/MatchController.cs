@@ -203,8 +203,14 @@ public sealed partial class MatchController : Node
         _nodes.DepositsContainer = depositsRoot;
         _nodes.RobotsContainer = robotsRoot;
         _map = generatedMap;
-        _pathfinder = generatedMap != null ? new DotRecastPathfinder(generatedMap.Terrain) : null;
+        _pathfinder = generatedMap != null ? CreatePathfinder(generatedMap.Terrain) : null;
     }
+
+    /// <summary>Optional test hook to clone a cached base pathfinder for a terrain; null in normal runs.</summary>
+    internal static System.Func<MapTerrain, DotRecastPathfinder>? PathfinderFactoryOverride { get; set; }
+
+    private static DotRecastPathfinder CreatePathfinder(MapTerrain terrain) =>
+        PathfinderFactoryOverride != null ? PathfinderFactoryOverride(terrain) : new DotRecastPathfinder(terrain);
 
     /// <summary>Sets the scene HQ of <paramref name="side"/>, for Sides after Orange; call after <see cref="ConfigureReferences"/>.</summary>
     public void ConfigureHq(SideId side, Building hq)

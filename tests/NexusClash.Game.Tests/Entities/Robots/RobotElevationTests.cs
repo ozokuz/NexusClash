@@ -36,6 +36,7 @@ public sealed class RobotElevationTests
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root, MatchConfig.LoadDefault(), map);
             MatchController match = arena.MatchController;
             match.InitializeMatch();
+            match.SimulationSpeed = 0f;
             await runner.SimulateFrames(1);
 
             // The Orange side's opening Robots spawn by their HQ on the high level.
@@ -55,7 +56,7 @@ public sealed class RobotElevationTests
 
             for (int i = 0; i < 200 && walker.Mover!.IsMoving; i++)
             {
-                await runner.SimulateFrames(10);
+                match.RunTicks(5);
                 Vector3 at = walker.GlobalPosition;
                 AssertThat(at.Y).OverrideFailureMessage($"Robot at {at} left the ground ({map.Terrain.HeightAt(at.ToNumerics())})")
                     .IsEqualApprox(map.Terrain.HeightAt(at.ToNumerics()), 0.01f);

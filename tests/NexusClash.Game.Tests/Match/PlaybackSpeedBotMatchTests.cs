@@ -74,8 +74,10 @@ public sealed class PlaybackSpeedBotMatchTests
             for (int run = 0; run < TotalTicks; run += ticksPerFrame)
             {
                 match.RunTicks(ticksPerFrame);
-                await runner.SimulateFrames(1);
+                match._Process(1.0 / 60.0);
             }
+
+            await runner.SimulateFrames(1);
 
             AssertThat(match.CurrentTick).IsEqual(TotalTicks);
             return Describe(match);

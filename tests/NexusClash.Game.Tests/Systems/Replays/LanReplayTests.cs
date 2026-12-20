@@ -29,7 +29,6 @@ namespace NexusClash.Tests.Systems.Replays;
 public sealed class LanReplayTests
 {
     private const int TimeoutMs = 6000;
-    private const ushort Port = 18561;
     private const string GuestReplays = "user://test_replays_lan_guest/";
 
     private static readonly MatchSettings _hostVsGuest = MatchSettings.Default with
@@ -76,12 +75,12 @@ public sealed class LanReplayTests
     public async Task AReplayRecordedInALanMatchPlaysOnTheGuestsMachine()
     {
         Host.UpdateMatchSettings(_hostVsGuest);
-        AssertThat(Host.StartHost(Port)).IsTrue();
+        ushort port = LanTestHelper.HostOnFreePort(Host);
         _guest = LanTestHelper.CreateStandInSession(out _guestRoot);
         _guest.ReceivedReplays = new ReplayLibrary(GuestReplays);
         List<ReplayEntry> received = new();
         _guest.ReplayReceived += received.Add;
-        AssertThat(_guest.StartGuest($"127.0.0.1:{Port}")).IsTrue();
+        AssertThat(_guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         AssertThat(Pump(() => _guest.Phase == LanSessionPhase.InMatchSetup && _guest.LocalGuestNumber > 0)).IsTrue();
         AssertThat(LanTestHelper.TakeSeat(Host, _guest, SideId.Orange)).IsTrue();
 

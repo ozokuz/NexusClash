@@ -16,15 +16,25 @@ namespace NexusClash.Simulation.Tests.Replays;
 /// them compressed with a seek table, and a freshly opened Replay seeks forward from the nearest one,
 /// checking its state hash against the recording.
 /// </summary>
-public sealed class PersistedKeyframeTests
+public sealed class PersistedKeyframeTests(PersistedKeyframeTests.RecordedReplaysFixture fixture)
+    : IClassFixture<PersistedKeyframeTests.RecordedReplaysFixture>
 {
     private const int Seed = 4242;
     private const int Interval = 10 * TickRate.TicksPerSecond;
 
+    private Replay Replay25 => fixture.Replay25;
+    private Replay Replay12 => fixture.Replay12;
+
+    public sealed class RecordedReplaysFixture
+    {
+        public Replay Replay25 { get; } = Record(seconds: 25);
+        public Replay Replay12 { get; } = Record(seconds: 12);
+    }
+
     [Fact]
     public void TheRecorderKeepsAKeyframeEveryIntervalMatchingTheRecordedHashes()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
 
         Assert.Equal(new long[] { Interval, 2 * Interval }, replay.Keyframes.Select(k => k.Tick));
         foreach (SimulationKeyframe keyframe in replay.Keyframes)
@@ -36,7 +46,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void TheFileCarriesTheKeyframesCompressedAndTheyRestoreToTheRecordedHashes()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
         byte[] bytes = ReplayCodec.Encode(replay);
 
         Replay decoded = ReplayCodec.Decode(bytes);
@@ -61,7 +71,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AFileCutShortInsideTheKeyframesIsRejected()
     {
-        byte[] bytes = ReplayCodec.Encode(Record(seconds: 12));
+        byte[] bytes = ReplayCodec.Encode(Replay12);
 
         Assert.Throws<InvalidDataException>(() => ReplayCodec.Decode(bytes[..^20]));
     }
@@ -69,7 +79,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void SeekingForwardOnAFreshReplayStartsFromTheNearestPersistedKeyframe()
     {
-        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(Record(seconds: 25)));
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(Replay25));
         long target = (2 * Interval) + 50;
         ReplayPlayback straight = new(replay, BotMatches.CreateMatch(Seed));
         straight.SeekTo(target);
@@ -90,7 +100,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void APersistedKeyframeThatDisagreesWithTheRecordedHashGoesOutOfSyncAtItsTick()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
         StateHashEntry[] hashes = [.. replay.Hashes.Select(h => h.Tick == Interval ? h with { Hash = h.Hash ^ 1 } : h)];
         Replay tampered = new(replay.Header, replay.Orders, replay.HashIntervalTicks, hashes, replay.Keyframes);
         ReplayPlayback playback = new(tampered, BotMatches.CreateMatch(Seed));
@@ -104,7 +114,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void SeekingBeforeTheFirstPersistedKeyframePlaysFromTheStart()
     {
-        Replay replay = Record(seconds: 25);
+        Replay replay = Replay25;
         ReplayPlayback playback = new(replay, BotMatches.CreateMatch(Seed));
 
         Assert.True(playback.SeekTo(Interval - 1));
@@ -116,7 +126,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AStreamThatCannotSeekDecodesTheSameKeyframes()
     {
-        byte[] bytes = ReplayCodec.Encode(Record(seconds: 12));
+        byte[] bytes = ReplayCodec.Encode(Replay12);
 
         Replay decoded = ReplayCodec.Decode(new ForwardOnlyStream(bytes));
 
@@ -126,7 +136,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AKeyframeOnATickWithNoRecordedHashIsRejected()
     {
-        Replay replay = Record(seconds: 12);
+        Replay replay = Replay12;
         Replay unhashed = new(
             replay.Header, replay.Orders, replay.HashIntervalTicks, [.. replay.Hashes.Where(h => h.Tick != Interval)], replay.Keyframes);
 
@@ -136,7 +146,7 @@ public sealed class PersistedKeyframeTests
     [Fact]
     public void AKeyframeWhoseStateWontUnpackGoesOutOfSyncAtItsTickAndLeavesTheMatchAlone()
     {
-        byte[] bytes = ReplayCodec.Encode(Record(seconds: 25));
+        byte[] bytes = ReplayCodec.Encode(Replay25);
 
         // The last Keyframe's compressed state ends the file.
         bytes.AsSpan(bytes.Length - 64).Fill(0xFF);

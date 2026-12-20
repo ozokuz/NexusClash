@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -60,12 +61,15 @@ class Shard:
 
 SHARDS = (
     Shard("match", ("Match.",)),
-    # The Match namespace's Bot-vs-Bot playback-speed test runs here, where it balances the shards.
-    Shard("bot", ("Systems.Bot.", "Match.PlaybackSpeedBotMatchTests.")),
-    # Every test that opens ENet ports stays in this one shard, so no two processes clash on a port.
-    Shard("lan-ui", ("Ui.", "Systems.Lan.", "Systems.Replays.")),
+    Shard("lan", ("Systems.Lan.",)),
+    Shard("replays", ("Systems.Replays.",)),
+    # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
+    Shard("ui-other", ("Ui.",)),
+    Shard("ui-screens", ("Ui.Screens.",)),
     Shard("rest", ()),
 )
+SHARD_PORT_BASE = 19100
+SHARD_PORT_STRIDE = 500
 
 
 def shard_filter(shard: Shard) -> str:
@@ -148,11 +152,16 @@ def run_godot_shards(extra: list[str], log_lines: int) -> int:
     shutil.rmtree(SHARDS_DIR, ignore_errors=True)
     started = time.monotonic()
     running: list[tuple[Shard, Path, Path, subprocess.Popen[bytes]]] = []
-    for shard in SHARDS:
+    for index, shard in enumerate(SHARDS):
         shard_dir = SHARDS_DIR / shard.name
         data_home = shard_dir / "userdata"
         data_home.mkdir(parents=True)
-        env = os.environ | (godot_data_env(data_home) or {})
+        port_base = str(SHARD_PORT_BASE + index * SHARD_PORT_STRIDE)
+        env = (
+            os.environ
+            | (godot_data_env(data_home) or {})
+            | {"NEXUSCLASH_TEST_PORT_BASE": port_base}
+        )
         output_path = shard_dir / "output.log"
         cmd = godot_test_command(shard_filter(shard), extra, results_dir=shard_dir / "results")
         print(f"Starting shard {shard.name}: {' '.join(cmd)}", flush=True)
@@ -163,15 +172,21 @@ def run_godot_shards(extra: list[str], log_lines: int) -> int:
         running.append((shard, data_home, output_path, process))
 
     failed: list[str] = []
-    for shard, data_home, output_path, process in running:
-        code = process.wait()
-        elapsed = time.monotonic() - started
-        status = "passed" if code == 0 else f"FAILED (exit {code})"
-        print(f"\n=== Shard {shard.name} {status} after {elapsed:.0f} s ===", flush=True)
-        print(output_path.read_text(encoding="utf-8", errors="replace"), flush=True)
-        if code != 0:
-            failed.append(shard.name)
-            print_godot_log(log_lines, data_home, f"shard {shard.name}")
+    with ThreadPoolExecutor(max_workers=len(running)) as pool:
+        futures = {
+            pool.submit(process.wait): (shard, data_home, output_path)
+            for shard, data_home, output_path, process in running
+        }
+        for future in as_completed(futures):
+            shard, data_home, output_path = futures[future]
+            code = future.result()
+            elapsed = time.monotonic() - started
+            status = "passed" if code == 0 else f"FAILED (exit {code})"
+            print(f"\n=== Shard {shard.name} {status} after {elapsed:.0f} s ===", flush=True)
+            print(output_path.read_text(encoding="utf-8", errors="replace"), flush=True)
+            if code != 0:
+                failed.append(shard.name)
+                print_godot_log(log_lines, data_home, f"shard {shard.name}")
 
     total = time.monotonic() - started
     if failed:

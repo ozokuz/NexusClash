@@ -27,11 +27,20 @@ internal static class LanTestHelper
 {
     /// <summary>First port of the loopback range; <see cref="CreateLanMatchScene(NetworkRole, out Node3D, MatchSettings, SideId?)"/> takes the next each time.</summary>
     private const int LoopbackPortBase = 19100;
-    private const int LoopbackPortCount = 800;
+    private const int LoopbackPortCount = 400;
     private const int HandshakeTimeoutMs = 8000;
 
+    private static readonly int _portBase = ReadPortBase();
     private static int _nextLoopbackPort;
     private static readonly List<(LanSession Session, Node3D Host)> _partners = new();
+
+    private static int ReadPortBase()
+    {
+        string? raw = System.Environment.GetEnvironmentVariable("NEXUSCLASH_TEST_PORT_BASE");
+        return int.TryParse(raw, out int parsed) && parsed >= 1024 && parsed <= 65000 - LoopbackPortCount
+            ? parsed
+            : LoopbackPortBase;
+    }
 
     /// <summary>
     /// A LAN match scene for the current Match settings (<see cref="SceneRoutes.CurrentMatchSettings"/>;
@@ -145,11 +154,11 @@ internal static class LanTestHelper
     /// Starts <paramref name="host"/> on the next loopback port another process (a parallel shard)
     /// is not already using, and returns that port.
     /// </summary>
-    private static ushort HostOnFreePort(LanSession host)
+    public static ushort HostOnFreePort(LanSession host)
     {
         for (int attempt = 0; attempt < 32; attempt++)
         {
-            ushort port = (ushort)(LoopbackPortBase + (_nextLoopbackPort++ % LoopbackPortCount));
+            ushort port = (ushort)(_portBase + (_nextLoopbackPort++ % LoopbackPortCount));
             if (host.StartHost(port))
             {
                 return port;
@@ -244,7 +253,7 @@ internal static class LanTestHelper
                 return true;
             }
 
-            OS.DelayMsec(5);
+            OS.DelayMsec(1);
         }
 
         return condition();

@@ -174,10 +174,22 @@ public static class ArenaBuilder
         };
     }
 
+    /// <summary>Optional test hook to cache or intercept Map generation; null in normal runs.</summary>
+    internal static System.Func<MapSettings, int, MapGenerationRules, MapGenerationResult>? MapGeneratorOverride { get; set; }
+
+    /// <summary>Generates the Map for <paramref name="config"/>'s Map settings and Map seed.</summary>
+    internal static MapGenerationResult TryGenerateMap(MatchConfig config)
+    {
+        var rules = MapGenerationRules.FromConfig(config);
+        return MapGeneratorOverride != null
+            ? MapGeneratorOverride(config.MapSettings, config.MapSeed, rules)
+            : MapGenerator.Generate(config.MapSettings, config.MapSeed, rules);
+    }
+
     /// <summary>Generates the Map for <paramref name="config"/>'s Map settings and Map seed; throws when no valid Map exists.</summary>
     public static GeneratedMap GenerateMap(MatchConfig config)
     {
-        MapGenerationResult result = MapGenerator.Generate(config.MapSettings, config.MapSeed, MapGenerationRules.FromConfig(config));
+        MapGenerationResult result = TryGenerateMap(config);
         if (!result.Succeeded)
         {
             throw new System.InvalidOperationException($"Map generation failed: {result.FailureReason}");

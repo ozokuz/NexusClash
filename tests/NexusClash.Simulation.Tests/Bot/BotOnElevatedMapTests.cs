@@ -103,6 +103,7 @@ public sealed class BotOnElevatedMapTests
     }
 
     [Theory]
+    [Trait("Category", "Soak")]
     [InlineData(101)]
     [InlineData(202)]
     [InlineData(303)]
