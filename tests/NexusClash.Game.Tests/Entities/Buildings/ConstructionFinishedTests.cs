@@ -74,7 +74,7 @@ public sealed class ConstructionFinishedTests
         Vector3 spot = LanTestHelper.FindValidBuildSpot(host, SideId.Orange, BuildingType.WoodStation,
             host.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
         OrderOutcome placed = LanTestHelper.SubmitAsGuest(
-            host, SideId.Orange, MatchOrder.PlaceBuilding(SideId.Orange, DefinitionIds.Of(BuildingType.WoodStation), spot.ToNumerics()));
+            host, SideId.Orange, LanTestHelper.PlaceNear(host, SideId.Orange, BuildingType.WoodStation, spot));
         AssertThat(placed.Succeeded).IsTrue();
         EntityId id = placed.Created;
         Vector3 at = host.Simulation!.GetBuilding(id).Position.ToGodot();

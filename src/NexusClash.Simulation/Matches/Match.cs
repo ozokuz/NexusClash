@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
@@ -37,6 +38,7 @@ public sealed partial class Match
         Definitions = definitions;
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
+        BuildGrid = BuildGrid.For(settings);
         _stockpiles = new SideStockpiles(
             MatchFormats.Sides(settings.Format),
             settings.StartingStockpile ?? GoodAmounts.From(definitions.Rules.StartingStockpile));
@@ -59,6 +61,9 @@ public sealed partial class Match
 
     public MatchStartSettings Settings { get; }
     public MatchDefinitions Definitions { get; }
+
+    /// <summary>The Build grid buildings and Deposits snap to (ADR 0014).</summary>
+    public BuildGrid BuildGrid { get; }
 
     /// <summary>The match's pathfinder over the Map.</summary>
     public IPathfinder Pathfinder { get; }

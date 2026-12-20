@@ -23,7 +23,11 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public float ConstructionSeconds { get; set; }
     [Export] public int MaxHp { get; set; }
     [Export] public float SightRange { get; set; }
-    [Export] public Vector2 FootprintSize { get; set; }
+    /// <summary>The footprint before any turn, in whole 1 m Build grid cells (ADR 0014): X along x, Y along z.</summary>
+    [Export] public Vector2I FootprintCells { get; set; }
+
+    /// <summary>The footprint before any turn, X by Z in metres: <see cref="FootprintCells"/> of 1 m cells.</summary>
+    public Vector2 FootprintSize => new(FootprintCells.X, FootprintCells.Y);
     [Export] public bool IsResourceStation { get; set; }
     [Export] public RawResourceType StationResourceType { get; set; }
     [Export] public bool IsAutomaticFactory { get; set; }
@@ -60,8 +64,8 @@ public sealed partial class BuildingDefinition : Resource
         ConstructionSeconds = ConstructionSeconds,
         MaxHp = MaxHp,
         SightRange = SightRange,
-        FootprintWidth = FootprintSize.X,
-        FootprintDepth = FootprintSize.Y,
+        WidthCells = FootprintCells.X,
+        DepthCells = FootprintCells.Y,
         StationGood = IsResourceStation ? DefinitionIds.Of(StationResourceType) : null,
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = Type == BuildingType.HQ,

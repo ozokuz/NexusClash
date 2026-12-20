@@ -70,18 +70,18 @@ public sealed class BotOnElevatedMapTests
     [Fact]
     public void WithNoRoomBesideTheNearestDepositTheBotBuildsAtTheNextOne()
     {
-        // The nearest Crystal by the walk sits on a level-1 strip 3 m wide reached by its own Ramp:
+        // The nearest Crystal by the walk sits on a level-1 strip 2 m wide reached by its own Ramp:
         // no Station fits on its level. The next Crystal stands in the open, further from Orange.
         var terrain = MapTerrain.CreateFlat(64, 64);
         for (int z = 32; z < terrain.CellsZ; z++)
         {
-            for (int x = 30; x < 33; x++)
+            for (int x = 30; x < 32; x++)
             {
                 terrain.SetLevel(terrain.Index(x, z), 1);
             }
         }
 
-        terrain.AddRamp(new MapRamp(0, 30, 28, 3, 4, RampUphill.PlusZ));
+        terrain.AddRamp(new MapRamp(0, 30, 28, 2, 4, RampUphill.PlusZ));
         Vector3 strip = terrain.OnGround(new Vector3(-0.5f, 0f, 4.5f));
         Vector3 open = new(28f, 0f, 16f);
         GeneratedCluster[] clusters =

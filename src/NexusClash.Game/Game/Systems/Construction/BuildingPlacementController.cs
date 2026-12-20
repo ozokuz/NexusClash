@@ -1,5 +1,5 @@
-using NexusClash.Simulation.Buildings;
 using System;
+using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
@@ -7,16 +7,20 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
+using NexusClash.World;
 
 namespace NexusClash.Systems.Construction;
 
 /// <summary>
 /// Manages the player's building placement preview, live validation feedback,
 /// left-click confirmation, Shift multi-place, and right-click / Esc cancellation.
-/// Ported 1:1 from Unity's BuildingPlacementController.
+/// The ghost snaps to the Build grid cells under the cursor, turns a quarter with R and stands
+/// over a local grid overlay tinting each cell free or blocked (ADR 0014).
 /// </summary>
 public sealed partial class BuildingPlacementController : Node
 {
@@ -27,6 +31,11 @@ public sealed partial class BuildingPlacementController : Node
     private BuildingType _activeBuildingType;
     private Node3D? _previewObject;
     private MeshInstance3D[]? _previewRenderers;
+    private PlacementGridOverlay? _gridOverlay;
+    private readonly List<PlacementOverlayCell> _overlayCells = new();
+    private BuildRotation _rotation;
+    private Vector3 _lastGroundPoint;
+    private Vector2 _lastScreenPos;
     private PlacementValidationResult _lastValidation;
     private bool _hasGroundPoint;
     private PlacementPreviewState _previewState = PlacementPreviewState.Valid;
@@ -44,6 +53,12 @@ public sealed partial class BuildingPlacementController : Node
     public PlacementPreviewState PreviewState => _previewState;
     /// <summary>The ghost's root (null when not placing). For verifiers.</summary>
     public Node3D? PreviewObject => _previewObject;
+
+    /// <summary>The quarter turn the ghost is placed with; back to none for each new placement.</summary>
+    public BuildRotation Rotation => _rotation;
+
+    /// <summary>The Build grid drawn under the ghost (null when not placing). For verifiers.</summary>
+    public PlacementGridOverlay? GridOverlay => _gridOverlay;
 
     private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
 
@@ -155,6 +170,11 @@ public sealed partial class BuildingPlacementController : Node
                 CancelPlacement();
                 GetViewport()?.SetInputAsHandled();
             }
+            else if (keyEvent.Keycode == ControlBindings.RotatePlacement)
+            {
+                RotatePlacement();
+                GetViewport()?.SetInputAsHandled();
+            }
             return;
         }
 
@@ -229,6 +249,7 @@ public sealed partial class BuildingPlacementController : Node
 
         _activeBuildingType = type;
         _previewState = PlacementPreviewState.Valid;
+        _rotation = BuildRotation.Deg0;
         _isPlacing = true;
 
         MatchConfig? config = match?.Config;
@@ -247,8 +268,26 @@ public sealed partial class BuildingPlacementController : Node
         Node previewParent = match?.BuildingsContainer?.GetParent() ?? GetParent() ?? this;
         previewParent.AddChild(_previewObject);
         _previewObject.Visible = false;
+        _gridOverlay = new PlacementGridOverlay();
+        previewParent.AddChild(_gridOverlay.Root);
+        _gridOverlay.Hide();
 
         PlacementModeChanged?.Invoke(true, _activeBuildingType);
+    }
+
+    /// <summary>Turns the ghost a quarter turn and re-validates it where it stands (the R key).</summary>
+    public void RotatePlacement()
+    {
+        if (!_isPlacing)
+        {
+            return;
+        }
+
+        _rotation = _rotation.Next();
+        if (_hasGroundPoint)
+        {
+            UpdatePreviewAtGroundPoint(_lastGroundPoint, _lastScreenPos);
+        }
     }
 
     public bool TryCancelPlacement()
@@ -290,6 +329,7 @@ public sealed partial class BuildingPlacementController : Node
             {
                 _previewObject.Visible = false;
             }
+            _gridOverlay?.Hide();
             CursorMessageHidden?.Invoke(false);
             return;
         }
@@ -300,10 +340,12 @@ public sealed partial class BuildingPlacementController : Node
     private void UpdatePreviewAtGroundPoint(Vector3 groundPoint, Vector2 screenPos)
     {
         _hasGroundPoint = true;
+        _lastGroundPoint = groundPoint;
+        _lastScreenPos = screenPos;
 
         MatchController? match = ActiveMatch;
         SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
-        _lastValidation = BuildingPlacementService.ValidatePlacement(localSide, _activeBuildingType, groundPoint, match);
+        _lastValidation = BuildingPlacementService.ValidatePlacement(localSide, _activeBuildingType, groundPoint, match, _rotation);
 
         // Cost is checked last, so InsufficientResources means the spot itself is fine:
         // the ghost turns amber and the hint chip says what it waits for (no cursor box,
@@ -319,8 +361,11 @@ public sealed partial class BuildingPlacementController : Node
         {
             _previewObject.Visible = true;
             _previewObject.GlobalPosition = _lastValidation.PlacementPosition;
+            _previewObject.Rotation = new Vector3(0f, _rotation.Yaw(), 0f);
             BuildingPlacementPreview.SetPreviewState(_previewRenderers, _previewState);
         }
+
+        ShowGridOverlay(match, localSide);
 
         if (_previewState == PlacementPreviewState.Invalid)
         {
@@ -384,7 +429,7 @@ public sealed partial class BuildingPlacementController : Node
             SideId side = match.LocalSide;
             BuildingType type = _activeBuildingType;
             Vector3 position = _lastValidation.PlacementPosition;
-            match.Submit(MatchOrders.PlaceBuilding(side, type, position), outcome =>
+            match.Submit(MatchOrders.PlaceBuilding(side, type, _lastValidation.Placement), outcome =>
                 ApplyPlacementOutcome(BuildingPlacementService.ResultOf(match, side, type, outcome, position), keepPlacing));
             return true;
         }
@@ -395,7 +440,8 @@ public sealed partial class BuildingPlacementController : Node
             _activeBuildingType,
             _lastValidation.PlacementPosition,
             out PlacementValidationResult result,
-            match))
+            match,
+            _rotation))
         {
             NexusClashAudio.PlayCue(this, AudioCue.Build);
             if (keepPlacing)
@@ -472,6 +518,44 @@ public sealed partial class BuildingPlacementController : Node
     /// cancelled while the match scene leaves the tree (the match ends as its HQs go), when the
     /// ghost's parent is busy removing children and can neither remove nor free it.
     /// </summary>
+    /// <summary>
+    /// Draws the Build grid round the checked placement: the footprint's cells and a ring of one cell
+    /// round them, each tinted by whether that cell alone is free for <paramref name="side"/>.
+    /// </summary>
+    private void ShowGridOverlay(MatchController? match, SideId side)
+    {
+        if (_gridOverlay == null || match?.Config == null || !match.IsInitialized)
+        {
+            _gridOverlay?.Hide();
+            return;
+        }
+
+        BuildGrid grid = match.Simulation?.BuildGrid ?? BuildGrid.For(match.StartSettings());
+        MapTerrain? terrain = match.Map?.Terrain;
+        Vector2 footprint = match.Config.GetBuildingFootprint(_activeBuildingType);
+        int cellsX = Math.Max(1, Mathf.RoundToInt(_rotation.IsSideways() ? footprint.Y : footprint.X));
+        int cellsZ = Math.Max(1, Mathf.RoundToInt(_rotation.IsSideways() ? footprint.X : footprint.Y));
+        BuildPlacement placement = _lastValidation.Placement;
+        _overlayCells.Clear();
+        for (int z = placement.GridZ - 1; z <= placement.GridZ + cellsZ; z++)
+        {
+            for (int x = placement.GridX - 1; x <= placement.GridX + cellsX; x++)
+            {
+                System.Numerics.Vector3 center = grid.CellCenter(x, z);
+                if (terrain != null)
+                {
+                    center = terrain.OnGround(center);
+                }
+
+                bool isFootprint = x >= placement.GridX && x < placement.GridX + cellsX && z >= placement.GridZ && z < placement.GridZ + cellsZ;
+                bool isFree = BuildingPlacementService.CheckCell(side, x, z, match) == PlacementRejection.None;
+                _overlayCells.Add(new PlacementOverlayCell(center.ToGodot(), isFootprint, isFree));
+            }
+        }
+
+        _gridOverlay.Show(_overlayCells);
+    }
+
     private void ClearPreviewObject()
     {
         if (_previewObject != null && GodotObject.IsInstanceValid(_previewObject) && !_previewObject.IsQueuedForDeletion())
@@ -481,5 +565,11 @@ public sealed partial class BuildingPlacementController : Node
         }
         _previewObject = null;
         _previewRenderers = null;
+        if (_gridOverlay != null && GodotObject.IsInstanceValid(_gridOverlay.Root) && !_gridOverlay.Root.IsQueuedForDeletion())
+        {
+            _gridOverlay.Root.Visible = false;
+            _gridOverlay.Root.QueueFree();
+        }
+        _gridOverlay = null;
     }
 }

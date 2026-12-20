@@ -13,11 +13,11 @@ public sealed record BuildingRecord
     public int MaxHp { get; init; }
     public float SightRange { get; init; }
 
-    /// <summary>Footprint size along x, in metres.</summary>
-    public float FootprintWidth { get; init; }
+    /// <summary>Footprint size along x before any turn, in Build grid cells (ADR 0014).</summary>
+    public int WidthCells { get; init; }
 
-    /// <summary>Footprint size along z, in metres.</summary>
-    public float FootprintDepth { get; init; }
+    /// <summary>Footprint size along z before any turn, in Build grid cells (ADR 0014).</summary>
+    public int DepthCells { get; init; }
 
     /// <summary>The Good this building gathers as a Resource Station; null when it is not one.</summary>
     public DefinitionId? StationGood { get; init; }

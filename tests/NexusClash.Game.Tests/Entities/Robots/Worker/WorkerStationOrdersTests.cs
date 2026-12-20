@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -55,8 +56,15 @@ public sealed class WorkerStationOrdersTests
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
         arena.MatchController.InitializeMatch();
         await runner.SimulateFrames(1);
-        Building station = PlaceTestBuildingNear(
-            arena, SideId.Cyan, BuildingType.WoodStation, arena.MatchController.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 2f), "WoodStation");
+        // Beside the Wood Deposit nearest the HQ, on the HQ's side, so the Station has one in range.
+        Vector3 hq = arena.MatchController.PlayerHq!.GlobalPosition;
+        Vector3 wood = arena.MatchController.Simulation!.Deposits
+            .Where(deposit => deposit.Good == RawResourceType.Wood)
+            .Select(deposit => deposit.Position.ToGodot())
+            .MinBy(position => position.DistanceSquaredTo(hq));
+        Vector3 spot = LanTestHelper.FindValidBuildSpot(
+            arena.MatchController, SideId.Cyan, BuildingType.WoodStation, wood + ((hq - wood) with { Y = 0f }).Normalized() * 3.5f);
+        Building station = PlaceTestBuildingNear(arena, SideId.Cyan, BuildingType.WoodStation, spot, "WoodStation");
         return (arena, station);
     }
 

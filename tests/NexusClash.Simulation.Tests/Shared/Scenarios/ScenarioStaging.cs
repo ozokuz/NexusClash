@@ -182,8 +182,8 @@ internal static class ScenarioStaging
                 continue;
             }
 
-            float gapX = MathF.Abs(other.Position.X - at.X) - ((other.Footprint.X + record.FootprintWidth) * 0.5f);
-            float gapZ = MathF.Abs(other.Position.Z - at.Z) - ((other.Footprint.Y + record.FootprintDepth) * 0.5f);
+            float gapX = MathF.Abs(other.Position.X - at.X) - ((other.Footprint.X + record.WidthCells) * 0.5f);
+            float gapZ = MathF.Abs(other.Position.Z - at.Z) - ((other.Footprint.Y + record.DepthCells) * 0.5f);
             if (gapX < BuildingGap && gapZ < BuildingGap)
             {
                 return false;
@@ -200,8 +200,8 @@ internal static class ScenarioStaging
     private static bool HasRoom(Match match, BuildingRecord record, Vector3 at)
     {
         MatchRulesRecord rules = match.Definitions.Rules;
-        float halfX = record.FootprintWidth * 0.5f;
-        float halfZ = record.FootprintDepth * 0.5f;
+        float halfX = record.WidthCells * 0.5f;
+        float halfZ = record.DepthCells * 0.5f;
         Vector2 deposit = match.Settings.DepositFootprint;
         return !match.Robots.Any(r => r.IsAlive && Within(r.Position, at, halfX + rules.PlacementRobotClearancePadding + 0.5f, halfZ + rules.PlacementRobotClearancePadding + 0.5f))
             && !match.Deposits.Any(d => !d.IsDepleted

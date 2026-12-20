@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -120,7 +121,7 @@ public sealed class MatchKeyframeTests
     {
         Match match = TestMatches.OnFlatGround();
         TestMatches.SetGoods(match, SideId.Cyan, new NexusClash.Simulation.Goods.GoodAmounts(100, 0));
-        match.Submit(SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, TestMatches.Station, new Vector3(6f, 0f, 6f)), new OrderTag(7));
+        match.Submit(SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, TestMatches.Station, new BuildPlacement(20, 20)), new OrderTag(7));
         SimulationKeyframe keyframe = match.CaptureKeyframe();
 
         Match fresh = TestMatches.OnFlatGround();

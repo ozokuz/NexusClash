@@ -26,6 +26,10 @@ public static class BuildingPlacementPreview
     /// <summary>Amber (UiTheme.Amber): the spot is fine, the Stockpile does not cover the cost yet.</summary>
     private static readonly Color _previewWaitingColor = new(0.95f, 0.70f, 0.24f, 0.52f);
     private static readonly Color _rangeRingColor = new(0.36f, 0.86f, 0.79f, 0.35f);
+    private static readonly Color _cellFreeColor = new(0.22f, 0.86f, 0.56f, 0.38f);
+    private static readonly Color _cellBlockedColor = new(0.92f, 0.28f, 0.25f, 0.45f);
+    private static readonly Color _ringFreeColor = new(0.85f, 0.9f, 0.95f, 0.12f);
+    private static readonly Color _ringBlockedColor = new(0.92f, 0.28f, 0.25f, 0.2f);
 
     public static Node3D CreatePlacementPreview(BuildingType type, Vector2 footprint, float previewRange, out MeshInstance3D[] tintRenderers)
     {
@@ -92,6 +96,18 @@ public static class BuildingPlacementPreview
             _ => GetTransparentMaterial("PreviewInvalid", _previewInvalidColor)
         };
     }
+
+    /// <summary>
+    /// The shared material of a Build grid overlay tile: strong for a cell under the footprint
+    /// (green free, red blocked), faint for the ring of cells round it.
+    /// </summary>
+    public static StandardMaterial3D GetCellMaterial(bool isFootprint, bool isFree) => (isFootprint, isFree) switch
+    {
+        (true, true) => GetTransparentMaterial("GridCellFree", _cellFreeColor),
+        (true, false) => GetTransparentMaterial("GridCellBlocked", _cellBlockedColor),
+        (false, true) => GetTransparentMaterial("GridRingFree", _ringFreeColor),
+        _ => GetTransparentMaterial("GridRingBlocked", _ringBlockedColor),
+    };
 
     private static void CreateRangeRing(Node3D parent, float radius, StandardMaterial3D mat)
     {

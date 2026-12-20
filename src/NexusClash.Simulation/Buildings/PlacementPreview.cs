@@ -12,56 +12,112 @@ namespace NexusClash.Simulation.Buildings;
 /// <summary>
 /// The placement check a viewer can run from its <see cref="MatchView"/> alone, for the preview
 /// under the cursor where no match runs (a LAN Guest). It checks what the view knows as the match's
-/// <see cref="Match.CheckPlacement"/> does, in the same order: building limit, Map outline, Ramps
+/// <see cref="Match.CheckPlacement(SideId, DefinitionId, BuildPlacement)"/> does, in the same order:
+/// building limit, the Build grid and the Map outline, Ramps
 /// and level ground, sight (the Team fog's Visible cells), the Robots, buildings and Deposits in
 /// the view, the Map's Obstacles, then the Side's Goods. The match answers the same from the same
 /// knowledge; only the order itself also checks what the view hides on the footprint and the navmesh.
 /// </summary>
 public static class PlacementPreview
 {
-    /// <summary>Whether the view's Side could place <paramref name="definition"/> at <paramref name="center"/>, as far as <paramref name="view"/> tells.</summary>
+    /// <summary>How much two footprints may share along an edge and still stand flush: float slack, far below a cell.</summary>
+    private const float FlushTolerance = 0.01f;
+
+    /// <summary>Whether the view's Side could place <paramref name="definition"/> at <paramref name="placement"/>, as far as <paramref name="view"/> tells.</summary>
     public static PlacementCheck Check(
-        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, Vector3 center)
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, BuildPlacement placement)
     {
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
-        MapTerrain? terrain = settings.Map?.Terrain;
-        Vector3 position = new(center.X, 0f, center.Z);
-        if (terrain != null)
+        if (!definitions.HasBuilding(definition))
+        {
+            return new PlacementCheck(PlacementRejection.InvalidBuildingType, Vector3.Zero, placement);
+        }
+
+        BuildingRecord record = definitions.GetBuilding(definition);
+        var grid = BuildGrid.For(settings);
+        Vector3 position = grid.CenterOf(record, placement);
+        if (settings.Map?.Terrain is MapTerrain terrain)
         {
             position = terrain.OnGround(position);
         }
 
-        return new PlacementCheck(Reject(view, definitions, settings, side, definition, position), position);
+        return new PlacementCheck(Reject(view, definitions, settings, side, record, grid, placement, position), position, placement);
     }
 
-    private static PlacementRejection Reject(
-        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, Vector3 position)
+    /// <summary>
+    /// <see cref="Check(MatchView, MatchDefinitions, MatchStartSettings, SideId, DefinitionId, BuildPlacement)"/>
+    /// at the placement turned by <paramref name="rotation"/> whose footprint centre is nearest <paramref name="near"/>.
+    /// </summary>
+    public static PlacementCheck Check(
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, Vector3 near,
+        BuildRotation rotation = BuildRotation.Deg0)
     {
-        BuildingRecord? record = null;
-        foreach (BuildingRecord candidate in definitions.Buildings)
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        System.ArgumentNullException.ThrowIfNull(settings);
+        if (!definitions.HasBuilding(definition))
         {
-            if (candidate.Id == definition)
-            {
-                record = candidate;
-                break;
-            }
+            return new PlacementCheck(PlacementRejection.InvalidBuildingType, new Vector3(near.X, 0f, near.Z), default);
         }
 
-        if (record == null || !record.Buildable)
+        BuildPlacement placement = BuildGrid.For(settings).Near(definitions.GetBuilding(definition), near, rotation);
+        return Check(view, definitions, settings, side, definition, placement);
+    }
+
+    /// <summary>
+    /// Whether cell (<paramref name="x"/>, <paramref name="z"/>) could take part of a building of
+    /// <paramref name="side"/>'s, as far as <paramref name="view"/> tells, as the match's
+    /// <see cref="Match.CheckCell"/> answers.
+    /// </summary>
+    public static PlacementRejection CheckCell(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, int x, int z)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        System.ArgumentNullException.ThrowIfNull(settings);
+        var grid = BuildGrid.For(settings);
+        BuildPlacement cell = new(x, z);
+        Vector3 position = grid.CenterOf(BuildGrid.CellProbe, cell);
+        if (settings.Map?.Terrain is MapTerrain terrain)
+        {
+            position = terrain.OnGround(position);
+        }
+
+        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position);
+    }
+
+    /// <summary>
+    /// True when a footprint of half-extents <paramref name="halfX"/> by <paramref name="halfZ"/> at
+    /// <paramref name="center"/> shares ground with one of <paramref name="otherFootprint"/> at
+    /// <paramref name="otherCenter"/>. Footprints that only touch along an edge stand flush and don't.
+    /// </summary>
+    internal static bool FootprintsOverlap(Vector3 center, float halfX, float halfZ, Vector3 otherCenter, Vector2 otherFootprint) =>
+        SimMath.Abs(center.X - otherCenter.X) < halfX + otherFootprint.X * 0.5f - FlushTolerance
+        && SimMath.Abs(center.Z - otherCenter.Z) < halfZ + otherFootprint.Y * 0.5f - FlushTolerance;
+
+    private static PlacementRejection Reject(
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, BuildGrid grid,
+        BuildPlacement placement, Vector3 position)
+    {
+        if (!record.Buildable)
         {
             return PlacementRejection.InvalidBuildingType;
         }
 
-        if (record.MaxPerSide > 0 && CountOwn(view, side, definition) >= record.MaxPerSide)
+        if (record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
         }
 
+        if (!grid.Contains(record, placement))
+        {
+            return PlacementRejection.OutOfBounds;
+        }
+
         MatchRulesRecord rules = definitions.Rules;
-        float halfX = record.FootprintWidth * 0.5f;
-        float halfZ = record.FootprintDepth * 0.5f;
+        Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);
+        float halfX = footprint.X * 0.5f;
+        float halfZ = footprint.Y * 0.5f;
         MapTerrain? terrain = settings.Map?.Terrain;
         float margin = rules.PlacementBoundsMargin;
         if (terrain != null && !terrain.IsAreaWalkable(position, halfX + margin, halfZ + margin))
@@ -98,18 +154,16 @@ public static class PlacementPreview
             }
         }
 
-        float padding = rules.PlacementBuildingClearancePadding;
         foreach (BuildingView building in view.Buildings)
         {
-            if (SimMath.Abs(position.X - building.Position.X) < halfX + building.Footprint.X * 0.5f + padding
-                && SimMath.Abs(position.Z - building.Position.Z) < halfZ + building.Footprint.Y * 0.5f + padding)
+            if (FootprintsOverlap(position, halfX, halfZ, building.Position, building.Footprint))
             {
                 return PlacementRejection.BlockedByBuilding;
             }
         }
 
         Vector2 depositFootprint = settings.DepositFootprint;
-        padding = rules.PlacementDepositClearancePadding;
+        float padding = rules.PlacementDepositClearancePadding;
         foreach (DepositView deposit in view.Deposits)
         {
             if (!deposit.IsDepleted

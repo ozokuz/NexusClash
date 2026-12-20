@@ -42,44 +42,53 @@ public sealed partial class Match
     public EntityId StartingHqOf(SideId side) => _startingHqs[(int)side];
 
     /// <summary>
-    /// Adds a building of <paramref name="definition"/> outright, finished or as a fresh Construction
-    /// site: a Side's first HQ becomes its starting HQ. The match places the Map's HQs itself; the
-    /// game adds HQs of a match without a Map, and tests stage buildings with it.
+    /// Adds a building of <paramref name="definition"/> outright at <paramref name="placement"/>,
+    /// finished or as a fresh Construction site: a Side's first HQ becomes its starting HQ. The match
+    /// places the Map's HQs itself; the game adds HQs of a match without a Map, and tests stage
+    /// buildings with it.
     /// </summary>
-    public EntityId AddBuilding(SideId side, DefinitionId definition, Vector3 position, float yaw = 0f, bool underConstruction = false)
+    public EntityId AddBuilding(SideId side, DefinitionId definition, BuildPlacement placement, bool underConstruction = false)
     {
-        BuildingState building = CreateBuilding(side, Definitions.GetBuilding(definition), position, yaw, underConstruction);
+        BuildingState building = CreateBuilding(side, Definitions.GetBuilding(definition), placement, underConstruction);
         Pathfinder.ApplyChanges();
         return building.Id;
     }
 
     /// <summary>
-    /// Starts a Construction site of <paramref name="definition"/> for <paramref name="side"/> near
-    /// <paramref name="center"/> when <see cref="CheckPlacement"/> accepts it, charging its cost to the
-    /// Side's Goods there. Orders reach it through <see cref="Submit"/>.
+    /// <see cref="AddBuilding(SideId, DefinitionId, BuildPlacement, bool)"/> at the placement turned
+    /// by <paramref name="rotation"/> whose footprint centre is nearest <paramref name="near"/>.
     /// </summary>
-    private PlacementRejection PlaceSite(SideId side, DefinitionId definition, Vector3 center, out EntityId created)
+    public EntityId AddBuilding(
+        SideId side, DefinitionId definition, Vector3 near, BuildRotation rotation = BuildRotation.Deg0, bool underConstruction = false) =>
+        AddBuilding(side, definition, BuildGrid.Near(Definitions.GetBuilding(definition), near, rotation), underConstruction);
+
+    /// <summary>
+    /// Starts a Construction site of <paramref name="definition"/> for <paramref name="side"/> at
+    /// <paramref name="placement"/> when <see cref="CheckPlacement(SideId, DefinitionId, BuildPlacement)"/>
+    /// accepts it, charging its cost to the Side's Goods there. Orders reach it through <see cref="Submit"/>.
+    /// </summary>
+    private PlacementRejection PlaceSite(SideId side, DefinitionId definition, BuildPlacement placement, out EntityId created)
     {
         created = EntityId.None;
-        PlacementCheck check = CheckPlacement(side, definition, center);
+        PlacementCheck check = CheckPlacement(side, definition, placement);
         if (!check.IsValid)
         {
             return check.Rejection;
         }
 
-        PlacementRejection room = CheckPhysicalRoom(definition, check.Position);
+        BuildingRecord record = Definitions.GetBuilding(definition);
+        PlacementRejection room = CheckPhysicalRoom(record, placement, check.Position);
         if (room != PlacementRejection.None)
         {
             return room;
         }
 
-        BuildingRecord record = Definitions.GetBuilding(definition);
         if (!Goods.TryCharge(side, GoodsContext.At(check.Position), GoodAmounts.From(record.Cost)))
         {
             return PlacementRejection.InsufficientResources;
         }
 
-        BuildingState site = CreateBuilding(side, record, check.Position, 0f, underConstruction: true);
+        BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
         Pathfinder.ApplyChanges();
         created = site.Id;
         return PlacementRejection.None;
@@ -365,9 +374,9 @@ public sealed partial class Match
         return active;
     }
 
-    private BuildingState CreateBuilding(SideId side, BuildingRecord record, Vector3 position, float yaw, bool underConstruction)
+    private BuildingState CreateBuilding(SideId side, BuildingRecord record, BuildPlacement placement, bool underConstruction)
     {
-        BuildingState building = new(AllocateId(), side, record, position, yaw, underConstruction);
+        BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
         _buildings.Add(building);
         _buildingsById.Add(building.Id, building);
         if (record.IsHq && _startingHqs[(int)side].IsNone)
@@ -462,7 +471,7 @@ public sealed partial class Match
                 1 => map.OrangeHq,
                 _ => map.ExtraHqs[i - 2],
             };
-            CreateBuilding(sides[i], hq, position, 0f, underConstruction: false);
+            CreateBuilding(sides[i], hq, BuildGrid.Near(hq, position), underConstruction: false);
         }
     }
 

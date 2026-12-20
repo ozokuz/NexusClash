@@ -128,7 +128,7 @@ public sealed class BuildingViewSyncTests
     private static EntityId Place(MatchController host, SideId side, BuildingType type, Vector3 near)
     {
         Vector3 spot = LanTestHelper.FindValidBuildSpot(host, side, type, near);
-        OrderOutcome outcome = LanTestHelper.SubmitAsGuest(host, side, MatchOrder.PlaceBuilding(side, DefinitionIds.Of(type), spot.ToNumerics()));
+        OrderOutcome outcome = LanTestHelper.SubmitAsGuest(host, side, LanTestHelper.PlaceNear(host, side, type, spot));
         AssertThat(outcome.Succeeded).IsTrue();
         return outcome.Created;
     }

@@ -14,7 +14,12 @@ public sealed partial class Match
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidBuildingType);
         }
 
-        PlacementRejection placement = PlaceSite(issuer, definition, order.Point, out EntityId created);
+        if (!order.Placement.Rotation.IsDefined())
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder);
+        }
+
+        PlacementRejection placement = PlaceSite(issuer, definition, order.Placement, out EntityId created);
         return placement == PlacementRejection.None
             ? new OrderOutcome(tag, order.Kind, OrderRejection.None, created, Accepted: 1)
             : OrderOutcome.Refuse(tag, order.Kind, OrderRejections.From(placement));

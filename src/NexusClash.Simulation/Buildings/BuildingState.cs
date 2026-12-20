@@ -22,7 +22,7 @@ public sealed class BuildingState
     private SideId _side;
     private DefinitionId _definition;
     private Vector3 _position;
-    private float _yaw;
+    private BuildPlacement _placement;
     private Vector2 _footprint;
     private int _maxHp;
     private int _hp;
@@ -41,14 +41,14 @@ public sealed class BuildingState
     {
     }
 
-    internal BuildingState(EntityId id, SideId side, BuildingRecord record, Vector3 position, float yaw, bool underConstruction)
+    internal BuildingState(EntityId id, SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position, bool underConstruction)
     {
         _id = id;
         _side = side;
         _definition = record.Id;
+        _placement = placement;
         _position = position;
-        _yaw = yaw;
-        _footprint = new Vector2(record.FootprintWidth, record.FootprintDepth);
+        _footprint = BuildGrid.FootprintOf(record, placement.Rotation);
         _maxHp = SimMath.Max(1, record.MaxHp);
         _hp = _maxHp;
         _constructionDuration = underConstruction ? SimMath.Max(0f, record.ConstructionSeconds) : 0f;
@@ -68,10 +68,13 @@ public sealed class BuildingState
     /// <summary>The centre of the footprint on the ground.</summary>
     public Vector3 Position => _position;
 
-    /// <summary>The turn about the vertical axis, in radians.</summary>
-    public float Yaw => _yaw;
+    /// <summary>Where it stands on the Build grid: its footprint's lowest cell and its quarter turn.</summary>
+    public BuildPlacement Placement => _placement;
 
-    /// <summary>The footprint, X by Z in metres.</summary>
+    /// <summary>The turn about the vertical axis, in radians: its <see cref="BuildRotation"/>.</summary>
+    public float Yaw => _placement.Rotation.Yaw();
+
+    /// <summary>The ground the footprint covers once turned, X by Z in metres (whole Build grid cells).</summary>
     public Vector2 Footprint => _footprint;
 
     public int MaxHp => _maxHp;
@@ -112,8 +115,8 @@ public sealed class BuildingState
     /// <summary>The cycle of an automatic factory; null for any other building.</summary>
     public AutomaticFactoryState? AutomaticFactory { get; private set; }
 
-    /// <summary>The hole the footprint cuts in the navmesh.</summary>
-    public NavObstacle Obstacle => new(_position, _footprint, _yaw);
+    /// <summary>The hole the footprint cuts in the navmesh: its cells, so no yaw (a quarter turn is already in <see cref="Footprint"/>).</summary>
+    public NavObstacle Obstacle => new(_position, _footprint);
 
     /// <summary>How fast construction goes with <paramref name="activeBuilders"/> at work: 0 with none, then towards the rules' maximum.</summary>
     public static float ConstructionSpeedMultiplier(int activeBuilders, MatchRulesRecord rules)
@@ -288,7 +291,13 @@ public sealed class BuildingState
         _side = (SideId)side;
         walker.Walk(ref _definition);
         walker.Walk(ref _position);
-        walker.Walk(ref _yaw);
+        int gridX = _placement.GridX;
+        int gridZ = _placement.GridZ;
+        int rotation = (int)_placement.Rotation;
+        walker.Walk(ref gridX);
+        walker.Walk(ref gridZ);
+        walker.Walk(ref rotation);
+        _placement = new BuildPlacement(gridX, gridZ, (BuildRotation)rotation);
         Vector3 footprint = new(_footprint.X, 0f, _footprint.Y);
         walker.Walk(ref footprint);
         _footprint = new Vector2(footprint.X, footprint.Z);

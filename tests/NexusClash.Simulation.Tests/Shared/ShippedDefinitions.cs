@@ -34,7 +34,6 @@ internal static class ShippedDefinitions
         ConstructionAdditionalBuilderDecay = 0.5f,
         PlacementBoundsMargin = 0.5f,
         PlacementRobotClearancePadding = 0.12f,
-        PlacementBuildingClearancePadding = 0.2f,
         PlacementDepositClearancePadding = 0.2f,
         PlacementObstacleClearancePadding = 0.1f,
         RecoveryDelaySeconds = 5f,
@@ -141,12 +140,12 @@ internal static class ShippedDefinitions
         new BuildingRecord
         {
             Id = new DefinitionId("turret"), Buildable = true, Cost = [Amount("wood", 30), Amount("ore", 20)], ConstructionSeconds = 10f,
-            MaxHp = 200, SightRange = 12f, FootprintWidth = 2.5f, FootprintDepth = 2.5f, WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f,
+            MaxHp = 200, SightRange = 12f, WidthCells = 2, DepthCells = 2, WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f,
         },
         new BuildingRecord
         {
             Id = new DefinitionId("hq"), IsHq = true, Buildable = true, MaxPerSide = 2, Cost = [Amount("wood", 120), Amount("ore", 80)],
-            ConstructionSeconds = 40f, MaxHp = 800, SightRange = 18f, FootprintWidth = 4f, FootprintDepth = 4f,
+            ConstructionSeconds = 40f, MaxHp = 800, SightRange = 18f, WidthCells = 4, DepthCells = 4,
         },
     ];
 
@@ -158,8 +157,8 @@ internal static class ShippedDefinitions
         ConstructionSeconds = seconds,
         MaxHp = 160,
         SightRange = 10f,
-        FootprintWidth = 3f,
-        FootprintDepth = 3f,
+        WidthCells = 3,
+        DepthCells = 3,
         StationGood = new DefinitionId(good),
     };
 
@@ -171,8 +170,8 @@ internal static class ShippedDefinitions
         ConstructionSeconds = 12f,
         MaxHp = 240,
         SightRange = 10f,
-        FootprintWidth = 4f,
-        FootprintDepth = 4f,
+        WidthCells = 4,
+        DepthCells = 4,
     };
 
     private static FactoryRecipeRecord[] Recipes() =>

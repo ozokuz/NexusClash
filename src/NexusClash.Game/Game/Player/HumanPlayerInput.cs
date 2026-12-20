@@ -192,6 +192,12 @@ public sealed partial class HumanPlayerInput : Node
             return PickBuilding(building);
         }
 
+        if (key == ControlBindings.RotatePlacement && _placementController is { IsPlacing: true })
+        {
+            _placementController.RotatePlacement();
+            return true;
+        }
+
         switch (key)
         {
             case ControlBindings.BuildMenu:

@@ -81,7 +81,7 @@ public sealed class TuningResourceParityTests
         new(BuildingType.MetalFactory, "Metal Factory", "Refines Ore into Metal, burning Wood as fuel.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, true, false, 0, 0f, 0f),
         new(BuildingType.RobotFactory, "Robot Factory", "Manufactures Robots from Metal and Crystal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, false, true, 0, 0f, 0f),
         new(BuildingType.MunitionsFactory, "Munitions Factory", "Manufactures Ammo from Metal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, true, false, 0, 0f, 0f),
-        new(BuildingType.Turret, "Turret", "Stationary defense. Consumes Ammo to fire.", true, 30, 20, 10f, 200, 12f, 2.5f, 2.5f, false, RawResourceType.Wood, false, false, 12, 1.2f, 9f),
+        new(BuildingType.Turret, "Turret", "Stationary defense. Consumes Ammo to fire.", true, 30, 20, 10f, 200, 12f, 2f, 2f, false, RawResourceType.Wood, false, false, 12, 1.2f, 9f),
         new(BuildingType.HQ, "HQ", "Your starting building and storage. You may build one more; lose every HQ and you lose the match.", true, 120, 80, 40f, 800, 18f, 4f, 4f, false, RawResourceType.Wood, false, false, 0, 0f, 0f)
     };
 

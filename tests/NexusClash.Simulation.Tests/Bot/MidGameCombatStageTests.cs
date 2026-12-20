@@ -39,7 +39,7 @@ public sealed class MidGameCombatStageTests
     public void OnAnElevatedMapTheArmiesTradeShotsBetweenLevels()
     {
         // On this seed's Map the armies meet across a Cliff; on many others they meet on one level.
-        Fight fight = PlayFight(MatchFormat.OneVsOne, ElevatedMap(), seed: 101);
+        Fight fight = PlayFight(MatchFormat.OneVsOne, ElevatedMap(), seed: 113);
 
         AssertEveryTeamHitTheEnemy(fight, MatchFormat.OneVsOne);
         Assert.True(fight.CrossLevelShots > 0, $"No shot crossed between Elevation levels within {FightSeconds} s.");

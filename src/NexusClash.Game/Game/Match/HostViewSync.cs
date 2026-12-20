@@ -83,8 +83,22 @@ internal sealed class HostViewSync
             building.Side,
             DefinitionIds.Of(building.Type),
             position.ToNumerics(),
-            building.Rotation.Y,
+            BuildRotations.Nearest(building.Rotation.Y),
             building.IsUnderConstruction);
+        // The match stands it on the Build grid (ADR 0014): the node draws it where it stands.
+        BuildingState added = _simulation.GetBuilding(id);
+        Vector3 standing = added.Position.ToGodot();
+        if (building.IsInsideTree())
+        {
+            building.GlobalPosition = standing;
+            building.GlobalRotation = new Vector3(0f, added.Yaw, 0f);
+        }
+        else
+        {
+            building.Position = standing;
+            building.Rotation = new Vector3(0f, added.Yaw, 0f);
+        }
+
         building.Bind(_simulation, id);
     }
 

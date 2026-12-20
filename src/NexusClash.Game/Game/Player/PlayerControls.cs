@@ -64,6 +64,9 @@ public static class ControlBindings
     public const Key ToggleProductionPause = Key.P;
     public const Key SelectCombatRobots = Key.Q;
     public const Key RearmCombatRobots = Key.R;
+
+    /// <summary>While placing a building, R turns its ghost a quarter turn instead of Rearming.</summary>
+    public const Key RotatePlacement = Key.R;
     public const Key ToggleAutoRearm = Key.T;
     public const Key ToggleControls = Key.F1;
 
@@ -227,6 +230,7 @@ public static class ControlBindings
                 KeyLabel(BuildMenu), $"{KeyLabel(PickBuilding[0])} – {KeyLabel(PickBuilding[^1])}"),
             new ControlsEntry("Place building", "LMB"),
             new ControlsEntry("Place and keep placing", "Shift", "LMB"),
+            new ControlsEntry("Rotate building 90°", KeyLabel(RotatePlacement)),
             new ControlsEntry("Cancel placement", "Esc")),
         new ControlsSection("Robot Factory",
             new ControlsEntry("Queue Worker", KeyLabel(QueueWorker)),

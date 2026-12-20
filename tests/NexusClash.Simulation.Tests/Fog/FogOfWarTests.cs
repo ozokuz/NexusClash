@@ -177,6 +177,7 @@ public sealed class FogOfWarTests
         Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.FreeForAllThree);
         SideId third = MatchFormats.Sides(MatchFormat.FreeForAllThree)[2];
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _west + new Vector3(6f, 0f, 0f));
+        Vector3 stood = match.GetBuilding(station).Position;
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
 
         match.Fog.Refresh();
@@ -194,7 +195,7 @@ public sealed class FogOfWarTests
         Assert.True(cyan.TryGetRememberedBuilding(station, out RememberedBuilding remembered));
         Assert.Equal(SideId.Orange, remembered.Side);
         Assert.Equal(TestMatches.Station, remembered.Definition);
-        Assert.Equal(_west + new Vector3(6f, 0f, 0f), remembered.Position);
+        Assert.Equal(stood, remembered.Position);
 
         // The memory survives a keyframe.
         Match restored = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.FreeForAllThree);

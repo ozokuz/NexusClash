@@ -277,6 +277,12 @@ public static partial class ClusterPlacement
                         candidate = Offset(anchor, SimMath.Sqrt(_random.NextDouble()) * radius);
                     }
 
+                    // Deposits stand on the Build grid (ADR 0014): at the centre of the cell they fall in.
+                    if (_terrain.TryWorldToCell(candidate, out int cellX, out int cellZ))
+                    {
+                        candidate = _terrain.CellCenter(cellX, cellZ);
+                    }
+
                     if (IsDepositValid(candidate, anchorElevation, placed, pending))
                     {
                         placed.Add(candidate);

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 24;
+    public const int Current = 25;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -22,5 +22,6 @@ public static class SimulationVersion
     [
         "23: the Godot-free simulation library (spec #1, PR #27)",
         "24: group moves pair slots with Robots by position, and Robots round corners from where they stand (PR #34)",
+        "25: buildings snap to the 1 m Build grid with quarter turns and may stand flush; PlaceBuilding orders name grid cells (#38)",
     ];
 }

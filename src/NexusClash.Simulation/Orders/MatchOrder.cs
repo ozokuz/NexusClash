@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -10,7 +11,8 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Robot
-/// definition a PlaceBuilding or EnqueueRobot order names, by its stable id; <see cref="Value"/> is
+/// definition a PlaceBuilding or EnqueueRobot order names, by its stable id; <see cref="Placement"/>
+/// is the Build grid cells and quarter turn a PlaceBuilding order names; <see cref="Value"/> is
 /// the waiting index or the on/off flag, by <see cref="Kind"/>. An order for Robots given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Robot's Order queue instead
 /// of replacing its current Order.
@@ -24,7 +26,8 @@ public sealed record MatchOrder(
     float Spacing = 0f,
     float StoppingDistance = 0f,
     int Value = 0,
-    DefinitionId? Definition = null)
+    DefinitionId? Definition = null,
+    BuildPlacement Placement = default)
 {
     /// <summary>The <see cref="Value"/> bit of an order for Robots that joins their Order queues.</summary>
     public const int QueuedFlag = 1 << 30;
@@ -45,9 +48,9 @@ public sealed record MatchOrder(
     public static MatchOrder SetAutoRearm(SideId side, IReadOnlyList<EntityId> robots, bool enabled) =>
         new(MatchOrderKind.SetAutoRearm, side, robots, Value: enabled ? 1 : 0);
 
-    /// <summary>A Construction site of building definition <paramref name="building"/> near <paramref name="point"/>.</summary>
-    public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, Vector3 point) =>
-        new(MatchOrderKind.PlaceBuilding, side, Array.Empty<EntityId>(), EntityId.None, point, Definition: building);
+    /// <summary>A Construction site of building definition <paramref name="building"/> at <paramref name="placement"/> on the Build grid.</summary>
+    public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, BuildPlacement placement) =>
+        new(MatchOrderKind.PlaceBuilding, side, Array.Empty<EntityId>(), Definition: building, Placement: placement);
 
     /// <summary>An order of <paramref name="kind"/> on building <paramref name="building"/>.</summary>
     public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, EntityId building, int value = 0) =>

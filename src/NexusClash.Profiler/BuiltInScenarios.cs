@@ -190,9 +190,10 @@ public static class BuiltInScenarios
                     {
                         Vector3 spot = buildSpots[spotIndex % buildSpots.Length];
                         spotIndex++;
-                        if (match.CheckPlacement(SideId.Cyan, new DefinitionId("turret"), spot).IsValid)
+                        PlacementCheck check = match.CheckPlacement(SideId.Cyan, new DefinitionId("turret"), spot);
+                        if (check.IsValid)
                         {
-                            activeObstacle = match.AddBuilding(SideId.Cyan, new DefinitionId("turret"), spot);
+                            activeObstacle = match.AddBuilding(SideId.Cyan, new DefinitionId("turret"), check.Placement);
                         }
                     }
                 }
@@ -395,7 +396,7 @@ public static class BuiltInScenarios
                 PlacementCheck check = match.CheckPlacement(side, definition, candidate);
                 if (check.IsValid)
                 {
-                    return match.AddBuilding(side, definition, check.Position);
+                    return match.AddBuilding(side, definition, check.Placement);
                 }
             }
         }

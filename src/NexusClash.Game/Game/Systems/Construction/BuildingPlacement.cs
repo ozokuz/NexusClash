@@ -16,35 +16,46 @@ using NexusClash.World;
 
 namespace NexusClash.Systems.Construction;
 
-/// <summary>Outcome of validating a building placement position, including the rejection and its user-facing message.</summary>
+/// <summary>
+/// Outcome of validating a building placement, including the rejection and its user-facing message,
+/// the Build grid cells and quarter turn checked and the footprint centre they give.
+/// </summary>
 public readonly struct PlacementValidationResult
 {
     public readonly bool IsValid;
     public readonly PlacementRejection Reason;
     public readonly string Message;
     public readonly Vector3 PlacementPosition;
+    public readonly BuildPlacement Placement;
 
-    public PlacementValidationResult(bool isValid, PlacementRejection reason, string message, Vector3 placementPosition)
+    public PlacementValidationResult(bool isValid, PlacementRejection reason, string message, Vector3 placementPosition, BuildPlacement placement = default)
     {
         IsValid = isValid;
         Reason = reason;
         Message = message;
         PlacementPosition = placementPosition;
+        Placement = placement;
     }
 }
 
 /// <summary>
 /// Building placement for the human player and the Bot: a thin wrapper over the simulation's
 /// placement check (side-effect free, for the preview every frame) and its place-building order,
-/// with the UI text of each rejection.
+/// with the UI text of each rejection. A world point picks the Build grid cells whose footprint
+/// centre is nearest it (ADR 0014).
 /// </summary>
 public static class BuildingPlacementService
 {
+    /// <summary>
+    /// Checks <paramref name="side"/>'s placement of <paramref name="type"/>, turned by
+    /// <paramref name="rotation"/>, on the Build grid cells nearest <paramref name="worldPosition"/>.
+    /// </summary>
     public static PlacementValidationResult ValidatePlacement(
         SideId side,
         BuildingType type,
         Vector3 worldPosition,
-        MatchController? match = null)
+        MatchController? match = null,
+        BuildRotation rotation = BuildRotation.Deg0)
     {
         MatchController? controller = match ?? MatchController.FindFor(null);
         Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
@@ -61,12 +72,13 @@ public static class BuildingPlacementService
         PlacementCheck check;
         if (controller.Simulation is Simulation.Matches.Match simulation)
         {
-            check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics());
+            check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics(), rotation);
         }
         else if (controller.LastView is MatchView view)
         {
             // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
-            check = PlacementPreview.Check(view, controller.Definitions!, controller.StartSettings(), side, DefinitionIds.Of(type), flat.ToNumerics());
+            check = PlacementPreview.Check(
+                view, controller.Definitions!, controller.StartSettings(), side, DefinitionIds.Of(type), flat.ToNumerics(), rotation);
         }
         else
         {
@@ -76,21 +88,41 @@ public static class BuildingPlacementService
         PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
             ? PlacementRejection.MatchEnded
             : check.Rejection;
-        return Result(controller, side, type, rejection, check.Position.ToGodot());
+        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement);
     }
 
     /// <summary>
-    /// Checks and queues <paramref name="side"/>'s order to place <paramref name="type"/> near
-    /// <paramref name="worldPosition"/>: true when the match's placement check passes now. The site
-    /// appears when the order applies on the next tick; a refusal then is reported through the match.
+    /// Whether Build grid cell (<paramref name="x"/>, <paramref name="z"/>) could take part of a
+    /// building of <paramref name="side"/>'s, as its match (or a LAN Guest's view) tells: the
+    /// placement overlay's per-cell tint.
+    /// </summary>
+    public static PlacementRejection CheckCell(SideId side, int x, int z, MatchController controller)
+    {
+        ArgumentNullException.ThrowIfNull(controller);
+        if (controller.Simulation is Simulation.Matches.Match simulation)
+        {
+            return simulation.CheckCell(side, x, z);
+        }
+
+        return controller.LastView is MatchView view && controller.Definitions != null
+            ? PlacementPreview.CheckCell(view, controller.Definitions, controller.StartSettings(), side, x, z)
+            : PlacementRejection.InFogOfWar;
+    }
+
+    /// <summary>
+    /// Checks and queues <paramref name="side"/>'s order to place <paramref name="type"/>, turned by
+    /// <paramref name="rotation"/>, on the Build grid cells nearest <paramref name="worldPosition"/>:
+    /// true when the match's placement check passes now. The site appears when the order applies on
+    /// the next tick; a refusal then is reported through the match.
     /// </summary>
     public static bool TryPlaceBuilding(
         SideId side,
         BuildingType type,
         Vector3 worldPosition,
         out PlacementValidationResult validation,
-        MatchController? match = null) =>
-        TryPlaceBuilding(side, side, type, worldPosition, out validation, match);
+        MatchController? match = null,
+        BuildRotation rotation = BuildRotation.Deg0) =>
+        TryPlaceBuilding(side, side, type, worldPosition, out validation, match, rotation: rotation);
 
     /// <summary>Checks and queues a place-building order from <paramref name="issuer"/> (a LAN Guest's Side, as the Host authenticated it).</summary>
     public static bool TryPlaceBuilding(
@@ -100,7 +132,8 @@ public static class BuildingPlacementService
         Vector3 worldPosition,
         out PlacementValidationResult validation,
         MatchController? match = null,
-        Action<OrderOutcome>? answered = null)
+        Action<OrderOutcome>? answered = null,
+        BuildRotation rotation = BuildRotation.Deg0)
     {
         MatchController? controller = match ?? MatchController.FindFor(null);
         Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
@@ -110,13 +143,13 @@ public static class BuildingPlacementService
             return false;
         }
 
-        validation = ValidatePlacement(side, type, worldPosition, controller);
+        validation = ValidatePlacement(side, type, worldPosition, controller, rotation);
         if (!validation.IsValid)
         {
             return false;
         }
 
-        controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, worldPosition), answered ?? (outcome =>
+        controller.Submit(issuer, MatchOrders.PlaceBuilding(side, type, validation.Placement), answered ?? (outcome =>
             controller.ReportRefusal(OrderRejectionText.Format(outcome))));
         return true;
     }
@@ -175,17 +208,18 @@ public static class BuildingPlacementService
         return true;
     }
 
-    private static PlacementValidationResult Result(MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position)
+    private static PlacementValidationResult Result(
+        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement = default)
     {
         if (rejection == PlacementRejection.None)
         {
-            return new PlacementValidationResult(true, rejection, string.Empty, position);
+            return new PlacementValidationResult(true, rejection, string.Empty, position, placement);
         }
 
         GoodsContext at = GoodsContexts.At(position);
         string message = PlacementRejectionText.Format(
             rejection, type, controller.Config!.GetBuildingCost(type), controller.GoodsAt(side, at));
-        return new PlacementValidationResult(false, rejection, message, position);
+        return new PlacementValidationResult(false, rejection, message, position, placement);
     }
 }
 
