@@ -349,7 +349,7 @@ public sealed class TuningResourceParityTests
         AssertThat(rules.WoodClusterRadius).IsEqual(6.6f);
         AssertThat(rules.OreClusterRadius).IsEqual(5f);
         AssertThat(rules.CrystalClusterRadius).IsEqual(3.8f);
-        AssertThat(rules.DepositSpacingInCluster).IsEqual(2.6f);
+        AssertThat(rules.DepositSpacingInCluster).IsEqual(3f);
         AssertThat(rules.DepositSpacingBetweenClusters).IsEqual(4.6f);
         AssertThat(rules.DepositHqClearance).IsEqual(7.5f);
         AssertThat(rules.DepositCliffClearance).IsEqual(1.5f);

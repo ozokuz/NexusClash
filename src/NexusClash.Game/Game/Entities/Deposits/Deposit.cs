@@ -21,6 +21,9 @@ namespace NexusClash.Entities.Deposits;
 /// </summary>
 public sealed partial class Deposit : Node3D
 {
+    // The footprint the Deposit art was modelled for; the prop scales with the real footprint.
+    private const float ArtFootprint = 1.3f;
+
     [Export] private Vector2 _footprintSize;
     [Export] public GoodDefinition? Definition { get; set; }
     [Export] private Node3D _visualRoot = null!;
@@ -39,6 +42,7 @@ public sealed partial class Deposit : Node3D
     private bool _visibilityInitialized;
     private uint _liveCollisionLayer = 1;
     private uint _liveCollisionMask = 1;
+    private float _appearanceScale = 1f;
 
     public event Action<Deposit>? Changed;
     public event Action<Deposit>? Depleted;
@@ -116,13 +120,26 @@ public sealed partial class Deposit : Node3D
         _maxYield = Mathf.Max(1, totalYield);
         _remainingYield = _maxYield;
         _footprintSize = footprint;
+        UpdatePropScale();
         UpdateVisualScale();
     }
 
     internal void SetAppearance(float yawDegrees, float scaleMultiplier)
     {
         _prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);
-        _prop.Scale = Vector3.One * Mathf.Clamp(scaleMultiplier, 0.75f, 1.25f);
+        _appearanceScale = Mathf.Clamp(scaleMultiplier, 0.75f, 1.25f);
+        UpdatePropScale();
+    }
+
+    /// <summary>Sizes the prop to the footprint, times the per-Deposit appearance variation.</summary>
+    private void UpdatePropScale()
+    {
+        if (_prop == null || !GodotObject.IsInstanceValid(_prop) || _footprintSize.X <= 0f)
+        {
+            return;
+        }
+
+        _prop.Scale = Vector3.One * (_footprintSize.X / ArtFootprint * _appearanceScale);
     }
 
     /// <summary>

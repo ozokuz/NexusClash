@@ -33,7 +33,7 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     public float RampBuildClearance { get; init; } = 1f;
 
     /// <summary>Every Deposit's footprint, X by Z in metres, that placement keeps clear of.</summary>
-    public Vector2 DepositFootprint { get; init; } = new(1.3f, 1.3f);
+    public Vector2 DepositFootprint { get; init; } = new(2f, 2f);
 
     /// <summary>The rule that decides Defeat and the match's end; null is HQ destruction (<see cref="HqDestructionVictory"/>).</summary>
     public IVictoryRule? VictoryRule { get; init; }

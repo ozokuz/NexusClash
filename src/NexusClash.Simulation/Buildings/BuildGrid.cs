@@ -88,6 +88,24 @@ public readonly record struct BuildGrid(int CellsX, int CellsZ, Vector2 Origin)
             && (long)placement.GridX + x <= CellsX && (long)placement.GridZ + z <= CellsZ;
     }
 
+    /// <summary>
+    /// The centre nearest <paramref name="center"/> at which a <paramref name="footprint"/> (X by Z,
+    /// in metres, rounded to whole cells) covers whole cells: on a cell centre along an odd side, on
+    /// a cell corner along an even one. The height is kept.
+    /// </summary>
+    public Vector3 SnapFootprint(Vector3 center, Vector2 footprint) => new(
+        Snap(center.X, Origin.X, footprint.X),
+        center.Y,
+        Snap(center.Z, Origin.Y, footprint.Y));
+
+    private static float Snap(float value, float origin, float size)
+    {
+        int cells = SimMath.Max(1, (int)SimMath.Round(size / CellSize));
+        double local = (value - origin) / CellSize;
+        double snapped = cells % 2 == 0 ? SimMath.Floor(local + 0.5) : SimMath.Floor(local) + 0.5;
+        return origin + (float)snapped * CellSize;
+    }
+
     /// <summary>The centre of cell (<paramref name="x"/>, <paramref name="z"/>), at height 0.</summary>
     public Vector3 CellCenter(int x, int z) => new(Origin.X + (x + 0.5f) * CellSize, 0f, Origin.Y + (z + 0.5f) * CellSize);
 

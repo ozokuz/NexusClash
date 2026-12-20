@@ -1,5 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
@@ -111,14 +113,48 @@ public sealed class BuildGridPlacementTests
             Assert.Equal(center.Z, hq.Position.Z);
             Assert.Equal(new Vector3(hq.Position.X, 0f, hq.Position.Z), match.Map!.GetHqPosition(hq.Side) with { Y = 0f });
         }
+    }
 
+    [Theory]
+    [InlineData(4242, 0)]
+    [InlineData(17, 0)]
+    [InlineData(101, 2)]
+    [InlineData(303, 2)]
+    public void EveryDepositCoversTwoByTwoWholeCells(int seed, int elevationLevels)
+    {
+        MapSettings settings = TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = elevationLevels, ElevationCoverage = 40 };
+        GeneratedMap map = MapGenerator.Generate(settings, seed, TestMapRules.Shipped()).Map
+            ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, TestMatches.Definitions(), new DotRecastPathfinder(map.Terrain));
+
+        Assert.Equal(new Vector2(2f, 2f), match.Settings.DepositFootprint);
         Assert.NotEmpty(match.Deposits);
         foreach (DepositState deposit in match.Deposits)
         {
-            Assert.True(grid.TryCellAt(deposit.Position, out int x, out int z));
-            Vector3 cell = grid.CellCenter(x, z);
-            Assert.Equal(cell.X, deposit.Position.X);
-            Assert.Equal(cell.Z, deposit.Position.Z);
+            AssertCoversWholeCells(match.BuildGrid, deposit.Position, match.Settings.DepositFootprint);
         }
+    }
+
+    [Fact]
+    public void AnAddedDepositSnapsOntoTheNearestCellCorner()
+    {
+        // 32 m of flat ground: cell corners sit on whole metres.
+        Match match = TestMatches.OnFlatGround();
+
+        EntityId id = match.AddDeposit(RawResourceType.Wood, new Vector3(3.4f, 0f, -2.7f), 10);
+
+        DepositState deposit = match.GetDeposit(id);
+        Assert.Equal(new Vector3(3f, 0f, -3f), deposit.Position);
+        AssertCoversWholeCells(match.BuildGrid, deposit.Position, match.Settings.DepositFootprint);
+    }
+
+    private static void AssertCoversWholeCells(BuildGrid grid, Vector3 center, Vector2 footprint)
+    {
+        float minX = (center.X - footprint.X * 0.5f - grid.Origin.X) / BuildGrid.CellSize;
+        float minZ = (center.Z - footprint.Y * 0.5f - grid.Origin.Y) / BuildGrid.CellSize;
+        Assert.Equal(System.MathF.Round(minX), minX, 0.0001f);
+        Assert.Equal(System.MathF.Round(minZ), minZ, 0.0001f);
+        Assert.Equal(2f, footprint.X / BuildGrid.CellSize);
+        Assert.Equal(2f, footprint.Y / BuildGrid.CellSize);
     }
 }

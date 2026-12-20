@@ -121,10 +121,13 @@ public sealed partial class Match
             : throw new KeyNotFoundException($"The match has no Deposit {id}.");
     }
 
-    /// <summary>Adds a Deposit of <paramref name="good"/> holding <paramref name="yield"/>.</summary>
+    /// <summary>
+    /// Adds a Deposit of <paramref name="good"/> holding <paramref name="yield"/>, snapped onto the
+    /// Build grid (ADR 0014) nearest <paramref name="position"/> so its footprint covers whole cells.
+    /// </summary>
     public EntityId AddDeposit(RawResourceType good, Vector3 position, int yield)
     {
-        EntityId id = CreateDeposit(good, position, yield).Id;
+        EntityId id = CreateDeposit(good, BuildGrid.SnapFootprint(position, Settings.DepositFootprint), yield).Id;
         Pathfinder.ApplyChanges();
         return id;
     }

@@ -83,7 +83,7 @@ public sealed class MapObstacleTests
         Assert.Equal(GoldenObstacleFingerprint, first.Fingerprint);
     }
 
-    private const string GoldenObstacleFingerprint = "37CF38DC5996A4B2";
+    private const string GoldenObstacleFingerprint = "4A37DBA36DA386F0";
 
     // Measure the widest route across the middle half of the Map between the HQs, allowing
     // detours. Clearance at the starting HQs would otherwise cap the width of even an open field.
