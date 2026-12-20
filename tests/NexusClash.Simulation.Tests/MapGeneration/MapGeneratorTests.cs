@@ -47,5 +47,5 @@ public sealed class MapGeneratorTests
         Assert.Equal(GoldenDefaultFingerprint, result.Map!.Fingerprint);
     }
 
-    private const string GoldenDefaultFingerprint = "BE8512686D8AD431";
+    private const string GoldenDefaultFingerprint = "BE0CF02620A68121";
 }

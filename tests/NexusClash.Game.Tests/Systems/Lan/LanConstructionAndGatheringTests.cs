@@ -159,15 +159,16 @@ public sealed class LanConstructionAndGatheringTests
             guestPlacement.BeginPlacement(BuildingType.WoodStation);
             guestPlacement.ApplyPlacementOutcome(
                 BuildingPlacementService.ResultOf(
-                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(fogOutcome), fogSpot),
+                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(fogOutcome), fogSpot, new BuildPlacement(7, 9, BuildRotation.Deg90)),
                 keepPlacing: false);
             AssertThat(guestPlacement.IsPlacing).IsTrue();
             AssertThat(guestPlacement.LastValidation.Reason).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(guestPlacement.LastValidation.Message).IsEqual("In fog of war");
+            AssertThat(guestPlacement.LastValidation.Placement).IsEqual(new BuildPlacement(7, 9, BuildRotation.Deg90));
 
             guestPlacement.ApplyPlacementOutcome(
                 BuildingPlacementService.ResultOf(
-                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(acceptedOutcome), validGuestSpot),
+                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(acceptedOutcome), validGuestSpot, default),
                 keepPlacing: false);
             AssertThat(guestPlacement.IsPlacing).IsFalse();
 

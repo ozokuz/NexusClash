@@ -197,9 +197,10 @@ internal sealed partial class BotPlacementPlanner
     /// Places <paramref name="type"/> at the first valid, safe, short-walk spot on rings of
     /// <paramref name="radii"/> around <paramref name="ownHq"/>, trying angles nearest
     /// <paramref name="baseAngle"/> first; only the first <paramref name="anglesPerRing"/> of the
-    /// <see cref="RingAngleSteps"/> angles alternating out from it are tried.
+    /// <see cref="RingAngleSteps"/> angles alternating out from it are tried. A spot whose snapped
+    /// centre lands nearer the HQ than <paramref name="minDistance"/> is skipped.
     /// </summary>
-    private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing)
+    private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing, float minDistance = 0f)
     {
         BotTuningRecord tuning = w.Tuning;
         if (!w.CanAfford(w.BuildingCost(type)))
@@ -228,7 +229,7 @@ internal sealed partial class BotPlacementPlanner
                     }
 
                     PlacementCheck validation = w.CheckPlacement(type, cells);
-                    if (!validation.IsValid)
+                    if (!validation.IsValid || BotWorld.HorizontalDistance(hqPos, validation.Position) < minDistance)
                     {
                         continue;
                     }

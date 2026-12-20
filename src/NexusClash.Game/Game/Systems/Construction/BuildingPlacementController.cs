@@ -138,6 +138,7 @@ public sealed partial class BuildingPlacementController : Node
             {
                 _previewObject.Visible = false;
             }
+            _gridOverlay?.Hide();
             CursorMessageHidden?.Invoke(false);
             return;
         }
@@ -429,8 +430,9 @@ public sealed partial class BuildingPlacementController : Node
             SideId side = match.LocalSide;
             BuildingType type = _activeBuildingType;
             Vector3 position = _lastValidation.PlacementPosition;
-            match.Submit(MatchOrders.PlaceBuilding(side, type, _lastValidation.Placement), outcome =>
-                ApplyPlacementOutcome(BuildingPlacementService.ResultOf(match, side, type, outcome, position), keepPlacing));
+            BuildPlacement placement = _lastValidation.Placement;
+            match.Submit(MatchOrders.PlaceBuilding(side, type, placement), outcome =>
+                ApplyPlacementOutcome(BuildingPlacementService.ResultOf(match, side, type, outcome, position, placement), keepPlacing));
             return true;
         }
 

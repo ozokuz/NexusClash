@@ -156,25 +156,26 @@ public static class BuildingPlacementService
 
     /// <summary>
     /// The placement result <paramref name="outcome"/> of <paramref name="side"/>'s order to place
-    /// <paramref name="type"/> at <paramref name="position"/> stands for, worded for the placement UI.
+    /// <paramref name="type"/> at <paramref name="position"/> (the cells of <paramref name="placement"/>) stands for,
+    /// worded for the placement UI.
     /// </summary>
     public static PlacementValidationResult ResultOf(
-        MatchController controller, SideId side, BuildingType type, OrderOutcome outcome, Vector3 position)
+        MatchController controller, SideId side, BuildingType type, OrderOutcome outcome, Vector3 position, BuildPlacement placement)
     {
         ArgumentNullException.ThrowIfNull(controller);
         if (outcome.Succeeded)
         {
-            return new PlacementValidationResult(true, PlacementRejection.None, string.Empty, position);
+            return new PlacementValidationResult(true, PlacementRejection.None, string.Empty, position, placement);
         }
 
         PlacementRejection rejection = OrderRejections.ToPlacement(outcome.Rejection);
         if (rejection == PlacementRejection.None || controller.Config == null)
         {
             // Not a placement reason (the Side was Defeated, say): the order's own wording.
-            return new PlacementValidationResult(false, PlacementRejection.UnbuildableGround, OrderRejectionText.Format(outcome), position);
+            return new PlacementValidationResult(false, PlacementRejection.UnbuildableGround, OrderRejectionText.Format(outcome), position, placement);
         }
 
-        return Result(controller, side, type, rejection, position);
+        return Result(controller, side, type, rejection, position, placement);
     }
 
     /// <summary>
@@ -209,7 +210,7 @@ public static class BuildingPlacementService
     }
 
     private static PlacementValidationResult Result(
-        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement = default)
+        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement)
     {
         if (rejection == PlacementRejection.None)
         {

@@ -283,6 +283,12 @@ public static partial class ClusterPlacement
                         candidate = _terrain.CellCenter(cellX, cellZ);
                     }
 
+                    // Snapping can carry a candidate just past the cluster's spread.
+                    if (slot > 0 && SimMath.DistanceSquared(candidate, anchor) > radius * radius)
+                    {
+                        continue;
+                    }
+
                     if (IsDepositValid(candidate, anchorElevation, placed, pending))
                     {
                         placed.Add(candidate);

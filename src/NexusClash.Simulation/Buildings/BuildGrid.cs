@@ -83,7 +83,9 @@ public readonly record struct BuildGrid(int CellsX, int CellsZ, Vector2 Origin)
     public bool Contains(BuildingRecord record, BuildPlacement placement)
     {
         (int x, int z) = CellsOf(record, placement.Rotation);
-        return placement.GridX >= 0 && placement.GridZ >= 0 && placement.GridX + x <= CellsX && placement.GridZ + z <= CellsZ;
+        // Summed in long so a far-off GridX or GridZ from an order can't wrap round into the grid.
+        return placement.GridX >= 0 && placement.GridZ >= 0
+            && (long)placement.GridX + x <= CellsX && (long)placement.GridZ + z <= CellsZ;
     }
 
     /// <summary>The centre of cell (<paramref name="x"/>, <paramref name="z"/>), at height 0.</summary>

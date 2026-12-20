@@ -75,6 +75,8 @@ public sealed class BuildGridPlacementTests
     [InlineData(-1, 5)]
     [InlineData(30, 5)]
     [InlineData(5, 31)]
+    [InlineData(int.MaxValue, 5)]
+    [InlineData(5, int.MaxValue)]
     public void AFootprintOffTheGridIsRefused(int gridX, int gridZ)
     {
         Match match = TestMatches.OnFlatGround();
