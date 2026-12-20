@@ -14,11 +14,12 @@ namespace NexusClash.Systems.Replays;
 /// <summary>
 /// Plays a core <see cref="Replay"/> (ADR 0009) in the match scene: the match is built from the
 /// recorded Match settings and Map seed, no Bot is seated, and the core <see cref="ReplayPlayback"/>
-/// feeds the recorded orders in, checks every recorded state hash and keeps the keyframes (never
-/// written to the Replay file), while the match controller runs the ticks and redraws. The first
-/// mismatch halts the match as <see cref="OutOfSyncMessage"/>. A seek restores the keyframe the
-/// playback picks through the controller (which resyncs the views) and fast-forwards over the next
-/// frames with effects suppressed. Authored in nav_scene.tscn; <see cref="NavSceneRoot"/> loads it.
+/// feeds the recorded orders in, checks every recorded state hash and keeps the keyframes (those
+/// the Replay file persisted, and more taken in memory as it plays), while the match controller runs
+/// the ticks and redraws. The first mismatch halts the match as <see cref="OutOfSyncMessage"/>, a
+/// keyframe whose restored state disagrees with the recorded hash included. A seek restores the
+/// keyframe the playback picks through the controller (which resyncs the views) and fast-forwards
+/// over the next frames with effects suppressed. Authored in nav_scene.tscn; <see cref="NavSceneRoot"/> loads it.
 /// </summary>
 public sealed partial class ReplayPlayer : Node, IOrderSource
 {
@@ -56,7 +57,7 @@ public sealed partial class ReplayPlayer : Node, IOrderSource
     /// <summary>True while a seek fast-forwards.</summary>
     public bool IsSeeking => _seekTarget != null;
 
-    /// <summary>The keyframes taken so far, earliest first.</summary>
+    /// <summary>The keyframes the Replay persisted and those taken since, earliest first.</summary>
     public IReadOnlyList<SimulationKeyframe> Keyframes => _playback?.Keyframes ?? [];
 
     /// <summary>Raised once when playback goes out of sync.</summary>
@@ -147,8 +148,23 @@ public sealed partial class ReplayPlayer : Node, IOrderSource
         _match.ClearRunningEffects();
         if (PlaybackOf(_match) is ReplayPlayback playback && playback.SeekStart(target) is SimulationKeyframe start)
         {
-            _match.RestoreKeyframe(start);
-            playback.Rewound(start);
+            try
+            {
+                _match.RestoreKeyframe(start);
+            }
+            catch (System.IO.InvalidDataException)
+            {
+                // A damaged Replay file: the keyframe's state won't unpack, and the match stays as it was.
+                playback.Unrestorable(start);
+                StopOutOfSync(_match);
+                return false;
+            }
+
+            if (!playback.Rewound(start))
+            {
+                StopOutOfSync(_match);
+                return false;
+            }
         }
 
         _seekTarget = target > _match.CurrentTick ? target : null;
@@ -223,10 +239,7 @@ public sealed partial class ReplayPlayer : Node, IOrderSource
 
         if (!_playback.CheckTick())
         {
-            _seekTarget = null;
-            target.HaltSimulation();
-            GD.PushWarning($"{OutOfSyncMessage}: tick {OutOfSyncTick}.");
-            OutOfSync?.Invoke();
+            StopOutOfSync(target);
             return;
         }
 
@@ -234,6 +247,14 @@ public sealed partial class ReplayPlayer : Node, IOrderSource
         {
             target.HaltSimulation();
         }
+    }
+
+    private void StopOutOfSync(MatchController target)
+    {
+        _seekTarget = null;
+        target.HaltSimulation();
+        GD.PushWarning($"{OutOfSyncMessage}: tick {OutOfSyncTick}.");
+        OutOfSync?.Invoke();
     }
 
     private void Unload()

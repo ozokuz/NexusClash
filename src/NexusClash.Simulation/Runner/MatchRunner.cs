@@ -9,20 +9,30 @@ namespace NexusClash.Simulation.Runner;
 /// <summary>
 /// Runs a <see cref="Match"/> one whole tick at a time with its order sources (ADR 0009), and keeps
 /// its Replay: the <see cref="Recorder"/> logs every applied order and the state hash every
-/// <see cref="StateHashLog.IntervalTicks"/> ticks, and the hash after the tick the match ended in.
+/// <see cref="StateHashLog.IntervalTicks"/> ticks, the hash after the tick the match ended in, and
+/// the Keyframes the Replay file persists.
 /// </summary>
 public sealed class MatchRunner
 {
     private readonly List<IOrderSource> _sources;
 
-    /// <summary>A runner for <paramref name="match"/> with <paramref name="sources"/>, recording unless <paramref name="record"/> is false.</summary>
-    public MatchRunner(Match match, IReadOnlyList<IOrderSource> sources, bool record = true, int hashIntervalTicks = StateHashLog.DefaultIntervalTicks)
+    /// <summary>
+    /// A runner for <paramref name="match"/> with <paramref name="sources"/>, recording unless
+    /// <paramref name="record"/> is false, with a state hash every <paramref name="hashIntervalTicks"/>
+    /// and a persisted Keyframe every <paramref name="keyframeIntervalTicks"/>.
+    /// </summary>
+    public MatchRunner(
+        Match match,
+        IReadOnlyList<IOrderSource> sources,
+        bool record = true,
+        int hashIntervalTicks = StateHashLog.DefaultIntervalTicks,
+        int keyframeIntervalTicks = ReplayRecorder.DefaultKeyframeIntervalTicks)
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(sources);
         Match = match;
         _sources = [.. sources];
-        Recorder = record ? new ReplayRecorder(match, hashIntervalTicks) : null;
+        Recorder = record ? new ReplayRecorder(match, hashIntervalTicks, keyframeIntervalTicks) : null;
     }
 
     public Match Match { get; }

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
@@ -9,9 +11,10 @@ namespace NexusClash.Simulation.Replays;
 /// <summary>
 /// Plays a <see cref="Replay"/> on a match built anew from its settings (ADR 0009): the recorded
 /// orders are fed in on their ticks with no Bots, and every recorded state hash is checked; the first
-/// mismatch stops playback out of sync. Every <see cref="KeyframeIntervalTicks"/> of match time
-/// played it keeps a keyframe in memory. <see cref="SeekTo"/> restores the nearest keyframe and
-/// fast-forwards, its ticks' events dropped.
+/// mismatch stops playback out of sync. It starts with the Keyframes the Replay file persisted, and
+/// every <see cref="KeyframeIntervalTicks"/> of match time played it keeps another in memory.
+/// <see cref="SeekTo"/> restores the nearest keyframe, checks the restored state against the hash
+/// recorded at its tick, and fast-forwards, its ticks' events dropped.
 /// <para>
 /// It runs the match itself (<see cref="Step"/>, <see cref="SeekTo"/>), or a caller that runs the
 /// match's ticks (the game, which redraws as it goes) feeds <see cref="Orders"/> to its runner, calls
@@ -51,6 +54,10 @@ public sealed class ReplayPlayback : IOrderSource
         Replay = replay;
         Match = match;
         _orders = new RecordedOrderSource(replay);
+
+        // The start, so a seek back has a keyframe even when a forward jump skipped the early ones.
+        _keyframes.Add(match.CaptureKeyframe());
+        _keyframes.AddRange(replay.Keyframes.Where(k => k.Tick > 0));
     }
 
     /// <summary>
@@ -75,7 +82,7 @@ public sealed class ReplayPlayback : IOrderSource
     /// <summary>True once playback reached the Replay's end or went out of sync.</summary>
     public bool IsFinished => IsOutOfSync || Match.Tick >= LengthTicks;
 
-    /// <summary>The keyframes taken so far, earliest first.</summary>
+    /// <summary>The keyframes the Replay persisted and those taken since, earliest first.</summary>
     public IReadOnlyList<SimulationKeyframe> Keyframes => _keyframes;
 
     /// <summary>Runs one tick and checks its hash; false when playback has finished.</summary>
@@ -118,7 +125,16 @@ public sealed class ReplayPlayback : IOrderSource
         long target = SimMath.Clamp(tick, 0, LengthTicks);
         if (SeekStart(target) is SimulationKeyframe start)
         {
-            Match.RestoreKeyframe(start);
+            try
+            {
+                Match.RestoreKeyframe(start);
+            }
+            catch (InvalidDataException)
+            {
+                Unrestorable(start);
+                return false;
+            }
+
             Rewound(start);
         }
 
@@ -143,11 +159,17 @@ public sealed class ReplayPlayback : IOrderSource
 
     /// <summary>
     /// After the match was put back to <paramref name="keyframe"/> (by the caller, which may redraw):
-    /// rewinds the order feed and the hash checks with it.
+    /// rewinds the order feed and the hash checks with it, and checks the restored state against the
+    /// hash recorded at the keyframe's tick (or the keyframe's own, when none was recorded there). A
+    /// mismatch puts playback out of sync at that tick. False once out of sync.
     /// </summary>
-    public void Rewound(SimulationKeyframe keyframe)
+    public bool Rewound(SimulationKeyframe keyframe)
     {
         ArgumentNullException.ThrowIfNull(keyframe);
+        if (IsOutOfSync)
+        {
+            return false;
+        }
 
         // The keyframe is taken before its tick's orders apply and after its hash was checked.
         _orders.RewindTo(keyframe.Tick);
@@ -158,6 +180,26 @@ public sealed class ReplayPlayback : IOrderSource
         }
 
         VerifiedHashCount = _nextHash;
+        ulong expected = _nextHash > 0 && Replay.Hashes[_nextHash - 1].Tick == keyframe.Tick
+            ? Replay.Hashes[_nextHash - 1].Hash
+            : keyframe.StateHash;
+        if (Match.ComputeStateHash() != expected)
+        {
+            OutOfSyncTick = keyframe.Tick;
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// When <paramref name="keyframe"/>'s state would not unpack (a damaged Replay file) and the
+    /// match was left as it was: playback goes out of sync at the keyframe's tick.
+    /// </summary>
+    public void Unrestorable(SimulationKeyframe keyframe)
+    {
+        ArgumentNullException.ThrowIfNull(keyframe);
+        OutOfSyncTick ??= keyframe.Tick;
     }
 
     /// <summary>
@@ -188,10 +230,23 @@ public sealed class ReplayPlayback : IOrderSource
     private void TakeKeyframeIfDue()
     {
         long tick = Match.Tick;
-        if (tick % KeyframeIntervalTicks == 0 && (_keyframes.Count == 0 || _keyframes[^1].Tick < tick))
+        if (tick % KeyframeIntervalTicks != 0)
         {
-            _keyframes.Add(Match.CaptureKeyframe());
+            return;
         }
+
+        int at = _keyframes.Count;
+        while (at > 0 && _keyframes[at - 1].Tick >= tick)
+        {
+            if (_keyframes[at - 1].Tick == tick)
+            {
+                return;
+            }
+
+            at--;
+        }
+
+        _keyframes.Insert(at, Match.CaptureKeyframe());
     }
 
     private void CheckHash()

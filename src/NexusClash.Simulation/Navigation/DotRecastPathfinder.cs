@@ -19,9 +19,10 @@ namespace NexusClash.Simulation.Navigation;
 /// any change the Detour navmesh is put together afresh from every tile's data in row-major order.
 /// So the navmesh (down to its polygon references and link order, which A* ties depend on) is the
 /// same whether it came from a series of changes or from one <see cref="Restore"/>. Only the tiles
-/// an obstacle change touches are voxelised again; assembling the navmesh is cheap.
+/// an obstacle change touches are voxelised again, a restore's included (it diffs the restored
+/// obstacles against those the tiles were built with); assembling the navmesh is cheap.
 /// </summary>
-public sealed class DotRecastPathfinder : IPathfinder
+public sealed partial class DotRecastPathfinder : IPathfinder
 {
     /// <summary>Voxel edge in metres, as Godot's bake used.</summary>
     public const float VoxelSize = 0.25f;
@@ -66,6 +67,9 @@ public sealed class DotRecastPathfinder : IPathfinder
     private readonly int _tilesZ;
     private readonly DtMeshData?[] _tiles;
     private readonly SortedDictionary<EntityId, NavObstacle> _obstacles = new();
+
+    /// <summary>The obstacles the tiles were last built with: <see cref="_obstacles"/> as of the last rebuild.</summary>
+    private readonly SortedDictionary<EntityId, NavObstacle> _baked = new();
     private readonly SortedSet<EntityId> _pendingRemovals = new();
     private readonly SortedSet<int> _dirtyTiles = new();
     private readonly DtQueryDefaultFilter _filter = new();
@@ -287,105 +291,6 @@ public sealed class DotRecastPathfinder : IPathfinder
         }
     }
 
-    public void SetObstacle(EntityId entityId, NavObstacle obstacle)
-    {
-        if (_obstacles.TryGetValue(entityId, out NavObstacle old))
-        {
-            if (old == obstacle)
-            {
-                return;
-            }
-
-            MarkDirty(old);
-        }
-
-        _obstacles[entityId] = obstacle;
-        _pendingRemovals.Remove(entityId);
-        MarkDirty(obstacle);
-    }
-
-    public bool RemoveObstacle(EntityId entityId)
-    {
-        if (!_obstacles.Remove(entityId, out NavObstacle old))
-        {
-            return false;
-        }
-
-        _pendingRemovals.Add(entityId);
-        MarkDirty(old);
-        return true;
-    }
-
-    public void ApplyChanges()
-    {
-        if (_dirtyTiles.Count == 0)
-        {
-            _pendingRemovals.Clear();
-            return;
-        }
-
-        ISimulationProfiler? profiler = Profiler;
-        profiler?.BeginSection(SimulationProfileSection.NavmeshRebuild);
-        try
-        {
-            SyncConvexVolumes();
-            _lastRebuiltTiles.Clear();
-            foreach (int index in _dirtyTiles)
-            {
-                BuildTile(index % _tilesX, index / _tilesX);
-            }
-
-            _dirtyTiles.Clear();
-            _pendingRemovals.Clear();
-            AssembleNavMesh();
-            NavigationVersion++;
-        }
-        finally
-        {
-            profiler?.EndSection(SimulationProfileSection.NavmeshRebuild);
-        }
-    }
-
-    public void Restore(
-        IEnumerable<KeyValuePair<EntityId, NavObstacle>> obstacles,
-        IEnumerable<KeyValuePair<EntityId, NavObstacle>> pendingRemovals,
-        int navigationVersion)
-    {
-        ArgumentNullException.ThrowIfNull(obstacles);
-        ArgumentNullException.ThrowIfNull(pendingRemovals);
-        _obstacles.Clear();
-        _pendingRemovals.Clear();
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in obstacles)
-        {
-            _obstacles.Add(entry.Key, entry.Value);
-        }
-
-        List<EntityId> removing = new();
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in pendingRemovals)
-        {
-            _obstacles[entry.Key] = entry.Value;
-            removing.Add(entry.Key);
-        }
-
-        _dirtyTiles.Clear();
-        ISimulationProfiler? profiler = Profiler;
-        profiler?.BeginSection(SimulationProfileSection.NavmeshRebuild);
-        try
-        {
-            RebuildAllTiles();
-        }
-        finally
-        {
-            profiler?.EndSection(SimulationProfileSection.NavmeshRebuild);
-        }
-
-        NavigationVersion = navigationVersion;
-        foreach (EntityId id in removing)
-        {
-            RemoveObstacle(id);
-        }
-    }
-
     private void RebuildAllTiles()
     {
         SyncConvexVolumes();
@@ -503,34 +408,6 @@ public sealed class DotRecastPathfinder : IPathfinder
         }
 
         _query = new DtNavMeshQuery(navMesh);
-    }
-
-    /// <summary>Marks every tile whose voxelised area (the tile plus its border) the obstacle's volume reaches.</summary>
-    private void MarkDirty(NavObstacle obstacle)
-    {
-        Vector2[] corners = obstacle.Corners();
-        Vector2 min = corners[0];
-        Vector2 max = corners[0];
-        foreach (Vector2 corner in corners)
-        {
-            min = Vector2.Min(min, corner);
-            max = Vector2.Max(max, corner);
-        }
-
-        // One voxel of slack on top of the border covers rounding where the volume meets a voxel edge.
-        float reach = (_config.BorderSize + 1) * VoxelSize;
-        float tileEdge = TileVoxels * VoxelSize;
-        int minX = SimMath.Max(0, (int)SimMath.Floor((min.X - reach - _boundsMin.X) / tileEdge));
-        int maxX = SimMath.Min(_tilesX - 1, (int)SimMath.Floor((max.X + reach - _boundsMin.X) / tileEdge));
-        int minZ = SimMath.Max(0, (int)SimMath.Floor((min.Y - reach - _boundsMin.Z) / tileEdge));
-        int maxZ = SimMath.Min(_tilesZ - 1, (int)SimMath.Floor((max.Y + reach - _boundsMin.Z) / tileEdge));
-        for (int z = minZ; z <= maxZ; z++)
-        {
-            for (int x = minX; x <= maxX; x++)
-            {
-                _dirtyTiles.Add(z * _tilesX + x);
-            }
-        }
     }
 
     private bool TryFindNearestPoly(Vector3 point, Vector3 halfExtents, out long polyRef, out RcVec3f nearest)

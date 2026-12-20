@@ -8,21 +8,37 @@ namespace NexusClash.Simulation.Replays;
 /// <summary>
 /// Records a match as it is played (ADR 0009) from each tick's <see cref="TickResult"/>: every order
 /// the match applied, with its tick and phase, the state hash every
-/// <see cref="StateHashLog.IntervalTicks"/> ticks, and the hash after the tick the match ended in.
-/// <see cref="Finish"/> makes the Replay.
+/// <see cref="StateHashLog.IntervalTicks"/> ticks, the hash after the tick the match ended in, and a
+/// <see cref="SimulationKeyframe"/> every <see cref="KeyframeIntervalTicks"/> for the file to persist
+/// (compressed when it is written). <see cref="Finish"/> makes the Replay.
 /// </summary>
 public sealed class ReplayRecorder
 {
     private readonly Match _match;
     private readonly List<AppliedOrder> _orders = new();
     private readonly StateHashLog _hashes;
+    private readonly List<SimulationKeyframe> _keyframes = new();
 
-    public ReplayRecorder(Match match, int hashIntervalTicks = StateHashLog.DefaultIntervalTicks)
+    /// <summary>Match time between two persisted Keyframes: 60 s.</summary>
+    public const int DefaultKeyframeIntervalTicks = 60 * TickRate.TicksPerSecond;
+
+    public ReplayRecorder(
+        Match match,
+        int hashIntervalTicks = StateHashLog.DefaultIntervalTicks,
+        int keyframeIntervalTicks = DefaultKeyframeIntervalTicks)
     {
         ArgumentNullException.ThrowIfNull(match);
+        ArgumentOutOfRangeException.ThrowIfLessThan(keyframeIntervalTicks, 1);
         _match = match;
         _hashes = new StateHashLog(hashIntervalTicks);
+        KeyframeIntervalTicks = keyframeIntervalTicks;
     }
+
+    /// <summary>Match time between two Keyframes the recording keeps.</summary>
+    public int KeyframeIntervalTicks { get; }
+
+    /// <summary>The Keyframes kept so far, earliest first.</summary>
+    public IReadOnlyList<SimulationKeyframe> Keyframes => _keyframes;
 
     public IReadOnlyList<AppliedOrder> Orders => _orders;
 
@@ -31,7 +47,10 @@ public sealed class ReplayRecorder
     /// <summary>How many ticks the recording covers.</summary>
     public long LengthTicks => _match.Tick;
 
-    /// <summary>Records the tick <paramref name="result"/> closed: its applied orders, and the state hash when due or when the match ended in it.</summary>
+    /// <summary>
+    /// Records the tick <paramref name="result"/> closed: its applied orders, the state hash when due
+    /// or when the match ended in it, and a Keyframe when one is due.
+    /// </summary>
     public void Record(TickResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -44,6 +63,28 @@ public sealed class ReplayRecorder
                 RecordFinalHash();
             }
         }
+
+        KeepKeyframeIfDue();
+    }
+
+    /// <summary>
+    /// Keeps the state between this tick and the next as a Keyframe on every interval, alongside a
+    /// recorded hash of that same state so playback can check it when it seeks there.
+    /// </summary>
+    private void KeepKeyframeIfDue()
+    {
+        long tick = _match.Tick;
+        if (tick % KeyframeIntervalTicks != 0 || (_keyframes.Count > 0 && _keyframes[^1].Tick >= tick))
+        {
+            return;
+        }
+
+        if (!_hashes.Has(tick))
+        {
+            _hashes.Record(tick, _match.ComputeStateHash());
+        }
+
+        _keyframes.Add(_match.CaptureKeyframe());
     }
 
     /// <summary>Records the hash of the state now as the last one, unless the log has it already.</summary>
@@ -56,5 +97,5 @@ public sealed class ReplayRecorder
     }
 
     /// <summary>The Replay recorded so far, under <paramref name="header"/>.</summary>
-    public Replay Finish(ReplayHeader header) => new(header, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries]);
+    public Replay Finish(ReplayHeader header) => new(header, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries], [.. _keyframes]);
 }

@@ -18,9 +18,9 @@ using NexusClash.Tests.Shared;
 namespace NexusClash.Tests.Systems.Replays;
 
 /// <summary>
-/// Seeking a Replay backward (ADR 0009): playback keeps an in-memory keyframe of the whole
-/// simulation every 30 s of match time; a backward seek restores the nearest earlier keyframe and
-/// fast-forwards, and the re-simulated match reproduces every recorded state hash.
+/// Seeking a Replay (ADR 0009): the Replay file carries a Keyframe every 60 s of match time and
+/// playback keeps another in memory every 30 s it plays; a seek restores the nearest earlier
+/// keyframe and fast-forwards, and the re-simulated match reproduces every recorded state hash.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -50,13 +50,13 @@ public sealed class ReplayKeyframeTests
         await scene.SeekAsync(replay.Header.LengthTicks);
         AssertThat(scene.Match.CurrentTick).IsEqual(replay.Header.LengthTicks);
 
-        AssertThat(scene.Player.SeekTo(40 * Second)).IsTrue();
+        AssertThat(scene.Player.SeekTo(70 * Second)).IsTrue();
 
-        // Restored at once: the 30 s keyframe, whose state matches the hash recorded there.
-        AssertThat(scene.Match.CurrentTick).IsEqual(30 * Second);
-        AssertThat(scene.Match.ComputeStateHash()).IsEqual(RecordedHashAt(replay, 30 * Second));
+        // Restored at once: the 60 s Keyframe from the file, whose state matches the hash recorded there.
+        AssertThat(scene.Match.CurrentTick).IsEqual(60 * Second);
+        AssertThat(scene.Match.ComputeStateHash()).IsEqual(RecordedHashAt(replay, 60 * Second));
         await scene.WaitForSeekAsync();
-        AssertThat(scene.Match.CurrentTick).IsEqual(40 * Second);
+        AssertThat(scene.Match.CurrentTick).IsEqual(70 * Second);
 
         await scene.SeekAsync(replay.Header.LengthTicks);
         AssertThat(scene.Player.IsOutOfSync).IsFalse();
@@ -73,11 +73,12 @@ public sealed class ReplayKeyframeTests
         await scene.SeekAsync(5 * Second);
         AssertThat(scene.Match.CurrentTick).IsEqual(5 * Second);
 
-        // Keyframes stand at 0, 30, 60 and 90 s: the jump starts from 90 s, not from 5 s.
-        AssertThat(scene.Player.SeekTo(120 * Second)).IsTrue();
+        // Keyframes stand at 0, 60 and 120 s from the file and at 90 s from playing on from 60 s:
+        // the jump starts from 90 s, not from 5 s.
+        AssertThat(scene.Player.SeekTo(115 * Second)).IsTrue();
         AssertThat(scene.Match.CurrentTick).IsEqual(90 * Second);
         await scene.WaitForSeekAsync();
-        AssertThat(scene.Match.CurrentTick).IsEqual(120 * Second);
+        AssertThat(scene.Match.CurrentTick).IsEqual(115 * Second);
 
         await scene.SeekAsync(replay.Header.LengthTicks);
         AssertThat(scene.Player.IsOutOfSync).IsFalse();
@@ -101,10 +102,10 @@ public sealed class ReplayKeyframeTests
         AssertThat(match.HasMatchEnded).IsTrue();
         await scene.Runner.SimulateFrames(2);
 
-        AssertThat(scene.Player.SeekTo(35 * Second)).IsTrue();
-        AssertThat(match.CurrentTick).IsEqual(30 * Second);
+        AssertThat(scene.Player.SeekTo(65 * Second)).IsTrue();
+        AssertThat(match.CurrentTick).IsEqual(60 * Second);
         AssertThat(match.HasMatchEnded).IsFalse();
-        AssertThat(match.ComputeStateHash()).IsEqual(RecordedHashAt(replay, 30 * Second));
+        AssertThat(match.ComputeStateHash()).IsEqual(RecordedHashAt(replay, 60 * Second));
 
         await scene.SeekAsync(replay.Header.LengthTicks);
         AssertThat(scene.Player.IsOutOfSync).IsFalse();
@@ -120,13 +121,13 @@ public sealed class ReplayKeyframeTests
         PlaybackBarView bar = scene.Nav.Hud!.PlaybackBar;
 
         bar.OnTimelineDragStarted();
-        bar.Timeline.Value = 45 * Second;
+        bar.Timeline.Value = 65 * Second;
         bar.OnTimelineDragEnded(true);
 
-        AssertThat(scene.Match.CurrentTick).IsEqual(30 * Second);
+        AssertThat(scene.Match.CurrentTick).IsEqual(60 * Second);
         await scene.WaitForSeekAsync();
-        AssertThat(scene.Match.CurrentTick).IsEqual(45 * Second);
-        AssertThat(bar.TimeLabel.Text).IsEqual(PlaybackBarView.TimeText(45 * Second, replay.Header.LengthTicks));
+        AssertThat(scene.Match.CurrentTick).IsEqual(65 * Second);
+        AssertThat(bar.TimeLabel.Text).IsEqual(PlaybackBarView.TimeText(65 * Second, replay.Header.LengthTicks));
         AssertThat(scene.Player.IsOutOfSync).IsFalse();
     }
 

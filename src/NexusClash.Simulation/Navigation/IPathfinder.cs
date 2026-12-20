@@ -56,7 +56,8 @@ public interface IPathfinder
 
     /// <summary>
     /// Replaces every obstacle and the navigation version with restored ones (a keyframe) and
-    /// rebuilds the whole navmesh from them. The navmesh is built with
+    /// rebuilds the navmesh from them, as if built from scratch (an implementation may rebuild only
+    /// what the restored obstacles change). The navmesh is built with
     /// <paramref name="pendingRemovals"/> too, then those are removed again to wait for
     /// <see cref="ApplyChanges"/>, as they did when the keyframe was taken.
     /// </summary>

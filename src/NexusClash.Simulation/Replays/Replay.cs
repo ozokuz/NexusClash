@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Victory;
 
@@ -43,12 +44,18 @@ public sealed record ReplayHeader(
 
 /// <summary>
 /// A recording of a match (ADR 0009): its <see cref="ReplayHeader"/>, every order applied stamped with
-/// its tick and phase, Bots' included, and the state hash every <see cref="HashIntervalTicks"/>
-/// ticks. Playing it re-simulates the match from the Map seed with the Bots off.
+/// its tick and phase, Bots' included, the state hash every <see cref="HashIntervalTicks"/>
+/// ticks, and the periodic <see cref="Keyframes"/> a seek starts from. Playing it re-simulates the
+/// match from the Map seed (or the nearest Keyframe) with the Bots off.
 /// </summary>
 public sealed class Replay
 {
-    public Replay(ReplayHeader header, IReadOnlyList<AppliedOrder> orders, int hashIntervalTicks, IReadOnlyList<StateHashEntry> hashes)
+    public Replay(
+        ReplayHeader header,
+        IReadOnlyList<AppliedOrder> orders,
+        int hashIntervalTicks,
+        IReadOnlyList<StateHashEntry> hashes,
+        IReadOnlyList<SimulationKeyframe>? keyframes = null)
     {
         ArgumentNullException.ThrowIfNull(header);
         ArgumentNullException.ThrowIfNull(orders);
@@ -58,6 +65,14 @@ public sealed class Replay
         Orders = orders;
         HashIntervalTicks = hashIntervalTicks;
         Hashes = hashes;
+        Keyframes = keyframes ?? [];
+        for (int i = 1; i < Keyframes.Count; i++)
+        {
+            if (Keyframes[i].Tick <= Keyframes[i - 1].Tick)
+            {
+                throw new ArgumentException("Keyframes must be in tick order, one per tick.", nameof(keyframes));
+            }
+        }
     }
 
     public ReplayHeader Header { get; }
@@ -70,6 +85,9 @@ public sealed class Replay
     /// <summary>The recorded state hashes, by tick.</summary>
     public IReadOnlyList<StateHashEntry> Hashes { get; }
 
+    /// <summary>The persisted Keyframes, earliest first: each the state between two ticks, before its tick ran.</summary>
+    public IReadOnlyList<SimulationKeyframe> Keyframes { get; }
+
     /// <summary>This Replay with <paramref name="header"/> in place of its own.</summary>
-    public Replay WithHeader(ReplayHeader header) => new(header, Orders, HashIntervalTicks, Hashes);
+    public Replay WithHeader(ReplayHeader header) => new(header, Orders, HashIntervalTicks, Hashes, Keyframes);
 }

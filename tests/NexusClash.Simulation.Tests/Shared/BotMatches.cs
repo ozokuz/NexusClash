@@ -21,8 +21,13 @@ internal static class BotMatches
     /// <summary>
     /// A Bot-only match of <paramref name="format"/> from <paramref name="seed"/>, with a runner holding a
     /// Bot per Side in Seat order; <paramref name="withAttackers"/> adds the test Striker and Wrecker definitions.
+    /// Its recorder keeps a Keyframe every <paramref name="keyframeIntervalTicks"/>.
     /// </summary>
-    public static MatchRunner Create(int seed, MatchFormat format = MatchFormat.OneVsOne, bool withAttackers = false)
+    public static MatchRunner Create(
+        int seed,
+        MatchFormat format = MatchFormat.OneVsOne,
+        bool withAttackers = false,
+        int keyframeIntervalTicks = Simulation.Replays.ReplayRecorder.DefaultKeyframeIntervalTicks)
     {
         Match match = CreateMatch(seed, format, withAttackers);
         List<IOrderSource> bots = new();
@@ -31,7 +36,7 @@ internal static class BotMatches
             bots.Add(new Simulation.Bot.MatchBot(side));
         }
 
-        return new MatchRunner(match, bots);
+        return new MatchRunner(match, bots, keyframeIntervalTicks: keyframeIntervalTicks);
     }
 
     /// <summary>The match alone, with its opening Workers, with no order sources.</summary>
