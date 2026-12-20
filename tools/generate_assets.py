@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from godot_env import GAME_PROJECT, SOLUTION, ensure_venv_gdignore, find_godot
+from setup_worktree import ensure_imported
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -24,6 +25,8 @@ def run_step(label: str, cmd: list[str]) -> None:
 def main() -> None:
     ensure_venv_gdignore(ROOT)
     godot_bin = find_godot()
+    if not ensure_imported(ROOT):
+        raise SystemExit("The Godot import failed; see the output above.")
     print(f"[NexusClash] Using Godot: {godot_bin}")
 
     run_step("UI icons", [sys.executable, str(ROOT / "tools" / "build_ui_icons.py")])

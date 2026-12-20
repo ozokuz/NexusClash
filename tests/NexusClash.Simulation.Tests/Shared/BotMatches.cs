@@ -18,8 +18,6 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// </summary>
 internal static class BotMatches
 {
-    private static readonly DefinitionId _worker = new("worker");
-
     /// <summary>
     /// A Bot-only match of <paramref name="format"/> from <paramref name="seed"/>, with a runner holding a
     /// Bot per Side in Seat order; <paramref name="withAttackers"/> adds the test Striker and Wrecker definitions.

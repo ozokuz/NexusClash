@@ -22,7 +22,6 @@ public static class GoodCatalog
         PackedScene? DepositScene,
         int DepositYield);
 
-    private static GoodCatalogResource? _cachedCatalog;
     private static GoodType[]? _cachedAll;
     private static Dictionary<GoodType, GoodEntry>? _cachedByType;
 
@@ -106,7 +105,6 @@ public static class GoodCatalog
 
     public static void Reload()
     {
-        _cachedCatalog = null;
         _cachedAll = null;
         _cachedByType = null;
     }
@@ -142,7 +140,6 @@ public static class GoodCatalog
                 def.DepositYield);
         }
 
-        _cachedCatalog = catalog;
         _cachedAll = order.ToArray();
         _cachedByType = byType;
     }

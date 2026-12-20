@@ -22,18 +22,6 @@ public sealed partial class Match
         requested > 0f ? requested : Definitions.Rules.MoveStoppingDistance;
 
     /// <summary>
-    /// A navmesh point within <paramref name="reach"/> of the edge of a footprint centred on
-    /// <paramref name="center"/>, tried around it starting on Robot <paramref name="robot"/>'s side.
-    /// </summary>
-    private bool TryFindInteractionPoint(EntityId robot, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path)
-    {
-        point = center;
-        path = null;
-        return _robotsById.TryGetValue(robot, out RobotState? state)
-            && TryFindInteractionPoint(state, center, footprint, reach, out point, out path);
-    }
-
-    /// <summary>
     /// Validates sending Robot <paramref name="robot"/> to <paramref name="target"/>: the navmesh
     /// point there and the path to it, without moving it.
     /// </summary>
@@ -43,16 +31,6 @@ public sealed partial class Match
         path = null;
         return _robotsById.TryGetValue(robot, out RobotState? state)
             && state.Mover.TryValidateDestination(this, target, out sampled, out path, maxSampleDistance);
-    }
-
-    /// <summary>A standoff within <paramref name="weaponRange"/> of Robot or building <paramref name="target"/> that Robot <paramref name="robot"/> can reach.</summary>
-    private bool TryFindAttackPoint(EntityId robot, EntityId target, float weaponRange, out Vector3 point, out Vector3[]? path)
-    {
-        point = Vector3.Zero;
-        path = null;
-        return _robotsById.TryGetValue(robot, out RobotState? state)
-            && TryGetTarget(target, out TargetShape shape)
-            && TryFindAttackPoint(state, shape, weaponRange, out point, out path);
     }
 
     /// <summary>The offsets around a group move's point that its Robots are offered, nearest first.</summary>

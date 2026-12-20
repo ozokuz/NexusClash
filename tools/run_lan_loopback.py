@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from godot_env import GAME_PROJECT, SOLUTION, find_godot
+from setup_worktree import ensure_imported
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -42,6 +43,8 @@ def main() -> None:
     args = parser.parse_args()
 
     godot_bin = find_godot()
+    if not ensure_imported(ROOT):
+        raise SystemExit("The Godot import failed; see the output above.")
     print(f"[LanLoopback] Using Godot: {godot_bin}")
 
     # Build C# assembly first so both headless processes run the latest build.

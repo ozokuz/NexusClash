@@ -35,6 +35,7 @@ from godot_env import (
     godot_data_env,
     tail_godot_log,
 )
+from setup_worktree import ensure_imported
 
 ROOT = Path(__file__).resolve().parent.parent
 SUITES = ("all", "simulation", "godot")
@@ -108,6 +109,8 @@ def print_godot_log(log_lines: int, data_home: Path | None = None, label: str = 
 
 def run_godot_suite(test_filter: str, extra: list[str], log_lines: int) -> int:
     find_godot()
+    if not ensure_imported(ROOT):
+        return 1
     if not test_filter and godot_data_env(SHARDS_DIR) is not None:
         return run_godot_shards(extra, log_lines)
     cmd = godot_test_command(test_filter, extra)
