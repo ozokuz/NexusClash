@@ -10,8 +10,8 @@ namespace NexusClash.Simulation.Movement;
 /// Deterministic Robot avoidance, resolved inside the simulation tick (ADR 0009, spike #127): RVO2's
 /// ORCA with walls from footprints and the terrain (ADR 0015). Each tick the match adds every
 /// Robot, then <see cref="Resolve"/> computes every moving agent's new velocity from last tick's
-/// positions and velocities (a Jacobi step) before applying any of them; standing agents are only
-/// shoved out of the way. It runs on one thread, orders agents by entity id, and takes neighbours and
+/// positions and velocities (a Jacobi step) before applying any of them; standing agents, with no
+/// preferred velocity, step aside for moving ones. It runs on one thread, orders agents by entity id, and takes neighbours and
 /// walls nearest first with ties broken by id and wall order, so the same inputs always give
 /// bit-identical velocities.
 /// </summary>
@@ -21,19 +21,6 @@ public sealed class RobotAvoidance
 
     /// <summary>How many of the nearest Robots an agent takes into account (RVO2's maxNeighbors).</summary>
     private const int MaxNeighbours = 10;
-
-    /// <summary>
-    /// How much less than its radius a Robot keeps clear of a footprint, in metres: a one-cell gap
-    /// between buildings is exactly one Robot wide (ADR 0014), and a lane of no width can't be
-    /// entered. Tuned on the group-move tests: less slack deadlocks groups at a one-cell gap.
-    /// </summary>
-    private const float FootprintWallSlack = 0.3f;
-
-    /// <summary>
-    /// The share of their summed radii two Robots keep apart: a crowd may press a little closer, as
-    /// it could before ORCA, so it can squeeze into a one-cell gap instead of deadlocking at its mouth.
-    /// </summary>
-    private const float PairClearanceShare = 0.9f;
 
     private readonly AvoidanceTuning _tuning;
     private readonly List<AvoidanceAgent> _agents = new();
@@ -70,7 +57,7 @@ public sealed class RobotAvoidance
 
     /// <summary>
     /// Sets the footprints (buildings, Construction sites, Deposits) in entity-id order. They cut
-    /// the navmesh at their bare size, so their walls keep a Robot's whole radius clear.
+    /// the navmesh at their bare size, so their walls keep a Robot's radius clear, less the tuning's slack.
     /// </summary>
     public void SetFootprints(IEnumerable<NavFootprint> footprints) => _walls.SetFootprints(footprints);
 
@@ -87,8 +74,8 @@ public sealed class RobotAvoidance
     }
 
     /// <summary>
-    /// Gives every moving agent this tick's velocity in <see cref="AvoidanceAgent.Velocity"/>:
-    /// its preferred velocity bent around its neighbours. Agents that aren't moving get zero.
+    /// Gives every agent this tick's velocity in <see cref="AvoidanceAgent.Velocity"/>: its preferred
+    /// velocity bent around its neighbours and walls. Agents that aren't moving prefer to stand still.
     /// Positions are left for the caller to advance.
     /// </summary>
     public void Resolve(float tickSeconds)
@@ -188,7 +175,7 @@ public sealed class RobotAvoidance
         _walls.Near(position, (_tuning.WallTimeHorizon * self.MaxSpeed) + self.Radius, _nearWalls);
         foreach ((_, int wall) in _nearWalls)
         {
-            float clearance = wall < _walls.FootprintWallCount ? SimMath.Max(self.Radius - FootprintWallSlack, 0f) : 0f;
+            float clearance = wall < _walls.FootprintWallCount ? SimMath.Max(self.Radius - _tuning.FootprintWallSlack, 0f) : 0f;
             Orca.AddWallLine(_lines, _walls[wall], position, velocity, clearance, invWallHorizon);
         }
 
@@ -212,7 +199,7 @@ public sealed class RobotAvoidance
             // each other for ever.
             Vector2 otherVelocity = !self.IsMoving && other.IsMoving ? other.PreferredVelocity : other.Velocity;
             _lines.Add(Orca.AgentLine(
-                relativePosition, velocity, ToOrca(otherVelocity), (self.Radius + other.Radius) * PairClearanceShare, invTimeHorizon, invTickSeconds, YieldShare(self, other)));
+                relativePosition, velocity, ToOrca(otherVelocity), (self.Radius + other.Radius) * _tuning.PairClearanceShare, invTimeHorizon, invTickSeconds, YieldShare(self, other)));
         }
 
         OrcaVector result = Orca.Solve(_lines, _projectedLines, wallLines, self.MaxSpeed, ToOrca(self.PreferredVelocity));
@@ -269,8 +256,8 @@ public sealed class RobotAvoidance
 
     /// <summary>
     /// How much of a near miss or overlap <paramref name="self"/> takes on: its ORCA responsibility,
-    /// split by Priority. A moving agent does less of it than a standing one it meets, so it presses
-    /// into the standing one, which is shoved by its share of the overlap and gives way.
+    /// split by Priority. A moving agent does less of it than a standing one it meets, so the
+    /// standing one steps aside.
     /// </summary>
     private static float YieldShare(AvoidanceAgent self, AvoidanceAgent other)
     {

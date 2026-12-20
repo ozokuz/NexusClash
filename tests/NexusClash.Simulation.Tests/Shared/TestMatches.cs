@@ -67,6 +67,8 @@ internal static class TestMatches
             AvoidanceNeighbourDistance = 4f,
             AvoidanceTimeHorizon = 1.0f,
             AvoidanceWallTimeHorizon = 2f,
+            AvoidanceFootprintWallSlack = 0.3f,
+            AvoidancePairClearanceShare = 0.9f,
             WaypointReachDistance = 0.5f,
             FallbackRobotRadius = 0.45f,
             ResourceStationDepositRange = 12f,

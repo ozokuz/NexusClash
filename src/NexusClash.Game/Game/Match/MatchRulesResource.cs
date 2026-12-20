@@ -40,6 +40,8 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float AvoidanceNeighbourDistance { get; set; } = 4f;
     [Export] public float AvoidanceTimeHorizon { get; set; } = 1.0f;
     [Export] public float AvoidanceWallTimeHorizon { get; set; } = 2f;
+    [Export] public float AvoidanceFootprintWallSlack { get; set; } = 0.3f;
+    [Export] public float AvoidancePairClearanceShare { get; set; } = 0.9f;
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     [Export] public float WaypointReachDistance { get; set; } = 0.5f;
     /// <summary>The avoidance radius of a Robot whose mover has no radius set, in metres.</summary>
@@ -183,6 +185,8 @@ public sealed partial class MatchRulesResource : Resource
         AvoidanceNeighbourDistance = AvoidanceNeighbourDistance,
         AvoidanceTimeHorizon = AvoidanceTimeHorizon,
         AvoidanceWallTimeHorizon = AvoidanceWallTimeHorizon,
+        AvoidanceFootprintWallSlack = AvoidanceFootprintWallSlack,
+        AvoidancePairClearanceShare = AvoidancePairClearanceShare,
         WaypointReachDistance = WaypointReachDistance,
         FallbackRobotRadius = FallbackRobotRadius,
         ResourceStationDepositRange = ResourceStationDepositRange,

@@ -25,6 +25,18 @@ public sealed record MatchRulesRecord
     /// <summary>How many seconds ahead a Robot keeps clear of buildings and terrain edges (ORCA's obstacle time horizon).</summary>
     public float AvoidanceWallTimeHorizon { get; init; }
 
+    /// <summary>
+    /// How much less than its radius a Robot keeps clear of a footprint, in metres: a one-cell gap
+    /// between buildings is exactly one Robot wide, and a lane of no width can't be entered.
+    /// </summary>
+    public float AvoidanceFootprintWallSlack { get; init; }
+
+    /// <summary>
+    /// The share of their summed radii two Robots keep apart: a crowd may press a little closer, so it
+    /// squeezes into a one-cell gap instead of deadlocking at its mouth.
+    /// </summary>
+    public float AvoidancePairClearanceShare { get; init; }
+
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     public float WaypointReachDistance { get; init; }
 

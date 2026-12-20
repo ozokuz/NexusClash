@@ -250,7 +250,12 @@ public sealed partial class Match
         MatchRulesRecord rules = Definitions.Rules;
         if (_avoidance == null)
         {
-            _avoidance = new RobotAvoidance(new AvoidanceTuning(rules.AvoidanceNeighbourDistance, rules.AvoidanceTimeHorizon, rules.AvoidanceWallTimeHorizon));
+            _avoidance = new RobotAvoidance(new AvoidanceTuning(
+                rules.AvoidanceNeighbourDistance,
+                rules.AvoidanceTimeHorizon,
+                rules.AvoidanceWallTimeHorizon,
+                rules.AvoidanceFootprintWallSlack,
+                rules.AvoidancePairClearanceShare));
             _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
         }
 

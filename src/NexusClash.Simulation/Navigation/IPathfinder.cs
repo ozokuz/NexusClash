@@ -42,15 +42,15 @@ public interface IPathfinder
     /// </summary>
     bool IsStraightWalkable(Vector3 from, Vector3 to);
 
-    /// <summary>Adds the footprint for <paramref name="entityId"/>, or moves it to the new footprint.</summary>
-    void SetFootprint(EntityId entityId, NavFootprint footprint);
-
     /// <summary>
     /// The edges of the Map's own walkable ground (Cliffs, the Map's edge, Obstacles), eroded by the agent radius
     /// at bake, without any footprint: they never change. Each runs with walkable ground on its right
     /// going from <see cref="NavWall.Start"/> to <see cref="NavWall.End"/> (X right, Z up), in a fixed order.
     /// </summary>
     IReadOnlyList<NavWall> TerrainWalls { get; }
+
+    /// <summary>Adds the footprint for <paramref name="entityId"/>, or moves it to the new footprint.</summary>
+    void SetFootprint(EntityId entityId, NavFootprint footprint);
 
     /// <summary>Removes the footprint for <paramref name="entityId"/>; false when it had none.</summary>
     bool RemoveFootprint(EntityId entityId);
