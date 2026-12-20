@@ -279,9 +279,7 @@ public sealed partial class Match
         return path;
     }
 
-    /// <summary>True when a live Robot's circle, grown by <paramref name="padding"/>, touches the rectangle.</summary>
-    private bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding) => AnyRobotIn(center, halfX, halfZ, padding, _ => true);
-
+    /// <summary>True when a live Robot that <paramref name="counts"/> accepts has a circle, grown by <paramref name="padding"/>, touching the rectangle.</summary>
     private bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
     {
         foreach (RobotState robot in _robots)

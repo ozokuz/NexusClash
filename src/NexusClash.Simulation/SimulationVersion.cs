@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace NexusClash.Simulation;
 
 /// <summary>
@@ -9,4 +11,15 @@ public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
     public const int Current = 23;
+
+    /// <summary>
+    /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
+    /// one line at the end, so two branches that bump to the same number conflict here when merged,
+    /// instead of merging silently. Tests check the numbers run consecutively up to
+    /// <see cref="Current"/>.
+    /// </summary>
+    public static ImmutableArray<string> Bumps { get; } =
+    [
+        "23: the Godot-free simulation library (spec #1, PR #27)",
+    ];
 }

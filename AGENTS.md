@@ -39,7 +39,7 @@ Open the Godot editor on `src/NexusClash.Game` (`godot --path src/NexusClash.Gam
 
 ### Coding standards
 
-Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR; it also runs the xUnit suite, and the gdUnit4 suite when `GODOT_BIN` is set (`--no-godot-tests` skips it). The entry point is [tools/check.py](tools/check.py).
+Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable reference types. Use [CODING_STANDARDS.md](CODING_STANDARDS.md) when editing C#, feature layout, scenes or Resources. Run `uv run tools/check.py` before every PR; it also runs the xUnit suite, and the gdUnit4 suite when `GODOT_BIN` is set (`--no-godot-tests` skips it). The entry point is [tools/check.py](tools/check.py). A passing run stamps the tree it checked: before merging or reporting work as tested, run `uv run tools/check.py --status [REV]`, which passes only when a full run passed on exactly that tree.
 
 ### Tooling
 
@@ -47,7 +47,7 @@ Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable
 - `tools/generate_assets.py` runs every asset generator (`uv run tools/generate_assets.py`) and locates Godot through `GODOT_BIN`.
 - `tools/run_lan_loopback.py` runs two-process headless ENet verification (`--scenario movement|disconnect|result|version`).
 - `tools/capture_parity.py` captures the 1280×720 visual parity screenshot set into `build/parity/` for UI changes.
-- Enable the repo pre-push hook once per clone with `git config core.hooksPath .githooks`.
+- `tools/setup_worktree.py` prepares a fresh worktree: it copies the main checkout's `.godot` caches, runs the Godot import and builds. T3 Code runs it on worktree creation, and the scripts that launch Godot run its import steps themselves when a worktree has no `.godot` yet.
 - `.venv/` contains a `.gdignore` file (ensured by `tools/check.py`, `tools/run_tests.py`, and `tools/generate_assets.py`) so Godot does not import the Python virtual environment.
 
 ### `GODOT_BIN`

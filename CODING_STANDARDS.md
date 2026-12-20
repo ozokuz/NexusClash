@@ -33,6 +33,8 @@ Run `uv run tools/check.py` before every PR. It runs:
 - per project, for every project under `src/` and `tests/`: the 600-line limit, folder and namespace naming, PascalCase C# filenames, snake_case Godot asset names,
 - mechanical C# rules: sealed classes, XML `<summary>` on top-level types outside tests, and no non-`%` string paths in `GetNode` in Godot code.
 
+Each stage prints its time and is flagged SLOW past 180 s (the full test stage takes about 130 s today); treat a slow stage as a bug to fix, not a cost to route around. A passing run stamps the tree it checked, and `check.py --status [REV]` reports whether a full run passed on that tree.
+
 Remove a file from the line-count allowlist when it falls within the limit, and update its path when you move it.
 
 The `.editorconfig` style rules are errors, so `dotnet format --verify-no-changes` fails on any of them. `dotnet format` fixes `var` and braces itself; it cannot fix naming (IDE1006), so rename by hand or with your IDE. Renaming an `[Export]` field also renames its key in every `.tscn` and `.tres` that sets it, including the node's `node_paths=PackedStringArray(...)` list; Godot silently drops a key that no longer matches.
@@ -66,6 +68,7 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 - **Everything is captured.** Every piece of state, RNG state and fog included, belongs to the one serializable walk that produces both keyframes and the state hash. Bot state and session state (such as "interrupted") stay out of Match.
 - **Validation lives in Match.** Every order is checked by Match (ownership, Defeat, visibility, affordability, placement) and answered with an outcome. Rule queries such as placement previews never change state.
 - **Text is the UI's job.** Status and rejection reasons are enums; the game formats them.
+- **Version bumps go in the ledger.** A bump of `SimulationVersion.Current` adds a line to `SimulationVersion.Bumps` saying what changed, so two branches bumping to the same number conflict instead of merging silently.
 
 ## Godot game
 
@@ -120,6 +123,7 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 ### Review focus
 
 - **Gameplay tuning in `.tres`**: new costs, durations, ranges, clearances and factors belong in a Resource, not in C#.
+- **Replaced code is deleted**: when a change replaces a subsystem, its old code paths, scenes, nodes and Resources go in the same change. Look for callers of the old system and nodes that only it used. (`.editorconfig` makes unused private members an error; this covers what that rule can't see.)
 - **LAN Guest and Replay parity**: new orders and UI actions must work on LAN Guests, where Seats and Spectators may differ, and record deterministically for Replays.
 
 ## Tests

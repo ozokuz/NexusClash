@@ -57,7 +57,6 @@ public sealed class DotRecastPathfinder : IPathfinder
     private readonly SortedSet<int> _dirtyTiles = new();
     private readonly DtQueryDefaultFilter _filter = new();
     private readonly List<NavTile> _lastRebuiltTiles = new();
-    private DtNavMesh _navMesh = null!;
     private DtNavMeshQuery _query = null!;
 
     public DotRecastPathfinder(MapTerrain terrain)
@@ -360,7 +359,6 @@ public sealed class DotRecastPathfinder : IPathfinder
             }
         }
 
-        _navMesh = navMesh;
         _query = new DtNavMeshQuery(navMesh);
     }
 

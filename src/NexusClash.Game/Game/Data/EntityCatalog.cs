@@ -56,8 +56,6 @@ public static class BuildingCatalog
         RobotDefinition Definition,
         Texture2D? Icon);
 
-    private static BuildingCatalogResource? _cachedBuildingCatalog;
-    private static RobotCatalogResource? _cachedRobotCatalog;
     private static BuildingType[]? _cachedBuildableTypes;
     private static Dictionary<BuildingType, BuildingEntry>? _cachedBuildingsByType;
     private static Dictionary<RobotType, RobotEntry>? _cachedRobotsByType;
@@ -194,8 +192,6 @@ public static class BuildingCatalog
 
     public static void Reload()
     {
-        _cachedBuildingCatalog = null;
-        _cachedRobotCatalog = null;
         _cachedBuildableTypes = null;
         _cachedBuildingsByType = null;
         _cachedRobotsByType = null;
@@ -241,7 +237,6 @@ public static class BuildingCatalog
             }
         }
 
-        _cachedBuildingCatalog = catalog;
         _cachedBuildableTypes = buildable.ToArray();
         _cachedBuildingsByType = byType;
     }
@@ -273,7 +268,6 @@ public static class BuildingCatalog
                 def.Icon);
         }
 
-        _cachedRobotCatalog = catalog;
         _cachedRobotsByType = byType;
     }
 }

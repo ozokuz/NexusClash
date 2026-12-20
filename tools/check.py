@@ -4,19 +4,31 @@ the xUnit and gdUnit4 test suites.
 Usage:
   uv run tools/check.py
   uv run tools/check.py --no-godot-tests
+  uv run tools/check.py --status [REV]
 
 The gdUnit4 suite needs GODOT_BIN; without it (or with --no-godot-tests) only the xUnit suite runs.
+
+Each stage prints its time, and one over SLOW_STAGE_SECONDS is flagged: treat it as a bug to fix.
+
+A passing run records a stamp for the tree it checked (the working tree, untracked files included)
+in the shared git directory, so every worktree sees it. `--status` reports the stamp for REV's
+tree, or for the working tree without REV, and exits 0 only when a full run (gdUnit4 included)
+passed on exactly that tree: check that instead of rerunning or trusting a report.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from godot_env import SOLUTION, ensure_venv_gdignore
@@ -36,6 +48,11 @@ PASCAL_CS_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*$")
 ASSET_SUFFIXES = {".tscn", ".tres", ".png", ".svg", ".webp", ".gdshader", ".shader"}
 ROOT_NAMESPACE_RE = re.compile(r"<RootNamespace>\s*([\w.]+)\s*</RootNamespace>")
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+([\w.]+)", re.MULTILINE)
+SLOW_STAGE_SECONDS = 180
+STAMPS_DIR = "nexusclash-check-stamps"
+"""The folder under the git common directory holding one `<tree>.json` stamp per passing run."""
+FULL_GATES = ("static", "xunit", "gdunit4")
+NO_GODOT_GATES = ("static", "xunit")
 
 
 @dataclass(frozen=True)
@@ -330,6 +347,90 @@ def run_suites_concurrently(simulation: tuple[str, ...], godot: tuple[str, ...])
     return simulation_passed and godot_passed
 
 
+def git_env() -> dict[str, str]:
+    # A git hook's GIT_DIR would point these commands at the hook's repository instead of ROOT's.
+    return {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+
+
+def git(*args: str, env: dict[str, str] | None = None) -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", *args], cwd=ROOT, env=env or git_env(), text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def working_tree_hash() -> str | None:
+    """The tree object of the working tree as it stands, untracked (non-ignored) files included."""
+    with tempfile.TemporaryDirectory() as temp:
+        env = git_env() | {"GIT_INDEX_FILE": str(Path(temp) / "index")}
+        if git("rev-parse", "--verify", "-q", "HEAD") is not None:
+            if git("read-tree", "HEAD", env=env) is None:
+                return None
+        if git("add", "-A", env=env) is None:
+            return None
+        return git("write-tree", env=env)
+
+
+def stamps_dir() -> Path | None:
+    common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
+    return Path(common) / STAMPS_DIR if common else None
+
+
+def write_stamp(tree: str, gates: tuple[str, ...]) -> None:
+    folder = stamps_dir()
+    if folder is None:
+        print("Could not find the git directory; no stamp written.", file=sys.stderr)
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = {
+        "tree": tree,
+        "gates": list(gates),
+        "head": git("rev-parse", "HEAD"),
+        "checked_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+    (folder / f"{tree}.json").write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
+    print(f"Stamped tree {tree} as passing: {', '.join(gates)}.", flush=True)
+
+
+def report_status(rev: str | None) -> int:
+    tree = git("rev-parse", f"{rev}^{{tree}}") if rev else working_tree_hash()
+    if tree is None:
+        print(f"Could not resolve the tree of {rev or 'the working tree'}.", file=sys.stderr)
+        return 2
+    folder = stamps_dir()
+    path = folder / f"{tree}.json" if folder else None
+    if path is None or not path.is_file():
+        print(f"No passing check.py run on tree {tree} ({rev or 'working tree'}).")
+        return 1
+    stamp = json.loads(path.read_text(encoding="utf-8"))
+    gates = tuple(stamp.get("gates", ()))
+    print(f"Tree {tree} passed {', '.join(gates)} at {stamp.get('checked_at')}.")
+    if gates != FULL_GATES:
+        print("That run skipped gdUnit4, so it is not a full pass.")
+        return 1
+    return 0
+
+
+def timed(name: str, stage: Callable[[], bool], times: list[tuple[str, float, bool]]) -> bool:
+    started = time.monotonic()
+    passed = stage()
+    elapsed = time.monotonic() - started
+    times.append((name, elapsed, passed))
+    slow = f" SLOW: over {SLOW_STAGE_SECONDS} s" if elapsed > SLOW_STAGE_SECONDS else ""
+    print(f"--- {name}: {'passed' if passed else 'FAILED'} in {elapsed:.0f} s{slow}", flush=True)
+    return passed
+
+
+def print_times(times: list[tuple[str, float, bool]]) -> None:
+    print("\nStage times:", flush=True)
+    for name, elapsed, passed in times:
+        slow = "  SLOW" if elapsed > SLOW_STAGE_SECONDS else ""
+        print(f"  {elapsed:6.0f} s  {'ok  ' if passed else 'FAIL'}  {name}{slow}")
+    print(f"  {sum(elapsed for _, elapsed, _ in times):6.0f} s  total", flush=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Run NexusClash's repository checks and both test suites."
@@ -339,26 +440,50 @@ def main() -> int:
         action="store_true",
         help="Skip the gdUnit4 suite (the xUnit simulation suite still runs).",
     )
+    parser.add_argument(
+        "--status",
+        nargs="?",
+        const="",
+        metavar="REV",
+        help="Report whether a full run passed on REV's tree (default: the working tree).",
+    )
     args = parser.parse_args()
+    if args.status is not None:
+        return report_status(args.status or None)
 
+    tree_before = working_tree_hash()
+    godot_tests = not args.no_godot_tests and bool(os.environ.get("GODOT_BIN", "").strip())
     ensure_venv_gdignore(ROOT)
     relative_paths = list_project_files(*PROJECT_ROOTS)
     projects = find_projects(relative_paths) if relative_paths is not None else None
-    results = [
-        run_check(
-            "dotnet",
-            "format",
-            SOLUTION,
-            "--verify-no-changes",
+    stages: list[tuple[str, Callable[[], bool]]] = [
+        ("dotnet format", lambda: run_check("dotnet", "format", SOLUTION, "--verify-no-changes")),
+        ("ruff", lambda: run_check("ruff", "check", ".")),
+        ("tool tests", check_tool_tests),
+        (
+            "line counts",
+            lambda: check_line_counts(relative_paths) if relative_paths is not None else False,
         ),
-        run_check("ruff", "check", "."),
-        check_tool_tests(),
-        check_line_counts(relative_paths) if relative_paths is not None else False,
-        check_naming_conventions(projects) if projects is not None else False,
-        check_csharp_standards(projects) if projects is not None else False,
-        check_test_suites(godot_tests=not args.no_godot_tests),
+        (
+            "naming",
+            lambda: check_naming_conventions(projects) if projects is not None else False,
+        ),
+        (
+            "C# standards",
+            lambda: check_csharp_standards(projects) if projects is not None else False,
+        ),
+        ("test suites", lambda: check_test_suites(godot_tests=not args.no_godot_tests)),
     ]
-    return 0 if all(results) else 1
+    times: list[tuple[str, float, bool]] = []
+    results = [timed(name, stage, times) for name, stage in stages]
+    print_times(times)
+    if not all(results):
+        return 1
+    if tree_before is not None and working_tree_hash() == tree_before:
+        write_stamp(tree_before, FULL_GATES if godot_tests else NO_GODOT_GATES)
+    else:
+        print("The working tree changed during the run; no stamp written.", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
