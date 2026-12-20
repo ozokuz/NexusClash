@@ -230,7 +230,6 @@ ConstructionMaxSpeedMultiplier = 2.0
 ConstructionAdditionalBuilderDecay = 0.5
 PlacementBoundsMargin = 0.5
 PlacementRobotClearancePadding = 0.12
-PlacementBuildingClearancePadding = 0.2
 PlacementDepositClearancePadding = 0.2
 PlacementObstacleClearancePadding = 0.1
 RecoveryDelaySeconds = 5.0

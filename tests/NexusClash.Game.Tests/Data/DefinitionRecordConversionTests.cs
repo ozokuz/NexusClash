@@ -110,7 +110,7 @@ public sealed class DefinitionRecordConversionTests
             ConstructionSeconds = 10f,
             MaxHp = 200,
             SightRange = 12f,
-            FootprintSize = new Vector2(2.5f, 3f),
+            FootprintCells = new Vector2I(2, 3),
             WeaponDamage = 12,
             ShotInterval = 1.2f,
             WeaponRange = 9f,
@@ -125,8 +125,8 @@ public sealed class DefinitionRecordConversionTests
             ConstructionSeconds = 10f,
             MaxHp = 200,
             SightRange = 12f,
-            FootprintWidth = 2.5f,
-            FootprintDepth = 3f,
+            WidthCells = 2,
+            DepthCells = 3,
             WeaponDamage = 12,
             ShotInterval = 1.2f,
             WeaponRange = 9f,
@@ -336,7 +336,7 @@ public sealed class DefinitionRecordConversionTests
             AssertThat(building.MaxHp).IsEqual(tuning.MaxHp);
             AssertThat(building.ConstructionSeconds).IsEqual(tuning.ConstructionSeconds);
             AssertThat(building.SightRange).IsEqual(tuning.SightRange);
-            AssertThat(building.FootprintWidth).IsEqual(config.GetBuildingFootprint(type).X);
+            AssertThat((float)building.WidthCells).IsEqual(config.GetBuildingFootprint(type).X);
             AssertThat(building.MaxPerSide).IsEqual(BuildingCatalog.GetMaxPerSide(type));
         }
 

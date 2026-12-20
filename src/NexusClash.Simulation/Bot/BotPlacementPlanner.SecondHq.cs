@@ -33,6 +33,6 @@ internal sealed partial class BotPlacementPlanner
 
         // Straight back first, then out to either side, but never past side-on toward the enemy.
         int rearAngles = (RingAngleSteps / 2) + 1;
-        return TryPlaceOnRings(w, BotDefinitions.Hq, ownHq, baseAngle, radii, rearAngles);
+        return TryPlaceOnRings(w, BotDefinitions.Hq, ownHq, baseAngle, radii, rearAngles, w.Tuning.SecondHqMinDistance);
     }
 }

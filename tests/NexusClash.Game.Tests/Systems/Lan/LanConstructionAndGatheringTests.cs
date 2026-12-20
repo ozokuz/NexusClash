@@ -105,33 +105,33 @@ public sealed class LanConstructionAndGatheringTests
             // Refusal 1: Fog of war
             Vector3 fogSpot = hostMatch.PlayerHq!.GlobalPosition + new Vector3(5f, 0f, 5f);
             OrderOutcome fogOutcome = LanTestHelper.SubmitAsGuest(
-                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, fogSpot));
+                hostMatch, SideId.Orange, LanTestHelper.PlaceNear(hostMatch, SideId.Orange, BuildingType.WoodStation, fogSpot));
             AssertThat(fogOutcome.Applied).IsFalse();
             AssertThat(OrderRejections.ToPlacement(fogOutcome.Rejection)).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Equals(guestInitial)).IsTrue();
 
             // Refusal 2: Out of bounds
             OrderOutcome oobOutcome = LanTestHelper.SubmitAsGuest(
-                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, new Vector3(999f, 0f, 999f)));
+                hostMatch, SideId.Orange, LanTestHelper.PlaceNear(hostMatch, SideId.Orange, BuildingType.WoodStation, new Vector3(999f, 0f, 999f)));
             AssertThat(oobOutcome.Applied).IsFalse();
 
             // Refusal 3: Blocked by building
             OrderOutcome blockedOutcome = LanTestHelper.SubmitAsGuest(
-                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, hostMatch.OrangeHq!.GlobalPosition));
+                hostMatch, SideId.Orange, LanTestHelper.PlaceNear(hostMatch, SideId.Orange, BuildingType.WoodStation, hostMatch.OrangeHq!.GlobalPosition));
             AssertThat(OrderRejections.ToPlacement(blockedOutcome.Rejection)).IsEqual(PlacementRejection.BlockedByBuilding);
 
             // Refusal 4: Insufficient resources
             Vector3 unaffordableSpot = LanTestHelper.FindSpotWithReason(hostMatch, SideId.Orange, BuildingType.RobotFactory,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-7f, 0f, -2f), PlacementRejection.InsufficientResources);
             OrderOutcome unaffordableOutcome = LanTestHelper.SubmitAsGuest(
-                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.RobotFactory, unaffordableSpot));
+                hostMatch, SideId.Orange, LanTestHelper.PlaceNear(hostMatch, SideId.Orange, BuildingType.RobotFactory, unaffordableSpot));
             AssertThat(OrderRejections.ToPlacement(unaffordableOutcome.Rejection)).IsEqual(PlacementRejection.InsufficientResources);
 
             // Accepted placement
             Vector3 validGuestSpot = LanTestHelper.FindValidBuildSpot(hostMatch, SideId.Orange, BuildingType.WoodStation,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, -2f));
             OrderOutcome acceptedOutcome = LanTestHelper.SubmitAsGuest(
-                hostMatch, SideId.Orange, MatchOrders.PlaceBuilding(SideId.Orange, BuildingType.WoodStation, validGuestSpot));
+                hostMatch, SideId.Orange, LanTestHelper.PlaceNear(hostMatch, SideId.Orange, BuildingType.WoodStation, validGuestSpot));
             AssertThat(acceptedOutcome.Succeeded).IsTrue();
             hostMatch.RunTicks(1);
             EntityId guestStation = acceptedOutcome.Created;
@@ -157,17 +157,23 @@ public sealed class LanConstructionAndGatheringTests
             BuildingPlacementController guestPlacement = guestNav.Arena.PlacementController;
 
             guestPlacement.BeginPlacement(BuildingType.WoodStation);
+            AssertThat(guestMatch.LastView).IsNull();
+            AssertThat(guestPlacement.TryConfirmPlacementAt(validGuestSpot, new Vector2(220f, 220f))).IsFalse();
+            AssertThat(guestPlacement.IsPlacing).IsTrue();
+            AssertThat(guestPlacement.LastValidation.Message).IsEqual("Waiting for the Host");
+
             guestPlacement.ApplyPlacementOutcome(
                 BuildingPlacementService.ResultOf(
-                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(fogOutcome), fogSpot),
+                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(fogOutcome), fogSpot, new BuildPlacement(7, 9, BuildRotation.Deg90)),
                 keepPlacing: false);
             AssertThat(guestPlacement.IsPlacing).IsTrue();
             AssertThat(guestPlacement.LastValidation.Reason).IsEqual(PlacementRejection.InFogOfWar);
             AssertThat(guestPlacement.LastValidation.Message).IsEqual("In fog of war");
+            AssertThat(guestPlacement.LastValidation.Placement).IsEqual(new BuildPlacement(7, 9, BuildRotation.Deg90));
 
             guestPlacement.ApplyPlacementOutcome(
                 BuildingPlacementService.ResultOf(
-                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(acceptedOutcome), validGuestSpot),
+                    guestMatch, SideId.Orange, BuildingType.WoodStation, LanTestHelper.OverTheWire(acceptedOutcome), validGuestSpot, default),
                 keepPlacing: false);
             AssertThat(guestPlacement.IsPlacing).IsFalse();
 

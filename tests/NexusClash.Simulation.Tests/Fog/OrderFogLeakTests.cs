@@ -59,14 +59,15 @@ public sealed class OrderFogLeakTests
     public void PlacementBesideARememberedEnemyBuildingIsAnsweredAlikeWhetherItStandsOrDiedOutOfSight()
     {
         Match match = RememberedUphillStation(out EntityId station);
-        // Low ground just west of the Cliff: the station stands uphill 0.1 m past the footprint's edge.
+        // Low ground just west of the Cliff: the station stands uphill, flush with the footprint's edge.
         Vector3 spot = new(-1.1f, 0f, 15f);
 
         PlacementRejection standing = match.CheckPlacement(SideId.Cyan, TestMatches.Turret, spot).Rejection;
         Assert.Equal(standing, Preview(match, spot));
         DemolishUnseen(match, station);
 
-        Assert.Equal(PlacementRejection.BlockedByBuilding, standing);
+        // Buildings may stand flush (ADR 0014), so neither answer names the Station.
+        Assert.Equal(PlacementRejection.None, standing);
         Assert.Equal(standing, match.CheckPlacement(SideId.Cyan, TestMatches.Turret, spot).Rejection);
         Assert.Equal(standing, Preview(match, spot));
     }

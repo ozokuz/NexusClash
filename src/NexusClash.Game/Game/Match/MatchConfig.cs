@@ -113,7 +113,6 @@ public sealed partial class MatchConfig : Resource
     public float ConstructionAdditionalBuilderDecay;
     public float PlacementBoundsMargin;
     public float PlacementRobotClearancePadding;
-    public float PlacementBuildingClearancePadding;
     public float PlacementDepositClearancePadding;
     public float PlacementObstacleClearancePadding;
     public BuildingTuning Hq;
@@ -242,7 +241,6 @@ public sealed partial class MatchConfig : Resource
         ConstructionAdditionalBuilderDecay = rules.EffectiveConstructionAdditionalBuilderDecay;
         PlacementBoundsMargin = rules.PlacementBoundsMargin;
         PlacementRobotClearancePadding = rules.PlacementRobotClearancePadding;
-        PlacementBuildingClearancePadding = rules.PlacementBuildingClearancePadding;
         PlacementDepositClearancePadding = rules.PlacementDepositClearancePadding;
         PlacementObstacleClearancePadding = rules.PlacementObstacleClearancePadding;
 

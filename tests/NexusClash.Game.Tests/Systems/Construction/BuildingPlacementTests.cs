@@ -1,6 +1,7 @@
 using NexusClash.Simulation.Buildings;
 using System.Threading.Tasks;
 using System;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
@@ -235,6 +236,55 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(placement.PreviewObject).IsNull();
             AssertThat(cursorHideCount).IsGreater(0);
+        }
+        finally
+        {
+            NavTestHelper.DisposeArenaRoot(root);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task TheGhostSnapsToTheBuildGridShowsItsCellsAndTurnsAQuarterWithR()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementGridScene" });
+        Node3D root = new() { Name = "PlacementGridRoot" };
+        runner.Scene().AddChild(root);
+
+        try
+        {
+            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+            MatchController match = arena.MatchController;
+            BuildingPlacementController placement = arena.PlacementController;
+            match.InitializeMatch();
+            await runner.SimulateFrames(1);
+            match.AddGoods(SideId.Cyan, GoodType.Wood, 500);
+            match.AddGoods(SideId.Cyan, GoodType.Ore, 500);
+
+            placement.BeginPlacement(BuildingType.RobotFactory);
+            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.RobotFactory, new Vector3(-24f, 0f, -24f), includeCost: true);
+            placement.UpdatePreviewAt(openSpot + new Vector3(0.3f, 0f, -0.2f), new Vector2(400f, 300f));
+
+            // The 4 by 4 ghost stands on whole cells: its corner is on a cell line of the Build grid.
+            BuildGrid grid = match.Simulation!.BuildGrid;
+            Vector3 ghost = placement.PreviewObject!.GlobalPosition;
+            AssertThat(Mathf.IsEqualApprox(Mathf.PosMod(ghost.X - 2f - grid.Origin.X, 1f), 0f)).IsTrue();
+            AssertThat(Mathf.IsEqualApprox(Mathf.PosMod(ghost.Z - 2f - grid.Origin.Y, 1f), 0f)).IsTrue();
+
+            // The overlay draws the footprint's 16 cells, all free, and the ring of 20 round them.
+            AssertThat(placement.GridOverlay!.ShownCells.Count).IsEqual(36);
+            AssertThat(placement.GridOverlay.ShownCells.Count(cell => cell.IsFootprint)).IsEqual(16);
+            AssertThat(placement.GridOverlay.ShownCells.All(cell => !cell.IsFootprint || cell.IsFree)).IsTrue();
+
+            // R turns the ghost a quarter (and does not Rearm); the order carries the turn.
+            bool handled = arena.PlayerInput.HandleHotkey(ControlBindings.RotatePlacement, shiftHeld: false, match);
+            AssertThat(handled).IsTrue();
+            AssertThat(placement.Rotation).IsEqual(BuildRotation.Deg90);
+            AssertThat(placement.PreviewObject.Rotation.Y).IsEqualApprox(Mathf.Pi / 2f, 0.001f);
+            AssertThat(placement.TryConfirmPlacementAt(openSpot, new Vector2(400f, 300f))).IsTrue();
+            match.RunTicks(1);
+            AssertThat(match.Simulation.Buildings.Any(building =>
+                building.Side == SideId.Cyan && building.IsUnderConstruction && building.Placement.Rotation == BuildRotation.Deg90)).IsTrue();
         }
         finally
         {

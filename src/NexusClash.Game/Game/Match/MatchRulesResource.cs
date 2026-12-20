@@ -53,7 +53,6 @@ public sealed partial class MatchRulesResource : Resource
 
     [Export] public float PlacementBoundsMargin { get; set; } = 0.5f;
     [Export] public float PlacementRobotClearancePadding { get; set; } = 0.12f;
-    [Export] public float PlacementBuildingClearancePadding { get; set; } = 0.2f;
     [Export] public float PlacementDepositClearancePadding { get; set; } = 0.2f;
     [Export] public float PlacementObstacleClearancePadding { get; set; } = 0.1f;
 
@@ -194,7 +193,6 @@ public sealed partial class MatchRulesResource : Resource
         ConstructionAdditionalBuilderDecay = EffectiveConstructionAdditionalBuilderDecay,
         PlacementBoundsMargin = PlacementBoundsMargin,
         PlacementRobotClearancePadding = PlacementRobotClearancePadding,
-        PlacementBuildingClearancePadding = PlacementBuildingClearancePadding,
         PlacementDepositClearancePadding = PlacementDepositClearancePadding,
         PlacementObstacleClearancePadding = PlacementObstacleClearancePadding,
         RecoveryDelaySeconds = RecoveryDelaySeconds,

@@ -93,11 +93,11 @@ internal sealed partial class BotWorld
 
     public GoodAmounts BuildingCost(DefinitionId building) => GoodAmounts.From(Match.Definitions.GetBuilding(building).Cost);
 
-    public Vector2 Footprint(DefinitionId building)
-    {
-        BuildingRecord record = Match.Definitions.GetBuilding(building);
-        return new Vector2(record.FootprintWidth, record.FootprintDepth);
-    }
+    public Vector2 Footprint(DefinitionId building) => BuildGrid.FootprintOf(Match.Definitions.GetBuilding(building), BuildRotation.Deg0);
+
+    /// <summary>The unturned Build grid placement of <paramref name="building"/> whose footprint centre is nearest <paramref name="point"/>.</summary>
+    public BuildPlacement GridPlacementNear(DefinitionId building, Vector3 point) =>
+        Match.BuildGrid.Near(Match.Definitions.GetBuilding(building), point);
 
     public RobotRecord CombatRobotRecord => Match.Definitions.GetRobot(BotDefinitions.CombatRobot);
 
@@ -152,8 +152,8 @@ internal sealed partial class BotWorld
 
     public OrderOutcome SetAutoRearm(IReadOnlyList<EntityId> robots) => Submit(MatchOrder.SetAutoRearm(Side, Ids(robots), true));
 
-    public OrderOutcome PlaceBuilding(DefinitionId building, Vector3 point) =>
-        Submit(MatchOrder.PlaceBuilding(Side, building, point));
+    public OrderOutcome PlaceBuilding(DefinitionId building, BuildPlacement placement) =>
+        Submit(MatchOrder.PlaceBuilding(Side, building, placement));
 
     public OrderOutcome EnqueueRobot(BuildingState factory, DefinitionId robot) =>
         Submit(MatchOrder.EnqueueRobot(Side, factory.Id, robot));
@@ -161,7 +161,7 @@ internal sealed partial class BotWorld
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 
-    public PlacementCheck CheckPlacement(DefinitionId building, Vector3 point) => Match.CheckPlacement(Side, building, point);
+    public PlacementCheck CheckPlacement(DefinitionId building, BuildPlacement placement) => Match.CheckPlacement(Side, building, placement);
 
     private static EntityId[] One(EntityId robot) => [robot];
 

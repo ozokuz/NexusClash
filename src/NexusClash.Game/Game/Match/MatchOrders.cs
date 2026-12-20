@@ -6,6 +6,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
@@ -39,8 +40,8 @@ public static class MatchOrders
     public static MatchOrder SetAutoRearm(IReadOnlyList<Robot> robots, bool enabled) =>
         MatchOrder.SetAutoRearm(SideOf(robots), IdsOf(robots), enabled);
 
-    public static MatchOrder PlaceBuilding(SideId side, BuildingType type, Vector3 position) =>
-        MatchOrder.PlaceBuilding(side, DefinitionIds.Of(type), position.ToNumerics());
+    public static MatchOrder PlaceBuilding(SideId side, BuildingType type, BuildPlacement placement) =>
+        MatchOrder.PlaceBuilding(side, DefinitionIds.Of(type), placement);
 
     public static MatchOrder ForBuilding(MatchOrderKind kind, Building building, int value) =>
         MatchOrder.ForBuilding(kind, building.Side, building.Id, value);

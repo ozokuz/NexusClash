@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using System.Text;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -15,6 +16,7 @@ namespace NexusClash.Simulation.Replays;
 /// list can read it alone, then the orders, the state hashes and the persisted Keyframes.
 /// Little-endian throughout.
 /// <para>
+/// Each order ends with its Build grid placement (format 5): grid X, grid Z and quarter turn.
 /// The Keyframes (format 4) come as a seek table, then their Brotli-compressed states back to back.
 /// Each table entry holds the tick, the state hash, where its state starts in the block that
 /// follows, its compressed length and its unpacked length. A decoded Keyframe keeps its state
@@ -24,14 +26,14 @@ namespace NexusClash.Simulation.Replays;
 public static class ReplayCodec
 {
     private const uint Magic = 0x50524352; // "RCRP"
-    private const int FormatNumber = 4;
+    private const int FormatNumber = 5;
     private const int MaxCount = 50_000_000;
 
     /// <summary>
     /// An order with no Robots: tick, phase, kind, Side, Robot count, target, point, spacing, stopping
-    /// distance, value and an empty definition id.
+    /// distance, value, an empty definition id and the Build grid placement.
     /// </summary>
-    private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4 + 1;
+    private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4 + 1 + 4 + 4 + 1;
 
     /// <summary>A seek table entry: tick, state hash, offset, compressed length and unpacked length.</summary>
     private const int SeekEntryBytes = 8 + 8 + 4 + 4 + 4;
@@ -335,6 +337,9 @@ public static class ReplayCodec
         writer.Write(order.StoppingDistance);
         writer.Write(order.Value);
         writer.Write(order.Definition?.Value ?? string.Empty);
+        writer.Write(order.Placement.GridX);
+        writer.Write(order.Placement.GridZ);
+        writer.Write((byte)order.Placement.Rotation);
     }
 
     private static AppliedOrder ReadOrder(BinaryReader reader)
@@ -354,6 +359,7 @@ public static class ReplayCodec
         Vector3 point = new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
         MatchOrder order = new(kind, side, robots, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         string definition = reader.ReadString();
+        order = order with { Placement = new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), ReadEnum<BuildRotation>(reader.ReadByte())) };
         return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) });
     }
 

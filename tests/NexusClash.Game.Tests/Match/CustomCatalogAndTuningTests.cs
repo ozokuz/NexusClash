@@ -65,7 +65,7 @@ public sealed class CustomCatalogAndTuningTests
         var customTurret = (BuildingDefinition)defaultTurret.Duplicate();
         customTurret.DisplayName = "Heavy Custom Turret";
         customTurret.MaxHp = 345;
-        customTurret.FootprintSize = new Vector2(5f, 4f);
+        customTurret.FootprintCells = new Vector2I(5, 4);
 
         var customWorker = (RobotDefinition)defaultWorker.Duplicate();
         customWorker.DisplayName = "Custom Worker";
@@ -171,7 +171,6 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(customRules.ConstructionAdditionalBuilderDecay).IsEqualApprox(0.5f, 0.001f);
         AssertThat(customRules.PlacementBoundsMargin).IsEqualApprox(0.5f, 0.001f);
         AssertThat(customRules.PlacementRobotClearancePadding).IsEqualApprox(0.12f, 0.001f);
-        AssertThat(customRules.PlacementBuildingClearancePadding).IsEqualApprox(0.2f, 0.001f);
         AssertThat(customRules.PlacementDepositClearancePadding).IsEqualApprox(0.2f, 0.001f);
         AssertThat(customRules.PlacementObstacleClearancePadding).IsEqualApprox(0.1f, 0.001f);
 

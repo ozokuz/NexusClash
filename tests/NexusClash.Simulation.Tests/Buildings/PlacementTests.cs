@@ -22,8 +22,10 @@ public sealed class PlacementTests
 
         PlacementCheck check = match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open);
 
+        // The 3 by 3 Station snaps to the Build grid cells nearest the point.
         Assert.Equal(PlacementRejection.None, check.Rejection);
-        Assert.Equal(_open, check.Position);
+        Assert.Equal(new Vector3(6.5f, 0f, 6.5f), check.Position);
+        Assert.Equal(new BuildPlacement(21, 21), check.Placement);
     }
 
     [Fact]
@@ -91,7 +93,7 @@ public sealed class PlacementTests
         Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
         TestDamage.Destroy(match, robot, from: _open + new Vector3(0f, 0f, -6f));
 
-        match.AddBuilding(SideId.Orange, TestMatches.Station, _open + new Vector3(3f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestMatches.Station, _open + new Vector3(2f, 0f, 0f));
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
 
         Vector3 elsewhere = new(-6f, 0f, -6f);
@@ -145,7 +147,7 @@ public sealed class PlacementTests
         Vector3 worker = new(-12f, 0f, 0f);
         match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
         Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
-        EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.Station, center + new Vector3(3.2f, 0f, 0f));
+        EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.Station, center + new Vector3(4.2f, 0f, 0f));
         match.Fog.Refresh();
 
         Assert.False(match.Fog.HasDiscovered(SideId.Cyan, enemy));

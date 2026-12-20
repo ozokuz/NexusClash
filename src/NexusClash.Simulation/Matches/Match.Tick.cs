@@ -189,6 +189,12 @@ public sealed partial class Match
         walker.Walk(ref value);
         string definition = order?.Definition?.Value ?? string.Empty;
         walker.Walk(ref definition);
+        int gridX = order?.Placement.GridX ?? 0;
+        int gridZ = order?.Placement.GridZ ?? 0;
+        int rotation = order == null ? 0 : (int)order.Placement.Rotation;
+        walker.Walk(ref gridX);
+        walker.Walk(ref gridZ);
+        walker.Walk(ref rotation);
         int robotCount = order?.Robots.Count ?? 0;
         walker.Walk(ref robotCount);
         var robots = new EntityId[robotCount];
@@ -202,7 +208,8 @@ public sealed partial class Match
         return walker.IsReading
             ? new MatchOrder(
                 (MatchOrderKind)kind, (SideId)side, robots, new EntityId(target), point, spacing, stopping, value,
-                definition.Length == 0 ? null : new DefinitionId(definition))
+                definition.Length == 0 ? null : new DefinitionId(definition),
+                new Buildings.BuildPlacement(gridX, gridZ, (Buildings.BuildRotation)rotation))
             : order!;
     }
 

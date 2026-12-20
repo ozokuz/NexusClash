@@ -8,11 +8,11 @@
 [ext_resource type="Script" path="res://Game/Entities/Buildings/Turret/TurretBehavior.cs" id="6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_turret"]
-size = Vector3(2.5, 3, 2.5)
+size = Vector3(2, 3, 2)
 
 [node name="Turret" node_paths=PackedStringArray("_sideMaterialSlots", "_turretBehavior") instance=ExtResource("1")]
 _buildingType = 7
-_footprintSize = Vector2(2.5, 2.5)
+_footprintSize = Vector2(2, 2)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Head")]
 _turretBehavior = NodePath("TurretBehavior")
 

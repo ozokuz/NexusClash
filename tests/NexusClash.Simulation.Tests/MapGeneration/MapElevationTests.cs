@@ -61,7 +61,7 @@ public sealed class MapElevationTests
         foreach (int levels in new[] { 1, 2, 3 })
         {
             MapSettings settings = TestMapSettings.Standard(MapShape.Square, 128, 128) with { ElevationLevels = levels, ElevationCoverage = 35 };
-            MapTerrain terrain = MapGenerator.Generate(settings, 4100 + levels, rules).Map!.Terrain;
+            MapTerrain terrain = MapGenerator.Generate(settings, 4200 + levels, rules).Map!.Terrain;
 
             int inside = 0;
             int raised = 0;

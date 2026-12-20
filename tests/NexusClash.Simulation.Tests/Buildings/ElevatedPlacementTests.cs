@@ -29,9 +29,9 @@ public sealed class ElevatedPlacementTests
         Assert.Equal(PlacementRejection.None, high.Rejection);
         Assert.Equal(MapTerrain.LevelHeight, high.Position.Y);
 
-        // On the Ramp, and with the footprint 0.65 m from the Ramp's low end.
+        // On the Ramp, and with the footprint flush against the Ramp's low end.
         Assert.Equal(PlacementRejection.NearRamp, Check(match, new Vector3(-2f, 0f, 0.5f)).Rejection);
-        Assert.Equal(PlacementRejection.NearRamp, Check(match, new Vector3(-5.9f, 0f, 0.5f)).Rejection);
+        Assert.Equal(PlacementRejection.NearRamp, Check(match, new Vector3(-5f, 0f, 0.5f)).Rejection);
 
         // Clear of the Ramp's 1 m margin on low ground.
         Assert.Equal(PlacementRejection.None, Check(match, new Vector3(-6.5f, 0f, 10f)).Rejection);

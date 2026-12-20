@@ -35,7 +35,6 @@ public sealed record MatchRulesRecord
 
     public float PlacementBoundsMargin { get; init; }
     public float PlacementRobotClearancePadding { get; init; }
-    public float PlacementBuildingClearancePadding { get; init; }
     public float PlacementDepositClearancePadding { get; init; }
     public float PlacementObstacleClearancePadding { get; init; }
 

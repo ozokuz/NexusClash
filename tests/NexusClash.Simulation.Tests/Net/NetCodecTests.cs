@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
@@ -78,7 +79,7 @@ public sealed class NetCodecTests
         [
             MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Orange, [new(3), new(4), new(9)], new Vector3(1.5f, 0f, -2f), 1.25f, 0.5f),
             MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [new(7)], new EntityId(12)) with { Value = MatchOrder.QueuedFlag },
-            MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("robot_factory"), new Vector3(4f, 0f, 5f)),
+            MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("robot_factory"), new BuildPlacement(-4, 57, BuildRotation.Deg270)),
             MatchOrder.EnqueueRobot(SideId.Lime, new EntityId(22), new DefinitionId("combat_robot")),
             MatchOrder.SetAutoRearm(SideId.Cyan, [new(1), new(2)], true),
             MatchOrder.Surrender(SideId.Magenta),

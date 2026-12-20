@@ -52,8 +52,22 @@ public sealed class MapDraft
     /// <summary>Elevation level of <paramref name="cell"/>: the terrain's, unless <see cref="CellElevationProvider"/> overrides it.</summary>
     public int CellElevation(int cell) => CellElevationProvider?.Invoke(cell) ?? Terrain.LevelAt(cell);
 
-    /// <summary>The centre of <paramref name="side"/>'s HQ cell, on the ground.</summary>
-    public Vector3 HqPosition(SideId side) => Terrain.GroundPoint(HqCell(side));
+    /// <summary>
+    /// The centre of <paramref name="side"/>'s HQ footprint on the ground, snapped to the Build grid
+    /// (ADR 0014): the footprint covers whole cells round its HQ cell, so an HQ an even number of
+    /// cells wide is centred on the HQ cell's near corner, which still lies in that cell.
+    /// </summary>
+    public Vector3 HqPosition(SideId side)
+    {
+        int cell = HqCell(side);
+        int widthCells = SimMath.Max(1, (int)SimMath.Round(Rules.HqFootprint.X / MapTerrain.CellSize));
+        int depthCells = SimMath.Max(1, (int)SimMath.Round(Rules.HqFootprint.Y / MapTerrain.CellSize));
+        Vector3 center = Terrain.CellCenter(cell);
+        center.X -= (1 - (widthCells % 2)) * MapTerrain.CellSize * 0.5f;
+        center.Z -= (1 - (depthCells % 2)) * MapTerrain.CellSize * 0.5f;
+        center.Y = Terrain.CellHeight(cell);
+        return center;
+    }
 
     public int HqCell(SideId side) => _hqCells[(int)side];
 

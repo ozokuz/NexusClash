@@ -8,7 +8,11 @@ using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Bot;
 
-/// <summary>Searches for valid, unthreatened building placements and dispatches station scouts for the Bot.</summary>
+/// <summary>
+/// Searches the Build grid for valid, unthreatened building placements and dispatches station
+/// scouts for the Bot: rings of points around an HQ or a Deposit pick the cells nearest them, each
+/// placement checked once per search.
+/// </summary>
 internal sealed partial class BotPlacementPlanner
 {
     private const int RingAngleSteps = 16;
@@ -19,6 +23,7 @@ internal sealed partial class BotPlacementPlanner
     private readonly float[] _nearHqRadii = { 7.5f, 10.5f, 13.5f, 17.0f, 21.0f, 25.0f };
     private readonly float[] _stationRadii = { 4.2f, 5.5f, 7.0f, 8.5f, 10.0f };
     private readonly List<RobotState> _visibleEnemyRobotsBuffer = new();
+    private readonly HashSet<BuildPlacement> _tried = new();
     private EntityId _stationScoutWorker;
     private EntityId _stationScoutTargetDeposit;
 
@@ -66,7 +71,7 @@ internal sealed partial class BotPlacementPlanner
         DepositState? fogged = null;
         foreach (DepositState targetDeposit in w.NearestAvailableDeposits(good, StationDepositsTried))
         {
-            if (TryFindStationSpot(w, stationType, good, targetDeposit, out Vector3 spot, out bool blockedByFog))
+            if (TryFindStationSpot(w, stationType, good, targetDeposit, out BuildPlacement spot, out bool blockedByFog))
             {
                 bool placed = w.PlaceBuilding(stationType, spot).Applied;
                 if (placed && _stationScoutTargetDeposit == targetDeposit.Id)
@@ -96,7 +101,7 @@ internal sealed partial class BotPlacementPlanner
         DefinitionId stationType,
         RawResourceType good,
         DepositState targetDeposit,
-        out Vector3 bestSpot,
+        out BuildPlacement bestSpot,
         out bool anyBlockedByFog)
     {
         float maxStationRange = w.Rules.ResourceStationDepositRange;
@@ -108,7 +113,8 @@ internal sealed partial class BotPlacementPlanner
         const int angleSteps = 16;
         int depositLevel = w.LevelAt(depositPos);
 
-        bestSpot = Vector3.Zero;
+        bestSpot = default;
+        _tried.Clear();
         int bestServedDeposits = -1;
         float bestHqMeters = float.MaxValue;
         bool foundSpot = false;
@@ -120,9 +126,13 @@ internal sealed partial class BotPlacementPlanner
             for (int s = 0; s < angleSteps; s++)
             {
                 float angle = BotWorld.GetAlternatingRingAngle(baseAngle, s, angleSteps);
-                Vector3 candidate = BotWorld.OnRing(depositPos, angle, radius);
+                BuildPlacement cells = w.GridPlacementNear(stationType, BotWorld.OnRing(depositPos, angle, radius));
+                if (!_tried.Add(cells))
+                {
+                    continue;
+                }
 
-                PlacementCheck validation = w.CheckPlacement(stationType, candidate);
+                PlacementCheck validation = w.CheckPlacement(stationType, cells);
                 if (!validation.IsValid)
                 {
                     if (validation.Rejection == PlacementRejection.InFogOfWar)
@@ -160,7 +170,7 @@ internal sealed partial class BotPlacementPlanner
                 if (!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && hqMeters < bestHqMeters))
                 {
                     foundSpot = true;
-                    bestSpot = validation.Position;
+                    bestSpot = validation.Placement;
                     bestServedDeposits = served;
                     bestHqMeters = hqMeters;
                 }
@@ -187,9 +197,10 @@ internal sealed partial class BotPlacementPlanner
     /// Places <paramref name="type"/> at the first valid, safe, short-walk spot on rings of
     /// <paramref name="radii"/> around <paramref name="ownHq"/>, trying angles nearest
     /// <paramref name="baseAngle"/> first; only the first <paramref name="anglesPerRing"/> of the
-    /// <see cref="RingAngleSteps"/> angles alternating out from it are tried.
+    /// <see cref="RingAngleSteps"/> angles alternating out from it are tried. A spot whose snapped
+    /// centre lands nearer the HQ than <paramref name="minDistance"/> is skipped.
     /// </summary>
-    private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing)
+    private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing, float minDistance = 0f)
     {
         BotTuningRecord tuning = w.Tuning;
         if (!w.CanAfford(w.BuildingCost(type)))
@@ -205,15 +216,20 @@ internal sealed partial class BotPlacementPlanner
         for (int pass = 0; pass < 2; pass++)
         {
             bool requireExtraSpacing = pass == 0;
+            _tried.Clear();
             foreach (float radius in radii)
             {
                 for (int s = 0; s < anglesPerRing; s++)
                 {
                     float angle = BotWorld.GetAlternatingRingAngle(baseAngle, s, RingAngleSteps);
-                    Vector3 candidate = BotWorld.OnRing(hqPos, angle, radius);
+                    BuildPlacement cells = w.GridPlacementNear(type, BotWorld.OnRing(hqPos, angle, radius));
+                    if (!_tried.Add(cells))
+                    {
+                        continue;
+                    }
 
-                    PlacementCheck validation = w.CheckPlacement(type, candidate);
-                    if (!validation.IsValid)
+                    PlacementCheck validation = w.CheckPlacement(type, cells);
+                    if (!validation.IsValid || BotWorld.HorizontalDistance(hqPos, validation.Position) < minDistance)
                     {
                         continue;
                     }
@@ -235,7 +251,7 @@ internal sealed partial class BotPlacementPlanner
                         continue;
                     }
 
-                    if (w.PlaceBuilding(type, validation.Position).Applied)
+                    if (w.PlaceBuilding(type, validation.Placement).Applied)
                     {
                         return true;
                     }

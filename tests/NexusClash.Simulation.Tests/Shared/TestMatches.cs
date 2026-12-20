@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
@@ -22,6 +23,9 @@ internal static class TestMatches
     public static readonly DefinitionId Station = new("wood_station");
     public static readonly DefinitionId Turret = new("turret");
     public static readonly DefinitionId OreStation = new("ore_station");
+
+    /// <summary>A long building, 4 cells along x by 2 along z before any turn: for quarter turns.</summary>
+    public static readonly DefinitionId Shed = new("test_shed");
     public static readonly DefinitionId Worker = new("worker");
     public static readonly DefinitionId CombatRobot = new("combat_robot");
 
@@ -35,7 +39,7 @@ internal static class TestMatches
 
     /// <summary>
     /// Wood, Ore and Crystal with their Deposit yields; an HQ, a Wood Station (50 Wood, 10 s) and a
-    /// Turret (at most one per Side, 12 damage every 1.2 s within 9 m), an Ore Station; a Robot Factory, a
+    /// Turret (at most one per Side, 12 damage every 1.2 s within 9 m), an Ore Station, a 4 by 2 cell Shed; a Robot Factory, a
     /// Metal Factory (2 Ore → 1 Metal, 4 s) and a Munitions Factory (1 Metal + 1 Crystal → 5 Ammo, 5 s); the
     /// Worker (30 Wood, 2 s) and the Combat robot (40 Ore + 10 Metal, 3 s); a Robot cap of 6 and 4 Robots waiting per Robot Factory; the shipped
     /// construction, placement, recovery, movement and avoidance rules; the test Runner; and the test Striker and Wrecker (<see cref="TestDamage"/>).
@@ -50,7 +54,6 @@ internal static class TestMatches
             ConstructionAdditionalBuilderDecay = 0.5f,
             PlacementBoundsMargin = 0.5f,
             PlacementRobotClearancePadding = 0.2f,
-            PlacementBuildingClearancePadding = 0.5f,
             PlacementDepositClearancePadding = 0.3f,
             PlacementObstacleClearancePadding = 0.2f,
             RecoveryDelaySeconds = 5f,
@@ -111,21 +114,23 @@ internal static class TestMatches
         ],
         buildings:
         [
-            new BuildingRecord { Id = Hq, IsHq = true, MaxPerSide = 2, Buildable = true, MaxHp = 1000, SightRange = 14f, ConstructionSeconds = 60f, FootprintWidth = 4f, FootprintDepth = 4f,
+            new BuildingRecord { Id = Hq, IsHq = true, MaxPerSide = 2, Buildable = true, MaxHp = 1000, SightRange = 14f, ConstructionSeconds = 60f, WidthCells = 4, DepthCells = 4,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 150), new GoodAmount(new DefinitionId("ore"), 100)] },
-            new BuildingRecord { Id = Station, Buildable = true, MaxHp = 200, SightRange = 8f, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
+            new BuildingRecord { Id = Station, Buildable = true, MaxHp = 200, SightRange = 8f, ConstructionSeconds = 10f, WidthCells = 3, DepthCells = 3,
                 StationGood = new DefinitionId("wood"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
-            new BuildingRecord { Id = OreStation, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, FootprintWidth = 3f, FootprintDepth = 3f,
+            new BuildingRecord { Id = OreStation, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, WidthCells = 3, DepthCells = 3,
                 StationGood = new DefinitionId("ore"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
-            new BuildingRecord { Id = Turret, Buildable = true, MaxPerSide = 1, MaxHp = 300, ConstructionSeconds = 8f, FootprintWidth = 2f, FootprintDepth = 2f,
+            new BuildingRecord { Id = Turret, Buildable = true, MaxPerSide = 1, MaxHp = 300, ConstructionSeconds = 8f, WidthCells = 2, DepthCells = 2,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)],
                 WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f },
+            new BuildingRecord { Id = Shed, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, WidthCells = 4, DepthCells = 2,
+                Cost = [new GoodAmount(new DefinitionId("wood"), 20)] },
             new BuildingRecord { Id = RobotFactory, IsRobotFactory = true, Buildable = true, MaxHp = 600, ConstructionSeconds = 20f,
-                FootprintWidth = 4f, FootprintDepth = 4f, Cost = [new GoodAmount(new DefinitionId("wood"), 100)] },
+                WidthCells = 4, DepthCells = 4, Cost = [new GoodAmount(new DefinitionId("wood"), 100)] },
             new BuildingRecord { Id = MetalFactory, IsAutomaticFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
-                FootprintWidth = 3f, FootprintDepth = 3f, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
+                WidthCells = 3, DepthCells = 3, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
             new BuildingRecord { Id = MunitionsFactory, IsAutomaticFactory = true, IsMunitionsFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
-                FootprintWidth = 3f, FootprintDepth = 3f, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
+                WidthCells = 3, DepthCells = 3, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
         ],
         recipes:
         [
@@ -159,9 +164,13 @@ internal static class TestMatches
         return new Match(settings, Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }
 
-    /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> near <paramref name="at"/>.</summary>
+    /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> on the Build grid cells nearest <paramref name="at"/>.</summary>
     public static OrderOutcome Place(Match match, SideId side, DefinitionId building, System.Numerics.Vector3 at, uint tag = 0) =>
-        Order(match, side, MatchOrder.PlaceBuilding(side, building, at), new OrderTag(tag));
+        Place(match, side, building, match.BuildGrid.Near(match.Definitions.GetBuilding(building), at), tag);
+
+    /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> at <paramref name="placement"/> on the Build grid.</summary>
+    public static OrderOutcome Place(Match match, SideId side, DefinitionId building, BuildPlacement placement, uint tag = 0) =>
+        Order(match, side, MatchOrder.PlaceBuilding(side, building, placement), new OrderTag(tag));
 
     /// <summary>Queues <paramref name="order"/> from <paramref name="issuer"/>, runs the tick it applies in, and returns its outcome.</summary>
     public static OrderOutcome Order(Match match, SideId issuer, MatchOrder order, OrderTag tag = default)

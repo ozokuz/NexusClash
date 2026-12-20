@@ -155,6 +155,8 @@ internal sealed class BuildingViewSync
             _match.Config,
             _nodes.BuildingParent,
             startUnderConstruction: shown.IsUnderConstruction ?? true);
+        // A quarter turn on the Build grid (ADR 0014) turns the node; its footprint geometry stays unturned in local space.
+        building.Rotation = new Vector3(0f, shown.Yaw, 0f);
         building.SetId(id);
         _adopt(building, shown);
         _nodes.Add(building);

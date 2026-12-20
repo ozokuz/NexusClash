@@ -16,50 +16,80 @@ public sealed partial class Match
 {
     /// <summary>
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
-    /// <paramref name="center"/> now, as far as its Team knows, without changing anything. Checks in
-    /// order: building limit, Map outline, Ramps and level ground, sight, Robots, buildings and
-    /// Deposits the Side sees or remembers, the Map's static obstacles, then Goods. Every answer can
-    /// be worked out from the Side's own MatchView (<see cref="PlacementPreview"/>), so it never
+    /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
+    /// anything. Checks in order: building limit, the grid and the Map outline, Ramps and level
+    /// ground, sight, Robots, buildings and Deposits the Side sees or remembers, the Map's static
+    /// obstacles, then Goods. Buildings may stand flush: only overlapping cells block. Every answer
+    /// can be worked out from the Side's own MatchView (<see cref="PlacementPreview"/>), so it never
     /// depends on what the fog hides; the order itself is also refused when something hidden stands
     /// on the footprint (<see cref="CheckPhysicalRoom"/>).
     /// </summary>
-    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, Vector3 center)
+    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement)
     {
-        Vector3 position = new(center.X, 0f, center.Z);
-        MapTerrain? terrain = Map?.Terrain;
-        if (terrain != null)
+        if (!Definitions.HasBuilding(definition))
         {
-            position = terrain.OnGround(position);
+            return new PlacementCheck(PlacementRejection.InvalidBuildingType, Vector3.Zero, placement);
         }
 
-        return new PlacementCheck(Reject(side, definition, position), position);
+        BuildingRecord record = Definitions.GetBuilding(definition);
+        Vector3 position = GroundCenterOf(record, placement);
+        return new PlacementCheck(Reject(side, record, placement, position), position, placement);
     }
 
-    private PlacementRejection Reject(SideId side, DefinitionId definition, Vector3 position)
+    /// <summary>
+    /// <see cref="CheckPlacement(SideId, DefinitionId, BuildPlacement)"/> at the placement turned by
+    /// <paramref name="rotation"/> whose footprint centre is nearest <paramref name="near"/>: what a
+    /// cursor or a search over world points asks.
+    /// </summary>
+    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, Vector3 near, BuildRotation rotation = BuildRotation.Deg0)
     {
-        BuildingRecord? record = null;
-        foreach (BuildingRecord candidate in Definitions.Buildings)
+        if (!Definitions.HasBuilding(definition))
         {
-            if (candidate.Id == definition)
-            {
-                record = candidate;
-                break;
-            }
+            return new PlacementCheck(PlacementRejection.InvalidBuildingType, new Vector3(near.X, 0f, near.Z), default);
         }
 
-        if (record == null || !record.Buildable)
+        return CheckPlacement(side, definition, BuildGrid.Near(Definitions.GetBuilding(definition), near, rotation));
+    }
+
+    /// <summary>
+    /// Whether cell (<paramref name="x"/>, <paramref name="z"/>) of the Build grid could take part of
+    /// a building of <paramref name="side"/>'s now, as far as its Team knows: the placement checks
+    /// for that one cell, without a building limit or a cost. For the placement overlay's tint.
+    /// </summary>
+    public PlacementRejection CheckCell(SideId side, int x, int z)
+    {
+        BuildPlacement cell = new(x, z);
+        return Reject(side, BuildGrid.CellProbe, cell, GroundCenterOf(BuildGrid.CellProbe, cell));
+    }
+
+    /// <summary>The centre of <paramref name="record"/>'s footprint at <paramref name="placement"/>, on the ground.</summary>
+    private Vector3 GroundCenterOf(BuildingRecord record, BuildPlacement placement)
+    {
+        Vector3 center = BuildGrid.CenterOf(record, placement);
+        return Map?.Terrain is MapTerrain terrain ? terrain.OnGround(center) : center;
+    }
+
+    private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position)
+    {
+        if (!record.Buildable)
         {
             return PlacementRejection.InvalidBuildingType;
         }
 
-        if (record.MaxPerSide > 0 && CountLive(side, definition) >= record.MaxPerSide)
+        if (record.MaxPerSide > 0 && CountLive(side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
         }
 
+        if (!BuildGrid.Contains(record, placement))
+        {
+            return PlacementRejection.OutOfBounds;
+        }
+
         MatchRulesRecord rules = Definitions.Rules;
-        float halfX = record.FootprintWidth * 0.5f;
-        float halfZ = record.FootprintDepth * 0.5f;
+        Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);
+        float halfX = footprint.X * 0.5f;
+        float halfZ = footprint.Y * 0.5f;
         MapTerrain? terrain = Map?.Terrain;
         float margin = rules.PlacementBoundsMargin;
         if (terrain != null && !terrain.IsAreaWalkable(position, halfX + margin, halfZ + margin))
@@ -93,8 +123,8 @@ public sealed partial class Match
             return PlacementRejection.BlockedByRobot;
         }
 
-        if (OverlapsBuilding(position, halfX, halfZ, rules.PlacementBuildingClearancePadding, id => Fog.HasDiscovered(side, id))
-            || OverlapsRememberedBuilding(side, position, halfX, halfZ, rules.PlacementBuildingClearancePadding))
+        if (OverlapsBuilding(position, halfX, halfZ, id => Fog.HasDiscovered(side, id))
+            || OverlapsRememberedBuilding(side, position, halfX, halfZ))
         {
             return PlacementRejection.BlockedByBuilding;
         }
@@ -128,13 +158,12 @@ public sealed partial class Match
         return count;
     }
 
-    private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
+    private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts)
     {
         foreach (BuildingState building in _buildings)
         {
             if (building.IsAlive && counts(building.Id)
-                && SimMath.Abs(center.X - building.Position.X) < halfX + building.Footprint.X * 0.5f + padding
-                && SimMath.Abs(center.Z - building.Position.Z) < halfZ + building.Footprint.Y * 0.5f + padding)
+                && PlacementPreview.FootprintsOverlap(center, halfX, halfZ, building.Position, building.Footprint))
             {
                 return true;
             }
@@ -143,8 +172,8 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>True when a building <paramref name="side"/>'s Team remembers but that is gone from the match overlaps the padded footprint.</summary>
-    private bool OverlapsRememberedBuilding(SideId side, Vector3 center, float halfX, float halfZ, float padding)
+    /// <summary>True when a building <paramref name="side"/>'s Team remembers but that is gone from the match overlaps the footprint.</summary>
+    private bool OverlapsRememberedBuilding(SideId side, Vector3 center, float halfX, float halfZ)
     {
         if (!Fog.Enabled)
         {
@@ -156,8 +185,7 @@ public sealed partial class Match
         {
             if ((!_buildingsById.TryGetValue(id, out BuildingState? live) || !live.IsAlive)
                 && team.TryGetRememberedBuilding(id, out RememberedBuilding memory)
-                && SimMath.Abs(center.X - memory.Position.X) < halfX + memory.Footprint.X * 0.5f + padding
-                && SimMath.Abs(center.Z - memory.Position.Z) < halfZ + memory.Footprint.Y * 0.5f + padding)
+                && PlacementPreview.FootprintsOverlap(center, halfX, halfZ, memory.Position, memory.Footprint))
             {
                 return true;
             }
@@ -171,12 +199,12 @@ public sealed partial class Match
     /// Side doesn't know of stands on the footprint itself and the ground under it is on the navmesh.
     /// Something hidden there is answered as fog, the one reason that names no blocker.
     /// </summary>
-    private PlacementRejection CheckPhysicalRoom(DefinitionId definition, Vector3 position)
+    private PlacementRejection CheckPhysicalRoom(BuildingRecord record, BuildPlacement placement, Vector3 position)
     {
-        BuildingRecord record = Definitions.GetBuilding(definition);
-        float halfX = record.FootprintWidth * 0.5f;
-        float halfZ = record.FootprintDepth * 0.5f;
-        if (OverlapsBuilding(position, halfX, halfZ, 0f, _ => true) || OverlapsDeposit(position, halfX, halfZ, 0f, _ => true))
+        Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);
+        float halfX = footprint.X * 0.5f;
+        float halfZ = footprint.Y * 0.5f;
+        if (OverlapsBuilding(position, halfX, halfZ, _ => true) || OverlapsDeposit(position, halfX, halfZ, 0f, _ => true))
         {
             return PlacementRejection.InFogOfWar;
         }
