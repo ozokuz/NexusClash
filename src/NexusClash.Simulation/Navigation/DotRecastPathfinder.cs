@@ -39,6 +39,18 @@ public sealed class DotRecastPathfinder : IPathfinder
     private const int MaxCorners = 1024;
     private const ushort WalkFlag = 1;
 
+    /// <summary>Polygons a straight-walk raycast lists; Detour walks on past the end of the list.</summary>
+    private const int RaycastPolys = 32;
+
+    /// <summary>How short of its end a straight walk may stop and still count as getting there, in metres (corners sit on the navmesh's edge).</summary>
+    private const float StraightWalkTolerance = 0.05f;
+
+    /// <summary>An edge a straight walk meets more head-on than this blocks it (cos 45°); a flatter hit grazes an edge the walk runs along.</summary>
+    private const float BlockingHitCosine = 0.7071f;
+
+    /// <summary>How far beside a start on the navmesh's edge a straight walk is tried again, in metres.</summary>
+    private const float EdgeNudge = 0.05f;
+
     /// <summary>How far below and above an obstacle's ground point it cuts the navmesh, in metres.</summary>
     private const float ObstacleDepth = 0.5f;
     private const float ObstacleRise = MapTerrain.LevelHeight * 0.75f;
@@ -154,6 +166,87 @@ public sealed class DotRecastPathfinder : IPathfinder
         }
 
         return new NavPath(corners, complete);
+    }
+
+    public bool IsStraightWalkable(Vector3 from, Vector3 to)
+    {
+        if (!TryFindNearestPoly(from, _defaultSearchExtents, out long startRef, out RcVec3f start))
+        {
+            return false;
+        }
+
+        RcVec3f end = ToRecast(to);
+        Vector2 way = new(end.X - start.X, end.Z - start.Z);
+        float length = SimMath.Length(way);
+        if (length <= StraightWalkTolerance)
+        {
+            return true;
+        }
+
+        if (!IsBlockedHeadOn(startRef, start, end, length, out bool hitAtStart))
+        {
+            return true;
+        }
+
+        if (!hitAtStart)
+        {
+            return false;
+        }
+
+        // The ray starts on the navmesh's edge (a Robot clamped onto a wall, or on a corner), where a hit
+        // at the very start says little about which edge faces it. Try again from just beside the start,
+        // either side of the ray: the way is clear when either gets there.
+        Vector2 side = new(-way.Y / length * EdgeNudge, way.X / length * EdgeNudge);
+        foreach (Vector2 nudge in (ReadOnlySpan<Vector2>)[side, -side])
+        {
+            Vector3 beside = new(start.X + nudge.X, start.Y, start.Z + nudge.Y);
+            if (TryFindNearestPoly(beside, _defaultSearchExtents, out long besideRef, out RcVec3f besideStart)
+                && !IsBlockedHeadOn(besideRef, besideStart, end, SimMath.Length(new Vector2(end.X - besideStart.X, end.Z - besideStart.Z)), out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// True when a ray from <paramref name="start"/> meets the navmesh's edge short of <paramref name="end"/>
+    /// at an edge facing into it. A ray running along an edge only grazes it: Detour reports a hit
+    /// whose normal is square to the ray, and that doesn't block. <paramref name="hitAtStart"/> says
+    /// the blocking hit was within a few centimetres of the start.
+    /// </summary>
+    private bool IsBlockedHeadOn(long startRef, RcVec3f start, RcVec3f end, float length, out bool hitAtStart)
+    {
+        hitAtStart = false;
+        if (length <= StraightWalkTolerance)
+        {
+            return false;
+        }
+
+        // Detour keeps walking the ray when the polygon buffer fills, so a short buffer only costs the
+        // list of polygons crossed, which this check doesn't need.
+        Span<long> crossed = stackalloc long[RaycastPolys];
+        DtStatus status = _query.Raycast(startRef, start, end, _filter, out float t, out RcVec3f hitNormal, crossed, out _, RaycastPolys);
+        if (status.Failed())
+        {
+            return true;
+        }
+
+        // t is float.MaxValue when the ray ends inside the navmesh; otherwise the share of the way it got.
+        if (t == float.MaxValue || t * length >= length - StraightWalkTolerance)
+        {
+            return false;
+        }
+
+        float into = -((hitNormal.X * (end.X - start.X)) + (hitNormal.Z * (end.Z - start.Z))) / length;
+        if (SimMath.Abs(into) < BlockingHitCosine)
+        {
+            return false;
+        }
+
+        hitAtStart = t * length <= StraightWalkTolerance;
+        return true;
     }
 
     public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null)

@@ -34,6 +34,14 @@ public interface IPathfinder
     /// </summary>
     bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null);
 
+    /// <summary>
+    /// True when a Robot can walk straight from <paramref name="from"/> to <paramref name="to"/> on the
+    /// navmesh, ending within a few centimetres of <paramref name="to"/>. False when an edge of the
+    /// navmesh (an obstacle, a cliff) stands across the way, or nothing is near <paramref name="from"/>.
+    /// A walk that runs along an edge, as a Robot pressed against a wall slides along it, is walkable.
+    /// </summary>
+    bool IsStraightWalkable(Vector3 from, Vector3 to);
+
     /// <summary>Adds the obstacle for <paramref name="entityId"/>, or moves it to the new footprint.</summary>
     void SetObstacle(EntityId entityId, NavObstacle obstacle);
 

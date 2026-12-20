@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
@@ -13,8 +14,8 @@ public sealed partial class Match
 {
     /// <summary>
     /// Where each of <paramref name="robots"/> would go for a move to <paramref name="point"/>: one
-    /// Robot straight there, a group spread over distinct reachable slots; null for a Robot that
-    /// can't get there. Changes nothing.
+    /// Robot straight there, a group spread over distinct reachable slots with each Robot on its own
+    /// side, so their paths don't cross; null for a Robot that can't get there. Changes nothing.
     /// </summary>
     private IReadOnlyList<MoveSlot?> PlanMove(IReadOnlyList<EntityId> robots, Vector3 point, float spacing = -1f)
     {
@@ -40,18 +41,13 @@ public sealed partial class Match
             return slots;
         }
 
-        List<Vector3> offsets = GroupCandidateOffsets(robots.Count, ResolveGroupSpacing(spacing));
-        List<Vector3> claimed = new(robots.Count);
-        for (int i = 0; i < robots.Count; i++)
+        List<Vector3> starts = new(robots.Count);
+        foreach (EntityId robot in robots)
         {
-            if (TryFindDistinctReachableSlot(robots[i], anchor, offsets, claimed, out Vector3 destination, out Vector3[]? path))
-            {
-                slots[i] = new MoveSlot(destination, path!);
-                claimed.Add(destination);
-            }
+            starts.Add(_robotsById.TryGetValue(robot, out RobotState? state) ? state.Position : anchor);
         }
 
-        return slots;
+        return SpreadOverSlots(robots, starts, anchor, spacing);
     }
 
     /// <summary>
@@ -72,22 +68,95 @@ public sealed partial class Match
             return slots;
         }
 
+        List<Vector3> starts = new(robots.Count);
+        foreach (EntityId robot in robots)
+        {
+            starts.Add(_robotsById.TryGetValue(robot, out RobotState? state) ? QueuedLegStart(state) : anchor);
+        }
+
+        MoveSlot?[] spread = SpreadOverSlots(robots, starts, anchor, spacing);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i] = spread[i] is MoveSlot slot ? slot.Destination : anchor;
+        }
+
+        return slots;
+    }
+
+    /// <summary>Where a move queued now would start Robot <paramref name="robot"/> from: where its queued moves, or else its current one, end.</summary>
+    private static Vector3 QueuedLegStart(RobotState robot)
+    {
+        Vector3 start = robot.Mover.IsMoving ? robot.Mover.Destination : robot.Position;
+        foreach (QueuedOrder order in robot.Queue.Entries)
+        {
+            if (order.Kind is RobotOrderKind.Move or RobotOrderKind.AttackMove)
+            {
+                start = order.Point;
+            }
+        }
+
+        return start;
+    }
+
+    /// <summary>
+    /// Spreads <paramref name="robots"/> over distinct reachable slots around <paramref name="anchor"/>,
+    /// then gives each Robot the slot on its own side of the group: starting from
+    /// <paramref name="starts"/>, two Robots swap slots while that shortens their combined straight-line
+    /// walk, so no two Robots' walks cross. Null for a Robot with no reachable slot.
+    /// </summary>
+    private MoveSlot?[] SpreadOverSlots(IReadOnlyList<EntityId> robots, IReadOnlyList<Vector3> starts, Vector3 anchor, float spacing)
+    {
+        var slots = new MoveSlot?[robots.Count];
         List<Vector3> offsets = GroupCandidateOffsets(robots.Count, ResolveGroupSpacing(spacing));
         List<Vector3> claimed = new(robots.Count);
         for (int i = 0; i < robots.Count; i++)
         {
-            if (TryFindDistinctReachableSlot(robots[i], anchor, offsets, claimed, out Vector3 slot, out _))
+            if (TryFindDistinctReachableSlot(robots[i], anchor, offsets, claimed, out Vector3 destination, out Vector3[]? path))
             {
-                claimed.Add(slot);
-                slots[i] = slot;
-            }
-            else
-            {
-                slots[i] = anchor;
+                slots[i] = new MoveSlot(destination, path!);
+                claimed.Add(destination);
             }
         }
 
+        PairSlotsWithRobots(robots, starts, slots);
         return slots;
+    }
+
+    /// <summary>
+    /// Swaps slots between pairs of Robots while a swap shortens the two straight-line walks together
+    /// and each Robot can reach the other's slot. Two crossing walks are always longer than the
+    /// swapped pair, so none are left crossing. Pairs are tried in index order, and each swap makes
+    /// the total strictly shorter, so the result is the same on every run and the loop ends.
+    /// </summary>
+    private void PairSlotsWithRobots(IReadOnlyList<EntityId> robots, IReadOnlyList<Vector3> starts, MoveSlot?[] slots)
+    {
+        const float minimumGain = 1e-3f;
+        bool swapped = true;
+        for (int pass = 0; swapped && pass < robots.Count * robots.Count; pass++)
+        {
+            swapped = false;
+            for (int a = 0; a < slots.Length; a++)
+            {
+                for (int b = a + 1; b < slots.Length; b++)
+                {
+                    if (slots[a] is not MoveSlot slotA || slots[b] is not MoveSlot slotB)
+                    {
+                        continue;
+                    }
+
+                    float now = RobotMover.FlatDistance(starts[a], slotA.Destination) + RobotMover.FlatDistance(starts[b], slotB.Destination);
+                    float crossed = RobotMover.FlatDistance(starts[a], slotB.Destination) + RobotMover.FlatDistance(starts[b], slotA.Destination);
+                    if (crossed < now - minimumGain
+                        && TryValidateDestination(robots[a], slotB.Destination, out Vector3 toA, out Vector3[]? pathA)
+                        && TryValidateDestination(robots[b], slotA.Destination, out Vector3 toB, out Vector3[]? pathB))
+                    {
+                        slots[a] = new MoveSlot(toA, pathA!);
+                        slots[b] = new MoveSlot(toB, pathB!);
+                        swapped = true;
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>Sends Robot <paramref name="robot"/> along a validated path, replacing its Order and queue (a Move).</summary>
