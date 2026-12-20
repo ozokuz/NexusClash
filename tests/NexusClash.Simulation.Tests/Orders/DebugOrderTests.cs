@@ -96,7 +96,7 @@ public sealed class DebugOrderTests
 
         Assert.Equal(OrderRejection.None, result.Outcomes[0].Rejection);
         Assert.False(match.TryGetBuilding(hq, out _));
-        Assert.False(match.Pathfinder.Obstacles.ContainsKey(hq));
+        Assert.False(match.Pathfinder.Footprints.ContainsKey(hq));
         Assert.Contains(result.Events, tickEvent => tickEvent is EntityDestroyed destroyed && destroyed.Entity == hq);
         Assert.True(match.Outcome.IsOver);
         Assert.Equal(MatchEndReason.HqDestroyed, match.Outcome.EndReason);

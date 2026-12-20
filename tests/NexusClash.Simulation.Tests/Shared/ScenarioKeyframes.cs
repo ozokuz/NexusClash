@@ -69,7 +69,7 @@ internal static class ScenarioKeyframes
     private static bool Follows(Match twin, Match match) =>
         match.ComputeStateHash() == twin.ComputeStateHash()
         && match.Pathfinder.NavigationVersion == twin.Pathfinder.NavigationVersion
-        && match.Pathfinder.Obstacles.Count == twin.Pathfinder.Obstacles.Count;
+        && match.Pathfinder.Footprints.Count == twin.Pathfinder.Footprints.Count;
 
     /// <summary>
     /// A twin of <paramref name="match"/>: a match made from the same settings and definitions with

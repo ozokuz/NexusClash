@@ -20,9 +20,9 @@ public sealed class DepositNavigationTests
 
         Assert.Equal(
             match.Buildings.Select(b => b.Id).Concat(match.Deposits.Select(d => d.Id)).Order(),
-            match.Pathfinder.Obstacles.Keys.Order());
+            match.Pathfinder.Footprints.Keys.Order());
         DepositState deposit = match.Deposits[0];
-        Assert.Equal(new NavObstacle(deposit.Position, match.Settings.DepositFootprint), match.Pathfinder.Obstacles[deposit.Id]);
+        Assert.Equal(new NavFootprint(deposit.Position, match.Settings.DepositFootprint), match.Pathfinder.Footprints[deposit.Id]);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class DepositNavigationTests
         Assert.True(Length(match.Pathfinder.FindPath(_from, _to)) > straight + 0.1f);
         match.Step();
 
-        Assert.False(match.Pathfinder.Obstacles.ContainsKey(deposit));
+        Assert.False(match.Pathfinder.Footprints.ContainsKey(deposit));
         Assert.Equal(straight, Length(match.Pathfinder.FindPath(_from, _to)), 2);
     }
 
@@ -64,7 +64,7 @@ public sealed class DepositNavigationTests
         twin.RestoreKeyframe(keyframe);
 
         Assert.Equal(match.Pathfinder.FindPath(_from, _to).Corners, twin.Pathfinder.FindPath(_from, _to).Corners);
-        Assert.Equal(match.Pathfinder.Obstacles.Keys.Order(), twin.Pathfinder.Obstacles.Keys.Order());
+        Assert.Equal(match.Pathfinder.Footprints.Keys.Order(), twin.Pathfinder.Footprints.Keys.Order());
         match.Step();
         twin.Step();
 

@@ -309,11 +309,11 @@ public sealed partial class Match
     /// </summary>
     private void RestoreNavigation(int navigationVersion, List<EntityId> pendingRemovals)
     {
-        List<KeyValuePair<EntityId, NavObstacle>> obstacles = new();
-        List<KeyValuePair<EntityId, NavObstacle>> removing = new();
+        List<KeyValuePair<EntityId, NavFootprint>> obstacles = new();
+        List<KeyValuePair<EntityId, NavFootprint>> removing = new();
         foreach (DepositState deposit in _deposits)
         {
-            KeyValuePair<EntityId, NavObstacle> entry = new(deposit.Id, ObstacleOf(deposit));
+            KeyValuePair<EntityId, NavFootprint> entry = new(deposit.Id, FootprintOf(deposit));
             if (!deposit.IsDepleted)
             {
                 obstacles.Add(entry);
@@ -326,7 +326,7 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
-            KeyValuePair<EntityId, NavObstacle> entry = new(building.Id, building.Obstacle);
+            KeyValuePair<EntityId, NavFootprint> entry = new(building.Id, building.NavFootprint);
             if (building.IsAlive)
             {
                 obstacles.Add(entry);
@@ -386,7 +386,7 @@ public sealed partial class Match
             Fog?.DiscoverKnownEnemyHqs();
         }
 
-        Pathfinder.SetObstacle(building.Id, building.Obstacle);
+        Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         return building;
     }
 
@@ -410,7 +410,7 @@ public sealed partial class Match
             CancelHqDeconstructsWithoutAnotherHq(building.Side);
         }
 
-        Pathfinder.RemoveObstacle(building.Id);
+        Pathfinder.RemoveFootprint(building.Id);
         EndProduction(building);
     }
 

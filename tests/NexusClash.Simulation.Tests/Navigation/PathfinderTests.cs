@@ -26,7 +26,7 @@ public sealed class PathfinderTests
         Vector3 to = new(15f, 0f, 0f);
         Assert.True(pathfinder.FindPath(from, to).IsComplete);
 
-        pathfinder.SetObstacle(new EntityId(7), new NavObstacle(Vector3.Zero, new Vector2(2f, 20f)));
+        pathfinder.SetFootprint(new EntityId(7), new NavFootprint(Vector3.Zero, new Vector2(2f, 20f)));
         pathfinder.ApplyChanges();
 
         NavPath blocked = pathfinder.FindPath(from, to);
@@ -34,7 +34,7 @@ public sealed class PathfinderTests
         Assert.True(blocked.Corners[^1].X < -1f + Epsilon, $"the blocked path should stop before the wall, not at {blocked.Corners[^1]}");
         Assert.Equal(1, pathfinder.NavigationVersion);
 
-        Assert.True(pathfinder.RemoveObstacle(new EntityId(7)));
+        Assert.True(pathfinder.RemoveFootprint(new EntityId(7)));
         pathfinder.ApplyChanges();
 
         NavPath reopened = pathfinder.FindPath(from, to);
@@ -47,7 +47,7 @@ public sealed class PathfinderTests
     public void APathGoesAroundAnObstacleInTheWay()
     {
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(48, 32));
-        pathfinder.SetObstacle(new EntityId(1), new NavObstacle(Vector3.Zero, new Vector2(6f, 6f)));
+        pathfinder.SetFootprint(new EntityId(1), new NavFootprint(Vector3.Zero, new Vector2(6f, 6f)));
         pathfinder.ApplyChanges();
 
         NavPath path = pathfinder.FindPath(new Vector3(-15f, 0f, 0f), new Vector3(15f, 0f, 0f));
@@ -71,7 +71,7 @@ public sealed class PathfinderTests
     {
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(48, 16));
         // A wall 2 m thick and 20 m long, along X until turned a quarter turn to lie across the Map.
-        pathfinder.SetObstacle(new EntityId(3), new NavObstacle(Vector3.Zero, new Vector2(20f, 2f), System.MathF.PI * 0.5f));
+        pathfinder.SetFootprint(new EntityId(3), new NavFootprint(Vector3.Zero, new Vector2(20f, 2f), System.MathF.PI * 0.5f));
         pathfinder.ApplyChanges();
 
         Assert.False(pathfinder.FindPath(new Vector3(-15f, 0f, 0f), new Vector3(15f, 0f, 0f)).IsComplete);
@@ -81,7 +81,7 @@ public sealed class PathfinderTests
     public void TheNearestPointSnapsOutOfAnObstacleOntoTheGround()
     {
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(32, 32));
-        pathfinder.SetObstacle(new EntityId(1), new NavObstacle(new Vector3(4f, 0f, 4f), new Vector2(4f, 4f)));
+        pathfinder.SetFootprint(new EntityId(1), new NavFootprint(new Vector3(4f, 0f, 4f), new Vector2(4f, 4f)));
         pathfinder.ApplyChanges();
 
         Assert.True(pathfinder.TryFindNearestPoint(new Vector3(4.5f, 1.5f, 4.2f), out Vector3 nearest));
@@ -172,20 +172,20 @@ public sealed class PathfinderTests
     public void IdenticalInputsGiveIdenticalPathsWhateverOrderObstaclesArrive()
     {
         GeneratedMap map = ElevatedMap();
-        List<KeyValuePair<EntityId, NavObstacle>> obstacles = ObstaclesAround(map);
+        List<KeyValuePair<EntityId, NavFootprint>> obstacles = ObstaclesAround(map);
 
         DotRecastPathfinder inOrder = new(map.Terrain);
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in obstacles)
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in obstacles)
         {
-            inOrder.SetObstacle(entry.Key, entry.Value);
+            inOrder.SetFootprint(entry.Key, entry.Value);
         }
 
         inOrder.ApplyChanges();
 
         DotRecastPathfinder reversed = new(map.Terrain);
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in Enumerable.Reverse(obstacles))
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in Enumerable.Reverse(obstacles))
         {
-            reversed.SetObstacle(entry.Key, entry.Value);
+            reversed.SetFootprint(entry.Key, entry.Value);
             reversed.ApplyChanges();
         }
 
@@ -196,23 +196,23 @@ public sealed class PathfinderTests
     public void RebuildingAfterARestoreGivesTheSamePathsAsTheChangesItReplaces()
     {
         GeneratedMap map = ElevatedMap();
-        List<KeyValuePair<EntityId, NavObstacle>> obstacles = ObstaclesAround(map);
+        List<KeyValuePair<EntityId, NavFootprint>> obstacles = ObstaclesAround(map);
 
         DotRecastPathfinder live = new(map.Terrain);
-        foreach (KeyValuePair<EntityId, NavObstacle> entry in obstacles)
+        foreach (KeyValuePair<EntityId, NavFootprint> entry in obstacles)
         {
-            live.SetObstacle(entry.Key, entry.Value);
+            live.SetFootprint(entry.Key, entry.Value);
             live.ApplyChanges();
         }
 
         // Some come down, one moves, and a new one goes up in the same batch.
-        live.RemoveObstacle(obstacles[0].Key);
-        live.RemoveObstacle(obstacles[3].Key);
-        live.SetObstacle(obstacles[5].Key, obstacles[5].Value with { Center = obstacles[5].Value.Center + new Vector3(2f, 0f, 1f) });
-        live.SetObstacle(new EntityId(999), new NavObstacle(map.Terrain.GroundPoint(map.Terrain.Index(map.Terrain.CellsX / 2, map.Terrain.CellsZ / 2)), new Vector2(3f, 3f)));
+        live.RemoveFootprint(obstacles[0].Key);
+        live.RemoveFootprint(obstacles[3].Key);
+        live.SetFootprint(obstacles[5].Key, obstacles[5].Value with { Center = obstacles[5].Value.Center + new Vector3(2f, 0f, 1f) });
+        live.SetFootprint(new EntityId(999), new NavFootprint(map.Terrain.GroundPoint(map.Terrain.Index(map.Terrain.CellsX / 2, map.Terrain.CellsZ / 2)), new Vector2(3f, 3f)));
         live.ApplyChanges();
 
-        var keyframe = live.Obstacles.ToDictionary(entry => entry.Key, entry => entry.Value);
+        var keyframe = live.Footprints.ToDictionary(entry => entry.Key, entry => entry.Value);
         DotRecastPathfinder restored = new(map.Terrain);
         restored.Restore(keyframe, [], live.NavigationVersion);
 
@@ -221,7 +221,7 @@ public sealed class PathfinderTests
 
         // Restoring over a live pathfinder (rewinding a Replay) gives the same again.
         DotRecastPathfinder rewound = new(map.Terrain);
-        rewound.SetObstacle(new EntityId(12345), new NavObstacle(map.PlayerHq, new Vector2(8f, 8f)));
+        rewound.SetFootprint(new EntityId(12345), new NavFootprint(map.PlayerHq, new Vector2(8f, 8f)));
         rewound.ApplyChanges();
         rewound.Restore(keyframe, [], live.NavigationVersion);
         AssertSamePaths(map, live, rewound);
@@ -234,16 +234,16 @@ public sealed class PathfinderTests
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
         Assert.Equal(16, pathfinder.TileCount);
 
-        pathfinder.SetObstacle(new EntityId(1), new NavObstacle(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f)));
+        pathfinder.SetFootprint(new EntityId(1), new NavFootprint(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f)));
         pathfinder.ApplyChanges();
         Assert.Equal(new[] { new NavTile(0, 2) }, pathfinder.LastRebuiltTiles);
 
-        pathfinder.RemoveObstacle(new EntityId(1));
+        pathfinder.RemoveFootprint(new EntityId(1));
         pathfinder.ApplyChanges();
         Assert.Equal(new[] { new NavTile(0, 2) }, pathfinder.LastRebuiltTiles);
 
         // A building straddling a tile edge rebuilds the tiles on both sides.
-        pathfinder.SetObstacle(new EntityId(2), new NavObstacle(new Vector3(0f, 0f, 8f), new Vector2(4f, 4f)));
+        pathfinder.SetFootprint(new EntityId(2), new NavFootprint(new Vector3(0f, 0f, 8f), new Vector2(4f, 4f)));
         pathfinder.ApplyChanges();
         Assert.Equal(new[] { new NavTile(1, 2), new NavTile(2, 2) }, pathfinder.LastRebuiltTiles);
     }
@@ -252,19 +252,19 @@ public sealed class PathfinderTests
     public void ARestoreRebuildsOnlyTheTilesWhoseObstaclesChanged()
     {
         // 64 x 64 m: four by four tiles of 16 m, with tile edges at -32, -16, 0, 16 and 32.
-        NavObstacle kept = new(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f));
-        NavObstacle moving = new(new Vector3(24f, 0f, -24f), new Vector2(4f, 4f));
-        NavObstacle leaving = new(new Vector3(-24f, 0f, -24f), new Vector2(4f, 4f));
+        NavFootprint kept = new(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f));
+        NavFootprint moving = new(new Vector3(24f, 0f, -24f), new Vector2(4f, 4f));
+        NavFootprint leaving = new(new Vector3(-24f, 0f, -24f), new Vector2(4f, 4f));
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
-        pathfinder.SetObstacle(new EntityId(1), kept);
-        pathfinder.SetObstacle(new EntityId(2), moving);
-        pathfinder.SetObstacle(new EntityId(3), leaving);
+        pathfinder.SetFootprint(new EntityId(1), kept);
+        pathfinder.SetFootprint(new EntityId(2), moving);
+        pathfinder.SetFootprint(new EntityId(3), leaving);
         pathfinder.ApplyChanges();
 
         // Obstacle 2 moves a tile up, obstacle 3 is gone and obstacle 4 is new; obstacle 1 stays put.
-        NavObstacle moved = moving with { Center = new Vector3(24f, 0f, -8f) };
-        NavObstacle arriving = new(new Vector3(24f, 0f, 24f), new Vector2(4f, 4f));
-        Dictionary<EntityId, NavObstacle> keyframe = new()
+        NavFootprint moved = moving with { Center = new Vector3(24f, 0f, -8f) };
+        NavFootprint arriving = new(new Vector3(24f, 0f, 24f), new Vector2(4f, 4f));
+        Dictionary<EntityId, NavFootprint> keyframe = new()
         {
             [new EntityId(1)] = kept,
             [new EntityId(2)] = moved,
@@ -291,15 +291,15 @@ public sealed class PathfinderTests
     [Fact]
     public void ARestoreOverUnappliedChangesRebuildsAgainstWhatTheNavmeshHolds()
     {
-        NavObstacle baked = new(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f));
+        NavFootprint baked = new(new Vector3(-24f, 0f, 8f), new Vector2(4f, 4f));
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
-        pathfinder.SetObstacle(new EntityId(1), baked);
+        pathfinder.SetFootprint(new EntityId(1), baked);
         pathfinder.ApplyChanges();
 
         // Removed but not applied: the navmesh still holds it, and the keyframe has it back.
-        pathfinder.RemoveObstacle(new EntityId(1));
-        pathfinder.SetObstacle(new EntityId(2), new NavObstacle(new Vector3(24f, 0f, 24f), new Vector2(4f, 4f)));
-        pathfinder.Restore(new Dictionary<EntityId, NavObstacle> { [new EntityId(1)] = baked }, [], 1);
+        pathfinder.RemoveFootprint(new EntityId(1));
+        pathfinder.SetFootprint(new EntityId(2), new NavFootprint(new Vector3(24f, 0f, 24f), new Vector2(4f, 4f)));
+        pathfinder.Restore(new Dictionary<EntityId, NavFootprint> { [new EntityId(1)] = baked }, [], 1);
 
         Assert.Empty(pathfinder.LastRebuiltTiles);
         Assert.Empty(pathfinder.PendingRemovals);
@@ -312,14 +312,14 @@ public sealed class PathfinderTests
     public void ApplyingWithoutChangesKeepsTheNavigationVersion()
     {
         DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(32, 32));
-        NavObstacle obstacle = new(new Vector3(4f, 0f, 4f), new Vector2(2f, 2f));
-        pathfinder.SetObstacle(new EntityId(1), obstacle);
+        NavFootprint obstacle = new(new Vector3(4f, 0f, 4f), new Vector2(2f, 2f));
+        pathfinder.SetFootprint(new EntityId(1), obstacle);
         pathfinder.ApplyChanges();
 
         pathfinder.ApplyChanges();
-        pathfinder.SetObstacle(new EntityId(1), obstacle);
+        pathfinder.SetFootprint(new EntityId(1), obstacle);
         pathfinder.ApplyChanges();
-        Assert.False(pathfinder.RemoveObstacle(new EntityId(2)));
+        Assert.False(pathfinder.RemoveFootprint(new EntityId(2)));
         pathfinder.ApplyChanges();
 
         Assert.Equal(1, pathfinder.NavigationVersion);
@@ -360,13 +360,13 @@ public sealed class PathfinderTests
     }
 
     /// <summary>Building-like footprints on each Cluster's first Deposit, as obstacles keyed by made-up entity ids.</summary>
-    private static List<KeyValuePair<EntityId, NavObstacle>> ObstaclesAround(GeneratedMap map)
+    private static List<KeyValuePair<EntityId, NavFootprint>> ObstaclesAround(GeneratedMap map)
     {
-        List<KeyValuePair<EntityId, NavObstacle>> obstacles = new();
+        List<KeyValuePair<EntityId, NavFootprint>> obstacles = new();
         int id = 100;
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            obstacles.Add(new(new EntityId(id), new NavObstacle(cluster.Deposits[0], new Vector2(3f, 2f), id % 3 * 0.4f)));
+            obstacles.Add(new(new EntityId(id), new NavFootprint(cluster.Deposits[0], new Vector2(3f, 2f), id % 3 * 0.4f)));
             id += 7;
         }
 

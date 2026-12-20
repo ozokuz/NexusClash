@@ -147,14 +147,14 @@ public sealed partial class Match
         int extracted = deposit.Extract(amount);
         if (extracted > 0 && deposit.IsDepleted)
         {
-            Pathfinder.RemoveObstacle(deposit.Id);
+            Pathfinder.RemoveFootprint(deposit.Id);
         }
 
         return extracted;
     }
 
     /// <summary>The footprint Deposit <paramref name="deposit"/> cuts out of the navmesh.</summary>
-    private NavObstacle ObstacleOf(DepositState deposit) => new(deposit.Position, Settings.DepositFootprint);
+    private NavFootprint FootprintOf(DepositState deposit) => new(deposit.Position, Settings.DepositFootprint);
 
     /// <summary>A hash of the whole match state (ADR 0009), from the same walk as <see cref="CaptureKeyframe"/>.</summary>
     public ulong ComputeStateHash()
@@ -274,7 +274,7 @@ public sealed partial class Match
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
         _deposits.Add(deposit);
         _depositsById.Add(deposit.Id, deposit);
-        Pathfinder.SetObstacle(deposit.Id, ObstacleOf(deposit));
+        Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
         return deposit;
     }
 
