@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
@@ -5,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
@@ -32,6 +34,54 @@ public sealed class RobotSceneTests
 
         PackedScene? baseScene = ResourceLoader.Load<PackedScene>("res://Game/Entities/Robots/robot.tscn");
         AssertThat(baseScene).IsNotNull();
+    }
+
+    /// <summary>
+    /// The limit of ADR 0016. A unit meant to be wider is a new decision: this test should fail when
+    /// one is added, and get an exception made on purpose.
+    /// </summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EveryAuthoredRobotIsAtMostHalfABuildGridCellWide()
+    {
+        RobotDefinition[] definitions = AuthoredDefinitions();
+
+        AssertThat(definitions.Length).IsGreater(0);
+        foreach (RobotDefinition definition in definitions)
+        {
+            AssertThat(definition.Radius * 2f)
+                .OverrideFailureMessage($"{definition.DisplayName} is {definition.Radius * 2f} m wide")
+                .IsLessEqual(BuildGrid.CellSize * 0.5f);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EveryRobotIsDrawnAsWideAsItIsInTheSimulation()
+    {
+        foreach (RobotDefinition definition in AuthoredDefinitions())
+        {
+            Robot robot = definition.Scene!.Instantiate<Robot>();
+            try
+            {
+                float left = float.MaxValue;
+                float right = float.MinValue;
+                foreach (MeshInstance3D mesh in robot.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>().Where(mesh => mesh.Name != "SelectionRing"))
+                {
+                    Aabb box = mesh.Transform * mesh.GetAabb();
+                    left = Mathf.Min(left, box.Position.X);
+                    right = Mathf.Max(right, box.End.X);
+                }
+
+                AssertThat(right - left)
+                    .OverrideFailureMessage($"{definition.DisplayName} is drawn {right - left} m wide, but is {definition.Radius * 2f} m wide")
+                    .IsEqualApprox(definition.Radius * 2f, 0.005f);
+            }
+            finally
+            {
+                robot.Free();
+            }
+        }
     }
 
     [TestCase]
@@ -63,18 +113,18 @@ public sealed class RobotSceneTests
 
             // Exported behaviour and movement wiring
             AssertThat(playerWorker.Mover).IsNotNull();
-            AssertThat(playerWorker.Mover!.Radius).IsEqualApprox(0.45f, 0.001f);
+            AssertThat(playerWorker.Mover!.Radius).IsEqualApprox(0.25f, 0.001f);
             AssertThat(playerWorker.Mover.Height).IsEqualApprox(1.4f, 0.001f);
             AssertThat(playerWorker.Worker).IsNotNull();
             AssertThat(playerWorker.Combat).IsNull();
-            AssertThat(playerWorker.HealthBarHeight).IsEqualApprox(1.75f, 0.001f);
+            AssertThat(playerWorker.HealthBarHeight).IsEqualApprox(1.167f, 0.001f);
 
             AssertThat(playerCombat.Mover).IsNotNull();
-            AssertThat(playerCombat.Mover!.Radius).IsEqualApprox(0.5f, 0.001f);
+            AssertThat(playerCombat.Mover!.Radius).IsEqualApprox(0.25f, 0.001f);
             AssertThat(playerCombat.Mover.Height).IsEqualApprox(1.5f, 0.001f);
             AssertThat(playerCombat.Combat).IsNotNull();
             AssertThat(playerCombat.Worker).IsNull();
-            AssertThat(playerCombat.HealthBarHeight).IsEqualApprox(1.95f, 0.001f);
+            AssertThat(playerCombat.HealthBarHeight).IsEqualApprox(1.06f, 0.001f);
 
             // Scene visuals and collider
             AssertThat(playerWorker.GetNodeOrNull<StaticBody3D>("HitBody")).IsNotNull();
@@ -160,4 +210,7 @@ public sealed class RobotSceneTests
             NavTestHelper.DisposeArenaRoot(root);
         }
     }
+
+    private static RobotDefinition[] AuthoredDefinitions() =>
+        ResourceLoader.Load<RobotCatalogResource>("res://Game/Data/robot_catalog.tres").Robots;
 }

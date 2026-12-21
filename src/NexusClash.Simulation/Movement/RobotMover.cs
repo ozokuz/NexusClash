@@ -273,7 +273,7 @@ public sealed class RobotMover
     /// Where the Robot steers for now: its next waypoint moved out by its radius on the outside of the
     /// turn the path makes there, else the destination. A corner round a footprint lies on its bare
     /// edge, which avoidance keeps the Robot's radius clear of, so the Robot aims where its centre can
-    /// go: down the middle of a gap one Robot wide, a radius out from a building's corner.
+    /// go: a radius out from a building's corner.
     /// </summary>
     private Vector3 AimPoint()
     {

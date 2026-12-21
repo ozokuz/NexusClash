@@ -66,12 +66,12 @@ internal static class TestMatches
             GroupDestinationSpacing = 1.6f,
             AvoidanceNeighbourDistance = 4f,
             AvoidanceTimeHorizon = 1.0f,
-            AvoidanceWallTimeHorizon = 2f,
-            AvoidanceFootprintWallSlack = 0.3f,
-            AvoidancePairClearanceShare = 0.9f,
+            AvoidanceWallTimeHorizon = 0.2f,
+            AvoidanceFootprintWallSlack = 0f,
+            AvoidancePairClearanceShare = 1f,
             AvoidanceMaxNeighbours = 10,
             WaypointReachDistance = 0.5f,
-            FallbackRobotRadius = 0.45f,
+            FallbackRobotRadius = 0.25f,
             ResourceStationDepositRange = 12f,
             RobotHqHealPerSecond = 5f,
             RobotHqHealRange = 8f,
@@ -107,12 +107,12 @@ internal static class TestMatches
         robots:
         [
             new RobotRecord { Id = Worker, IsWorker = true, BuildCost = [new GoodAmount(new DefinitionId("wood"), 30)], BuildSeconds = 2f, MaxHp = 80, Speed = 3.5f, SightRange = 10f, CarryCapacity = 10, FillSeconds = 8f,
-                UnloadSeconds = 1f, WeaponDamage = 5, AttackInterval = 1f, AttackRange = 1.25f, InteractionReach = 1.25f, Radius = 0.45f },
+                UnloadSeconds = 1f, WeaponDamage = 5, AttackInterval = 1f, AttackRange = 1.25f, InteractionReach = 1.25f, Radius = 0.25f },
             new RobotRecord { Id = CombatRobot, BuildSeconds = 3f,
                 BuildCost = [new GoodAmount(new DefinitionId("ore"), 40), new GoodAmount(new DefinitionId("metal"), 10)], MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
-                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f },
+                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.25f },
             new RobotRecord { Id = Runner, MaxHp = 1_000_000, Speed = 12f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
-                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f },
+                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.25f },
         ],
         buildings:
         [

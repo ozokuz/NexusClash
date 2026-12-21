@@ -22,7 +22,7 @@ public sealed record RobotRecord
     public bool IsWorker { get; init; }
 
     /// <summary>Its radius for avoidance, picking and reach, in metres.</summary>
-    public float Radius { get; init; } = 0.45f;
+    public float Radius { get; init; } = 0.25f;
 
     /// <summary>Its height, which sets how far destinations are sampled onto the navmesh, in metres.</summary>
     public float Height { get; init; } = 1.4f;

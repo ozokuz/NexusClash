@@ -7,8 +7,8 @@
 [ext_resource type="Resource" path="res://Game/Match/side_palette.tres" id="side_palette"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hit"]
-radius = 0.52
-height = 1.4
+radius = 0.3467
+height = 0.9333
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_selection_ring"]
 top_radius = 0.5
@@ -25,13 +25,13 @@ _healthBarAnchor = NodePath("Visuals/HealthBarAnchor")
 
 [node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("_body", "_visuals")]
 script = ExtResource("2")
-_radius = 0.45
+_radius = 0.25
 _height = 1.4
 _body = NodePath("..")
 _visuals = NodePath("../Visuals")
 
 [node name="HitBody" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4667, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
 shape = SubResource("CapsuleShape3D_hit")
@@ -39,12 +39,12 @@ shape = SubResource("CapsuleShape3D_hit")
 [node name="Visuals" type="Node3D" parent="."]
 
 [node name="SelectionRing" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1.35, 0, 0, 0, 0.02, 0, 0, 0, 1.35, 0, 0.03, 0)
+transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 0.9, 0, 0.03, 0)
 visible = false
 material_override = ExtResource("5")
 mesh = SubResource("CylinderMesh_selection_ring")
 
 [node name="HealthBarAnchor" type="Marker3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1667, 0)
 
 [node name="WorldHealthBar" parent="Visuals/HealthBarAnchor" instance=ExtResource("6")]

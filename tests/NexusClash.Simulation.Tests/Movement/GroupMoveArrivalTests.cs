@@ -19,8 +19,13 @@ namespace NexusClash.Simulation.Tests.Movement;
 public sealed class GroupMoveArrivalTests
 {
     private const int SettleSeconds = 30;
-    private const float TotalStuckSeconds = 8f;
-    private const float WorstStuckSeconds = 2f;
+
+    // Measured after #47: at most 0.33 s in all (20 Robots) and one tick for any one Robot, in every one of these moves.
+    private const float TotalBlockedSeconds = 0.4f;
+    private const float WorstBlockedSeconds = 0.1f;
+
+    /// <summary>How long a group may take through a one-cell gap. Measured: 13.2 s at worst for 20 Robots (before #47, up to ~50 s).</summary>
+    private const float GapSeconds = 15f;
 
     [Fact]
     public void EveryRobotOfAGroupMoveArrivesAndStops()
@@ -67,11 +72,7 @@ public sealed class GroupMoveArrivalTests
 
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(10f, 0f, 0f)).Accepted);
 
-        // Before the fix: 25.7 s stuck in all, one Robot 3.6 s.
-        Dictionary<EntityId, float> stuck = SecondsStuck(match, group, SettleSeconds);
-        Assert.All(group, id => Assert.False(match.GetRobot(id).Mover.IsMoving, $"Robot {id.Value} never arrived"));
-        Assert.True(stuck.Values.Sum() < TotalStuckSeconds, $"{stuck.Values.Sum():0.0} s stuck in all");
-        Assert.True(stuck.Values.Max() < WorstStuckSeconds, $"a Robot stuck for {stuck.Values.Max():0.0} s");
+        AssertHardlyBlocked(match, SecondsStuck(match, group, SettleSeconds));
     }
 
     [Fact]
@@ -80,34 +81,54 @@ public sealed class GroupMoveArrivalTests
         Match match = TestMatches.OnFlatGround();
         match.AddBuilding(SideId.Orange, TestMatches.Hq, Vector3.Zero);
 
-        // Before ORCA with walls (#32), on the Build grid: 5.6 s blocked in all, one Robot 1.4 s. After: 1.2 s, 0.6 s.
         Dictionary<EntityId, float> blocked = MoveBlock(match, new Vector3(-10f, 0f, -2f), new Vector3(10f, 0f, 0f));
-        AssertBlockedUnder(match, blocked, total: 3f, worst: 1f);
+        AssertHardlyBlocked(match, blocked);
     }
 
     [Fact]
-    public void AGroupMovingInTheOpenLosesNoMoreTimeThanBeforeWalls()
+    public void AGroupMovingInTheOpenLosesNoTimeToAvoidance()
     {
         Match match = TestMatches.OnFlatGround();
 
-        // Before ORCA with walls (#32): 2.5 s blocked in all (3.9 s on the Build grid). After: 0.5 s.
         Dictionary<EntityId, float> blocked = MoveBlock(match, new Vector3(-10f, 0f, -2f), new Vector3(10f, 0f, 0f));
-        AssertBlockedUnder(match, blocked, total: 2.5f);
+        AssertHardlyBlocked(match, blocked);
     }
 
     [Fact]
     public void AGroupFlowsThroughAOneCellGapBetweenFlushBuildings()
     {
-        // Two HQs 1 m apart: a passage one Robot wide, with a wall of three more HQs either side so the gap is the way through.
-        Match match = TestMatches.OnFlatGround();
-        foreach (float z in (float[])[-10.5f, -6.5f, -2.5f, 2.5f, 6.5f, 10.5f])
-        {
-            match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, z));
-        }
+        Match match = WithAOneCellGap();
 
-        // The Robots go through one at a time, so most of them queue. Measured: 6.6 s blocked in all, one Robot 3.2 s.
         Dictionary<EntityId, float> blocked = MoveBlock(match, new Vector3(-8f, 0f, -2f), new Vector3(8f, 0f, 0f), robots: 8);
-        AssertBlockedUnder(match, blocked, total: 10f, worst: 5f);
+        AssertHardlyBlocked(match, blocked);
+    }
+
+    [Theory]
+    [InlineData(6, -4f)]
+    [InlineData(6, -3f)]
+    [InlineData(6, -2f)]
+    [InlineData(6, -1f)]
+    [InlineData(6, 0f)]
+    [InlineData(12, -4f)]
+    [InlineData(12, -3f)]
+    [InlineData(12, -2f)]
+    [InlineData(12, -1f)]
+    [InlineData(12, 0f)]
+    [InlineData(20, -4f)]
+    [InlineData(20, -3f)]
+    [InlineData(20, -2f)]
+    [InlineData(20, -1f)]
+    [InlineData(20, 0f)]
+    public void AGroupOfAnySizeGetsThroughAOneCellGapWhereverItStarts(int robots, float startZ)
+    {
+        Match match = WithAOneCellGap();
+        List<EntityId> group = SpawnBlock(match, new Vector3(-8f, 0f, startZ), robots);
+        Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(8f, 0f, 0f)).Accepted);
+
+        bool arrived = TestMatches.RunUntil(match, () => group.All(id => !match.GetRobot(id).Mover.IsMoving), GapSeconds);
+
+        Assert.True(arrived, $"after {GapSeconds} s, {group.Count(id => match.GetRobot(id).Mover.IsMoving)} of {robots} Robots were still on the way");
+        Assert.All(group, id => Assert.True(match.GetRobot(id).Position.X > 2f, $"Robot {id.Value} stopped at {match.GetRobot(id).Position}, short of the gap's far end"));
     }
 
     [Fact]
@@ -119,17 +140,27 @@ public sealed class GroupMoveArrivalTests
             match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(x, 0f, 0f));
         }
 
-        // Measured: 0.5 s blocked in all, one Robot 0.1 s.
         Dictionary<EntityId, float> blocked = MoveBlock(match, new Vector3(-10f, 0f, 2.6f), new Vector3(10f, 0f, 4f));
-        AssertBlockedUnder(match, blocked, total: 1.5f, worst: 0.5f);
+        AssertHardlyBlocked(match, blocked);
+    }
+
+    /// <summary>Flat ground with two HQs 1 m apart and a wall of two more HQs either side, so the one-cell gap from z = 0 to 1 is the way through.</summary>
+    private static Match WithAOneCellGap()
+    {
+        Match match = TestMatches.OnFlatGround();
+        foreach (float z in (float[])[-10.5f, -6.5f, -2.5f, 2.5f, 6.5f, 10.5f])
+        {
+            match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, z));
+        }
+
+        return match;
     }
 
     /// <summary>
     /// Spawns Combat robots in a block four deep from <paramref name="front"/> (the block's front-left
-    /// Robot; rows 1.2 m apart further along z, ranks 1.2 m apart back along -x), moves them to
-    /// <paramref name="goal"/> and returns how long each was blocked on the way.
+    /// Robot; rows 1.2 m apart further along z, ranks 1.2 m apart back along -x).
     /// </summary>
-    private static Dictionary<EntityId, float> MoveBlock(Match match, Vector3 front, Vector3 goal, int robots = 20)
+    private static List<EntityId> SpawnBlock(Match match, Vector3 front, int robots)
     {
         List<EntityId> group = [];
         for (int i = 0; i < robots; i++)
@@ -137,17 +168,24 @@ public sealed class GroupMoveArrivalTests
             group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, front + new Vector3(-(i % 4 * 1.2f), 0f, i / 4 * 1.2f)));
         }
 
+        return group;
+    }
+
+    /// <summary>Moves a block (<see cref="SpawnBlock"/>) to <paramref name="goal"/> and returns how long each Robot was blocked on the way.</summary>
+    private static Dictionary<EntityId, float> MoveBlock(Match match, Vector3 front, Vector3 goal, int robots = 20)
+    {
+        List<EntityId> group = SpawnBlock(match, front, robots);
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], goal).Accepted);
         return SecondsStuck(match, group, SettleSeconds);
     }
 
-    /// <summary>Every Robot arrived, blocked under <paramref name="total"/> seconds in all and, when given, none longer than <paramref name="worst"/>.</summary>
-    private static void AssertBlockedUnder(Match match, Dictionary<EntityId, float> blocked, float total, float worst = float.MaxValue)
+    /// <summary>Every Robot arrived, with next to no time blocked for the group or any one Robot.</summary>
+    private static void AssertHardlyBlocked(Match match, Dictionary<EntityId, float> blocked)
     {
         string measured = $"{blocked.Values.Sum():0.00} s blocked in all, worst Robot {blocked.Values.Max():0.00} s";
         Assert.All(blocked.Keys, id => Assert.False(match.GetRobot(id).Mover.IsMoving, $"Robot {id.Value} never arrived ({measured})"));
-        Assert.True(blocked.Values.Sum() < total, measured);
-        Assert.True(blocked.Values.Max() < worst, measured);
+        Assert.True(blocked.Values.Sum() < TotalBlockedSeconds, measured);
+        Assert.True(blocked.Values.Max() < WorstBlockedSeconds, measured);
     }
 
     /// <summary>

@@ -18,10 +18,13 @@ public sealed class RobotAvoidanceTests
     private const float TickSeconds = 1f / 30f;
     private const int Ticks = 300;
     private const int RobotsPerCrowd = 6;
-    private const float Radius = 0.45f;
+    private const float Radius = 0.25f;
     private const float Speed = 3f;
 
-    private static RobotAvoidance NewAvoidance() => new(new AvoidanceTuning(4f, 1f, 2f, 0.3f, 0.9f, 10));
+    /// <summary>How far apart two Robots' centres are when their bodies touch, less what rounding may cost.</summary>
+    private const float BodiesTouch = (2f * Radius) - 0.001f;
+
+    private static RobotAvoidance NewAvoidance() => new(new AvoidanceTuning(4f, 1f, 0.2f, 0f, 1f, 10));
 
     [Fact]
     public void TwoRunsOfACrossingCrowdEndBitForBitIdenticalWhateverTheOrderRobotsWereAdded()
@@ -42,8 +45,35 @@ public sealed class RobotAvoidanceTests
     {
         CrowdRun run = RunCrossingCrowds(reverseInsertion: false);
 
-        Assert.True(run.ClosestApproach > 0.65f);
-        Assert.True(run.WorstGoalMiss < 0.5f);
+        Assert.True(run.ClosestApproach > BodiesTouch, $"came within {run.ClosestApproach:0.000} m");
+        Assert.True(run.WorstGoalMiss < 0.5f, $"ended {run.WorstGoalMiss:0.00} m from its goal: {string.Join(" ", run.Positions)}");
+    }
+
+    [Theory]
+    [InlineData(3f, 3f)]
+    [InlineData(3f, 3.5f)]
+    [InlineData(3.5f, 3.5f)]
+    public void TwoRobotsMeetingExactlyHeadOnGetPastEachOther(float speed, float otherSpeed)
+    {
+        // With a time horizon under about 0.7 s, ORCA has them brake nose to nose and wait on each other for ever.
+        RobotAvoidance avoidance = NewAvoidance();
+        AvoidanceAgent east = new() { Id = new EntityId(1), Position = new Vector2(-5f, 0f), Radius = Radius, MaxSpeed = speed, IsMoving = true };
+        AvoidanceAgent west = new() { Id = new EntityId(2), Position = new Vector2(5f, 0f), Radius = Radius, MaxSpeed = otherSpeed, IsMoving = true };
+
+        for (int tick = 0; tick < Ticks; tick++)
+        {
+            east.PreferredVelocity = LimitLength(new Vector2(5f, 0f) - east.Position, speed * TickSeconds) / TickSeconds;
+            west.PreferredVelocity = LimitLength(new Vector2(-5f, 0f) - west.Position, otherSpeed * TickSeconds) / TickSeconds;
+            avoidance.Clear();
+            avoidance.Add(east);
+            avoidance.Add(west);
+            avoidance.Resolve(TickSeconds);
+            east.Position += east.Velocity * TickSeconds;
+            west.Position += west.Velocity * TickSeconds;
+        }
+
+        Assert.True(east.Position.X > 4.5f, $"stopped at {east.Position}");
+        Assert.True(west.Position.X < -4.5f, $"stopped at {west.Position}");
     }
 
     [Fact]
@@ -68,9 +98,9 @@ public sealed class RobotAvoidanceTests
             closest = Math.Min(closest, Vector2.Distance(walker.Position, idle.Position));
         }
 
-        // Both share the avoidance, so the idle Robot gives way by a step, not a stroll (measured 0.83 m).
-        Assert.True(idle.Position.Length() < 1f, $"the idle Robot was pushed {idle.Position.Length():0.00} m");
-        Assert.True(closest > 0.75f, $"came within {closest:0.00} m");
+        // Both share the avoidance, so the idle Robot gives way by a step, not a stroll (measured 0.46 m).
+        Assert.True(idle.Position.Length() < 0.6f, $"the idle Robot was pushed {idle.Position.Length():0.00} m");
+        Assert.True(closest > BodiesTouch, $"came within {closest:0.00} m");
         Assert.True(Vector2.Distance(walker.Position, goal) < 0.5f);
     }
 
@@ -80,7 +110,7 @@ public sealed class RobotAvoidanceTests
         RobotAvoidance avoidance = NewAvoidance();
         AvoidanceAgent walker = new() { Id = new EntityId(1), Position = Vector2.Zero, Radius = Radius, MaxSpeed = Speed, IsMoving = true };
         List<AvoidanceAgent> idle = new();
-        Vector2[] around = [new(0.92f, 0f), new(-0.92f, 0f), new(0f, 0.92f), new(0f, -0.92f), new(1.84f, 0f), new(0.92f, 0.92f), new(0.92f, -0.92f)];
+        Vector2[] around = [new(0.51f, 0f), new(-0.51f, 0f), new(0f, 0.51f), new(0f, -0.51f), new(1.02f, 0f), new(0.51f, 0.51f), new(0.51f, -0.51f)];
         for (int i = 0; i < around.Length; i++)
         {
             idle.Add(new AvoidanceAgent { Id = new EntityId(10 + i), Position = around[i], Radius = Radius, MaxSpeed = Speed });
@@ -110,12 +140,12 @@ public sealed class RobotAvoidanceTests
         Assert.True(Vector2.Distance(walker.Position, goal) < 0.5f);
         foreach (AvoidanceAgent agent in idle)
         {
-            Assert.True(Vector2.Distance(agent.Position, walker.Position) > 0.75f);
+            Assert.True(Vector2.Distance(agent.Position, walker.Position) > BodiesTouch);
         }
     }
 
     [Fact]
-    public void ARobotPassingAFootprintKeepsMostOfItsRadiusClearOfIt()
+    public void ARobotPassingAFootprintKeepsItsRadiusClearOfIt()
     {
         RobotAvoidance avoidance = NewAvoidance();
         avoidance.SetFootprints([new NavFootprint(Vector3.Zero, new Vector2(4f, 2f))]);
@@ -134,8 +164,7 @@ public sealed class RobotAvoidanceTests
             closest = Math.Min(closest, DistanceToBox(walker.Position, new Vector2(2f, 1f)));
         }
 
-        // Footprint walls keep 0.3 m less than the radius, so a one-cell gap can be entered (measured 0.20 m).
-        Assert.True(closest > Radius - 0.3f, $"came within {closest:0.000} m of the footprint");
+        Assert.True(closest > Radius - 0.001f, $"came within {closest:0.000} m of the footprint");
         Assert.True(Vector2.Distance(walker.Position, goal) < 0.5f, $"ended at {walker.Position}");
     }
 

@@ -24,12 +24,12 @@ internal static class ShippedDefinitions
         GroupDestinationSpacing = 1.6f,
         AvoidanceNeighbourDistance = 4f,
         AvoidanceTimeHorizon = 1.0f,
-        AvoidanceWallTimeHorizon = 2f,
-        AvoidanceFootprintWallSlack = 0.3f,
-        AvoidancePairClearanceShare = 0.9f,
+        AvoidanceWallTimeHorizon = 0.2f,
+        AvoidanceFootprintWallSlack = 0f,
+        AvoidancePairClearanceShare = 1f,
         AvoidanceMaxNeighbours = 10,
         WaypointReachDistance = 0.5f,
-        FallbackRobotRadius = 0.45f,
+        FallbackRobotRadius = 0.25f,
         ResourceStationDepositRange = 12f,
         ConstructionSiteSightRange = 6f,
         ConstructionMaxSpeedMultiplier = 2f,
@@ -127,7 +127,7 @@ internal static class ShippedDefinitions
         {
             Id = new DefinitionId("combat_robot"), BuildCost = [Amount("crystal", 4), Amount("metal", 8)], BuildSeconds = 24f,
             MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f, AttackRange = 7f,
-            MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.5f, Height = 1.5f,
+            MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.25f, Height = 1.5f,
         },
     ];
 

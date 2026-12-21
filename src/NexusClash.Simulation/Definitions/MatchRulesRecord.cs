@@ -19,21 +19,27 @@ public sealed record MatchRulesRecord
     public float GroupDestinationSpacing { get; init; }
     public float AvoidanceNeighbourDistance { get; init; }
 
-    /// <summary>How many seconds ahead a Robot keeps clear of other Robots (ORCA's time horizon).</summary>
+    /// <summary>
+    /// How many seconds ahead a Robot keeps clear of other Robots (ORCA's time horizon). Too short, under
+    /// about 0.7 s at the shipped speeds, and two Robots meeting exactly head-on stop nose to nose for good.
+    /// </summary>
     public float AvoidanceTimeHorizon { get; init; }
 
-    /// <summary>How many seconds ahead a Robot keeps clear of buildings and terrain edges (ORCA's obstacle time horizon).</summary>
+    /// <summary>
+    /// How many seconds ahead a Robot keeps clear of buildings and terrain edges (ORCA's obstacle time
+    /// horizon). Walls don't move, so a longer one only slows Robots down on the way into a gap.
+    /// </summary>
     public float AvoidanceWallTimeHorizon { get; init; }
 
     /// <summary>
-    /// How much less than its radius a Robot keeps clear of a footprint, in metres: a one-cell gap
-    /// between buildings is exactly one Robot wide, and a lane of no width can't be entered.
+    /// How much less than its radius a Robot keeps clear of a footprint, in metres. Zero keeps its whole
+    /// body out of buildings, which a one-cell gap has room for (ADR 0016).
     /// </summary>
     public float AvoidanceFootprintWallSlack { get; init; }
 
     /// <summary>
-    /// The share of their summed radii two Robots keep apart: a crowd may press a little closer, so it
-    /// squeezes into a one-cell gap instead of deadlocking at its mouth.
+    /// The share of their summed radii two Robots keep apart. One keeps their bodies from overlapping;
+    /// less lets a crowd press closer.
     /// </summary>
     public float AvoidancePairClearanceShare { get; init; }
 
