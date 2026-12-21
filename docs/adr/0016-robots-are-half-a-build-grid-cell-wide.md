@@ -4,7 +4,7 @@ status: accepted
 
 # Robots are half a Build grid cell wide
 
-Combat robots were a full Build grid cell wide (radius 0.5 m), so a one-cell gap between flush buildings (ADR 0014) was exactly one Robot wide. To keep such a gap passable, ADR 0015 let Robots come 0.3 m into footprints and closer than their summed radii to each other. Even then, large groups queued at the gap for up to ~50 s (#47), and Robots stood visibly inside buildings (#41). We make every **Robot** at most half a cell wide (radius 0.25 m) in the simulation and on screen. A one-cell gap then lets Robots through two abreast, and avoidance keeps full clearance: footprint walls at the Robot's whole radius and Robots their whole summed radii apart.
+Combat robots were a full Build grid cell wide (radius 0.5 m), so a one-cell gap between flush buildings (ADR 0014) was exactly one Robot wide. To keep such a gap passable, ADR 0015 let Robots come 0.3 m into footprints and closer than their summed radii to each other. Even then, large groups queued at the gap for up to ~50 s (#47), and Robots stood visibly inside buildings (#41). What we need is that Robots do not get stuck behind each other, in a one-cell gap or elsewhere. As the means, we make every **Robot** at most half a cell wide (radius 0.25 m) in the simulation and on screen. A one-cell gap then has room to spare, and avoidance keeps full clearance: footprint walls at the Robot's whole radius and Robots their whole summed radii apart.
 
 ## Considered Options
 
@@ -14,7 +14,8 @@ Combat robots were a full Build grid cell wide (radius 0.5 m), so a one-cell gap
 
 ## Consequences
 
-- This supersedes ADR 0015's concession (footprint walls 0.3 m short of the radius, Robots 90% of their summed radii apart). ADR 0014's one-cell passage is now two Robots wide.
+- This supersedes ADR 0015's concession (footprint walls 0.3 m short of the radius, Robots 90% of their summed radii apart). ADR 0014's one-cell passage is no longer exactly one Robot wide. That two Robots fit side by side is a side effect, not a requirement.
 - Robot models shrink to match. Speed, weapon ranges and formation spacing are unchanged, so Robots look faster and groups look denser. That needs playtesting.
-- The navmesh still erodes terrain by 0.5 m (`MapTerrain.AgentRadius`), so Robots keep more room than they need from **Cliffs** and the **Map**'s edge until a follow-up shrinks it.
-- A future Robot wider than half a cell is a new decision. It could still pass a one-cell gap alone, but two could no longer go through abreast, and as its width nears a full cell the lane narrows towards nothing again (#47).
+- The navmesh still erodes terrain by 0.5 m (`MapTerrain.AgentRadius`), so Robots keep more room than they need from **Cliffs** and the **Map**'s edge. We keep it that way (#51): terrain walls have zero clearance, so erosion alone keeps bodies off terrain, and it leaves room for wider units. Map generation also assumes half-cell erosion.
+- A future unit wider than half a cell is a new decision. The one we expect is a unique unit, one per **Side** and specific to its faction, provisionally 0.75 m wide. It could still pass a one-cell gap alone, with others following it, but nothing could pass beside it. As a unit's width nears a full cell the lane narrows towards nothing again (#47). The test that enforces the limit should fail when such a unit is added, so that the exception is made on purpose.
+- Size alone does not stop Robots that have finished from standing in the way of others. That is separate work (#53).

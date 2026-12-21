@@ -253,7 +253,7 @@ An impassable feature on the ground of a **Map**, such as a rock or ridge, apart
 _Avoid_: Blocker, doodad
 
 **Build grid**:
-The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage two **Robots** wide.
+The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage for **Robots**.
 _Avoid_: Placement grid, tile grid
 
 **Minimap**:
