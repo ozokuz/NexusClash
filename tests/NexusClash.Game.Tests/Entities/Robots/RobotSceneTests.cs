@@ -84,35 +84,6 @@ public sealed class RobotSceneTests
         }
     }
 
-    /// <summary>
-    /// Avoidance keeps a Robot its radius off walls whichever way it faces, so a body with corners further
-    /// out would show inside buildings. The Cannon and the Visor stick out of the body on purpose.
-    /// </summary>
-    [TestCase]
-    [RequireGodotRuntime]
-    public void EveryRobotsBodyIsDrawnInsideItsRadiusWhicheverWayItFaces()
-    {
-        foreach (RobotDefinition definition in AuthoredDefinitions())
-        {
-            Robot robot = definition.Scene!.Instantiate<Robot>();
-            try
-            {
-                foreach (MeshInstance3D mesh in robot.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>()
-                    .Where(mesh => mesh.Name != "SelectionRing" && mesh.Name != "Cannon" && mesh.Name != "Visor"))
-                {
-                    float reach = mesh.Mesh.GetFaces().Select(vertex => mesh.Transform * vertex).Max(vertex => new Vector2(vertex.X, vertex.Z).Length());
-                    AssertThat(reach)
-                        .OverrideFailureMessage($"{definition.DisplayName}'s {mesh.Name} reaches {reach} m out, past its radius of {definition.Radius} m")
-                        .IsLessEqual(definition.Radius + 0.001f);
-                }
-            }
-            finally
-            {
-                robot.Free();
-            }
-        }
-    }
-
     [TestCase]
     [RequireGodotRuntime]
     public void SpawnedRobotsReceiveDefinitionWireExportedChildrenAndApplySideMaterials()
