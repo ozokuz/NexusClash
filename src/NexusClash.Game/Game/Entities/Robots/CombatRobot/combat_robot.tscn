@@ -9,9 +9,14 @@
 radius = 0.3152
 height = 0.8424
 
-[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_chassis"]
+radius = 0.25
+height = 0.8
 
-[sub_resource type="BoxMesh" id="BoxMesh_turret_head"]
+[sub_resource type="SphereMesh" id="SphereMesh_turret_head"]
+radius = 0.25
+height = 0.25
+is_hemisphere = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_cannon"]
 top_radius = 0.5
@@ -40,14 +45,14 @@ transform = Transform3D(0.8424, 0, 0, 0, 0.02, 0, 0, 0, 0.8424, 0, 0.03, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0598, 0)
 
 [node name="Chassis" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(0.5, 0, 0, 0, 0.4783, 0, 0, 0, 0.5217, 0, 0.337, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_chassis")
+mesh = SubResource("CapsuleMesh_chassis")
 
 [node name="TurretHead" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(0.337, 0, 0, 0, 0.1957, 0, 0, 0, 0.3696, 0, 0.663, -0.0217)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.59, 0)
 material_override = ExtResource("4")
-mesh = SubResource("BoxMesh_turret_head")
+mesh = SubResource("SphereMesh_turret_head")
 
 [node name="Cannon" type="MeshInstance3D" parent="Visuals"]
 transform = Transform3D(0.087, 0, 0, 0, 0, -0.087, 0, 0.2283, 0, 0, 0.6739, 0.2609)
