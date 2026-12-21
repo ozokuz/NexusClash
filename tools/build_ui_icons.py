@@ -178,13 +178,14 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(11.5, 9.5, 7.0, 2.2, 1.0, hex_color("#c08a55")))
         s.append(RoundRect(11.5, 15.0, 7.0, 2.0, 0.6, hex_color("#5e3c22")))
     elif name == "combat_robot":
-        s.append(RoundRect(2.0, 6.0, 11.0, 12.0, 2.0, COLOR_ROBOT))
-        s.append(Ellipse(7.5, 6.0, 5.5, 2.2, hex_color("#9cf0f7")))
-        s.append(RoundRect(4.3, 9.6, 6.4, 2.2, 1.1, hex_color("#0d2a33")))
-        s.append(RoundRect(6.8, 1.8, 1.4, 3.0, 0.0, COLOR_ROBOT))
-        s.append(RoundRect(8.5, 12.0, 5.0, 5.0, 1.0, hex_color("#1f2733")))
-        s.append(RoundRect(10.0, 12.6, 9.2, 3.2, 1.2, hex_color("#2a3342")))
-        s.append(RoundRect(17.6, 12.6, 1.6, 3.2, 0.6, hex_color("#171e28")))
+        # A domed pill like the model, but with a lighter dome that shows on dark panels.
+        s.append(RoundRect(9.0, 5.0, 9.5, 2.8, 0.8, hex_color("#8496ad")))
+        s.append(RoundRect(17.0, 4.6, 2.0, 3.6, 0.6, hex_color("#56667d")))
+        s.append(RoundRect(2.5, 1.5, 10.5, 12.0, 5.25, hex_color("#56667d")))
+        s.append(Ellipse(6.2, 4.6, 1.9, 1.3, hex_color("#8496ad")))
+        s.append(RoundRect(2.5, 8.6, 10.5, 5.0, 0.0, COLOR_ROBOT))
+        s.append(RoundRect(2.5, 8.6, 10.5, 9.9, 4.95, COLOR_ROBOT))
+        s.append(RoundRect(2.5, 8.6, 10.5, 1.2, 0.0, hex_color("#9cf0f7")))
     elif name == "pause":
         s.append(RoundRect(4.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
         s.append(RoundRect(12.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
