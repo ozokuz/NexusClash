@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
@@ -216,5 +217,66 @@ public sealed class MoveTests
             shipped.Rules with { MoveStoppingDistance = stoppingDistance }, shipped.BotTuning, shipped.Goods, shipped.Robots, shipped.Buildings, shipped.Recipes);
         var settings = new MatchStartSettings(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
         return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+    }
+
+    [Fact]
+    public void ARobotRoundsACornerWhoseNextLegItCannotWalkStraightFromBesideIt()
+    {
+        // The path runs down the buildings' bare edges, but the Robot rounds a corner its radius out from
+        // it, where the rest of the path may be out of sight behind the building beyond.
+        AssertArrives(new(-10.65f, 0f, 5.53f), new(10.6f, 0f, -4.95f), (TestMatches.Turret, new(3f, 0f, 4f)), (TestMatches.Turret, new(1f, 0f, -2f)));
+        AssertArrives(new(4.54f, 0f, -11.11f), new(-2.65f, 0f, 12.13f), (TestMatches.Hq, new(1f, 0f, -6f)), (TestMatches.Hq, new(-3f, 0f, 2f)));
+    }
+
+    [Fact]
+    public void ARobotFindsItsWayThroughAnyLayoutOfBuildings()
+    {
+        // Before #47, some 1 in 70 such moves ended for good against a corner.
+        for (int seed = 0; seed < 400; seed++)
+        {
+            Random random = new(seed);
+            Match match = TestMatches.OnFlatGround();
+            List<(int X, int Z, int Size)> placed = [];
+            for (int i = 0; i < 2 + (seed % 9); i++)
+            {
+                int size = random.Next(3) == 0 ? 4 : 2;
+                int x = random.Next(-8, 8 - size);
+                int z = random.Next(-8, 8 - size);
+                if (!placed.Exists(other => x < other.X + other.Size && other.X < x + size && z < other.Z + other.Size && other.Z < z + size))
+                {
+                    placed.Add((x, z, size));
+                    match.AddBuilding(SideId.Orange, size == 4 ? TestMatches.Hq : TestMatches.Turret, new Vector3(x + (size * 0.5f), 0f, z + (size * 0.5f)));
+                }
+            }
+
+            // From one side of the buildings to the other.
+            float angle = random.NextSingle() * MathF.Tau;
+            Vector3 from = new(MathF.Cos(angle) * 12f, 0f, MathF.Sin(angle) * 12f);
+            EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, from);
+            if (TestOrders.Move(match, SideId.Cyan, [robot], -from).Succeeded)
+            {
+                for (int tick = 0; tick < 20 * TickRate.TicksPerSecond && match.GetRobot(robot).Mover.IsMoving; tick++)
+                {
+                    match.Step();
+                }
+
+                Assert.False(match.GetRobot(robot).Mover.IsMoving, $"layout {seed}: still at {match.GetRobot(robot).Position} on the way from {from}, buildings {string.Join(" ", placed)}");
+            }
+        }
+    }
+
+    private static void AssertArrives(Vector3 from, Vector3 to, params (DefinitionId Definition, Vector3 Position)[] buildings)
+    {
+        Match match = TestMatches.OnFlatGround();
+        foreach ((DefinitionId definition, Vector3 position) in buildings)
+        {
+            match.AddBuilding(SideId.Orange, definition, position);
+        }
+
+        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, from);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [robot], to).Succeeded);
+
+        // Some 25 m at 3 m/s.
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetRobot(robot).Mover.IsMoving, 11f), $"still at {match.GetRobot(robot).Position} on the way to {to}");
     }
 }

@@ -24,7 +24,7 @@ public sealed class GroupMoveArrivalTests
     private const float TotalBlockedSeconds = 0.4f;
     private const float WorstBlockedSeconds = 0.1f;
 
-    /// <summary>How long a group may take through a one-cell gap. Measured: 13.2 s at worst for 20 Robots (before #47, up to ~50 s).</summary>
+    /// <summary>How long a group may take through a one-cell gap. Measured: 12.5 s at worst for 20 Robots (before #47, up to ~50 s).</summary>
     private const float GapSeconds = 15f;
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class GroupMoveArrivalTests
     [Fact]
     public void AGroupFlowsThroughAOneCellGapBetweenFlushBuildings()
     {
-        Match match = WithAOneCellGap();
+        Match match = GapLayouts.WithAOneCellGap();
 
         Dictionary<EntityId, float> blocked = MoveBlock(match, new Vector3(-8f, 0f, -2f), new Vector3(8f, 0f, 0f), robots: 8);
         AssertHardlyBlocked(match, blocked);
@@ -121,8 +121,8 @@ public sealed class GroupMoveArrivalTests
     [InlineData(20, 0f)]
     public void AGroupOfAnySizeGetsThroughAOneCellGapWhereverItStarts(int robots, float startZ)
     {
-        Match match = WithAOneCellGap();
-        List<EntityId> group = SpawnBlock(match, new Vector3(-8f, 0f, startZ), robots);
+        Match match = GapLayouts.WithAOneCellGap();
+        List<EntityId> group = GapLayouts.SpawnBlock(match, new Vector3(-8f, 0f, startZ), robots);
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(8f, 0f, 0f)).Accepted);
 
         bool arrived = TestMatches.RunUntil(match, () => group.All(id => !match.GetRobot(id).Mover.IsMoving), GapSeconds);
@@ -144,37 +144,10 @@ public sealed class GroupMoveArrivalTests
         AssertHardlyBlocked(match, blocked);
     }
 
-    /// <summary>Flat ground with two HQs 1 m apart and a wall of two more HQs either side, so the one-cell gap from z = 0 to 1 is the way through.</summary>
-    private static Match WithAOneCellGap()
-    {
-        Match match = TestMatches.OnFlatGround();
-        foreach (float z in (float[])[-10.5f, -6.5f, -2.5f, 2.5f, 6.5f, 10.5f])
-        {
-            match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, z));
-        }
-
-        return match;
-    }
-
-    /// <summary>
-    /// Spawns Combat robots in a block four deep from <paramref name="front"/> (the block's front-left
-    /// Robot; rows 1.2 m apart further along z, ranks 1.2 m apart back along -x).
-    /// </summary>
-    private static List<EntityId> SpawnBlock(Match match, Vector3 front, int robots)
-    {
-        List<EntityId> group = [];
-        for (int i = 0; i < robots; i++)
-        {
-            group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, front + new Vector3(-(i % 4 * 1.2f), 0f, i / 4 * 1.2f)));
-        }
-
-        return group;
-    }
-
-    /// <summary>Moves a block (<see cref="SpawnBlock"/>) to <paramref name="goal"/> and returns how long each Robot was blocked on the way.</summary>
+    /// <summary>Moves a block (<see cref="GapLayouts.SpawnBlock"/>) to <paramref name="goal"/> and returns how long each Robot was blocked on the way.</summary>
     private static Dictionary<EntityId, float> MoveBlock(Match match, Vector3 front, Vector3 goal, int robots = 20)
     {
-        List<EntityId> group = SpawnBlock(match, front, robots);
+        List<EntityId> group = GapLayouts.SpawnBlock(match, front, robots);
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], goal).Accepted);
         return SecondsStuck(match, group, SettleSeconds);
     }

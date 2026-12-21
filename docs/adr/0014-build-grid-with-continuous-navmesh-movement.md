@@ -15,3 +15,5 @@ Buildings, **Construction sites**, **Deposits**, and future roads snap to an int
 - The **Bot**'s building placement search operates on grid cells rather than continuous offsets.
 - A one-cell gap between two buildings is a passage one **Robot** wide. Anything that changes how footprints cut the navmesh, such as growing holes by the agent radius, must keep it open.
 - Godot's placement preview snaps the ghost to the Build grid, displays a local grid overlay with valid/invalid cell tinting, and rotates 90° with `R`.
+
+A one-cell passage is no longer one **Robot** wide: [ADR 0016](0016-robots-are-half-a-build-grid-cell-wide.md) makes Robots half a cell wide.

@@ -23,13 +23,9 @@ public sealed class FootprintClearanceTests
     [Fact]
     public void RobotsMovingThroughAOneCellGapKeepTheirBodiesOutOfTheFootprints()
     {
-        Match match = TestMatches.OnFlatGround();
-        foreach (float z in (float[])[-10.5f, -6.5f, -2.5f, 2.5f, 6.5f, 10.5f])
-        {
-            match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, z));
-        }
+        Match match = GapLayouts.WithAOneCellGap();
 
-        List<EntityId> group = SpawnBlock(match, new Vector3(-8f, 0f, -2f), 20);
+        List<EntityId> group = GapLayouts.SpawnBlock(match, new Vector3(-8f, 0f, -2f), 20);
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(8f, 0f, 0f)).Accepted);
 
         AssertStaysOutOfFootprints(match);
@@ -40,7 +36,7 @@ public sealed class FootprintClearanceTests
     {
         Match match = TestMatches.OnFlatGround();
         match.AddBuilding(SideId.Orange, TestMatches.Hq, Vector3.Zero);
-        List<EntityId> group = SpawnBlock(match, new Vector3(-6f, 0f, -2f), 20);
+        List<EntityId> group = GapLayouts.SpawnBlock(match, new Vector3(-6f, 0f, -2f), 20);
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(6f, 0f, 0f)).Accepted);
 
         AssertStaysOutOfFootprints(match);
@@ -70,18 +66,6 @@ public sealed class FootprintClearanceTests
 
         AssertStaysOutOfFootprints(match);
         Assert.Contains(standing.Zip(startedAt), pair => Vector3.Distance(match.GetRobot(pair.First).Position, pair.Second) > 0.1f);
-    }
-
-    /// <summary>Combat robots in a block four deep back along -x from <paramref name="front"/>, rows 1.2 m apart along z.</summary>
-    private static List<EntityId> SpawnBlock(Match match, Vector3 front, int robots)
-    {
-        List<EntityId> group = [];
-        for (int i = 0; i < robots; i++)
-        {
-            group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, front + new Vector3(-(i % 4 * 1.2f), 0f, i / 4 * 1.2f)));
-        }
-
-        return group;
     }
 
     /// <summary>Runs until every Robot has stopped, checking on every tick that no body is inside a footprint.</summary>

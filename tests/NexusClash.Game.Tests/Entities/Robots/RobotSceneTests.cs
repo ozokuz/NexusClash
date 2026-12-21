@@ -37,7 +37,7 @@ public sealed class RobotSceneTests
     }
 
     /// <summary>
-    /// The limit of ADR 0016. A unit meant to be wider is a new decision: this test should fail when
+    /// The limit of ADR 0016. A Robot meant to be wider is a new decision: this test should fail when
     /// one is added, and get an exception made on purpose.
     /// </summary>
     [TestCase]

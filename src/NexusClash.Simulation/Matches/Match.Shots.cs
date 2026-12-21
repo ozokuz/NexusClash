@@ -20,7 +20,7 @@ public sealed partial class Match
     private static readonly Vector3 _robotMuzzle = new(0f, 0.67f, 0f);
     private static readonly Vector3 _robotAim = new(0f, 0.5f, 0f);
     private static readonly Vector3 _turretMuzzle = new(0f, 1.6f, 0f);
-    private static readonly Vector3 _turretAim = new(0f, 0.85f, 0f);
+    private static readonly Vector3 _turretAim = new(0f, 0.5f, 0f);
 
     private readonly List<TickEvent> _tickEvents = new();
 
