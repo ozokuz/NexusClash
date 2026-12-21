@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Tests.Shared;
+
+/// <summary>The one-cell gap between flush buildings, and the block of Robots sent through it, that the movement tests share.</summary>
+internal static class GapLayouts
+{
+    /// <summary>Flat ground with two HQs 1 m apart and a wall of two more HQs either side, so the one-cell gap from z = 0 to 1 is the way through.</summary>
+    public static Match WithAOneCellGap()
+    {
+        Match match = TestMatches.OnFlatGround();
+        foreach (float z in (float[])[-10.5f, -6.5f, -2.5f, 2.5f, 6.5f, 10.5f])
+        {
+            match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, z));
+        }
+
+        return match;
+    }
+
+    /// <summary>
+    /// Spawns Combat robots in a block four deep from <paramref name="front"/> (the block's front-left
+    /// Robot; rows 1.2 m apart further along z, ranks 1.2 m apart back along -x).
+    /// </summary>
+    public static List<EntityId> SpawnBlock(Match match, Vector3 front, int robots)
+    {
+        List<EntityId> group = [];
+        for (int i = 0; i < robots; i++)
+        {
+            group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, front + new Vector3(-(i % 4 * 1.2f), 0f, i / 4 * 1.2f)));
+        }
+
+        return group;
+    }
+}

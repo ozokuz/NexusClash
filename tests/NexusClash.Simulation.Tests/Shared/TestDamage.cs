@@ -244,6 +244,6 @@ internal static class TestDamage
         AttackRange = AttackRange,
         MagazineCapacity = magazine,
         InteractionReach = 1.25f,
-        Radius = 0.45f,
+        Radius = 0.25f,
     };
 }

@@ -47,7 +47,7 @@ public sealed class AttackTests
         Assert.Equal(shooter, shot.Shooter);
         Assert.Equal(target, shot.Target);
         Assert.True(shot.Hit);
-        Assert.Equal(1.24f, shot.Position.Y, 3);
+        Assert.Equal(0.67f, shot.Position.Y, 2);
         EntityDamaged damaged = Assert.Single(events.OfType<EntityDamaged>());
         Assert.Equal(new EntityDamaged(0, SideId.Orange, match.GetRobot(target).Position, target, shooter, 10, 70), damaged);
     }

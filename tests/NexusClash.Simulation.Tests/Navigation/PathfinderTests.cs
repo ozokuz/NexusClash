@@ -456,4 +456,43 @@ public sealed class PathfinderTests
         AssertSamePaths(map, original, second);
         Assert.Throws<System.InvalidOperationException>(() => first.Clone());
     }
+
+    [Theory]
+    [InlineData(2f)]
+    [InlineData(3f)]
+    [InlineData(4f)]
+    public void NoWalkStraightThroughAFootprintIsWalkable(float size)
+    {
+        // The footprint stands in several places, since how the navmesh is cut into polygons round it depends on where it is.
+        foreach (float corner in (float[])[0f, 1f, 5f, 13f])
+        {
+            DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
+            pathfinder.SetFootprint(new EntityId(1), new NavFootprint(new Vector3(corner + (size * 0.5f), 0f, corner + (size * 0.5f)), new Vector2(size, size)));
+            pathfinder.ApplyChanges();
+
+            // From a quarter of a metre off one face to the opposite face: straight across, and slanting up to nearly corner to corner.
+            for (float from = 0.1f; from < 0.95f; from += 0.1f)
+            {
+                for (float to = 0.1f; to < 0.95f; to += 0.1f)
+                {
+                    Vector3 start = new(corner + (size * from), 0f, corner - 0.25f);
+                    Vector3 end = new(corner + (size * to), 0f, corner + size);
+                    Assert.False(pathfinder.IsStraightWalkable(start, end), $"walkable from {start} to {end} through the footprint at {corner}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void AWalkAlongAFootprintsFaceIsWalkable()
+    {
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(64, 64));
+        pathfinder.SetFootprint(new EntityId(1), new NavFootprint(new Vector3(7f, 0f, 7f), new Vector2(4f, 4f)));
+        pathfinder.ApplyChanges();
+
+        // Corner to corner on the bare edge, and past both corners.
+        Assert.True(pathfinder.IsStraightWalkable(new Vector3(5f, 0f, 5f), new Vector3(9f, 0f, 5f)));
+        Assert.True(pathfinder.IsStraightWalkable(new Vector3(3f, 0f, 5f), new Vector3(12f, 0f, 5f)));
+        Assert.True(pathfinder.IsStraightWalkable(new Vector3(9f, 0f, 12f), new Vector3(9f, 0f, 3f)));
+    }
 }

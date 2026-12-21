@@ -32,7 +32,7 @@ public sealed partial class RobotDefinition : Resource
     [Export] public float InteractionReach { get; set; }
 
     /// <summary>The Robot's radius for avoidance, picking and reach, in metres.</summary>
-    [Export] public float Radius { get; set; } = 0.45f;
+    [Export] public float Radius { get; set; } = 0.25f;
 
     /// <summary>The Robot's height, which sets how far destinations are sampled onto the navmesh, in metres.</summary>
     [Export] public float Height { get; set; } = 1.4f;

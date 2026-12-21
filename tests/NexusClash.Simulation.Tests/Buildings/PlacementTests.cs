@@ -128,7 +128,7 @@ public sealed class PlacementTests
         match.Fog.Refresh();
         PlacementRejection withoutEnemy = match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection;
 
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, center + new Vector3(2f, 0f, 1f));
+        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, center + new Vector3(1.9f, 0f, 1f));
         match.Fog.Refresh();
 
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));

@@ -15,6 +15,11 @@ Combat robots were a full Build grid cell wide (radius 0.5 m), so a one-cell gap
 ## Consequences
 
 - This supersedes ADR 0015's concession (footprint walls 0.3 m short of the radius, Robots 90% of their summed radii apart). ADR 0014's one-cell passage is no longer exactly one Robot wide. That two Robots fit side by side is a side effect, not a requirement.
+- Full clearance needed retuning and fixes to steering, found by the one-cell-gap test and by lone Robots in random building layouts:
+  - **The wall time horizon drops from 2 s to 0.2 s.** The long one slowed Robots to a crawl at the gap's mouth. The Robot-to-Robot horizon stays at 1 s: under about 0.7 s, two Robots meeting exactly head-on stop for good.
+  - **The nudge round a footprint's corner reaches a Robot resting a whole radius off the wall**, which is as close as it now gets.
+  - **A Robot within reach of a corner, with the way beyond still out of sight, finds its path again from where it stands.** It rounds corners a radius out, where the old path may not lead on.
+  - **The straight-walk check no longer trusts the raycast's hit normal**, which at times is another edge's. It could call a line through a building clear, and Robots then pushed against the wall for good.
 - Robot models shrink to match. Speed, weapon ranges and formation spacing are unchanged, so Robots look faster and groups look denser. That needs playtesting.
 - The navmesh still erodes terrain by 0.5 m (`MapTerrain.AgentRadius`), so Robots keep more room than they need from **Cliffs** and the **Map**'s edge. We keep it that way (#51): terrain walls have zero clearance, so erosion alone keeps bodies off terrain, and it leaves room for wider units. Map generation also assumes half-cell erosion.
 - A future unit wider than half a cell is a new decision. The one we expect is a unique unit, one per **Side** and specific to its faction, provisionally 0.75 m wide. It could still pass a one-cell gap alone, with others following it, but nothing could pass beside it. As a unit's width nears a full cell the lane narrows towards nothing again (#47). The test that enforces the limit should fail when such a unit is added, so that the exception is made on purpose.

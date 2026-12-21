@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 27;
+    public const int Current = 28;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -25,5 +25,6 @@ public static class SimulationVersion
         "25: buildings snap to the 1 m Build grid with quarter turns and may stand flush; PlaceBuilding orders name grid cells (#38)",
         "26: Deposits cover 2 x 2 Build grid cells, and added Deposits snap onto the grid (#45)",
         "27: Robot avoidance is ORCA with footprint and terrain walls, and Robots aim a radius out from path corners (#32)",
+        "28: Robots are half a Build grid cell wide with full clearance, look less far ahead for walls, and no longer stop at corners or walk at buildings (#47)",
     ];
 }

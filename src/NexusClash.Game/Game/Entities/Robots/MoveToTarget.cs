@@ -18,7 +18,7 @@ namespace NexusClash.Entities.Robots;
 public sealed partial class MoveToTarget : Node
 {
     /// <summary>The Robot's radius for avoidance and collisions, in metres, without a Robot Definition.</summary>
-    [Export] private float _radius = 0.45f;
+    [Export] private float _radius = 0.25f;
     /// <summary>The Robot's height, in metres, without a Robot Definition.</summary>
     [Export] private float _height = 1.4f;
     [Export] private Node3D _body = null!;

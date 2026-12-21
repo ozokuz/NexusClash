@@ -46,7 +46,7 @@ public sealed partial class MatchRulesResource : Resource
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     [Export] public float WaypointReachDistance { get; set; } = 0.5f;
     /// <summary>The avoidance radius of a Robot whose mover has no radius set, in metres.</summary>
-    [Export] public float FallbackRobotRadius { get; set; } = 0.45f;
+    [Export] public float FallbackRobotRadius { get; set; } = 0.25f;
 
     [Export] public float ResourceStationDepositRange { get; set; }
     [Export] public float ConstructionSiteSightRange { get; set; }

@@ -214,10 +214,11 @@ public sealed class RobotMover
         }
 
         AdvanceWaypoints(match, position);
-        if (!match.Pathfinder.IsStraightWalkable(position, NextTarget()))
+        if (IsWithinReachOfWaypoint(match, position) || !match.Pathfinder.IsStraightWalkable(position, NextTarget()))
         {
-            // Pushed off its path (avoidance bent it round other Robots): the next waypoint is behind
-            // an obstacle now, so find the way on from where the Robot stands.
+            // Pushed off its path (avoidance bent it round other Robots), so the next waypoint is behind
+            // an obstacle now. Or within reach of a corner with the way beyond it still out of sight, and
+            // avoidance may let it no closer. Find the way on from where the Robot stands.
             _path = match.FindPath(position, _destination);
             _waypointIndex = 0;
             AdvanceWaypoints(match, position);
@@ -241,7 +242,7 @@ public sealed class RobotMover
     /// </summary>
     private void AdvanceWaypoints(Match match, Vector3 position)
     {
-        float reach = _agent.Radius + match.Definitions.Rules.WaypointReachDistance;
+        float reach = WaypointReach(match);
         while (_waypointIndex < _path.Length)
         {
             Vector3 corner = _path[_waypointIndex];
@@ -258,6 +259,13 @@ public sealed class RobotMover
         }
     }
 
+    /// <summary>True when the Robot is close enough to its next waypoint for it to count as reached, given a clear way on from there.</summary>
+    private bool IsWithinReachOfWaypoint(Match match, Vector3 position) =>
+        _waypointIndex < _path.Length && FlatDistance(_path[_waypointIndex], position) <= WaypointReach(match);
+
+    /// <summary>How close to a waypoint counts as reaching it: a corner on a footprint lies on its bare edge, which avoidance keeps the Robot's radius clear of.</summary>
+    private float WaypointReach(Match match) => _agent.Radius + match.Definitions.Rules.WaypointReachDistance;
+
     /// <summary>
     /// True when <paramref name="position"/> lies beyond <paramref name="corner"/> on the way to
     /// <paramref name="after"/>: other Robots pushed this one round the corner before it got within reach.
@@ -273,7 +281,7 @@ public sealed class RobotMover
     /// Where the Robot steers for now: its next waypoint moved out by its radius on the outside of the
     /// turn the path makes there, else the destination. A corner round a footprint lies on its bare
     /// edge, which avoidance keeps the Robot's radius clear of, so the Robot aims where its centre can
-    /// go: down the middle of a gap one Robot wide, a radius out from a building's corner.
+    /// go: a radius out from a building's corner.
     /// </summary>
     private Vector3 AimPoint()
     {

@@ -6,12 +6,17 @@
 [ext_resource type="Material" path="res://Game/Entities/Robots/robot_accent_material.tres" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_combat_hit"]
-radius = 0.58
-height = 1.55
+radius = 0.3152
+height = 0.8424
 
-[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_chassis"]
+radius = 0.25
+height = 0.8
 
-[sub_resource type="BoxMesh" id="BoxMesh_turret_head"]
+[sub_resource type="SphereMesh" id="SphereMesh_turret_head"]
+radius = 0.25
+height = 0.25
+is_hemisphere = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_cannon"]
 top_radius = 0.5
@@ -24,33 +29,33 @@ _combatLogic = NodePath("CombatRobotLogic")
 _sideColorMeshes = [NodePath("Visuals/Chassis")]
 
 [node name="MoveToTarget" parent="." index="0"]
-_radius = 0.5
+_radius = 0.25
 _height = 1.5
 
 [node name="HitBody" parent="." index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4212, 0)
 
 [node name="CollisionShape3D" parent="HitBody" index="0"]
 shape = SubResource("CapsuleShape3D_combat_hit")
 
 [node name="SelectionRing" parent="Visuals" index="0"]
-transform = Transform3D(1.55, 0, 0, 0, 0.02, 0, 0, 0, 1.55, 0, 0.03, 0)
+transform = Transform3D(0.8424, 0, 0, 0, 0.02, 0, 0, 0, 0.8424, 0, 0.03, 0)
 
 [node name="HealthBarAnchor" parent="Visuals" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0598, 0)
 
 [node name="Chassis" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(0.92, 0, 0, 0, 0.88, 0, 0, 0, 0.96, 0, 0.62, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_chassis")
+mesh = SubResource("CapsuleMesh_chassis")
 
 [node name="TurretHead" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(0.62, 0, 0, 0, 0.36, 0, 0, 0, 0.68, 0, 1.22, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.59, 0)
 material_override = ExtResource("4")
-mesh = SubResource("BoxMesh_turret_head")
+mesh = SubResource("SphereMesh_turret_head")
 
 [node name="Cannon" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(0.16, 0, 0, 0, 0, -0.16, 0, 0.42, 0, 0, 1.24, 0.48)
+transform = Transform3D(0.087, 0, 0, 0, 0, -0.087, 0, 0.2283, 0, 0, 0.6739, 0.2609)
 material_override = ExtResource("4")
 mesh = SubResource("CylinderMesh_cannon")
 

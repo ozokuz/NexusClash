@@ -212,7 +212,8 @@ public sealed class RobotAvoidance
     /// <summary>
     /// Turns the part of <paramref name="preferred"/> heading into footprint wall <paramref name="wall"/>
     /// along it, towards its near end, when the Robot is close to the wall and within
-    /// <paramref name="clearance"/> of that end. A path runs at no clearance, so it can graze a
+    /// <paramref name="clearance"/> of that end. Close is within <paramref name="radius"/> of where the
+    /// wall stops it, since a Robot at rest against a wall is a whole clearance away from it. A path runs at no clearance, so it can graze a
     /// footprint's corner and lead a Robot straight into the face beyond it. ORCA alone slides a Robot
     /// along a face only as far as its preferred velocity leans that way, which is next to nothing
     /// when the Robot heads squarely into the face, so it stops there for good.
@@ -223,7 +224,7 @@ public sealed class RobotAvoidance
         OrcaVector outward = new(wall.Direction.Y, -wall.Direction.X);
         float into = preferred * outward;
         OrcaVector offset = position - wall.Start;
-        if (into >= 0f || offset * outward >= radius)
+        if (into >= 0f || offset * outward >= clearance + radius)
         {
             return preferred;
         }
