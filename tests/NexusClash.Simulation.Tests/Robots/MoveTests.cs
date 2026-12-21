@@ -253,16 +253,49 @@ public sealed class MoveTests
             float angle = random.NextSingle() * MathF.Tau;
             Vector3 from = new(MathF.Cos(angle) * 12f, 0f, MathF.Sin(angle) * 12f);
             EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, from);
-            if (TestOrders.Move(match, SideId.Cyan, [robot], -from).Succeeded)
+            Assert.True(TestOrders.Move(match, SideId.Cyan, [robot], -from).Succeeded, $"layout {seed}: refused the move from {from}, buildings {string.Join(" ", placed)}");
+            for (int tick = 0; tick < 20 * TickRate.TicksPerSecond && match.GetRobot(robot).Mover.IsMoving; tick++)
             {
-                for (int tick = 0; tick < 20 * TickRate.TicksPerSecond && match.GetRobot(robot).Mover.IsMoving; tick++)
-                {
-                    match.Step();
-                }
+                match.Step();
+            }
 
-                Assert.False(match.GetRobot(robot).Mover.IsMoving, $"layout {seed}: still at {match.GetRobot(robot).Position} on the way from {from}, buildings {string.Join(" ", placed)}");
+            Assert.False(match.GetRobot(robot).Mover.IsMoving, $"layout {seed}: still at {match.GetRobot(robot).Position} on the way from {from}, buildings {string.Join(" ", placed)}");
+        }
+    }
+
+    [Fact]
+    public void ARobotRoundsACornerItsStraightWayClipsByAFewCentimetres()
+    {
+        // The straight-walk check lets a line clip a corner by up to its 5 cm nudge. Steering must get the
+        // Robot round such a corner, however near it starts and at whatever angle it goes.
+        Vector3 corner = new(1f, 0f, 1f);
+        int clipping = 0;
+        foreach (float clip in (float[])[0.01f, 0.02f, 0.03f, 0.04f, 0.049f])
+        {
+            foreach (float before in (float[])[0.3f, 0.5f, 1f, 2f, 4f])
+            {
+                for (int degrees = 5; degrees <= 85; degrees += 10)
+                {
+                    // Down past the corner of a building over the origin, the line passing inside it by the clip.
+                    (float sin, float cos) = MathF.SinCos(degrees * MathF.PI / 180f);
+                    Vector3 way = new(sin, 0f, -cos);
+                    Vector3 nearest = corner - (new Vector3(cos, 0f, sin) * clip);
+                    Vector3 from = nearest - (way * before);
+                    Vector3 to = nearest + (way * 4f);
+
+                    Match match = TestMatches.OnFlatGround();
+                    match.AddBuilding(SideId.Orange, TestMatches.Turret, Vector3.Zero);
+                    clipping += match.Pathfinder.IsStraightWalkable(from, to) ? 1 : 0;
+                    EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, from);
+                    Assert.True(TestOrders.Move(match, SideId.Cyan, [robot], to).Succeeded);
+                    Assert.True(
+                        TestMatches.RunUntil(match, () => !match.GetRobot(robot).Mover.IsMoving, 5f),
+                        $"clip {clip}, {before} m before, {degrees} degrees: still at {match.GetRobot(robot).Position} on the way from {from} to {to}");
+                }
             }
         }
+
+        Assert.True(clipping > 0, "no line was both clipping the corner and called clear");
     }
 
     private static void AssertArrives(Vector3 from, Vector3 to, params (DefinitionId Definition, Vector3 Position)[] buildings)
