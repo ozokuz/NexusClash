@@ -218,6 +218,8 @@ public sealed partial class LanSession
         _messageHandlers[LanMessages.StateSnapshot] = HandleStateSnapshotMessage;
         _messageHandlers[LanMessages.CmdOrder] = HandleOrderMessage;
         _messageHandlers[LanMessages.OrderOutcome] = HandleOrderOutcomeMessage;
+        _messageHandlers[LanMessages.PlacementQuery] = HandlePlacementQueryMessage;
+        _messageHandlers[LanMessages.PlacementAnswer] = HandlePlacementAnswerMessage;
         _messageHandlers[LanMessages.MatchLeave] = HandleMatchLeaveMessage;
         _messageHandlers[LanMessages.MatchSettingsUpdate] = HandleMatchSettingsMessage;
         _messageHandlers[LanMessages.MatchClosed] = HandleMatchClosedMessage;

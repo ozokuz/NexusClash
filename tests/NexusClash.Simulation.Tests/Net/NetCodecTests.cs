@@ -152,6 +152,26 @@ public sealed class NetCodecTests
     }
 
     [Fact]
+    public void PlacementQueriesAndAnswersRoundTrip()
+    {
+        PlacementQuery query = new(TestMatches.Station, new BuildPlacement(20, 18, BuildRotation.Deg270));
+        PlacementAnswer answer = new(query, 412, PlacementRejection.BlockedByRobot, [new EntityId(7), new EntityId(12)]);
+
+        Assert.Equal(query, RoundTrip(writer => PlacementQueryCodec.Write(writer, query), PlacementQueryCodec.ReadQuery));
+        Assert.Equal(answer, RoundTrip(writer => PlacementQueryCodec.Write(writer, answer), PlacementQueryCodec.ReadAnswer));
+    }
+
+    private static T RoundTrip<T>(System.Action<PacketWriter> write, System.Func<PacketReader, T> read)
+    {
+        using PacketWriter writer = new();
+        write(writer);
+        PacketReader reader = new(writer.ToArray());
+        T decoded = read(reader);
+        reader.ExpectEnd();
+        return decoded;
+    }
+
+    [Fact]
     public void EveryCutOfASnapshotFailsToDecodeCleanly()
     {
         MatchRunner runner = BotMatches.Create(seed: 11);

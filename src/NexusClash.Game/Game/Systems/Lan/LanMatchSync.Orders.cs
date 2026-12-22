@@ -87,22 +87,29 @@ public sealed partial class LanMatchSync
     }
 
     /// <summary>Counts one more order from Guest <paramref name="guestPeerId"/> for the next tick; false once it gave <see cref="MaxGuestOrdersPerTick"/>.</summary>
-    private bool TakeOrderAllowance(ulong guestPeerId)
+    private bool TakeOrderAllowance(ulong guestPeerId) =>
+        TakeAllowance(_ordersThisTick, ref _orderCountTick, guestPeerId, MaxGuestOrdersPerTick);
+
+    /// <summary>
+    /// Counts one more message from Guest <paramref name="guestPeerId"/> in <paramref name="given"/>,
+    /// which counts the tick <paramref name="countedTick"/>; false once it sent <paramref name="max"/> this tick.
+    /// </summary>
+    private bool TakeAllowance(Dictionary<ulong, int> given, ref long countedTick, ulong guestPeerId, int max)
     {
         long tick = _match!.CurrentTick;
-        if (tick != _orderCountTick)
+        if (tick != countedTick)
         {
-            _orderCountTick = tick;
-            _ordersThisTick.Clear();
+            countedTick = tick;
+            given.Clear();
         }
 
-        int given = _ordersThisTick.GetValueOrDefault(guestPeerId);
-        if (given >= MaxGuestOrdersPerTick)
+        int count = given.GetValueOrDefault(guestPeerId);
+        if (count >= max)
         {
             return false;
         }
 
-        _ordersThisTick[guestPeerId] = given + 1;
+        given[guestPeerId] = count + 1;
         return true;
     }
 

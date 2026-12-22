@@ -10,8 +10,10 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
+using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
 
@@ -87,6 +89,12 @@ public static class BuildingPlacementService
             // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
             check = PlacementPreview.Check(
                 view, controller.Definitions!, controller.StartSettings(), side, DefinitionIds.Of(type), flat.ToNumerics(), rotation);
+            // Whether the Robots that step off have room needs the Host's navmesh: its answer, once in, decides.
+            if (check.RobotsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
+                && sync.TryGetHostPlacement(new PlacementQuery(DefinitionIds.Of(type), check.Placement), view.Tick, out PlacementAnswer answer))
+            {
+                check = check with { Rejection = answer.Rejection, RobotsToMove = answer.RobotsToMove };
+            }
         }
         else
         {

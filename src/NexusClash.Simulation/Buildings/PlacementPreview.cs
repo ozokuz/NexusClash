@@ -19,7 +19,8 @@ namespace NexusClash.Simulation.Buildings;
 /// the view, the Map's Obstacles, then the Side's Goods. The match answers the same from the same
 /// knowledge; only the order itself also checks what the view hides on the footprint and the navmesh,
 /// and whether the Team's Idle Robots there find free places to step off to (#54), which needs the
-/// navmesh: the preview lists them in <see cref="PlacementCheck.RobotsToMove"/> as the match does.
+/// navmesh: the preview lists them in <see cref="PlacementCheck.RobotsToMove"/> as the match does,
+/// and a LAN Guest then asks the Host's match (<see cref="Net.PlacementQuery"/>).
 /// </summary>
 public static class PlacementPreview
 {
