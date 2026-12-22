@@ -260,6 +260,7 @@ public sealed partial class Match
             _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
         }
 
+        StepAsideForTeammates();
         _avoidance.SetFootprints(FootprintsInIdOrder());
         _avoidance.Clear();
         foreach (RobotState robot in _robots)

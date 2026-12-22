@@ -37,6 +37,7 @@ public sealed class RobotMover
     private int _pathNavigationVersion;
     private int _lastSeenNavigationVersion;
     private float _avoidancePriority;
+    private bool _isSteppingAside;
 
     internal RobotMover(RobotState owner)
     {
@@ -44,6 +45,9 @@ public sealed class RobotMover
     }
 
     public bool IsMoving => _isMoving;
+
+    /// <summary>True while walking a short way aside for a teammate that needs the space, not on an Order (#53).</summary>
+    public bool IsSteppingAside => _isMoving && _isSteppingAside;
 
     /// <summary>Where the current move ends, snapped onto the navmesh.</summary>
     public Vector3 Destination => _destination;
@@ -89,6 +93,7 @@ public sealed class RobotMover
     internal void Stop(Match match)
     {
         _isMoving = false;
+        _isSteppingAside = false;
         _path = [];
         _waypointIndex = 0;
         _agent.Velocity = Vector2.Zero;
@@ -167,6 +172,13 @@ public sealed class RobotMover
         return true;
     }
 
+    /// <summary>Walks along <paramref name="path"/> to <paramref name="destination"/> to make way for a teammate: <see cref="IsSteppingAside"/> until it stops.</summary>
+    internal void StepAside(Match match, Vector3 destination, Vector3[] path, float stoppingDistance)
+    {
+        Follow(match, destination, path, stoppingDistance);
+        _isSteppingAside = true;
+    }
+
     internal bool TryMoveToValidated(Match match, Vector3 destination, Vector3[]? path, float stoppingDistance)
     {
         if (path == null || path.Length == 0)
@@ -191,6 +203,7 @@ public sealed class RobotMover
         _agent.Radius = _owner.Radius > 0f ? _owner.Radius : match.Definitions.Rules.FallbackRobotRadius;
         _agent.MaxSpeed = _owner.Speed;
         _agent.Priority = _avoidancePriority;
+        _agent.Team = MatchFormats.TeamOf(match.Settings.Format, _owner.Side).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
         Vector3 position = _owner.Position;
@@ -337,6 +350,7 @@ public sealed class RobotMover
     {
         _stoppingDistance = stoppingDistance;
         _isMoving = true;
+        _isSteppingAside = false;
         _destination = destination;
         _path = path ?? [];
         _waypointIndex = 0;
@@ -437,6 +451,7 @@ public sealed class RobotMover
         walker.Walk(ref _pathNavigationVersion);
         walker.Walk(ref _lastSeenNavigationVersion);
         walker.Walk(ref _avoidancePriority);
+        walker.Walk(ref _isSteppingAside);
         Vector2 velocity = _agent.Velocity;
         float x = velocity.X;
         float y = velocity.Y;

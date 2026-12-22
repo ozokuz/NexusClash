@@ -172,6 +172,10 @@ A **Combat robot**'s setting to go and **Rearm** by itself when its **Magazine**
 A **Robot** with nothing to do: no **Order**, an empty **Order queue**, and not fighting, gathering, building, rearming or recovering health at an **HQ**.
 _Avoid_: Inactive, unassigned
 
+**Step aside**:
+What an **Idle** **Robot**, or one waiting at a **Munitions Factory** for **Ammo**, does when a teammate held up behind it needs the space: it walks a short way to a free place clear of the teammates' paths and stays there. It never steps aside for enemies.
+_Avoid_: Make way, yield (as the behaviour's name)
+
 **Reserve**:
 The **Bot**'s **Combat robots** held near its **HQ** to defend it while other robots attack.
 
