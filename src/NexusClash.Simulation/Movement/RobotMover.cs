@@ -38,6 +38,7 @@ public sealed class RobotMover
     private int _lastSeenNavigationVersion;
     private float _avoidancePriority;
     private bool _isSteppingAside;
+    private bool _hasStepped;
 
     internal RobotMover(RobotState owner)
     {
@@ -45,6 +46,12 @@ public sealed class RobotMover
     }
 
     public bool IsMoving => _isMoving;
+
+    /// <summary>
+    /// True once avoidance has resolved a step of the current move, so <see cref="Velocity"/> is
+    /// this move's: until then it still holds the standstill the move began from.
+    /// </summary>
+    public bool HasStepped => _isMoving && _hasStepped;
 
     /// <summary>True while walking a short way aside for a teammate that needs the space, not on an Order (#53).</summary>
     public bool IsSteppingAside => _isMoving && _isSteppingAside;
@@ -341,6 +348,7 @@ public sealed class RobotMover
             return;
         }
 
+        _hasStepped = true;
         Vector2 velocity = _agent.Velocity;
         bool bent = velocity != _agent.PreferredVelocity;
         ApplyStep(match, velocity, tickSeconds, bent);
@@ -351,6 +359,7 @@ public sealed class RobotMover
         _stoppingDistance = stoppingDistance;
         _isMoving = true;
         _isSteppingAside = false;
+        _hasStepped = false;
         _destination = destination;
         _path = path ?? [];
         _waypointIndex = 0;
@@ -476,6 +485,7 @@ public sealed class RobotMover
         walker.Walk(ref _lastSeenNavigationVersion);
         walker.Walk(ref _avoidancePriority);
         walker.Walk(ref _isSteppingAside);
+        walker.Walk(ref _hasStepped);
         Vector2 velocity = _agent.Velocity;
         float x = velocity.X;
         float y = velocity.Y;

@@ -276,6 +276,10 @@ public sealed partial class Match
         }
 
         combat.Order = CombatOrder.Idle;
-        robot.Mover.Stop(this);
+        if (!robot.Mover.IsSteppingAside)
+        {
+            // A Robot stepping aside for a teammate when its Ammo arrives carries on to its place.
+            robot.Mover.Stop(this);
+        }
     }
 }

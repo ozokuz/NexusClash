@@ -54,9 +54,18 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True when moving Robot <paramref name="robot"/> goes slower than the rules' held-up share of its speed.</summary>
+    /// <summary>
+    /// True when moving Robot <paramref name="robot"/> went slower than the rules' held-up share of
+    /// its speed on its move's last step. A move not yet stepped is not held up: its velocity is
+    /// still the standstill it began from.
+    /// </summary>
     private bool IsHeldUp(RobotState robot)
     {
+        if (!robot.Mover.HasStepped)
+        {
+            return false;
+        }
+
         float heldUp = robot.Speed * Definitions.Rules.StepAsideHeldUpShare;
         return SimMath.LengthSquared(robot.Mover.Velocity) < heldUp * heldUp;
     }

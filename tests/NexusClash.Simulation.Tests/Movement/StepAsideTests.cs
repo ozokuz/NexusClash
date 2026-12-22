@@ -53,6 +53,24 @@ public sealed class StepAsideTests
         Assert.True(at.X is > -2f and < 2f && at.Z is > 0f and < 1f, $"the Idle Robot was pushed out of the gap to {at}");
     }
 
+    [Fact]
+    public void AnIdleRobotStaysWhenATouchingTeammateMovesAway()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId idle = Spawn(match, SideId.Cyan, Vector3.Zero);
+        EntityId leaving = Spawn(match, SideId.Cyan, new Vector3(0.52f, 0f, 0f));
+
+        Assert.True(TestOrders.Move(match, [leaving], new Vector3(10f, 0f, 0f)).Succeeded);
+        bool steppedAside = false;
+        for (int tick = 0; tick < TickRate.TicksPerSecond; tick++)
+        {
+            TestMatches.RunTicks(match, 1);
+            steppedAside |= match.GetRobot(idle).Mover.IsSteppingAside;
+        }
+
+        Assert.False(steppedAside, "the Idle Robot stepped aside for a teammate moving away from it");
+    }
+
     /// <summary>Spawns an unarmed Combat robot, so Robots of the two Sides walk past each other without fighting.</summary>
     private static EntityId Spawn(Match match, SideId side, Vector3 at)
     {
