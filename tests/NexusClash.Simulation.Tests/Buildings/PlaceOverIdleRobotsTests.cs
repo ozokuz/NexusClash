@@ -157,6 +157,22 @@ public sealed class PlaceOverIdleRobotsTests
     }
 
     [Fact]
+    public void AWorkerOrderedToBuildTheSiteItStandsOnStepsOffAndBuildsIt()
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _siteCenter);
+        OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _site);
+        Assert.True(placed.Succeeded);
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.Build, [worker], placed.Created).Succeeded);
+
+        Assert.True(
+            TestMatches.RunUntil(match, () => match.GetBuilding(placed.Created).ConstructionElapsed > 0f, 8f),
+            $"the Worker stood at {match.GetRobot(worker).Position} in state {match.GetRobot(worker).Worker!.State} and never built");
+        AssertClearOfFootprint(match, worker);
+    }
+
+    [Fact]
     public void AnIdleRobotFoundOnASiteLaterIsSentOff()
     {
         Match match = TestMatches.OnFlatGround();
@@ -199,6 +215,13 @@ public sealed class PlaceOverIdleRobotsTests
     }
 
     private static float RobotMoverDistance(Vector3 a, Vector3 b) => SimMath.Length(new Vector2(a.X - b.X, a.Z - b.Z));
+
+    /// <summary>Asserts Robot <paramref name="id"/>'s centre stands off the site's footprint.</summary>
+    private static void AssertClearOfFootprint(Match match, EntityId id)
+    {
+        Vector3 at = match.GetRobot(id).Position;
+        Assert.False(SimMath.Abs(at.X - _siteCenter.X) < 1.5f && SimMath.Abs(at.Z - _siteCenter.Z) < 1.5f, $"Robot {id.Value} stands on the footprint at {at}");
+    }
 
     /// <summary>Asserts Robot <paramref name="id"/> stands clear of the site's footprint and its clearance ring.</summary>
     private static void AssertClearOfSite(Match match, EntityId id)

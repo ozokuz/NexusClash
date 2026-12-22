@@ -89,9 +89,11 @@ public static class BuildingPlacementService
             // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
             check = PlacementPreview.Check(
                 view, controller.Definitions!, controller.StartSettings(), side, DefinitionIds.Of(type), flat.ToNumerics(), rotation);
-            // Whether the Robots that step off have room needs the Host's navmesh: its answer, once in, decides.
+            // Whether the Robots that step off have room needs the Host's navmesh: a refusal in its answer,
+            // once in, decides. Whether the Side can afford it stays the view's: the answer may be older.
             if (check.RobotsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
-                && sync.TryGetHostPlacement(new PlacementQuery(DefinitionIds.Of(type), check.Placement), view.Tick, out PlacementAnswer answer))
+                && sync.TryGetHostPlacement(new PlacementQuery(DefinitionIds.Of(type), check.Placement), view.Tick, out PlacementAnswer answer)
+                && answer.Rejection is not (PlacementRejection.None or PlacementRejection.InsufficientResources))
             {
                 check = check with { Rejection = answer.Rejection, RobotsToMove = answer.RobotsToMove };
             }
