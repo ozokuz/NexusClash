@@ -46,6 +46,36 @@ public sealed record MatchRulesRecord
     /// <summary>How many of the nearest Robots a Robot keeps clear of (RVO2's maxNeighbors).</summary>
     public int AvoidanceMaxNeighbours { get; init; }
 
+    /// <summary>A moving Robot slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Robot stepping aside gives up (#53).</summary>
+    public float StepAsideHeldUpShare { get; init; }
+
+    /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Robot that stands on its path.</summary>
+    public float StepAsideContactMargin { get; init; }
+
+    /// <summary>How much further apart than touching, in metres, still counts as touching: a Robot touching a held-up teammate is in its way wherever it stands, as it can pin the teammate against a wall.</summary>
+    public float StepAsideTouchingMargin { get; init; }
+
+    /// <summary>How far, in metres beyond touching, a place to step aside to keeps clear of other Robots, where moving ones are going, and the paths of moving teammates.</summary>
+    public float StepAsideClearance { get; init; }
+
+    /// <summary>How far, in metres, a Robot stepping aside looks for moving teammates whose paths its place must keep clear of.</summary>
+    public float StepAsideLookout { get; init; }
+
+    /// <summary>How far, in metres, a Robot stops short of the place it steps aside to.</summary>
+    public float StepAsideStoppingDistance { get; init; }
+
+    /// <summary>How far, in metres, open ground must reach from a place to step aside to on at least one side of every heading: a one-cell gap, walled on two opposite sides, is no place to stand.</summary>
+    public float StepAsideOpenReach { get; init; }
+
+    /// <summary>How many times longer than straight the walk to a place to step aside to may be.</summary>
+    public float StepAsideDetour { get; init; }
+
+    /// <summary>How many headings round each ring a Robot tries when looking for a place to step aside to.</summary>
+    public int StepAsideAngleSteps { get; init; }
+
+    /// <summary>How far away, in metres, a Robot looks for a place to step aside to, one ring at a time, nearest first.</summary>
+    public ValueList<float> StepAsideRings { get; init; } = [];
+
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     public float WaypointReachDistance { get; init; }
 

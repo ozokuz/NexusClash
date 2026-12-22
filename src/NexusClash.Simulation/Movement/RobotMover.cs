@@ -37,6 +37,8 @@ public sealed class RobotMover
     private int _pathNavigationVersion;
     private int _lastSeenNavigationVersion;
     private float _avoidancePriority;
+    private bool _isSteppingAside;
+    private bool _hasStepped;
 
     internal RobotMover(RobotState owner)
     {
@@ -44,6 +46,15 @@ public sealed class RobotMover
     }
 
     public bool IsMoving => _isMoving;
+
+    /// <summary>
+    /// True once avoidance has resolved a step of the current move, so <see cref="Velocity"/> is
+    /// this move's: until then it still holds the standstill the move began from.
+    /// </summary>
+    public bool HasStepped => _isMoving && _hasStepped;
+
+    /// <summary>True while walking a short way aside for a teammate that needs the space, not on an Order (#53).</summary>
+    public bool IsSteppingAside => _isMoving && _isSteppingAside;
 
     /// <summary>Where the current move ends, snapped onto the navmesh.</summary>
     public Vector3 Destination => _destination;
@@ -89,6 +100,7 @@ public sealed class RobotMover
     internal void Stop(Match match)
     {
         _isMoving = false;
+        _isSteppingAside = false;
         _path = [];
         _waypointIndex = 0;
         _agent.Velocity = Vector2.Zero;
@@ -167,6 +179,13 @@ public sealed class RobotMover
         return true;
     }
 
+    /// <summary>Walks along <paramref name="path"/> to <paramref name="destination"/> to make way for a teammate: <see cref="IsSteppingAside"/> until it stops.</summary>
+    internal void StepAside(Match match, Vector3 destination, Vector3[] path, float stoppingDistance)
+    {
+        Follow(match, destination, path, stoppingDistance);
+        _isSteppingAside = true;
+    }
+
     internal bool TryMoveToValidated(Match match, Vector3 destination, Vector3[]? path, float stoppingDistance)
     {
         if (path == null || path.Length == 0)
@@ -191,6 +210,7 @@ public sealed class RobotMover
         _agent.Radius = _owner.Radius > 0f ? _owner.Radius : match.Definitions.Rules.FallbackRobotRadius;
         _agent.MaxSpeed = _owner.Speed;
         _agent.Priority = _avoidancePriority;
+        _agent.Team = MatchFormats.TeamOf(match.Settings.Format, _owner.Side).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
         Vector3 position = _owner.Position;
@@ -328,6 +348,7 @@ public sealed class RobotMover
             return;
         }
 
+        _hasStepped = true;
         Vector2 velocity = _agent.Velocity;
         bool bent = velocity != _agent.PreferredVelocity;
         ApplyStep(match, velocity, tickSeconds, bent);
@@ -337,6 +358,8 @@ public sealed class RobotMover
     {
         _stoppingDistance = stoppingDistance;
         _isMoving = true;
+        _isSteppingAside = false;
+        _hasStepped = false;
         _destination = destination;
         _path = path ?? [];
         _waypointIndex = 0;
@@ -415,6 +438,30 @@ public sealed class RobotMover
         return SimMath.Length(new Vector2(a.X - b.X, a.Z - b.Z));
     }
 
+    /// <summary>How close <paramref name="point"/> comes, across the ground, to the segment from <paramref name="a"/> to <paramref name="b"/>.</summary>
+    internal static float FlatDistanceToSegment(Vector3 point, Vector3 a, Vector3 b)
+    {
+        Vector2 p = new(point.X - a.X, point.Z - a.Z);
+        Vector2 ab = new(b.X - a.X, b.Z - a.Z);
+        float lengthSquared = SimMath.LengthSquared(ab);
+        float t = lengthSquared > 0f ? SimMath.Clamp(FlatVectors.Dot(p, ab) / lengthSquared, 0f, 1f) : 0f;
+        return SimMath.Length(FlatVectors.Subtract(p, FlatVectors.Scale(ab, t)));
+    }
+
+    /// <summary>How close <paramref name="point"/> comes, across the ground, to what is left of the move: from where the Robot stands through its remaining waypoints to its destination.</summary>
+    internal float DistanceToRemainingPath(Vector3 point)
+    {
+        Vector3 from = _owner.Position;
+        float nearest = float.MaxValue;
+        foreach (Vector3 waypoint in RemainingPath)
+        {
+            nearest = SimMath.Min(nearest, FlatDistanceToSegment(point, from, waypoint));
+            from = waypoint;
+        }
+
+        return SimMath.Min(nearest, FlatDistanceToSegment(point, from, _destination));
+    }
+
     internal void Walk(IStateWalker walker)
     {
         walker.Walk(ref _isMoving);
@@ -437,6 +484,8 @@ public sealed class RobotMover
         walker.Walk(ref _pathNavigationVersion);
         walker.Walk(ref _lastSeenNavigationVersion);
         walker.Walk(ref _avoidancePriority);
+        walker.Walk(ref _isSteppingAside);
+        walker.Walk(ref _hasStepped);
         Vector2 velocity = _agent.Velocity;
         float x = velocity.X;
         float y = velocity.Y;

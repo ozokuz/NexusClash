@@ -14,6 +14,12 @@ public sealed class AvoidanceAgent
 
     public Vector2 Position { get; set; }
 
+    /// <summary>
+    /// The Robot's Team, by index. A standing agent makes way only for its own Team: a moving enemy
+    /// goes round it as round a wall, so enemies cannot push a Robot off a gap it holds (#53).
+    /// </summary>
+    public int Team { get; set; }
+
     public float Radius { get; set; }
 
     public float MaxSpeed { get; set; }
