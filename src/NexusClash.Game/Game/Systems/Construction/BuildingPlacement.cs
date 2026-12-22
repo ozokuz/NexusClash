@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
 using NexusClash.Data;
@@ -9,8 +10,10 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
+using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
 
@@ -27,15 +30,22 @@ public readonly struct PlacementValidationResult
     public readonly string Message;
     public readonly Vector3 PlacementPosition;
     public readonly BuildPlacement Placement;
+    private readonly IReadOnlyList<EntityId>? _robotsToMove;
 
-    public PlacementValidationResult(bool isValid, PlacementRejection reason, string message, Vector3 placementPosition, BuildPlacement placement = default)
+    public PlacementValidationResult(
+        bool isValid, PlacementRejection reason, string message, Vector3 placementPosition, BuildPlacement placement = default,
+        IReadOnlyList<EntityId>? robotsToMove = null)
     {
         IsValid = isValid;
         Reason = reason;
         Message = message;
         PlacementPosition = placementPosition;
         Placement = placement;
+        _robotsToMove = robotsToMove;
     }
+
+    /// <summary>The Team's Idle Robots that step off the footprint when the building is placed (#54): the preview's "will move" highlight.</summary>
+    public IReadOnlyList<EntityId> RobotsToMove => _robotsToMove ?? [];
 }
 
 /// <summary>
@@ -79,6 +89,14 @@ public static class BuildingPlacementService
             // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
             check = PlacementPreview.Check(
                 view, controller.Definitions!, controller.StartSettings(), side, DefinitionIds.Of(type), flat.ToNumerics(), rotation);
+            // Whether the Robots that step off have room needs the Host's navmesh: a refusal in its answer,
+            // once in, decides. Whether the Side can afford it stays the view's: the answer may be older.
+            if (check.RobotsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
+                && sync.TryGetHostPlacement(new PlacementQuery(DefinitionIds.Of(type), check.Placement), view.Tick, out PlacementAnswer answer)
+                && answer.Rejection is not (PlacementRejection.None or PlacementRejection.InsufficientResources))
+            {
+                check = check with { Rejection = answer.Rejection, RobotsToMove = answer.RobotsToMove };
+            }
         }
         else
         {
@@ -88,7 +106,7 @@ public static class BuildingPlacementService
         PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
             ? PlacementRejection.MatchEnded
             : check.Rejection;
-        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement);
+        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement, check.RobotsToMove);
     }
 
     /// <summary>
@@ -210,17 +228,18 @@ public static class BuildingPlacementService
     }
 
     private static PlacementValidationResult Result(
-        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement)
+        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement,
+        IReadOnlyList<EntityId>? robotsToMove = null)
     {
         if (rejection == PlacementRejection.None)
         {
-            return new PlacementValidationResult(true, rejection, string.Empty, position, placement);
+            return new PlacementValidationResult(true, rejection, string.Empty, position, placement, robotsToMove);
         }
 
         GoodsContext at = GoodsContexts.At(position);
         string message = PlacementRejectionText.Format(
             rejection, type, controller.Config!.GetBuildingCost(type), controller.GoodsAt(side, at));
-        return new PlacementValidationResult(false, rejection, message, position, placement);
+        return new PlacementValidationResult(false, rejection, message, position, placement, robotsToMove);
     }
 }
 

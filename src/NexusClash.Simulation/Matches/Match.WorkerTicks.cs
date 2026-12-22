@@ -349,7 +349,7 @@ public sealed partial class Match
         }
 
         float reach = InteractionReachOf(worker);
-        if (IsWithinReach(worker, ClosestEdgePoint(site.Position, site.Footprint, worker.Position), reach))
+        if (IsInBuildReach(worker, site))
         {
             worker.Mover.Stop(this);
             job.State = WorkerState.Building;
@@ -379,7 +379,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!IsWithinReach(worker, ClosestEdgePoint(site.Position, site.Footprint, worker.Position), InteractionReachOf(worker)))
+        if (!IsInBuildReach(worker, site))
         {
             job.State = WorkerState.MovingToConstructionSite;
             job.RepathCooldown = 0f;

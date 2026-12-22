@@ -132,8 +132,8 @@ public sealed class PlacementTests
         match.Fog.Refresh();
 
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
-        // The enemy's own Side, which sees it, is blocked by it.
-        Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Orange, TestMatches.Station, center).Rejection);
+        // The enemy's own Side, which sees it, has it step off: it stands in the clearance ring.
+        Assert.Equal([enemy], match.CheckPlacement(SideId.Orange, TestMatches.Station, center).RobotsToMove);
         Assert.Equal(withoutEnemy, match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection);
     }
 

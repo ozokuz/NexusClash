@@ -260,6 +260,8 @@ public sealed partial class Match
             _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
         }
 
+        _stepAsideClaims.Clear();
+        StepOffConstructionSites();
         StepAsideForTeammates();
         _avoidance.SetFootprints(FootprintsInIdOrder());
         _avoidance.Clear();
@@ -353,29 +355,6 @@ public sealed partial class Match
         }
 
         return path;
-    }
-
-    /// <summary>True when a live Robot that <paramref name="counts"/> accepts has a circle, grown by <paramref name="padding"/>, touching the rectangle.</summary>
-    private bool AnyRobotIn(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
-    {
-        foreach (RobotState robot in _robots)
-        {
-            if (!robot.IsAlive || !counts(robot.Id))
-            {
-                continue;
-            }
-
-            float r = robot.Radius + padding;
-            Vector3 at = robot.Position;
-            float dx = at.X - SimMath.Clamp(at.X, center.X - halfX, center.X + halfX);
-            float dz = at.Z - SimMath.Clamp(at.Z, center.Z - halfZ, center.Z + halfZ);
-            if ((dx * dx) + (dz * dz) <= r * r)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>

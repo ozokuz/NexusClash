@@ -27,13 +27,12 @@ public sealed partial class Match
 
     /// <summary>
     /// In entity-id order, sends every Robot that stands in a pressing teammate's way to a place
-    /// aside; places chosen earlier in the tick are taken, so Robots stepping aside together go to
-    /// distinct places. A Robot held up stepping aside looks again when it is still in the way, and
+    /// aside; places chosen earlier in the tick (<see cref="_stepAsideClaims"/>, cleared as the
+    /// movement phase begins) are taken, so Robots stepping aside together go to distinct places. A Robot held up stepping aside looks again when it is still in the way, and
     /// otherwise stops where it is.
     /// </summary>
     private void StepAsideForTeammates()
     {
-        _stepAsideClaims.Clear();
         foreach (RobotState robot in _robots)
         {
             bool stuckSteppingAside = robot.IsAlive && robot.Mover.IsSteppingAside && IsHeldUp(robot);
@@ -42,7 +41,7 @@ public sealed partial class Match
                 continue;
             }
 
-            if (IsInTeammatesWay(robot) && TryFindStepAsidePlace(robot, out Vector3 place, out Vector3[] path))
+            if (IsInTeammatesWay(robot) && TryFindStepAsidePlace(robot, _stepAsideClaims, null, null, out Vector3 place, out Vector3[] path))
             {
                 robot.Mover.StepAside(this, place, path, Definitions.Rules.StepAsideStoppingDistance);
                 _stepAsideClaims.Add(place);
@@ -132,10 +131,14 @@ public sealed partial class Match
     /// <summary>
     /// The nearest free place for <paramref name="robot"/> to step aside to, and the path there: in
     /// the open, clear of other Robots, of where moving ones are going and of the places taken this
-    /// tick, clear of the paths of moving teammates nearby, and a short walk away that passes none of
-    /// them. Among places equally near, the one furthest from those paths.
+    /// tick (<paramref name="claims"/>), clear of the paths of moving teammates nearby, and a short
+    /// walk away that passes none of them. Among places equally near, the one furthest from those
+    /// paths. A place must also keep clear of <paramref name="keepOut"/> when given (a site's
+    /// footprint and its clearance ring, #54), and only the Robots <paramref name="counts"/> accepts
+    /// stand in the way when given (those a placing Side sees).
     /// </summary>
-    private bool TryFindStepAsidePlace(RobotState robot, out Vector3 place, out Vector3[] path)
+    private bool TryFindStepAsidePlace(
+        RobotState robot, List<Vector3> claims, SiteArea? keepOut, System.Func<RobotState, bool>? counts, out Vector3 place, out Vector3[] path)
     {
         MatchRulesRecord rules = Definitions.Rules;
         place = robot.Position;
@@ -158,7 +161,8 @@ public sealed partial class Match
                 Vector3 candidate = robot.Position + (Heading(i, rules.StepAsideAngleSteps) * ring);
                 if (!TrySampleNavMesh(candidate, 3f * StepAsideOnNavMesh, out Vector3 sampled)
                     || RobotMover.FlatDistance(sampled, candidate) > StepAsideOnNavMesh
-                    || !IsFreeOfRobots(robot, sampled, radius)
+                    || (keepOut is SiteArea area && area.DistanceTo(sampled) <= radius + area.Padding + rules.StepAsideClearance)
+                    || !IsFreeOfRobots(robot, sampled, radius, claims, counts)
                     || !IsInTheOpen(sampled, radius))
                 {
                     continue;
@@ -232,13 +236,16 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>True when <paramref name="point"/> keeps clear of every other Robot, where moving ones are going, and the places taken this tick.</summary>
-    private bool IsFreeOfRobots(RobotState robot, Vector3 point, float radius)
+    /// <summary>
+    /// True when <paramref name="point"/> keeps clear of every other Robot <paramref name="counts"/>
+    /// accepts (every one when null), where moving ones are going, and the places in <paramref name="claims"/>.
+    /// </summary>
+    private bool IsFreeOfRobots(RobotState robot, Vector3 point, float radius, List<Vector3> claims, System.Func<RobotState, bool>? counts)
     {
         float clearance = Definitions.Rules.StepAsideClearance;
         foreach (RobotState other in _robots)
         {
-            if (other == robot || !other.IsAlive)
+            if (other == robot || !other.IsAlive || (counts != null && !counts(other)))
             {
                 continue;
             }
@@ -251,7 +258,7 @@ public sealed partial class Match
             }
         }
 
-        foreach (Vector3 claimed in _stepAsideClaims)
+        foreach (Vector3 claimed in claims)
         {
             if (RobotMover.FlatDistance(point, claimed) < (2f * radius) + clearance)
             {

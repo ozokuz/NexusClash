@@ -95,7 +95,7 @@ public sealed partial class Match
         float reach = InteractionReachOf(worker);
         Vector3 point = worker.Position;
         Vector3[]? path = null;
-        bool inReach = IsWithinReach(worker, ClosestEdgePoint(building.Position, building.Footprint, worker.Position), reach);
+        bool inReach = IsInBuildReach(worker, building);
         if (!inReach && !TryFindInteractionPoint(worker, building.Position, building.Footprint, reach, out point, out path))
         {
             return WorkerOrderRejection.ConstructionSiteUnreachable;
@@ -178,8 +178,16 @@ public sealed partial class Match
             && _buildingsById.TryGetValue(site, out BuildingState? building)
             && building.IsAlive && building.IsUnderConstruction && building.Side == worker.Side
             && worker.Worker.State == WorkerState.Building && worker.Worker.ConstructionSite == site
-            && IsWithinReach(worker, ClosestEdgePoint(building.Position, building.Footprint, worker.Position), InteractionReachOf(worker));
+            && IsInBuildReach(worker, building);
     }
+
+    /// <summary>
+    /// True when Worker <paramref name="worker"/> can build <paramref name="site"/> from where it
+    /// stands: in reach of its edge, and not on its footprint, which it must step off first (#54).
+    /// </summary>
+    private bool IsInBuildReach(RobotState worker, BuildingState site) =>
+        IsWithinReach(worker, ClosestEdgePoint(site.Position, site.Footprint, worker.Position), InteractionReachOf(worker))
+        && !IsOnFootprint(worker, SiteArea.Of(site, 0f));
 
     /// <summary>The Good a Resource Station takes; false for any other building.</summary>
     internal bool TryGetStationGood(EntityId building, out RawResourceType good)

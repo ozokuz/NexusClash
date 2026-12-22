@@ -66,7 +66,7 @@ public sealed class RobotSceneTests
             {
                 float left = float.MaxValue;
                 float right = float.MinValue;
-                foreach (MeshInstance3D mesh in robot.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>().Where(mesh => mesh.Name != "SelectionRing"))
+                foreach (MeshInstance3D mesh in robot.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>().Where(mesh => !IsGroundRing(mesh)))
                 {
                     Aabb box = mesh.Transform * mesh.GetAabb();
                     left = Mathf.Min(left, box.Position.X);
@@ -98,7 +98,7 @@ public sealed class RobotSceneTests
             try
             {
                 foreach (MeshInstance3D mesh in robot.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>()
-                    .Where(mesh => mesh.Name != "SelectionRing" && mesh.Name != "Cannon" && mesh.Name != "Visor"))
+                    .Where(mesh => !IsGroundRing(mesh) && mesh.Name != "Cannon" && mesh.Name != "Visor"))
                 {
                     float reach = mesh.Mesh.GetFaces().Select(vertex => mesh.Transform * vertex).Max(vertex => new Vector2(vertex.X, vertex.Z).Length());
                     AssertThat(reach)
@@ -112,6 +112,9 @@ public sealed class RobotSceneTests
             }
         }
     }
+
+    /// <summary>The selection and "will move" rings lie on the ground round a Robot, not on its body.</summary>
+    private static bool IsGroundRing(MeshInstance3D mesh) => mesh.Name == "SelectionRing" || mesh.Name == "WillMoveRing";
 
     [TestCase]
     [RequireGodotRuntime]

@@ -21,6 +21,16 @@ public static partial class LanMessages
 
     /// <summary>Host → the Guest that gave an order: its outcome, as the core <see cref="OrderOutcomeCodec"/> writes it.</summary>
     public const string OrderOutcome = "NexusClash.OrderOutcome";
+
+    /// <summary>
+    /// Guest → Host: may the Guest's Side place a building there? Sent only when the Guest's view
+    /// finds the Team's Idle Robots on the footprint, whose room to step off needs the Host's navmesh
+    /// (#54); a <see cref="NexusClash.Simulation.Net.PlacementQuery"/> as the core <see cref="PlacementQueryCodec"/> writes it.
+    /// </summary>
+    public const string PlacementQuery = "NexusClash.PlacementQuery";
+
+    /// <summary>Host → the Guest that asked: its match's <see cref="NexusClash.Simulation.Net.PlacementAnswer"/>.</summary>
+    public const string PlacementAnswer = "NexusClash.PlacementAnswer";
     public const string MatchLeave = "NexusClash.MatchLeave";
 
     /// <summary>Host → every Guest when the match ends: the Replay file the Host recorded (ADR 0009).</summary>

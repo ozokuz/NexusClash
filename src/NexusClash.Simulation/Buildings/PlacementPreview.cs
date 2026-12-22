@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
@@ -16,7 +17,10 @@ namespace NexusClash.Simulation.Buildings;
 /// building limit, the Build grid and the Map outline, Ramps
 /// and level ground, sight (the Team fog's Visible cells), the Robots, buildings and Deposits in
 /// the view, the Map's Obstacles, then the Side's Goods. The match answers the same from the same
-/// knowledge; only the order itself also checks what the view hides on the footprint and the navmesh.
+/// knowledge; only the order itself also checks what the view hides on the footprint and the navmesh,
+/// and whether the Team's Idle Robots there find free places to step off to (#54), which needs the
+/// navmesh: the preview lists them in <see cref="PlacementCheck.RobotsToMove"/> as the match does,
+/// and a LAN Guest then asks the Host's match (<see cref="Net.PlacementQuery"/>).
 /// </summary>
 public static class PlacementPreview
 {
@@ -43,7 +47,12 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        return new PlacementCheck(Reject(view, definitions, settings, side, record, grid, placement, position), position, placement);
+        List<EntityId> moving = new();
+        PlacementRejection rejection = Reject(view, definitions, settings, side, record, grid, placement, position, moving);
+        return new PlacementCheck(rejection, position, placement)
+        {
+            RobotsToMove = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources ? [.. moving] : [],
+        };
     }
 
     /// <summary>
@@ -83,7 +92,7 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position);
+        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null);
     }
 
     /// <summary>
@@ -95,9 +104,10 @@ public static class PlacementPreview
         SimMath.Abs(center.X - otherCenter.X) < halfX + otherFootprint.X * 0.5f - FlushTolerance
         && SimMath.Abs(center.Z - otherCenter.Z) < halfZ + otherFootprint.Y * 0.5f - FlushTolerance;
 
+    /// <summary>The placement checks; the Team's Idle Robots on the footprint or its ring go into <paramref name="moving"/> when given.</summary>
     private static PlacementRejection Reject(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, BuildGrid grid,
-        BuildPlacement placement, Vector3 position)
+        BuildPlacement placement, Vector3 position, List<EntityId>? moving)
     {
         if (!record.Buildable)
         {
@@ -148,10 +158,18 @@ public static class PlacementPreview
             float r = definitions.GetRobot(robot.Definition).Radius + rules.PlacementRobotClearancePadding;
             float dx = robot.Position.X - SimMath.Clamp(robot.Position.X, position.X - halfX, position.X + halfX);
             float dz = robot.Position.Z - SimMath.Clamp(robot.Position.Z, position.Z - halfZ, position.Z + halfZ);
-            if ((dx * dx) + (dz * dz) <= r * r)
+            if ((dx * dx) + (dz * dz) > r * r)
+            {
+                continue;
+            }
+
+            // Only the Team's Robots carry a Detail: an Idle one steps off, anything else blocks.
+            if (robot.Detail is not { IsIdle: true } || !MatchFormats.AreAllies(settings.Format, side, robot.Side))
             {
                 return PlacementRejection.BlockedByRobot;
             }
+
+            moving?.Add(robot.Id);
         }
 
         foreach (BuildingView building in view.Buildings)

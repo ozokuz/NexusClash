@@ -125,7 +125,7 @@ public abstract partial class SideEntity : Node3D
     {
         foreach (Node child in root.GetChildren())
         {
-            if (child == _selectionIndicator || child == _worldHealthBar)
+            if (KeepsOwnVisibility(child))
             {
                 continue;
             }
@@ -138,6 +138,12 @@ public abstract partial class SideEntity : Node3D
             ApplyPlayerVisibilityToVisuals(child, visible);
         }
     }
+
+    /// <summary>
+    /// True for a child that shows and hides by its own state rather than with the entity's
+    /// visibility to the player: the selection indicator, the health bar and what a subclass adds.
+    /// </summary>
+    protected virtual bool KeepsOwnVisibility(Node child) => child == _selectionIndicator || child == _worldHealthBar;
 
     public virtual Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)
     {
