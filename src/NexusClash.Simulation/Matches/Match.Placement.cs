@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -19,10 +20,13 @@ public sealed partial class Match
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
     /// anything. Checks in order: building limit, the grid and the Map outline, Ramps and level
     /// ground, sight, Robots, buildings and Deposits the Side sees or remembers, the Map's static
-    /// obstacles, then Goods. Buildings may stand flush: only overlapping cells block. Every answer
-    /// can be worked out from the Side's own MatchView (<see cref="PlacementPreview"/>), so it never
-    /// depends on what the fog hides; the order itself is also refused when something hidden stands
-    /// on the footprint (<see cref="CheckPhysicalRoom"/>).
+    /// obstacles, room for the Robots that step off, then Goods. Buildings may stand flush: only
+    /// overlapping cells block. The Team's Idle Robots on the footprint or its clearance ring don't
+    /// block (#54): they are <see cref="PlacementCheck.RobotsToMove"/>, refused as blocking only when
+    /// one has no free place to step off to. Every answer but that room can be worked out from the
+    /// Side's own MatchView (<see cref="PlacementPreview"/>), so it never depends on what the fog
+    /// hides; the order itself is also refused when something hidden stands on the footprint
+    /// (<see cref="CheckPhysicalRoom"/>).
     /// </summary>
     public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement)
     {
@@ -33,7 +37,11 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
-        return new PlacementCheck(Reject(side, record, placement, position), position, placement);
+        PlacementRejection rejection = Reject(side, record, placement, position, findRoom: true);
+        ValueList<EntityId> moving = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources
+            ? [.. _stepOffs.Select(stepOff => stepOff.Robot.Id)]
+            : [];
+        return new PlacementCheck(rejection, position, placement) { RobotsToMove = moving };
     }
 
     /// <summary>
@@ -54,12 +62,13 @@ public sealed partial class Match
     /// <summary>
     /// Whether cell (<paramref name="x"/>, <paramref name="z"/>) of the Build grid could take part of
     /// a building of <paramref name="side"/>'s now, as far as its Team knows: the placement checks
-    /// for that one cell, without a building limit or a cost. For the placement overlay's tint.
+    /// for that one cell, without a building limit or a cost. For the placement overlay's tint: the
+    /// Team's Idle Robots on it don't block, and whether they would find room to step off isn't asked.
     /// </summary>
     public PlacementRejection CheckCell(SideId side, int x, int z)
     {
         BuildPlacement cell = new(x, z);
-        return Reject(side, BuildGrid.CellProbe, cell, GroundCenterOf(BuildGrid.CellProbe, cell));
+        return Reject(side, BuildGrid.CellProbe, cell, GroundCenterOf(BuildGrid.CellProbe, cell), findRoom: false);
     }
 
     /// <summary>The centre of <paramref name="record"/>'s footprint at <paramref name="placement"/>, on the ground.</summary>
@@ -69,8 +78,13 @@ public sealed partial class Match
         return Map?.Terrain is MapTerrain terrain ? terrain.OnGround(center) : center;
     }
 
-    private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position)
+    /// <summary>
+    /// The placement checks; with <paramref name="findRoom"/>, the places the Robots that step off
+    /// go to are left in <see cref="_stepOffs"/> when the answer is none or the cost.
+    /// </summary>
+    private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position, bool findRoom)
     {
+        _stepOffs.Clear();
         if (!record.Buildable)
         {
             return PlacementRejection.InvalidBuildingType;
@@ -118,7 +132,8 @@ public sealed partial class Match
 
         // Only what the Side sees or knows of blocks by name: the clearance rings reach past the
         // footprint, and naming a hidden blocker there would reveal it.
-        if (AnyRobotIn(position, halfX, halfZ, rules.PlacementRobotClearancePadding, id => Fog.IsVisibleTo(side, id)))
+        SiteArea area = new(position, halfX, halfZ, rules.PlacementRobotClearancePadding);
+        if (!SortRobotsOnSite(side, area))
         {
             return PlacementRejection.BlockedByRobot;
         }
@@ -137,6 +152,11 @@ public sealed partial class Match
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
         {
             return PlacementRejection.BlockedByObstacle;
+        }
+
+        if (findRoom && !TryFindStepOffPlaces(side, area))
+        {
+            return PlacementRejection.BlockedByRobot;
         }
 
         return Goods.CanAfford(side, GoodsContext.At(position), GoodAmounts.From(record.Cost))

@@ -173,7 +173,7 @@ A **Robot** with nothing to do: no **Order**, an empty **Order queue**, and not 
 _Avoid_: Inactive, unassigned
 
 **Step aside**:
-What an **Idle** **Robot**, or one waiting at a **Munitions Factory** for **Ammo**, does when a teammate held up behind it needs the space: it walks a short way to a free place clear of the teammates' paths and stays there. It never steps aside for enemies.
+What an **Idle** **Robot**, or one waiting at a **Munitions Factory** for **Ammo**, does when a teammate held up behind it needs the space: it walks a short way to a free place clear of the teammates' paths and stays there. It never steps aside for enemies. The Team's **Idle** Robots also step aside off a building placed over them, clear of its **Construction site**.
 _Avoid_: Make way, yield (as the behaviour's name)
 
 **Reserve**:
@@ -207,7 +207,7 @@ _Avoid_: Base, headquarters, main base
 A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The three types are the **Wood Station**, **Ore Station**, and **Crystal Station**.
 
 **Construction site**:
-A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes.
+A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Robots**, which **step aside** off it; Workers make no progress while any Robot stands on it.
 
 **Deconstruct**:
 To take apart one's own building or **Construction site** over time, getting back part of its cost when it is gone. A Construction site with no progress yet is removed at once with its full cost back.

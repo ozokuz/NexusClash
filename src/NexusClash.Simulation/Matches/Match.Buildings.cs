@@ -65,7 +65,8 @@ public sealed partial class Match
     /// <summary>
     /// Starts a Construction site of <paramref name="definition"/> for <paramref name="side"/> at
     /// <paramref name="placement"/> when <see cref="CheckPlacement(SideId, DefinitionId, BuildPlacement)"/>
-    /// accepts it, charging its cost to the Side's Goods there. Orders reach it through <see cref="Submit"/>.
+    /// accepts it, charging its cost to the Side's Goods there, and sends the Team's Idle Robots on the
+    /// footprint or its ring off to the places the check found (#54). Orders reach it through <see cref="Submit"/>.
     /// </summary>
     private PlacementRejection PlaceSite(SideId side, DefinitionId definition, BuildPlacement placement, out EntityId created)
     {
@@ -90,6 +91,7 @@ public sealed partial class Match
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
         Pathfinder.ApplyChanges();
+        SendRobotsOffSite();
         created = site.Id;
         return PlacementRejection.None;
     }
@@ -243,7 +245,7 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing)
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !AnyRobotOnFootprint(building))
         {
             if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
             {

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 29;
+    public const int Current = 30;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -27,5 +27,6 @@ public static class SimulationVersion
         "27: Robot avoidance is ORCA with footprint and terrain walls, and Robots aim a radius out from path corners (#32)",
         "28: Robots are half a Build grid cell wide with full clearance, look less far ahead for walls, and no longer stop at corners or walk at buildings (#47)",
         "29: Idle Robots step aside when a held-up teammate needs the space, and standing Robots make no way for enemies (#53)",
+        "30: a Side may place a building over its Team's Idle Robots, which step off; Workers wait while a Robot stands on the footprint (#54)",
     ];
 }

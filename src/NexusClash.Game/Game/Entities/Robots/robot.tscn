@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Robots/Robot.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Entities/Robots/MoveToTarget.cs" id="2"]
 [ext_resource type="Material" path="res://Game/Entities/Robots/selection_ring_material.tres" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/world_health_bar.tscn" id="6"]
+[ext_resource type="Material" path="res://Game/Entities/Robots/will_move_ring_material.tres" id="7"]
 [ext_resource type="Resource" path="res://Game/Match/side_palette.tres" id="side_palette"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hit"]
@@ -15,12 +16,13 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 2.0
 
-[node name="Robot" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_mover", "_selectionRing", "_healthBarAnchor")]
+[node name="Robot" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_mover", "_selectionRing", "_willMoveRing", "_healthBarAnchor")]
 script = ExtResource("1")
 _sidePalette = ExtResource("side_palette")
 _worldHealthBar = NodePath("Visuals/HealthBarAnchor/WorldHealthBar")
 _mover = NodePath("MoveToTarget")
 _selectionRing = NodePath("Visuals/SelectionRing")
+_willMoveRing = NodePath("Visuals/WillMoveRing")
 _healthBarAnchor = NodePath("Visuals/HealthBarAnchor")
 
 [node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("_body", "_visuals")]
@@ -42,6 +44,12 @@ shape = SubResource("CapsuleShape3D_hit")
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 0.9, 0, 0.03, 0)
 visible = false
 material_override = ExtResource("5")
+mesh = SubResource("CylinderMesh_selection_ring")
+
+[node name="WillMoveRing" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1.15, 0, 0, 0, 0.015, 0, 0, 0, 1.15, 0, 0.02, 0)
+visible = false
+material_override = ExtResource("7")
 mesh = SubResource("CylinderMesh_selection_ring")
 
 [node name="HealthBarAnchor" type="Marker3D" parent="Visuals"]

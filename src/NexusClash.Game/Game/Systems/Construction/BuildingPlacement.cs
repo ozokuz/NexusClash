@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
 using NexusClash.Data;
@@ -27,15 +28,22 @@ public readonly struct PlacementValidationResult
     public readonly string Message;
     public readonly Vector3 PlacementPosition;
     public readonly BuildPlacement Placement;
+    private readonly IReadOnlyList<EntityId>? _robotsToMove;
 
-    public PlacementValidationResult(bool isValid, PlacementRejection reason, string message, Vector3 placementPosition, BuildPlacement placement = default)
+    public PlacementValidationResult(
+        bool isValid, PlacementRejection reason, string message, Vector3 placementPosition, BuildPlacement placement = default,
+        IReadOnlyList<EntityId>? robotsToMove = null)
     {
         IsValid = isValid;
         Reason = reason;
         Message = message;
         PlacementPosition = placementPosition;
         Placement = placement;
+        _robotsToMove = robotsToMove;
     }
+
+    /// <summary>The Team's Idle Robots that step off the footprint when the building is placed (#54): the preview's "will move" highlight.</summary>
+    public IReadOnlyList<EntityId> RobotsToMove => _robotsToMove ?? [];
 }
 
 /// <summary>
@@ -88,7 +96,7 @@ public static class BuildingPlacementService
         PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
             ? PlacementRejection.MatchEnded
             : check.Rejection;
-        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement);
+        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement, check.RobotsToMove);
     }
 
     /// <summary>
@@ -210,17 +218,18 @@ public static class BuildingPlacementService
     }
 
     private static PlacementValidationResult Result(
-        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement)
+        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement,
+        IReadOnlyList<EntityId>? robotsToMove = null)
     {
         if (rejection == PlacementRejection.None)
         {
-            return new PlacementValidationResult(true, rejection, string.Empty, position, placement);
+            return new PlacementValidationResult(true, rejection, string.Empty, position, placement, robotsToMove);
         }
 
         GoodsContext at = GoodsContexts.At(position);
         string message = PlacementRejectionText.Format(
             rejection, type, controller.Config!.GetBuildingCost(type), controller.GoodsAt(side, at));
-        return new PlacementValidationResult(false, rejection, message, position, placement);
+        return new PlacementValidationResult(false, rejection, message, position, placement, robotsToMove);
     }
 }
 
