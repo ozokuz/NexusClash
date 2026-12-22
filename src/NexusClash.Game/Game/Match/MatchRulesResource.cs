@@ -43,6 +43,26 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float AvoidanceFootprintWallSlack { get; set; }
     [Export] public float AvoidancePairClearanceShare { get; set; }
     [Export] public int AvoidanceMaxNeighbours { get; set; }
+    /// <summary>A moving Robot slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Robot stepping aside gives up (#53).</summary>
+    [Export] public float StepAsideHeldUpShare { get; set; }
+    /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Robot that stands on its path.</summary>
+    [Export] public float StepAsideContactMargin { get; set; }
+    /// <summary>How much further apart than touching, in metres, still counts as touching: a Robot touching a held-up teammate is in its way wherever it stands, as it can pin the teammate against a wall.</summary>
+    [Export] public float StepAsideTouchingMargin { get; set; }
+    /// <summary>How far, in metres beyond touching, a place to step aside to keeps clear of other Robots, where moving ones are going, and the paths of moving teammates.</summary>
+    [Export] public float StepAsideClearance { get; set; }
+    /// <summary>How far, in metres, a Robot stepping aside looks for moving teammates whose paths its place must keep clear of.</summary>
+    [Export] public float StepAsideLookout { get; set; }
+    /// <summary>How far, in metres, a Robot stops short of the place it steps aside to.</summary>
+    [Export] public float StepAsideStoppingDistance { get; set; }
+    /// <summary>How far, in metres, open ground must reach from a place to step aside to on at least one side of every heading: a one-cell gap, walled on two opposite sides, is no place to stand.</summary>
+    [Export] public float StepAsideOpenReach { get; set; }
+    /// <summary>How many times longer than straight the walk to a place to step aside to may be.</summary>
+    [Export] public float StepAsideDetour { get; set; }
+    /// <summary>How many headings round each ring a Robot tries when looking for a place to step aside to.</summary>
+    [Export] public int StepAsideAngleSteps { get; set; }
+    /// <summary>How far away, in metres, a Robot looks for a place to step aside to, one ring at a time, nearest first.</summary>
+    [Export] public float[] StepAsideRings { get; set; } = [];
     /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
     [Export] public float WaypointReachDistance { get; set; } = 0.5f;
     /// <summary>The avoidance radius of a Robot whose mover has no radius set, in metres.</summary>
@@ -189,6 +209,16 @@ public sealed partial class MatchRulesResource : Resource
         AvoidanceFootprintWallSlack = AvoidanceFootprintWallSlack,
         AvoidancePairClearanceShare = AvoidancePairClearanceShare,
         AvoidanceMaxNeighbours = AvoidanceMaxNeighbours,
+        StepAsideHeldUpShare = StepAsideHeldUpShare,
+        StepAsideContactMargin = StepAsideContactMargin,
+        StepAsideTouchingMargin = StepAsideTouchingMargin,
+        StepAsideClearance = StepAsideClearance,
+        StepAsideLookout = StepAsideLookout,
+        StepAsideStoppingDistance = StepAsideStoppingDistance,
+        StepAsideOpenReach = StepAsideOpenReach,
+        StepAsideDetour = StepAsideDetour,
+        StepAsideAngleSteps = StepAsideAngleSteps,
+        StepAsideRings = ValueList.Create<float>(StepAsideRings),
         WaypointReachDistance = WaypointReachDistance,
         FallbackRobotRadius = FallbackRobotRadius,
         ResourceStationDepositRange = ResourceStationDepositRange,

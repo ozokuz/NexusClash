@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Robots;
 
@@ -13,45 +13,13 @@ namespace NexusClash.Simulation.Matches;
 /// clear of the paths of the teammates moving nearby, and stays there. Avoidance alone only nudges
 /// a standing Robot, which is not enough when a group crowds one spot, such as a Munitions Factory
 /// it rearms at, or a gap. Only teammates make a Robot step aside, so enemies cannot push one off a
-/// gap it holds; Robots fighting, gathering, building or recovering health never do.
+/// gap it holds; Robots fighting, gathering, building or recovering health never do. The distances
+/// come from the match rules' StepAside values.
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>A moving Robot slower than this share of its speed is held up: a teammate pressing in needs the space, and a Robot stepping aside gives up.</summary>
-    private const float StepAsideHeldUpShare = 0.5f;
-
-    /// <summary>How much further apart than touching a held-up teammate counts as pressing into a Robot on its path, in metres.</summary>
-    private const float StepAsideContactMargin = 0.6f;
-
-    /// <summary>
-    /// How much further apart than touching counts as touching, in metres: a Robot touching a
-    /// held-up teammate is in its way wherever it stands, since it can pin the teammate against a wall.
-    /// </summary>
-    private const float StepAsideTouchingMargin = 0.05f;
-
-    /// <summary>How far a place to step aside to keeps clear of other Robots and their paths, beyond touching, in metres.</summary>
-    private const float StepAsideClearance = 0.15f;
-
-    /// <summary>How far a Robot looks for moving teammates whose paths a place to step aside to must keep clear of, in metres.</summary>
-    private const float StepAsideLookout = 8f;
-
-    /// <summary>How far a Robot is stopped short of the place it steps aside to, in metres.</summary>
-    private const float StepAsideStoppingDistance = 0.2f;
-
-    /// <summary>
-    /// How far across open ground a place to step aside to reaches on both sides of every heading,
-    /// in metres: a place in a gap one Build grid cell wide, with walls on two opposite sides, is no
-    /// place to stand.
-    /// </summary>
-    private const float StepAsideOpenReach = 0.75f;
-
-    /// <summary>How much longer than straight a path to a place to step aside to may be.</summary>
-    private const float StepAsideDetour = 1.5f;
-
-    /// <summary>How far away a Robot looks for a place to step aside to, nearest first, in metres.</summary>
-    private static readonly ImmutableArray<float> _stepAsideRings = [0.75f, 1.25f, 1.75f, 2.5f, 3.5f, 5f];
-
-    private const int StepAsideAngleSteps = 16;
+    /// <summary>How far, in metres, a place on a ring may lie from the navmesh point it samples to and still count as on the navmesh.</summary>
+    private const float StepAsideOnNavMesh = 0.1f;
 
     private readonly List<RobotState> _movingTeammates = new();
     private readonly List<Vector3> _stepAsideClaims = new();
@@ -68,48 +36,62 @@ public sealed partial class Match
         _stepAsideClaims.Clear();
         foreach (RobotState robot in _robots)
         {
-            bool heldUpStepping = robot.IsAlive && robot.Mover.IsSteppingAside && IsHeldUp(robot);
-            if (!heldUpStepping && !CanStepAside(robot))
+            bool stuckSteppingAside = robot.IsAlive && robot.Mover.IsSteppingAside && IsHeldUp(robot);
+            if (stuckSteppingAside ? !HasNothingToDo(robot) : !CanStepAside(robot))
             {
                 continue;
             }
 
             if (IsInTeammatesWay(robot) && TryFindStepAsidePlace(robot, out Vector3 place, out Vector3[] path))
             {
-                robot.Mover.StepAside(this, place, path, StepAsideStoppingDistance);
+                robot.Mover.StepAside(this, place, path, Definitions.Rules.StepAsideStoppingDistance);
                 _stepAsideClaims.Add(place);
             }
-            else if (heldUpStepping)
+            else if (stuckSteppingAside)
             {
                 robot.Mover.Stop(this);
             }
         }
     }
 
-    private static bool IsHeldUp(RobotState robot)
+    /// <summary>True when moving Robot <paramref name="robot"/> goes slower than the rules' held-up share of its speed.</summary>
+    private bool IsHeldUp(RobotState robot)
     {
-        float heldUp = robot.Speed * StepAsideHeldUpShare;
+        float heldUp = robot.Speed * Definitions.Rules.StepAsideHeldUpShare;
         return SimMath.LengthSquared(robot.Mover.Velocity) < heldUp * heldUp;
     }
 
+    /// <summary>True for a standing Robot that may step aside: it is not moving and has nothing to do (<see cref="HasNothingToDo"/>).</summary>
+    private bool CanStepAside(RobotState robot) => robot.IsAlive && !robot.Mover.IsMoving && HasNothingToDo(robot);
+
     /// <summary>
-    /// True for a standing Robot with nothing to do but stand: Idle, or waiting for Ammo at a
-    /// Munitions Factory, which it still gets wherever it stands.
+    /// True when <paramref name="robot"/> has nothing to do but stand, leaving any walk aside out of
+    /// it: Idle, or waiting for Ammo at a Munitions Factory, which it still gets wherever it stands.
     /// </summary>
-    private bool CanStepAside(RobotState robot)
+    private bool HasNothingToDo(RobotState robot)
     {
-        if (!robot.IsAlive || !robot.Mover.NavigationEnabled || robot.Mover.IsMoving)
+        if (!robot.Mover.NavigationEnabled || robot.Worker is { State: not WorkerState.Idle })
         {
             return false;
         }
 
         if (robot.Combat is CombatState { Order: CombatOrder.WaitingForAmmo })
         {
+            // Waiting, even with Orders queued after the Rearm.
             return true;
         }
 
-        return IsRobotIdle(robot.Id);
+        if (robot.Queue.Count > 0 || (robot.Combat is CombatState combat && (combat.Order != CombatOrder.Idle || IsAutoFiring(robot, combat))))
+        {
+            return false;
+        }
+
+        return !(robot.IsDamaged && IsWithinOwnHqHealRange(robot));
     }
+
+    /// <summary>True when <paramref name="other"/> is a live, moving Robot on <paramref name="robot"/>'s Team.</summary>
+    private bool IsMovingTeammate(RobotState robot, RobotState other) =>
+        other != robot && other.IsAlive && other.Mover.IsMoving && MatchFormats.AreAllies(Settings.Format, robot.Side, other.Side);
 
     /// <summary>
     /// True when a held-up moving teammate touches <paramref name="robot"/>, or presses towards it
@@ -118,18 +100,18 @@ public sealed partial class Match
     /// </summary>
     private bool IsInTeammatesWay(RobotState robot)
     {
+        MatchRulesRecord rules = Definitions.Rules;
         foreach (RobotState other in _robots)
         {
-            if (other == robot || !other.IsAlive || !other.Mover.IsMoving || !IsHeldUp(other)
-                || !MatchFormats.AreAllies(Settings.Format, robot.Side, other.Side))
+            if (!IsMovingTeammate(robot, other) || !IsHeldUp(other))
             {
                 continue;
             }
 
             float touching = RadiusOf(robot) + RadiusOf(other);
             float apart = RobotMover.FlatDistance(robot.Position, other.Position);
-            if (apart < touching + StepAsideTouchingMargin
-                || (apart < touching + StepAsideContactMargin && DistanceToPath(robot.Position, other) < touching))
+            if (apart < touching + rules.StepAsideTouchingMargin
+                || (apart < touching + rules.StepAsideContactMargin && other.Mover.DistanceToRemainingPath(robot.Position) < touching))
             {
                 return true;
             }
@@ -141,32 +123,32 @@ public sealed partial class Match
     /// <summary>
     /// The nearest free place for <paramref name="robot"/> to step aside to, and the path there: in
     /// the open, clear of other Robots, of where moving ones are going and of the places taken this
-    /// tick, clear of the paths of moving teammates nearby, and a short walk away that passes none of them. Among places
-    /// equally near, the one furthest from those paths.
+    /// tick, clear of the paths of moving teammates nearby, and a short walk away that passes none of
+    /// them. Among places equally near, the one furthest from those paths.
     /// </summary>
     private bool TryFindStepAsidePlace(RobotState robot, out Vector3 place, out Vector3[] path)
     {
+        MatchRulesRecord rules = Definitions.Rules;
         place = robot.Position;
         path = [];
         float radius = RadiusOf(robot);
         _movingTeammates.Clear();
         foreach (RobotState other in _robots)
         {
-            if (other != robot && other.IsAlive && other.Mover.IsMoving && MatchFormats.AreAllies(Settings.Format, robot.Side, other.Side)
-                && RobotMover.FlatDistance(robot.Position, other.Position) < StepAsideLookout)
+            if (IsMovingTeammate(robot, other) && RobotMover.FlatDistance(robot.Position, other.Position) < rules.StepAsideLookout)
             {
                 _movingTeammates.Add(other);
             }
         }
 
-        foreach (float ring in _stepAsideRings)
+        foreach (float ring in rules.StepAsideRings)
         {
             _stepAsideCandidates.Clear();
-            for (int i = 0; i < StepAsideAngleSteps; i++)
+            for (int i = 0; i < rules.StepAsideAngleSteps; i++)
             {
-                Vector3 candidate = robot.Position + Heading(i, StepAsideAngleSteps) * ring;
-                if (!TrySampleNavMesh(candidate, 0.3f, out Vector3 sampled)
-                    || RobotMover.FlatDistance(sampled, candidate) > 0.1f
+                Vector3 candidate = robot.Position + (Heading(i, rules.StepAsideAngleSteps) * ring);
+                if (!TrySampleNavMesh(candidate, 3f * StepAsideOnNavMesh, out Vector3 sampled)
+                    || RobotMover.FlatDistance(sampled, candidate) > StepAsideOnNavMesh
                     || !IsFreeOfRobots(robot, sampled, radius)
                     || !IsInTheOpen(sampled, radius))
                 {
@@ -176,10 +158,10 @@ public sealed partial class Match
                 float clearOfPaths = float.MaxValue;
                 foreach (RobotState other in _movingTeammates)
                 {
-                    clearOfPaths = SimMath.Min(clearOfPaths, DistanceToPath(sampled, other) - RadiusOf(other));
+                    clearOfPaths = SimMath.Min(clearOfPaths, other.Mover.DistanceToRemainingPath(sampled) - RadiusOf(other));
                 }
 
-                if (clearOfPaths >= radius + StepAsideClearance)
+                if (clearOfPaths >= radius + rules.StepAsideClearance)
                 {
                     _stepAsideCandidates.Add((clearOfPaths, sampled));
                 }
@@ -190,8 +172,8 @@ public sealed partial class Match
             foreach ((_, Vector3 candidate) in _stepAsideCandidates)
             {
                 Vector3[] found = FindPath(robot.Position, candidate);
-                if (found.Length > 0 && RobotMover.FlatDistance(found[^1], candidate) <= 0.1f
-                    && PathLength(robot.Position, found) <= ring * StepAsideDetour
+                if (found.Length > 0 && RobotMover.FlatDistance(found[^1], candidate) <= StepAsideOnNavMesh
+                    && PathLength(robot.Position, found) <= ring * rules.StepAsideDetour
                     && IsPathClearOfMovingTeammates(robot, found))
                 {
                     place = candidate;
@@ -213,16 +195,17 @@ public sealed partial class Match
 
     /// <summary>
     /// True when a Robot of <paramref name="radius"/> fits at <paramref name="point"/>, and open
-    /// ground reaches <see cref="StepAsideOpenReach"/> from it on at least one side of every heading:
-    /// beside a wall is in the open, in a narrow gap is not. Footprints cut the navmesh at their
-    /// bare size while avoidance keeps a Robot its radius off them, so the radius is checked here.
+    /// ground reaches the rules' open reach from it on at least one side of every heading: beside a
+    /// wall is in the open, in a narrow gap is not. Footprints cut the navmesh at their bare size
+    /// while avoidance keeps a Robot its radius off them, so the radius is checked here.
     /// </summary>
     private bool IsInTheOpen(Vector3 point, float radius)
     {
         const int headings = 8;
+        float body = radius + Definitions.Rules.StepAsideClearance;
         for (int i = 0; i < headings; i++)
         {
-            if (!Pathfinder.IsStraightWalkable(point, point + (Heading(i, headings) * (radius + StepAsideClearance))))
+            if (!Pathfinder.IsStraightWalkable(point, point + (Heading(i, headings) * body)))
             {
                 return false;
             }
@@ -230,7 +213,7 @@ public sealed partial class Match
 
         for (int i = 0; i < headings / 2; i++)
         {
-            Vector3 across = Heading(i, headings) * StepAsideOpenReach;
+            Vector3 across = Heading(i, headings) * Definitions.Rules.StepAsideOpenReach;
             if (!Pathfinder.IsStraightWalkable(point, point + across) && !Pathfinder.IsStraightWalkable(point, point - across))
             {
                 return false;
@@ -243,6 +226,7 @@ public sealed partial class Match
     /// <summary>True when <paramref name="point"/> keeps clear of every other Robot, where moving ones are going, and the places taken this tick.</summary>
     private bool IsFreeOfRobots(RobotState robot, Vector3 point, float radius)
     {
+        float clearance = Definitions.Rules.StepAsideClearance;
         foreach (RobotState other in _robots)
         {
             if (other == robot || !other.IsAlive)
@@ -250,7 +234,7 @@ public sealed partial class Match
                 continue;
             }
 
-            float apart = radius + RadiusOf(other) + StepAsideClearance;
+            float apart = radius + RadiusOf(other) + clearance;
             if (RobotMover.FlatDistance(point, other.Position) < apart
                 || (other.Mover.IsMoving && RobotMover.FlatDistance(point, other.Mover.Destination) < apart))
             {
@@ -260,7 +244,7 @@ public sealed partial class Match
 
         foreach (Vector3 claimed in _stepAsideClaims)
         {
-            if (RobotMover.FlatDistance(point, claimed) < (2f * radius) + StepAsideClearance)
+            if (RobotMover.FlatDistance(point, claimed) < (2f * radius) + clearance)
             {
                 return false;
             }
@@ -279,7 +263,7 @@ public sealed partial class Match
             Vector3 from = robot.Position;
             foreach (Vector3 waypoint in path)
             {
-                if (DistanceToSegment(other.Position, from, waypoint) < touching)
+                if (RobotMover.FlatDistanceToSegment(other.Position, from, waypoint) < touching)
                 {
                     return false;
                 }
@@ -301,29 +285,6 @@ public sealed partial class Match
         }
 
         return length;
-    }
-
-    /// <summary>How close <paramref name="point"/> comes to what is left of moving Robot <paramref name="robot"/>'s path, from where it stands to its destination.</summary>
-    private static float DistanceToPath(Vector3 point, RobotState robot)
-    {
-        Vector3 from = robot.Position;
-        float nearest = float.MaxValue;
-        foreach (Vector3 waypoint in robot.Mover.RemainingPath)
-        {
-            nearest = SimMath.Min(nearest, DistanceToSegment(point, from, waypoint));
-            from = waypoint;
-        }
-
-        return SimMath.Min(nearest, DistanceToSegment(point, from, robot.Mover.Destination));
-    }
-
-    private static float DistanceToSegment(Vector3 point, Vector3 a, Vector3 b)
-    {
-        Vector2 p = new(point.X - a.X, point.Z - a.Z);
-        Vector2 ab = new(b.X - a.X, b.Z - a.Z);
-        float lengthSquared = SimMath.LengthSquared(ab);
-        float t = lengthSquared > 0f ? SimMath.Clamp(FlatVectors.Dot(p, ab) / lengthSquared, 0f, 1f) : 0f;
-        return SimMath.Length(FlatVectors.Subtract(p, FlatVectors.Scale(ab, t)));
     }
 
     private float RadiusOf(RobotState robot) => robot.Radius > 0f ? robot.Radius : Definitions.Rules.FallbackRobotRadius;

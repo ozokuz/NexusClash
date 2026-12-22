@@ -255,7 +255,11 @@ public sealed partial class Match
         {
             combat.Order = CombatOrder.WaitingForAmmo;
             combat.Stop = CombatStop.WaitingForAmmo;
-            robot.Mover.Stop(this);
+            if (!robot.Mover.IsSteppingAside)
+            {
+                // A Robot waiting for Ammo that is stepping aside for a teammate carries on: Ammo reaches it anywhere.
+                robot.Mover.Stop(this);
+            }
         }
     }
 

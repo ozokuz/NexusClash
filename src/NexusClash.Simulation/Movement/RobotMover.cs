@@ -429,6 +429,30 @@ public sealed class RobotMover
         return SimMath.Length(new Vector2(a.X - b.X, a.Z - b.Z));
     }
 
+    /// <summary>How close <paramref name="point"/> comes, across the ground, to the segment from <paramref name="a"/> to <paramref name="b"/>.</summary>
+    internal static float FlatDistanceToSegment(Vector3 point, Vector3 a, Vector3 b)
+    {
+        Vector2 p = new(point.X - a.X, point.Z - a.Z);
+        Vector2 ab = new(b.X - a.X, b.Z - a.Z);
+        float lengthSquared = SimMath.LengthSquared(ab);
+        float t = lengthSquared > 0f ? SimMath.Clamp(FlatVectors.Dot(p, ab) / lengthSquared, 0f, 1f) : 0f;
+        return SimMath.Length(FlatVectors.Subtract(p, FlatVectors.Scale(ab, t)));
+    }
+
+    /// <summary>How close <paramref name="point"/> comes, across the ground, to what is left of the move: from where the Robot stands through its remaining waypoints to its destination.</summary>
+    internal float DistanceToRemainingPath(Vector3 point)
+    {
+        Vector3 from = _owner.Position;
+        float nearest = float.MaxValue;
+        foreach (Vector3 waypoint in RemainingPath)
+        {
+            nearest = SimMath.Min(nearest, FlatDistanceToSegment(point, from, waypoint));
+            from = waypoint;
+        }
+
+        return SimMath.Min(nearest, FlatDistanceToSegment(point, from, _destination));
+    }
+
     internal void Walk(IStateWalker walker)
     {
         walker.Walk(ref _isMoving);

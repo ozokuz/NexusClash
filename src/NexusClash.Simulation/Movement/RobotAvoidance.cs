@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Movement;
 /// ORCA with walls from footprints and the terrain (ADR 0015). Each tick the match adds every
 /// Robot, then <see cref="Resolve"/> computes every moving agent's new velocity from last tick's
 /// positions and velocities (a Jacobi step) before applying any of them; standing agents, with no
-/// preferred velocity, step aside for moving ones of their own Team. It runs on one thread, orders agents by entity id, and takes neighbours and
+/// preferred velocity, make way for moving ones of their own Team. It runs on one thread, orders agents by entity id, and takes neighbours and
 /// walls nearest first with ties broken by id and wall order, so the same inputs always give
 /// bit-identical velocities.
 /// </summary>
@@ -189,7 +189,7 @@ public sealed class RobotAvoidance
         foreach ((_, int j) in _neighbours)
         {
             AvoidanceAgent other = _agents[j];
-            if (!self.IsMoving && other.IsMoving && self.Team != other.Team)
+            if (IsStandingEnemyOf(self, other))
             {
                 // A standing Robot makes no way for a moving enemy, which takes the whole avoidance on itself.
                 continue;
@@ -301,11 +301,11 @@ public sealed class RobotAvoidance
     /// <summary>
     /// How much of a near miss or overlap <paramref name="self"/> takes on: its ORCA responsibility,
     /// split by Priority. A moving agent does less of it than a standing one it meets, so the
-    /// standing one steps aside; but all of it when the standing one is an enemy, which does not.
+    /// standing one makes way; but all of it when the standing one is an enemy, which does not.
     /// </summary>
     private static float YieldShare(AvoidanceAgent self, AvoidanceAgent other)
     {
-        if (self.IsMoving && !other.IsMoving && self.Team != other.Team)
+        if (IsStandingEnemyOf(other, self))
         {
             return 1f;
         }
@@ -313,6 +313,10 @@ public sealed class RobotAvoidance
         float total = self.Priority + other.Priority;
         return total > 0f ? other.Priority / total : 0.5f;
     }
+
+    /// <summary>True when <paramref name="standing"/> stands still and <paramref name="moving"/> is a moving enemy: the standing one makes no way for it.</summary>
+    private static bool IsStandingEnemyOf(AvoidanceAgent standing, AvoidanceAgent moving) =>
+        !standing.IsMoving && moving.IsMoving && standing.Team != moving.Team;
 
     /// <summary>A fixed direction for two agents on the same spot, opposite for each of them.</summary>
     private static Vector2 TieBreakDirection(EntityId selfId, EntityId otherId)
