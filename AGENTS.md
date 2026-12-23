@@ -61,6 +61,7 @@ GitHub holds the code, PRs and issues. `.github/workflows/sync-to-forgejo.yaml` 
 - Never push to the Forgejo mirror: the next sync overwrites it and deletes any branch or tag that isn't on GitHub.
 - Untrusted code must never reach Forgejo. Don't sync `refs/pull/*`, use `pull_request_target`, or register our hardware as a GitHub runner without the user's approval.
 - Keep the test commands and tool versions the same in both `ci.yaml` files.
+- To retry a failed or stuck `forgejo/test`, re-run the job on Forgejo first (the status links to it), then re-run `ci` on GitHub. Re-running only `ci` reads the old status again.
 
 ### Tests
 
