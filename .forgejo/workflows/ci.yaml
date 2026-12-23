@@ -55,7 +55,10 @@ jobs:
       - name: Test
         run: |
           export GODOT_BIN="${GODOT:-$(readlink -f "$(command -v godot)")}"
-          uv run tools/check.py
+          uv run tools/check.py --no-godot-tests
+          # One Godot process: on 4 CPUs, check.py's parallel shards time out the LAN tests
+          uv run tools/setup_worktree.py --no-build
+          dotnet test tests/NexusClash.Game.Tests --settings .runsettings
           uv run tools/run_tests.py --suite simulation --filter "Category=Soak"
 
       - name: Report result to GitHub
