@@ -54,6 +54,14 @@ Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable
 
 Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** executable (for example on Windows, `Godot_v4.7.2-stable_mono_win64_console.exe`). Both GdUnit4 and Godot-backed scripts in `tools/` read `GODOT_BIN`.
 
+### CI
+
+GitHub holds the code, PRs and issues. `.github/workflows/sync-to-forgejo.yaml` mirrors every branch and tag to git.nrth.xyz/ozoku/NexusClash, where `.forgejo/workflows/ci.yaml` tests each push on our own hardware and reports the commit status `forgejo/test`. The PR check `ci` (`.github/workflows/ci.yaml`) waits for that status; PRs from forks and Dependabot run the same commands on a GitHub-hosted runner instead.
+
+- Never push to the Forgejo mirror: the next sync overwrites it and deletes any branch or tag that isn't on GitHub.
+- Untrusted code must never reach Forgejo. Don't sync `refs/pull/*`, use `pull_request_target`, or register our hardware as a GitHub runner without the user's approval.
+- Keep the test commands and tool versions the same in both `ci.yaml` files.
+
 ### Tests
 
 Simulation tests are xUnit v3 in `tests/NexusClash.Simulation.Tests/` and need no Godot. Godot-backed C# tests live in `tests/NexusClash.Game.Tests`, a separate Godot project that references the game csproj. gdUnit4's multi-project support mounts the game into the test project's `res://` at test time, so game scenes and Resources load by their usual `res://` and `uid://` paths while the game assembly carries no test code. Tests mirror `Game/` (`tests/NexusClash.Game.Tests/Match/` for `Game/Match/`), with helpers in `Shared/`; a test file must not share a `res://` path with a game file. Godot reads some settings only at engine start: the window size comes from the test project's own `project.godot`, which repeats it, the test-project autoload `Shared/GameThemeInstaller.cs` applies the game's theme, and tests that check the game's configuration read its `project.godot` through `Shared/GameProjectSettings.cs`. Run targeted tests during iteration and both suites before opening a PR (`tools/run_tests.py` wraps `dotnet test`, runs both suites, and prints `godot.log` when the gdUnit4 suite fails; `--suite simulation|godot` picks one). Without `--filter` it runs the gdUnit4 suite as four parallel `dotnet test --no-build` shards after one build, each with its own Godot user-data folder under `TestResults/gdunit-shards/`, and prints a failing shard's output and `godot.log`; all tests that open ENet ports share one shard:

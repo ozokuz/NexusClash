@@ -1,0 +1,75 @@
+name: ci
+
+on:
+  push:
+    branches-ignore:
+      - "dependabot/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-resolute
+    container: node:24-bookworm
+    timeout-minutes: 45 # shorter than the GitHub ci job
+    env:
+      GODOT_VERSION: "4.7.2"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      STATUS_URL: https://api.github.com/repos/ozokuz/NexusClash/statuses/${{ github.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+    steps:
+      # GH_STATUS_TOKEN is set per step so build scripts don't receive it
+      - name: Mark pending on GitHub
+        env:
+          GH_STATUS_TOKEN: ${{ secrets.GH_STATUS_TOKEN }}
+        run: |
+          curl -fsS --retry 3 -X POST "$STATUS_URL" \
+            -H "Authorization: Bearer $GH_STATUS_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -d "{\"state\":\"pending\",\"context\":\"forgejo/test\",\"target_url\":\"$RUN_URL\"}"
+
+      - name: Check out
+        uses: https://data.forgejo.org/actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            unzip zip libfontconfig1 libgl1 libx11-6
+
+      - name: Set up .NET
+        uses: https://data.forgejo.org/actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Set up uv
+        uses: https://github.com/astral-sh/setup-uv@v10.4.2
+
+      - name: Set up Godot
+        uses: https://github.com/chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: true
+
+      # Keep the commands the same as in .github/workflows/ci.yaml
+      - name: Test
+        run: |
+          export GODOT_BIN="${GODOT:-$(readlink -f "$(command -v godot)")}"
+          uv run tools/check.py
+          uv run tools/run_tests.py --suite simulation --filter "Category=Soak"
+
+      - name: Report result to GitHub
+        if: always()
+        env:
+          GH_STATUS_TOKEN: ${{ secrets.GH_STATUS_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          case "$JOB_STATUS" in
+            success) STATE=success ;;
+            failure) STATE=failure ;;
+            *)       STATE=error ;;
+          esac
+          curl -fsS --retry 3 -X POST "$STATUS_URL" \
+            -H "Authorization: Bearer $GH_STATUS_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -d "{\"state\":\"$STATE\",\"context\":\"forgejo/test\",\"target_url\":\"$RUN_URL\"}"

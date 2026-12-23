@@ -46,4 +46,4 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 
 ## History
 
-Issues #1–#25 were moved from the earlier Forgejo repo at git.nrth.xyz/ozoku/NexusClash with the same numbers. The Forgejo repo is archived.
+Issues #1–#25 were moved from the earlier Forgejo repo at git.nrth.xyz/ozoku/NexusClash with the same numbers. The Forgejo repo is now a mirror that runs CI (see **CI** in `AGENTS.md`); don't file or update issues there.
