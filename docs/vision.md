@@ -5,7 +5,7 @@
 
 ## Setting & Identity
 
-**Science-Fantasy Frontier.** NexusClash expands beyond "just robots" into a multi-world setting where wildly different factions—**Robots, Humans, Dwarves, Elves, Goblins**, and more—colonize, exploit, and fight across contrasting planetary environments.
+**Science-Fantasy Frontier.** NexusClash expands beyond "just robots" into a multi-world setting where wildly different factions—**Clankers (robots), Humans, Dwarves, Elves, Goblins**, and more—colonize, exploit, and fight across contrasting planetary environments.
 
 ### Core Inspirations
 - **Against the Storm:** Periodic storms, environmental hazards, and glade exploration/events.
@@ -36,7 +36,7 @@ All modes support **PvE (Solo / vs Bots)** and **PvP (LAN)**.
 
 Factions differ at the core-mechanic level, not just stat reskins:
 
-- **Robots**
+- **Clankers** (their units are Robots)
   - Workers **require roads** to move; roads are built instantly by the operator and cost resources (with higher tiers granting speed bonuses across all factions).
   - **Battery capacity:** Units periodically recharge at Charging Stations.
   - **Specialized early-tech workers:** Separate worker units for logging, farming, mining, construction, etc.
@@ -62,7 +62,7 @@ Structures housing a faction's units—serving roles such as unit capacity, mora
 
 To keep scope focused while enabling all three modes cleanly:
 
-- **v1 Target:** **Short — Combat** mode first, with **2 factions (Robots + Humans)** and **2 environments (Forest + Mineral Planet)**.
+- **v1 Target:** **Short — Combat** mode first, with **2 factions (Clankers + Humans)** and **2 environments (Forest + Mineral Planet)**.
 - **Up-front Architecture Seams:** Design clear boundaries for:
   - `Faction` (roster, worker rules, road rules, resource/power/food needs, hazard modifiers)
   - `Environment` (biome deposits, hazards/storms, glade events, production chain availability)
