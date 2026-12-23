@@ -14,6 +14,14 @@ _Avoid_: Player (when meaning the Side), faction, team (when meaning one Side)
 The **Sides** allied in a match. In 1v1 and FFA every Team has one Side; in 2v2 each Team has two.
 _Avoid_: Alliance, side (when meaning the allied group)
 
+**Faction**:
+The people a **Side** plays, which decides what it can build, produce and start the match with. Two Sides can play the same Faction.
+_Avoid_: Race, species, civilization
+
+**Clankers**:
+The **Faction** whose mobile units are **Robots**.
+_Avoid_: Robots (when meaning the Faction), Clanker (when meaning one Robot)
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode
