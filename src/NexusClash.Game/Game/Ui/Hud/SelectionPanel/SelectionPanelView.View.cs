@@ -183,8 +183,8 @@ public sealed partial class SelectionPanelView
     private void ShowRobot(RobotView robot)
     {
         RobotDetail? detail = robot.Detail;
-        bool worker = robot.IsWorker && detail != null;
-        bool combat = !robot.IsWorker && detail != null;
+        bool worker = detail is { Gathering: not null };
+        bool combat = detail is { HasMagazine: true };
         ResetSections(true, worker, combat, false, false, false, false, detail != null);
         UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(robot.Definition, _match?.Config));
         SetHp(robot.Hp, robot.MaxHp);
@@ -193,7 +193,7 @@ public sealed partial class SelectionPanelView
             return;
         }
 
-        DefinitionId? weaponGood = _match?.Definitions?.GetRobot(robot.Definition).WeaponGood;
+        DefinitionId? weaponGood = _match?.Definitions?.GetRobot(robot.Definition).Weapon?.Magazine?.Good;
         string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
         string stop = StatusText.Stop(detail.Stop, weaponGood);
         if (combat && !string.IsNullOrEmpty(stop))

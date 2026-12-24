@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation.Goods;
@@ -28,9 +29,6 @@ public sealed partial class RobotDefinition : Resource
     /// <summary><see cref="Id"/> as the simulation keys it.</summary>
     public DefinitionId DefinitionId => _definitionId ??= new DefinitionId(_id);
 
-    /// <summary>True for a Worker: it gathers, delivers, builds and fights in melee.</summary>
-    [Export] public bool IsWorker { get; set; }
-
     [Export] public string DisplayName { get; set; } = string.Empty;
     [Export] public string Description { get; set; } = string.Empty;
     /// <summary>The amount of each Good, by Good id.</summary>
@@ -39,15 +37,31 @@ public sealed partial class RobotDefinition : Resource
     [Export] public int MaxHp { get; set; }
     [Export] public float Speed { get; set; }
     [Export] public float SightRange { get; set; }
+
+    /// <summary>The ids of the Raw resources it gathers; empty when it can't gather.</summary>
+    [ExportGroup("Gathering")]
+    [Export] public string[] GatherGoods { get; set; } = [];
     [Export] public int CarryCapacity { get; set; }
     [Export] public float FillSeconds { get; set; }
     [Export] public float UnloadSeconds { get; set; }
+
+    /// <summary>True when it can work on Construction sites.</summary>
+    [ExportGroup("Building")]
+    [Export] public bool CanBuild { get; set; }
+
+    /// <summary>Damage per shot or strike; 0 when it has no weapon.</summary>
+    [ExportGroup("Weapon")]
     [Export] public int WeaponDamage { get; set; }
     [Export] public float AttackInterval { get; set; }
     [Export] public float AttackRange { get; set; }
+    /// <summary>True when it picks targets by itself, while Idle and on an Attack-move.</summary>
+    [Export] public bool PicksTargets { get; set; }
+    /// <summary>How many shots its Magazine holds; 0 for a melee weapon, which needs none.</summary>
     [Export] public int MagazineCapacity { get; set; }
     /// <summary>The id of the Good its weapon fires and its Magazine holds; empty without a Magazine.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
+
+    [ExportGroup("")]
     [Export] public float InteractionReach { get; set; }
 
     /// <summary>The Robot's radius for avoidance, picking and reach, in metres.</summary>
@@ -57,6 +71,15 @@ public sealed partial class RobotDefinition : Resource
     [Export] public float Height { get; set; } = 1.4f;
     [Export] public Texture2D? Icon { get; set; }
     [Export] public PackedScene? Scene { get; set; }
+
+    /// <summary>True when it gathers Raw resources and delivers them.</summary>
+    public bool CanGather => GatherGoods.Length > 0;
+
+    /// <summary>True when it can attack.</summary>
+    public bool HasWeapon => WeaponDamage > 0;
+
+    /// <summary>True when it has a Magazine to Rearm.</summary>
+    public bool HasMagazine => HasWeapon && MagazineCapacity > 0;
 
     public GoodAmounts GetBuildCost()
     {
@@ -71,16 +94,27 @@ public sealed partial class RobotDefinition : Resource
         MaxHp = MaxHp,
         Speed = Speed,
         SightRange = SightRange,
-        CarryCapacity = CarryCapacity,
-        FillSeconds = FillSeconds,
-        UnloadSeconds = UnloadSeconds,
-        WeaponDamage = WeaponDamage,
-        AttackInterval = AttackInterval,
-        AttackRange = AttackRange,
-        MagazineCapacity = MagazineCapacity,
-        WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
+        Gathering = CanGather
+            ? new GatheringRecord
+            {
+                Goods = [.. GatherGoods.Select(good => new DefinitionId(good))],
+                CarryCapacity = CarryCapacity,
+                FillSeconds = FillSeconds,
+                UnloadSeconds = UnloadSeconds,
+            }
+            : null,
+        CanBuild = CanBuild,
+        Weapon = HasWeapon
+            ? new WeaponRecord
+            {
+                Damage = WeaponDamage,
+                Interval = AttackInterval,
+                Range = AttackRange,
+                PicksTargets = PicksTargets,
+                Magazine = HasMagazine ? new MagazineRecord(MagazineCapacity, new DefinitionId(WeaponGood)) : null,
+            }
+            : null,
         InteractionReach = InteractionReach,
-        IsWorker = IsWorker,
         Radius = Radius,
         Height = Height,
     };

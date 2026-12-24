@@ -72,11 +72,11 @@ public sealed class DepositAndSpawnerTests
             match.InitializeMatch();
             NexusClash.Simulation.Matches.Match simulation = match.Simulation!;
             Building station = PlaceStationByTheNearestWood(match, arena.PlayerHq.GlobalPosition);
-            Robot worker = match.GetSide(SideId.Cyan).Robots.First(robot => robot.SimulationState!.Worker != null);
+            Robot worker = match.GetSide(SideId.Cyan).Robots.First(robot => robot.SimulationState!.Gathering != null);
 
             match.Submit(MatchOrder.ForRobots(MatchOrderKind.AssignWorker, SideId.Cyan, [worker.Id], station.Id));
             match.RunTicks(1);
-            EntityId gathered = worker.SimulationState!.Worker!.Deposit;
+            EntityId gathered = worker.SimulationState!.Gathering!.Deposit;
             AssertThat(gathered.IsNone).IsFalse();
             AssertThat(match.TryGetDeposit(gathered, out Deposit? found)).IsTrue();
             Deposit deposit = found!;

@@ -17,11 +17,21 @@ This amends ADR 0006: behaviour moves out of nodes, which become views. Editor a
 
 ## State model
 
-- A plain object model, not an ECS: sealed Side, Robot, Building and Deposit types with behaviour parts (worker, combat, factory queue, turret and so on) composed per entity. The definition chooses the parts. Definitions and orders use stable definition ids rather than Robot and building type enums.
+- A plain object model, not an ECS: sealed Side, Robot, Building and Deposit types with behaviour parts (gathering, building, weapon, factory queue, turret and so on) composed per entity. The definition chooses the parts (see [Robots with several abilities](#robots-with-several-abilities)). Definitions and orders use stable definition ids rather than Robot and building type enums.
 - Entities refer to each other only by `EntityId`. Ids increase through the match and are never reused; zero means "none", and a destroyed target is distinct from no target. Each Side records its starting HQ id.
 - Every tick phase iterates in a documented order: Sides in Seat order, then entity id. Avoidance keeps its own fixed order. Dead entities are removed at one fixed point in the tick, and depleted Deposits stay with zero yield.
 - Simulation state holds no C# events or delegates, and the library holds no static mutable state, so many matches can run in parallel in one process. Cosmetic randomness belongs to the game.
 - Goods are reached through a logistics interface, with today's Stockpile as its first implementation. Victory is decided by a rule object, with destroying every HQ as the first one.
+
+## Robots with several abilities
+
+*Amended for issue #69.* A Robot is what its definition's abilities make it; nothing in the simulation asks whether it is a Worker or a Combat robot. There are three abilities, in any mix: **gathering** (which Raw resources, how much it carries), **building**, and a **weapon**. Each gives the Robot one state part, and each part is saved in keyframes on its own.
+
+- **One current Order.** A Robot carries out one Order at a time, so at most one part is busy. An accepted gathering, Build, Attack or Rearm Order first clears whatever the other parts were doing. The earlier Order doesn't resume afterwards; the Order queue is the way to chain them. Cargo and the Magazine's contents stay when an Order is replaced.
+- **The weapon part runs every attack.** A weapon with a Magazine shoots, using one Good a shot. A weapon without one strikes in melee, for free. Neither the gathering nor the building part attacks.
+- **Working Robots don't fight.** A weapon that picks its own targets does so while its Robot is Idle or on an Attack-move, never while it gathers or builds. A Robot that works under fire keeps working until it is ordered otherwise.
+- **Who counts as a fighter** follows from the weapon picking its own targets, not from having a weapon. Only such Robots fight on an Attack-move; others just move. An Idle Robot fires by itself only at such Robots, and an Attack-move picks them first. Turrets fire at any enemy Robot, and any can be the target of an ordered Attack.
+- **Refusals name the ability.** Validation refuses an Order the Robot has no ability for, with a reason of its own per ability: can't gather, can't gather this Good, can't build, can't attack, can't Rearm.
 
 ## View model
 

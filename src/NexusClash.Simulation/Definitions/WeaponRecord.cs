@@ -14,7 +14,7 @@ public sealed record WeaponRecord
 
     /// <summary>
     /// True when it picks targets by itself, while Idle and on an Attack-move; false when it only
-    /// attacks what its player orders. Enemies fire by themselves only at Robots with such a weapon.
+    /// attacks what its player orders. Idle enemy Robots fire only at Robots with such a weapon.
     /// </summary>
     public bool PicksTargets { get; init; }
 

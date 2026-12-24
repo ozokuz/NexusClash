@@ -34,8 +34,11 @@ public sealed partial class Robot : SideEntity
     /// <summary>The Robot's definition id; none before it has a definition.</summary>
     public DefinitionId Type => Definition?.DefinitionId ?? default;
 
-    /// <summary>True for a Worker, false for a Combat robot.</summary>
-    public bool IsWorker => Definition is { IsWorker: true };
+    /// <summary>True when it fights by itself: what "all Combat robots" selects.</summary>
+    public bool PicksTargets => Definition is { WeaponDamage: > 0, PicksTargets: true };
+
+    /// <summary>True when it has a Magazine to Rearm.</summary>
+    public bool HasMagazine => Definition is { HasMagazine: true };
 
     /// <summary>The match config this view was set up with (<see cref="ConfigureRobot"/>); null before.</summary>
     public MatchConfig? Config { get; private set; }
@@ -51,73 +54,6 @@ public sealed partial class Robot : SideEntity
     public float MoveSpeedOrDefault => _moveSpeed;
     public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (Combat != null ? 1.06f : 1.167f);
     public override float HealthBarWidth => Combat != null ? 1.35f : 1.15f;
-
-    /// <summary>What this Robot is doing, from the local viewer's match view.</summary>
-    public RobotActivity Activity
-    {
-        get
-        {
-            bool isMoving = Mover != null && Mover.IsMoving;
-
-            if (Worker != null)
-            {
-                RobotActivity mapped = MapWorkerActivity(Worker.State);
-                if (mapped != RobotActivity.Idle)
-                {
-                    return mapped;
-                }
-            }
-            else if (Combat != null)
-            {
-                switch (Combat.State)
-                {
-                    case CombatRobotState.Attacking:
-                        return RobotActivity.Attacking;
-                    case CombatRobotState.Rearming:
-                        return RobotActivity.Rearming;
-                    case CombatRobotState.WaitingForAmmo:
-                        return RobotActivity.WaitingForAmmo;
-                    case CombatRobotState.Moving:
-                        return RobotActivity.Moving;
-                    case CombatRobotState.AttackMoving:
-                        return isMoving ? RobotActivity.Moving : RobotActivity.Attacking;
-                }
-            }
-
-            return isMoving ? RobotActivity.Moving : RobotActivity.Idle;
-        }
-    }
-
-    private static RobotActivity MapWorkerActivity(WorkerState workerState)
-    {
-        return workerState switch
-        {
-            WorkerState.MovingToDeposit or WorkerState.Gathering => RobotActivity.Gathering,
-            WorkerState.MovingToStation => RobotActivity.ReturningCargo,
-            WorkerState.Unloading => RobotActivity.Unloading,
-            WorkerState.MovingToConstructionSite or WorkerState.Building => RobotActivity.Building,
-            WorkerState.Attacking => RobotActivity.Attacking,
-            _ => RobotActivity.Idle
-        };
-    }
-
-    public string ActivityLabel
-    {
-        get
-        {
-            if (Worker != null)
-            {
-                return Worker.ActivityLabel;
-            }
-
-            if (Combat != null)
-            {
-                return Combat.ActivityLabel;
-            }
-
-            return Mover != null && Mover.IsMoving ? "Moving" : "Idle";
-        }
-    }
 
     public static Robot SpawnFromDefinition(
         RobotDefinition definition,

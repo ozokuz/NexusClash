@@ -12,6 +12,7 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -63,7 +64,7 @@ public sealed class AttackMoveTests
             match.Submit(attackMove);
             match.RunTicks(1);
             AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.AttackMoving);
-            AssertThat(attacker.ActivityLabel).IsEqual("Attack-moving");
+            AssertThat(attacker.ShownDetail!.Activity.Kind).IsEqual(RobotActivityKind.AttackMoving);
             AssertThat(attacker.Mover!.CurrentDestination.DistanceTo(point)).IsLess(1f);
         }
         finally

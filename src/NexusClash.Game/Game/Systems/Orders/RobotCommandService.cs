@@ -121,7 +121,7 @@ public static partial class RobotCommandService
         {
             string? cargo = null;
             string? stationGood = null;
-            if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation)
+            if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation or OrderRejection.CannotGatherGood)
             {
                 cargo = FirstWorkerOf(robots)?.Worker?.CargoType.ToString();
                 if (target != null && GodotObject.IsInstanceValid(target) && target.TryGetStationResourceType(out RawResourceType good))

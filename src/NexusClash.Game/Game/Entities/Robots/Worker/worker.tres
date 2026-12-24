@@ -7,7 +7,6 @@
 [resource]
 script = ExtResource("1")
 Id = "worker"
-IsWorker = true
 DisplayName = "Worker"
 Description = "Works nearby Deposits and carries output to its Resource Station."
 BuildCost = Dictionary[String, int]({"crystal": 2, "metal": 4})
@@ -15,9 +14,11 @@ BuildSeconds = 15.0
 MaxHp = 80
 Speed = 3.5
 SightRange = 10.0
+GatherGoods = PackedStringArray("wood", "ore", "crystal")
 CarryCapacity = 10
 FillSeconds = 8.0
 UnloadSeconds = 1.0
+CanBuild = true
 WeaponDamage = 5
 AttackInterval = 1.0
 AttackRange = 1.25
