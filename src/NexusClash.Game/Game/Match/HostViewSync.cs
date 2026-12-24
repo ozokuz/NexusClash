@@ -115,7 +115,7 @@ internal sealed class HostViewSync
 
         bool inTree = deposit.IsInsideTree();
         Vector3 position = inTree ? deposit.GlobalPosition : deposit.Position;
-        EntityId id = _simulation.AddDeposit(deposit.ResourceType, position.ToNumerics(), deposit.MaxYield);
+        EntityId id = _simulation.AddDeposit(deposit.Good, position.ToNumerics(), deposit.MaxYield);
         Vector3 snapped = _simulation.GetDeposit(id).Position.ToGodot();
         if (inTree)
         {

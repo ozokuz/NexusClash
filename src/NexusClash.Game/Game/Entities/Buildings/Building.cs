@@ -7,8 +7,8 @@ using NexusClash.Entities.Buildings.ConstructionSite;
 using NexusClash.Entities.Buildings.Turret;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
-using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -130,9 +130,9 @@ public sealed partial class Building : SideEntity
         base._Ready();
     }
 
-    public bool TryGetStationResourceType(out RawResourceType resourceType)
+    public bool TryGetStationGood(out DefinitionId good)
     {
-        resourceType = Definition?.StationResourceType ?? default;
+        good = Definition?.StationGoodId ?? default;
         return IsResourceStation;
     }
 

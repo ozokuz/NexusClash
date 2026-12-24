@@ -61,7 +61,7 @@ public sealed class WorkerStationOrdersTests
         // Beside the Wood Deposit nearest the HQ, on the HQ's side, so the Station has one in range.
         Vector3 hq = arena.MatchController.PlayerHq!.GlobalPosition;
         Vector3 wood = arena.MatchController.Simulation!.Deposits
-            .Where(deposit => deposit.Good == RawResourceType.Wood)
+            .Where(deposit => deposit.Good == ShippedGoods.Wood)
             .Select(deposit => deposit.Position.ToGodot())
             .MinBy(position => position.DistanceSquaredTo(hq));
         Vector3 spot = LanTestHelper.FindValidBuildSpot(
@@ -107,7 +107,7 @@ public sealed class WorkerStationOrdersTests
             HumanPlayerInput input = arena.PlayerInput;
             Robot carrying = match.GetRobots(SideId.Cyan)[0];
             Robot empty = match.GetRobots(SideId.Cyan)[1];
-            MatchStaging.SetCargo(carrying, RawResourceType.Wood, 5);
+            MatchStaging.SetCargo(carrying, ShippedGoods.Wood, 5);
             input.Selection.SelectSingleRobot(carrying);
             input.Selection.AddRobots([empty]);
 

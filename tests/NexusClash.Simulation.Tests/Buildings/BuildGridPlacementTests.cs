@@ -141,7 +141,7 @@ public sealed class BuildGridPlacementTests
         // 32 m of flat ground: cell corners sit on whole metres.
         Match match = TestMatches.OnFlatGround();
 
-        EntityId id = match.AddDeposit(RawResourceType.Wood, new Vector3(3.4f, 0f, -2.7f), 10);
+        EntityId id = match.AddDeposit(ShippedGoods.Wood, new Vector3(3.4f, 0f, -2.7f), 10);
 
         DepositState deposit = match.GetDeposit(id);
         Assert.Equal(new Vector3(3f, 0f, -3f), deposit.Position);

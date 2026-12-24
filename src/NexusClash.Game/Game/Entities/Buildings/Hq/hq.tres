@@ -18,7 +18,6 @@ SightRange = 18.0
 FootprintCells = Vector2i(4, 4)
 IsHq = true
 IsResourceStation = false
-StationResourceType = 0
 IsAutomaticFactory = false
 WeaponDamage = 0
 ShotInterval = 0.0

@@ -37,8 +37,8 @@ public sealed class RobotAbilityTests
         Match match = NewMatch();
         EntityId oreStation = match.AddBuilding(SideId.Cyan, TestMatches.OreStation, _stationAt);
         EntityId woodStation = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(0f, 0f, 8f));
-        match.AddDeposit(RawResourceType.Ore, new Vector3(5f, 0f, 0f), 100);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(5f, 0f, 8f), 100);
+        match.AddDeposit(ShippedGoods.Ore, new Vector3(5f, 0f, 0f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(5f, 0f, 8f), 100);
         EntityId miner = match.SpawnRobot(SideId.Cyan, _miner, new Vector3(-4f, 0f, 2f));
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Ore;
 
@@ -188,7 +188,7 @@ public sealed class RobotAbilityTests
     {
         Match match = NewMatch();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(5f, 0f, 0f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(5f, 0f, 0f), 100);
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(3f, 0f, 6f));
         EntityId ranger = match.SpawnRobot(SideId.Cyan, _ranger, new Vector3(-3f, 0f, 4f));
         match.SetAmmo(ranger, Magazine);
@@ -266,7 +266,7 @@ public sealed class RobotAbilityTests
     private static EntityId GatheringRanger(Match match)
     {
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(5f, 0f, 0f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(5f, 0f, 0f), 100);
         EntityId ranger = match.SpawnRobot(SideId.Cyan, _ranger, new Vector3(3f, 0f, 2f));
         match.SetAmmo(ranger, Magazine);
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [ranger], station).Succeeded);

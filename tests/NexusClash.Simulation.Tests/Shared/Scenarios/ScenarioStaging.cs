@@ -45,7 +45,7 @@ internal static class ScenarioStaging
         return match.AddBuilding(side, building, spot, underConstruction: !finished);
     }
 
-    public static EntityId AddStation(Match match, SideId side, RawResourceType good, int workers)
+    public static EntityId AddStation(Match match, SideId side, DefinitionId good, int workers)
     {
         BuildingState hq = HqOf(match, side);
         DefinitionId station = StationFor(match, good);
@@ -220,7 +220,7 @@ internal static class ScenarioStaging
 
     private static BuildingState HqOf(Match match, SideId side) => match.GetBuilding(match.StartingHqOf(side));
 
-    private static DefinitionId StationFor(Match match, RawResourceType good) =>
+    private static DefinitionId StationFor(Match match, DefinitionId good) =>
         match.Definitions.Buildings.First(b => b.StationGood == new DefinitionId(good.ToString().ToLowerInvariant())).Id;
 
     private static DefinitionId WorkerDefinition(Match match) => match.Definitions.Robots.First(r => r.Gathering != null).Id;

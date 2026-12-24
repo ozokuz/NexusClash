@@ -103,11 +103,6 @@ public sealed class MatchDefinitions
 
     private void Validate()
     {
-        foreach (ClusterDepositCount count in Rules.ClusterDeposits)
-        {
-            RequireGood(count.Good, "the Deposits per Cluster");
-        }
-
         foreach (RobotRecord robot in Robots)
         {
             RequireGoods(robot.BuildCost, $"Robot \"{robot.Id}\"");

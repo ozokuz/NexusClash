@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -99,12 +100,12 @@ public sealed class MatchSetupMapSettingsTests
         map.ElevationCoverageRow.Slider.Value = 30;
         map.ObstacleDensityRow.Slider.Value = 40;
         map.ObstacleBiasRow.Slider.Value = 60;
-        map.WoodClustersRow.Slider.Value = 10;
-        map.OreClustersRow.Slider.Value = 8;
-        map.CrystalClustersRow.Slider.Value = 4;
+        map.ClustersRow(ShippedGoods.Wood).Slider.Value = 10;
+        map.ClustersRow(ShippedGoods.Ore).Slider.Value = 8;
+        map.ClustersRow(ShippedGoods.Crystal).Slider.Value = 4;
         map.StarterClustersRow.Slider.Value = 1;
         map.ClusterSpreadRow.Slider.Value = 70;
-        map.CrystalHighGroundRow.Pick(1);
+        map.HighGroundRow.Pick(1);
         setup.StartingResourcesRow.Pick((int)StartingResourcesLevel.Plentiful);
         setup.DepositYieldRow.Pick((int)DepositYieldLevel.Poor);
 
@@ -115,12 +116,10 @@ public sealed class MatchSetupMapSettingsTests
             ElevationCoverage = 30,
             ObstacleDensity = 40,
             ObstacleBias = 60,
-            WoodClusters = 10,
-            OreClusters = 8,
-            CrystalClusters = 4,
+            Clusters = TestMapSettings.Clusters(wood: 10, ore: 8, crystal: 4),
             StarterClustersPerSide = 1,
             ClusterSpread = 0.7f,
-            CrystalPrefersHighGround = true
+            PreferHighGround = true
         };
         AssertThat(setup.Settings.Map).IsEqual(expected);
         AssertThat(setup.Settings.StartingResources).IsEqual(StartingResourcesLevel.Plentiful);
@@ -128,7 +127,7 @@ public sealed class MatchSetupMapSettingsTests
 
         // Sliders snap to whole steps and show their value in the row's name.
         AssertThat(map.WidthRow.NameLabel.Text).IsEqual("Width 112 m");
-        AssertThat(map.WoodClustersRow.NameLabel.Text).IsEqual("Wood Clusters 10");
+        AssertThat(map.ClustersRow(ShippedGoods.Wood).NameLabel.Text).IsEqual("Wood Clusters 10");
         AssertThat(map.ClusterSpreadRow.NameLabel.Text).IsEqual("Cluster spread 70%");
         map.WidthRow.Slider.Value = 113.4;
         AssertThat(setup.Settings.Map.Width % 1).IsEqual(0);
@@ -144,6 +143,33 @@ public sealed class MatchSetupMapSettingsTests
         AssertThat(match.Map).IsNotNull();
         AssertThat(match.Map!.Settings).IsEqual(expected);
         AssertThat(match.Map.Fingerprint).IsEqual(setup.Preview.Map!.Fingerprint);
+    }
+
+    [TestCase]
+    public void MatchSetupShowsOneClusterControlForEachRawResourceTheRulesList()
+    {
+        MapSettingsControls map = OpenSetup().MapControls;
+        var shipped = MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
+        MapSettings? chosen = null;
+        map.Changed += settings => chosen = settings;
+
+        map.ApplyLimits(shipped with
+        {
+            RawResources =
+            [
+                new RawResourceRules { Good = ShippedGoods.Metal, Deposits = new DepositCountRange(1, 2), ClusterRadius = 4f, PrefersHighGround = true, MaxClusters = 9 },
+                .. shipped.RawResources.Where(raw => raw.Good != ShippedGoods.Wood),
+            ],
+        });
+        map.ClustersRow(ShippedGoods.Metal).Slider.Value = 7;
+
+        AssertThat(map.ClustersRow(ShippedGoods.Metal).NameLabel.Text).IsEqual("Metal Clusters 7");
+        AssertThat(map.ClustersRow(ShippedGoods.Metal).Slider.MaxValue).IsEqual(9d);
+        AssertThat(map.ClustersRow(ShippedGoods.Metal).GetParent().GetChildren().Select(row => row.Name.ToString()).ToArray())
+            .IsEqual(new[] { "MetalClustersRow", "OreClustersRow", "CrystalClustersRow" });
+        AssertThat(map.HighGroundRow.NameLabel.Text).IsEqual("Metal and Crystal on");
+        AssertThat(chosen!.ClustersOf(ShippedGoods.Metal)).IsEqual(7);
+        AssertThat(chosen.ClustersOf(ShippedGoods.Ore)).IsEqual(12);
     }
 
     [TestCase]

@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -9,7 +10,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed class DepositState
 {
     private EntityId _id;
-    private RawResourceType _good;
+    private DefinitionId _good;
     private Vector3 _position;
     private int _maxYield;
     private int _remainingYield;
@@ -18,7 +19,7 @@ public sealed class DepositState
     {
     }
 
-    internal DepositState(EntityId id, RawResourceType good, Vector3 position, int maxYield)
+    internal DepositState(EntityId id, DefinitionId good, Vector3 position, int maxYield)
     {
         _id = id;
         _good = good;
@@ -28,7 +29,7 @@ public sealed class DepositState
     }
 
     public EntityId Id => _id;
-    public RawResourceType Good => _good;
+    public DefinitionId Good => _good;
 
     /// <summary>The centre of the Deposit's footprint on the ground.</summary>
     public Vector3 Position => _position;
@@ -56,9 +57,7 @@ public sealed class DepositState
         int id = _id.Value;
         walker.Walk(ref id);
         _id = new EntityId(id);
-        int good = (int)_good;
-        walker.Walk(ref good);
-        _good = (RawResourceType)good;
+        walker.Walk(ref _good);
         walker.Walk(ref _position);
         walker.Walk(ref _maxYield);
         walker.Walk(ref _remainingYield);

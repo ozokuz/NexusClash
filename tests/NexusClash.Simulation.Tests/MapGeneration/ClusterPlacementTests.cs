@@ -21,10 +21,10 @@ public sealed class ClusterPlacementTests
         MapGenerationRules rules = TestMapRules.Shipped();
         MapSettings[] configs =
         {
-            TestMapSettings.Default with { WoodClusters = 6, OreClusters = 6, CrystalClusters = 3, StarterClustersPerSide = 1 },
-            TestMapSettings.Default with { WoodClusters = 12, OreClusters = 10, CrystalClusters = 5, StarterClustersPerSide = 2 },
-            TestMapSettings.Standard(MapShape.Round, 112, 112) with { WoodClusters = 14, OreClusters = 14, CrystalClusters = 6, StarterClustersPerSide = 3 },
-            TestMapSettings.Standard(MapShape.Hourglass, 96, 128) with { WoodClusters = 8, OreClusters = 8, CrystalClusters = 4, StarterClustersPerSide = 0 }
+            TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(wood: 6, ore: 6, crystal: 3), StarterClustersPerSide = 1 },
+            TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(wood: 12, ore: 10, crystal: 5), StarterClustersPerSide = 2 },
+            TestMapSettings.Standard(MapShape.Round, 112, 112) with { Clusters = TestMapSettings.Clusters(wood: 14, ore: 14, crystal: 6), StarterClustersPerSide = 3 },
+            TestMapSettings.Standard(MapShape.Hourglass, 96, 128) with { Clusters = TestMapSettings.Clusters(wood: 8, ore: 8, crystal: 4), StarterClustersPerSide = 0 }
         };
 
         List<(MapSettings Settings, int Seed)> maps = new();
@@ -61,9 +61,7 @@ public sealed class ClusterPlacementTests
         MapGenerationRules rules = TestMapRules.Shipped();
         MapSettings towardHqs = TestMapSettings.Default with
         {
-            WoodClusters = 12,
-            OreClusters = 12,
-            CrystalClusters = 6,
+            Clusters = TestMapSettings.Clusters(wood: 12, ore: 12, crystal: 6),
             StarterClustersPerSide = 1,
             ClusterSpread = 0f
         };
@@ -107,8 +105,8 @@ public sealed class ClusterPlacementTests
     public void CrystalHighGroundPreferenceIsIgnoredOnFlatMaps()
     {
         MapGenerationRules rules = TestMapRules.Shipped();
-        MapSettings off = TestMapSettings.Default with { CrystalPrefersHighGround = false };
-        MapSettings on = TestMapSettings.Default with { CrystalPrefersHighGround = true };
+        MapSettings off = TestMapSettings.Default with { PreferHighGround = false };
+        MapSettings on = TestMapSettings.Default with { PreferHighGround = true };
 
         MapGenerationResult offResult = MapGenerator.Generate(off, 777, rules);
         MapGenerationResult onResult = MapGenerator.Generate(on, 777, rules);
@@ -121,7 +119,7 @@ public sealed class ClusterPlacementTests
         {
             GeneratedCluster a = offResult.Map.Clusters[i];
             GeneratedCluster b = onResult.Map.Clusters[i];
-            Assert.Equal(a.Type, b.Type);
+            Assert.Equal(a.Good, b.Good);
             Assert.Equal(a.Role, b.Role);
             Assert.Equal(a.Side, b.Side);
             Assert.Equal(a.Deposits.Count, b.Deposits.Count);
@@ -133,18 +131,16 @@ public sealed class ClusterPlacementTests
     }
 
     [Fact]
-    public void CrystalPrefersHighGroundPlacesCrystalOnRaisedCellsWhenAvailable()
+    public void PreferHighGroundPlacesCrystalOnRaisedCellsWhenAvailable()
     {
         MapGenerationRules rules = TestMapRules.Shipped();
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 96, 96)
         with
         {
-            WoodClusters = 4,
-            OreClusters = 4,
-            CrystalClusters = 4,
+            Clusters = TestMapSettings.Clusters(wood: 4, ore: 4, crystal: 4),
             StarterClustersPerSide = 1,
             ClusterSpread = 0.8f,
-            CrystalPrefersHighGround = true
+            PreferHighGround = true
         };
 
         var terrain = MapTerrain.CreateFlat(96, 96);
@@ -166,7 +162,7 @@ public sealed class ClusterPlacementTests
         int crystalClusters = 0;
         foreach (GeneratedCluster cluster in draft.Clusters)
         {
-            if (cluster.Type != RawResourceType.Crystal)
+            if (cluster.Good != ShippedGoods.Crystal)
             {
                 continue;
             }
@@ -183,17 +179,15 @@ public sealed class ClusterPlacementTests
     }
 
     [Fact]
-    public void CrystalPrefersHighGroundFallsBackToLowerGroundWhenHighGroundIsFull()
+    public void PreferHighGroundFallsBackToLowerGroundWhenHighGroundIsFull()
     {
         MapGenerationRules rules = TestMapRules.Shipped();
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 96, 96)
         with
         {
-            WoodClusters = 4,
-            OreClusters = 4,
-            CrystalClusters = 6,
+            Clusters = TestMapSettings.Clusters(wood: 4, ore: 4, crystal: 6),
             StarterClustersPerSide = 1,
-            CrystalPrefersHighGround = true
+            PreferHighGround = true
         };
 
         var terrain = MapTerrain.CreateFlat(96, 96);
@@ -215,7 +209,7 @@ public sealed class ClusterPlacementTests
         int crystalClusters = 0;
         foreach (GeneratedCluster cluster in draft.Clusters)
         {
-            if (cluster.Type == RawResourceType.Crystal)
+            if (cluster.Good == ShippedGoods.Crystal)
             {
                 crystalClusters++;
             }
@@ -230,11 +224,11 @@ public sealed class ClusterPlacementTests
         MapGenerationRules rules = TestMapRules.Shipped();
         MapSettings[] invalid =
         {
-            TestMapSettings.Default with { WoodClusters = 3, StarterClustersPerSide = 2 },
-            TestMapSettings.Default with { OreClusters = 2, StarterClustersPerSide = 2 },
-            TestMapSettings.Default with { WoodClusters = -1, StarterClustersPerSide = 0 },
-            TestMapSettings.Default with { OreClusters = -1, StarterClustersPerSide = 0 },
-            TestMapSettings.Default with { CrystalClusters = -1 },
+            TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(wood: 3), StarterClustersPerSide = 2 },
+            TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(ore: 2), StarterClustersPerSide = 2 },
+            TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(wood: -1), StarterClustersPerSide = 0 },
+            TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(ore: -1), StarterClustersPerSide = 0 },
+            TestMapSettings.Default with { Clusters = TestMapSettings.Clusters(crystal: -1) },
             TestMapSettings.Default with { StarterClustersPerSide = -1 },
             TestMapSettings.Default with { ClusterSpread = -0.1f },
             TestMapSettings.Default with { ClusterSpread = 1.1f },
@@ -258,17 +252,13 @@ public sealed class ClusterPlacementTests
         MapSettings tooManyStarters = TestMapSettings.Standard(MapShape.Square, 48, 48)
         with
         {
-            WoodClusters = 20,
-            OreClusters = 20,
-            CrystalClusters = 0,
+            Clusters = TestMapSettings.Clusters(wood: 20, ore: 20, crystal: 0),
             StarterClustersPerSide = 10
         };
         MapSettings tooManyCrystals = TestMapSettings.Standard(MapShape.Square, 48, 48)
         with
         {
-            WoodClusters = 2,
-            OreClusters = 2,
-            CrystalClusters = 120,
+            Clusters = TestMapSettings.Clusters(wood: 2, ore: 2, crystal: 120),
             StarterClustersPerSide = 1
         };
 
@@ -301,11 +291,11 @@ public sealed class ClusterPlacementTests
 
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            if (cluster.Type == RawResourceType.Wood)
+            if (cluster.Good == ShippedGoods.Wood)
             {
                 totalWood++;
             }
-            else if (cluster.Type == RawResourceType.Ore)
+            else if (cluster.Good == ShippedGoods.Ore)
             {
                 totalOre++;
             }
@@ -316,19 +306,19 @@ public sealed class ClusterPlacementTests
 
             if (cluster.Role == ClusterRole.Starter)
             {
-                if (cluster.Side == SideId.Cyan && cluster.Type == RawResourceType.Wood)
+                if (cluster.Side == SideId.Cyan && cluster.Good == ShippedGoods.Wood)
                 {
                     playerStarterWood++;
                 }
-                else if (cluster.Side == SideId.Cyan && cluster.Type == RawResourceType.Ore)
+                else if (cluster.Side == SideId.Cyan && cluster.Good == ShippedGoods.Ore)
                 {
                     playerStarterOre++;
                 }
-                else if (cluster.Side == SideId.Orange && cluster.Type == RawResourceType.Wood)
+                else if (cluster.Side == SideId.Orange && cluster.Good == ShippedGoods.Wood)
                 {
                     orangeStarterWood++;
                 }
-                else if (cluster.Side == SideId.Orange && cluster.Type == RawResourceType.Ore)
+                else if (cluster.Side == SideId.Orange && cluster.Good == ShippedGoods.Ore)
                 {
                     orangeStarterOre++;
                 }
@@ -346,7 +336,7 @@ public sealed class ClusterPlacementTests
                 int cell = terrain.Index(dx, dz);
                 if (!fromPlayer.IsReachable(cell) || !fromOrange.IsReachable(cell))
                 {
-                    problems.Add($"{label}: {cluster.Type} Deposit not reachable from both HQs.");
+                    problems.Add($"{label}: {cluster.Good} Deposit not reachable from both HQs.");
                 }
 
                 if (cluster.Role == ClusterRole.Starter && cluster.Side.HasValue)
@@ -358,13 +348,13 @@ public sealed class ClusterPlacementTests
 
             if (cluster.Role == ClusterRole.Starter && nearestOwn > rules.StarterClusterMaxDistance + 2f)
             {
-                problems.Add($"{label}: Starter {cluster.Type} for {cluster.Side} too far ({nearestOwn:0.0} m).");
+                problems.Add($"{label}: Starter {cluster.Good} for {cluster.Side} too far ({nearestOwn:0.0} m).");
             }
         }
 
-        if (totalWood != map.Settings.WoodClusters || totalOre != map.Settings.OreClusters || totalCrystal != map.Settings.CrystalClusters)
+        if (totalWood != map.Settings.ClustersOf(ShippedGoods.Wood) || totalOre != map.Settings.ClustersOf(ShippedGoods.Ore) || totalCrystal != map.Settings.ClustersOf(ShippedGoods.Crystal))
         {
-            problems.Add($"{label}: totals W={totalWood} O={totalOre} C={totalCrystal} != expected W={map.Settings.WoodClusters} O={map.Settings.OreClusters} C={map.Settings.CrystalClusters}.");
+            problems.Add($"{label}: totals W={totalWood} O={totalOre} C={totalCrystal} != expected W={map.Settings.ClustersOf(ShippedGoods.Wood)} O={map.Settings.ClustersOf(ShippedGoods.Ore)} C={map.Settings.ClustersOf(ShippedGoods.Crystal)}.");
         }
 
         int expected = map.Settings.StarterClustersPerSide;

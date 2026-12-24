@@ -195,7 +195,7 @@ public sealed class OrderQueueTests
         float bestDistance = float.MaxValue;
         foreach (NexusClash.Entities.Deposits.Deposit deposit in match.Deposits)
         {
-            if (deposit.ResourceType != RawResourceType.Wood || deposit.IsDepleted)
+            if (deposit.Good != ShippedGoods.Wood || deposit.IsDepleted)
             {
                 continue;
             }

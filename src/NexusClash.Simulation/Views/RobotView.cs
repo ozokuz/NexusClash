@@ -24,7 +24,7 @@ public sealed record RobotView(
 /// viewer's own Side, where its Orders lead.
 /// </summary>
 /// <param name="Gathering">Where it is in its gathering Order; null when it can't gather.</param>
-/// <param name="Cargo">The Raw resource it carries; Amount 0 when it carries nothing.</param>
+/// <param name="Cargo">The Raw resource it carries, or carried last; null before its first cargo.</param>
 /// <param name="CargoAmount">How much it carries.</param>
 /// <param name="Building">Where it is in its Build Order; null when it can't build.</param>
 /// <param name="CombatOrder">Its weapon's Order; null when it can't attack.</param>
@@ -42,7 +42,7 @@ public sealed record RobotView(
 /// <param name="IsBuildingInReach">True while it stands in reach of its Construction site and builds it.</param>
 public sealed record RobotDetail(
     GatheringPhase? Gathering,
-    RawResourceType Cargo,
+    DefinitionId? Cargo,
     int CargoAmount,
     BuilderPhase? Building,
     CombatOrder? CombatOrder,
@@ -99,7 +99,7 @@ public enum RobotActivityKind
 /// or Robot it heads for, builds, unloads at or attacks (null when none or hidden from the viewer);
 /// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers.
 /// </summary>
-public readonly record struct RobotActivity(RobotActivityKind Kind, DefinitionId? Subject = null, RawResourceType? Good = null);
+public readonly record struct RobotActivity(RobotActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null);
 
 /// <summary>One point on a Robot's route: the kind of Order and where it leads.</summary>
 public readonly record struct RoutePoint(MatchOrderKind Kind, Vector3 Point);

@@ -342,7 +342,7 @@ public static class Observer
         WeaponState? combat = robot.Weapon;
         return new RobotDetail(
             gathering?.Phase,
-            gathering?.CargoType ?? default,
+            gathering?.CargoType,
             gathering?.CargoAmount ?? 0,
             builder?.Phase,
             combat?.Order,
@@ -392,7 +392,7 @@ public static class Observer
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
         if (robot.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
-            RawResourceType? depositGood = match.TryGetDeposit(gathering.Deposit, out DepositState deposit) ? deposit.Good : null;
+            DefinitionId? depositGood = match.TryGetDeposit(gathering.Deposit, out DepositState deposit) ? deposit.Good : null;
             return gathering.Phase switch
             {
                 GatheringPhase.MovingToDeposit => new RobotActivity(RobotActivityKind.MovingToDeposit, null, depositGood),

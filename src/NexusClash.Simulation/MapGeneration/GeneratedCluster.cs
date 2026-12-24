@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.MapGeneration;
 
 /// <summary>Whether a generated Cluster belongs near one side's HQ or is open to both sides.</summary>
 public enum ClusterRole
 {
-    /// <summary>A Wood or Ore Cluster within easy reach of <see cref="GeneratedCluster.Side"/>'s HQ.</summary>
+    /// <summary>A Cluster within easy reach of <see cref="GeneratedCluster.Side"/>'s HQ.</summary>
     Starter = 0,
 
     /// <summary>A Cluster away from both HQs that either side may claim.</summary>
@@ -16,7 +17,7 @@ public enum ClusterRole
 
 /// <summary>A Cluster the generator placed: its Raw resource, role and Deposit positions on the ground.</summary>
 public sealed record GeneratedCluster(
-    RawResourceType Type,
+    DefinitionId Good,
     ClusterRole Role,
     SideId? Side,
     IReadOnlyList<Vector3> Deposits);

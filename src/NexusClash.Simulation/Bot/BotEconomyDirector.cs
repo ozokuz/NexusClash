@@ -42,17 +42,17 @@ internal sealed partial class BotEconomyDirector
         GoodAmounts stockpile = w.Stockpile;
         BuildingState? ownHq = w.Hq;
 
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.WoodStation, RawResourceType.Wood))
+        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.WoodStation, BotDefinitions.Wood))
         {
             OpeningStage = BotOpeningStage.WoodStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.WoodStation, RawResourceType.Wood);
+            _placement.TryPlaceResourceStation(w, BotDefinitions.WoodStation, BotDefinitions.Wood);
             return;
         }
 
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.OreStation, RawResourceType.Ore))
+        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.OreStation, BotDefinitions.Ore))
         {
             OpeningStage = BotOpeningStage.OreStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.OreStation, RawResourceType.Ore);
+            _placement.TryPlaceResourceStation(w, BotDefinitions.OreStation, BotDefinitions.Ore);
             return;
         }
 
@@ -63,10 +63,10 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal))
+        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.CrystalStation, BotDefinitions.Crystal))
         {
             OpeningStage = BotOpeningStage.CrystalStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.CrystalStation, RawResourceType.Crystal);
+            _placement.TryPlaceResourceStation(w, BotDefinitions.CrystalStation, BotDefinitions.Crystal);
             return;
         }
 
@@ -132,9 +132,9 @@ internal sealed partial class BotEconomyDirector
     public void TickWorkers(BotWorld w)
     {
         BotTuningRecord tuning = w.Tuning;
-        BuildingState? woodStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, RawResourceType.Wood);
-        BuildingState? oreStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, RawResourceType.Ore);
-        BuildingState? crystalStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal);
+        BuildingState? woodStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, BotDefinitions.Wood);
+        BuildingState? oreStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, BotDefinitions.Ore);
+        BuildingState? crystalStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, BotDefinitions.Crystal);
 
         _constructionSitesBuffer.Clear();
         foreach (BuildingState b in w.Buildings)
@@ -232,9 +232,9 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (job.HasCargo)
+            if (job.HasCargo && job.CargoType is DefinitionId cargo)
             {
-                BuildingState? cargoStation = w.FindOperationalStationByResource(job.CargoType);
+                BuildingState? cargoStation = w.FindOperationalStationByResource(cargo);
                 if (cargoStation != null && w.ForRobot(MatchOrderKind.AssignWorker, worker.Id, cargoStation.Id).Applied)
                 {
                     IncrementStationCount(cargoStation.Definition, ref woodCount, ref oreCount, ref crystalCount);
@@ -268,17 +268,17 @@ internal sealed partial class BotEconomyDirector
         int totalWorkers = w.CountLiveRobots(BotDefinitions.Worker) + w.CountQueuedOrBuildingRobots(BotDefinitions.Worker);
 
         int activeStationTypes = 0;
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, RawResourceType.Wood) != null)
+        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, BotDefinitions.Wood) != null)
         {
             activeStationTypes++;
         }
 
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, RawResourceType.Ore) != null)
+        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, BotDefinitions.Ore) != null)
         {
             activeStationTypes++;
         }
 
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal) != null)
+        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, BotDefinitions.Crystal) != null)
         {
             activeStationTypes++;
         }

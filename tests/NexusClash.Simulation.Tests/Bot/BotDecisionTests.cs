@@ -76,7 +76,7 @@ public sealed class BotDecisionTests
         Match match = staged.Match;
         BuildingState station = match.Buildings.Single(b => b.Side == SideId.Cyan && b.Definition == TestMatches.Station);
         float range = match.Definitions.Rules.ResourceStationDepositRange;
-        foreach (DepositState deposit in match.Deposits.Where(d => d.Good == RawResourceType.Wood && Horizontal(d.Position, station.Position) <= range))
+        foreach (DepositState deposit in match.Deposits.Where(d => d.Good == ShippedGoods.Wood && Horizontal(d.Position, station.Position) <= range))
         {
             match.ExtractFromDeposit(deposit.Id, deposit.RemainingYield);
         }

@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Bot;
 internal sealed partial class BotWorld
 {
     /// <summary>Live Deposits of <paramref name="good"/> within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
-    public int CountDepositsInRange(Vector3 center, RawResourceType good, float range)
+    public int CountDepositsInRange(Vector3 center, DefinitionId good, float range)
     {
         float rangeSqr = range * range;
         int count = 0;
@@ -29,7 +29,7 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    public bool HasActiveOrBuildingStationServingDeposits(DefinitionId stationType, RawResourceType good)
+    public bool HasActiveOrBuildingStationServingDeposits(DefinitionId stationType, DefinitionId good)
     {
         float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
@@ -44,7 +44,7 @@ internal sealed partial class BotWorld
         return FindNearestAvailableDeposit(good) == null;
     }
 
-    public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId stationType, RawResourceType good)
+    public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId stationType, DefinitionId good)
     {
         float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
@@ -58,7 +58,7 @@ internal sealed partial class BotWorld
         return null;
     }
 
-    public BuildingState? FindOperationalStationByResource(RawResourceType good)
+    public BuildingState? FindOperationalStationByResource(DefinitionId good)
     {
         DefinitionId stationType = BotDefinitions.StationFor(good);
         foreach (BuildingState b in _buildings)
@@ -76,14 +76,14 @@ internal sealed partial class BotWorld
     /// The matching Deposit the Side's Workers reach soonest from its HQ, by the ground path they
     /// walk, not the straight line. Deposits no path reaches are skipped.
     /// </summary>
-    public DepositState? FindNearestAvailableDeposit(RawResourceType good)
+    public DepositState? FindNearestAvailableDeposit(DefinitionId good)
     {
         List<DepositState> nearest = NearestAvailableDeposits(good, 1);
         return nearest.Count > 0 ? nearest[0] : null;
     }
 
     /// <summary>Up to <paramref name="max"/> matching Deposits in the order the Side's Workers reach them from its HQ.</summary>
-    public List<DepositState> NearestAvailableDeposits(RawResourceType good, int max)
+    public List<DepositState> NearestAvailableDeposits(DefinitionId good, int max)
     {
         List<(float Meters, DepositState Deposit)> found = new();
         if (Hq == null)
