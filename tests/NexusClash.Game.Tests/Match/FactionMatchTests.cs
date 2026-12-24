@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -47,9 +48,10 @@ public sealed class FactionMatchTests
         SideState orange = match.GetSide(SideId.Orange);
         AssertThat(cyan.RobotCap).IsEqual(24);
         AssertThat(orange.RobotCap).IsEqual(3);
-        AssertThat(cyan.LiveRobotCount).IsEqual(4);
-        AssertThat(orange.LiveRobotCount).IsEqual(1);
-        AssertThat(orange.Robots[0].Type).IsEqual(RobotIds.CombatRobot);
+        AssertThat(TestRobots.Of(match, SideId.Cyan).Select(robot => robot.Definition).ToArray())
+            .IsEqual(new[] { RobotIds.Worker, RobotIds.Worker, RobotIds.Worker, RobotIds.Worker });
+        AssertThat(TestRobots.Of(match, SideId.Orange).Select(robot => robot.Definition).ToArray())
+            .IsEqual(new[] { RobotIds.CombatRobot });
         AssertThat(match.Goods.Available(SideId.Orange, GoodsContext.SideWide)).IsEqual(ShippedGoods.Of(wood: 15));
     }
 
