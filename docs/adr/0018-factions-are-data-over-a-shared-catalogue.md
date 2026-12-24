@@ -19,4 +19,5 @@ We chose this because content that two Factions use alike, such as a Good or a D
 - `StartingWorkers`, `StartingStockpile` and `MaxRobotsPerSide` are no longer match-wide rules. The Starting resources setting scales each Faction's own opening Goods.
 - `MatchDefinitions` refuses to be built when a Faction names an id the catalogue lacks, and when two HQs differ in footprint, because the Map generator clears one HQ size for every start.
 - A Faction's HQ is not placeable by itself. A Faction whose Sides may build a second HQ also lists it among its buildings.
+- The Bot finds buildings and Robots by what they do, such as the Station for a Raw resource. What it can't work out, its opening build order and the thresholds that name buildings or Goods, is a plan on the Faction. It skips a planned building the Faction can't place. A Faction without a plan has a Bot that builds nothing.
 - The Factions the Sides play are match settings, like Teams: they are not in the state walk, and a Replay stores them in its header. A Replay without them was recorded on an older version and is not playable anyway.

@@ -25,6 +25,31 @@ internal static class ShippedDefinitions
         OpeningRobots = [new OpeningRobots(new DefinitionId("worker"), 4)],
         OpeningGoods = [Amount("wood", 40), Amount("ore", 20), Amount("crystal", 8), Amount("ammo", 24)],
         RobotCap = 24,
+        BotPlan = new BotPlanRecord
+        {
+            Opening =
+            [
+                new DefinitionId("wood_station"), new DefinitionId("ore_station"), new DefinitionId("metal_factory"),
+                new DefinitionId("crystal_station"), new DefinitionId("robot_factory"), new DefinitionId("munitions_factory"),
+            ],
+            Expansions =
+            [
+                new BotExpansionRecord { Building = new DefinitionId("metal_factory"), MaxCount = 2, MinStockpile = [Amount("wood", 50), Amount("ore", 35)] },
+                new BotExpansionRecord
+                {
+                    Building = new DefinitionId("munitions_factory"), MaxCount = 2,
+                    MinStockpile = [Amount("wood", 60), Amount("ore", 40), Amount("metal", 6)],
+                },
+                new BotExpansionRecord { Building = new DefinitionId("robot_factory"), MaxCount = 2 },
+            ],
+            StockedFighterCosts = 2,
+            StaffFirst = [new DefinitionId("crystal")],
+            ScarceGoods =
+            [
+                new BotScarceGoodRecord { Good = new DefinitionId("wood"), Below = 31, ComparedTo = new DefinitionId("ore"), DonorPenalty = 80f },
+                new BotScarceGoodRecord { Good = new DefinitionId("crystal"), Below = 16, DonorPenalty = 60f },
+            ],
+        },
     };
 
     private static MatchRulesRecord Rules() => new()
@@ -106,15 +131,6 @@ internal static class ShippedDefinitions
         PreferredBuildingSeparation = 2f,
         PlacementThreatRadius = 14f,
         MaxBuildDetourFactor = 1.6f,
-        MaxMetalFactories = 2,
-        SecondMetalFactoryWoodThreshold = 50,
-        SecondMetalFactoryOreThreshold = 35,
-        MaxMunitionsFactories = 2,
-        SecondMunitionsFactoryMetalThreshold = 6,
-        SecondMunitionsFactoryWoodThreshold = 60,
-        SecondMunitionsFactoryOreThreshold = 40,
-        MaxRobotFactories = 2,
-        SecondRobotFactoryCostMultiplier = 2,
         MinDonorStationWorkers = 2,
         OpeningDesiredWorkersMin = 4,
         PostOpeningDesiredWorkersMin = 5,

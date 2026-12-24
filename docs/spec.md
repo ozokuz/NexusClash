@@ -156,7 +156,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 
 - There is one difficulty. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat robots keep Auto-rearm on.
 - A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
-- It opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. If no spot near a Deposit is in sight, it sends a Worker to look first.
+- Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. If no spot near a Deposit is in sight, it sends a Worker to look first.
 - After the opening it replaces lost buildings first, puts idle Workers to work, builds up to two of each Factory as its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build Turrets.
 - It keeps two fully loaded Combat robots near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat robots and Turrets that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.

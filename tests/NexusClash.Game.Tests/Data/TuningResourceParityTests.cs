@@ -300,15 +300,6 @@ public sealed class TuningResourceParityTests
         AssertThat(bot.RegroupRadius).IsEqualApprox(14f, 0.001f);
         AssertThat(bot.PreferredBuildingSeparation).IsEqualApprox(2.0f, 0.001f);
         AssertThat(bot.PlacementThreatRadius).IsEqualApprox(14f, 0.001f);
-        AssertThat(bot.MaxMetalFactories).IsEqual(2);
-        AssertThat(bot.SecondMetalFactoryWoodThreshold).IsEqual(50);
-        AssertThat(bot.SecondMetalFactoryOreThreshold).IsEqual(35);
-        AssertThat(bot.MaxMunitionsFactories).IsEqual(2);
-        AssertThat(bot.SecondMunitionsFactoryMetalThreshold).IsEqual(6);
-        AssertThat(bot.SecondMunitionsFactoryWoodThreshold).IsEqual(60);
-        AssertThat(bot.SecondMunitionsFactoryOreThreshold).IsEqual(40);
-        AssertThat(bot.MaxRobotFactories).IsEqual(2);
-        AssertThat(bot.SecondRobotFactoryCostMultiplier).IsEqual(2);
         AssertThat(bot.MinDonorStationWorkers).IsEqual(2);
         AssertThat(bot.OpeningDesiredWorkersMin).IsEqual(4);
         AssertThat(bot.PostOpeningDesiredWorkersMin).IsEqual(5);

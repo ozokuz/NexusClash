@@ -33,6 +33,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The most Robots a Side may have.</summary>
     [Export] public int RobotCap { get; set; }
 
+    /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
+    [Export] public BotPlanDefinition? BotPlan { get; set; }
+
     public FactionRecord ToRecord()
     {
         List<OpeningRobots> robots = new(OpeningRobots.Count);
@@ -49,6 +52,7 @@ public sealed partial class FactionDefinition : Resource
             OpeningRobots = [.. robots],
             OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
             RobotCap = RobotCap,
+            BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
         };
     }
 }
