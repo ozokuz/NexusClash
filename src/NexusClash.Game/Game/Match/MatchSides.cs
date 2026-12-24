@@ -52,7 +52,7 @@ public sealed class SideState
         }
 
         _buildings.Add(building);
-        if (building.Type == BuildingType.HQ && (HQ == null || !GodotObject.IsInstanceValid(HQ) || !HQ.IsAlive))
+        if (building.IsHq && (HQ == null || !GodotObject.IsInstanceValid(HQ) || !HQ.IsAlive))
         {
             HQ = building;
         }
@@ -68,8 +68,8 @@ public sealed class SideState
         _buildings.Remove(building);
         if (HQ == building)
         {
-            HQ = _buildings.Find(static b => b.Type == BuildingType.HQ && !b.IsUnderConstruction)
-                ?? _buildings.Find(static b => b.Type == BuildingType.HQ);
+            HQ = _buildings.Find(static b => b.IsHq && !b.IsUnderConstruction)
+                ?? _buildings.Find(static b => b.IsHq);
         }
     }
 
@@ -118,7 +118,7 @@ public sealed class SideState
     {
         _robots.Sort(static (a, b) => a.Id.CompareTo(b.Id));
         _buildings.Sort(static (a, b) => a.Id.CompareTo(b.Id));
-        HQ = _buildings.Find(static b => b.Type == BuildingType.HQ);
+        HQ = _buildings.Find(static b => b.IsHq);
         NotifyRobotCapChanged();
     }
 

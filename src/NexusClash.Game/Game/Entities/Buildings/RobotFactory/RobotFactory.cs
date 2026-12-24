@@ -25,8 +25,6 @@ namespace NexusClash.Entities.Buildings.RobotFactory;
 /// </summary>
 public sealed partial class RobotFactory : Node
 {
-    private readonly List<RobotType> _waitingQueue = new();
-
     [Export] private Building? _building;
 
     public event Action<RobotFactory>? ProductionChanged;
@@ -43,28 +41,13 @@ public sealed partial class RobotFactory : Node
     public FactoryView? Shown => Building?.ShownDetail?.RobotFactory;
 
     public bool HasActiveBuild => Shown?.Active.HasValue ?? false;
-    public RobotType ActiveRobotType => Shown?.Active is DefinitionId active ? DefinitionIds.RobotTypeOf(active) : default;
+    public DefinitionId ActiveRobot => Shown?.Active ?? default;
     public float BuildDuration => Shown is FactoryView view ? ProductionStatusText.Timing(view.Progress, view.RemainingSeconds).Duration : 0f;
     public float BuildElapsed => Shown is FactoryView view ? ProductionStatusText.Timing(view.Progress, view.RemainingSeconds).Elapsed : 0f;
     public float BuildProgress => HasActiveBuild ? Mathf.Clamp(Shown!.Progress, 0f, 1f) : 0f;
     public float RemainingSeconds => HasActiveBuild ? Mathf.Max(0f, Shown!.RemainingSeconds) : 0f;
 
-    public IReadOnlyList<RobotType> WaitingQueue
-    {
-        get
-        {
-            _waitingQueue.Clear();
-            if (Shown is FactoryView view)
-            {
-                foreach (DefinitionId robot in view.Waiting)
-                {
-                    _waitingQueue.Add(DefinitionIds.RobotTypeOf(robot));
-                }
-            }
-
-            return _waitingQueue;
-        }
-    }
+    public IReadOnlyList<DefinitionId> WaitingQueue => Shown?.Waiting ?? [];
 
     public int WaitingCount => Shown?.Waiting.Count ?? 0;
     public RobotProductionBlockReason BlockReason => Shown is FactoryView view ? ProductionStatusText.ReasonOf(view.Block) : default;
@@ -82,7 +65,7 @@ public sealed partial class RobotFactory : Node
     /// </summary>
     public string? GetWaitingReason(SideState? side, GoodAmounts goods, MatchConfig? config)
     {
-        IReadOnlyList<RobotType> waiting = WaitingQueue;
+        IReadOnlyList<DefinitionId> waiting = WaitingQueue;
         if (IsPaused || HasActiveBuild || waiting.Count == 0 || config == null || side == null)
         {
             return null;
@@ -145,7 +128,7 @@ public sealed partial class RobotFactory : Node
         BindToBuilding(_building ?? GetParentOrNull<Building>());
     }
 
-    public bool EnqueueRobot(RobotType type, MatchController? match = null) =>
+    public bool EnqueueRobot(DefinitionId type, MatchController? match = null) =>
         SubmitOrder(owner => MatchOrders.EnqueueRobot(owner, type), match);
 
     public bool RemoveWaitingEntry(int waitingIndex, MatchController? match = null) =>

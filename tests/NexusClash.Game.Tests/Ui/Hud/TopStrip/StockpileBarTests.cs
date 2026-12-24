@@ -8,6 +8,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -169,15 +170,15 @@ public sealed class StockpileBarTests
             match.AddGoods(side.Side, ShippedGoods.Crystal, 100);
             match.AddGoods(side.Side, ShippedGoods.Wood, 500);
             match.AddGoods(side.Side, ShippedGoods.Ore, 500);
-            Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(robotFactory);
-            AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotType.Worker, match)).IsTrue();
+            AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotIds.Worker, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(side.ReservedRobotSlots).IsEqual(1);
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 8f);
             while (side.UsedRobotCap < cap)
             {
-                match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos);
+                match.SpawnRobot(SideId.Cyan, RobotIds.Worker, pos);
             }
 
             AssertThat(bar.RobotCapText).IsEqual($"{cap}/{cap}");
@@ -199,7 +200,7 @@ public sealed class StockpileBarTests
             // Metal Factory recipe renders as cost row
             match.AddGoods(side.Side, ShippedGoods.Wood, 500);
             match.AddGoods(side.Side, ShippedGoods.Ore, 500);
-            Building metalFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.MetalFactory);
+            Building metalFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.MetalFactory);
             MatchStaging.FinishConstruction(metalFactory);
             input.Selection.SelectSingleBuilding(metalFactory);
             hud.SelectionView.Refresh(input.Selection, side, match);

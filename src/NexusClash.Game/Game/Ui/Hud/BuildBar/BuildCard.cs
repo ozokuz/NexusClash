@@ -4,8 +4,9 @@ using NexusClash.Data;
 using NexusClash.Player;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
-using NexusClash.Tools;
 using NexusClash.Ui.Kit;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Entities.Buildings;
 
 namespace NexusClash.Ui.Hud.BuildBar;
 
@@ -16,7 +17,6 @@ namespace NexusClash.Ui.Hud.BuildBar;
 /// </summary>
 public sealed partial class BuildCard : Node
 {
-    [Export] private BuildingType _type;
     [Export] private UiButton _button = null!;
     [Export] private TextureRect _preview = null!;
     [Export] private Label _fallbackName = null!;
@@ -24,11 +24,12 @@ public sealed partial class BuildCard : Node
     [Export] private UiCostRow _costRow = null!;
     [Export] private Panel _ring = null!;
 
-    /// <summary>Emitted when the player clicks the card, carrying the BuildingType as an int for scene connections.</summary>
+    /// <summary>Emitted when the player clicks the card, carrying the building's definition id.</summary>
     [Signal]
-    public delegate void PickedEventHandler(int buildingType);
+    public delegate void PickedEventHandler(string buildingId);
 
-    public BuildingType Type => _type;
+    /// <summary>The building this card places.</summary>
+    public DefinitionId Type { get; private set; }
     public UiButton Button => _button;
     public TextureRect Preview => _preview;
     public Label? FallbackName => _fallbackName.Visible ? _fallbackName : null;
@@ -42,15 +43,18 @@ public sealed partial class BuildCard : Node
     public bool IsActive { get; private set; }
 
     /// <summary>Binds the preview, hotkey and tooltip of the card's building.</summary>
-    public void Bind(Func<GoodAmounts?> available)
+    public void Bind(BuildingDefinition building, BuildingCatalog buildings, Func<GoodAmounts?> available)
     {
-        Texture2D? texture = _preview.Texture ?? BuildPreviewSet.Get(_type);
+        Type = building.DefinitionId;
+        Texture2D? texture = building.PreviewIcon;
         _preview.Texture = texture;
         _preview.Visible = texture != null;
         _fallbackName.Visible = texture == null;
-        _fallbackName.Text = BuildingCatalog.GetDisplayName(_type);
-        _badge.Key = ControlBindings.KeyLabel(ControlBindings.PickBuildingKey(_type));
-        Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(_type, available(), this));
+        _fallbackName.Text = building.DisplayName;
+        Key hotkey = ControlBindings.PickBuildingKey(Type, buildings);
+        _badge.Visible = hotkey != Key.None;
+        _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
+        Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));
     }
 
     /// <summary>
@@ -72,7 +76,7 @@ public sealed partial class BuildCard : Node
     }
 
     /// <summary>Connected to the card button's pressed signal in build_card.tscn.</summary>
-    public void OnPressed() => EmitSignal(SignalName.Picked, (int)_type);
+    public void OnPressed() => EmitSignal(SignalName.Picked, Type.Value);
 
     private static string Variation(bool affordable, bool active)
     {

@@ -1,5 +1,5 @@
 using Godot;
-using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.FactoryPanel;
@@ -26,7 +26,7 @@ public sealed partial class FactoryQueueSlot : Node
     public UiHoverReveal Reveal { get; private set; } = null!;
     public bool IsFull { get; private set; }
     public int MoreCount { get; private set; }
-    public RobotType Type { get; private set; }
+    public DefinitionId Type { get; private set; }
 
     public override void _Ready()
     {
@@ -36,8 +36,8 @@ public sealed partial class FactoryQueueSlot : Node
     /// <summary>Connected to the slot button's pressed signal in queue_slot.tscn.</summary>
     public void OnPressed() => EmitSignal(SignalName.Clicked, _slotIndex);
 
-    /// <summary>Shows a waiting Robot of <paramref name="type"/>, "+<paramref name="moreCount"/>" or nothing.</summary>
-    public void Show(bool full, int moreCount, RobotType type)
+    /// <summary>Shows a waiting Robot <paramref name="type"/>, "+<paramref name="moreCount"/>" or nothing.</summary>
+    public void Show(bool full, int moreCount, DefinitionId type, Texture2D? icon)
     {
         bool more = moreCount > 0;
         IsFull = full;
@@ -45,7 +45,7 @@ public sealed partial class FactoryQueueSlot : Node
         if (full)
         {
             Type = type;
-            Icon.Texture = UiIcons.Robot(type);
+            Icon.Texture = icon;
         }
 
         UiKit.SetActive(Icon, full);

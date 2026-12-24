@@ -10,7 +10,6 @@
 [ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="8"]
 
 [node name="MetalFactory" node_paths=PackedStringArray("_sideMaterialSlots", "_automaticFactory") instance=ExtResource("1")]
-_buildingType = 4
 _footprintSize = Vector2(4, 4)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Hall")]
 _automaticFactory = NodePath("AutomaticFactory")

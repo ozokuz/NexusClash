@@ -5,6 +5,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.World;
 using static GdUnit4.Assertions;
+using NexusClash.Tools;
 
 namespace NexusClash.Tests.Ui.World;
 
@@ -37,7 +38,7 @@ public sealed class PlacementHintChipTests
             AssertThat(chip.Panel.MouseFilter).IsEqual(Control.MouseFilterEnum.Ignore);
             AssertThat(ThemeOverrideScanner.FindStylingOverrides(canvas)).IsEmpty();
 
-            chip.Show(BuildingType.WoodStation, string.Empty);
+            chip.Show(BuildingIds.WoodStation, string.Empty);
             AssertThat(chip.IsVisible).IsTrue();
             AssertThat(chip.IsWaiting).IsFalse();
             AssertThat(chip.BuildingName).IsEqual("Wood Station");
@@ -47,7 +48,7 @@ public sealed class PlacementHintChipTests
 
             Color readyColor = chip.ActionColor;
 
-            chip.Show(BuildingType.WoodStation, "12 Ore");
+            chip.Show(BuildingIds.WoodStation, "12 Ore");
             AssertThat(chip.IsVisible).IsTrue();
             AssertThat(chip.IsWaiting).IsTrue();
             AssertThat(chip.ActionText).IsEqual("waiting for 12 Ore");

@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Text;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
@@ -56,7 +58,7 @@ internal static class BotTestHarness
         Node parent,
         string name,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 pos,
         MatchConfig config,
         MatchController match)
@@ -68,12 +70,12 @@ internal static class BotTestHarness
 
     public static Robot SpawnLoadedCombatRobot(MatchController match, SideId side, Vector3 pos)
     {
-        Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, pos);
+        Robot robot = match.SpawnRobot(side, RobotIds.CombatRobot, pos);
         MatchStaging.SetAmmo(robot, robot.MagazineCapacity);
         return robot;
     }
 
-    public static int CountBuildings(SideState side, BuildingType type)
+    public static int CountBuildings(SideState side, DefinitionId type)
     {
         int count = 0;
         for (int i = 0; i < side.Buildings.Count; i++)
@@ -87,7 +89,7 @@ internal static class BotTestHarness
         return count;
     }
 
-    public static Building? FindFirstBuilding(SideState side, BuildingType type)
+    public static Building? FindFirstBuilding(SideState side, DefinitionId type)
     {
         for (int i = 0; i < side.Buildings.Count; i++)
         {
@@ -100,7 +102,7 @@ internal static class BotTestHarness
         return null;
     }
 
-    public static int CountLiveRobots(SideState side, RobotType type)
+    public static int CountLiveRobots(SideState side, DefinitionId type)
     {
         int count = 0;
         for (int i = 0; i < side.Robots.Count; i++)
@@ -120,7 +122,7 @@ internal static class BotTestHarness
         for (int i = 0; i < side.Robots.Count; i++)
         {
             Robot r = side.Robots[i];
-            if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.Worker || r.Worker == null)
+            if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotIds.Worker || r.Worker == null)
             {
                 continue;
             }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Entities.Buildings;
 
@@ -31,7 +32,7 @@ public static class BuildingPlacementPreview
     private static readonly Color _ringFreeColor = new(0.85f, 0.9f, 0.95f, 0.12f);
     private static readonly Color _ringBlockedColor = new(0.92f, 0.28f, 0.25f, 0.2f);
 
-    public static Node3D CreatePlacementPreview(BuildingType type, Vector2 footprint, float previewRange, out MeshInstance3D[] tintRenderers)
+    public static Node3D CreatePlacementPreview(DefinitionId type, Vector2 footprint, float previewRange, out MeshInstance3D[] tintRenderers)
     {
         Node3D root = new() { Name = $"PlacementPreview_{type}" };
         StandardMaterial3D validMat = GetTransparentMaterial("PreviewValid", _previewValidColor);
@@ -54,7 +55,7 @@ public static class BuildingPlacementPreview
 
         tintRenderers = new[] { footprintBox, baseOutline };
 
-        if ((BuildingCatalog.IsResourceStation(type) || type == BuildingType.Turret) && previewRange > 0.5f)
+        if (previewRange > 0.5f)
         {
             StandardMaterial3D ringMat = GetTransparentMaterial("StationRangeRing", _rangeRingColor);
             CreateRangeRing(root, previewRange, ringMat);

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 
-[node name="DebugMenu" type="Control" node_paths=PackedStringArray("_fullMapVisibilityButton", "_status")]
+[node name="DebugMenu" type="Control" node_paths=PackedStringArray("_fullMapVisibilityButton", "_spawnButtons", "_status")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -16,6 +16,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
 _fullMapVisibilityButton = NodePath("Card/Margin/Content/FullMapVisibilityButton")
+_spawnButtons = NodePath("Card/Margin/Content/SpawnButtons")
+_spawnButtonScene = ExtResource("4")
 _status = NodePath("Card/Margin/Content/SpawnStatus")
 
 [node name="Card" parent="." node_paths=PackedStringArray("_topStrip") instance=ExtResource("2")]
@@ -73,17 +75,10 @@ layout_mode = 2
 [node name="Label" parent="Card/Margin/Content/AddGoodsButton/Content"]
 text = "Add 50 of each Good"
 
-[node name="SpawnWorkerButton" parent="Card/Margin/Content" instance=ExtResource("4")]
+[node name="SpawnButtons" type="VBoxContainer" parent="Card/Margin/Content"]
 layout_mode = 2
-
-[node name="Label" parent="Card/Margin/Content/SpawnWorkerButton/Content"]
-text = "Spawn Worker"
-
-[node name="SpawnCombatRobotButton" parent="Card/Margin/Content" instance=ExtResource("4")]
-layout_mode = 2
-
-[node name="Label" parent="Card/Margin/Content/SpawnCombatRobotButton/Content"]
-text = "Spawn Combat robot"
+mouse_filter = 2
+theme_override_constants/separation = 10
 
 [node name="SpawnStatus" type="Label" parent="Card/Margin/Content"]
 visible = false
@@ -112,14 +107,10 @@ offset_right = -40.0
 [connection signal="pressed" from="Card/Margin/Content/ExploreMapButton" to="." method="OnExploreMapPressed"]
 [connection signal="pressed" from="Card/Margin/Content/FullMapVisibilityButton" to="." method="OnToggleFullMapVisibilityPressed"]
 [connection signal="pressed" from="Card/Margin/Content/AddGoodsButton" to="." method="OnAddGoodsPressed"]
-[connection signal="pressed" from="Card/Margin/Content/SpawnWorkerButton" to="." method="OnSpawnWorkerPressed"]
-[connection signal="pressed" from="Card/Margin/Content/SpawnCombatRobotButton" to="." method="OnSpawnCombatRobotPressed"]
 [connection signal="pressed" from="Card/Margin/Content/CloseButton" to="." method="OnClosePressed"]
 
 [editable path="Card"]
 [editable path="Card/Margin/Content/ExploreMapButton"]
 [editable path="Card/Margin/Content/FullMapVisibilityButton"]
 [editable path="Card/Margin/Content/AddGoodsButton"]
-[editable path="Card/Margin/Content/SpawnWorkerButton"]
-[editable path="Card/Margin/Content/SpawnCombatRobotButton"]
 [editable path="Card/Margin/Content/CloseButton"]

@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Tools;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
@@ -33,8 +34,8 @@ public sealed class LanGuestCombatFeedbackTests
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             Vector3 near = hostMatch.OrangeHq!.GlobalPosition + new Vector3(-5f, 0f, -5f);
-            Robot orange = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, near);
-            Robot cyan = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, near + new Vector3(3f, 0f, 0f));
+            Robot orange = hostMatch.SpawnRobot(SideId.Orange, RobotIds.CombatRobot, near);
+            Robot cyan = hostMatch.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, near + new Vector3(3f, 0f, 0f));
             hostMatch.FogOfWar!.RefreshVisibility();
             long tick = hostMatch.CurrentTick;
             System.Numerics.Vector3 at = orange.SimulationState!.Position;

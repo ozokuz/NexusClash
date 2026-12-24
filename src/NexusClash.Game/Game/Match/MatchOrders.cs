@@ -6,6 +6,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -40,15 +41,15 @@ public static class MatchOrders
     public static MatchOrder SetAutoRearm(IReadOnlyList<Robot> robots, bool enabled) =>
         MatchOrder.SetAutoRearm(SideOf(robots), IdsOf(robots), enabled);
 
-    public static MatchOrder PlaceBuilding(SideId side, BuildingType type, BuildPlacement placement) =>
-        MatchOrder.PlaceBuilding(side, DefinitionIds.Of(type), placement);
+    public static MatchOrder PlaceBuilding(SideId side, DefinitionId type, BuildPlacement placement) =>
+        MatchOrder.PlaceBuilding(side, type, placement);
 
     public static MatchOrder ForBuilding(MatchOrderKind kind, Building building, int value) =>
         MatchOrder.ForBuilding(kind, building.Side, building.Id, value);
 
     /// <summary>A Robot of <paramref name="type"/> joins <paramref name="factory"/>'s queue.</summary>
-    public static MatchOrder EnqueueRobot(Building factory, RobotType type) =>
-        MatchOrder.EnqueueRobot(factory.Side, factory.Id, DefinitionIds.Of(type));
+    public static MatchOrder EnqueueRobot(Building factory, DefinitionId type) =>
+        MatchOrder.EnqueueRobot(factory.Side, factory.Id, type);
 
     private static SideId SideOf(IReadOnlyList<Robot> robots)
     {

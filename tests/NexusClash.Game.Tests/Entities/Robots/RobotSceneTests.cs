@@ -2,6 +2,8 @@ using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
@@ -21,8 +23,8 @@ public sealed class RobotSceneTests
     [RequireGodotRuntime]
     public void RobotDefinitionsPointAtAuthoredInheritedScenes()
     {
-        RobotDefinition? workerDef = BuildingCatalog.GetRobotDefinition(RobotType.Worker);
-        RobotDefinition? combatDef = BuildingCatalog.GetRobotDefinition(RobotType.CombatRobot);
+        RobotDefinition? workerDef = RobotCatalog.Default.Find(RobotIds.Worker);
+        RobotDefinition? combatDef = RobotCatalog.Default.Find(RobotIds.CombatRobot);
 
         AssertThat(workerDef).IsNotNull();
         AssertThat(workerDef!.Scene).IsNotNull();
@@ -129,19 +131,19 @@ public sealed class RobotSceneTests
             MatchConfig config = new();
 
             Robot playerWorker = ArenaBuilder.CreateRobotNode(
-                SideId.Cyan, RobotType.Worker, new Vector3(-2f, 0f, 0f), 0f, config, root);
+                SideId.Cyan, RobotIds.Worker, new Vector3(-2f, 0f, 0f), 0f, config, root);
             Robot orangeWorker = ArenaBuilder.CreateRobotNode(
-                SideId.Orange, RobotType.Worker, new Vector3(2f, 0f, 0f), 0f, config, root);
+                SideId.Orange, RobotIds.Worker, new Vector3(2f, 0f, 0f), 0f, config, root);
             Robot playerCombat = ArenaBuilder.CreateRobotNode(
-                SideId.Cyan, RobotType.CombatRobot, new Vector3(-2f, 0f, 3f), 0f, config, root);
+                SideId.Cyan, RobotIds.CombatRobot, new Vector3(-2f, 0f, 3f), 0f, config, root);
             Robot orangeCombat = ArenaBuilder.CreateRobotNode(
-                SideId.Orange, RobotType.CombatRobot, new Vector3(2f, 0f, 3f), 0f, config, root);
+                SideId.Orange, RobotIds.CombatRobot, new Vector3(2f, 0f, 3f), 0f, config, root);
 
             // Definitions received on scene root
             AssertThat(playerWorker.Definition).IsNotNull();
-            AssertThat(playerWorker.Definition!.Type).IsEqual(RobotType.Worker);
+            AssertThat(playerWorker.Definition!.DefinitionId).IsEqual(RobotIds.Worker);
             AssertThat(playerCombat.Definition).IsNotNull();
-            AssertThat(playerCombat.Definition!.Type).IsEqual(RobotType.CombatRobot);
+            AssertThat(playerCombat.Definition!.DefinitionId).IsEqual(RobotIds.CombatRobot);
 
             // Exported behaviour and movement wiring
             AssertThat(playerWorker.Mover).IsNotNull();
@@ -219,19 +221,19 @@ public sealed class RobotSceneTests
             AssertThat(playerSide!.Robots.Count).IsGreater(0);
             Robot openingWorker = playerSide.Robots[0];
             AssertThat(openingWorker.Definition).IsNotNull();
-            AssertThat(openingWorker.Definition!.Type).IsEqual(RobotType.Worker);
+            AssertThat(openingWorker.Definition!.DefinitionId).IsEqual(RobotIds.Worker);
 
             // Solo Combat robot spawn
-            Robot soloCombat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(-18f, 0f, -18f));
+            Robot soloCombat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(-18f, 0f, -18f));
             AssertThat(soloCombat.Definition).IsNotNull();
-            AssertThat(soloCombat.Definition!.Type).IsEqual(RobotType.CombatRobot);
+            AssertThat(soloCombat.Definition!.DefinitionId).IsEqual(RobotIds.CombatRobot);
             AssertThat(soloCombat.Combat).IsNotNull();
             AssertThat(soloCombat.IsRemoteView).IsFalse();
 
             // LAN Guest proxy spawn
-            Robot proxyCombat = match.GuestViews.ShowRobot(TestViews.Robot(999, SideId.Orange, RobotType.CombatRobot, new Vector3(18f, 0f, 18f)));
+            Robot proxyCombat = match.GuestViews.ShowRobot(TestViews.Robot(999, SideId.Orange, RobotIds.CombatRobot, new Vector3(18f, 0f, 18f)));
             AssertThat(proxyCombat.Definition).IsNotNull();
-            AssertThat(proxyCombat.Definition!.Type).IsEqual(RobotType.CombatRobot);
+            AssertThat(proxyCombat.Definition!.DefinitionId).IsEqual(RobotIds.CombatRobot);
             AssertThat(proxyCombat.IsRemoteView).IsTrue();
             var proxyMat = proxyCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
             AssertThat(proxyMat).IsNotNull();

@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -399,7 +400,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MatchController? match = _boundMatch ?? MatchController.FindFor(this);
         MatchConfig? config = match?.Config;
         bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        BuildingType? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
+        DefinitionId? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
 
         _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType);
 
@@ -407,7 +408,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             if (isPlacing)
             {
-                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods);
+                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config);
             }
             else
             {
@@ -520,7 +521,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     private void HandleRobotCapChanged(SideState side) => _stockpileBar?.Refresh();
 
-    private void HandlePlacementModeChanged(bool isPlacing, BuildingType activeType)
+    private void HandlePlacementModeChanged(bool isPlacing, DefinitionId activeType)
     {
         if (isPlacing)
         {
@@ -573,7 +574,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         ControlsOverlay.Ensure(GetParent()).Open();
     }
 
-    private void OnBuildButtonClicked(BuildingType type)
+    private void OnBuildButtonClicked(DefinitionId type)
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         _placementController?.BeginPlacement(type);

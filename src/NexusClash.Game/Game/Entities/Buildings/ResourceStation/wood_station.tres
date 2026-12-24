@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1")
-Type = 1
+Id = "wood_station"
 DisplayName = "Wood Station"
 Description = "Workers deliver Wood from nearby Deposits into the Stockpile."
 Buildable = true

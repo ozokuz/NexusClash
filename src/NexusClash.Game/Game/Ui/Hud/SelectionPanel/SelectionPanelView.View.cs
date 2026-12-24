@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Entities.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -75,8 +76,8 @@ public sealed partial class SelectionPanelView
 
     private void ShowBuilding(BuildingView building, MatchView view)
     {
-        string name = DefinitionIds.DisplayNameOf(building.Definition);
-        DefinitionIds.TryGetBuildingType(building.Definition, out BuildingType type);
+        string name = MatchConfig.DisplayNameOf(building.Definition, _match?.Config);
+        BuildingDefinition? definition = (_match?.Config?.Buildings ?? BuildingCatalog.Default).Find(building.Definition);
         if (building.IsRemembered)
         {
             ResetSections(false, false, false, false, false, false, false, true);
@@ -123,7 +124,7 @@ public sealed partial class SelectionPanelView
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             FactoryRecipeTuning recipe = default;
-            bool hasRecipe = _match?.Config != null && _match.Config.TryGetAutomaticRecipe(type, out recipe);
+            bool hasRecipe = _match?.Config != null && _match.Config.TryGetAutomaticRecipe(building.Definition, out recipe);
             ResetSections(true, false, false, false, true, false, hasRecipe, true);
             if (hasRecipe)
             {
@@ -140,16 +141,14 @@ public sealed partial class SelectionPanelView
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
-        if (type == BuildingType.Turret)
+        if (definition is { IsTurret: true })
         {
-            MatchConfig? config = _match?.Config;
-            float range = config != null ? config.TurretRange : 9f;
-            int damage = config != null ? config.TurretDamage : 12;
-            string weapon = $"Damage {damage}  •  Range {range:0}m";
-            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood)}\n{weapon}" : weapon);
+            string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
+            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config)}\n{weapon}" : weapon);
         }
-        else if (BuildingCatalog.TryGetStationResourceType(type, out RawResourceType stationResource))
+        else if (definition is { IsResourceStation: true })
         {
+            RawResourceType stationResource = definition.StationResourceType;
             int inRange = CountDepositsServing(view, building.Position, stationResource);
             UiKit.SetText(_detailsText, $"Operational  •  {stationResource}  •  {inRange} Deposit(s) in range");
         }
@@ -187,7 +186,7 @@ public sealed partial class SelectionPanelView
         bool worker = robot.IsWorker && detail != null;
         bool combat = !robot.IsWorker && detail != null;
         ResetSections(true, worker, combat, false, false, false, false, detail != null);
-        UiKit.SetText(_titleText, DefinitionIds.DisplayNameOf(robot.Definition));
+        UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(robot.Definition, _match?.Config));
         SetHp(robot.Hp, robot.MaxHp);
         if (detail == null)
         {
@@ -195,7 +194,7 @@ public sealed partial class SelectionPanelView
         }
 
         DefinitionId? weaponGood = _match?.Definitions?.GetRobot(robot.Definition).WeaponGood;
-        string activity = StatusText.Activity(detail.Activity, weaponGood);
+        string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
         string stop = StatusText.Stop(detail.Stop, weaponGood);
         if (combat && !string.IsNullOrEmpty(stop))
         {
@@ -210,7 +209,7 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_detailsText, activity);
         if (worker)
         {
-            int carry = WorkerOrderPlanner.GetCarryCapacity(_match);
+            int carry = (_match?.Config?.Robots ?? RobotCatalog.Default).Find(robot.Definition)?.CarryCapacity ?? 0;
             DefinitionId good = detail.Cargo.ToGoodId();
             _cargoBar.SetIcon(UiIcons.Good(good), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
@@ -228,31 +227,21 @@ public sealed partial class SelectionPanelView
 
     private void ShowRobotGroups(IReadOnlyList<RobotView> robots)
     {
-        int workers = 0;
-        int combat = 0;
-        foreach (RobotView robot in robots)
-        {
-            if (robot.IsWorker)
-            {
-                workers++;
-            }
-            else
-            {
-                combat++;
-            }
-        }
-
+        ShowGroupsOf(_match?.Config?.Robots ?? RobotCatalog.Default);
         ResetSections(false, false, false, true, false, false, false, true);
-        int total = workers + combat;
+        int total = robots.Count;
         UiKit.SetText(_titleText, total == 1 ? "1 Robot" : $"{total} Robots");
         UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
-        SetGroup(RobotType.Worker, workers);
-        SetGroup(RobotType.CombatRobot, combat);
-        _robotTiles.ShowRobots(robots, WorkerOrderPlanner.GetCarryCapacity(_match));
+        foreach (RobotCountTile group in _groups.Values)
+        {
+            SetGroup(group, robots.Count(robot => robot.Definition == group.Type));
+        }
+
+        _robotTiles.ShowRobots(robots, _shownRobots!);
     }
 
     /// <summary>The selected Robots of <paramref name="type"/> the view still holds.</summary>
-    private List<EntityId> SelectedIdsOf(RobotType type)
+    private List<EntityId> SelectedIdsOf(DefinitionId type)
     {
         List<EntityId> only = new();
         MatchView? view = _match?.LastView;
@@ -263,7 +252,7 @@ public sealed partial class SelectionPanelView
 
         foreach (EntityId id in _selection.SelectedRobotIds)
         {
-            if (view.TryGetRobot(id, out RobotView robot) && robot.IsWorker == (type == RobotType.Worker))
+            if (view.TryGetRobot(id, out RobotView robot) && robot.Definition == type)
             {
                 only.Add(id);
             }
