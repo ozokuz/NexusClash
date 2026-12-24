@@ -25,7 +25,7 @@ public sealed class MatchSetupPresetsTests
     private const string TestSettingsPath = "user://test_settings_match_setup_presets_109.cfg";
     private const int TimeoutMs = 4000;
 
-    private static readonly MapSettings _islandMap = TestMapSettings.Standard(MapShape.Round, 112, 112) with { WoodClusters = 10 };
+    private static readonly MapSettings _islandMap = TestMapSettings.Standard(MapShape.Round, 112, 112) with { Clusters = TestMapSettings.Clusters(wood: 10) };
 
     private Node3D? _host;
     private TitleScreenController? _title;

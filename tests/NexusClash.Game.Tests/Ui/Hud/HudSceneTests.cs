@@ -1,4 +1,6 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -167,7 +169,7 @@ public sealed class HudSceneTests
             AssertThat(hud.PauseButton.IconRect!.Texture).IsEqual(UiIcons.Get(UiIcon.Pause));
             AssertThat(hud.ControlsButton.Text).IsEqual("?");
 
-            List<GoodType> goods = new();
+            List<DefinitionId> goods = new();
             foreach (Node child in hud.StockpileBar.Panel.Content.GetChildren())
             {
                 if (child is StockpileEntry entry)
@@ -178,22 +180,22 @@ public sealed class HudSceneTests
 
             AssertThat(goods).ContainsExactly(GoodCatalog.All);
 
-            List<BuildingType> cards = new();
+            List<DefinitionId> cards = new();
             foreach (NexusClash.Ui.Hud.BuildBar.BuildCard card in hud.BuildBar.Cards)
             {
                 cards.Add(card.Type);
             }
 
-            AssertThat(cards).ContainsExactly(BuildingCatalog.BuildableTypes);
+            AssertThat(cards).ContainsExactly(BuildingCatalog.Default.Buildable);
 
-            RobotFactoryPanelView factory = hud.SelectionView.FactoryPanel;
-            for (int i = 0; i < RobotFactoryPanelView.SlotCount; i++)
+            ProductionBuildingPanelView factory = hud.SelectionView.FactoryPanel;
+            for (int i = 0; i < ProductionBuildingPanelView.SlotCount; i++)
             {
                 AssertThat(factory.Slot(i).Name.ToString()).IsEqual($"Slot_{i}");
             }
 
-            AssertThat(factory.QueueWorkerButton.Badge!.Key).IsEqual("Z");
-            AssertThat(factory.QueueCombatButton.Badge!.Key).IsEqual("X");
+            AssertThat(factory.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual("Z");
+            AssertThat(factory.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual("X");
             AssertThat(factory.ProductionPauseButton.Badge!.Key).IsEqual("P");
         }
         finally

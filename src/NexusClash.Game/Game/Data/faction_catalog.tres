@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="FactionCatalogResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Data/FactionCatalogResource.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Factions/clankers.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+Factions = Array[Resource]([ExtResource("2")])

@@ -19,11 +19,11 @@ public static class MapGenerator
     public const int Version = 10;
 
     /// <summary>A generator stage. Returns false with a reason when this attempt can't continue.</summary>
-    public delegate bool Stage(MapDraft draft, MapRandom random, out string failure);
+    public delegate bool Stage(MapDraft draft, MapRandom random, out MapFailure failure);
 
     /// <summary>
     /// Stages after the outline, in order. <see cref="MapElevation"/> raises Elevation levels and
-    /// Ramps, and <see cref="ReachableGround"/> cuts out any pocket a Robot can't walk to, before
+    /// Ramps, and <see cref="ReachableGround"/> cuts out any pocket a Unit can't walk to, before
     /// <see cref="HqPlacement"/>; Obstacles go after it so they can keep clear of the
     /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>.
     /// </summary>
@@ -47,12 +47,12 @@ public static class MapGenerator
             return MapGenerationResult.Failure(rulesProblem, 0);
         }
 
-        if (!AreSettingsInRange(settings, rules, out string rangeFailure))
+        if (!AreSettingsInRange(settings, rules, out MapFailure rangeFailure))
         {
             return MapGenerationResult.Failure(rangeFailure, 0);
         }
 
-        string lastFailure = string.Empty;
+        MapFailure lastFailure = MapFailure.None;
         int budget = SimMath.Max(1, rules.RetryBudget);
         for (int attempt = 0; attempt < budget; attempt++)
         {
@@ -64,7 +64,7 @@ public static class MapGenerator
             }
         }
 
-        return MapGenerationResult.Failure($"No valid Map in {budget} tries. {lastFailure}", budget);
+        return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {budget} tries. {lastFailure.Reason}" }, budget);
     }
 
     private static GeneratedMap? TryAttempt(
@@ -73,7 +73,7 @@ public static class MapGenerator
         int attempt,
         MapGenerationRules rules,
         MapRandom random,
-        out string failure)
+        out MapFailure failure)
     {
         MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random));
         foreach (Stage stage in _stages)
@@ -104,7 +104,7 @@ public static class MapGenerator
             draft.Sides.Skip(2).Select(draft.HqPosition).ToArray());
     }
 
-    private static bool AreSettingsInRange(MapSettings settings, MapGenerationRules rules, out string failure)
+    private static bool AreSettingsInRange(MapSettings settings, MapGenerationRules rules, out MapFailure failure)
     {
         if (!Enum.IsDefined(settings.Shape))
         {
@@ -133,17 +133,27 @@ public static class MapGenerator
             return false;
         }
 
-        if (settings.WoodClusters < 0 || settings.OreClusters < 0
-            || settings.CrystalClusters < 0 || settings.StarterClustersPerSide < 0)
+        if (settings.StarterClustersPerSide < 0 || settings.Clusters.Any(clusters => clusters.Count < 0))
         {
             failure = "Cluster counts and Starter Clusters per side must not be negative.";
             return false;
         }
 
-        int requiredStarters = settings.StarterClustersPerSide * rules.HqCount;
-        if (settings.WoodClusters < requiredStarters || settings.OreClusters < requiredStarters)
+        foreach (ClusterCount clusters in settings.Clusters)
         {
-            failure = $"Wood and Ore Cluster counts must each be at least {requiredStarters} to fit {settings.StarterClustersPerSide} Starter Clusters per side.";
+            if (clusters.Count > 0 && !rules.RawResources.Any(resource => resource.Good == clusters.Good))
+            {
+                failure = $"The Map settings ask for Clusters of \"{clusters.Good}\", which is not a Raw resource.";
+                return false;
+            }
+        }
+
+        int requiredStarters = settings.StarterClustersPerSide * rules.HqCount;
+        RawResourceRules? tooFew = rules.RawResources.FirstOrDefault(
+            resource => resource.FormsStarterClusters && settings.ClustersOf(resource.Good) < requiredStarters);
+        if (tooFew != null)
+        {
+            failure = new RawResourceFailure(RawResourceFailureKind.TooFewClusters, tooFew.Good, requiredStarters, settings.StarterClustersPerSide);
             return false;
         }
 
@@ -166,7 +176,7 @@ public static class MapGenerator
             return false;
         }
 
-        failure = string.Empty;
+        failure = MapFailure.None;
         return true;
     }
 }

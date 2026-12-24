@@ -6,7 +6,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Tests.Orders;
 
@@ -19,44 +19,44 @@ public sealed class BuildingOrderTests
     public void PlacementRefusesUnknownTypesAndWhatTheSideCantAfford()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(10, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(10, 0));
 
         Assert.Equal(OrderRejection.InvalidBuildingType, TestMatches.Order(match, SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("no_such_building"), new BuildPlacement(20, 20))).Rejection);
         Assert.Equal(OrderRejection.NotAffordable, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open).Rejection);
         Assert.Equal(OrderRejection.OutOfBounds, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, new Vector3(500f, 0f, 0f)).Rejection);
 
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(100, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(100, 0));
         OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open);
         Assert.True(placed.Succeeded);
         Assert.True(match.GetBuilding(placed.Created).IsUnderConstruction);
     }
 
     [Fact]
-    public void RobotFactoryOrdersNeedTheIssuersOwnOperationalRobotFactory()
+    public void ProductionBuildingOrdersNeedTheIssuersOwnOperationalProductionBuilding()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(100, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(100, 0));
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _open);
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f), underConstruction: true);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-6f, 0f, 6f));
         EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.RobotFactory, new Vector3(6f, 0f, -6f));
 
-        Assert.Equal(OrderRejection.InvalidTarget, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, new EntityId(99)).Rejection);
-        Assert.Equal(OrderRejection.NotOwned, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, enemy).Rejection);
-        Assert.Equal(OrderRejection.NotARobotFactory, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, station).Rejection);
-        Assert.Equal(OrderRejection.NotOperational, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, site).Rejection);
-        Assert.Equal(OrderRejection.InvalidRobotType, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueRobot, SideId.Cyan, factory).Rejection);
-        Assert.Equal(OrderRejection.InvalidRobotType, TestOrders.Enqueue(match, SideId.Cyan, factory, new DefinitionId("no_such_robot")).Rejection);
-        Assert.Equal(OrderRejection.InvalidWaitingIndex, TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, SideId.Cyan, factory, 0).Rejection);
+        Assert.Equal(OrderRejection.InvalidTarget, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueUnit, SideId.Cyan, new EntityId(99)).Rejection);
+        Assert.Equal(OrderRejection.NotOwned, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueUnit, SideId.Cyan, enemy).Rejection);
+        Assert.Equal(OrderRejection.NotAProductionBuilding, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueUnit, SideId.Cyan, station).Rejection);
+        Assert.Equal(OrderRejection.NotOperational, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueUnit, SideId.Cyan, site).Rejection);
+        Assert.Equal(OrderRejection.InvalidUnitType, TestOrders.OnBuilding(match, MatchOrderKind.EnqueueUnit, SideId.Cyan, factory).Rejection);
+        Assert.Equal(OrderRejection.InvalidUnitType, TestOrders.Enqueue(match, SideId.Cyan, factory, new DefinitionId("no_such_unit")).Rejection);
+        Assert.Equal(OrderRejection.InvalidWaitingIndex, TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingUnit, SideId.Cyan, factory, 0).Rejection);
 
         Assert.True(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
         Assert.True(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
-        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingRobot, SideId.Cyan, factory, 0).Succeeded);
-        Assert.Empty(match.GetBuilding(factory).RobotFactory!.Waiting);
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.CancelWaitingUnit, SideId.Cyan, factory, 0).Succeeded);
+        Assert.Empty(match.GetBuilding(factory).ProductionBuilding!.Waiting);
 
-        Assert.Equal(OrderRejection.AlreadySet, TestOrders.OnBuilding(match, MatchOrderKind.PauseRobotFactory, SideId.Cyan, factory, 0).Rejection);
-        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.PauseRobotFactory, SideId.Cyan, factory, 1).Succeeded);
-        Assert.True(match.GetBuilding(factory).RobotFactory!.IsPaused);
+        Assert.Equal(OrderRejection.AlreadySet, TestOrders.OnBuilding(match, MatchOrderKind.PauseProductionBuilding, SideId.Cyan, factory, 0).Rejection);
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.PauseProductionBuilding, SideId.Cyan, factory, 1).Succeeded);
+        Assert.True(match.GetBuilding(factory).ProductionBuilding!.IsPaused);
     }
 
     [Fact]
@@ -64,9 +64,9 @@ public sealed class BuildingOrderTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId metal = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, _open);
-        EntityId robots = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f));
+        EntityId units = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f));
 
-        Assert.Equal(OrderRejection.NotAFactory, TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, SideId.Cyan, robots, 1).Rejection);
+        Assert.Equal(OrderRejection.NotAFactory, TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, SideId.Cyan, units, 1).Rejection);
         Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, SideId.Cyan, metal, 1).Succeeded);
         Assert.True(match.GetBuilding(metal).AutomaticFactory!.IsPaused);
     }
@@ -126,11 +126,11 @@ public sealed class BuildingOrderTests
     public void WhatDependsOnADeconstructedBuildingLetsGo()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500));
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, 0f));
-        match.AddDeposit(RawResourceType.Wood, new Vector3(-8f, 0f, 6f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(-8f, 0f, 6f), 100);
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(8f, 0f, 0f));
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 4f));
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 4f));
         Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
         Assert.True(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
         Assert.True(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker).Succeeded);
@@ -143,12 +143,12 @@ public sealed class BuildingOrderTests
         MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
         Assert.False(view.TryGetBuilding(station, out _));
         Assert.False(view.TryGetBuilding(factory, out _));
-        Assert.True(view.TryGetRobot(worker, out RobotView robot));
-        Assert.Equal(WorkerState.Idle, robot.Detail!.WorkerState);
-        Assert.Equal(RobotActivityKind.Idle, robot.Detail.Activity.Kind);
+        Assert.True(view.TryGetUnit(worker, out UnitView unit));
+        Assert.Equal(GatheringPhase.Idle, unit.Detail!.Gathering);
+        Assert.Equal(UnitActivityKind.Idle, unit.Detail.Activity.Kind);
         Assert.Equal(1, CapCount(match));
     }
 
-    /// <summary>What counts against Cyan's Robot cap, as Cyan sees it: its live Robots and the builds holding a slot.</summary>
-    private static int CapCount(Match match) => Observer.Observe(match, Viewer.Of(SideId.Cyan)).SideOf(SideId.Cyan)!.RobotCount!.Value;
+    /// <summary>What counts against Cyan's Unit cap, as Cyan sees it: its live Units and the builds holding a slot.</summary>
+    private static int CapCount(Match match) => Observer.Observe(match, Viewer.Of(SideId.Cyan)).SideOf(SideId.Cyan)!.UnitCount!.Value;
 }

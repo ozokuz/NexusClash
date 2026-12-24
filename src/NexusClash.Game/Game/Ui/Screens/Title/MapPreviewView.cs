@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -42,7 +43,7 @@ public sealed partial class MapPreviewView : Control
     public GeneratedMap? Map => IsGenerating ? null : _shown?.Result.Map;
 
     /// <summary>Why the latest request has no Map; empty while generating or on success.</summary>
-    public string FailureReason => IsGenerating ? string.Empty : _shown?.Result.FailureReason ?? string.Empty;
+    public string FailureReason => IsGenerating || _shown == null ? string.Empty : MapFailureText.For(_shown.Result);
 
     /// <summary>True until the latest request's result has arrived.</summary>
     public bool IsGenerating => _latest != null && (_shown == null || _shown.Request != _latest.Value);
@@ -125,12 +126,7 @@ public sealed partial class MapPreviewView : Control
         float scale = area.Size.X / 96f;
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            Color tint = MapColor(cluster.Type switch
-            {
-                RawResourceType.Wood => "wood",
-                RawResourceType.Ore => "ore",
-                _ => "crystal"
-            });
+            Color tint = GoodCatalog.GetMapColor(cluster.Good);
             foreach (System.Numerics.Vector3 deposit in cluster.Deposits)
             {
                 DrawCircle(ToLocal(deposit.ToGodot(), area, areaMin, areaSize), Mathf.Max(1.6f, 1.2f * scale), tint);

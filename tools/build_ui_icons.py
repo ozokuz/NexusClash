@@ -1,4 +1,4 @@
-"""Draws the flat UI icons (goods, Robot cap, pause/play, arrow) into PNGs in
+"""Draws the flat UI icons (goods, Unit cap, pause/play, arrow) into PNGs in
 src/NexusClash.Game/Game/Ui/Kit/Icons/.
 
 Ported 1:1 from Unity's Assets/NexusClash/Editor/UiIconBuilder.cs.
@@ -36,7 +36,7 @@ COLOR_ORE = rgb(208, 106, 63)
 COLOR_CRYSTAL = rgb(180, 140, 255)
 COLOR_METAL = rgb(169, 188, 207)
 COLOR_AMMO = rgb(224, 188, 92)
-COLOR_ROBOT = rgb(60, 199, 214)
+COLOR_UNIT = rgb(60, 199, 214)
 COLOR_WHITE = (1.0, 1.0, 1.0)
 
 
@@ -164,16 +164,16 @@ def shapes_for(name: str) -> list[Shape]:
     elif name == "ammo":
         add_round(s, 4.0, COLOR_AMMO)
         add_round(s, 11.0, COLOR_AMMO)
-    elif name == "robot":
-        s.append(RoundRect(4.0, 5.0, 12.0, 13.0, 2.0, COLOR_ROBOT))
+    elif name == "unit":
+        s.append(RoundRect(4.0, 5.0, 12.0, 13.0, 2.0, COLOR_UNIT))
         s.append(Ellipse(10.0, 5.0, 6.0, 2.4, hex_color("#9cf0f7")))
         s.append(RoundRect(6.5, 9.0, 7.0, 2.4, 1.2, hex_color("#0d2a33")))
-        s.append(RoundRect(9.3, 0.8, 1.4, 3.0, 0.0, COLOR_ROBOT))
+        s.append(RoundRect(9.3, 0.8, 1.4, 3.0, 0.0, COLOR_UNIT))
     elif name == "worker":
-        s.append(RoundRect(2.5, 6.0, 11.0, 12.0, 2.0, COLOR_ROBOT))
+        s.append(RoundRect(2.5, 6.0, 11.0, 12.0, 2.0, COLOR_UNIT))
         s.append(Ellipse(8.0, 6.0, 5.5, 2.2, hex_color("#9cf0f7")))
         s.append(RoundRect(4.8, 9.6, 6.4, 2.2, 1.1, hex_color("#0d2a33")))
-        s.append(RoundRect(7.3, 1.8, 1.4, 3.0, 0.0, COLOR_ROBOT))
+        s.append(RoundRect(7.3, 1.8, 1.4, 3.0, 0.0, COLOR_UNIT))
         s.append(RoundRect(11.5, 9.5, 7.0, 7.5, 1.0, hex_color("#9c6a40")))
         s.append(RoundRect(11.5, 9.5, 7.0, 2.2, 1.0, hex_color("#c08a55")))
         s.append(RoundRect(11.5, 15.0, 7.0, 2.0, 0.6, hex_color("#5e3c22")))
@@ -183,8 +183,8 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(17.0, 4.6, 2.0, 3.6, 0.6, hex_color("#56667d")))
         s.append(RoundRect(2.5, 1.5, 10.5, 12.0, 5.25, hex_color("#56667d")))
         s.append(Ellipse(6.2, 4.6, 1.9, 1.3, hex_color("#8496ad")))
-        s.append(RoundRect(2.5, 8.6, 10.5, 5.0, 0.0, COLOR_ROBOT))
-        s.append(RoundRect(2.5, 8.6, 10.5, 9.9, 4.95, COLOR_ROBOT))
+        s.append(RoundRect(2.5, 8.6, 10.5, 5.0, 0.0, COLOR_UNIT))
+        s.append(RoundRect(2.5, 8.6, 10.5, 9.9, 4.95, COLOR_UNIT))
         s.append(RoundRect(2.5, 8.6, 10.5, 1.2, 0.0, hex_color("#9cf0f7")))
     elif name == "pause":
         s.append(RoundRect(4.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
@@ -205,7 +205,7 @@ ICON_NAMES: tuple[str, ...] = (
     "crystal",
     "metal",
     "ammo",
-    "robot",
+    "unit",
     "pause",
     "play",
     "arrow",

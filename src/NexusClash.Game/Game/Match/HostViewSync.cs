@@ -4,12 +4,12 @@ using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
@@ -18,11 +18,11 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The views of a match that runs here (Solo, the LAN Host, a Replay): nodes bound to the match's
-/// Robots, buildings and Deposits by entity id. After every tick, and after a change between ticks,
+/// Units, buildings and Deposits by entity id. After every tick, and after a change between ticks,
 /// they reconcile against the local viewer's <see cref="MatchView"/>, making and freeing nodes
-/// through the same <see cref="BuildingViewSync"/> and <see cref="RobotViewSync"/> a LAN Guest uses:
-/// a Robot has a node exactly while the view shows it, however the match made it (a factory, the
-/// debug menu, a restore), so the Host's scene tree holds no Robot its viewer can't see. Robots draw between the last two ticks every frame. A restore (a new view
+/// through the same <see cref="BuildingViewSync"/> and <see cref="UnitViewSync"/> a LAN Guest uses:
+/// a Unit has a node exactly while the view shows it, however the match made it (a factory, the
+/// debug menu, a restore), so the Host's scene tree holds no Unit its viewer can't see. Units draw between the last two ticks every frame. A restore (a new view
 /// epoch) resyncs every view.
 /// </summary>
 internal sealed class HostViewSync
@@ -30,9 +30,9 @@ internal sealed class HostViewSync
     private readonly MatchController _match;
     private readonly MatchViewNodes _nodes;
     private readonly SimulationMatch _simulation;
-    private readonly List<Robot> _robotViews = new();
+    private readonly List<Unit> _unitViews = new();
     private readonly BuildingViewSync _buildings;
-    private readonly RobotViewSync _robots;
+    private readonly UnitViewSync _units;
     private int _drawnViewEpoch;
 
     public HostViewSync(MatchController match, MatchViewNodes nodes, SimulationMatch simulation)
@@ -42,20 +42,20 @@ internal sealed class HostViewSync
         _simulation = simulation;
         _drawnViewEpoch = simulation.ViewEpoch;
         _buildings = new BuildingViewSync(match, nodes, AdoptBuilding);
-        _robots = new RobotViewSync(match, nodes);
+        _units = new UnitViewSync(match, nodes);
     }
 
-    /// <summary>Binds <paramref name="robot"/> to a Robot the match adds for it where the node stands.</summary>
-    public void Bind(Robot robot)
+    /// <summary>Binds <paramref name="unit"/> to a Unit the match adds for it where the node stands.</summary>
+    public void Bind(Unit unit)
     {
-        if (robot.IsBound || robot.IsRemoteView)
+        if (unit.IsBound || unit.IsRemoteView)
         {
             return;
         }
 
-        Vector3 position = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
-        EntityId id = _simulation.SpawnRobot(robot.Side, DefinitionIds.Of(robot.Type), position.ToNumerics(), robot.Rotation.Y);
-        robot.Bind(_simulation, id);
+        Vector3 position = unit.IsInsideTree() ? unit.GlobalPosition : unit.Position;
+        EntityId id = _simulation.SpawnUnit(unit.Side, unit.Type, position.ToNumerics(), unit.Rotation.Y);
+        unit.Bind(_simulation, id);
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ internal sealed class HostViewSync
         }
 
         EntityId startingHq = _simulation.StartingHqOf(building.Side);
-        if (building.Type == BuildingType.HQ && !startingHq.IsNone
+        if (building.IsHq && !startingHq.IsNone
             && (!_nodes.Entities.TryGetBuilding(startingHq, out Building? drawn) || drawn == building)
             && _nodes.SceneHqs.GetValueOrDefault(building.Side) == building)
         {
@@ -81,7 +81,7 @@ internal sealed class HostViewSync
         Vector3 position = building.IsInsideTree() ? building.GlobalPosition : building.Position;
         EntityId id = _simulation.AddBuilding(
             building.Side,
-            DefinitionIds.Of(building.Type),
+            building.Type,
             position.ToNumerics(),
             BuildRotations.Nearest(building.Rotation.Y),
             building.IsUnderConstruction);
@@ -115,7 +115,7 @@ internal sealed class HostViewSync
 
         bool inTree = deposit.IsInsideTree();
         Vector3 position = inTree ? deposit.GlobalPosition : deposit.Position;
-        EntityId id = _simulation.AddDeposit(deposit.ResourceType, position.ToNumerics(), deposit.MaxYield);
+        EntityId id = _simulation.AddDeposit(deposit.Good, position.ToNumerics(), deposit.MaxYield);
         Vector3 snapped = _simulation.GetDeposit(id).Position.ToGodot();
         if (inTree)
         {
@@ -141,26 +141,26 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>Remembers where each Robot is drawn before the tick, so frames can draw between the last two ticks.</summary>
+    /// <summary>Remembers where each Unit is drawn before the tick, so frames can draw between the last two ticks.</summary>
     public void BeginTick()
     {
-        foreach (Robot robot in CollectRobotViews())
+        foreach (Unit unit in CollectUnitViews())
         {
-            robot.Mover?.BeginTick();
+            unit.Mover?.BeginTick();
         }
     }
 
-    /// <summary>Tells each Robot Factory that finished a Robot in the tick that closed with <paramref name="events"/> of the Robot's node, once it has one.</summary>
-    public void NotifyProducedRobots(IReadOnlyList<TickEvent> events)
+    /// <summary>Tells each Production building that finished a Unit in the tick that closed with <paramref name="events"/> of the Unit's node, once it has one.</summary>
+    public void NotifyProducedUnits(IReadOnlyList<TickEvent> events)
     {
         foreach (TickEvent tickEvent in events)
         {
-            if (tickEvent is RobotProduced produced
-                && _nodes.Entities.TryGetRobot(produced.Robot, out Robot? robot)
+            if (tickEvent is UnitProduced produced
+                && _nodes.Entities.TryGetUnit(produced.Unit, out Unit? unit)
                 && _nodes.Entities.TryGetBuilding(produced.Factory, out Building? factory)
-                && factory.RobotFactory != null)
+                && factory.ProductionBuilding != null)
             {
-                factory.RobotFactory.NotifyRobotSpawned(robot);
+                factory.ProductionBuilding.NotifyUnitSpawned(unit);
             }
         }
     }
@@ -198,7 +198,7 @@ internal sealed class HostViewSync
         {
             foreach (SideState side in _nodes.Sides.Values)
             {
-                CollectStagedDeaths(side.Robots, before, destroyed);
+                CollectStagedDeaths(side.Units, before, destroyed);
                 CollectStagedDeaths(side.Buildings, before, destroyed);
             }
         }
@@ -209,7 +209,7 @@ internal sealed class HostViewSync
     private void Draw(MatchView? view, HashSet<EntityId> destroyed)
     {
         DrawBuildings(view, destroyed);
-        DrawRobots(view, destroyed);
+        DrawUnits(view, destroyed);
     }
 
     /// <summary>Adds the bound views among <paramref name="views"/> whose entity is dead or gone and which <paramref name="before"/> saw.</summary>
@@ -225,7 +225,7 @@ internal sealed class HostViewSync
 
             bool alive = entity switch
             {
-                Robot => _simulation.TryGetRobot(entity.Id, out RobotState robot) && robot.IsAlive,
+                Unit => _simulation.TryGetUnit(entity.Id, out UnitState unit) && unit.IsAlive,
                 Building => _simulation.TryGetBuilding(entity.Id, out BuildingState building) && building.IsAlive,
                 _ => true,
             };
@@ -248,72 +248,72 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>Draws the buildings and Robots as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
+    /// <summary>Draws the buildings and Units as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
     public void DrawView(MatchView? view) => Draw(view, new HashSet<EntityId>());
 
     /// <summary>A node the view made for building <paramref name="shown"/> draws the match's building: it binds to it.</summary>
     private void AdoptBuilding(Building building, BuildingView shown)
     {
         building.Bind(_simulation, shown.Id);
-        if (building.Type == BuildingType.HQ)
+        if (building.IsHq)
         {
             RegisterHq(building);
         }
     }
 
     /// <summary>
-    /// Makes, redraws and frees the Robot nodes from <paramref name="view"/> alone, as a LAN Guest
-    /// does: a Robot the viewer sees has a node drawn as the view shows it, and one it does not see
-    /// has none. A node whose Robot leaves the view dies when the viewer saw it destroyed
-    /// (<paramref name="destroyed"/>), else just goes; a Robot the viewer has never seen never gets one.
+    /// Makes, redraws and frees the Unit nodes from <paramref name="view"/> alone, as a LAN Guest
+    /// does: a Unit the viewer sees has a node drawn as the view shows it, and one it does not see
+    /// has none. A node whose Unit leaves the view dies when the viewer saw it destroyed
+    /// (<paramref name="destroyed"/>), else just goes; a Unit the viewer has never seen never gets one.
     /// </summary>
-    private void DrawRobots(MatchView? view, HashSet<EntityId> destroyed)
+    private void DrawUnits(MatchView? view, HashSet<EntityId> destroyed)
     {
         if (view == null)
         {
             return;
         }
 
-        foreach (Robot robot in CollectRobotViews())
+        foreach (Unit unit in CollectUnitViews())
         {
-            if (view.TryGetRobot(robot.Id, out RobotView shown))
+            if (view.TryGetUnit(unit.Id, out UnitView shown))
             {
-                robot.DrawView(shown);
+                unit.DrawView(shown);
             }
-            else if (destroyed.Contains(robot.Id))
+            else if (destroyed.Contains(unit.Id))
             {
-                robot.SyncRemoved();
+                unit.SyncRemoved();
             }
             else
             {
-                robot.SyncLeft();
+                unit.SyncLeft();
             }
         }
 
-        foreach (RobotView shown in view.Robots)
+        foreach (UnitView shown in view.Units)
         {
-            if (_nodes.Entities.TryGetRobot(shown.Id, out _))
+            if (_nodes.Entities.TryGetUnit(shown.Id, out _))
             {
                 continue;
             }
 
-            Robot robot = _robots.Make(shown.Id, shown.Side, shown.Definition, shown.Position.ToGodot(), shown.Yaw, made =>
+            Unit unit = _units.Make(shown.Id, shown.Side, shown.Definition, shown.Position.ToGodot(), shown.Yaw, made =>
             {
                 _match.KeepOnGround(made);
                 made.Bind(_simulation, shown.Id);
             });
-            robot.DrawView(shown);
+            unit.DrawView(shown);
         }
     }
 
-    /// <summary>Draws every Robot <paramref name="fraction"/> of the way from the tick before to the last.</summary>
+    /// <summary>Draws every Unit <paramref name="fraction"/> of the way from the tick before to the last.</summary>
     public void Interpolate(float fraction)
     {
-        foreach (Robot robot in _nodes.AllRobots())
+        foreach (Unit unit in _nodes.AllUnits())
         {
-            if (!robot.IsRemoteView)
+            if (!unit.IsRemoteView)
             {
-                robot.Mover?.InterpolateDrawing(fraction);
+                unit.Mover?.InterpolateDrawing(fraction);
             }
         }
     }
@@ -381,8 +381,8 @@ internal sealed class HostViewSync
     }
 
     /// <summary>
-    /// Brings the Robot nodes in line with the match after a restore: a node whose entity the match
-    /// no longer holds alive leaves, and the rest redraw from the match. Robots without a node get
+    /// Brings the Unit nodes in line with the match after a restore: a node whose entity the match
+    /// no longer holds alive leaves, and the rest redraw from the match. Units without a node get
     /// one, and buildings follow, with the next view (<see cref="DrawView(MatchView?)"/>).
     /// </summary>
     public void ResyncAfterRestore()
@@ -396,11 +396,11 @@ internal sealed class HostViewSync
             entity.QueueFree();
         }
 
-        foreach (RobotState state in _simulation.Robots)
+        foreach (UnitState state in _simulation.Units)
         {
-            if (state.IsAlive && _nodes.Entities.TryGetRobot(state.Id, out Robot? robot))
+            if (state.IsAlive && _nodes.Entities.TryGetUnit(state.Id, out Unit? unit))
             {
-                robot.RedrawAfterRestore(state);
+                unit.RedrawAfterRestore(state);
             }
         }
 
@@ -410,23 +410,23 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>The Robot nodes whose entity the match no longer holds alive, or holds as another kind.</summary>
+    /// <summary>The Unit nodes whose entity the match no longer holds alive, or holds as another kind.</summary>
     private List<SideEntity> CollectViewsGone()
     {
         List<SideEntity> gone = new();
         foreach (SideState side in _nodes.Sides.Values)
         {
-            foreach (Robot robot in side.Robots)
+            foreach (Unit unit in side.Units)
             {
-                if (!GodotObject.IsInstanceValid(robot) || robot.IsRemoteView)
+                if (!GodotObject.IsInstanceValid(unit) || unit.IsRemoteView)
                 {
                     continue;
                 }
 
-                if (!robot.IsAlive || !_simulation.TryGetRobot(robot.Id, out RobotState state) || !state.IsAlive
-                    || state.Definition != DefinitionIds.Of(robot.Type))
+                if (!unit.IsAlive || !_simulation.TryGetUnit(unit.Id, out UnitState state) || !state.IsAlive
+                    || state.Definition != unit.Type)
                 {
-                    gone.Add(robot);
+                    gone.Add(unit);
                 }
             }
         }
@@ -434,19 +434,19 @@ internal sealed class HostViewSync
         return gone;
     }
 
-    /// <summary>Every live, bound Robot view, in entity-id order.</summary>
-    private List<Robot> CollectRobotViews()
+    /// <summary>Every live, bound Unit view, in entity-id order.</summary>
+    private List<Unit> CollectUnitViews()
     {
-        _robotViews.Clear();
-        foreach (Robot robot in _nodes.AllRobots())
+        _unitViews.Clear();
+        foreach (Unit unit in _nodes.AllUnits())
         {
-            if (robot.IsBound && !robot.IsRemoteView)
+            if (unit.IsBound && !unit.IsRemoteView)
             {
-                _robotViews.Add(robot);
+                _unitViews.Add(unit);
             }
         }
 
-        _robotViews.Sort(static (a, b) => a.Id.CompareTo(b.Id));
-        return _robotViews;
+        _unitViews.Sort(static (a, b) => a.Id.CompareTo(b.Id));
+        return _unitViews;
     }
 }

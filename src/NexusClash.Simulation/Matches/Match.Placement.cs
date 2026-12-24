@@ -18,11 +18,11 @@ public sealed partial class Match
     /// <summary>
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
-    /// anything. Checks in order: building limit, the grid and the Map outline, Ramps and level
-    /// ground, sight, Robots, buildings and Deposits the Side sees or remembers, the Map's static
-    /// obstacles, room for the Robots that step off, then Goods. Buildings may stand flush: only
-    /// overlapping cells block. The Team's Idle Robots on the footprint or its clearance ring don't
-    /// block (#54): they are <see cref="PlacementCheck.RobotsToMove"/>, refused as blocking only when
+    /// anything. Checks in order: the Side's Faction, building limit, the grid and the Map outline, Ramps and level
+    /// ground, sight, Units, buildings and Deposits the Side sees or remembers, the Map's static
+    /// obstacles, room for the Units that step off, then Goods. Buildings may stand flush: only
+    /// overlapping cells block. The Team's Idle Units on the footprint or its clearance ring don't
+    /// block (#54): they are <see cref="PlacementCheck.UnitsToMove"/>, refused as blocking only when
     /// one has no free place to step off to. Every answer but that room can be worked out from the
     /// Side's own MatchView (<see cref="PlacementPreview"/>), so it never depends on what the fog
     /// hides; the order itself is also refused when something hidden stands on the footprint
@@ -37,11 +37,16 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
+        if (record.Buildable && !FactionOf(side).CanPlace(definition))
+        {
+            return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
+        }
+
         PlacementRejection rejection = Reject(side, record, placement, position, findRoom: true);
         ValueList<EntityId> moving = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources
-            ? [.. _stepOffs.Select(stepOff => stepOff.Robot.Id)]
+            ? [.. _stepOffs.Select(stepOff => stepOff.Unit.Id)]
             : [];
-        return new PlacementCheck(rejection, position, placement) { RobotsToMove = moving };
+        return new PlacementCheck(rejection, position, placement) { UnitsToMove = moving };
     }
 
     /// <summary>
@@ -63,7 +68,7 @@ public sealed partial class Match
     /// Whether cell (<paramref name="x"/>, <paramref name="z"/>) of the Build grid could take part of
     /// a building of <paramref name="side"/>'s now, as far as its Team knows: the placement checks
     /// for that one cell, without a building limit or a cost. For the placement overlay's tint: the
-    /// Team's Idle Robots on it don't block, and whether they would find room to step off isn't asked.
+    /// Team's Idle Units on it don't block, and whether they would find room to step off isn't asked.
     /// </summary>
     public PlacementRejection CheckCell(SideId side, int x, int z)
     {
@@ -79,7 +84,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The placement checks; with <paramref name="findRoom"/>, the places the Robots that step off
+    /// The placement checks; with <paramref name="findRoom"/>, the places the Units that step off
     /// go to are left in <see cref="_stepOffs"/> when the answer is none or the cost.
     /// </summary>
     private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position, bool findRoom)
@@ -132,10 +137,10 @@ public sealed partial class Match
 
         // Only what the Side sees or knows of blocks by name: the clearance rings reach past the
         // footprint, and naming a hidden blocker there would reveal it.
-        SiteArea area = new(position, halfX, halfZ, rules.PlacementRobotClearancePadding);
-        if (!SortRobotsOnSite(side, area))
+        SiteArea area = new(position, halfX, halfZ, rules.PlacementUnitClearancePadding);
+        if (!SortUnitsOnSite(side, area))
         {
-            return PlacementRejection.BlockedByRobot;
+            return PlacementRejection.BlockedByUnit;
         }
 
         if (OverlapsBuilding(position, halfX, halfZ, id => Fog.HasDiscovered(side, id))
@@ -156,10 +161,10 @@ public sealed partial class Match
 
         if (findRoom && !TryFindStepOffPlaces(side, area))
         {
-            return PlacementRejection.BlockedByRobot;
+            return PlacementRejection.BlockedByUnit;
         }
 
-        return Goods.CanAfford(side, GoodsContext.At(position), GoodAmounts.From(record.Cost))
+        return Goods.CanAfford(side, GoodsContext.At(position), record.Cost)
             ? PlacementRejection.None
             : PlacementRejection.InsufficientResources;
     }

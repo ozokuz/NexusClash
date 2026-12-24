@@ -48,7 +48,7 @@ public sealed partial class LanMatchSync
         }
 
         OrdersSentToHost++;
-        using PacketWriter writer = new(64 + (tagged.Order.Robots.Count * 4));
+        using PacketWriter writer = new(64 + (tagged.Order.Units.Count * 4));
         OrderCodec.Write(writer, tagged);
         _session.SendMessageToHost(LanMessages.CmdOrder, writer);
         return true;

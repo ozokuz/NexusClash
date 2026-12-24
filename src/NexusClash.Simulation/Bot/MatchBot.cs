@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -21,7 +21,8 @@ public sealed class MatchBot : IOrderSource
     private readonly BotPlacementPlanner _placement = new();
     private readonly BotEconomyDirector _economy;
     private readonly BotCombatDirector _combat = new();
-    private readonly List<EntityId> _autoRearmOffRobots = new();
+    private readonly List<EntityId> _autoRearmOffUnits = new();
+    private BotRoster? _roster;
     private float _decisionAccumulator;
 
     /// <summary>A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's.</summary>
@@ -37,7 +38,7 @@ public sealed class MatchBot : IOrderSource
     /// <summary>False stops the Bot deciding; it gives no orders until enabled again.</summary>
     public bool Enabled { get; set; } = true;
 
-    public IReadOnlyList<EntityId> ReserveRobots => _combat.ReserveRobots;
+    public IReadOnlyList<EntityId> ReserveUnits => _combat.ReserveUnits;
     public IReadOnlyList<EntityId> AttackGroup => _combat.AttackGroup;
 
     /// <summary>Match time the Bot has decided over, in seconds.</summary>
@@ -48,9 +49,11 @@ public sealed class MatchBot : IOrderSource
     public float FallbackTimerElapsed => _combat.FallbackTimerElapsed;
     public bool IsHqRecallActive => _combat.IsHqRecallActive;
     public bool IsAwaitingRegroup => _combat.IsAwaitingRegroup;
-    public BotOpeningStage OpeningStage => _economy.OpeningStage;
 
-    /// <summary>True when every Reserve slot holds a fully loaded Combat robot.</summary>
+    /// <summary>True once the last decision found the opening build order of its Faction's plan done.</summary>
+    public bool IsOpeningComplete => _economy.IsOpeningComplete;
+
+    /// <summary>True when every Reserve slot holds a fully loaded fighting Unit.</summary>
     public bool HasFullReserve(Match match) => _combat.HasFullReserve(World(match, new RefusingSink()));
 
     /// <summary>Forgets everything the Bot decided so far.</summary>
@@ -106,13 +109,21 @@ public sealed class MatchBot : IOrderSource
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(sink);
         BotWorld w = World(match, sink);
-        if (Enabled && !match.Outcome.IsOver && w.Building(hq) is BuildingState building && building.Side == Side && building.Definition == BotDefinitions.Hq)
+        if (Enabled && !match.Outcome.IsOver && w.Building(hq) is BuildingState building && building.Side == Side && w.IsHq(building))
         {
             _combat.OnHqDamaged(w, building, MatchElapsedSeconds);
         }
     }
 
-    private BotWorld World(Match match, IOrderSink sink) => new(match, Side, sink, _paths);
+    private BotWorld World(Match match, IOrderSink sink)
+    {
+        if (_roster?.IsFor(match, Side) != true)
+        {
+            _roster = new BotRoster(match.Definitions, match.FactionOf(Side));
+        }
+
+        return new BotWorld(match, Side, sink, _paths, _roster);
+    }
 
     private void Decide(BotWorld w, float deltaTime)
     {
@@ -132,11 +143,11 @@ public sealed class MatchBot : IOrderSource
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
         _economy.TickWorkers(w);
-        _economy.TickRobotProduction(w, _combat.HasFullReserve(w));
+        _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _combat.TickCombatAndDefense(w, deltaTime, MatchElapsedSeconds);
     }
 
-    /// <summary>Damage to one of its HQs since the last tick recalls the Bot's Robots to it: the last HQ hit, once.</summary>
+    /// <summary>Damage to one of its HQs since the last tick recalls the Bot's Units to it: the last HQ hit, once.</summary>
     private void AnswerHqDamage(BotWorld w)
     {
         BuildingState? damagedHq = null;
@@ -145,7 +156,7 @@ public sealed class MatchBot : IOrderSource
             if (tickEvent is EntityDamaged { Amount: > 0 } damaged
                 && damaged.Side == Side
                 && w.Building(damaged.Target) is BuildingState building
-                && building.Definition == BotDefinitions.Hq)
+                && w.IsHq(building))
             {
                 damagedHq = building;
             }
@@ -157,21 +168,21 @@ public sealed class MatchBot : IOrderSource
         }
     }
 
-    /// <summary>Turns Auto-rearm on, in one Order, for every live Combat robot of the Side that has it off.</summary>
+    /// <summary>Turns Auto-rearm on, in one Order, for every live Unit of the Side with a Magazine that has it off.</summary>
     private void KeepAutoRearmOn(BotWorld w)
     {
-        _autoRearmOffRobots.Clear();
-        foreach (RobotState robot in w.Robots)
+        _autoRearmOffUnits.Clear();
+        foreach (UnitState unit in w.Units)
         {
-            if (robot.IsAlive && robot.Combat is { AutoRearm: false })
+            if (unit.IsAlive && unit.Weapon is { HasMagazine: true, AutoRearm: false })
             {
-                _autoRearmOffRobots.Add(robot.Id);
+                _autoRearmOffUnits.Add(unit.Id);
             }
         }
 
-        if (_autoRearmOffRobots.Count > 0)
+        if (_autoRearmOffUnits.Count > 0)
         {
-            w.SetAutoRearm(_autoRearmOffRobots);
+            w.SetAutoRearm(_autoRearmOffUnits);
         }
     }
 

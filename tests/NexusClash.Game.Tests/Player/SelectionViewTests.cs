@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -19,7 +19,7 @@ namespace NexusClash.Tests.Player;
 public sealed class SelectionViewTests
 {
     [TestCase]
-    public async Task AnEnemyLeavingSightDropsOutAndOwnRobotsSurviveARestore()
+    public async Task AnEnemyLeavingSightDropsOutAndOwnUnitsSurviveARestore()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SelectionViewScene" });
         Node3D root = new() { Name = "SelectionViewRoot" };
@@ -31,30 +31,30 @@ public sealed class SelectionViewTests
             match.InitializeMatch();
             SelectionManager selection = new();
 
-            Robot worker = match.GetRobots(SideId.Cyan)[0];
-            EntityId enemyId = TestRobots.Of(match, SideId.Orange)[0].Id;
-            Vector3 enemyHome = TestRobots.PositionOf(match, enemyId);
-            MatchStaging.WalkRobot(match, enemyId, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
+            Unit worker = match.GetUnits(SideId.Cyan)[0];
+            EntityId enemyId = TestUnits.Of(match, SideId.Orange)[0].Id;
+            Vector3 enemyHome = TestUnits.PositionOf(match, enemyId);
+            MatchStaging.WalkUnit(match, enemyId, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
             match.RunTicks(1);
-            AssertThat(match.TryGetRobot(enemyId, out Robot? seenEnemy)).IsTrue();
-            Robot enemy = seenEnemy!;
-            AssertThat(match.LastView!.TryGetRobot(enemy.Id, out _)).IsTrue();
-            AssertThat(match.LastView.TryGetRobot(enemy.Id, out RobotView? seen) && seen.Detail == null).IsTrue();
+            AssertThat(match.TryGetUnit(enemyId, out Unit? seenEnemy)).IsTrue();
+            Unit enemy = seenEnemy!;
+            AssertThat(match.LastView!.TryGetUnit(enemy.Id, out _)).IsTrue();
+            AssertThat(match.LastView.TryGetUnit(enemy.Id, out UnitView? seen) && seen.Detail == null).IsTrue();
 
-            selection.ReplaceWithRobots([worker, enemy]);
+            selection.ReplaceWithUnits([worker, enemy]);
             selection.PruneMissing(match.LastView);
-            AssertThat(selection.SelectedRobots.Count).IsEqual(2);
+            AssertThat(selection.SelectedUnits.Count).IsEqual(2);
 
             SimulationKeyframe keyframe = match.CaptureKeyframe();
-            MatchStaging.WalkRobot(match, enemyId, enemyHome);
+            MatchStaging.WalkUnit(match, enemyId, enemyHome);
             match.RunTicks(1);
             selection.PruneMissing(match.LastView!);
-            AssertThat(selection.SelectedRobots).ContainsExactly(worker);
+            AssertThat(selection.SelectedUnits).ContainsExactly(worker);
 
             match.RunTicks(3);
             match.RestoreKeyframe(keyframe);
             selection.PruneMissing(match.LastView!);
-            AssertThat(selection.SelectedRobots).ContainsExactly(worker);
+            AssertThat(selection.SelectedUnits).ContainsExactly(worker);
             AssertThat(match.LastView!.Epoch).IsEqual(match.Simulation!.ViewEpoch);
         }
         finally

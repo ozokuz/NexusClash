@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -14,38 +15,36 @@ public sealed partial class MatchConfig
 {
     /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:
-    /// the match rules, the Bot tuning, the factory recipes, and every Good, Robot and building
-    /// definition this config resolves. Field overrides made on this config are not included.
+    /// the match rules, the Bot tuning, the factory recipes, and every Good, Unit and building
+    /// definition this config resolves, and its <see cref="Factions"/>. Other field overrides made on this
+    /// config are not included.
     /// </summary>
     public MatchDefinitions BuildDefinitions()
     {
         MatchRulesResource rules = _rules ?? LoadDefaultRules();
 
+        // This config's own Goods in their catalog order, then the shipped ones it does not replace.
+        List<DefinitionId> goodIds = [.. (_goodCatalogOverride?.Goods ?? []).Where(g => g != null).Select(g => g.GoodId)];
+        goodIds.AddRange(GoodCatalog.All.Except(goodIds));
         List<GoodRecord> goods = [];
-        foreach (GoodType type in Enum.GetValues<GoodType>())
+        foreach (DefinitionId id in goodIds)
         {
-            if (GetGoodDefinition(type) is GoodDefinition good)
+            if (GetGoodDefinition(id) is GoodDefinition good)
             {
                 goods.Add(good.ToRecord());
             }
         }
 
-        List<RobotRecord> robots = [];
-        foreach (RobotType type in Enum.GetValues<RobotType>())
+        List<UnitRecord> units = [];
+        foreach (UnitDefinition unit in Units.All)
         {
-            if (GetRobotDefinition(type) is RobotDefinition robot)
-            {
-                robots.Add(robot.ToRecord());
-            }
+            units.Add(unit.ToRecord());
         }
 
         List<BuildingRecord> buildings = [];
-        foreach (BuildingType type in Enum.GetValues<BuildingType>())
+        foreach (BuildingDefinition building in Buildings.All)
         {
-            if (GetBuildingDefinition(type) is BuildingDefinition building)
-            {
-                buildings.Add(building.ToRecord());
-            }
+            buildings.Add(building.ToRecord());
         }
 
         List<FactoryRecipeRecord> recipes = [];
@@ -61,8 +60,9 @@ public sealed partial class MatchConfig
             rules.ToRecord(),
             rules.BotTuning?.ToRecord() ?? new BotTuningRecord(),
             goods,
-            robots,
+            units,
             buildings,
-            recipes);
+            recipes,
+            Factions);
     }
 }

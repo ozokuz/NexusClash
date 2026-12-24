@@ -6,7 +6,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Victory;
 
@@ -36,7 +36,7 @@ public sealed class HqDestructionVictoryTests
     public void LosingTheLastHqDefeatsTheSideAndTheOtherTeamWins()
     {
         Match match = MatchWithHqs(MatchFormat.OneVsOne, out Dictionary<SideId, EntityId> hqs);
-        EntityId worker = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(-10f, 0f, 5f));
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(-10f, 0f, 5f));
         TestMatches.RunTicks(match, 3);
         Destroy(match, hqs[SideId.Orange]);
 
@@ -48,12 +48,12 @@ public sealed class HqDestructionVictoryTests
         Assert.Equal(MatchEndReason.HqDestroyed, match.Outcome.EndReason);
         Assert.Equal(3, match.Outcome.FinalTick);
         Assert.True(match.IsDefeated(SideId.Orange));
-        Assert.False(match.TryGetRobot(worker, out RobotState doomed) && doomed.IsAlive);
+        Assert.False(match.TryGetUnit(worker, out UnitState doomed) && doomed.IsAlive);
         SideDefeated defeated = Assert.Single(events.OfType<SideDefeated>());
         Assert.Equal((SideId.Orange, 2), (defeated.Side, defeated.Placing));
         Assert.Equal(match.Outcome, Assert.Single(events.OfType<MatchEnded>()).Outcome);
         Assert.DoesNotContain(match.Buildings, b => b.Side == SideId.Orange);
-        Assert.False(match.TryGetRobot(worker, out _));
+        Assert.False(match.TryGetUnit(worker, out _));
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class HqDestructionVictoryTests
     public void ASideWithoutAnHqIsNotDefeatedUntilItLosesOne()
     {
         Match match = TestMatches.OnFlatGround();
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
         TestMatches.RunTicks(match, 2);
 
         Assert.Empty(match.Outcome.DefeatGroups);
@@ -189,20 +189,20 @@ public sealed class HqDestructionVictoryTests
     }
 
     [Fact]
-    public void IdleRobotsRecoverBesideAFinishedSecondHqButNotBesideItsSite()
+    public void IdleUnitsRecoverBesideAFinishedSecondHqButNotBesideItsSite()
     {
         Match match = MatchWithHqs(MatchFormat.OneVsOne, out _);
         EntityId secondHq = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(20f, 0f, 20f), underConstruction: true);
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(24f, 0f, 20f));
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(24f, 0f, 20f));
 
-        TestDamage.Deal(match, robot, 20, from: new Vector3(24f, 0f, 26f));
+        TestDamage.Deal(match, unit, 20, from: new Vector3(24f, 0f, 26f));
 
-        // A damaged Robot within its own finished HQ's heal range is still busy recovering, so not idle.
-        Assert.True(match.IsRobotIdle(robot));
+        // A damaged Unit within its own finished HQ's heal range is still busy recovering, so not idle.
+        Assert.True(match.IsUnitIdle(unit));
 
         match.FinishConstruction(secondHq);
 
-        Assert.False(match.IsRobotIdle(robot));
+        Assert.False(match.IsUnitIdle(unit));
     }
 
     private static void ValueListAssert(IReadOnlyList<ValueList<SideId>> groups, SideId[] expected)

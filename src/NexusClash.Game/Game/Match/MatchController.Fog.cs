@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Systems.Lan;

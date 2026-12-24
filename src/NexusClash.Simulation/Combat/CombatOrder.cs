@@ -1,6 +1,6 @@
 namespace NexusClash.Simulation.Combat;
 
-/// <summary>What a Combat robot is doing: the phases of its Attack, Move, Attack-move and Rearm Orders.</summary>
+/// <summary>What a Combat unit is doing: the phases of its Attack, Move, Attack-move and Rearm Orders.</summary>
 public enum CombatOrder
 {
     Idle = 0,

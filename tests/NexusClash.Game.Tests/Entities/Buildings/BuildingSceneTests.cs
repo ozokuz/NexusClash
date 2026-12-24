@@ -5,6 +5,8 @@ using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation;
+using System.Linq;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.World;
@@ -23,9 +25,9 @@ public sealed class BuildingSceneTests
         Node3D root = new() { Name = "BuildingSceneStructureTestRoot" };
         try
         {
-            foreach (BuildingType type in Enum.GetValues<BuildingType>())
+            foreach (DefinitionId type in BuildingCatalog.Default.All.Select(b => b.DefinitionId))
             {
-                BuildingDefinition? def = BuildingCatalog.GetBuildingDefinition(type);
+                BuildingDefinition? def = BuildingCatalog.Default.Find(type);
                 AssertThat(def).IsNotNull();
                 AssertThat(def!.Scene).IsNotNull();
 
@@ -33,7 +35,6 @@ public sealed class BuildingSceneTests
                 AssertThat(instance).IsNotNull();
                 root.AddChild(instance);
 
-                AssertThat(instance.Type).IsEqual(type);
                 AssertThat(instance.FootprintSize).IsEqual(def.FootprintSize);
                 AssertThat(instance.HitBody).IsNotNull();
                 AssertThat(instance.OperationalVisuals).IsNotNull();
@@ -46,7 +47,7 @@ public sealed class BuildingSceneTests
                 AssertThat(instance.GetNodeOrNull<Node3D>("SelectionOutline")!.GetChildCount()).IsEqual(4);
                 AssertThat(instance.GetNodeOrNull<Node3D>("HealthBarAnchor")).IsNotNull();
 
-                if (BuildingCatalog.IsAutomaticFactory(type))
+                if (BuildingCatalog.Default.Find(type)!.IsAutomaticFactory)
                 {
                     AssertThat(instance.AutomaticFactory).IsNotNull();
                 }
@@ -55,16 +56,16 @@ public sealed class BuildingSceneTests
                     AssertThat(instance.AutomaticFactory).IsNull();
                 }
 
-                if (BuildingCatalog.IsRobotFactory(type))
+                if (BuildingCatalog.Default.Find(type)!.IsProductionBuilding)
                 {
-                    AssertThat(instance.RobotFactory).IsNotNull();
+                    AssertThat(instance.ProductionBuilding).IsNotNull();
                 }
                 else
                 {
-                    AssertThat(instance.RobotFactory).IsNull();
+                    AssertThat(instance.ProductionBuilding).IsNull();
                 }
 
-                if (type == BuildingType.Turret)
+                if (type == BuildingIds.Turret)
                 {
                     AssertThat(instance.Turret).IsNotNull();
                 }
@@ -95,7 +96,7 @@ public sealed class BuildingSceneTests
                 "TestMetalFactorySite",
                 new Vector3(-20f, 0f, -20f),
                 SideId.Orange,
-                BuildingType.MetalFactory,
+                BuildingIds.MetalFactory,
                 arena.Config,
                 arena.BuildingsRoot,
                 startUnderConstruction: true);
@@ -161,10 +162,10 @@ public sealed class BuildingSceneTests
         var config = MatchConfig.LoadDefault();
         try
         {
-            Building playerHq = ArenaBuilder.CreateBuildingNode("PHQ", Vector3.Zero, SideId.Cyan, BuildingType.HQ, config, root);
-            Building orangeHq = ArenaBuilder.CreateBuildingNode("AHQ", new Vector3(10f, 0f, 0f), SideId.Orange, BuildingType.HQ, config, root);
-            Building turret = ArenaBuilder.CreateBuildingNode("PTurret", new Vector3(20f, 0f, 0f), SideId.Cyan, BuildingType.Turret, config, root);
-            Building metalFactory = ArenaBuilder.CreateBuildingNode("AMetal", new Vector3(30f, 0f, 0f), SideId.Orange, BuildingType.MetalFactory, config, root, startUnderConstruction: true);
+            Building playerHq = ArenaBuilder.CreateBuildingNode("PHQ", Vector3.Zero, SideId.Cyan, BuildingIds.Hq, config, root);
+            Building orangeHq = ArenaBuilder.CreateBuildingNode("AHQ", new Vector3(10f, 0f, 0f), SideId.Orange, BuildingIds.Hq, config, root);
+            Building turret = ArenaBuilder.CreateBuildingNode("PTurret", new Vector3(20f, 0f, 0f), SideId.Cyan, BuildingIds.Turret, config, root);
+            Building metalFactory = ArenaBuilder.CreateBuildingNode("AMetal", new Vector3(30f, 0f, 0f), SideId.Orange, BuildingIds.MetalFactory, config, root, startUnderConstruction: true);
 
             MeshInstance3D? playerBody = playerHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body");
             MeshInstance3D? orangeBody = orangeHq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body");

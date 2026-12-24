@@ -3,9 +3,10 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Simulation.Orders;
+using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
@@ -63,9 +64,9 @@ public sealed class LanHighGroundTests
             LanMatchSync hostSync = hostMatch.LanSync!;
 
             // Guest Combat robot on low ground, Host Combat robot on High ground across the Cliff.
-            Robot guestLow = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, 20f).ToNumerics()).ToGodot());
+            Unit guestLow = hostMatch.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, 20f).ToNumerics()).ToGodot());
             MatchStaging.SetAmmo(guestLow, 10);
-            Robot hostHigh = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
+            Unit hostHigh = hostMatch.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
             MatchStaging.SetAmmo(hostHigh, 10);
             EntityId hostHighId = hostHigh.Id;
             EntityId guestLowId = guestLow.Id;
@@ -74,7 +75,7 @@ public sealed class LanHighGroundTests
             byte[] snapHidden = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
             // Host high-ground unit fires down at Guest low-ground unit -> revealed to Guest.
-            RobotCommandService.IssueAttackOrder(hostHigh, guestLow, hostMatch);
+            UnitCommandService.IssueAttackOrder(hostHigh, guestLow, hostMatch);
             AssertThat(TestTicks.ApplyOrders(hostMatch).Succeeded).IsTrue();
             TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostFog.IsEntityVisibleTo(SideId.Orange, hostHigh)).IsTrue();
@@ -84,7 +85,7 @@ public sealed class LanHighGroundTests
 
             // Guest low-ground unit returns fire up the Cliff while Host unit is revealed -> guaranteed miss (UphillMissChance = 1).
             int hostHpBefore = hostHigh.CurrentHp;
-            RobotCommandService.IssueAttackOrder(guestLow, hostHigh, hostMatch);
+            UnitCommandService.IssueAttackOrder(guestLow, hostHigh, hostMatch);
             AssertThat(TestTicks.ApplyOrders(hostMatch).Succeeded).IsTrue();
             TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostHigh.CurrentHp).IsEqual(hostHpBefore);
@@ -124,14 +125,14 @@ public sealed class LanHighGroundTests
             // 1. Before fire: Host high-ground unit is absent on Guest.
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapHidden);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostHighId)).IsFalse();
-            AssertThat(guestMatch.TryGetRobot(hostHighId, out _)).IsFalse();
+            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyUnitIds, hostHighId)).IsFalse();
+            AssertThat(guestMatch.TryGetUnit(hostHighId, out _)).IsFalse();
 
             // 2. While revealed: Guest receives and renders Host high-ground unit in world and on Minimap.
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapRevealed);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostHighId)).IsTrue();
-            AssertThat(guestMatch.TryGetRobot(hostHighId, out Robot? hostHighProxy)).IsTrue();
+            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyUnitIds, hostHighId)).IsTrue();
+            AssertThat(guestMatch.TryGetUnit(hostHighId, out Unit? hostHighProxy)).IsTrue();
             AssertThat(hostHighProxy!.IsVisibleToPlayer).IsTrue();
             AssertThat(guestMinimap.IsEntityVisibleOnMinimap(hostHighProxy)).IsTrue();
 
@@ -147,8 +148,8 @@ public sealed class LanHighGroundTests
             // 4. After reveal expires: Host high-ground unit is despawned on Guest.
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapExpired);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostHighId)).IsFalse();
-            AssertThat(guestMatch.TryGetRobot(hostHighId, out _)).IsFalse();
+            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyUnitIds, hostHighId)).IsFalse();
+            AssertThat(guestMatch.TryGetUnit(hostHighId, out _)).IsFalse();
         }
         finally
         {

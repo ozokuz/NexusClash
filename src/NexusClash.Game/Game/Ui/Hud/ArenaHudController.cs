@@ -2,11 +2,11 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots.CombatRobot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -29,7 +29,7 @@ namespace NexusClash.Ui.Hud;
 
 /// <summary>
 /// The in-match HUD, authored in hud.tscn on its CanvasLayer: Stockpile bar, build bar,
-/// placement hint, selection panel (with Conveyor Robot Factory controls), minimap, playback bar,
+/// placement hint, selection panel (with Conveyor Production building controls), minimap, playback bar,
 /// cursor messages, notice line, HQ under attack alert, pause/? buttons, match timer, and selection box.
 /// The script binds the match, side, selection and placement to the authored children.
 /// </summary>
@@ -144,7 +144,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             }
         }
 
-        if (_selectionManager != null && (_selectionManager.HasRobotSelection || _selectionManager.HasBuildingSelection))
+        if (_selectionManager != null && (_selectionManager.HasUnitSelection || _selectionManager.HasBuildingSelection))
         {
             RefreshSelectionPanel();
         }
@@ -180,7 +180,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundMatch.HqDamaged -= HandleHqDamaged;
             _boundMatch.MatchEnded -= HandleMatchEnded;
             _boundMatch.SideDefeated -= HandleSideDefeated;
-            _boundMatch.CombatRobotStoppedWithNote -= HandleCombatRobotStopped;
+            _boundMatch.CombatUnitStoppedWithNote -= HandleCombatUnitStopped;
         }
 
         _boundMatch = match;
@@ -189,7 +189,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundMatch.HqDamaged += HandleHqDamaged;
             _boundMatch.MatchEnded += HandleMatchEnded;
             _boundMatch.SideDefeated += HandleSideDefeated;
-            _boundMatch.CombatRobotStoppedWithNote += HandleCombatRobotStopped;
+            _boundMatch.CombatUnitStoppedWithNote += HandleCombatUnitStopped;
             if (_boundMatch.HasMatchEnded)
             {
                 HandleMatchEnded(_boundMatch.Result);
@@ -201,18 +201,19 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         if (_playerSide != null)
         {
-            _playerSide.RobotCapChanged -= HandleRobotCapChanged;
+            _playerSide.UnitCapChanged -= HandleUnitCapChanged;
         }
 
         _playerSide = side;
         if (_playerSide != null)
         {
-            _playerSide.RobotCapChanged += HandleRobotCapChanged;
+            _playerSide.UnitCapChanged += HandleUnitCapChanged;
         }
 
         _shownGoods = null;
-        _stockpileBar?.Bind(_playerSide, MaxRobots(), GoodsMatch());
+        _stockpileBar?.Bind(_playerSide, GoodsMatch());
         RefreshGoods();
+        RefreshBuildMenuVisuals();
     }
 
     /// <summary>
@@ -399,15 +400,15 @@ public sealed partial class ArenaHudController : CanvasLayer
         MatchController? match = _boundMatch ?? MatchController.FindFor(this);
         MatchConfig? config = match?.Config;
         bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        BuildingType? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
+        DefinitionId? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
 
-        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType);
+        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
 
         if (_placementHint != null)
         {
             if (isPlacing)
             {
-                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods);
+                _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config);
             }
             else
             {
@@ -428,12 +429,12 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundMatch.HqDamaged -= HandleHqDamaged;
             _boundMatch.MatchEnded -= HandleMatchEnded;
             _boundMatch.SideDefeated -= HandleSideDefeated;
-            _boundMatch.CombatRobotStoppedWithNote -= HandleCombatRobotStopped;
+            _boundMatch.CombatUnitStoppedWithNote -= HandleCombatUnitStopped;
         }
 
         if (_playerSide != null)
         {
-            _playerSide.RobotCapChanged -= HandleRobotCapChanged;
+            _playerSide.UnitCapChanged -= HandleUnitCapChanged;
         }
 
         if (_selectionManager != null)
@@ -489,16 +490,16 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
     }
 
-    private void HandleCombatRobotStopped(CombatRobotLogic combat, string note)
+    private void HandleCombatUnitStopped(CombatUnitLogic combat, string note)
     {
         if (!GodotObject.IsInstanceValid(this))
         {
             return;
         }
 
-        Robot? robot = combat?.GetParent<Robot>();
+        Unit? unit = combat?.GetParent<Unit>();
         SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
-        if (robot != null && robot.Side == controlledSide)
+        if (unit != null && unit.Side == controlledSide)
         {
             ShowNotice(note);
         }
@@ -518,9 +519,9 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshBuildMenuVisuals();
     }
 
-    private void HandleRobotCapChanged(SideState side) => _stockpileBar?.Refresh();
+    private void HandleUnitCapChanged(SideState side) => _stockpileBar?.Refresh();
 
-    private void HandlePlacementModeChanged(bool isPlacing, BuildingType activeType)
+    private void HandlePlacementModeChanged(bool isPlacing, DefinitionId activeType)
     {
         if (isPlacing)
         {
@@ -532,12 +533,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         RefreshBuildMenuVisuals();
-    }
-
-    private int MaxRobots()
-    {
-        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
-        return match?.Config.MaxRobotsPerSide ?? 0;
     }
 
     private MatchController? GoodsMatch() => _boundMatch ?? MatchController.FindFor(this);
@@ -573,7 +568,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         ControlsOverlay.Ensure(GetParent()).Open();
     }
 
-    private void OnBuildButtonClicked(BuildingType type)
+    private void OnBuildButtonClicked(DefinitionId type)
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         _placementController?.BeginPlacement(type);

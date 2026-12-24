@@ -6,7 +6,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Shared;
@@ -31,23 +31,18 @@ internal static class TestDamage
     private const float StrikerInterval = 0.05f; // The shortest shot interval: one shot every other tick.
 
     /// <summary>The Striker and Wrecker definitions.</summary>
-    public static IReadOnlyList<RobotRecord> Attackers { get; } =
+    public static IReadOnlyList<UnitRecord> Attackers { get; } =
     [
         Attacker(Striker, damage: 1, interval: StrikerInterval, magazine: StrikerMagazine),
         Attacker(Wrecker, damage: 100_000_000, interval: 1f, magazine: 1),
     ];
 
     /// <summary><paramref name="definitions"/> with the Striker and Wrecker added.</summary>
-    public static MatchDefinitions WithAttackers(MatchDefinitions definitions) => new(
-        definitions.Rules,
-        definitions.BotTuning,
-        definitions.Goods,
-        [.. definitions.Robots, .. Attackers],
-        definitions.Buildings,
-        definitions.Recipes);
+    public static MatchDefinitions WithAttackers(MatchDefinitions definitions) =>
+        definitions.With(units: [.. definitions.Units, .. Attackers]);
 
     /// <summary>
-    /// Deals exactly <paramref name="amount"/> damage to Robot or building <paramref name="target"/>:
+    /// Deals exactly <paramref name="amount"/> damage to Unit or building <paramref name="target"/>:
     /// a Striker of Side <paramref name="by"/> (the target's first enemy by default) spawns
     /// <paramref name="from"/> (beside the target by default) and attacks it with that many shots, then
     /// leaves the match (<see cref="RemoveStrikers"/>).
@@ -69,8 +64,8 @@ internal static class TestDamage
     {
         EntityId striker = Spawn(match, Striker, target, from: null, by: null, waitForSight: false);
         match.SetAmmo(striker, amount);
-        SideId side = match.GetRobot(striker).Side;
-        match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.Attack, side, [striker], target));
+        SideId side = match.GetUnit(striker).Side;
+        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Attack, side, [striker], target));
         return striker;
     }
 
@@ -93,7 +88,7 @@ internal static class TestDamage
 
     /// <summary>
     /// Destroys <paramref name="strikers"/> through their own Sides' debug destroy orders, all in one
-    /// tick, so no Robot a test did not ask for stays in the match. After the match has ended no
+    /// tick, so no Unit a test did not ask for stays in the match. After the match has ended no
     /// order applies, so they stay then.
     /// </summary>
     private static void RemoveStrikers(Match match, IReadOnlyList<EntityId> strikers)
@@ -106,9 +101,9 @@ internal static class TestDamage
         int given = 0;
         foreach (EntityId striker in strikers)
         {
-            if (match.TryGetRobot(striker, out RobotState robot) && robot.IsAlive && !match.IsDefeated(robot.Side))
+            if (match.TryGetUnit(striker, out UnitState unit) && unit.IsAlive && !match.IsDefeated(unit.Side))
             {
-                match.Submit(robot.Side, MatchOrder.DebugDestroy(robot.Side, striker));
+                match.Submit(unit.Side, MatchOrder.DebugDestroy(unit.Side, striker));
                 given++;
             }
         }
@@ -134,7 +129,7 @@ internal static class TestDamage
         {
             foreach ((EntityId striker, EntityId target, _) in strikers)
             {
-                if (match.GetRobot(striker).Combat!.Ammo > 0 && IsStanding(match, target))
+                if (match.GetUnit(striker).Weapon!.Ammo > 0 && IsStanding(match, target))
                 {
                     return false;
                 }
@@ -147,7 +142,7 @@ internal static class TestDamage
     }
 
     /// <summary>
-    /// Destroys Robot or building <paramref name="target"/>: a Wrecker of Side <paramref name="by"/>
+    /// Destroys Unit or building <paramref name="target"/>: a Wrecker of Side <paramref name="by"/>
     /// (the target's first enemy by default) spawns <paramref name="from"/> (beside the target by
     /// default) and shoots it once. The tick the shot lands in runs whole, so the target has left the
     /// match by the time this returns. Returns that tick's result.
@@ -169,16 +164,16 @@ internal static class TestDamage
     {
         EntityId wrecker = Spawn(match, Wrecker, target, from, by, waitForSight: false);
         match.SetAmmo(wrecker, 1);
-        RobotState robot = match.GetRobot(wrecker);
-        match.Submit(robot.Side, MatchOrder.ForRobots(MatchOrderKind.Attack, robot.Side, [wrecker], target));
+        UnitState unit = match.GetUnit(wrecker);
+        match.Submit(unit.Side, MatchOrder.ForUnits(MatchOrderKind.Attack, unit.Side, [wrecker], target));
         return wrecker;
     }
 
     private static TickResult Submit(Match match, EntityId attacker, EntityId target, int magazine)
     {
         match.SetAmmo(attacker, magazine);
-        SideId side = match.GetRobot(attacker).Side;
-        match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.Attack, side, [attacker], target));
+        SideId side = match.GetUnit(attacker).Side;
+        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Attack, side, [attacker], target));
         TickResult result = ScenarioKeyframes.Step(match);
         OrderOutcome outcome = result.Outcomes[0];
         Assert.True(outcome.Accepted == 1, $"The attack on {target} was refused: {outcome.Rejection}.");
@@ -191,20 +186,20 @@ internal static class TestDamage
         (SideId side, Vector3 center, float reach) = Describe(match, target);
         SideId enemy = by ?? MatchFormats.EnemiesOf(match.Settings.Format, side)[0];
         Vector3 position = from ?? BesideTarget(match, center, reach);
-        EntityId robot = match.SpawnRobot(enemy, attacker, position);
+        EntityId unit = match.SpawnUnit(enemy, attacker, position);
         if (waitForSight && match.Settings.FogOfWar)
         {
             ScenarioKeyframes.Step(match);
         }
 
-        return robot;
+        return unit;
     }
 
     private static (SideId Side, Vector3 Center, float Reach) Describe(Match match, EntityId target)
     {
-        if (match.TryGetRobot(target, out RobotState robot))
+        if (match.TryGetUnit(target, out UnitState unit))
         {
-            return (robot.Side, robot.Position, 1.5f);
+            return (unit.Side, unit.Position, 1.5f);
         }
 
         BuildingState building = match.GetBuilding(target);
@@ -230,19 +225,23 @@ internal static class TestDamage
     }
 
     private static bool IsStanding(Match match, EntityId target) =>
-        (match.TryGetRobot(target, out RobotState robot) && robot.IsAlive)
+        (match.TryGetUnit(target, out UnitState unit) && unit.IsAlive)
         || (match.TryGetBuilding(target, out BuildingState building) && building.IsAlive);
 
-    private static RobotRecord Attacker(DefinitionId id, int damage, float interval, int magazine) => new()
+    private static UnitRecord Attacker(DefinitionId id, int damage, float interval, int magazine) => new()
     {
         Id = id,
         MaxHp = 1_000_000,
         Speed = 3f,
         SightRange = 10f,
-        WeaponDamage = damage,
-        AttackInterval = interval,
-        AttackRange = AttackRange,
-        MagazineCapacity = magazine,
+        Weapon = new WeaponRecord
+        {
+            Damage = damage,
+            Interval = interval,
+            Range = AttackRange,
+            PicksTargets = true,
+            Magazine = new MagazineRecord(magazine, ShippedGoods.Ammo),
+        },
         InteractionReach = 1.25f,
         Radius = 0.25f,
     };

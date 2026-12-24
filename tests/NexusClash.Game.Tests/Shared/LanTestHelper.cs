@@ -6,7 +6,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation;
@@ -323,39 +323,39 @@ internal static class LanTestHelper
         return OrderOutcomeCodec.Read(reader);
     }
 
-    /// <summary>The ids of <paramref name="robots"/>, as an order names them.</summary>
-    public static EntityId[] Ids(params Robot[] robots)
+    /// <summary>The ids of <paramref name="units"/>, as an order names them.</summary>
+    public static EntityId[] Ids(params Unit[] units)
     {
-        var ids = new EntityId[robots.Length];
-        for (int i = 0; i < robots.Length; i++)
+        var ids = new EntityId[units.Length];
+        for (int i = 0; i < units.Length; i++)
         {
-            ids[i] = robots[i].Id;
+            ids[i] = units[i].Id;
         }
 
         return ids;
     }
 
-    /// <summary>Walks Robot <paramref name="id"/> of the Host's <paramref name="match"/> to <paramref name="position"/>, seen or not.</summary>
-    public static void WarpRobot(MatchController match, EntityId id, Vector3 position) => MatchStaging.WalkRobot(match, id, position);
+    /// <summary>Walks Unit <paramref name="id"/> of the Host's <paramref name="match"/> to <paramref name="position"/>, seen or not.</summary>
+    public static void WarpUnit(MatchController match, EntityId id, Vector3 position) => MatchStaging.WalkUnit(match, id, position);
 
-    public static void WarpRobot(Robot robot, Vector3 position)
+    public static void WarpUnit(Unit unit, Vector3 position)
     {
-        if (robot == null)
+        if (unit == null)
         {
             return;
         }
 
-        if (robot.IsBound && !robot.IsRemoteView)
+        if (unit.IsBound && !unit.IsRemoteView)
         {
-            MatchStaging.WalkRobot(robot, position);
+            MatchStaging.WalkUnit(unit, position);
         }
-        else if (robot.IsInsideTree())
+        else if (unit.IsInsideTree())
         {
-            robot.GlobalPosition = position;
+            unit.GlobalPosition = position;
         }
         else
         {
-            robot.Position = position;
+            unit.Position = position;
         }
     }
 
@@ -416,7 +416,7 @@ internal static class LanTestHelper
         return null;
     }
 
-    public static Vector3 FindValidBuildSpot(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    public static Vector3 FindValidBuildSpot(MatchController match, SideId side, DefinitionId type, Vector3 preferredOrigin)
     {
         for (int radius = 0; radius <= 16; radius += 2)
         {
@@ -440,7 +440,7 @@ internal static class LanTestHelper
     public static Vector3 FindSpotWithReason(
         MatchController match,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 preferredOrigin,
         PlacementRejection expectedReason)
     {
@@ -464,7 +464,7 @@ internal static class LanTestHelper
     }
 
     /// <summary>A finished <paramref name="type"/> of <paramref name="side"/> near <paramref name="preferredOrigin"/>, drawn by the local viewer.</summary>
-    public static Building PlaceOperationalBuilding(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    public static Building PlaceOperationalBuilding(MatchController match, SideId side, DefinitionId type, Vector3 preferredOrigin)
     {
         EntityId id = PlaceOperational(match, side, type, preferredOrigin);
         if (!match.TryGetBuilding(id, out Building? building))
@@ -479,18 +479,17 @@ internal static class LanTestHelper
     /// <paramref name="side"/>'s order to place <paramref name="type"/> unturned on the Build grid
     /// cells whose footprint centre is nearest <paramref name="near"/>.
     /// </summary>
-    public static MatchOrder PlaceNear(MatchController match, SideId side, BuildingType type, Vector3 near)
+    public static MatchOrder PlaceNear(MatchController match, SideId side, DefinitionId type, Vector3 near)
     {
         BuildGrid grid = match.Simulation?.BuildGrid ?? BuildGrid.For(match.StartSettings());
-        DefinitionId building = DefinitionIds.Of(type);
-        return MatchOrder.PlaceBuilding(side, building, grid.Near(match.Definitions!.GetBuilding(building), near.ToNumerics()));
+        return MatchOrder.PlaceBuilding(side, type, grid.Near(match.Definitions!.GetBuilding(type), near.ToNumerics()));
     }
 
     /// <summary>
     /// Places a finished <paramref name="type"/> for <paramref name="side"/> near
     /// <paramref name="preferredOrigin"/> through the order path; its id, seen by the local viewer or not.
     /// </summary>
-    public static EntityId PlaceOperational(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    public static EntityId PlaceOperational(MatchController match, SideId side, DefinitionId type, Vector3 preferredOrigin)
     {
         Vector3 spot = FindValidBuildSpot(match, side, type, preferredOrigin);
         match.Submit(side, PlaceNear(match, side, type, spot));
@@ -505,7 +504,7 @@ internal static class LanTestHelper
     }
 
     /// <summary>The newest building of <paramref name="type"/> <paramref name="side"/> has, or null.</summary>
-    public static Building? LastBuildingOf(MatchController match, SideId side, BuildingType type)
+    public static Building? LastBuildingOf(MatchController match, SideId side, DefinitionId type)
     {
         Building? last = null;
         foreach (Building building in match.GetBuildings(side))

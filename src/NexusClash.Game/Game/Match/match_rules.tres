@@ -1,36 +1,30 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
 [ext_resource type="Script" path="res://Game/Match/BotTuningDefinition.cs" id="3"]
 [ext_resource type="Resource" path="res://Game/Data/good_catalog.tres" id="4"]
 [ext_resource type="Resource" path="res://Game/Data/building_catalog.tres" id="5"]
-[ext_resource type="Resource" path="res://Game/Data/robot_catalog.tres" id="6"]
+[ext_resource type="Resource" path="res://Game/Data/unit_catalog.tres" id="6"]
 [ext_resource type="Script" path="res://Game/World/MapGeneration/MapGenerationDefinition.cs" id="7"]
 [ext_resource type="Script" path="res://Game/Match/MapPresetDefinition.cs" id="8"]
+[ext_resource type="Resource" path="res://Game/Data/faction_catalog.tres" id="9"]
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="10"]
 
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
-FactoryType = 4
-OutputGood = 3
+Factory = "metal_factory"
+OutputGood = "metal"
 OutputAmount = 2
-InputWood = 1
-InputOre = 2
-InputCrystal = 0
-InputMetal = 0
-InputAmmo = 0
+Inputs = Dictionary[String, int]({"wood": 1, "ore": 2})
 CycleSeconds = 6.0
 
 [sub_resource type="Resource" id="ammo_recipe"]
 script = ExtResource("2")
-FactoryType = 6
-OutputGood = 4
+Factory = "munitions_factory"
+OutputGood = "ammo"
 OutputAmount = 12
-InputWood = 0
-InputOre = 0
-InputCrystal = 0
-InputMetal = 1
-InputAmmo = 0
+Inputs = Dictionary[String, int]({"metal": 1})
 CycleSeconds = 6.0
 
 [sub_resource type="Resource" id="bot_tuning"]
@@ -50,15 +44,6 @@ RegroupRadius = 14.0
 PreferredBuildingSeparation = 2.0
 PlacementThreatRadius = 14.0
 MaxBuildDetourFactor = 1.6
-MaxMetalFactories = 2
-SecondMetalFactoryWoodThreshold = 50
-SecondMetalFactoryOreThreshold = 35
-MaxMunitionsFactories = 2
-SecondMunitionsFactoryMetalThreshold = 6
-SecondMunitionsFactoryWoodThreshold = 60
-SecondMunitionsFactoryOreThreshold = 40
-MaxRobotFactories = 2
-SecondRobotFactoryCostMultiplier = 2
 MinDonorStationWorkers = 2
 OpeningDesiredWorkersMin = 4
 PostOpeningDesiredWorkersMin = 5
@@ -69,6 +54,36 @@ SecondHqMinDistance = 12.0
 SecondHqRingCount = 5
 SecondHqRingStep = 4.0
 WaveStoppingDistance = 2.0
+
+[sub_resource type="Resource" id="raw_wood"]
+script = ExtResource("10")
+Good = "wood"
+DepositsPerClusterMin = 3
+DepositsPerClusterMax = 6
+ClusterRadius = 6.6
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="raw_ore"]
+script = ExtResource("10")
+Good = "ore"
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="raw_crystal"]
+script = ExtResource("10")
+Good = "crystal"
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = true
+MaxClusters = 12
 
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")
@@ -96,9 +111,6 @@ StarterClusterMaxDistance = 24.0
 ClusterSpacing = 11.0
 ClusterHqClearance = 10.0
 ClusterEdgeInset = 4.0
-WoodClusterRadius = 6.6
-OreClusterRadius = 5.0
-CrystalClusterRadius = 3.8
 DepositSpacingInCluster = 3.0
 DepositFootprint = Vector2(2, 2)
 DepositStepMin = 3.0
@@ -131,6 +143,7 @@ ObstacleCellsPerShape = 480
 ObstacleClearanceCells = 3
 ObstacleShapes = PackedVector3Array(3, 2, 3, 3, 3, 7, 7, 3, 3)
 ObstacleMiddleBandSharpness = 16.0
+RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])
 
 [sub_resource type="Resource" id="map_preset_standard"]
 script = ExtResource("8")
@@ -142,12 +155,10 @@ ElevationLevels = 0
 ElevationCoverage = 0
 ObstacleDensity = 0
 ObstacleBias = 0
-WoodClusters = 12
-OreClusters = 12
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 12, "ore": 12, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.5
-CrystalPrefersHighGround = false
+PreferHighGround = false
 
 [sub_resource type="Resource" id="map_preset_open_field"]
 script = ExtResource("8")
@@ -159,12 +170,10 @@ ElevationLevels = 0
 ElevationCoverage = 0
 ObstacleDensity = 0
 ObstacleBias = 0
-WoodClusters = 14
-OreClusters = 14
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 14, "ore": 14, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.6
-CrystalPrefersHighGround = false
+PreferHighGround = false
 
 [sub_resource type="Resource" id="map_preset_highlands"]
 script = ExtResource("8")
@@ -176,12 +185,10 @@ ElevationLevels = 2
 ElevationCoverage = 40
 ObstacleDensity = 15
 ObstacleBias = 0
-WoodClusters = 12
-OreClusters = 12
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 12, "ore": 12, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.5
-CrystalPrefersHighGround = true
+PreferHighGround = true
 
 [sub_resource type="Resource" id="map_preset_maze"]
 script = ExtResource("8")
@@ -193,28 +200,20 @@ ElevationLevels = 0
 ElevationCoverage = 0
 ObstacleDensity = 70
 ObstacleBias = 80
-WoodClusters = 12
-OreClusters = 12
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 12, "ore": 12, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.5
-CrystalPrefersHighGround = false
+PreferHighGround = false
 
 [resource]
 script = ExtResource("1")
 GoodCatalog = ExtResource("4")
 BuildingCatalog = ExtResource("5")
-RobotCatalog = ExtResource("6")
+UnitCatalog = ExtResource("6")
+FactionCatalog = ExtResource("9")
 MapGeneration = SubResource("map_generation")
 BuiltInMapPresets = Array[Resource]([SubResource("map_preset_standard"), SubResource("map_preset_open_field"), SubResource("map_preset_highlands"), SubResource("map_preset_maze")])
-StartingWorkers = 4
-MaxRobotsPerSide = 24
-MaxWaitingRobots = 24
-StartingWood = 40
-StartingOre = 20
-StartingCrystal = 8
-StartingMetal = 0
-StartingAmmo = 24
+MaxWaitingUnits = 24
 MovingAvoidancePriority = 40
 IdleAvoidancePriority = 60
 GroupDestinationSpacing = 1.6
@@ -235,32 +234,26 @@ StepAsideDetour = 1.5
 StepAsideAngleSteps = 16
 StepAsideRings = PackedFloat32Array(0.75, 1.25, 1.75, 2.5, 3.5, 5.0)
 WaypointReachDistance = 0.5
-FallbackRobotRadius = 0.25
+FallbackUnitRadius = 0.25
 ResourceStationDepositRange = 12.0
 ConstructionSiteSightRange = 6.0
 ConstructionMaxSpeedMultiplier = 2.0
 ConstructionAdditionalBuilderDecay = 0.5
 PlacementBoundsMargin = 0.5
-PlacementRobotClearancePadding = 0.12
+PlacementUnitClearancePadding = 0.12
 PlacementDepositClearancePadding = 0.2
 PlacementObstacleClearancePadding = 0.1
 RecoveryDelaySeconds = 5.0
 BuildingRegenFractionPerSecond = 0.025
-RobotHqHealPerSecond = 5.0
+UnitHqHealPerSecond = 5.0
 DeconstructRefundFraction = 0.5
 DeconstructDurationFraction = 0.5
 RemovalUnderAttackSeconds = 5.0
-RobotHqHealRange = 8.0
+UnitHqHealRange = 8.0
 UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
 AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe")])
-WoodDepositsPerClusterMin = 3
-WoodDepositsPerClusterMax = 6
-OreDepositsPerClusterMin = 2
-OreDepositsPerClusterMax = 3
-CrystalDepositsPerClusterMin = 1
-CrystalDepositsPerClusterMax = 3
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)

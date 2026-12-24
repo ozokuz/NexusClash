@@ -9,7 +9,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Combat;
 
 /// <summary>
-/// In a 2v2 match "enemy" means "on another Team": Combat robots and Turrets fire only at the other
+/// In a 2v2 match "enemy" means "on another Team": Combat units and Turrets fire only at the other
 /// Team, and Attack orders on an ally are refused like those on the own Side.
 /// </summary>
 public sealed class AlliedCombatTests
@@ -17,13 +17,13 @@ public sealed class AlliedCombatTests
     private static readonly Vector3 _at = new(-4f, 0f, 0f);
 
     [Fact]
-    public void CombatRobotsFireAtTheOtherTeamAndNeverAtAnAlly()
+    public void CombatUnitsFireAtTheOtherTeamAndNeverAtAnAlly()
     {
         Match match = TestMatches.OnFlatGround(format: MatchFormat.TwoVsTwo);
-        EntityId cyan = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _at);
+        EntityId cyan = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _at);
         match.SetAmmo(cyan, 10);
-        EntityId ally = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, _at + new Vector3(3f, 0f, 0f));
-        EntityId enemy = match.SpawnRobot(SideId.Lime, TestMatches.CombatRobot, _at + new Vector3(6.5f, 0f, 0f));
+        EntityId ally = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, _at + new Vector3(3f, 0f, 0f));
+        EntityId enemy = match.SpawnUnit(SideId.Lime, TestMatches.CombatRobot, _at + new Vector3(6.5f, 0f, 0f));
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 2);
 
@@ -37,8 +37,8 @@ public sealed class AlliedCombatTests
         Match match = TestMatches.OnFlatGround(format: MatchFormat.TwoVsTwo);
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 10);
         EntityId turret = match.AddBuilding(SideId.Cyan, TestMatches.Turret, _at);
-        EntityId ally = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _at + new Vector3(3.5f, 0f, 0f));
-        EntityId enemy = match.SpawnRobot(SideId.Lime, TestMatches.Worker, _at + new Vector3(6f, 0f, 0f));
+        EntityId ally = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _at + new Vector3(3.5f, 0f, 0f));
+        EntityId enemy = match.SpawnUnit(SideId.Lime, TestMatches.Worker, _at + new Vector3(6f, 0f, 0f));
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 2);
 
@@ -50,13 +50,13 @@ public sealed class AlliedCombatTests
     public void AttackOrdersOnAnAllyAreRefused()
     {
         Match match = TestMatches.OnFlatGround(format: MatchFormat.TwoVsTwo);
-        EntityId cyan = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _at);
+        EntityId cyan = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _at);
         match.SetAmmo(cyan, 10);
-        EntityId allyRobot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _at + new Vector3(3f, 0f, 0f));
+        EntityId allyUnit = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _at + new Vector3(3f, 0f, 0f));
         EntityId allyHq = match.AddBuilding(SideId.Orange, TestMatches.Hq, _at + new Vector3(0f, 0f, 8f));
-        EntityId enemy = match.SpawnRobot(SideId.Magenta, TestMatches.Worker, _at + new Vector3(-3f, 0f, 0f));
+        EntityId enemy = match.SpawnUnit(SideId.Magenta, TestMatches.Worker, _at + new Vector3(-3f, 0f, 0f));
 
-        Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], allyRobot).Rejection);
+        Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], allyUnit).Rejection);
         Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], allyHq).Rejection);
         Assert.True(TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [cyan], enemy).Succeeded);
     }

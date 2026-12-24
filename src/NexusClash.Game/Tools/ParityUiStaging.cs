@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -62,30 +63,30 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        MatchStaging.SetGoods(match, side.Side, new GoodAmounts(140, 100, 20, 24, 24));
+        MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
 
         switch (shotId)
         {
             case "hud_selection_worker":
-                selection.SelectSingleRobot(side.Robots[0]);
+                selection.SelectSingleUnit(side.Units[0]);
                 break;
 
             case "hud_selection_combat_group":
                 {
-                    List<Robot> group = new();
+                    List<Unit> group = new();
                     for (int i = 0; i < 3; i++)
                     {
                         group.Add(SpawnArmed(match, SideId.Cyan, hq + new Vector3(4.5f + i * 1.4f, 0f, 4.5f)));
                     }
 
-                    selection.AddRobots(group);
+                    selection.AddUnits(group);
                     focus = hq + new Vector3(3f, 0f, 3f);
                     break;
                 }
 
             case "hud_selection_building":
                 {
-                    Building? station = PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+                    Building? station = PlaceCompleted(match, BuildingIds.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
                     if (station != null)
                     {
                         selection.SelectSingleBuilding(station);
@@ -102,16 +103,16 @@ public static class ParityUiStaging
 
             case "hud_factory_queue":
                 {
-                    Building? factory = PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
-                    MatchStaging.SetGoods(match, side.Side, new GoodAmounts(140, 100, 20, 24, 24));
-                    if (factory?.RobotFactory == null)
+                    Building? factory = PlaceCompleted(match, BuildingIds.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
+                    MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
+                    if (factory?.ProductionBuilding == null)
                     {
                         break;
                     }
 
-                    factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
-                    factory.RobotFactory.EnqueueRobot(RobotType.CombatRobot, match);
-                    factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
+                    factory.ProductionBuilding.EnqueueUnit(UnitIds.Worker, match);
+                    factory.ProductionBuilding.EnqueueUnit(UnitIds.CombatRobot, match);
+                    factory.ProductionBuilding.EnqueueUnit(UnitIds.Worker, match);
                     selection.SelectSingleBuilding(factory);
                     focus = hq + new Vector3(2.5f, 0f, 4.5f);
                     break;
@@ -182,7 +183,7 @@ public static class ParityUiStaging
         {
             case "hud_build_bar_tooltip":
                 {
-                    BuildCard card = hud.BuildBar.CardFor(BuildingType.WoodStation)!;
+                    BuildCard card = hud.BuildBar.CardFor(BuildingIds.WoodStation)!;
                     Vector2 pointer = card.Button.GetGlobalRect().GetCenter();
                     TooltipService tooltips = TooltipService.From(hud)!;
                     tooltips.BeginHover(card.Tooltip);
@@ -192,11 +193,11 @@ public static class ParityUiStaging
                 }
 
             case "hud_notice_line":
-                hud.ShowNotice("Robot cap reached");
+                hud.ShowNotice("Unit cap reached");
                 break;
 
             case "hud_placement_valid":
-                StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingType.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
+                StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingIds.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
                 break;
 
             case "hud_placement_invalid":
@@ -263,7 +264,7 @@ public static class ParityUiStaging
     private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint)
     {
         BuildingPlacementController placement = arena.PlacementController;
-        placement.BeginPlacement(BuildingType.WoodStation);
+        placement.BeginPlacement(BuildingIds.WoodStation);
         Vector2 screen = cam.UnprojectPosition(groundPoint);
         placement.UpdatePreviewAt(groundPoint, screen);
         // Freeze the ghost where it is staged instead of following the real mouse.
@@ -274,10 +275,10 @@ public static class ParityUiStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Robot attacker = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 2f));
-        Robot enemy = SpawnArmed(match, SideId.Orange, hq + new Vector3(8.5f, 0f, 4f));
+        Unit attacker = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 2f));
+        Unit enemy = SpawnArmed(match, SideId.Orange, hq + new Vector3(8.5f, 0f, 4f));
         arena.FogOfWar?.RefreshVisibility();
-        arena.PlayerInput.Selection.SelectSingleRobot(attacker);
+        arena.PlayerInput.Selection.SelectSingleUnit(attacker);
         arena.PlayerInput.IssueAttackOrderForLocalPlayer(new[] { attacker }, enemy, match);
     }
 
@@ -285,10 +286,10 @@ public static class ParityUiStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        IReadOnlyList<Robot> workers = match.GetSide(SideId.Cyan).Robots;
+        IReadOnlyList<Unit> workers = match.GetSide(SideId.Cyan).Units;
 
         MatchStaging.Damage(arena.PlayerHq, 240);
-        Building? station = PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+        Building? station = PlaceCompleted(match, BuildingIds.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
         if (station != null)
         {
             MatchStaging.Damage(station, 40);
@@ -300,36 +301,36 @@ public static class ParityUiStaging
             MatchStaging.Damage(workers[1], 50);
         }
 
-        Robot guard = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 5f));
-        Robot enemy = match.SpawnRobot(SideId.Orange, RobotType.Worker, hq + new Vector3(8f, 0f, 6f));
+        Unit guard = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 5f));
+        Unit enemy = match.SpawnUnit(SideId.Orange, UnitIds.Worker, hq + new Vector3(8f, 0f, 6f));
         MatchStaging.Damage(enemy, 30);
-        arena.PlayerInput.Selection.SelectSingleRobot(guard);
+        arena.PlayerInput.Selection.SelectSingleUnit(guard);
     }
 
     private static void StageMinimap(ArenaBuildResult arena)
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        MatchStaging.SetGoods(match, SideId.Cyan, new GoodAmounts(300, 220, 40, 60, 80));
-        PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
-        PlaceCompleted(match, BuildingType.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
-        PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(9.5f, 0f, 8f));
+        MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(300, 220, 40, 60, 80));
+        PlaceCompleted(match, BuildingIds.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+        PlaceCompleted(match, BuildingIds.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
+        PlaceCompleted(match, BuildingIds.RobotFactory, hq + new Vector3(9.5f, 0f, 8f));
         SpawnArmed(match, SideId.Cyan, new Vector3(-16f, 0f, -14f));
-        match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(-13f, 0f, -12f));
+        match.SpawnUnit(SideId.Orange, UnitIds.Worker, new Vector3(-13f, 0f, -12f));
         arena.FogOfWar?.ExploreWholeMap();
-        MatchStaging.SetGoods(match, SideId.Cyan, new GoodAmounts(94, 72, 18, 22, 46));
+        MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(94, 72, 18, 22, 46));
     }
 
     // Combat robots leave the factory armed in a real match; spawned ones start empty.
-    private static Robot SpawnArmed(MatchController match, SideId side, Vector3 position)
+    private static Unit SpawnArmed(MatchController match, SideId side, Vector3 position)
     {
-        Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, position);
-        MatchStaging.SetAmmo(robot, robot.MagazineCapacity);
-        return robot;
+        Unit unit = match.SpawnUnit(side, UnitIds.CombatRobot, position);
+        MatchStaging.SetAmmo(unit, unit.MagazineCapacity);
+        return unit;
     }
 
     // Deposits are rolled per match, so a preferred spot may be taken: spiral out to the nearest free one.
-    private static Vector3 FindFreeSpot(MatchController match, BuildingType type, Vector3 preferred)
+    private static Vector3 FindFreeSpot(MatchController match, DefinitionId type, Vector3 preferred)
     {
         for (int ring = 0; ring <= 8; ring++)
         {
@@ -349,7 +350,7 @@ public static class ParityUiStaging
         return preferred;
     }
 
-    private static Building? PlaceCompleted(MatchController match, BuildingType type, Vector3 preferred)
+    private static Building? PlaceCompleted(MatchController match, DefinitionId type, Vector3 preferred)
     {
         Vector3 position = FindFreeSpot(match, type, preferred);
         if (!match.TryPlaceBuilding(SideId.Cyan, type, position, out Building? placed, out PlacementValidationResult validation))

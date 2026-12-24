@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
@@ -16,7 +16,7 @@ namespace NexusClash.Systems.FogOfWar;
 /// <summary>
 /// Draws the Fog of war for the local viewer from its <see cref="MatchController.LastView"/>, the
 /// same on a Host, a LAN Guest and a Replay: the fog texture from the view's Team fog, and which
-/// Deposits, Robots and buildings show from what the view sees. A Spectator, who sees everything,
+/// Deposits, Units and buildings show from what the view sees. A Spectator, who sees everything,
 /// shows the chosen <see cref="FogView"/> from the match's Team fogs (on a LAN Guest, from the Team
 /// fogs worked out from the Host's views). Debug full reveal stays here.
 /// </summary>
@@ -231,7 +231,7 @@ public sealed partial class FogOfWarSystem : Node3D
         Redraw();
     }
 
-    /// <summary>Redraws the fog texture, the Deposits and which Robots and buildings show from the last view.</summary>
+    /// <summary>Redraws the fog texture, the Deposits and which Units and buildings show from the last view.</summary>
     public void Redraw()
     {
         if (!_initialized || _match == null || _playerGrid == null)
@@ -372,10 +372,10 @@ public sealed partial class FogOfWarSystem : Node3D
         }
 
         SideId localSide = LocalViewerSide;
-        IReadOnlyList<Robot> robots = _match.GetRobots(side);
-        for (int i = 0; i < robots.Count; i++)
+        IReadOnlyList<Unit> units = _match.GetUnits(side);
+        for (int i = 0; i < units.Count; i++)
         {
-            Robot r = robots[i];
+            Unit r = units[i];
             if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive)
             {
                 continue;

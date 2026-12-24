@@ -40,7 +40,7 @@ public sealed record ScenarioReport(
     long TotalTickAllocatedBytes,
     long TotalMeasuredAllocatedBytes,
     double AllocatedBytesPerTick,
-    int FinalRobots,
+    int FinalUnits,
     int FinalBuildings,
     string FinalStateHash,
     IReadOnlyList<SectionReport> Sections)
@@ -53,7 +53,7 @@ public sealed record ScenarioReport(
         int warmupTicks,
         double mapGenMs,
         double navMeshInitMs,
-        int finalRobots,
+        int finalUnits,
         int finalBuildings,
         ulong finalStateHash,
         SimulationProfileSnapshot snapshot)
@@ -90,7 +90,7 @@ public sealed record ScenarioReport(
             snapshot.TotalTickAllocatedBytes,
             snapshot.TotalMeasuredAllocatedBytes,
             snapshot.AllocatedBytesPerTick,
-            finalRobots,
+            finalUnits,
             finalBuildings,
             $"0x{finalStateHash:x16}",
             sections);

@@ -3,11 +3,11 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots.Worker;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -21,8 +21,8 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
 /// The bottom-right selection panel ("SelectionPanel"), authored in selection_panel.tscn:
-/// title and activity line, HP / Cargo / Magazine bars, robot-type groups and per-Robot tiles for multi-selection,
-/// automatic factory recipe/progress/pause, and the Conveyor RobotFactoryPanelView.
+/// title and activity line, HP / Cargo / Magazine bars, unit-type groups and per-Unit tiles for multi-selection,
+/// automatic factory recipe/progress/pause, and the Conveyor ProductionBuildingPanelView.
 /// The script binds the selection to the authored sections and sizes the panel to them.
 /// </summary>
 public sealed partial class SelectionPanelView : Node
@@ -42,23 +42,18 @@ public sealed partial class SelectionPanelView : Node
     [Export] private UiBarRow _cargoBar = null!;
     [Export] private UiBarRow _magazineBar = null!;
 
-    [Export] private HBoxContainer _groupsRoot = null!;
-    [Export] private UiButton _workerGroupButton = null!;
-    [Export] private UiButton _combatGroupButton = null!;
-    [Export] private Label _workerGroupCount = null!;
-    [Export] private Label _combatGroupCount = null!;
-    [Export] private TextureRect _workerGroupIcon = null!;
-    [Export] private TextureRect _combatGroupIcon = null!;
+    [Export] private GridContainer _groupsRoot = null!;
+    [Export] private PackedScene _groupScene = null!;
 
     [Export] private VBoxContainer _autoFactoryRoot = null!;
     [Export] private UiBarRow _autoProgressBar = null!;
     [Export] private UiButton _autoPauseButton = null!;
 
-    [Export] private RobotFactoryPanelView _factoryPanel = null!;
+    [Export] private ProductionBuildingPanelView _factoryPanel = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
-    private readonly Dictionary<RobotType, UiButton> _groupButtons = new();
-    private readonly Dictionary<RobotType, Label> _groupCounts = new();
+    private readonly Dictionary<DefinitionId, UnitCountTile> _groups = [];
+    private UnitCatalog? _shownUnits;
 
     private SelectionManager _selection = null!;
     private SideState? _side;
@@ -72,11 +67,11 @@ public sealed partial class SelectionPanelView : Node
     public UiBarRow CargoBar => _cargoBar;
     public UiBarRow MagazineBar => _magazineBar;
     public bool IsVisible => GodotObject.IsInstanceValid(_panel) && _panel.Visible;
-    public RobotFactoryPanelView FactoryPanel => _factoryPanel;
+    public ProductionBuildingPanelView FactoryPanel => _factoryPanel;
     public BuildingRemovalBar RemovalBar => _removalBar;
 
-    public UiButton GroupButton(RobotType type) => _groupButtons[type];
-    public string GroupCountText(RobotType type) => _groupCounts[type].Text;
+    public UiButton GroupButton(DefinitionId type) => _groups[type].Button;
+    public string GroupCountText(DefinitionId type) => _groups[type].CountText;
     public bool IsGroupsShown => _groupsRoot.Visible;
     public bool IsAutoFactoryShown => _autoFactoryRoot.Visible;
     public UiButton AutoFactoryPauseButton => _autoPauseButton;
@@ -84,26 +79,35 @@ public sealed partial class SelectionPanelView : Node
     public override void _Ready()
     {
         _recipeRow.SetCost(default);
-        _magazineBar.SetIcon(UiIcons.Good(GoodType.Ammo), Colors.White);
-        BindGroup(RobotType.Worker, _workerGroupButton, _workerGroupCount, _workerGroupIcon);
-        BindGroup(RobotType.CombatRobot, _combatGroupButton, _combatGroupCount, _combatGroupIcon);
-        _robotTiles.TileClicked += OnRobotTileClicked;
+        _unitTiles.TileClicked += OnUnitTileClicked;
     }
 
-    private void BindGroup(RobotType type, UiButton tile, Label count, TextureRect icon)
+    /// <summary>Gives each Unit of <paramref name="units"/> its group tile, in catalogue order.</summary>
+    private void ShowGroupsOf(UnitCatalog units)
     {
-        icon.Texture = UiIcons.Robot(type);
-        string plural = BuildingCatalog.GetRobotDisplayName(type) + "s";
-        UiKit.AddTooltip(tile, new TooltipContent { Title = plural, Body = "Click to select only these." });
-        _groupButtons[type] = tile;
-        _groupCounts[type] = count;
+        if (ReferenceEquals(_shownUnits, units))
+        {
+            return;
+        }
+
+        _shownUnits = units;
+        foreach (UnitCountTile old in _groups.Values)
+        {
+            _groupsRoot.RemoveChild(old.Button);
+            old.Button.QueueFree();
+        }
+
+        _groups.Clear();
+        foreach (UnitDefinition unit in units.All)
+        {
+            var tile = UnitCountTile.Create(_groupScene, _groupsRoot, "Group", unit);
+            UiKit.AddTooltip(tile.Button, new TooltipContent { Title = $"{unit.DisplayName}s", Body = "Click to select only these." });
+            tile.Picked += OnGroupPicked;
+            _groups[unit.DefinitionId] = tile;
+        }
     }
 
-    /// <summary>Connected to the Worker group tile in selection_panel.tscn.</summary>
-    public void OnWorkerGroupPressed() => OnGroupClicked(RobotType.Worker);
-
-    /// <summary>Connected to the Combat robot group tile in selection_panel.tscn.</summary>
-    public void OnCombatGroupPressed() => OnGroupClicked(RobotType.CombatRobot);
+    private void OnGroupPicked(string unitId) => OnGroupClicked(new DefinitionId(unitId));
 
     public void Hide()
     {
@@ -123,7 +127,7 @@ public sealed partial class SelectionPanelView : Node
         _side = playerSide;
         _match = matchController ?? MatchController.FindFor(this);
 
-        if (_selection == null || (!_selection.HasRobotSelection && !_selection.HasBuildingSelection))
+        if (_selection == null || (!_selection.HasUnitSelection && !_selection.HasBuildingSelection))
         {
             Hide();
             return;
@@ -158,23 +162,23 @@ public sealed partial class SelectionPanelView : Node
         }
     }
 
-    private void ResetSections(bool hp, bool cargo, bool magazine, bool groups, bool autoFactory, bool robotFactory, bool recipe, bool details)
+    private void ResetSections(bool hp, bool cargo, bool magazine, bool groups, bool autoFactory, bool productionBuilding, bool recipe, bool details)
     {
         UiKit.SetActive(_hpBar, hp);
         UiKit.SetActive(_cargoBar, cargo);
         UiKit.SetActive(_magazineBar, magazine);
         UiKit.SetActive(_groupsRoot, groups);
-        UiKit.SetActive(_robotTiles, groups);
+        UiKit.SetActive(_unitTiles, groups);
         UiKit.SetActive(_autoFactoryRoot, autoFactory);
         UiKit.SetActive(_recipeRoot, recipe);
         UiKit.SetActive(_detailsText, details);
-        _factoryPanel.SetShown(robotFactory);
+        _factoryPanel.SetShown(productionBuilding);
     }
 
-    private void SetGroup(RobotType type, int count)
+    private void SetGroup(UnitCountTile group, int count)
     {
-        UiKit.SetActive(_groupButtons[type], count > 0);
-        UiKit.SetText(_groupCounts[type], $"×{count}");
+        UiKit.SetActive(group.Button, count > 0);
+        group.SetCount($"×{count}");
     }
 
     private void SetHp(int hp, int maxHp)
@@ -212,7 +216,7 @@ public sealed partial class SelectionPanelView : Node
         RefreshNow();
     }
 
-    private void OnGroupClicked(RobotType type)
+    private void OnGroupClicked(DefinitionId type)
     {
         if (_selection == null)
         {

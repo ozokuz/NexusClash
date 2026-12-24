@@ -3,9 +3,10 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -21,7 +22,7 @@ namespace NexusClash.Tests.Ui.Hud;
 /// <summary>
 /// GdUnit4 port of Unity's RefusedActionFeedbackVerifier: rate-limited Error (0.3s)
 /// and Alert (10s) audio cues, cursor box flash + clamping, notice line refresh/expiry,
-/// Combat robot notes, and HQ under attack alert chime.
+/// Combat unit notes, and HQ under attack alert chime.
 /// </summary>
 [TestSuite]
 public sealed class RefusedActionFeedbackTests
@@ -86,12 +87,12 @@ public sealed class RefusedActionFeedbackTests
 
             // Refused placement flashes cursor box and plays Error (not notice line)
             match.TrySpendGoods(SideId.Cyan, match.GoodsOf(SideId.Cyan));
-            GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.WoodStation);
-            match.AddGoods(SideId.Cyan, GoodType.Ore, cost.Ore);
-            Vector3 spot = UiTestHelper.FindSpot(match, BuildingType.WoodStation, Vector3.Zero);
+            GoodAmounts cost = match.Config!.GetBuildingCost(BuildingIds.WoodStation);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, cost.Ore);
+            Vector3 spot = UiTestHelper.FindSpot(match, BuildingIds.WoodStation, Vector3.Zero);
             Vector2 pointer = new(400f, 300f);
 
-            placement.BeginPlacement(BuildingType.WoodStation);
+            placement.BeginPlacement(BuildingIds.WoodStation);
             AssertThat(placement.TryConfirmPlacementAt(spot, pointer)).IsFalse();
             AssertThat(audio.GetPlayCount(AudioCue.Error)).IsEqual(1);
             AssertThat(hud.CursorMessage.IsVisible).IsTrue();
@@ -137,12 +138,12 @@ public sealed class RefusedActionFeedbackTests
             hud.Notice.Tick(0.3f);
             AssertThat(hud.Notice.IsVisible).IsFalse();
 
-            // HQ under attack alert + 10s rate limit: an enemy Combat robot shoots the HQ.
+            // HQ under attack alert + 10s rate limit: an enemy Combat unit shoots the HQ.
             Building hq = match.PlayerHq!;
-            Robot attacker = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot,
+            Unit attacker = match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot,
                 OpenGround.Near(match, hq.GlobalPosition + new Vector3(7f, 0f, 0f), 1f));
             MatchStaging.SetAmmo(attacker, attacker.MagazineCapacity);
-            RobotCommandService.IssueAttackOrder(attacker, hq, match);
+            UnitCommandService.IssueAttackOrder(attacker, hq, match);
             void HitHq()
             {
                 int hp = hq.CurrentHp;

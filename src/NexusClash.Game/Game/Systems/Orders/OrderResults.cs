@@ -3,7 +3,7 @@ using Godot;
 
 namespace NexusClash.Systems.Orders;
 
-/// <summary>Outcome of issuing a move order to one or more Robots.</summary>
+/// <summary>Outcome of issuing a move order to one or more Units.</summary>
 public readonly struct MoveOrderResult
 {
     public readonly int AcceptedCount;
@@ -75,7 +75,7 @@ public readonly struct DeliverCargoOrderResult
     public bool AllAccepted => AcceptedCount > 0 && RejectedCount == 0;
 }
 
-/// <summary>Outcome of issuing an attack order to one or more Robots.</summary>
+/// <summary>Outcome of issuing an attack order to one or more Units.</summary>
 public readonly struct AttackOrderResult
 {
     public readonly int AcceptedCount;
@@ -93,7 +93,7 @@ public readonly struct AttackOrderResult
     public bool AllAccepted => AcceptedCount > 0 && RejectedCount == 0;
 }
 
-/// <summary>Outcome of ordering Combat robots to rearm at a Munitions Factory.</summary>
+/// <summary>Outcome of ordering Combat units to rearm at a Munitions Factory.</summary>
 public readonly struct RearmOrderResult
 {
     public readonly int AcceptedCount;

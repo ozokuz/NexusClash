@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -14,7 +15,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
 /// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
-/// entities moved in so far (Robots, buildings with their factory production, and Deposits), and every Side's Goods behind <see cref="Goods"/>.
+/// entities moved in so far (Units, buildings with their factory production, and Deposits), and every Side's Goods behind <see cref="Goods"/>.
 /// Keyframes and the state hash come from one walk over that state. The match alone pushes obstacles
 /// into the pathfinder: every building's, Construction site's and undepleted Deposit's footprint under
 /// its entity id, in entity-id order, applied in one batch per change point, and rebuilt exactly
@@ -25,6 +26,7 @@ public sealed partial class Match
     private readonly List<DepositState> _deposits = new();
     private readonly Dictionary<EntityId, DepositState> _depositsById = new();
     private readonly SideStockpiles _stockpiles;
+    private readonly IReadOnlyList<SideId> _sides;
     private ISimulationProfiler? _profiler;
     private long _tick;
     private int _nextEntityId = 1;
@@ -39,9 +41,12 @@ public sealed partial class Match
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
         BuildGrid = BuildGrid.For(settings);
+        _sides = MatchFormats.Sides(settings.Format);
+        Factions = FactionsOf(settings, definitions, _sides.Count);
         _stockpiles = new SideStockpiles(
-            MatchFormats.Sides(settings.Format),
-            settings.StartingStockpile ?? GoodAmounts.From(definitions.Rules.StartingStockpile));
+            _sides,
+            definitions.Goods,
+            [.. Factions.Select(faction => faction.OpeningGoodsAt(settings.StartingResourcesMultiplier))]);
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
@@ -54,13 +59,16 @@ public sealed partial class Match
         Fog.DiscoverKnownEnemyHqs();
         if (settings.Map != null)
         {
-            // Then the opening Workers, Side by Side in Seat order.
-            SpawnOpeningWorkers(settings.StartingWorkers ?? definitions.Rules.StartingWorkers);
+            // Then the opening Units, Side by Side in Seat order.
+            SpawnOpeningUnits();
         }
     }
 
     public MatchStartSettings Settings { get; }
     public MatchDefinitions Definitions { get; }
+
+    /// <summary>The Faction each Side plays, in Seat order. Fixed when the match is made, so not part of the walked state.</summary>
+    public ValueList<FactionRecord> Factions { get; }
 
     /// <summary>The Build grid buildings and Deposits snap to (ADR 0014).</summary>
     public BuildGrid BuildGrid { get; }
@@ -87,6 +95,20 @@ public sealed partial class Match
 
     /// <summary>The generated Map the match is played on, if it has one.</summary>
     public GeneratedMap? Map => Settings.Map;
+
+    /// <summary>The Faction <paramref name="side"/> plays: what it may place and its Unit cap.</summary>
+    public FactionRecord FactionOf(SideId side)
+    {
+        for (int i = 0; i < _sides.Count; i++)
+        {
+            if (_sides[i] == side)
+            {
+                return Factions[i];
+            }
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(side), side, "The match has no such Side.");
+    }
 
     /// <summary>The match's Fog of war: each Team's sight and memory, and the sight rules.</summary>
     public FogOfWar Fog { get; }
@@ -125,7 +147,7 @@ public sealed partial class Match
     /// Adds a Deposit of <paramref name="good"/> holding <paramref name="yield"/>, snapped onto the
     /// Build grid (ADR 0014) nearest <paramref name="position"/> so its footprint covers whole cells.
     /// </summary>
-    public EntityId AddDeposit(RawResourceType good, Vector3 position, int yield)
+    public EntityId AddDeposit(DefinitionId good, Vector3 position, int yield)
     {
         EntityId id = CreateDeposit(good, BuildGrid.SnapFootprint(position, Settings.DepositFootprint), yield).Id;
         Pathfinder.ApplyChanges();
@@ -201,10 +223,10 @@ public sealed partial class Match
 
     /// <summary>
     /// The one walk over the match state. Order: tick, RNG, next entity id, the navigation version, every Side's Goods (Sides
-    /// in Seat order, Goods in <see cref="GoodType"/> order), the Deposits in entity-id order, then
-    /// the starting HQs (Seat order), the buildings in entity-id order and the Robots in entity-id
+    /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
+    /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
-    /// reserved Robot cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
+    /// reserved Unit cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
     /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
     /// and last the orders queued for the next tick. Each building carries its factory production.
@@ -236,7 +258,7 @@ public sealed partial class Match
 
             Random.Restore(random);
             WalkBuildings(walker, navigationVersion, pendingRemovals);
-            WalkRobots(walker);
+            WalkUnits(walker);
             WalkProduction(walker);
             Fog.Walk(walker);
             WalkOutcome(walker);
@@ -250,26 +272,46 @@ public sealed partial class Match
         }
 
         WalkBuildings(walker, navigationVersion, pendingRemovals);
-        WalkRobots(walker);
+        WalkUnits(walker);
         WalkProduction(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);
     }
 
+    private static ValueList<FactionRecord> FactionsOf(MatchStartSettings settings, MatchDefinitions definitions, int sideCount)
+    {
+        if (settings.Factions.Count == 0)
+        {
+            return [.. Enumerable.Repeat(definitions.Factions[0], sideCount)];
+        }
+
+        if (settings.Factions.Count != sideCount)
+        {
+            throw new ArgumentException($"The match has {sideCount} Sides but names {settings.Factions.Count} Factions.", nameof(settings));
+        }
+
+        return
+        [
+            .. settings.Factions.Select(id => definitions.HasFaction(id)
+                ? definitions.GetFaction(id)
+                : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(settings))),
+        ];
+    }
+
     private void SpawnDeposits(GeneratedMap map)
     {
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            int yield = DepositYieldOf(cluster.Type);
+            int yield = DepositYieldOf(cluster.Good);
             foreach (Vector3 position in cluster.Deposits)
             {
-                CreateDeposit(cluster.Type, position, yield);
+                CreateDeposit(cluster.Good, position, yield);
             }
         }
     }
 
-    private DepositState CreateDeposit(RawResourceType good, Vector3 position, int yield)
+    private DepositState CreateDeposit(DefinitionId good, Vector3 position, int yield)
     {
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
         _deposits.Add(deposit);
@@ -281,18 +323,10 @@ public sealed partial class Match
     private EntityId AllocateId() => new(_nextEntityId++);
 
     /// <summary>One Deposit's Yield of <paramref name="good"/> under the Deposit yield multiplier, rounded down.</summary>
-    private int DepositYieldOf(RawResourceType good)
+    private int DepositYieldOf(DefinitionId good)
     {
-        int authored = Definitions.GetGood(GoodIdOf(good)).DepositYield;
+        int authored = Definitions.GetGood(good).DepositYield;
         // Ignores float noise just below a whole number, as the game's Match settings do.
         return (int)SimMath.Floor(authored * (double)Settings.DepositYieldMultiplier + 1e-4);
     }
-
-    private static DefinitionId GoodIdOf(RawResourceType good) => new(good switch
-    {
-        RawResourceType.Wood => "wood",
-        RawResourceType.Ore => "ore",
-        RawResourceType.Crystal => "crystal",
-        _ => throw new ArgumentOutOfRangeException(nameof(good), good, null),
-    });
 }

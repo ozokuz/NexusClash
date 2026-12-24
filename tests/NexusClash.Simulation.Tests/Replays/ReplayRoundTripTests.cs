@@ -132,8 +132,8 @@ public sealed class ReplayRoundTripTests
         AppliedOrder read = Assert.Single(decoded.Orders);
         Assert.Equal(5, read.Tick);
         Assert.Equal(MatchOrderPhase.Bots, read.Phase);
-        Assert.Equal(order with { Robots = read.Order.Robots }, read.Order);
-        Assert.Equal(order.Robots, read.Order.Robots);
+        Assert.Equal(order with { Units = read.Order.Units }, read.Order);
+        Assert.Equal(order.Units, read.Order.Units);
         Assert.Equal(replay.Hashes, decoded.Hashes);
         Assert.Equal(header with { Settings = decoded.Header.Settings }, ReplayCodec.DecodeHeader(ReplayCodec.Encode(replay)) with { Settings = decoded.Header.Settings });
     }

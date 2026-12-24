@@ -180,6 +180,22 @@ public sealed partial class LanSession
             return;
         }
 
+        // This build has no such Faction, so it couldn't show or play the Host's match.
+        if (received.FindUnknownFaction() is { } unknown)
+        {
+            string reason = $"The Host picked a Faction this game doesn't have ({unknown}).";
+            if (_phase == LanSessionPhase.Connecting)
+            {
+                EndJoin(reason);
+            }
+            else
+            {
+                EndSessionWithTitleNotice(reason);
+            }
+
+            return;
+        }
+
         _hostMatchSettings = received;
         if (_phase == LanSessionPhase.Connecting)
         {

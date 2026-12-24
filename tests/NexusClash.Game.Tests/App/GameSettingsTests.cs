@@ -163,12 +163,10 @@ public sealed class GameSettingsTests
                 {
                     ObstacleDensity = 40,
                     ObstacleBias = 75,
-                    WoodClusters = 14,
-                    OreClusters = 10,
-                    CrystalClusters = 4,
+                    Clusters = TestMapSettings.Clusters(wood: 14, ore: 10, crystal: 4),
                     StarterClustersPerSide = 1,
                     ClusterSpread = 0.75f,
-                    CrystalPrefersHighGround = true,
+                    PreferHighGround = true,
                     ElevationLevels = 2,
                     ElevationCoverage = 35
                 }

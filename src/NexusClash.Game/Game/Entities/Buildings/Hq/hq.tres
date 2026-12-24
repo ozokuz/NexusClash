@@ -6,21 +6,19 @@
 
 [resource]
 script = ExtResource("1")
-Type = 0
+Id = "hq"
 DisplayName = "HQ"
 Description = "Your starting building and storage. You may build one more; lose every HQ and you lose the match."
 Buildable = true
 MaxPerSide = 2
-WoodCost = 120
-OreCost = 80
+Cost = Dictionary[String, int]({"wood": 120, "ore": 80})
 ConstructionSeconds = 40.0
 MaxHp = 800
 SightRange = 18.0
 FootprintCells = Vector2i(4, 4)
+IsHq = true
 IsResourceStation = false
-StationResourceType = 0
 IsAutomaticFactory = false
-IsRobotFactory = false
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0

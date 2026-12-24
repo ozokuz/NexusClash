@@ -3,22 +3,22 @@ using System.Collections.Generic;
 namespace NexusClash.Simulation.MapGeneration;
 
 /// <summary>
-/// Finds the pockets of a Map a Robot could stand in but never walk to: ground behind a neck
-/// narrower than a Robot, which a 1 m grid would join but the navmesh closes
-/// (<see cref="GroundDistanceField"/>). The rest of the Map is the largest region a Robot can walk
+/// Finds the pockets of a Map a Unit could stand in but never walk to: ground behind a neck
+/// narrower than a Unit, which a 1 m grid would join but the navmesh closes
+/// (<see cref="GroundDistanceField"/>). The rest of the Map is the largest region a Unit can walk
 /// around in. <see cref="MapElevation"/> levels pockets into the ground around them, and
-/// <see cref="TryTrim"/> cuts whatever is left out of the outline, so every spot a Robot can stand
+/// <see cref="TryTrim"/> cuts whatever is left out of the outline, so every spot a Unit can stand
 /// on is joined to every other.
 /// </summary>
 public static class ReachableGround
 {
     /// <summary>
-    /// The ground distance from inside the largest region a Robot can walk around, and the pockets
+    /// The ground distance from inside the largest region a Unit can walk around, and the pockets
     /// outside it: groups of 8-adjacent cells with room to stand, in cell order.
     /// </summary>
     public static GroundDistanceField FindPockets(MapTerrain terrain, out List<List<int>> pockets)
     {
-        // Where a Robot has room to stand doesn't depend on where a field starts.
+        // Where a Unit has room to stand doesn't depend on where a field starts.
         var room = GroundDistanceField.From(terrain, 0);
         GroundDistanceField? main = null;
         int mainSize = -1;
@@ -68,20 +68,20 @@ public static class ReachableGround
     }
 
     /// <summary>
-    /// Generator stage: cuts every pocket out of the outline, so no Robot, building or Cluster can
+    /// Generator stage: cuts every pocket out of the outline, so no Unit, building or Cluster can
     /// end up somewhere the other ground doesn't reach. Ramp cells stay, as a Ramp is drawn whole.
     /// A pocket larger than <see cref="MapGenerationRules.MinPlateauArea"/> would leave a visible
     /// hole, so the attempt fails instead and the Map is re-rolled.
     /// </summary>
-    public static bool TryTrim(MapDraft draft, MapRandom random, out string failure)
+    public static bool TryTrim(MapDraft draft, MapRandom random, out MapFailure failure)
     {
-        failure = string.Empty;
+        failure = MapFailure.None;
         FindPockets(draft.Terrain, out List<List<int>> pockets);
         foreach (List<int> pocket in pockets)
         {
             if (pocket.Count > draft.Rules.MinPlateauArea)
             {
-                failure = "Part of the Map is cut off by a gap too narrow for a Robot.";
+                failure = "Part of the Map is cut off by a gap too narrow for a Unit.";
                 return false;
             }
         }

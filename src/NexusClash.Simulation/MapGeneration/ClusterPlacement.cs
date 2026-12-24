@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -7,14 +8,16 @@ using NexusClash.Simulation.Buildings;
 namespace NexusClash.Simulation.MapGeneration;
 
 /// <summary>
-/// Rule-based Cluster stage (#104). Places each Side's guaranteed Starter Wood and Ore Clusters
-/// within easy reach of its HQ, then places the remaining Wood, Ore and Crystal Clusters biased by
-/// <see cref="MapSettings.ClusterSpread"/> (0 toward the HQs, 1 toward the contested middle).
+/// Rule-based Cluster stage (#104). Places the Clusters of every Raw resource in
+/// <see cref="MapGenerationRules.RawResources"/>, in that order: first each Side's guaranteed Starter
+/// Clusters within easy reach of its HQ, then the remaining Clusters biased by
+/// <see cref="MapSettings.ClusterSpread"/> (0 toward the HQs, 1 toward the contested middle), those of
+/// Raw resources without Starter Clusters first. The order of the draws is part of what a Map seed means.
 /// Clusters go in sets of one per Side at matching ground distances, so every Side gets the same
 /// share; a remainder that doesn't fill a set goes in the middle, about as far from every HQ. When
-/// <see cref="MapSettings.CrystalPrefersHighGround"/> is set and the terrain has raised Elevation
-/// levels (<see cref="MapDraft.CellElevation"/>), Crystal Clusters prefer High ground first and
-/// fall back to lower ground only when no High-ground spot fits. Deposits keep clear of Cliffs and
+/// <see cref="MapSettings.PreferHighGround"/> is set and the terrain has raised Elevation levels
+/// (<see cref="MapDraft.CellElevation"/>), the Clusters of Raw resources that prefer High ground go
+/// there first and fall back to lower ground only when no High-ground spot fits. Deposits keep clear of Cliffs and
 /// Ramps (<see cref="MapTerrain.FlatDistanceMeters"/>), each Cluster's Deposits share one
 /// Elevation level, and every Cluster leaves room for its Resource Station on that level
 /// (<see cref="StationRoom"/>, #114). Deposits sit on the ground. Every random draw comes from
@@ -28,46 +31,33 @@ public static partial class ClusterPlacement
     private const int MaxDepositAttemptsPerSlot = 32;
     private const double MinCandidateWeight = 1e-6;
 
-    public static bool TryPlace(MapDraft draft, MapRandom random, out string failure)
+    public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         MapSettings settings = draft.Settings;
         int starters = settings.StarterClustersPerSide;
         int sides = draft.HqCells.Count;
-        int remainingWood = settings.WoodClusters - starters * sides;
-        int remainingOre = settings.OreClusters - starters * sides;
-        int remainingCrystal = settings.CrystalClusters;
-
         Placement placement = new(draft, random);
-        for (int i = 0; i < starters; i++)
+        foreach (RawResourceRules resource in draft.Rules.RawResources)
         {
-            if (!placement.TryPlaceStarterSet(RawResourceType.Wood))
+            for (int i = 0; resource.FormsStarterClusters && i < starters; i++)
             {
-                return Fail("No room for every Starter Wood Cluster.", out failure);
+                if (!placement.TryPlaceStarterSet(resource))
+                {
+                    return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForStarterClusters, resource.Good), out failure);
+                }
             }
         }
 
-        for (int i = 0; i < starters; i++)
+        // The Raw resources no Side is guaranteed go first, while there is still room to choose from.
+        foreach (RawResourceRules resource in draft.Rules.RawResources.Where(r => !r.FormsStarterClusters)
+            .Concat(draft.Rules.RawResources.Where(r => r.FormsStarterClusters)))
         {
-            if (!placement.TryPlaceStarterSet(RawResourceType.Ore))
+            int remaining = settings.ClustersOf(resource.Good) - (resource.FormsStarterClusters ? starters * sides : 0);
+            bool preferHighGround = settings.PreferHighGround && resource.PrefersHighGround && placement.HasHighGround;
+            if (!placement.TryPlaceRemaining(resource, remaining, preferHighGround))
             {
-                return Fail("No room for every Starter Ore Cluster.", out failure);
+                return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForClusters, resource.Good), out failure);
             }
-        }
-
-        bool preferHighGround = settings.CrystalPrefersHighGround && placement.HasHighGround;
-        if (!placement.TryPlaceRemaining(RawResourceType.Crystal, remainingCrystal, preferHighGround))
-        {
-            return Fail("No room for every Crystal Cluster.", out failure);
-        }
-
-        if (!placement.TryPlaceRemaining(RawResourceType.Wood, remainingWood, preferHighGround: false))
-        {
-            return Fail("No room for every Wood Cluster.", out failure);
-        }
-
-        if (!placement.TryPlaceRemaining(RawResourceType.Ore, remainingOre, preferHighGround: false))
-        {
-            return Fail("No room for every Ore Cluster.", out failure);
         }
 
         // A later Cluster's Deposits can take the room an earlier Cluster left for its Station.
@@ -76,11 +66,11 @@ public static partial class ClusterPlacement
             return Fail("A Cluster has no room for its Resource Station.", out failure);
         }
 
-        failure = string.Empty;
+        failure = MapFailure.None;
         return true;
     }
 
-    private static bool Fail(string reason, out string failure)
+    private static bool Fail(MapFailure reason, out MapFailure failure)
     {
         failure = reason;
         return false;
@@ -211,9 +201,9 @@ public static partial class ClusterPlacement
             _draft.AddCluster(cluster with { Deposits = grounded });
         }
 
-        private int RollDepositCount(RawResourceType type)
+        private int RollDepositCount(RawResourceRules resource)
         {
-            DepositCountRange range = _draft.Rules.DepositsFor(type);
+            DepositCountRange range = resource.Deposits;
             return _random.Next(SimMath.Max(1, range.Min), SimMath.Max(range.Min, range.Max) + 1);
         }
 
@@ -261,11 +251,11 @@ public static partial class ClusterPlacement
             return false;
         }
 
-        private List<Vector3> Scatter(RawResourceType type, int anchorCell, int count, List<Vector3>? pending)
+        private List<Vector3> Scatter(RawResourceRules resource, int anchorCell, int count, List<Vector3>? pending)
         {
             Vector3 anchor = _terrain.CellCenter(anchorCell);
             int anchorElevation = _draft.CellElevation(anchorCell);
-            float radius = _rules.ClusterRadiusFor(type);
+            float radius = resource.ClusterRadius;
             List<Vector3> placed = new(count);
             for (int slot = 0; slot < count; slot++)
             {

@@ -1,31 +1,32 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Production;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Factory production: Robot Factory queues and automatic factory cycles, run in each factory's
-/// building slot of the Side phase. A Robot build takes a Robot cap slot and its cost when it
-/// starts; the finished Robot spawns on reachable navmesh next to the factory.
+/// Factory production: Production building queues and automatic factory cycles, run in each factory's
+/// building slot of the Side phase. A Unit build takes a Unit cap slot and its cost when it
+/// starts; the finished Unit spawns on reachable navmesh next to the factory.
 /// </summary>
 public sealed partial class Match
 {
-    private readonly int[] _reservedRobotSlots = new int[SideIds.All.Count];
+    private readonly int[] _reservedUnitSlots = new int[SideIds.All.Count];
 
 
-    /// <summary>What counts against <paramref name="side"/>'s Robot cap: its live Robots and its running Robot builds.</summary>
-    public int RobotCountOf(SideId side)
+    /// <summary>What counts against <paramref name="side"/>'s Unit cap: its live Units and its running Unit builds.</summary>
+    public int UnitCountOf(SideId side)
     {
-        int count = _reservedRobotSlots[(int)side];
-        foreach (RobotState robot in _robots)
+        int count = _reservedUnitSlots[(int)side];
+        foreach (UnitState unit in _units)
         {
-            if (robot.Side == side && robot.IsAlive)
+            if (unit.Side == side && unit.IsAlive)
             {
                 count++;
             }
@@ -35,35 +36,35 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Adds <paramref name="robot"/> to the back of Robot Factory <paramref name="factory"/>'s queue; false when it is
-    /// no live Robot Factory. The EnqueueRobot order checks the rest (the Robot type, a full queue) first.
+    /// Adds <paramref name="unit"/> to the back of Production building <paramref name="factory"/>'s queue; false when it is
+    /// no live Production building. The EnqueueUnit order checks the rest (the Unit type, a full queue) first.
     /// </summary>
-    private bool EnqueueRobot(EntityId factory, DefinitionId robot)
+    private bool EnqueueUnit(EntityId factory, DefinitionId unit)
     {
-        if (!TryGetLiveFactory(factory, out BuildingState building, out RobotFactoryState queue))
+        if (!TryGetLiveFactory(factory, out BuildingState building, out ProductionBuildingState queue))
         {
             return false;
         }
 
-        Definitions.GetRobot(robot);
-        queue.Enqueue(robot);
-        TryStartRobotBuild(building, queue);
+        Definitions.GetUnit(unit);
+        queue.Enqueue(unit);
+        TryStartUnitBuild(building, queue);
         return true;
     }
 
     /// <summary>Takes the waiting entry at <paramref name="index"/> (0 = next to start) off the queue; nothing was charged for it.</summary>
     private bool RemoveWaiting(EntityId factory, int index)
     {
-        if (!TryGetLiveFactory(factory, out BuildingState building, out RobotFactoryState queue) || !queue.RemoveWaiting(index))
+        if (!TryGetLiveFactory(factory, out BuildingState building, out ProductionBuildingState queue) || !queue.RemoveWaiting(index))
         {
             return false;
         }
 
-        TryStartRobotBuild(building, queue);
+        TryStartUnitBuild(building, queue);
         return true;
     }
 
-    /// <summary>Pauses or resumes a Robot Factory or an automatic factory; false when nothing changed.</summary>
+    /// <summary>Pauses or resumes a Production building or an automatic factory; false when nothing changed.</summary>
     private bool SetFactoryPaused(EntityId factory, bool paused)
     {
         if (!_buildingsById.TryGetValue(factory, out BuildingState? building) || !building.IsAlive)
@@ -71,10 +72,10 @@ public sealed partial class Match
             return false;
         }
 
-        if (building.RobotFactory is RobotFactoryState queue && queue.IsPaused != paused)
+        if (building.ProductionBuilding is ProductionBuildingState queue && queue.IsPaused != paused)
         {
             queue.SetPaused(paused);
-            TryStartRobotBuild(building, queue);
+            TryStartUnitBuild(building, queue);
             return true;
         }
 
@@ -89,8 +90,8 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Where a Robot made at <paramref name="building"/> stands: the first navmesh point on rings
-    /// around its footprint (facing the Map's centre first) that is clear of Robots and can reach the
+    /// Where a Unit made at <paramref name="building"/> stands: the first navmesh point on rings
+    /// around its footprint (facing the Map's centre first) that is clear of Units and can reach the
     /// Map's centre or its Side's HQ. With <paramref name="allowFallback"/>, a point in front of it when no ring point works.
     /// </summary>
     public bool TryFindSpawnPoint(EntityId building, bool allowFallback, out Vector3 position, out float yaw)
@@ -108,9 +109,9 @@ public sealed partial class Match
     private void TickProduction(BuildingState building)
     {
         const float seconds = TickRate.TickSeconds;
-        if (building.RobotFactory is RobotFactoryState queue)
+        if (building.ProductionBuilding is ProductionBuildingState queue)
         {
-            TickRobotFactory(building, queue, seconds);
+            TickProductionBuilding(building, queue, seconds);
         }
         else if (building.AutomaticFactory is AutomaticFactoryState cycle)
         {
@@ -118,7 +119,7 @@ public sealed partial class Match
         }
     }
 
-    private void TickRobotFactory(BuildingState building, RobotFactoryState queue, float seconds)
+    private void TickProductionBuilding(BuildingState building, ProductionBuildingState queue, float seconds)
     {
         if (!building.IsOperational)
         {
@@ -133,45 +134,45 @@ public sealed partial class Match
 
         if (queue.HasActiveBuild && queue.Advance(seconds))
         {
-            CompleteRobotBuild(building, queue);
+            CompleteUnitBuild(building, queue);
         }
 
-        TryStartRobotBuild(building, queue);
+        TryStartUnitBuild(building, queue);
     }
 
-    private void TryStartRobotBuild(BuildingState building, RobotFactoryState queue)
+    private void TryStartUnitBuild(BuildingState building, ProductionBuildingState queue)
     {
         if (!building.IsOperational || queue.HasActiveBuild || queue.IsPaused || queue.Waiting.Count == 0)
         {
             return;
         }
 
-        RobotRecord next = Definitions.GetRobot(queue.Waiting[0]);
-        if (RobotCountOf(building.Side) >= Definitions.Rules.MaxRobotsPerSide)
+        UnitRecord next = Definitions.GetUnit(queue.Waiting[0]);
+        if (UnitCountOf(building.Side) >= FactionOf(building.Side).UnitCap)
         {
-            queue.SetBlock(ProductionBlock.RobotCap, default);
+            queue.SetBlock(ProductionBlock.UnitCap, default);
             return;
         }
 
-        var cost = GoodAmounts.From(next.BuildCost);
+        GoodAmounts cost = next.BuildCost;
         GoodsContext at = new(building.Id, building.Position);
         if (!Goods.TryCharge(building.Side, at, cost))
         {
-            queue.SetBlock(ProductionBlock.MissingGoods, MissingGoods(cost, Goods.Available(building.Side, at)));
+            queue.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, cost, queue.Missing));
             return;
         }
 
-        _reservedRobotSlots[(int)building.Side]++;
+        _reservedUnitSlots[(int)building.Side]++;
         queue.StartNext(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, next.BuildSeconds));
     }
 
-    private void CompleteRobotBuild(BuildingState building, RobotFactoryState queue)
+    private void CompleteUnitBuild(BuildingState building, ProductionBuildingState queue)
     {
-        DefinitionId robot = queue.EndActiveBuild();
-        ReleaseRobotSlot(building.Side);
+        DefinitionId unit = queue.EndActiveBuild();
+        ReleaseUnitSlot(building.Side);
         TryFindSpawnPoint(building, allowFallback: true, out Vector3 position, out float yaw);
-        EntityId spawned = SpawnRobot(building.Side, robot, position, yaw);
-        _tickEvents.Add(new RobotProduced(_tick, building.Side, position, building.Id, spawned));
+        EntityId spawned = SpawnUnit(building.Side, unit, position, yaw);
+        _tickEvents.Add(new UnitProduced(_tick, building.Side, position, building.Id, spawned));
     }
 
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
@@ -199,7 +200,8 @@ public sealed partial class Match
         Goods.Deposit(
             building.Side,
             new GoodsContext(building.Id, building.Position),
-            GoodAmounts.From([new GoodAmount(recipe.OutputGood, recipe.OutputAmount)]));
+            recipe.OutputGood,
+            recipe.OutputAmount);
         TryStartCycle(building, cycle);
     }
 
@@ -211,11 +213,11 @@ public sealed partial class Match
             return false;
         }
 
-        var inputs = GoodAmounts.From(recipe.Inputs);
+        GoodAmounts inputs = recipe.Inputs;
         GoodsContext at = new(building.Id, building.Position);
         if (!Goods.TryCharge(building.Side, at, inputs))
         {
-            cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(inputs, Goods.Available(building.Side, at)));
+            cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));
             return false;
         }
 
@@ -223,10 +225,10 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>A factory left the match: its running Robot build gives its cap slot back and its queue empties. Nothing is refunded.</summary>
+    /// <summary>A factory left the match: its running Unit build gives its cap slot back and its queue empties. Nothing is refunded.</summary>
     private void EndProduction(BuildingState building)
     {
-        if (building.RobotFactory is not RobotFactoryState queue)
+        if (building.ProductionBuilding is not ProductionBuildingState queue)
         {
             return;
         }
@@ -234,38 +236,60 @@ public sealed partial class Match
         if (queue.HasActiveBuild)
         {
             queue.EndActiveBuild();
-            ReleaseRobotSlot(building.Side);
+            ReleaseUnitSlot(building.Side);
         }
 
         queue.ClearWaiting();
     }
 
-    private void ReleaseRobotSlot(SideId side)
+    private void ReleaseUnitSlot(SideId side)
     {
-        if (_reservedRobotSlots[(int)side] > 0)
+        if (_reservedUnitSlots[(int)side] > 0)
         {
-            _reservedRobotSlots[(int)side]--;
+            _reservedUnitSlots[(int)side]--;
         }
     }
 
-    private bool TryGetLiveFactory(EntityId factory, out BuildingState building, out RobotFactoryState queue)
+    private bool TryGetLiveFactory(EntityId factory, out BuildingState building, out ProductionBuildingState queue)
     {
         queue = null!;
-        if (!_buildingsById.TryGetValue(factory, out building!) || !building.IsAlive || building.RobotFactory == null)
+        if (!_buildingsById.TryGetValue(factory, out building!) || !building.IsAlive || building.ProductionBuilding == null)
         {
             return false;
         }
 
-        queue = building.RobotFactory;
+        queue = building.ProductionBuilding;
         return true;
     }
 
-    private static GoodAmounts MissingGoods(GoodAmounts cost, GoodAmounts available) => new(
-        SimMath.Max(0, cost.Wood - available.Wood),
-        SimMath.Max(0, cost.Ore - available.Ore),
-        SimMath.Max(0, cost.Crystal - available.Crystal),
-        SimMath.Max(0, cost.Metal - available.Metal),
-        SimMath.Max(0, cost.Ammo - available.Ammo));
+    /// <summary>
+    /// What <paramref name="side"/> lacks at <paramref name="at"/> to pay <paramref name="cost"/>. A blocked
+    /// factory asks every tick, so an unchanged shortage is returned as <paramref name="known"/> without allocating.
+    /// </summary>
+    private GoodAmounts MissingGoods(SideId side, GoodsContext at, GoodAmounts cost, GoodAmounts known)
+    {
+        int goodsShort = 0;
+        bool unchanged = true;
+        foreach (GoodAmount amount in cost)
+        {
+            int missing = SimMath.Max(0, amount.Amount - Goods.Available(side, at, amount.Good));
+            goodsShort += missing > 0 ? 1 : 0;
+            unchanged &= known[amount.Good] == missing;
+        }
+
+        if (unchanged && known.Count == goodsShort)
+        {
+            return known;
+        }
+
+        List<GoodAmount> shortage = new(goodsShort);
+        foreach (GoodAmount amount in cost)
+        {
+            shortage.Add(new GoodAmount(amount.Good, SimMath.Max(0, amount.Amount - Goods.Available(side, at, amount.Good))));
+        }
+
+        return [.. shortage];
+    }
 
     private bool TryFindSpawnPoint(BuildingState building, bool allowFallback, out Vector3 position, out float yaw)
     {
@@ -287,7 +311,7 @@ public sealed partial class Match
             return false;
         }
 
-        // Pass 1 keeps clear of Robots; pass 2 allows crowding when the ring is full.
+        // Pass 1 keeps clear of Units; pass 2 allows crowding when the ring is full.
         for (int pass = 0; pass < 2; pass++)
         {
             for (int r = 0; r < Definitions.Rules.SpawnRingMargins.Count; r++)
@@ -300,7 +324,7 @@ public sealed partial class Match
                     Vector3 candidate = center + new Vector3((float)SimMath.Cos(angle) * ringRadius, 0f, (float)SimMath.Sin(angle) * ringRadius);
                     if (!TrySampleNavMesh(candidate, 1.8f, out Vector3 sampled)
                         || IsInsideRect(sampled, center, halfX + 0.35f, halfZ + 0.35f)
-                        || (pass == 0 && IsCrowdedByRobots(sampled, 0.95f))
+                        || (pass == 0 && IsCrowdedByUnits(sampled, 0.95f))
                         || (hasReference && !IsPathComplete(sampled, reference)))
                     {
                         continue;
@@ -327,7 +351,7 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A point a spawned Robot must reach: the Map's centre, else in front of its Side's HQ.</summary>
+    /// <summary>A point a spawned Unit must reach: the Map's centre, else in front of its Side's HQ.</summary>
     private bool TryGetReachabilityReference(SideId side, out Vector3 reference)
     {
         if (TrySampleNavMesh(Vector3.Zero, 8f, out reference))
@@ -355,14 +379,14 @@ public sealed partial class Match
     private bool IsPathComplete(Vector3 from, Vector3 to)
     {
         Vector3[] path = FindPath(from, to);
-        return path.Length > 0 && RobotMover.FlatDistance(path[^1], to) <= Definitions.Rules.PathEndpointTolerance;
+        return path.Length > 0 && UnitMover.FlatDistance(path[^1], to) <= Definitions.Rules.PathEndpointTolerance;
     }
 
-    private bool IsCrowdedByRobots(Vector3 point, float minDistance)
+    private bool IsCrowdedByUnits(Vector3 point, float minDistance)
     {
-        foreach (RobotState robot in _robots)
+        foreach (UnitState unit in _units)
         {
-            if (robot.IsAlive && RobotMover.FlatDistance(robot.Position, point) < minDistance)
+            if (unit.IsAlive && UnitMover.FlatDistance(unit.Position, point) < minDistance)
             {
                 return true;
             }
@@ -376,9 +400,9 @@ public sealed partial class Match
 
     private void WalkProduction(IStateWalker walker)
     {
-        for (int i = 0; i < _reservedRobotSlots.Length; i++)
+        for (int i = 0; i < _reservedUnitSlots.Length; i++)
         {
-            walker.Walk(ref _reservedRobotSlots[i]);
+            walker.Walk(ref _reservedUnitSlots[i]);
         }
     }
 }

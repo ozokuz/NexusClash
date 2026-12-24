@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Godot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 
 namespace NexusClash.Player;
 
@@ -11,7 +11,7 @@ namespace NexusClash.Player;
 public sealed partial class HumanPlayerInput
 {
     private readonly CommandGroups _commandGroups = new();
-    private readonly List<Robot> _commandGroupBuffer = new();
+    private readonly List<Unit> _commandGroupBuffer = new();
     private bool _isBuildMenuArmed;
     private int _lastRecalledGroup = -1;
     private ulong _lastRecallMsec;
@@ -23,7 +23,7 @@ public sealed partial class HumanPlayerInput
 
     private bool HandleCommandGroupKey(int index, bool shiftHeld, bool ctrlHeld)
     {
-        List<Robot> selected = OwnSelectedRobots();
+        List<Unit> selected = OwnSelectedUnits();
         if (ctrlHeld)
         {
             _commandGroups.Set(index, selected);
@@ -41,7 +41,7 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
-        IReadOnlyList<Robot> group = _commandGroups.Get(index);
+        IReadOnlyList<Unit> group = _commandGroups.Get(index);
         if (group.Count == 0)
         {
             return false;
@@ -52,7 +52,7 @@ public sealed partial class HumanPlayerInput
         _lastRecalledGroup = isDoubleTap ? -1 : index;
         _lastRecallMsec = now;
 
-        _selection.ReplaceWithRobots(group);
+        _selection.ReplaceWithUnits(group);
         if (isDoubleTap && _mainCamera is RtsCameraController camera)
         {
             camera.CenterOn(GroupCentre(group));
@@ -61,11 +61,11 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>Groups hold the player's own Robots only.</summary>
-    private List<Robot> OwnSelectedRobots()
+    /// <summary>Groups hold the player's own Units only.</summary>
+    private List<Unit> OwnSelectedUnits()
     {
         _commandGroupBuffer.Clear();
-        IReadOnlyList<Robot> selected = _selection.SelectedRobots;
+        IReadOnlyList<Unit> selected = _selection.SelectedUnits;
         for (int i = 0; i < selected.Count; i++)
         {
             if (selected[i].Side == SelectableSide)
@@ -77,7 +77,7 @@ public sealed partial class HumanPlayerInput
         return _commandGroupBuffer;
     }
 
-    private static Vector3 GroupCentre(IReadOnlyList<Robot> group)
+    private static Vector3 GroupCentre(IReadOnlyList<Unit> group)
     {
         Vector3 sum = Vector3.Zero;
         for (int i = 0; i < group.Count; i++)

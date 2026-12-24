@@ -105,7 +105,7 @@ def format_report(report: dict[str, Any]) -> str:
                 f"{scenario['p99TickMs']:.3f}",
                 f"{scenario['maxTickMs']:.3f}",
                 format_bytes(float(scenario["allocatedBytesPerTick"])),
-                f"{scenario['finalRobots']}R/{scenario['finalBuildings']}B",
+                f"{scenario['finalUnits']}R/{scenario['finalBuildings']}B",
             ]
         )
 

@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.TopStrip;
@@ -10,13 +11,20 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// </summary>
 public sealed partial class StockpileEntry : PanelContainer
 {
-    [Export] private GoodType _good;
     [Export] private TextureRect _icon = null!;
     [Export] private Label _amount = null!;
 
-    public GoodType Good => _good;
+    /// <summary>The Good whose amount this shows; none until <see cref="ShowGood"/>.</summary>
+    public DefinitionId Good { get; private set; }
     public TextureRect Icon => _icon;
     public Label Amount => _amount;
+
+    /// <summary>Makes this the entry of <paramref name="good"/>, with its icon.</summary>
+    public void ShowGood(DefinitionId good)
+    {
+        Good = good;
+        _icon.Texture = UiIcons.Good(good);
+    }
 
     public override void _Ready()
     {

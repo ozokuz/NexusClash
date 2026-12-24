@@ -7,7 +7,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
@@ -32,7 +32,7 @@ public sealed class BotDuelTests
         MatchRunner runner = BotMatches.Create(Seed);
         Match match = runner.Match;
         SideId[] sides = MatchFormats.Sides(MatchFormat.OneVsOne).ToArray();
-        Dictionary<EntityId, MatchOrderKind> lastOrderOfRobot = new();
+        Dictionary<EntityId, MatchOrderKind> lastOrderOfUnit = new();
         Dictionary<SideId, int> attackMoves = sides.ToDictionary(side => side, _ => 0);
         HashSet<SideId> rearmedByThemselves = new();
         Dictionary<SideId, BuildingState> secondHqs = new();
@@ -52,19 +52,19 @@ public sealed class BotDuelTests
 
                 if (order.Kind != MatchOrderKind.SetAutoRearm)
                 {
-                    foreach (EntityId robot in order.Robots)
+                    foreach (EntityId unit in order.Units)
                     {
-                        lastOrderOfRobot[robot] = order.Kind;
+                        lastOrderOfUnit[unit] = order.Kind;
                     }
                 }
             }
 
-            foreach (RobotState robot in match.Robots)
+            foreach (UnitState unit in match.Units)
             {
-                if (robot is { IsAlive: true, Combat.Order: CombatOrder.Rearming }
-                    && lastOrderOfRobot.TryGetValue(robot.Id, out MatchOrderKind last) && last == MatchOrderKind.AttackMove)
+                if (unit is { IsAlive: true, Weapon.Order: CombatOrder.Rearming }
+                    && lastOrderOfUnit.TryGetValue(unit.Id, out MatchOrderKind last) && last == MatchOrderKind.AttackMove)
                 {
-                    rearmedByThemselves.Add(robot.Side);
+                    rearmedByThemselves.Add(unit.Side);
                 }
             }
 

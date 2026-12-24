@@ -3,7 +3,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using Xunit;
@@ -11,7 +11,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Views;
 
 /// <summary>
-/// What a viewer's <see cref="RobotDetail"/> and <see cref="TurretView"/> say a Robot or Turret
+/// What a viewer's <see cref="UnitDetail"/> and <see cref="TurretView"/> say a Unit or Turret
 /// works on and whether it is Idle: the views decide and draw from these instead of the match.
 /// </summary>
 public sealed class ObserverOrderTargetsTests
@@ -23,17 +23,17 @@ public sealed class ObserverOrderTargetsTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _west);
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _west + new Vector3(5f, 0f, 0f), 100);
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west + new Vector3(0f, 0f, 3f));
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(5f, 0f, 0f), 100);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west + new Vector3(0f, 0f, 3f));
         match.Fog.Refresh();
-        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(worker, out RobotView idle));
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetUnit(worker, out UnitView idle));
         Assert.True(idle.Detail!.IsIdle);
         Assert.False(idle.Detail.EndsWithLoopingOrder);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
 
-        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(worker, out RobotView working));
-        RobotDetail detail = working.Detail!;
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetUnit(worker, out UnitView working));
+        UnitDetail detail = working.Detail!;
         Assert.False(detail.IsIdle);
         Assert.True(detail.EndsWithLoopingOrder);
         Assert.False(detail.IsOneTimeDelivery);
@@ -46,32 +46,32 @@ public sealed class ObserverOrderTargetsTests
     public void AnAttackTargetIsNamedOnlyWhileTheViewerSeesIt()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId raider = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _west);
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Runner, _west + new Vector3(4f, 0f, 0f));
+        EntityId raider = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _west);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Runner, _west + new Vector3(4f, 0f, 0f));
         match.SetAmmo(raider, 10);
         match.Fog.Refresh();
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [raider], enemy).Succeeded);
 
-        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(raider, out RobotView seen));
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetUnit(raider, out UnitView seen));
         Assert.Equal(enemy, seen.Detail!.Targets.Attack);
 
         Assert.True(TestOrders.Move(match, [enemy], new Vector3(14f, 0f, 14f)).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => !match.Fog.IsVisibleTo(SideId.Cyan, enemy), 5f));
 
-        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(raider, out RobotView hidden));
+        Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetUnit(raider, out UnitView hidden));
         Assert.Equal(CombatOrder.Attacking, hidden.Detail!.CombatOrder);
         Assert.True(hidden.Detail.Targets.Attack.IsNone);
-        Assert.Equal(enemy, Observer.Observe(match, Viewer.Spectator).Robots[0].Detail!.Targets.Attack);
+        Assert.Equal(enemy, Observer.Observe(match, Viewer.Spectator).Units[0].Detail!.Targets.Attack);
     }
 
     [Fact]
-    public void ATurretNamesTheRobotItAimsAtToItsTeam()
+    public void ATurretNamesTheUnitItAimsAtToItsTeam()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
         EntityId turret = match.AddBuilding(SideId.Cyan, TestMatches.Turret, Vector3.Zero);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 3f));
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(6f, 0f, 0f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 3f));
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, new Vector3(6f, 0f, 0f));
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetBuilding(turret, out BuildingView idle));
         Assert.True(idle.Detail!.Turret!.TargetId.IsNone);
 

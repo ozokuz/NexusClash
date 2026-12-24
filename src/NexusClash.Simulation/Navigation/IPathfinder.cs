@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Navigation;
 /// </summary>
 public interface IPathfinder
 {
-    /// <summary>Goes up by one each time <see cref="ApplyChanges"/> changes the navmesh; Robots repath when it moves.</summary>
+    /// <summary>Goes up by one each time <see cref="ApplyChanges"/> changes the navmesh; Units repath when it moves.</summary>
     int NavigationVersion { get; }
 
     /// <summary>The footprints in the navmesh (or waiting for <see cref="ApplyChanges"/>), by entity id.</summary>
@@ -35,10 +35,10 @@ public interface IPathfinder
     bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null);
 
     /// <summary>
-    /// True when a Robot can walk straight from <paramref name="from"/> to <paramref name="to"/> on the
+    /// True when a Unit can walk straight from <paramref name="from"/> to <paramref name="to"/> on the
     /// navmesh, ending within a few centimetres of <paramref name="to"/>. False when an edge of the
     /// navmesh (a footprint, a cliff) stands across the way, or nothing is near <paramref name="from"/>.
-    /// A walk that runs along an edge, as a Robot pressed against a wall slides along it, is walkable.
+    /// A walk that runs along an edge, as a Unit pressed against a wall slides along it, is walkable.
     /// </summary>
     bool IsStraightWalkable(Vector3 from, Vector3 to);
 

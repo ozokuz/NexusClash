@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
@@ -21,8 +22,8 @@ public sealed class BuildingVisualsTests
         try
         {
             Node3D preview = BuildingPlacementPreview.CreatePlacementPreview(
-                BuildingType.WoodStation,
-                BuildingCatalog.GetFootprintSize(BuildingType.WoodStation),
+                BuildingIds.WoodStation,
+                BuildingCatalog.Default.Find(BuildingIds.WoodStation)!.FootprintSize,
                 12f,
                 out MeshInstance3D[] tintRenderers);
             root.AddChild(preview);
@@ -66,7 +67,7 @@ public sealed class BuildingVisualsTests
                 "TestWoodStation",
                 new Vector3(-24f, 0f, -24f),
                 SideId.Cyan,
-                BuildingType.WoodStation,
+                BuildingIds.WoodStation,
                 arena.Config,
                 arena.BuildingsRoot);
             AssertThat(woodStation.GetNodeOrNull<Node3D>("OperationalVisuals/LogRack")).IsNotNull();

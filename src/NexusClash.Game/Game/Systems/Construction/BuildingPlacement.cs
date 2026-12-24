@@ -6,6 +6,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -30,22 +31,22 @@ public readonly struct PlacementValidationResult
     public readonly string Message;
     public readonly Vector3 PlacementPosition;
     public readonly BuildPlacement Placement;
-    private readonly IReadOnlyList<EntityId>? _robotsToMove;
+    private readonly IReadOnlyList<EntityId>? _unitsToMove;
 
     public PlacementValidationResult(
         bool isValid, PlacementRejection reason, string message, Vector3 placementPosition, BuildPlacement placement = default,
-        IReadOnlyList<EntityId>? robotsToMove = null)
+        IReadOnlyList<EntityId>? unitsToMove = null)
     {
         IsValid = isValid;
         Reason = reason;
         Message = message;
         PlacementPosition = placementPosition;
         Placement = placement;
-        _robotsToMove = robotsToMove;
+        _unitsToMove = unitsToMove;
     }
 
-    /// <summary>The Team's Idle Robots that step off the footprint when the building is placed (#54): the preview's "will move" highlight.</summary>
-    public IReadOnlyList<EntityId> RobotsToMove => _robotsToMove ?? [];
+    /// <summary>The Team's Idle Units that step off the footprint when the building is placed (#54): the preview's "will move" highlight.</summary>
+    public IReadOnlyList<EntityId> UnitsToMove => _unitsToMove ?? [];
 }
 
 /// <summary>
@@ -62,7 +63,7 @@ public static class BuildingPlacementService
     /// </summary>
     public static PlacementValidationResult ValidatePlacement(
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 worldPosition,
         MatchController? match = null,
         BuildRotation rotation = BuildRotation.Deg0)
@@ -82,20 +83,20 @@ public static class BuildingPlacementService
         PlacementCheck check;
         if (controller.Simulation is Simulation.Matches.Match simulation)
         {
-            check = simulation.CheckPlacement(side, DefinitionIds.Of(type), flat.ToNumerics(), rotation);
+            check = simulation.CheckPlacement(side, type, flat.ToNumerics(), rotation);
         }
         else if (controller.LastView is MatchView view)
         {
             // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
             check = PlacementPreview.Check(
-                view, controller.Definitions!, controller.StartSettings(), side, DefinitionIds.Of(type), flat.ToNumerics(), rotation);
-            // Whether the Robots that step off have room needs the Host's navmesh: a refusal in its answer,
+                view, controller.Definitions!, controller.StartSettings(), side, type, flat.ToNumerics(), rotation);
+            // Whether the Units that step off have room needs the Host's navmesh: a refusal in its answer,
             // once in, decides. Whether the Side can afford it stays the view's: the answer may be older.
-            if (check.RobotsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
-                && sync.TryGetHostPlacement(new PlacementQuery(DefinitionIds.Of(type), check.Placement), view.Tick, out PlacementAnswer answer)
+            if (check.UnitsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
+                && sync.TryGetHostPlacement(new PlacementQuery(type, check.Placement), view.Tick, out PlacementAnswer answer)
                 && answer.Rejection is not (PlacementRejection.None or PlacementRejection.InsufficientResources))
             {
-                check = check with { Rejection = answer.Rejection, RobotsToMove = answer.RobotsToMove };
+                check = check with { Rejection = answer.Rejection, UnitsToMove = answer.UnitsToMove };
             }
         }
         else
@@ -103,10 +104,10 @@ public static class BuildingPlacementService
             return new PlacementValidationResult(false, PlacementRejection.InFogOfWar, "Waiting for the Host", flat);
         }
 
-        PlacementRejection rejection = controller.HasMatchEnded && Array.IndexOf(BuildingCatalog.BuildableTypes, type) >= 0
+        PlacementRejection rejection = controller.HasMatchEnded && controller.Config.Buildings.Find(type) is { Buildable: true }
             ? PlacementRejection.MatchEnded
             : check.Rejection;
-        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement, check.RobotsToMove);
+        return Result(controller, side, type, rejection, check.Position.ToGodot(), check.Placement, check.UnitsToMove);
     }
 
     /// <summary>
@@ -135,7 +136,7 @@ public static class BuildingPlacementService
     /// </summary>
     public static bool TryPlaceBuilding(
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 worldPosition,
         out PlacementValidationResult validation,
         MatchController? match = null,
@@ -146,7 +147,7 @@ public static class BuildingPlacementService
     public static bool TryPlaceBuilding(
         SideId issuer,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 worldPosition,
         out PlacementValidationResult validation,
         MatchController? match = null,
@@ -178,7 +179,7 @@ public static class BuildingPlacementService
     /// worded for the placement UI.
     /// </summary>
     public static PlacementValidationResult ResultOf(
-        MatchController controller, SideId side, BuildingType type, OrderOutcome outcome, Vector3 position, BuildPlacement placement)
+        MatchController controller, SideId side, DefinitionId type, OrderOutcome outcome, Vector3 position, BuildPlacement placement)
     {
         ArgumentNullException.ThrowIfNull(controller);
         if (outcome.Succeeded)
@@ -200,10 +201,10 @@ public static class BuildingPlacementService
     /// True when <paramref name="side"/> already has as many of <paramref name="type"/> (Construction
     /// sites included) as a Side may have, e.g. two HQs; <paramref name="message"/> says so.
     /// </summary>
-    public static bool IsAtBuildingLimit(MatchController match, SideId side, BuildingType type, out string message)
+    public static bool IsAtBuildingLimit(MatchController match, SideId side, DefinitionId type, out string message)
     {
         message = string.Empty;
-        int limit = BuildingCatalog.GetMaxPerSide(type);
+        int limit = match.Config.Buildings.Find(type)?.MaxPerSide ?? 0;
         if (limit <= 0 || !match.IsInitialized)
         {
             return false;
@@ -223,39 +224,40 @@ public static class BuildingPlacementService
             return false;
         }
 
-        message = PlacementRejectionText.LimitReached(type);
+        message = PlacementRejectionText.LimitReached(type, match.Config.Buildings);
         return true;
     }
 
     private static PlacementValidationResult Result(
-        MatchController controller, SideId side, BuildingType type, PlacementRejection rejection, Vector3 position, BuildPlacement placement,
-        IReadOnlyList<EntityId>? robotsToMove = null)
+        MatchController controller, SideId side, DefinitionId type, PlacementRejection rejection, Vector3 position, BuildPlacement placement,
+        IReadOnlyList<EntityId>? unitsToMove = null)
     {
         if (rejection == PlacementRejection.None)
         {
-            return new PlacementValidationResult(true, rejection, string.Empty, position, placement, robotsToMove);
+            return new PlacementValidationResult(true, rejection, string.Empty, position, placement, unitsToMove);
         }
 
         GoodsContext at = GoodsContexts.At(position);
         string message = PlacementRejectionText.Format(
-            rejection, type, controller.Config!.GetBuildingCost(type), controller.GoodsAt(side, at));
-        return new PlacementValidationResult(false, rejection, message, position, placement, robotsToMove);
+            rejection, type, controller.Config!.Buildings, controller.Config.GetBuildingCost(type), controller.GoodsAt(side, at));
+        return new PlacementValidationResult(false, rejection, message, position, placement, unitsToMove);
     }
 }
 
 /// <summary>The UI text of each <see cref="PlacementRejection"/>: the cursor message, the Bot's notes and LAN Guest feedback.</summary>
 public static class PlacementRejectionText
 {
-    public static string Format(PlacementRejection rejection, BuildingType type, GoodAmounts cost, GoodAmounts available) => rejection switch
+    public static string Format(PlacementRejection rejection, DefinitionId type, BuildingCatalog buildings, GoodAmounts cost, GoodAmounts available) => rejection switch
     {
         PlacementRejection.None => string.Empty,
-        PlacementRejection.InvalidBuildingType => $"Cannot build {BuildingCatalog.GetDisplayName(type)}",
+        PlacementRejection.InvalidBuildingType => $"Cannot build {buildings.GetDisplayName(type)}",
+        PlacementRejection.NotInFaction => $"Your Faction cannot build {buildings.GetDisplayName(type)}",
         PlacementRejection.MatchEnded => "Match has ended",
-        PlacementRejection.BuildingLimitReached => LimitReached(type),
+        PlacementRejection.BuildingLimitReached => LimitReached(type, buildings),
         PlacementRejection.OutOfBounds => "Outside playable bounds",
         PlacementRejection.NearRamp => "Too close to a Ramp",
         PlacementRejection.InFogOfWar => "In fog of war",
-        PlacementRejection.BlockedByRobot => "Blocked by Robot",
+        PlacementRejection.BlockedByUnit => "Blocked by Unit",
         PlacementRejection.BlockedByBuilding => "Blocked by building",
         PlacementRejection.BlockedByDeposit => "Blocked by Deposit",
         PlacementRejection.BlockedByObstacle => "Blocked by terrain",
@@ -264,8 +266,8 @@ public static class PlacementRejectionText
         _ => "Can't build here",
     };
 
-    public static string LimitReached(BuildingType type) =>
-        $"{BuildingCatalog.GetDisplayName(type)} limit reached ({BuildingCatalog.GetMaxPerSide(type)})";
+    public static string LimitReached(DefinitionId type, BuildingCatalog buildings) =>
+        $"{buildings.GetDisplayName(type)} limit reached ({buildings.Find(type)?.MaxPerSide ?? 0})";
 
     private static string Shortage(GoodAmounts cost, GoodAmounts available)
     {

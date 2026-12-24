@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>
 /// What one <see cref="Viewer"/> may know of a match after a tick (<see cref="Observer.Observe"/>):
-/// every Side's public standing, the Robots, buildings and Deposits it sees or remembers, its
+/// every Side's public standing, the Units, buildings and Deposits it sees or remembers, its
 /// Team's fog, and the match's outcome. Hidden details are null, never stale values; everything
 /// here may be drawn as is. Records compare by value, except <see cref="Fog"/> (by reference).
 /// </summary>
@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Epoch">The match's <see cref="Match.ViewEpoch"/>: it moves when a keyframe restore rewinds the match.</param>
 /// <param name="Viewer">Who the view is for.</param>
 /// <param name="Sides">Every Side of the match, in Seat order.</param>
-/// <param name="Robots">The live Robots the viewer sees, in entity-id order.</param>
+/// <param name="Units">The live Units the viewer sees, in entity-id order.</param>
 /// <param name="Buildings">The buildings the viewer sees or remembers, in entity-id order.</param>
 /// <param name="Deposits">The Deposits the viewer sees or has found, in entity-id order.</param>
 /// <param name="Fog">The viewer's Team's fog (shared, live); null for a spectator or without Fog of war.</param>
@@ -25,16 +25,16 @@ public sealed record MatchView(
     int Epoch,
     Viewer Viewer,
     ValueList<SideView> Sides,
-    ValueList<RobotView> Robots,
+    ValueList<UnitView> Units,
     ValueList<BuildingView> Buildings,
     ValueList<DepositView> Deposits,
     TeamFog? Fog,
     MatchOutcome Outcome)
 {
-    public bool TryGetRobot(EntityId id, out RobotView robot)
+    public bool TryGetUnit(EntityId id, out UnitView unit)
     {
-        robot = Find(Robots, id, static r => r.Id)!;
-        return robot != null;
+        unit = Find(Units, id, static r => r.Id)!;
+        return unit != null;
     }
 
     public bool TryGetBuilding(EntityId id, out BuildingView building)
@@ -49,12 +49,12 @@ public sealed record MatchView(
         return deposit != null;
     }
 
-    /// <summary>True when a Robot or building <paramref name="id"/> is in the view (seen or remembered).</summary>
-    public bool Contains(EntityId id) => TryGetRobot(id, out _) || TryGetBuilding(id, out _);
+    /// <summary>True when a Unit or building <paramref name="id"/> is in the view (seen or remembered).</summary>
+    public bool Contains(EntityId id) => TryGetUnit(id, out _) || TryGetBuilding(id, out _);
 
-    /// <summary>True when Robot or building <paramref name="id"/> is seen now (not only remembered).</summary>
+    /// <summary>True when Unit or building <paramref name="id"/> is seen now (not only remembered).</summary>
     public bool Sees(EntityId id) =>
-        TryGetRobot(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
+        TryGetUnit(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
 
     public SideView? SideOf(SideId side)
     {

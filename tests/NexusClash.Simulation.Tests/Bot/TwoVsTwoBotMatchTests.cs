@@ -7,7 +7,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
@@ -32,9 +32,9 @@ public sealed class TwoVsTwoBotMatchTests
         Dictionary<EntityId, SideId> sideOf = new();
         for (int tick = 0; tick < matchSeconds * TickRate.TicksPerSecond && !match.Outcome.IsOver; tick++)
         {
-            foreach (RobotState robot in match.Robots)
+            foreach (UnitState unit in match.Units)
             {
-                sideOf[robot.Id] = robot.Side;
+                sideOf[unit.Id] = unit.Side;
             }
 
             foreach (BuildingState building in match.Buildings)

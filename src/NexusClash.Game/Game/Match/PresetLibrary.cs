@@ -150,7 +150,7 @@ public sealed partial class PresetLibrary
 
     /// <summary>
     /// <paramref name="settings"/> with everything the Match preset <paramref name="name"/> holds,
-    /// including its Map preset's Map settings. Format, Seats and the Map seed stay as they were.
+    /// including its Map preset's Map settings. Format, Seats, their Factions and the Map seed stay as they were.
     /// </summary>
     public MatchSettings ApplyMatchPreset(MatchSettings settings, string name)
     {

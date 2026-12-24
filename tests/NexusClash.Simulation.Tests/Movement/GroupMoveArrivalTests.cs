@@ -4,31 +4,31 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Tests.Movement;
 
 /// <summary>
-/// On a generated map, every Robot of a group move gets to its spot and stops: none is left
-/// pressing forever against Robots that arrived first, around the HQ or across the map. Past
-/// buildings, through gaps between them and in the open, a group loses little time blocked: a Robot
+/// On a generated map, every Unit of a group move gets to its spot and stops: none is left
+/// pressing forever against Units that arrived first, around the HQ or across the map. Past
+/// buildings, through gaps between them and in the open, a group loses little time blocked: a Unit
 /// counts as blocked on a tick when it covers less than a quarter of its speed along its remaining path.
 /// </summary>
 public sealed class GroupMoveArrivalTests
 {
     private const int SettleSeconds = 30;
 
-    // Measured after #47: at most 0.33 s in all (20 Robots) and one tick for any one Robot, in every one of these moves.
+    // Measured after #47: at most 0.33 s in all (20 Units) and one tick for any one Unit, in every one of these moves.
     private const float TotalBlockedSeconds = 0.4f;
     private const float WorstBlockedSeconds = 0.1f;
 
-    /// <summary>How long a group may take through a one-cell gap. Measured: 12.5 s at worst for 20 Robots (before #47, up to ~50 s).</summary>
+    /// <summary>How long a group may take through a one-cell gap. Measured: 12.5 s at worst for 20 Units (before #47, up to ~50 s).</summary>
     private const float GapSeconds = 15f;
 
     [Fact]
-    public void EveryRobotOfAGroupMoveArrivesAndStops()
+    public void EveryUnitOfAGroupMoveArrivesAndStops()
     {
         Match match = TestMatches.OnGeneratedMap();
         Vector3 cyanHq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
@@ -47,7 +47,7 @@ public sealed class GroupMoveArrivalTests
         AssertAllStopped(match, aroundHq, "around the HQ");
 
         // A bigger group across the map, the opening Workers included.
-        List<EntityId> acrossMap = [.. Observer.Observe(match, Viewer.Of(SideId.Cyan)).Robots.Where(r => r.Side == SideId.Cyan).Select(r => r.Id)];
+        List<EntityId> acrossMap = [.. Observer.Observe(match, Viewer.Of(SideId.Cyan)).Units.Where(r => r.Side == SideId.Cyan).Select(r => r.Id)];
         for (int i = 0; i < 10; i++)
         {
             acrossMap.Add(Spawn(match, cyanHq + new Vector3(4f + (i % 5 * 1.2f), 0f, 4f + (i / 5 * 1.2f))));
@@ -59,7 +59,7 @@ public sealed class GroupMoveArrivalTests
     }
 
     [Fact]
-    public void AGroupFlowsThroughAGapBetweenBuildingsWithoutRobotsStandingStuck()
+    public void AGroupFlowsThroughAGapBetweenBuildingsWithoutUnitsStandingStuck()
     {
         Match match = TestMatches.OnFlatGround();
         match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, -3.5f));
@@ -67,7 +67,7 @@ public sealed class GroupMoveArrivalTests
         List<EntityId> group = [];
         for (int i = 0; i < 20; i++)
         {
-            group.Add(match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-10f - (i % 4 * 1.2f), 0f, -2f + (i / 4 * 1.2f))));
+            group.Add(match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-10f - (i % 4 * 1.2f), 0f, -2f + (i / 4 * 1.2f))));
         }
 
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(10f, 0f, 0f)).Accepted);
@@ -99,7 +99,7 @@ public sealed class GroupMoveArrivalTests
     {
         Match match = GapLayouts.WithAOneCellGap();
 
-        Dictionary<EntityId, float> blocked = MoveBlock(match, new Vector3(-8f, 0f, -2f), new Vector3(8f, 0f, 0f), robots: 8);
+        Dictionary<EntityId, float> blocked = MoveBlock(match, new Vector3(-8f, 0f, -2f), new Vector3(8f, 0f, 0f), units: 8);
         AssertHardlyBlocked(match, blocked);
     }
 
@@ -119,16 +119,16 @@ public sealed class GroupMoveArrivalTests
     [InlineData(20, -2f)]
     [InlineData(20, -1f)]
     [InlineData(20, 0f)]
-    public void AGroupOfAnySizeGetsThroughAOneCellGapWhereverItStarts(int robots, float startZ)
+    public void AGroupOfAnySizeGetsThroughAOneCellGapWhereverItStarts(int units, float startZ)
     {
         Match match = GapLayouts.WithAOneCellGap();
-        List<EntityId> group = GapLayouts.SpawnBlock(match, new Vector3(-8f, 0f, startZ), robots);
+        List<EntityId> group = GapLayouts.SpawnBlock(match, new Vector3(-8f, 0f, startZ), units);
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], new Vector3(8f, 0f, 0f)).Accepted);
 
-        bool arrived = TestMatches.RunUntil(match, () => group.All(id => !match.GetRobot(id).Mover.IsMoving), GapSeconds);
+        bool arrived = TestMatches.RunUntil(match, () => group.All(id => !match.GetUnit(id).Mover.IsMoving), GapSeconds);
 
-        Assert.True(arrived, $"after {GapSeconds} s, {group.Count(id => match.GetRobot(id).Mover.IsMoving)} of {robots} Robots were still on the way");
-        Assert.All(group, id => Assert.True(match.GetRobot(id).Position.X > 2f, $"Robot {id.Value} stopped at {match.GetRobot(id).Position}, short of the gap's far end"));
+        Assert.True(arrived, $"after {GapSeconds} s, {group.Count(id => match.GetUnit(id).Mover.IsMoving)} of {units} Units were still on the way");
+        Assert.All(group, id => Assert.True(match.GetUnit(id).Position.X > 2f, $"Unit {id.Value} stopped at {match.GetUnit(id).Position}, short of the gap's far end"));
     }
 
     [Fact]
@@ -144,45 +144,45 @@ public sealed class GroupMoveArrivalTests
         AssertHardlyBlocked(match, blocked);
     }
 
-    /// <summary>Moves a block (<see cref="GapLayouts.SpawnBlock"/>) to <paramref name="goal"/> and returns how long each Robot was blocked on the way.</summary>
-    private static Dictionary<EntityId, float> MoveBlock(Match match, Vector3 front, Vector3 goal, int robots = 20)
+    /// <summary>Moves a block (<see cref="GapLayouts.SpawnBlock"/>) to <paramref name="goal"/> and returns how long each Unit was blocked on the way.</summary>
+    private static Dictionary<EntityId, float> MoveBlock(Match match, Vector3 front, Vector3 goal, int units = 20)
     {
-        List<EntityId> group = GapLayouts.SpawnBlock(match, front, robots);
+        List<EntityId> group = GapLayouts.SpawnBlock(match, front, units);
         Assert.Equal(group.Count, TestOrders.Move(match, [.. group], goal).Accepted);
         return SecondsStuck(match, group, SettleSeconds);
     }
 
-    /// <summary>Every Robot arrived, with next to no time blocked for the group or any one Robot.</summary>
+    /// <summary>Every Unit arrived, with next to no time blocked for the group or any one Unit.</summary>
     private static void AssertHardlyBlocked(Match match, Dictionary<EntityId, float> blocked)
     {
-        string measured = $"{blocked.Values.Sum():0.00} s blocked in all, worst Robot {blocked.Values.Max():0.00} s";
-        Assert.All(blocked.Keys, id => Assert.False(match.GetRobot(id).Mover.IsMoving, $"Robot {id.Value} never arrived ({measured})"));
+        string measured = $"{blocked.Values.Sum():0.00} s blocked in all, worst Unit {blocked.Values.Max():0.00} s";
+        Assert.All(blocked.Keys, id => Assert.False(match.GetUnit(id).Mover.IsMoving, $"Unit {id.Value} never arrived ({measured})"));
         Assert.True(blocked.Values.Sum() < TotalBlockedSeconds, measured);
         Assert.True(blocked.Values.Max() < WorstBlockedSeconds, measured);
     }
 
     /// <summary>
-    /// Runs until every Robot of <paramref name="group"/> has stopped, or <paramref name="maxSeconds"/>,
+    /// Runs until every Unit of <paramref name="group"/> has stopped, or <paramref name="maxSeconds"/>,
     /// and returns how long each spent stuck: moving, yet covering under a quarter of its speed along
     /// what is left of its path.
     /// </summary>
     private static Dictionary<EntityId, float> SecondsStuck(Match match, List<EntityId> group, int maxSeconds)
     {
         var stuckTicks = group.ToDictionary(id => id, _ => 0);
-        var left = group.ToDictionary(id => id, id => PathLeft(match.GetRobot(id)));
-        for (int tick = 0; tick < maxSeconds * TickRate.TicksPerSecond && group.Any(id => match.GetRobot(id).Mover.IsMoving); tick++)
+        var left = group.ToDictionary(id => id, id => PathLeft(match.GetUnit(id)));
+        for (int tick = 0; tick < maxSeconds * TickRate.TicksPerSecond && group.Any(id => match.GetUnit(id).Mover.IsMoving); tick++)
         {
             TestMatches.RunTicks(match, 1);
             foreach (EntityId id in group)
             {
-                RobotState robot = match.GetRobot(id);
-                if (!robot.Mover.IsMoving)
+                UnitState unit = match.GetUnit(id);
+                if (!unit.Mover.IsMoving)
                 {
                     continue;
                 }
 
-                float now = PathLeft(robot);
-                if (left[id] - now < robot.Speed * 0.25f / TickRate.TicksPerSecond)
+                float now = PathLeft(unit);
+                if (left[id] - now < unit.Speed * 0.25f / TickRate.TicksPerSecond)
                 {
                     stuckTicks[id]++;
                 }
@@ -194,17 +194,17 @@ public sealed class GroupMoveArrivalTests
         return stuckTicks.ToDictionary(pair => pair.Key, pair => pair.Value / (float)TickRate.TicksPerSecond);
     }
 
-    private static float PathLeft(RobotState robot)
+    private static float PathLeft(UnitState unit)
     {
-        Vector3 at = robot.Position;
+        Vector3 at = unit.Position;
         float length = 0f;
-        foreach (Vector3 waypoint in robot.Mover.RemainingPath)
+        foreach (Vector3 waypoint in unit.Mover.RemainingPath)
         {
             length += FlatDistance(at, waypoint);
             at = waypoint;
         }
 
-        return length + FlatDistance(at, robot.Mover.Destination);
+        return length + FlatDistance(at, unit.Mover.Destination);
     }
 
     private static float FlatDistance(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
@@ -212,7 +212,7 @@ public sealed class GroupMoveArrivalTests
     private static EntityId Spawn(Match match, Vector3 near)
     {
         Assert.True(match.TrySampleNavMesh(near, 4f, out Vector3 at));
-        return match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, at);
+        return match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, at);
     }
 
     private static void AssertAllStopped(Match match, List<EntityId> group, string move)
@@ -220,8 +220,8 @@ public sealed class GroupMoveArrivalTests
         MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
         foreach (EntityId id in group)
         {
-            Assert.True(view.TryGetRobot(id, out RobotView robot));
-            Assert.False(robot.IsMoving, $"Robot {id.Value} is still moving {move}, at {robot.Position}");
+            Assert.True(view.TryGetUnit(id, out UnitView unit));
+            Assert.False(unit.IsMoving, $"Unit {id.Value} is still moving {move}, at {unit.Position}");
         }
     }
 }

@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Net;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 using NexusClash.Systems.FogOfWar;
@@ -191,7 +191,7 @@ public sealed class LanSeatsAndSpectatorsTests
         AssertTeamView(match, limeView!, SideId.Lime);
         AssertThat(orangeView!.SideOf(SideId.Orange)!.Goods).IsEqual(match.GoodsOf(SideId.Orange));
         AssertThat(StockpilesIn(orangeView)).IsEqual(1);
-        AssertThat(CountRobots(match)).IsEqual(spectatorView!.Robots.Count);
+        AssertThat(CountUnits(match)).IsEqual(spectatorView!.Units.Count);
         AssertThat(StockpilesIn(spectatorView)).IsEqual(4);
 
         // The Orange Guest drops mid-match: Orange surrenders, Cyan plays on, and every Guest sees it in its next snapshot.
@@ -293,7 +293,7 @@ public sealed class LanSeatsAndSpectatorsTests
         match.FogOfWar!.RefreshVisibility();
         match.LanSync!.SendSnapshotToGuest();
         AssertThat(Pump(() => spectatorView != null)).IsTrue();
-        AssertThat(spectatorView!.Robots.Count).IsEqual(CountRobots(match));
+        AssertThat(spectatorView!.Units.Count).IsEqual(CountUnits(match));
         AssertThat(StockpilesIn(spectatorView)).IsEqual(2);
 
         // A Spectator gives no orders: the Host refuses one under its tag, so the Spectator hears an outcome.
@@ -348,46 +348,46 @@ public sealed class LanSeatsAndSpectatorsTests
         return count;
     }
 
-    private static int CountRobots(MatchController match)
+    private static int CountUnits(MatchController match)
     {
         int count = 0;
         foreach (SideId side in match.Sides)
         {
-            count += TestRobots.Of(match, side).Count;
+            count += TestUnits.Of(match, side).Count;
         }
 
         return count;
     }
 
     /// <summary>
-    /// <paramref name="view"/> holds every Robot of <paramref name="side"/>'s Team and only those
-    /// enemy Robots the Team sees on the Host.
+    /// <paramref name="view"/> holds every Unit of <paramref name="side"/>'s Team and only those
+    /// enemy Units the Team sees on the Host.
     /// </summary>
     private static void AssertTeamView(MatchController match, MatchView view, SideId side)
     {
         SimulationMatch simulation = match.Simulation!;
         HashSet<int> sent = new();
-        foreach (RobotView robot in view.Robots)
+        foreach (UnitView unit in view.Units)
         {
-            sent.Add(robot.Id.Value);
+            sent.Add(unit.Id.Value);
         }
 
         int allies = 0;
-        foreach (RobotState robot in simulation.Robots)
+        foreach (UnitState unit in simulation.Units)
         {
-            if (!robot.IsAlive)
+            if (!unit.IsAlive)
             {
                 continue;
             }
 
-            if (match.AreAllies(robot.Side, side))
+            if (match.AreAllies(unit.Side, side))
             {
                 allies++;
-                AssertThat(sent.Contains(robot.Id.Value)).IsTrue();
+                AssertThat(sent.Contains(unit.Id.Value)).IsTrue();
             }
             else
             {
-                AssertThat(sent.Contains(robot.Id.Value)).IsEqual(simulation.Fog.IsVisibleTo(side, robot.Id));
+                AssertThat(sent.Contains(unit.Id.Value)).IsEqual(simulation.Fog.IsVisibleTo(side, unit.Id));
             }
         }
 

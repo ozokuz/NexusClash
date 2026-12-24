@@ -5,15 +5,15 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings.ConstructionSite;
 using NexusClash.Entities.Buildings.Turret;
-using NexusClash.Entities.Robots.Worker;
+using NexusClash.Entities.Units.Worker;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Production;
 using NexusClash.World;
-using RobotFactoryComponent = NexusClash.Entities.Buildings.RobotFactory.RobotFactory;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Entities.Buildings;
@@ -27,8 +27,8 @@ namespace NexusClash.Entities.Buildings;
 /// </summary>
 public sealed partial class Building : SideEntity
 {
-    [Export] private BuildingType _buildingType = BuildingType.HQ;
     [Export] private Vector2 _footprintSize = new(4f, 4f);
+    /// <summary>What this building is; null on a scene instance not set up yet.</summary>
     [Export] public BuildingDefinition? Definition { get; set; }
     [Export] private StaticBody3D? _hitBody;
     [Export] private CollisionShape3D? _hitShape;
@@ -40,7 +40,7 @@ public sealed partial class Building : SideEntity
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
     [Export] private AutomaticFactory? _automaticFactory;
-    [Export] private RobotFactoryComponent? _robotFactory;
+    [Export] private ProductionBuilding? _productionBuilding;
     [Export] private TurretBehavior? _turretBehavior;
 
     private bool _isUnderConstruction;
@@ -52,7 +52,8 @@ public sealed partial class Building : SideEntity
     private int _viewActiveBuilderCount;
     private SimulationMatch? _simulation;
 
-    public BuildingType Type => _buildingType;
+    /// <summary>The definition id of this building; the default id, naming nothing, before it is set up.</summary>
+    public DefinitionId Type => Definition?.DefinitionId ?? default;
 
     /// <summary>True once the view draws a building of the simulation's match.</summary>
     public bool IsBound => _simulation != null;
@@ -62,7 +63,7 @@ public sealed partial class Building : SideEntity
     public Vector2 FootprintSize => _footprintSize;
     public StaticBody3D? HitBody => _hitBody;
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
-    public RobotFactoryComponent? RobotFactory => _robotFactory;
+    public ProductionBuilding? ProductionBuilding => _productionBuilding;
     public TurretBehavior? Turret => _turretBehavior;
     public Node3D? OperationalVisuals => _operationalVisuals;
     public Node3D? ConstructionVisuals => _constructionVisuals;
@@ -106,14 +107,16 @@ public sealed partial class Building : SideEntity
         return maxMult - (maxMult - 1f) * Mathf.Pow(decay, activeBuilderCount - 1);
     }
 
-    public bool IsResourceStation => BuildingCatalog.IsResourceStation(_buildingType);
-    public bool IsAutomaticFactory => BuildingCatalog.IsAutomaticFactory(_buildingType);
-    public bool IsRobotFactory => BuildingCatalog.IsRobotFactory(_buildingType);
-    public bool IsFactory => BuildingCatalog.IsFactory(_buildingType);
-    public bool IsTurret => _buildingType == BuildingType.Turret;
+    public bool IsResourceStation => Definition?.IsResourceStation ?? false;
+    public bool IsAutomaticFactory => Definition?.IsAutomaticFactory ?? false;
+    public bool IsProductionBuilding => Definition?.IsProductionBuilding ?? false;
+    public bool IsFactory => Definition?.IsFactory ?? false;
+    public bool IsTurret => Definition?.IsTurret ?? false;
+    public bool IsHq => Definition?.IsHq ?? false;
+    public bool IsMunitionsFactory => !string.IsNullOrEmpty(Definition?.RearmGood);
     public override float HealthBarHeight => _healthBarAnchor != null && GodotObject.IsInstanceValid(_healthBarAnchor)
         ? _healthBarAnchor.Position.Y
-        : (_buildingType == BuildingType.HQ ? 3.7f : (_buildingType == BuildingType.Turret ? 2.6f : 3.0f));
+        : 3.0f;
     public override float HealthBarWidth => Mathf.Clamp(_footprintSize.X * 0.72f, 1.8f, 3.2f);
 
     public override void _Ready()
@@ -126,14 +129,15 @@ public sealed partial class Building : SideEntity
         base._Ready();
     }
 
-    public bool TryGetStationResourceType(out RawResourceType resourceType)
+    public bool TryGetStationGood(out DefinitionId good)
     {
-        return BuildingCatalog.TryGetStationResourceType(_buildingType, out resourceType);
+        good = Definition?.StationGoodId ?? default;
+        return IsResourceStation;
     }
 
-    public void ConfigureBuilding(SideId ownerSide, BuildingType type, Vector2 footprint, MatchConfig config)
+    public void ConfigureBuilding(SideId ownerSide, DefinitionId type, Vector2 footprint, MatchConfig config)
     {
-        _buildingType = type;
+        Definition = DefinitionFor(type, config);
         _footprintSize = footprint.LengthSquared() > 0.01f
             ? footprint
             : config.GetBuildingFootprint(type);
@@ -152,26 +156,22 @@ public sealed partial class Building : SideEntity
         ApplySideMaterials(ownerSide);
 
         Config = config;
-        BuildingTuning tuning = config.GetBuildingTuning(type);
-        _operationalSightRange = tuning.SightRange;
-        string displayName = Definition != null && !string.IsNullOrEmpty(Definition.DisplayName)
-            ? Definition.DisplayName
-            : BuildingCatalog.GetDisplayName(type);
-        InitializeEntity(ownerSide, displayName, tuning.MaxHp, tuning.SightRange);
+        _operationalSightRange = Definition.SightRange;
+        InitializeEntity(ownerSide, Definition.DisplayName, Definition.MaxHp, Definition.SightRange);
         EnsureProductionComponent();
         ApplyVisualState();
     }
 
     public void StartConstruction(
         SideId ownerSide,
-        BuildingType type,
+        DefinitionId type,
         Vector2 footprint,
         MatchConfig config,
         Node3D? operational = null,
         Node3D? construction = null,
         Node3D? selectionOutlineOverride = null)
     {
-        _buildingType = type;
+        Definition = DefinitionFor(type, config);
         _footprintSize = footprint.LengthSquared() > 0.01f
             ? footprint
             : config.GetBuildingFootprint(type);
@@ -198,28 +198,27 @@ public sealed partial class Building : SideEntity
         ApplySideMaterials(ownerSide);
 
         Config = config;
-        BuildingTuning tuning = config.GetBuildingTuning(type);
-        _operationalSightRange = tuning.SightRange;
-        _constructionDuration = Mathf.Max(0f, tuning.ConstructionSeconds);
+        _operationalSightRange = Definition.SightRange;
+        _constructionDuration = Mathf.Max(0f, Definition.ConstructionSeconds);
         _constructionElapsed = 0f;
         _isUnderConstruction = _constructionDuration > 0f;
 
         float initialSightRange = _isUnderConstruction
             ? config.ConstructionSiteSightRange
-            : tuning.SightRange;
-        string displayName = Definition != null && !string.IsNullOrEmpty(Definition.DisplayName)
-            ? Definition.DisplayName
-            : BuildingCatalog.GetDisplayName(type);
-        InitializeEntity(ownerSide, displayName, tuning.MaxHp, initialSightRange);
+            : Definition.SightRange;
+        InitializeEntity(ownerSide, Definition.DisplayName, Definition.MaxHp, initialSightRange);
 
         EnsureProductionComponent();
         ApplyVisualState();
         UpdateConstructionVisualProgress();
     }
 
+    private static BuildingDefinition DefinitionFor(DefinitionId type, MatchConfig config) =>
+        config.Buildings.Find(type) ?? throw new InvalidOperationException($"The match has no building \"{type}\".");
+
     private void EnsureProductionComponent()
     {
-        if (BuildingCatalog.IsAutomaticFactory(_buildingType))
+        if (IsAutomaticFactory)
         {
             if (_automaticFactory == null)
             {
@@ -227,17 +226,17 @@ public sealed partial class Building : SideEntity
                 AddChild(_automaticFactory);
             }
         }
-        else if (BuildingCatalog.IsRobotFactory(_buildingType))
+        else if (IsProductionBuilding)
         {
-            if (_robotFactory == null)
+            if (_productionBuilding == null)
             {
-                _robotFactory = new RobotFactoryComponent { Name = "RobotFactory" };
-                AddChild(_robotFactory);
+                _productionBuilding = new ProductionBuilding { Name = "ProductionBuilding" };
+                AddChild(_productionBuilding);
             }
 
-            _robotFactory.BindToBuilding(this);
+            _productionBuilding.BindToBuilding(this);
         }
-        else if (_buildingType == BuildingType.Turret)
+        else if (IsTurret)
         {
             if (_turretBehavior == null)
             {
@@ -302,9 +301,9 @@ public sealed partial class Building : SideEntity
         _turretBehavior?.SyncView();
         if (view.Detail is BuildingDetail detail)
         {
-            if (detail.RobotFactory != null)
+            if (detail.ProductionBuilding != null)
             {
-                _robotFactory?.NotifyProductionChanged();
+                _productionBuilding?.NotifyProductionChanged();
             }
 
             if (detail.AutomaticFactory != null)
@@ -319,7 +318,7 @@ public sealed partial class Building : SideEntity
     {
         _isRemoteView = true;
         _automaticFactory?.SetProcess(false);
-        _robotFactory?.SetProcess(false);
+        _productionBuilding?.SetProcess(false);
         _turretBehavior?.SetProcess(false);
     }
 

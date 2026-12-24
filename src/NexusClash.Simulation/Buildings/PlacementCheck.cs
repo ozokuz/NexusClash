@@ -10,18 +10,18 @@ namespace NexusClash.Simulation.Buildings;
 /// <param name="Placement">The Build grid cells and quarter turn checked: what a place-building order names.</param>
 public readonly record struct PlacementCheck(PlacementRejection Rejection, Vector3 Position, BuildPlacement Placement)
 {
-    private readonly ValueList<EntityId>? _robotsToMove;
+    private readonly ValueList<EntityId>? _unitsToMove;
 
     public bool IsValid => Rejection == PlacementRejection.None;
 
     /// <summary>
-    /// The Team's Idle Robots on the footprint or its clearance ring that step off when the building
+    /// The Team's Idle Units on the footprint or its clearance ring that step off when the building
     /// is placed (#54), in entity-id order; empty when none stand there or the placement is refused
     /// for another reason than its cost.
     /// </summary>
-    public ValueList<EntityId> RobotsToMove
+    public ValueList<EntityId> UnitsToMove
     {
-        get => _robotsToMove ?? [];
-        init => _robotsToMove = value;
+        get => _unitsToMove ?? [];
+        init => _unitsToMove = value;
     }
 }

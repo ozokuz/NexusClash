@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Bot;
@@ -22,7 +23,7 @@ internal sealed partial class BotEconomyDirector
         _depletedStationsBuffer.Clear();
         foreach (BuildingState b in w.Buildings)
         {
-            if (!b.IsAlive || b.IsDeconstructing || !w.TryGetStationGood(b, out RawResourceType good))
+            if (!b.IsAlive || b.IsDeconstructing || w.StationGoodOf(b) is not DefinitionId good)
             {
                 continue;
             }
@@ -47,32 +48,33 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>
     /// With the opening done, a full Reserve and enough Workers, the economy is established: the
-    /// Bot then puts its spare Wood and Ore into a second HQ before more factories. Returns true when
+    /// Bot then puts its spare Goods into a second HQ before more factories. Returns true when
     /// the Bot is saving up for it, so nothing else spends the Stockpile this decision.
     /// </summary>
     private bool TickSecondHq(BotWorld w, bool hasFullReserve)
     {
-        if (!hasFullReserve || !IsEconomyEstablished(w))
+        if (!hasFullReserve || !IsEconomyEstablished(w) || w.Roster.PlaceableHq is not BuildingRecord hq)
         {
             return false;
         }
 
-        int maxHqs = w.Match.Definitions.GetBuilding(BotDefinitions.Hq).MaxPerSide;
+        // Without a limit on HQs the Bot still wants only a second one.
+        int maxHqs = hq.MaxPerSide > 0 ? hq.MaxPerSide : 2;
         if (w.CountHqsAndSites() >= maxHqs)
         {
             return false;
         }
 
-        if (_placement.TryPlaceSecondHq(w, w.Hq))
+        if (_placement.TryPlaceSecondHq(w, hq.Id, w.Hq))
         {
             return true;
         }
 
         // Save up while it can't afford the HQ yet; a refused spot shouldn't stall the rest of the build.
-        return !w.CanAfford(w.BuildingCost(BotDefinitions.Hq));
+        return !w.CanAfford(hq.Cost);
     }
 
     private bool IsEconomyEstablished(BotWorld w) =>
-        OpeningStage == BotOpeningStage.Complete
-        && w.CountLiveRobots(BotDefinitions.Worker) >= w.Tuning.SecondHqMinWorkers;
+        IsOpeningComplete
+        && w.CountLiveUnits(IsWorker) >= w.Tuning.SecondHqMinWorkers;
 }

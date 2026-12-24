@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Entities.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -18,7 +20,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// </summary>
 public sealed partial class SelectionPanelView
 {
-    private readonly List<RobotView> _selectedViews = new();
+    private readonly List<UnitView> _selectedViews = new();
 
     private void RefreshFromView(MatchView view)
     {
@@ -44,11 +46,11 @@ public sealed partial class SelectionPanelView
 
         _removalBar.Clear();
         _selectedViews.Clear();
-        foreach (EntityId id in _selection.SelectedRobotIds)
+        foreach (EntityId id in _selection.SelectedUnitIds)
         {
-            if (view.TryGetRobot(id, out RobotView robot))
+            if (view.TryGetUnit(id, out UnitView unit))
             {
-                _selectedViews.Add(robot);
+                _selectedViews.Add(unit);
             }
         }
 
@@ -62,11 +64,11 @@ public sealed partial class SelectionPanelView
         RefreshAutoRearmButton(_selectedViews);
         if (_selectedViews.Count == 1)
         {
-            ShowRobot(_selectedViews[0]);
+            ShowUnit(_selectedViews[0]);
         }
         else
         {
-            ShowRobotGroups(_selectedViews);
+            ShowUnitGroups(_selectedViews);
         }
 
         RefitAndAnchor();
@@ -74,8 +76,8 @@ public sealed partial class SelectionPanelView
 
     private void ShowBuilding(BuildingView building, MatchView view)
     {
-        string name = DefinitionIds.DisplayNameOf(building.Definition);
-        DefinitionIds.TryGetBuildingType(building.Definition, out BuildingType type);
+        string name = MatchConfig.DisplayNameOf(building.Definition, _match?.Config);
+        BuildingDefinition? definition = (_match?.Config?.Buildings ?? BuildingCatalog.Default).Find(building.Definition);
         if (building.IsRemembered)
         {
             ResetSections(false, false, false, false, false, false, false, true);
@@ -112,17 +114,17 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_titleText, name);
         SideId? controlledSide = _side == null ? null : _match != null ? _match.ControlledSide : _side.Side;
         bool mine = building.Side == controlledSide;
-        if (mine && _side != null && detail?.RobotFactory != null && _selection.SelectedBuilding?.RobotFactory is { } robotFactory)
+        if (mine && _side != null && detail?.ProductionBuilding != null && _selection.SelectedBuilding?.ProductionBuilding is { } productionBuilding)
         {
             ResetSections(true, false, false, false, false, true, false, false);
-            _factoryPanel.Refresh(robotFactory, _side, _match);
+            _factoryPanel.Refresh(productionBuilding, _side, _match);
             return;
         }
 
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             FactoryRecipeTuning recipe = default;
-            bool hasRecipe = _match?.Config != null && _match.Config.TryGetAutomaticRecipe(type, out recipe);
+            bool hasRecipe = _match?.Config != null && _match.Config.TryGetAutomaticRecipe(building.Definition, out recipe);
             ResetSections(true, false, false, false, true, false, hasRecipe, true);
             if (hasRecipe)
             {
@@ -139,18 +141,15 @@ public sealed partial class SelectionPanelView
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
-        if (type == BuildingType.Turret)
+        if (definition is { IsTurret: true })
         {
-            MatchConfig? config = _match?.Config;
-            float range = config != null ? config.TurretRange : 9f;
-            int damage = config != null ? config.TurretDamage : 12;
-            string weapon = $"Damage {damage}  •  Range {range:0}m";
-            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret)}\n{weapon}" : weapon);
+            string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
+            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config)}\n{weapon}" : weapon);
         }
-        else if (BuildingCatalog.TryGetStationResourceType(type, out RawResourceType stationResource))
+        else if (definition?.StationGoodId is { } stationGood)
         {
-            int inRange = CountDepositsServing(view, building.Position, stationResource);
-            UiKit.SetText(_detailsText, $"Operational  •  {stationResource}  •  {inRange} Deposit(s) in range");
+            int inRange = CountDepositsServing(view, building.Position, stationGood);
+            UiKit.SetText(_detailsText, $"Operational  •  {GoodCatalog.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range");
         }
         else
         {
@@ -158,7 +157,7 @@ public sealed partial class SelectionPanelView
         }
     }
 
-    private int CountDepositsServing(MatchView view, System.Numerics.Vector3 station, RawResourceType good)
+    private int CountDepositsServing(MatchView view, System.Numerics.Vector3 station, DefinitionId good)
     {
         float range = _match?.Config != null ? _match.Config.ResourceStationDepositRange : 0f;
         float rangeSqr = range * range;
@@ -180,21 +179,22 @@ public sealed partial class SelectionPanelView
         return count;
     }
 
-    private void ShowRobot(RobotView robot)
+    private void ShowUnit(UnitView unit)
     {
-        RobotDetail? detail = robot.Detail;
-        bool worker = robot.IsWorker && detail != null;
-        bool combat = !robot.IsWorker && detail != null;
+        UnitDetail? detail = unit.Detail;
+        bool worker = detail is { Gathering: not null };
+        bool combat = detail is { HasMagazine: true };
         ResetSections(true, worker, combat, false, false, false, false, detail != null);
-        UiKit.SetText(_titleText, DefinitionIds.DisplayNameOf(robot.Definition));
-        SetHp(robot.Hp, robot.MaxHp);
+        UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(unit.Definition, _match?.Config));
+        SetHp(unit.Hp, unit.MaxHp);
         if (detail == null)
         {
             return;
         }
 
-        string activity = StatusText.Activity(detail.Activity);
-        string stop = StatusText.Stop(detail.Stop);
+        DefinitionId? weaponGood = _match?.Definitions?.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
+        string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
+        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood));
         if (combat && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
@@ -208,48 +208,39 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_detailsText, activity);
         if (worker)
         {
-            int carry = WorkerOrderPlanner.GetCarryCapacity(_match);
-            var good = detail.Cargo.ToGoodType();
-            _cargoBar.SetIcon(UiIcons.Good(good), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
+            int carry = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition)?.CarryCapacity ?? 0;
+            DefinitionId? good = detail.Cargo;
+            _cargoBar.SetIcon(UiIcons.Good(good ?? GoodCatalog.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
-                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFill(good));
+                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFillGood, GoodCatalog.GetBarColor(good));
         }
 
         if (combat)
         {
             int capacity = detail.MagazineCapacity;
             int ammo = detail.Ammo ?? 0;
-            _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillAmmo);
+            _magazineBar.SetIcon(weaponGood is { } fired ? UiIcons.Good(fired) : null, Colors.White);
+            _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillMagazine);
         }
     }
 
-    private void ShowRobotGroups(IReadOnlyList<RobotView> robots)
+    private void ShowUnitGroups(IReadOnlyList<UnitView> units)
     {
-        int workers = 0;
-        int combat = 0;
-        foreach (RobotView robot in robots)
+        ShowGroupsOf(_match?.Config?.Units ?? UnitCatalog.Default);
+        ResetSections(false, false, false, true, false, false, false, true);
+        int total = units.Count;
+        UiKit.SetText(_titleText, total == 1 ? "1 Unit" : $"{total} Units");
+        UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
+        foreach (UnitCountTile group in _groups.Values)
         {
-            if (robot.IsWorker)
-            {
-                workers++;
-            }
-            else
-            {
-                combat++;
-            }
+            SetGroup(group, units.Count(unit => unit.Definition == group.Type));
         }
 
-        ResetSections(false, false, false, true, false, false, false, true);
-        int total = workers + combat;
-        UiKit.SetText(_titleText, total == 1 ? "1 Robot" : $"{total} Robots");
-        UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
-        SetGroup(RobotType.Worker, workers);
-        SetGroup(RobotType.CombatRobot, combat);
-        _robotTiles.ShowRobots(robots, WorkerOrderPlanner.GetCarryCapacity(_match));
+        _unitTiles.ShowUnits(units, _shownUnits!);
     }
 
-    /// <summary>The selected Robots of <paramref name="type"/> the view still holds.</summary>
-    private List<EntityId> SelectedIdsOf(RobotType type)
+    /// <summary>The selected Units of <paramref name="type"/> the view still holds.</summary>
+    private List<EntityId> SelectedIdsOf(DefinitionId type)
     {
         List<EntityId> only = new();
         MatchView? view = _match?.LastView;
@@ -258,9 +249,9 @@ public sealed partial class SelectionPanelView
             return only;
         }
 
-        foreach (EntityId id in _selection.SelectedRobotIds)
+        foreach (EntityId id in _selection.SelectedUnitIds)
         {
-            if (view.TryGetRobot(id, out RobotView robot) && robot.IsWorker == (type == RobotType.Worker))
+            if (view.TryGetUnit(id, out UnitView unit) && unit.Definition == type)
             {
                 only.Add(id);
             }

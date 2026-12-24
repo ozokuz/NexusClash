@@ -6,9 +6,10 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -32,7 +33,7 @@ public sealed class DepositAndSpawnerTests
         Node3D root = new() { Name = "DepositUnitRoot" };
         try
         {
-            var deposit = Deposit.Instantiate(RawResourceType.Wood);
+            var deposit = Deposit.Instantiate(ShippedGoods.Wood);
             deposit.Position = new Vector3(4f, 0f, -2f);
             root.AddChild(deposit);
 
@@ -71,11 +72,11 @@ public sealed class DepositAndSpawnerTests
             match.InitializeMatch();
             NexusClash.Simulation.Matches.Match simulation = match.Simulation!;
             Building station = PlaceStationByTheNearestWood(match, arena.PlayerHq.GlobalPosition);
-            Robot worker = match.GetSide(SideId.Cyan).Robots.First(robot => robot.SimulationState!.Worker != null);
+            Unit worker = match.GetSide(SideId.Cyan).Units.First(unit => unit.SimulationState!.Gathering != null);
 
-            match.Submit(MatchOrder.ForRobots(MatchOrderKind.AssignWorker, SideId.Cyan, [worker.Id], station.Id));
+            match.Submit(MatchOrder.ForUnits(MatchOrderKind.AssignWorker, SideId.Cyan, [worker.Id], station.Id));
             match.RunTicks(1);
-            EntityId gathered = worker.SimulationState!.Worker!.Deposit;
+            EntityId gathered = worker.SimulationState!.Gathering!.Deposit;
             AssertThat(gathered.IsNone).IsFalse();
             AssertThat(match.TryGetDeposit(gathered, out Deposit? found)).IsTrue();
             Deposit deposit = found!;
@@ -119,7 +120,7 @@ public sealed class DepositAndSpawnerTests
     private static Building PlaceStationByTheNearestWood(MatchController match, Vector3 hq)
     {
         Deposit wood = match.Deposits
-            .Where(deposit => deposit.ResourceType == RawResourceType.Wood)
+            .Where(deposit => deposit.Good == ShippedGoods.Wood)
             .OrderBy(deposit => deposit.GlobalPosition.DistanceTo(hq))
             .First();
         foreach (float distance in new[] { 3.5f, 4.5f, 5.5f, 7f })
@@ -128,7 +129,7 @@ public sealed class DepositAndSpawnerTests
             {
                 float angle = step * Mathf.Tau / 12f;
                 Vector3 at = wood.GlobalPosition + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
-                if (match.TryPlaceBuilding(SideId.Cyan, BuildingType.WoodStation, at, out Building? station, out _))
+                if (match.TryPlaceBuilding(SideId.Cyan, BuildingIds.WoodStation, at, out Building? station, out _))
                 {
                     MatchStaging.FinishConstruction(station);
                     return station;
@@ -171,28 +172,15 @@ public sealed class DepositAndSpawnerTests
                 AssertThat(byId).IsSame(d);
                 AssertThat(arena.Map.Terrain.IsWalkableAt(d.GlobalPosition.ToNumerics())).IsTrue();
 
-                switch (d.ResourceType)
-                {
-                    case RawResourceType.Wood:
-                        AssertThat(d.SceneFilePath).IsEqual("res://Game/Entities/Deposits/wood_deposit.tscn");
-                        AssertThat(d.MaxYield).IsEqual(200);
-                        break;
-                    case RawResourceType.Ore:
-                        AssertThat(d.SceneFilePath).IsEqual("res://Game/Entities/Deposits/ore_deposit.tscn");
-                        AssertThat(d.MaxYield).IsEqual(200);
-                        break;
-                    case RawResourceType.Crystal:
-                        AssertThat(d.SceneFilePath).IsEqual("res://Game/Entities/Deposits/crystal_deposit.tscn");
-                        AssertThat(d.MaxYield).IsEqual(75);
-                        break;
-                }
+                AssertThat(d.SceneFilePath).IsEqual($"res://Game/Entities/Deposits/{d.Good}_deposit.tscn");
+                AssertThat(d.MaxYield).IsEqual(d.Good == ShippedGoods.Crystal ? 75 : 200);
             }
 
             // Both HQs have Wood and Ore within early-game range.
             foreach (Vector3 hq in new[] { arena.PlayerHq.GlobalPosition, arena.OrangeHq.GlobalPosition })
             {
-                AssertThat(arena.MatchController.CountDepositsInRange(hq, RawResourceType.Wood, 30f)).IsGreater(0);
-                AssertThat(arena.MatchController.CountDepositsInRange(hq, RawResourceType.Ore, 30f)).IsGreater(0);
+                AssertThat(arena.MatchController.CountDepositsInRange(hq, ShippedGoods.Wood, 30f)).IsGreater(0);
+                AssertThat(arena.MatchController.CountDepositsInRange(hq, ShippedGoods.Ore, 30f)).IsGreater(0);
             }
         }
         finally

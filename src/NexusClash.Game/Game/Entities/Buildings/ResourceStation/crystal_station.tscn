@@ -6,7 +6,6 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/crystal_accent.tres" id="4"]
 
 [node name="CrystalStation" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
-_buildingType = 3
 _sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
 
 [node name="Body" type="MeshInstance3D" parent="OperationalVisuals" index="1"]

@@ -64,7 +64,7 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 - **No statics.** The library holds no static mutable state, so many matches run in parallel in one process. Static members are pure functions or immutable constants.
 - **No delegates in state.** Simulation state holds no C# events, delegates or lambdas. Behaviour lives in code chosen by data, so keyframes miss nothing hidden in a subscription. Report what happened through tick events and order outcomes instead.
 - **Id-only references.** Entities refer to each other only by `EntityId`, resolved when used. Ids increase through the match and are never reused; zero means "none". Dead entities are removed at one fixed point in the tick.
-- **Definitions are records.** Tuning arrives as immutable definition records keyed by stable definition ids, never as Robot or building type enums or switches. The definition chooses an entity's behaviour parts.
+- **Definitions are records.** Tuning arrives as immutable definition records keyed by stable definition ids, never as Unit or building type enums or switches. The definition chooses an entity's behaviour parts.
 - **Everything is captured.** Every piece of state, RNG state and fog included, belongs to the one serializable walk that produces both keyframes and the state hash. Bot state and session state (such as "interrupted") stay out of Match.
 - **Validation lives in Match.** Every order is checked by Match (ownership, Defeat, visibility, affordability, placement) and answered with an outcome. Rule queries such as placement previews never change state.
 - **Text is the UI's job.** Status and rejection reasons are enums; the game formats them.
@@ -83,11 +83,12 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusClash.World.MapGeneration
   App/          app-lifetime autoloads and boot, including scene routes, settings and audio
   Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres
+  Factions/     the Faction Definition Resource and each Faction's .tres
   World/        match world building, environment and Deposit spawning
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
-    Robots/     Robot base, Worker/, CombatRobot/
-    Buildings/  Building base, Hq/, ResourceStation/, MetalFactory/,
+    Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/
+    Buildings/  Building base, ProductionBuilding, Hq/, ResourceStation/, MetalFactory/,
                 MunitionsFactory/, RobotFactory/, Turret/, ConstructionSite/
     Deposits/
   Systems/
@@ -109,9 +110,9 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 
 ### Scenes and Resources
 
-- Author Robots, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource (ADR 0006).
-- Keep every gameplay tuning number in a custom Resource saved as `.tres`: costs, HP, construction times, Robot stats, Goods, and Map generator tuning, fairness tolerances and the retry budget in `match_rules.tres`. The game converts each Resource into a definition record when a match starts; neither C# constants nor duplicated C# defaults hold tuning.
-- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep the starting Stockpile, Robot cap, starting Workers and recipes in `Game/Match/match_rules.tres`.
+- Author Units, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource (ADR 0006).
+- Keep every gameplay tuning number in a custom Resource saved as `.tres`: costs, HP, construction times, Unit stats, Goods, and Map generator tuning, fairness tolerances and the retry budget in `match_rules.tres`. The game converts each Resource into a definition record when a match starts; neither C# constants nor duplicated C# defaults hold tuning.
+- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep a Faction's roster, opening Units and Goods, Unit cap and Bot plan in its `.tres` in `Game/Factions/`, the Units a factory produces in the factory's Definition, and recipes in `Game/Match/match_rules.tres`.
 
 ### Exports, signals and services
 
@@ -132,6 +133,8 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 - Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes.
 - A test of a later stage of a match starts there: it stages the stage with the Scenario Builder (`Shared/Scenarios/`) instead of playing a match from the start to reach it. A whole match played from the start for minutes is a Soak test (`[Trait("Category", "Soak")]`), which `tools/run_tests.py` and `tools/check.py` leave out by default (plain `dotnet test` runs them).
 - Determinism-sensitive scenarios also check that two runs give the same state hashes and that a keyframe restore continues to the same hash as an uninterrupted run.
+- `MatchTraceTests` pins how matches play: fixed scenarios are sampled every five seconds and compared exactly with the baselines in `Matches/TraceBaselines/`. A refactor must leave them unchanged, even when it changes the state walk and so every state hash. If a refactor renames or reshapes the state the trace reads, adapt `Shared/Traces/MatchTraceReader.cs` to give the same text. Record new baselines with `uv run tools/update_match_traces.py` **only for an intended gameplay change**, commit them with that change and say why in the PR.
+- Test helpers that stage a match take trigonometry from `SimMath`, not `MathF`, whose results differ between C library versions.
 - gdUnit4 tests cover only scenes, views, input and Resource conversion. They need `GODOT_BIN` and run headless through `uv run tools/run_tests.py`.
 - Test folders mirror the folders of the project under test, with shared helpers in `Shared/`. A test class is named after its subject with a `Tests` suffix.
 - Tests don't depend on each other or on run order, and share no static state.

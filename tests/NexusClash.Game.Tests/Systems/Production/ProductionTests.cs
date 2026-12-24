@@ -2,12 +2,13 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -19,16 +20,16 @@ namespace NexusClash.Tests.Systems.Production;
 
 /// <summary>
 /// Production in the views and input: a factory's countdown label and the Robot Factory hotkeys. The
-/// production rules are simulation tests (AutomaticFactoryTests, RobotFactoryTests).
+/// production rules are simulation tests (AutomaticFactoryTests, ProductionBuildingTests).
 /// </summary>
 [TestSuite]
 public sealed class ProductionTests
 {
-    private static Building CreateTestBuilding(Node parent, MatchController match, string name, SideId side, BuildingType type, MatchConfig config)
+    private static Building CreateTestBuilding(Node parent, MatchController match, string name, SideId side, DefinitionId type, MatchConfig config)
     {
         Building building = new() { Name = name };
         parent.AddChild(building);
-        building.ConfigureBuilding(side, type, BuildingCatalog.GetFootprintSize(type), config);
+        building.ConfigureBuilding(side, type, BuildingCatalog.Default.Find(type)!.FootprintSize, config);
         match.RegisterBuilding(building);
         return building;
     }
@@ -48,8 +49,8 @@ public sealed class ProductionTests
             host.AddChild(match);
             match.ConfigureReferences(config, null, null, host, null, host);
             match.InitializeMatch();
-            match.SetGoods(SideId.Cyan, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
-            Building metal = CreateTestBuilding(host, match, "MetalA", SideId.Cyan, BuildingType.MetalFactory, config);
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
+            Building metal = CreateTestBuilding(host, match, "MetalA", SideId.Cyan, BuildingIds.MetalFactory, config);
 
             TestTicks.RunSeconds(match, 0.1f);
 
@@ -65,7 +66,7 @@ public sealed class ProductionTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void HumanPlayerInputHotkeysQueueAndPauseSelectedOperationalPlayerRobotFactory()
+    public void HumanPlayerInputHotkeysQueueAndPauseSelectedOperationalPlayerProductionBuilding()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "FactoryHotkeysScene" });
         Node3D host = new() { Name = "FactoryHotkeysHost" };
@@ -84,24 +85,24 @@ public sealed class ProductionTests
             input.ConfigureReferences(null, match);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
+            match.SetGoods(playerSide.Side, ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
 
             // No selection -> Z/X/P do nothing
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Metal Factory selected -> Z/X/P do nothing (only Robot Factory)
-            Building metalFactory = CreateTestBuilding(host, match, "PlayerMetal", SideId.Cyan, BuildingType.MetalFactory, config);
+            Building metalFactory = CreateTestBuilding(host, match, "PlayerMetal", SideId.Cyan, BuildingIds.MetalFactory, config);
             input.Selection.SelectSingleBuilding(metalFactory);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Enemy Robot Factory selected -> Z/X/P do nothing
-            Building orangeRobotFactory = CreateTestBuilding(host, match, "OrangeRobotFac", SideId.Orange, BuildingType.RobotFactory, config);
+            Building orangeRobotFactory = CreateTestBuilding(host, match, "OrangeRobotFac", SideId.Orange, BuildingIds.RobotFactory, config);
             input.Selection.SelectSingleBuilding(orangeRobotFactory);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
@@ -110,7 +111,7 @@ public sealed class ProductionTests
             // Under-construction Player Robot Factory -> Z/X/P do nothing
             Building site = new() { Name = "PlayerRobotSite" };
             host.AddChild(site);
-            site.StartConstruction(SideId.Cyan, BuildingType.RobotFactory, BuildingCatalog.GetFootprintSize(BuildingType.RobotFactory), config, null, null, null);
+            site.StartConstruction(SideId.Cyan, BuildingIds.RobotFactory, BuildingCatalog.Default.Find(BuildingIds.RobotFactory)!.FootprintSize, config, null, null, null);
             match.RegisterBuilding(site);
             input.Selection.SelectSingleBuilding(site);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
@@ -121,19 +122,19 @@ public sealed class ProductionTests
             MatchStaging.FinishConstruction(site);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(site.RobotFactory!.WaitingCount).IsEqual(2);
-            AssertThat(site.RobotFactory.WaitingQueue[0]).IsEqual(RobotType.Worker);
-            AssertThat(site.RobotFactory.WaitingQueue[1]).IsEqual(RobotType.CombatRobot);
+            AssertThat(site.ProductionBuilding!.WaitingCount).IsEqual(2);
+            AssertThat(site.ProductionBuilding.WaitingQueue[0]).IsEqual(UnitIds.Worker);
+            AssertThat(site.ProductionBuilding.WaitingQueue[1]).IsEqual(UnitIds.CombatRobot);
 
-            AssertThat(site.RobotFactory.IsPaused).IsFalse();
+            AssertThat(site.ProductionBuilding.IsPaused).IsFalse();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(site.RobotFactory.IsPaused).IsTrue();
+            AssertThat(site.ProductionBuilding.IsPaused).IsTrue();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(site.RobotFactory.IsPaused).IsFalse();
+            AssertThat(site.ProductionBuilding.IsPaused).IsFalse();
         }
         finally
         {

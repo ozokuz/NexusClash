@@ -1,5 +1,7 @@
 # Robot avoidance is ORCA with navmesh walls
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 Groups that move past buildings went round them in single file, pressed against the wall (#32). Avoidance only knew about other Robots, so a sidestep towards a building was undone by the clamp to the navmesh. We replace the predictive-sidestep model in `RobotAvoidance` with a port of RVO2's ORCA, with agent-agent and obstacle constraints (`linearProgram1-3`), run in the same deterministic Jacobi step (ADR 0009). Navmesh boundaries take part as wall segments. The clamp to the navmesh stays only as a safety net.
 
 Walls come from two sources with different clearances:

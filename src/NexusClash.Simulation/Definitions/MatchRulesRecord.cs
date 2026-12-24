@@ -1,18 +1,14 @@
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
-/// Match-wide rules: opening Roster and Stockpile, Robot cap, movement and avoidance, construction
-/// and placement, recovery, high ground, playback speeds, Deposits per Cluster and the Match
-/// setting levels. The Map generator's tuning is not part of it.
+/// Match-wide rules, the same for every Faction: movement and avoidance, construction
+/// and placement, recovery, high ground, playback speeds and the Match setting
+/// levels. The Map generator's tuning is not part of it.
 /// </summary>
 public sealed record MatchRulesRecord
 {
-    public int StartingWorkers { get; init; }
-    public int MaxRobotsPerSide { get; init; }
-
-    /// <summary>How many Robots may wait behind a Robot Factory's active build; a Robot past that is refused.</summary>
-    public int MaxWaitingRobots { get; init; }
-    public ValueList<GoodAmount> StartingStockpile { get; init; } = [];
+    /// <summary>How many Units may wait behind a Production building's active build; a Unit past that is refused.</summary>
+    public int MaxWaitingUnits { get; init; }
 
     public int MovingAvoidancePriority { get; init; }
     public int IdleAvoidancePriority { get; init; }
@@ -20,48 +16,48 @@ public sealed record MatchRulesRecord
     public float AvoidanceNeighbourDistance { get; init; }
 
     /// <summary>
-    /// How many seconds ahead a Robot keeps clear of other Robots (ORCA's time horizon). Too short, under
-    /// about 0.7 s at the shipped speeds, and two Robots meeting exactly head-on stop nose to nose for good.
+    /// How many seconds ahead a Unit keeps clear of other Units (ORCA's time horizon). Too short, under
+    /// about 0.7 s at the shipped speeds, and two Units meeting exactly head-on stop nose to nose for good.
     /// </summary>
     public float AvoidanceTimeHorizon { get; init; }
 
     /// <summary>
-    /// How many seconds ahead a Robot keeps clear of buildings and terrain edges (ORCA's obstacle time
-    /// horizon). Walls don't move, so a longer one only slows Robots down on the way into a gap.
+    /// How many seconds ahead a Unit keeps clear of buildings and terrain edges (ORCA's obstacle time
+    /// horizon). Walls don't move, so a longer one only slows Units down on the way into a gap.
     /// </summary>
     public float AvoidanceWallTimeHorizon { get; init; }
 
     /// <summary>
-    /// How much less than its radius a Robot keeps clear of a footprint, in metres. Zero keeps its whole
+    /// How much less than its radius a Unit keeps clear of a footprint, in metres. Zero keeps its whole
     /// body out of buildings, which a one-cell gap has room for (ADR 0016).
     /// </summary>
     public float AvoidanceFootprintWallSlack { get; init; }
 
     /// <summary>
-    /// The share of their summed radii two Robots keep apart. One keeps their bodies from overlapping;
+    /// The share of their summed radii two Units keep apart. One keeps their bodies from overlapping;
     /// less lets a crowd press closer.
     /// </summary>
     public float AvoidancePairClearanceShare { get; init; }
 
-    /// <summary>How many of the nearest Robots a Robot keeps clear of (RVO2's maxNeighbors).</summary>
+    /// <summary>How many of the nearest Units a Unit keeps clear of (RVO2's maxNeighbors).</summary>
     public int AvoidanceMaxNeighbours { get; init; }
 
-    /// <summary>A moving Robot slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Robot stepping aside gives up (#53).</summary>
+    /// <summary>A moving Unit slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Unit stepping aside gives up (#53).</summary>
     public float StepAsideHeldUpShare { get; init; }
 
-    /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Robot that stands on its path.</summary>
+    /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Unit that stands on its path.</summary>
     public float StepAsideContactMargin { get; init; }
 
-    /// <summary>How much further apart than touching, in metres, still counts as touching: a Robot touching a held-up teammate is in its way wherever it stands, as it can pin the teammate against a wall.</summary>
+    /// <summary>How much further apart than touching, in metres, still counts as touching: a Unit touching a held-up teammate is in its way wherever it stands, as it can pin the teammate against a wall.</summary>
     public float StepAsideTouchingMargin { get; init; }
 
-    /// <summary>How far, in metres beyond touching, a place to step aside to keeps clear of other Robots, where moving ones are going, and the paths of moving teammates.</summary>
+    /// <summary>How far, in metres beyond touching, a place to step aside to keeps clear of other Units, where moving ones are going, and the paths of moving teammates.</summary>
     public float StepAsideClearance { get; init; }
 
-    /// <summary>How far, in metres, a Robot stepping aside looks for moving teammates whose paths its place must keep clear of.</summary>
+    /// <summary>How far, in metres, a Unit stepping aside looks for moving teammates whose paths its place must keep clear of.</summary>
     public float StepAsideLookout { get; init; }
 
-    /// <summary>How far, in metres, a Robot stops short of the place it steps aside to.</summary>
+    /// <summary>How far, in metres, a Unit stops short of the place it steps aside to.</summary>
     public float StepAsideStoppingDistance { get; init; }
 
     /// <summary>How far, in metres, open ground must reach from a place to step aside to on at least one side of every heading: a one-cell gap, walled on two opposite sides, is no place to stand.</summary>
@@ -70,17 +66,17 @@ public sealed record MatchRulesRecord
     /// <summary>How many times longer than straight the walk to a place to step aside to may be.</summary>
     public float StepAsideDetour { get; init; }
 
-    /// <summary>How many headings round each ring a Robot tries when looking for a place to step aside to.</summary>
+    /// <summary>How many headings round each ring a Unit tries when looking for a place to step aside to.</summary>
     public int StepAsideAngleSteps { get; init; }
 
-    /// <summary>How far away, in metres, a Robot looks for a place to step aside to, one ring at a time, nearest first.</summary>
+    /// <summary>How far away, in metres, a Unit looks for a place to step aside to, one ring at a time, nearest first.</summary>
     public ValueList<float> StepAsideRings { get; init; } = [];
 
-    /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
+    /// <summary>How close, in metres, a Unit gets to a path waypoint before heading for the next.</summary>
     public float WaypointReachDistance { get; init; }
 
-    /// <summary>The avoidance radius of a Robot with no radius of its own, in metres.</summary>
-    public float FallbackRobotRadius { get; init; }
+    /// <summary>The avoidance radius of a Unit with no radius of its own, in metres.</summary>
+    public float FallbackUnitRadius { get; init; }
 
     public float ResourceStationDepositRange { get; init; }
     public float ConstructionSiteSightRange { get; init; }
@@ -88,13 +84,13 @@ public sealed record MatchRulesRecord
     public float ConstructionAdditionalBuilderDecay { get; init; }
 
     public float PlacementBoundsMargin { get; init; }
-    public float PlacementRobotClearancePadding { get; init; }
+    public float PlacementUnitClearancePadding { get; init; }
     public float PlacementDepositClearancePadding { get; init; }
     public float PlacementObstacleClearancePadding { get; init; }
 
     public float RecoveryDelaySeconds { get; init; }
     public float BuildingRegenFractionPerSecond { get; init; }
-    public float RobotHqHealPerSecond { get; init; }
+    public float UnitHqHealPerSecond { get; init; }
 
     /// <summary>Share of a building's cost a finished Deconstruct puts back into the Stockpile.</summary>
     public float DeconstructRefundFraction { get; init; }
@@ -104,7 +100,7 @@ public sealed record MatchRulesRecord
 
     /// <summary>Seconds after enemy damage during which a building can't start a Deconstruct or Demolish, and a running Deconstruct pauses.</summary>
     public float RemovalUnderAttackSeconds { get; init; }
-    public float RobotHqHealRange { get; init; }
+    public float UnitHqHealRange { get; init; }
 
     /// <summary>Chance, from 0 to 1, that a shot fired uphill misses.</summary>
     public float UphillMissChance { get; init; }
@@ -112,9 +108,6 @@ public sealed record MatchRulesRecord
 
     /// <summary>The playback speeds a match with no human in any Seat can run at, slowest first; always holds 1.</summary>
     public ValueList<float> PlaybackSpeeds { get; init; } = [1f];
-
-    /// <summary>Deposits per Cluster for each Good that has Clusters.</summary>
-    public ValueList<ClusterDepositCount> ClusterDeposits { get; init; } = [];
 
     /// <summary>Starting resources Match setting: the Stockpile multiplier at each level, lowest first.</summary>
     public ValueList<float> StartingResourcesMultipliers { get; init; } = [];
@@ -128,19 +121,19 @@ public sealed record MatchRulesRecord
     /// <summary>How far from its spot an opening Worker may be moved onto the navmesh, in metres.</summary>
     public float OpeningWorkerSampleDistance { get; init; }
 
-    /// <summary>Seconds a Combat robot chasing a target or a rearm point waits before it paths again.</summary>
+    /// <summary>Seconds a Combat unit chasing a target or a rearm point waits before it paths again.</summary>
     public float CombatRepathSeconds { get; init; }
 
-    /// <summary>How close, in metres, a Combat robot stops to the point it was sent to.</summary>
+    /// <summary>How close, in metres, a Combat unit stops to the point it was sent to.</summary>
     public float CombatStoppingDistance { get; init; }
 
-    /// <summary>How close, in metres, a Robot given a Move or Attack-move order stops to its point when the order names no positive distance.</summary>
+    /// <summary>How close, in metres, a Unit given a Move or Attack-move order stops to its point when the order names no positive distance.</summary>
     public float MoveStoppingDistance { get; init; }
 
     /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
     public float WeaponRangeTolerance { get; init; }
 
-    /// <summary>Slack, in metres, past a Combat robot's rearm reach within which it can rearm.</summary>
+    /// <summary>Slack, in metres, past a Combat unit's rearm reach within which it can rearm.</summary>
     public float RearmReachTolerance { get; init; }
 
     /// <summary>How close, in metres, a Worker stops to the Deposit, Station or site point it was sent to.</summary>
@@ -155,16 +148,16 @@ public sealed record MatchRulesRecord
     /// <summary>How far, in metres, a path may end from its goal and still count as reaching it.</summary>
     public float PathEndpointTolerance { get; init; }
 
-    /// <summary>The shortest a Robot build or automatic factory cycle runs, in seconds.</summary>
+    /// <summary>The shortest a Unit build or automatic factory cycle runs, in seconds.</summary>
     public float MinimumProductionSeconds { get; init; }
 
-    /// <summary>How far past a Robot Factory's footprint each ring of spawn spots lies, in metres, nearest first.</summary>
+    /// <summary>How far past a Production building's footprint each ring of spawn spots lies, in metres, nearest first.</summary>
     public ValueList<float> SpawnRingMargins { get; init; } = [];
 
-    /// <summary>How many spawn spots each ring round a Robot Factory has.</summary>
+    /// <summary>How many spawn spots each ring round a Production building has.</summary>
     public int SpawnRingSteps { get; init; }
 
-    /// <summary>The closest any two Robots of a group Order are sent to each other, in metres.</summary>
+    /// <summary>The closest any two Units of a group Order are sent to each other, in metres.</summary>
     public float MinimumGroupSpacing { get; init; }
 
     /// <summary>The closest two Order points picked for one group are to each other, in metres.</summary>

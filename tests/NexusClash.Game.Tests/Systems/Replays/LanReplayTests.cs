@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
@@ -100,21 +100,21 @@ public sealed class LanReplayTests
 
         // The Host orders a Worker, then the Guest orders one over LAN.
         match.RunTicks(20);
-        Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
-        AssertThat(RobotCommandService.IssueMoveOrder(cyanWorker, cyanWorker.GlobalPosition + new Vector3(4f, 0f, 3f)).AnyAccepted).IsTrue();
+        Unit cyanWorker = match.GetUnits(SideId.Cyan)[0];
+        AssertThat(UnitCommandService.IssueMoveOrder(cyanWorker, cyanWorker.GlobalPosition + new Vector3(4f, 0f, 3f)).AnyAccepted).IsTrue();
         match.RunTicks(25);
         // The Host plays Cyan and need not see the Guest's Worker, so it has no node: the match holds where it stands.
-        EntityId orangeWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
-        Vector3 before = TestRobots.PositionOf(match, orangeWorker);
+        EntityId orangeWorker = TestUnits.Of(match, SideId.Orange)[0].Id;
+        Vector3 before = TestUnits.PositionOf(match, orangeWorker);
         LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
             MatchOrderKind.Move, SideId.Orange, [orangeWorker], (before + new Vector3(-3f, 0f, 4f)).ToNumerics(), 1f, 0.5f));
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return TestRobots.State(match, orangeWorker).Mover.HasActivePath;
+            return TestUnits.State(match, orangeWorker).Mover.HasActivePath;
         })).IsTrue();
         match.RunTicks(120);
-        AssertThat(TestRobots.PositionOf(match, orangeWorker).DistanceTo(before)).IsGreater(0.5f);
+        AssertThat(TestUnits.PositionOf(match, orangeWorker).DistanceTo(before)).IsGreater(0.5f);
 
         // The Guest surrenders: the match ends, and its Replay reaches the Guest.
         LanTestHelper.SendOrder(_guest, MatchOrder.Surrender(SideId.Orange), tag: 2);

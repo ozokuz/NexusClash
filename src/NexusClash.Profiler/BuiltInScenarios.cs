@@ -13,7 +13,7 @@ using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Profiling;
 using NexusClash.Simulation.Replays;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
@@ -60,7 +60,7 @@ public static class BuiltInScenarios
             Run: (ticks, warmup, seed) => RunNavmeshStress(ticks, warmup, seed)),
         new ProfileScenario(
             "economy_workers",
-            "1v1 economy with stations, factories, 12 gathering/building Workers per side and robot production",
+            "1v1 economy with stations, factories, 12 gathering/building Workers per side and unit production",
             DefaultTicks: 900,
             DefaultSeed: 303,
             Run: (ticks, warmup, seed) => RunEconomyWorkers(ticks, warmup, seed)),
@@ -88,8 +88,8 @@ public static class BuiltInScenarios
     private static ScenarioReport RunCombatSkirmish(int ticks, int warmup, int seed)
     {
         (Match match, double mapGenMs, double navInitMs) = CreateStandardMatch(seed, MatchFormat.OneVsOne);
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, new GoodAmounts(500, 500, 500, 500, 2000));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, new GoodAmounts(500, 500, 500, 500, 2000));
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, Amounts(500, 500, 500, 500, 2000));
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, Amounts(500, 500, 500, 500, 2000));
 
         Vector3 center = SampleOrFallback(match, Vector3.Zero, 10f);
         BuildingState cyanHq = match.GetBuilding(match.StartingHqOf(SideId.Cyan));
@@ -135,8 +135,8 @@ public static class BuiltInScenarios
     private static ScenarioReport RunNavmeshStress(int ticks, int warmup, int seed)
     {
         (Match match, double mapGenMs, double navInitMs) = CreateStandardMatch(seed, MatchFormat.OneVsOne);
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, new GoodAmounts(5000, 5000, 5000, 5000, 5000));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, new GoodAmounts(5000, 5000, 5000, 5000, 5000));
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, Amounts(5000, 5000, 5000, 5000, 5000));
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, Amounts(5000, 5000, 5000, 5000, 5000));
 
         Vector3 center = SampleOrFallback(match, Vector3.Zero, 10f);
         BuildingState cyanHq = match.GetBuilding(match.StartingHqOf(SideId.Cyan));
@@ -203,27 +203,27 @@ public static class BuiltInScenarios
     private static ScenarioReport RunEconomyWorkers(int ticks, int warmup, int seed)
     {
         (Match match, double mapGenMs, double navInitMs) = CreateStandardMatch(seed, MatchFormat.OneVsOne);
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, new GoodAmounts(400, 400, 200, 200, 200));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, new GoodAmounts(400, 400, 200, 200, 200));
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, Amounts(400, 400, 200, 200, 200));
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, Amounts(400, 400, 200, 200, 200));
 
         List<EntityId> factories = new();
         foreach (SideId side in MatchFormats.Sides(MatchFormat.OneVsOne))
         {
             BuildingState hq = match.GetBuilding(match.StartingHqOf(side));
             List<EntityId> workers = new();
-            foreach (RobotState robot in match.Robots)
+            foreach (UnitState unit in match.Units)
             {
-                if (robot.Side == side && robot.IsWorker)
+                if (unit.Side == side && unit.Gathering != null)
                 {
-                    workers.Add(robot.Id);
+                    workers.Add(unit.Id);
                 }
             }
 
             workers.AddRange(SpawnSquad(match, side, new DefinitionId("worker"), hq.Position, 8));
 
-            EntityId woodStation = PlaceStationNearDeposit(match, side, RawResourceType.Wood, new DefinitionId("wood_station"), hq.Position);
-            EntityId oreStation = PlaceStationNearDeposit(match, side, RawResourceType.Ore, new DefinitionId("ore_station"), hq.Position);
-            EntityId crystalStation = PlaceStationNearDeposit(match, side, RawResourceType.Crystal, new DefinitionId("crystal_station"), hq.Position);
+            EntityId woodStation = PlaceStationNearDeposit(match, side, new DefinitionId("wood"), new DefinitionId("wood_station"), hq.Position);
+            EntityId oreStation = PlaceStationNearDeposit(match, side, new DefinitionId("ore"), new DefinitionId("ore_station"), hq.Position);
+            EntityId crystalStation = PlaceStationNearDeposit(match, side, new DefinitionId("crystal"), new DefinitionId("crystal_station"), hq.Position);
             PlaceNear(match, side, new DefinitionId("metal_factory"), hq.Position + new Vector3(6f, 0f, 0f));
             PlaceNear(match, side, new DefinitionId("munitions_factory"), hq.Position + new Vector3(-6f, 0f, 0f));
             EntityId robotFactory = PlaceNear(match, side, new DefinitionId("robot_factory"), hq.Position + new Vector3(0f, 0f, 6f));
@@ -238,7 +238,7 @@ public static class BuiltInScenarios
                 EntityId station = stations[i % stations.Length];
                 if (!station.IsNone)
                 {
-                    match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.AssignWorker, side, [workers[i]], station));
+                    match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, [workers[i]], station));
                 }
             }
         }
@@ -246,7 +246,7 @@ public static class BuiltInScenarios
         MatchRunner runner = new(match, Array.Empty<IOrderSource>(), record: false);
         return ExecuteMeasured(
             "economy_workers",
-            "1v1 economy with stations, factories, 12 gathering/building Workers per side and robot production",
+            "1v1 economy with stations, factories, 12 gathering/building Workers per side and unit production",
             seed,
             ticks,
             warmup,
@@ -261,7 +261,7 @@ public static class BuiltInScenarios
                     {
                         if (match.TryGetBuilding(factory, out BuildingState state) && state.IsAlive)
                         {
-                            match.Submit(state.Side, MatchOrder.EnqueueRobot(state.Side, factory, new DefinitionId("combat_robot")));
+                            match.Submit(state.Side, MatchOrder.EnqueueUnit(state.Side, factory, new DefinitionId("combat_robot")));
                         }
                     }
                 }
@@ -306,12 +306,12 @@ public static class BuiltInScenarios
         SimulationProfileSnapshot snapshot = profiler.Snapshot();
         match.Profiler = null;
         ulong finalHash = match.ComputeStateHash();
-        int liveRobots = 0;
-        foreach (RobotState robot in match.Robots)
+        int liveUnits = 0;
+        foreach (UnitState unit in match.Units)
         {
-            if (robot.IsAlive)
+            if (unit.IsAlive)
             {
-                liveRobots++;
+                liveUnits++;
             }
         }
 
@@ -331,7 +331,7 @@ public static class BuiltInScenarios
             warmup,
             mapGenMs,
             navInitMs,
-            liveRobots,
+            liveUnits,
             liveBuildings,
             finalHash,
             snapshot);
@@ -377,7 +377,7 @@ public static class BuiltInScenarios
             Vector3 desired = origin + new Vector3((float)(Math.Cos(angle) * ring), 0f, (float)(Math.Sin(angle) * ring));
             Vector3 at = SampleOrFallback(match, desired, 6f);
             at.Y = match.GroundHeightAt(at);
-            ids.Add(match.SpawnRobot(side, definition, at));
+            ids.Add(match.SpawnUnit(side, definition, at));
         }
 
         return ids;
@@ -407,7 +407,7 @@ public static class BuiltInScenarios
     private static EntityId PlaceStationNearDeposit(
         Match match,
         SideId side,
-        RawResourceType good,
+        DefinitionId good,
         DefinitionId stationDef,
         Vector3 hqPosition)
     {
@@ -462,7 +462,7 @@ public static class BuiltInScenarios
         List<EntityId> live = new(ids.Count);
         foreach (EntityId id in ids)
         {
-            if (match.TryGetRobot(id, out RobotState robot) && robot.IsAlive)
+            if (match.TryGetUnit(id, out UnitState unit) && unit.IsAlive)
             {
                 live.Add(id);
             }
@@ -470,4 +470,13 @@ public static class BuiltInScenarios
 
         return live;
     }
+
+    private static GoodAmounts Amounts(int wood, int ore, int crystal, int metal, int ammo) =>
+    [
+        new GoodAmount(new DefinitionId("wood"), wood),
+        new GoodAmount(new DefinitionId("ore"), ore),
+        new GoodAmount(new DefinitionId("crystal"), crystal),
+        new GoodAmount(new DefinitionId("metal"), metal),
+        new GoodAmount(new DefinitionId("ammo"), ammo),
+    ];
 }

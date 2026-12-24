@@ -1,55 +1,116 @@
 # NexusClash game spec
 
-NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#), ported from Unity (tagged `unity-final`; see ADR 0004). Establish Wood and Ore gathering, unlock Metal, Crystal and Ammo production, and field Combat robots to destroy the opposing HQ. Victory follows the defeat of the enemy. A Side is Defeated when it has no finished HQ left; it may build one more HQ. Aim for 10–20 minute matches and a Bot first attack around 4–6 minutes. Check both pacing targets in playtests.
+This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the Faction, building, Unit and Good `.tres` files), the Resource is right.
 
-The game includes resource gathering, construction, production, combat, a Bot opponent, two-player LAN matches, fog of war, a HUD, title and result screens, a pause menu, simple 3D graphics and sound. Roads, logistics dispatch, docks, lanes, replays, save/load, deterministic simulation and a fixed simulation tick are outside scope.
+NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood and Ore, unlocks Metal, Crystal and Ammo production, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Every Side plays the same Faction, the Clankers. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
 
-## Engine setup and navigation
+The game includes resource gathering, construction, production, combat, High ground, fog of war, generated Maps, matches for two to four Sides in Teams, Bots, Spectators, LAN matches, Replays, presets, a HUD, simple 3D graphics and sound. It has no roads, logistics dispatch, docks, lanes or saved games.
 
-- Built on **Godot 4.7.2 .NET (C#)** with the **Forward+** renderer, targeting Windows x64 and Linux x86_64. Each match's Map is generated at runtime from the Map settings and Map seed (ADR 0008); the title scene is built at runtime. Follow the [coding standards](../CODING_STANDARDS.md) for editor-authored content and feature placement (ADR 0006).
-- Verify changes with [`uv run tools/check.py`](../tools/check.py).
-- The match simulation is a plain C# library outside Godot (ADR 0011). The Godot game draws it, drives its clock and turns input into orders. Player and Bot Robots share the same movement, order and combat rules. Additional Robots come from paid Robot Factory production.
-- The simulation owns pathfinding through DotRecast (ADR 0012). The navmesh is built from the generated Map, and placing or destroying a building (including a Construction site) or depleting a Deposit updates it deterministically, so reachability is immediately up to date for the Bot and placement checks. Reject placement that overlaps Robots.
-- Moving Robots give way to idle ones (avoidance priority about 40 while moving and 60 while idle). Keep Robots as agents while idle. Give each Robot a distinct offset goal on group moves, sampling the navigation mesh within roughly twice the agent height and checking path reachability. Gather, unload, reload and attack from reachable positions within interaction reach or weapon range of the target's edge. Profile navigation with roughly 100 agents and 20 buildings in a stress setup.
+## Engine and simulation
 
-## Arena and opening
+- The game uses the **Forward+** renderer and ships for Windows x86_64 and Linux x86_64. Follow the [coding standards](../CODING_STANDARDS.md) for editor-authored content and feature placement ([ADR 0006](adr/0006-editor-authored-content-and-feature-folders.md)). Verify changes with [`uv run tools/check.py`](../tools/check.py).
+- The match simulation is a plain C# library outside Godot ([ADR 0011](adr/0011-simulation-is-a-plain-csharp-library.md)). The Godot game draws it, drives its clock and turns input into Orders. Players and Bots give the same Orders under the same rules.
+- The simulation advances in a fixed tick, 30 per second, and is deterministic within one version ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). Orders apply on tick boundaries, and gameplay randomness comes from one generator seeded from the Map seed. Drawing interpolates between ticks.
+- The simulation owns pathfinding through DotRecast ([ADR 0012](adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)). The navmesh is built from the generated Map. Placing or losing a building or Construction site, or depleting a Deposit, updates it at once, so paths and placement checks are never out of date.
+- Buildings sit on a 1 m Build grid while Units move freely ([ADR 0014](adr/0014-build-grid-with-continuous-navmesh-movement.md)). Units are half a cell wide ([ADR 0016](adr/0016-robots-are-half-a-build-grid-cell-wide.md)) and avoid each other with ORCA, with the navmesh edges as walls ([ADR 0015](adr/0015-robot-avoidance-is-orca-with-navmesh-walls.md)). Moving Units give way to idle ones. In a group move each Unit gets its own reachable goal, about 1.6 m apart.
+- An Idle Unit steps aside when it holds up a moving teammate. It never steps aside for an enemy.
 
-Generate a new Map for every match from the Map settings (Shape: Square, Rectangle, Round, Hourglass or Irregular, with Width and Depth; 96 m Square by default) and a Map seed drawn each time Match setup opens (ADR 0008). Everything outside the outline can't be walked on. HQs sit at roughly the two points furthest apart by ground path, inset from the edge. In solo and LAN matches, both sides start with one HQ, four Workers, 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo in their own Stockpile. The opening Wood and Ore buy one Wood Station and one Ore Station.
+## Formats, Sides and Teams
 
-The generator measures both sides and re-rolls with a seed derived from the Map seed until the ground distance from each HQ to its nearest Wood, Ore and Crystal and the buildable area around each HQ fall within the tolerances in `match_rules.tres`, the HQs are joined by ground and every Cluster can be reached from both HQs. When the retry budget runs out it reports a failure instead of relaxing the settings. Until the Cluster rules arrive, a stand-in places Clusters: Starter Wood and Ore Clusters at matching ground distances from each HQ, and contested Clusters in pairs whose distances to the two HQs are swapped. Each Cluster's Deposits are scattered slightly apart so one Resource Station can serve the Cluster, and paired Clusters hold the same Deposit count.
+| Format | Sides | Teams |
+| --- | --- | --- |
+| 1v1 | Cyan, Orange | Each Side alone |
+| 2v2 | Cyan, Orange, Lime, Magenta | Cyan and Orange against Lime and Magenta |
+| Free-for-all, three Sides | Cyan, Orange, Lime | Each Side alone |
+| Free-for-all, four Sides | Cyan, Orange, Lime, Magenta | Each Side alone |
+
+Each Side has one Seat, held by the Host, a Guest or a Bot. The Host also picks the Faction each Seat plays; while only one Faction is shipped, Match setup hides that choice. The Host may leave every Seat to others and spectate. Allies share sight and can't attack each other. Each Side keeps its own Stockpile and Unit cap, and its Workers and Combat units build at, gather for and rearm at only its own buildings.
+
+## Map and opening
+
+Every match generates a new Map from the Map settings and a Map seed ([ADR 0008](adr/0008-generated-maps-from-a-shared-seed.md)). The settings cover:
+
+- Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps).
+- Elevation levels (up to three) and coverage (up to 60%), and Obstacle density and bias.
+- The number of Wood, Ore and Crystal Clusters, Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
+
+Nothing outside the Map's outline can be walked on. Four Map presets are built in:
+
+| Map preset | Shape and size | Wood / Ore / Crystal Clusters | Character |
+| --- | --- | --- | --- |
+| Standard (default) | Square, 96 m | 12 / 12 / 6 | Flat |
+| Open field | Rectangle, 128 × 96 m | 14 / 14 / 6 | More spread out |
+| Highlands | Square, 112 m | 12 / 12 / 6 | Two Elevation levels, Crystal prefers High ground |
+| Maze | Square, 112 m | 12 / 12 / 6 | Dense Obstacles |
+
+HQs sit inset from the edge. In 1v1 they are roughly as far apart by ground path as the Map allows, in a free-for-all they are spread out, and in 2v2 allies start near each other on their own half. Each Side gets Starter Wood and Ore Clusters 10–24 m from its HQ. Contested Clusters come in sets of one per Side at matching ground distances, and any left over go near the middle.
+
+The generator measures each Map for fairness: the ground distance from each HQ to its nearest Wood, Ore and Crystal (within 6 m of each other), the buildable area around each HQ (within 15%) and, with more than two Sides, the distances between enemy HQs (within 30%). HQs and Clusters must all be joined by ground. It re-rolls a Map that fails, up to 16 attempts, using seeds derived from the Map seed. If none passes, Match setup reports the failure and Start stays disabled. The settings are never relaxed.
+
+On the Standard preset in 1v1 the Clusters are:
 
 | Raw resource | Clusters | Deposits per Cluster | Yield per Deposit |
 | --- | --- | ---: | ---: |
-| Wood | Two Starter Clusters per side, plus eight contested | 3–6 | 200 |
-| Ore | Two Starter Clusters per side, plus eight contested | 2–3 | 200 |
-| Crystal | Six contested, in three pairs | 1–3 | 75 |
+| Wood | Two Starter Clusters per Side, plus eight contested | 3–6 | 200 |
+| Ore | Two Starter Clusters per Side, plus eight contested | 2–3 | 200 |
+| Crystal | Six contested | 1–3 | 75 |
 
-Player fog hides unexplored terrain and Deposits. Previously explored terrain and discovered Deposits remain visible under dimmed fog. Enemy Robots and buildings appear and can be selected as attack targets only in current friendly sight. Workers, Resource Stations and Factories have 10 m sight. Combat robots and Turrets have 12 m sight. HQs have 18 m sight. Construction sites have 6 m sight until construction completes. Both sides use those same ranges.
+Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
+
+A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). The Clankers start with one HQ, four Workers, 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
+
+## Fog of war and High ground
+
+Each Team sees what its Units and buildings see. Unexplored terrain and Deposits are hidden. Explored terrain and discovered Deposits stay visible under dimmed fog, with the Yield last seen. Enemy Units appear only in current sight. A discovered enemy building stays on the Map as it was last seen until its spot is seen empty. Only an enemy in current sight can be attacked.
+
+Combat units and Turrets see 12 m, HQs 18 m, and Workers and other buildings 10 m. A Construction site sees 6 m.
+
+High ground matters in three ways:
+
+- Nothing sees up a Cliff to the level above.
+- A shot fired up a Cliff misses 30% of the time.
+- A Combat unit or Turret that shoots down from High ground is revealed to the target's Team for 2 s.
 
 ## Gathering and construction
 
-Each side has a shared Stockpile of Wood, Ore, Crystal, Metal and Ammo. **Assign to Station** starts a recurring job at a friendly, operational Resource Station. The Worker gathers from reachable Deposits of the matching Raw resource within 12 m of the Station and delivers to that Station. It moves at 3.5 m/s, carries up to 10, takes 8 s to fill a load and 1 s to unload into the Stockpile. Each Deposit is finite. Deliver a partial load at depletion, then idle when no reachable matching Deposit remains. A Worker whose Station is destroyed goes idle with its cargo.
+**Assign to Station** gives a Worker a recurring job at one of its Side's operational Resource Stations. It gathers from reachable Deposits of the matching Raw resource within 12 m of the Station and delivers there. A Worker carries up to 10, takes 8 s to fill a load and 1 s to unload. When a Deposit runs out the Worker delivers what it has and moves on to the next reachable matching Deposit in range, or goes Idle if there is none. A Worker whose Station is destroyed goes Idle with its cargo.
 
-**Deliver Cargo** replaces the Worker's current order with one trip to unload at the chosen friendly, operational Resource Station. Require matching cargo and a valid path. The Worker goes idle after unloading, or goes idle with the cargo if its destination is destroyed en route. A valid move, build or attack order takes effect immediately and preserves any cargo. A Worker carrying cargo unloads before starting a new assignment. For a different resource type, it first unloads at the closest reachable friendly, operational Station that accepts its cargo. If no such Station is available, the assignment is refused and the Worker keeps its current order and cargo.
+**Deliver Cargo** replaces the Worker's current Order with one trip to unload at a chosen Station that accepts its cargo. The Worker then goes Idle. Other valid Orders take effect at once and keep the cargo. A Worker carrying cargo unloads before it starts a new assignment. If the new Station takes a different resource, the Worker first unloads at the closest reachable Station that accepts its cargo. If there is none, the assignment is refused and the Worker keeps its Order and cargo.
 
-Validate building placement against the playable bounds, current friendly sight across the footprint (checked before entity, Deposit and terrain checks to avoid leaking hidden information), buildable ground and occupied footprints, including static obstacles, Deposits, buildings, Construction sites and Robots. Charge Wood and Ore up front only for valid placements. The paid Construction site can take damage as soon as it is placed and retains that damage when the building becomes operational.
+A building may stand flush against another and turn in 90° steps. Its placement is refused, in this order of checks, when:
 
-An explicit build order sends eligible Workers to the Construction site. Each Worker starts contributing once it is in reach. With one Worker, use the base construction time in the table. Each additional Worker contributes half as much as the previous one, giving total speeds of 1×, 1.5×, 1.75× and 1.875× for one through four Workers. With zero Workers in reach, retain progress and show **Waiting for Worker**. Any eligible Worker can resume the build. Workers still on the job go idle when it ends, including when a Resource Station finishes. A side that loses all Workers can make a replacement through an operational Robot Factory if it can pay the production cost. Losing all Workers leaves the HQ victory condition in effect.
+1. the Side already has as many of that building as it may have;
+2. the footprint leaves the Map, crowds a Ramp or isn't level;
+3. any part of the footprint is outside current sight, so later checks can't give away hidden things;
+4. a Unit is in the way. The Team's own Idle Units step off instead, if they have somewhere to go;
+5. a building, Deposit or Obstacle is in the way;
+6. the Side can't pay.
 
-| Building | Wood | Ore | Construction | HP |
-| --- | ---: | ---: | ---: | ---: |
-| HQ (one at match start; a Side may build one more, two at most) | 120 | 80 | 40 s | 800 |
-| Wood Station | 20 | 10 | 6 s | 160 |
-| Ore Station | 20 | 10 | 6 s | 160 |
-| Crystal Station | 30 | 15 | 8 s | 160 |
-| Metal Factory | 40 | 25 | 12 s | 240 |
-| Robot Factory | 40 | 25 | 12 s | 240 |
-| Munitions Factory | 40 | 25 | 12 s | 240 |
-| Turret | 30 | 20 | 10 s | 200 |
+Wood and Ore are charged when the site is placed. A Construction site can take damage at once and keeps that damage when the building is finished ([ADR 0003](adr/0003-construction-sites-retain-progress.md)).
+
+A build Order sends Workers to a site, and each contributes once it is in reach. One Worker builds in the time in the table. Each further Worker adds half as much as the one before, for 1×, 1.5×, 1.75× and 1.875× with one to four Workers. With no Worker in reach the site keeps its progress and shows **Waiting for Worker**. Nothing is built while a Unit stands on the footprint. The Workers go Idle when the building is finished.
+
+| Building | Wood | Ore | Construction | HP | Footprint |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HQ (two at most, including the starting one) | 120 | 80 | 40 s | 800 | 4 × 4 |
+| Wood Station | 20 | 10 | 6 s | 160 | 3 × 3 |
+| Ore Station | 20 | 10 | 6 s | 160 | 3 × 3 |
+| Crystal Station | 30 | 15 | 8 s | 160 | 3 × 3 |
+| Metal Factory | 40 | 25 | 12 s | 240 | 4 × 4 |
+| Robot Factory | 40 | 25 | 12 s | 240 | 4 × 4 |
+| Munitions Factory | 40 | 25 | 12 s | 240 | 4 × 4 |
+| Turret | 30 | 20 | 10 s | 200 | 2 × 2 |
+
+A player can remove their own buildings and Construction sites in two ways. Both are refused for 5 s after a hit.
+
+- **Deconstruct** takes half the construction time and refunds half the cost, rounded down. The building stops working meanwhile, an attack pauses the progress, and the player can cancel. A site takes time in proportion to its progress. A site with no progress goes at once for a full refund. An HQ can be Deconstructed only while the Side has another finished HQ.
+- **Demolish** removes the building at once with no refund. It isn't available for HQs.
 
 ## Production
 
-Factories draw from the owner's Stockpile. Charge inputs at the start of each cycle and put finished Goods back into the Stockpile. The Metal Factory and Munitions Factory run automatically when supplied and can pause production. Each Robot Factory works one queue entry at a time in queue order. Waiting entries can be removed. The active build runs to completion while its Factory survives. Spawn each completed Robot on reachable NavMesh at the Factory.
+Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal and Munitions Factories run on their own while supplied.
+
+A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
 | Factory | Output | Inputs | Cycle |
 | --- | --- | --- | ---: |
@@ -58,9 +119,9 @@ Factories draw from the owner's Stockpile. Charge inputs at the start of each cy
 | Robot Factory | 1 Worker | 4 Metal + 2 Crystal | 15 s |
 | Robot Factory | 1 Combat robot | 8 Metal + 4 Crystal | 24 s |
 
-Cap each side at 24 Robots across live Robots and active production. Waiting entries remain in the queue when resources or a cap slot are unavailable. Use one shared `MatchConfig` resource for both sides' tuning, including stats, recipes, the starting Stockpile and roster, Deposit counts and yields, and Bot thresholds. Author footprints and visual references in the visual builders.
+Each Side may have 24 Units, counting live Units and active builds. Entries wait in the queue while Goods or room under the cap are missing.
 
-## Combat and result
+## Combat and recovery
 
 | Entity | HP | Speed | Damage per hit | Attack interval | Range |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -68,62 +129,120 @@ Cap each side at 24 Robots across live Robots and active production. Waiting ent
 | Combat robot | 120 | 3 m/s | 10 | 1 s | 7 m |
 | Turret | 200 | — | 12 | 1.2 s | 9 m |
 
-Workers attack only on explicit orders and use no Ammo. They must reach melee range of the target's edge. A Worker keeps gathering or building if attacked and the player gives no new order. Idle Combat robots automatically target enemy Combat robots in range. An explicit attack order from either Robot type can target any visible enemy Robot or building, including HQs and Construction sites. Turrets automatically target the nearest enemy Robot in range. Each shot uses one Ammo, from the Combat robot's Magazine or the Turret owner's Stockpile. Turrets stop firing when the Stockpile runs out of Ammo.
+- Workers attack only on Orders and use no Ammo. A Worker that is attacked keeps gathering or building.
+- Idle Combat units fire at visible enemy Combat units in range. An attack Order can target any visible enemy Unit, building or Construction site, and ends when the target leaves sight.
+- On an **Attack-move**, Combat units fight visible enemies in weapon range on the way (Combat units first, then Turrets, Workers and other buildings), then carry on to the point.
+- Turrets fire at the nearest visible enemy Unit in range.
+- Each shot uses one Ammo, from the Combat unit's Magazine or the Turret owner's Stockpile. A Turret stops firing when the Stockpile has no Ammo.
 
-Combat robots start with empty 24-Ammo Magazines. Each Combat robot has an Auto-rearm setting, off by default; toggle it for the selected Combat robots with `T` or the selection panel button (an Order, recorded for Replays and sent through the Host in LAN). The Info card shows each robot's setting. With Auto-rearm off, an empty Magazine (during any Order or idle auto-fire) stops the Robot and drops its Order queue, and an attack order is refused until it rearms. With Auto-rearm on, an empty Magazine interrupts the Order and sends the Robot to a reachable friendly Munitions Factory. It reloads immediately from the Stockpile up to capacity. A partial Magazine can resume the attack. At zero available Ammo the Robot waits at the Factory. With no reachable friendly Munitions Factory it waits for a new order. After rearming, resume the previous order if it is still valid (an Attack-move carries on to its point), then the rest of the Order queue. A valid new order overrides the rearm trip. Selected Combat robots can also be explicitly ordered to rearm (by right-clicking a friendly Munitions Factory or pressing `R`), which clears any previous attack order and waits at the Factory until the Magazine is full unless overridden by a new order.
+Combat units start with an empty Magazine that holds 24 Ammo. A player can order them to rearm at one of their Munitions Factories. They clear any attack, fill up from the Stockpile, and wait there until the Magazine is full.
 
-Completed buildings, including HQs, heal at 2.5% of maximum HP per second, up to full HP, after five seconds without taking damage. Each damaging hit restarts the delay. Construction sites retain damage and become eligible for healing once complete and five seconds have passed since the last hit.
+Each Combat unit also has an **Auto-rearm** setting, off by default:
 
-An idle friendly Robot within 8 m of the footprint of one of its own finished HQs heals 5 HP per second up to full HP after five seconds without taking damage. Healing stops when it leaves range or starts an activity, including moving, fighting, gathering, building, unloading or rearming. A Robot firing automatically or waiting to rearm is busy. Damage restarts the delay.
+- **Off:** an empty Magazine stops the Unit and drops its Order queue. Attack Orders are refused until it rearms.
+- **On:** an empty Magazine sends the Unit to the nearest reachable Munitions Factory of its Side. It then resumes its Order, if that is still valid, and the rest of its queue. A partly filled Magazine is enough to resume an attack. With no Ammo in the Stockpile it waits at the Factory. With no reachable Factory it stops and drops its queue.
 
-A Side is Defeated when it has no finished HQ left (an HQ Construction site doesn't count). Record a single match result once at most one Team is left. Stop match simulation and command input at the result. Result UI can start a fresh match or return to title.
+A new valid Order overrides a rearm trip.
 
-## Bot opponent
+Finished buildings, HQs included, heal 2.5% of their maximum HP per second once five seconds have passed without damage. Construction sites don't heal. An idle Unit within 8 m of one of its own operational HQs heals 5 HP per second after the same delay. It stops healing when it leaves or starts doing something, including firing on its own or waiting to rearm.
 
-- Ship one difficulty. Share costs, timings, placement validation, production limits, command validation, NavMesh movement, construction, delivery, combat, healing and rearming with the player. Its Combat robots keep Auto-rearm on. The Bot knows the generated Map, its Deposits and player's starting HQ location. Local sight from its Robots and buildings reveals other player Robots and new buildings.
-- Open by placing Wood and Ore Stations, assigning available Workers to build them, then assigning Workers to gather. Bring Metal, Crystal, Robot Factory production and Ammo online in that order. When a target Deposit has no valid placement spot in current sight, dispatch a Worker to provide sight before placing its Resource Station. After the opening, address the current production bottleneck, reassign idle Workers and replace lost buildings that block production. Use Workers for the economy and keep the existing Combat robot and Turret tactics.
-- Hold two fully loaded Combat robots near the HQ as the Reserve. Launch with four additional fully loaded Combat robots, or with two after three minutes without launching, while keeping the Reserve. Start the first fallback timer when the Bot first has a fully loaded Reserve. Start later fallback timers at each launch.
-- Advance toward the player HQ. Prioritize visible Combat robots and Turrets threatening the group, then visible Resource Stations or Factories along the route. Continue toward the HQ when no such target is present.
-- The Reserve responds first. Recall the attack group only if the Bot HQ takes damage. Once the threat clears, surviving Robots regroup and rearm before another launch. Routine Bot updates let rearming finish. An HQ recall can interrupt it using the shared new-order rule.
+## Defeat and victory
 
-## Player controls and HUD
+A Side is Defeated when it has no finished HQ left or when it Surrenders. An HQ Construction site doesn't count. All its Units and buildings are destroyed. The match goes on until one Team is left, and that Team wins. If the last Teams fall in the same tick, the match is a Draw.
 
-- Left-click a friendly Robot or building to select it alone. Click empty ground to clear the selection. Drag a box to replace the selection with the friendly Robots inside. Shift-drag adds friendly Robots. Shift-click toggles an individual friendly Robot. Show selection rings on Robots and an outline on the selected building.
-- Right-click ground to move selected Robots, a visible enemy to attack, or a friendly Construction site to order selected Workers to build it. Right-click a friendly operational Resource Station to assign selected Workers to gather. Alt-right-click that Station to order a one-time delivery. Hold Shift with any right-click order to add it to each selected Robot's Order queue; an order without Shift replaces the current Order and clears the queue. Nothing can be queued after Assign to Station. Right-click a friendly Munitions Factory or press `R` to order selected Combat robots to rearm; press `T` to toggle their Auto-rearm. Ctrl-right-click the ground or the Minimap to Attack-move: Combat robots fight visible enemies in weapon range on the way (Combat robots, then Turrets, then Workers, then other buildings) and then carry on to the point; Workers in the selection only move; a Combat robot whose Magazine empties stops unless Auto-rearm is on. Right-click the Minimap to move. In mixed selections, eligible Robots with a valid path take the new order. Ineligible or unreachable Robots keep their old orders. Give a brief reason near the cursor when an order cannot be followed. Explain the new orders in the Controls overlay and the Field Guide.
-- Path markers show where the player's own selected Robots are heading: the current Order as the line of the remaining navigation path (following Ramps), queued Orders as straight segments chaining their points, and a marker at each point colored by order kind (move, Attack-move, attack, gather/build, Rearm). Each order also leaves a short-lived ping where it was issued, even once nothing is selected. Spectators see no Path markers.
-- Save up to ten **Command groups** of the player's own Robots on the digit keys: Ctrl+digit sets a group from the selection, Shift+digit adds the selection, the digit selects the group again and a double-tap also centers the camera on it. A Robot can be in several groups and drops out when it dies. Command groups are local UI only.
-- Find **Idle** Robots: the HUD shows how many Workers and Combat robots are Idle, and clicking a count selects them. `I` selects the next Idle Robot and centers the camera on it; Shift+`I` selects all Idle Robots. A damaged Robot healing at an HQ is not Idle. The Idle finder is local UI only.
-- Keep Build available regardless of selection. Press `B` then a digit to pick a building; the Build bar stays clickable. Show a placement preview with its footprint and the reason for invalid placement. Left-click confirms a valid placement. Failure keeps the preview active and leaves the Stockpile intact. Right-click or Esc cancels placement. Esc cancels placement before it can open pause. HUD clicks stay in the HUD.
-- Show the Robot Factory's queue controls for both Robot types, active build progress, waiting entries in order and the shortage blocking the next build. Allow removing waiting entries. Show a production pause toggle on each selected Metal Factory or Munitions Factory.
-- Use a perspective camera pitched 55° downward that keeps its height over Cliffs, so only zoom moves it up or down. Each player's camera starts on their own HQ facing the Map centre (their **Start heading**). Pan with WASD or arrow keys relative to the current view, zoom with the mouse wheel, turn the camera by dragging with the middle mouse button or holding comma/period, press Home to return to the Start heading and press Space to center once on the selection (the centroid of the selected Robots, or the selected building), or on the player's nearer HQ when nothing is selected (pressing it again toggles to the other HQ). Clamp panning to the map and set minimum and maximum zoom. Use on-screen buttons for building and production.
-- Keep all five Stockpile counts visible in the HUD. Show selection health and activity, group counts by Robot type, the cargo of a single Worker and Ammo for a single Combat robot. Show world-space health bars over selected or damaged visible Robots and buildings, plus a brief **HQ under attack** alert.
+A Defeated player spectates. They keep their Team's view while an ally still plays, and otherwise see everything.
+
+## Bots
+
+- There is one difficulty. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat units keep Auto-rearm on.
+- A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
+- Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. If no spot near a Deposit is in sight, it sends a Worker to look first.
+- After the opening it replaces lost buildings first, puts idle Workers to work, builds up to two of each Factory as its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build Turrets.
+- It keeps two fully loaded Combat units near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack.
+- An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and Turrets that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
+- The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
+
+## Player controls
+
+All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
+
+- **Select:** left-click a Unit or building, or drag a box over Units. Shift adds or toggles. `Q` selects all Combat units, and Shift+`Q` adds them.
+- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, or a Munitions Factory to rearm. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
+- **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station.
+- **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
+- **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
+- **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts Idle Workers and Combat units, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
+- **Build:** press `B` and a digit, or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
+- **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
+- **Camera:** pan with WASD, the arrow keys or the screen edges, zoom with the wheel, and turn by dragging the middle mouse button or holding comma or period. Home returns to the Start heading. Space centers once on the selection, or on the nearer HQ when nothing is selected. Pressing it again switches to the other HQ.
+
+The camera is pitched 55° and starts over the player's own HQ, facing the Map centre. It stays within the Map, zooms between 14 and 56 m, and keeps its height over Cliffs.
+
+Path markers show where the player's selected Units are heading: the path of the current Order, straight lines between queued Orders, and a marker per Order coloured by kind. Each Order also leaves a short ping where it was given. Command groups, the Idle finder and Path markers are local to the player and aren't recorded.
+
+## HUD
+
+- The HUD always shows the Stockpile count of each Good the player's Faction uses, the match time, the build bar and the Minimap. The build bar holds what the Faction can place. The Minimap is turned in quarter turns to roughly match the Start heading, and clicking it centers the camera.
+- The selection panel shows health and activity, counts for a group, a single Worker's cargo, a single Combat unit's Ammo, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
+- A Production building offers the Units it makes and shows its active build, its queue and what the next build is waiting for.
+- Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
+- A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.
+- A Solo match with no human in any Seat, and any Replay, can be paused and played at 0.5×, 1×, 2×, 4× or 8×.
+- `F3` opens a debug menu that explores or reveals the Map, adds Goods and spawns Units. It isn't available in LAN matches.
 
 ## Screens, graphics and sound
 
-Start in a separate title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc opens or dismisses the pause menu, which freezes simulation at time scale 0 and offers Resume, Restart and Quit to title. Use distinct victory and defeat screens with a fresh match and return-to-title action. Restore normal time scale before leaving or restarting a match and reset all match state on a new start.
+The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings hold the master volume, UI scale, graphics quality and fullscreen.
 
-Use low-poly primitives with cyan and orange team colors. Play short sound effects for UI clicks, gathering, construction, shots and hits, with distinct victory and defeat stings. The playtested game-flow prototype is a reference for the camera, look and cues.
+**Match setup** holds the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
+
+Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels a placement, and otherwise opens the pause menu: Resume, Settings, Controls, Field Guide, Surrender, Restart and Quit to Title. A Solo match freezes while the menu is open. A LAN match keeps running, has no Restart, and offers Leave Match instead of Quit to Title. A Spectator has no Surrender. Surrender, Restart, Quit and Leave ask for confirmation.
+
+The result screen shows victory or defeat, how the Sides placed, and **Watch Replay**. From a Solo match the player can restart, go back to Match setup or quit to the title.
+
+The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sounds mark UI clicks, gathering, construction, shots, hits, refused actions and HQ alerts, with distinct stings for victory and defeat.
+
+## Replays
+
+The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings, the Faction each Side plays and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
+
+The Replays screen lists them newest first. The newest 30 are kept, along with any marked Kept. A Replay plays only on the version that recorded it. Older ones stay listed but can't be watched. If playback ever differs from the recording, it stops with "This Replay is out of sync".
 
 ## LAN matches
 
-- Add a two-player LAN match on the existing arena alongside the solo match against the Bot. The Host controls cyan and the Guest controls orange. The LAN match uses the same opening, economy, NavMesh movement, combat and HQ victory condition as the solo match. Neither LAN side uses the Bot.
-- LAN matches start from **Match setup**. Switching Mode to LAN starts hosting, and the Host gets a copyable local address in the Players section. The Guest uses **Join Match** on the title screen to enter that address, then sees the Host's Match settings read-only and live. The flow works without internet access or sign-in. Both players can leave Match setup before play. While a Guest is connected, the Host's Cancel or switch to Solo and the Guest's Leave ask for confirmation first. The Guest returns to the title with "Host closed the match" or "Host switched to Solo", and when the Guest leaves the Host waits for another Guest. The Host presses Start once a Guest is connected, and the match starts once both players have loaded the arena.
-- The Host runs the match simulation and validates orders from both players. Selection and placement previews respond locally. The Host confirms whether an order succeeds.
-- Each player's camera starts on their own HQ facing the Map centre and turns only on their own screen. Each Minimap is turned in quarter turns to roughly match its player's Start heading, and turns terrain, fog, entity markers and camera outline together. The Guest's Match setup Map preview is turned the same way. Clicking it centers the camera on the displayed location. Each player uses their own HQ for the Space shortcut.
-- Apply the same current sight and exploration rules to both sides. Each player sees their own Stockpile. Enemy Robots and buildings appear only in current friendly sight, and explored terrain and discovered Deposits remain known after leaving sight. Solo debug controls are unavailable in LAN matches.
-- Esc cancels placement first, then opens a local menu with **Resume** and **Leave Match** while the simulation continues. Leaving or losing either player's connection before the match is decided ends the match as interrupted and offers a return to the title. HQ destruction decides victory and defeat from each player's perspective. Players can start a fresh LAN match from the title screen.
-- Verify with desktop builds on two separate machines on the same local network with internet access disabled. From both sides, verify gathering, one-time delivery, Worker-built construction, production, melee and ranged combat, healing, and the correct result after HQ destruction. Check the Guest's camera panning, Minimap click and camera outline. In a separate match, verify that a mid-match disconnect ends the match, then start a fresh LAN match. Check that the solo match against the Bot still works.
+- LAN matches need no internet access or sign-in. The Host starts hosting by giving a Seat to a Guest in Match setup, which then shows an address to copy. A Guest enters it under **Join Match**. Up to seven Guests can connect, and up to three can hold Seats.
+- The Host and Guests must run the same version. A Guest on another version, or one who connects after the match has started, is turned away with the reason.
+- A Guest joins as a Spectator and sees the Host's Match settings live but can't change them. A Guest whose game lacks a Faction the Host picked is sent away with the reason. They can take an open Guest Seat or go back to spectating, and the Host can move any Guest. Any Seat can be a Bot's.
+- The Host can start once a Guest holds every Guest Seat. The match begins when everyone has loaded it.
+- The Host runs the simulation and decides whether each Order succeeds ([ADR 0001](adr/0001-host-runs-the-lan-match.md)). Selection and placement previews respond locally. A Guest receives only what their Team can see, and only their own Side's Stockpile. A Spectator receives everything ([ADR 0005](adr/0005-lan-over-raw-enet-packets.md), [ADR 0010](adr/0010-lan-match-survives-guest-disconnects.md)).
+- A player who leaves the match, or a seated Guest who loses their connection, Surrenders, and the match goes on for the others. A Spectator leaving changes nothing. If the Host leaves or drops while the match is undecided, it ends for everyone as interrupted.
+- The session lasts across matches ([ADR 0007](adr/0007-lan-session-spans-match-setup-and-consecutive-matches.md)). After a match the Host can take everyone back to Match setup, still connected. The Host's Cancel and a Guest's Leave ask for confirmation while connected, and Guests sent back to the title are told why.
+- LAN matches always run at normal speed.
+
+Check LAN changes with `tools/run_lan_loopback.py`. Before a release, also play on separate machines with internet access off. From both the Host and a Guest, check gathering, delivery, construction, production, combat, healing, the camera, the Minimap and the result. Then check that a Guest dropping out mid-match Surrenders, that the Host dropping out interrupts the match, that everyone can go back to Match setup for a rematch, and that a Solo match against a Bot still works.
 
 ## Decision records
 
-- [Host runs the LAN match](adr/0001-host-runs-the-lan-match.md)
-- [LAN netcode and fog of war](adr/0002-lan-netcode-and-fog-of-war.md)
-- [Construction sites retain progress](adr/0003-construction-sites-retain-progress.md)
-- [Port from Unity to Godot](adr/0004-port-from-unity-to-godot.md)
-- [LAN over raw ENet packets](adr/0005-lan-over-raw-enet-packets.md)
-- [Editor-authored content and feature folders](adr/0006-editor-authored-content-and-feature-folders.md)
-- [The match simulation is a plain C# library outside Godot](adr/0011-simulation-is-a-plain-csharp-library.md)
-- [DotRecast pathfinding owned by the simulation](adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)
+- [0001: Host runs the LAN match](adr/0001-host-runs-the-lan-match.md)
+- [0003: Construction sites retain progress](adr/0003-construction-sites-retain-progress.md)
+- [0004: Port from Unity to Godot](adr/0004-port-from-unity-to-godot.md)
+- [0005: LAN over raw ENet packets](adr/0005-lan-over-raw-enet-packets.md)
+- [0006: Editor-authored content and feature folders](adr/0006-editor-authored-content-and-feature-folders.md)
+- [0007: LAN session spans Match setup and consecutive matches](adr/0007-lan-session-spans-match-setup-and-consecutive-matches.md)
+- [0008: Generated Maps from a shared seed](adr/0008-generated-maps-from-a-shared-seed.md)
+- [0009: Replays re-simulate recorded orders](adr/0009-replays-re-simulate-recorded-orders.md)
+- [0010: A LAN match survives Guest disconnects](adr/0010-lan-match-survives-guest-disconnects.md)
+- [0011: The match simulation is a plain C# library outside Godot](adr/0011-simulation-is-a-plain-csharp-library.md)
+- [0012: DotRecast pathfinding owned by the simulation](adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)
+- [0013: Guest interpolation has no teleport flag](adr/0013-guest-interpolation-has-no-teleport-flag.md)
+- [0014: Build grid with continuous navmesh movement](adr/0014-build-grid-with-continuous-navmesh-movement.md)
+- [0015: Robot avoidance is ORCA with navmesh walls](adr/0015-robot-avoidance-is-orca-with-navmesh-walls.md)
+- [0016: Robots are half a Build grid cell wide](adr/0016-robots-are-half-a-build-grid-cell-wide.md)
+- [0017: Living Factions share a baseline](adr/0017-living-factions-share-a-baseline.md) (not in the game yet)
+- [0018: Factions are data over a shared catalogue](adr/0018-factions-are-data-over-a-shared-catalogue.md)
+
+The first RoboClash decisions are in its old issues. Later decisions above replace parts of them.
+
 - [Roster and rules](https://git.nrth.xyz/ozoku/RoboClash/issues/2)
 - [Placing buildings on a runtime NavMesh](https://git.nrth.xyz/ozoku/RoboClash/issues/3)
 - [Game flow, look and sound](https://git.nrth.xyz/ozoku/RoboClash/issues/4) and its [Unity prototype](https://git.nrth.xyz/ozoku/RoboClash/src/branch/prototype/game-flow/Assets/Example2/GameFlowPrototype)

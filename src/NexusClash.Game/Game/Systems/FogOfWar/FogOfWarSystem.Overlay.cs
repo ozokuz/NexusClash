@@ -3,7 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
@@ -160,9 +160,9 @@ public sealed partial class FogOfWarSystem
         }
 
         bool changed = false;
-        foreach (RobotView robot in view.Robots)
+        foreach (UnitView unit in view.Units)
         {
-            changed |= StampHoleIfRevealed(localSide, robot.Side, robot.Position.ToGodot());
+            changed |= StampHoleIfRevealed(localSide, unit.Side, unit.Position.ToGodot());
         }
 
         foreach (BuildingView building in view.Buildings)

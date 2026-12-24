@@ -61,7 +61,7 @@ public sealed class NetCodecTests
             new MatchEnded(8, SideId.Cyan, Vector3.Zero, outcome),
             new ConstructionFinished(9, SideId.Lime, Vector3.UnitX, new EntityId(11)),
             new HqDamaged(9, SideId.Cyan, Vector3.UnitZ, new EntityId(1), 25),
-            new RobotProduced(10, SideId.Cyan, Vector3.One, new EntityId(12), new EntityId(13)),
+            new UnitProduced(10, SideId.Cyan, Vector3.One, new EntityId(12), new EntityId(13)),
         ];
 
         using PacketWriter writer = new();
@@ -78,9 +78,9 @@ public sealed class NetCodecTests
         MatchOrder[] orders =
         [
             MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Orange, [new(3), new(4), new(9)], new Vector3(1.5f, 0f, -2f), 1.25f, 0.5f),
-            MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [new(7)], new EntityId(12)) with { Value = MatchOrder.QueuedFlag },
+            MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Cyan, [new(7)], new EntityId(12)) with { Value = MatchOrder.QueuedFlag },
             MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("robot_factory"), new BuildPlacement(-4, 57, BuildRotation.Deg270)),
-            MatchOrder.EnqueueRobot(SideId.Lime, new EntityId(22), new DefinitionId("combat_robot")),
+            MatchOrder.EnqueueUnit(SideId.Lime, new EntityId(22), new DefinitionId("combat_robot")),
             MatchOrder.SetAutoRearm(SideId.Cyan, [new(1), new(2)], true),
             MatchOrder.Surrender(SideId.Magenta),
         ];
@@ -95,23 +95,23 @@ public sealed class NetCodecTests
             TaggedOrder decoded = OrderCodec.Read(reader);
 
             Assert.Equal(new OrderTag(tag), decoded.Tag);
-            Assert.Equal(order with { Robots = [] }, decoded.Order with { Robots = [] });
-            Assert.Equal(order.Robots, decoded.Order.Robots);
+            Assert.Equal(order with { Units = [] }, decoded.Order with { Units = [] });
+            Assert.Equal(order.Units, decoded.Order.Units);
             Assert.False(reader.HasRemaining);
         }
     }
 
     [Fact]
-    public void AnOrderNamingMoreRobotsThanTheWireAllowsFailsToDecode()
+    public void AnOrderNamingMoreUnitsThanTheWireAllowsFailsToDecode()
     {
-        var robots = new EntityId[OrderCodec.MaxRobots + 1];
-        for (int i = 0; i < robots.Length; i++)
+        var units = new EntityId[OrderCodec.MaxUnits + 1];
+        for (int i = 0; i < units.Length; i++)
         {
-            robots[i] = new EntityId(i + 1);
+            units[i] = new EntityId(i + 1);
         }
 
         using PacketWriter writer = new();
-        OrderCodec.Write(writer, new TaggedOrder(new OrderTag(1), MatchOrder.SetAutoRearm(SideId.Cyan, robots, true)));
+        OrderCodec.Write(writer, new TaggedOrder(new OrderTag(1), MatchOrder.SetAutoRearm(SideId.Cyan, units, true)));
         using PacketReader reader = new(writer.ToArray());
 
         Assert.Throws<InvalidDataException>(() => OrderCodec.Read(reader));
@@ -155,7 +155,7 @@ public sealed class NetCodecTests
     public void PlacementQueriesAndAnswersRoundTrip()
     {
         PlacementQuery query = new(TestMatches.Station, new BuildPlacement(20, 18, BuildRotation.Deg270));
-        PlacementAnswer answer = new(query, 412, PlacementRejection.BlockedByRobot, [new EntityId(7), new EntityId(12)]);
+        PlacementAnswer answer = new(query, 412, PlacementRejection.BlockedByUnit, [new EntityId(7), new EntityId(12)]);
 
         Assert.Equal(query, RoundTrip(writer => PlacementQueryCodec.Write(writer, query), PlacementQueryCodec.ReadQuery));
         Assert.Equal(answer, RoundTrip(writer => PlacementQueryCodec.Write(writer, answer), PlacementQueryCodec.ReadAnswer));

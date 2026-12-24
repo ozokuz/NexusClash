@@ -77,12 +77,13 @@ public sealed partial class NavSceneRoot : Node3D
         MatchRulesResource rules = MatchRules ?? MatchConfig.LoadDefaultRules();
         var config = MatchConfig.FromRules(rules);
         settings.ApplyTo(config, rules);
+
         MapGenerationResult generated = ArenaBuilder.TryGenerateMap(config);
         if (!generated.Succeeded)
         {
             // Match setup keeps Start disabled for such settings (#108); this guards debug overrides.
-            MapFailureReason = generated.FailureReason;
-            GD.PushError($"Map generation failed for seed {config.MapSeed}: {generated.FailureReason}");
+            MapFailureReason = MapFailureText.For(generated);
+            GD.PushError($"Map generation failed for seed {config.MapSeed}: {MapFailureReason}");
             return;
         }
 

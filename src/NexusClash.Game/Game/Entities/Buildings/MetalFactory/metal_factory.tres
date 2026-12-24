@@ -6,20 +6,17 @@
 
 [resource]
 script = ExtResource("1")
-Type = 4
+Id = "metal_factory"
 DisplayName = "Metal Factory"
 Description = "Refines Ore into Metal, burning Wood as fuel."
 Buildable = true
-WoodCost = 40
-OreCost = 25
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
 ConstructionSeconds = 12.0
 MaxHp = 240
 SightRange = 10.0
 FootprintCells = Vector2i(4, 4)
 IsResourceStation = false
-StationResourceType = 0
 IsAutomaticFactory = true
-IsRobotFactory = false
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0

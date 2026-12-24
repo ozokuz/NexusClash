@@ -5,7 +5,8 @@
 
 [resource]
 script = ExtResource("1")
-Type = 3
+Id = "metal"
 DisplayName = "Metal"
 Use = "Refined from Ore. Used to manufacture Robots and Ammo."
 Icon = ExtResource("2")
+BarColor = Color(0.6627451, 0.7372549, 0.8117647, 1)

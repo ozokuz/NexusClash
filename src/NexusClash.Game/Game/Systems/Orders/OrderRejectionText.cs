@@ -17,28 +17,34 @@ public static class OrderRejectionText
     public const string BuildingGone = "That building is gone";
     public const string QueueAfterLoopingOrder = "Nothing can follow Assign to Station";
     public const string NotQueueable = "That order can't be queued";
-    public const string WorkersOnly = "Only Workers can take that order";
-    public const string CombatRobotsOnlyRearm = "Only Combat robots can rearm";
-    public const string OnlyCombatRobotsHaveAutoRearm = "Only Combat robots have Auto-rearm";
+    public const string CannotGather = "Needs a Unit that gathers";
+    public const string CannotBuild = "Needs a Unit that builds";
+    public const string CannotAttack = "Needs a Unit with a weapon";
+    public const string CannotRearm = "Needs a Unit with a Magazine";
+
+    /// <summary>What a text calls the building a Unit Rearms at when its Faction has none for its weapon.</summary>
+    public const string UnnamedRearmBuilding = "building to Rearm at";
 
     /// <summary>The text for <paramref name="outcome"/>'s rejection; empty when it has none.</summary>
-    public static string Format(OrderOutcome outcome, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null) =>
-        Format(outcome.Kind, outcome.Rejection, target, queued, cargo, stationGood);
+    public static string Format(OrderOutcome outcome, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null, string? rearmBuilding = null) =>
+        Format(outcome.Kind, outcome.Rejection, target, queued, cargo, stationGood, rearmBuilding);
 
     /// <summary>The text for <paramref name="rejection"/> of an order of <paramref name="kind"/> on <paramref name="target"/>.</summary>
-    /// <remarks><paramref name="cargo"/> and <paramref name="stationGood"/> name the Goods in the cargo refusals when known.</remarks>
+    /// <remarks><paramref name="cargo"/> and <paramref name="stationGood"/> name the Goods in the cargo refusals when known,
+    /// and <paramref name="rearmBuilding"/> the building the ordered Units Rearm at in the Rearm refusals.</remarks>
     public static string Format(
-        MatchOrderKind kind, OrderRejection rejection, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null) => rejection switch
+        MatchOrderKind kind, OrderRejection rejection, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null,
+        string? rearmBuilding = null) => rejection switch
         {
             OrderRejection.None => string.Empty,
             OrderRejection.MatchEnded => "Match has ended",
             OrderRejection.SideDefeated => "You have been Defeated",
             OrderRejection.NotOwned => NotOwned(kind),
-            OrderRejection.NoRobots => "No valid Robots selected",
+            OrderRejection.NoUnits => "No valid Units selected",
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => BuildingGone,
-                MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot or MatchOrderKind.PauseRobotFactory
+                MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory => "Invalid Factory",
                 _ => "Invalid target",
             },
@@ -48,19 +54,11 @@ public static class OrderRejectionText
             OrderRejection.DestinationUnreachable => "Destination unreachable",
             // A point off the map (or no number at all) is invalid; to the player a Move there just can't be reached.
             OrderRejection.InvalidOrder when kind is MatchOrderKind.Move or MatchOrderKind.AttackMove => "Destination unreachable",
-            OrderRejection.NotAWorker => queued ? WorkersOnly : kind switch
-            {
-                MatchOrderKind.Build => "Only Workers can build",
-                MatchOrderKind.DeliverCargo => "Only Workers can deliver cargo",
-                MatchOrderKind.Attack => "Only Workers can perform melee attacks",
-                _ => "Only Workers can work Resource Stations",
-            },
-            OrderRejection.NotACombatRobot => kind switch
-            {
-                MatchOrderKind.SetAutoRearm => OnlyCombatRobotsHaveAutoRearm,
-                MatchOrderKind.Attack => "Only Combat robots can attack",
-                _ => CombatRobotsOnlyRearm,
-            },
+            OrderRejection.CannotGather => CannotGather,
+            OrderRejection.CannotGatherGood => stationGood != null ? $"Needs a Unit that gathers {stationGood}" : CannotGather,
+            OrderRejection.CannotBuild => CannotBuild,
+            OrderRejection.CannotAttack => CannotAttack,
+            OrderRejection.CannotRearm => CannotRearm,
             OrderRejection.NotAStation => "Not a Resource Station",
             OrderRejection.StationUnderConstruction => "Station under construction",
             OrderRejection.NoCargo => stationGood != null ? $"No {stationGood} cargo to deliver" : "No cargo to deliver",
@@ -73,16 +71,18 @@ public static class OrderRejectionText
             OrderRejection.ConstructionSiteUnreachable => "Construction site unreachable",
             OrderRejection.MagazineEmpty => "Magazine empty",
             OrderRejection.MagazineFull => "Magazine already full",
-            OrderRejection.NotAMunitionsFactory => "Not a Munitions Factory",
-            OrderRejection.MunitionsFactoryUnderConstruction => "Munitions Factory under construction",
-            OrderRejection.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
-            OrderRejection.NoReachableMunitionsFactory => "No reachable Munitions Factory",
+            OrderRejection.NotAMunitionsFactory => $"Not {WithArticle(rearmBuilding ?? UnnamedRearmBuilding)}",
+            OrderRejection.MunitionsFactoryUnderConstruction => $"{rearmBuilding ?? "Building"} under construction",
+            OrderRejection.MunitionsFactoryUnreachable => $"{rearmBuilding ?? "Building"} unreachable",
+            OrderRejection.NoReachableMunitionsFactory => $"No reachable {rearmBuilding ?? UnnamedRearmBuilding}",
             OrderRejection.NotQueueable => NotQueueable,
             OrderRejection.AfterLoopingOrder => QueueAfterLoopingOrder,
             OrderRejection.NotAFactory => "Invalid Factory",
-            OrderRejection.NotARobotFactory => "Invalid Robot Factory",
+            OrderRejection.NotAProductionBuilding => "Invalid Production building",
             OrderRejection.NotOperational => "Factory not operational",
-            OrderRejection.InvalidRobotType => "Invalid Robot type",
+            OrderRejection.InvalidUnitType => "Invalid Unit type",
+            OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
+            OrderRejection.BuildingNotInFaction => "Your Faction cannot build that",
             OrderRejection.InvalidWaitingIndex => "Nothing waiting there",
             OrderRejection.QueueFull => "Production queue is full",
             OrderRejection.AlreadySet => string.Empty,
@@ -97,15 +97,17 @@ public static class OrderRejectionText
             _ => "Can't do that",
         };
 
+    private static string WithArticle(string name) => $"{("AEIOUaeiou".Contains(name[0]) ? "an" : "a")} {name}";
+
     private static string NotOwned(MatchOrderKind kind) => kind switch
     {
         MatchOrderKind.AssignWorker => "Cannot assign to enemy building",
         MatchOrderKind.DeliverCargo => "Cannot deliver to enemy building",
         MatchOrderKind.Build => "Cannot build enemy building",
         MatchOrderKind.Rearm => "Cannot rearm at enemy building",
-        MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot or MatchOrderKind.PauseRobotFactory
+        MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => "Cannot control an enemy building",
-        _ => "Cannot command enemy Robots",
+        _ => "Cannot command enemy Units",
     };
 }

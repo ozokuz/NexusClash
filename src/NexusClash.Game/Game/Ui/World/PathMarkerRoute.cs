@@ -3,28 +3,28 @@ using System;
 using Godot;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 
 namespace NexusClash.Ui.World;
 
 /// <summary>
-/// What the Path markers show for one selected Robot: the line of its remaining navigation path
+/// What the Path markers show for one selected Unit: the line of its remaining navigation path
 /// (its current Order), the straight segments chaining its queued Orders' points, and a marker at
 /// each Order's point.
 /// </summary>
 public sealed class PathMarkerRoute
 {
-    private PathMarkerRoute(Robot robot, IReadOnlyList<Vector3> currentPath, IReadOnlyList<Vector3> queuedChain, IReadOnlyList<PathMarker> markers)
+    private PathMarkerRoute(Unit unit, IReadOnlyList<Vector3> currentPath, IReadOnlyList<Vector3> queuedChain, IReadOnlyList<PathMarker> markers)
     {
-        Robot = robot;
+        Unit = unit;
         CurrentPath = currentPath;
         QueuedChain = queuedChain;
         Markers = markers;
     }
 
-    public Robot Robot { get; }
+    public Unit Unit { get; }
 
-    /// <summary>From the Robot to its current Order's destination along its navigation path; empty when it is not moving.</summary>
+    /// <summary>From the Unit to its current Order's destination along its navigation path; empty when it is not moving.</summary>
     public IReadOnlyList<Vector3> CurrentPath { get; }
 
     /// <summary>From where the current Order ends through each queued Order's point; empty with nothing queued.</summary>
@@ -36,34 +36,34 @@ public sealed class PathMarkerRoute
     public bool IsEmpty => CurrentPath.Count == 0 && QueuedChain.Count == 0 && Markers.Count == 0;
 
     /// <summary>
-    /// Builds the route <paramref name="robot"/> shows now, from its own Side's route in the local
+    /// Builds the route <paramref name="unit"/> shows now, from its own Side's route in the local
     /// viewer's match view (a LAN Guest's comes from the Host); empty when the view has none.
     /// </summary>
-    public static PathMarkerRoute For(Robot robot)
+    public static PathMarkerRoute For(Unit unit)
     {
-        ArgumentNullException.ThrowIfNull(robot);
-        return robot.ShownDetail?.Route is RouteView route
-            ? FromView(robot, route)
-            : new PathMarkerRoute(robot, [], [], []);
+        ArgumentNullException.ThrowIfNull(unit);
+        return unit.ShownDetail?.Route is RouteView route
+            ? FromView(unit, route)
+            : new PathMarkerRoute(unit, [], [], []);
     }
 
     /// <summary>
-    /// Builds the route of <paramref name="robot"/> from its own Side's <paramref name="route"/> in
-    /// the match view, starting the line where the Robot is drawn.
+    /// Builds the route of <paramref name="unit"/> from its own Side's <paramref name="route"/> in
+    /// the match view, starting the line where the Unit is drawn.
     /// </summary>
-    public static PathMarkerRoute FromView(Robot robot, RouteView route)
+    public static PathMarkerRoute FromView(Unit unit, RouteView route)
     {
-        ArgumentNullException.ThrowIfNull(robot);
+        ArgumentNullException.ThrowIfNull(unit);
         ArgumentNullException.ThrowIfNull(route);
-        MoveToTarget? mover = robot.Mover;
+        MoveToTarget? mover = unit.Mover;
         List<Vector3> currentPath = new();
         List<Vector3> queuedChain = new();
         List<PathMarker> markers = new();
-        Vector3 chainStart = robot.GlobalPosition;
+        Vector3 chainStart = unit.GlobalPosition;
 
         if (route.Destination is System.Numerics.Vector3 destination)
         {
-            currentPath.Add(robot.GlobalPosition);
+            currentPath.Add(unit.GlobalPosition);
             if (route.Path.Count == 0)
             {
                 currentPath.Add(OnGround(mover, destination.ToGodot()));
@@ -95,10 +95,10 @@ public sealed class PathMarkerRoute
             }
         }
 
-        return new PathMarkerRoute(robot, currentPath, queuedChain, markers);
+        return new PathMarkerRoute(unit, currentPath, queuedChain, markers);
     }
 
-    /// <summary>Puts a navigation point on the ground the Robot walks, not the navmesh's approximate height.</summary>
+    /// <summary>Puts a navigation point on the ground the Unit walks, not the navmesh's approximate height.</summary>
     private static Vector3 OnGround(MoveToTarget? mover, Vector3 point) =>
         mover?.GroundHeight != null ? new Vector3(point.X, mover.GroundHeight(point), point.Z) : point;
 }

@@ -3,9 +3,10 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -54,7 +55,7 @@ public sealed class SimulationTickTests
 
         try
         {
-            (MatchController match, Robot walker, Building factory) = await StageMatchAsync(runner, root);
+            (MatchController match, Unit walker, Building factory) = await StageMatchAsync(runner, root);
             Vector3 start = walker.GlobalPosition;
 
             await runner.SimulateFrames(30);
@@ -72,7 +73,7 @@ public sealed class SimulationTickTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task DrawingIsInterpolatedBetweenTheLastTwoTicksWhileTheRobotStaysWhereTheTickLeftIt()
+    public async Task DrawingIsInterpolatedBetweenTheLastTwoTicksWhileTheUnitStaysWhereTheTickLeftIt()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "InterpolationScene" });
         Node3D root = new() { Name = "InterpolationRoot" };
@@ -80,7 +81,7 @@ public sealed class SimulationTickTests
 
         try
         {
-            (MatchController match, Robot walker, _) = await StageMatchAsync(runner, root);
+            (MatchController match, Unit walker, _) = await StageMatchAsync(runner, root);
             match.RunTicks(3);
             Vector3 before = walker.GlobalPosition;
             match.RunTicks(1);
@@ -111,7 +112,7 @@ public sealed class SimulationTickTests
 
         try
         {
-            (MatchController match, Robot walker, Building factory) = await StageMatchAsync(runner, root);
+            (MatchController match, Unit walker, Building factory) = await StageMatchAsync(runner, root);
             Building damaged = match.PlayerHq!;
             MatchStaging.Damage(damaged, 40);
             long staged = match.CurrentTick;
@@ -143,7 +144,7 @@ public sealed class SimulationTickTests
     /// A Bot-less match on the default Map with the clock stopped: a lone Worker walking across open
     /// ground and a Metal Factory with inputs to refine.
     /// </summary>
-    private static async Task<(MatchController Match, Robot Walker, Building Factory)> StageMatchAsync(ISceneRunner runner, Node3D root)
+    private static async Task<(MatchController Match, Unit Walker, Building Factory)> StageMatchAsync(ISceneRunner runner, Node3D root)
     {
         ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
         MatchController match = arena.MatchController;
@@ -153,13 +154,13 @@ public sealed class SimulationTickTests
 
         Vector3 start = OpenGround.Near(match, new Vector3(-16f, 0f, 0f), 4f);
         Vector3 goal = OpenGround.Near(match, new Vector3(16f, 0f, 0f), 4f);
-        Robot walker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, start);
+        Unit walker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, start);
         Vector3 factorySpot = OpenGround.Near(match, new Vector3(0f, 0f, 24f), 6f);
-        Building factory = ArenaBuilder.CreateBuildingNode("TickMetalFactory", factorySpot, SideId.Cyan, BuildingType.MetalFactory, arena.Config, arena.BuildingsRoot);
+        Building factory = ArenaBuilder.CreateBuildingNode("TickMetalFactory", factorySpot, SideId.Cyan, BuildingIds.MetalFactory, arena.Config, arena.BuildingsRoot);
         match.RegisterBuilding(factory);
         await runner.SimulateFrames(1);
 
-        MoveOrderResult order = RobotCommandService.IssueMoveOrder(walker, goal);
+        MoveOrderResult order = UnitCommandService.IssueMoveOrder(walker, goal);
         AssertThat(order.AcceptedCount).IsEqual(1);
         return (match, walker, factory);
     }

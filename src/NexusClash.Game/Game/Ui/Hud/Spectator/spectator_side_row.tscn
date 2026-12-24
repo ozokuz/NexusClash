@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Spectator/SpectatorSideRow.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_bar.tscn" id="2"]
 
-[node name="SpectatorSideRow" type="HBoxContainer" node_paths=PackedStringArray("_nameLabel", "_stockpile", "_buildingsLabel")]
+[node name="SpectatorSideRow" type="HBoxContainer" node_paths=PackedStringArray("_nameLabel", "_factionLabel", "_stockpile", "_buildingsLabel")]
 mouse_filter = 2
 theme_override_constants/separation = 10
 script = ExtResource("1")
 _nameLabel = NodePath("Name")
+_factionLabel = NodePath("Faction")
 _stockpile = NodePath("StockpileBar/StockpileBarLogic")
 _buildingsLabel = NodePath("Buildings")
 
@@ -17,6 +18,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Heading2PlayerLabel"
 text = "Cyan"
+vertical_alignment = 1
+
+[node name="Faction" type="Label" parent="."]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+text = "Clankers"
 vertical_alignment = 1
 
 [node name="StockpileBar" parent="." instance=ExtResource("2")]

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -11,7 +13,7 @@ public readonly record struct DepositCountRange(int Min, int Max);
 /// <summary>
 /// Everything the generator needs besides the Map settings and seed: a plain snapshot of the Map
 /// generator tuning authored in match_rules.tres (<see cref="MapGenerationDefinition"/>), plus the
-/// HQ footprint and Deposit count ranges from the match rules. The values have no defaults here:
+/// footprints and reaches from the catalogs and match rules. The values have no defaults here:
 /// match_rules.tres is their one authority, so a caller can't generate from half-made rules, and
 /// <see cref="MapGenerator"/> refuses rules that can't make a Map (<see cref="Problem"/>).
 /// </summary>
@@ -51,7 +53,7 @@ public sealed record MapGenerationRules
 
     /// <summary>
     /// How close to a Deposit's or HQ's edge a Worker must stand to use it, in metres (the
-    /// Worker's interaction reach, from the Robot catalog).
+    /// Worker's interaction reach, from the Unit catalog).
     /// </summary>
     public required float InteractionReach { get; init; }
 
@@ -109,16 +111,17 @@ public sealed record MapGenerationRules
     /// <summary>The least distance from a Cluster centre to the Map edge, in metres.</summary>
     public required float ClusterEdgeInset { get; init; }
 
-    /// <summary>How far a Wood, Ore or Crystal Cluster's Deposits spread from its centre, in metres.</summary>
-    public required float WoodClusterRadius { get; init; }
-    public required float OreClusterRadius { get; init; }
-    public required float CrystalClusterRadius { get; init; }
+    /// <summary>
+    /// The Raw resources Maps have Clusters of. Their order is the order the generator draws their
+    /// Clusters in, so reordering them changes every Map.
+    /// </summary>
+    public required ValueList<RawResourceRules> RawResources { get; init; }
 
     /// <summary>The least distance between two Deposits of one Cluster, in metres.</summary>
     public required float DepositSpacingInCluster { get; init; }
 
     /// <summary>
-    /// A Deposit's solid footprint (X × Z, in metres), which Robots walk around. Matches the
+    /// A Deposit's solid footprint (X × Z, in metres), which Units walk around. Matches the
     /// Deposit scene's footprint, which carves the navmesh.
     /// </summary>
     public required Vector2 DepositFootprint { get; init; }
@@ -147,7 +150,7 @@ public sealed record MapGenerationRules
 
     // ---- Fairness ----
 
-    /// <summary>Fairness: how far the two sides' nearest Wood, Ore and Crystal may differ, in metres.</summary>
+    /// <summary>Fairness: how far the sides' nearest Deposits of each Raw resource may differ, in metres.</summary>
     public required float NearestGoodTolerance { get; init; }
 
     /// <summary>Fairness: the ground-path radius around each HQ whose buildable area is compared.</summary>
@@ -217,26 +220,6 @@ public sealed record MapGenerationRules
     /// <summary>How sharply a full Obstacle bias gathers Obstacles into the band between the HQs.</summary>
     public required double ObstacleMiddleBandSharpness { get; init; }
 
-    // ---- Deposits per Cluster (match rules) ----
-
-    public required DepositCountRange WoodDeposits { get; init; }
-    public required DepositCountRange OreDeposits { get; init; }
-    public required DepositCountRange CrystalDeposits { get; init; }
-
-    public DepositCountRange DepositsFor(RawResourceType type) => type switch
-    {
-        RawResourceType.Wood => WoodDeposits,
-        RawResourceType.Ore => OreDeposits,
-        _ => CrystalDeposits
-    };
-
-    public float ClusterRadiusFor(RawResourceType type) => type switch
-    {
-        RawResourceType.Wood => WoodClusterRadius,
-        RawResourceType.Ore => OreClusterRadius,
-        _ => CrystalClusterRadius
-    };
-
     /// <summary>
     /// Why these rules can't generate a Map (empty when they can): a zero or reversed value the
     /// stages divide by or draw between, such as rules built by hand without match_rules.tres.
@@ -268,11 +251,11 @@ public sealed record MapGenerationRules
 
         if (DepositSpacingInCluster - SimMath.Max(DepositFootprint.X, DepositFootprint.Y) < MapTerrain.AgentRadius * 2f)
         {
-            return "Deposits of one Cluster must leave room for a Robot between them.";
+            return "Deposits of one Cluster must leave room for a Unit between them.";
         }
 
-        if (ClusterSpacing <= 0f || DepositSpacingInCluster <= 0f || DepositStepMax < DepositStepMin
-            || WoodClusterRadius <= 0f || OreClusterRadius <= 0f || CrystalClusterRadius <= 0f || ClusterSpreadBandWidth <= 0)
+        if (ClusterSpacing <= 0f || DepositSpacingInCluster <= 0f || DepositStepMax < DepositStepMin || ClusterSpreadBandWidth <= 0
+            || RawResources.Any(resource => resource.ClusterRadius <= 0f))
         {
             return "The Cluster tuning is incomplete.";
         }
@@ -287,9 +270,14 @@ public sealed record MapGenerationRules
             return "The Obstacle tuning is incomplete.";
         }
 
-        if (WoodDeposits.Max < 1 || OreDeposits.Max < 1 || CrystalDeposits.Max < 1)
+        if (RawResources.Any(resource => resource.Deposits.Max < 1))
         {
             return "Every Cluster needs at least one Deposit.";
+        }
+
+        if (RawResources.Select(resource => resource.Good).Distinct().Count() != RawResources.Count)
+        {
+            return "A Raw resource is listed more than once.";
         }
 
         return string.Empty;

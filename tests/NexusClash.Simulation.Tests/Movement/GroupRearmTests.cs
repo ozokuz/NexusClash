@@ -11,7 +11,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Movement;
 
 /// <summary>
-/// A group sent to Rearm at one Munitions Factory all rearm: Robots that have rearmed, or wait
+/// A group sent to Rearm at one Munitions Factory all rearm: Units that have rearmed, or wait
 /// there for Ammo, step aside for teammates still on the way instead of standing in their path (#53).
 /// </summary>
 public sealed class GroupRearmTests(ITestOutputHelper output)
@@ -27,18 +27,18 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
     /// <summary>
     /// Each layout with its group size and how long it may take to rearm, from five start offsets: a
     /// single offset misses the deadlocks. Measured with #53 (worst of the five): 6.0 s in the open,
-    /// 7.5 s at one free face, 11.0 s with the factory 5 m past the gap, 11.6 s (12 Robots: 6.7 s) 1 m
-    /// past it. Before #53, 1 m past the gap left a Robot unarmed after 90 s from three of six offsets.
+    /// 7.5 s at one free face, 11.0 s with the factory 5 m past the gap, 11.6 s (12 Units: 6.7 s) 1 m
+    /// past it. Before #53, 1 m past the gap left a Unit unarmed after 90 s from three of six offsets.
     /// </summary>
     public static TheoryData<Layout, int, float, float> Groups()
     {
         TheoryData<Layout, int, float, float> data = new();
         (Layout, int, float)[] groups = [(Layout.Open, 20, 8f), (Layout.OneFreeFace, 24, 10f), (Layout.FiveMetresPastGap, 20, 14f), (Layout.OneMetrePastGap, 20, 15f), (Layout.OneMetrePastGap, 12, 9f)];
-        foreach ((Layout layout, int robots, float seconds) in groups)
+        foreach ((Layout layout, int units, float seconds) in groups)
         {
             foreach (float startZ in (float[])[-4f, -3f, -2f, -1f, 0f])
             {
-                data.Add(layout, robots, startZ, seconds);
+                data.Add(layout, units, startZ, seconds);
             }
         }
 
@@ -47,30 +47,30 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
 
     [Theory]
     [MemberData(nameof(Groups))]
-    public void EveryRobotOfAGroupRearms(Layout layout, int robots, float startZ, float seconds)
+    public void EveryUnitOfAGroupRearms(Layout layout, int units, float startZ, float seconds)
     {
-        (Match match, EntityId factory, List<EntityId> group) = Stage(layout, robots, startZ);
-        CombatTestMatches.AddAmmo(match, SideId.Cyan, robots * Magazine(match, group[0]));
+        (Match match, EntityId factory, List<EntityId> group) = Stage(layout, units, startZ);
+        CombatTestMatches.AddAmmo(match, SideId.Cyan, units * Magazine(match, group[0]));
 
-        Assert.Equal(robots, TestOrders.For(match, MatchOrderKind.Rearm, [.. group], factory).Accepted);
+        Assert.Equal(units, TestOrders.For(match, MatchOrderKind.Rearm, [.. group], factory).Accepted);
 
         AssertAllRearmWithin(match, group, seconds);
     }
 
     [Theory]
     [MemberData(nameof(Groups))]
-    public void EveryRobotOfAGroupRearmsByAutoRearm(Layout layout, int robots, float startZ, float seconds)
+    public void EveryUnitOfAGroupRearmsByAutoRearm(Layout layout, int units, float startZ, float seconds)
     {
-        (Match match, _, List<EntityId> group) = Stage(layout, robots, startZ);
-        CombatTestMatches.AddAmmo(match, SideId.Cyan, robots * Magazine(match, group[0]));
+        (Match match, _, List<EntityId> group) = Stage(layout, units, startZ);
+        CombatTestMatches.AddAmmo(match, SideId.Cyan, units * Magazine(match, group[0]));
         foreach (EntityId id in group)
         {
             match.SetAmmo(id, 1);
         }
 
-        // A tough, unarmed enemy behind the group: each Idle Robot fires its last shot at it by
+        // A tough, unarmed enemy behind the group: each Idle Unit fires its last shot at it by
         // itself, goes to rearm, and stands Idle at the factory once rearmed.
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Runner, new Vector3(-13f, 0f, startZ + 1.8f));
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Runner, new Vector3(-13f, 0f, startZ + 1.8f));
         match.SetAmmo(enemy, 0);
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [.. group], true)).Succeeded);
 
@@ -79,17 +79,17 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
 
     [Theory]
     [MemberData(nameof(Groups))]
-    public void EveryRobotOfAGroupRearmsWhenAmmoRunsShortAndThenArrives(Layout layout, int robots, float startZ, float seconds)
+    public void EveryUnitOfAGroupRearmsWhenAmmoRunsShortAndThenArrives(Layout layout, int units, float startZ, float seconds)
     {
-        (Match match, EntityId factory, List<EntityId> group) = Stage(layout, robots, startZ);
+        (Match match, EntityId factory, List<EntityId> group) = Stage(layout, units, startZ);
         int magazine = Magazine(match, group[0]);
-        CombatTestMatches.AddAmmo(match, SideId.Cyan, robots / 2 * magazine);
+        CombatTestMatches.AddAmmo(match, SideId.Cyan, units / 2 * magazine);
 
-        Assert.Equal(robots, TestOrders.For(match, MatchOrderKind.Rearm, [.. group], factory).Accepted);
-        TestMatches.RunUntil(match, () => group.Any(id => match.GetRobot(id).Combat!.Order == CombatOrder.WaitingForAmmo), seconds);
+        Assert.Equal(units, TestOrders.For(match, MatchOrderKind.Rearm, [.. group], factory).Accepted);
+        TestMatches.RunUntil(match, () => group.Any(id => match.GetUnit(id).Weapon!.Order == CombatOrder.WaitingForAmmo), seconds);
         TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
-        Assert.Contains(group, id => match.GetRobot(id).Combat!.Order == CombatOrder.WaitingForAmmo);
-        CombatTestMatches.AddAmmo(match, SideId.Cyan, (robots - (robots / 2)) * magazine);
+        Assert.Contains(group, id => match.GetUnit(id).Weapon!.Order == CombatOrder.WaitingForAmmo);
+        CombatTestMatches.AddAmmo(match, SideId.Cyan, (units - (units / 2)) * magazine);
 
         AssertAllRearmWithin(match, group, seconds);
     }
@@ -100,18 +100,18 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
         bool done = TestMatches.RunUntil(match, () => group.All(id => IsFull(match, id)), seconds);
         float took = (match.Tick / (float)TickRate.TicksPerSecond) - started;
         output.WriteLine($"took {took:0.0} s");
-        Assert.True(done, $"after {seconds} s, {group.Count(id => !IsFull(match, id))} of {group.Count} Robots had not rearmed");
+        Assert.True(done, $"after {seconds} s, {group.Count(id => !IsFull(match, id))} of {group.Count} Units had not rearmed");
     }
 
-    private static bool IsFull(Match match, EntityId id) => match.GetRobot(id).Combat!.IsMagazineFull;
+    private static bool IsFull(Match match, EntityId id) => match.GetUnit(id).Weapon!.IsMagazineFull;
 
-    private static int Magazine(Match match, EntityId id) => match.GetRobot(id).Combat!.MagazineCapacity;
+    private static int Magazine(Match match, EntityId id) => match.GetUnit(id).Weapon!.MagazineCapacity;
 
     /// <summary>
     /// Stages <paramref name="layout"/>: a Cyan Munitions Factory east of a block of
-    /// <paramref name="robots"/> empty Combat robots whose front-left Robot stands at (-8, <paramref name="startZ"/>).
+    /// <paramref name="units"/> empty Combat units whose front-left Unit stands at (-8, <paramref name="startZ"/>).
     /// </summary>
-    private static (Match Match, EntityId Factory, List<EntityId> Group) Stage(Layout layout, int robots, float startZ)
+    private static (Match Match, EntityId Factory, List<EntityId> Group) Stage(Layout layout, int units, float startZ)
     {
         Match match = layout is Layout.FiveMetresPastGap or Layout.OneMetrePastGap ? GapLayouts.WithAOneCellGap() : TestMatches.OnFlatGround();
         Vector3 at = layout switch
@@ -124,13 +124,13 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, at);
         if (layout == Layout.OneFreeFace)
         {
-            // HQs flush on its north, south and east faces: only the west face, towards the Robots, is free.
+            // HQs flush on its north, south and east faces: only the west face, towards the Units, is free.
             match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(6f, 0f, 4f));
             match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(6f, 0f, -3f));
             match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(10f, 0f, 1f));
         }
 
-        List<EntityId> group = GapLayouts.SpawnBlock(match, new Vector3(-8f, 0f, startZ), robots);
+        List<EntityId> group = GapLayouts.SpawnBlock(match, new Vector3(-8f, 0f, startZ), units);
         foreach (EntityId id in group)
         {
             match.SetAmmo(id, 0);

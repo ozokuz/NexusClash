@@ -18,7 +18,7 @@ public sealed class ArenaBuildResult
     public Node3D StaticTerrainRoot { get; init; } = null!;
     public Node3D BuildingsRoot { get; init; } = null!;
     public Node3D DepositsRoot { get; init; } = null!;
-    public Node3D RobotsRoot { get; init; } = null!;
+    public Node3D UnitsRoot { get; init; } = null!;
     public Building PlayerHq { get; init; } = null!;
     public Building OrangeHq { get; init; } = null!;
     public Camera3D MainCamera { get; init; } = null!;

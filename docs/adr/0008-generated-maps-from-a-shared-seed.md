@@ -1,5 +1,7 @@
 # Generated maps from a shared seed
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 Every match is played on a freshly generated Map instead of the hand-built 96×96 arena, which is removed. The Map comes deterministically from the Match settings and a visible Map seed. Maps aren't symmetric. Fairness comes from the generator measuring both sides (distance to the nearest Wood, Ore and Crystal, path length between HQs, buildable area around each HQ) and re-rolling with a seed derived from the Map seed until the two sides fall within a tolerance and every Cluster can be reached. The same seed and settings always give the same final Map. If no valid Map turns up within the retry budget, Match setup says so and Start stays disabled; the Host's settings are never relaxed silently.
 
 In a LAN match the Host sends only the Map seed and the Match settings, and the Guest generates the Map itself. This is safe because the Host runs the match (ADR 0001). The Guest needs the Map only to draw terrain, and all units and Deposits come from Host snapshots, so tiny floating-point differences between machines can't make the two sides drift apart.

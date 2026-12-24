@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://Game/Match/SidePaletteResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/SideLookDefinition.cs" id="2"]
-[ext_resource type="Material" path="res://Game/Entities/Robots/side_cyan_material.tres" id="3"]
+[ext_resource type="Material" path="res://Game/Entities/Units/side_cyan_material.tres" id="3"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="4"]
-[ext_resource type="Material" path="res://Game/Entities/Robots/side_orange_material.tres" id="5"]
+[ext_resource type="Material" path="res://Game/Entities/Units/side_orange_material.tres" id="5"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_orange.tres" id="6"]
-[ext_resource type="Material" path="res://Game/Entities/Robots/side_lime_material.tres" id="7"]
+[ext_resource type="Material" path="res://Game/Entities/Units/side_lime_material.tres" id="7"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_lime.tres" id="8"]
-[ext_resource type="Material" path="res://Game/Entities/Robots/side_magenta_material.tres" id="9"]
+[ext_resource type="Material" path="res://Game/Entities/Units/side_magenta_material.tres" id="9"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_magenta.tres" id="10"]
 
 [sub_resource type="Resource" id="side_cyan"]
@@ -16,7 +16,7 @@ script = ExtResource("2")
 Colour = Color(0.1372549, 0.654902, 0.7568627, 1)
 TracerColour = Color(0.4509804, 0.9411765, 1.0, 1)
 MissTracerColour = Color(0.6666667, 0.7843137, 0.8431373, 1)
-RobotMaterial = ExtResource("3")
+UnitMaterial = ExtResource("3")
 BuildingMaterial = ExtResource("4")
 
 [sub_resource type="Resource" id="side_orange"]
@@ -24,7 +24,7 @@ script = ExtResource("2")
 Colour = Color(0.9176471, 0.4392157, 0.2039216, 1)
 TracerColour = Color(1.0, 0.6980392, 0.3372549, 1)
 MissTracerColour = Color(0.8431373, 0.745098, 0.6470588, 1)
-RobotMaterial = ExtResource("5")
+UnitMaterial = ExtResource("5")
 BuildingMaterial = ExtResource("6")
 
 [sub_resource type="Resource" id="side_lime"]
@@ -32,7 +32,7 @@ script = ExtResource("2")
 Colour = Color(0.5176471, 0.8, 0.0862745, 1)
 TracerColour = Color(0.6864706, 0.87, 0.4060784, 1)
 MissTracerColour = Color(0.6776471, 0.7905882, 0.505098, 1)
-RobotMaterial = ExtResource("7")
+UnitMaterial = ExtResource("7")
 BuildingMaterial = ExtResource("8")
 
 [sub_resource type="Resource" id="side_magenta"]
@@ -40,7 +40,7 @@ script = ExtResource("2")
 Colour = Color(0.8392157, 0.2509804, 0.7294118, 1)
 TracerColour = Color(0.8954902, 0.5131373, 0.8241176, 1)
 MissTracerColour = Color(0.8062745, 0.5709804, 0.7623529, 1)
-RobotMaterial = ExtResource("9")
+UnitMaterial = ExtResource("9")
 BuildingMaterial = ExtResource("10")
 
 [resource]

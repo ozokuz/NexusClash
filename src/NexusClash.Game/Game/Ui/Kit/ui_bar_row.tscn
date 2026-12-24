@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiBarRow.cs" id="1"]
-[ext_resource type="Texture2D" uid="uid://b6fkknboj3me2" path="res://Game/Ui/Kit/Icons/robot.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://b6fkknboj3me2" path="res://Game/Ui/Kit/Icons/unit.png" id="2"]
 
 [node name="BarRow" type="HBoxContainer" node_paths=PackedStringArray("_icon", "_leadText", "_fillPanel", "_valueText")]
 custom_minimum_size = Vector2(0, 18)
 mouse_filter = 2
 theme_override_constants/separation = 8
 script = ExtResource("1")
-_icon = NodePath("Lead/Icon_Robot")
+_icon = NodePath("Lead/Icon_Unit")
 _leadText = NodePath("Lead/LeadText")
 _fillPanel = NodePath("Track/Fill")
 _valueText = NodePath("Value")
@@ -18,7 +18,7 @@ custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Icon_Robot" type="TextureRect" parent="Lead"]
+[node name="Icon_Unit" type="TextureRect" parent="Lead"]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 1
 anchors_preset = 15

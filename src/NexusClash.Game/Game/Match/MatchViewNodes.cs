@@ -4,14 +4,15 @@ using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// The nodes that draw one match: Robot, building and Deposit views by entity id, each Side's list
+/// The nodes that draw one match: Unit, building and Deposit views by entity id, each Side's list
 /// of its views, the scene's starting HQs, and the containers new views go under. The Host's (and a
 /// Replay's) <see cref="HostViewSync"/> and a LAN Guest's <see cref="GuestViewSync"/> fill the same nodes.
 /// </summary>
@@ -27,7 +28,7 @@ internal sealed class MatchViewNodes
     /// <summary>The views by entity id.</summary>
     public EntityViews Entities { get; } = new();
 
-    /// <summary>Each Side's Robot and building views, by Side.</summary>
+    /// <summary>Each Side's Unit and building views, by Side.</summary>
     public Dictionary<SideId, SideState> Sides { get; } = new();
 
     /// <summary>Every Deposit view, in the order they were made.</summary>
@@ -38,10 +39,10 @@ internal sealed class MatchViewNodes
 
     public Node3D? BuildingsContainer { get; set; }
     public Node3D? DepositsContainer { get; set; }
-    public Node3D? RobotsContainer { get; set; }
+    public Node3D? UnitsContainer { get; set; }
 
-    /// <summary>Where a new Robot view goes: the Robots container, or the match's node without one.</summary>
-    public Node RobotParent => RobotsContainer ?? _owner;
+    /// <summary>Where a new Unit view goes: the Units container, or the match's node without one.</summary>
+    public Node UnitParent => UnitsContainer ?? _owner;
 
     /// <summary>Where a new building view goes: the buildings container, or the match's node without one.</summary>
     public Node BuildingParent => BuildingsContainer ?? _owner;
@@ -61,9 +62,9 @@ internal sealed class MatchViewNodes
     /// <summary>Lists a node that draws an entity of the match under its id.</summary>
     public void List(SideEntity entity)
     {
-        if (entity is Robot robot && !robot.Id.IsNone)
+        if (entity is Unit unit && !unit.Id.IsNone)
         {
-            Entities.Add(robot);
+            Entities.Add(unit);
         }
         else if (entity is Building building && !building.Id.IsNone)
         {
@@ -71,11 +72,11 @@ internal sealed class MatchViewNodes
         }
     }
 
-    /// <summary>Lists <paramref name="robot"/> by id and with its Side.</summary>
-    public void Add(Robot robot)
+    /// <summary>Lists <paramref name="unit"/> by id and with its Side.</summary>
+    public void Add(Unit unit)
     {
-        Entities.Add(robot);
-        Sides[robot.Side].RegisterRobot(robot);
+        Entities.Add(unit);
+        Sides[unit.Side].RegisterUnit(unit);
     }
 
     /// <summary>Lists <paramref name="building"/> by id and with its Side.</summary>
@@ -85,12 +86,12 @@ internal sealed class MatchViewNodes
         Sides[building.Side].RegisterBuilding(building);
     }
 
-    /// <summary>Stops listing <paramref name="robot"/> with its Side.</summary>
-    public void Unregister(Robot robot)
+    /// <summary>Stops listing <paramref name="unit"/> with its Side.</summary>
+    public void Unregister(Unit unit)
     {
-        if (Sides.TryGetValue(robot.Side, out SideState? side))
+        if (Sides.TryGetValue(unit.Side, out SideState? side))
         {
-            side.UnregisterRobot(robot);
+            side.UnregisterUnit(unit);
         }
     }
 
@@ -103,16 +104,16 @@ internal sealed class MatchViewNodes
         }
     }
 
-    /// <summary>Every live Robot view of every Side, the match's and remote ones alike.</summary>
-    public IEnumerable<Robot> AllRobots()
+    /// <summary>Every live Unit view of every Side, the match's and remote ones alike.</summary>
+    public IEnumerable<Unit> AllUnits()
     {
         foreach (SideState side in Sides.Values)
         {
-            foreach (Robot robot in side.Robots)
+            foreach (Unit unit in side.Units)
             {
-                if (GodotObject.IsInstanceValid(robot))
+                if (GodotObject.IsInstanceValid(unit))
                 {
-                    yield return robot;
+                    yield return unit;
                 }
             }
         }
@@ -128,21 +129,21 @@ internal sealed class MatchViewNodes
 
         foreach (Building building in state.Buildings)
         {
-            if (building.Type == BuildingType.HQ && GodotObject.IsInstanceValid(building) && building.IsAlive)
+            if (building.IsHq && GodotObject.IsInstanceValid(building) && building.IsAlive)
             {
                 yield return building;
             }
         }
     }
 
-    /// <summary>How many visible, undepleted Deposits of <paramref name="resourceType"/> lie within <paramref name="range"/> of <paramref name="center"/>.</summary>
-    public int CountDepositsInRange(Vector3 center, RawResourceType resourceType, float range)
+    /// <summary>How many visible, undepleted Deposits of <paramref name="good"/> lie within <paramref name="range"/> of <paramref name="center"/>.</summary>
+    public int CountDepositsInRange(Vector3 center, DefinitionId good, float range)
     {
         float rangeSqr = range * range;
         int count = 0;
         foreach (Deposit d in Deposits)
         {
-            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.ResourceType != resourceType)
+            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.Good != good)
             {
                 continue;
             }
@@ -159,17 +160,23 @@ internal sealed class MatchViewNodes
         return count;
     }
 
-    /// <summary>Takes each Side's Robot cap reservations from <paramref name="view"/>: its Robot count less the live Robots, where the view shows the count.</summary>
+    /// <summary>Takes each Side's Unit cap and its reservations from <paramref name="view"/>: its Unit count less the live Units, where the view shows the count.</summary>
     public void ShowReservations(MatchView view)
     {
         foreach (SideView side in view.Sides)
         {
-            if (side.RobotCount is not int robotCount || !Sides.TryGetValue(side.Side, out SideState? state))
+            if (!Sides.TryGetValue(side.Side, out SideState? state))
             {
                 continue;
             }
 
-            state.SetReplicatedReservedRobotSlots(Mathf.Max(0, robotCount - state.LiveRobotCount));
+            state.SetUnitCap(side.UnitCap);
+            if (side.UnitCount is not int unitCount)
+            {
+                continue;
+            }
+
+            state.SetReplicatedReservedUnitSlots(Mathf.Max(0, unitCount - state.LiveUnitCount));
         }
     }
 

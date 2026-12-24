@@ -4,8 +4,9 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Bot;
 using NexusClash.Systems.Lan;
@@ -13,15 +14,15 @@ using NexusClash.World;
 
 namespace NexusClash.Match;
 
-/// <summary>Spawns opening Workers and Deposits, stops Robots on match end, and wires LAN sync setup.</summary>
+/// <summary>Spawns opening Workers and Deposits, stops Units on match end, and wires LAN sync setup.</summary>
 internal static class MatchSetup
 {
-    public static Robot SpawnRobot(
+    public static Unit SpawnUnit(
         MatchController match,
         MatchViewNodes nodes,
         Systems.FogOfWar.FogOfWarSystem? fogOfWar,
         SideId side,
-        RobotType type,
+        DefinitionId type,
         Vector3 worldPosition,
         float yawRadians,
         bool registerImmediately)
@@ -33,26 +34,26 @@ internal static class MatchSetup
             spawnPos = match.OnGround(sampled.ToGodot());
         }
 
-        Robot robot = ArenaBuilder.CreateRobotNode(side, type, spawnPos, yawRadians, match.Config, nodes.RobotParent);
-        match.KeepOnGround(robot);
-        robot.Name = $"{side}_{type}_{nodes.Sides[side].Robots.Count + 1}";
+        Unit unit = ArenaBuilder.CreateUnitNode(side, type, spawnPos, yawRadians, match.Config, nodes.UnitParent);
+        match.KeepOnGround(unit);
+        unit.Name = $"{side}_{type}_{nodes.Sides[side].Units.Count + 1}";
 
-        match.BindRobot(robot);
-        nodes.List(robot);
+        match.BindUnit(unit);
+        nodes.List(unit);
         if (registerImmediately)
         {
-            nodes.Sides[side].RegisterRobot(robot);
+            nodes.Sides[side].RegisterUnit(unit);
         }
 
         if (fogOfWar != null && fogOfWar.IsInitialized)
         {
             SideId local = match.LocalSide;
             bool visible = side == local || fogOfWar.IsFullMapRevealEnabled
-                || fogOfWar.IsEntityVisibleTo(local, robot);
-            robot.SetVisibleToPlayer(visible);
+                || fogOfWar.IsEntityVisibleTo(local, unit);
+            unit.SetVisibleToPlayer(visible);
         }
 
-        return robot;
+        return unit;
     }
 
     public static void SpawnDeposits(

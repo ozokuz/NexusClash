@@ -3,10 +3,11 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Dialogs.FieldGuide;
@@ -66,17 +67,17 @@ public sealed class ThemeStylingTests
             HumanPlayerInput input = nav.Arena.PlayerInput;
             SideState side = match.GetSide(SideId.Cyan);
 
-            match.AddGoods(side.Side, GoodType.Wood, 500);
-            match.AddGoods(side.Side, GoodType.Ore, 500);
-            Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            match.AddGoods(side.Side, ShippedGoods.Wood, 500);
+            match.AddGoods(side.Side, ShippedGoods.Ore, 500);
+            Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(factory);
             input.Selection.SelectSingleBuilding(factory);
             hud.SelectionView!.Refresh(input.Selection, side, match);
-            hud.SelectionView.FactoryPanel!.QueueCombatButton.InvokeClick();
+            hud.SelectionView.FactoryPanel!.QueueButton(UnitIds.CombatRobot).Button.InvokeClick();
             hud.SelectionView.Refresh(input.Selection, side, match);
 
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
-            input.Selection.SelectSingleRobot(worker);
+            Unit worker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
+            input.Selection.SelectSingleUnit(worker);
             hud.SelectionView.Refresh(input.Selection, side, match);
 
             MatchFlowController flow = nav.MatchFlow!;

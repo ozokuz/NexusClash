@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Navigation;
 
 /// <summary>
 /// The terrain side of <see cref="DotRecastPathfinder"/>'s walls: the boundary edges of the navmesh
-/// as baked from the Map alone, before any footprint, for Robot avoidance (ADR 0015).
+/// as baked from the Map alone, before any footprint, for Unit avoidance (ADR 0015).
 /// </summary>
 public sealed partial class DotRecastPathfinder
 {

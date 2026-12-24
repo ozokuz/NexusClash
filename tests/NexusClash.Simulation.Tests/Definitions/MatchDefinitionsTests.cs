@@ -11,6 +11,8 @@ namespace NexusClash.Simulation.Tests.Definitions;
 /// </summary>
 public sealed class MatchDefinitionsTests
 {
+    private static readonly DefinitionId _hq = new("hq");
+    private static readonly DefinitionId _unknown = new("gold");
     private static readonly DefinitionId _wood = new("wood");
     private static readonly DefinitionId _ore = new("ore");
     private static readonly DefinitionId _metal = new("metal");
@@ -23,7 +25,7 @@ public sealed class MatchDefinitionsTests
     {
         MatchDefinitions definitions = BuildDefinitions();
 
-        Assert.Equal(40, definitions.GetRobot(_worker).MaxHp);
+        Assert.Equal(40, definitions.GetUnit(_worker).MaxHp);
         Assert.Equal(300, definitions.GetGood(_wood).DepositYield);
         Assert.Equal(_wood, definitions.GetBuilding(_woodStation).StationGood);
         Assert.True(definitions.TryGetRecipe(_metalFactory, out FactoryRecipeRecord? recipe));
@@ -36,7 +38,7 @@ public sealed class MatchDefinitionsTests
     {
         MatchDefinitions definitions = BuildDefinitions();
 
-        Assert.Throws<KeyNotFoundException>(() => definitions.GetRobot(new DefinitionId("tank")));
+        Assert.Throws<KeyNotFoundException>(() => definitions.GetUnit(new DefinitionId("tank")));
     }
 
     [Fact]
@@ -45,14 +47,14 @@ public sealed class MatchDefinitionsTests
         MatchDefinitions definitions = BuildDefinitions();
 
         Assert.Equal([_wood, _ore, _metal], definitions.Goods.Select(g => g.Id));
-        Assert.Equal([_woodStation, _metalFactory], definitions.Buildings.Select(b => b.Id));
+        Assert.Equal([_woodStation, _metalFactory, _hq], definitions.Buildings.Select(b => b.Id));
     }
 
     [Fact]
     public void RecordsWithTheSameValuesAreEqual()
     {
-        RobotRecord first = Worker();
-        RobotRecord second = Worker();
+        UnitRecord first = Worker();
+        UnitRecord second = Worker();
 
         Assert.Equal(first, second);
         Assert.NotEqual(first, first with { BuildCost = [new GoodAmount(_wood, 5)] });
@@ -71,15 +73,36 @@ public sealed class MatchDefinitionsTests
     [Fact]
     public void TwoRecordsCannotShareAnId()
     {
-        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [Worker(), Worker()]));
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(units: [Worker(), Worker()]));
+    }
+
+    [Fact]
+    public void AWeaponMustNameAKnownGood()
+    {
+        static UnitRecord Firing(DefinitionId good) =>
+            Worker() with { Weapon = new WeaponRecord { Damage = 1, Magazine = new MagazineRecord(10, good) } };
+
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(units: [Firing(new DefinitionId("gold"))]));
+        Assert.True(BuildDefinitions(units: [Firing(_metal)]).HasUnit(_worker));
+    }
+
+    [Fact]
+    public void AGatheringUnitMustNameKnownGoods()
+    {
+        static UnitRecord Gathering(params DefinitionId[] goods) =>
+            Worker() with { Gathering = new GatheringRecord { Goods = [.. goods], CarryCapacity = 1 } };
+
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(units: [Gathering()]));
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(units: [Gathering(_wood, new DefinitionId("gold"))]));
+        Assert.True(BuildDefinitions(units: [Gathering(_wood)]).HasUnit(_worker));
     }
 
     [Fact]
     public void ACostMustNameAKnownGood()
     {
-        RobotRecord worker = Worker() with { BuildCost = [new GoodAmount(new DefinitionId("gold"), 1)] };
+        UnitRecord worker = Worker() with { BuildCost = [new GoodAmount(new DefinitionId("gold"), 1)] };
 
-        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [worker]));
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(units: [worker]));
     }
 
     [Fact]
@@ -98,13 +121,54 @@ public sealed class MatchDefinitionsTests
         Assert.Throws<ArgumentException>(() => BuildDefinitions(buildings: [station]));
     }
 
+    [Fact]
+    public void AFactoryMustProduceKnownUnits()
+    {
+        BuildingRecord factory = WoodStation() with { Produces = [_unknown] };
+
+        AssertRefused("unknown Unit", () => BuildDefinitions(buildings: [factory], recipes: []));
+    }
+
+    [Fact]
+    public void AMatchNeedsAFaction() => AssertRefused("no Faction", () => BuildDefinitions(factions: []));
+
+    [Fact]
+    public void FactionIdsMustBeUnique() => AssertRefused("More than one Faction", () => BuildDefinitions(factions: [Faction(), Faction()]));
+
+    [Fact]
+    public void AFactionMustStartWithAKnownHq()
+    {
+        AssertRefused("unknown building", () => BuildDefinitions(factions: [Faction() with { Hq = _unknown }]));
+        AssertRefused("not an HQ", () => BuildDefinitions(factions: [Faction() with { Hq = _woodStation }]));
+    }
+
+    [Fact]
+    public void EveryIdAFactionNamesMustExist()
+    {
+        AssertRefused("unknown building", () => BuildDefinitions(factions: [Faction() with { Buildings = [_unknown] }]));
+        AssertRefused("unknown Unit", () => BuildDefinitions(factions: [Faction() with { OpeningUnits = [new OpeningUnits(_unknown, 1)] }]));
+        AssertRefused("unknown Good", () => BuildDefinitions(factions: [Faction() with { OpeningGoods = [new GoodAmount(_unknown, 1)] }]));
+    }
+
+    [Fact]
+    public void AllHqsMustShareOneFootprint()
+    {
+        BuildingRecord wide = Hq() with { Id = new DefinitionId("test_keep"), WidthCells = 5 };
+
+        AssertRefused("different footprints", () => BuildDefinitions(buildings: [wide], recipes: []));
+    }
+
+    private static void AssertRefused(string reason, Action build) =>
+        Assert.Contains(reason, Assert.Throws<ArgumentException>(build).Message, StringComparison.Ordinal);
+
     private static MatchDefinitions BuildDefinitions(
-        IReadOnlyList<RobotRecord>? robots = null,
+        IReadOnlyList<UnitRecord>? units = null,
         IReadOnlyList<BuildingRecord>? buildings = null,
-        IReadOnlyList<FactoryRecipeRecord>? recipes = null)
+        IReadOnlyList<FactoryRecipeRecord>? recipes = null,
+        IReadOnlyList<FactionRecord>? factions = null)
     {
         return new MatchDefinitions(
-            new MatchRulesRecord { StartingWorkers = 4, StartingStockpile = [new GoodAmount(_wood, 100)] },
+            new MatchRulesRecord { MaxWaitingUnits = 4 },
             new BotTuningRecord { ReserveCount = 2 },
             goods:
             [
@@ -112,12 +176,25 @@ public sealed class MatchDefinitionsTests
                 new GoodRecord { Id = _ore, DepositYield = 200 },
                 new GoodRecord { Id = _metal },
             ],
-            robots: robots ?? [Worker()],
-            buildings: buildings ?? [WoodStation(), new BuildingRecord { Id = _metalFactory, IsAutomaticFactory = true }],
-            recipes: recipes ?? [MetalRecipe()]);
+            units: units ?? [Worker()],
+            buildings: [.. buildings ?? [WoodStation(), new BuildingRecord { Id = _metalFactory, IsAutomaticFactory = true }], Hq()],
+            recipes: recipes ?? [MetalRecipe()],
+            factions: factions ?? [Faction()]);
     }
 
-    private static RobotRecord Worker() => new()
+    private static BuildingRecord Hq() => new() { Id = _hq, IsHq = true, WidthCells = 4, DepthCells = 4 };
+
+    private static FactionRecord Faction() => new()
+    {
+        Id = new DefinitionId("clankers"),
+        Hq = _hq,
+        Buildings = [_hq],
+        OpeningUnits = [new OpeningUnits(_worker, 4)],
+        OpeningGoods = [new GoodAmount(_wood, 100)],
+        UnitCap = 24,
+    };
+
+    private static UnitRecord Worker() => new()
     {
         Id = _worker,
         BuildCost = [new GoodAmount(_wood, 10), new GoodAmount(_ore, 5)],

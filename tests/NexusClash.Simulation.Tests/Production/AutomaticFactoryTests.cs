@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using System.Numerics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -25,36 +26,36 @@ public sealed class AutomaticFactoryTests
     [Fact]
     public void AMetalFactoryChargesOreAtCycleStartAndDepositsMetalAtTheEnd()
     {
-        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 3));
+        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, ShippedGoods.Of(0, 3));
 
         TestMatches.RunTicks(match, 1);
         Assert.True(CycleOf(match, factory).IsProducing);
-        Assert.Equal(new GoodAmounts(0, 1), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(0, 1), TestMatches.GoodsOf(match, SideId.Cyan));
 
         TestMatches.RunTicks(match, 4 * TickRate.TicksPerSecond - 2);
         Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Cyan).Metal);
         TestMatches.RunTicks(match, 2);
-        Assert.Equal(new GoodAmounts(0, 1, 0, 1), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(0, 1, 0, 1), TestMatches.GoodsOf(match, SideId.Cyan));
     }
 
     [Fact]
     public void AMunitionsFactoryTurnsMetalAndCrystalIntoAmmo()
     {
-        (Match match, EntityId factory) = MatchWith(TestMatches.MunitionsFactory, new GoodAmounts(0, 0, 1, 1));
+        (Match match, EntityId factory) = MatchWith(TestMatches.MunitionsFactory, ShippedGoods.Of(0, 0, 1, 1));
 
         TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond + 1);
 
-        Assert.Equal(new GoodAmounts(0, 0, 0, 0, 5), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(0, 0, 0, 0, 5), TestMatches.GoodsOf(match, SideId.Cyan));
         AutomaticFactoryState cycle = CycleOf(match, factory);
         Assert.False(cycle.IsProducing);
         Assert.Equal(ProductionBlock.MissingGoods, cycle.Block);
-        Assert.Equal(new GoodAmounts(0, 0, 1, 1), cycle.Missing);
+        Assert.Equal(ShippedGoods.Of(0, 0, 1, 1), cycle.Missing);
     }
 
     [Fact]
     public void TwoFactoriesCompetingForOneCyclesInputsNeverDriveTheGoodsNegative()
     {
-        (Match match, EntityId first) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 2));
+        (Match match, EntityId first) = MatchWith(TestMatches.MetalFactory, ShippedGoods.Of(0, 2));
         EntityId second = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, new Vector3(-5f, 0f, -5f));
 
         TestMatches.RunTicks(match, 1);
@@ -67,14 +68,14 @@ public sealed class AutomaticFactoryTests
     [Fact]
     public void AShortageBlocksUntilTheInputsArrive()
     {
-        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 1));
+        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, ShippedGoods.Of(0, 1));
 
         TestMatches.RunTicks(match, 10);
         AutomaticFactoryState cycle = CycleOf(match, factory);
         Assert.False(cycle.IsProducing);
-        Assert.Equal(new GoodAmounts(0, 1), cycle.Missing);
+        Assert.Equal(ShippedGoods.Of(0, 1), cycle.Missing);
 
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, GoodType.Ore, 1);
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Ore, 1);
         TestMatches.RunTicks(match, 1);
         Assert.True(cycle.IsProducing);
         Assert.Equal(ProductionBlock.None, cycle.Block);
@@ -83,7 +84,7 @@ public sealed class AutomaticFactoryTests
     [Fact]
     public void APausedFactoryStartsNoCycleAndHoldsARunningOne()
     {
-        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 10));
+        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, ShippedGoods.Of(0, 10));
         Assert.True(Pause(match, factory, true).Succeeded);
 
         TestMatches.RunTicks(match, 10);
@@ -103,7 +104,7 @@ public sealed class AutomaticFactoryTests
     [Fact]
     public void AKeyframeMidCycleRestoresIt()
     {
-        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, new GoodAmounts(0, 10));
+        (Match match, EntityId factory) = MatchWith(TestMatches.MetalFactory, ShippedGoods.Of(0, 10));
         TestMatches.RunTicks(match, 40);
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         float elapsed = CycleOf(match, factory).Elapsed;

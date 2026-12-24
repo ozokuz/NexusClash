@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>
 /// A Team's fog worked out from nothing but the <see cref="MatchView"/>s its viewer receives: what
 /// a LAN Guest, which runs no simulation, draws. Each <see cref="Update"/> leaves the cells it saw
-/// Explored, then stamps the sight of the Team's Robots and buildings in the view with the same
+/// Explored, then stamps the sight of the Team's Units and buildings in the view with the same
 /// sight function as the match's <see cref="FogOfWar"/>, and takes the found Deposits (with the
 /// Yield last seen) and enemy buildings from the view. It knows no timed reveals: the view already
 /// shows what they reveal.
@@ -25,7 +25,7 @@ public sealed class ViewFog
     /// <param name="side">The viewer's Side.</param>
     /// <param name="mapSize">The Map's size in metres, X by Z (the match's Map size).</param>
     /// <param name="terrain">The Map's ground, whose cliffs block sight uphill; null on flat ground.</param>
-    /// <param name="definitions">The match's definitions, which give each Robot's and building's sight.</param>
+    /// <param name="definitions">The match's definitions, which give each Unit's and building's sight.</param>
     public ViewFog(MatchFormat format, SideId side, Vector2 mapSize, MapTerrain? terrain, MatchDefinitions definitions)
     {
         System.ArgumentNullException.ThrowIfNull(definitions);
@@ -82,11 +82,11 @@ public sealed class ViewFog
             }
         }
 
-        foreach (RobotView robot in view.Robots)
+        foreach (UnitView unit in view.Units)
         {
-            if (IsOnTeam(robot.Side))
+            if (IsOnTeam(unit.Side))
             {
-                Stamp(cells, robot.Position, _definitions.GetRobot(robot.Definition).SightRange);
+                Stamp(cells, unit.Position, _definitions.GetUnit(unit.Definition).SightRange);
             }
         }
 

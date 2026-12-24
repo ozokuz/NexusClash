@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Bot;
 using NexusClash.Tests.Systems.Bot;
 using static GdUnit4.Assertions;
@@ -105,10 +106,10 @@ public sealed class MatchSeatsInMatchTests
         var nav = (NavSceneRoot)_host!.GetChild(0);
         HumanPlayerInput input = nav.PlayerInput;
 
-        AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, shiftHeld: false, match)).IsFalse();
+        AssertThat(input.HandleHotkey(ControlBindings.SelectCombatUnits, shiftHeld: false, match)).IsFalse();
         AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match)).IsFalse();
         AssertThat(nav.PlacementController.IsPlacing).IsFalse();
-        nav.PlacementController.BeginPlacement(BuildingType.WoodStation);
+        nav.PlacementController.BeginPlacement(BuildingIds.WoodStation);
         AssertThat(nav.PlacementController.IsPlacing).IsFalse();
     }
 }

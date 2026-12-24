@@ -2,10 +2,11 @@ using System;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
 
@@ -16,26 +17,26 @@ public sealed class OpeningWorkersTests
 {
     private const int Seed = 4242;
 
-    private static Match Create(int? startingWorkers = null)
+    private static Match Create(int openingWorkers = 4)
     {
         GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, Seed, TestMapRules.Shipped()).Map
             ?? throw new InvalidOperationException("No Map.");
-        MatchStartSettings start = new(MatchFormat.OneVsOne, Seed) { Map = map, StartingWorkers = startingWorkers };
-        return new Match(start, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        MatchStartSettings start = new(MatchFormat.OneVsOne, Seed) { Map = map };
+        MatchDefinitions definitions = ShippedDefinitions.Create().WithFaction(faction =>
+            faction with { OpeningUnits = [new OpeningUnits(TestMatches.Worker, openingWorkers)] });
+        return new Match(start, definitions, new DotRecastPathfinder(map.Terrain));
     }
 
     [Fact]
-    public void EverySideStartsWithTheRulesWorkersCloseToItsHqAfterTheDeposits()
+    public void EverySideStartsWithItsFactionsWorkersCloseToItsHqAfterTheDeposits()
     {
         Match match = Create();
-        int expected = match.Definitions.Rules.StartingWorkers;
-        Assert.True(expected > 0);
 
         foreach (SideId side in MatchFormats.Sides(MatchFormat.OneVsOne))
         {
-            RobotState[] workers = [.. match.Robots.Where(robot => robot.Side == side)];
-            Assert.Equal(expected, workers.Length);
-            Assert.All(workers, worker => Assert.True(worker.IsWorker));
+            UnitState[] workers = [.. match.Units.Where(unit => unit.Side == side)];
+            Assert.Equal(4, workers.Length);
+            Assert.All(workers, worker => Assert.NotNull(worker.Gathering));
             Assert.All(workers, worker => Assert.Equal(match.GroundHeightAt(worker.Position), worker.Position.Y));
             BuildingState hq = match.GetBuilding(match.StartingHqOf(side));
             Assert.All(workers, worker => Assert.InRange(Vector2.Distance(
@@ -43,12 +44,12 @@ public sealed class OpeningWorkersTests
         }
 
         int lastDeposit = match.Deposits.Max(deposit => deposit.Id.Value);
-        Assert.All(match.Robots, robot => Assert.True(robot.Id.Value > lastDeposit));
+        Assert.All(match.Units, unit => Assert.True(unit.Id.Value > lastDeposit));
     }
 
     [Fact]
-    public void TheMatchSettingsCanStartWithNone()
+    public void AFactionCanStartWithNone()
     {
-        Assert.Empty(Create(startingWorkers: 0).Robots);
+        Assert.Empty(Create(openingWorkers: 0).Units);
     }
 }

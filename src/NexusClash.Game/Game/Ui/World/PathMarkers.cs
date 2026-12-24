@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -12,7 +12,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Ui.World;
 
 /// <summary>
-/// Path markers (local UI, never an Order): for the player's own selected Robots, the line of the
+/// Path markers (local UI, never an Order): for the player's own selected Units, the line of the
 /// current Order's remaining navigation path, straight segments chaining the queued Orders, and a
 /// marker per Order point colored by kind. Each order the player gives also leaves a short-lived
 /// ping where it was issued, shown even once nothing is selected. Spectators see none.
@@ -39,7 +39,7 @@ public sealed partial class PathMarkers : Node3D
     private readonly List<(PathMarker Marker, float Remaining)> _pings = new();
     private ImmediateMesh? _mesh;
 
-    /// <summary>What each selected Robot shows, as of the last <see cref="Refresh"/>.</summary>
+    /// <summary>What each selected Unit shows, as of the last <see cref="Refresh"/>.</summary>
     public IReadOnlyList<PathMarkerRoute> Routes => _routes;
 
     /// <summary>The order pings still showing.</summary>
@@ -106,21 +106,21 @@ public sealed partial class PathMarkers : Node3D
 
         SideId side = _matchController.LocalSide;
         MatchView? view = _matchController.LastView;
-        foreach (Robot robot in _playerInput.Selection.SelectedRobots)
+        foreach (Unit unit in _playerInput.Selection.SelectedUnits)
         {
-            if (!GodotObject.IsInstanceValid(robot) || !robot.IsAlive || robot.Side != side)
+            if (!GodotObject.IsInstanceValid(unit) || !unit.IsAlive || unit.Side != side)
             {
                 continue;
             }
 
-            // The match view holds routes for the viewer's own Robots only (a LAN Guest's comes
+            // The match view holds routes for the viewer's own Units only (a LAN Guest's comes
             // from the Host); with no view yet there are none to draw.
-            if (view == null || !view.TryGetRobot(robot.Id, out RobotView robotView) || robotView.Detail?.Route is not RouteView orders)
+            if (view == null || !view.TryGetUnit(unit.Id, out UnitView unitView) || unitView.Detail?.Route is not RouteView orders)
             {
                 continue;
             }
 
-            var route = PathMarkerRoute.FromView(robot, orders);
+            var route = PathMarkerRoute.FromView(unit, orders);
 
             if (!route.IsEmpty)
             {
