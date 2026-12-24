@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Units;
 
@@ -189,8 +191,8 @@ public sealed partial class Match
         return last != null ? last.Value.IsLooping : state.Gathering is { IsOnLoopingOrder: true };
     }
 
-    /// <summary>Whether Unit <paramref name="unit"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
-    private QueueRejection CanQueue(EntityId unit, UnitOrderKind kind)
+    /// <summary>Whether Unit <paramref name="unit"/> can take a queued Order of <paramref name="kind"/> at <paramref name="target"/>, and why not.</summary>
+    private QueueRejection CanQueue(EntityId unit, UnitOrderKind kind, EntityId target)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? state))
         {
@@ -201,9 +203,13 @@ public sealed partial class Match
         {
             UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
             UnitOrderKind.Attack => state.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
+            UnitOrderKind.AssignWorker when state.Gathering != null && TryGetStationGood(target, out DefinitionId good)
+                && !Definitions.GetUnit(state.Definition).Gathering!.Gathers(good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo
                 => state.Gathering != null ? QueueRejection.None : QueueRejection.CannotGather,
             UnitOrderKind.Build => state.Builder != null ? QueueRejection.None : QueueRejection.CannotBuild,
+            UnitOrderKind.Rearm when state.HasMagazine && _buildingsById.TryGetValue(target, out BuildingState? station)
+                && !CanRearmAt(state, station) => QueueRejection.NotAMunitionsFactory,
             UnitOrderKind.Rearm => state.HasMagazine ? QueueRejection.None : QueueRejection.CannotRearm,
             _ => QueueRejection.NotQueueable,
         };
@@ -225,7 +231,7 @@ public sealed partial class Match
             return QueueRejection.AfterLoopingOrder;
         }
 
-        QueueRejection rejection = CanQueue(unit, order.Kind);
+        QueueRejection rejection = CanQueue(unit, order.Kind, order.Target);
         if (rejection == QueueRejection.None)
         {
             state.Queue.Append(order);
@@ -317,4 +323,8 @@ public enum QueueRejection
     CannotBuild,
     CannotAttack,
     CannotRearm,
+
+    // The target deals in another Good than the Unit's.
+    CannotGatherGood,
+    NotAMunitionsFactory,
 }
