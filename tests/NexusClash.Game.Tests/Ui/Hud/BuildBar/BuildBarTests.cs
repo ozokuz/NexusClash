@@ -69,7 +69,7 @@ public sealed class BuildBarTests
             HumanPlayerInput input = nav.Arena!.PlayerInput;
 
             BuildBarView bar = hud.BuildBar;
-            DefinitionId[] buildables = BuildingCatalog.Default.Buildable;
+            DefinitionId[] buildables = [.. match.Config.FactionOf(SideId.Cyan).Buildings];
             AssertThat(bar.Cards.Count).IsEqual(8);
             for (int i = 0; i < buildables.Length; i++)
             {

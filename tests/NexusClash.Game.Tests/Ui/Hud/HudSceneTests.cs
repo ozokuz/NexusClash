@@ -2,6 +2,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Tools;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -186,7 +187,7 @@ public sealed class HudSceneTests
                 cards.Add(card.Type);
             }
 
-            AssertThat(cards).ContainsExactly(BuildingCatalog.Default.Buildable);
+            AssertThat(cards).ContainsExactly(nav.Arena!.MatchController.Config.FactionOf(SideId.Cyan).Buildings.ToArray());
 
             ProductionBuildingPanelView factory = hud.SelectionView.FactoryPanel;
             for (int i = 0; i < ProductionBuildingPanelView.SlotCount; i++)

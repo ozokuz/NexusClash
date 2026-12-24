@@ -21,15 +21,17 @@ internal static class BotMatches
     /// <summary>
     /// A Bot-only match of <paramref name="format"/> from <paramref name="seed"/>, with a runner holding a
     /// Bot per Side in Seat order; <paramref name="withAttackers"/> adds the test Striker and Wrecker definitions.
+    /// The Sides play <paramref name="factions"/> in Seat order, the Clankers when none are given.
     /// Its recorder keeps a Keyframe every <paramref name="keyframeIntervalTicks"/>.
     /// </summary>
     public static MatchRunner Create(
         int seed,
         MatchFormat format = MatchFormat.OneVsOne,
         bool withAttackers = false,
-        int keyframeIntervalTicks = Simulation.Replays.ReplayRecorder.DefaultKeyframeIntervalTicks)
+        int keyframeIntervalTicks = Simulation.Replays.ReplayRecorder.DefaultKeyframeIntervalTicks,
+        params IReadOnlyList<DefinitionId> factions)
     {
-        Match match = CreateMatch(seed, format, withAttackers);
+        Match match = CreateMatch(seed, format, withAttackers, factions);
         List<IOrderSource> bots = new();
         foreach (SideId side in MatchFormats.Sides(format))
         {
@@ -40,7 +42,7 @@ internal static class BotMatches
     }
 
     /// <summary>The match alone, with its opening Workers, with no order sources.</summary>
-    public static Match CreateMatch(int seed, MatchFormat format = MatchFormat.OneVsOne, bool withAttackers = false)
+    public static Match CreateMatch(int seed, MatchFormat format = MatchFormat.OneVsOne, bool withAttackers = false, params IReadOnlyList<DefinitionId> factions)
     {
         MapGenerationRules rules = TestMapRules.Shipped() with { Format = format };
         MapSettings settings = format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128);
@@ -49,6 +51,7 @@ internal static class BotMatches
         MatchStartSettings start = new(format, seed)
         {
             Map = map,
+            Factions = factions,
             SidesKnowingEnemyHqs = MatchFormats.Sides(format),
         };
         MatchDefinitions definitions = ShippedDefinitions.Create();

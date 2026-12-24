@@ -22,6 +22,8 @@ namespace NexusClash.Tests.Data;
 /// <summary>
 /// Table-driven parity tests asserting that editor-authored Definition Resources,
 /// catalogs in Game/Data/, and Game/Match/match_rules.tres match pre-refactor v2.0.0 values.
+/// They cover the Clankers and what the Factions share, which come first in each catalogue;
+/// <see cref="ShippedDefinitionsTests"/> covers every shipped value of every Faction.
 /// </summary>
 [TestSuite]
 public sealed class TuningResourceParityTests
@@ -69,10 +71,10 @@ public sealed class TuningResourceParityTests
 
     private static readonly ExpectedGood[] _expectedGoods =
     {
-        new(ShippedGoods.Wood, "Wood", "Used in construction and as fuel in the Metal Factory."),
+        new(ShippedGoods.Wood, "Wood", "Used in construction and as fuel to refine Metal. Elarans also Retrain Guards with it."),
         new(ShippedGoods.Ore, "Ore", "Used in construction and refined into Metal."),
-        new(ShippedGoods.Crystal, "Crystal", "Used to manufacture Robots. Scarcer than Wood and Ore."),
-        new(ShippedGoods.Metal, "Metal", "Refined from Ore. Used to manufacture Robots and Ammo."),
+        new(ShippedGoods.Crystal, "Crystal", "Used for Robots, Mages and Mana. Scarcer than Wood and Ore."),
+        new(ShippedGoods.Metal, "Metal", "Refined from Ore. Used for Robots, Ammo, Guards and Mages."),
         new(ShippedGoods.Ammo, "Ammo", "Made from Metal. Consumed when Combat robots and Turrets fire.")
     };
 
@@ -113,7 +115,7 @@ public sealed class TuningResourceParityTests
     {
         GoodCatalogResource? catalog = ResourceLoader.Load<GoodCatalogResource>("res://Game/Data/good_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Goods.Length).IsEqual(_expectedGoods.Length);
+        AssertThat(catalog!.Goods.Length).IsGreaterEqual(_expectedGoods.Length);
 
         for (int i = 0; i < _expectedGoods.Length; i++)
         {
@@ -137,7 +139,7 @@ public sealed class TuningResourceParityTests
     {
         BuildingCatalogResource? catalog = ResourceLoader.Load<BuildingCatalogResource>("res://Game/Data/building_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Buildings.Length).IsEqual(_expectedBuildings.Length);
+        AssertThat(catalog!.Buildings.Length).IsGreaterEqual(_expectedBuildings.Length);
 
         MatchConfig config = new();
         List<DefinitionId> expectedBuildable = new();
@@ -186,7 +188,7 @@ public sealed class TuningResourceParityTests
             AssertThat(config.GetBuildingCost(expected.Type)).IsEqual(ShippedGoods.Of(wood: expected.WoodCost, ore: expected.OreCost));
         }
 
-        AssertThat(BuildingCatalog.Default.Buildable.Length).IsEqual(expectedBuildable.Count);
+        AssertThat(BuildingCatalog.Default.Buildable.Length).IsGreaterEqual(expectedBuildable.Count);
         for (int i = 0; i < expectedBuildable.Count; i++)
         {
             AssertThat(BuildingCatalog.Default.Buildable[i]).IsEqual(expectedBuildable[i]);
@@ -199,7 +201,7 @@ public sealed class TuningResourceParityTests
     {
         UnitCatalogResource? catalog = ResourceLoader.Load<UnitCatalogResource>("res://Game/Data/unit_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Units.Length).IsEqual(_expectedUnits.Length);
+        AssertThat(catalog!.Units.Length).IsGreaterEqual(_expectedUnits.Length);
 
         MatchConfig config = new();
 

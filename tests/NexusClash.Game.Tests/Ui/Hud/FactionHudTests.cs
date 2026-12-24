@@ -19,6 +19,8 @@ using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens;
+using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud;
@@ -117,6 +119,27 @@ public sealed class FactionHudTests
         AssertThat(bar.IsShown(ShippedGoods.Metal)).IsTrue();
         AssertThat(bar.IsShown(ShippedGoods.Crystal)).IsFalse();
         AssertThat(bar.IsShown(ShippedGoods.Ammo)).IsFalse();
+    }
+
+    [TestCase]
+    public void AnElaranPlayerSeesOnlyTheirOwnFactionsUnitsAndGoods()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Elarans.Id, SecondFaction.Clankers);
+        MatchController match = nav.MatchController;
+        StockpileBarView bar = nav.Hud!.StockpileBar;
+
+        AssertThat(match.Config.UnitsOf(SideId.Cyan).Select(unit => unit.DefinitionId).ToArray())
+            .IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+        AssertThat(match.Config.UnitsOf(SideId.Orange).Select(unit => unit.DefinitionId).ToArray())
+            .IsEqual(new[] { UnitIds.Worker, UnitIds.CombatRobot });
+        AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+        MatchDebugMenu debugMenu = MatchDebugMenu.Instantiate();
+        _host!.AddChild(debugMenu);
+        debugMenu.Open(match);
+        AssertThat(debugMenu.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+        AssertThat(bar.IsShown(ShippedGoods.Mana)).IsTrue();
+        AssertThat(bar.IsShown(ShippedGoods.Ammo)).IsFalse();
+        AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9" });
     }
 
     [TestCase]

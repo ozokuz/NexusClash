@@ -352,7 +352,7 @@ public sealed class DefinitionRecordConversionTests
         MatchDefinitions definitions = config.BuildDefinitions();
 
         AssertThat(definitions.Goods.Select(g => g.Id.Value).ToArray())
-            .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo" });
+            .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo", "mana" });
         AssertThat(definitions.GetGood(_wood).DepositYield)
             .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(ShippedGoods.Wood), 1f));
 
@@ -379,9 +379,9 @@ public sealed class DefinitionRecordConversionTests
 
         BuildingRecord hq = definitions.GetBuilding(BuildingIds.Hq);
         AssertThat(hq.IsHq).IsTrue();
-        AssertThat(definitions.Buildings.Count(b => b.IsHq)).IsEqual(1);
+        AssertThat(definitions.Buildings.Count(b => b.IsHq)).IsEqual(definitions.Factions.Count);
         AssertThat(definitions.GetBuilding(BuildingIds.MunitionsFactory).RearmGood).IsEqual(_ammo);
-        AssertThat(definitions.Buildings.Count(b => b.RearmGood != null)).IsEqual(1);
+        AssertThat(definitions.Buildings.Count(b => b.RearmGood != null)).IsEqual(2);
 
         AssertThat(definitions.TryGetRecipe(BuildingIds.MetalFactory, out FactoryRecipeRecord? metal)).IsTrue();
         AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MetalFactory, out FactoryRecipeTuning metalTuning)).IsTrue();
@@ -454,15 +454,18 @@ public sealed class DefinitionRecordConversionTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void TheClankersAreTheOneShippedFactionWithEveryShippedBuildingAndUnit()
+    public void TheClankersAreTheFirstShippedFactionAndTheElaransTheSecond()
     {
         MatchDefinitions definitions = MatchConfig.LoadDefault().BuildDefinitions();
 
-        AssertThat(definitions.Factions.Count).IsEqual(1);
+        AssertThat(definitions.Factions.Select(faction => faction.Id.Value).ToArray()).IsEqual(new[] { "clankers", "elarans" });
         FactionRecord clankers = definitions.Factions[0];
-        AssertThat(clankers.Id).IsEqual(new DefinitionId("clankers"));
         AssertThat(clankers.Hq).IsEqual(BuildingIds.Hq);
-        AssertThat(clankers.Buildings.ToArray()).IsEqual(BuildingCatalog.Default.Buildable);
+        AssertThat(clankers.Buildings.ToArray()).IsEqual(new[]
+        {
+            BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation, BuildingIds.MetalFactory,
+            BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret, BuildingIds.Hq,
+        });
         AssertThat(clankers.OpeningUnits.ToArray()).IsEqual(new[] { new OpeningUnits(UnitIds.Worker, 4) });
         AssertThat(clankers.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24));
         AssertThat(clankers.UnitCap).IsEqual(24);
