@@ -40,6 +40,7 @@ public sealed record UnitView(
 /// <param name="EndsWithLoopingOrder">True when its last Order never ends by itself (Assign to Station), so nothing can be queued after it.</param>
 /// <param name="IsOneTimeDelivery">True while it delivers its cargo once instead of working a Station.</param>
 /// <param name="IsBuildingInReach">True while it stands in reach of its Construction site and builds it.</param>
+/// <param name="JobAfterOrders">The Unit it will be once its Orders are done, when one of them is to Retrain; null otherwise.</param>
 public sealed record UnitDetail(
     GatheringPhase? Gathering,
     DefinitionId? Cargo,
@@ -57,7 +58,8 @@ public sealed record UnitDetail(
     bool IsIdle,
     bool EndsWithLoopingOrder,
     bool IsOneTimeDelivery,
-    bool IsBuildingInReach)
+    bool IsBuildingInReach,
+    DefinitionId? JobAfterOrders = null)
 {
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => MagazineCapacity > 0;
@@ -92,14 +94,21 @@ public enum UnitActivityKind
     Attacking = 10,
     Rearming = 11,
     WaitingForAmmo = 12,
+
+    /// <summary>On its way to a building to Retrain.</summary>
+    MovingToRetrain = 13,
+
+    /// <summary>At the building, until a place is free and its Side can pay.</summary>
+    WaitingToRetrain = 14,
 }
 
 /// <summary>
 /// A Unit's activity with what it works on: <see cref="Subject"/> is the Definition of the building
 /// or Unit it heads for, builds, unloads at or attacks (null when none or hidden from the viewer);
-/// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers.
+/// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers;
+/// <see cref="Job"/> the Unit it Retrains into.
 /// </summary>
-public readonly record struct UnitActivity(UnitActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null);
+public readonly record struct UnitActivity(UnitActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null, DefinitionId? Job = null);
 
 /// <summary>One point on a Unit's route: the kind of Order and where it leads.</summary>
 public readonly record struct RoutePoint(MatchOrderKind Kind, Vector3 Point);

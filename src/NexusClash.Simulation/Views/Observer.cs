@@ -287,7 +287,8 @@ public static class Observer
 
                     break;
                 case EntityDestroyed destroyed:
-                    if (Saw(destroyed.Entity))
+                    // Its own Team's Units die inside buildings too, where no view lists them.
+                    if (Saw(destroyed.Entity) || isTeam(destroyed.Side))
                     {
                         visible.Add(destroyed);
                     }
@@ -357,7 +358,8 @@ public static class Observer
             match.IsUnitIdle(unit.Id),
             match.EndsWithLoopingOrder(unit.Id),
             gathering?.IsOneTimeDelivery ?? false,
-            builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite));
+            builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
+            match.JobAfterOrdersOf(unit));
     }
 
     /// <summary>What <paramref name="unit"/>'s Order works on, naming only what the viewer may know.</summary>
@@ -409,6 +411,14 @@ public static class Observer
             return new UnitActivity(
                 builder.Phase == BuilderPhase.Building ? UnitActivityKind.Building : UnitActivityKind.MovingToBuild,
                 Subject(builder.ConstructionSite));
+        }
+
+        if (unit.Retraining is RetrainState retraining)
+        {
+            return new UnitActivity(
+                retraining.Phase == RetrainPhase.Moving ? UnitActivityKind.MovingToRetrain : UnitActivityKind.WaitingToRetrain,
+                Subject(retraining.Building),
+                Job: retraining.To);
         }
 
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)
@@ -488,6 +498,11 @@ public static class Observer
         {
             target = builder.ConstructionSite;
             kind = MatchOrderKind.Build;
+        }
+        else if (unit.Retraining is RetrainState retraining)
+        {
+            target = retraining.Building;
+            kind = MatchOrderKind.Retrain;
         }
 
         if (TryLocate(match, target, viewer, out Vector3 point))
@@ -579,6 +594,7 @@ public static class Observer
             automatic,
             turret,
             building.UnderAttackRemaining,
-            ArrivalView.Of(match, building));
+            ArrivalView.Of(match, building),
+            InteriorView.Of(match, building));
     }
 }

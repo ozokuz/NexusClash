@@ -17,7 +17,7 @@ namespace NexusClash.Simulation.Net;
 /// (story 48): a decoded view's <see cref="MatchView.Fog"/> is null and the Guest works its fog out
 /// from the sight of the entities in the view.
 /// </summary>
-public static class MatchViewCodec
+public static partial class MatchViewCodec
 {
     public static void Write(PacketWriter writer, MatchView view)
     {
@@ -201,6 +201,7 @@ public static class MatchViewCodec
         writer.Write((byte)detail.Activity.Kind);
         WriteOptionalDefinition(writer, detail.Activity.Subject);
         WriteOptionalDefinition(writer, detail.Activity.Good);
+        WriteOptionalDefinition(writer, detail.Activity.Job);
         writer.Write(detail.Targets.Station);
         writer.Write(detail.Targets.Deposit);
         writer.Write(detail.Targets.ConstructionSite);
@@ -210,6 +211,7 @@ public static class MatchViewCodec
         writer.Write(detail.EndsWithLoopingOrder);
         writer.Write(detail.IsOneTimeDelivery);
         writer.Write(detail.IsBuildingInReach);
+        WriteOptionalDefinition(writer, detail.JobAfterOrders);
         writer.Write(detail.Route != null);
         if (detail.Route is RouteView route)
         {
@@ -261,6 +263,7 @@ public static class MatchViewCodec
             var activity = new UnitActivity(
                 reader.ReadEnum<UnitActivityKind>(),
                 ReadOptionalDefinition(reader),
+                ReadOptionalDefinition(reader),
                 ReadOptionalDefinition(reader));
             var targets = new OrderTargets(
                 reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId());
@@ -268,6 +271,7 @@ public static class MatchViewCodec
             bool endsWithLoopingOrder = reader.ReadBool();
             bool oneTimeDelivery = reader.ReadBool();
             bool buildingInReach = reader.ReadBool();
+            DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
             RouteView? route = null;
             if (reader.ReadBool())
             {
@@ -289,7 +293,7 @@ public static class MatchViewCodec
             }
 
             detail = new UnitDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
-                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach);
+                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders);
         }
 
         return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail);
@@ -328,6 +332,7 @@ public static class MatchViewCodec
 
             writer.Write(detail.UnderAttackSeconds);
             ArrivalViewCodec.Write(writer, detail.Arrivals);
+            WriteInterior(writer, detail.Interior);
         }
     }
 
@@ -356,7 +361,8 @@ public static class MatchViewCodec
             TurretView? turret = reader.ReadBool()
                 ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId())
                 : null;
-            detail = new BuildingDetail(builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader));
+            detail = new BuildingDetail(
+                builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader));
         }
 
         return new BuildingView(

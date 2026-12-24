@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 37;
+    public const int Current = 38;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -35,5 +35,6 @@ public static class SimulationVersion
         "35: the Match settings a Host sends and a Replay stores name the Faction of each Seat (#71)",
         "36: buildings may provide Housing, which sets their Side's Unit cap, and count down to the Units they bring (#76)",
         "37: weapons can charge enemies past their range, and shields can block shots, which shot events name (#78)",
+        "38: Units Retrain inside buildings, which let them out when badly damaged or removed (#77)",
     ];
 }

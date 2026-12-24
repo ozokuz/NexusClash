@@ -35,6 +35,7 @@ public sealed partial class SelectionPanelView
 
             Show();
             RefreshAutoRearmButton(null);
+            RefreshRetrainButtons(null);
             ShowBuilding(building, view);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -70,6 +71,8 @@ public sealed partial class SelectionPanelView
         {
             ShowUnitGroups(_selectedViews);
         }
+
+        RefreshRetrainButtons(_selectedViews);
 
         RefitAndAnchor();
     }
@@ -156,7 +159,7 @@ public sealed partial class SelectionPanelView
         }
         else
         {
-            UiKit.SetText(_detailsText, WithLine("Operational", housing));
+            UiKit.SetText(_detailsText, WithLine(InteriorText(detail?.Interior) ?? "Operational", housing));
         }
     }
 

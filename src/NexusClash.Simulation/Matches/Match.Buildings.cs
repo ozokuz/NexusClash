@@ -121,12 +121,18 @@ public sealed partial class Match
     /// </summary>
     private bool DamageBuilding(EntityId id, int amount)
     {
-        if (!_buildingsById.TryGetValue(id, out BuildingState? building)
-            || !building.TakeDamage(amount, Definitions.Rules.RemovalUnderAttackSeconds))
+        if (!_buildingsById.TryGetValue(id, out BuildingState? building))
         {
             return false;
         }
 
+        if (!building.TakeDamage(amount, Definitions.Rules.RemovalUnderAttackSeconds))
+        {
+            EvacuateIfBadlyDamaged(building);
+            return false;
+        }
+
+        KillUnitsInside(building);
         ReleaseFootprint(building);
         return true;
     }
@@ -143,6 +149,7 @@ public sealed partial class Match
             return false;
         }
 
+        Evacuate(building);
         MatchRulesRecord rules = Definitions.Rules;
         if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
         {
@@ -224,7 +231,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of building <paramref name="id"/> alone: Deconstruct, then construction, then
-    /// recovery, then its factory production and arrivals. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
+    /// recovery, then its factory production, the training inside it and its arrivals. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
     /// </summary>
     private void TickBuilding(EntityId id, bool matchEnded)
     {
@@ -255,7 +262,9 @@ public sealed partial class Match
         }
 
         building.AdvanceRecovery(tickSeconds, rules);
+        ReopenWhenRecovered(building);
         TickProduction(building);
+        TickRetraining(building);
         TickArrivals(building);
     }
 
@@ -436,9 +445,15 @@ public sealed partial class Match
     private void Refund(BuildingState building, float fraction)
     {
         GoodsContext at = new(building.Id, building.Position);
-        foreach (GoodAmount cost in Definitions.GetBuilding(building.Definition).Cost)
+        RefundShare(building.Side, at, Definitions.GetBuilding(building.Definition).Cost, fraction);
+    }
+
+    /// <summary>Gives <paramref name="fraction"/> of <paramref name="cost"/>, each Good rounded down, to <paramref name="side"/>.</summary>
+    private void RefundShare(SideId side, GoodsContext at, GoodAmounts cost, float fraction)
+    {
+        foreach (GoodAmount amount in cost)
         {
-            Goods.Deposit(building.Side, at, cost.Good, RoundDown(cost.Amount * fraction));
+            Goods.Deposit(side, at, amount.Good, RoundDown(amount.Amount * fraction));
         }
     }
 

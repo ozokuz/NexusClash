@@ -57,6 +57,10 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
     public bool IsProductionBuilding => Produces.Length > 0;
+    /// <summary>How many Units fit inside at once; 0 for a building nobody enters.</summary>
+    [Export] public int Places { get; set; }
+    /// <summary>The changes of job Units can Retrain through here, in display order; they need <see cref="Places"/>.</summary>
+    [Export] public RetrainDefinition[] Retrains { get; set; } = [];
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     [Export] public int Housing { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
@@ -97,6 +101,8 @@ public sealed partial class BuildingDefinition : Resource
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
+        Places = Places,
+        Retrains = [.. System.Array.ConvertAll(Retrains, change => change.ToRecord())],
         Housing = Housing,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),

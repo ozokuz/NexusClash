@@ -186,6 +186,27 @@ public sealed class DefinitionRecordConversionTests
 
     [TestCase]
     [RequireGodotRuntime]
+    public void ABuildingRecordHoldsItsPlacesAndTheJobsItRetrainsFor()
+    {
+        BuildingDefinition yard = new()
+        {
+            Id = "drill_yard",
+            Places = 4,
+            Retrains = [new RetrainDefinition { From = "worker", To = "combat_robot", Cost = new() { ["metal"] = 6 }, Seconds = 12f }],
+        };
+
+        AssertThat(yard.ToRecord().Places).IsEqual(4);
+        AssertThat(yard.ToRecord().Retrains.Single()).IsEqual(new RetrainRecord
+        {
+            From = UnitIds.Worker,
+            To = UnitIds.CombatRobot,
+            Cost = [new GoodAmount(_metal, 6)],
+            Seconds = 12f,
+        });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
     public void AFactoryRecipeConvertsToItsRecord()
     {
         FactoryRecipeDefinition recipe = new()
@@ -241,6 +262,8 @@ public sealed class DefinitionRecordConversionTests
             ConstructionMaxSpeedMultiplier = 3f,
             DeconstructRefundFraction = 0.5f,
             UphillMissChance = 0.25f,
+            EvacuateBelowHpShare = 0.2f,
+            ReopenAboveHpShare = 0.6f,
             PlaybackSpeeds = [2f, 4f],
             StartingResourcesMultipliers = [0.5f, 1f, 2f],
             DepositYieldMultipliers = [0.6f, 1f, 1.5f],
@@ -291,6 +314,8 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.ConstructionMaxSpeedMultiplier).IsEqual(3f);
         AssertThat(record.DeconstructRefundFraction).IsEqual(0.5f);
         AssertThat(record.UphillMissChance).IsEqual(0.25f);
+        AssertThat(record.EvacuateBelowHpShare).IsEqual(0.2f);
+        AssertThat(record.ReopenAboveHpShare).IsEqual(0.6f);
         AssertThat(record.PlaybackSpeeds).IsEqual(Floats(1f, 2f, 4f));
         AssertThat(record.StartingResourcesMultipliers).IsEqual(Floats(0.5f, 1f, 2f));
         AssertThat(record.DepositYieldMultipliers).IsEqual(Floats(0.6f, 1f, 1.5f));

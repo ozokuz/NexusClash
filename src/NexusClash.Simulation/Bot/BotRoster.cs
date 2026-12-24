@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Bot;
@@ -16,6 +17,9 @@ internal sealed class BotRoster
     private readonly List<DefinitionId> _stationGoods = [];
     private readonly List<int> _staffingOrder = [];
     private readonly List<UnitRecord> _fighters = [];
+
+    /// <summary>What each way to a fighter costs: its build cost, or the training that makes a Worker one.</summary>
+    private readonly List<GoodAmounts> _fighterCosts = [];
 
     public BotRoster(MatchDefinitions definitions, FactionRecord faction)
     {
@@ -43,6 +47,21 @@ internal sealed class BotRoster
             }
 
             AddUnitsOf(units, building);
+        }
+
+        // Before the Retrained ones join: nobody pays the build cost of those.
+        _fighterCosts.AddRange(units.FindAll(IsFighter).ConvertAll(fighter => fighter.BuildCost));
+        foreach (DefinitionId id in faction.Buildings)
+        {
+            foreach (RetrainRecord change in definitions.GetBuilding(id).Retrains)
+            {
+                Add(units, change.From);
+                Add(units, change.To);
+                if (IsFighter(definitions.GetUnit(change.To)))
+                {
+                    _fighterCosts.Add(change.Cost);
+                }
+            }
         }
 
         foreach (DefinitionId good in faction.BotPlan.StaffFirst)
@@ -96,9 +115,9 @@ internal sealed class BotRoster
     public int FighterCostIn(DefinitionId good)
     {
         int most = 0;
-        foreach (UnitRecord fighter in _fighters)
+        foreach (GoodAmounts cost in _fighterCosts)
         {
-            most = SimMath.Max(most, fighter.BuildCost[good]);
+            most = SimMath.Max(most, cost[good]);
         }
 
         return most;

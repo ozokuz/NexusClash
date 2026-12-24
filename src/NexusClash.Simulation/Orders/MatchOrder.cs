@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding or EnqueueUnit order names, by its stable id; <see cref="Placement"/>
+/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding order names; <see cref="Value"/> is
 /// the waiting index or the on/off flag, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
@@ -47,6 +47,10 @@ public sealed record MatchOrder(
     /// <summary>The Auto-rearm toggle for <paramref name="units"/>: <see cref="Value"/> is 1 for on, 0 for off.</summary>
     public static MatchOrder SetAutoRearm(SideId side, IReadOnlyList<EntityId> units, bool enabled) =>
         new(MatchOrderKind.SetAutoRearm, side, units, Value: enabled ? 1 : 0);
+
+    /// <summary><paramref name="units"/> go to <paramref name="building"/> and become Units of definition <paramref name="to"/> there.</summary>
+    public static MatchOrder Retrain(SideId side, IReadOnlyList<EntityId> units, EntityId building, DefinitionId to) =>
+        new(MatchOrderKind.Retrain, side, units, building, Definition: to);
 
     /// <summary>A Construction site of building definition <paramref name="building"/> at <paramref name="placement"/> on the Build grid.</summary>
     public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, BuildPlacement placement) =>

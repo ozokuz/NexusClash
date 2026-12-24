@@ -34,7 +34,7 @@ public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, Entity
 public sealed record EntityDamaged(long Tick, SideId Side, Vector3 Position, EntityId Target, EntityId Source, int Amount, int HpAfter)
     : TickEvent(Tick, Side, Position);
 
-/// <summary>A dead Unit or building of <paramref name="Side"/> left the match at the tick's removal point.</summary>
+/// <summary>A dead Unit or building of <paramref name="Side"/> left the match at the tick's removal point; a Unit killed inside a building, when that was destroyed.</summary>
 public sealed record EntityDestroyed(long Tick, SideId Side, Vector3 Position, EntityId Entity)
     : TickEvent(Tick, Side, Position);
 

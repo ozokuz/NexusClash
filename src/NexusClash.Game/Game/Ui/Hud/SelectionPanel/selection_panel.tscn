@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/arrow.png" id="10"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_tile_grid.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/building_removal_bar.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="13"]
 
 [node name="SelectionPanel" instance=ExtResource("1")]
 visible = false
@@ -159,6 +160,14 @@ theme_type_variation = &"HudSmallButton"
 theme_type_variation = &"ButtonLabelSmall"
 text = "Auto-rearm: Off"
 
+[node name="RetrainButtons" type="GridContainer" parent="Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 2
+
 [node name="AutoFactory" type="VBoxContainer" parent="Margin/Content"]
 visible = false
 layout_mode = 2
@@ -191,7 +200,7 @@ _pauseIcon = NodePath("../Header/ProductionPauseButton/Content/Icon_Pause")
 [node name="RemovalBar" parent="Margin/Content" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _titleText = NodePath("../Margin/Content/Header/Title")
@@ -211,6 +220,8 @@ _factoryPanel = NodePath("../Margin/Content/FactoryControls")
 _unitTiles = NodePath("../Margin/Content/UnitTiles")
 _removalBar = NodePath("../Margin/Content/RemovalBar")
 _autoRearmButton = NodePath("../Margin/Content/AutoRearmButton")
+_retrainGrid = NodePath("../Margin/Content/RetrainButtons")
+_retrainButtonScene = ExtResource("13")
 
 [connection signal="pressed" from="Margin/Content/Header/ProductionPauseButton" to="Margin/Content/FactoryControls" method="OnProductionPauseClicked"]
 [connection signal="pressed" from="Margin/Content/AutoFactory/PauseToggleButton" to="SelectionPanelLogic" method="OnAutoFactoryPauseClicked"]

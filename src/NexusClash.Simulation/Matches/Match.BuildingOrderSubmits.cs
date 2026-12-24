@@ -126,6 +126,7 @@ public sealed partial class Match
                 CancelDeconstruct(id);
                 break;
             default:
+                Evacuate(GetBuilding(id));
                 DealDamage(id, GetBuilding(id).Hp, EntityId.None);
                 break;
         }

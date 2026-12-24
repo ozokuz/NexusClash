@@ -31,6 +31,12 @@ public sealed record BuildingRecord
     public ValueList<DefinitionId> Produces { get; init; } = [];
     public bool IsProductionBuilding => Produces.Count > 0;
 
+    /// <summary>How many Units fit inside at once; 0 when none can go in.</summary>
+    public int Places { get; init; }
+
+    /// <summary>The changes of job Units Retrain for inside, in the order the UI shows them; empty when it offers none.</summary>
+    public ValueList<RetrainRecord> Retrains { get; init; } = [];
+
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     public int Housing { get; init; }
 
@@ -45,4 +51,32 @@ public sealed record BuildingRecord
 
     /// <summary>The Good each shot takes one of from the Side's Goods; needed by a building with a weapon.</summary>
     public DefinitionId? WeaponGood { get; init; }
+
+    /// <summary>The change from <paramref name="from"/> to <paramref name="to"/> it offers; null when it offers none.</summary>
+    public RetrainRecord? RetrainOf(DefinitionId from, DefinitionId to)
+    {
+        foreach (RetrainRecord change in Retrains)
+        {
+            if (change.From == from && change.To == to)
+            {
+                return change;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>True when some Unit can Retrain into a <paramref name="to"/> here.</summary>
+    public bool TrainsFor(DefinitionId to)
+    {
+        foreach (RetrainRecord change in Retrains)
+        {
+            if (change.To == to)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

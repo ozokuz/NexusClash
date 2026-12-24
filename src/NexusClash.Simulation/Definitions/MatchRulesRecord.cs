@@ -171,4 +171,10 @@ public sealed record MatchRulesRecord
 
     /// <summary>How many candidate points each ring of an Order point search has.</summary>
     public int OrderPointAngleSteps { get; init; }
+
+    /// <summary>A building that drops below this share of its full HP lets every Unit inside it out at once (Evacuate).</summary>
+    public float EvacuateBelowHpShare { get; init; }
+
+    /// <summary>An evacuated building takes Units in again once its HP is above this share of its full HP.</summary>
+    public float ReopenAboveHpShare { get; init; }
 }

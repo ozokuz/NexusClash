@@ -162,6 +162,9 @@ internal sealed partial class BotWorld
     public OrderOutcome EnqueueUnit(BuildingState factory, DefinitionId unit) =>
         Submit(MatchOrder.EnqueueUnit(Side, factory.Id, unit));
 
+    public OrderOutcome Retrain(EntityId unit, BuildingState building, DefinitionId to) =>
+        Submit(MatchOrder.Retrain(Side, One(unit), building.Id, to));
+
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 

@@ -276,6 +276,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
+            UnbindRetrainJobs();
         }
 
         _boundInput = input;
@@ -288,6 +289,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             BindSelection(_boundInput.Selection);
             BindMinimapOrders();
             BindAutoRearmToggle();
+            BindRetrainJobs();
         }
 
         _idleFinder.Bind(_boundMatch, _boundInput);
@@ -448,6 +450,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
+            UnbindRetrainJobs();
         }
 
         if (_placementController != null)

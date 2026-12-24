@@ -154,7 +154,12 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    public int CountLiveUnits(Func<UnitRecord, bool> counts) => _units.Count(r => r.IsAlive && counts(Match.Definitions.GetUnit(r.Definition)));
+    /// <summary>The Side's live Units that count, those inside buildings included; one that Retrains counts as what it becomes.</summary>
+    public int CountLiveUnits(Func<UnitRecord, bool> counts) =>
+        _units.Count(unit => unit.IsAlive && counts(JobOf(unit)))
+        + Match.UnitsInside.Count(unit => unit.Side == Side && counts(JobOf(unit)));
+
+    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Retraining?.To ?? unit.Definition);
 
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));

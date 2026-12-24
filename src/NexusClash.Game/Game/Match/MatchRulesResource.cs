@@ -83,6 +83,10 @@ public sealed partial class MatchRulesResource : Resource
     /// <summary>Seconds after enemy damage during which a building can't start a Deconstruct or Demolish, and a running Deconstruct pauses.</summary>
     [Export] public float RemovalUnderAttackSeconds { get; set; }
     [Export] public float UnitHqHealRange { get; set; }
+    /// <summary>The share of its HP below which a building lets the Units inside out at once.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float EvacuateBelowHpShare { get; set; }
+    /// <summary>The share of its HP above which a building that let its Units out takes them in again.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float ReopenAboveHpShare { get; set; }
 
     [Export(PropertyHint.Range, "0,1,0.01")] public float UphillMissChance { get; set; } = 0.3f;
     [Export] public float HighGroundRevealSeconds { get; set; } = 2f;
@@ -208,6 +212,8 @@ public sealed partial class MatchRulesResource : Resource
         DeconstructDurationFraction = DeconstructDurationFraction,
         RemovalUnderAttackSeconds = RemovalUnderAttackSeconds,
         UnitHqHealRange = UnitHqHealRange,
+        EvacuateBelowHpShare = EvacuateBelowHpShare,
+        ReopenAboveHpShare = ReopenAboveHpShare,
         UphillMissChance = EffectiveUphillMissChance,
         HighGroundRevealSeconds = EffectiveHighGroundRevealSeconds,
         PlaybackSpeeds = ValueList.Create<float>([.. GetPlaybackSpeeds()]),

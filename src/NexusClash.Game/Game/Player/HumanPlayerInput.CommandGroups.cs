@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Units;
+using NexusClash.Match;
 
 namespace NexusClash.Player;
 
@@ -21,7 +22,7 @@ public sealed partial class HumanPlayerInput
 
     public CommandGroups CommandGroups => _commandGroups;
 
-    private bool HandleCommandGroupKey(int index, bool shiftHeld, bool ctrlHeld)
+    private bool HandleCommandGroupKey(int index, bool shiftHeld, bool ctrlHeld, MatchController match)
     {
         List<Unit> selected = OwnSelectedUnits();
         if (ctrlHeld)
@@ -41,7 +42,7 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
-        IReadOnlyList<Unit> group = _commandGroups.Get(index);
+        IReadOnlyList<Unit> group = _commandGroups.Get(index, match);
         if (group.Count == 0)
         {
             return false;

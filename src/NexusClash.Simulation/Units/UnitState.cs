@@ -29,6 +29,7 @@ public sealed class UnitState
     private float _secondsSinceLastDamage;
     private float _healRemainder;
     private float _repathCooldown;
+    private int _inside;
 
     internal UnitState()
     {
@@ -40,14 +41,32 @@ public sealed class UnitState
     {
         _id = id;
         _side = side;
-        _definition = record.Id;
         _position = position;
         _yaw = yaw;
+        TakeDefinition(record);
+        _hp = _maxHp;
+    }
+
+    /// <summary>
+    /// Makes it a <paramref name="record"/> with the parts and values that gives, keeping its id and its
+    /// share of HP, rounded down so a change never heals. Orders belong to the old parts: clear them first.
+    /// </summary>
+    internal void Become(UnitRecord record)
+    {
+        int hp = _hp;
+        int maxHp = _maxHp;
+        TakeDefinition(record);
+        _hp = SimMath.Max(1, (int)((long)hp * _maxHp / maxHp));
+        _healRemainder = 0f;
+    }
+
+    private void TakeDefinition(UnitRecord record)
+    {
+        _definition = record.Id;
         _speed = SimMath.Max(0.1f, record.Speed);
         _radius = record.Radius;
         _height = record.Height;
         _maxHp = SimMath.Max(1, record.MaxHp);
-        _hp = _maxHp;
         Gathering = record.Gathering != null ? new GatheringState() : null;
         Builder = record.CanBuild ? new BuilderState() : null;
         Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
@@ -95,14 +114,21 @@ public sealed class UnitState
     /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
     public WeaponState? Weapon { get; private set; }
 
+    /// <summary>Its Retrain Order; null without one.</summary>
+    public RetrainState? Retraining { get; internal set; }
+
+    /// <summary>The building it is inside; none while it stands on the ground.</summary>
+    public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
+
     /// <summary>True when it fights by itself: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
     public bool PicksTargets => Weapon is { PicksTargets: true };
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
 
-    /// <summary>True while it gathers, delivers or builds: its weapon then picks no targets.</summary>
-    public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle };
+    /// <summary>True while it gathers, delivers, builds or Retrains: its weapon then picks no targets.</summary>
+    public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
+        || Retraining != null;
 
     /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
@@ -233,5 +259,14 @@ public sealed class UnitState
         Gathering?.Walk(walker);
         Builder?.Walk(walker);
         Weapon?.Walk(walker);
+        walker.Walk(ref _inside);
+        bool retrains = Retraining != null;
+        walker.Walk(ref retrains);
+        if (walker.IsReading)
+        {
+            Retraining = retrains ? new RetrainState() : null;
+        }
+
+        Retraining?.Walk(walker);
     }
 }
