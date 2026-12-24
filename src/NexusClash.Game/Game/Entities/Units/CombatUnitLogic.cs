@@ -41,9 +41,6 @@ public sealed partial class CombatUnitLogic : Node
     public int CurrentAmmo => Shown?.Ammo ?? 0;
     public bool AutoRearm => Shown?.AutoRearm ?? false;
 
-    /// <summary>The live target of its Attack Order the viewer sees; null with none, once the target is destroyed, or out of sight.</summary>
-    public SideEntity? ExplicitTarget => Shown is UnitDetail detail ? Resolve<SideEntity>(detail.Targets.Attack) : null;
-
     public Building? RearmFactory => Shown is UnitDetail detail ? Resolve<Building>(detail.Targets.RearmStation) : null;
     public string LastStatusNote => Shown is UnitDetail detail ? FormatStop(detail.Stop, WeaponGood, RearmBuildingName) : string.Empty;
 

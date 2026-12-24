@@ -223,8 +223,8 @@ internal sealed partial class BotEconomyDirector
             float dist = BotWorld.HorizontalDistance(candidate.Position, site.Position);
             float score = dist
                 + scarcityPenalty
-                + (stationWorkers < minDonorWorkers ? 200f : 0f)
-                + (job.HasCargo ? 50f : 0f);
+                + (stationWorkers < minDonorWorkers ? w.Roster.Plan.UnderstaffedDonorPenalty : 0f)
+                + (job.HasCargo ? w.Roster.Plan.CargoDonorPenalty : 0f);
 
             if (score < bestScore)
             {

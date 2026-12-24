@@ -12,13 +12,14 @@ namespace NexusClash.Tests.Shared;
 /// <summary>
 /// A test-only second Faction, the Homesteaders, added to the default match rules for as long as the
 /// returned token lives, so Match setup, LAN and Replays offer and play it as they would a shipped
-/// one. Its Workshop makes only the Hauler (a Worker that needs no Crystal), and it uses neither
+/// one. Its Homestead is another HQ than the Clankers', its Workshop makes only the Hauler (a Worker that needs no Crystal), and it uses neither
 /// Crystal nor Ammo.
 /// </summary>
 internal static class SecondFaction
 {
     public static readonly DefinitionId Clankers = new("clankers");
     public static readonly DefinitionId Homesteaders = new("test_homesteaders");
+    public static readonly DefinitionId Homestead = new("test_homestead");
     public static readonly DefinitionId Workshop = new("test_workshop");
     public static readonly DefinitionId Hauler = new("test_hauler");
 
@@ -33,9 +34,9 @@ internal static class SecondFaction
         {
             Id = Homesteaders.Value,
             DisplayName = "Homesteaders",
-            Hq = BuildingIds.Hq.Value,
+            Hq = Homestead.Value,
             Buildings = Array.ConvertAll(Buildings, id => id.Value),
-            OpeningUnits = new() { [Hauler.Value] = 3 },
+            OpeningUnits = [new OpeningUnitsDefinition { Unit = Hauler.Value, Count = 3 }],
             OpeningGoods = new() { ["wood"] = 60, ["ore"] = 30 },
             UnitCap = 9,
         };
@@ -45,6 +46,11 @@ internal static class SecondFaction
             unit.DisplayName = "Hauler";
             unit.BuildCost = new() { ["metal"] = 4 };
         });
+        BuildingDefinition homestead = TestCatalogs.CopyBuilding(BuildingIds.Hq, building =>
+        {
+            building.Id = Homestead.Value;
+            building.DisplayName = "Homestead";
+        });
         BuildingDefinition workshop = TestCatalogs.CopyBuilding(BuildingIds.RobotFactory, building =>
         {
             building.Id = Workshop.Value;
@@ -52,7 +58,7 @@ internal static class SecondFaction
             building.Produces = [Hauler.Value];
         });
         rules.UnitCatalog = new UnitCatalogResource { Units = [.. UnitCatalog.Default.All, hauler] };
-        rules.BuildingCatalog = new BuildingCatalogResource { Buildings = [.. BuildingCatalog.Default.All, workshop] };
+        rules.BuildingCatalog = new BuildingCatalogResource { Buildings = [.. BuildingCatalog.Default.All, homestead, workshop] };
         rules.FactionCatalog = new FactionCatalogResource { Factions = [.. MatchConfig.AvailableFactions, homesteaders] };
         return restore;
     }

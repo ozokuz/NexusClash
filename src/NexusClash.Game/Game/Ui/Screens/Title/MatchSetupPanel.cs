@@ -244,9 +244,10 @@ public sealed partial class MatchSetupPanel : Panel
     {
         if (!_configured)
         {
-            var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
+            MatchRulesResource matchRules = MatchConfig.LoadDefaultRules();
+            var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(matchRules));
             _preview.SetRules(rules);
-            _mapControls.ApplyLimits(rules);
+            _mapControls.ApplyLimits(rules, matchRules.MapGeneration!.MaxClustersOf);
             _mapRules = rules;
             ApplyTooltips();
             _configured = true;

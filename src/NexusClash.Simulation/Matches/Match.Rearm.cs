@@ -87,8 +87,11 @@ public sealed partial class Match
     private DefinitionId? WeaponGoodOf(UnitState unit) => Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
 
     /// <summary>True when <paramref name="building"/> is of a kind that offers the Good <paramref name="unit"/>'s weapon fires.</summary>
-    private bool CanRearmAt(UnitState unit, BuildingState building) =>
-        WeaponGoodOf(unit) is DefinitionId good && Definitions.GetBuilding(building.Definition).RearmGood == good;
+    private bool CanRearmAt(UnitState unit, BuildingState building) => CanRearmAt(Definitions.GetUnit(unit.Definition), building);
+
+    /// <summary>True when <paramref name="building"/> is of a kind that offers the Good the weapon of a <paramref name="job"/> fires.</summary>
+    private bool CanRearmAt(UnitRecord job, BuildingState building) =>
+        job.Weapon?.Magazine?.Good is DefinitionId good && Definitions.GetBuilding(building.Definition).RearmGood == good;
 
     private bool TryGetOperationalStation(WeaponState combat, out BuildingState station)
     {

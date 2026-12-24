@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.World.MapGeneration;
@@ -78,6 +79,9 @@ public sealed partial class MapGenerationDefinition : Resource
     /// them changes the Map a Map seed generates.
     /// </summary>
     [Export] public RawResourceDefinition[] RawResources { get; set; } = [];
+
+    /// <summary>The most Clusters of <paramref name="good"/> Match setup offers; 0 when it is no Raw resource.</summary>
+    public int MaxClustersOf(DefinitionId good) => Array.Find(RawResources, raw => raw.Good == good.Value)?.MaxClusters ?? 0;
 
     /// <summary>
     /// A plain snapshot for the generator. The HQ and Resource Station measures come from the

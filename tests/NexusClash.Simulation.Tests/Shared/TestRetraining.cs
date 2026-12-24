@@ -93,6 +93,8 @@ internal static class TestRetraining
                         Opening = [TestMatches.Station, TestMatches.OreStation, TestMatches.MetalFactory, Yard],
                         Expansions = [new BotExpansionRecord { Building = Yard, MaxCount = 2 }],
                         StockedFighterCosts = 2,
+                        UnderstaffedDonorPenalty = 200f,
+                        CargoDonorPenalty = 50f,
                     },
                 },
             ]);

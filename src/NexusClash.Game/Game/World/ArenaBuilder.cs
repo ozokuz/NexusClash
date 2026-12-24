@@ -193,7 +193,7 @@ public static class ArenaBuilder
         MapGenerationResult result = TryGenerateMap(config);
         if (!result.Succeeded)
         {
-            throw new System.InvalidOperationException($"Map generation failed: {result.FailureReason}");
+            throw new System.InvalidOperationException($"Map generation failed: {MapFailureText.For(result)}");
         }
 
         return result.Map;
@@ -286,7 +286,7 @@ public static class ArenaBuilder
         MatchConfig config,
         Node parent)
     {
-        return CreateBuildingNode(name, position, side, config.Buildings.Hq.DefinitionId, config, parent, startUnderConstruction: false);
+        return CreateBuildingNode(name, position, side, config.FactionOf(side).Hq, config, parent, startUnderConstruction: false);
     }
 
     public static StandardMaterial3D CreateSolidMaterial(Color color, bool unshaded = false)

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Movement;
@@ -204,9 +205,13 @@ public sealed partial class Match
         {
             UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
             UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
+            UnitOrderKind.AssignWorker when job.Gathering != null && TryGetStationGood(order.Target, out DefinitionId good)
+                && !job.Gathering.Gathers(good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo
                 => job.Gathering != null ? QueueRejection.None : QueueRejection.CannotGather,
             UnitOrderKind.Build => job.CanBuild ? QueueRejection.None : QueueRejection.CannotBuild,
+            UnitOrderKind.Rearm when job.Weapon?.Magazine != null && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
+                && !CanRearmAt(job, station) => QueueRejection.NotAMunitionsFactory,
             UnitOrderKind.Rearm => job.Weapon?.Magazine != null ? QueueRejection.None : QueueRejection.CannotRearm,
             UnitOrderKind.Retrain => CanQueueRetrain(state, order) ? QueueRejection.None : QueueRejection.CannotRetrain,
             _ => QueueRejection.NotQueueable,
@@ -323,6 +328,10 @@ public enum QueueRejection
     CannotBuild,
     CannotAttack,
     CannotRearm,
+
+    // The target deals in another Good than the Unit's.
+    CannotGatherGood,
+    NotAMunitionsFactory,
 
     /// <summary>The building doesn't offer the change from the job the Unit will have by then.</summary>
     CannotRetrain,

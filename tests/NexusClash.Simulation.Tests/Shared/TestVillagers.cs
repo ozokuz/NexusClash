@@ -54,7 +54,13 @@ internal static class TestVillagers
                     OpeningUnits = [new OpeningUnits(Villager, 2)],
                     OpeningGoods = ShippedGoods.Of(wood: 40, ore: 20),
                     UnitCap = MaxUnits,
-                    BotPlan = new BotPlanRecord { Opening = [TestMatches.Station, TestMatches.OreStation], SpareHousing = 1 },
+                    BotPlan = new BotPlanRecord
+                    {
+                        Opening = [TestMatches.Station, TestMatches.OreStation],
+                        SpareHousing = 1,
+                        UnderstaffedDonorPenalty = 200f,
+                        CargoDonorPenalty = 50f,
+                    },
                 },
             ]);
     }

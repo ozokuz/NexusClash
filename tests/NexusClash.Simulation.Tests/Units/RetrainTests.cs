@@ -125,7 +125,7 @@ public sealed class RetrainTests
         EntityId unit = match.SpawnUnit(SideId.Cyan, TestRetraining.Villager, _nearby);
         TestRetraining.Retrain(match, yard, TestMelee.Swordsman, unit);
         TestRetraining.AwaitJob(match, unit, TestMelee.Swordsman);
-        Vector3 outward = Vector3.Normalize(match.GetUnit(unit).Position);
+        var outward = Vector3.Normalize(match.GetUnit(unit).Position);
         EntityId enemy = match.SpawnUnit(SideId.Orange, TestMelee.Shieldbearer, outward * 16f);
         EntityId second = match.SpawnUnit(SideId.Cyan, TestMelee.Swordsman, outward * 11f);
 
@@ -266,6 +266,23 @@ public sealed class RetrainTests
         Assert.Equal(1, gather.Accepted);
         Assert.Equal(OrderRejection.CannotGather, refused.Rejection);
         Assert.True(TestMatches.RunUntil(match, () => match.TryGetUnit(fighter, out UnitState unit) && unit.Gathering is { CargoAmount: > 0 }, 20f));
+    }
+
+    [Fact]
+    public void AQueuedRearmIsCheckedAgainstTheWeaponTheUnitWillHave()
+    {
+        Match match = TestRetraining.OnFlatGround(out EntityId yard);
+        EntityId munitions = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(14f, 0f, 0f));
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestRetraining.Villager, new Vector3(8f, 0f, 0f));
+        TestRetraining.Retrain(match, yard, TestRetraining.Slinger, unit);
+
+        OrderOutcome elsewhere = TestOrders.Queue(match, MatchOrderKind.Rearm, [unit], yard);
+        OrderOutcome rearm = TestOrders.Queue(match, MatchOrderKind.Rearm, [unit], munitions);
+
+        Assert.Equal(OrderRejection.NotAMunitionsFactory, elsewhere.Rejection);
+        Assert.Equal(1, rearm.Accepted);
+        TestRetraining.AwaitJob(match, unit, TestRetraining.Slinger);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(unit).Weapon!.Ammo > 0, 10f));
     }
 
     [Theory]

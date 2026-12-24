@@ -40,7 +40,7 @@ public static class MatchOrders
     /// <summary>The Order for <paramref name="units"/> to become a <paramref name="job"/> at <paramref name="building"/>.</summary>
     public static MatchOrder Retrain(IReadOnlyList<Unit> units, Building building, DefinitionId job, bool queued)
     {
-        MatchOrder order = MatchOrder.Retrain(SideOf(units), IdsOf(units), building.Id, job);
+        var order = MatchOrder.Retrain(SideOf(units), IdsOf(units), building.Id, job);
         return queued ? order with { Value = MatchOrder.QueuedFlag } : order;
     }
 

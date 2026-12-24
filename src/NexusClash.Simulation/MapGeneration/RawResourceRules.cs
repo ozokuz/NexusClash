@@ -22,10 +22,4 @@ public sealed record RawResourceRules
 
     /// <summary>True when its Clusters go on High ground first while <see cref="MapSettings.PreferHighGround"/> is on.</summary>
     public bool PrefersHighGround { get; init; }
-
-    /// <summary>The most Clusters Match setup lets the Host choose.</summary>
-    public int MaxClusters { get; init; }
-
-    /// <summary>The Good's id in words, for the generator's failure reasons: "Wood" for <c>wood</c>.</summary>
-    internal string Name => char.ToUpperInvariant(Good.Value[0]) + Good.Value[1..].Replace('_', ' ');
 }
