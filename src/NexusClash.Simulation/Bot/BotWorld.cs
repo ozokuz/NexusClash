@@ -91,9 +91,6 @@ internal sealed partial class BotWorld
 
     public GoodAmounts Stockpile => Match.Goods.Available(Side, GoodsContext.SideWide);
 
-    /// <summary>How much of one Good the Stockpile holds, without listing the rest.</summary>
-    public int InStockpile(DefinitionId good) => Match.Goods.Available(Side, GoodsContext.SideWide, good);
-
     public bool CanAfford(GoodAmounts cost) => Match.Goods.CanAfford(Side, GoodsContext.SideWide, cost);
 
     public GoodAmounts BuildingCost(DefinitionId building) => Match.Definitions.GetBuilding(building).Cost;
@@ -106,7 +103,7 @@ internal sealed partial class BotWorld
 
     public bool IsHq(BuildingState building) => Match.Definitions.GetBuilding(building.Definition).IsHq;
 
-    /// <summary>True for a building that defends itself, such as a Turret.</summary>
+    /// <summary>True for a building that defends itself.</summary>
     public bool IsDefensive(BuildingState building) => Match.Definitions.GetBuilding(building.Definition).WeaponDamage > 0;
 
     public bool IsResourceStation(BuildingState building) => StationGoodOf(building) != null;

@@ -174,7 +174,7 @@ internal sealed partial class BotWorld
 
     public static bool IsRearming(WeaponState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
 
-    /// <summary>True when the Combat robot's Attack Order is on <paramref name="target"/>, still alive.</summary>
+    /// <summary>True when the Robot's Attack Order is on <paramref name="target"/>, still alive.</summary>
     public static bool IsAttacking(WeaponState combat, EntityId target) =>
         combat.Order == CombatOrder.Attacking && combat.Target.IsLive && combat.Target.Id == target;
 

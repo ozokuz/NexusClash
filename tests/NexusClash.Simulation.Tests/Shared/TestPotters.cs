@@ -39,7 +39,7 @@ internal static class TestPotters
     /// <summary>The shipped definitions with the Potters as the second Faction.</summary>
     public static MatchDefinitions Definitions()
     {
-        var shipped = ShippedDefinitions.Create();
+        MatchDefinitions shipped = ShippedDefinitions.Create();
         RobotRecord worker = shipped.GetRobot(TestMatches.Worker);
         RobotRecord fighter = shipped.GetRobot(TestMatches.CombatRobot);
         BuildingRecord station = shipped.GetBuilding(TestMatches.Station);
@@ -105,9 +105,10 @@ internal static class TestPotters
 
     /// <summary>
     /// A 1v1 with Fog of war on a generated Map that holds the Raw resources of both Factions, each
-    /// Side knowing the enemy's starting HQ and opening as its Faction does.
+    /// Side knowing the enemy's starting HQ and opening as its Faction does; on <see cref="Definitions"/>
+    /// unless <paramref name="definitions"/> says otherwise.
     /// </summary>
-    public static Match OnGeneratedMap(int seed, DefinitionId cyan, DefinitionId orange, float startingResourcesMultiplier = 1f)
+    public static Match OnGeneratedMap(int seed, DefinitionId cyan, DefinitionId orange, float startingResourcesMultiplier = 1f, MatchDefinitions? definitions = null)
     {
         MapGenerationRules shipped = TestMapRules.Shipped();
         MapGenerationRules rules = shipped with
@@ -123,8 +124,7 @@ internal static class TestPotters
         {
             Clusters = [.. TestMapSettings.Clusters(wood: 10, ore: 10, crystal: 6), new ClusterCount(Clay, 10), new ClusterCount(Reeds, 10)],
         };
-        var result = MapGenerator.Generate(settings, seed, rules);
-        GeneratedMap map = result.Map ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
+        GeneratedMap map = MapGenerator.Generate(settings, seed, rules).Map ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
         MatchStartSettings start = new(MatchFormat.OneVsOne, seed)
         {
             Map = map,
@@ -132,7 +132,7 @@ internal static class TestPotters
             SidesKnowingEnemyHqs = MatchFormats.Sides(MatchFormat.OneVsOne),
             StartingResourcesMultiplier = startingResourcesMultiplier,
         };
-        return new Match(start, Definitions(), new DotRecastPathfinder(map.Terrain));
+        return new Match(start, definitions ?? Definitions(), new DotRecastPathfinder(map.Terrain));
     }
 
     private static Simulation.Goods.GoodAmounts Amounts(int clay = 0, int reeds = 0, int brick = 0) =>

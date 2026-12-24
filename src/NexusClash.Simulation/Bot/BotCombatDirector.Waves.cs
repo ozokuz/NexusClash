@@ -41,7 +41,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            // It ran empty with no Munitions Factory to go to and stopped: Rearm it by Order once one stands.
+            // It ran empty with nowhere to Rearm and stopped: Rearm it by Order once one stands.
             if (!combat.IsLoaded)
             {
                 if (combat.Order == CombatOrder.Idle && w.CanRearm(attacker))

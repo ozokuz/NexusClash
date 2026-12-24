@@ -28,7 +28,7 @@ public sealed class BotFactionTests
     public void TheBotOpensMakesFightersAndAttacksWithAFactionOfOtherContent()
     {
         MatchBot bot = new(SideId.Orange);
-        var match = TestPotters.OnGeneratedMap(MapSeed, TestFactions.Clankers, TestPotters.Potters, RichStart);
+        Match match = TestPotters.OnGeneratedMap(MapSeed, TestFactions.Clankers, TestPotters.Potters, RichStart);
         MatchRunner runner = new(match, [bot], record: false);
         List<MatchOrder> orders = [];
         HashSet<DefinitionId> gathered = [];
@@ -65,5 +65,32 @@ public sealed class BotFactionTests
         Assert.All(bot.AttackGroup, id => Assert.Equal(TestPotters.Bowman, match.GetRobot(id).Definition));
         Assert.All(orders.Where(order => order.Kind == MatchOrderKind.Build).SelectMany(order => order.Robots),
             id => Assert.Equal(TestPotters.Mason, match.GetRobot(id).Definition));
+    }
+
+    /// <summary>The Potters without one role each; the plan still names what is gone.</summary>
+    [Theory]
+    [InlineData("test_clay_pit")]
+    [InlineData("test_reed_bed")]
+    [InlineData("test_kiln")]
+    [InlineData("test_camp")]
+    [InlineData("test_fletchery")]
+    public void TheBotSkipsARoleItsFactionLacks(string lacking)
+    {
+        const float seconds = 90f;
+        MatchDefinitions definitions = TestPotters.Definitions();
+        FactionRecord potters = definitions.GetFaction(TestPotters.Potters);
+        DefinitionId[] left = [.. potters.Buildings.Where(building => building.Value != lacking)];
+        Match match = TestPotters.OnGeneratedMap(MapSeed, TestFactions.Clankers, TestPotters.Potters, RichStart,
+            definitions.With(factions: [definitions.Factions[0], potters with { Buildings = [.. left] }]));
+        MatchBot bot = new(SideId.Orange);
+        MatchRunner runner = new(match, [bot], record: false);
+
+        for (int tick = 0; tick < seconds * TickRate.TicksPerSecond; tick++)
+        {
+            runner.Step();
+        }
+
+        Assert.True(bot.IsOpeningComplete, $"The Bot is stuck in its opening without {lacking}.");
+        Assert.All(left, building => Assert.Contains(match.Buildings, b => b.Side == SideId.Orange && b.Definition == building));
     }
 }
