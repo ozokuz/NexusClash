@@ -9,18 +9,12 @@ internal sealed partial class BotEconomyDirector
 {
     public void TickUnitProduction(BotWorld w, bool hasFullReserve)
     {
-        BotTuningRecord tuning = w.Tuning;
         if (w.Match.UnitCountOf(w.Side) >= w.Roster.Faction.UnitCap)
         {
             return;
         }
 
-        int activeStationTypes = CountStations();
-        int desiredWorkers = IsOpeningComplete && hasFullReserve
-            ? SimMath.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
-            : SimMath.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
-        desiredWorkers = SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers);
-
+        int desiredWorkers = DesiredWorkers(w, hasFullReserve);
         foreach (BuildingState b in w.Buildings)
         {
             if (!b.IsOperational || b.ProductionBuilding is not ProductionBuildingState factory)
@@ -38,6 +32,17 @@ internal sealed partial class BotEconomyDirector
                 w.EnqueueUnit(b, next.Id);
             }
         }
+    }
+
+    /// <summary>How many Workers the Bot keeps for the Stations it has: more once its opening is done and its Reserve full.</summary>
+    private int DesiredWorkers(BotWorld w, bool hasFullReserve)
+    {
+        BotTuningRecord tuning = w.Tuning;
+        int activeStationTypes = CountStations();
+        int desiredWorkers = IsOpeningComplete && hasFullReserve
+            ? SimMath.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
+            : SimMath.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
+        return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers);
     }
 
     /// <summary>

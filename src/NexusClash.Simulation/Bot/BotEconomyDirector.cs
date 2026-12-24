@@ -84,7 +84,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         BuildingRecord building = w.Match.Definitions.GetBuilding(expansion.Building);
-        bool wanted = building.IsProductionBuilding
+        bool wanted = building.IsProductionBuilding || building.Retrains.Count > 0
             ? CanStockMoreFighters(w, building, stockpile)
             : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
         return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);
@@ -95,7 +95,7 @@ internal sealed partial class BotEconomyDirector
         stockpile[good] < roster.FighterCostIn(good) * roster.Plan.StockedFighterCosts
         || stockpile[good] < roster.MagazineOf(good);
 
-    /// <summary>True when the Stockpile holds the plan's number of build costs of every fighter <paramref name="factory"/> makes, and it makes one.</summary>
+    /// <summary>True when the Stockpile holds the plan's number of build costs of every fighter <paramref name="factory"/> makes or Retrains, and there is one.</summary>
     private static bool CanStockMoreFighters(BotWorld w, BuildingRecord factory, GoodAmounts stockpile)
     {
         bool makesFighters = false;
@@ -108,15 +108,39 @@ internal sealed partial class BotEconomyDirector
             }
 
             makesFighters = true;
-            foreach (GoodAmount cost in unit.BuildCost)
+            if (!Stocks(unit.BuildCost))
+            {
+                return false;
+            }
+        }
+
+        foreach (RetrainRecord change in factory.Retrains)
+        {
+            if (!BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)))
+            {
+                continue;
+            }
+
+            makesFighters = true;
+            if (!Stocks(change.Cost))
+            {
+                return false;
+            }
+        }
+
+        return makesFighters;
+
+        bool Stocks(GoodAmounts costs)
+        {
+            foreach (GoodAmount cost in costs)
             {
                 if (stockpile[cost.Good] < cost.Amount * w.Roster.Plan.StockedFighterCosts)
                 {
                     return false;
                 }
             }
-        }
 
-        return makesFighters;
+            return true;
+        }
     }
 }
