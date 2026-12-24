@@ -42,9 +42,9 @@ internal static class TestMapRules
         ClusterEdgeInset = 4f,
         RawResources =
         [
-            new RawResourceRules { Good = new DefinitionId("wood"), Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true, MaxClusters = 24 },
-            new RawResourceRules { Good = new DefinitionId("ore"), Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true, MaxClusters = 24 },
-            new RawResourceRules { Good = new DefinitionId("crystal"), Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true, MaxClusters = 12 },
+            new RawResourceRules { Good = new DefinitionId("wood"), Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true },
+            new RawResourceRules { Good = new DefinitionId("ore"), Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true },
+            new RawResourceRules { Good = new DefinitionId("crystal"), Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true },
         ],
         DepositSpacingInCluster = 3f,
         DepositFootprint = new Vector2(2f, 2f),

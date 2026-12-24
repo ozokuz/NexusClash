@@ -157,10 +157,10 @@ public sealed class MatchSetupMapSettingsTests
         {
             RawResources =
             [
-                new RawResourceRules { Good = ShippedGoods.Metal, Deposits = new DepositCountRange(1, 2), ClusterRadius = 4f, PrefersHighGround = true, MaxClusters = 9 },
+                new RawResourceRules { Good = ShippedGoods.Metal, Deposits = new DepositCountRange(1, 2), ClusterRadius = 4f, PrefersHighGround = true },
                 .. shipped.RawResources.Where(raw => raw.Good != ShippedGoods.Wood),
             ],
-        });
+        }, good => good == ShippedGoods.Metal ? 9 : 24);
         map.ClustersRow(ShippedGoods.Metal).Slider.Value = 7;
 
         AssertThat(map.ClustersRow(ShippedGoods.Metal).NameLabel.Text).IsEqual("Metal Clusters 7");

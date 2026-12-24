@@ -12,9 +12,9 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 internal static class ObstaclePlacement
 {
-    public static bool TryPlace(MapDraft draft, MapRandom random, out string failure)
+    public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
-        failure = string.Empty;
+        failure = MapFailure.None;
         if (draft.Settings.ObstacleDensity == 0)
         {
             return true;

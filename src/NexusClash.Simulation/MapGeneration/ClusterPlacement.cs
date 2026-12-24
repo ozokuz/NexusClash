@@ -31,7 +31,7 @@ public static partial class ClusterPlacement
     private const int MaxDepositAttemptsPerSlot = 32;
     private const double MinCandidateWeight = 1e-6;
 
-    public static bool TryPlace(MapDraft draft, MapRandom random, out string failure)
+    public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         MapSettings settings = draft.Settings;
         int starters = settings.StarterClustersPerSide;
@@ -43,7 +43,7 @@ public static partial class ClusterPlacement
             {
                 if (!placement.TryPlaceStarterSet(resource))
                 {
-                    return Fail($"No room for every Starter {resource.Name} Cluster.", out failure);
+                    return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForStarterClusters, resource.Good), out failure);
                 }
             }
         }
@@ -56,7 +56,7 @@ public static partial class ClusterPlacement
             bool preferHighGround = settings.PreferHighGround && resource.PrefersHighGround && placement.HasHighGround;
             if (!placement.TryPlaceRemaining(resource, remaining, preferHighGround))
             {
-                return Fail($"No room for every {resource.Name} Cluster.", out failure);
+                return Fail(new RawResourceFailure(RawResourceFailureKind.NoRoomForClusters, resource.Good), out failure);
             }
         }
 
@@ -66,11 +66,11 @@ public static partial class ClusterPlacement
             return Fail("A Cluster has no room for its Resource Station.", out failure);
         }
 
-        failure = string.Empty;
+        failure = MapFailure.None;
         return true;
     }
 
-    private static bool Fail(string reason, out string failure)
+    private static bool Fail(MapFailure reason, out MapFailure failure)
     {
         failure = reason;
         return false;

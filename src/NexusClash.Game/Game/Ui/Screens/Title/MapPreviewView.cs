@@ -43,7 +43,7 @@ public sealed partial class MapPreviewView : Control
     public GeneratedMap? Map => IsGenerating ? null : _shown?.Result.Map;
 
     /// <summary>Why the latest request has no Map; empty while generating or on success.</summary>
-    public string FailureReason => IsGenerating ? string.Empty : _shown?.Result.FailureReason ?? string.Empty;
+    public string FailureReason => IsGenerating || _shown == null ? string.Empty : MapFailureText.For(_shown.Result);
 
     /// <summary>True until the latest request's result has arrived.</summary>
     public bool IsGenerating => _latest != null && (_shown == null || _shown.Request != _latest.Value);
