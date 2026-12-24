@@ -40,9 +40,6 @@ public sealed record BuildingDetail(
     float UnderAttackSeconds,
     ArrivalView? Arrivals = null);
 
-/// <summary>The next <paramref name="Unit"/> a finished building brings: how far its countdown is, and whether the Side's Unit cap pauses it.</summary>
-public sealed record ArrivalView(DefinitionId Unit, float Progress, float RemainingSeconds, bool IsAtUnitCap);
-
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:
 /// a Side's Goods are its own), and the Definition and id of the Unit it fires at (null and

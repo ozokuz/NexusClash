@@ -239,6 +239,13 @@ public sealed class HousingTests
         Assert.False(playback.IsOutOfSync);
         Assert.Equal(replay.Hashes.Count, playback.VerifiedHashCount);
         Assert.Equal(match.ComputeStateHash(), playback.Match.ComputeStateHash());
+
+        // Back into the middle of a countdown, through a Keyframe, and on to the same end.
+        Assert.True(playback.SeekTo(Ticks(2f)));
+        Assert.Equal(2, playback.Match.UnitCountOf(SideId.Cyan));
+        playback.PlayToEnd();
+        Assert.False(playback.IsOutOfSync);
+        Assert.Equal(match.ComputeStateHash(), playback.Match.ComputeStateHash());
     }
 
     [Fact]

@@ -574,22 +574,6 @@ public static class Observer
             automatic,
             turret,
             building.UnderAttackRemaining,
-            ArrivalsOf(match, building));
-    }
-
-    /// <summary>The arrivals at <paramref name="building"/>; null when it brings nobody, or not while it is built or taken down.</summary>
-    private static ArrivalView? ArrivalsOf(Match match, BuildingState building)
-    {
-        if (building.Arrivals is not ArrivalState state || !building.IsOperational
-            || match.Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord arrivals)
-        {
-            return null;
-        }
-
-        return new ArrivalView(
-            arrivals.Unit,
-            SimMath.Clamp(state.Elapsed / arrivals.Seconds, 0f, 1f),
-            SimMath.Max(0f, arrivals.Seconds - state.Elapsed),
-            match.UnitCountOf(building.Side) >= match.UnitCapOf(building.Side));
+            ArrivalView.Of(match, building));
     }
 }

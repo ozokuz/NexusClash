@@ -181,7 +181,7 @@ _Avoid_: Soldier, battle unit
 The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 
 **Unit cap**:
-The most **Units** a **Side** may have, counting those alive plus those being built right now. Units still waiting in a **Production queue** do not count.
+The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count.
 _Avoid_: Population, supply, unit limit
 
 **Production building**:
@@ -281,7 +281,7 @@ An **Elaran** building that provides **Housing** and that new **Workers** arrive
 _Avoid_: Home, hut
 
 **Housing**:
-The room for **Humans** in a **Side**'s **HQs** and **Houses**, which sets how many it may have. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
+The room for **Humans** in a **Side**'s **HQs** and **Houses**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
 _Avoid_: Shelter (that is protection from hazards), population, supply
 
 **Barracks**:

@@ -327,7 +327,7 @@ public static class MatchViewCodec
             }
 
             writer.Write(detail.UnderAttackSeconds);
-            WriteArrivals(writer, detail.Arrivals);
+            ArrivalViewCodec.Write(writer, detail.Arrivals);
         }
     }
 
@@ -356,7 +356,7 @@ public static class MatchViewCodec
             TurretView? turret = reader.ReadBool()
                 ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId())
                 : null;
-            detail = new BuildingDetail(builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ReadArrivals(reader));
+            detail = new BuildingDetail(builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader));
         }
 
         return new BuildingView(
@@ -416,22 +416,6 @@ public static class MatchViewCodec
             reader.ReadEnum<ProductionBlock>(),
             ReadGoods(reader));
     }
-
-    private static void WriteArrivals(PacketWriter writer, ArrivalView? arrivals)
-    {
-        writer.Write(arrivals != null);
-        if (arrivals != null)
-        {
-            writer.Write(arrivals.Unit);
-            writer.Write(arrivals.Progress);
-            writer.Write(arrivals.RemainingSeconds);
-            writer.Write(arrivals.IsAtUnitCap);
-        }
-    }
-
-    private static ArrivalView? ReadArrivals(PacketReader reader) => reader.ReadBool()
-        ? new ArrivalView(reader.ReadDefinitionId(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadBool())
-        : null;
 
     private static void WriteGoods(PacketWriter writer, GoodAmounts goods)
     {
