@@ -72,6 +72,7 @@ public static class OrderRejections
     {
         OrderRejection.MatchEnded => PlacementRejection.MatchEnded,
         OrderRejection.NotAffordable => PlacementRejection.InsufficientResources,
+        OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         >= OrderRejection.InvalidBuildingType and <= OrderRejection.BuildingLimitReached => (PlacementRejection)((int)rejection - 70),
         _ => PlacementRejection.None,
     };

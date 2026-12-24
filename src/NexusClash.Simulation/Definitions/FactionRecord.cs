@@ -1,0 +1,46 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Simulation.Goods;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>
+/// A Faction: what a Side that plays it opens with, may place and may grow to. It names Goods, Robots
+/// and buildings of the match's one catalogue by id, so Factions can share content. What a factory
+/// produces belongs to that factory's <see cref="BuildingRecord"/>.
+/// </summary>
+public sealed record FactionRecord
+{
+    public required DefinitionId Id { get; init; }
+
+    /// <summary>The HQ its Sides start with. A Side may place another only when <see cref="Buildings"/> lists it too.</summary>
+    public required DefinitionId Hq { get; init; }
+
+    /// <summary>The buildings its Sides may place, in the order the UI shows them.</summary>
+    public ValueList<DefinitionId> Buildings { get; init; } = [];
+
+    /// <summary>The Robots a Side opens with round its HQ, in the order they spawn.</summary>
+    public ValueList<OpeningRobots> OpeningRobots { get; init; } = [];
+
+    /// <summary>The Goods a Side opens with, before the Starting resources Match setting.</summary>
+    public GoodAmounts OpeningGoods { get; init; } = [];
+
+    /// <summary>The most Robots a Side may have, those being built included.</summary>
+    public int RobotCap { get; init; }
+
+    /// <summary>True when a Side of this Faction may place <paramref name="building"/>.</summary>
+    public bool CanPlace(DefinitionId building) => Buildings.Contains(building);
+
+    /// <summary>The Goods a Side opens with under the Starting resources <paramref name="multiplier"/>: each scaled and rounded down.</summary>
+    public GoodAmounts OpeningGoodsAt(float multiplier)
+    {
+        List<GoodAmount> scaled = [];
+        foreach (GoodAmount amount in OpeningGoods)
+        {
+            // Ignores float noise just below a whole number.
+            scaled.Add(amount with { Amount = (int)SimMath.Floor(amount.Amount * (double)multiplier + 1e-4) });
+        }
+
+        return [.. scaled];
+    }
+}

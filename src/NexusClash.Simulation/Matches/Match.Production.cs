@@ -148,7 +148,7 @@ public sealed partial class Match
         }
 
         RobotRecord next = Definitions.GetRobot(queue.Waiting[0]);
-        if (RobotCountOf(building.Side) >= Definitions.Rules.MaxRobotsPerSide)
+        if (RobotCountOf(building.Side) >= FactionOf(building.Side).RobotCap)
         {
             queue.SetBlock(ProductionBlock.RobotCap, default);
             return;

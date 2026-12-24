@@ -3,22 +3,33 @@ using NexusClash.Simulation.Definitions;
 namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
-/// The definition records the game ships, written out by hand from match_rules.tres and the good,
+/// The definition records the game ships, written out by hand from match_rules.tres, clankers.tres and the good,
 /// building and Robot catalogs, so Bot matches in xUnit play by the shipped numbers. The Map
 /// generator's tuning is <see cref="TestMapRules"/>.
 /// </summary>
 internal static class ShippedDefinitions
 {
-    public static MatchDefinitions Create() => new(Rules(), BotTuning(), Goods(), Robots(), Buildings(), Recipes());
+    public static MatchDefinitions Create() => new(Rules(), BotTuning(), Goods(), Robots(), Buildings(), Recipes(), [Clankers()]);
 
     private static GoodAmount Amount(string good, int amount) => new(new DefinitionId(good), amount);
 
+    private static FactionRecord Clankers() => new()
+    {
+        Id = new DefinitionId("clankers"),
+        Hq = new DefinitionId("hq"),
+        Buildings =
+        [
+            new DefinitionId("wood_station"), new DefinitionId("ore_station"), new DefinitionId("crystal_station"), new DefinitionId("metal_factory"),
+            new DefinitionId("robot_factory"), new DefinitionId("munitions_factory"), new DefinitionId("turret"), new DefinitionId("hq"),
+        ],
+        OpeningRobots = [new OpeningRobots(new DefinitionId("worker"), 4)],
+        OpeningGoods = [Amount("wood", 40), Amount("ore", 20), Amount("crystal", 8), Amount("ammo", 24)],
+        RobotCap = 24,
+    };
+
     private static MatchRulesRecord Rules() => new()
     {
-        StartingWorkers = 4,
-        MaxRobotsPerSide = 24,
         MaxWaitingRobots = 24,
-        StartingStockpile = [Amount("wood", 40), Amount("ore", 20), Amount("crystal", 8), Amount("metal", 0), Amount("ammo", 24)],
         MovingAvoidancePriority = 40,
         IdleAvoidancePriority = 60,
         GroupDestinationSpacing = 1.6f,
@@ -147,7 +158,7 @@ internal static class ShippedDefinitions
         Station("ore_station", "ore", 20, 10, 6f),
         Station("crystal_station", "crystal", 30, 15, 8f),
         Factory("metal_factory") with { IsAutomaticFactory = true },
-        Factory("robot_factory") with { IsRobotFactory = true },
+        Factory("robot_factory") with { Produces = [new DefinitionId("worker"), new DefinitionId("combat_robot")] },
         Factory("munitions_factory") with { IsAutomaticFactory = true, RearmGood = new DefinitionId("ammo") },
         new BuildingRecord
         {

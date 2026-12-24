@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Replays;
 
 /// <summary>
 /// The Replay file: a magic and format number, the <see cref="ReplayHeader"/> length-prefixed so a
-/// list can read it alone, then the orders, the state hashes and the persisted Keyframes.
+/// list can read it alone (Replays from before Factions end theirs at the kept mark), then the orders, the state hashes and the persisted Keyframes.
 /// Little-endian throughout.
 /// <para>
 /// Each order ends with its Build grid placement (format 5): grid X, grid Z and quarter turn.
@@ -280,6 +280,11 @@ public static class ReplayCodec
             writer.Write(header.Winner is SideId winner ? (byte)winner : SideIds.NoSideByte);
             writer.Write((byte)header.EndReason);
             writer.Write(header.Kept);
+            writer.Write(header.Factions.Count);
+            foreach (DefinitionId faction in header.Factions)
+            {
+                writer.Write(faction.Value);
+            }
         }
 
         return stream.ToArray();
@@ -303,6 +308,16 @@ public static class ReplayCodec
         byte winner = reader.ReadByte();
         MatchEndReason endReason = ReadEnum<MatchEndReason>(reader.ReadByte());
         bool kept = reader.ReadBoolean();
+        DefinitionId[] factions = [];
+        if (reader.BaseStream.Position < reader.BaseStream.Length)
+        {
+            factions = new DefinitionId[ReadCount(reader)];
+            for (int i = 0; i < factions.Length; i++)
+            {
+                factions[i] = ReadDefinitionId(reader.ReadString());
+            }
+        }
+
         return new ReplayHeader(
             simulationVersion,
             mapGeneratorVersion,
@@ -313,7 +328,10 @@ public static class ReplayCodec
             finished,
             winner == SideIds.NoSideByte ? null : ReadEnum<SideId>(winner),
             endReason,
-            kept);
+            kept)
+        {
+            Factions = [.. factions],
+        };
     }
 
     private static void WriteOrder(BinaryWriter writer, AppliedOrder recorded)

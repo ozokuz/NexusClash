@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
@@ -96,6 +97,7 @@ public sealed class ReplayRecorder
         }
     }
 
-    /// <summary>The Replay recorded so far, under <paramref name="header"/>.</summary>
-    public Replay Finish(ReplayHeader header) => new(header, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries], [.. _keyframes]);
+    /// <summary>The Replay recorded so far, under <paramref name="header"/> with the Factions the Sides play filled in.</summary>
+    public Replay Finish(ReplayHeader header) => new(
+        header with { Factions = [.. _match.Factions.Select(faction => faction.Id)] }, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries], [.. _keyframes]);
 }

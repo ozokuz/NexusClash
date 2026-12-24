@@ -118,8 +118,7 @@ public sealed class MatchTraceTests
     private static void AssertReported(string name, float seconds, Func<RobotRecord, RobotRecord> change)
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        MatchDefinitions changed = new(
-            shipped.Rules, shipped.BotTuning, shipped.Goods, [.. shipped.Robots.Select(change)], shipped.Buildings, shipped.Recipes);
+        MatchDefinitions changed = shipped.With(robots: [.. shipped.Robots.Select(change)]);
         StagedMatch staged = _scenarios.Single(scenario => scenario.Name == name).Declare().WithDefinitions(changed).Build();
 
         string? difference = MatchTraceBaselines.Load(name).DescribeDifference(MatchTrace.Record(staged, seconds), name);

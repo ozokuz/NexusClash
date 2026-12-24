@@ -62,6 +62,9 @@ public enum OrderRejection : byte
     NearRamp = 80,
     BuildingLimitReached = 81,
 
+    /// <summary>The Side's Faction does not have this building.</summary>
+    BuildingNotInFaction = 83,
+
     // Factories.
     NotAFactory = 90,
     NotARobotFactory = 91,
@@ -71,6 +74,9 @@ public enum OrderRejection : byte
     AlreadySet = 95,
     /// <summary>The Robot Factory already has as many Robots waiting as the match rules allow.</summary>
     QueueFull = 96,
+
+    /// <summary>This Robot Factory does not manufacture this Robot.</summary>
+    RobotNotProducedHere = 97,
 
     // Removal.
     AlreadyDeconstructing = 100,

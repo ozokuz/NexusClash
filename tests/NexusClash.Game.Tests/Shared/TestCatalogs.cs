@@ -3,8 +3,10 @@ using System.Linq;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
+using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 
 namespace NexusClash.Tests.Shared;
 
@@ -19,9 +21,15 @@ internal static class TestCatalogs
         return copy;
     }
 
-    /// <summary>The default rules with a catalogue of every shipped building, followed by <paramref name="added"/>.</summary>
-    public static MatchRulesResource RulesWithAdded(params BuildingDefinition[] added) =>
-        RulesWith([.. BuildingCatalog.Default.All, .. added]);
+    /// <summary>The default rules with a catalogue of every shipped building, followed by <paramref name="added"/>, which the default Faction may place too.</summary>
+    public static MatchRulesResource RulesWithAdded(params BuildingDefinition[] added)
+    {
+        MatchRulesResource rules = RulesWith([.. BuildingCatalog.Default.All, .. added]);
+        var faction = (FactionDefinition)rules.FactionCatalog!.Factions[0].Duplicate();
+        faction.Buildings = [.. faction.Buildings, .. added.Select(b => b.Id)];
+        rules.FactionCatalog = new FactionCatalogResource { Factions = [faction, .. rules.FactionCatalog.Factions.Skip(1)] };
+        return rules;
+    }
 
     /// <summary>The default rules with <paramref name="changed"/> in place of the shipped buildings of the same ids.</summary>
     public static MatchRulesResource RulesWithChanged(params BuildingDefinition[] changed) =>
@@ -35,10 +43,11 @@ internal static class TestCatalogs
         return copy;
     }
 
-    /// <summary>The default rules with a catalogue of every shipped Robot, followed by <paramref name="added"/>.</summary>
+    /// <summary>The default rules with a catalogue of every shipped Robot, followed by <paramref name="added"/>, which the Robot Factory makes too.</summary>
     public static MatchRulesResource RulesWithAdded(params RobotDefinition[] added)
     {
-        var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        MatchRulesResource rules = RulesWithChanged(
+            CopyBuilding(BuildingIds.RobotFactory, factory => factory.Produces = [.. factory.Produces, .. added.Select(r => r.Id)]));
         rules.RobotCatalog = new RobotCatalogResource { Robots = [.. RobotCatalog.Default.All, .. added] };
         return rules;
     }

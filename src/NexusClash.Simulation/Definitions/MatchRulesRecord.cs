@@ -1,20 +1,14 @@
-using NexusClash.Simulation.Goods;
-
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
-/// Match-wide rules: opening Roster and Stockpile, Robot cap, movement and avoidance, construction
+/// Match-wide rules, the same for every Faction: movement and avoidance, construction
 /// and placement, recovery, high ground, playback speeds, Deposits per Cluster and the Match
 /// setting levels. The Map generator's tuning is not part of it.
 /// </summary>
 public sealed record MatchRulesRecord
 {
-    public int StartingWorkers { get; init; }
-    public int MaxRobotsPerSide { get; init; }
-
     /// <summary>How many Robots may wait behind a Robot Factory's active build; a Robot past that is refused.</summary>
     public int MaxWaitingRobots { get; init; }
-    public GoodAmounts StartingStockpile { get; init; } = [];
 
     public int MovingAvoidancePriority { get; init; }
     public int IdleAvoidancePriority { get; init; }

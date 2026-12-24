@@ -213,8 +213,7 @@ public sealed class MoveTests
     private static Match OnFlatGroundStoppingAt(float stoppingDistance)
     {
         MatchDefinitions shipped = TestMatches.Definitions();
-        MatchDefinitions definitions = new(
-            shipped.Rules with { MoveStoppingDistance = stoppingDistance }, shipped.BotTuning, shipped.Goods, shipped.Robots, shipped.Buildings, shipped.Recipes);
+        MatchDefinitions definitions = shipped.With(rules: shipped.Rules with { MoveStoppingDistance = stoppingDistance });
         var settings = new MatchStartSettings(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
         return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }
