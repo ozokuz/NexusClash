@@ -198,7 +198,7 @@ public sealed class AddedGoodTests
             [.. shipped.Goods, new GoodRecord { Id = _alloy }],
             [.. shipped.Robots, shipped.GetRobot(TestMatches.CombatRobot) with
             {
-                Id = _lancer, BuildCost = [new GoodAmount(_alloy, 7)], 
+                Id = _lancer, BuildCost = [new GoodAmount(_alloy, 7)],
                 Weapon = shipped.GetRobot(TestMatches.CombatRobot).Weapon! with { Magazine = new MagazineRecord(8, _alloy) },
             }],
             [
