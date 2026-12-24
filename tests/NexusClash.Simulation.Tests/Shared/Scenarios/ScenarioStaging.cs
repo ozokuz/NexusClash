@@ -90,7 +90,7 @@ internal static class ScenarioStaging
                 if (MathF.Abs(sampled.Y - match.GroundHeightAt(hq.Position)) < 0.1f
                     && !match.Robots.Any(r => r.IsAlive && Horizontal(r.Position, sampled) < RobotSpacing))
                 {
-                    float yaw = MathF.Atan2(forward.X, forward.Z);
+                    float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
                     EntityId id = match.SpawnRobot(side, robot, sampled, yaw);
                     if (loaded && match.GetRobot(id).Combat is { } combat)
                     {
@@ -161,15 +161,20 @@ internal static class ScenarioStaging
         return null;
     }
 
+    /// <summary>
+    /// The points of a ring, from the <paramref name="preferred"/> direction round both ways. Its angles
+    /// go through <see cref="SimMath"/>'s double functions: MathF's round differently between C library
+    /// versions, which would stage a match differently on CI than on a developer's machine.
+    /// </summary>
     private static IEnumerable<Vector3> Ring(Vector3 around, float radius, Vector3 preferred)
     {
-        float baseAngle = preferred.LengthSquared() > 0.01f ? MathF.Atan2(preferred.Z, preferred.X) : 0f;
+        float baseAngle = preferred.LengthSquared() > 0.01f ? (float)SimMath.Atan2(preferred.Z, preferred.X) : 0f;
         for (int i = 0; i < AngleSteps; i++)
         {
             // 0, +1, -1, +2, -2, … steps from the preferred direction.
             int step = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1);
             float angle = baseAngle + (step * MathF.Tau / AngleSteps);
-            yield return around + new Vector3(MathF.Cos(angle) * radius, 0f, MathF.Sin(angle) * radius);
+            yield return around + new Vector3((float)SimMath.Cos(angle) * radius, 0f, (float)SimMath.Sin(angle) * radius);
         }
     }
 
