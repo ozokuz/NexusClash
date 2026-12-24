@@ -70,7 +70,7 @@ public sealed class MatchSettingsInMatchTests
         NavSceneRoot nav = LoadMatch(chosen);
         MatchController match = nav.MatchController;
 
-        GoodAmounts plentiful = new(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48);
+        GoodAmounts plentiful = ShippedGoods.Of(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48);
         AssertThat(match.GoodsOf(SideId.Cyan)).IsEqual(plentiful);
         AssertThat(match.GoodsOf(SideId.Orange)).IsEqual(plentiful);
         AssertThat(TestRobots.Of(match, SideId.Cyan).Count).IsEqual(4);

@@ -90,7 +90,7 @@ public sealed partial class AutomaticFactory : Node
         if (IsProducing && TryGetRecipe(out FactoryRecipeTuning recipe, match))
         {
             int pct = Mathf.RoundToInt(Progress * 100f);
-            return $"Producing {recipe.OutputAmount} {recipe.OutputGood}  {pct}% ({RemainingSeconds:0.0}s left)";
+            return $"Producing {recipe.OutputAmount} {GoodCatalog.GetDisplayName(recipe.OutputGood)}  {pct}% ({RemainingSeconds:0.0}s left)";
         }
 
         string reason = BlockReason;

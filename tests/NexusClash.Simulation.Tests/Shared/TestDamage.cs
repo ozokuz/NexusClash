@@ -243,6 +243,7 @@ internal static class TestDamage
         AttackInterval = interval,
         AttackRange = AttackRange,
         MagazineCapacity = magazine,
+        WeaponGood = ShippedGoods.Ammo,
         InteractionReach = 1.25f,
         Radius = 0.25f,
     };

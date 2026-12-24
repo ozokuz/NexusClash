@@ -32,7 +32,7 @@ public sealed class BuildBarHqLimitTests
         {
             MatchController match = nav.Arena!.MatchController;
             ArenaHudController hud = nav.Hud!;
-            match.SetGoods(SideId.Cyan, new GoodAmounts(1000, 1000, 1000, 1000, 1000));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(1000, 1000, 1000, 1000, 1000));
             hud.RefreshBuildMenuVisuals();
 
             BuildCard hqCard = hud.BuildBar.CardFor(BuildingIds.Hq)!;

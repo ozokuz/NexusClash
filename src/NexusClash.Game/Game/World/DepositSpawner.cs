@@ -38,7 +38,7 @@ public static class DepositSpawner
     /// <summary>A view of <paramref name="state"/>, bound to it, with the given appearance.</summary>
     public static Deposit SpawnView(SimulationMatch match, DepositState state, MatchConfig config, Node3D container, float yRotationDegrees = 0f, float scaleMultiplier = 1f)
     {
-        GoodDefinition definition = config.GetGoodDefinition(state.Good.ToGoodType()) ?? Deposit.GetGoodDefinition(state.Good);
+        GoodDefinition definition = config.GetGoodDefinition(state.Good.ToGoodId()) ?? Deposit.GetGoodDefinition(state.Good);
         Deposit deposit = CreateDeposit(state.Good, definition, state.Position.ToGodot(), yRotationDegrees, scaleMultiplier, container, state.Id.Value, state.MaxYield);
         deposit.Bind(match, state.Id);
         return deposit;

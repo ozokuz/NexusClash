@@ -144,7 +144,7 @@ public sealed partial class SelectionPanelView
         if (definition is { IsTurret: true })
         {
             string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
-            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Config)}\n{weapon}" : weapon);
+            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config)}\n{weapon}" : weapon);
         }
         else if (definition is { IsResourceStation: true })
         {
@@ -193,8 +193,9 @@ public sealed partial class SelectionPanelView
             return;
         }
 
-        string activity = StatusText.Activity(detail.Activity, _match?.Config);
-        string stop = StatusText.Stop(detail.Stop);
+        DefinitionId? weaponGood = _match?.Definitions?.GetRobot(robot.Definition).WeaponGood;
+        string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
+        string stop = StatusText.Stop(detail.Stop, weaponGood);
         if (combat && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
@@ -209,7 +210,7 @@ public sealed partial class SelectionPanelView
         if (worker)
         {
             int carry = (_match?.Config?.Robots ?? RobotCatalog.Default).Find(robot.Definition)?.CarryCapacity ?? 0;
-            var good = detail.Cargo.ToGoodType();
+            DefinitionId good = detail.Cargo.ToGoodId();
             _cargoBar.SetIcon(UiIcons.Good(good), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
                 $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFill(good));
@@ -219,7 +220,8 @@ public sealed partial class SelectionPanelView
         {
             int capacity = detail.MagazineCapacity;
             int ammo = detail.Ammo ?? 0;
-            _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillAmmo);
+            _magazineBar.SetIcon(weaponGood is { } fired ? UiIcons.Good(fired) : null, Colors.White);
+            _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillMagazine);
         }
     }
 

@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-Type = 3
+Id = "metal"
 DisplayName = "Metal"
 Use = "Refined from Ore. Used to manufacture Robots and Ammo."
 Icon = ExtResource("2")

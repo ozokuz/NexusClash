@@ -39,16 +39,16 @@ public sealed class BuildingCatalogTests
         {
             b.Id = "watchtower";
             b.DisplayName = "Watchtower";
-            b.WoodCost = 7;
-            b.OreCost = 0;
+            b.Cost = new() { ["wood"] = 7 };
             b.MaxHp = 77;
             b.WeaponDamage = 0;
+            b.WeaponGood = string.Empty;
         });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host, TestCatalogs.RulesWithAdded(watchtower));
         try
         {
             MatchController match = nav.Arena!.MatchController;
-            match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
             nav.Hud!.RefreshBuildMenuVisuals();
 
             BuildBarView bar = nav.Hud.BuildBar;

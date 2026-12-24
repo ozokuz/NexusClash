@@ -65,7 +65,7 @@ public sealed class DestructionTests
         Assert.True(Deconstruct(match, site).Succeeded);
 
         Assert.False(match.TryGetBuilding(site, out _));
-        Assert.Equal(new GoodAmounts(200, 100), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(200, 100), TestMatches.GoodsOf(match, SideId.Cyan));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class DestructionTests
         ConstructionTests.Tick(match, 3);
 
         Assert.False(match.TryGetBuilding(station, out _));
-        Assert.Equal(new GoodAmounts(25, 0), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(25, 0), TestMatches.GoodsOf(match, SideId.Cyan));
     }
 
     [Fact]

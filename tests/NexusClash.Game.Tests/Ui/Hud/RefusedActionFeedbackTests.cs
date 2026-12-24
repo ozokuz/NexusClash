@@ -88,7 +88,7 @@ public sealed class RefusedActionFeedbackTests
             // Refused placement flashes cursor box and plays Error (not notice line)
             match.TrySpendGoods(SideId.Cyan, match.GoodsOf(SideId.Cyan));
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingIds.WoodStation);
-            match.AddGoods(SideId.Cyan, GoodType.Ore, cost.Ore);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, cost.Ore);
             Vector3 spot = UiTestHelper.FindSpot(match, BuildingIds.WoodStation, Vector3.Zero);
             Vector2 pointer = new(400f, 300f);
 

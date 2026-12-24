@@ -41,7 +41,7 @@ public sealed class TurretBehaviorTests
         SceneRoutes.SceneChanger = _ => { };
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);
-        match.SetGoods(SideId.Orange, new GoodAmounts(500, 500, 500, 500, 500));
+        match.SetGoods(SideId.Orange, ShippedGoods.Of(500, 500, 500, 500, 500));
         Building turret = LanTestHelper.PlaceOperationalBuilding(match, SideId.Orange, BuildingIds.Turret,
             match.GetHq(SideId.Orange)!.GlobalPosition + new Vector3(6f, 0f, 2f));
         match.RunTicks(1);
@@ -49,6 +49,6 @@ public sealed class TurretBehaviorTests
         // Cyan's view holds no Stockpile for its ally's Turret, which has Ammo to fire.
         AssertThat(turret.Shown!.Detail!.Turret!.StockpileAmmo).IsNull();
         AssertThat(turret.Shown.Detail.Turret.OutOfAmmo).IsFalse();
-        AssertThat(StatusText.Turret(turret.Shown.Detail.Turret)).IsEqual("Ready");
+        AssertThat(StatusText.Turret(turret.Shown.Detail.Turret, ShippedGoods.Ammo)).IsEqual("Ready");
     }
 }

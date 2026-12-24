@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.App;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Ui.Kit;
 
@@ -250,9 +251,9 @@ public static class UiKit
     // Icons
     // ------------------------------------------------------------------
 
-    public static TextureRect GoodIcon(Node parent, GoodType good, float size)
+    public static TextureRect GoodIcon(Node parent, DefinitionId good, float size)
     {
-        return IconRect(parent, $"Icon_{good}", UiIcons.Good(good), size, Colors.White);
+        return IconRect(parent, $"Icon_{good.Value.ToPascalCase()}", UiIcons.Good(good), size, Colors.White);
     }
 
     public static TextureRect Icon(Node parent, UiIcon icon, float size, Color? tint = null)

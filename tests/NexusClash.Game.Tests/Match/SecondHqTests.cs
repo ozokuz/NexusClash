@@ -55,8 +55,8 @@ public sealed class SecondHqTests
         try
         {
             MatchController match = arena.MatchController;
-            match.AddGoods(SideId.Cyan, GoodType.Wood, 1000);
-            match.AddGoods(SideId.Cyan, GoodType.Ore, 1000);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Wood, 1000);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, 1000);
             arena.PlacementController.BeginPlacement(BuildingIds.Hq);
             AssertThat(arena.PlacementController.IsPlacing).IsTrue();
             arena.PlacementController.CancelPlacement();

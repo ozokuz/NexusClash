@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using GdUnit4;
 using Godot;
 using NexusClash.Simulation.Orders;
@@ -46,8 +47,8 @@ public sealed class LanProductionTests
             EntityId guestScout = TestRobots.Of(hostMatch, SideId.Orange)[0].Id;
             LanTestHelper.WarpRobot(hostMatch, guestScout, hostMatch.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 6f));
 
-            hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 250, ore: 200, crystal: 40, metal: 15, ammo: 0));
-            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 150, crystal: 10, metal: 0, ammo: 0));
+            hostMatch.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 250, ore: 200, crystal: 40, metal: 15, ammo: 0));
+            hostMatch.SetGoods(SideId.Orange, ShippedGoods.Of(wood: 200, ore: 150, crystal: 10, metal: 0, ammo: 0));
 
             Building hostMetal = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.MetalFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
@@ -62,7 +63,7 @@ public sealed class LanProductionTests
             int guestMunitionsId = guestMunitions.Value;
 
             // Exact inputs for 1 Metal cycle (1 Wood, 2 Ore), 0 Metal for Munitions
-            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
+            hostMatch.SetGoods(SideId.Orange, ShippedGoods.Of(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
 
             // Ownership check: Guest cannot pause Host's Metal Factory
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(
@@ -163,8 +164,8 @@ public sealed class LanProductionTests
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
 
-            hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
-            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
+            hostMatch.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
+            hostMatch.SetGoods(SideId.Orange, ShippedGoods.Of(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
 
             Building hostRf = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.RobotFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f));

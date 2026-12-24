@@ -75,6 +75,16 @@ public sealed class MatchDefinitionsTests
     }
 
     [Fact]
+    public void AWeaponMustNameAKnownGood()
+    {
+        RobotRecord armed = Worker() with { MagazineCapacity = 10 };
+
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [armed]));
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [armed with { WeaponGood = new DefinitionId("gold") }]));
+        Assert.True(BuildDefinitions(robots: [armed with { WeaponGood = _metal }]).HasRobot(_worker));
+    }
+
+    [Fact]
     public void ACostMustNameAKnownGood()
     {
         RobotRecord worker = Worker() with { BuildCost = [new GoodAmount(new DefinitionId("gold"), 1)] };

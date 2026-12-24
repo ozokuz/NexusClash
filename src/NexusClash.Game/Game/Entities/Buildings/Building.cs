@@ -114,7 +114,7 @@ public sealed partial class Building : SideEntity
     public bool IsFactory => Definition?.IsFactory ?? false;
     public bool IsTurret => Definition?.IsTurret ?? false;
     public bool IsHq => Definition?.IsHq ?? false;
-    public bool IsMunitionsFactory => Definition?.IsMunitionsFactory ?? false;
+    public bool IsMunitionsFactory => !string.IsNullOrEmpty(Definition?.RearmGood);
     public override float HealthBarHeight => _healthBarAnchor != null && GodotObject.IsInstanceValid(_healthBarAnchor)
         ? _healthBarAnchor.Position.Y
         : 3.0f;

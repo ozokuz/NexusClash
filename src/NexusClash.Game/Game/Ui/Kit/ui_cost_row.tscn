@@ -1,145 +1,16 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Kit/UiCostRow.cs" id="1"]
-[ext_resource type="Script" path="res://Game/Ui/Kit/UiCostEntry.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_entry.tscn" id="2"]
 [ext_resource type="Texture2D" uid="uid://bu7olrr15umxc" path="res://Game/Ui/Kit/Icons/arrow.png" id="3"]
-[ext_resource type="Texture2D" uid="uid://ctl5iqa3pxobd" path="res://Game/Ui/Kit/Icons/wood.png" id="10"]
-[ext_resource type="Texture2D" uid="uid://ddy0h5b40vb6k" path="res://Game/Ui/Kit/Icons/ore.png" id="11"]
-[ext_resource type="Texture2D" uid="uid://bwd33l1splkq0" path="res://Game/Ui/Kit/Icons/crystal.png" id="12"]
-[ext_resource type="Texture2D" uid="uid://dxdahsyh43n3w" path="res://Game/Ui/Kit/Icons/metal.png" id="13"]
-[ext_resource type="Texture2D" uid="uid://bbbbjywvtjb51" path="res://Game/Ui/Kit/Icons/ammo.png" id="14"]
 
 [node name="CostRow" type="HBoxContainer" node_paths=PackedStringArray("_arrow", "_output")]
 mouse_filter = 2
 theme_override_constants/separation = 7
 script = ExtResource("1")
+_entryScene = ExtResource("2")
 _arrow = NodePath("Icon_Arrow")
 _output = NodePath("Output")
-
-[node name="Cost_Wood" type="HBoxContainer" parent="." node_paths=PackedStringArray("_icon", "_amount")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("2")
-_good = 0
-_icon = NodePath("Icon_Wood")
-_amount = NodePath("Amount")
-
-[node name="Icon_Wood" type="TextureRect" parent="Cost_Wood"]
-custom_minimum_size = Vector2(13, 13)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("10")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="Cost_Wood"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"CostAmount12Label"
-text = "0"
-vertical_alignment = 1
-
-[node name="Cost_Ore" type="HBoxContainer" parent="." node_paths=PackedStringArray("_icon", "_amount")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("2")
-_good = 1
-_icon = NodePath("Icon_Ore")
-_amount = NodePath("Amount")
-
-[node name="Icon_Ore" type="TextureRect" parent="Cost_Ore"]
-custom_minimum_size = Vector2(13, 13)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("11")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="Cost_Ore"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"CostAmount12Label"
-text = "0"
-vertical_alignment = 1
-
-[node name="Cost_Crystal" type="HBoxContainer" parent="." node_paths=PackedStringArray("_icon", "_amount")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("2")
-_good = 2
-_icon = NodePath("Icon_Crystal")
-_amount = NodePath("Amount")
-
-[node name="Icon_Crystal" type="TextureRect" parent="Cost_Crystal"]
-custom_minimum_size = Vector2(13, 13)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("12")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="Cost_Crystal"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"CostAmount12Label"
-text = "0"
-vertical_alignment = 1
-
-[node name="Cost_Metal" type="HBoxContainer" parent="." node_paths=PackedStringArray("_icon", "_amount")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("2")
-_good = 3
-_icon = NodePath("Icon_Metal")
-_amount = NodePath("Amount")
-
-[node name="Icon_Metal" type="TextureRect" parent="Cost_Metal"]
-custom_minimum_size = Vector2(13, 13)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("13")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="Cost_Metal"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"CostAmount12Label"
-text = "0"
-vertical_alignment = 1
-
-[node name="Cost_Ammo" type="HBoxContainer" parent="." node_paths=PackedStringArray("_icon", "_amount")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("2")
-_good = 4
-_icon = NodePath("Icon_Ammo")
-_amount = NodePath("Amount")
-
-[node name="Icon_Ammo" type="TextureRect" parent="Cost_Ammo"]
-custom_minimum_size = Vector2(13, 13)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("14")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="Cost_Ammo"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"CostAmount12Label"
-text = "0"
-vertical_alignment = 1
 
 [node name="Icon_Arrow" type="TextureRect" parent="."]
 visible = false
@@ -152,28 +23,6 @@ texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Output" type="HBoxContainer" parent="." node_paths=PackedStringArray("_icon", "_amount")]
+[node name="Output" parent="." instance=ExtResource("2")]
 visible = false
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("2")
-_good = 3
-_icon = NodePath("Icon_Metal")
-_amount = NodePath("Amount")
-
-[node name="Icon_Metal" type="TextureRect" parent="Output"]
-custom_minimum_size = Vector2(13, 13)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("13")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="Output"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"CostAmount12Label"
-text = "0"
-vertical_alignment = 1

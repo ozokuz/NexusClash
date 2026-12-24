@@ -33,8 +33,8 @@ public sealed class LanBuildingRemovalTests
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
-            hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(500, 500));
-            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(500, 500));
+            hostMatch.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500));
+            hostMatch.SetGoods(SideId.Orange, ShippedGoods.Of(500, 500));
 
             Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.Turret,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
@@ -95,7 +95,7 @@ public sealed class LanBuildingRemovalTests
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
-            hostMatch.SetGoods(SideId.Orange, new GoodAmounts(500, 500));
+            hostMatch.SetGoods(SideId.Orange, ShippedGoods.Of(500, 500));
             EntityId guestTurret = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.Turret,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-2f, 0f, -6f));
             int guestTurretId = guestTurret.Value;

@@ -50,7 +50,7 @@ public sealed class LanFogDestructionTests
         _root = hostRoot;
         MatchController host = hostNav.Arena!.MatchController;
         host.SetBotEnabled(false);
-        host.SetGoods(SideId.Lime, new GoodAmounts(500, 500));
+        host.SetGoods(SideId.Lime, ShippedGoods.Of(500, 500));
         EntityId id = LanTestHelper.PlaceOperational(host, SideId.Lime, BuildingIds.MetalFactory,
             host.GetHq(SideId.Lime)!.GlobalPosition + new Vector3(6f, 0f, 2f));
         AssertThat(host.TryGetBuilding(id, out _)).IsFalse();

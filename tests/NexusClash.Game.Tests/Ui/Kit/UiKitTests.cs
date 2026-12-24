@@ -121,8 +121,8 @@ public sealed class UiKitTests
                 Title = "Wood Station",
                 Hotkey = "1",
                 Body = "Workers deliver Wood from nearby Deposits into the Stockpile.",
-                Cost = new GoodAmounts(20, 10),
-                Available = new GoodAmounts(5, 10),
+                Cost = ShippedGoods.Of(20, 10),
+                Available = ShippedGoods.Of(5, 10),
                 Warning = "Need 15 more Wood"
             });
 

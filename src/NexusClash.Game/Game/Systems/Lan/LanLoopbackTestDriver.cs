@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -26,6 +27,9 @@ namespace NexusClash.Systems.Lan;
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
 {
+    private static readonly DefinitionId _wood = new("wood");
+    private static readonly DefinitionId _ore = new("ore");
+
     private static bool _bootstrapped;
 
     private string _role = string.Empty;
@@ -273,14 +277,14 @@ public sealed partial class LanLoopbackTestDriver : Node
             }
 
             GoodAmounts hostStockpile = match.GoodsOf(SideId.Cyan);
-            if (hostStockpile.Wood != 40 || hostStockpile.Ore != 20)
+            if (hostStockpile[_wood] != 40 || hostStockpile[_ore] != 20)
             {
-                Fail($"Host expected 40W/20O stockpile, got {hostStockpile.Wood}W/{hostStockpile.Ore}O.");
+                Fail($"Host expected 40W/20O stockpile, got {hostStockpile[_wood]}W/{hostStockpile[_ore]}O.");
                 return;
             }
 
             // Mutate Host's own stockpile so Guest proves Host stockpile stays private.
-            match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, GoodType.Wood, 99);
+            match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, _wood, 99);
 
             RtsCameraController cam = nav.Arena.CameraController;
             if (cam != null)
@@ -419,15 +423,15 @@ public sealed partial class LanLoopbackTestDriver : Node
 
             GoodAmounts guestStockpile = match.GoodsOf(SideId.Orange);
             GoodAmounts hostStockpileOnGuest = match.GoodsOf(SideId.Cyan);
-            if (guestStockpile.Wood != 40 || guestStockpile.Ore != 20)
+            if (guestStockpile[_wood] != 40 || guestStockpile[_ore] != 20)
             {
-                Fail($"Guest expected 40W/20O Stockpile, got {guestStockpile.Wood}W/{guestStockpile.Ore}O.");
+                Fail($"Guest expected 40W/20O Stockpile, got {guestStockpile[_wood]}W/{guestStockpile[_ore]}O.");
                 return;
             }
 
-            if (hostStockpileOnGuest.Wood != 0 || hostStockpileOnGuest.Ore != 0)
+            if (hostStockpileOnGuest[_wood] != 0 || hostStockpileOnGuest[_ore] != 0)
             {
-                Fail($"Guest must not receive Host Stockpile, got {hostStockpileOnGuest.Wood}W/{hostStockpileOnGuest.Ore}O.");
+                Fail($"Guest must not receive Host Stockpile, got {hostStockpileOnGuest[_wood]}W/{hostStockpileOnGuest[_ore]}O.");
                 return;
             }
 

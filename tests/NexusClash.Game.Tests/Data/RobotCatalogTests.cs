@@ -51,7 +51,7 @@ public sealed class RobotCatalogTests
             HumanPlayerInput input = nav.Arena.PlayerInput;
             SelectionPanelView view = nav.Hud!.SelectionView;
             SideState side = match.GetSide(SideId.Cyan);
-            match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
             Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(factory);
             input.Selection.SelectSingleBuilding(factory);
@@ -143,8 +143,7 @@ public sealed class RobotCatalogTests
     {
         r.Id = "scout";
         r.DisplayName = "Scout";
-        r.CrystalCost = 0;
-        r.MetalCost = 3;
+        r.BuildCost = new() { ["metal"] = 3 };
         r.BuildSeconds = 1f;
         r.MaxHp = 55;
     });

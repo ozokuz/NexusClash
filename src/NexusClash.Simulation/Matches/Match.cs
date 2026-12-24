@@ -41,7 +41,8 @@ public sealed partial class Match
         BuildGrid = BuildGrid.For(settings);
         _stockpiles = new SideStockpiles(
             MatchFormats.Sides(settings.Format),
-            settings.StartingStockpile ?? GoodAmounts.From(definitions.Rules.StartingStockpile));
+            definitions.Goods,
+            settings.StartingStockpile ?? definitions.Rules.StartingStockpile);
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
@@ -201,7 +202,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The one walk over the match state. Order: tick, RNG, next entity id, the navigation version, every Side's Goods (Sides
-    /// in Seat order, Goods in <see cref="GoodType"/> order), the Deposits in entity-id order, then
+    /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Robots in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
     /// reserved Robot cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
@@ -283,16 +284,8 @@ public sealed partial class Match
     /// <summary>One Deposit's Yield of <paramref name="good"/> under the Deposit yield multiplier, rounded down.</summary>
     private int DepositYieldOf(RawResourceType good)
     {
-        int authored = Definitions.GetGood(GoodIdOf(good)).DepositYield;
+        int authored = Definitions.GetGood(good.ToGoodId()).DepositYield;
         // Ignores float noise just below a whole number, as the game's Match settings do.
         return (int)SimMath.Floor(authored * (double)Settings.DepositYieldMultiplier + 1e-4);
     }
-
-    private static DefinitionId GoodIdOf(RawResourceType good) => new(good switch
-    {
-        RawResourceType.Wood => "wood",
-        RawResourceType.Ore => "ore",
-        RawResourceType.Crystal => "crystal",
-        _ => throw new ArgumentOutOfRangeException(nameof(good), good, null),
-    });
 }

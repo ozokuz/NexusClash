@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
@@ -21,10 +22,13 @@ public sealed partial class MatchConfig
     {
         MatchRulesResource rules = _rules ?? LoadDefaultRules();
 
+        // This config's own Goods in their catalog order, then the shipped ones it does not replace.
+        List<DefinitionId> goodIds = [.. (_goodCatalogOverride?.Goods ?? []).Where(g => g != null).Select(g => g.GoodId)];
+        goodIds.AddRange(GoodCatalog.All.Except(goodIds));
         List<GoodRecord> goods = [];
-        foreach (GoodType type in Enum.GetValues<GoodType>())
+        foreach (DefinitionId id in goodIds)
         {
-            if (GetGoodDefinition(type) is GoodDefinition good)
+            if (GetGoodDefinition(id) is GoodDefinition good)
             {
                 goods.Add(good.ToRecord());
             }

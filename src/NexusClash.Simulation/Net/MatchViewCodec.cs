@@ -416,15 +416,24 @@ public static class MatchViewCodec
 
     private static void WriteGoods(PacketWriter writer, GoodAmounts goods)
     {
-        writer.Write(goods.Wood);
-        writer.Write(goods.Ore);
-        writer.Write(goods.Crystal);
-        writer.Write(goods.Metal);
-        writer.Write(goods.Ammo);
+        writer.WriteCount(goods.Count);
+        foreach (GoodAmount amount in goods)
+        {
+            writer.Write(amount.Good);
+            writer.Write(amount.Amount);
+        }
     }
 
-    private static GoodAmounts ReadGoods(PacketReader reader) =>
-        new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+    private static GoodAmounts ReadGoods(PacketReader reader)
+    {
+        var goods = new GoodAmount[reader.ReadCount()];
+        for (int i = 0; i < goods.Length; i++)
+        {
+            goods[i] = new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32());
+        }
+
+        return [.. goods];
+    }
 
     private static void WriteOptionalDefinition(PacketWriter writer, DefinitionId? definition)
     {

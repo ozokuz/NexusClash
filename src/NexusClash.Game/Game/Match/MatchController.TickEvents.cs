@@ -115,7 +115,7 @@ public sealed partial class MatchController
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetRobot(stopped.Robot, out Robot? robot) && robot.Combat != null)
                 {
-                    NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason));
+                    NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason, robot.Combat.WeaponGood));
                 }
 
                 break;

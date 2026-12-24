@@ -19,13 +19,13 @@ public sealed class BuildingOrderTests
     public void PlacementRefusesUnknownTypesAndWhatTheSideCantAfford()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(10, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(10, 0));
 
         Assert.Equal(OrderRejection.InvalidBuildingType, TestMatches.Order(match, SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("no_such_building"), new BuildPlacement(20, 20))).Rejection);
         Assert.Equal(OrderRejection.NotAffordable, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open).Rejection);
         Assert.Equal(OrderRejection.OutOfBounds, TestMatches.Place(match, SideId.Cyan, TestMatches.Station, new Vector3(500f, 0f, 0f)).Rejection);
 
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(100, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(100, 0));
         OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open);
         Assert.True(placed.Succeeded);
         Assert.True(match.GetBuilding(placed.Created).IsUnderConstruction);
@@ -35,7 +35,7 @@ public sealed class BuildingOrderTests
     public void RobotFactoryOrdersNeedTheIssuersOwnOperationalRobotFactory()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(100, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(100, 0));
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _open);
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f), underConstruction: true);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-6f, 0f, 6f));
@@ -126,7 +126,7 @@ public sealed class BuildingOrderTests
     public void WhatDependsOnADeconstructedBuildingLetsGo()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500));
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, 0f));
         match.AddDeposit(RawResourceType.Wood, new Vector3(-8f, 0f, 6f), 100);
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(8f, 0f, 0f));

@@ -27,7 +27,7 @@ public sealed partial class MatchConfig : Resource
     private MatchRulesResource? _rules;
 
     private GoodCatalogResource? _goodCatalogOverride;
-    private Dictionary<GoodType, GoodDefinition>? _goodDefinitionOverrides;
+    private Dictionary<DefinitionId, GoodDefinition>? _goodDefinitionOverrides;
 
     // Map: the generator's tuning, plus the Map settings and Map seed of this match (ADR 0008).
     public MapGenerationRules MapGeneration = null!;
@@ -244,28 +244,28 @@ public sealed partial class MatchConfig : Resource
             return;
         }
 
-        Dictionary<GoodType, GoodDefinition> defs = new(catalog.Goods.Length);
+        Dictionary<DefinitionId, GoodDefinition> defs = new(catalog.Goods.Length);
         for (int i = 0; i < catalog.Goods.Length; i++)
         {
             GoodDefinition? def = catalog.Goods[i];
             if (def != null)
             {
-                defs[def.Type] = def;
+                defs.Add(def.GoodId, def);
             }
         }
 
         _goodDefinitionOverrides = defs;
     }
 
-    public GoodDefinition? GetGoodDefinition(GoodType type)
+    public GoodDefinition? GetGoodDefinition(DefinitionId good)
     {
         if (_goodDefinitionOverrides != null
-            && _goodDefinitionOverrides.TryGetValue(type, out GoodDefinition? def))
+            && _goodDefinitionOverrides.TryGetValue(good, out GoodDefinition? def))
         {
             return def;
         }
 
-        return GoodCatalog.GetDefinition(type);
+        return GoodCatalog.GetDefinition(good);
     }
 
     /// <summary>The unturned footprint of building <paramref name="id"/> in metres; zero when the match has no such building.</summary>
@@ -300,7 +300,7 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The Yield each new Deposit of <paramref name="type"/> holds, after the Deposit yield multiplier.</summary>
     public int GetDepositYield(RawResourceType type)
     {
-        return ScaleDepositYield(GetGoodDefinition(type.ToGoodType()), DepositYieldMultiplier);
+        return ScaleDepositYield(GetGoodDefinition(type.ToGoodId()), DepositYieldMultiplier);
     }
 
     /// <summary>One Deposit's Yield of <paramref name="definition"/>'s Good under the Deposit yield multiplier.</summary>

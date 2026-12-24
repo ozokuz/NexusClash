@@ -47,8 +47,8 @@ public sealed class BuildingViewSyncTests
         _root = hostRoot;
         MatchController host = hostNav.Arena!.MatchController;
         host.SetBotEnabled(false);
-        host.SetGoods(SideId.Cyan, new GoodAmounts(500, 500));
-        host.SetGoods(SideId.Orange, new GoodAmounts(500, 500));
+        host.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500));
+        host.SetGoods(SideId.Orange, ShippedGoods.Of(500, 500));
         Vector3 orangeHq = host.Simulation!.GetBuilding(host.Simulation.StartingHqOf(SideId.Orange)).Position.ToGodot();
         Vector3 cyanHq = host.Simulation.GetBuilding(host.Simulation.StartingHqOf(SideId.Cyan)).Position.ToGodot();
         List<byte[]> toGuest = new();

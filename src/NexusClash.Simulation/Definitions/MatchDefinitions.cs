@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -98,6 +99,7 @@ public sealed class MatchDefinitions
         foreach (RobotRecord robot in Robots)
         {
             RequireGoods(robot.BuildCost, $"Robot \"{robot.Id}\"");
+            RequireWeaponGood(robot.WeaponGood, robot.MagazineCapacity > 0, $"Robot \"{robot.Id}\"");
         }
 
         foreach (BuildingRecord building in Buildings)
@@ -107,6 +109,13 @@ public sealed class MatchDefinitions
             {
                 RequireGood(stationGood, $"building \"{building.Id}\"");
             }
+
+            if (building.RearmGood is DefinitionId rearmGood)
+            {
+                RequireGood(rearmGood, $"building \"{building.Id}\"");
+            }
+
+            RequireWeaponGood(building.WeaponGood, building.WeaponDamage > 0, $"building \"{building.Id}\"");
         }
 
         foreach (FactoryRecipeRecord recipe in Recipes)
@@ -121,11 +130,23 @@ public sealed class MatchDefinitions
         }
     }
 
-    private void RequireGoods(ValueList<GoodAmount> amounts, string owner)
+    private void RequireGoods(GoodAmounts amounts, string owner)
     {
         foreach (GoodAmount amount in amounts)
         {
             RequireGood(amount.Good, owner);
+        }
+    }
+
+    private void RequireWeaponGood(DefinitionId? weaponGood, bool firesGoods, string owner)
+    {
+        if (weaponGood is DefinitionId good)
+        {
+            RequireGood(good, owner);
+        }
+        else if (firesGoods)
+        {
+            throw new ArgumentException($"{owner} has a weapon but names no Good it fires.");
         }
     }
 

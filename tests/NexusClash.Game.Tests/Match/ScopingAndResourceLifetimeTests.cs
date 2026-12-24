@@ -1,3 +1,4 @@
+using NexusClash.Tests.Shared;
 using System;
 using System.Collections.Generic;
 using GdUnit4;
@@ -8,7 +9,6 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Hud;
@@ -81,12 +81,12 @@ public sealed class ScopingAndResourceLifetimeTests
         Node3D rootB = CreateRoot("ScopeMatchB");
 
         var configA = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
-            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 33)],
+            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 33 })],
             [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (11, 7))]));
         configA.StartingWorkers = 1;
 
         var configB = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
-            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 77)],
+            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 77 })],
             [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (22, 19))]));
         configB.StartingWorkers = 1;
 

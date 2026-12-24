@@ -1,5 +1,5 @@
 using System;
-using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
@@ -9,7 +9,7 @@ namespace NexusClash.Match;
 [Serializable]
 public struct FactoryRecipeTuning
 {
-    public GoodType OutputGood;
+    public DefinitionId OutputGood;
     public int OutputAmount;
     public GoodAmounts InputCost;
     public float CycleSeconds;

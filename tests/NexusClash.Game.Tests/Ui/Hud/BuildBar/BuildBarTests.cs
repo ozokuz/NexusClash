@@ -87,22 +87,22 @@ public sealed class BuildBarTests
             // Live affordability
             BuildCard woodCard = bar.CardFor(BuildingIds.WoodStation)!;
             GoodAmounts cost = match.Config!.GetBuildingCost(BuildingIds.WoodStation);
-            match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
             hud.RefreshBuildMenuVisuals();
             Color affordableBg = woodCard.Button.BaseColor;
             AssertThat(woodCard.IsAffordable).IsTrue();
 
-            match.SetGoods(SideId.Cyan, new GoodAmounts(cost.Wood, cost.Ore - 3));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(cost.Wood, cost.Ore - 3));
             hud.RefreshBuildMenuVisuals();
             AssertThat(woodCard.IsAffordable).IsFalse();
-            AssertThat(woodCard.CostRow.IsShort(GoodType.Ore)).IsTrue();
-            AssertThat(woodCard.CostRow.IsShort(GoodType.Wood)).IsFalse();
-            AssertThat(woodCard.CostRow.AmountColor(GoodType.Ore)).IsEqual(UiTheme.Red);
+            AssertThat(woodCard.CostRow.IsShort(ShippedGoods.Ore)).IsTrue();
+            AssertThat(woodCard.CostRow.IsShort(ShippedGoods.Wood)).IsFalse();
+            AssertThat(woodCard.CostRow.AmountColor(ShippedGoods.Ore)).IsEqual(UiTheme.Red);
             AssertThat(woodCard.Button.BaseColor).IsNotEqual(affordableBg);
             AssertThat(woodCard.Button.Interactable).IsTrue();
 
             // Unaffordable placement: amber ghost + waiting chip + refused click + auto recovery
-            match.SetGoods(SideId.Cyan, new GoodAmounts(cost.Wood, 0));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(cost.Wood, 0));
             Vector3 spot = UiTestHelper.FindSpot(match, BuildingIds.WoodStation, Vector3.Zero);
             Vector2 pointer = new(500f, 300f);
 
@@ -127,7 +127,7 @@ public sealed class BuildBarTests
             hud.CursorMessage.HideNow();
 
             // Goods arrive -> chip switches back to ready, click places building
-            match.AddGoods(SideId.Cyan, GoodType.Ore, cost.Ore);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, cost.Ore);
             hud.RefreshBuildMenuVisuals();
             AssertThat(hud.PlacementHint.IsWaiting).IsFalse();
             AssertThat(hud.PlacementHint.ActionText).IsEqual(PlacementHintChip.ReadyText);
@@ -138,7 +138,7 @@ public sealed class BuildBarTests
             AssertThat(hud.PlacementHint.IsVisible).IsFalse();
 
             // B then 1-7 pick/switch/cancel, Esc cancel, Shift keep placing, ignored while paused
-            match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
             input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key3, false, match)).IsTrue();
             AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.CrystalStation);
@@ -163,14 +163,14 @@ public sealed class BuildBarTests
 
             // Tooltips
             GoodAmounts metalCost = match.Config!.GetBuildingCost(BuildingIds.MetalFactory);
-            match.SetGoods(SideId.Cyan, new GoodAmounts(metalCost.Wood, 0));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(metalCost.Wood, 0));
             BuildCard metalCard = bar.CardFor(BuildingIds.MetalFactory)!;
             TooltipContent? tip = metalCard.Tooltip.GetContent();
             AssertThat(tip!.Title).IsEqual("Metal Factory");
             AssertThat(tip.Hotkey).IsEqual("B 4");
             AssertThat(tip.Warning).IsEqual($"Need {metalCost.Ore} more Ore");
 
-            match.AddGoods(SideId.Cyan, GoodType.Ore, metalCost.Ore);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, metalCost.Ore);
             hud.RefreshBuildMenuVisuals();
             tip = metalCard.Tooltip.GetContent();
             AssertThat(string.IsNullOrEmpty(tip!.Warning)).IsTrue();

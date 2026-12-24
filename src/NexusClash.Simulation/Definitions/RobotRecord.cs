@@ -1,10 +1,12 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>A Robot's gameplay values: build cost and time, HP, size, movement, sight, gathering and combat.</summary>
 public sealed record RobotRecord
 {
     public required DefinitionId Id { get; init; }
-    public ValueList<GoodAmount> BuildCost { get; init; } = [];
+    public GoodAmounts BuildCost { get; init; } = [];
     public float BuildSeconds { get; init; }
     public int MaxHp { get; init; }
     public float Speed { get; init; }
@@ -16,6 +18,9 @@ public sealed record RobotRecord
     public float AttackInterval { get; init; }
     public float AttackRange { get; init; }
     public int MagazineCapacity { get; init; }
+
+    /// <summary>The Good its weapon fires and its Magazine holds; needed by a Robot with a Magazine.</summary>
+    public DefinitionId? WeaponGood { get; init; }
     public float InteractionReach { get; init; }
 
     /// <summary>True for a Worker: it gathers, delivers, builds and fights in melee.</summary>

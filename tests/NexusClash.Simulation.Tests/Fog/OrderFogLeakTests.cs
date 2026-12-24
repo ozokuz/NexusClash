@@ -138,7 +138,7 @@ public sealed class OrderFogLeakTests
             new DotRecastPathfinder(map.Terrain));
         scout = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-6f, 0f, 15f));
         match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(20f, MapTerrain.LevelHeight, -20f));
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
         TestMatches.RunTicks(match, 1);
         return match;
     }

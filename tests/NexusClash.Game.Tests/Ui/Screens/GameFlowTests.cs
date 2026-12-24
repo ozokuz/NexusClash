@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -119,10 +120,10 @@ public sealed class GameFlowTests
             flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
 
-            foreach (GoodType good in GoodCatalog.All)
+            foreach (DefinitionId good in GoodCatalog.All)
             {
                 AssertThat(flow.VictoryStockpileRow!.IsShown(good)).IsTrue();
-                AssertThat(flow.VictoryStockpileRow.AmountText(good)).IsEqual(match.GoodsOf(SideId.Cyan).Get(good).ToString());
+                AssertThat(flow.VictoryStockpileRow.AmountText(good)).IsEqual(match.GoodsOf(SideId.Cyan)[good].ToString());
             }
         }
         finally

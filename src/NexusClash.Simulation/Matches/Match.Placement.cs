@@ -159,7 +159,7 @@ public sealed partial class Match
             return PlacementRejection.BlockedByRobot;
         }
 
-        return Goods.CanAfford(side, GoodsContext.At(position), GoodAmounts.From(record.Cost))
+        return Goods.CanAfford(side, GoodsContext.At(position), record.Cost)
             ? PlacementRejection.None
             : PlacementRejection.InsufficientResources;
     }

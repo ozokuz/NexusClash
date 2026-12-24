@@ -40,7 +40,7 @@ public sealed record BuildingDetail(
     float UnderAttackSeconds);
 
 /// <summary>
-/// A Turret's state: whether its Side ran out of Ammo, the Ammo it can draw on (null to an ally:
+/// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:
 /// a Side's Goods are its own), and the Definition and id of the Robot it fires at (null and
 /// <see cref="EntityId.None"/> when none, or when the viewer does not see that Robot).
 /// </summary>

@@ -50,7 +50,7 @@ public sealed class ProductionTests
             host.AddChild(match);
             match.ConfigureReferences(config, null, null, host, null, host);
             match.InitializeMatch();
-            match.SetGoods(SideId.Cyan, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
             Building metal = CreateTestBuilding(host, match, "MetalA", SideId.Cyan, BuildingIds.MetalFactory, config);
 
             TestTicks.RunSeconds(match, 0.1f);
@@ -86,7 +86,7 @@ public sealed class ProductionTests
             input.ConfigureReferences(null, match);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            match.SetGoods(playerSide.Side, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
+            match.SetGoods(playerSide.Side, ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 0));
 
             // No selection -> Z/X/P do nothing
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();

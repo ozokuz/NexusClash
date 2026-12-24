@@ -206,7 +206,7 @@ public static class PlacementPreview
         }
 
         GoodAmounts goods = view.SideOf(side)?.Goods ?? default;
-        return goods.Covers(GoodAmounts.From(record.Cost))
+        return goods.Covers(record.Cost)
             ? PlacementRejection.None
             : PlacementRejection.InsufficientResources;
     }

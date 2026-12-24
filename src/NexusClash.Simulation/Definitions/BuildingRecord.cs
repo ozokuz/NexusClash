@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>A building's gameplay values: cost, construction, HP, sight, footprint and the roles it plays.</summary>
@@ -8,7 +10,7 @@ public sealed record BuildingRecord
 
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
     public int MaxPerSide { get; init; }
-    public ValueList<GoodAmount> Cost { get; init; } = [];
+    public GoodAmounts Cost { get; init; } = [];
     public float ConstructionSeconds { get; init; }
     public int MaxHp { get; init; }
     public float SightRange { get; init; }
@@ -26,9 +28,12 @@ public sealed record BuildingRecord
     public bool IsAutomaticFactory { get; init; }
     public bool IsRobotFactory { get; init; }
 
-    /// <summary>True for the Munitions Factory: Combat robots Rearm there from the Side's Ammo.</summary>
-    public bool IsMunitionsFactory { get; init; }
+    /// <summary>The Good Combat robots Rearm here with, out of the Side's Goods; null when none do. Only Robots whose weapon fires it come.</summary>
+    public DefinitionId? RearmGood { get; init; }
     public int WeaponDamage { get; init; }
     public float ShotInterval { get; init; }
     public float WeaponRange { get; init; }
+
+    /// <summary>The Good each shot takes one of from the Side's Goods; needed by a building with a weapon.</summary>
+    public DefinitionId? WeaponGood { get; init; }
 }
