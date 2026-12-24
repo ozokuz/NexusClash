@@ -17,7 +17,6 @@ MaxHp = 800
 SightRange = 18.0
 FootprintCells = Vector2i(4, 4)
 IsResourceStation = false
-StationResourceType = 0
 IsAutomaticFactory = false
 IsRobotFactory = false
 WeaponDamage = 0

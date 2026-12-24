@@ -85,7 +85,8 @@ public sealed partial class RobotTile : Button
         UiKit.SetActive(_cargoTrack, worker);
         if (worker)
         {
-            _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail!.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFill(detail!.Cargo.ToGoodId()));
+            _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail!.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFillGood);
+            _cargoFill.SelfModulate = GoodCatalog.GetBarColor(detail!.Cargo);
         }
 
         UiKit.SetActive(_autoRearmIndicator, combat && detail!.AutoRearm);

@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots.Worker;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Systems.FogOfWar;
@@ -183,13 +184,13 @@ public static class ParityShotStaging
                 StageRobotPair(arena, container, spot, right, RobotType.Worker, null);
                 break;
             case "entity_worker_carrying_wood":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Wood);
+                StageRobotPair(arena, container, spot, right, RobotType.Worker, StagedGoods.Wood);
                 break;
             case "entity_worker_carrying_ore":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Ore);
+                StageRobotPair(arena, container, spot, right, RobotType.Worker, StagedGoods.Ore);
                 break;
             case "entity_worker_carrying_crystal":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Crystal);
+                StageRobotPair(arena, container, spot, right, RobotType.Worker, StagedGoods.Crystal);
                 break;
             case "entity_combat_robot":
                 StageRobotPair(arena, container, spot, right, RobotType.CombatRobot, null);
@@ -228,13 +229,13 @@ public static class ParityShotStaging
                 StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Damaged);
                 break;
             case "entity_deposit_wood":
-                StageDeposits(container, spot, right, RawResourceType.Wood);
+                StageDeposits(container, spot, right, StagedGoods.Wood);
                 break;
             case "entity_deposit_ore":
-                StageDeposits(container, spot, right, RawResourceType.Ore);
+                StageDeposits(container, spot, right, StagedGoods.Ore);
                 break;
             case "entity_deposit_crystal":
-                StageDeposits(container, spot, right, RawResourceType.Crystal);
+                StageDeposits(container, spot, right, StagedGoods.Crystal);
                 break;
         }
 
@@ -281,7 +282,7 @@ public static class ParityShotStaging
         Vector3 spot,
         Vector3 right,
         RobotType type,
-        RawResourceType? cargo)
+        DefinitionId? cargo)
     {
         float halfGap = type == RobotType.CombatRobot ? 1.4f : 1.2f;
         // Face the camera so both robots show their fronts.
@@ -337,7 +338,7 @@ public static class ParityShotStaging
         }
     }
 
-    private static void StageDeposits(Node3D container, Vector3 spot, Vector3 right, RawResourceType type)
+    private static void StageDeposits(Node3D container, Vector3 spot, Vector3 right, DefinitionId good)
     {
         Vector3 forward = right.Cross(Vector3.Up).Normalized();
         Vector3[] offsets =
@@ -347,10 +348,10 @@ public static class ParityShotStaging
             forward * 1.4f
         };
 
-        GoodDefinition definition = Deposit.GetGoodDefinition(type);
+        GoodDefinition definition = Deposit.GetGoodDefinition(good);
         for (int i = 0; i < offsets.Length; i++)
         {
-            Deposit deposit = DepositSpawner.CreateDeposit(type, definition, spot + offsets[i], 35f * i, 1f, container, 900 + i);
+            Deposit deposit = DepositSpawner.CreateDeposit(good, definition, spot + offsets[i], 35f * i, 1f, container, 900 + i);
             deposit.SetPlayerVisibility(VisibilityState.Visible, reveal: true);
         }
     }

@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
+using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Ui.Screens.Title;
 
@@ -56,9 +57,9 @@ public static class MatchSettingsDescriptions
         float multiplier = rules.GetDepositYieldMultiplier(level);
         int percent = (int)System.Math.Round(multiplier * 100f);
         List<string> yields = new();
-        foreach (RawResourceType raw in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
+        foreach (RawResourceDefinition raw in rules.MapGeneration?.RawResources ?? [])
         {
-            DefinitionId good = raw.ToGoodId();
+            DefinitionId good = new(raw.Good);
             int yield = MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);
             yields.Add($"{yield} {GoodCatalog.GetDisplayName(good)}");
         }
@@ -87,7 +88,8 @@ public static class MatchSettingsDescriptions
         return parts.Count == 0 ? "nothing" : JoinList(parts);
     }
 
-    private static string JoinList(List<string> parts)
+    /// <summary>"Wood, Ore and Crystal".</summary>
+    internal static string JoinList(List<string> parts)
     {
         if (parts.Count <= 1)
         {

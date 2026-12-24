@@ -43,7 +43,7 @@ public static class BuildingCatalog
         bool Buildable,
         Vector2 FootprintSize,
         bool IsResourceStation,
-        RawResourceType StationResourceType,
+        DefinitionId? StationGood,
         bool IsAutomaticFactory,
         bool IsRobotFactory,
         BuildingDefinition Definition,
@@ -178,16 +178,17 @@ public static class BuildingCatalog
         return missing.Count > 0 ? $"Need {string.Join(", ", missing)}" : string.Empty;
     }
 
-    public static bool TryGetStationResourceType(BuildingType type, out RawResourceType resourceType)
+    /// <summary>The Good a Resource Station collects; false for any other building.</summary>
+    public static bool TryGetStationGood(BuildingType type, out DefinitionId good)
     {
         EnsureBuildingsLoaded();
-        if (_cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.IsResourceStation)
+        if (_cachedBuildingsByType!.TryGetValue(type, out BuildingEntry entry) && entry.StationGood is { } stationGood)
         {
-            resourceType = entry.StationResourceType;
+            good = stationGood;
             return true;
         }
 
-        resourceType = RawResourceType.Wood;
+        good = default;
         return false;
     }
 
@@ -225,7 +226,7 @@ public static class BuildingCatalog
                 def.Buildable,
                 def.FootprintSize,
                 def.IsResourceStation,
-                def.StationResourceType,
+                def.IsResourceStation ? AuthoredGoods.ToOptionalId(def.StationGood) : null,
                 def.IsAutomaticFactory,
                 def.IsRobotFactory,
                 def,

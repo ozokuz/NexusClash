@@ -447,29 +447,10 @@ theme_type_variation = &"SectionCaptionLabel"
 text = "Clusters"
 vertical_alignment = 1
 
-[node name="WoodClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+[node name="ClusterRows" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns/MapSection"]
 layout_mode = 2
-OptionName = "Wood Clusters"
-ValueSuffix = ""
-MinValue = 0
-MaxValue = 24
-Step = 1
-
-[node name="OreClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
-layout_mode = 2
-OptionName = "Ore Clusters"
-ValueSuffix = ""
-MinValue = 0
-MaxValue = 24
-Step = 1
-
-[node name="CrystalClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
-layout_mode = 2
-OptionName = "Crystal Clusters"
-ValueSuffix = ""
-MinValue = 0
-MaxValue = 12
-Step = 1
+mouse_filter = 2
+theme_override_constants/separation = 6
 
 [node name="StarterClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
 layout_mode = 2
@@ -487,7 +468,7 @@ MinValue = 0
 MaxValue = 100
 Step = 10
 
-[node name="CrystalHighGroundRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("8")]
+[node name="HighGroundRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Crystal on"
 ItemNames = PackedStringArray("Anywhere", "High ground")
@@ -526,7 +507,7 @@ theme_type_variation = &"PrimaryButton"
 theme_type_variation = &"ButtonLabelLarge"
 text = "Start"
 
-[node name="MapSettingsControls" type="Node" parent="." node_paths=PackedStringArray("_shapeRow", "_widthRow", "_depthRow", "_elevationLevelsRow", "_elevationCoverageRow", "_obstacleDensityRow", "_obstacleBiasRow", "_woodClustersRow", "_oreClustersRow", "_crystalClustersRow", "_starterClustersRow", "_clusterSpreadRow", "_crystalHighGroundRow")]
+[node name="MapSettingsControls" type="Node" parent="." node_paths=PackedStringArray("_shapeRow", "_widthRow", "_depthRow", "_elevationLevelsRow", "_elevationCoverageRow", "_obstacleDensityRow", "_obstacleBiasRow", "_clusterRows", "_starterClustersRow", "_clusterSpreadRow", "_highGroundRow")]
 script = ExtResource("11")
 _shapeRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ShapeRow")
 _widthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/WidthRow")
@@ -535,12 +516,11 @@ _elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSe
 _elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationCoverageRow")
 _obstacleDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleDensityRow")
 _obstacleBiasRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleBiasRow")
-_woodClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/WoodClustersRow")
-_oreClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/OreClustersRow")
-_crystalClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalClustersRow")
+_clusterRows = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterRows")
+_clusterRowScene = ExtResource("9")
 _starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/StarterClustersRow")
 _clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterSpreadRow")
-_crystalHighGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/CrystalHighGroundRow")
+_highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/HighGroundRow")
 
 [node name="PresetNameDialog" parent="." instance=ExtResource("15")]
 

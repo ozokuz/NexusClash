@@ -32,7 +32,7 @@ public sealed class DepositAndSpawnerTests
         Node3D root = new() { Name = "DepositUnitRoot" };
         try
         {
-            var deposit = Deposit.Instantiate(RawResourceType.Wood);
+            var deposit = Deposit.Instantiate(ShippedGoods.Wood);
             deposit.Position = new Vector3(4f, 0f, -2f);
             root.AddChild(deposit);
 
@@ -119,7 +119,7 @@ public sealed class DepositAndSpawnerTests
     private static Building PlaceStationByTheNearestWood(MatchController match, Vector3 hq)
     {
         Deposit wood = match.Deposits
-            .Where(deposit => deposit.ResourceType == RawResourceType.Wood)
+            .Where(deposit => deposit.Good == ShippedGoods.Wood)
             .OrderBy(deposit => deposit.GlobalPosition.DistanceTo(hq))
             .First();
         foreach (float distance in new[] { 3.5f, 4.5f, 5.5f, 7f })
@@ -171,28 +171,15 @@ public sealed class DepositAndSpawnerTests
                 AssertThat(byId).IsSame(d);
                 AssertThat(arena.Map.Terrain.IsWalkableAt(d.GlobalPosition.ToNumerics())).IsTrue();
 
-                switch (d.ResourceType)
-                {
-                    case RawResourceType.Wood:
-                        AssertThat(d.SceneFilePath).IsEqual("res://Game/Entities/Deposits/wood_deposit.tscn");
-                        AssertThat(d.MaxYield).IsEqual(200);
-                        break;
-                    case RawResourceType.Ore:
-                        AssertThat(d.SceneFilePath).IsEqual("res://Game/Entities/Deposits/ore_deposit.tscn");
-                        AssertThat(d.MaxYield).IsEqual(200);
-                        break;
-                    case RawResourceType.Crystal:
-                        AssertThat(d.SceneFilePath).IsEqual("res://Game/Entities/Deposits/crystal_deposit.tscn");
-                        AssertThat(d.MaxYield).IsEqual(75);
-                        break;
-                }
+                AssertThat(d.SceneFilePath).IsEqual($"res://Game/Entities/Deposits/{d.Good}_deposit.tscn");
+                AssertThat(d.MaxYield).IsEqual(d.Good == ShippedGoods.Crystal ? 75 : 200);
             }
 
             // Both HQs have Wood and Ore within early-game range.
             foreach (Vector3 hq in new[] { arena.PlayerHq.GlobalPosition, arena.OrangeHq.GlobalPosition })
             {
-                AssertThat(arena.MatchController.CountDepositsInRange(hq, RawResourceType.Wood, 30f)).IsGreater(0);
-                AssertThat(arena.MatchController.CountDepositsInRange(hq, RawResourceType.Ore, 30f)).IsGreater(0);
+                AssertThat(arena.MatchController.CountDepositsInRange(hq, ShippedGoods.Wood, 30f)).IsGreater(0);
+                AssertThat(arena.MatchController.CountDepositsInRange(hq, ShippedGoods.Ore, 30f)).IsGreater(0);
             }
         }
         finally

@@ -94,15 +94,6 @@ public sealed partial class MatchRulesResource : Resource
 
     [Export] public FactoryRecipeDefinition[] AutomaticRecipes { get; set; } = [];
 
-    [Export] public int WoodDepositsPerClusterMin { get; set; }
-    [Export] public int WoodDepositsPerClusterMax { get; set; }
-
-    [Export] public int OreDepositsPerClusterMin { get; set; }
-    [Export] public int OreDepositsPerClusterMax { get; set; }
-
-    [Export] public int CrystalDepositsPerClusterMin { get; set; }
-    [Export] public int CrystalDepositsPerClusterMax { get; set; }
-
     [Export] public BotTuningDefinition? BotTuning { get; set; }
 
     // Match settings: one value per level (level 1, Standard, level 3).
@@ -236,12 +227,6 @@ public sealed partial class MatchRulesResource : Resource
         UphillMissChance = EffectiveUphillMissChance,
         HighGroundRevealSeconds = EffectiveHighGroundRevealSeconds,
         PlaybackSpeeds = ValueList.Create<float>([.. GetPlaybackSpeeds()]),
-        ClusterDeposits =
-        [
-            new ClusterDepositCount(RawResourceType.Wood.ToGoodId(), WoodDepositsPerClusterMin, WoodDepositsPerClusterMax),
-            new ClusterDepositCount(RawResourceType.Ore.ToGoodId(), OreDepositsPerClusterMin, OreDepositsPerClusterMax),
-            new ClusterDepositCount(RawResourceType.Crystal.ToGoodId(), CrystalDepositsPerClusterMin, CrystalDepositsPerClusterMax),
-        ],
         StartingResourcesMultipliers = ValueList.Create<float>(StartingResourcesMultipliers),
         DepositYieldMultipliers = ValueList.Create<float>(DepositYieldMultipliers),
         OpeningWorkerSpacing = OpeningWorkerSpacing,

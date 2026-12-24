@@ -22,10 +22,6 @@ internal static class BotDefinitions
     public static readonly DefinitionId CombatRobot = new("combat_robot");
 
     /// <summary>The Resource Station that gathers <paramref name="good"/>.</summary>
-    public static DefinitionId StationFor(RawResourceType good) => good switch
-    {
-        RawResourceType.Ore => OreStation,
-        RawResourceType.Crystal => CrystalStation,
-        _ => WoodStation,
-    };
+    public static DefinitionId StationFor(DefinitionId good) =>
+        good == Ore ? OreStation : good == Crystal ? CrystalStation : WoodStation;
 }

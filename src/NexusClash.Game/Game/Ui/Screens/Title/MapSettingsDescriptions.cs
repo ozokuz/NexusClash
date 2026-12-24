@@ -21,19 +21,24 @@ public static class MapSettingsDescriptions
             levels == 1 ? "1 level" : $"{levels} levels",
             $"Up to {levels} Elevation level{(levels == 1 ? string.Empty : "s")} above the ground, separated by Cliffs and joined by Ramps.");
 
-    public static TooltipContent CrystalHighGround(int index) => index == 1
-        ? Tooltip("High ground", "Crystal Clusters prefer High ground. Has no effect on a Flat Map.")
-        : Tooltip("Anywhere", "Crystal Clusters may sit on any level.");
+    /// <summary>Where the Clusters of <paramref name="names"/> ("Crystal") may sit: 0 for anywhere, 1 for High ground.</summary>
+    public static TooltipContent HighGround(int index, string names) => index == 1
+        ? Tooltip("High ground", $"{names} Clusters prefer High ground. Has no effect on a Flat Map.")
+        : Tooltip("Anywhere", $"{names} Clusters may sit on any level.");
 
     public static TooltipContent Width => Tooltip("Width", "How wide the Map is, in metres.");
     public static TooltipContent Depth => Tooltip("Depth", "How deep the Map is, in metres. A Square Map uses its Width instead.");
     public static TooltipContent ElevationCoverage => Tooltip("Raised ground", "Roughly how much of the Map is raised above the ground level. Needs at least 1 Elevation level.");
     public static TooltipContent ObstacleDensity => Tooltip("Obstacle density", "From an open field (0%) to a cluttered Map (100%).");
     public static TooltipContent ObstacleBias => Tooltip("Obstacle bias", "From Obstacles spread across the Map (0%) to Obstacles gathered into chokepoints between the HQs (100%).");
-    public static TooltipContent WoodClusters => Tooltip("Wood Clusters", "Wood Clusters on the whole Map, including each side's Starter Clusters.");
-    public static TooltipContent OreClusters => Tooltip("Ore Clusters", "Ore Clusters on the whole Map, including each side's Starter Clusters.");
-    public static TooltipContent CrystalClusters => Tooltip("Crystal Clusters", "Crystal Clusters on the whole Map.");
-    public static TooltipContent StarterClusters => Tooltip("Starter Clusters", "Wood and Ore Clusters each side is guaranteed within easy reach of its HQ.");
+    public static TooltipContent Clusters(string name, bool formsStarterClusters) => Tooltip(
+        $"{name} Clusters",
+        $"{name} Clusters on the whole Map{(formsStarterClusters ? ", including each side's Starter Clusters" : string.Empty)}.");
+
+    /// <summary>What Starter Clusters guarantee of <paramref name="names"/> ("Wood and Ore").</summary>
+    public static TooltipContent StarterClusters(string names) =>
+        Tooltip("Starter Clusters", $"{names} Clusters each side is guaranteed within easy reach of its HQ.");
+
     public static TooltipContent ClusterSpread => Tooltip("Cluster spread", "Where the other Clusters gather: toward the HQs (0%) or the contested middle (100%).");
 
     private static TooltipContent Tooltip(string title, string body) => new() { Title = title, Body = body };

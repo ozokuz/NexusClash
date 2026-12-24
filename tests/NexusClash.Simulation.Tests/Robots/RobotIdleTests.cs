@@ -105,7 +105,7 @@ public sealed class RobotIdleTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, 0f));
-        match.AddDeposit(RawResourceType.Wood, new Vector3(-8f, 0f, 6f), 1000);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(-8f, 0f, 6f), 1000);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 4f));
         Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
         TestMatches.RunTicks(match, 5);

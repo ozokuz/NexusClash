@@ -5,6 +5,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Views;
 
@@ -135,14 +136,14 @@ internal sealed class MatchViewNodes
         }
     }
 
-    /// <summary>How many visible, undepleted Deposits of <paramref name="resourceType"/> lie within <paramref name="range"/> of <paramref name="center"/>.</summary>
-    public int CountDepositsInRange(Vector3 center, RawResourceType resourceType, float range)
+    /// <summary>How many visible, undepleted Deposits of <paramref name="good"/> lie within <paramref name="range"/> of <paramref name="center"/>.</summary>
+    public int CountDepositsInRange(Vector3 center, DefinitionId good, float range)
     {
         float rangeSqr = range * range;
         int count = 0;
         foreach (Deposit d in Deposits)
         {
-            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.ResourceType != resourceType)
+            if (d == null || !GodotObject.IsInstanceValid(d) || d.IsDepleted || !d.Visible || d.Good != good)
             {
                 continue;
             }

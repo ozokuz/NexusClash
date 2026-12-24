@@ -137,16 +137,7 @@ public sealed partial class MatchConfig : Resource
     public GoodAmounts CombatRobotBuildCost;
     public float CombatRobotBuildSeconds;
 
-    // Clusters and Deposits
-    public int WoodDepositsPerClusterMin;
-    public int WoodDepositsPerClusterMax;
-
-    public int OreDepositsPerClusterMin;
-    public int OreDepositsPerClusterMax;
-
-    public int CrystalDepositsPerClusterMin;
-    public int CrystalDepositsPerClusterMax;
-
+    // Deposits
     /// <summary>Deposit yield Match setting: multiplies each Good's Deposit yield from the Good catalog.</summary>
     public float DepositYieldMultiplier = 1f;
 
@@ -260,15 +251,6 @@ public sealed partial class MatchConfig : Resource
         UphillMissChance = rules.EffectiveUphillMissChance;
         HighGroundRevealSeconds = rules.EffectiveHighGroundRevealSeconds;
         PlaybackSpeeds = rules.GetPlaybackSpeeds();
-
-        WoodDepositsPerClusterMin = rules.WoodDepositsPerClusterMin;
-        WoodDepositsPerClusterMax = rules.WoodDepositsPerClusterMax;
-
-        OreDepositsPerClusterMin = rules.OreDepositsPerClusterMin;
-        OreDepositsPerClusterMax = rules.OreDepositsPerClusterMax;
-
-        CrystalDepositsPerClusterMin = rules.CrystalDepositsPerClusterMin;
-        CrystalDepositsPerClusterMax = rules.CrystalDepositsPerClusterMax;
 
         BotTuning = rules.BotTuning != null ? rules.BotTuning.ToValues() : new BotTuningValues();
 
@@ -510,33 +492,10 @@ public sealed partial class MatchConfig : Resource
         return GetBuildingTuning(type).Cost;
     }
 
-    public void GetClusterDepositRange(RawResourceType type, out int minCount, out int maxCount)
+    /// <summary>The Yield each new Deposit of <paramref name="good"/> holds, after the Deposit yield multiplier.</summary>
+    public int GetDepositYield(DefinitionId good)
     {
-        switch (type)
-        {
-            case RawResourceType.Wood:
-                minCount = Mathf.Max(1, WoodDepositsPerClusterMin);
-                maxCount = Mathf.Max(minCount, WoodDepositsPerClusterMax);
-                break;
-            case RawResourceType.Ore:
-                minCount = Mathf.Max(1, OreDepositsPerClusterMin);
-                maxCount = Mathf.Max(minCount, OreDepositsPerClusterMax);
-                break;
-            case RawResourceType.Crystal:
-                minCount = Mathf.Max(1, CrystalDepositsPerClusterMin);
-                maxCount = Mathf.Max(minCount, CrystalDepositsPerClusterMax);
-                break;
-            default:
-                minCount = 1;
-                maxCount = 1;
-                break;
-        }
-    }
-
-    /// <summary>The Yield each new Deposit of <paramref name="type"/> holds, after the Deposit yield multiplier.</summary>
-    public int GetDepositYield(RawResourceType type)
-    {
-        return ScaleDepositYield(GetGoodDefinition(type.ToGoodId()), DepositYieldMultiplier);
+        return ScaleDepositYield(GetGoodDefinition(good), DepositYieldMultiplier);
     }
 
     /// <summary>One Deposit's Yield of <paramref name="definition"/>'s Good under the Deposit yield multiplier.</summary>

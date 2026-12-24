@@ -29,7 +29,8 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The footprint before any turn, X by Z in metres: <see cref="FootprintCells"/> of 1 m cells.</summary>
     public Vector2 FootprintSize => new(FootprintCells.X, FootprintCells.Y);
     [Export] public bool IsResourceStation { get; set; }
-    [Export] public RawResourceType StationResourceType { get; set; }
+    /// <summary>The id of the Good a Resource Station collects; empty for any other building.</summary>
+    [Export] public string StationGood { get; set; } = string.Empty;
     [Export] public bool IsAutomaticFactory { get; set; }
     [Export] public bool IsRobotFactory { get; set; }
     /// <summary>The id of the Good Combat robots Rearm here with; empty when none do.</summary>
@@ -69,7 +70,7 @@ public sealed partial class BuildingDefinition : Resource
         SightRange = SightRange,
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
-        StationGood = IsResourceStation ? StationResourceType.ToGoodId() : null,
+        StationGood = IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null,
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = Type == BuildingType.HQ,
         IsRobotFactory = IsRobotFactory,

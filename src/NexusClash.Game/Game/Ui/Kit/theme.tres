@@ -14,13 +14,10 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/backdrop.tres" id="9_pnfcs"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/banner_panel.tres" id="10_vl7n7"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_ammo.tres" id="11_0ht4j"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_crystal.tres" id="12_2dilg"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_green.tres" id="13_e3lbr"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_metal.tres" id="14_46t0g"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_ore.tres" id="15_1dr3e"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_paused.tres" id="16_844yw"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_progress.tres" id="17_vq8nb"]
-[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_wood.tres" id="18_72lhw"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_fill_good.tres" id="18_72lhw"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/bar_track.tres" id="19_8rojc"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/build_bar_panel.tres" id="21_i0fhc"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/BuildCardActiveButton/disabled.tres" id="22_yfdnq"]
@@ -193,20 +190,14 @@ BannerPanel/base_type = &"PanelContainer"
 BannerPanel/styles/panel = ExtResource("10_vl7n7")
 BarFillMagazine/base_type = &"Panel"
 BarFillMagazine/styles/panel = ExtResource("11_0ht4j")
-BarFillCrystal/base_type = &"Panel"
-BarFillCrystal/styles/panel = ExtResource("12_2dilg")
 BarFillGreen/base_type = &"Panel"
 BarFillGreen/styles/panel = ExtResource("13_e3lbr")
-BarFillMetal/base_type = &"Panel"
-BarFillMetal/styles/panel = ExtResource("14_46t0g")
-BarFillOre/base_type = &"Panel"
-BarFillOre/styles/panel = ExtResource("15_1dr3e")
 BarFillPaused/base_type = &"Panel"
 BarFillPaused/styles/panel = ExtResource("16_844yw")
 BarFillProgress/base_type = &"Panel"
 BarFillProgress/styles/panel = ExtResource("17_vq8nb")
-BarFillWood/base_type = &"Panel"
-BarFillWood/styles/panel = ExtResource("18_72lhw")
+BarFillGood/base_type = &"Panel"
+BarFillGood/styles/panel = ExtResource("18_72lhw")
 BarLeadLabel/base_type = &"Label"
 BarLeadLabel/colors/font_color = Color(0.30980393, 0.81960785, 0.54509807, 1)
 BarLeadLabel/font_sizes/font_size = 11
@@ -387,17 +378,14 @@ LeadLabel/font_sizes/font_size = 16
 LeadMutedLabel/base_type = &"LeadLabel"
 LeadMutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 Minimap/colors/camera_outline = Color(1, 1, 1, 0.7)
-Minimap/colors/crystal = Color(0.7058824, 0.54901963, 1, 1)
 Minimap/colors/enemy = Color(0.91764706, 0.4392157, 0.20392157, 1)
 Minimap/colors/explored_ground = Color(0.105882354, 0.14901961, 0.1882353, 1)
 Minimap/colors/explored_obstacle = Color(0.18431373, 0.23529412, 0.2784314, 1)
 Minimap/colors/outside = Color(0.015686275, 0.023529412, 0.03529412, 0.55)
-Minimap/colors/ore = Color(0.9490196, 0.7019608, 0.23921569, 1)
 Minimap/colors/player = Color(0.13725491, 0.654902, 0.75686276, 1)
 Minimap/colors/unexplored = Color(0.03529412, 0.05882353, 0.09019608, 1)
 Minimap/colors/visible_ground = Color(0.1882353, 0.25490198, 0.3019608, 1)
 Minimap/colors/visible_obstacle = Color(0.3764706, 0.44705883, 0.49019608, 1)
-Minimap/colors/wood = Color(0.4627451, 0.7647059, 0.41568628, 1)
 NoticePanel/base_type = &"PanelContainer"
 NoticePanel/styles/panel = ExtResource("80_jxjne")
 OpaqueCardPanel/base_type = &"PanelContainer"

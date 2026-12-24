@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -47,7 +48,7 @@ public sealed class FogOfWarTests
             AssertThat(fog.GridWidth).IsEqual(96);
             AssertThat(fog.GridHeight).IsEqual(96);
 
-            Deposit centerDeposit = CreateTestDeposit(arena.DepositsRoot, new Vector3(0f, 0f, 0f), RawResourceType.Crystal);
+            Deposit centerDeposit = CreateTestDeposit(arena.DepositsRoot, new Vector3(0f, 0f, 0f), ShippedGoods.Crystal);
             match.RegisterDeposit(centerDeposit);
             EntityId centerOrangeRobot = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.Worker, new Vector3(2f, 0f, 0f));
             Building centerOrangeBuilding = ArenaBuilder.CreateBuildingNode("CenterOrangeStation", new Vector3(-2f, 0f, 4f), SideId.Orange, BuildingType.OreStation, config, arena.BuildingsRoot);
@@ -239,7 +240,7 @@ public sealed class FogOfWarTests
         }
     }
 
-    private static Deposit CreateTestDeposit(Node parent, Vector3 pos, RawResourceType type)
+    private static Deposit CreateTestDeposit(Node parent, Vector3 pos, DefinitionId type)
     {
         var dep = Deposit.Instantiate(type);
         dep.Name = $"TestDeposit_{type}";

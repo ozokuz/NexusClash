@@ -133,17 +133,27 @@ public static class MapGenerator
             return false;
         }
 
-        if (settings.WoodClusters < 0 || settings.OreClusters < 0
-            || settings.CrystalClusters < 0 || settings.StarterClustersPerSide < 0)
+        if (settings.StarterClustersPerSide < 0 || settings.Clusters.Any(clusters => clusters.Count < 0))
         {
             failure = "Cluster counts and Starter Clusters per side must not be negative.";
             return false;
         }
 
-        int requiredStarters = settings.StarterClustersPerSide * rules.HqCount;
-        if (settings.WoodClusters < requiredStarters || settings.OreClusters < requiredStarters)
+        foreach (ClusterCount clusters in settings.Clusters)
         {
-            failure = $"Wood and Ore Cluster counts must each be at least {requiredStarters} to fit {settings.StarterClustersPerSide} Starter Clusters per side.";
+            if (clusters.Count > 0 && !rules.RawResources.Any(resource => resource.Good == clusters.Good))
+            {
+                failure = $"The Map settings ask for Clusters of \"{clusters.Good}\", which is not a Raw resource.";
+                return false;
+            }
+        }
+
+        int requiredStarters = settings.StarterClustersPerSide * rules.HqCount;
+        RawResourceRules? tooFew = rules.RawResources.FirstOrDefault(
+            resource => resource.FormsStarterClusters && settings.ClustersOf(resource.Good) < requiredStarters);
+        if (tooFew != null)
+        {
+            failure = $"The {tooFew.Name} Cluster count must be at least {requiredStarters} to fit {settings.StarterClustersPerSide} Starter Clusters per side.";
             return false;
         }
 

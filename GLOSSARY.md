@@ -110,7 +110,7 @@ Any item that can sit in a building's inventory and be carried by a robot.
 _Avoid_: Item, resource (when meaning any good), material
 
 **Raw resource**:
-A **Good** taken from the map. The raw resources are **Wood**, **Ore**, and **Crystal**.
+A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The match rules say which ones a map has.
 _Avoid_: Natural resource, raw material
 
 **Wood**:
@@ -147,7 +147,7 @@ A group of **Deposits** of one **Raw resource** placed slightly apart from each 
 _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 
 **Starter Cluster**:
-A **Wood** or **Ore** **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them.
+A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them: **Wood** and **Ore**, but not **Crystal**.
 _Avoid_: Home Cluster
 
 ## Robots
@@ -238,7 +238,7 @@ The starting building and storage for a side, where idle friendly **Robots** can
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The three types are the **Wood Station**, **Ore Station**, and **Crystal Station**.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**.
 
 **Construction site**:
 A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Robots**, which **step aside** off it; Workers make no progress while any Robot stands on it.

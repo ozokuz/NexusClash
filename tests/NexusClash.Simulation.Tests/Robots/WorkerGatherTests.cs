@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -14,15 +15,16 @@ public sealed class WorkerGatherTests
     private static readonly Vector3 _stationAt = new(0f, 0f, 0f);
 
     [Theory]
-    [InlineData(RawResourceType.Wood)]
-    [InlineData(RawResourceType.Ore)]
-    public void AWorkerGathersAndDeliversItsStationsGood(RawResourceType good)
+    [InlineData("wood")]
+    [InlineData("ore")]
+    public void AWorkerGathersAndDeliversItsStationsGood(string goodId)
     {
+        DefinitionId good = new(goodId);
         Match match = TestMatches.OnFlatGround();
-        EntityId station = match.AddBuilding(SideId.Cyan, good == RawResourceType.Wood ? TestMatches.Station : TestMatches.OreStation, _stationAt);
+        EntityId station = match.AddBuilding(SideId.Cyan, good == ShippedGoods.Wood ? TestMatches.Station : TestMatches.OreStation, _stationAt);
         match.AddDeposit(good, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-4f, 0f, 2f));
-        int before = TestMatches.GoodsOf(match, SideId.Cyan)[good.ToGoodId()];
+        int before = TestMatches.GoodsOf(match, SideId.Cyan)[good];
 
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
         Assert.Equal(WorkerState.MovingToDeposit, match.GetRobot(worker).Worker!.State);
@@ -30,7 +32,7 @@ public sealed class WorkerGatherTests
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Gathering, 10f));
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.MovingToStation, 10f));
         Assert.Equal(10, match.GetRobot(worker).Worker!.CargoAmount);
-        Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan)[good.ToGoodId()] == before + 10, 10f));
+        Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan)[good] == before + 10, 10f));
 
         WorkerJob job = match.GetRobot(worker).Worker!;
         Assert.Equal(0, job.CargoAmount);
@@ -43,8 +45,8 @@ public sealed class WorkerGatherTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
-        EntityId near = match.AddDeposit(RawResourceType.Wood, new Vector3(4f, 0f, 0f), 4);
-        EntityId far = match.AddDeposit(RawResourceType.Wood, new Vector3(-7f, 0f, 0f), 3);
+        EntityId near = match.AddDeposit(ShippedGoods.Wood, new Vector3(4f, 0f, 0f), 4);
+        EntityId far = match.AddDeposit(ShippedGoods.Wood, new Vector3(-7f, 0f, 0f), 3);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
 
@@ -66,7 +68,7 @@ public sealed class WorkerGatherTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
         TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 3, 10f));
@@ -107,7 +109,7 @@ public sealed class WorkerGatherTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
         TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 2, 10f));
@@ -159,7 +161,7 @@ public sealed class WorkerGatherTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(6f, 0f, 0f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(6f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(5f, 0f, 2f));
         TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount >= 3, 10f));
@@ -169,7 +171,7 @@ public sealed class WorkerGatherTests
         int cargo = job.CargoAmount;
         Assert.Equal(WorkerState.Idle, job.State);
         Assert.True(job.Station.IsNone);
-        Assert.Equal(RawResourceType.Wood, job.CargoType);
+        Assert.Equal(ShippedGoods.Wood, job.CargoType);
         Assert.True(cargo is > 0 and < 10);
 
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
@@ -186,9 +188,9 @@ public sealed class WorkerGatherTests
         EntityId woodStation = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, 0f));
         EntityId nearWoodStation = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(6f, 0f, 6f));
         EntityId oreStation = match.AddBuilding(SideId.Cyan, TestMatches.OreStation, new Vector3(-8f, 0f, 8f));
-        match.AddDeposit(RawResourceType.Ore, new Vector3(-10f, 0f, 12f), 100);
+        match.AddDeposit(ShippedGoods.Ore, new Vector3(-10f, 0f, 12f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(6f, 0f, 2.5f));
-        match.SetWorkerCargo(worker, RawResourceType.Wood, 4);
+        match.SetWorkerCargo(worker, ShippedGoods.Wood, 4);
         int before = TestMatches.GoodsOf(match, SideId.Cyan).Wood;
 
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], oreStation).Succeeded);

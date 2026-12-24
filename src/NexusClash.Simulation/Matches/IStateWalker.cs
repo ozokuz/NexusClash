@@ -39,4 +39,15 @@ internal static class StateWalkerExtensions
             value = new NexusClash.Simulation.Definitions.DefinitionId(text);
         }
     }
+
+    /// <summary>Walks an optional id: an empty string stands for none.</summary>
+    public static void Walk(this IStateWalker walker, ref NexusClash.Simulation.Definitions.DefinitionId? value)
+    {
+        string text = walker.IsReading ? string.Empty : value?.Value ?? string.Empty;
+        walker.Walk(ref text);
+        if (walker.IsReading)
+        {
+            value = text.Length == 0 ? null : new NexusClash.Simulation.Definitions.DefinitionId(text);
+        }
+    }
 }

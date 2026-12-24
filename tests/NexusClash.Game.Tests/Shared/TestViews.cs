@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -18,6 +19,6 @@ public static class TestViews
         new(new EntityId(id), side, DefinitionIds.Of(type), position.ToNumerics(), 0f, System.Numerics.Vector2.Zero, false,
             hp, maxHp, underConstruction, progress, false, 0f, null);
 
-    public static DepositView Deposit(int id, RawResourceType good, Vector3 position, int maxYield, int yield) =>
+    public static DepositView Deposit(int id, DefinitionId good, Vector3 position, int maxYield, int yield) =>
         new(new EntityId(id), good, position.ToNumerics(), maxYield, yield, true);
 }

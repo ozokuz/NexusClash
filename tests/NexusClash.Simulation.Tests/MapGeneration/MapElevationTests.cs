@@ -202,7 +202,7 @@ public sealed class MapElevationTests
             ElevationCoverage = 40,
             ObstacleDensity = 60,
             ObstacleBias = 50,
-            CrystalPrefersHighGround = true
+            PreferHighGround = true
         };
 
         // Crystal prefers High ground: a pair may fall back to lower ground, and on the odd Map
@@ -235,7 +235,7 @@ public sealed class MapElevationTests
                     Assert.Equal(terrain.HeightAt(deposit), deposit.Y);
                 }
 
-                if (cluster.Type != RawResourceType.Crystal)
+                if (cluster.Good != ShippedGoods.Crystal)
                 {
                     continue;
                 }
@@ -291,7 +291,7 @@ public sealed class MapElevationTests
             {
                 if (!fromPlayer.IsReachable(Cell(terrain, deposit)))
                 {
-                    return $"a {cluster.Type} Deposit can't be reached.";
+                    return $"a {cluster.Good} Deposit can't be reached.";
                 }
             }
         }

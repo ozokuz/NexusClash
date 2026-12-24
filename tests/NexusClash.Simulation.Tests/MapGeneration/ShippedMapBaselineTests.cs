@@ -25,8 +25,8 @@ public sealed class ShippedMapBaselineTests
     private static readonly (string Name, MapSettings Map)[] _presets =
     [
         ("Standard", TestMapSettings.Default),
-        ("Open field", TestMapSettings.Standard(MapShape.Rectangle, 128, 96) with { WoodClusters = 14, OreClusters = 14, ClusterSpread = 0.6f }),
-        ("Highlands", TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = 2, ElevationCoverage = 40, ObstacleDensity = 15, CrystalPrefersHighGround = true }),
+        ("Open field", TestMapSettings.Standard(MapShape.Rectangle, 128, 96) with { Clusters = TestMapSettings.Clusters(wood: 14, ore: 14), ClusterSpread = 0.6f }),
+        ("Highlands", TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = 2, ElevationCoverage = 40, ObstacleDensity = 15, PreferHighGround = true }),
         ("Maze", TestMapSettings.Standard(MapShape.Square, 112, 112) with { ObstacleDensity = 70, ObstacleBias = 80 }),
     ];
 
@@ -114,5 +114,5 @@ public sealed class ShippedMapBaselineTests
         return $"try {map.Attempt + 1}, {map.Clusters.Count} Clusters, {digest}, fingerprint {map.Fingerprint}";
     }
 
-    private static string GoodOf(GeneratedCluster cluster) => cluster.Type.ToGoodId().Value;
+    private static string GoodOf(GeneratedCluster cluster) => cluster.Good.Value;
 }

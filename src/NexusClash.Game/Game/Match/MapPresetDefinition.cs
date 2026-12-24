@@ -1,4 +1,6 @@
+using System.Linq;
 using Godot;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Match;
@@ -18,12 +20,11 @@ public sealed partial class MapPresetDefinition : Resource
     [Export] public int ElevationCoverage { get; set; }
     [Export] public int ObstacleDensity { get; set; }
     [Export] public int ObstacleBias { get; set; }
-    [Export] public int WoodClusters { get; set; }
-    [Export] public int OreClusters { get; set; }
-    [Export] public int CrystalClusters { get; set; }
+    /// <summary>The number of Clusters of each Raw resource, by Good id.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> Clusters { get; set; } = new();
     [Export] public int StarterClustersPerSide { get; set; }
     [Export(PropertyHint.Range, "0,1,0.01")] public float ClusterSpread { get; set; }
-    [Export] public bool CrystalPrefersHighGround { get; set; }
+    [Export] public bool PreferHighGround { get; set; }
 
     public MapPreset ToPreset() => new(Name, new MapSettings(Shape, Width, Depth)
     {
@@ -31,11 +32,9 @@ public sealed partial class MapPresetDefinition : Resource
         ElevationCoverage = ElevationCoverage,
         ObstacleDensity = ObstacleDensity,
         ObstacleBias = ObstacleBias,
-        WoodClusters = WoodClusters,
-        OreClusters = OreClusters,
-        CrystalClusters = CrystalClusters,
+        Clusters = [.. Clusters.Select(raw => new ClusterCount(new DefinitionId(raw.Key), raw.Value))],
         StarterClustersPerSide = StarterClustersPerSide,
         ClusterSpread = ClusterSpread,
-        CrystalPrefersHighGround = CrystalPrefersHighGround,
+        PreferHighGround = PreferHighGround,
     }, IsBuiltIn: true);
 }

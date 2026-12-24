@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Goods;
@@ -55,9 +56,7 @@ public sealed class MatchSettingsInMatchTests
     {
         MapSettings map = MatchSettings.Default.Map with
         {
-            WoodClusters = 6,
-            OreClusters = 6,
-            CrystalClusters = 4,
+            Clusters = TestMapSettings.Clusters(wood: 6, ore: 6, crystal: 4),
             StarterClustersPerSide = 1
         };
         MatchSettings chosen = new(
@@ -83,7 +82,7 @@ public sealed class MatchSettingsInMatchTests
         AssertThat(deposits.Count).IsGreater(0);
         foreach (Deposit deposit in deposits)
         {
-            int expected = deposit.ResourceType == RawResourceType.Crystal ? 45 : 120;
+            int expected = deposit.Good == ShippedGoods.Crystal ? 45 : 120;
             AssertThat(deposit.MaxYield).IsEqual(expected);
         }
     }
@@ -97,9 +96,7 @@ public sealed class MatchSettingsInMatchTests
         {
             Map = MatchSettings.Default.Map with
             {
-                WoodClusters = 6,
-                OreClusters = 6,
-                CrystalClusters = 4,
+                Clusters = TestMapSettings.Clusters(wood: 6, ore: 6, crystal: 4),
                 StarterClustersPerSide = 1
             }
         });
@@ -112,9 +109,7 @@ public sealed class MatchSettingsInMatchTests
         {
             Map = MatchSettings.Default.Map with
             {
-                WoodClusters = 18,
-                OreClusters = 18,
-                CrystalClusters = 8,
+                Clusters = TestMapSettings.Clusters(wood: 18, ore: 18, crystal: 8),
                 StarterClustersPerSide = 3
             }
         });
@@ -124,22 +119,22 @@ public sealed class MatchSettingsInMatchTests
 
         // The generated Map holds every Cluster requested.
         GeneratedMap map = dense.MatchController.Map!;
-        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Cyan, RawResourceType.Wood)).IsEqual(3);
-        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Cyan, RawResourceType.Ore)).IsEqual(3);
-        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Orange, RawResourceType.Wood)).IsEqual(3);
-        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Orange, RawResourceType.Ore)).IsEqual(3);
-        AssertThat(CountClusters(map, ClusterRole.Contested, null, RawResourceType.Wood)).IsEqual(12);
-        AssertThat(CountClusters(map, ClusterRole.Contested, null, RawResourceType.Ore)).IsEqual(12);
-        AssertThat(CountClusters(map, ClusterRole.Contested, null, RawResourceType.Crystal)).IsEqual(8);
+        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Cyan, ShippedGoods.Wood)).IsEqual(3);
+        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Cyan, ShippedGoods.Ore)).IsEqual(3);
+        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Orange, ShippedGoods.Wood)).IsEqual(3);
+        AssertThat(CountClusters(map, ClusterRole.Starter, SideId.Orange, ShippedGoods.Ore)).IsEqual(3);
+        AssertThat(CountClusters(map, ClusterRole.Contested, null, ShippedGoods.Wood)).IsEqual(12);
+        AssertThat(CountClusters(map, ClusterRole.Contested, null, ShippedGoods.Ore)).IsEqual(12);
+        AssertThat(CountClusters(map, ClusterRole.Contested, null, ShippedGoods.Crystal)).IsEqual(8);
         AssertThat(CountWoodAndOre(deposits)).IsGreater(sparseWoodAndOre);
     }
 
-    private static int CountClusters(GeneratedMap map, ClusterRole role, SideId? side, RawResourceType type)
+    private static int CountClusters(GeneratedMap map, ClusterRole role, SideId? side, DefinitionId type)
     {
         int count = 0;
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            if (cluster.Role == role && cluster.Side == side && cluster.Type == type)
+            if (cluster.Role == role && cluster.Side == side && cluster.Good == type)
             {
                 count++;
             }
@@ -152,7 +147,7 @@ public sealed class MatchSettingsInMatchTests
         int count = 0;
         foreach (Deposit deposit in deposits)
         {
-            if (deposit.ResourceType != RawResourceType.Crystal)
+            if (deposit.Good != ShippedGoods.Crystal)
             {
                 count++;
             }

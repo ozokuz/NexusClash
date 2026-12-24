@@ -342,7 +342,7 @@ public static class Observer
         CombatState? combat = robot.Combat;
         return new RobotDetail(
             worker?.State,
-            worker?.CargoType ?? default,
+            worker?.CargoType,
             worker?.CargoAmount ?? 0,
             combat?.Order,
             combat?.Stop ?? CombatStop.None,
@@ -404,7 +404,7 @@ public static class Observer
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
         if (robot.Worker is WorkerJob worker)
         {
-            RawResourceType? depositGood = match.TryGetDeposit(worker.Deposit, out DepositState deposit) ? deposit.Good : null;
+            DefinitionId? depositGood = match.TryGetDeposit(worker.Deposit, out DepositState deposit) ? deposit.Good : null;
             return worker.State switch
             {
                 WorkerState.MovingToDeposit => new RobotActivity(RobotActivityKind.MovingToDeposit, null, depositGood),

@@ -57,19 +57,19 @@ public sealed class MatchSettingsTests
     public void DepositYieldMultipliesEachGoodsDepositYieldRoundingDown()
     {
         MatchConfig poor = Apply(MatchSettings.Default with { DepositYield = DepositYieldLevel.Poor });
-        AssertThat(poor.GetDepositYield(RawResourceType.Wood)).IsEqual(120);
-        AssertThat(poor.GetDepositYield(RawResourceType.Ore)).IsEqual(120);
-        AssertThat(poor.GetDepositYield(RawResourceType.Crystal)).IsEqual(45);
+        AssertThat(poor.GetDepositYield(ShippedGoods.Wood)).IsEqual(120);
+        AssertThat(poor.GetDepositYield(ShippedGoods.Ore)).IsEqual(120);
+        AssertThat(poor.GetDepositYield(ShippedGoods.Crystal)).IsEqual(45);
 
         MatchConfig standard = Apply(MatchSettings.Default with { DepositYield = DepositYieldLevel.Standard });
-        AssertThat(standard.GetDepositYield(RawResourceType.Wood)).IsEqual(200);
-        AssertThat(standard.GetDepositYield(RawResourceType.Ore)).IsEqual(200);
-        AssertThat(standard.GetDepositYield(RawResourceType.Crystal)).IsEqual(75);
+        AssertThat(standard.GetDepositYield(ShippedGoods.Wood)).IsEqual(200);
+        AssertThat(standard.GetDepositYield(ShippedGoods.Ore)).IsEqual(200);
+        AssertThat(standard.GetDepositYield(ShippedGoods.Crystal)).IsEqual(75);
 
         MatchConfig rich = Apply(MatchSettings.Default with { DepositYield = DepositYieldLevel.Rich });
-        AssertThat(rich.GetDepositYield(RawResourceType.Wood)).IsEqual(300);
-        AssertThat(rich.GetDepositYield(RawResourceType.Ore)).IsEqual(300);
-        AssertThat(rich.GetDepositYield(RawResourceType.Crystal)).IsEqual(112);
+        AssertThat(rich.GetDepositYield(ShippedGoods.Wood)).IsEqual(300);
+        AssertThat(rich.GetDepositYield(ShippedGoods.Ore)).IsEqual(300);
+        AssertThat(rich.GetDepositYield(ShippedGoods.Crystal)).IsEqual(112);
     }
 
     [TestCase]
@@ -78,12 +78,10 @@ public sealed class MatchSettingsTests
         MapSettings customMap = TestMapSettings.Standard(MapShape.Round, 112, 112)
         with
         {
-            WoodClusters = 10,
-            OreClusters = 8,
-            CrystalClusters = 4,
+            Clusters = TestMapSettings.Clusters(wood: 10, ore: 8, crystal: 4),
             StarterClustersPerSide = 1,
             ClusterSpread = 0.8f,
-            CrystalPrefersHighGround = true,
+            PreferHighGround = true,
             ElevationLevels = 3,
             ElevationCoverage = 25
         };
