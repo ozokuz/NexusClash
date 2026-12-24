@@ -44,7 +44,7 @@ public sealed class MatchSettingsFactionTests
     [TestCase]
     public void SeatsLeftAlonePlayTheDefaultFaction()
     {
-        MatchConfig config = MatchConfig.LoadDefault();
+        var config = MatchConfig.LoadDefault();
 
         With(MatchFormat.FreeForAllThree).WithFaction(SideId.Orange, SecondFaction.Homesteaders, SecondFaction.Clankers)
             .ApplyTo(config, MatchConfig.LoadDefaultRules());
