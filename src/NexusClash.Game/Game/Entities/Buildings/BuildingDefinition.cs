@@ -61,6 +61,11 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int Places { get; set; }
     /// <summary>The changes of job Units can Retrain through here, in display order; they need <see cref="Places"/>.</summary>
     [Export] public RetrainDefinition[] Retrains { get; set; } = [];
+    /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
+    [Export] public int Housing { get; set; }
+    /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
+    [Export] public string ArrivingUnit { get; set; } = string.Empty;
+    [Export] public float ArrivalSeconds { get; set; }
     /// <summary>The id of the Good Combat units Rearm here with; empty when none do.</summary>
     [Export] public string RearmGood { get; set; } = string.Empty;
     [Export] public int WeaponDamage { get; set; }
@@ -98,6 +103,8 @@ public sealed partial class BuildingDefinition : Resource
         Produces = AuthoredIds.ToIds(Produces),
         Places = Places,
         Retrains = [.. System.Array.ConvertAll(Retrains, change => change.ToRecord())],
+        Housing = Housing,
+        Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,

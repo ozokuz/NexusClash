@@ -166,6 +166,17 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(robotFactory.ToRecord().RearmGood).IsNull();
         AssertThat(robotFactory.ToRecord().IsProductionBuilding).IsTrue();
         AssertThat(robotFactory.ToRecord().Produces).IsEqual(ValueList.Create<DefinitionId>([new("worker"), new("combat_robot")]));
+        AssertThat(robotFactory.ToRecord().Arrivals).IsNull();
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ABuildingsHousingAndArrivalsConvertToItsRecord()
+    {
+        BuildingRecord cottage = new BuildingDefinition { Id = "test_cottage", Housing = 4, ArrivingUnit = "worker", ArrivalSeconds = 60f }.ToRecord();
+
+        AssertThat(cottage.Housing).IsEqual(4);
+        AssertThat(cottage.Arrivals).IsEqual(new ArrivalRecord(UnitIds.Worker, 60f));
     }
 
     [TestCase]
@@ -396,6 +407,7 @@ public sealed class DefinitionRecordConversionTests
                 Opening = ["test_lodge", "test_hall"],
                 Expansions = [new BotExpansionDefinition { Building = "test_hall", MaxCount = 3, MinStockpile = new() { ["wood"] = 70 } }],
                 StockedFighterCosts = 4,
+                SpareHousing = 2,
                 StaffFirst = ["crystal"],
                 ScarceGoods =
                 [
@@ -418,6 +430,7 @@ public sealed class DefinitionRecordConversionTests
                 Opening = [new DefinitionId("test_lodge"), new DefinitionId("test_hall")],
                 Expansions = [new BotExpansionRecord { Building = new DefinitionId("test_hall"), MaxCount = 3, MinStockpile = Amounts(new GoodAmount(_wood, 70)) }],
                 StockedFighterCosts = 4,
+                SpareHousing = 2,
                 StaffFirst = [_crystal],
                 ScarceGoods =
                 [

@@ -331,6 +331,7 @@ public static partial class MatchViewCodec
             }
 
             writer.Write(detail.UnderAttackSeconds);
+            ArrivalViewCodec.Write(writer, detail.Arrivals);
             WriteInterior(writer, detail.Interior);
         }
     }
@@ -360,7 +361,8 @@ public static partial class MatchViewCodec
             TurretView? turret = reader.ReadBool()
                 ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId())
                 : null;
-            detail = new BuildingDetail(builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ReadInterior(reader));
+            detail = new BuildingDetail(
+                builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader));
         }
 
         return new BuildingView(

@@ -32,6 +32,7 @@ internal sealed class BotRoster
             Add(units, opening.Unit);
         }
 
+        AddUnitsOf(units, definitions.GetBuilding(faction.Hq));
         foreach (DefinitionId id in faction.Buildings)
         {
             BuildingRecord building = definitions.GetBuilding(id);
@@ -40,10 +41,12 @@ internal sealed class BotRoster
                 _stationGoods.Add(good);
             }
 
-            foreach (DefinitionId unit in building.Produces)
+            if (building is { Housing: > 0, IsHq: false })
             {
-                Add(units, unit);
+                HousingToAdd ??= building;
             }
+
+            AddUnitsOf(units, building);
         }
 
         // Before the Retrained ones join: nobody pays the build cost of those.
@@ -92,6 +95,9 @@ internal sealed class BotRoster
     /// <summary>The HQ it may add; null when it may only have its starting one.</summary>
     public BuildingRecord? PlaceableHq => Faction.CanPlace(Faction.Hq) ? _definitions.GetBuilding(Faction.Hq) : null;
 
+    /// <summary>The first building it may add for Housing, apart from an HQ; null when it has none.</summary>
+    public BuildingRecord? HousingToAdd { get; }
+
     /// <summary>True when this is the roster of <paramref name="side"/> in <paramref name="match"/>.</summary>
     public bool IsFor(Match match, SideId side) =>
         ReferenceEquals(_definitions, match.Definitions) && ReferenceEquals(Faction, match.FactionOf(side));
@@ -130,6 +136,20 @@ internal sealed class BotRoster
         }
 
         return most;
+    }
+
+    /// <summary>Adds the Units <paramref name="building"/> produces and the one it brings.</summary>
+    private void AddUnitsOf(List<UnitRecord> units, BuildingRecord building)
+    {
+        foreach (DefinitionId unit in building.Produces)
+        {
+            Add(units, unit);
+        }
+
+        if (building.Arrivals is ArrivalRecord arrivals)
+        {
+            Add(units, arrivals.Unit);
+        }
     }
 
     private void Add(List<UnitRecord> units, DefinitionId id)

@@ -156,7 +156,7 @@ public sealed partial class Match
         }
 
         UnitRecord next = Definitions.GetUnit(queue.Waiting[0]);
-        if (UnitCountOf(building.Side) >= FactionOf(building.Side).UnitCap)
+        if (UnitCountOf(building.Side) >= UnitCapOf(building.Side))
         {
             queue.SetBlock(ProductionBlock.UnitCap, default);
             return;
@@ -178,6 +178,12 @@ public sealed partial class Match
     {
         DefinitionId unit = queue.EndActiveBuild();
         ReleaseUnitSlot(building.Side);
+        SpawnBeside(building, unit);
+    }
+
+    /// <summary>Puts a new <paramref name="unit"/> of <paramref name="building"/>'s Side next to it, with its event.</summary>
+    private void SpawnBeside(BuildingState building, DefinitionId unit)
+    {
         TryFindSpawnPoint(building, allowFallback: true, out Vector3 position, out float yaw);
         EntityId spawned = SpawnUnit(building.Side, unit, position, yaw);
         _tickEvents.Add(new UnitProduced(_tick, building.Side, position, building.Id, spawned));

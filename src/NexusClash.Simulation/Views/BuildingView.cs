@@ -29,7 +29,7 @@ public sealed record BuildingView(
 
 /// <summary>
 /// What only the building's Team (or a spectator) knows: its builders, how long construction
-/// takes at their pace (0 when done or nobody builds), its factory and Turret state, and who is
+/// takes at their pace (0 when done or nobody builds), its factory, Turret and arrivals, and who is
 /// inside (<see cref="Interior"/>; null when no Unit can go in).
 /// </summary>
 public sealed record BuildingDetail(
@@ -39,6 +39,7 @@ public sealed record BuildingDetail(
     FactoryView? AutomaticFactory,
     TurretView? Turret,
     float UnderAttackSeconds,
+    ArrivalView? Arrivals = null,
     InteriorView? Interior = null);
 
 /// <summary>

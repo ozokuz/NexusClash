@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Buildings;
 /// <summary>
 /// A building or Construction site in a <see cref="Match"/>: its Side, definition, place, HP and
 /// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Unit id),
-/// a running Deconstruct, its factory production and a Turret's weapon.
+/// a running Deconstruct, its factory production, its arrivals and a Turret's weapon.
 /// </summary>
 public sealed class BuildingState
 {
@@ -56,6 +56,7 @@ public sealed class BuildingState
         _isUnderConstruction = _constructionDuration > 0f;
         ProductionBuilding = record.IsProductionBuilding ? new ProductionBuildingState() : null;
         AutomaticFactory = record.IsAutomaticFactory ? new AutomaticFactoryState() : null;
+        Arrivals = record.Arrivals != null ? new ArrivalState() : null;
         Turret = record.WeaponDamage > 0 ? new TurretState() : null;
     }
 
@@ -118,6 +119,9 @@ public sealed class BuildingState
 
     /// <summary>The cycle of an automatic factory; null for any other building.</summary>
     public AutomaticFactoryState? AutomaticFactory { get; private set; }
+
+    /// <summary>The countdown to the next Unit it brings; null for a building that brings none.</summary>
+    public ArrivalState? Arrivals { get; private set; }
 
     /// <summary>The hole the footprint cuts in the navmesh: its cells, so no yaw (a quarter turn is already in <see cref="Footprint"/>).</summary>
     public NavFootprint NavFootprint => new(_position, _footprint);
@@ -368,5 +372,13 @@ public sealed class BuildingState
         }
 
         AutomaticFactory?.Walk(walker);
+        bool hasArrivals = Arrivals != null;
+        walker.Walk(ref hasArrivals);
+        if (walker.IsReading)
+        {
+            Arrivals = hasArrivals ? new ArrivalState() : null;
+        }
+
+        Arrivals?.Walk(walker);
     }
 }

@@ -37,6 +37,12 @@ public sealed record BuildingRecord
     /// <summary>The changes of job Units Retrain for inside, in the order the UI shows them; empty when it offers none.</summary>
     public ValueList<RetrainRecord> Retrains { get; init; } = [];
 
+    /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
+    public int Housing { get; init; }
+
+    /// <summary>The Units it brings over time once finished; null when it brings none.</summary>
+    public ArrivalRecord? Arrivals { get; init; }
+
     /// <summary>The Good Combat units Rearm here with, out of the Side's Goods; null when none do. Only Units whose weapon fires it come.</summary>
     public DefinitionId? RearmGood { get; init; }
     public int WeaponDamage { get; init; }
