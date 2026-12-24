@@ -8,7 +8,7 @@ namespace NexusClash.Entities.Buildings.Turret;
 /// <summary>
 /// The Turret part of a building view: it reads the Turret from the local viewer's match view
 /// (<see cref="TurretView"/>) and turns the Turret head towards its target. The match fires the
-/// Turret in its building's slot of the Side phase, 1 Ammo per shot from the Side's Goods.
+/// Turret in its building's slot of the Side phase, one of the Good it fires per shot, from the Side's Goods.
 /// </summary>
 public sealed partial class TurretBehavior : Node
 {

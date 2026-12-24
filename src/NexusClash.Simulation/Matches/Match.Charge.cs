@@ -15,8 +15,8 @@ namespace NexusClash.Simulation.Matches;
 /// without a leash, then carries on to its point. It only sets off along a path that stays within the
 /// leash, or on an Attack-move within engage range of the enemy, so an enemy on High ground with the
 /// Ramp far away is left alone. It looks for enemies once every repath interval, in its own tick of
-/// that interval by entity id, so that a crowd's scans never fall in one tick, and each scan looks
-/// for a path to a few enemies at most.
+/// that interval by entity id, which spreads a crowd's scans over the interval's ticks (a crowd larger
+/// than the interval shares some), and each scan looks for a path to a few enemies at most.
 /// </summary>
 public sealed partial class Match
 {
