@@ -171,7 +171,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of <paramref name="side"/>'s buildings in entity-id order: Deconstruct, then
-    /// construction, then recovery, then factory production, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
+    /// construction, then recovery, then factory production and arrivals, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
     /// recovery (until the match result moves in, #19).
     /// </summary>
     private void TickBuildingsOf(SideId side, bool matchEnded)
@@ -224,7 +224,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of building <paramref name="id"/> alone: Deconstruct, then construction, then
-    /// recovery, then its factory production. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
+    /// recovery, then its factory production and arrivals. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
     /// </summary>
     private void TickBuilding(EntityId id, bool matchEnded)
     {
@@ -256,6 +256,7 @@ public sealed partial class Match
 
         building.AdvanceRecovery(tickSeconds, rules);
         TickProduction(building);
+        TickArrivals(building);
     }
 
     /// <summary>

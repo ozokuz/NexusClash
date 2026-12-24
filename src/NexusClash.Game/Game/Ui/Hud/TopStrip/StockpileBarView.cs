@@ -191,10 +191,14 @@ public sealed partial class StockpileBarView : Node
     {
         int alive = _side != null ? _side.LiveUnitCount : 0;
         int building = _side != null ? _side.ReservedUnitSlots : 0;
+        FactionRecord? faction = _side != null && _match?.Config is MatchConfig config ? config.FactionOf(_side.Side) : null;
+        string source = faction != null && _match?.Definitions?.HasHousing(faction) == true
+            ? $"Your finished buildings have Housing for {UnitCap}; {faction.UnitCap} is the most you can have."
+            : "Units waiting in a Production queue do not count.";
         return new TooltipContent
         {
             Title = "Unit cap",
-            Body = $"{alive + building} of {UnitCap} Units: {alive} alive, {building} being built. Units waiting in a Production queue do not count.",
+            Body = $"{alive + building} of {UnitCap} Units: {alive} alive, {building} being built. {source}",
             Warning = IsAtUnitCap ? "Unit cap reached" : null!
         };
     }

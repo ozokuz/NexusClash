@@ -44,7 +44,7 @@ public sealed class SideState
     public int ReservedUnitSlots => _replicatedReservedUnitSlots;
     public int LiveUnitCount => CountLiveUnits();
 
-    /// <summary>The most Units the Side may have, its Faction's cap, from the match view; 0 before the first view.</summary>
+    /// <summary>The most Units the Side may have, from the match view; 0 before the first view.</summary>
     public int UnitCap { get; private set; }
     public int UsedUnitCap => LiveUnitCount + ReservedUnitSlots;
 

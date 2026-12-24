@@ -95,7 +95,7 @@ public sealed partial class Match
     /// <summary>The generated Map the match is played on, if it has one.</summary>
     public GeneratedMap? Map => Settings.Map;
 
-    /// <summary>The Faction <paramref name="side"/> plays: what it may place and its Unit cap.</summary>
+    /// <summary>The Faction <paramref name="side"/> plays: what it may place and grow to.</summary>
     public FactionRecord FactionOf(SideId side)
     {
         IReadOnlyList<SideId> sides = MatchFormats.Sides(Settings.Format);
@@ -229,7 +229,7 @@ public sealed partial class Match
     /// reserved Unit cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
     /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
-    /// and last the orders queued for the next tick. Each building carries its factory production.
+    /// and last the orders queued for the next tick. Each building carries its factory production and arrivals.
     /// </summary>
     private void Walk(IStateWalker walker)
     {

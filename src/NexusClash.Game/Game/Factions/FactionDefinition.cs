@@ -30,7 +30,7 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The amount of each Good a Side opens with, by Good id, before the Starting resources Match setting.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
-    /// <summary>The most Units a Side may have.</summary>
+    /// <summary>The most Units a Side may have. When its HQ or buildings provide Housing, the Side's cap is its Housing and this is the maximum.</summary>
     [Export] public int UnitCap { get; set; }
 
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
