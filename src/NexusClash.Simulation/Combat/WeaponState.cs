@@ -42,6 +42,7 @@ public sealed class WeaponState
         _shotInterval = SimMath.Max(0.05f, record.Interval);
         _weaponRange = SimMath.Max(0.5f, record.Range);
         _rearmReach = interactionReach;
+        Charge = record.Charge is ChargeRecord charge ? new ChargeState(charge) : null;
     }
 
     public CombatOrder Order { get => (CombatOrder)_order; internal set => _order = (int)value; }
@@ -93,6 +94,9 @@ public sealed class WeaponState
     public float AttackMoveStoppingDistance { get => _attackMoveStoppingDistance; internal set => _attackMoveStoppingDistance = value; }
     internal bool AttackMoveHalted { get => _attackMoveHalted; set => _attackMoveHalted = value; }
 
+    /// <summary>How it goes for enemies past its range; null when it only fights those within it.</summary>
+    public ChargeState? Charge { get; private set; }
+
     /// <summary>True when it goes to Rearm by itself once its Magazine runs empty.</summary>
     public bool AutoRearm { get => _autoRearm; internal set => _autoRearm = value; }
 
@@ -103,7 +107,17 @@ public sealed class WeaponState
         ResumeTarget = EntityId.None;
         RearmStation = EntityId.None;
         Stop = CombatStop.None;
+        DropCharge();
         Order = CombatOrder.Idle;
+    }
+
+    /// <summary>Lets go of the enemy it charges, if any.</summary>
+    internal void DropCharge()
+    {
+        if (Charge != null)
+        {
+            Charge.Target = EntityId.None;
+        }
     }
 
     internal void Walk(IStateWalker walker)
@@ -126,5 +140,13 @@ public sealed class WeaponState
         walker.Walk(ref _attackMoveStoppingDistance);
         walker.Walk(ref _attackMoveHalted);
         walker.Walk(ref _autoRearm);
+        bool charges = Charge != null;
+        walker.Walk(ref charges);
+        if (walker.IsReading)
+        {
+            Charge = charges ? new ChargeState() : null;
+        }
+
+        Charge?.Walk(walker);
     }
 }

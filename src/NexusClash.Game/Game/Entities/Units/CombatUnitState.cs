@@ -8,5 +8,6 @@ public enum CombatUnitState
     Attacking = 2,
     Rearming = 3,
     WaitingForAmmo = 4,
-    AttackMoving = 5
+    AttackMoving = 5,
+    Charging = 6,
 }

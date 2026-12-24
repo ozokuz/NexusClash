@@ -116,6 +116,8 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float MoveStoppingDistance { get; set; }
     /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
     [Export] public float WeaponRangeTolerance { get; set; }
+    /// <summary>Slack, in metres, past a melee weapon's range within which a strike still lands.</summary>
+    [Export] public float MeleeRangeTolerance { get; set; }
     /// <summary>Slack, in metres, past a Combat unit's rearm reach within which it can rearm.</summary>
     [Export] public float RearmReachTolerance { get; set; }
     /// <summary>How close, in metres, a Worker stops to the Deposit, Station or site point it was sent to.</summary>
@@ -223,6 +225,7 @@ public sealed partial class MatchRulesResource : Resource
         CombatStoppingDistance = CombatStoppingDistance,
         MoveStoppingDistance = MoveStoppingDistance,
         WeaponRangeTolerance = WeaponRangeTolerance,
+        MeleeRangeTolerance = MeleeRangeTolerance,
         RearmReachTolerance = RearmReachTolerance,
         WorkerStopDistance = WorkerStopDistance,
         MeleeStopDistance = MeleeStopDistance,

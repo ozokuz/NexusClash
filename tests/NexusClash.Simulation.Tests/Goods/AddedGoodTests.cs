@@ -155,6 +155,28 @@ public sealed class AddedGoodTests
     }
 
     [Fact]
+    public void UnitsThatFireDifferentGoodsEachRearmAtTheBuildingThatHandsOutTheirs()
+    {
+        Match match = MatchWithAlloy();
+        CombatTestMatches.AddAmmo(match, SideId.Cyan, 50);
+        EntityId munitions = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(0f, 0f, 8f));
+        EntityId arsenal = match.AddBuilding(SideId.Cyan, _arsenal, new Vector3(0f, 0f, -8f));
+
+        // Each stands beside the other's building.
+        EntityId lancer = match.SpawnUnit(SideId.Cyan, _lancer, new Vector3(0f, 0f, 5f));
+        EntityId robot = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, -5f));
+
+        Assert.Equal(2, TestOrders.For(match, MatchOrderKind.Rearm, [lancer, robot]).Accepted);
+        Assert.Equal(arsenal, match.GetUnit(lancer).Weapon!.RearmStation);
+        Assert.Equal(munitions, match.GetUnit(robot).Weapon!.RearmStation);
+        Assert.True(TestMatches.RunUntil(
+            match, () => match.GetUnit(lancer).Weapon!.IsMagazineFull && match.GetUnit(robot).Weapon!.IsMagazineFull, 20f));
+
+        Assert.Equal(StartingAlloy - 8, AlloyOf(match, SideId.Cyan));
+        Assert.Equal(50 - match.GetUnit(robot).Weapon!.MagazineCapacity, CombatTestMatches.AmmoOf(match, SideId.Cyan));
+    }
+
+    [Fact]
     public void ChecksAndChargesOfGoodsAllocateNothing()
     {
         ILogistics goods = MatchWithAlloy().Goods;

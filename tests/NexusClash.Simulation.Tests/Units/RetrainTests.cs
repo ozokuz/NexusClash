@@ -107,6 +107,38 @@ public sealed class RetrainTests
     }
 
     [Fact]
+    public void ANewFighterChargesAsItsNewJobAndIgnoresEnemiesOnItsWayBack()
+    {
+        MatchDefinitions definitions = TestMelee.Definitions(TestRetraining.With(TestMatches.Definitions()));
+        definitions = definitions.With(buildings:
+        [
+            .. definitions.Buildings.Select(building => building.Id != TestRetraining.Yard ? building : building with
+            {
+                Retrains =
+                [
+                    new RetrainRecord { From = TestRetraining.Villager, To = TestMelee.Swordsman, Seconds = 1f },
+                    new RetrainRecord { From = TestMelee.Swordsman, To = TestRetraining.Villager, Seconds = 1f },
+                ],
+            }),
+        ]);
+        Match match = TestRetraining.OnFlatGround(out EntityId yard, definitions: definitions);
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestRetraining.Villager, _nearby);
+        TestRetraining.Retrain(match, yard, TestMelee.Swordsman, unit);
+        TestRetraining.AwaitJob(match, unit, TestMelee.Swordsman);
+        Vector3 outward = Vector3.Normalize(match.GetUnit(unit).Position);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMelee.Shieldbearer, outward * 16f);
+        EntityId second = match.SpawnUnit(SideId.Cyan, TestMelee.Swordsman, outward * 11f);
+
+        Assert.True(TestMatches.RunUntil(match, () => ChargedBy(second) == enemy, 2f));
+        TestRetraining.Retrain(match, yard, TestRetraining.Villager, second);
+        Assert.Equal(EntityId.None, ChargedBy(second));
+        TestRetraining.AwaitJob(match, second, TestRetraining.Villager);
+        Assert.True(TestMatches.RunUntil(match, () => ChargedBy(unit) == enemy, 5f));
+
+        EntityId ChargedBy(EntityId id) => match.GetUnit(id).Weapon!.Charge!.Target;
+    }
+
+    [Fact]
     public void ANewFighterStartsWithAnEmptyMagazine()
     {
         Match match = TestRetraining.OnFlatGround(out EntityId yard);
