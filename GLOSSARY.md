@@ -236,6 +236,10 @@ _Avoid_: Command (when meaning one instruction)
 An **Order** to move to a point and fight the enemy **Units** and buildings met on the way, then carry on to the point.
 _Avoid_: A-move, attack-ground
 
+**Charge**:
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+_Avoid_: Chase, aggro, rush
+
 **Order queue**:
 The **Orders** a **Unit** has been given to carry out one after another once its current Order is done.
 _Avoid_: Waypoints, command queue

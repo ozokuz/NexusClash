@@ -347,7 +347,7 @@ public sealed partial class Match
 
     /// <summary>
     /// True when Unit <paramref name="id"/> is Idle: alive, no current Order, an empty Order queue,
-    /// not firing at anything, and not recovering health at an HQ.
+    /// not charging or firing at anything, and not recovering health at an HQ.
     /// </summary>
     public bool IsUnitIdle(EntityId id)
     {
@@ -356,7 +356,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (unit.Weapon != null && IsAutoFiring(unit, unit.Weapon))
+        if (unit.Weapon is WeaponState weapon && (weapon.Order == CombatOrder.Charging || IsAutoFiring(unit, weapon)))
         {
             return false;
         }
@@ -364,13 +364,17 @@ public sealed partial class Match
         return !(unit.IsDamaged && IsWithinOwnHqHealRange(unit));
     }
 
-    /// <summary>True while Unit <paramref name="unit"/> is still carrying out an Order: moving, working, or fighting one.</summary>
+    /// <summary>
+    /// True while Unit <paramref name="unit"/> is still carrying out an Order: moving, working, or
+    /// fighting one. A charge an Idle Unit started by itself is not one, so a queued Order replaces it.
+    /// </summary>
     private bool HasCurrentOrder(UnitState unit)
     {
         ArgumentNullException.ThrowIfNull(unit);
-        return unit.Mover.IsMoving
-            || unit.IsWorking
-            || unit.Weapon is { Order: not CombatOrder.Idle };
+        return unit.Weapon is not { Order: CombatOrder.Charging }
+            && (unit.Mover.IsMoving
+                || unit.IsWorking
+                || unit.Weapon is { Order: not CombatOrder.Idle });
     }
 
     /// <summary>True when Unit <paramref name="unit"/> stands within heal range of a finished HQ of its Side.</summary>

@@ -275,7 +275,7 @@ public static class Observer
                     }
                     else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
                     {
-                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Hit));
+                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result));
                     }
 
                     break;
@@ -326,7 +326,7 @@ public static class Observer
         Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
         float length = SimMath.Length(flat);
         Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Hit = true };
+        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit };
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
@@ -421,6 +421,7 @@ public static class Observer
                 CombatOrder.Rearming => new UnitActivity(UnitActivityKind.Rearming),
                 CombatOrder.WaitingForAmmo => new UnitActivity(UnitActivityKind.WaitingForAmmo),
                 CombatOrder.AttackMoving => new UnitActivity(UnitActivityKind.AttackMoving),
+                CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge => new UnitActivity(UnitActivityKind.Attacking, Subject(charge.Target)),
                 _ => new UnitActivity(UnitActivityKind.Moving),
             };
         }
@@ -464,6 +465,10 @@ public static class Observer
                     return new RoutePoint(MatchOrderKind.AttackMove, combat.AttackMovePoint);
                 case CombatOrder.Attacking:
                     target = combat.Target.IsLive ? combat.Target.Id : EntityId.None;
+                    kind = MatchOrderKind.Attack;
+                    break;
+                case CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge:
+                    target = charge.Target;
                     kind = MatchOrderKind.Attack;
                     break;
                 case CombatOrder.Rearming:

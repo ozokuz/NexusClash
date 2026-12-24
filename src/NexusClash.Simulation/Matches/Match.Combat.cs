@@ -16,9 +16,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far past its range a melee strike still lands, in metres.</summary>
-    private const float MeleeRangeTolerance = 0.15f;
-
     /// <summary>Gives Unit <paramref name="id"/> an Attack Order on Unit or building <paramref name="target"/>.</summary>
     private CombatOrderRejection Attack(EntityId id, EntityId target, bool matchEnded = false)
     {
@@ -96,7 +93,7 @@ public sealed partial class Match
             && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true) != null;
     }
 
-    private float RangeToleranceOf(WeaponState combat) => combat.HasMagazine ? Definitions.Rules.WeaponRangeTolerance : MeleeRangeTolerance;
+    private float RangeToleranceOf(WeaponState combat) => combat.HasMagazine ? Definitions.Rules.WeaponRangeTolerance : Definitions.Rules.MeleeRangeTolerance;
 
     private float AttackStoppingDistanceOf(WeaponState combat) =>
         combat.HasMagazine ? Definitions.Rules.CombatStoppingDistance : Definitions.Rules.MeleeStopDistance;
@@ -187,6 +184,9 @@ public sealed partial class Match
             case CombatOrder.AttackMoving:
                 TickAttackMoving(unit, combat);
                 break;
+            case CombatOrder.Charging:
+                TickCharging(unit, combat, combat.Charge!);
+                break;
         }
     }
 
@@ -201,6 +201,11 @@ public sealed partial class Match
         UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true);
         if (target == null)
         {
+            if (combat.Charge is ChargeState charge)
+            {
+                TryStartCharge(unit, combat, charge);
+            }
+
             return;
         }
 
@@ -296,6 +301,11 @@ public sealed partial class Match
 
     private void TickAttackMoving(UnitState unit, WeaponState combat)
     {
+        if (combat.Charge is ChargeState charge && TickAttackMoveCharge(unit, combat, charge))
+        {
+            return;
+        }
+
         EntityId target = FindAttackMoveTarget(unit, combat.WeaponRange + RangeToleranceOf(combat), out Vector3 targetCenter);
         if (!target.IsNone)
         {
@@ -374,7 +384,7 @@ public sealed partial class Match
         {
             if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
             {
-                Consider(candidate.Id, candidate.Position, candidate.PicksTargets ? 0 : 2, UnitEdgeDistance(candidate, unit.Position));
+                Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
         }
 
@@ -382,8 +392,7 @@ public sealed partial class Match
         {
             if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
             {
-                int priority = candidate.Turret != null && !candidate.IsUnderConstruction ? 1 : 3;
-                Consider(candidate.Id, candidate.Position, priority, DistanceToEdge(candidate, unit.Position));
+                Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), DistanceToEdge(candidate, unit.Position));
             }
         }
 
@@ -405,6 +414,11 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>An Attack-move's priority for an enemy, lowest first: Units that pick targets, finished Turrets, other Units, other buildings.</summary>
+    private static int AttackMovePriorityOf(UnitState candidate) => candidate.PicksTargets ? 0 : 2;
+
+    private static int AttackMovePriorityOf(BuildingState candidate) => candidate.Turret != null && !candidate.IsUnderConstruction ? 1 : 3;
+
     private void StopAndWait(UnitState unit, WeaponState combat, CombatStop reason)
     {
         combat.RearmStation = EntityId.None;
@@ -423,6 +437,7 @@ public sealed partial class Match
     /// </summary>
     private void HandleEmptyMagazine(UnitState unit, WeaponState combat, EntityId targetToResume, bool resumeAttackMove)
     {
+        combat.DropCharge();
         if (!combat.AutoRearm)
         {
             unit.Queue.Clear();

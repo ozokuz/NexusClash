@@ -18,9 +18,19 @@ public sealed record WeaponRecord
     /// </summary>
     public bool PicksTargets { get; init; }
 
+    /// <summary>How it goes for enemies past its range while it picks targets; null when it only fights those within it.</summary>
+    public ChargeRecord? Charge { get; init; }
+
     /// <summary>What it shoots with; null for a melee weapon.</summary>
     public MagazineRecord? Magazine { get; init; }
 }
+
+/// <summary>
+/// How a weapon that picks targets charges: it goes for enemies within <paramref name="EngageRange"/>
+/// metres, longer than the weapon's own range. While Idle it gives up once it is further than
+/// <paramref name="Leash"/> metres from where it stood; an Attack-move has no leash.
+/// </summary>
+public sealed record ChargeRecord(float EngageRange, float Leash);
 
 /// <summary>A weapon's Magazine: how many shots it holds and the Good each shot takes, which it is Rearmed with.</summary>
 public sealed record MagazineRecord(int Capacity, DefinitionId Good);

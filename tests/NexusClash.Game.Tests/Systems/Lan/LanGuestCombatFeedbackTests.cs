@@ -40,7 +40,7 @@ public sealed class LanGuestCombatFeedbackTests
             System.Numerics.Vector3 at = orange.SimulationState!.Position;
             int hp = orange.SimulationState.Hp;
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostMatch.LanSync!,
-                new ShotFired(tick, SideId.Cyan, cyan.SimulationState!.Position, cyan.Id, orange.Id, at, true),
+                new ShotFired(tick, SideId.Cyan, cyan.SimulationState!.Position, cyan.Id, orange.Id, at, ShotResult.Hit),
                 new EntityDamaged(tick, SideId.Orange, at, orange.Id, cyan.Id, 1, hp - 1),
                 new CombatStopped(tick, SideId.Orange, at, orange.Id, CombatStop.MagazineEmpty));
             LanTestHelper.CleanupLanAndUi(hostRoot);

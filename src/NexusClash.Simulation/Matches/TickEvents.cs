@@ -10,19 +10,25 @@ public abstract record TickEvent(long Tick, SideId Side, Vector3 Position);
 /// <summary>
 /// <paramref name="Shooter"/> (a Combat unit or Turret of <paramref name="Side"/>) fired from its
 /// muzzle at <paramref name="Position"/> at <paramref name="Target"/>, aiming at
-/// <paramref name="TargetPoint"/>; <paramref name="Hit"/> is false for an uphill miss.
+/// <paramref name="TargetPoint"/>; <paramref name="Result"/> tells a hit from an uphill miss or a shield's block.
 /// </summary>
-public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, bool Hit)
-    : TickEvent(Tick, Side, Position);
+public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, ShotResult Result)
+    : TickEvent(Tick, Side, Position)
+{
+    public bool Hit => Result == ShotResult.Hit;
+}
 
 /// <summary>
 /// A shot from a shooter the viewer did not see came in at <paramref name="Target"/> of
 /// <paramref name="Side"/> (the target's Side), aimed at <paramref name="Position"/>;
-/// <paramref name="Hit"/> is false for a miss. The fog filter turns such a <see cref="ShotFired"/>
+/// <paramref name="Result"/> tells what became of it. The fog filter turns such a <see cref="ShotFired"/>
 /// into this, so nothing of the shooter (who it is, where it stands, whose it is) reaches the viewer.
 /// </summary>
-public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, bool Hit)
-    : TickEvent(Tick, Side, Position);
+public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, ShotResult Result)
+    : TickEvent(Tick, Side, Position)
+{
+    public bool Hit => Result == ShotResult.Hit;
+}
 
 /// <summary><paramref name="Target"/> of <paramref name="Side"/> took <paramref name="Amount"/> damage from <paramref name="Source"/>, leaving <paramref name="HpAfter"/>.</summary>
 public sealed record EntityDamaged(long Tick, SideId Side, Vector3 Position, EntityId Target, EntityId Source, int Amount, int HpAfter)

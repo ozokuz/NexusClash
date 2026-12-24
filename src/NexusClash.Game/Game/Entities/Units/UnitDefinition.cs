@@ -54,12 +54,20 @@ public sealed partial class UnitDefinition : Resource
     [Export] public int WeaponDamage { get; set; }
     [Export] public float AttackInterval { get; set; }
     [Export] public float AttackRange { get; set; }
+    /// <summary>How far away it goes for enemies while it picks targets, longer than <see cref="AttackRange"/>, in metres; 0 when it only fights those in range.</summary>
+    [Export] public float EngageRange { get; set; }
+    /// <summary>How far it goes from where it stood Idle before it gives up and walks back, in metres; needed with an <see cref="EngageRange"/>.</summary>
+    [Export] public float EngageLeash { get; set; }
     /// <summary>True when it picks targets by itself, while Idle and on an Attack-move.</summary>
     [Export] public bool PicksTargets { get; set; }
     /// <summary>How many shots its Magazine holds; 0 for a melee weapon, which needs none.</summary>
     [Export] public int MagazineCapacity { get; set; }
     /// <summary>The id of the Good its weapon fires and its Magazine holds; empty without a Magazine.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
+
+    /// <summary>The chance that its shield blocks a shot from a Unit or a defence building; 0 without a shield.</summary>
+    [ExportGroup("Shield")]
+    [Export(PropertyHint.Range, "0,1,0.01")] public float ShieldBlockChance { get; set; }
 
     [ExportGroup("")]
     [Export] public float InteractionReach { get; set; }
@@ -111,9 +119,11 @@ public sealed partial class UnitDefinition : Resource
                 Interval = AttackInterval,
                 Range = AttackRange,
                 PicksTargets = PicksTargets,
+                Charge = EngageRange > 0f ? new ChargeRecord(EngageRange, EngageLeash) : null,
                 Magazine = HasMagazine ? new MagazineRecord(MagazineCapacity, new DefinitionId(WeaponGood)) : null,
             }
             : null,
+        ShieldBlockChance = ShieldBlockChance,
         InteractionReach = InteractionReach,
         Radius = Radius,
         Height = Height,

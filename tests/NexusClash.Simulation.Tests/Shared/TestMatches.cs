@@ -90,6 +90,7 @@ internal static class TestMatches
             CombatStoppingDistance = 0.2f,
             MoveStoppingDistance = 0.5f,
             WeaponRangeTolerance = 0.05f,
+            MeleeRangeTolerance = 0.15f,
             RearmReachTolerance = 0.15f,
             WorkerStopDistance = 0.25f,
             MeleeStopDistance = 0.2f,

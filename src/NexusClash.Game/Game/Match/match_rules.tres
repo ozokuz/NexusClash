@@ -263,6 +263,7 @@ CombatRepathSeconds = 0.35
 CombatStoppingDistance = 0.2
 MoveStoppingDistance = 0.5
 WeaponRangeTolerance = 0.05
+MeleeRangeTolerance = 0.15
 RearmReachTolerance = 0.15
 WorkerStopDistance = 0.25
 MeleeStopDistance = 0.2

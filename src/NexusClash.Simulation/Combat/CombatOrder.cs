@@ -9,4 +9,7 @@ public enum CombatOrder
     Rearming = 3,
     WaitingForAmmo = 4,
     AttackMoving = 5,
+
+    /// <summary>No Order of its player's: Idle, it went for an enemy past its weapon range, fights it, or walks back.</summary>
+    Charging = 6,
 }
