@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1")
-Type = 1
+Id = "combat_robot"
 DisplayName = "Combat robot"
 Description = "Shoots enemy Robots and buildings. Uses Ammo from its Magazine."
 BuildCost = Dictionary[String, int]({"crystal": 4, "metal": 8})

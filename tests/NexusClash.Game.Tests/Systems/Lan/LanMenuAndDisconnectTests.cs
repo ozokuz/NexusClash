@@ -9,6 +9,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
+using NexusClash.Tools;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -39,7 +40,7 @@ public sealed class LanMenuAndDisconnectTests
             MatchFlowController? flow = nav.MatchFlow;
 
             // 1. Esc cancels placement first
-            placement.BeginPlacement(BuildingType.WoodStation);
+            placement.BeginPlacement(BuildingIds.WoodStation);
             AssertThat(placement.IsPlacing).IsTrue();
             flow!.HandleEscapePressed();
             AssertThat(placement.IsPlacing).IsFalse();

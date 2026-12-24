@@ -6,6 +6,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -297,7 +298,7 @@ public sealed class LanFogOfWarTests
             Building sceneHq = guestMatch.PlayerHq!;
 
             Building drawn = guestMatch.GuestViews.ShowBuilding(TestViews.Building(
-                77, sceneHq.Side, BuildingType.HQ, sceneHq.GlobalPosition, 800, 800));
+                77, sceneHq.Side, BuildingIds.Hq, sceneHq.GlobalPosition, 800, 800));
 
             AssertThat(drawn).IsSame(sceneHq);
             AssertThat(sceneHq.Id.Value).IsEqual(77);

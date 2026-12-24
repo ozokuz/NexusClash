@@ -1,6 +1,5 @@
 using Godot;
 using NexusClash.Data;
-using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -8,11 +7,27 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Entities.Buildings;
 
-/// <summary>Editor-authored definition of a building type: costs, HP, build time, sight, footprint, combat/station stats, preview icon, and optional scene.</summary>
+/// <summary>Editor-authored definition of a building: its id, costs, HP, build time, sight, footprint, combat/station stats, preview icon, and optional scene.</summary>
 [GlobalClass]
 public sealed partial class BuildingDefinition : Resource
 {
-    [Export] public BuildingType Type { get; set; }
+    private string _id = string.Empty;
+    private DefinitionId? _definitionId;
+
+    /// <summary>The building's stable id in lowercase snake_case, unique in its catalogue. Orders, Replays and LAN name the building by it.</summary>
+    [Export]
+    public string Id
+    {
+        get => _id;
+        set
+        {
+            _id = value;
+            _definitionId = null;
+        }
+    }
+
+    /// <summary><see cref="Id"/> as the simulation keys it.</summary>
+    public DefinitionId DefinitionId => _definitionId ??= new DefinitionId(_id);
     [Export] public string DisplayName { get; set; } = string.Empty;
     [Export] public string Description { get; set; } = string.Empty;
     [Export] public bool Buildable { get; set; }
@@ -28,9 +43,16 @@ public sealed partial class BuildingDefinition : Resource
 
     /// <summary>The footprint before any turn, X by Z in metres: <see cref="FootprintCells"/> of 1 m cells.</summary>
     public Vector2 FootprintSize => new(FootprintCells.X, FootprintCells.Y);
+
+    /// <summary>True for the building each Side starts with, and loses the match without.</summary>
+    [Export] public bool IsHq { get; set; }
     [Export] public bool IsResourceStation { get; set; }
     /// <summary>The id of the Good a Resource Station collects; empty for any other building.</summary>
     [Export] public string StationGood { get; set; } = string.Empty;
+
+    /// <summary>The Good a Resource Station collects; null for any other building.</summary>
+    public DefinitionId? StationGoodId => IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null;
+
     [Export] public bool IsAutomaticFactory { get; set; }
     [Export] public bool IsRobotFactory { get; set; }
     /// <summary>The id of the Good Combat robots Rearm here with; empty when none do.</summary>
@@ -40,6 +62,11 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public float WeaponRange { get; set; }
     /// <summary>The id of the Good each shot takes one of; empty without a weapon.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
+
+    /// <summary>True when the building has a weapon.</summary>
+    public bool IsTurret => WeaponDamage > 0;
+
+    public bool IsFactory => IsAutomaticFactory || IsRobotFactory;
     [Export] public Texture2D? PreviewIcon { get; set; }
     [Export] public PackedScene? Scene { get; set; }
 
@@ -48,20 +75,9 @@ public sealed partial class BuildingDefinition : Resource
         return AuthoredGoods.ToAmounts(Cost);
     }
 
-    public BuildingTuning ToBuildingTuning()
-    {
-        return new BuildingTuning
-        {
-            Cost = GetCost(),
-            ConstructionSeconds = ConstructionSeconds,
-            MaxHp = MaxHp,
-            SightRange = SightRange
-        };
-    }
-
     public BuildingRecord ToRecord() => new()
     {
-        Id = DefinitionIds.Of(Type),
+        Id = DefinitionId,
         Buildable = Buildable,
         MaxPerSide = MaxPerSide,
         Cost = GetCost(),
@@ -70,9 +86,9 @@ public sealed partial class BuildingDefinition : Resource
         SightRange = SightRange,
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
-        StationGood = IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null,
+        StationGood = StationGoodId,
         IsAutomaticFactory = IsAutomaticFactory,
-        IsHq = Type == BuildingType.HQ,
+        IsHq = IsHq,
         IsRobotFactory = IsRobotFactory,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
         WeaponDamage = WeaponDamage,

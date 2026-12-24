@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
 
@@ -123,7 +124,7 @@ internal sealed class BuildingViewSync
     private Building NodeFor(BuildingView shown)
     {
         EntityId id = shown.Id;
-        BuildingType type = DefinitionIds.BuildingTypeOf(shown.Definition);
+        DefinitionId type = shown.Definition;
         if (_nodes.Entities.TryGetBuilding(id, out Building? existing))
         {
             if (existing.Type == type)
@@ -135,7 +136,7 @@ internal sealed class BuildingViewSync
             Hide(id, destroyed: false);
         }
 
-        if (type == BuildingType.HQ
+        if (_match.Config.Buildings.Find(type) is { IsHq: true }
             && _nodes.SceneHqs.GetValueOrDefault(shown.Side) is Building sceneHq && GodotObject.IsInstanceValid(sceneHq)
             && !sceneHq.IsQueuedForDeletion()
             && IsSceneHqOf(sceneHq, shown))

@@ -1,6 +1,6 @@
 using System;
 using Godot;
-using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
@@ -19,8 +19,8 @@ public static class MapGenerationRulesConfig
             return config.MapGeneration with
             {
                 Format = config.Format,
-                HqFootprint = config.GetBuildingFootprint(BuildingType.HQ).ToNumerics(),
-                InteractionReach = config.WorkerInteractionReach,
+                HqFootprint = config.Buildings.Hq.FootprintSize.ToNumerics(),
+                InteractionReach = config.Robots.Worker.InteractionReach,
                 StationFootprint = LargestStationFootprint(config).ToNumerics(),
                 StationReach = config.ResourceStationDepositRange
             };
@@ -30,11 +30,11 @@ public static class MapGenerationRulesConfig
     private static Vector2 LargestStationFootprint(MatchConfig config)
     {
         Vector2 largest = Vector2.Zero;
-        foreach (BuildingType type in Enum.GetValues<BuildingType>())
+        foreach (BuildingDefinition building in config.Buildings.All)
         {
-            if (BuildingCatalog.TryGetStationGood(type, out _))
+            if (building.IsResourceStation)
             {
-                largest = largest.Max(config.GetBuildingFootprint(type));
+                largest = largest.Max(building.FootprintSize);
             }
         }
 

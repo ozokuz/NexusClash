@@ -8,6 +8,8 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
@@ -42,11 +44,11 @@ public sealed class NavigationAndStressTests
             await runner.SimulateFrames(1);
 
             // 2. Place 18 more buildings (total 20 buildings including PlayerHQ + OrangeHQ) with navigation footprints.
-            BuildingType[] types =
+            DefinitionId[] types =
             {
-                BuildingType.WoodStation, BuildingType.OreStation, BuildingType.CrystalStation,
-                BuildingType.MetalFactory, BuildingType.RobotFactory, BuildingType.MunitionsFactory,
-                BuildingType.Turret
+                BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation,
+                BuildingIds.MetalFactory, BuildingIds.RobotFactory, BuildingIds.MunitionsFactory,
+                BuildingIds.Turret
             };
 
             int placedCount = 2; // PlayerHQ + OrangeHQ
@@ -58,7 +60,7 @@ public sealed class NavigationAndStressTests
 
             for (int i = 0; i < 9; i++)
             {
-                BuildingType type = types[i % types.Length];
+                DefinitionId type = types[i % types.Length];
                 if (TryPlaceStressBuilding(match, arena.BuildingsRoot, SideId.Cyan, type, match.PlayerHq.GlobalPosition, i, occupiedCenters))
                 {
                     placedCount++;
@@ -144,7 +146,7 @@ public sealed class NavigationAndStressTests
         MatchController match,
         Node buildingsRoot,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 anchor,
         int seed,
         List<Vector3> occupiedCenters)
@@ -226,7 +228,7 @@ public sealed class NavigationAndStressTests
 
             Vector3 snapped = sampled.ToGodot();
 
-            RobotType type = (index % 2 == 0) ? RobotType.CombatRobot : RobotType.Worker;
+            DefinitionId type = (index % 2 == 0) ? RobotIds.CombatRobot : RobotIds.Worker;
             match.SpawnRobot(side, type, snapped, yaw);
         }
     }

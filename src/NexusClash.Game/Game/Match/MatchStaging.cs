@@ -100,7 +100,7 @@ public static class MatchStaging
     /// <paramref name="position"/> and redraws the views. Returns its entity id: the Robot has a node
     /// only while the local viewer sees it.
     /// </summary>
-    public static EntityId SpawnRobot(MatchController match, SideId side, RobotType type, Vector3 position, float yaw = 0f)
+    public static EntityId SpawnRobot(MatchController match, SideId side, DefinitionId type, Vector3 position, float yaw = 0f)
     {
         SimulationMatch simulation = SimulationOf(match);
         Vector3 at = match.OnGround(position);
@@ -109,7 +109,7 @@ public static class MatchStaging
             at = match.OnGround(sampled.ToGodot());
         }
 
-        EntityId id = simulation.SpawnRobot(side, DefinitionIds.Of(type), at.ToNumerics(), yaw);
+        EntityId id = simulation.SpawnRobot(side, type, at.ToNumerics(), yaw);
         match.RedrawStaged();
         return id;
     }
@@ -235,7 +235,7 @@ public static class MatchStaging
             List<EntityId> shooters = [];
             foreach (System.Numerics.Vector3 spot in ShooterSpots(simulation, center, halfSize, Math.Min(shots, MostShooters)))
             {
-                shooters.Add(SpawnRobot(match, enemy, RobotType.CombatRobot, spot.ToGodot()));
+                shooters.Add(SpawnRobot(match, enemy, ShooterOf(simulation).Id, spot.ToGodot()));
             }
 
             if (shooters.Count == 0)
@@ -270,7 +270,7 @@ public static class MatchStaging
         }
 
         List<EntityId> all = [.. volleys.SelectMany(volley => volley.Shooters)];
-        float interval = simulation.Definitions.GetRobot(DefinitionIds.Of(RobotType.CombatRobot)).AttackInterval;
+        float interval = ShooterOf(simulation).AttackInterval;
         int ticks = (int)((most + 3) * interval * TickRate.TicksPerSecond);
         for (int i = 0; i <= ticks; i++)
         {
@@ -377,7 +377,11 @@ public static class MatchStaging
     }
 
     private static int ShotDamage(MatchController match) =>
-        SimulationOf(match).Definitions.GetRobot(DefinitionIds.Of(RobotType.CombatRobot)).WeaponDamage;
+        ShooterOf(SimulationOf(match)).WeaponDamage;
+
+    /// <summary>The Robot staging shoots with: the match's first Combat robot.</summary>
+    private static RobotRecord ShooterOf(SimulationMatch simulation) =>
+        simulation.Definitions.Robots.First(robot => !robot.IsWorker);
 
     /// <summary>The HP Robot or building <paramref name="id"/> has; 0 once it is gone.</summary>
     private static int HpOf(SimulationMatch simulation, EntityId id)

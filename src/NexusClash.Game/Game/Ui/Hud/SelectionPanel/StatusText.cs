@@ -18,9 +18,9 @@ public static class StatusText
     /// <summary>"Gathering Wood", "Returning to Wood Station", "Attacking Worker", "Idle"…</summary>
     /// <param name="activity">What the Robot does.</param>
     /// <param name="weaponGood">The Good its weapon fires, which it may wait for.</param>
-    public static string Activity(RobotActivity activity, DefinitionId? weaponGood)
+    public static string Activity(RobotActivity activity, DefinitionId? weaponGood, MatchConfig? config = null)
     {
-        string? subject = activity.Subject is { } id ? DefinitionIds.DisplayNameOf(id) : null;
+        string? subject = activity.Subject is { } id ? MatchConfig.DisplayNameOf(id, config) : null;
         string? cargo = activity.Good is { } carried ? GoodCatalog.GetDisplayName(carried) : null;
         return activity.Kind switch
         {
@@ -44,13 +44,13 @@ public static class StatusText
     public static string Stop(CombatStop stop, DefinitionId? weaponGood) => CombatRobotLogic.FormatStop(stop, weaponGood);
 
     /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
-    public static string Turret(TurretView turret, DefinitionId? weaponGood)
+    public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null)
     {
         string good = weaponGood is { } fired ? GoodCatalog.GetDisplayName(fired) : "Goods";
         if (turret.StockpileAmmo is not int stockpile)
         {
             return turret.OutOfAmmo ? $"No {good} in Stockpile"
-                : turret.Target is { } aimed ? $"Firing at {DefinitionIds.DisplayNameOf(aimed)}" : "Ready";
+                : turret.Target is { } aimed ? $"Firing at {MatchConfig.DisplayNameOf(aimed, config)}" : "Ready";
         }
 
         if (stockpile <= 0)
@@ -59,7 +59,7 @@ public static class StatusText
         }
 
         return turret.Target is { } target
-            ? $"Firing at {DefinitionIds.DisplayNameOf(target)}  •  Stockpile {good}: {stockpile}"
+            ? $"Firing at {MatchConfig.DisplayNameOf(target, config)}  •  Stockpile {good}: {stockpile}"
             : $"Ready  •  Stockpile {good}: {stockpile}";
     }
 

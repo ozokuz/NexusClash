@@ -11,38 +11,9 @@ using NexusClash.Systems.Orders;
 
 namespace NexusClash.Entities.Robots.Worker;
 
-/// <summary>Order validation, reachable Deposit search, and resource-backed tuning helpers for Workers.</summary>
+/// <summary>What a Worker is doing in words, and reach and facing helpers for Workers.</summary>
 internal static class WorkerOrderPlanner
 {
-    /// <summary>
-    /// The Worker tuning of <paramref name="controller"/>'s match config; outside a match, the
-    /// authored Worker definition's.
-    /// </summary>
-    public static float GetInteractionReach(MatchController? controller = null) =>
-        ConfigOf(controller)?.WorkerInteractionReach ?? WorkerDefinition.InteractionReach;
-
-    public static int GetCarryCapacity(MatchController? controller = null) =>
-        Mathf.Max(1, ConfigOf(controller)?.WorkerCarryCapacity ?? WorkerDefinition.CarryCapacity);
-
-    public static float GetFillSeconds(MatchController? controller = null) =>
-        Mathf.Max(0.1f, ConfigOf(controller)?.WorkerFillSeconds ?? WorkerDefinition.FillSeconds);
-
-    public static float GetUnloadSeconds(MatchController? controller = null) =>
-        Mathf.Max(0.05f, ConfigOf(controller)?.WorkerUnloadSeconds ?? WorkerDefinition.UnloadSeconds);
-
-    public static int GetMeleeDamage(MatchController? controller = null) =>
-        Mathf.Max(1, ConfigOf(controller)?.WorkerMeleeDamage ?? WorkerDefinition.WeaponDamage);
-
-    public static float GetMeleeInterval(MatchController? controller = null) =>
-        Mathf.Max(0.05f, ConfigOf(controller)?.WorkerMeleeInterval ?? WorkerDefinition.AttackInterval);
-
-    public static float GetMeleeRange(MatchController? controller = null) =>
-        Mathf.Max(0.5f, ConfigOf(controller)?.WorkerMeleeRange ?? WorkerDefinition.AttackRange);
-
-    private static MatchConfig? ConfigOf(MatchController? controller) => (controller ?? MatchController.FindFor(null))?.Config;
-
-    private static RobotDefinition WorkerDefinition => Robot.GetDefinition(RobotType.Worker);
-
     public static string FormatActivityLabel(
         WorkerState state,
         Deposit? targetDeposit,

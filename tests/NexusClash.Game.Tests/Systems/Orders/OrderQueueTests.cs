@@ -1,4 +1,5 @@
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -112,7 +113,7 @@ public sealed class OrderQueueTests
             List<string> refusedAtCursor = new();
             input.OrderRefusedAtCursor += (message, _) => refusedAtCursor.Add(message);
             Building station = LanTestHelper.PlaceOperationalBuilding(
-                match, SideId.Cyan, BuildingType.WoodStation, NearestWoodDeposit(match));
+                match, SideId.Cyan, BuildingIds.WoodStation, NearestWoodDeposit(match));
             Robot gatherer = match.GetRobots(SideId.Cyan)[0];
             Robot queuer = match.GetRobots(SideId.Cyan)[1];
             Vector3[] points = ThreePointsNear(match, gatherer.GlobalPosition);
@@ -161,7 +162,7 @@ public sealed class OrderQueueTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
             input.Selection.SelectSingleRobot(combat);
             Vector3[] points = ThreePointsNear(match, combat.GlobalPosition);
             input.HandleRightClickTarget(root, points[2], shiftHeld: false);

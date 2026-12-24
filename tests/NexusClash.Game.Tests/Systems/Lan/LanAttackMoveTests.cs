@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Matches;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
@@ -79,7 +80,7 @@ public sealed class LanAttackMoveTests
 
         // The Guest's Robots are out of the Host's sight: the Host reaches them by id.
         EntityId orangeWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
-        EntityId orangeCombat = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.CombatRobot, TestRobots.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
+        EntityId orangeCombat = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.CombatRobot, TestRobots.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
         Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
         List<MatchOrder> recorded = new();
         match.OrderRecorded += order => recorded.Add(order.Order);

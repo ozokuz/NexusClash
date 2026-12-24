@@ -19,8 +19,6 @@ namespace NexusClash.Entities.Robots.Worker;
 /// </summary>
 public sealed partial class WorkerBehavior : Node
 {
-    public static float InteractionReach => WorkerOrderPlanner.GetInteractionReach();
-
     [Export] private Robot _robot = null!;
 
     private WorkerState _unboundState = WorkerState.Idle;
@@ -55,8 +53,8 @@ public sealed partial class WorkerBehavior : Node
             && detail.IsBuildingInReach && detail.Targets.ConstructionSite == site.Id;
     }
 
-    public int CarryCapacity => WorkerOrderPlanner.GetCarryCapacity(Controller);
-    public int MeleeDamage => WorkerOrderPlanner.GetMeleeDamage(Controller);
+    public int CarryCapacity => Mathf.Max(1, OwnerRobot?.Definition?.CarryCapacity ?? 0);
+    public int MeleeDamage => Mathf.Max(1, OwnerRobot?.Definition?.WeaponDamage ?? 0);
 
     public string ActivityLabel => WorkerOrderPlanner.FormatActivityLabel(
         State, TargetDeposit, AssignedStation, IsOneTimeDelivery, CargoType, AssignedConstructionSite, AttackTarget, OwnerRobot);

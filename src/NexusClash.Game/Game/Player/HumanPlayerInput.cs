@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -187,7 +188,7 @@ public sealed partial class HumanPlayerInput : Node
         // B arms only the very next key: a digit then picks a building instead of a Command group.
         bool buildMenuArmed = _isBuildMenuArmed;
         _isBuildMenuArmed = false;
-        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, out BuildingType building))
+        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, match.Config.Buildings, out DefinitionId building))
         {
             return PickBuilding(building);
         }
@@ -198,15 +199,16 @@ public sealed partial class HumanPlayerInput : Node
             return true;
         }
 
+        if (ControlBindings.TryGetRobotForKey(key, match.Config.Robots, out DefinitionId queued))
+        {
+            return QueueRobotOnSelectedFactory(queued, match);
+        }
+
         switch (key)
         {
             case ControlBindings.BuildMenu:
                 _isBuildMenuArmed = _placementController != null;
                 return _isBuildMenuArmed;
-            case ControlBindings.QueueWorker:
-                return QueueRobotOnSelectedFactory(RobotType.Worker, match);
-            case ControlBindings.QueueCombatRobot:
-                return QueueRobotOnSelectedFactory(RobotType.CombatRobot, match);
             case ControlBindings.ToggleProductionPause:
                 return TogglePauseOnSelectedFactory(match);
             case ControlBindings.SelectCombatRobots:
@@ -239,7 +241,7 @@ public sealed partial class HumanPlayerInput : Node
         return building.RobotFactory;
     }
 
-    private bool QueueRobotOnSelectedFactory(RobotType type, MatchController match)
+    private bool QueueRobotOnSelectedFactory(DefinitionId type, MatchController match)
     {
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
@@ -275,7 +277,7 @@ public sealed partial class HumanPlayerInput : Node
     }
 
     /// <summary>B, then 1–7: start placing <paramref name="type"/>, or cancel if it is already being placed.</summary>
-    private bool PickBuilding(BuildingType type)
+    private bool PickBuilding(DefinitionId type)
     {
         if (_placementController == null)
         {
@@ -394,7 +396,7 @@ public sealed partial class HumanPlayerInput : Node
             MatchOrderKind? buildingOrder = altHeld ? MatchOrderKind.DeliverCargo
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
-                : hitBuilding.Type == BuildingType.MunitionsFactory ? MatchOrderKind.Rearm
+                : hitBuilding.IsMunitionsFactory ? MatchOrderKind.Rearm
                 : null;
             if (buildingOrder != null)
             {

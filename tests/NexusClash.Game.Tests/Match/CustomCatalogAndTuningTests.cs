@@ -7,6 +7,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -58,8 +59,8 @@ public sealed class CustomCatalogAndTuningTests
     public void CustomCatalogsDriveSoloAndProxySpawnDefinitionsFootprintsAndDepositYield()
     {
         MatchRulesResource defaultRules = MatchConfig.LoadDefaultRules();
-        BuildingDefinition defaultTurret = BuildingCatalog.GetBuildingDefinition(BuildingType.Turret)!;
-        RobotDefinition defaultWorker = BuildingCatalog.GetRobotDefinition(RobotType.Worker)!;
+        BuildingDefinition defaultTurret = BuildingCatalog.Default.Find(BuildingIds.Turret)!;
+        RobotDefinition defaultWorker = RobotCatalog.Default.Find(RobotIds.Worker)!;
         GoodDefinition defaultWood = GoodCatalog.GetDefinition(ShippedGoods.Wood)!;
 
         var customTurret = (BuildingDefinition)defaultTurret.Duplicate();
@@ -117,7 +118,7 @@ public sealed class CustomCatalogAndTuningTests
             "CustomTurret",
             new Vector3(-24f, 0f, -24f),
             SideId.Cyan,
-            BuildingType.Turret,
+            BuildingIds.Turret,
             config,
             arena.BuildingsRoot,
             startUnderConstruction: false);
@@ -136,10 +137,10 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(box.Size.Z).IsEqualApprox(4f, 0.001f);
 
         // 4. LAN proxy paths also use custom MatchConfig definitions
-        Robot proxyRobot = match.GuestViews.ShowRobot(TestViews.Robot(901, SideId.Orange, RobotType.Worker, new Vector3(20f, 0f, 20f)));
+        Robot proxyRobot = match.GuestViews.ShowRobot(TestViews.Robot(901, SideId.Orange, RobotIds.Worker, new Vector3(20f, 0f, 20f)));
         AssertThat(proxyRobot.Definition).IsSame(customWorker);
 
-        match.GuestViews.ShowBuilding(TestViews.Building(902, SideId.Orange, BuildingType.Turret, new Vector3(18f, 0f, 18f), 345, 345));
+        match.GuestViews.ShowBuilding(TestViews.Building(902, SideId.Orange, BuildingIds.Turret, new Vector3(18f, 0f, 18f), 345, 345));
         AssertThat(match.TryGetBuilding(new EntityId(902), out Building? proxyTurret)).IsTrue();
         AssertThat(proxyTurret!.Definition).IsSame(customTurret);
         AssertThat(proxyTurret.FootprintSize).IsEqual(new Vector2(5f, 4f));

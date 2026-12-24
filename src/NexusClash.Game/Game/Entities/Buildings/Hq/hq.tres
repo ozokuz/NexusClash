@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1")
-Type = 0
+Id = "hq"
 DisplayName = "HQ"
 Description = "Your starting building and storage. You may build one more; lose every HQ and you lose the match."
 Buildable = true
@@ -16,6 +16,7 @@ ConstructionSeconds = 40.0
 MaxHp = 800
 SightRange = 18.0
 FootprintCells = Vector2i(4, 4)
+IsHq = true
 IsResourceStation = false
 IsAutomaticFactory = false
 IsRobotFactory = false

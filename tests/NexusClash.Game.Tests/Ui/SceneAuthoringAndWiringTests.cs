@@ -13,6 +13,8 @@ using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
+using NexusClash.Tools;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Tests.Ui;
 
@@ -86,18 +88,15 @@ public sealed class SceneAuthoringAndWiringTests
 
         AssertThat(hud.PlacementHint.Panel.GetIndex()).IsEqual(hud.BuildBar.Panel.GetIndex() + 1);
 
-        // Authored preview texture on BuildCard is preserved (not overwritten)
-        BuildCard turretCard = hud.BuildBar.CardFor(BuildingType.Turret)!;
-        var customTex = ImageTexture.CreateFromImage(Image.CreateEmpty(4, 4, false, Image.Format.Rgba8));
-        turretCard.Preview.Texture = customTex;
-        turretCard.Bind(() => null);
-        AssertThat(turretCard.Preview.Texture).IsSame(customTex);
+        // The card shows its building's own preview icon
+        BuildCard turretCard = hud.BuildBar.CardFor(BuildingIds.Turret)!;
+        AssertThat(turretCard.Preview.Texture).IsSame(BuildingCatalog.Default.Find(BuildingIds.Turret)!.PreviewIcon);
 
-        // BuildCard Picked signal wired in build_bar.tscn reaches BuildBarView.BuildingPicked
-        BuildingType? picked = null;
+        // BuildCard Picked signal reaches BuildBarView.BuildingPicked
+        DefinitionId? picked = null;
         hud.BuildBar.BuildingPicked += type => picked = type;
         turretCard.OnPressed();
-        AssertThat(picked).IsEqual(BuildingType.Turret);
+        AssertThat(picked).IsEqual(BuildingIds.Turret);
     }
 
     [TestCase]

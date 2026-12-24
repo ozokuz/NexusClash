@@ -9,6 +9,8 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
@@ -17,7 +19,7 @@ namespace NexusClash.Tests.Entities.Robots.Worker;
 
 /// <summary>
 /// GdUnit4 port of Unity's Editor/WorkerRenameVerifier.cs (#35 / #48):
-/// Verifies Gatherer is renamed to Worker across enums (preserving wire values),
+/// Verifies Gatherer is renamed to Worker across ids,
 /// catalog descriptions, control bindings, MatchConfig tuning, Worker nodes, and opening rosters.
 /// </summary>
 [TestSuite]
@@ -31,18 +33,15 @@ public sealed class WorkerRenameTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void EnumsWireValuesCatalogAndControlsUseWorkerTerminology()
+    public void CatalogAndControlsUseWorkerTerminology()
     {
-        AssertThat(Enum.GetName(typeof(RobotType), 0)).IsEqual("Worker");
-        AssertThat((int)RobotType.CombatRobot).IsEqual(1);
+        DefinitionId workerType = RobotIds.Worker;
+        AssertThat(RobotCatalog.Default.GetDisplayName(workerType)).IsEqual("Worker");
+        AssertThat(ContainsGatherer(RobotCatalog.Default.Find(workerType)!.Description)).IsFalse();
 
-        RobotType workerType = 0;
-        AssertThat(BuildingCatalog.GetRobotDisplayName(workerType)).IsEqual("Worker");
-        AssertThat(ContainsGatherer(BuildingCatalog.GetRobotDescription(workerType))).IsFalse();
-
-        foreach (BuildingType station in new[] { BuildingType.WoodStation, BuildingType.OreStation, BuildingType.CrystalStation })
+        foreach (DefinitionId station in new[] { BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation })
         {
-            string desc = BuildingCatalog.GetDescription(station);
+            string desc = BuildingCatalog.Default.Find(station)!.Description;
             AssertThat(desc.Contains("Workers")).IsTrue();
             AssertThat(ContainsGatherer(desc)).IsFalse();
         }
@@ -68,16 +67,17 @@ public sealed class WorkerRenameTests
     public void MatchConfigPreservesWorkerTuningValues()
     {
         MatchConfig config = new();
+        RobotDefinition worker = config.Robots.Worker;
         AssertThat(config.StartingWorkers).IsEqual(4);
-        AssertThat(config.WorkerMaxHp).IsEqual(80);
-        AssertThat(config.WorkerSpeed).IsEqualApprox(3.5f, 0.001f);
-        AssertThat(config.WorkerSightRange).IsEqualApprox(10f, 0.001f);
-        AssertThat(config.WorkerCarryCapacity).IsEqual(10);
-        AssertThat(config.WorkerFillSeconds).IsEqualApprox(8f, 0.001f);
-        AssertThat(config.WorkerUnloadSeconds).IsEqualApprox(1f, 0.001f);
-        AssertThat(config.WorkerBuildSeconds).IsEqualApprox(15f, 0.001f);
-        AssertThat(config.WorkerBuildCost.Crystal).IsEqual(2);
-        AssertThat(config.WorkerBuildCost.Metal).IsEqual(4);
+        AssertThat(worker.MaxHp).IsEqual(80);
+        AssertThat(worker.Speed).IsEqualApprox(3.5f, 0.001f);
+        AssertThat(worker.SightRange).IsEqualApprox(10f, 0.001f);
+        AssertThat(worker.CarryCapacity).IsEqual(10);
+        AssertThat(worker.FillSeconds).IsEqualApprox(8f, 0.001f);
+        AssertThat(worker.UnloadSeconds).IsEqualApprox(1f, 0.001f);
+        AssertThat(worker.BuildSeconds).IsEqualApprox(15f, 0.001f);
+        AssertThat(worker.GetBuildCost().Crystal).IsEqual(2);
+        AssertThat(worker.GetBuildCost().Metal).IsEqual(4);
     }
 
     [TestCase]
@@ -100,7 +100,7 @@ public sealed class WorkerRenameTests
             AssertThat(orange.Count).IsEqual(4);
             foreach (RobotState robot in orange)
             {
-                AssertThat(DefinitionIds.RobotTypeOf(robot.Definition)).IsEqual(RobotType.Worker);
+                AssertThat(robot.Definition).IsEqual(RobotIds.Worker);
                 AssertThat(robot.MaxHp).IsEqual(80);
             }
 
@@ -112,7 +112,7 @@ public sealed class WorkerRenameTests
                 {
                     Robot robot = robots[i];
                     AssertThat(robot).IsNotNull();
-                    AssertThat((int)robot.Type).IsEqual(0);
+                    AssertThat(robot.Type).IsEqual(RobotIds.Worker);
                     AssertThat(robot.DisplayName).IsEqual("Worker");
                     AssertThat(ContainsGatherer(robot.Name.ToString())).IsFalse();
                     AssertThat(robot.Worker).IsNotNull();

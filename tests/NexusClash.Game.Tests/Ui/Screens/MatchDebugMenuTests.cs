@@ -4,6 +4,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
@@ -37,7 +38,7 @@ public sealed class MatchDebugMenuTests
             menu.Open(match);
             int robotsBefore = RobotsOf(match);
 
-            menu.OnSpawnCombatRobotPressed();
+            menu.SpawnRobot(RobotIds.CombatRobot);
             menu.OnAddGoodsPressed();
             menu.OnExploreMapPressed();
 

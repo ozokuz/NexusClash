@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Hud;
@@ -186,7 +187,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
 
-        Building? woodStation = PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
+        Building? woodStation = PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
         IReadOnlyList<Robot> workers = match.GetSide(SideId.Cyan).Robots;
         if (workers.Count > 0 && woodStation != null)
         {
@@ -202,7 +203,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
 
-        Building? site = PlaceBuildingSite(match, SideId.Cyan, BuildingType.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
+        Building? site = PlaceBuildingSite(match, SideId.Cyan, BuildingIds.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
         if (site != null)
         {
             arena.PlayerInput.Selection.SelectSingleBuilding(site);
@@ -218,19 +219,19 @@ public sealed partial class ScreenshotStagingBridge : Node
         // Give abundant resources so build bar & production queue look authentic
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
 
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
-        Building? factory = PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
+        Building? factory = PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
 
         // Spawn 1 extra worker so cap reads 5/24
-        match.SpawnRobot(SideId.Cyan, RobotType.Worker, hq + new Vector3(-3.5f, 0f, 3.5f));
+        match.SpawnRobot(SideId.Cyan, RobotIds.Worker, hq + new Vector3(-3.5f, 0f, 3.5f));
 
         // Reset stockpile to clean numbers matching mid-production
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(80, 65, 14, 16, 24));
 
         if (factory != null && factory.RobotFactory != null)
         {
-            factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
-            factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
+            factory.RobotFactory.EnqueueRobot(RobotIds.Worker, match);
+            factory.RobotFactory.EnqueueRobot(RobotIds.Worker, match);
             arena.PlayerInput.Selection.SelectSingleBuilding(factory);
         }
     }
@@ -242,12 +243,12 @@ public sealed partial class ScreenshotStagingBridge : Node
         Vector3 hq = arena.PlayerHq.GlobalPosition;
 
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 14, 16, 24));
-        Building? woodStation = PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.WoodStation, hq + new Vector3(6.5f, 0f, 1.0f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
+        Building? woodStation = PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.WoodStation, hq + new Vector3(6.5f, 0f, 1.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(81, 65, 14, 16, 24));
 
         // Spawn an enemy Orange Worker in visible range near the trees
-        Robot enemyWorker = match.SpawnRobot(SideId.Orange, RobotType.Worker, hq + new Vector3(10.5f, 0f, 3.5f));
+        Robot enemyWorker = match.SpawnRobot(SideId.Orange, RobotIds.Worker, hq + new Vector3(10.5f, 0f, 3.5f));
         IReadOnlyList<Robot> workers = side.Robots;
         if (workers.Count > 0 && enemyWorker != null)
         {
@@ -274,9 +275,9 @@ public sealed partial class ScreenshotStagingBridge : Node
         Vector3 hq = arena.PlayerHq.GlobalPosition;
 
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 14, 16, 24));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.WoodStation, hq + new Vector3(6.5f, 0f, 1.0f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
-        match.SpawnRobot(SideId.Cyan, RobotType.Worker, hq + new Vector3(10.0f, 0f, 1.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.WoodStation, hq + new Vector3(6.5f, 0f, 1.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
+        match.SpawnRobot(SideId.Cyan, RobotIds.Worker, hq + new Vector3(10.0f, 0f, 1.0f));
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(81, 65, 14, 16, 24));
 
         MatchStaging.Damage(arena.PlayerHq, 80);
@@ -297,18 +298,18 @@ public sealed partial class ScreenshotStagingBridge : Node
         Vector3 hq = arena.PlayerHq.GlobalPosition;
 
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(300, 220, 40, 60, 80));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.RobotFactory, hq + new Vector3(9.5f, 0f, 8.0f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.MunitionsFactory, hq + new Vector3(15.0f, 0f, 2.0f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.Turret, hq + new Vector3(16.0f, 0f, 13.0f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.Turret, hq + new Vector3(12.0f, 0f, 16.5f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.WoodStation, hq + new Vector3(7.0f, 0f, 0.5f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.RobotFactory, hq + new Vector3(9.5f, 0f, 8.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.MunitionsFactory, hq + new Vector3(15.0f, 0f, 2.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.Turret, hq + new Vector3(16.0f, 0f, 13.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.Turret, hq + new Vector3(12.0f, 0f, 16.5f));
 
-        match.SpawnRobot(SideId.Cyan, RobotType.Worker, hq + new Vector3(11.0f, 0f, 3.0f));
-        match.SpawnRobot(SideId.Cyan, RobotType.Worker, hq + new Vector3(4.5f, 0f, 11.0f));
-        Robot c1 = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hq + new Vector3(14.0f, 0f, 11.0f));
-        Robot c2 = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hq + new Vector3(16.0f, 0f, 9.5f));
-        Robot c3 = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hq + new Vector3(11.5f, 0f, 14.0f));
+        match.SpawnRobot(SideId.Cyan, RobotIds.Worker, hq + new Vector3(11.0f, 0f, 3.0f));
+        match.SpawnRobot(SideId.Cyan, RobotIds.Worker, hq + new Vector3(4.5f, 0f, 11.0f));
+        Robot c1 = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, hq + new Vector3(14.0f, 0f, 11.0f));
+        Robot c2 = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, hq + new Vector3(16.0f, 0f, 9.5f));
+        Robot c3 = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, hq + new Vector3(11.5f, 0f, 14.0f));
 
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(94, 72, 18, 22, 46));
         arena.PlayerInput.Selection.Clear();
@@ -325,11 +326,11 @@ public sealed partial class ScreenshotStagingBridge : Node
         Vector3 hq = arena.PlayerHq.GlobalPosition;
 
         MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(160, 120, 20, 20, 40));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.WoodStation, hq + new Vector3(7.0f, 0f, 1.0f));
-        PlaceCompletedBuilding(match, SideId.Cyan, BuildingType.Turret, hq + new Vector3(14.0f, 0f, 14.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.WoodStation, hq + new Vector3(7.0f, 0f, 1.0f));
+        PlaceCompletedBuilding(match, SideId.Cyan, BuildingIds.Turret, hq + new Vector3(14.0f, 0f, 14.0f));
 
         // Push a scout CombatRobot out near the central terrain ridge to illuminate the fog edge
-        Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(-16f, 0f, -14f));
+        Robot scout = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(-16f, 0f, -14f));
         if (scout != null)
         {
             arena.PlayerInput.Selection.SelectSingleRobot(scout);
@@ -349,7 +350,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         arena.PlayerInput.Selection.Clear();
     }
 
-    private static Building? PlaceCompletedBuilding(MatchController match, SideId side, BuildingType type, Vector3 pos)
+    private static Building? PlaceCompletedBuilding(MatchController match, SideId side, DefinitionId type, Vector3 pos)
     {
         Building? b = PlaceBuildingSite(match, side, type, pos);
         if (b != null)
@@ -360,7 +361,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         return b;
     }
 
-    private static Building? PlaceBuildingSite(MatchController match, SideId side, BuildingType type, Vector3 pos)
+    private static Building? PlaceBuildingSite(MatchController match, SideId side, DefinitionId type, Vector3 pos)
     {
         if (match.TryPlaceBuilding(side, type, pos, out Building? placed, out _))
         {

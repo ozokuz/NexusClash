@@ -317,7 +317,7 @@ public sealed partial class MatchController : Node
         _hostViews?.Bind(building);
         _nodes.List(building);
         GetSide(building.Side).RegisterBuilding(building);
-        if (building.Type == BuildingType.HQ)
+        if (building.IsHq)
         {
             _hostViews?.RegisterHq(building);
         }
@@ -388,7 +388,7 @@ public sealed partial class MatchController : Node
     /// </summary>
     public Robot SpawnRobot(
         SideId side,
-        RobotType type,
+        DefinitionId type,
         Vector3 worldPosition,
         float yawRadians = 0f,
         bool registerImmediately = true)
@@ -418,7 +418,7 @@ public sealed partial class MatchController : Node
     /// </summary>
     public bool TryPlaceBuilding(
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 worldPosition,
         [NotNullWhen(true)] out Building? placedBuilding,
         out PlacementValidationResult validation)
@@ -493,7 +493,7 @@ public sealed partial class MatchController : Node
             return;
         }
 
-        hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, Config);
+        hq.ConfigureBuilding(side, Config.Buildings.Hq.DefinitionId, hq.FootprintSize, Config);
         _hostViews!.Bind(hq);
         _nodes.List(hq);
         _nodes.Sides[side].RegisterBuilding(hq);

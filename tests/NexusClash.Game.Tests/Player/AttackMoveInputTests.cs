@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
@@ -107,7 +108,7 @@ public sealed class AttackMoveInputTests
         MatchController match = nav.Arena!.MatchController;
         match.SetBotEnabled(false);
         Robot worker = match.GetRobots(SideId.Cyan)[0];
-        Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, worker.GlobalPosition + new Vector3(1.5f, 0f, 0f));
+        Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, worker.GlobalPosition + new Vector3(1.5f, 0f, 0f));
         nav.PlayerInput.Selection.ReplaceWithRobots(new[] { combat, worker });
         return (match, combat, worker);
     }

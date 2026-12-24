@@ -12,7 +12,7 @@
 
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
-FactoryType = 4
+Factory = "metal_factory"
 OutputGood = "metal"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"wood": 1, "ore": 2})
@@ -20,7 +20,7 @@ CycleSeconds = 6.0
 
 [sub_resource type="Resource" id="ammo_recipe"]
 script = ExtResource("2")
-FactoryType = 6
+Factory = "munitions_factory"
 OutputGood = "ammo"
 OutputAmount = 12
 Inputs = Dictionary[String, int]({"metal": 1})

@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1")
-Type = 5
+Id = "robot_factory"
 DisplayName = "Robot Factory"
 Description = "Manufactures Robots from Metal and Crystal."
 Buildable = true

@@ -2,6 +2,8 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Ui.Kit;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Match;
 
 namespace NexusClash.Ui.World;
 
@@ -42,9 +44,9 @@ public sealed partial class PlacementHintChip : Node
         return panel.GetNode<PlacementHintChip>("%PlacementHintLogic");
     }
 
-    public void Show(BuildingType type, string missing)
+    public void Show(DefinitionId type, string missing, MatchConfig? config = null)
     {
-        _buildingName = BuildingCatalog.GetDisplayName(type);
+        _buildingName = (config?.Buildings ?? BuildingCatalog.Default).GetDisplayName(type);
         _missingGoods = missing ?? string.Empty;
 
         UiKit.SetText(_buildingNameLabel, _buildingName);

@@ -4,9 +4,11 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
@@ -16,8 +18,8 @@ namespace NexusClash.Ui.Hud.FactoryPanel;
 
 /// <summary>
 /// The "Conveyor" part of the selection panel for a player Robot Factory ("FactoryControls"),
-/// authored in factory_panel.tscn: progress ring, 5 queue slots, fixed two-line note area and two
-/// queue buttons pinned to the bottom. Its status chip and Pause [P] sit in the selection panel
+/// authored in factory_panel.tscn: progress ring, 5 queue slots, fixed two-line note area and a
+/// queue button per Robot of the match pinned to the bottom. Its status chip and Pause [P] sit in the selection panel
 /// header and are wired in selection_panel.tscn.
 /// </summary>
 public sealed partial class RobotFactoryPanelView : VBoxContainer
@@ -38,15 +40,11 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     [Export] private Label _ringSecondsText = null!;
     [Export] private FactoryQueueSlot[] _slots = [];
     [Export] private Label _noteText = null!;
-    [Export] private UiButton _queueWorkerButton = null!;
-    [Export] private UiButton _queueCombatButton = null!;
-    [Export] private Label _queueWorkerName = null!;
-    [Export] private Label _queueCombatName = null!;
-    [Export] private TextureRect _queueWorkerIcon = null!;
-    [Export] private TextureRect _queueCombatIcon = null!;
-    [Export] private UiCostRow _queueWorkerCost = null!;
-    [Export] private UiCostRow _queueCombatCost = null!;
+    [Export] private Control _queueButtonGrid = null!;
+    [Export] private PackedScene _queueButtonScene = null!;
 
+    private readonly List<RobotQueueButton> _queueButtons = [];
+    private RobotCatalog? _shownRobots;
     private RobotFactory? _factory;
     private SideState? _side;
     private MatchController? _match;
@@ -69,9 +67,11 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     public TextureRect RingRobotIcon => _ringRobotIcon;
     public Label NoteLabel => _noteText;
     public Color NoteColor => _noteText != null ? _noteText.GetThemeColor("font_color") : Colors.Transparent;
-    public UiButton QueueWorkerButton => _queueWorkerButton;
-    public UiButton QueueCombatButton => _queueCombatButton;
-    public UiCostRow QueueCostRow(RobotType type) => type == RobotType.CombatRobot ? _queueCombatCost : _queueWorkerCost;
+    public IReadOnlyList<RobotQueueButton> QueueButtons => _queueButtons;
+
+    /// <summary>The button that queues Robot <paramref name="type"/>, which the match must have.</summary>
+    public RobotQueueButton QueueButton(DefinitionId type) =>
+        _queueButtons.Find(button => button.Type == type) ?? throw new KeyNotFoundException($"No button queues {type}.");
 
     public UiButton Slot(int index) => _slots[index].Button;
     public bool IsSlotFull(int index) => _slots[index].IsFull;
@@ -90,24 +90,39 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
             UiKit.AddTooltip(_slots[i].Button, () => SlotTooltip(index)!);
         }
 
-        BindQueueButton(_queueWorkerButton, _queueWorkerName, _queueWorkerIcon, RobotType.Worker, ControlBindings.QueueWorker);
-        BindQueueButton(_queueCombatButton, _queueCombatName, _queueCombatIcon, RobotType.CombatRobot, ControlBindings.QueueCombatRobot);
+        ShowRobots(RobotCatalog.Default);
     }
 
-    private void BindQueueButton(UiButton button, Label name, TextureRect icon, RobotType type, Key hotkey)
+    /// <summary>Gives each Robot of <paramref name="robots"/> its queue button, in catalogue order.</summary>
+    private void ShowRobots(RobotCatalog robots)
     {
-        button.Badge!.Key = ControlBindings.KeyLabel(hotkey);
-        (type == RobotType.CombatRobot ? _queueCombatCost : _queueWorkerCost).SetCost(default);
-        name.Text = BuildingCatalog.GetRobotDisplayName(type);
-        icon.Texture = UiIcons.Robot(type);
-        UiKit.AddTooltip(button, () => QueueTooltip(type));
+        if (ReferenceEquals(_shownRobots, robots))
+        {
+            return;
+        }
+
+        _shownRobots = robots;
+        foreach (RobotQueueButton old in _queueButtons)
+        {
+            _queueButtonGrid.RemoveChild(old.Button);
+            old.Button.QueueFree();
+        }
+
+        _queueButtons.Clear();
+        foreach (RobotDefinition robot in robots.All)
+        {
+            DefinitionId id = robot.DefinitionId;
+            UiButton button = _queueButtonScene.Instantiate<UiButton>();
+            button.Name = $"QueueBtn_{id}";
+            _queueButtonGrid.AddChild(button);
+            RobotQueueButton queue = button.GetNode<RobotQueueButton>("%QueueLogic");
+            queue.Bind(robot, robots, () => QueueTooltip(id));
+            queue.Picked += OnQueuePicked;
+            _queueButtons.Add(queue);
+        }
     }
 
-    /// <summary>Connected to the Queue Worker button in factory_panel.tscn.</summary>
-    public void OnQueueWorkerPressed() => OnQueueClicked(RobotType.Worker);
-
-    /// <summary>Connected to the Queue Combat robot button in factory_panel.tscn.</summary>
-    public void OnQueueCombatPressed() => OnQueueClicked(RobotType.CombatRobot);
+    private void OnQueuePicked(string robotId) => OnQueueClicked(new DefinitionId(robotId));
 
     public void SetShown(bool shown)
     {
@@ -126,6 +141,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         _side = playerSide;
         _match = matchController;
         MatchConfig? config = _match != null ? _match.Config : null;
+        ShowRobots(config?.Robots ?? RobotCatalog.Default);
         GoodAmounts goods = StockpileAmounts() ?? default;
         _waitingReason = robotFactory.GetWaitingReason(_side, goods, config);
         _status = robotFactory.GetStatus(_side, goods, config);
@@ -141,8 +157,10 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         if (config != null)
         {
             GoodAmounts? available = StockpileAmounts();
-            _queueWorkerCost.SetCost(config.GetRobotBuildCost(RobotType.Worker), available);
-            _queueCombatCost.SetCost(config.GetRobotBuildCost(RobotType.CombatRobot), available);
+            foreach (RobotQueueButton button in _queueButtons)
+            {
+                button.CostRow.SetCost(config.GetRobotBuildCost(button.Type), available);
+            }
         }
     }
 
@@ -180,7 +198,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         UiKit.SetActive(_ringSecondsBadge, building);
         if (building)
         {
-            _ringRobotIcon.Texture = UiIcons.Robot(_factory.ActiveRobotType);
+            _ringRobotIcon.Texture = UiIcons.Robot(_shownRobots!.Find(_factory.ActiveRobot));
             UiKit.SetText(_ringSecondsText, $"{_factory.RemainingSeconds:0.0}s");
         }
         else
@@ -191,25 +209,27 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     private void RefreshSlots()
     {
-        IReadOnlyList<RobotType> waiting = _factory!.WaitingQueue;
+        IReadOnlyList<DefinitionId> waiting = _factory!.WaitingQueue;
         int count = waiting.Count;
         for (int i = 0; i < SlotCount; i++)
         {
             bool more = i == SlotCount - 1 && count > SlotCount;
             bool full = !more && i < count;
-            _slots[i].Show(full, more ? count - (SlotCount - 1) : 0, full ? waiting[i] : _slots[i].Type);
+            DefinitionId type = full ? waiting[i] : _slots[i].Type;
+            _slots[i].Show(full, more ? count - (SlotCount - 1) : 0, type, full ? UiIcons.Robot(_shownRobots!.Find(type)) : null);
         }
     }
 
-    public TooltipContent QueueTooltip(RobotType type)
+    public TooltipContent QueueTooltip(DefinitionId type)
     {
         MatchConfig? config = _match != null ? _match.Config : null;
-        Key hotkey = type == RobotType.CombatRobot ? ControlBindings.QueueCombatRobot : ControlBindings.QueueWorker;
+        RobotDefinition? robot = _shownRobots!.Find(type);
+        Key hotkey = ControlBindings.QueueRobotKey(type, _shownRobots);
         TooltipContent content = new()
         {
-            Title = $"Queue {BuildingCatalog.GetRobotDisplayName(type)}",
-            Hotkey = ControlBindings.KeyLabel(hotkey),
-            Body = BuildingCatalog.GetRobotDescription(type)
+            Title = $"Queue {_shownRobots!.GetDisplayName(type)}",
+            Hotkey = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty,
+            Body = robot?.Description ?? string.Empty
         };
 
         if (config == null)
@@ -218,7 +238,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         }
 
         GoodAmounts cost = config.GetRobotBuildCost(type);
-        content.Body = $"{content.Body}\n{config.GetRobotBuildSeconds(type):0}s to build. Goods are taken when the build starts.";
+        content.Body = $"{content.Body}\n{robot?.BuildSeconds ?? 0f:0}s to build. Goods are taken when the build starts.";
         content.Cost = cost;
         content.Available = StockpileAmounts();
         if (_side != null)
@@ -255,7 +275,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
         return new TooltipContent
         {
-            Title = BuildingCatalog.GetRobotDisplayName(slot.Type),
+            Title = _shownRobots!.GetDisplayName(slot.Type),
             Body = $"#{index + 1} in queue. Click to remove it from the Production queue. Nothing has been spent on it yet, so there is no refund."
         };
     }
@@ -271,7 +291,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         {
             return new TooltipContent
             {
-                Title = $"Building {BuildingCatalog.GetRobotDisplayName(_factory.ActiveRobotType)}",
+                Title = $"Building {_shownRobots!.GetDisplayName(_factory.ActiveRobot)}",
                 Body = _factory.IsPaused
                     ? $"{_factory.RemainingSeconds:0.0}s left. Production paused."
                     : $"{_factory.RemainingSeconds:0.0}s left"
@@ -317,7 +337,8 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         }
     }
 
-    private void OnQueueClicked(RobotType type)
+    /// <summary>Queues Robot <paramref name="type"/> on the shown factory, if the local player controls it.</summary>
+    public void OnQueueClicked(DefinitionId type)
     {
         RobotFactory? target = ControllableFactory();
         if (target == null)

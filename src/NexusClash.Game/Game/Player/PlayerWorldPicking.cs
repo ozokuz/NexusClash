@@ -135,7 +135,7 @@ internal static class PlayerWorldPicking
         for (int i = 0; i < robots.Count; i++)
         {
             Robot robot = robots[i];
-            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Type == RobotType.CombatRobot)
+            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && !robot.IsWorker)
             {
                 combatRobotBuffer.Add(robot);
             }

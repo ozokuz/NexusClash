@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -54,8 +55,8 @@ public sealed class HostViewFogTests
             }
 
             Vector3 seenAt = new(10f, 0f, 10f);
-            EntityId enemy = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.CombatRobot, seenAt);
-            Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(8f, 0f, 10f));
+            EntityId enemy = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.CombatRobot, seenAt);
+            Robot scout = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, new Vector3(8f, 0f, 10f));
             match.RunTicks(1);
             AssertThat(match.LastView!.Sees(enemy)).IsTrue();
             AssertThat(match.TryGetRobot(enemy, out Robot? seen)).IsTrue();
@@ -125,7 +126,7 @@ public sealed class HostViewFogTests
 
             // One that comes into sight, then leaves it.
             Vector3 hq = match.PlayerHq!.GlobalPosition;
-            EntityId wanderer = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.Worker, OpenGround.Near(match, hq + new Vector3(6f, 0f, 4f), 1f));
+            EntityId wanderer = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.Worker, OpenGround.Near(match, hq + new Vector3(6f, 0f, 4f), 1f));
             Tick();
             AssertThat(match.TryGetRobot(wanderer, out _)).IsTrue();
             Order(MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Orange, [wanderer], match.OrangeHq!.GlobalPosition.ToNumerics(), -1f, 0f));
@@ -140,7 +141,7 @@ public sealed class HostViewFogTests
             // It is killed in the fog, then one is killed in sight.
             Order(MatchOrder.DebugDestroy(SideId.Orange, wanderer));
             AssertThat(match.Simulation!.TryGetRobot(wanderer, out _)).IsFalse();
-            EntityId doomed = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.Worker, OpenGround.Near(match, hq + new Vector3(-6f, 0f, 4f), 1f));
+            EntityId doomed = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.Worker, OpenGround.Near(match, hq + new Vector3(-6f, 0f, 4f), 1f));
             Tick();
             AssertThat(match.TryGetRobot(doomed, out _)).IsTrue();
             Order(MatchOrder.DebugDestroy(SideId.Orange, doomed));

@@ -9,6 +9,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -128,7 +129,7 @@ public sealed class DepositAndSpawnerTests
             {
                 float angle = step * Mathf.Tau / 12f;
                 Vector3 at = wood.GlobalPosition + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
-                if (match.TryPlaceBuilding(SideId.Cyan, BuildingType.WoodStation, at, out Building? station, out _))
+                if (match.TryPlaceBuilding(SideId.Cyan, BuildingIds.WoodStation, at, out Building? station, out _))
                 {
                     MatchStaging.FinishConstruction(station);
                     return station;

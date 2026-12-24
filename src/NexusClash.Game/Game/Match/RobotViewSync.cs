@@ -34,9 +34,8 @@ internal sealed class RobotViewSync
     /// </summary>
     public Robot Make(EntityId id, SideId side, DefinitionId definition, Vector3 at, float yaw, Action<Robot> adopt)
     {
-        RobotType type = DefinitionIds.RobotTypeOf(definition);
-        Robot robot = ArenaBuilder.CreateRobotNode(side, type, at, yaw, _match.Config, _nodes.RobotParent);
-        robot.Name = $"{side}_{type}_{id.Value}";
+        Robot robot = ArenaBuilder.CreateRobotNode(side, definition, at, yaw, _match.Config, _nodes.RobotParent);
+        robot.Name = $"{side}_{definition}_{id.Value}";
         robot.SetId(id);
         adopt(robot);
         _nodes.Add(robot);

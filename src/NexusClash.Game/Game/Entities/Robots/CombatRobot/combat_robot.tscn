@@ -24,7 +24,6 @@ bottom_radius = 0.5
 height = 2.0
 
 [node name="CombatRobot" node_paths=PackedStringArray("_combatLogic", "_sideColorMeshes") instance=ExtResource("1")]
-_robotType = 1
 _combatLogic = NodePath("CombatRobotLogic")
 _sideColorMeshes = [NodePath("Visuals/Chassis")]
 
