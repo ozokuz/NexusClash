@@ -57,8 +57,7 @@ public static class Observer
         {
             bool mine = side == null || side == each;
             sides.Add(new SideView(
-                each,
-                MatchFormats.TeamOf(format, each),
+                each, MatchFormats.TeamOf(format, each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,

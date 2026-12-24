@@ -189,9 +189,6 @@ public sealed partial class MatchConfig : Resource
         MapSettings = BuiltInMapPresets.Count > 0
             ? BuiltInMapPresets[0].Map
             : throw new InvalidOperationException("The match rules have no built-in Map presets; the first is the Standard Map settings.");
-        Factions = (rules.FactionCatalog ?? LoadDefaultRules().FactionCatalog)?.Factions is { Length: > 0 } factions
-            ? Array.AsReadOnly(Array.ConvertAll(factions, faction => faction.ToRecord()))
-            : throw new InvalidOperationException("The match rules have no Factions (FactionCatalog).");
 
         MovingAvoidancePriority = rules.MovingAvoidancePriority;
         IdleAvoidancePriority = rules.IdleAvoidancePriority;
@@ -240,6 +237,9 @@ public sealed partial class MatchConfig : Resource
         ApplyGoodDefinitions(rules.GoodCatalog);
         Buildings = BuildingCatalog.For(rules.BuildingCatalog);
         Robots = RobotCatalog.For(rules.RobotCatalog);
+        Factions = (rules.FactionCatalog ?? LoadDefaultRules().FactionCatalog)?.Factions is { Length: > 0 } factions
+            ? Array.AsReadOnly(Array.ConvertAll(factions, faction => faction.ToRecord()))
+            : throw new InvalidOperationException("The match rules have no Factions (FactionCatalog).");
     }
 
     private void ApplyGoodDefinitions(GoodCatalogResource? catalog)
