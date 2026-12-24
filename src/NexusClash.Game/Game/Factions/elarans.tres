@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="scarce_wood"]
+script = ExtResource("4")
+Good = "wood"
+Below = 41
+ComparedTo = "ore"
+DonorPenalty = 80.0
+
+[sub_resource type="Resource" id="scarce_crystal"]
+script = ExtResource("4")
+Good = "crystal"
+Below = 16
+DonorPenalty = 60.0
+
+[sub_resource type="Resource" id="bot_plan"]
+script = ExtResource("2")
+Opening = PackedStringArray("wood_station", "ore_station", "smelter", "crystal_station", "barracks", "mana_well")
+StockedFighterCosts = 2
+SpareHousing = 2
+StaffFirst = PackedStringArray("crystal")
+ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_crystal")])
+UnderstaffedDonorPenalty = 200.0
+CargoDonorPenalty = 50.0
+
+[sub_resource type="Resource" id="opening_workers"]
+script = ExtResource("5")
+Unit = "human_worker"
+Count = 4
+
+[resource]
+script = ExtResource("1")
+Id = "elarans"
+DisplayName = "Elarans"
+Hq = "elaran_hq"
+Buildings = PackedStringArray("wood_station", "ore_station", "crystal_station", "house", "barracks", "smelter", "mana_well", "arcane_tower", "elaran_hq")
+OpeningUnits = Array[Resource]([SubResource("opening_workers")])
+OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "mana": 24})
+UnitCap = 32
+BotPlan = SubResource("bot_plan")

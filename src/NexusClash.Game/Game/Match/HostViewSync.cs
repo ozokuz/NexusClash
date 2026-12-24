@@ -276,7 +276,8 @@ internal sealed class HostViewSync
 
         foreach (Unit unit in CollectUnitViews())
         {
-            if (view.TryGetUnit(unit.Id, out UnitView shown))
+            // A Unit that changed job while no view was drawn gets a new node as what it is now.
+            if (view.TryGetUnit(unit.Id, out UnitView shown) && shown.Definition == unit.Type)
             {
                 unit.DrawView(shown);
             }

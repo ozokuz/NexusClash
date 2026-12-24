@@ -83,6 +83,10 @@ public sealed partial class MatchRulesResource : Resource
     /// <summary>Seconds after enemy damage during which a building can't start a Deconstruct or Demolish, and a running Deconstruct pauses.</summary>
     [Export] public float RemovalUnderAttackSeconds { get; set; }
     [Export] public float UnitHqHealRange { get; set; }
+    /// <summary>The share of its HP below which a building lets the Units inside out at once.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float EvacuateBelowHpShare { get; set; }
+    /// <summary>The share of its HP above which a building that let its Units out takes them in again.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float ReopenAboveHpShare { get; set; }
 
     [Export(PropertyHint.Range, "0,1,0.01")] public float UphillMissChance { get; set; } = 0.3f;
     [Export] public float HighGroundRevealSeconds { get; set; } = 2f;
@@ -112,6 +116,10 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float MoveStoppingDistance { get; set; }
     /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
     [Export] public float WeaponRangeTolerance { get; set; }
+    /// <summary>Slack, in metres, past a melee weapon's range within which a strike still lands.</summary>
+    [Export] public float MeleeRangeTolerance { get; set; }
+    /// <summary>How many enemies one scan of a charging Unit looks for a path to, best first; its next scan goes on with those after them.</summary>
+    [Export] public int ChargeScanPaths { get; set; }
     /// <summary>Slack, in metres, past a Combat unit's rearm reach within which it can rearm.</summary>
     [Export] public float RearmReachTolerance { get; set; }
     /// <summary>How close, in metres, a Worker stops to the Deposit, Station or site point it was sent to.</summary>
@@ -206,6 +214,8 @@ public sealed partial class MatchRulesResource : Resource
         DeconstructDurationFraction = DeconstructDurationFraction,
         RemovalUnderAttackSeconds = RemovalUnderAttackSeconds,
         UnitHqHealRange = UnitHqHealRange,
+        EvacuateBelowHpShare = EvacuateBelowHpShare,
+        ReopenAboveHpShare = ReopenAboveHpShare,
         UphillMissChance = EffectiveUphillMissChance,
         HighGroundRevealSeconds = EffectiveHighGroundRevealSeconds,
         PlaybackSpeeds = ValueList.Create<float>([.. GetPlaybackSpeeds()]),
@@ -217,6 +227,8 @@ public sealed partial class MatchRulesResource : Resource
         CombatStoppingDistance = CombatStoppingDistance,
         MoveStoppingDistance = MoveStoppingDistance,
         WeaponRangeTolerance = WeaponRangeTolerance,
+        MeleeRangeTolerance = MeleeRangeTolerance,
+        ChargeScanPaths = ChargeScanPaths,
         RearmReachTolerance = RearmReachTolerance,
         WorkerStopDistance = WorkerStopDistance,
         MeleeStopDistance = MeleeStopDistance,

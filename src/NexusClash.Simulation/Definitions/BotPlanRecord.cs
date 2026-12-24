@@ -23,6 +23,9 @@ public sealed record BotPlanRecord
     /// </summary>
     public int StockedFighterCosts { get; init; }
 
+    /// <summary>The Bot adds a building with Housing once its Side has no more free places than this; unused without Housing.</summary>
+    public int SpareHousing { get; init; }
+
     /// <summary>
     /// The Raw resources whose Stations get their first Worker before the others', in this order. The
     /// rest follow in the order of the Faction's Stations.

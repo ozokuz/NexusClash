@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tools;
 using NexusClash.Systems.Orders;
@@ -138,7 +139,7 @@ public sealed class LanHighGroundTests
 
             // 3. Uphill miss shot event replicates miss feedback on Guest.
             int missedBefore = CombatTracer.MissedSpawnedCount;
-            ShotFired miss = new(0, SideId.Orange, missStart.ToNumerics(), guestLowId, hostHighId, missEnd.ToNumerics(), false);
+            ShotFired miss = new(0, SideId.Orange, missStart.ToNumerics(), guestLowId, hostHighId, missEnd.ToNumerics(), ShotResult.Missed);
             MatchSnapshot revealed = LanTestHelper.DeserializeGuestSnapshot(snapRevealed);
             guestSync.ApplyGuestSnapshot(MatchSnapshot.Decode(MatchSnapshot.Encode(revealed.View, [miss])));
 

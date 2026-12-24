@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/mage.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/Mage/mage.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "mage"
+DisplayName = "Mage"
+Description = "Fires on enemies from range. Uses Mana from their Magazine."
+MaxHp = 80
+Speed = 3.0
+SightRange = 12.0
+WeaponDamage = 24
+AttackInterval = 2.0
+AttackRange = 8.0
+PicksTargets = true
+MagazineCapacity = 12
+WeaponGood = "mana"
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Icon = ExtResource("2")
+Scene = ExtResource("3")

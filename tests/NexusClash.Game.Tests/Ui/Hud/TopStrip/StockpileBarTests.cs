@@ -152,7 +152,7 @@ public sealed class StockpileBarTests
                 AssertThat(bar.IconOf(good)!.Texture).IsEqual(UiIcons.Good(good));
                 TooltipContent tip = bar.GoodTooltip(good);
                 AssertThat(tip.Title).IsEqual(GoodCatalog.GetDisplayName(good));
-                AssertThat(tip.Body).IsEqual(GoodCatalog.GetUse(good));
+                AssertThat(tip.Body).IsEqual(MatchGoods.Shipped.GetUse(good));
             }
 
             // Live update

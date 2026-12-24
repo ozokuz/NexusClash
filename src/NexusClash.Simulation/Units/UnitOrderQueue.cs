@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Units;
@@ -75,9 +76,12 @@ public sealed class UnitOrderQueue
             walker.Walk(ref point);
             walker.Walk(ref target);
             walker.Walk(ref stopping);
+            string definition = entry.Definition?.Value ?? string.Empty;
+            walker.Walk(ref definition);
             if (walker.IsReading)
             {
-                _entries.Add(new QueuedOrder((UnitOrderKind)kind, point, new EntityId(target), stopping));
+                _entries.Add(new QueuedOrder((UnitOrderKind)kind, point, new EntityId(target), stopping,
+                    definition.Length == 0 ? null : new DefinitionId(definition)));
             }
         }
     }

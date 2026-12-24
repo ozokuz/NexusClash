@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Replays;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
@@ -28,15 +29,16 @@ public sealed class FactionReplayTests
         _secondFaction?.Dispose();
     }
 
-    [TestCase(Timeout = 120000)]
-    public async Task AReplayOfTwoFactionsPlaysBackInSync()
+    [TestCase("test_homesteaders", "Homesteaders", "test_homestead", Timeout = 120000)]
+    [TestCase("elarans", "Elarans", "elaran_hq", Timeout = 120000)]
+    public async Task AReplayOfTwoFactionsPlaysBackInSync(string faction, string name, string hq)
     {
         MatchSettings settings = ReplayTestMatches.BotDuel(mapSeed: 7171) with
         {
-            Factions = [SecondFaction.Clankers, SecondFaction.Homesteaders],
+            Factions = [SecondFaction.Clankers, new DefinitionId(faction)],
         };
         Replay replay = await ReplayTestMatches.RecordAsync(settings, RecordedSeconds);
-        AssertThat(string.Join(" ", replay.Header.Factions)).IsEqual("clankers test_homesteaders");
+        AssertThat(string.Join(" ", replay.Header.Factions)).IsEqual($"clankers {faction}");
 
         string[] shown = [];
         string[] hqs = [];
@@ -50,7 +52,7 @@ public sealed class FactionReplayTests
         AssertThat(outcome.OutOfSyncTick).IsNull();
         AssertThat(outcome.VerifiedHashes).IsEqual(replay.Hashes.Count);
         AssertThat(outcome.ReachedTick).IsEqual(replay.Header.LengthTicks);
-        AssertThat(shown).IsEqual(new[] { "Clankers", "Homesteaders" });
-        AssertThat(hqs).IsEqual(new[] { "PlayerHQ: hq", "OrangeHQ: test_homestead" });
+        AssertThat(shown).IsEqual(new[] { "Clankers", name });
+        AssertThat(hqs).IsEqual(new[] { "PlayerHQ: hq", $"OrangeHQ: {hq}" });
     }
 }

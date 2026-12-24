@@ -18,6 +18,7 @@ public sealed class MatchDefinitions
     private readonly Dictionary<DefinitionId, BuildingRecord> _buildingsById;
     private readonly Dictionary<DefinitionId, FactoryRecipeRecord> _recipesByFactory;
     private readonly Dictionary<DefinitionId, FactionRecord> _factionsById;
+    private readonly HashSet<DefinitionId> _factionsWithHousing = [];
 
     public MatchDefinitions(
         MatchRulesRecord rules,
@@ -66,6 +67,13 @@ public sealed class MatchDefinitions
 
     /// <summary>True when <paramref name="id"/> names one of the match's Factions.</summary>
     public bool HasFaction(DefinitionId id) => _factionsById.ContainsKey(id);
+
+    /// <summary>True when the HQ or a building of <paramref name="faction"/> provides Housing, so that Housing sets its Sides' Unit cap.</summary>
+    public bool HasHousing(FactionRecord faction)
+    {
+        ArgumentNullException.ThrowIfNull(faction);
+        return _factionsWithHousing.Contains(faction.Id);
+    }
 
     /// <summary>True when <paramref name="id"/> names one of the match's Unit definitions.</summary>
     public bool HasUnit(DefinitionId id) => _unitsById.ContainsKey(id);
@@ -126,11 +134,22 @@ public sealed class MatchDefinitions
             AddGoods(used, recipe.Inputs);
         }
 
+        if (building.Arrivals is ArrivalRecord arrivals)
+        {
+            AddGood(used, GetUnit(arrivals.Unit).Weapon?.Magazine?.Good);
+        }
+
         foreach (DefinitionId id in building.Produces)
         {
             UnitRecord unit = GetUnit(id);
             AddGoods(used, unit.BuildCost);
             AddGood(used, unit.Weapon?.Magazine?.Good);
+        }
+
+        foreach (RetrainRecord change in building.Retrains)
+        {
+            AddGoods(used, change.Cost);
+            AddGood(used, GetUnit(change.To).Weapon?.Magazine?.Good);
         }
     }
 
@@ -201,6 +220,9 @@ public sealed class MatchDefinitions
             {
                 RequireUnit(unit, $"building \"{building.Id}\"");
             }
+
+            ValidateRetrains(building);
+            ValidateHousing(building);
         }
 
         foreach (FactoryRecipeRecord recipe in Recipes)
@@ -216,6 +238,27 @@ public sealed class MatchDefinitions
 
         ValidateHqFootprints();
         ValidateFactions();
+    }
+
+    private void ValidateRetrains(BuildingRecord building)
+    {
+        string owner = $"building \"{building.Id}\"";
+        if (building.Retrains.Count > 0 && building.Places <= 0)
+        {
+            throw new ArgumentException($"{owner} Retrains Units but has no place for one.");
+        }
+
+        HashSet<(DefinitionId From, DefinitionId To)> offered = [];
+        foreach (RetrainRecord change in building.Retrains)
+        {
+            RequireUnit(change.From, owner);
+            RequireUnit(change.To, owner);
+            RequireGoods(change.Cost, owner);
+            if (change.From == change.To || !offered.Add((change.From, change.To)))
+            {
+                throw new ArgumentException($"{owner} lists the change from \"{change.From}\" to \"{change.To}\", which is no change or listed already.");
+            }
+        }
     }
 
     /// <summary>The Map generator reserves HQ ground before it knows which Factions play, so every HQ must cover the same cells.</summary>
@@ -264,8 +307,49 @@ public sealed class MatchDefinitions
             }
 
             RequireGoods(faction.OpeningGoods, owner);
+            ValidateHousing(faction);
             ValidateBotPlan(faction.BotPlan, $"the Bot plan of {owner}");
         }
+    }
+
+    private void ValidateHousing(BuildingRecord building)
+    {
+        if (building.Housing < 0)
+        {
+            throw new ArgumentException($"building \"{building.Id}\" has negative Housing.");
+        }
+
+        if (building.Arrivals is ArrivalRecord arrivals)
+        {
+            RequireUnit(arrivals.Unit, $"building \"{building.Id}\"");
+            if (!(arrivals.Seconds > 0f))
+            {
+                throw new ArgumentException($"building \"{building.Id}\" brings a Unit every {arrivals.Seconds} seconds.");
+            }
+        }
+    }
+
+    /// <summary>Finds out whether <paramref name="faction"/> has Housing. If so its HQ must house and bring Units, so that a Side without any recovers.</summary>
+    private void ValidateHousing(FactionRecord faction)
+    {
+        BuildingRecord hq = GetBuilding(faction.Hq);
+        bool hasHousing = hq.Housing > 0;
+        foreach (DefinitionId building in faction.Buildings)
+        {
+            hasHousing |= GetBuilding(building).Housing > 0;
+        }
+
+        if (!hasHousing)
+        {
+            return;
+        }
+
+        if (hq.Housing == 0 || hq.Arrivals == null)
+        {
+            throw new ArgumentException($"Faction \"{faction.Id}\" has Housing, but its HQ \"{hq.Id}\" does not both provide it and bring Units.");
+        }
+
+        _factionsWithHousing.Add(faction.Id);
     }
 
     /// <summary>The plan may name a building its Faction can't place, which the Bot skips, but not one the match lacks.</summary>
@@ -340,6 +424,19 @@ public sealed class MatchDefinitions
         if (unit.Weapon?.Magazine is MagazineRecord magazine)
         {
             RequireGood(magazine.Good, owner);
+        }
+
+        if (unit.Weapon is { Charge: ChargeRecord charge } weapon)
+        {
+            if (!weapon.PicksTargets)
+            {
+                throw new ArgumentException($"{owner} has an engage range but picks no targets.");
+            }
+
+            if (charge.EngageRange <= weapon.Range || charge.Leash <= 0f)
+            {
+                throw new ArgumentException($"{owner} needs an engage range longer than its weapon range, and a leash.");
+            }
         }
     }
 

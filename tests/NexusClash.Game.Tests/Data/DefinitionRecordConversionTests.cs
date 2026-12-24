@@ -70,6 +70,9 @@ public sealed class DefinitionRecordConversionTests
             WeaponDamage = 10,
             AttackInterval = 1f,
             AttackRange = 7f,
+            EngageRange = 9f,
+            EngageLeash = 12f,
+            ShieldBlockChance = 0.4f,
             MagazineCapacity = 24,
             WeaponGood = "ammo",
             InteractionReach = 1.25f,
@@ -91,8 +94,10 @@ public sealed class DefinitionRecordConversionTests
                 Interval = 1f,
                 Range = 7f,
                 PicksTargets = true,
+                Charge = new ChargeRecord(9f, 12f),
                 Magazine = new MagazineRecord(24, _ammo),
             },
+            ShieldBlockChance = 0.4f,
             InteractionReach = 1.25f,
         });
     }
@@ -166,6 +171,38 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(robotFactory.ToRecord().RearmGood).IsNull();
         AssertThat(robotFactory.ToRecord().IsProductionBuilding).IsTrue();
         AssertThat(robotFactory.ToRecord().Produces).IsEqual(ValueList.Create<DefinitionId>([new("worker"), new("combat_robot")]));
+        AssertThat(robotFactory.ToRecord().Arrivals).IsNull();
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ABuildingsHousingAndArrivalsConvertToItsRecord()
+    {
+        BuildingRecord cottage = new BuildingDefinition { Id = "test_cottage", Housing = 4, ArrivingUnit = "worker", ArrivalSeconds = 60f }.ToRecord();
+
+        AssertThat(cottage.Housing).IsEqual(4);
+        AssertThat(cottage.Arrivals).IsEqual(new ArrivalRecord(UnitIds.Worker, 60f));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ABuildingRecordHoldsItsPlacesAndTheJobsItRetrainsFor()
+    {
+        BuildingDefinition yard = new()
+        {
+            Id = "drill_yard",
+            Places = 4,
+            Retrains = [new RetrainDefinition { From = "worker", To = "combat_robot", Cost = new() { ["metal"] = 6 }, Seconds = 12f }],
+        };
+
+        AssertThat(yard.ToRecord().Places).IsEqual(4);
+        AssertThat(yard.ToRecord().Retrains.Single()).IsEqual(new RetrainRecord
+        {
+            From = UnitIds.Worker,
+            To = UnitIds.CombatRobot,
+            Cost = [new GoodAmount(_metal, 6)],
+            Seconds = 12f,
+        });
     }
 
     [TestCase]
@@ -225,6 +262,8 @@ public sealed class DefinitionRecordConversionTests
             ConstructionMaxSpeedMultiplier = 3f,
             DeconstructRefundFraction = 0.5f,
             UphillMissChance = 0.25f,
+            EvacuateBelowHpShare = 0.2f,
+            ReopenAboveHpShare = 0.6f,
             PlaybackSpeeds = [2f, 4f],
             StartingResourcesMultipliers = [0.5f, 1f, 2f],
             DepositYieldMultipliers = [0.6f, 1f, 1.5f],
@@ -234,6 +273,8 @@ public sealed class DefinitionRecordConversionTests
             CombatStoppingDistance = 0.3f,
             MoveStoppingDistance = 0.6f,
             WeaponRangeTolerance = 0.06f,
+            MeleeRangeTolerance = 0.16f,
+            ChargeScanPaths = 5,
             RearmReachTolerance = 0.2f,
             WorkerStopDistance = 0.35f,
             MeleeStopDistance = 0.25f,
@@ -256,6 +297,8 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.CombatStoppingDistance).IsEqual(0.3f);
         AssertThat(record.MoveStoppingDistance).IsEqual(0.6f);
         AssertThat(record.WeaponRangeTolerance).IsEqual(0.06f);
+        AssertThat(record.MeleeRangeTolerance).IsEqual(0.16f);
+        AssertThat(record.ChargeScanPaths).IsEqual(5);
         AssertThat(record.RearmReachTolerance).IsEqual(0.2f);
         AssertThat(record.WorkerStopDistance).IsEqual(0.35f);
         AssertThat(record.MeleeStopDistance).IsEqual(0.25f);
@@ -273,6 +316,8 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.ConstructionMaxSpeedMultiplier).IsEqual(3f);
         AssertThat(record.DeconstructRefundFraction).IsEqual(0.5f);
         AssertThat(record.UphillMissChance).IsEqual(0.25f);
+        AssertThat(record.EvacuateBelowHpShare).IsEqual(0.2f);
+        AssertThat(record.ReopenAboveHpShare).IsEqual(0.6f);
         AssertThat(record.PlaybackSpeeds).IsEqual(Floats(1f, 2f, 4f));
         AssertThat(record.StartingResourcesMultipliers).IsEqual(Floats(0.5f, 1f, 2f));
         AssertThat(record.DepositYieldMultipliers).IsEqual(Floats(0.6f, 1f, 1.5f));
@@ -309,7 +354,7 @@ public sealed class DefinitionRecordConversionTests
         MatchDefinitions definitions = config.BuildDefinitions();
 
         AssertThat(definitions.Goods.Select(g => g.Id.Value).ToArray())
-            .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo" });
+            .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo", "mana" });
         AssertThat(definitions.GetGood(_wood).DepositYield)
             .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(ShippedGoods.Wood), 1f));
 
@@ -336,9 +381,9 @@ public sealed class DefinitionRecordConversionTests
 
         BuildingRecord hq = definitions.GetBuilding(BuildingIds.Hq);
         AssertThat(hq.IsHq).IsTrue();
-        AssertThat(definitions.Buildings.Count(b => b.IsHq)).IsEqual(1);
+        AssertThat(definitions.Buildings.Count(b => b.IsHq)).IsEqual(definitions.Factions.Count);
         AssertThat(definitions.GetBuilding(BuildingIds.MunitionsFactory).RearmGood).IsEqual(_ammo);
-        AssertThat(definitions.Buildings.Count(b => b.RearmGood != null)).IsEqual(1);
+        AssertThat(definitions.Buildings.Count(b => b.RearmGood != null)).IsEqual(2);
 
         AssertThat(definitions.TryGetRecipe(BuildingIds.MetalFactory, out FactoryRecipeRecord? metal)).IsTrue();
         AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MetalFactory, out FactoryRecipeTuning metalTuning)).IsTrue();
@@ -371,6 +416,7 @@ public sealed class DefinitionRecordConversionTests
                 Opening = ["test_lodge", "test_hall"],
                 Expansions = [new BotExpansionDefinition { Building = "test_hall", MaxCount = 3, MinStockpile = new() { ["wood"] = 70 } }],
                 StockedFighterCosts = 4,
+                SpareHousing = 2,
                 StaffFirst = ["crystal"],
                 ScarceGoods =
                 [
@@ -395,6 +441,7 @@ public sealed class DefinitionRecordConversionTests
                 Opening = [new DefinitionId("test_lodge"), new DefinitionId("test_hall")],
                 Expansions = [new BotExpansionRecord { Building = new DefinitionId("test_hall"), MaxCount = 3, MinStockpile = Amounts(new GoodAmount(_wood, 70)) }],
                 StockedFighterCosts = 4,
+                SpareHousing = 2,
                 StaffFirst = [_crystal],
                 ScarceGoods =
                 [
@@ -409,15 +456,18 @@ public sealed class DefinitionRecordConversionTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void TheClankersAreTheOneShippedFactionWithEveryShippedBuildingAndUnit()
+    public void TheClankersAreTheFirstShippedFactionAndTheElaransTheSecond()
     {
         MatchDefinitions definitions = MatchConfig.LoadDefault().BuildDefinitions();
 
-        AssertThat(definitions.Factions.Count).IsEqual(1);
+        AssertThat(definitions.Factions.Select(faction => faction.Id.Value).ToArray()).IsEqual(new[] { "clankers", "elarans" });
         FactionRecord clankers = definitions.Factions[0];
-        AssertThat(clankers.Id).IsEqual(new DefinitionId("clankers"));
         AssertThat(clankers.Hq).IsEqual(BuildingIds.Hq);
-        AssertThat(clankers.Buildings.ToArray()).IsEqual(BuildingCatalog.Default.Buildable);
+        AssertThat(clankers.Buildings.ToArray()).IsEqual(new[]
+        {
+            BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation, BuildingIds.MetalFactory,
+            BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret, BuildingIds.Hq,
+        });
         AssertThat(clankers.OpeningUnits.ToArray()).IsEqual(new[] { new OpeningUnits(UnitIds.Worker, 4) });
         AssertThat(clankers.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24));
         AssertThat(clankers.UnitCap).IsEqual(24);
@@ -468,6 +518,8 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.CombatStoppingDistance).IsEqual(0.2f);
         AssertThat(record.MoveStoppingDistance).IsEqual(0.5f);
         AssertThat(record.WeaponRangeTolerance).IsEqual(0.05f);
+        AssertThat(record.MeleeRangeTolerance).IsEqual(0.15f);
+        AssertThat(record.ChargeScanPaths).IsEqual(3);
         AssertThat(record.RearmReachTolerance).IsEqual(0.15f);
         AssertThat(record.WorkerStopDistance).IsEqual(0.25f);
         AssertThat(record.MeleeStopDistance).IsEqual(0.2f);

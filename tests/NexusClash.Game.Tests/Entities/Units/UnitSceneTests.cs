@@ -19,6 +19,8 @@ namespace NexusClash.Tests.Entities.Units;
 [TestSuite]
 public sealed class UnitSceneTests
 {
+    private static readonly string[] _heldInFront = ["Visor", "Cannon", "Shield", "ShieldBoss", "Sword", "Hilt", "Staff", "StaffOrb"];
+
     [TestCase]
     [RequireGodotRuntime]
     public void UnitDefinitionsPointAtAuthoredInheritedScenes()
@@ -88,7 +90,8 @@ public sealed class UnitSceneTests
 
     /// <summary>
     /// Avoidance keeps a Unit its radius off walls whichever way it faces, so a body with corners further
-    /// out would show inside buildings. The Cannon and the Visor stick out of the body on purpose.
+    /// out would show inside buildings. The Visor, and the Weapon and shield a Unit
+    /// holds in front of it, stick out of the body on purpose.
     /// </summary>
     [TestCase]
     [RequireGodotRuntime]
@@ -100,7 +103,7 @@ public sealed class UnitSceneTests
             try
             {
                 foreach (MeshInstance3D mesh in unit.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>()
-                    .Where(mesh => !IsGroundRing(mesh) && mesh.Name != "Cannon" && mesh.Name != "Visor"))
+                    .Where(mesh => !IsGroundRing(mesh) && !_heldInFront.Contains(mesh.Name.ToString())))
                 {
                     float reach = mesh.Mesh.GetFaces().Select(vertex => mesh.Transform * vertex).Max(vertex => new Vector2(vertex.X, vertex.Z).Length());
                     AssertThat(reach)

@@ -90,6 +90,7 @@ public sealed partial class HumanPlayerInput : Node
     public override void _Ready()
     {
         ControlBindings.EnsureInputMapActions();
+        _selection.SelectionChanged += KeepRetrainJobForSelection;
     }
 
     public override void _Process(double delta)
@@ -220,7 +221,7 @@ public sealed partial class HumanPlayerInput : Node
                 return shiftHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match);
             default:
                 int group = ControlBindings.CommandGroupForKey(key);
-                return group >= 0 && HandleCommandGroupKey(group, shiftHeld, ctrlHeld);
+                return group >= 0 && HandleCommandGroupKey(group, shiftHeld, ctrlHeld, match);
         }
     }
 
@@ -393,6 +394,12 @@ public sealed partial class HumanPlayerInput : Node
             // Alt-right-clicking any friendly building routes through Deliver Cargo so invalid recipients
             // (under-construction Stations, HQ, Factories) refuse cleanly without cancelling active Worker orders.
             // A friendly Construction site is built, a Resource Station worked, a Munitions Factory rearmed at.
+            // A job picked in the selection panel comes before what the building is otherwise clicked for.
+            if (PickedRetrainJob != null && !altHeld && !hitBuilding.IsUnderConstruction && TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            {
+                return;
+            }
+
             MatchOrderKind? buildingOrder = altHeld ? MatchOrderKind.DeliverCargo
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
@@ -401,6 +408,11 @@ public sealed partial class HumanPlayerInput : Node
             if (buildingOrder != null)
             {
                 IssueRightClickOrder(buildingOrder.Value, hitBuilding, hitPoint, shiftHeld, cursorPos);
+                return;
+            }
+
+            if (TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            {
                 return;
             }
         }

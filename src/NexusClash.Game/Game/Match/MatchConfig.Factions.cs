@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.Factions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -58,6 +59,53 @@ public sealed partial class MatchConfig
         }
 
         return buildable;
+    }
+
+    /// <summary>
+    /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and
+    /// those its HQ and buildings make, bring or Retrain.
+    /// </summary>
+    public IReadOnlyList<UnitDefinition> UnitsOf(SideId side)
+    {
+        FactionRecord faction = FactionOf(side);
+        HashSet<string> ids = [];
+        foreach (OpeningUnits opening in faction.OpeningUnits)
+        {
+            ids.Add(opening.Unit.Value);
+        }
+
+        AddUnitsOf(faction.Hq, ids);
+        foreach (DefinitionId building in faction.Buildings)
+        {
+            AddUnitsOf(building, ids);
+        }
+
+        List<UnitDefinition> units = [];
+        foreach (UnitDefinition unit in Units.All)
+        {
+            if (ids.Contains(unit.Id))
+            {
+                units.Add(unit);
+            }
+        }
+
+        return units;
+    }
+
+    private void AddUnitsOf(DefinitionId id, HashSet<string> units)
+    {
+        if (Buildings.Find(id) is not BuildingDefinition building)
+        {
+            return;
+        }
+
+        units.UnionWith(building.Produces);
+        units.Add(building.ArrivingUnit);
+        foreach (RetrainDefinition change in building.Retrains)
+        {
+            units.Add(change.From);
+            units.Add(change.To);
+        }
     }
 
     /// <summary>The Faction's name for the player, or its id when the match rules author no such Faction.</summary>

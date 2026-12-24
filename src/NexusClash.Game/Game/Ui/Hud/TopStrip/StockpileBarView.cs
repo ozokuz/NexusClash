@@ -15,7 +15,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// <summary>
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
 /// top centre with an icon and number per good, then the Unit cap as used/cap (amber at the cap).
-/// The script adds an entry (stockpile_entry.tscn) for each Good of the Good catalog, shows those the
+/// The script adds an entry (stockpile_entry.tscn) for each Good of the match, shows those the
 /// Side's Faction uses and binds the Side's Goods and Unit cap. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
@@ -35,6 +35,7 @@ public sealed partial class StockpileBarView : Node
     private SideState? _side;
     private MatchController? _match;
     private GoodAmounts? _shownGoods;
+    private MatchGoods? _goods;
 
     public UiPanel Panel => _panel;
     public string AmountText(DefinitionId good) => _amounts.TryGetValue(good, out Label? label) ? label.Text : string.Empty;
@@ -49,20 +50,34 @@ public sealed partial class StockpileBarView : Node
 
     public override void _Ready()
     {
-        foreach (DefinitionId good in GoodCatalog.All)
+        MakeEntries(MatchGoods.Shipped);
+        _ = new UiHoverHighlight(_unitCapEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
+        UiKit.AddTooltip(_unitCapEntry, UnitCapTooltip);
+    }
+
+    /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, in their order, before the Unit cap.</summary>
+    private void MakeEntries(MatchGoods goods)
+    {
+        foreach (StockpileEntry old in _entries.Values)
+        {
+            _panel.Content.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        _entries.Clear();
+        _amounts.Clear();
+        _goods = goods;
+        foreach (DefinitionId good in goods.All)
         {
             StockpileEntry entry = _entryScene.Instantiate<StockpileEntry>();
             entry.Name = $"Good_{good.Value.ToPascalCase()}";
-            entry.ShowGood(good);
+            entry.ShowGood(good, goods.GetIcon(good));
             _panel.Content.AddChild(entry);
             _panel.Content.MoveChild(entry, _amounts.Count);
             _amounts.Add(good, entry.Amount);
             _entries.Add(good, entry);
             UiKit.AddTooltip(entry, () => GoodTooltip(good));
         }
-
-        _ = new UiHoverHighlight(_unitCapEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
-        UiKit.AddTooltip(_unitCapEntry, UnitCapTooltip);
     }
 
     /// <summary>Shows <paramref name="sideState"/>'s Unit cap and the Goods it holds in <paramref name="match"/>.</summary>
@@ -86,6 +101,11 @@ public sealed partial class StockpileBarView : Node
         }
 
         _shownGoods = null;
+        if (_match?.Config?.Goods is MatchGoods goods && !ReferenceEquals(goods, _goods))
+        {
+            MakeEntries(goods);
+        }
+
         ShowGoodsUsed();
         if (_side != null)
         {
@@ -184,17 +204,24 @@ public sealed partial class StockpileBarView : Node
 
     public TooltipContent GoodTooltip(DefinitionId good)
     {
-        return new TooltipContent { Title = GoodCatalog.GetDisplayName(good), Body = GoodCatalog.GetUse(good) };
+        MatchGoods goods = _goods ?? MatchGoods.Shipped;
+        return new TooltipContent { Title = goods.GetDisplayName(good), Body = goods.GetUse(good) };
     }
 
     public TooltipContent UnitCapTooltip()
     {
         int alive = _side != null ? _side.LiveUnitCount : 0;
+        int inside = _side != null ? _side.InsideUnitCount : 0;
         int building = _side != null ? _side.ReservedUnitSlots : 0;
+        FactionRecord? faction = _side != null && _match?.Config is MatchConfig config ? config.FactionOf(_side.Side) : null;
+        string source = faction != null && _match?.Definitions?.HasHousing(faction) == true
+            ? $"Your finished buildings have Housing for {UnitCap}; {faction.UnitCap} is the most you can have."
+            : "Units waiting in a Production queue do not count.";
+        string living = inside > 0 ? $"{alive + inside} alive ({inside} inside buildings)" : $"{alive} alive";
         return new TooltipContent
         {
             Title = "Unit cap",
-            Body = $"{alive + building} of {UnitCap} Units: {alive} alive, {building} being built. Units waiting in a Production queue do not count.",
+            Body = $"{alive + inside + building} of {UnitCap} Units: {living}, {building} being built. {source}",
             Warning = IsAtUnitCap ? "Unit cap reached" : null!
         };
     }

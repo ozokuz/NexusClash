@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/mana.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "mana"
+DisplayName = "Mana"
+Use = "Made from Crystal. Consumed when Mages and Arcane Towers fire."
+Icon = ExtResource("2")

@@ -83,7 +83,7 @@ public static class ControlBindings
 
     public static readonly Key[] PickBuilding =
     {
-        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8
+        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9
     };
 
     /// <summary>The Command group keys: group i is on CommandGroup[i] (0–9).</summary>
@@ -228,6 +228,7 @@ public static class ControlBindings
             new ControlsEntry("Queue an Attack-move after the current order", "Shift", "Ctrl", "RMB"),
             new ControlsEntry("Attack a visible enemy (Workers use melee)", "RMB"),
             new ControlsEntry("Rearm at a building that supplies the weapon", "RMB"),
+            new ControlsEntry("Retrain at a building (pick the job first)", "RMB"),
             new ControlsEntry("Rearm selected Combat units", KeyLabel(RearmCombatUnits)),
             new ControlsEntry("Toggle Auto-rearm on selected Combat units", KeyLabel(ToggleAutoRearm)),
             new ControlsEntry("Select all Combat units", KeyLabel(SelectCombatUnits)),

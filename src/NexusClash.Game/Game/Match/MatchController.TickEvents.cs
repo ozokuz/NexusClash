@@ -114,7 +114,7 @@ public sealed partial class MatchController
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)
                 {
-                    NotifyCombatUnitStoppedWithNote(unit.Combat, CombatUnitLogic.FormatStop(stopped.Reason, unit.Combat.WeaponGood, unit.Combat.RearmBuildingName));
+                    NotifyCombatUnitStoppedWithNote(unit.Combat, CombatUnitLogic.FormatStop(stopped.Reason, unit.Combat.WeaponGood, unit.Combat.RearmBuildingName, Config?.Goods));
                 }
 
                 break;

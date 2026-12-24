@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Player;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -23,6 +24,7 @@ public sealed partial class BuildCard : Node
     [Export] private UiHotkeyBadge _badge = null!;
     [Export] private UiCostRow _costRow = null!;
     [Export] private Panel _ring = null!;
+    [Export] private float _narrowCostIconSize = 10f;
 
     /// <summary>Emitted when the player clicks the card, carrying the building's definition id.</summary>
     [Signal]
@@ -57,18 +59,25 @@ public sealed partial class BuildCard : Node
         Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));
     }
 
+    /// <summary>Makes the card <paramref name="width"/> wide; a narrow one shows smaller Goods icons so that its cost still fits.</summary>
+    public void SetWidth(float width, bool isNarrow)
+    {
+        _button.CustomMinimumSize = new Vector2(width, _button.CustomMinimumSize.Y);
+        _costRow.Configure(isNarrow ? _narrowCostIconSize : UiCostRow.DefaultIconSize, UiCostRow.DefaultFontSize);
+    }
+
     /// <summary>
     /// Shows the cost against the Stockpile, and whether this building is being placed. A card past
     /// its building limit (<paramref name="withinLimit"/> false) is muted like an unaffordable one.
     /// </summary>
-    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true)
+    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null)
     {
         IsAffordable = affordable;
         IsAvailable = withinLimit;
         IsActive = active;
         affordable = affordable && withinLimit;
         _costRow.SetTextState(affordable ? UiCostAmountState.Normal : UiCostAmountState.Muted);
-        _costRow.SetCost(cost, available);
+        _costRow.SetCost(cost, available, goods);
         _button.ThemeTypeVariation = Variation(affordable, active);
         _preview.Modulate = affordable ? Colors.White : UiTheme.Palette("preview_unaffordable");
         _fallbackName.ThemeTypeVariation = (affordable ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;

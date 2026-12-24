@@ -11,7 +11,6 @@ using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Hud.Minimap;
-using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.BuildBar;
@@ -19,7 +18,7 @@ namespace NexusClash.Ui.Hud.BuildBar;
 /// <summary>
 /// The build bar at the bottom of the HUD, authored in build_bar.tscn: one card (build_card.tscn)
 /// per building the Side's Faction can place, in the Faction's order. The script binds affordability and the active placement to the
-/// cards and keeps the bar clear of the minimap and the selection panel.
+/// cards, keeps the bar between the minimap and the screen edge, and narrows the cards when they would not fit there.
 /// </summary>
 public sealed partial class BuildBarView : Node
 {
@@ -27,13 +26,17 @@ public sealed partial class BuildBarView : Node
     public const float BottomOffset = 14f;
     public const int Padding = 10;
     private const float ReservedLeft = MinimapView.ScreenMargin + MinimapView.PanelSize + 12f;
-    public const float ReservedRight = SelectionPanelView.ScreenMargin + SelectionPanelView.PanelWidth + 12f;
+    private const float ReservedRight = 14f;
+    private const int NarrowSeparation = 4;
 
     [Export] private UiPanel _panel = null!;
     [Export] private Control _cardRow = null!;
     [Export] private PackedScene _cardScene = null!;
 
     private readonly List<BuildCard> _cards = [];
+    private float _authoredCardWidth;
+    private int _authoredSeparation;
+    private float _shownCardWidth;
     private BuildingCatalog? _shownBuildings;
     private IReadOnlyList<DefinitionId> _shownRoster = [];
 
@@ -61,6 +64,7 @@ public sealed partial class BuildBarView : Node
 
     public override void _Ready()
     {
+        _authoredSeparation = _cardRow.GetThemeConstant("separation");
         Refresh(null, null, null);
         UpdateHorizontalPosition();
     }
@@ -84,7 +88,6 @@ public sealed partial class BuildBarView : Node
         }
 
         _cards.Clear();
-        float width = Padding * 2f;
         foreach (DefinitionId id in roster)
         {
             UiButton button = _cardScene.Instantiate<UiButton>();
@@ -93,10 +96,40 @@ public sealed partial class BuildBarView : Node
             BuildCard card = button.GetNode<BuildCard>("%CardLogic");
             card.Bind(buildings.Find(id)!, roster, () => _availableProvider());
             card.Picked += OnCardPicked;
-            width += button.CustomMinimumSize.X + (_cards.Count > 0 ? _cardRow.GetThemeConstant("separation") : 0);
+            _authoredCardWidth = button.CustomMinimumSize.X;
             _cards.Add(card);
         }
 
+        _shownCardWidth = 0f;
+        UpdateHorizontalPosition();
+    }
+
+    /// <summary>Makes the cards as wide as authored, or as narrow as it takes to fit them all in <paramref name="room"/>.</summary>
+    private void FitCards(float room)
+    {
+        if (_cards.Count == 0)
+        {
+            return;
+        }
+
+        int gaps = _cards.Count - 1;
+        float inner = room - (Padding * 2f);
+        bool isNarrow = (_cards.Count * _authoredCardWidth) + (gaps * _authoredSeparation) > inner;
+        int separation = isNarrow ? NarrowSeparation : _authoredSeparation;
+        float cardWidth = isNarrow ? Mathf.Floor((inner - (gaps * separation)) / _cards.Count) : _authoredCardWidth;
+        if (cardWidth == _shownCardWidth)
+        {
+            return;
+        }
+
+        _shownCardWidth = cardWidth;
+        _cardRow.AddThemeConstantOverride("separation", separation);
+        foreach (BuildCard card in _cards)
+        {
+            card.SetWidth(cardWidth, isNarrow);
+        }
+
+        float width = (Padding * 2f) + (_cards.Count * cardWidth) + (gaps * separation);
         _panel.ConfigureSizing(width, 0f, 0f, 0f);
         _panel.CustomMinimumSize = new Vector2(width, _panel.CustomMinimumSize.Y);
     }
@@ -122,6 +155,7 @@ public sealed partial class BuildBarView : Node
         Viewport vp = _panel.GetViewport();
         float canvasWidth = vp != null ? vp.GetVisibleRect().Size.X : UiKit.ReferenceResolution.X;
         float halfCanvas = canvasWidth * 0.5f;
+        FitCards(canvasWidth - ReservedLeft - ReservedRight);
         float barWidth = _panel.CustomMinimumSize.X;
         float halfBar = barWidth * 0.5f;
         float centerX = Mathf.Min(0f, halfCanvas - ReservedRight - halfBar);
@@ -152,9 +186,9 @@ public sealed partial class BuildBarView : Node
             BuildCard card = _cards[i];
             GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
             bool affordable = config == null || !available.HasValue
-                || string.IsNullOrEmpty(GoodCatalog.FormatMissing(cost, available.Value));
+                || string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value));
             bool withinLimit = LimitWarning(match, card.Type) == null;
-            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit);
+            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods);
         }
     }
 
@@ -186,9 +220,10 @@ public sealed partial class BuildBarView : Node
             GoodAmounts cost = config.GetBuildingCost(type);
             content.Cost = cost;
             content.Available = available;
+            content.Goods = config.Goods;
             if (available.HasValue)
             {
-                string missing = GoodCatalog.FormatMissing(cost, available.Value, "more ");
+                string missing = config.Goods.FormatMissing(cost, available.Value, "more ");
                 if (!string.IsNullOrEmpty(missing))
                 {
                     content.Warning = $"Need {missing}";

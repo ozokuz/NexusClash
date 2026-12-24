@@ -1,0 +1,183 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using GdUnit4;
+using Godot;
+using NexusClash.App;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tests.Shared;
+using NexusClash.Tools;
+using NexusClash.Ui.Dialogs.Controls;
+using NexusClash.Ui.Hud;
+using NexusClash.Ui.Hud.BuildBar;
+using NexusClash.Ui.Kit;
+using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Ui.Hud;
+
+/// <summary>
+/// At 1280x720 nothing the player needs leaves the screen or covers something else, at 100% and at 150%
+/// UI scale: the Build cards, the selection panel at its tallest, and the Controls overlay.
+/// </summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class HudLayoutTests
+{
+    private const int LayoutFrames = 4;
+
+    private static readonly DefinitionId _clankers = new("clankers");
+    private Vector2I _windowSize;
+    private Node3D? _host;
+
+    private static Window Root => ((SceneTree)Engine.GetMainLoop()).Root;
+
+    [BeforeTest]
+    public void SetUp()
+    {
+        _windowSize = Root.Size;
+        Root.Size = new Vector2I(1280, 720);
+    }
+
+    [AfterTest]
+    public void TearDown()
+    {
+        Root.ContentScaleFactor = 1f;
+        Root.Size = _windowSize;
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
+        TestSceneRoutes.Reset();
+    }
+
+    [TestCase(1f)]
+    [TestCase(1.5f)]
+    public async Task TheClankersBuildCardsAreAllReachable(float uiScale)
+    {
+        NavSceneRoot nav = Start(_clankers, uiScale);
+        MatchController match = nav.MatchController;
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
+        Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
+        MatchStaging.FinishConstruction(factory);
+
+        selection.SelectSingleBuilding(factory);
+        await AssertCardsAndPanelFit(nav, "Robot Factory");
+        selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+        await AssertCardsAndPanelFit(nav, "Worker");
+        selection.ReplaceWithUnits(Spawn(match, UnitIds.Worker, UnitIds.CombatRobot));
+        await AssertCardsAndPanelFit(nav, "a large group");
+    }
+
+    [TestCase(1f)]
+    [TestCase(1.5f)]
+    public async Task TheElaransBuildCardsAreAllReachable(float uiScale)
+    {
+        NavSceneRoot nav = Start(Elarans.Id, uiScale);
+        MatchController match = nav.MatchController;
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        AssertThat(nav.Hud!.BuildBar.Cards.Count).IsEqual(9);
+
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Elarans.Barracks));
+
+        selection.SelectSingleBuilding(match.PlayerHq!);
+        await AssertCardsAndPanelFit(nav, "HQ");
+        List<Unit> group = Spawn(match, Elarans.Worker, Elarans.Guard, Elarans.Mage);
+        selection.SelectSingleUnit(group[^1]);
+        await AssertCardsAndPanelFit(nav, "Mage");
+        AssertThat(nav.Hud.SelectionView.RetrainButtons.Count).IsEqual(1);
+        selection.ReplaceWithUnits(group);
+        await AssertCardsAndPanelFit(nav, "a large group");
+    }
+
+    [TestCase(1f)]
+    [TestCase(1.5f)]
+    public async Task TheControlsOverlayKeepsItsTitleAndCloseButtonOnScreen(float uiScale)
+    {
+        _host = new Node3D();
+        Root.AddChild(_host);
+        Root.ContentScaleFactor = uiScale;
+        var overlay = ControlsOverlay.Ensure(_host);
+        overlay.Open();
+        await LayOut();
+
+        Rect2 screen = Screen();
+        Label title = UiTestHelper.FindAllOfType<Label>(overlay.Card).First(label => label.Text == "Controls");
+        AssertInside(screen, title, "the title");
+        AssertInside(screen, overlay.CloseButton, "the Close button");
+        AssertInside(screen, overlay.Card, "the card");
+
+        // The last entry can be scrolled into view, above the Close button.
+        Label last = UiTestHelper.FindAllOfType<Label>(overlay.Card).Last(label => label.Name == "Description");
+        overlay.Scroll.EnsureControlVisible(last);
+        await LayOut();
+        AssertInside(overlay.Scroll.GetGlobalRect(), last, "the last entry");
+        AssertThat(overlay.Scroll.GetGlobalRect().End.Y).IsLessEqual(overlay.CloseButton.GetGlobalRect().Position.Y);
+    }
+
+    private NavSceneRoot Start(DefinitionId cyan, float uiScale)
+    {
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Factions = [cyan, _clankers] });
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
+        _host = created;
+        nav.MatchController.SetBotEnabled(false);
+        Root.ContentScaleFactor = uiScale;
+        return nav;
+    }
+
+    /// <summary>Ten of each of <paramref name="types"/>, in one row each: more than the panel has tiles for.</summary>
+    private static List<Unit> Spawn(MatchController match, params DefinitionId[] types)
+    {
+        Vector3 hq = match.PlayerHq!.GlobalPosition;
+        return [.. types.SelectMany((type, row) => Enumerable.Range(0, 10)
+            .Select(i => match.SpawnUnit(SideId.Cyan, type, hq + new Vector3(6f + i, 0f, 6f + (row * 1.5f)))))];
+    }
+
+    private static async Task AssertCardsAndPanelFit(NavSceneRoot nav, string selected)
+    {
+        await LayOut();
+        Rect2 screen = Screen();
+        ArenaHudController hud = nav.Hud!;
+        Control panel = hud.SelectionView.Panel;
+        AssertThat(hud.SelectionView.IsVisible).IsTrue();
+        AssertInside(screen, panel, $"the panel of {selected}");
+        foreach (BuildCard card in hud.BuildBar.Cards)
+        {
+            AssertInside(screen, card.Button, $"card {card.Type}");
+            AssertInside(card.Button.GetGlobalRect(), card.CostRow, $"the cost of card {card.Type}");
+            AssertThat(card.Button.GetGlobalRect().Intersects(panel.GetGlobalRect()))
+                .OverrideFailureMessage($"Card {card.Type} {card.Button.GetGlobalRect()} is under the panel of {selected} {panel.GetGlobalRect()}.")
+                .IsFalse();
+        }
+    }
+
+    private static void AssertInside(Rect2 outer, Control inner, string name) =>
+        AssertThat(outer.Grow(0.5f).Encloses(inner.GetGlobalRect()))
+            .OverrideFailureMessage($"Expected {name} {inner.GetGlobalRect()} inside {outer}.")
+            .IsTrue();
+
+    /// <summary>The part of the 1280x720 window's canvas that shows, checked against the UI scale.</summary>
+    private static Rect2 Screen()
+    {
+        Rect2 screen = Root.GetVisibleRect();
+        AssertThat(screen.Size.IsEqualApprox(new Vector2(1280f, 720f) / Root.ContentScaleFactor)).IsTrue();
+        return screen;
+    }
+
+    private static async Task LayOut()
+    {
+        for (int i = 0; i < LayoutFrames; i++)
+        {
+            await Root.ToSignal(Root.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+    }
+}

@@ -25,7 +25,10 @@ public sealed record FactionRecord
     /// <summary>The Goods a Side opens with, before the Starting resources Match setting.</summary>
     public GoodAmounts OpeningGoods { get; init; } = [];
 
-    /// <summary>The most Units a Side may have, those being built included.</summary>
+    /// <summary>
+    /// The most Units a Side may have, those being built included. When its HQ or a building it may place
+    /// provides <see cref="BuildingRecord.Housing"/>, the Side's cap is its Housing and this is the maximum.
+    /// </summary>
     public int UnitCap { get; init; }
 
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>

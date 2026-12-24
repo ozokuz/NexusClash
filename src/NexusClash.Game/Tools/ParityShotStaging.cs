@@ -48,6 +48,15 @@ public static class ParityShotStaging
         "entity_munitions_factory",
         "entity_robot_factory",
         "entity_turret",
+        "entity_human_worker",
+        "entity_guard",
+        "entity_mage",
+        "entity_elaran_hq",
+        "entity_house",
+        "entity_barracks",
+        "entity_smelter",
+        "entity_mana_well",
+        "entity_arcane_tower",
         "entity_construction_site_0",
         "entity_construction_site_50",
         "entity_construction_site_damaged",
@@ -66,8 +75,12 @@ public static class ParityShotStaging
         "hud_cursor_message",
         "hud_health_bars",
         "hud_minimap",
+        ElaranStaging.BaseShot,
+        ElaranStaging.BarracksShot,
+        ElaranStaging.FightShot,
         "screen_title",
         "screen_lan_host",
+        "screen_match_setup_four",
         "screen_lan_join",
         "screen_pause",
         "screen_victory",
@@ -132,6 +145,7 @@ public static class ParityShotStaging
     private static void ResetSharedState()
     {
         Engine.TimeScale = 1.0;
+        SceneRoutes.UseMatchSettings(MatchSettings.Default);
         LanSession.From(null)?.ShutdownSession(silent: true);
         if (TooltipService.FromMainLoop() is TooltipService tooltips)
         {
@@ -172,8 +186,9 @@ public static class ParityShotStaging
         {
             _ when shotId.StartsWith("entity_worker") => 6f,
             "entity_combat_robot" => 6.5f,
-            "entity_hq" => 15f,
-            "entity_turret" => 8.5f,
+            "entity_human_worker" or "entity_guard" or "entity_mage" => 6f,
+            "entity_hq" or "entity_elaran_hq" => 15f,
+            "entity_turret" or "entity_arcane_tower" => 8.5f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -218,6 +233,19 @@ public static class ParityShotStaging
                 break;
             case "entity_turret":
                 StageBuildingPair(arena, container, spot, right, BuildingIds.Turret, ConstructionLook.Complete);
+                break;
+            case "entity_human_worker":
+            case "entity_guard":
+            case "entity_mage":
+                StageUnitPair(arena, container, spot, right, new DefinitionId(shotId[EntityPrefix.Length..]), null);
+                break;
+            case "entity_elaran_hq":
+            case "entity_house":
+            case "entity_barracks":
+            case "entity_smelter":
+            case "entity_mana_well":
+            case "entity_arcane_tower":
+                StageBuildingPair(arena, container, spot, right, new DefinitionId(shotId[EntityPrefix.Length..]), ConstructionLook.Complete);
                 break;
             case "entity_construction_site_0":
                 StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Started);

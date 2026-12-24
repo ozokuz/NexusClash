@@ -62,7 +62,7 @@ public static class Observer
                 match.IsDefeated(each),
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
-                match.FactionOf(each).UnitCap));
+                mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap));
         }
 
         List<UnitView> units = new();
@@ -275,7 +275,7 @@ public static class Observer
                     }
                     else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
                     {
-                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Hit));
+                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result));
                     }
 
                     break;
@@ -287,7 +287,8 @@ public static class Observer
 
                     break;
                 case EntityDestroyed destroyed:
-                    if (Saw(destroyed.Entity))
+                    // Its own Team's Units die inside buildings too, where no view lists them.
+                    if (Saw(destroyed.Entity) || isTeam(destroyed.Side))
                     {
                         visible.Add(destroyed);
                     }
@@ -326,7 +327,7 @@ public static class Observer
         Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
         float length = SimMath.Length(flat);
         Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Hit = true };
+        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit };
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
@@ -357,7 +358,8 @@ public static class Observer
             match.IsUnitIdle(unit.Id),
             match.EndsWithLoopingOrder(unit.Id),
             gathering?.IsOneTimeDelivery ?? false,
-            builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite));
+            builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
+            match.JobAfterOrdersOf(unit));
     }
 
     /// <summary>What <paramref name="unit"/>'s Order works on, naming only what the viewer may know.</summary>
@@ -411,6 +413,14 @@ public static class Observer
                 Subject(builder.ConstructionSite));
         }
 
+        if (unit.Retraining is RetrainState retraining)
+        {
+            return new UnitActivity(
+                retraining.Phase == RetrainPhase.Moving ? UnitActivityKind.MovingToRetrain : UnitActivityKind.WaitingToRetrain,
+                Subject(retraining.Building),
+                Job: retraining.To);
+        }
+
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)
         {
             return combat.Order switch
@@ -421,6 +431,7 @@ public static class Observer
                 CombatOrder.Rearming => new UnitActivity(UnitActivityKind.Rearming),
                 CombatOrder.WaitingForAmmo => new UnitActivity(UnitActivityKind.WaitingForAmmo),
                 CombatOrder.AttackMoving => new UnitActivity(UnitActivityKind.AttackMoving),
+                CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge => new UnitActivity(UnitActivityKind.Attacking, Subject(charge.Target)),
                 _ => new UnitActivity(UnitActivityKind.Moving),
             };
         }
@@ -466,6 +477,10 @@ public static class Observer
                     target = combat.Target.IsLive ? combat.Target.Id : EntityId.None;
                     kind = MatchOrderKind.Attack;
                     break;
+                case CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge:
+                    target = charge.Target;
+                    kind = MatchOrderKind.Attack;
+                    break;
                 case CombatOrder.Rearming:
                 case CombatOrder.WaitingForAmmo:
                     target = combat.RearmStation;
@@ -483,6 +498,11 @@ public static class Observer
         {
             target = builder.ConstructionSite;
             kind = MatchOrderKind.Build;
+        }
+        else if (unit.Retraining is RetrainState retraining)
+        {
+            target = retraining.Building;
+            kind = MatchOrderKind.Retrain;
         }
 
         if (TryLocate(match, target, viewer, out Vector3 point))
@@ -573,6 +593,8 @@ public static class Observer
             productionBuilding,
             automatic,
             turret,
-            building.UnderAttackRemaining);
+            building.UnderAttackRemaining,
+            ArrivalView.Of(match, building),
+            InteriorView.Of(match, building));
     }
 }

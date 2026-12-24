@@ -74,11 +74,22 @@ public sealed partial class Match
 
     /// <summary>
     /// True when <paramref name="unit"/> has nothing to do but stand, leaving any walk aside out of
-    /// it: Idle, or waiting for Ammo at a Munitions Factory, which it still gets wherever it stands.
+    /// it: Idle, or waiting for Ammo at a Munitions Factory or for its turn to Retrain, which it still gets wherever it stands.
     /// </summary>
     private bool HasNothingToDo(UnitState unit)
     {
-        if (!unit.Mover.NavigationEnabled || unit.IsWorking)
+        if (!unit.Mover.NavigationEnabled)
+        {
+            return false;
+        }
+
+        if (unit.Retraining is { Phase: RetrainPhase.Waiting })
+        {
+            // It walks back to the building when its turn comes.
+            return true;
+        }
+
+        if (unit.IsWorking)
         {
             return false;
         }

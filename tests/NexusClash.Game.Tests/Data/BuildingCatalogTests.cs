@@ -29,7 +29,8 @@ public sealed class BuildingCatalogTests
     public void TheShippedBuildingsKeepTheirIdsAndOrder()
     {
         AssertThat(string.Join(" ", BuildingCatalog.Default.Buildable)).IsEqual(
-            "wood_station ore_station crystal_station metal_factory robot_factory munitions_factory turret hq");
+            "wood_station ore_station crystal_station metal_factory robot_factory munitions_factory turret hq"
+            + " house barracks smelter mana_well arcane_tower elaran_hq");
     }
 
     [TestCase]

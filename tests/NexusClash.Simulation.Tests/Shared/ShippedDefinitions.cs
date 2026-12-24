@@ -3,13 +3,20 @@ using NexusClash.Simulation.Definitions;
 namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
-/// The definition records the game ships, written out by hand from match_rules.tres, clankers.tres and the good,
+/// The definition records the game ships, written out by hand from match_rules.tres, clankers.tres, elarans.tres and the good,
 /// building and Unit catalogs, so Bot matches in xUnit play by the shipped numbers. The Map
 /// generator's tuning is <see cref="TestMapRules"/>.
 /// </summary>
 internal static class ShippedDefinitions
 {
-    public static MatchDefinitions Create() => new(Rules(), BotTuning(), Goods(), Units(), Buildings(), Recipes(), [Clankers()]);
+    public static MatchDefinitions Create() => new(
+        Rules(),
+        BotTuning(),
+        [.. Goods(), .. ShippedElarans.Goods()],
+        [.. Units(), .. ShippedElarans.Units()],
+        [.. Buildings(), .. ShippedElarans.Buildings()],
+        [.. Recipes(), .. ShippedElarans.Recipes()],
+        [Clankers(), ShippedElarans.Faction()]);
 
     private static GoodAmount Amount(string good, int amount) => new(new DefinitionId(good), amount);
 
@@ -96,12 +103,16 @@ internal static class ShippedDefinitions
         UphillMissChance = 0.3f,
         HighGroundRevealSeconds = 2f,
         PlaybackSpeeds = [0.5f, 1f, 2f, 4f, 8f],
+        StartingResourcesMultipliers = [0.5f, 1f, 2f],
+        DepositYieldMultipliers = [0.6f, 1f, 1.5f],
         OpeningWorkerSpacing = 2.5f,
         OpeningWorkerSampleDistance = 6f,
         CombatRepathSeconds = 0.35f,
         CombatStoppingDistance = 0.2f,
         MoveStoppingDistance = 0.5f,
         WeaponRangeTolerance = 0.05f,
+        MeleeRangeTolerance = 0.15f,
+        ChargeScanPaths = 3,
         RearmReachTolerance = 0.15f,
         WorkerStopDistance = 0.25f,
         MeleeStopDistance = 0.2f,
@@ -114,6 +125,8 @@ internal static class ShippedDefinitions
         OrderPointSeparation = 0.85f,
         OrderPointRings = 5,
         OrderPointAngleSteps = 12,
+        EvacuateBelowHpShare = 0.25f,
+        ReopenAboveHpShare = 0.5f,
     };
 
     private static BotTuningRecord BotTuning() => new()

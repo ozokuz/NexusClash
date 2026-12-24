@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Units;
@@ -10,8 +11,8 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.IdleFinder;
 
 /// <summary>
-/// The Idle finder on the HUD, authored in idle_finder.tscn: how many of each Unit of the
-/// local Side are Idle. Clicking a count selects those Units. Local UI only; hidden for Spectators.
+/// The Idle finder on the HUD, authored in idle_finder.tscn: how many of each Unit the
+/// local Side's Faction has are Idle. Clicking a count selects those Units. Local UI only; hidden for Spectators.
 /// </summary>
 public sealed partial class IdleFinderView : Node
 {
@@ -23,23 +24,26 @@ public sealed partial class IdleFinderView : Node
     [Export] private float _refreshSeconds = 0.25f;
 
     private readonly Dictionary<DefinitionId, (UnitCountTile Tile, int Count)> _counts = [];
-    private UnitCatalog? _shownUnits;
+    private IReadOnlyList<UnitDefinition> _shownUnits = [];
     private MatchController? _match;
     private HumanPlayerInput? _input;
     private float _untilRefresh;
 
     public bool IsShown => _root.Visible;
 
+    /// <summary>The Units with a count, in order.</summary>
+    public IReadOnlyList<UnitDefinition> ShownUnits => _shownUnits;
+
     public override void _Ready()
     {
         _root.Visible = false;
-        ShowUnits(UnitCatalog.Default);
+        ShowUnits(UnitCatalog.Default.All);
     }
 
-    /// <summary>Gives each Unit of <paramref name="units"/> its count, in catalogue order.</summary>
-    private void ShowUnits(UnitCatalog units)
+    /// <summary>Gives each Unit of <paramref name="units"/> its count, in that order.</summary>
+    private void ShowUnits(IReadOnlyList<UnitDefinition> units)
     {
-        if (ReferenceEquals(_shownUnits, units))
+        if (_shownUnits.SequenceEqual(units))
         {
             return;
         }
@@ -53,7 +57,7 @@ public sealed partial class IdleFinderView : Node
 
         _counts.Clear();
         string hotkey = ControlBindings.KeyLabel(ControlBindings.FindIdleUnits);
-        foreach (UnitDefinition unit in units.All)
+        foreach (UnitDefinition unit in units)
         {
             var tile = UnitCountTile.Create(_countScene, _countRow, "Idle", unit);
             UiKit.AddTooltip(tile.Button, new TooltipContent
@@ -103,8 +107,8 @@ public sealed partial class IdleFinderView : Node
             return;
         }
 
-        ShowUnits(_match!.Config.Units);
-        foreach (UnitDefinition unit in _shownUnits!.All)
+        ShowUnits(_match!.Config.UnitsOf(_match.LocalSide));
+        foreach (UnitDefinition unit in _shownUnits)
         {
             DefinitionId type = unit.DefinitionId;
             SetCount(type, IdleUnits.Count(_match, _match.LocalSide, type));

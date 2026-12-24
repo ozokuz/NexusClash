@@ -165,7 +165,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
             GoodAmounts? available = StockpileAmounts();
             foreach (UnitQueueButton button in _queueButtons)
             {
-                button.CostRow.SetCost(config.GetUnitBuildCost(button.Type), available);
+                button.CostRow.SetCost(config.GetUnitBuildCost(button.Type), available, config.Goods);
             }
         }
     }
@@ -247,6 +247,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         content.Body = $"{content.Body}\n{unit?.BuildSeconds ?? 0f:0}s to build. Goods are taken when the build starts.";
         content.Cost = cost;
         content.Available = StockpileAmounts();
+        content.Goods = config.Goods;
         if (_side != null)
         {
             if (_side.UsedUnitCap >= _side.UnitCap)
@@ -255,7 +256,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
             }
             else
             {
-                string missing = GoodCatalog.FormatMissing(cost, StockpileAmounts() ?? default);
+                string missing = config.Goods.FormatMissing(cost, StockpileAmounts() ?? default);
                 if (!string.IsNullOrEmpty(missing))
                 {
                     content.Warning = $"It will wait for {missing}";

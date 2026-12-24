@@ -133,6 +133,12 @@ public sealed record MatchRulesRecord
     /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
     public float WeaponRangeTolerance { get; init; }
 
+    /// <summary>Slack, in metres, past a melee weapon's range within which a strike still lands.</summary>
+    public float MeleeRangeTolerance { get; init; }
+
+    /// <summary>How many enemies one scan of a charging Unit looks for a path to, best first; its next scan goes on with those after them.</summary>
+    public int ChargeScanPaths { get; init; }
+
     /// <summary>Slack, in metres, past a Combat unit's rearm reach within which it can rearm.</summary>
     public float RearmReachTolerance { get; init; }
 
@@ -168,4 +174,10 @@ public sealed record MatchRulesRecord
 
     /// <summary>How many candidate points each ring of an Order point search has.</summary>
     public int OrderPointAngleSteps { get; init; }
+
+    /// <summary>A building that drops below this share of its full HP lets every Unit inside it out at once (Evacuate).</summary>
+    public float EvacuateBelowHpShare { get; init; }
+
+    /// <summary>An evacuated building takes Units in again once its HP is above this share of its full HP.</summary>
+    public float ReopenAboveHpShare { get; init; }
 }

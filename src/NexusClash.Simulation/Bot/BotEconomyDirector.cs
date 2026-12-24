@@ -4,8 +4,8 @@ using NexusClash.Simulation.Goods;
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
-/// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order and
-/// further factories here, then its Workers, its Production buildings, and its Stations and second HQ.
+/// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order, Housing
+/// and further factories here, then its Workers, its Production buildings, and its Stations and second HQ.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -29,13 +29,29 @@ internal sealed partial class BotEconomyDirector
         IsOpeningComplete = false;
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
-            if (w.Roster.Faction.CanPlace(building) && TickOpeningStep(w, building))
+            if (!w.Roster.Faction.CanPlace(building) || IsStanding(w, building))
+            {
+                continue;
+            }
+
+            // The Stations come first: without them the Side may never afford Housing.
+            if (w.Match.Definitions.GetBuilding(building).StationGood == null
+                && HousingDue(w) is BuildingRecord urgent && _placement.TryPlaceNearHq(w, urgent.Id, w.Hq))
             {
                 return;
             }
+
+            PlaceOpeningBuilding(w, building);
+            return;
         }
 
         IsOpeningComplete = true;
+
+        // Save up for Housing too, unless it has no spot: nobody else arrives without it.
+        if (HousingDue(w) is BuildingRecord home && (_placement.TryPlaceNearHq(w, home.Id, w.Hq) || !w.CanAfford(home.Cost)))
+        {
+            return;
+        }
 
         if (TickSecondHq(w, hasFullReserve))
         {
@@ -52,27 +68,22 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    /// <summary>Tries to place <paramref name="building"/> when the Side lacks it; false when that step of the opening is done.</summary>
-    private bool TickOpeningStep(BotWorld w, DefinitionId building)
+    /// <summary>True when that step of the opening is done: the building stands, or a Station serves its Deposits.</summary>
+    private static bool IsStanding(BotWorld w, DefinitionId building) =>
+        w.Match.Definitions.GetBuilding(building).StationGood is DefinitionId good
+            ? w.HasActiveOrBuildingStationServingDeposits(good)
+            : w.CountBuildings(building) > 0;
+
+    private void PlaceOpeningBuilding(BotWorld w, DefinitionId building)
     {
         if (w.Match.Definitions.GetBuilding(building).StationGood is DefinitionId good)
         {
-            if (w.HasActiveOrBuildingStationServingDeposits(good))
-            {
-                return false;
-            }
-
             _placement.TryPlaceResourceStation(w, building, good);
-            return true;
         }
-
-        if (w.CountBuildings(building) > 0)
+        else
         {
-            return false;
+            _placement.TryPlaceNearHq(w, building, w.Hq);
         }
-
-        _placement.TryPlaceNearHq(w, building, w.Hq);
-        return true;
     }
 
     private static bool IsExpansionDue(BotWorld w, BotExpansionRecord expansion, GoodAmounts stockpile)
@@ -84,7 +95,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         BuildingRecord building = w.Match.Definitions.GetBuilding(expansion.Building);
-        bool wanted = building.IsProductionBuilding
+        bool wanted = building.IsProductionBuilding || building.Retrains.Count > 0
             ? CanStockMoreFighters(w, building, stockpile)
             : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
         return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);
@@ -95,7 +106,7 @@ internal sealed partial class BotEconomyDirector
         stockpile[good] < roster.FighterCostIn(good) * roster.Plan.StockedFighterCosts
         || stockpile[good] < roster.MagazineOf(good);
 
-    /// <summary>True when the Stockpile holds the plan's number of build costs of every fighter <paramref name="factory"/> makes, and it makes one.</summary>
+    /// <summary>True when the Stockpile holds the plan's number of build costs of every fighter <paramref name="factory"/> makes or Retrains, and there is one.</summary>
     private static bool CanStockMoreFighters(BotWorld w, BuildingRecord factory, GoodAmounts stockpile)
     {
         bool makesFighters = false;
@@ -108,15 +119,39 @@ internal sealed partial class BotEconomyDirector
             }
 
             makesFighters = true;
-            foreach (GoodAmount cost in unit.BuildCost)
+            if (!Stocks(unit.BuildCost))
+            {
+                return false;
+            }
+        }
+
+        foreach (RetrainRecord change in factory.Retrains)
+        {
+            if (!BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)))
+            {
+                continue;
+            }
+
+            makesFighters = true;
+            if (!Stocks(change.Cost))
+            {
+                return false;
+            }
+        }
+
+        return makesFighters;
+
+        bool Stocks(GoodAmounts costs)
+        {
+            foreach (GoodAmount cost in costs)
             {
                 if (stockpile[cost.Good] < cost.Amount * w.Roster.Plan.StockedFighterCosts)
                 {
                     return false;
                 }
             }
-        }
 
-        return makesFighters;
+            return true;
+        }
     }
 }

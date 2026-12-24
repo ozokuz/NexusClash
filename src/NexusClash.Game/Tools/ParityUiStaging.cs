@@ -49,11 +49,17 @@ public static class ParityUiStaging
         {
             case "screen_title":
             case "screen_lan_host":
+            case "screen_match_setup_four":
             case "screen_lan_join":
             case "screen_settings":
             case "screen_controls":
             case "screen_field_guide":
                 return StageTitle(parent, shotId);
+        }
+
+        if (ElaranStaging.IsElaranShot(shotId))
+        {
+            ElaranStaging.ChooseFactions();
         }
 
         NavSceneRoot navRoot = BuildMatch(parent);
@@ -138,6 +144,12 @@ public static class ParityUiStaging
                 StageMinimap(arena);
                 break;
 
+            case ElaranStaging.BaseShot:
+            case ElaranStaging.BarracksShot:
+            case ElaranStaging.FightShot:
+                focus = ElaranStaging.Stage(arena, shotId);
+                break;
+
             case "screen_pause":
                 navRoot.MatchFlow!.PauseMatch();
                 break;
@@ -161,7 +173,7 @@ public static class ParityUiStaging
     {
         if (staged is TitleSceneRoot title)
         {
-            if (shotId == "screen_lan_host")
+            if (shotId is "screen_lan_host" or "screen_match_setup_four")
             {
                 PinHostAddressText(title.TitleController);
                 title.TitleController.MatchSetup.Preview.WaitForMap();
@@ -222,6 +234,15 @@ public static class ParityUiStaging
             case "screen_lan_host":
                 title.OpenMatchSetup();
                 title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
+                PinHostAddressText(title);
+                PinMapSeed(title);
+                break;
+            case "screen_match_setup_four":
+                title.OpenMatchSetup();
+                title.MatchSetup.ChooseFormat(MatchFormat.FreeForAllFour);
+                title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
+                title.MatchSetup.ChooseFaction(SideId.Orange, ElaranStaging.Elarans);
+                title.MatchSetup.ChooseFaction(SideId.Magenta, ElaranStaging.Elarans);
                 PinHostAddressText(title);
                 PinMapSeed(title);
                 break;
@@ -350,7 +371,7 @@ public static class ParityUiStaging
         return preferred;
     }
 
-    private static Building? PlaceCompleted(MatchController match, DefinitionId type, Vector3 preferred)
+    internal static Building? PlaceCompleted(MatchController match, DefinitionId type, Vector3 preferred)
     {
         Vector3 position = FindFreeSpot(match, type, preferred);
         if (!match.TryPlaceBuilding(SideId.Cyan, type, position, out Building? placed, out PlacementValidationResult validation))

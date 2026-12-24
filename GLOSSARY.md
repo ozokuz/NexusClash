@@ -114,16 +114,16 @@ A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood*
 _Avoid_: Natural resource, raw material
 
 **Wood**:
-A **Raw resource** used in construction and as fuel in the **Metal Factory**.
+A **Raw resource** used in construction and as fuel to refine **Metal**. The **Elarans** also use it to **Retrain** **Guards**.
 
 **Ore**:
 A **Raw resource** used in construction and refined into **Metal**.
 
 **Crystal**:
-A **Raw resource** used to manufacture **Robots**. It is scarcer than **Wood** and **Ore**.
+A **Raw resource** used to manufacture **Robots**, **Retrain** **Mages** and make **Mana**. It is scarcer than **Wood** and **Ore**.
 
 **Metal**:
-A **Good** refined from **Ore**. It is used to manufacture **Robots** and **Ammo**.
+A **Good** refined from **Ore**. It is used to manufacture **Robots** and **Ammo**, and to **Retrain** **Guards** and **Mages**.
 
 **Ammo**:
 A **Good** made from **Metal** and consumed when **Combat robots** and **Turrets** fire.
@@ -174,14 +174,14 @@ An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it
 A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
 
 **Combat unit**:
-A **Unit** whose main job is fighting. One that fires **Ammo** carries it in a **Magazine**.
+A **Unit** whose main job is fighting. One that fires **Ammo** or **Mana** carries it in a **Magazine**.
 _Avoid_: Soldier, battle unit
 
 **Combat robot**:
 The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 
 **Unit cap**:
-The most **Units** a **Side** may have, counting those alive plus those being built right now. Units still waiting in a **Production queue** do not count.
+The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count.
 _Avoid_: Population, supply, unit limit
 
 **Production building**:
@@ -192,10 +192,10 @@ The **Units** a **Production building** has been ordered to build, waiting in or
 _Avoid_: Build order, wish list
 
 **Magazine**:
-The limited supply of **Ammo** carried by a **Combat unit**, refillable at a friendly **Munitions Factory**.
+The limited supply of **Ammo** or **Mana** carried by a **Combat unit** that fires it, refillable at a friendly **Munitions Factory** or **Mana Well**. A **Guard** has none.
 
 **Rearm**:
-The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly **Munitions Factory**.
+The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**.
 _Avoid_: Resupply, reload (as the order or state name)
 
 **Auto-rearm**:
@@ -206,7 +206,7 @@ A **Unit** with nothing to do: no **Order**, an empty **Order queue**, and not f
 _Avoid_: Inactive, unassigned
 
 **Step aside**:
-What an **Idle** **Unit**, or one waiting at a **Munitions Factory** for **Ammo**, does when a teammate held up behind it needs the space: it walks a short way to a free place clear of the teammates' paths and stays there. It never steps aside for enemies. The Team's **Idle** Units also step aside off a building placed over them, clear of its **Construction site**.
+What an **Idle** **Unit**, or one waiting to **Rearm**, does when a teammate held up behind it needs the space: it walks a short way to a free place clear of the teammates' paths and stays there. It never steps aside for enemies. The Team's **Idle** Units also step aside off a building placed over them, clear of its **Construction site**.
 _Avoid_: Make way, yield (as the behaviour's name)
 
 **Reserve**:
@@ -235,6 +235,10 @@ _Avoid_: Command (when meaning one instruction)
 **Attack-move**:
 An **Order** to move to a point and fight the enemy **Units** and buildings met on the way, then carry on to the point.
 _Avoid_: A-move, attack-ground
+
+**Charge**:
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+_Avoid_: Chase, aggro, rush
 
 **Order queue**:
 The **Orders** a **Unit** has been given to carry out one after another once its current Order is done.
@@ -281,7 +285,7 @@ An **Elaran** building that provides **Housing** and that new **Workers** arrive
 _Avoid_: Home, hut
 
 **Housing**:
-The room for **Humans** in a **Side**'s **HQs** and **Houses**, which sets how many it may have. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
+The room for **Humans** in a **Side**'s **HQs** and **Houses**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
 _Avoid_: Shelter (that is protection from hazards), population, supply
 
 **Barracks**:

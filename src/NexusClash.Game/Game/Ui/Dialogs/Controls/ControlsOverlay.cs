@@ -11,6 +11,7 @@ namespace NexusClash.Ui.Dialogs.Controls;
 /// The Controls overlay: a rounded card listing every key. The card is authored in
 /// controls_overlay.tscn; its rows are instanced from controls_entry_row.tscn for each entry in
 /// ControlBindings.Sections, so a rebound key shows here. F1 toggles it; Esc closes it.
+/// Entries that do not fit the screen scroll between the title and the Close button.
 /// Freezes time when opened over a running solo match.
 /// </summary>
 public sealed partial class ControlsOverlay : CanvasLayer
@@ -18,6 +19,8 @@ public sealed partial class ControlsOverlay : CanvasLayer
     public const int SortingOrder = 60;
     public const string ScenePath = "res://Game/Ui/Dialogs/Controls/controls_overlay.tscn";
     private const int LeftColumnSections = 2;
+    private const float CardWidth = 864f;
+    private const float ScreenMargin = 14f;
 
     /// <summary>The overlay living in <paramref name="context"/>'s tree, if one was opened there.</summary>
     public static ControlsOverlay? Find(Node? context) => UiGroups.First<ControlsOverlay>(context, UiGroups.ControlsOverlay);
@@ -32,6 +35,8 @@ public sealed partial class ControlsOverlay : CanvasLayer
 
     [Export] private Control _screenRoot = null!;
     [Export] private UiPanel _card = null!;
+    [Export] private ScrollContainer _scroll = null!;
+    [Export] private Control _columns = null!;
     [Export] private VBoxContainer _leftColumn = null!;
     [Export] private VBoxContainer _rightColumn = null!;
     [Export] private UiButton _closeButton = null!;
@@ -45,6 +50,7 @@ public sealed partial class ControlsOverlay : CanvasLayer
     public bool ClosedThisFrame => _lastClosedFrame == Engine.GetProcessFrames();
     public int SortingLayer => Layer;
     public UiPanel Card => _card;
+    public ScrollContainer Scroll => _scroll;
     public UiButton CloseButton => _closeButton;
 
     /// <summary>Returns the scene's overlay, instancing controls_overlay.tscn under <paramref name="parent"/> the first time.</summary>
@@ -61,6 +67,8 @@ public sealed partial class ControlsOverlay : CanvasLayer
         {
             AddSection(i < LeftColumnSections ? _leftColumn : _rightColumn, ControlBindings.Sections[i]);
         }
+
+        FitCardToScreen();
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -118,6 +126,21 @@ public sealed partial class ControlsOverlay : CanvasLayer
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         MatchFlowController.Find(this)?.HandleControlsOverlayChanged(open);
         VisibilityChanged?.Invoke(open);
+    }
+
+    /// <summary>Gives the entries the height they need, or what the screen leaves them. Connected to the screen's resizes and the entries' size.</summary>
+    private void FitCardToScreen()
+    {
+        if (!IsNodeReady())
+        {
+            return;
+        }
+
+        Vector2 room = _screenRoot.Size - (Vector2.One * ScreenMargin * 2f);
+        float fixedHeight = _card.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y;
+        float height = Mathf.Max(0f, Mathf.Min(_columns.GetCombinedMinimumSize().Y, room.Y - fixedHeight));
+        _card.CustomMinimumSize = new Vector2(Mathf.Min(CardWidth, room.X), 0f);
+        _scroll.CustomMinimumSize = new Vector2(0f, height);
     }
 
     private void OnBackdropGuiInput(InputEvent @event)

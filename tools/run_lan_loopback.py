@@ -3,8 +3,10 @@
 Spawns a Host and a Guest instance of NexusClash via GODOT_BIN (--headless),
 passes -lanLoopbackRole / -lanLoopbackPort / -lanLoopbackResult / -lanLoopbackScenario,
 verifies both write PASS JSON result files, and exits 0. The "version" scenario launches the
-Guest as another game version (-lanLoopbackGameVersion) and expects it to be turned away; every
-other scenario also checks that Host and Guest generated the same Map.
+Guest as another game version (-lanLoopbackGameVersion) and expects it to be turned away; the
+"factions" scenario has the Host play the Clankers and the Guest the Elarans until the Guest
+destroys the Host's HQ. Every scenario but "version" also checks that Host and Guest generated
+the same Map.
 """
 
 from __future__ import annotations
@@ -36,10 +38,10 @@ def main() -> None:
     parser.add_argument(
         "--scenario",
         default="movement",
-        choices=["movement", "disconnect", "result", "version"],
+        choices=["movement", "disconnect", "result", "version", "factions"],
     )
     parser.add_argument("--port", type=int, default=17777)
-    parser.add_argument("--timeout", type=float, default=60.0)
+    parser.add_argument("--timeout", type=float, default=75.0)
     args = parser.parse_args()
 
     godot_bin = find_godot()

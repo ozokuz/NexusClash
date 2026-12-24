@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
@@ -111,13 +112,13 @@ public sealed partial class MatchResultScreen : Panel
     }
 
     /// <summary>Fills the summary line and, when known, the final Stockpile.</summary>
-    public void ShowSummary(string summary, GoodAmounts? stockpile)
+    public void ShowSummary(string summary, GoodAmounts? stockpile, MatchGoods? goods = null)
     {
         _summaryText.Text = summary;
         _stockpileContainer.Visible = stockpile.HasValue;
         if (stockpile.HasValue)
         {
-            _stockpileRow.SetCost(stockpile.Value);
+            _stockpileRow.SetCost(stockpile.Value, goods: goods);
         }
     }
 

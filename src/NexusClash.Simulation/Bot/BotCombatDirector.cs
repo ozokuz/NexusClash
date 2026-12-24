@@ -58,10 +58,11 @@ internal sealed partial class BotCombatDirector
         }
     }
 
+    /// <summary>Takes the Units that no longer fight out of the Reserve and the attack group.</summary>
     public void PruneDead(BotWorld w)
     {
-        w.PruneDeadUnits(_reserveUnits);
-        w.PruneDeadUnits(_attackGroup);
+        w.KeepLiveFighters(_reserveUnits);
+        w.KeepLiveFighters(_attackGroup);
     }
 
     public bool HasFullReserve(BotWorld w) => CountFullyLoadedReserve(w) >= RequiredReserveCount(w.Tuning);
@@ -76,6 +77,8 @@ internal sealed partial class BotCombatDirector
 
     public void TickCombatAndDefense(BotWorld w, float deltaTime, float matchElapsedSeconds)
     {
+        // The economy may have sent a fighter off to Retrain in this very decision.
+        PruneDead(w);
         BotTuningRecord tuning = w.Tuning;
         BuildingState ownHq = w.Hq!;
         int requiredReserve = RequiredReserveCount(tuning);

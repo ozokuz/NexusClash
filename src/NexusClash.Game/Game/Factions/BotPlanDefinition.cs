@@ -24,6 +24,9 @@ public sealed partial class BotPlanDefinition : Resource
     /// </summary>
     [Export] public int StockedFighterCosts { get; set; }
 
+    /// <summary>The Bot adds a building with Housing once its Side has no more free places than this; unused without Housing.</summary>
+    [Export] public int SpareHousing { get; set; }
+
     /// <summary>The ids of the Raw resources whose Stations get their first Worker before the others', in this order.</summary>
     [Export] public string[] StaffFirst { get; set; } = [];
 
@@ -41,6 +44,7 @@ public sealed partial class BotPlanDefinition : Resource
         Opening = AuthoredIds.ToIds(Opening),
         Expansions = [.. Array.ConvertAll(Expansions, expansion => expansion.ToRecord())],
         StockedFighterCosts = StockedFighterCosts,
+        SpareHousing = SpareHousing,
         StaffFirst = AuthoredIds.ToIds(StaffFirst),
         ScarceGoods = [.. Array.ConvertAll(ScarceGoods, scarce => scarce.ToRecord())],
         UnderstaffedDonorPenalty = UnderstaffedDonorPenalty,

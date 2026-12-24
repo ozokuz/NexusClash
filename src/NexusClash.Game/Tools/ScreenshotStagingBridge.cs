@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units.Worker;
@@ -19,7 +20,7 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// C# staging bridge used by tools/capture_screenshots.gd to build deterministic
-/// match and title states for the 7 Field Guide pages, 5 reference views and the
+/// match and title states for the 8 Field Guide illustrations, 5 reference views and the
 /// parity shot set (see <see cref="ParityShotStaging"/>).
 /// </summary>
 public sealed partial class ScreenshotStagingBridge : Node
@@ -33,6 +34,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "StationOrders",
             "Construction",
             "Production",
+            "Elarans",
             "Combat",
             "Recovery"
         };
@@ -75,6 +77,15 @@ public sealed partial class ScreenshotStagingBridge : Node
             return titleRoot;
         }
 
+        if (shotId == "Elarans")
+        {
+            ElaranStaging.ChooseFactions();
+        }
+        else
+        {
+            SceneRoutes.UseMatchSettings(MatchSettings.Default);
+        }
+
         var navRoot = NavSceneRoot.Instantiate();
         parent.AddChild(navRoot);
         navRoot.BuildMatchScene(initializeMatch: true);
@@ -88,6 +99,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         // Disable autonomous Bot ticking during deterministic screenshot staging
         match.SetBotEnabled(false);
 
+        Vector3? stagedFocus = null;
         switch (shotId)
         {
             case "Arena":
@@ -109,6 +121,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Production":
                 StageProduction(arena);
+                break;
+
+            case "Elarans":
+                stagedFocus = ElaranStaging.Stage(arena, ElaranStaging.BaseShot);
                 break;
 
             case "Combat":
@@ -138,7 +154,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         // Keep selection & inspector cleanly synced
         if (input != null && match != null)
         {
-            cam?.CenterOn(GetShotFocus(shotId, arena));
+            cam?.CenterOn(stagedFocus ?? GetShotFocus(shotId, arena));
         }
 
         return navRoot;

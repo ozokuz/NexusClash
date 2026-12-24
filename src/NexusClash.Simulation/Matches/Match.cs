@@ -96,7 +96,7 @@ public sealed partial class Match
     /// <summary>The generated Map the match is played on, if it has one.</summary>
     public GeneratedMap? Map => Settings.Map;
 
-    /// <summary>The Faction <paramref name="side"/> plays: what it may place and its Unit cap.</summary>
+    /// <summary>The Faction <paramref name="side"/> plays: what it may place and grow to.</summary>
     public FactionRecord FactionOf(SideId side)
     {
         for (int i = 0; i < _sides.Count; i++)
@@ -225,11 +225,11 @@ public sealed partial class Match
     /// The one walk over the match state. Order: tick, RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
-    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then each Side's
+    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's
     /// reserved Unit cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
     /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
-    /// and last the orders queued for the next tick. Each building carries its factory production.
+    /// and last the orders queued for the next tick. Each building carries its factory production and arrivals.
     /// </summary>
     private void Walk(IStateWalker walker)
     {
@@ -259,6 +259,7 @@ public sealed partial class Match
             Random.Restore(random);
             WalkBuildings(walker, navigationVersion, pendingRemovals);
             WalkUnits(walker);
+            WalkUnitsInside(walker);
             WalkProduction(walker);
             Fog.Walk(walker);
             WalkOutcome(walker);
@@ -273,6 +274,7 @@ public sealed partial class Match
 
         WalkBuildings(walker, navigationVersion, pendingRemovals);
         WalkUnits(walker);
+        WalkUnitsInside(walker);
         WalkProduction(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);

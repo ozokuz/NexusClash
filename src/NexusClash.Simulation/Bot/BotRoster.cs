@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Bot;
@@ -17,6 +18,9 @@ internal sealed class BotRoster
     private readonly List<int> _staffingOrder = [];
     private readonly List<UnitRecord> _fighters = [];
 
+    /// <summary>What each way to a fighter costs: its build cost, or the training that makes a Worker one.</summary>
+    private readonly List<GoodAmounts> _fighterCosts = [];
+
     public BotRoster(MatchDefinitions definitions, FactionRecord faction)
     {
         _definitions = definitions;
@@ -28,6 +32,7 @@ internal sealed class BotRoster
             Add(units, opening.Unit);
         }
 
+        AddUnitsOf(units, definitions.GetBuilding(faction.Hq));
         foreach (DefinitionId id in faction.Buildings)
         {
             BuildingRecord building = definitions.GetBuilding(id);
@@ -36,9 +41,26 @@ internal sealed class BotRoster
                 _stationGoods.Add(good);
             }
 
-            foreach (DefinitionId unit in building.Produces)
+            if (building is { Housing: > 0, IsHq: false })
             {
-                Add(units, unit);
+                HousingToAdd ??= building;
+            }
+
+            AddUnitsOf(units, building);
+        }
+
+        // Before the Retrained ones join: nobody pays the build cost of those.
+        _fighterCosts.AddRange(units.FindAll(IsFighter).ConvertAll(fighter => fighter.BuildCost));
+        foreach (DefinitionId id in faction.Buildings)
+        {
+            foreach (RetrainRecord change in definitions.GetBuilding(id).Retrains)
+            {
+                Add(units, change.From);
+                Add(units, change.To);
+                if (IsFighter(definitions.GetUnit(change.To)))
+                {
+                    _fighterCosts.Add(change.Cost);
+                }
             }
         }
 
@@ -73,6 +95,9 @@ internal sealed class BotRoster
     /// <summary>The HQ it may add; null when it may only have its starting one.</summary>
     public BuildingRecord? PlaceableHq => Faction.CanPlace(Faction.Hq) ? _definitions.GetBuilding(Faction.Hq) : null;
 
+    /// <summary>The first building it may add for Housing, apart from an HQ; null when it has none.</summary>
+    public BuildingRecord? HousingToAdd { get; }
+
     /// <summary>True when this is the roster of <paramref name="side"/> in <paramref name="match"/>.</summary>
     public bool IsFor(Match match, SideId side) =>
         ReferenceEquals(_definitions, match.Definitions) && ReferenceEquals(Faction, match.FactionOf(side));
@@ -90,9 +115,9 @@ internal sealed class BotRoster
     public int FighterCostIn(DefinitionId good)
     {
         int most = 0;
-        foreach (UnitRecord fighter in _fighters)
+        foreach (GoodAmounts cost in _fighterCosts)
         {
-            most = SimMath.Max(most, fighter.BuildCost[good]);
+            most = SimMath.Max(most, cost[good]);
         }
 
         return most;
@@ -111,6 +136,20 @@ internal sealed class BotRoster
         }
 
         return most;
+    }
+
+    /// <summary>Adds the Units <paramref name="building"/> produces and the one it brings.</summary>
+    private void AddUnitsOf(List<UnitRecord> units, BuildingRecord building)
+    {
+        foreach (DefinitionId unit in building.Produces)
+        {
+            Add(units, unit);
+        }
+
+        if (building.Arrivals is ArrivalRecord arrivals)
+        {
+            Add(units, arrivals.Unit);
+        }
     }
 
     private void Add(List<UnitRecord> units, DefinitionId id)

@@ -20,6 +20,7 @@ public sealed partial class HumanPlayerInput
     private void IssueRightClickOrder(MatchOrderKind kind, SideEntity? target, Vector3 point, bool queued, Vector2? cursorPos)
     {
         IReadOnlyList<Unit> units = _selection.SelectedUnits;
+        SetRetrainJob(null);
         PingOrder(kind, target, point);
         if (queued)
         {
@@ -95,7 +96,7 @@ public sealed partial class HumanPlayerInput
         return result;
     }
 
-    private static bool AnyCanTake(IReadOnlyList<Unit> units, MatchOrderKind kind, out string refusal)
+    private bool AnyCanTake(IReadOnlyList<Unit> units, MatchOrderKind kind, out string refusal)
     {
         refusal = QueueableOrders.NotQueueableRefusal;
         foreach (Unit unit in units)
@@ -105,7 +106,9 @@ public sealed partial class HumanPlayerInput
                 continue;
             }
 
-            if (!QueueableOrders.CanTake(unit.Definition, kind, out string reason))
+            // What follows a Retrain is for the job the Unit will have by then.
+            UnitDefinition? after = unit.ShownDetail?.JobAfterOrders is { } job ? ActiveMatch?.Config.Units.Find(job) : unit.Definition;
+            if (!QueueableOrders.CanTake(after, kind, out string reason))
             {
                 refusal = reason;
                 continue;

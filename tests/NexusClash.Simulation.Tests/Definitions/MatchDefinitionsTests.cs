@@ -130,6 +130,23 @@ public sealed class MatchDefinitionsTests
     }
 
     [Fact]
+    public void ABuildingMustHaveAPlaceForTheKnownUnitsItRetrains()
+    {
+        UnitRecord fighter = Worker() with { Id = new DefinitionId("guard") };
+        RetrainRecord change = new() { From = _worker, To = fighter.Id, Seconds = 12f };
+
+        AssertRefused("no place", () => Build(0, change));
+        AssertRefused("unknown Unit", () => Build(1, change with { From = _unknown }));
+        AssertRefused("unknown Unit", () => Build(1, change with { To = _unknown }));
+        AssertRefused("unknown Good", () => Build(1, change with { Cost = [new GoodAmount(_unknown, 1)] }));
+        AssertRefused("no change", () => Build(1, change with { To = _worker }));
+        AssertRefused("listed already", () => Build(1, change, change with { Seconds = 3f }));
+
+        void Build(int places, params RetrainRecord[] changes) =>
+            BuildDefinitions(units: [Worker(), fighter], buildings: [WoodStation() with { Places = places, Retrains = [.. changes] }], recipes: []);
+    }
+
+    [Fact]
     public void AMatchNeedsAFaction() => AssertRefused("no Faction", () => BuildDefinitions(factions: []));
 
     [Fact]

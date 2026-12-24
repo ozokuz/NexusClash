@@ -22,10 +22,14 @@
   </ItemGroup>
 
   <!--
-    The simulation tests' Map rules and settings, written as plain records. Linking them here lets
-    MapGenerationRulesConfigTests check that converting match_rules.tres gives exactly those records.
+    The simulation tests' definitions, Map rules and settings, written as plain records. Linking them
+    here lets ShippedDefinitionsTests and MapGenerationRulesConfigTests check that converting the
+    shipped Resources gives exactly those records.
   -->
   <ItemGroup>
+    <Compile Include="../NexusClash.Simulation.Tests/Shared/ShippedDefinitions.cs" Link="Linked/ShippedDefinitions.cs" />
+    <Compile Include="../NexusClash.Simulation.Tests/Shared/ShippedElarans.cs" Link="Linked/ShippedElarans.cs" />
+    <Compile Include="../NexusClash.Simulation.Tests/Shared/ShippedGoods.cs" Link="Linked/ShippedGoods.cs" />
     <Compile Include="../NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
     <Compile Include="../NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
   </ItemGroup>

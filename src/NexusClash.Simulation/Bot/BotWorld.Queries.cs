@@ -154,7 +154,12 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    public int CountLiveUnits(Func<UnitRecord, bool> counts) => _units.Count(r => r.IsAlive && counts(Match.Definitions.GetUnit(r.Definition)));
+    /// <summary>The Side's live Units that count, those inside buildings included; one that Retrains counts as what it becomes.</summary>
+    public int CountLiveUnits(Func<UnitRecord, bool> counts) =>
+        _units.Count(unit => unit.IsAlive && counts(JobOf(unit)))
+        + Match.UnitsInside.Count(unit => unit.Side == Side && unit.IsAlive && counts(JobOf(unit)));
+
+    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Retraining?.To ?? unit.Definition);
 
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
@@ -162,8 +167,9 @@ internal sealed partial class BotWorld
     /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
     public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
 
-    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>).</summary>
-    public bool IsFighter(UnitState unit) => BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition));
+    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way to another job.</summary>
+    public bool IsFighter(UnitState unit) =>
+        BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsCommittedToRetrain(this, unit);
 
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
@@ -252,7 +258,8 @@ internal sealed partial class BotWorld
         return Match.TrySampleNavMesh(desired, 6f, out Vector3 sampled) ? sampled : desired;
     }
 
-    public void PruneDeadUnits(List<EntityId> list) => list.RemoveAll(id => !IsLive(id));
+    /// <summary>Drops from <paramref name="list"/> the Units that died, went inside a building or took another job.</summary>
+    public void KeepLiveFighters(List<EntityId> list) => list.RemoveAll(id => Unit(id) is not { IsAlive: true } unit || !IsFighter(unit));
 
     /// <summary>The live enemy Units the Side sees now, in entity-id order.</summary>
     public void GetVisibleEnemyUnits(List<UnitState> results)

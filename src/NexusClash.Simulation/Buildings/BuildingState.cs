@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Buildings;
 /// <summary>
 /// A building or Construction site in a <see cref="Match"/>: its Side, definition, place, HP and
 /// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Unit id),
-/// a running Deconstruct, its factory production and a Turret's weapon.
+/// a running Deconstruct, its factory production, its arrivals and a Turret's weapon.
 /// </summary>
 public sealed class BuildingState
 {
@@ -36,6 +36,7 @@ public sealed class BuildingState
     private float _deconstructDuration;
     private float _deconstructElapsed;
     private float _underAttackRemaining;
+    private bool _isClosedToUnits;
 
     internal BuildingState()
     {
@@ -55,6 +56,7 @@ public sealed class BuildingState
         _isUnderConstruction = _constructionDuration > 0f;
         ProductionBuilding = record.IsProductionBuilding ? new ProductionBuildingState() : null;
         AutomaticFactory = record.IsAutomaticFactory ? new AutomaticFactoryState() : null;
+        Arrivals = record.Arrivals != null ? new ArrivalState() : null;
         Turret = record.WeaponDamage > 0 ? new TurretState() : null;
     }
 
@@ -109,11 +111,17 @@ public sealed class BuildingState
     /// <summary>Seconds left until enemy damage no longer blocks a Deconstruct or Demolish; 0 when not under attack.</summary>
     public float UnderAttackRemaining => _underAttackRemaining;
 
+    /// <summary>True after it was evacuated, until its HP is high enough again: no Unit can go in.</summary>
+    public bool IsClosedToUnits { get => _isClosedToUnits; internal set => _isClosedToUnits = value; }
+
     /// <summary>The Production queue of a Production building; null for any other building.</summary>
     public ProductionBuildingState? ProductionBuilding { get; private set; }
 
     /// <summary>The cycle of an automatic factory; null for any other building.</summary>
     public AutomaticFactoryState? AutomaticFactory { get; private set; }
+
+    /// <summary>The countdown to the next Unit it brings; null for a building that brings none.</summary>
+    public ArrivalState? Arrivals { get; private set; }
 
     /// <summary>The hole the footprint cuts in the navmesh: its cells, so no yaw (a quarter turn is already in <see cref="Footprint"/>).</summary>
     public NavFootprint NavFootprint => new(_position, _footprint);
@@ -313,6 +321,7 @@ public sealed class BuildingState
         walker.Walk(ref _deconstructDuration);
         walker.Walk(ref _deconstructElapsed);
         walker.Walk(ref _underAttackRemaining);
+        walker.Walk(ref _isClosedToUnits);
         bool hasTurret = Turret != null;
         walker.Walk(ref hasTurret);
         if (walker.IsReading)
@@ -363,5 +372,13 @@ public sealed class BuildingState
         }
 
         AutomaticFactory?.Walk(walker);
+        bool hasArrivals = Arrivals != null;
+        walker.Walk(ref hasArrivals);
+        if (walker.IsReading)
+        {
+            Arrivals = hasArrivals ? new ArrivalState() : null;
+        }
+
+        Arrivals?.Walk(walker);
     }
 }

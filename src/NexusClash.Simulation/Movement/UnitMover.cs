@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
@@ -25,6 +26,9 @@ public sealed class UnitMover
 
     /// <summary>A path that turns less than this at a waypoint (the squared gap between unit headings) runs straight on through it.</summary>
     private const float StraightOnSquared = 0.0001f;
+
+    /// <summary>Slack past a move's stopping distance within which the Unit has arrived, in metres.</summary>
+    internal const float ArrivalTolerance = 0.05f;
 
     private readonly UnitState _owner;
     private readonly AvoidanceAgent _agent = new();
@@ -129,10 +133,10 @@ public sealed class UnitMover
         }
 
         Vector3 position = _owner.Position;
-        return FlatDistance(_destination, position) <= _stoppingDistance + 0.05f;
+        return FlatDistance(_destination, position) <= _stoppingDistance + ArrivalTolerance;
     }
 
-    internal bool TryValidateDestination(Match match, Vector3 target, out Vector3 sampled, out Vector3[]? path, float maxSampleDistance = -1f)
+    internal bool TryValidateDestination(Match match, Vector3 target, out Vector3 sampled, [NotNullWhen(true)] out Vector3[]? path, float maxSampleDistance = -1f)
     {
         sampled = target;
         path = null;

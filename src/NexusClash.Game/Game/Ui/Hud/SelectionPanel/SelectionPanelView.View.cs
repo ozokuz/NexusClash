@@ -22,6 +22,9 @@ public sealed partial class SelectionPanelView
 {
     private readonly List<UnitView> _selectedViews = new();
 
+    /// <summary>The match's Goods, which name and draw what the panel shows; the shipped ones without a match.</summary>
+    private MatchGoods Goods => _match?.Config?.Goods ?? MatchGoods.Shipped;
+
     private void RefreshFromView(MatchView view)
     {
         if (_selection.HasBuildingSelection)
@@ -35,6 +38,7 @@ public sealed partial class SelectionPanelView
 
             Show();
             RefreshAutoRearmButton(null);
+            RefreshRetrainButtons(null);
             ShowBuilding(building, view);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -70,6 +74,8 @@ public sealed partial class SelectionPanelView
         {
             ShowUnitGroups(_selectedViews);
         }
+
+        RefreshRetrainButtons(_selectedViews);
 
         RefitAndAnchor();
     }
@@ -114,9 +120,11 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_titleText, name);
         SideId? controlledSide = _side == null ? null : _match != null ? _match.ControlledSide : _side.Side;
         bool mine = building.Side == controlledSide;
+        string housing = StatusText.Housing(definition?.Housing ?? 0, detail?.Arrivals, _match?.Config);
         if (mine && _side != null && detail?.ProductionBuilding != null && _selection.SelectedBuilding?.ProductionBuilding is { } productionBuilding)
         {
-            ResetSections(true, false, false, false, false, true, false, false);
+            ResetSections(true, false, false, false, false, true, false, details: housing.Length > 0);
+            UiKit.SetText(_detailsText, housing);
             _factoryPanel.Refresh(productionBuilding, _side, _match);
             return;
         }
@@ -128,11 +136,11 @@ public sealed partial class SelectionPanelView
             ResetSections(true, false, false, false, true, false, hasRecipe, true);
             if (hasRecipe)
             {
-                _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts());
+                _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts(), _match?.Config?.Goods);
                 UiKit.SetText(_recipeTime, $"every {recipe.CycleSeconds:0}s");
             }
 
-            UiKit.SetText(_detailsText, StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null));
+            UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null, Goods), housing));
             _autoProgressBar.Set(factory.Progress, $"{Mathf.RoundToInt(factory.Progress * 100f)}%",
                 factory.IsPaused ? UiStyles.BarFillPaused : UiStyles.BarFillProgress);
             _autoPauseButton.ThemeTypeVariation = factory.IsPaused ? UiStyles.HudSmallPausedButton : UiStyles.HudSmallButton;
@@ -144,18 +152,21 @@ public sealed partial class SelectionPanelView
         if (definition is { IsTurret: true })
         {
             string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
-            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config)}\n{weapon}" : weapon);
+            string status = detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config)}\n{weapon}" : weapon;
+            UiKit.SetText(_detailsText, WithLine(status, housing));
         }
         else if (definition?.StationGoodId is { } stationGood)
         {
             int inRange = CountDepositsServing(view, building.Position, stationGood);
-            UiKit.SetText(_detailsText, $"Operational  •  {GoodCatalog.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range");
+            UiKit.SetText(_detailsText, WithLine($"Operational  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
         }
         else
         {
-            UiKit.SetText(_detailsText, "Operational");
+            UiKit.SetText(_detailsText, WithLine(InteriorText(detail?.Interior) ?? "Operational", housing));
         }
     }
+
+    private static string WithLine(string text, string line) => line.Length > 0 ? $"{text}\n{line}" : text;
 
     private int CountDepositsServing(MatchView view, System.Numerics.Vector3 station, DefinitionId good)
     {
@@ -194,7 +205,7 @@ public sealed partial class SelectionPanelView
 
         DefinitionId? weaponGood = _match?.Definitions?.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
         string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
-        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood));
+        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood), _match?.Config);
         if (combat && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
@@ -210,16 +221,17 @@ public sealed partial class SelectionPanelView
         {
             int carry = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition)?.CarryCapacity ?? 0;
             DefinitionId? good = detail.Cargo;
-            _cargoBar.SetIcon(UiIcons.Good(good ?? GoodCatalog.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
+            MatchGoods goods = Goods;
+            _cargoBar.SetIcon(goods.GetIcon(good ?? goods.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
-                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFillGood, GoodCatalog.GetBarColor(good));
+                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFillGood, good is { } held ? goods.Find(held)?.BarColor ?? Colors.White : Colors.White);
         }
 
         if (combat)
         {
             int capacity = detail.MagazineCapacity;
             int ammo = detail.Ammo ?? 0;
-            _magazineBar.SetIcon(weaponGood is { } fired ? UiIcons.Good(fired) : null, Colors.White);
+            _magazineBar.SetIcon(weaponGood is { } fired ? Goods.GetIcon(fired) : null, Colors.White);
             _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillMagazine);
         }
     }

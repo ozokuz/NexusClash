@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -203,7 +204,7 @@ public sealed partial class LanMatchSync : Node
                     CombatShotsSentToGuest++;
                     LastSentShotStart = shot.Position.ToGodot();
                     LastSentShotEnd = shot.TargetPoint.ToGodot();
-                    LastSentShotMissed = !shot.Hit;
+                    LastSentShotMissed = shot.Result == ShotResult.Missed;
                 }
             }
         }
@@ -243,7 +244,7 @@ public sealed partial class LanMatchSync : Node
                 LastReceivedShotStart = shot.Position.ToGodot();
                 LastReceivedShotEnd = shot.TargetPoint.ToGodot();
                 LastReceivedShotSide = shot.Side;
-                LastReceivedShotMissed = !shot.Hit;
+                LastReceivedShotMissed = shot.Result == ShotResult.Missed;
             }
         }
     }

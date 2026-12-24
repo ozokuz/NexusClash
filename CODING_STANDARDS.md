@@ -87,9 +87,11 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   World/        match world building, environment and Deposit spawning
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
-    Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/
+    Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,
+                HumanWorker/, Guard/, Mage/
     Buildings/  Building base, ProductionBuilding, Hq/, ResourceStation/, MetalFactory/,
-                MunitionsFactory/, RobotFactory/, Turret/, ConstructionSite/
+                MunitionsFactory/, RobotFactory/, Turret/, ConstructionSite/,
+                ElaranHq/, House/, Barracks/, Smelter/, ManaWell/, ArcaneTower/
     Deposits/
   Systems/
     Goods/ Orders/ Construction/ Production/ Combat/ FogOfWar/ Bot/ Lan/ Replays/

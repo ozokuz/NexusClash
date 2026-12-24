@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Godot;
+using NexusClash.App;
+using NexusClash.Data;
+using NexusClash.Entities.Units;
+using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Views;
+using NexusClash.Systems.Orders;
+using NexusClash.Ui.Hud.FactoryPanel;
+using NexusClash.Ui.Kit;
+
+namespace NexusClash.Ui.Hud.SelectionPanel;
+
+/// <summary>
+/// Retraining in the selection panel: a button for each job the selected Units can take, which the
+/// player picks before right-clicking a building, and who is inside a selected building.
+/// </summary>
+public sealed partial class SelectionPanelView
+{
+    [Export] private GridContainer _retrainGrid = null!;
+    [Export] private PackedScene _retrainButtonScene = null!;
+
+    private readonly List<UnitQueueButton> _retrainButtons = [];
+
+    /// <summary>Raised when the player clicks a job's button.</summary>
+    public event Action<DefinitionId>? RetrainJobPicked;
+
+    /// <summary>The job the player has picked for the selected Units, whose button is lit.</summary>
+    public DefinitionId? PickedRetrainJob { get; set; }
+
+    /// <summary>The buttons shown now, one for each job on offer.</summary>
+    public IReadOnlyList<UnitQueueButton> RetrainButtons => _retrainGrid.Visible ? _retrainButtons : [];
+
+    /// <summary>Shows what the local player's selected Units can Retrain for; nothing for a building or a read-only Spectator.</summary>
+    private void RefreshRetrainButtons(IReadOnlyList<UnitView>? views)
+    {
+        List<RetrainRecord> offered = views != null && _side != null && _match is { LastView: MatchView view, Definitions: MatchDefinitions definitions }
+            ? RetrainJobs.OfferedTo(views.Where(unit => unit.Side == _side.Side), _side.Side, view, definitions)
+            : [];
+        UiKit.SetActive(_retrainGrid, offered.Count > 0);
+        if (offered.Count == 0)
+        {
+            return;
+        }
+
+        if (!offered.Select(change => change.To).SequenceEqual(_retrainButtons.Select(button => button.Type)))
+        {
+            MakeRetrainButtons(offered);
+        }
+
+        for (int i = 0; i < offered.Count; i++)
+        {
+            _retrainButtons[i].ShowCost(offered[i].Cost, StockpileAmounts(), _match?.Config?.Goods);
+            _retrainButtons[i].Button.ThemeTypeVariation = offered[i].To == PickedRetrainJob ? UiStyles.ToggleOnButton : UiStyles.HudButton;
+        }
+
+        if (PickedRetrainJob is DefinitionId picked)
+        {
+            UiKit.SetActive(_detailsText, true);
+            UiKit.SetText(_detailsText, $"Right-click a building to Retrain as {NameOf(picked)}");
+        }
+    }
+
+    private void MakeRetrainButtons(List<RetrainRecord> offered)
+    {
+        foreach (UnitQueueButton old in _retrainButtons)
+        {
+            _retrainGrid.RemoveChild(old.Button);
+            old.Button.QueueFree();
+        }
+
+        _retrainButtons.Clear();
+        foreach (RetrainRecord change in offered)
+        {
+            if ((_match?.Config?.Units ?? UnitCatalog.Default).Find(change.To) is not UnitDefinition unit)
+            {
+                continue;
+            }
+
+            UiButton button = _retrainButtonScene.Instantiate<UiButton>();
+            button.Name = $"RetrainBtn_{change.To}";
+            _retrainGrid.AddChild(button);
+            UnitQueueButton job = button.GetNode<UnitQueueButton>("%QueueLogic");
+            job.Bind(unit, [], () => new TooltipContent
+            {
+                Title = $"Retrain as {unit.DisplayName}",
+                Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.",
+                Cost = change.Cost,
+                Goods = _match?.Config?.Goods,
+                Available = StockpileAmounts(),
+            });
+            job.Picked += OnRetrainJobPicked;
+            _retrainButtons.Add(job);
+        }
+    }
+
+    private void OnRetrainJobPicked(string job)
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        RetrainJobPicked?.Invoke(new DefinitionId(job));
+        RefreshNow();
+    }
+
+    /// <summary>Who is inside a building and what they do there: "Inside 2/4", then a line for each Unit; null for a building nobody enters.</summary>
+    private string? InteriorText(InteriorView? interior)
+    {
+        if (interior == null)
+        {
+            return null;
+        }
+
+        StringBuilder text = new($"Inside {interior.Units.Count}/{interior.Places}");
+        if (interior.IsClosed)
+        {
+            float reopen = _match?.Definitions?.Rules.ReopenAboveHpShare ?? 0f;
+            text.Append($"\nEvacuated: nobody goes in until above {reopen * 100f:0}% HP");
+        }
+
+        foreach (InsideUnitView unit in interior.Units)
+        {
+            text.Append($"\n{NameOf(unit.Definition)}");
+            if (unit.Job is DefinitionId job)
+            {
+                text.Append($" → {NameOf(job)}  {Mathf.RoundToInt(unit.Progress * 100f)}% ({unit.RemainingSeconds:0.0}s left)");
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private string NameOf(DefinitionId id) => MatchConfig.DisplayNameOf(id, _match?.Config);
+}

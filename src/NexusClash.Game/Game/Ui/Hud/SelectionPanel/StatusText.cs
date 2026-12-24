@@ -21,7 +21,8 @@ public static class StatusText
     public static string Activity(UnitActivity activity, DefinitionId? weaponGood, MatchConfig? config = null)
     {
         string? subject = activity.Subject is { } id ? MatchConfig.DisplayNameOf(id, config) : null;
-        string? cargo = activity.Good is { } carried ? GoodCatalog.GetDisplayName(carried) : null;
+        string? cargo = activity.Good is { } carried ? GoodsOf(config).GetDisplayName(carried) : null;
+        string? job = activity.Job is { } trained ? MatchConfig.DisplayNameOf(trained, config) : null;
         return activity.Kind switch
         {
             UnitActivityKind.Moving => "Moving",
@@ -35,19 +36,23 @@ public static class StatusText
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
-            UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood),
+            UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),
+            UnitActivityKind.MovingToRetrain => job != null ? $"Moving to Retrain as {job}" : "Moving to Retrain",
+            UnitActivityKind.WaitingToRetrain => job != null ? $"Waiting to Retrain as {job}" : "Waiting to Retrain",
             _ => "Idle",
         };
     }
 
     /// <summary>Why a Combat unit stopped; empty when it did not.</summary>
-    public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding) =>
-        CombatUnitLogic.FormatStop(stop, weaponGood, rearmBuilding);
+    public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding, MatchConfig? config = null) =>
+        CombatUnitLogic.FormatStop(stop, weaponGood, rearmBuilding, config?.Goods);
+
+    private static MatchGoods GoodsOf(MatchConfig? config) => config?.Goods ?? MatchGoods.Shipped;
 
     /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
     public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null)
     {
-        string good = weaponGood is { } fired ? GoodCatalog.GetDisplayName(fired) : "Goods";
+        string good = weaponGood is { } fired ? GoodsOf(config).GetDisplayName(fired) : "Goods";
         if (turret.StockpileAmmo is not int stockpile)
         {
             return turret.OutOfAmmo ? $"No {good} in Stockpile"
@@ -64,8 +69,26 @@ public static class StatusText
             : $"Ready  •  Stockpile {good}: {stockpile}";
     }
 
+    /// <summary>What a finished building does for its Side's Unit cap: "Housing 4  •  Next Worker in 12s"; empty when it neither houses nor brings anyone.</summary>
+    /// <param name="housing">How many Units it has room for.</param>
+    /// <param name="arrivals">Its countdown; null when it brings nobody or the viewer may not know it.</param>
+    public static string Housing(int housing, ArrivalView? arrivals, MatchConfig? config = null)
+    {
+        string room = housing > 0 ? $"Housing {housing}" : string.Empty;
+        if (arrivals == null)
+        {
+            return room;
+        }
+
+        string unit = MatchConfig.DisplayNameOf(arrivals.Unit, config);
+        string next = arrivals.IsAtUnitCap
+            ? $"Unit cap reached, next {unit} waits"
+            : $"Next {unit} in {Mathf.CeilToInt(arrivals.RemainingSeconds)}s";
+        return room.Length > 0 ? $"{room}  •  {next}" : next;
+    }
+
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "Waiting: …", "Idle".</summary>
-    public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe)
+    public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe, MatchGoods goods)
     {
         int pct = Mathf.RoundToInt(factory.Progress * 100f);
         if (factory.IsPaused)
@@ -75,10 +98,10 @@ public static class StatusText
 
         if (factory.IsProducing && recipe is { } producing)
         {
-            return $"Producing {producing.OutputAmount} {GoodCatalog.GetDisplayName(producing.OutputGood)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
+            return $"Producing {producing.OutputAmount} {goods.GetDisplayName(producing.OutputGood)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
         }
 
-        string reason = ProductionStatusText.Format(factory.Block, factory.Missing);
+        string reason = ProductionStatusText.Format(factory.Block, factory.Missing, goods);
         return string.IsNullOrEmpty(reason) ? "Idle" : $"Waiting: {reason}";
     }
 }

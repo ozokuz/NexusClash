@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Shots, damage and the tick events views play. A shot is resolved at once: one roll on the match
-/// RNG for an uphill shot across a Cliff, damage applied straight away, and a <see cref="ShotFired"/>
+/// RNG for an uphill shot across a Cliff, one for a target with a shield, damage applied straight away, and a <see cref="ShotFired"/>
 /// event. Where a missed shot lands and the tracer it draws are the views' business.
 /// </summary>
 public sealed partial class Match
@@ -113,8 +113,8 @@ public sealed partial class Match
 
     /// <summary>
     /// Fires one shot from <paramref name="shooter"/> standing at <paramref name="shooterPosition"/>:
-    /// reveals a High-ground shooter to the target's Side, rolls an uphill miss, deals the damage on a
-    /// hit and records a <see cref="ShotFired"/> event.
+    /// reveals a High-ground shooter to the target's Side, rolls an uphill miss and then the target's
+    /// shield, deals the damage on a hit and records a <see cref="ShotFired"/> event.
     /// </summary>
     private void ResolveShot(
         EntityId shooter, SideId side, Vector3 shooterPosition, Vector3 muzzle, EntityId target, Vector3 aim, int damage)
@@ -132,13 +132,22 @@ public sealed partial class Match
         }
 
         float missChance = IsUphillCliffShot(terrain, shooterPosition, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;
-        bool missed = missChance > 0f && (missChance >= 1f || Random.NextDouble() < missChance);
-        _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, !missed));
-        if (!missed)
+        ShotResult result = Roll(missChance) ? ShotResult.Missed
+            : Roll(ShieldBlockChanceOf(target)) ? ShotResult.Blocked
+            : ShotResult.Hit;
+        _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, result));
+        if (result == ShotResult.Hit)
         {
             DealDamage(target, damage, shooter);
         }
     }
+
+    /// <summary>True with <paramref name="chance"/>; draws from the match RNG only when the answer is open.</summary>
+    private bool Roll(float chance) => chance > 0f && (chance >= 1f || Random.NextDouble() < chance);
+
+    /// <summary>The chance that <paramref name="target"/>'s shield blocks a shot; 0 for one without a shield and for a building.</summary>
+    private float ShieldBlockChanceOf(EntityId target) =>
+        _unitsById.TryGetValue(target, out UnitState? unit) ? Definitions.GetUnit(unit.Definition).ShieldBlockChance : 0f;
 
     /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it.</summary>
     private void DealDamage(EntityId target, int amount, EntityId source)

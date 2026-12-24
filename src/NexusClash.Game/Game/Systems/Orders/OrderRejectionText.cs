@@ -79,6 +79,9 @@ public static class OrderRejectionText
             OrderRejection.AfterLoopingOrder => QueueAfterLoopingOrder,
             OrderRejection.NotAFactory => "Invalid Factory",
             OrderRejection.NotAProductionBuilding => "Invalid Production building",
+            OrderRejection.JobNotTrainedHere => "Nobody can Retrain for that job here",
+            OrderRejection.CannotRetrain => "These Units can't Retrain for that job here",
+            OrderRejection.NotOperational when kind == MatchOrderKind.Retrain => "Building not operational",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
             OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
@@ -105,6 +108,7 @@ public static class OrderRejectionText
         MatchOrderKind.DeliverCargo => "Cannot deliver to enemy building",
         MatchOrderKind.Build => "Cannot build enemy building",
         MatchOrderKind.Rearm => "Cannot rearm at enemy building",
+        MatchOrderKind.Retrain => "Cannot Retrain at enemy building",
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => "Cannot control an enemy building",

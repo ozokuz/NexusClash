@@ -19,6 +19,8 @@ using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens;
+using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud;
@@ -117,6 +119,50 @@ public sealed class FactionHudTests
         AssertThat(bar.IsShown(ShippedGoods.Metal)).IsTrue();
         AssertThat(bar.IsShown(ShippedGoods.Crystal)).IsFalse();
         AssertThat(bar.IsShown(ShippedGoods.Ammo)).IsFalse();
+    }
+
+    [TestCase]
+    public void AnElaranPlayerSeesOnlyTheirOwnFactionsUnitsAndGoods()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Elarans.Id, SecondFaction.Clankers);
+        MatchController match = nav.MatchController;
+        StockpileBarView bar = nav.Hud!.StockpileBar;
+
+        AssertThat(match.Config.UnitsOf(SideId.Cyan).Select(unit => unit.DefinitionId).ToArray())
+            .IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+        AssertThat(match.Config.UnitsOf(SideId.Orange).Select(unit => unit.DefinitionId).ToArray())
+            .IsEqual(new[] { UnitIds.Worker, UnitIds.CombatRobot });
+        AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+        var debugMenu = MatchDebugMenu.Instantiate();
+        _host!.AddChild(debugMenu);
+        debugMenu.Open(match);
+        AssertThat(debugMenu.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+        AssertThat(bar.IsShown(ShippedGoods.Mana)).IsTrue();
+        AssertThat(bar.IsShown(ShippedGoods.Ammo)).IsFalse();
+        AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9" });
+    }
+
+    [TestCase]
+    public void ARetrainButtonSaysWhenTheJobIsFree()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Elarans.Id, SecondFaction.Clankers);
+        MatchController match = nav.MatchController;
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        SelectionPanelView view = nav.Hud!.SelectionView;
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Elarans.Barracks));
+        match.RunTicks(1);
+
+        selection.SelectSingleUnit(match.SpawnUnit(SideId.Cyan, Elarans.Mage, match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f)));
+        view.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        UnitQueueButton toWorker = view.RetrainButtons.Single();
+        AssertThat(toWorker.Type).IsEqual(Elarans.Worker);
+        AssertThat(toWorker.IsShownFree).IsTrue();
+
+        selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+        view.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        AssertThat(view.RetrainButtons.Count).IsEqual(2);
+        AssertThat(view.RetrainButtons.Any(button => button.IsShownFree)).IsFalse();
     }
 
     [TestCase]

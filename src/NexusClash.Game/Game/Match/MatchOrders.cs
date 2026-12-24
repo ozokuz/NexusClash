@@ -37,6 +37,13 @@ public static class MatchOrders
             Value = MatchOrder.QueuedFlag,
         };
 
+    /// <summary>The Order for <paramref name="units"/> to become a <paramref name="job"/> at <paramref name="building"/>.</summary>
+    public static MatchOrder Retrain(IReadOnlyList<Unit> units, Building building, DefinitionId job, bool queued)
+    {
+        var order = MatchOrder.Retrain(SideOf(units), IdsOf(units), building.Id, job);
+        return queued ? order with { Value = MatchOrder.QueuedFlag } : order;
+    }
+
     /// <summary>The Auto-rearm toggle for <paramref name="units"/>: <see cref="MatchOrder.Value"/> is 1 for on, 0 for off.</summary>
     public static MatchOrder SetAutoRearm(IReadOnlyList<Unit> units, bool enabled) =>
         MatchOrder.SetAutoRearm(SideOf(units), IdsOf(units), enabled);
