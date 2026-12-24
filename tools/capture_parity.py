@@ -8,6 +8,7 @@ window opens off-screen; leave the mouse alone while it runs.
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
 from pathlib import Path
@@ -18,23 +19,38 @@ from setup_worktree import ensure_imported
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def godot_args(argv: list[str]) -> list[str]:
-    """Pass the arguments on, with --out-dir defaulting to build/parity at the repo root.
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Capture the 1280x720 visual parity screenshot set. Opens a Godot window.",
+        allow_abbrev=False,
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=ROOT / "build" / "parity",
+        metavar="DIR",
+        help="where the screenshots go (default: build/parity at the repo root)",
+    )
+    parser.add_argument(
+        "--shots", default="", metavar="A,B", help="capture only these shots (default: all)"
+    )
+    return parser.parse_args(argv)
+
+
+def godot_args(args: argparse.Namespace) -> list[str]:
+    """The arguments for the capture scene.
 
     Godot resolves a relative --out-dir against res://, which is the Godot project folder,
     so relative paths are made absolute against the current directory here.
     """
-    out_dir = ROOT / "build" / "parity"
-    passed: list[str] = []
-    for arg in argv:
-        if arg.startswith("--out-dir="):
-            out_dir = Path(arg.removeprefix("--out-dir=")).resolve()
-        else:
-            passed.append(arg)
-    return [f"--out-dir={out_dir}", *passed]
+    passed = [f"--out-dir={args.out_dir.resolve()}"]
+    if args.shots:
+        passed.append(f"--shots={args.shots}")
+    return passed
 
 
 def main() -> None:
+    args = parse_args()
     godot_bin = find_godot()
     if not ensure_imported(ROOT):
         raise SystemExit("The Godot import failed; see the output above.")
@@ -57,7 +73,7 @@ def main() -> None:
             "res://Tools/capture_screenshots.tscn",
             "--",
             "--set=parity",
-            *godot_args(sys.argv[1:]),
+            *godot_args(args),
         ],
         check=False,
     )
