@@ -21,10 +21,10 @@ public sealed record SideFairness(SideId Side, ValueList<NearestDeposit> Nearest
     public float NearestEnemyHq => EnemyHqDistances.Count > 0 ? EnemyHqDistances[0] : float.PositiveInfinity;
 }
 
-/// <summary>What the fairness checks measured on a Map for each Side, and why it failed (empty when it passed).</summary>
-public sealed record FairnessReport(IReadOnlyList<SideFairness> Sides, bool EveryClusterReachable, string Failure)
+/// <summary>What the fairness checks measured on a Map for each Side, and why it failed (<see cref="MapFailure.None"/> when it passed).</summary>
+public sealed record FairnessReport(IReadOnlyList<SideFairness> Sides, bool EveryClusterReachable, MapFailure Failure)
 {
-    public bool Passed => Failure.Length == 0;
+    public bool Passed => Failure.IsNone;
 }
 
 /// <summary>
@@ -69,7 +69,7 @@ public static class MapFairness
             measured.Add(Measure(draft, sides[i], walks[i]));
         }
 
-        string failure = string.Empty;
+        MapFailure failure = MapFailure.None;
         if (!hqsJoined)
         {
             failure = "The HQs aren't joined by ground.";
@@ -80,7 +80,7 @@ public static class MapFairness
         }
         else if (!NearestDepositsWithinTolerance(measured, rules, out RawResourceRules? unfair))
         {
-            failure = $"One side's nearest {unfair.Name} is much further than another's.";
+            failure = new RawResourceFailure(RawResourceFailureKind.UnfairDistance, unfair.Good);
         }
         else if (!WithinShare(measured.ConvertAll(m => (float)m.BuildableCells), rules.BuildableAreaTolerance))
         {

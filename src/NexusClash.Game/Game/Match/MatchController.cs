@@ -492,7 +492,7 @@ public sealed partial class MatchController : Node
             return;
         }
 
-        hq.ConfigureBuilding(side, Config.Buildings.Hq.DefinitionId, hq.FootprintSize, Config);
+        hq.ConfigureBuilding(side, Config.FactionOf(side).Hq, hq.FootprintSize, Config);
         _hostViews!.Bind(hq);
         _nodes.List(hq);
         _nodes.Sides[side].RegisterBuilding(hq);

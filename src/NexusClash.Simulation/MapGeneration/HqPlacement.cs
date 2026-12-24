@@ -18,7 +18,7 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 public static class HqPlacement
 {
-    public static bool TryPlace(MapDraft draft, MapRandom random, out string failure)
+    public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         MapTerrain terrain = draft.Terrain;
         int insetCost = (int)(draft.Rules.HqEdgeInset / MapTerrain.CellSize * GroundDistanceField.StraightCost);
@@ -48,7 +48,7 @@ public static class HqPlacement
             if (roomy.Count >= count && TryPick(draft, roomy, elevated, random, out int[] roomySites))
             {
                 draft.SetHqs(roomySites);
-                failure = string.Empty;
+                failure = MapFailure.None;
                 return true;
             }
         }
@@ -60,7 +60,7 @@ public static class HqPlacement
         }
 
         draft.SetHqs(sites);
-        failure = string.Empty;
+        failure = MapFailure.None;
         return true;
     }
 

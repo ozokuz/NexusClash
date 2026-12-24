@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -112,11 +113,29 @@ public sealed class SideStockpilesTests
 
         match.Goods.TryCharge(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Of(5, 6));
         match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ammo, 2);
+        Assert.Equal(ShippedGoods.Of(ammo: 2), match.Goods.Available(SideId.Orange, GoodsContext.SideWide));
         match.RestoreKeyframe(keyframe);
 
         Assert.Equal(hash, match.ComputeStateHash());
         Assert.Equal(ShippedGoods.Of(5, 6, 7, 8, 9), match.Goods.Available(SideId.Cyan, GoodsContext.SideWide));
         Assert.Equal(default, match.Goods.Available(SideId.Orange, GoodsContext.SideWide));
+    }
+
+    [Fact]
+    public void ReadingWhatASideHasAgainAllocatesNothing()
+    {
+        Match match = TestMatches.OnFlatGround();
+        match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
+        match.FactionOf(SideId.Orange);
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 100; i++)
+        {
+            match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
+            match.FactionOf(SideId.Orange);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 
     private static SideStockpiles Stockpiles(GoodAmounts each) =>

@@ -155,9 +155,9 @@ public sealed class ClusterPlacementTests
             return Math.Abs(center.X) <= 22f && Math.Abs(center.Z) <= 22f ? 1 : 0;
         };
 
-        bool placed = ClusterPlacement.TryPlace(draft, random, out string failure);
+        bool placed = ClusterPlacement.TryPlace(draft, random, out MapFailure failure);
         Assert.True(placed);
-        Assert.Equal(string.Empty, failure);
+        Assert.Equal(MapFailure.None, failure);
 
         int crystalClusters = 0;
         foreach (GeneratedCluster cluster in draft.Clusters)
@@ -202,9 +202,9 @@ public sealed class ClusterPlacementTests
             return Math.Abs(center.X) <= 5f && Math.Abs(center.Z) <= 5f ? 1 : 0;
         };
 
-        bool placed = ClusterPlacement.TryPlace(draft, random, out string failure);
+        bool placed = ClusterPlacement.TryPlace(draft, random, out MapFailure failure);
         Assert.True(placed);
-        Assert.Equal(string.Empty, failure);
+        Assert.Equal(MapFailure.None, failure);
 
         int crystalClusters = 0;
         foreach (GeneratedCluster cluster in draft.Clusters)

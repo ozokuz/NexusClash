@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using GdUnit4;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Replays;
 using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
@@ -38,12 +39,18 @@ public sealed class FactionReplayTests
         AssertThat(string.Join(" ", replay.Header.Factions)).IsEqual("clankers test_homesteaders");
 
         string[] shown = [];
+        string[] hqs = [];
         ReplayTestMatches.Outcome outcome = await ReplayTestMatches.PlayToOutcomeAsync(replay);
-        await ReplayTestMatches.PlayAsync(replay, inspect: nav => shown = Array.ConvertAll([.. nav.Hud!.SpectatorPanel.SideRows], row => row.FactionName));
+        await ReplayTestMatches.PlayAsync(replay, inspect: nav =>
+        {
+            shown = Array.ConvertAll([.. nav.Hud!.SpectatorPanel.SideRows], row => row.FactionName);
+            hqs = Array.ConvertAll([SideId.Cyan, SideId.Orange], side => $"{nav.MatchController.GetHq(side)!.Name}: {nav.MatchController.GetHq(side)!.Type}");
+        });
 
         AssertThat(outcome.OutOfSyncTick).IsNull();
         AssertThat(outcome.VerifiedHashes).IsEqual(replay.Hashes.Count);
         AssertThat(outcome.ReachedTick).IsEqual(replay.Header.LengthTicks);
         AssertThat(shown).IsEqual(new[] { "Clankers", "Homesteaders" });
+        AssertThat(hqs).IsEqual(new[] { "PlayerHQ: hq", "OrangeHQ: test_homestead" });
     }
 }

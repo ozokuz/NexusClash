@@ -363,7 +363,7 @@ public sealed class DefinitionRecordConversionTests
             Id = "test_faction",
             Hq = "test_keep",
             Buildings = ["test_lodge", "test_keep"],
-            OpeningUnits = new() { ["test_archer"] = 2, ["worker"] = 1 },
+            OpeningUnits = [new OpeningUnitsDefinition { Unit = "test_archer", Count = 2 }, new OpeningUnitsDefinition { Unit = "worker", Count = 1 }],
             OpeningGoods = new() { ["wood"] = 150, ["crystal"] = 10 },
             UnitCap = 60,
             BotPlan = new BotPlanDefinition
@@ -377,6 +377,8 @@ public sealed class DefinitionRecordConversionTests
                     new BotScarceGoodDefinition { Good = "wood", Below = 5, ComparedTo = "crystal", DonorPenalty = 9f },
                     new BotScarceGoodDefinition { Good = "crystal", Below = 6, DonorPenalty = 8f },
                 ],
+                UnderstaffedDonorPenalty = 7f,
+                CargoDonorPenalty = 3f,
             },
         };
 
@@ -399,6 +401,8 @@ public sealed class DefinitionRecordConversionTests
                     new BotScarceGoodRecord { Good = _wood, Below = 5, ComparedTo = _crystal, DonorPenalty = 9f },
                     new BotScarceGoodRecord { Good = _crystal, Below = 6, DonorPenalty = 8f },
                 ],
+                UnderstaffedDonorPenalty = 7f,
+                CargoDonorPenalty = 3f,
             },
         });
     }
@@ -447,6 +451,8 @@ public sealed class DefinitionRecordConversionTests
                 new BotScarceGoodRecord { Good = _wood, Below = 31, ComparedTo = _ore, DonorPenalty = 80f },
                 new BotScarceGoodRecord { Good = _crystal, Below = 16, DonorPenalty = 60f },
             ],
+            UnderstaffedDonorPenalty = 200f,
+            CargoDonorPenalty = 50f,
         });
     }
 

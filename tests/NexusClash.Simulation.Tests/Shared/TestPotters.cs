@@ -98,6 +98,8 @@ internal static class TestPotters
                             new BotExpansionRecord { Building = Camp, MaxCount = 2 },
                         ],
                         StockedFighterCosts = 2,
+                        UnderstaffedDonorPenalty = 200f,
+                        CargoDonorPenalty = 50f,
                     },
                 },
             ]);
@@ -116,8 +118,8 @@ internal static class TestPotters
             RawResources =
             [
                 .. shipped.RawResources,
-                new RawResourceRules { Good = Clay, Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true, MaxClusters = 24 },
-                new RawResourceRules { Good = Reeds, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true, MaxClusters = 24 },
+                new RawResourceRules { Good = Clay, Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true },
+                new RawResourceRules { Good = Reeds, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true },
             ],
         };
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 128, 128) with

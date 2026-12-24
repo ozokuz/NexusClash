@@ -30,6 +30,12 @@ public sealed partial class BotPlanDefinition : Resource
     /// <summary>The Raw resources whose Workers the Bot would rather not take to build while they are scarce.</summary>
     [Export] public BotScarceGoodDefinition[] ScarceGoods { get; set; } = [];
 
+    /// <summary>The metres of walking it is worth to take a builder from another Station instead of one that would be left short of Workers.</summary>
+    [Export] public float UnderstaffedDonorPenalty { get; set; }
+
+    /// <summary>The metres of walking it is worth to take another Worker to build instead of one carrying cargo.</summary>
+    [Export] public float CargoDonorPenalty { get; set; }
+
     public BotPlanRecord ToRecord() => new()
     {
         Opening = AuthoredIds.ToIds(Opening),
@@ -37,5 +43,7 @@ public sealed partial class BotPlanDefinition : Resource
         StockedFighterCosts = StockedFighterCosts,
         StaffFirst = AuthoredIds.ToIds(StaffFirst),
         ScarceGoods = [.. Array.ConvertAll(ScarceGoods, scarce => scarce.ToRecord())],
+        UnderstaffedDonorPenalty = UnderstaffedDonorPenalty,
+        CargoDonorPenalty = CargoDonorPenalty,
     };
 }

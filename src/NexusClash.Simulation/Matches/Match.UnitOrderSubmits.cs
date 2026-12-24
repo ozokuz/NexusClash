@@ -179,7 +179,7 @@ public sealed partial class Match
         {
             UnitState unit = units[i];
             QueuedOrder entry = new(kind, points[i], target, ResolveMoveStoppingDistance(order.StoppingDistance));
-            QueueRejection queueable = EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, kind);
+            QueueRejection queueable = EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, kind, target);
             if (queueable != QueueRejection.None)
             {
                 tally.Refuse(OrderRejections.From(queueable));

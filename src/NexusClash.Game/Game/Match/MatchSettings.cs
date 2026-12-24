@@ -206,8 +206,7 @@ public sealed record MatchSettings(
     private const string MapDepthKey = "map_depth";
     private const string MapStarterClustersPerSideKey = "map_starter_clusters_per_side";
     private const string MapClusterSpreadKey = "map_cluster_spread";
-    // Named when only Crystal preferred High ground; kept so saved settings still read.
-    private const string MapPreferHighGroundKey = "map_crystal_prefers_high_ground";
+    private const string MapPreferHighGroundKey = "map_prefer_high_ground";
     private const string MapElevationLevelsKey = "map_elevation_levels";
     private const string MapElevationCoverageKey = "map_elevation_coverage";
     private const string MapObstacleDensityKey = "map_obstacle_density";

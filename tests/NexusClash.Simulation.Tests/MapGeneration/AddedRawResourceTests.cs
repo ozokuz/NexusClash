@@ -104,7 +104,7 @@ public sealed class AddedRawResourceTests
         FairnessReport report = MapFairness.Evaluate(draft);
 
         Assert.False(report.Passed);
-        Assert.Equal("One side's nearest Spice is much further than another's.", report.Failure);
+        Assert.Equal(new RawResourceFailure(RawResourceFailureKind.UnfairDistance, _spice), report.Failure.RawResource);
     }
 
     [Fact]
@@ -139,6 +139,17 @@ public sealed class AddedRawResourceTests
         Assert.False(result.Succeeded);
         Assert.Equal(0, result.AttemptsUsed);
         Assert.Contains("metal", result.FailureReason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AFailureAboutARawResourceNamesItAndWhatItNeeds()
+    {
+        MapGenerationResult result = MapGenerator.Generate(_settings.WithClusters(_stone, 1), 1, _rules);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(
+            new RawResourceFailure(RawResourceFailureKind.TooFewClusters, _stone, _settings.StarterClustersPerSide * 2, _settings.StarterClustersPerSide),
+            result.RawResourceFailure);
     }
 
     [Fact]
