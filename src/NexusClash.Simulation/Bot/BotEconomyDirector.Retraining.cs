@@ -33,7 +33,7 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>
     /// True for a Unit on its way to Retrain, which does no other work. One whose building takes
-    /// nobody in for now is free to work: the Bot would otherwise wait for a building it doesn't mend.
+    /// nobody in is free to work while that building recovers.
     /// </summary>
     internal static bool IsCommittedToRetrain(BotWorld w, UnitState unit) =>
         unit.Retraining is RetrainState order && w.Building(order.Building) is { IsClosedToUnits: false };

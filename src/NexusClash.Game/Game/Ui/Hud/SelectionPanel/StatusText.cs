@@ -22,6 +22,7 @@ public static class StatusText
     {
         string? subject = activity.Subject is { } id ? MatchConfig.DisplayNameOf(id, config) : null;
         string? cargo = activity.Good is { } carried ? GoodCatalog.GetDisplayName(carried) : null;
+        string? job = activity.Job is { } trained ? MatchConfig.DisplayNameOf(trained, config) : null;
         return activity.Kind switch
         {
             UnitActivityKind.Moving => "Moving",
@@ -36,6 +37,8 @@ public static class StatusText
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
             UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood),
+            UnitActivityKind.MovingToRetrain => job != null ? $"Moving to Retrain as {job}" : "Moving to Retrain",
+            UnitActivityKind.WaitingToRetrain => job != null ? $"Waiting to Retrain as {job}" : "Waiting to Retrain",
             _ => "Idle",
         };
     }

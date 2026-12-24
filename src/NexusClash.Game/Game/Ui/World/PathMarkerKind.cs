@@ -21,7 +21,7 @@ public static class PathMarkerKinds
     {
         MatchOrderKind.AttackMove => PathMarkerKind.AttackMove,
         MatchOrderKind.Attack => PathMarkerKind.Attack,
-        MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo => PathMarkerKind.Work,
+        MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo or MatchOrderKind.Retrain => PathMarkerKind.Work,
         MatchOrderKind.Rearm => PathMarkerKind.Rearm,
         _ => PathMarkerKind.Move,
     };

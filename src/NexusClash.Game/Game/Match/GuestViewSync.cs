@@ -214,6 +214,7 @@ internal sealed class GuestViewSync
             EntityId id = shown.Id;
             _shown.Add(id);
             Vector3 to = shown.Position.ToGodot();
+            DropIfRetrained(shown);
             if (!_nodes.Entities.TryGetUnit(id, out Unit? unit))
             {
                 ShowUnit(shown);
@@ -253,6 +254,17 @@ internal sealed class GuestViewSync
                     unit.QueueFree();
                 }
             }
+        }
+    }
+
+    /// <summary>Takes away the node of a Unit that has changed job since it was drawn; it is made anew as what it is now.</summary>
+    private void DropIfRetrained(UnitView shown)
+    {
+        if (_nodes.Entities.TryGetUnit(shown.Id, out Unit? drawn) && drawn.Type != shown.Definition)
+        {
+            _nodes.Entities.Remove(drawn);
+            _nodes.Unregister(drawn);
+            drawn.QueueFree();
         }
     }
 
