@@ -16,11 +16,12 @@ public sealed class SideStockpiles : ILogistics
     private readonly DefinitionId[] _goods;
     private readonly int[][] _counts;
 
-    /// <summary>A Stockpile of <paramref name="goods"/> holding <paramref name="starting"/> for each of <paramref name="sides"/>, in Seat order.</summary>
-    public SideStockpiles(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, GoodAmounts starting)
+    /// <summary>A Stockpile of <paramref name="goods"/> for each of <paramref name="sides"/>, in Seat order, holding the Goods at its place in <paramref name="starting"/>.</summary>
+    public SideStockpiles(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, IReadOnlyList<GoodAmounts> starting)
     {
         ArgumentNullException.ThrowIfNull(sides);
         ArgumentNullException.ThrowIfNull(goods);
+        ArgumentNullException.ThrowIfNull(starting);
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
         for (int i = 0; i < _goods.Length; i++)
@@ -32,7 +33,7 @@ public sealed class SideStockpiles : ILogistics
         for (int i = 0; i < _sides.Length; i++)
         {
             _counts[i] = new int[_goods.Length];
-            Write(_counts[i], starting);
+            Write(_counts[i], starting[i]);
         }
     }
 

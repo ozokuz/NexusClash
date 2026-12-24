@@ -83,6 +83,7 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusClash.World.MapGeneration
   App/          app-lifetime autoloads and boot, including scene routes, settings and audio
   Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres
+  Factions/     the Faction Definition Resource and each Faction's .tres
   World/        match world building, environment and Deposit spawning
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
@@ -111,7 +112,7 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 
 - Author Robots, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource (ADR 0006).
 - Keep every gameplay tuning number in a custom Resource saved as `.tres`: costs, HP, construction times, Robot stats, Goods, and Map generator tuning, fairness tolerances and the retry budget in `match_rules.tres`. The game converts each Resource into a definition record when a match starts; neither C# constants nor duplicated C# defaults hold tuning.
-- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep the starting Stockpile, Robot cap, starting Workers and recipes in `Game/Match/match_rules.tres`.
+- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep a Faction's roster, opening Robots and Goods and Robot cap in its `.tres` in `Game/Factions/`, the Robots a factory produces in the factory's Definition, and recipes in `Game/Match/match_rules.tres`.
 
 ### Exports, signals and services
 

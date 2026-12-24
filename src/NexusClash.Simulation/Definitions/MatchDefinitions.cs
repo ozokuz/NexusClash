@@ -7,8 +7,9 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// Every definition record a match uses: the match rules, the Bot tuning, and the Goods, Robots,
-/// buildings and factory recipes keyed by id, each list in its authored order. Construction checks
-/// that ids are unique and that every id a record names exists.
+/// buildings, factory recipes and Factions keyed by id, each list in its authored order. All Factions
+/// share the one catalogue. Construction checks that ids are unique, that every id a record names
+/// exists and that all HQs share one footprint.
 /// </summary>
 public sealed class MatchDefinitions
 {
@@ -16,6 +17,7 @@ public sealed class MatchDefinitions
     private readonly Dictionary<DefinitionId, RobotRecord> _robotsById;
     private readonly Dictionary<DefinitionId, BuildingRecord> _buildingsById;
     private readonly Dictionary<DefinitionId, FactoryRecipeRecord> _recipesByFactory;
+    private readonly Dictionary<DefinitionId, FactionRecord> _factionsById;
 
     public MatchDefinitions(
         MatchRulesRecord rules,
@@ -23,7 +25,8 @@ public sealed class MatchDefinitions
         IReadOnlyList<GoodRecord> goods,
         IReadOnlyList<RobotRecord> robots,
         IReadOnlyList<BuildingRecord> buildings,
-        IReadOnlyList<FactoryRecipeRecord> recipes)
+        IReadOnlyList<FactoryRecipeRecord> recipes,
+        IReadOnlyList<FactionRecord> factions)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(botTuning);
@@ -33,11 +36,13 @@ public sealed class MatchDefinitions
         Robots = ValueList.Create<RobotRecord>([.. robots]);
         Buildings = ValueList.Create<BuildingRecord>([.. buildings]);
         Recipes = ValueList.Create<FactoryRecipeRecord>([.. recipes]);
+        Factions = ValueList.Create<FactionRecord>([.. factions]);
 
         _goodsById = IndexById(Goods, g => g.Id, "Good");
         _robotsById = IndexById(Robots, r => r.Id, "Robot");
         _buildingsById = IndexById(Buildings, b => b.Id, "building");
         _recipesByFactory = IndexById(Recipes, r => r.Factory, "factory recipe for");
+        _factionsById = IndexById(Factions, f => f.Id, "Faction");
         Validate();
     }
 
@@ -48,11 +53,19 @@ public sealed class MatchDefinitions
     public ValueList<BuildingRecord> Buildings { get; }
     public ValueList<FactoryRecipeRecord> Recipes { get; }
 
+    /// <summary>The Factions a Side may play; never empty. The first is the default.</summary>
+    public ValueList<FactionRecord> Factions { get; }
+
     public GoodRecord GetGood(DefinitionId id) => Get(_goodsById, id, "Good");
 
     public RobotRecord GetRobot(DefinitionId id) => Get(_robotsById, id, "Robot");
 
     public BuildingRecord GetBuilding(DefinitionId id) => Get(_buildingsById, id, "building");
+
+    public FactionRecord GetFaction(DefinitionId id) => Get(_factionsById, id, "Faction");
+
+    /// <summary>True when <paramref name="id"/> names one of the match's Factions.</summary>
+    public bool HasFaction(DefinitionId id) => _factionsById.ContainsKey(id);
 
     /// <summary>True when <paramref name="id"/> names one of the match's Robot definitions.</summary>
     public bool HasRobot(DefinitionId id) => _robotsById.ContainsKey(id);
@@ -90,7 +103,6 @@ public sealed class MatchDefinitions
 
     private void Validate()
     {
-        RequireGoods(Rules.StartingStockpile, "the starting Stockpile");
         foreach (RobotRecord robot in Robots)
         {
             RequireGoods(robot.BuildCost, $"Robot \"{robot.Id}\"");
@@ -111,6 +123,10 @@ public sealed class MatchDefinitions
             }
 
             RequireWeaponGood(building.WeaponGood, building.WeaponDamage > 0, $"building \"{building.Id}\"");
+            foreach (DefinitionId robot in building.Produces)
+            {
+                RequireRobot(robot, $"building \"{building.Id}\"");
+            }
         }
 
         foreach (FactoryRecipeRecord recipe in Recipes)
@@ -122,6 +138,74 @@ public sealed class MatchDefinitions
 
             RequireGood(recipe.OutputGood, $"the recipe of \"{recipe.Factory}\"");
             RequireGoods(recipe.Inputs, $"the recipe of \"{recipe.Factory}\"");
+        }
+
+        ValidateHqFootprints();
+        ValidateFactions();
+    }
+
+    /// <summary>The Map generator reserves HQ ground before it knows which Factions play, so every HQ must cover the same cells.</summary>
+    private void ValidateHqFootprints()
+    {
+        BuildingRecord? first = null;
+        foreach (BuildingRecord building in Buildings)
+        {
+            if (!building.IsHq)
+            {
+                continue;
+            }
+
+            first ??= building;
+            if (building.WidthCells != first.WidthCells || building.DepthCells != first.DepthCells)
+            {
+                throw new ArgumentException($"HQs \"{first.Id}\" and \"{building.Id}\" have different footprints.");
+            }
+        }
+    }
+
+    private void ValidateFactions()
+    {
+        if (Factions.Count == 0)
+        {
+            throw new ArgumentException("The match has no Faction to play.");
+        }
+
+        foreach (FactionRecord faction in Factions)
+        {
+            string owner = $"Faction \"{faction.Id}\"";
+            RequireBuilding(faction.Hq, owner);
+            if (!GetBuilding(faction.Hq).IsHq)
+            {
+                throw new ArgumentException($"{owner} starts with \"{faction.Hq}\", which is not an HQ.");
+            }
+
+            foreach (DefinitionId building in faction.Buildings)
+            {
+                RequireBuilding(building, owner);
+            }
+
+            foreach (OpeningRobots opening in faction.OpeningRobots)
+            {
+                RequireRobot(opening.Robot, owner);
+            }
+
+            RequireGoods(faction.OpeningGoods, owner);
+        }
+    }
+
+    private void RequireBuilding(DefinitionId building, string owner)
+    {
+        if (!HasBuilding(building))
+        {
+            throw new ArgumentException($"{owner} names unknown building \"{building}\".");
+        }
+    }
+
+    private void RequireRobot(DefinitionId robot, string owner)
+    {
+        if (!HasRobot(robot))
+        {
+            throw new ArgumentException($"{owner} names unknown Robot \"{robot}\".");
         }
     }
 

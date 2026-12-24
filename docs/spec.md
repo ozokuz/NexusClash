@@ -1,6 +1,6 @@
 # NexusClash game spec
 
-This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the building, Robot and Good `.tres` files), the Resource is right.
+This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the Faction, building, Robot and Good `.tres` files), the Resource is right.
 
 NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood and Ore, unlocks Metal, Crystal and Ammo production, and fields Combat robots to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Every Side plays the same Faction, the Clankers. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
 
@@ -57,7 +57,7 @@ On the Standard preset in 1v1 the Clusters are:
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
-Each Side starts with one HQ, four Workers, 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
+A Side's Faction decides what it starts with, what it may build and its Robot cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). The Clankers start with one HQ, four Workers, 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
 
 ## Fog of war and High ground
 
@@ -204,7 +204,7 @@ The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sou
 
 ## Replays
 
-The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
+The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings, the Faction each Side plays and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
 
 The Replays screen lists them newest first. The newest 30 are kept, along with any marked Kept. A Replay plays only on the version that recorded it. Older ones stay listed but can't be watched. If playback ever differs from the recording, it stops with "This Replay is out of sync".
 
@@ -239,6 +239,7 @@ Check LAN changes with `tools/run_lan_loopback.py`. Before a release, also play 
 - [0015: Robot avoidance is ORCA with navmesh walls](adr/0015-robot-avoidance-is-orca-with-navmesh-walls.md)
 - [0016: Robots are half a Build grid cell wide](adr/0016-robots-are-half-a-build-grid-cell-wide.md)
 - [0017: Living Factions share a baseline](adr/0017-living-factions-share-a-baseline.md) (not in the game yet)
+- [0018: Factions are data over a shared catalogue](adr/0018-factions-are-data-over-a-shared-catalogue.md)
 
 The first RoboClash decisions are in its old issues. Later decisions above replace parts of them.
 

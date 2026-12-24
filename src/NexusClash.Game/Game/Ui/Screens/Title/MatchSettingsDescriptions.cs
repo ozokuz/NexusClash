@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using NexusClash.Data;
+using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -43,13 +44,19 @@ public static class MatchSettingsDescriptions
     public static TooltipContent StartingResources(MatchRulesResource rules, StartingResourcesLevel level)
     {
         float multiplier = rules.GetStartingResourcesMultiplier(level);
-        GoodAmounts scaled = rules.GetStartingStockpile(level);
-
         string scaling = level == StartingResourcesLevel.Standard
             ? "Each Stockpile starts with"
             : $"Every Good ×{FormatNumber(multiplier)}, rounded down. Each Stockpile starts with";
-        string body = $"{scaling} {FormatGoods(scaled)}. Each side still starts with {rules.StartingWorkers} Workers.";
-        return Tooltip(level.ToString(), body);
+        FactionDefinition[] factions = (rules.FactionCatalog ?? MatchConfig.LoadDefaultRules().FactionCatalog)?.Factions ?? [];
+        List<string> openings = [];
+        foreach (FactionDefinition definition in factions)
+        {
+            FactionRecord faction = definition.ToRecord();
+            string name = factions.Length > 1 ? $"{definition.DisplayName}: " : string.Empty;
+            openings.Add($"{name}{FormatGoods(faction.OpeningGoodsAt(multiplier))}. Each side still starts with {FormatRobots(faction.OpeningRobots, RobotCatalog.For(rules.RobotCatalog))}.");
+        }
+
+        return Tooltip(level.ToString(), $"{scaling} {string.Join('\n', openings)}");
     }
 
     public static TooltipContent DepositYield(MatchRulesResource rules, DepositYieldLevel level)
@@ -86,6 +93,17 @@ public static class MatchSettingsDescriptions
             }
         }
         return parts.Count == 0 ? "nothing" : JoinList(parts);
+    }
+
+    private static string FormatRobots(ValueList<OpeningRobots> openings, RobotCatalog robots)
+    {
+        List<string> parts = new();
+        foreach (OpeningRobots opening in openings)
+        {
+            parts.Add($"{opening.Count} {robots.GetDisplayName(opening.Robot)}{(opening.Count == 1 ? "" : "s")}");
+        }
+
+        return parts.Count == 0 ? "no Robots" : JoinList(parts);
     }
 
     /// <summary>"Wood, Ore and Crystal".</summary>

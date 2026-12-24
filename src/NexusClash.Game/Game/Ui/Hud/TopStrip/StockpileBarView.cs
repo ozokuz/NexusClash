@@ -33,14 +33,14 @@ public sealed partial class StockpileBarView : Node
     private SideState? _side;
     private MatchController? _match;
     private GoodAmounts? _shownGoods;
-    private int _maxRobots = 24;
 
     public UiPanel Panel => _panel;
     public string AmountText(DefinitionId good) => _amounts.TryGetValue(good, out Label? label) ? label.Text : string.Empty;
     public TextureRect? IconOf(DefinitionId good) => _icons.TryGetValue(good, out TextureRect? rect) ? rect : null;
     public string RobotCapText => _robotCapUsed.Text + _robotCapMax.Text;
     public Color RobotCapColor => _robotCapUsed.GetThemeColor("font_color");
-    public bool IsAtRobotCap => _side != null && UsedRobotCap() >= _maxRobots;
+    public bool IsAtRobotCap => RobotCap > 0 && UsedRobotCap() >= RobotCap;
+    private int RobotCap => _side?.RobotCap ?? 0;
 
     public override void _Ready()
     {
@@ -61,7 +61,7 @@ public sealed partial class StockpileBarView : Node
     }
 
     /// <summary>Shows <paramref name="sideState"/>'s Robot cap and the Goods it holds in <paramref name="match"/>.</summary>
-    public void Bind(SideState? sideState, int robotCap, MatchController? match)
+    public void Bind(SideState? sideState, MatchController? match)
     {
         if (_side != null)
         {
@@ -80,7 +80,6 @@ public sealed partial class StockpileBarView : Node
             _match.ViewUpdated += HandleViewUpdated;
         }
 
-        _maxRobots = robotCap;
         _shownGoods = null;
         if (_side != null)
         {
@@ -92,7 +91,7 @@ public sealed partial class StockpileBarView : Node
 
     public override void _ExitTree()
     {
-        Bind(null, _maxRobots, null);
+        Bind(null, null);
     }
 
     public override void _Process(double delta)
@@ -122,7 +121,7 @@ public sealed partial class StockpileBarView : Node
         }
 
         UiKit.SetText(_robotCapUsed, UsedRobotCap().ToString());
-        UiKit.SetText(_robotCapMax, "/" + _maxRobots);
+        UiKit.SetText(_robotCapMax, "/" + RobotCap);
         string capVariation = (IsAtRobotCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
         if (_robotCapUsed.ThemeTypeVariation != capVariation)
         {
@@ -174,7 +173,7 @@ public sealed partial class StockpileBarView : Node
         return new TooltipContent
         {
             Title = "Robot cap",
-            Body = $"{alive + building} of {_maxRobots} Robots: {alive} alive, {building} being built. Robots waiting in a Production queue do not count.",
+            Body = $"{alive + building} of {RobotCap} Robots: {alive} alive, {building} being built. Robots waiting in a Production queue do not count.",
             Warning = IsAtRobotCap ? "Robot cap reached" : null!
         };
     }

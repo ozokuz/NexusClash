@@ -79,9 +79,8 @@ public sealed class CustomCatalogAndTuningTests
         customRules.BuildingCatalog = new BuildingCatalogResource { Buildings = [customTurret] };
         customRules.RobotCatalog = new RobotCatalogResource { Robots = [customWorker] };
         customRules.GoodCatalog = new GoodCatalogResource { Goods = [customWood] };
-        customRules.StartingWorkers = 1;
 
-        var config = MatchConfig.FromRules(customRules);
+        MatchConfig config = MatchConfig.FromRules(customRules).WithOpeningWorkers(1);
         config.MapSettings = MatchSettings.Default.Map with
         {
             Clusters = TestMapSettings.Clusters(wood: 2, ore: 2, crystal: 0),

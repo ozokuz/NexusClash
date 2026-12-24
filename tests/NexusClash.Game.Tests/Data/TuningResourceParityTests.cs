@@ -252,10 +252,9 @@ public sealed class TuningResourceParityTests
         MatchConfig config = new();
         AssertThat(config.MapGeneration.RetryBudget).IsEqual(16);
         AssertThat(config.MapSettings).IsEqual(MatchSettings.Default.Map);
-        AssertThat(config.StartingWorkers).IsEqual(4);
-        AssertThat(config.MaxRobotsPerSide).IsEqual(24);
+        AssertThat(config.DefaultFaction.RobotCap).IsEqual(24);
         AssertThat(rules.MaxWaitingRobots).IsEqual(24);
-        AssertThat(config.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
+        AssertThat(config.DefaultFaction.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
         AssertThat(config.MovingAvoidancePriority).IsEqual(40);
         AssertThat(config.IdleAvoidancePriority).IsEqual(60);
         AssertThat(config.GroupDestinationSpacing).IsEqualApprox(1.6f, 0.001f);
@@ -319,12 +318,10 @@ public sealed class TuningResourceParityTests
         AssertThat(bot.WaveStoppingDistance).IsEqualApprox(2f, 0.001f);
 
         // Mutable test configuration isolation
-        config.MaxRobotsPerSide = 1;
-        config.StartingWorkers = 0;
+        config.WithDefaultFaction(faction => faction with { RobotCap = 1 });
         config.BotReserveCount = 9;
         MatchConfig fresh = new();
-        AssertThat(fresh.MaxRobotsPerSide).IsEqual(24);
-        AssertThat(fresh.StartingWorkers).IsEqual(4);
+        AssertThat(fresh.DefaultFaction.RobotCap).IsEqual(24);
         AssertThat(fresh.BotReserveCount).IsEqual(2);
     }
 

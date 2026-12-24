@@ -17,7 +17,6 @@ SightRange = 10.0
 FootprintCells = Vector2i(4, 4)
 IsResourceStation = false
 IsAutomaticFactory = true
-IsRobotFactory = false
 RearmGood = "ammo"
 WeaponDamage = 0
 ShotInterval = 0.0

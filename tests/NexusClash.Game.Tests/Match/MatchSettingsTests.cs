@@ -25,32 +25,31 @@ public sealed class MatchSettingsTests
         return config;
     }
 
+    /// <summary>What a Side of the default Faction opens with in a match of <paramref name="config"/>.</summary>
+    private static GoodAmounts OpeningGoods(MatchConfig config) => config.DefaultFaction.OpeningGoodsAt(config.StartingResourcesMultiplier);
+
     [TestCase]
-    public void StartingResourcesScaleEveryGoodRoundingDownAndKeepFourWorkers()
+    public void StartingResourcesScaleEveryGoodRoundingDown()
     {
         MatchConfig meager = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Meager });
-        AssertThat(meager.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, metal: 0, ammo: 12));
-        AssertThat(meager.StartingWorkers).IsEqual(4);
+        AssertThat(OpeningGoods(meager)).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, metal: 0, ammo: 12));
 
         MatchConfig standard = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Standard });
-        AssertThat(standard.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
-        AssertThat(standard.StartingWorkers).IsEqual(4);
+        AssertThat(OpeningGoods(standard)).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
 
         MatchConfig plentiful = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Plentiful });
-        AssertThat(plentiful.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48));
-        AssertThat(plentiful.StartingWorkers).IsEqual(4);
+        AssertThat(OpeningGoods(plentiful)).IsEqual(ShippedGoods.Of(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48));
     }
 
     [TestCase]
     public void MeagerStartingResourcesRoundOddAmountsDown()
     {
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
-        rules.StartingStockpile = new() { ["wood"] = 41, ["ore"] = 21, ["crystal"] = 7, ["metal"] = 3, ["ammo"] = 25 };
-        var config = MatchConfig.FromRules(rules);
+        MatchConfig config = MatchConfig.FromRules(rules).WithDefaultFaction(faction => faction with { OpeningGoods = ShippedGoods.Of(41, 21, 7, 3, 25) });
 
         (MatchSettings.Default with { StartingResources = StartingResourcesLevel.Meager }).ApplyTo(config, rules);
 
-        AssertThat(config.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 3, metal: 1, ammo: 12));
+        AssertThat(OpeningGoods(config)).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 3, metal: 1, ammo: 12));
     }
 
     [TestCase]

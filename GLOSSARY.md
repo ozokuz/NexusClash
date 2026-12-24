@@ -7,8 +7,8 @@ Pruned from RoboRTS's glossary; the roster ticket on this repo's map decides whi
 ## Matches
 
 **Side**:
-One player's part of a match: one **HQ**, one **Stockpile** and one **Robot cap**, controlled from one **Seat**.
-_Avoid_: Player (when meaning the Side), faction, team (when meaning one Side)
+One player's part of a match: one **HQ**, one **Stockpile** and one **Robot cap**, controlled from one **Seat**. It plays one **Faction**.
+_Avoid_: Player (when meaning the Side), faction (when meaning the Side), team (when meaning one Side)
 
 **Team**:
 The **Sides** allied in a match. In 1v1 and FFA every Team has one Side; in 2v2 each Team has two.
@@ -86,7 +86,7 @@ _Avoid_: Blind map
 The picture of the generated **Map** in **Match setup**, drawn like the Minimap with the whole **Map** revealed. It follows every change to the **Map settings** and the **Map seed**; **Hidden map** hides it.
 
 **Starting resources**:
-The **Match setting** for how many **Goods** each side's **Stockpile** holds when the match starts.
+The **Match setting** for how much of its **Faction**'s opening **Goods** each side's **Stockpile** holds when the match starts.
 _Avoid_: Starting money, starting cash
 
 **Host**:
@@ -175,7 +175,7 @@ The **Robots** a **Robot Factory** has been ordered to build, waiting in order. 
 _Avoid_: Build order, wish list
 
 **Robot cap**:
-The most **Robots** a side may have, counting robots alive plus robots a **Robot Factory** is building right now. Robots still waiting in a factory's queue do not count.
+The most **Robots** a side may have, set by its **Faction**, counting robots alive plus robots a **Robot Factory** is building right now. Robots still waiting in a factory's queue do not count.
 _Avoid_: Population, supply, unit limit
 
 **Magazine**:

@@ -29,6 +29,7 @@ public static class SimulationVersion
         "29: Idle Robots step aside when a held-up teammate needs the space, and standing Robots make no way for enemies (#53)",
         "30: a Side may place a building over its Team's Idle Robots, which step off; Workers wait while a Robot stands on the footprint (#54)",
         "31: Goods are held, walked and sent by definition id, and weapons name the Good they fire (#65)",
-        "32: Deposits, Worker cargo and Clusters name their Raw resource by Good id in the state walk and on the wire (#66)",
+        "32: each Side plays a Faction that decides its opening, roster and Robot cap; views and Replays name it (#70)",
+        "33: Deposits, Worker cargo and Clusters name their Raw resource by Good id in the state walk and on the wire (#66)",
     ];
 }

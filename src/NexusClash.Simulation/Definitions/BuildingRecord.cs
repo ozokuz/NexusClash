@@ -26,7 +26,10 @@ public sealed record BuildingRecord
     /// <summary>True for the HQ: each Side starts with one where the Map puts it, and loses when it has no finished HQ.</summary>
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
-    public bool IsRobotFactory { get; init; }
+
+    /// <summary>The Robots this building manufactures as a Robot Factory, in the order the UI shows them; empty when it is not one.</summary>
+    public ValueList<DefinitionId> Produces { get; init; } = [];
+    public bool IsRobotFactory => Produces.Count > 0;
 
     /// <summary>The Good Combat robots Rearm here with, out of the Side's Goods; null when none do. Only Robots whose weapon fires it come.</summary>
     public DefinitionId? RearmGood { get; init; }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -34,6 +35,12 @@ public sealed record ReplayHeader(
     MatchEndReason EndReason,
     bool Kept = false)
 {
+    /// <summary>
+    /// The Faction each Side played, in Seat order: with <see cref="Settings"/> and the Map, what the
+    /// match is rebuilt from. Empty only in a header no recording filled in, and in Replays older than Factions.
+    /// </summary>
+    public ValueList<DefinitionId> Factions { get; init; } = [];
+
     /// <summary>The match's length in simulated seconds.</summary>
     public float LengthSeconds => TickRate.SecondsOf(LengthTicks);
 

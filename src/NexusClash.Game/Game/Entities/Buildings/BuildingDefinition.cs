@@ -54,7 +54,9 @@ public sealed partial class BuildingDefinition : Resource
     public DefinitionId? StationGoodId => IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null;
 
     [Export] public bool IsAutomaticFactory { get; set; }
-    [Export] public bool IsRobotFactory { get; set; }
+    /// <summary>The ids of the Robots this building manufactures, in display order; empty when it is no Robot Factory.</summary>
+    [Export] public string[] Produces { get; set; } = [];
+    public bool IsRobotFactory => Produces.Length > 0;
     /// <summary>The id of the Good Combat robots Rearm here with; empty when none do.</summary>
     [Export] public string RearmGood { get; set; } = string.Empty;
     [Export] public int WeaponDamage { get; set; }
@@ -89,7 +91,7 @@ public sealed partial class BuildingDefinition : Resource
         StationGood = StationGoodId,
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = IsHq,
-        IsRobotFactory = IsRobotFactory,
+        Produces = AuthoredIds.ToIds(Produces),
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,

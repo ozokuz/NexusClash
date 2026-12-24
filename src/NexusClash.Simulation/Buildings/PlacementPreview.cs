@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Buildings;
 /// The placement check a viewer can run from its <see cref="MatchView"/> alone, for the preview
 /// under the cursor where no match runs (a LAN Guest). It checks what the view knows as the match's
 /// <see cref="Match.CheckPlacement(SideId, DefinitionId, BuildPlacement)"/> does, in the same order:
-/// building limit, the Build grid and the Map outline, Ramps
+/// the Side's Faction, building limit, the Build grid and the Map outline, Ramps
 /// and level ground, sight (the Team fog's Visible cells), the Robots, buildings and Deposits in
 /// the view, the Map's Obstacles, then the Side's Goods. The match answers the same from the same
 /// knowledge; only the order itself also checks what the view hides on the footprint and the navmesh,
@@ -45,6 +45,11 @@ public static class PlacementPreview
         if (settings.Map?.Terrain is MapTerrain terrain)
         {
             position = terrain.OnGround(position);
+        }
+
+        if (record.Buildable && view.SideOf(side) is SideView own && !definitions.GetFaction(own.Faction).CanPlace(definition))
+        {
+            return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
         }
 
         List<EntityId> moving = new();

@@ -70,7 +70,7 @@ public sealed record MatchSettings(
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(rules);
 
-        config.StartingStockpile = rules.GetStartingStockpile(StartingResources);
+        config.StartingResourcesMultiplier = rules.GetStartingResourcesMultiplier(StartingResources);
         config.DepositYieldMultiplier = rules.GetDepositYieldMultiplier(DepositYield);
         config.MapSettings = Map;
         config.MapSeed = MapSeed;

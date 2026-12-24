@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -39,10 +40,12 @@ public sealed partial class Match
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
         BuildGrid = BuildGrid.For(settings);
+        IReadOnlyList<SideId> sides = MatchFormats.Sides(settings.Format);
+        Factions = FactionsOf(settings, definitions, sides.Count);
         _stockpiles = new SideStockpiles(
-            MatchFormats.Sides(settings.Format),
+            sides,
             definitions.Goods,
-            settings.StartingStockpile ?? definitions.Rules.StartingStockpile);
+            [.. Factions.Select(faction => faction.OpeningGoodsAt(settings.StartingResourcesMultiplier))]);
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
@@ -55,13 +58,16 @@ public sealed partial class Match
         Fog.DiscoverKnownEnemyHqs();
         if (settings.Map != null)
         {
-            // Then the opening Workers, Side by Side in Seat order.
-            SpawnOpeningWorkers(settings.StartingWorkers ?? definitions.Rules.StartingWorkers);
+            // Then the opening Robots, Side by Side in Seat order.
+            SpawnOpeningRobots();
         }
     }
 
     public MatchStartSettings Settings { get; }
     public MatchDefinitions Definitions { get; }
+
+    /// <summary>The Faction each Side plays, in Seat order. Fixed when the match is made, so not part of the walked state.</summary>
+    public ValueList<FactionRecord> Factions { get; }
 
     /// <summary>The Build grid buildings and Deposits snap to (ADR 0014).</summary>
     public BuildGrid BuildGrid { get; }
@@ -88,6 +94,21 @@ public sealed partial class Match
 
     /// <summary>The generated Map the match is played on, if it has one.</summary>
     public GeneratedMap? Map => Settings.Map;
+
+    /// <summary>The Faction <paramref name="side"/> plays: what it may place and its Robot cap.</summary>
+    public FactionRecord FactionOf(SideId side)
+    {
+        IReadOnlyList<SideId> sides = MatchFormats.Sides(Settings.Format);
+        for (int i = 0; i < sides.Count; i++)
+        {
+            if (sides[i] == side)
+            {
+                return Factions[i];
+            }
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(side), side, "The match has no such Side.");
+    }
 
     /// <summary>The match's Fog of war: each Team's sight and memory, and the sight rules.</summary>
     public FogOfWar Fog { get; }
@@ -256,6 +277,26 @@ public sealed partial class Match
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);
+    }
+
+    private static ValueList<FactionRecord> FactionsOf(MatchStartSettings settings, MatchDefinitions definitions, int sideCount)
+    {
+        if (settings.Factions.Count == 0)
+        {
+            return [.. Enumerable.Repeat(definitions.Factions[0], sideCount)];
+        }
+
+        if (settings.Factions.Count != sideCount)
+        {
+            throw new ArgumentException($"The match has {sideCount} Sides but names {settings.Factions.Count} Factions.", nameof(settings));
+        }
+
+        return
+        [
+            .. settings.Factions.Select(id => definitions.HasFaction(id)
+                ? definitions.GetFaction(id)
+                : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(settings))),
+        ];
     }
 
     private void SpawnDeposits(GeneratedMap map)

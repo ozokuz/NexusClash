@@ -212,7 +212,8 @@ public sealed class AddedRawResourceTests
             ],
             shipped.Robots,
             [.. shipped.Buildings, shipped.GetBuilding(TestMatches.Station) with { Id = _iceStation, StationGood = _ice }],
-            shipped.Recipes);
+            shipped.Recipes,
+            [shipped.Factions[0] with { Buildings = [.. shipped.Factions[0].Buildings, _iceStation] }]);
         GeneratedMap map = Generate(_settings);
         return new Match(new MatchStartSettings(MatchFormat.OneVsOne, map.Seed) { Map = map, FogOfWar = false }, definitions, new DotRecastPathfinder(map.Terrain));
     }

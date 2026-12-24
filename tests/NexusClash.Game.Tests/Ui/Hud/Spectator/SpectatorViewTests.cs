@@ -232,7 +232,7 @@ public sealed class SpectatorViewTests
         AssertThat(orange.SideName).IsEqual("Orange");
         AssertThat(orange.Stockpile.AmountText(ShippedGoods.Wood)).IsEqual("7");
         AssertThat(orange.Stockpile.AmountText(ShippedGoods.Ammo)).IsEqual("11");
-        int cap = match.Config!.MaxRobotsPerSide;
+        int cap = match.Config!.DefaultFaction.RobotCap;
         AssertThat(orange.Stockpile.RobotCapText).IsEqual($"{match.GetSide(SideId.Orange).UsedRobotCap}/{cap}");
         AssertThat(cyan.BuildingCountText).IsEqual("2 buildings");
         AssertThat(orange.BuildingCountText).IsEqual("1 building");

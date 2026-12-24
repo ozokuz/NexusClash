@@ -38,13 +38,8 @@ internal static class TestDamage
     ];
 
     /// <summary><paramref name="definitions"/> with the Striker and Wrecker added.</summary>
-    public static MatchDefinitions WithAttackers(MatchDefinitions definitions) => new(
-        definitions.Rules,
-        definitions.BotTuning,
-        definitions.Goods,
-        [.. definitions.Robots, .. Attackers],
-        definitions.Buildings,
-        definitions.Recipes);
+    public static MatchDefinitions WithAttackers(MatchDefinitions definitions) =>
+        definitions.With(robots: [.. definitions.Robots, .. Attackers]);
 
     /// <summary>
     /// Deals exactly <paramref name="amount"/> damage to Robot or building <paramref name="target"/>:
