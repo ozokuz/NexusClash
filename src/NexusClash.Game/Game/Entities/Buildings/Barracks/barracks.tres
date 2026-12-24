@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/barracks.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Barracks/barracks.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RetrainDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="to_guard"]
+script = ExtResource("4")
+From = "human_worker"
+To = "guard"
+Cost = Dictionary[String, int]({"wood": 10, "metal": 6})
+Seconds = 12.0
+
+[sub_resource type="Resource" id="to_mage"]
+script = ExtResource("4")
+From = "human_worker"
+To = "mage"
+Cost = Dictionary[String, int]({"crystal": 4, "metal": 6})
+Seconds = 18.0
+
+[sub_resource type="Resource" id="guard_to_worker"]
+script = ExtResource("4")
+From = "guard"
+To = "human_worker"
+Seconds = 6.0
+
+[sub_resource type="Resource" id="mage_to_worker"]
+script = ExtResource("4")
+From = "mage"
+To = "human_worker"
+Seconds = 6.0
+
+[resource]
+script = ExtResource("1")
+Id = "barracks"
+DisplayName = "Barracks"
+Description = "Retrains Workers into Guards and Mages, and back. Holds 4 at once."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
+ConstructionSeconds = 12.0
+MaxHp = 240
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+Places = 4
+Retrains = Array[Resource]([SubResource("to_guard"), SubResource("to_mage"), SubResource("guard_to_worker"), SubResource("mage_to_worker")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

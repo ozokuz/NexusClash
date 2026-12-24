@@ -293,7 +293,7 @@ public sealed partial class MatchSetupPanel : Panel
         }
 
         session.UpdateMatchSettings(Settings);
-        _copyAddressButton.Text = "Copy Address";
+        _copyAddressButton.Text = "Copy";
         // Back to Match setup after a LAN match: the session is still hosting, perhaps with the Guest.
         if (session.IsLanHost && session.IsListening)
         {

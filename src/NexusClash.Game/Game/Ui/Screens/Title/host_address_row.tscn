@@ -3,13 +3,14 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="6"]
 
-[node name="HostAddressRow" type="VBoxContainer"]
+[node name="HostAddressRow" type="HBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="AddressBox" parent="." instance=ExtResource("6")]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"AddressPanel"
 _minHeight = 42.0
 
@@ -32,10 +33,11 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CopyAddressButton" parent="." instance=ExtResource("5")]
+custom_minimum_size = Vector2(76, 42)
 layout_mode = 2
 
 [node name="Label" parent="CopyAddressButton/Content"]
-text = "Copy Address"
+text = "Copy"
 
 [editable path="AddressBox"]
 [editable path="CopyAddressButton"]

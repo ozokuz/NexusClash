@@ -83,7 +83,7 @@ public static class ControlBindings
 
     public static readonly Key[] PickBuilding =
     {
-        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8
+        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9
     };
 
     /// <summary>The Command group keys: group i is on CommandGroup[i] (0–9).</summary>

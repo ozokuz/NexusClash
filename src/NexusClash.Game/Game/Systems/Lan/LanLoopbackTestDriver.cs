@@ -22,7 +22,7 @@ namespace NexusClash.Systems.Lan;
 /// (-- -lanLoopbackRole host|guest -lanLoopbackPort 17777 -lanLoopbackResult path),
 /// drives the real TitleScene -> Match setup / Join Match -> Start -> NavScene -> selection -> movement -> sight
 /// (and disconnect recovery) flow across two running headless Godot instances over ENet. The "result" and
-/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs.
+/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs.
 /// Ported 1:1 from Unity's LanLoopbackTestDriver.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
@@ -116,7 +116,7 @@ public sealed partial class LanLoopbackTestDriver : Node
         _elapsed += dt;
         _stepElapsed += dt;
 
-        float timeout = _scenario == "disconnect" ? 65f : 45f;
+        float timeout = _scenario is "disconnect" or "factions" ? 65f : 45f;
         if (_elapsed > timeout)
         {
             string sceneName = GetTree()?.CurrentScene?.Name.ToString() ?? "None";
@@ -147,6 +147,20 @@ public sealed partial class LanLoopbackTestDriver : Node
             else if (_role == "guest")
             {
                 TickResultGuest();
+            }
+
+            return;
+        }
+
+        if (_scenario == "factions")
+        {
+            if (_role == "host")
+            {
+                TickFactionsHost();
+            }
+            else if (_role == "guest")
+            {
+                TickFactionsGuest();
             }
 
             return;
