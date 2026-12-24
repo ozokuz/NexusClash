@@ -5,7 +5,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Combat;
 
 /// <summary>
-/// The weapon part of a Robot that can attack, with its Magazine when it has one, and its combat
+/// The weapon part of a Unit that can attack, with its Magazine when it has one, and its combat
 /// Orders in a <see cref="Match"/>: its target by id, the target it goes back to after Rearming, the
 /// building it Rearms at, its Attack-move and its Auto-rearm setting. Magazines start empty.
 /// </summary>

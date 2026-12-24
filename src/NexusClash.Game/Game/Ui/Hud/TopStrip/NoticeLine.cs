@@ -5,7 +5,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
-/// The one-line notice for refused orders and Combat robot notes, authored in notice_line.tscn.
+/// The one-line notice for refused orders and Combat unit notes, authored in notice_line.tscn.
 /// Repeats refresh the timer instead of stacking; a different message replaces it.
 /// </summary>
 public sealed partial class NoticeLine : Node

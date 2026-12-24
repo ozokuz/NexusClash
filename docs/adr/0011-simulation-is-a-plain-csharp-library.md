@@ -1,5 +1,7 @@
 # The match simulation is a plain C# library outside Godot
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 The whole match simulation moves into `NexusClash.Simulation`, a plain C# class library with no Godot reference: match state, rules and the fixed tick, the seeded match RNG, the Map generator, pathfinding (ADR 0012), fog of war with what each Team remembers, the Bot, keyframes and state hashes, the LAN and Replay data model with its serializers, and the fog filter. The Godot project, `NexusClash.Game`, becomes a client of it: it converts editor-authored Resources into plain definition records, drives the clock in real time, turns input into orders, draws a filtered MatchView interpolated between ticks, plays effects from tick events, and moves bytes over ENet and to and from files.
 
 ADR 0009 already asked the simulation to behave as if the engine weren't there, but the engine kept leaking in: path results depended on scene child order during the navmesh rebake, keyframes held freed Godot objects to keep the state hash stable, fog memory and status strings lived on nodes, and almost every test needed headless Godot. Moving the simulation out makes those rules hold by construction and lets simulation tests run under plain `dotnet test` in seconds.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -15,7 +15,7 @@ public sealed partial class MatchConfig
 {
     /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:
-    /// the match rules, the Bot tuning, the factory recipes, and every Good, Robot and building
+    /// the match rules, the Bot tuning, the factory recipes, and every Good, Unit and building
     /// definition this config resolves, and its <see cref="Factions"/>. Other field overrides made on this
     /// config are not included.
     /// </summary>
@@ -35,10 +35,10 @@ public sealed partial class MatchConfig
             }
         }
 
-        List<RobotRecord> robots = [];
-        foreach (RobotDefinition robot in Robots.All)
+        List<UnitRecord> units = [];
+        foreach (UnitDefinition unit in Units.All)
         {
-            robots.Add(robot.ToRecord());
+            units.Add(unit.ToRecord());
         }
 
         List<BuildingRecord> buildings = [];
@@ -60,7 +60,7 @@ public sealed partial class MatchConfig
             rules.ToRecord(),
             rules.BotTuning?.ToRecord() ?? new BotTuningRecord(),
             goods,
-            robots,
+            units,
             buildings,
             recipes,
             Factions);

@@ -1,0 +1,194 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
+using NexusClash.Entities.Units.Worker;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Entities.Units;
+
+/// <summary>Mobile unit (Worker or Combat unit) with scene-authored visuals, navigation, and role behaviour.</summary>
+public sealed partial class Unit : SideEntity
+{
+    [Export] private float _moveSpeed;
+    [Export] private MoveToTarget _mover = null!;
+    [Export] private Node3D _selectionRing = null!;
+    [Export] private Node3D _healthBarAnchor = null!;
+    [Export] private WorkerBehavior? _workerBehavior;
+    [Export] private CombatUnitLogic? _combatLogic;
+    /// <summary>Where each Side's Unit material comes from; the default palette when unset.</summary>
+    [Export] private SidePaletteResource? _sidePalette;
+    [Export] private MeshInstance3D[] _sideColorMeshes = [];
+    [Export] public UnitDefinition? Definition { get; set; }
+
+    private int _magazineCapacity;
+    private bool _destructionNotified;
+    private bool _isRemoteView;
+
+    /// <summary>The Unit's definition id; none before it has a definition.</summary>
+    public DefinitionId Type => Definition?.DefinitionId ?? default;
+
+    /// <summary>True when it fights by itself: what "all Combat units" selects.</summary>
+    public bool PicksTargets => Definition is { WeaponDamage: > 0, PicksTargets: true };
+
+    /// <summary>True when it has a Magazine to Rearm.</summary>
+    public bool HasMagazine => Definition is { HasMagazine: true };
+
+    /// <summary>The match config this view was set up with (<see cref="ConfigureUnit"/>); null before.</summary>
+    public MatchConfig? Config { get; private set; }
+    /// <summary>Whether this node shows a LAN Guest's view of a Host Unit rather than a Unit of a local match.</summary>
+    public bool IsRemoteView => _isRemoteView;
+    public MoveToTarget? Mover => _mover;
+    public WorkerBehavior? Worker => _workerBehavior;
+    public CombatUnitLogic? Combat => _combatLogic;
+    public float MoveSpeed => _moveSpeed;
+    public int MagazineCapacity => Combat != null ? Combat.MagazineCapacity : _magazineCapacity;
+    public int CurrentAmmo => Combat != null ? Combat.CurrentAmmo : 0;
+    public float CollisionRadius => Mathf.Max(0.25f, Mover?.Radius ?? 0f);
+    public float MoveSpeedOrDefault => _moveSpeed;
+    public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (Combat != null ? 1.06f : 1.167f);
+    public override float HealthBarWidth => Combat != null ? 1.35f : 1.15f;
+
+    public static Unit SpawnFromDefinition(
+        UnitDefinition definition,
+        SideId side,
+        Vector3 worldPosition,
+        float yawRadians,
+        MatchConfig config,
+        Node parent)
+    {
+        if (definition.Scene == null)
+        {
+            throw new InvalidOperationException($"UnitDefinition '{definition.DisplayName}' ({definition.Id}) has no Scene assigned.");
+        }
+
+        Unit unit = definition.Scene.Instantiate<Unit>();
+        unit.Name = $"{side}_{definition.Id}";
+        unit.Position = worldPosition;
+        unit.Rotation = new Vector3(0f, yawRadians, 0f);
+        unit.Definition = definition;
+        parent.AddChild(unit);
+        unit.ConfigureUnit(side, definition, config);
+        return unit;
+    }
+
+    public override void _Ready()
+    {
+        if (_selectionRing != null)
+        {
+            SetSelectionIndicator(_selectionRing);
+        }
+
+        base._Ready();
+        if (_moveSpeed <= 0f && Definition != null)
+        {
+            _moveSpeed = Definition.Speed;
+        }
+    }
+
+    public void ConfigureUnit(SideId ownerSide, UnitDefinition definition, MatchConfig config)
+    {
+        Definition = definition;
+        Config = config;
+        _moveSpeed = definition.Speed;
+        _magazineCapacity = Mathf.Max(0, definition.MagazineCapacity);
+        _destructionNotified = false;
+
+        ApplySideMaterial(ownerSide);
+        InitializeEntity(ownerSide, definition.DisplayName, definition.MaxHp, definition.SightRange);
+        Combat?.Configure();
+    }
+
+    /// <summary>
+    /// Makes this node a LAN Guest's view of the Host's Unit: no match runs behind it, so it
+    /// shows its health from <paramref name="view"/>; everything else it reads from the Guest's
+    /// match view like any Unit view.
+    /// </summary>
+    internal void ShowView(UnitView view)
+    {
+        if (!_isRemoteView)
+        {
+            _isRemoteView = true;
+            _workerBehavior?.SetProcess(false);
+            _combatLogic?.SetProcess(false);
+        }
+
+        ShowHealth(view.Hp, view.MaxHp);
+        if (view.Detail is UnitDetail detail && detail.MagazineCapacity > 0)
+        {
+            _magazineCapacity = detail.MagazineCapacity;
+        }
+
+        _combatLogic?.ObserveSync();
+    }
+
+    public override Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)
+    {
+        Vector3 center = IsInsideTree() ? GlobalPosition : Position;
+        Vector3 delta = fromWorldPosition - center;
+        delta.Y = 0f;
+        float radius = CollisionRadius;
+        float distSqr = delta.LengthSquared();
+        if (distSqr <= radius * radius || distSqr < 0.00001f)
+        {
+            return new Vector3(fromWorldPosition.X, center.Y, fromWorldPosition.Z);
+        }
+
+        Vector3 dir = delta / Mathf.Sqrt(distSqr);
+        return new Vector3(center.X + dir.X * radius, center.Y, center.Z + dir.Z * radius);
+    }
+
+    protected override void OnBeforeDeath()
+    {
+        NotifyDestroyedOnce();
+    }
+
+    protected override void OnDeath()
+    {
+        QueueFree();
+    }
+
+    public override void _ExitTree()
+    {
+        NotifyDestroyedOnce();
+    }
+
+    private void NotifyDestroyedOnce()
+    {
+        if (_destructionNotified)
+        {
+            return;
+        }
+
+        _destructionNotified = true;
+        MatchController.FindFor(this)?.UnregisterUnit(this);
+    }
+
+    public void ApplySideMaterial(SideId ownerSide)
+    {
+        ApplySideMaterial((_sidePalette ?? SidePaletteResource.Default).Of(ownerSide).UnitMaterial);
+    }
+
+    public void ApplySideMaterial(Material? material)
+    {
+        if (material == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _sideColorMeshes.Length; i++)
+        {
+            MeshInstance3D? mesh = _sideColorMeshes[i];
+            if (mesh != null && GodotObject.IsInstanceValid(mesh))
+            {
+                mesh.MaterialOverride = material;
+            }
+        }
+    }
+}

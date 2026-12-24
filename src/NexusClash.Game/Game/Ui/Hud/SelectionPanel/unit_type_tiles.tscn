@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="UnitTypeTiles" type="GridContainer"]
+visible = false
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 8

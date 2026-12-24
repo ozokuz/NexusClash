@@ -140,7 +140,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
-            ClearRobotsToMove();
+            ClearUnitsToMove();
             CursorMessageHidden?.Invoke(false);
             return;
         }
@@ -332,7 +332,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
-            ClearRobotsToMove();
+            ClearUnitsToMove();
             CursorMessageHidden?.Invoke(false);
             return;
         }
@@ -349,7 +349,7 @@ public sealed partial class BuildingPlacementController : Node
         MatchController? match = ActiveMatch;
         SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
         _lastValidation = BuildingPlacementService.ValidatePlacement(localSide, _activeBuildingType, groundPoint, match, _rotation);
-        MarkRobotsToMove(match, _lastValidation.RobotsToMove);
+        MarkUnitsToMove(match, _lastValidation.UnitsToMove);
 
         // Cost is checked last, so InsufficientResources means the spot itself is fine:
         // the ghost turns amber and the hint chip says what it waits for (no cursor box,
@@ -472,7 +472,7 @@ public sealed partial class BuildingPlacementController : Node
         // Refused: keep the preview active, leave the Stockpile intact, flash the
         // cursor box with the reason (no second message box).
         _lastValidation = result;
-        ClearRobotsToMove();
+        ClearUnitsToMove();
         _previewState = result.Reason == PlacementRejection.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
@@ -514,7 +514,7 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         _lastValidation = result;
-        ClearRobotsToMove();
+        ClearUnitsToMove();
         _previewState = result.Reason == PlacementRejection.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
@@ -578,7 +578,7 @@ public sealed partial class BuildingPlacementController : Node
         }
         _previewObject = null;
         _previewRenderers = null;
-        ClearRobotsToMove();
+        ClearUnitsToMove();
         if (_gridOverlay != null && GodotObject.IsInstanceValid(_gridOverlay.Root) && !_gridOverlay.Root.IsQueuedForDeletion())
         {
             _gridOverlay.Root.Visible = false;

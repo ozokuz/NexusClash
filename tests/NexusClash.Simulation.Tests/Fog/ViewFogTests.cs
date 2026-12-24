@@ -26,8 +26,8 @@ public sealed class ViewFogTests
         EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(3f, 0f, 2f), 50);
         match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-12f, 0f, -12f));
         EntityId enemyStation = match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(2f, 0f, 0f));
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east + new Vector3(2f, 0f, 8f));
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
+        match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east + new Vector3(2f, 0f, 8f));
         ViewFog guest = ForGuest(match, SideId.Cyan);
 
         match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], _east, -1f, TestOrders.StoppingDistance));
@@ -46,8 +46,8 @@ public sealed class ViewFogTests
     public void AnEnemysSightNeverShowsInTheGuestsFog()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
+        match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east);
         match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(10f, 0f, 10f));
         ViewFog guest = ForGuest(match, SideId.Cyan);
 
@@ -73,8 +73,8 @@ public sealed class ViewFogTests
 
         GeneratedMap map = new(TestMapSettings.Default, 1, 0, terrain, new Vector3(-12f, 0f, -12f), new Vector3(12f, MapTerrain.LevelHeight, 12f), []);
         Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = true }, TestMatches.Definitions(), new DotRecastPathfinder(terrain));
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-3f, 0f, 0f));
-        match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(3f, MapTerrain.LevelHeight, 0f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-3f, 0f, 0f));
+        match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(3f, MapTerrain.LevelHeight, 0f));
         ViewFog guest = ForGuest(match, SideId.Cyan);
 
         TestMatches.RunTicks(match, 1);

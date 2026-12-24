@@ -60,7 +60,7 @@ public sealed class GoodCatalogTests
         CanvasLayer? canvas = null;
         try
         {
-            catalog.Goods = [.. shipped, new GoodDefinition { Id = "alloy", DisplayName = "Alloy", Use = "Armours Robots", Icon = icon }];
+            catalog.Goods = [.. shipped, new GoodDefinition { Id = "alloy", DisplayName = "Alloy", Use = "Armours Units", Icon = icon }];
             GoodCatalog.Reload();
             NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
             MatchController match = nav.Arena!.MatchController;

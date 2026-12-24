@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
@@ -67,7 +67,7 @@ public sealed partial class MatchConfig : Resource
     public float AvoidancePairClearanceShare;
     public int AvoidanceMaxNeighbours;
     public float WaypointReachDistance;
-    public float FallbackRobotRadius;
+    public float FallbackUnitRadius;
 
     public float ResourceStationDepositRange;
 
@@ -81,24 +81,24 @@ public sealed partial class MatchConfig : Resource
     // Recovery
     public float RecoveryDelaySeconds;
     public float BuildingRegenFractionPerSecond;
-    public float RobotHqHealPerSecond;
+    public float UnitHqHealPerSecond;
     public float DeconstructRefundFraction;
     public float DeconstructDurationFraction;
     public float RemovalUnderAttackSeconds;
-    public float RobotHqHealRange;
+    public float UnitHqHealRange;
 
     /// <summary>The buildings of this match, by definition id.</summary>
     public BuildingCatalog Buildings { get; private set; } = null!;
 
-    /// <summary>The Robots of this match, by definition id.</summary>
-    public RobotCatalog Robots { get; private set; } = null!;
+    /// <summary>The Units of this match, by definition id.</summary>
+    public UnitCatalog Units { get; private set; } = null!;
 
     // Construction and placement
     public float ConstructionSiteSightRange;
     public float ConstructionMaxSpeedMultiplier;
     public float ConstructionAdditionalBuilderDecay;
     public float PlacementBoundsMargin;
-    public float PlacementRobotClearancePadding;
+    public float PlacementUnitClearancePadding;
     public float PlacementDepositClearancePadding;
     public float PlacementObstacleClearancePadding;
 
@@ -191,24 +191,24 @@ public sealed partial class MatchConfig : Resource
         AvoidancePairClearanceShare = rules.AvoidancePairClearanceShare;
         AvoidanceMaxNeighbours = rules.AvoidanceMaxNeighbours;
         WaypointReachDistance = rules.WaypointReachDistance;
-        FallbackRobotRadius = rules.FallbackRobotRadius;
+        FallbackUnitRadius = rules.FallbackUnitRadius;
 
         ResourceStationDepositRange = rules.ResourceStationDepositRange;
         ConstructionSiteSightRange = rules.ConstructionSiteSightRange;
         ConstructionMaxSpeedMultiplier = rules.EffectiveConstructionMaxSpeedMultiplier;
         ConstructionAdditionalBuilderDecay = rules.EffectiveConstructionAdditionalBuilderDecay;
         PlacementBoundsMargin = rules.PlacementBoundsMargin;
-        PlacementRobotClearancePadding = rules.PlacementRobotClearancePadding;
+        PlacementUnitClearancePadding = rules.PlacementUnitClearancePadding;
         PlacementDepositClearancePadding = rules.PlacementDepositClearancePadding;
         PlacementObstacleClearancePadding = rules.PlacementObstacleClearancePadding;
 
         RecoveryDelaySeconds = rules.RecoveryDelaySeconds;
         BuildingRegenFractionPerSecond = rules.BuildingRegenFractionPerSecond;
-        RobotHqHealPerSecond = rules.RobotHqHealPerSecond;
+        UnitHqHealPerSecond = rules.UnitHqHealPerSecond;
         DeconstructRefundFraction = rules.DeconstructRefundFraction;
         DeconstructDurationFraction = rules.DeconstructDurationFraction;
         RemovalUnderAttackSeconds = rules.RemovalUnderAttackSeconds;
-        RobotHqHealRange = rules.RobotHqHealRange;
+        UnitHqHealRange = rules.UnitHqHealRange;
 
         UphillMissChance = rules.EffectiveUphillMissChance;
         HighGroundRevealSeconds = rules.EffectiveHighGroundRevealSeconds;
@@ -218,7 +218,7 @@ public sealed partial class MatchConfig : Resource
 
         ApplyGoodDefinitions(rules.GoodCatalog);
         Buildings = BuildingCatalog.For(rules.BuildingCatalog);
-        Robots = RobotCatalog.For(rules.RobotCatalog);
+        Units = UnitCatalog.For(rules.UnitCatalog);
         Factions = (rules.FactionCatalog ?? LoadDefaultRules().FactionCatalog)?.Factions is { Length: > 0 } factions
             ? Array.AsReadOnly(Array.ConvertAll(factions, faction => faction.ToRecord()))
             : throw new InvalidOperationException("The match rules have no Factions (FactionCatalog).");
@@ -291,11 +291,11 @@ public sealed partial class MatchConfig : Resource
         return false;
     }
 
-    /// <summary>The player's name for Robot or building <paramref name="id"/> in <paramref name="config"/>'s match, or in the default catalogues without one.</summary>
+    /// <summary>The player's name for Unit or building <paramref name="id"/> in <paramref name="config"/>'s match, or in the default catalogues without one.</summary>
     public static string DisplayNameOf(DefinitionId id, MatchConfig? config) =>
         (config?.Buildings ?? BuildingCatalog.Default).TryFind(id, out BuildingDefinition? building) ? building.DisplayName
-        : (config?.Robots ?? RobotCatalog.Default).GetDisplayName(id);
+        : (config?.Units ?? UnitCatalog.Default).GetDisplayName(id);
 
-    /// <summary>What Robot <paramref name="id"/> costs to build; nothing when the match has no such Robot.</summary>
-    public GoodAmounts GetRobotBuildCost(DefinitionId id) => Robots.Find(id)?.GetBuildCost() ?? default;
+    /// <summary>What Unit <paramref name="id"/> costs to build; nothing when the match has no such Unit.</summary>
+    public GoodAmounts GetUnitBuildCost(DefinitionId id) => Units.Find(id)?.GetBuildCost() ?? default;
 }

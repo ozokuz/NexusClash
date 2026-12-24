@@ -3,9 +3,8 @@ using System;
 using Godot;
 using NexusClash.Simulation.Views;
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -18,30 +17,30 @@ using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
 
-/// <summary>The local player's orders, given to its selected robots from clicks and hotkeys.</summary>
+/// <summary>The local player's orders, given to its selected units from clicks and hotkeys.</summary>
 public sealed partial class HumanPlayerInput
 {
-    public MoveOrderResult IssueMoveOrderForLocalPlayer(IReadOnlyList<Robot> robots, Vector3 worldPoint)
+    public MoveOrderResult IssueMoveOrderForLocalPlayer(IReadOnlyList<Unit> units, Vector3 worldPoint)
     {
-        if (robots == null || robots.Count == 0)
+        if (units == null || units.Count == 0)
         {
-            return new MoveOrderResult(0, 0, "No Robots selected");
+            return new MoveOrderResult(0, 0, "No Units selected");
         }
 
         if (IsSpectating)
         {
-            return new MoveOrderResult(0, robots.Count, SpectatingRefusal);
+            return new MoveOrderResult(0, units.Count, SpectatingRefusal);
         }
 
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
-            return new MoveOrderResult(0, robots.Count, "Match not ready");
+            return new MoveOrderResult(0, units.Count, "Match not ready");
         }
 
         float spacing = GroupSpacing.Configured(ActiveMatch);
 
-        MoveOrderResult result = RobotCommandService.IssueMoveOrder(robots, worldPoint, spacing);
+        MoveOrderResult result = UnitCommandService.IssueMoveOrder(units, worldPoint, spacing);
         if (!result.AnyAccepted || result.RejectedCount > 0)
         {
             string message = string.IsNullOrEmpty(result.FailureReason)
@@ -53,37 +52,37 @@ public sealed partial class HumanPlayerInput
         return result;
     }
 
-    public void IssueResourceStationRightClickForLocalPlayer(IReadOnlyList<Robot> robots, Building station, bool altHeld)
+    public void IssueResourceStationRightClickForLocalPlayer(IReadOnlyList<Unit> units, Building station, bool altHeld)
     {
         if (altHeld)
         {
-            IssueDeliverCargoOrderForLocalPlayer(robots, station);
+            IssueDeliverCargoOrderForLocalPlayer(units, station);
         }
         else
         {
-            IssueAssignWorkerOrderForLocalPlayer(robots, station);
+            IssueAssignWorkerOrderForLocalPlayer(units, station);
         }
     }
 
-    public AssignWorkerOrderResult IssueAssignWorkerOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building station)
+    public AssignWorkerOrderResult IssueAssignWorkerOrderForLocalPlayer(IReadOnlyList<Unit> units, Building station)
     {
-        if (robots == null || robots.Count == 0 || station == null)
+        if (units == null || units.Count == 0 || station == null)
         {
             return new AssignWorkerOrderResult(0, 0, "Cannot assign Workers");
         }
 
         if (IsSpectating)
         {
-            return new AssignWorkerOrderResult(0, robots.Count, SpectatingRefusal);
+            return new AssignWorkerOrderResult(0, units.Count, SpectatingRefusal);
         }
 
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
-            return new AssignWorkerOrderResult(0, robots.Count, "Match not ready");
+            return new AssignWorkerOrderResult(0, units.Count, "Match not ready");
         }
 
-        AssignWorkerOrderResult assignResult = RobotCommandService.IssueAssignWorkerOrder(robots, station);
+        AssignWorkerOrderResult assignResult = UnitCommandService.IssueAssignWorkerOrder(units, station);
         if (!assignResult.AnyAccepted || assignResult.RejectedCount > 0)
         {
             string message = string.IsNullOrEmpty(assignResult.FailureReason)
@@ -95,25 +94,25 @@ public sealed partial class HumanPlayerInput
         return assignResult;
     }
 
-    public BuildOrderResult IssueBuildOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building site)
+    public BuildOrderResult IssueBuildOrderForLocalPlayer(IReadOnlyList<Unit> units, Building site)
     {
-        if (robots == null || robots.Count == 0 || site == null)
+        if (units == null || units.Count == 0 || site == null)
         {
             return new BuildOrderResult(0, 0, "Cannot build site");
         }
 
         if (IsSpectating)
         {
-            return new BuildOrderResult(0, robots.Count, SpectatingRefusal);
+            return new BuildOrderResult(0, units.Count, SpectatingRefusal);
         }
 
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
-            return new BuildOrderResult(0, robots.Count, "Match not ready");
+            return new BuildOrderResult(0, units.Count, "Match not ready");
         }
 
-        BuildOrderResult buildResult = RobotCommandService.IssueBuildOrder(robots, site);
+        BuildOrderResult buildResult = UnitCommandService.IssueBuildOrder(units, site);
         if (!buildResult.AnyAccepted || buildResult.RejectedCount > 0)
         {
             string message = string.IsNullOrEmpty(buildResult.FailureReason)
@@ -125,25 +124,25 @@ public sealed partial class HumanPlayerInput
         return buildResult;
     }
 
-    public DeliverCargoOrderResult IssueDeliverCargoOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building station)
+    public DeliverCargoOrderResult IssueDeliverCargoOrderForLocalPlayer(IReadOnlyList<Unit> units, Building station)
     {
-        if (robots == null || robots.Count == 0 || station == null)
+        if (units == null || units.Count == 0 || station == null)
         {
             return new DeliverCargoOrderResult(0, 0, "Cannot deliver cargo");
         }
 
         if (IsSpectating)
         {
-            return new DeliverCargoOrderResult(0, robots.Count, SpectatingRefusal);
+            return new DeliverCargoOrderResult(0, units.Count, SpectatingRefusal);
         }
 
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
-            return new DeliverCargoOrderResult(0, robots.Count, "Match not ready");
+            return new DeliverCargoOrderResult(0, units.Count, "Match not ready");
         }
 
-        DeliverCargoOrderResult deliverResult = RobotCommandService.IssueDeliverCargoOrder(robots, station);
+        DeliverCargoOrderResult deliverResult = UnitCommandService.IssueDeliverCargoOrder(units, station);
         if (!deliverResult.AnyAccepted || deliverResult.RejectedCount > 0)
         {
             string message = string.IsNullOrEmpty(deliverResult.FailureReason)
@@ -155,25 +154,25 @@ public sealed partial class HumanPlayerInput
         return deliverResult;
     }
 
-    public AttackOrderResult IssueAttackOrderForLocalPlayer(IReadOnlyList<Robot> robots, SideEntity target, MatchController? match = null)
+    public AttackOrderResult IssueAttackOrderForLocalPlayer(IReadOnlyList<Unit> units, SideEntity target, MatchController? match = null)
     {
-        if (robots == null || robots.Count == 0 || target == null)
+        if (units == null || units.Count == 0 || target == null)
         {
             return new AttackOrderResult(0, 0, "Cannot attack target");
         }
 
         if (IsSpectating)
         {
-            return new AttackOrderResult(0, robots.Count, SpectatingRefusal);
+            return new AttackOrderResult(0, units.Count, SpectatingRefusal);
         }
 
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
-            return new AttackOrderResult(0, robots.Count, "Match not ready");
+            return new AttackOrderResult(0, units.Count, "Match not ready");
         }
 
-        AttackOrderResult attackResult = RobotCommandService.IssueAttackOrder(robots, target, match ?? ActiveMatch);
+        AttackOrderResult attackResult = UnitCommandService.IssueAttackOrder(units, target, match ?? ActiveMatch);
         if (!attackResult.AnyAccepted || attackResult.RejectedCount > 0)
         {
             string message = string.IsNullOrEmpty(attackResult.FailureReason)
@@ -185,9 +184,9 @@ public sealed partial class HumanPlayerInput
         return attackResult;
     }
 
-    public bool IssueRearmOrderForLocalPlayer(IReadOnlyList<Robot> robots, Building? munitionsFactory, MatchController? match = null)
+    public bool IssueRearmOrderForLocalPlayer(IReadOnlyList<Unit> units, Building? munitionsFactory, MatchController? match = null)
     {
-        if (robots == null || robots.Count == 0 || IsSpectating)
+        if (units == null || units.Count == 0 || IsSpectating)
         {
             return false;
         }
@@ -198,7 +197,7 @@ public sealed partial class HumanPlayerInput
             return false;
         }
 
-        RearmOrderResult rearmResult = RobotCommandService.IssueRearmOrder(robots, munitionsFactory, match ?? ActiveMatch);
+        RearmOrderResult rearmResult = UnitCommandService.IssueRearmOrder(units, munitionsFactory, match ?? ActiveMatch);
         if (!rearmResult.AnyAccepted || rearmResult.RejectedCount > 0)
         {
             string message = string.IsNullOrEmpty(rearmResult.FailureReason)
@@ -210,26 +209,26 @@ public sealed partial class HumanPlayerInput
         return rearmResult.AnyAccepted;
     }
 
-    private bool RearmSelectedCombatRobots(MatchController match, bool queued)
+    private bool RearmSelectedCombatUnits(MatchController match, bool queued)
     {
-        if (!_selection.HasRobotSelection)
+        if (!_selection.HasUnitSelection)
         {
             return false;
         }
 
-        IReadOnlyList<Robot> selected = _selection.SelectedRobots;
-        bool hasCombatRobot = false;
+        IReadOnlyList<Unit> selected = _selection.SelectedUnits;
+        bool hasCombatUnit = false;
         for (int i = 0; i < selected.Count; i++)
         {
-            Robot r = selected[i];
+            Unit r = selected[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.HasMagazine)
             {
-                hasCombatRobot = true;
+                hasCombatUnit = true;
                 break;
             }
         }
 
-        if (!hasCombatRobot)
+        if (!hasCombatUnit)
         {
             return false;
         }

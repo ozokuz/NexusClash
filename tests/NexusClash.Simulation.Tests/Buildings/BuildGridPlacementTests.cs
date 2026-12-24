@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Tests.Buildings;
 
 /// <summary>
 /// Placement on the Build grid (ADR 0014): a place-building order names the footprint's lowest cell
-/// and a quarter turn, buildings may stand flush, and the Ramp and Robot checks still refuse.
+/// and a quarter turn, buildings may stand flush, and the Ramp and Unit checks still refuse.
 /// </summary>
 public sealed class BuildGridPlacementTests
 {
@@ -63,14 +63,14 @@ public sealed class BuildGridPlacementTests
     }
 
     [Fact]
-    public void ARobotOnTheCellsStillRefuses()
+    public void AUnitOnTheCellsStillRefuses()
     {
         Match match = TestMatches.OnFlatGround();
-        match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(5.5f, 0f, 3.5f));
+        match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(5.5f, 0f, 3.5f));
 
         OrderOutcome outcome = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, new BuildPlacement(20, 18));
 
-        Assert.Equal(OrderRejection.BlockedByRobot, outcome.Rejection);
+        Assert.Equal(OrderRejection.BlockedByUnit, outcome.Rejection);
     }
 
     [Theory]

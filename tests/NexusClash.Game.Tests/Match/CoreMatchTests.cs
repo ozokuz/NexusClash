@@ -1,6 +1,6 @@
 using GdUnit4;
 using Godot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.World.MapGeneration;
@@ -23,7 +23,7 @@ public sealed class CoreMatchTests
         MatchConfig config = new();
 
         AssertThat(config.MapSettings).IsEqual(MatchSettings.Default.Map);
-        AssertThat(config.DefaultFaction.RobotCap).IsEqual(24);
+        AssertThat(config.DefaultFaction.UnitCap).IsEqual(24);
         AssertThat(config.DefaultFaction.OpeningGoods.Wood).IsEqual(40);
         AssertThat(config.DefaultFaction.OpeningGoods.Ore).IsEqual(20);
         AssertThat(config.DefaultFaction.OpeningGoods.Crystal).IsEqual(8);
@@ -35,18 +35,18 @@ public sealed class CoreMatchTests
     }
 
     [TestCase]
-    public void SideStateTracksStockpileAndRobotCap()
+    public void SideStateTracksStockpileAndUnitCap()
     {
         SideStockpiles goods = new([SideId.Cyan, SideId.Orange], ShippedGoods.Records, [ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 4, ammo: 24), ShippedGoods.Of()]);
         SideState side = new(SideId.Cyan);
         AssertThat(side.Side).IsEqual(SideId.Cyan);
         AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Wood).IsEqual(40);
-        AssertThat(side.UsedRobotCap).IsEqual(0);
+        AssertThat(side.UsedUnitCap).IsEqual(0);
 
         // Without a match (a LAN Guest) the reserved slots are the Host's replicated ones.
-        side.SetReplicatedReservedRobotSlots(2);
-        AssertThat(side.ReservedRobotSlots).IsEqual(2);
-        AssertThat(side.UsedRobotCap).IsEqual(2);
+        side.SetReplicatedReservedUnitSlots(2);
+        AssertThat(side.ReservedUnitSlots).IsEqual(2);
+        AssertThat(side.UsedUnitCap).IsEqual(2);
     }
 
     [TestCase]
@@ -76,8 +76,8 @@ public sealed class CoreMatchTests
             AssertThat(navB.MatchController.IsInGroup(MatchController.GroupName)).IsTrue();
             AssertThat(navB.FogOfWar.IsInGroup(FogOfWarSystem.GroupName)).IsTrue();
 
-            Robot workerA = navA.MatchController.GetRobots(SideId.Cyan)[0];
-            Robot workerB = navB.MatchController.GetRobots(SideId.Cyan)[0];
+            Unit workerA = navA.MatchController.GetUnits(SideId.Cyan)[0];
+            Unit workerB = navB.MatchController.GetUnits(SideId.Cyan)[0];
 
             AssertThat(MatchController.FindFor(workerA)).IsSame(navA.MatchController);
             AssertThat(MatchController.FindFor(workerB)).IsSame(navB.MatchController);

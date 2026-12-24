@@ -1,10 +1,10 @@
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Systems.Orders;
 
 /// <summary>
-/// Which Order kinds can join an Order queue, and whether a Robot has the ability each needs: a local UI hint
+/// Which Order kinds can join an Order queue, and whether a Unit has the ability each needs: a local UI hint
 /// the player's input reads before giving an order (a LAN Guest has no match to ask). The match
 /// checks queued orders itself.
 /// </summary>
@@ -17,8 +17,8 @@ public static class QueueableOrders
         or MatchOrderKind.Attack or MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo
         or MatchOrderKind.Rearm;
 
-    /// <summary>Whether a Robot of <paramref name="definition"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
-    public static bool CanTake(RobotDefinition? definition, MatchOrderKind kind, out string reason)
+    /// <summary>Whether a Unit of <paramref name="definition"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
+    public static bool CanTake(UnitDefinition? definition, MatchOrderKind kind, out string reason)
     {
         reason = kind switch
         {

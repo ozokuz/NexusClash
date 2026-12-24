@@ -3,7 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -13,25 +13,25 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private void TickWork(RobotState robot)
+    private void TickWork(UnitState unit)
     {
         const float dt = TickRate.TickSeconds;
-        switch (robot.Gathering?.Phase)
+        switch (unit.Gathering?.Phase)
         {
-            case GatheringPhase.MovingToDeposit: TickMovingToDeposit(robot); break;
-            case GatheringPhase.Gathering: TickGathering(robot, dt); break;
-            case GatheringPhase.MovingToStation: TickMovingToStation(robot); break;
-            case GatheringPhase.Unloading: TickUnloading(robot, dt); break;
+            case GatheringPhase.MovingToDeposit: TickMovingToDeposit(unit); break;
+            case GatheringPhase.Gathering: TickGathering(unit, dt); break;
+            case GatheringPhase.MovingToStation: TickMovingToStation(unit); break;
+            case GatheringPhase.Unloading: TickUnloading(unit, dt); break;
         }
 
-        switch (robot.Builder?.Phase)
+        switch (unit.Builder?.Phase)
         {
-            case BuilderPhase.MovingToConstructionSite: TickMovingToConstructionSite(robot); break;
-            case BuilderPhase.Building: TickBuildingSite(robot); break;
+            case BuilderPhase.MovingToConstructionSite: TickMovingToConstructionSite(unit); break;
+            case BuilderPhase.Building: TickBuildingSite(unit); break;
         }
     }
 
-    private void TickMovingToDeposit(RobotState worker)
+    private void TickMovingToDeposit(UnitState worker)
     {
         GatheringState job = worker.Gathering!;
         if (!IsStationStanding(job.Station))
@@ -69,7 +69,7 @@ public sealed partial class Match
         }
     }
 
-    private void TickGathering(RobotState worker, float dt)
+    private void TickGathering(UnitState worker, float dt)
     {
         GatheringState job = worker.Gathering!;
         if (!IsStationStanding(job.Station))
@@ -84,7 +84,7 @@ public sealed partial class Match
             return;
         }
 
-        GatheringRecord record = Definitions.GetRobot(worker.Definition).Gathering!;
+        GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
         int capacity = SimMath.Max(1, record.CarryCapacity);
         float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;
 
@@ -128,7 +128,7 @@ public sealed partial class Match
         }
     }
 
-    private void TickMovingToStation(RobotState worker)
+    private void TickMovingToStation(UnitState worker)
     {
         GatheringState job = worker.Gathering!;
         if (!IsStationStanding(job.Station))
@@ -166,7 +166,7 @@ public sealed partial class Match
         }
     }
 
-    private void TickUnloading(RobotState worker, float dt)
+    private void TickUnloading(UnitState worker, float dt)
     {
         GatheringState job = worker.Gathering!;
         if (!IsStationStanding(job.Station))
@@ -183,7 +183,7 @@ public sealed partial class Match
             return;
         }
 
-        float unloadSeconds = SimMath.Max(0.05f, Definitions.GetRobot(worker.Definition).Gathering!.UnloadSeconds);
+        float unloadSeconds = SimMath.Max(0.05f, Definitions.GetUnit(worker.Definition).Gathering!.UnloadSeconds);
         job.UnloadTimer += dt;
         if (job.UnloadTimer < unloadSeconds)
         {
@@ -220,7 +220,7 @@ public sealed partial class Match
         MoveToNextDepositOrIdle(worker);
     }
 
-    private void BeginStationTrip(RobotState worker, EntityId station, bool inReach, Vector3 point, Vector3[]? path)
+    private void BeginStationTrip(UnitState worker, EntityId station, bool inReach, Vector3 point, Vector3[]? path)
     {
         GatheringState job = worker.Gathering!;
         job.Station = station;
@@ -235,7 +235,7 @@ public sealed partial class Match
         }
     }
 
-    private void StartMovingToStation(RobotState worker)
+    private void StartMovingToStation(UnitState worker)
     {
         GatheringState job = worker.Gathering!;
         if (!IsStationStanding(job.Station))
@@ -257,7 +257,7 @@ public sealed partial class Match
         }
     }
 
-    private void RecoverAfterDepositUnavailable(RobotState worker)
+    private void RecoverAfterDepositUnavailable(UnitState worker)
     {
         GatheringState job = worker.Gathering!;
         if (_buildingsById.TryGetValue(job.Station, out BuildingState? station)
@@ -272,7 +272,7 @@ public sealed partial class Match
         MoveToNextDepositOrIdle(worker);
     }
 
-    private void MoveToNextDepositOrIdle(RobotState worker)
+    private void MoveToNextDepositOrIdle(UnitState worker)
     {
         GatheringState job = worker.Gathering!;
         if (!IsStationStanding(job.Station) || !TryGetStationGood(_buildingsById[job.Station], out DefinitionId stationGood))
@@ -301,32 +301,32 @@ public sealed partial class Match
     /// </summary>
     private void ReleaseBuildersOf(EntityId site)
     {
-        foreach (RobotState robot in _robots)
+        foreach (UnitState unit in _units)
         {
-            if (robot.IsAlive && robot.Builder != null && robot.Builder.ConstructionSite == site)
+            if (unit.IsAlive && unit.Builder != null && unit.Builder.ConstructionSite == site)
             {
-                HandleConstructionEnded(robot);
+                HandleConstructionEnded(unit);
             }
         }
     }
 
-    /// <summary>Gives Worker <paramref name="robot"/> <paramref name="amount"/> cargo of <paramref name="good"/> (staging and tests).</summary>
-    public void SetWorkerCargo(EntityId robot, DefinitionId good, int amount)
+    /// <summary>Gives Worker <paramref name="unit"/> <paramref name="amount"/> cargo of <paramref name="good"/> (staging and tests).</summary>
+    public void SetWorkerCargo(EntityId unit, DefinitionId good, int amount)
     {
-        if (_robotsById.TryGetValue(robot, out RobotState? worker) && worker.Gathering != null)
+        if (_unitsById.TryGetValue(unit, out UnitState? worker) && worker.Gathering != null)
         {
             worker.Gathering.CargoType = good;
             worker.Gathering.CargoAmount = SimMath.Max(0, amount);
         }
     }
 
-    private void HandleStationLost(RobotState worker)
+    private void HandleStationLost(UnitState worker)
     {
         ClearWork(worker);
         worker.Mover.Stop(this);
     }
 
-    private void TickMovingToConstructionSite(RobotState worker)
+    private void TickMovingToConstructionSite(UnitState worker)
     {
         BuilderState job = worker.Builder!;
         if (!_buildingsById.TryGetValue(job.ConstructionSite, out BuildingState? site) || !site.IsAlive || !site.IsUnderConstruction)
@@ -357,7 +357,7 @@ public sealed partial class Match
         }
     }
 
-    private void TickBuildingSite(RobotState worker)
+    private void TickBuildingSite(UnitState worker)
     {
         BuilderState job = worker.Builder!;
         if (!_buildingsById.TryGetValue(job.ConstructionSite, out BuildingState? site) || !site.IsAlive || !site.IsUnderConstruction)
@@ -374,7 +374,7 @@ public sealed partial class Match
         }
     }
 
-    private void HandleConstructionEnded(RobotState worker)
+    private void HandleConstructionEnded(UnitState worker)
     {
         ReleaseConstructionSite(worker);
         worker.Mover.Stop(this);

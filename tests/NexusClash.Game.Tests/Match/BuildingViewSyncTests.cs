@@ -3,7 +3,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -56,14 +56,14 @@ public sealed class BuildingViewSyncTests
 
         // Orange starts a site Cyan's scout sees, then the scout goes home.
         EntityId remembered = Place(host, SideId.Orange, BuildingIds.MetalFactory, orangeHq + new Vector3(8f, 0f, 0f));
-        Robot scout = host.GetRobots(SideId.Cyan)[0];
+        Unit scout = host.GetUnits(SideId.Cyan)[0];
         Vector3 home = scout.GlobalPosition;
-        LanTestHelper.WarpRobot(scout, host.Simulation.GetBuilding(remembered).Position.ToGodot() + new Vector3(-4f, 0f, -4f));
+        LanTestHelper.WarpUnit(scout, host.Simulation.GetBuilding(remembered).Position.ToGodot() + new Vector3(-4f, 0f, -4f));
         host.RunTicks(1);
         AssertThat(host.LastView!.Sees(remembered)).IsTrue();
         Checkpoint(host, toGuest, onHost);
 
-        LanTestHelper.WarpRobot(scout, home);
+        LanTestHelper.WarpUnit(scout, home);
         host.RunTicks(1);
         Checkpoint(host, toGuest, onHost);
 

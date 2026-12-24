@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -149,7 +149,7 @@ public sealed class CameraAndSelectionTests
         AssertThat(InputMap.HasAction(ControlBindings.ActionCameraResetHeading)).IsTrue();
         AssertThat(ControlBindings.KeyLabel(ControlBindings.CameraRotateLeft)).IsEqual(",");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.CameraResetHeading)).IsEqual("Home");
-        AssertThat(InputMap.HasAction(ControlBindings.ActionSelectCombatRobots)).IsTrue();
+        AssertThat(InputMap.HasAction(ControlBindings.ActionSelectCombatUnits)).IsTrue();
 
         AssertThat(ControlBindings.TryGetBuildingForKey(Key.Key1, BuildingCatalog.Default.Buildable, out DefinitionId first)).IsTrue();
         AssertThat(first).IsEqual(BuildingIds.WoodStation);
@@ -176,53 +176,53 @@ public sealed class CameraAndSelectionTests
 
             HumanPlayerInput input = arena.PlayerInput;
             SelectionManager sel = input.Selection;
-            IReadOnlyList<Robot> workers = arena.MatchController.GetRobots(SideId.Cyan);
+            IReadOnlyList<Unit> workers = arena.MatchController.GetUnits(SideId.Cyan);
 
             // Single selection + Shift toggle
-            sel.SelectSingleRobot(workers[0]);
-            AssertThat(sel.SelectedRobots.Count).IsEqual(1);
+            sel.SelectSingleUnit(workers[0]);
+            AssertThat(sel.SelectedUnits.Count).IsEqual(1);
             AssertThat(workers[0].IsSelected).IsTrue();
 
-            sel.ToggleRobot(workers[1]);
-            AssertThat(sel.SelectedRobots.Count).IsEqual(2);
+            sel.ToggleUnit(workers[1]);
+            AssertThat(sel.SelectedUnits.Count).IsEqual(2);
             AssertThat(workers[1].IsSelected).IsTrue();
 
-            sel.ToggleRobot(workers[0]);
-            AssertThat(sel.SelectedRobots.Count).IsEqual(1);
+            sel.ToggleUnit(workers[0]);
+            AssertThat(sel.SelectedUnits.Count).IsEqual(1);
             AssertThat(workers[0].IsSelected).IsFalse();
 
-            // Building selection clears robot selection
+            // Building selection clears unit selection
             sel.SelectSingleBuilding(arena.PlayerHq);
-            AssertThat(sel.HasRobotSelection).IsFalse();
+            AssertThat(sel.HasUnitSelection).IsFalse();
             AssertThat(sel.HasBuildingSelection).IsTrue();
             AssertThat(arena.PlayerHq.IsSelected).IsTrue();
 
             // Box selection across full viewport selects all 4 friendly opening Workers (and no Orange Workers).
             Vector2 vpSize = arena.CameraController.GetViewport().GetVisibleRect().Size;
             input.PerformBoxSelection(Vector2.Zero, vpSize, shiftHeld: false);
-            AssertThat(sel.SelectedRobots.Count).IsEqual(4);
+            AssertThat(sel.SelectedUnits.Count).IsEqual(4);
             AssertThat(sel.HasBuildingSelection).IsFalse();
-            for (int i = 0; i < sel.SelectedRobots.Count; i++)
+            for (int i = 0; i < sel.SelectedUnits.Count; i++)
             {
-                AssertThat(sel.SelectedRobots[i].Side).IsEqual(SideId.Cyan);
+                AssertThat(sel.SelectedUnits[i].Side).IsEqual(SideId.Cyan);
             }
 
-            // Right-click move order via HumanPlayerInput moves selected robots.
-            MoveOrderResult moveRes = input.IssueMoveOrderForLocalPlayer(sel.SelectedRobots, new Vector3(-20f, 0f, -20f));
+            // Right-click move order via HumanPlayerInput moves selected units.
+            MoveOrderResult moveRes = input.IssueMoveOrderForLocalPlayer(sel.SelectedUnits, new Vector3(-20f, 0f, -20f));
             AssertThat(moveRes.AllAccepted).IsTrue();
 
             // Unreachable move order raises OrderRefused.
             string? refusedMsg = null;
             input.OrderRefused += msg => refusedMsg = msg;
-            input.IssueMoveOrderForLocalPlayer(sel.SelectedRobots, new Vector3(300f, 0f, 300f));
+            input.IssueMoveOrderForLocalPlayer(sel.SelectedUnits, new Vector3(300f, 0f, 300f));
             arena.MatchController.RunTicks(1);
             AssertThat(refusedMsg).IsEqual("Destination unreachable");
 
-            // Q hotkey selects Combat robots.
-            Robot combat = arena.MatchController.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(-26f, 0f, -26f));
+            // Q hotkey selects Combat units.
+            Unit combat = arena.MatchController.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(-26f, 0f, -26f));
             AssertThat(input.HandleHotkey(Key.Q, shiftHeld: false, arena.MatchController)).IsTrue();
-            AssertThat(sel.SelectedRobots.Count).IsEqual(1);
-            AssertThat(sel.SelectedRobots[0]).IsEqual(combat);
+            AssertThat(sel.SelectedUnits.Count).IsEqual(1);
+            AssertThat(sel.SelectedUnits[0]).IsEqual(combat);
         }
         finally
         {

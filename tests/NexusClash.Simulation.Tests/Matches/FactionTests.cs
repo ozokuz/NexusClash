@@ -31,10 +31,10 @@ public sealed class FactionTests
 
         Assert.Equal(TestMatches.Hq, match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Definition);
         Assert.Equal(TestFactions.Keep, match.GetBuilding(match.StartingHqOf(SideId.Orange)).Definition);
-        Assert.Equal(Enumerable.Repeat(TestMatches.Worker, 4), RobotsOf(match, SideId.Cyan));
+        Assert.Equal(Enumerable.Repeat(TestMatches.Worker, 4), UnitsOf(match, SideId.Cyan));
         Assert.Equal(
             [TestFactions.Settler, TestFactions.Settler, TestFactions.Settler, TestFactions.Archer],
-            RobotsOf(match, SideId.Orange));
+            UnitsOf(match, SideId.Orange));
         Assert.Equal(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24), TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.Equal(ShippedGoods.Of(wood: 61, ore: 30), TestMatches.GoodsOf(match, SideId.Orange));
     }
@@ -109,41 +109,41 @@ public sealed class FactionTests
     }
 
     [Fact]
-    public void AFactoryMakesOnlyTheRobotsItsDefinitionLists()
+    public void AFactoryMakesOnlyTheUnitsItsDefinitionLists()
     {
         Match match = RichMatch();
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _west);
         EntityId hall = match.AddBuilding(SideId.Orange, TestFactions.Hall, _east);
 
-        Assert.Equal(OrderRejection.RobotNotProducedHere, TestOrders.Enqueue(match, SideId.Cyan, factory, TestFactions.Archer).Rejection);
-        Assert.Equal(OrderRejection.RobotNotProducedHere, TestOrders.Enqueue(match, SideId.Orange, hall, TestMatches.CombatRobot).Rejection);
-        Assert.Equal(OrderRejection.InvalidRobotType, TestOrders.Enqueue(match, SideId.Orange, hall, new DefinitionId("dragon")).Rejection);
+        Assert.Equal(OrderRejection.UnitNotProducedHere, TestOrders.Enqueue(match, SideId.Cyan, factory, TestFactions.Archer).Rejection);
+        Assert.Equal(OrderRejection.UnitNotProducedHere, TestOrders.Enqueue(match, SideId.Orange, hall, TestMatches.CombatRobot).Rejection);
+        Assert.Equal(OrderRejection.InvalidUnitType, TestOrders.Enqueue(match, SideId.Orange, hall, new DefinitionId("dragon")).Rejection);
 
         Assert.True(TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.CombatRobot).Succeeded);
         Assert.True(TestOrders.Enqueue(match, SideId.Orange, hall, TestFactions.Archer).Succeeded);
-        Assert.True(TestMatches.RunUntil(match, () => match.Robots.Count == 2, 10f));
-        Assert.Equal([TestMatches.CombatRobot], RobotsOf(match, SideId.Cyan));
-        Assert.Equal([TestFactions.Archer], RobotsOf(match, SideId.Orange));
+        Assert.True(TestMatches.RunUntil(match, () => match.Units.Count == 2, 10f));
+        Assert.Equal([TestMatches.CombatRobot], UnitsOf(match, SideId.Cyan));
+        Assert.Equal([TestFactions.Archer], UnitsOf(match, SideId.Orange));
     }
 
     [Fact]
-    public void EachSideIsHeldToItsOwnFactionsRobotCap()
+    public void EachSideIsHeldToItsOwnFactionsUnitCap()
     {
         Match match = RichMatch();
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, _west);
         EntityId hall = match.AddBuilding(SideId.Orange, TestFactions.Hall, _east);
         for (int i = 0; i < TestFactions.SettlersCap; i++)
         {
-            match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-12f + (2f * i), 0f, 12f));
-            match.SpawnRobot(SideId.Orange, TestFactions.Settler, new Vector3(-12f + (2f * i), 0f, -12f));
+            match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-12f + (2f * i), 0f, 12f));
+            match.SpawnUnit(SideId.Orange, TestFactions.Settler, new Vector3(-12f + (2f * i), 0f, -12f));
         }
 
         TestOrders.Enqueue(match, SideId.Cyan, factory, TestMatches.Worker);
         TestOrders.Enqueue(match, SideId.Orange, hall, TestFactions.Settler);
 
-        Assert.True(match.GetBuilding(factory).RobotFactory!.HasActiveBuild);
-        Assert.False(match.GetBuilding(hall).RobotFactory!.HasActiveBuild);
-        Assert.Equal(ProductionBlock.RobotCap, match.GetBuilding(hall).RobotFactory!.Block);
+        Assert.True(match.GetBuilding(factory).ProductionBuilding!.HasActiveBuild);
+        Assert.False(match.GetBuilding(hall).ProductionBuilding!.HasActiveBuild);
+        Assert.Equal(ProductionBlock.UnitCap, match.GetBuilding(hall).ProductionBuilding!.Block);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class FactionTests
         OrderOutcome second = TestMatches.Place(match, SideId.Orange, TestFactions.Keep, new Vector3(8f, 0f, 8f));
         Assert.True(second.Succeeded);
         Assert.Equal(OrderRejection.BuildingLimitReached, TestMatches.Place(match, SideId.Orange, TestFactions.Keep, new Vector3(8f, 0f, -8f)).Rejection);
-        EntityId builder = match.SpawnRobot(SideId.Orange, TestFactions.Settler, new Vector3(4f, 0f, 8f));
+        EntityId builder = match.SpawnUnit(SideId.Orange, TestFactions.Settler, new Vector3(4f, 0f, 8f));
         Assert.True(TestOrders.For(match, MatchOrderKind.Build, [builder], second.Created).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(second.Created).IsUnderConstruction, 90f));
 
@@ -186,16 +186,16 @@ public sealed class FactionTests
     }
 
     [Fact]
-    public void AnIdleRobotHealsAtItsFactionsKeep()
+    public void AnIdleUnitHealsAtItsFactionsKeep()
     {
         Match match = RichMatch();
         match.AddBuilding(SideId.Orange, TestFactions.Keep, _east);
-        EntityId settler = match.SpawnRobot(SideId.Orange, TestFactions.Settler, new Vector3(8f, 0f, 4f));
+        EntityId settler = match.SpawnUnit(SideId.Orange, TestFactions.Settler, new Vector3(8f, 0f, 4f));
         TestDamage.Deal(match, settler, 40);
-        int hurt = match.GetRobot(settler).Hp;
+        int hurt = match.GetUnit(settler).Hp;
 
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(settler).Hp == match.GetRobot(settler).MaxHp, 60f));
-        Assert.True(hurt < match.GetRobot(settler).MaxHp);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(settler).Hp == match.GetUnit(settler).MaxHp, 60f));
+        Assert.True(hurt < match.GetUnit(settler).MaxHp);
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public sealed class FactionTests
     }
 
     [Fact]
-    public void EveryViewerIncludingAGuestKnowsEachSidesFactionAndRobotCap()
+    public void EveryViewerIncludingAGuestKnowsEachSidesFactionAndUnitCap()
     {
         Match match = RichMatch();
         foreach (Viewer viewer in new[] { Viewer.Of(SideId.Cyan), Viewer.Of(SideId.Orange), Viewer.Spectator })
@@ -225,13 +225,13 @@ public sealed class FactionTests
             MatchView view = Observer.Observe(match, viewer);
             MatchView received = MatchSnapshot.Decode(MatchSnapshot.Encode(view, [])).View;
 
-            Assert.Equal([(TestFactions.Clankers, TestMatches.RobotCap), (TestFactions.Settlers, TestFactions.SettlersCap)],
-                received.Sides.Select(side => (side.Faction, side.RobotCap)));
+            Assert.Equal([(TestFactions.Clankers, TestMatches.UnitCap), (TestFactions.Settlers, TestFactions.SettlersCap)],
+                received.Sides.Select(side => (side.Faction, side.UnitCap)));
         }
     }
 
-    private static IEnumerable<DefinitionId> RobotsOf(Match match, SideId side) =>
-        match.Robots.Where(robot => robot.Side == side).Select(robot => robot.Definition);
+    private static IEnumerable<DefinitionId> UnitsOf(Match match, SideId side) =>
+        match.Units.Where(unit => unit.Side == side).Select(unit => unit.Definition);
 
     /// <summary>A flat match without fog in which both Sides can pay for anything.</summary>
     private static Match RichMatch()

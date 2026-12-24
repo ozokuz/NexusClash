@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
 /// <summary>
 /// Declares a match staged at some point of play: a generated Map from a seed, the shipped
-/// definitions, and per Side the Goods, buildings, Robots and Bots it holds, laid out by the rules
+/// definitions, and per Side the Goods, buildings, Units and Bots it holds, laid out by the rules
 /// a player builds by (every staged building passes <see cref="Match.CheckPlacement"/>). Nothing
 /// happens until <see cref="Build"/>, which makes a fresh match from the declaration each call, so
 /// a test, or a profiler, can run the same scenario as often as it likes. It uses only the Match
@@ -88,12 +88,12 @@ internal sealed class ScenarioBuilder
         Stage(match => ScenarioStaging.AddStation(match, side, good, workers));
 
     /// <summary>
-    /// Spawns <paramref name="count"/> <paramref name="robot"/>s for <paramref name="side"/> in front of
+    /// Spawns <paramref name="count"/> <paramref name="unit"/>s for <paramref name="side"/> in front of
     /// its HQ, or of <paramref name="besideHqOf"/>'s starting HQ, facing the map centre; Combat robots
     /// with a full Magazine unless <paramref name="loaded"/> is false.
     /// </summary>
-    public ScenarioBuilder WithRobots(SideId side, DefinitionId robot, int count, bool loaded = true, SideId? besideHqOf = null) =>
-        Stage(match => ScenarioStaging.SpawnNearHq(match, side, robot, count, loaded, besideHqOf ?? side));
+    public ScenarioBuilder WithUnits(SideId side, DefinitionId unit, int count, bool loaded = true, SideId? besideHqOf = null) =>
+        Stage(match => ScenarioStaging.SpawnNearHq(match, side, unit, count, loaded, besideHqOf ?? side));
 
     /// <summary>Runs <paramref name="step"/> on the match once everything declared before it is staged.</summary>
     private ScenarioBuilder Stage(Action<Match> step)

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
-[ext_resource type="Script" path="res://Game/Ui/Hud/RobotCountTile.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/UnitCountTile.cs" id="2"]
 
 [node name="IdleCount" instance=ExtResource("1")]
 custom_minimum_size = Vector2(76, 38)
@@ -19,7 +19,7 @@ offset_right = -8.0
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="RobotIcon" type="TextureRect" parent="Content/Row"]
+[node name="UnitIcon" type="TextureRect" parent="Content/Row"]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
@@ -38,7 +38,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 script = ExtResource("2")
 _button = NodePath("..")
-_icon = NodePath("../Content/Row/RobotIcon")
+_icon = NodePath("../Content/Row/UnitIcon")
 _count = NodePath("../Content/Row/Count")
 
 [connection signal="pressed" from="." to="TileLogic" method="OnPressed"]

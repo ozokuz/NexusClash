@@ -8,22 +8,22 @@ namespace NexusClash.Systems.Production;
 /// <summary>The words the HUD shows for a factory held up by a <see cref="ProductionBlock"/>.</summary>
 public static class ProductionStatusText
 {
-    /// <summary>Why a factory cannot start: "Under construction", "Robot cap reached (12/12)", "Waiting for 5 Wood"; empty when nothing holds it up.</summary>
-    public static string Format(ProductionBlock block, GoodAmounts missing, int usedRobotCap = 0, int maxRobots = 0) => block switch
+    /// <summary>Why a factory cannot start: "Under construction", "Unit cap reached (12/12)", "Waiting for 5 Wood"; empty when nothing holds it up.</summary>
+    public static string Format(ProductionBlock block, GoodAmounts missing, int usedUnitCap = 0, int maxUnits = 0) => block switch
     {
         ProductionBlock.UnderConstruction => "Under construction",
-        ProductionBlock.RobotCap => $"Robot cap reached ({usedRobotCap}/{maxRobots})",
+        ProductionBlock.UnitCap => $"Unit cap reached ({usedUnitCap}/{maxUnits})",
         ProductionBlock.MissingGoods => $"Waiting for {GoodCatalog.FormatMissing(missing, default)}",
         _ => string.Empty,
     };
 
-    /// <summary>The Robot Factory block reason the LAN snapshot and the Bot read.</summary>
-    public static RobotProductionBlockReason ReasonOf(ProductionBlock block) => block switch
+    /// <summary>The Production building block reason the LAN snapshot and the Bot read.</summary>
+    public static UnitProductionBlockReason ReasonOf(ProductionBlock block) => block switch
     {
-        ProductionBlock.UnderConstruction => RobotProductionBlockReason.FactoryNotOperational,
-        ProductionBlock.RobotCap => RobotProductionBlockReason.RobotCapReached,
-        ProductionBlock.MissingGoods => RobotProductionBlockReason.InsufficientResources,
-        _ => RobotProductionBlockReason.None,
+        ProductionBlock.UnderConstruction => UnitProductionBlockReason.FactoryNotOperational,
+        ProductionBlock.UnitCap => UnitProductionBlockReason.UnitCapReached,
+        ProductionBlock.MissingGoods => UnitProductionBlockReason.InsufficientResources,
+        _ => UnitProductionBlockReason.None,
     };
 
     /// <summary>A cycle's length and time run so far, from a factory view's <paramref name="progress"/> (0 to 1) and seconds left.</summary>

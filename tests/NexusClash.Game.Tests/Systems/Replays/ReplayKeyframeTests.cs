@@ -8,7 +8,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Hud.Playback;
@@ -93,12 +93,12 @@ public sealed class ReplayKeyframeTests
         await using PlaybackScene scene = await PlaybackScene.OpenAsync(replay);
         await scene.SeekAsync(70 * Second);
 
-        // Wreck the match: kill Robots, destroy buildings and an HQ, which ends it. Staging lands a
+        // Wreck the match: kill Units, destroy buildings and an HQ, which ends it. Staging lands a
         // volley in a tick or two, so it is done before the next recorded hash takes playback out of sync.
         MatchController match = scene.Match;
-        Robot cyanRobot = match.GetRobots(SideId.Cyan)[0];
+        Unit cyanUnit = match.GetUnits(SideId.Cyan)[0];
         Building? cyanBuilding = System.Linq.Enumerable.FirstOrDefault(match.GetBuildings(SideId.Cyan), building => building.Type != BuildingIds.Hq);
-        MatchStaging.Destroy(cyanBuilding is null ? [cyanRobot] : [cyanRobot, cyanBuilding]);
+        MatchStaging.Destroy(cyanBuilding is null ? [cyanUnit] : [cyanUnit, cyanBuilding]);
         MatchStaging.Destroy(match.GetHq(SideId.Orange)!);
         AssertThat(match.HasMatchEnded).IsTrue();
         await scene.Runner.SimulateFrames(2);

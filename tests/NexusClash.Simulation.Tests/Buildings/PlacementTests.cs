@@ -82,16 +82,16 @@ public sealed class PlacementTests
     }
 
     [Fact]
-    public void FogRobotsBuildingsDepositsAndObstaclesEachRefuse()
+    public void FogUnitsBuildingsDepositsAndObstaclesEachRefuse()
     {
         Match fogged = TestMatches.OnFlatGround(fogOfWar: true);
         Assert.Equal(PlacementRejection.InFogOfWar, fogged.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
 
         Match match = TestMatches.OnFlatGround();
 
-        EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _open);
-        Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
-        TestDamage.Destroy(match, robot, from: _open + new Vector3(0f, 0f, -6f));
+        EntityId unit = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _open);
+        Assert.Equal(PlacementRejection.BlockedByUnit, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
+        TestDamage.Destroy(match, unit, from: _open + new Vector3(0f, 0f, -6f));
 
         match.AddBuilding(SideId.Orange, TestMatches.Station, _open + new Vector3(2f, 0f, 0f));
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
@@ -117,23 +117,23 @@ public sealed class PlacementTests
     }
 
     [Fact]
-    public void AnEnemyRobotHiddenJustPastTheFootprintIsNotRevealedByTheCheck()
+    public void AnEnemyUnitHiddenJustPastTheFootprintIsNotRevealedByTheCheck()
     {
         // The footprint is in sight, the enemy's clearance ring reaches it from the fog: the answer
         // must be the one the placing Side would get if the enemy weren't there.
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         Vector3 worker = new(-12f, 0f, 0f);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, worker);
         Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
         match.Fog.Refresh();
         PlacementRejection withoutEnemy = match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection;
 
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, center + new Vector3(1.9f, 0f, 1f));
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, center + new Vector3(1.9f, 0f, 1f));
         match.Fog.Refresh();
 
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
         // The enemy's own Side, which sees it, has it step off: it stands in the clearance ring.
-        Assert.Equal([enemy], match.CheckPlacement(SideId.Orange, TestMatches.Station, center).RobotsToMove);
+        Assert.Equal([enemy], match.CheckPlacement(SideId.Orange, TestMatches.Station, center).UnitsToMove);
         Assert.Equal(withoutEnemy, match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection);
     }
 
@@ -145,7 +145,7 @@ public sealed class PlacementTests
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500));
         Vector3 worker = new(-12f, 0f, 0f);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, worker);
         Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
         EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.Station, center + new Vector3(4.2f, 0f, 0f));
         match.Fog.Refresh();

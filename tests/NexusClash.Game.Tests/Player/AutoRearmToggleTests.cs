@@ -3,7 +3,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Tools;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -17,7 +17,7 @@ namespace NexusClash.Tests.Player;
 
 /// <summary>
 /// The Auto-rearm toggle (#136): the hotkey and the selection panel button act on the selected Combat
-/// robots, and the Info card shows each robot's setting.
+/// units, and the Info card shows each unit's setting.
 /// </summary>
 [TestSuite]
 public sealed class AutoRearmToggleTests
@@ -49,12 +49,12 @@ public sealed class AutoRearmToggleTests
             MatchController match = nav.Arena!.MatchController;
             HumanPlayerInput input = nav.Arena.PlayerInput;
             Vector3 spawnBase = match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f);
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase);
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
-            RobotCommandService.IssueSetAutoRearmOrder(new[] { combatA }, true, match);
+            Unit combatA = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase);
+            Unit combatB = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
+            Unit worker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
+            UnitCommandService.IssueSetAutoRearmOrder(new[] { combatA }, true, match);
 
-            input.Selection.ReplaceWithRobots(new[] { combatA, combatB, worker });
+            input.Selection.ReplaceWithUnits(new[] { combatA, combatB, worker });
             AssertThat(input.HandleHotkey(ControlBindings.ToggleAutoRearm, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(combatA.Combat!.AutoRearm).IsTrue();
@@ -65,7 +65,7 @@ public sealed class AutoRearmToggleTests
             AssertThat(combatA.Combat.AutoRearm).IsFalse();
             AssertThat(combatB.Combat.AutoRearm).IsFalse();
 
-            input.Selection.SelectSingleRobot(worker);
+            input.Selection.SelectSingleUnit(worker);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleAutoRearm, false, match)).IsFalse();
         }
         finally
@@ -76,7 +76,7 @@ public sealed class AutoRearmToggleTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void TheSelectionPanelButtonTogglesAndTheInfoCardShowsEachRobotsSetting()
+    public void TheSelectionPanelButtonTogglesAndTheInfoCardShowsEachUnitsSetting()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
@@ -86,12 +86,12 @@ public sealed class AutoRearmToggleTests
             ArenaHudController hud = nav.Hud!;
             SelectionPanelView panel = hud.SelectionView;
             Vector3 spawnBase = match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f);
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase);
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
+            Unit combatA = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase);
+            Unit combatB = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
+            Unit worker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
 
-            // One Combat robot: the button and the details line show its setting.
-            input.Selection.SelectSingleRobot(combatA);
+            // One Combat unit: the button and the details line show its setting.
+            input.Selection.SelectSingleUnit(combatA);
             AssertThat(panel.AutoRearmButton.Visible).IsTrue();
             AssertThat(panel.AutoRearmButton.Text).IsEqual("Auto-rearm: Off");
             AssertThat(panel.DetailsLabel.Text).Contains("Auto-rearm off");
@@ -103,8 +103,8 @@ public sealed class AutoRearmToggleTests
             AssertThat(panel.AutoRearmButton.Text).IsEqual("Auto-rearm: On");
             AssertThat(panel.DetailsLabel.Text).Contains("Auto-rearm on");
 
-            // Several Robots: each Combat robot's tile shows its own setting.
-            input.Selection.ReplaceWithRobots(new[] { combatA, combatB, worker });
+            // Several Units: each Combat unit's tile shows its own setting.
+            input.Selection.ReplaceWithUnits(new[] { combatA, combatB, worker });
             AssertThat(panel.AutoRearmButton.Visible).IsTrue();
             AssertThat(panel.AutoRearmButton.Text).IsEqual("Auto-rearm: Some");
             AssertThat(TileFor(panel, combatA).AutoRearmIndicator.Visible).IsTrue();
@@ -112,7 +112,7 @@ public sealed class AutoRearmToggleTests
             AssertThat(TileFor(panel, worker).AutoRearmIndicator.Visible).IsFalse();
 
             // Workers alone have no Auto-rearm.
-            input.Selection.SelectSingleRobot(worker);
+            input.Selection.SelectSingleUnit(worker);
             AssertThat(panel.AutoRearmButton.Visible).IsFalse();
         }
         finally
@@ -121,17 +121,17 @@ public sealed class AutoRearmToggleTests
         }
     }
 
-    private static RobotTile TileFor(SelectionPanelView panel, Robot robot)
+    private static UnitTile TileFor(SelectionPanelView panel, Unit unit)
     {
         for (int i = 0; i < panel.Tiles.TileCount; i++)
         {
-            RobotTile tile = panel.Tiles.Tile(i);
-            if (tile.RobotId == SelectionManager.IdOf(robot))
+            UnitTile tile = panel.Tiles.Tile(i);
+            if (tile.UnitId == SelectionManager.IdOf(unit))
             {
                 return tile;
             }
         }
 
-        throw new System.InvalidOperationException($"No tile for {robot.Name}");
+        throw new System.InvalidOperationException($"No tile for {unit.Name}");
     }
 }

@@ -143,7 +143,7 @@ public sealed class SceneAuthoringAndWiringTests
         root.AddChild(munitionsFactory);
 
         AssertThat(turret.Turret!.Building).IsSame(turret);
-        AssertThat(robotFactory.RobotFactory!.Building).IsSame(robotFactory);
+        AssertThat(robotFactory.ProductionBuilding!.Building).IsSame(robotFactory);
         AssertThat(metalFactory.AutomaticFactory!.Building).IsSame(metalFactory);
         AssertThat(munitionsFactory.AutomaticFactory!.Building).IsSame(munitionsFactory);
     }

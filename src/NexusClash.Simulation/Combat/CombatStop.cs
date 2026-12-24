@@ -1,6 +1,6 @@
 namespace NexusClash.Simulation.Combat;
 
-/// <summary>Why a Combat robot last stopped, or is waiting; the game shows it as a status note.</summary>
+/// <summary>Why a Combat unit last stopped, or is waiting; the game shows it as a status note.</summary>
 public enum CombatStop
 {
     None = 0,

@@ -7,7 +7,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -25,7 +25,7 @@ namespace NexusClash.Tests.Systems.Construction;
 
 /// <summary>
 /// Building placement input: hotkeys pick, toggle and cancel placement, and the preview shows valid,
-/// blocked and waiting-for-Goods spots with cursor feedback, and marks the Idle Robots that will
+/// blocked and waiting-for-Goods spots with cursor feedback, and marks the Idle Units that will
 /// step off the footprint. The placement rules themselves are
 /// simulation tests (PlacementTests).
 /// </summary>
@@ -297,7 +297,7 @@ public sealed partial class BuildingPlacementTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task ThePreviewMarksYourIdleRobotsThatWillMoveAndStaysRedForAnEnemy()
+    public async Task ThePreviewMarksYourIdleUnitsThatWillMoveAndStaysRedForAnEnemy()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementWillMoveScene" });
         Node3D root = new() { Name = "PlacementWillMoveRoot" };
@@ -316,18 +316,18 @@ public sealed partial class BuildingPlacementTests
             placement.CursorMessageShown += (msg, _) => lastCursorMessage = msg;
 
             // A scout first, so the spots are found with the ground round them in sight.
-            match.SpawnRobot(SideId.Cyan, RobotIds.Worker, new Vector3(-24f, 0f, -30f));
+            match.SpawnUnit(SideId.Cyan, UnitIds.Worker, new Vector3(-24f, 0f, -30f));
             match.RunTicks(1);
             placement.BeginPlacement(BuildingIds.Turret);
             Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingIds.Turret, new Vector3(-24f, 0f, -24f), includeCost: true);
-            Robot idle = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, openSpot);
+            Unit idle = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, openSpot);
             match.RunTicks(1);
 
-            // An Idle Robot of yours on the footprint: the spot is valid, and the Robot shows it will move.
+            // An Idle Unit of yours on the footprint: the spot is valid, and the Unit shows it will move.
             placement.UpdatePreviewAt(openSpot, new Vector2(400f, 300f));
             AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.Valid);
             AssertThat(idle.IsMarkedToMove).IsTrue();
-            AssertThat(placement.RobotsMarkedToMove.Contains(idle)).IsTrue();
+            AssertThat(placement.UnitsMarkedToMove.Contains(idle)).IsTrue();
 
             // Cancelling takes the mark off.
             placement.CancelPlacement();
@@ -336,12 +336,12 @@ public sealed partial class BuildingPlacementTests
             placement.UpdatePreviewAt(openSpot, new Vector2(400f, 300f));
             AssertThat(idle.IsMarkedToMove).IsTrue();
 
-            // An enemy there too: the spot is red and blocked by a Robot, and nobody is marked.
-            match.SpawnRobot(SideId.Orange, RobotIds.Worker, openSpot + new Vector3(0.6f, 0f, 0f));
+            // An enemy there too: the spot is red and blocked by a Unit, and nobody is marked.
+            match.SpawnUnit(SideId.Orange, UnitIds.Worker, openSpot + new Vector3(0.6f, 0f, 0f));
             match.RunTicks(1);
             placement.UpdatePreviewAt(openSpot, new Vector2(400f, 300f));
             AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.Invalid);
-            AssertThat(lastCursorMessage).IsEqual("Blocked by Robot");
+            AssertThat(lastCursorMessage).IsEqual("Blocked by Unit");
             AssertThat(idle.IsMarkedToMove).IsFalse();
         }
         finally

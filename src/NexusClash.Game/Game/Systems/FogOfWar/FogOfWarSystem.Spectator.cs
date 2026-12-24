@@ -4,7 +4,7 @@ using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
@@ -177,10 +177,10 @@ public sealed partial class FogOfWarSystem
         }
 
         bool always = _spectatorView.IsFullReveal || Contains(_spectatorView.Sides, side);
-        IReadOnlyList<Robot> robots = _match.GetRobots(side);
-        for (int i = 0; i < robots.Count; i++)
+        IReadOnlyList<Unit> units = _match.GetUnits(side);
+        for (int i = 0; i < units.Count; i++)
         {
-            Robot r = robots[i];
+            Unit r = units[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive)
             {
                 r.SetVisibleToPlayer(always || IsSeenByView(r));

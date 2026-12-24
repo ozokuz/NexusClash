@@ -43,7 +43,7 @@ public sealed class BotTuningValues
     /// <summary>Meters between those rings.</summary>
     public float SecondHqRingStep { get; set; }
 
-    /// <summary>How close to its Attack-move point a wave's Combat robots stop, in meters.</summary>
+    /// <summary>How close to its Attack-move point a wave's Combat units stop, in meters.</summary>
     public float WaveStoppingDistance { get; set; }
 
     public BotTuningValues Clone()

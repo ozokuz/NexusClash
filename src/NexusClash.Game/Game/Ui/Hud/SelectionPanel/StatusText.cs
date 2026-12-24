@@ -1,6 +1,6 @@
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots.CombatRobot;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
@@ -11,38 +11,38 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
 /// The words the selection panel shows for the status a <see cref="MatchView"/> carries as enums:
-/// a Robot's activity and why it stopped, a Turret's state and an automatic factory's cycle.
+/// a Unit's activity and why it stopped, a Turret's state and an automatic factory's cycle.
 /// </summary>
 public static class StatusText
 {
     /// <summary>"Gathering Wood", "Returning to Wood Station", "Attacking Worker", "Idle"…</summary>
-    /// <param name="activity">What the Robot does.</param>
+    /// <param name="activity">What the Unit does.</param>
     /// <param name="weaponGood">The Good its weapon fires, which it may wait for.</param>
-    public static string Activity(RobotActivity activity, DefinitionId? weaponGood, MatchConfig? config = null)
+    public static string Activity(UnitActivity activity, DefinitionId? weaponGood, MatchConfig? config = null)
     {
         string? subject = activity.Subject is { } id ? MatchConfig.DisplayNameOf(id, config) : null;
         string? cargo = activity.Good is { } carried ? GoodCatalog.GetDisplayName(carried) : null;
         return activity.Kind switch
         {
-            RobotActivityKind.Moving => "Moving",
-            RobotActivityKind.AttackMoving => "Attack-moving",
-            RobotActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
-            RobotActivityKind.Gathering => cargo != null ? $"Gathering {cargo}" : "Gathering",
-            RobotActivityKind.DeliveringCargo => subject != null && cargo != null ? $"Delivering {cargo} to {subject}" : "Delivering cargo",
-            RobotActivityKind.ReturningCargo => subject != null ? $"Returning to {subject}" : "Returning cargo",
-            RobotActivityKind.Unloading => subject != null ? $"Unloading at {subject}" : "Unloading",
-            RobotActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
-            RobotActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
-            RobotActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
-            RobotActivityKind.Rearming => "Rearming",
-            RobotActivityKind.WaitingForAmmo => CombatRobotLogic.FormatWaiting(weaponGood),
+            UnitActivityKind.Moving => "Moving",
+            UnitActivityKind.AttackMoving => "Attack-moving",
+            UnitActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
+            UnitActivityKind.Gathering => cargo != null ? $"Gathering {cargo}" : "Gathering",
+            UnitActivityKind.DeliveringCargo => subject != null && cargo != null ? $"Delivering {cargo} to {subject}" : "Delivering cargo",
+            UnitActivityKind.ReturningCargo => subject != null ? $"Returning to {subject}" : "Returning cargo",
+            UnitActivityKind.Unloading => subject != null ? $"Unloading at {subject}" : "Unloading",
+            UnitActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
+            UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
+            UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
+            UnitActivityKind.Rearming => "Rearming",
+            UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood),
             _ => "Idle",
         };
     }
 
-    /// <summary>Why a Combat robot stopped; empty when it did not.</summary>
+    /// <summary>Why a Combat unit stopped; empty when it did not.</summary>
     public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding) =>
-        CombatRobotLogic.FormatStop(stop, weaponGood, rearmBuilding);
+        CombatUnitLogic.FormatStop(stop, weaponGood, rearmBuilding);
 
     /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
     public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null)

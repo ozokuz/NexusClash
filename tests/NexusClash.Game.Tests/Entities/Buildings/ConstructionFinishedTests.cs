@@ -4,7 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -47,12 +47,12 @@ public sealed class ConstructionFinishedTests
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);
         NexusClashAudio audio = nav.Audio!;
-        Robot worker = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotIds.Worker);
+        Unit worker = match.GetUnits(SideId.Cyan).First(r => r.Type == UnitIds.Worker);
 
         // A seek's fast-forward finishes the first site quietly.
         audio.ResetPlayCounts();
         Building skipped = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
-        RobotCommandService.IssueBuildOrder(worker, skipped);
+        UnitCommandService.IssueBuildOrder(worker, skipped);
         match.EffectsSuppressed = true;
         BuildUntilFinished(match, skipped);
         match.EffectsSuppressed = false;
@@ -60,7 +60,7 @@ public sealed class ConstructionFinishedTests
         AssertThat(audio.GetPlayCount(AudioCue.Build)).IsEqual(0);
 
         Building watched = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
-        RobotCommandService.IssueBuildOrder(worker, watched);
+        UnitCommandService.IssueBuildOrder(worker, watched);
         BuildUntilFinished(match, watched);
         AssertThat(watched.IsUnderConstruction).IsFalse();
         AssertThat(audio.GetPlayCount(AudioCue.Build)).IsEqual(1);

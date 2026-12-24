@@ -8,8 +8,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots.CombatRobot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Entities;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -61,8 +60,8 @@ public sealed partial class MatchController : Node
     public event Action<MatchResult>? MatchEnded;
     /// <summary>An HQ of a Side the local viewer is Team with was hit: its Side, the HQ and the damage.</summary>
     public event Action<SideId, EntityId, int>? HqDamaged;
-    public event Action<CombatRobotLogic, string>? CombatRobotStoppedWithNote;
-    internal void NotifyCombatRobotStoppedWithNote(CombatRobotLogic combat, string note) => CombatRobotStoppedWithNote?.Invoke(combat, note);
+    public event Action<CombatUnitLogic, string>? CombatUnitStoppedWithNote;
+    internal void NotifyCombatUnitStoppedWithNote(CombatUnitLogic combat, string note) => CombatUnitStoppedWithNote?.Invoke(combat, note);
 
     /// <summary>The match config: the one <see cref="ConfigureReferences"/> gave, else the default rules'.</summary>
     public MatchConfig Config => _config ??= MatchConfig.LoadDefault();
@@ -119,7 +118,7 @@ public sealed partial class MatchController : Node
 
     public Node3D? BuildingsContainer => _nodes.BuildingsContainer;
     public Node3D? DepositsContainer => _nodes.DepositsContainer;
-    public Node3D? RobotsContainer => _nodes.RobotsContainer;
+    public Node3D? UnitsContainer => _nodes.UnitsContainer;
     public bool IsInitialized => _initialized;
 
     /// <summary>What the match's end means for the local Seat (or Spectator): None until it ends.</summary>
@@ -154,12 +153,12 @@ public sealed partial class MatchController : Node
     /// <summary><paramref name="world"/> moved up or down onto the Map's ground.</summary>
     public Vector3 OnGround(Vector3 world) => new(world.X, GroundHeightAt(world), world.Z);
 
-    /// <summary>Has <paramref name="robot"/> follow the Map's ground as it moves.</summary>
-    public void KeepOnGround(Robot robot)
+    /// <summary>Has <paramref name="unit"/> follow the Map's ground as it moves.</summary>
+    public void KeepOnGround(Unit unit)
     {
-        if (robot.Mover != null)
+        if (unit.Mover != null)
         {
-            robot.Mover.GroundHeight = GroundHeightAt;
+            unit.Mover.GroundHeight = GroundHeightAt;
         }
     }
 
@@ -183,7 +182,7 @@ public sealed partial class MatchController : Node
         Building? orangeHqBuilding,
         Node3D? buildingsRoot,
         Node3D? depositsRoot,
-        Node3D? robotsRoot,
+        Node3D? unitsRoot,
         GeneratedMap? generatedMap = null,
         FogOfWarSystem? fogOfWarSystem = null)
     {
@@ -202,7 +201,7 @@ public sealed partial class MatchController : Node
 
         _nodes.BuildingsContainer = buildingsRoot;
         _nodes.DepositsContainer = depositsRoot;
-        _nodes.RobotsContainer = robotsRoot;
+        _nodes.UnitsContainer = unitsRoot;
         _map = generatedMap;
         _pathfinder = generatedMap != null ? CreatePathfinder(generatedMap.Terrain) : null;
     }
@@ -296,9 +295,9 @@ public sealed partial class MatchController : Node
     public GoodAmounts GoodsAt(SideId side, GoodsContext context) =>
         _simulation != null ? _simulation.Goods.Available(side, context) : GoodsOf(side);
 
-    public IReadOnlyList<Robot> GetRobots(SideId side)
+    public IReadOnlyList<Unit> GetUnits(SideId side)
     {
-        return GetSide(side).Robots;
+        return GetSide(side).Units;
     }
 
     public IReadOnlyList<Building> GetBuildings(SideId side)
@@ -345,32 +344,32 @@ public sealed partial class MatchController : Node
         side.UnregisterBuilding(building);
     }
 
-    public void RegisterRobot(Robot? robot)
+    public void RegisterUnit(Unit? unit)
     {
-        if (robot == null)
+        if (unit == null)
         {
             return;
         }
 
-        KeepOnGround(robot);
-        _hostViews?.Bind(robot);
-        _nodes.List(robot);
-        GetSide(robot.Side).RegisterRobot(robot);
+        KeepOnGround(unit);
+        _hostViews?.Bind(unit);
+        _nodes.List(unit);
+        GetSide(unit.Side).RegisterUnit(unit);
     }
 
-    public void UnregisterRobot(Robot? robot)
+    public void UnregisterUnit(Unit? unit)
     {
-        if (robot == null || !_nodes.Sides.TryGetValue(robot.Side, out SideState? side))
+        if (unit == null || !_nodes.Sides.TryGetValue(unit.Side, out SideState? side))
         {
             return;
         }
 
-        _nodes.Entities.Remove(robot);
-        side.UnregisterRobot(robot);
+        _nodes.Entities.Remove(unit);
+        side.UnregisterUnit(unit);
     }
 
-    /// <summary>The live node drawing Robot <paramref name="id"/>.</summary>
-    public bool TryGetRobot(EntityId id, [NotNullWhen(true)] out Robot? robot) => _nodes.Entities.TryGetRobot(id, out robot);
+    /// <summary>The live node drawing Unit <paramref name="id"/>.</summary>
+    public bool TryGetUnit(EntityId id, [NotNullWhen(true)] out Unit? unit) => _nodes.Entities.TryGetUnit(id, out unit);
 
     /// <summary>The live node drawing building <paramref name="id"/>.</summary>
     public bool TryGetBuilding(EntityId id, [NotNullWhen(true)] out Building? building) => _nodes.Entities.TryGetBuilding(id, out building);
@@ -378,15 +377,15 @@ public sealed partial class MatchController : Node
     /// <summary>The live node drawing Deposit <paramref name="id"/>.</summary>
     public bool TryGetDeposit(EntityId id, [NotNullWhen(true)] out Deposit? deposit) => _nodes.Entities.TryGetDeposit(id, out deposit);
 
-    /// <summary>The live node drawing Robot or building <paramref name="id"/>.</summary>
+    /// <summary>The live node drawing Unit or building <paramref name="id"/>.</summary>
     public bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SideEntity? entity) => _nodes.Entities.TryGetEntity(id, out entity);
 
     /// <summary>
     /// Spawns a <paramref name="type"/> of <paramref name="side"/> and returns its node. The views
-    /// draw only what the local viewer sees, so a Robot spawned out of its sight loses the node at
-    /// once: stage one by id with <see cref="MatchStaging.SpawnRobot"/>.
+    /// draw only what the local viewer sees, so a Unit spawned out of its sight loses the node at
+    /// once: stage one by id with <see cref="MatchStaging.SpawnUnit"/>.
     /// </summary>
-    public Robot SpawnRobot(
+    public Unit SpawnUnit(
         SideId side,
         DefinitionId type,
         Vector3 worldPosition,
@@ -398,8 +397,8 @@ public sealed partial class MatchController : Node
             InitializeMatch();
         }
 
-        Robot robot = MatchSetup.SpawnRobot(this, _nodes, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
-        // A Robot staged between ticks sees and is seen at once.
+        Unit unit = MatchSetup.SpawnUnit(this, _nodes, _fogOfWar, side, type, worldPosition, yawRadians, registerImmediately);
+        // A Unit staged between ticks sees and is seen at once.
         if (_inTick || _simulation == null)
         {
             RefreshViewBetweenTicks();
@@ -409,7 +408,7 @@ public sealed partial class MatchController : Node
             RedrawStaged();
         }
 
-        return robot;
+        return unit;
     }
 
     /// <summary>

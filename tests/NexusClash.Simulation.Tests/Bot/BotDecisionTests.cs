@@ -4,7 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using Xunit;
@@ -21,30 +21,30 @@ public sealed class BotDecisionTests
     private const float DecisionSeconds = 10f;
 
     [Fact]
-    public void TheBotPutsAnIdleWorkerToWorkAndQueuesRobots()
+    public void TheBotPutsAnIdleWorkerToWorkAndQueuesUnits()
     {
-        StagedMatch staged = StageScenarios.BotDecisions().WithRobots(SideId.Cyan, TestMatches.Worker, 1, loaded: false).Build();
-        EntityId idle = staged.Match.Robots.Last(robot => robot.Side == SideId.Cyan && robot.Gathering != null).Id;
+        StagedMatch staged = StageScenarios.BotDecisions().WithUnits(SideId.Cyan, TestMatches.Worker, 1, loaded: false).Build();
+        EntityId idle = staged.Match.Units.Last(unit => unit.Side == SideId.Cyan && unit.Gathering != null).Id;
         List<AppliedOrder> applied = new();
 
         staged.RunFor(DecisionSeconds, result => applied.AddRange(result.Applied.Where(a => a.Phase == MatchOrderPhase.Bots)));
 
-        Assert.Contains(applied, a => a.Order.Kind is MatchOrderKind.AssignWorker or MatchOrderKind.Build && a.Order.Robots.Contains(idle));
-        Assert.Contains(applied, a => a.Order.Kind == MatchOrderKind.EnqueueRobot);
+        Assert.Contains(applied, a => a.Order.Kind is MatchOrderKind.AssignWorker or MatchOrderKind.Build && a.Order.Units.Contains(idle));
+        Assert.Contains(applied, a => a.Order.Kind == MatchOrderKind.EnqueueUnit);
     }
 
     [Fact]
-    public void AnAttackOnItsHqRecallsTheBotsRobotsToFightTheAttacker()
+    public void AnAttackOnItsHqRecallsTheBotsUnitsToFightTheAttacker()
     {
         StagedMatch staged = StageScenarios.BotDecisions()
-            .WithRobots(SideId.Cyan, TestMatches.CombatRobot, 2)
-            .WithRobots(SideId.Orange, TestMatches.CombatRobot, 1, besideHqOf: SideId.Cyan)
+            .WithUnits(SideId.Cyan, TestMatches.CombatRobot, 2)
+            .WithUnits(SideId.Orange, TestMatches.CombatRobot, 1, besideHqOf: SideId.Cyan)
             .Build();
         Match match = staged.Match;
-        EntityId raider = match.Robots.Single(robot => robot.Side == SideId.Orange && robot.PicksTargets).Id;
+        EntityId raider = match.Units.Single(unit => unit.Side == SideId.Orange && unit.PicksTargets).Id;
         List<AppliedOrder> applied = new();
         applied.AddRange(staged.Runner.Step(
-            [new SubmittedOrder(SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [raider], match.StartingHqOf(SideId.Cyan)))]).Applied);
+            [new SubmittedOrder(SideId.Orange, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Orange, [raider], match.StartingHqOf(SideId.Cyan)))]).Applied);
 
         bool recalled = staged.RunUntil(() => staged.BotOf(SideId.Cyan).IsHqRecallActive, DecisionSeconds, result => applied.AddRange(result.Applied));
         staged.RunFor(1f, result => applied.AddRange(result.Applied));
@@ -56,7 +56,7 @@ public sealed class BotDecisionTests
     [Fact]
     public void AFullWaveAttackMovesOnTheEnemyHq()
     {
-        StagedMatch staged = StageScenarios.BotDecisions().WithRobots(SideId.Cyan, TestMatches.CombatRobot, StageScenarios.ArmySize).Build();
+        StagedMatch staged = StageScenarios.BotDecisions().WithUnits(SideId.Cyan, TestMatches.CombatRobot, StageScenarios.ArmySize).Build();
         Match match = staged.Match;
         Vector3 enemyHq = match.GetBuilding(match.StartingHqOf(SideId.Orange)).Position;
         List<MatchOrder> waves = new();

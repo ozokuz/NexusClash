@@ -77,16 +77,16 @@ public sealed class AddedGoodTests
     }
 
     [Fact]
-    public void AFactoryProducesItAndARobotFactorySpendsIt()
+    public void AFactoryProducesItAndAProductionBuildingSpendsIt()
     {
         Match match = MatchWithAlloy();
         match.AddBuilding(SideId.Cyan, _foundry, _open);
-        EntityId robotFactory = match.AddBuilding(SideId.Cyan, _lancerYard, new Vector3(-6f, 0f, -6f));
+        EntityId lancerYard = match.AddBuilding(SideId.Cyan, _lancerYard, new Vector3(-6f, 0f, -6f));
 
         Assert.True(TestMatches.RunUntil(match, () => AlloyOf(match, SideId.Cyan) > StartingAlloy, 5f));
         Assert.Equal(StartingAlloy + 3, AlloyOf(match, SideId.Cyan));
 
-        Assert.True(TestOrders.Enqueue(match, SideId.Cyan, robotFactory, _lancer).Succeeded);
+        Assert.True(TestOrders.Enqueue(match, SideId.Cyan, lancerYard, _lancer).Succeeded);
         TestMatches.RunTicks(match, 1);
         Assert.Equal(StartingAlloy + 3 - 7, AlloyOf(match, SideId.Cyan));
     }
@@ -128,7 +128,7 @@ public sealed class AddedGoodTests
         Match match = MatchWithAlloy();
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(_alloy, 2), new GoodAmount(ShippedGoods.Ammo, 50)]);
         EntityId turret = match.AddBuilding(SideId.Cyan, _alloyTurret, Vector3.Zero);
-        match.SpawnRobot(SideId.Orange, TestMatches.Runner, new Vector3(4f, 0f, 0f));
+        match.SpawnUnit(SideId.Orange, TestMatches.Runner, new Vector3(4f, 0f, 0f));
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 6 * TickRate.TicksPerSecond);
 
@@ -138,17 +138,17 @@ public sealed class AddedGoodTests
     }
 
     [Fact]
-    public void ARobotThatFiresItRearmsWithItAtTheBuildingThatHandsItOut()
+    public void AUnitThatFiresItRearmsWithItAtTheBuildingThatHandsItOut()
     {
         Match match = MatchWithAlloy();
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 50);
         EntityId munitions = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(0f, 0f, 5f));
         match.AddBuilding(SideId.Cyan, _arsenal, new Vector3(0f, 0f, -9f));
-        EntityId lancer = match.SpawnRobot(SideId.Cyan, _lancer, new Vector3(0f, 0f, 1f));
+        EntityId lancer = match.SpawnUnit(SideId.Cyan, _lancer, new Vector3(0f, 0f, 1f));
 
         Assert.False(TestOrders.For(match, MatchOrderKind.Rearm, [lancer], munitions).Succeeded);
         Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [lancer]).Succeeded);
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(lancer).Weapon!.IsMagazineFull, 15f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(lancer).Weapon!.IsMagazineFull, 15f));
 
         Assert.Equal(StartingAlloy - 8, AlloyOf(match, SideId.Cyan));
         Assert.Equal(50, CombatTestMatches.AmmoOf(match, SideId.Cyan));
@@ -195,10 +195,10 @@ public sealed class AddedGoodTests
         MatchDefinitions shipped = TestMatches.Definitions();
         MatchDefinitions definitions = shipped.With(
             goods: [.. shipped.Goods, new GoodRecord { Id = _alloy }],
-            robots: [.. shipped.Robots, shipped.GetRobot(TestMatches.CombatRobot) with
+            units: [.. shipped.Units, shipped.GetUnit(TestMatches.CombatRobot) with
             {
                 Id = _lancer, BuildCost = [new GoodAmount(_alloy, 7)],
-                Weapon = shipped.GetRobot(TestMatches.CombatRobot).Weapon! with { Magazine = new MagazineRecord(8, _alloy) },
+                Weapon = shipped.GetUnit(TestMatches.CombatRobot).Weapon! with { Magazine = new MagazineRecord(8, _alloy) },
             }],
             buildings:
             [

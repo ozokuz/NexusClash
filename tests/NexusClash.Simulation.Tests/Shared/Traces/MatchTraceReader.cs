@@ -6,7 +6,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Tests.Shared.Traces;
@@ -21,15 +21,15 @@ internal static class MatchTraceReader
     public static TraceSample Sample(Match match) => new(
         match.Tick,
         [
-            .. match.Robots.Select(robot => new TraceEntry("robot", Id(robot.Id), Describe(robot))),
+            .. match.Units.Select(unit => new TraceEntry("robot", Id(unit.Id), Describe(unit))),
             .. match.Buildings.Select(building => new TraceEntry("building", Id(building.Id), Describe(building))),
             .. match.Deposits.Select(deposit => new TraceEntry("deposit", Id(deposit.Id), Text(deposit.RemainingYield))),
             .. MatchFormats.Sides(match.Settings.Format).Select(side => new TraceEntry("goods", Name(side), DescribeGoods(match, side))),
             new TraceEntry("outcome", "match", Describe(match.Outcome)),
         ]);
 
-    private static string Describe(RobotState robot) =>
-        $"{robot.Definition} {Name(robot.Side)} hp={Text(robot.Hp)} at={Text(robot.Position)}";
+    private static string Describe(UnitState unit) =>
+        $"{unit.Definition} {Name(unit.Side)} hp={Text(unit.Hp)} at={Text(unit.Position)}";
 
     private static string Describe(BuildingState building) =>
         $"{building.Definition} {Name(building.Side)} hp={Text(building.Hp)} built={Text(building.ConstructionProgress)}";

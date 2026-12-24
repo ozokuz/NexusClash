@@ -32,8 +32,8 @@ public sealed record FairnessReport(IReadOnlyList<SideFairness> Sides, bool Ever
 /// Worker of every Side can walk up to every Deposit; every Side's nearest Deposit of each
 /// Raw resource is about as far by ground; the buildable flat area around each HQ is about as large; and each
 /// Side's equivalent enemy HQs are about as far by ground (<see cref="EnemyHqPairsWithinShare"/>). Ground paths are
-/// the ones a Robot walks on the navmesh (<see cref="GroundDistanceField"/>): they follow Ramps,
-/// never cross Cliffs or squeeze through gaps narrower than a Robot, and go around the Deposits
+/// the ones a Unit walks on the navmesh (<see cref="GroundDistanceField"/>): they follow Ramps,
+/// never cross Cliffs or squeeze through gaps narrower than a Unit, and go around the Deposits
 /// and the other HQs. A Deposit or HQ counts as reached once a Worker stands within its
 /// interaction reach of the edge. Buildable area leaves out Ramps and Cliff edges. Tolerances come
 /// from the rules.
@@ -95,8 +95,8 @@ public static class MapFairness
     }
 
     /// <summary>
-    /// The ground no Robot walks through on its way out from <paramref name="own"/> HQ: every
-    /// Deposit and every other HQ. A side's Robots leave from all round their own HQ, so its
+    /// The ground no Unit walks through on its way out from <paramref name="own"/> HQ: every
+    /// Deposit and every other HQ. A side's Units leave from all round their own HQ, so its
     /// field starts at the HQ's centre rather than at one edge.
     /// </summary>
     private static List<GroundRect> SolidFootprints(MapDraft draft, SideId own)

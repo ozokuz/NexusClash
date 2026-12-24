@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Net;
 
 /// <summary>
 /// A LAN Guest asks the Host's match whether its Side could place <paramref name="Building"/> at
-/// <paramref name="Placement"/>: what the Guest's view cannot tell, whether the Team's Idle Robots
+/// <paramref name="Placement"/>: what the Guest's view cannot tell, whether the Team's Idle Units
 /// there have room to step off (#54).
 /// </summary>
 public readonly record struct PlacementQuery(DefinitionId Building, BuildPlacement Placement);
@@ -15,7 +15,7 @@ public readonly record struct PlacementQuery(DefinitionId Building, BuildPlaceme
 /// The Host's answer to a <see cref="PlacementQuery"/>: its match's placement check at
 /// <paramref name="Tick"/>, as <see cref="Match.CheckPlacement(SideId, DefinitionId, BuildPlacement)"/> gave it.
 /// </summary>
-public readonly record struct PlacementAnswer(PlacementQuery Query, long Tick, PlacementRejection Rejection, ValueList<EntityId> RobotsToMove);
+public readonly record struct PlacementAnswer(PlacementQuery Query, long Tick, PlacementRejection Rejection, ValueList<EntityId> UnitsToMove);
 
 /// <summary>Writes and reads <see cref="PlacementQuery"/> and <see cref="PlacementAnswer"/>.</summary>
 public static class PlacementQueryCodec
@@ -42,10 +42,10 @@ public static class PlacementQueryCodec
         Write(writer, answer.Query);
         writer.Write(answer.Tick);
         writer.Write((byte)answer.Rejection);
-        writer.WriteCount(answer.RobotsToMove.Count);
-        foreach (EntityId robot in answer.RobotsToMove)
+        writer.WriteCount(answer.UnitsToMove.Count);
+        foreach (EntityId unit in answer.UnitsToMove)
         {
-            writer.Write(robot);
+            writer.Write(unit);
         }
     }
 
@@ -54,12 +54,12 @@ public static class PlacementQueryCodec
         PlacementQuery query = ReadQuery(reader);
         long tick = reader.ReadInt64();
         PlacementRejection rejection = reader.ReadEnum<PlacementRejection>();
-        var robots = new EntityId[reader.ReadCount()];
-        for (int i = 0; i < robots.Length; i++)
+        var units = new EntityId[reader.ReadCount()];
+        for (int i = 0; i < units.Length; i++)
         {
-            robots[i] = reader.ReadEntityId();
+            units[i] = reader.ReadEntityId();
         }
 
-        return new PlacementAnswer(query, tick, rejection, [.. robots]);
+        return new PlacementAnswer(query, tick, rejection, [.. units]);
     }
 }

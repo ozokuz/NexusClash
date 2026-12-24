@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// <summary>
 /// The Map generator rules the game ships: match_rules.tres's Map generator tuning, the HQ and
 /// Resource Station footprints from the building catalog, the Worker's interaction reach from the
-/// Robot catalog, and the Station reach from the match rules. The game's
+/// Unit catalog, and the Station reach from the match rules. The game's
 /// gdUnit4 suite links this file and checks that converting match_rules.tres gives exactly these
 /// rules, so a tuning change shows up there first.
 /// </summary>

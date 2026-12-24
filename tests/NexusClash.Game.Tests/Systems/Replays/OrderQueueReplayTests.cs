@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Systems.Replays;
 using NexusClash.Tests.Systems.Orders;
@@ -15,7 +15,7 @@ using NexusClash.Tests.Shared;
 namespace NexusClash.Tests.Systems.Replays;
 
 /// <summary>
-/// Queued Orders in Replays (#137, ADR 0009): a Shift order is recorded once, the Orders a Robot
+/// Queued Orders in Replays (#137, ADR 0009): a Shift order is recorded once, the Orders a Unit
 /// later takes off its queue follow from the simulation, and a keyframe holds every Order queue.
 /// </summary>
 [TestSuite]
@@ -66,7 +66,7 @@ public sealed class OrderQueueReplayTests
             // Back to the 30 s keyframe, where the Worker still has Orders waiting.
             AssertThat(player.SeekTo(35 * Second)).IsTrue();
             AssertThat(match.CurrentTick).IsEqual(30 * Second);
-            AssertThat(match.GetRobots(SideId.Cyan)[0].SimulationState!.Queue.Count).IsGreater(0);
+            AssertThat(match.GetUnits(SideId.Cyan)[0].SimulationState!.Queue.Count).IsGreater(0);
             await SeekAsync(runner, player, replay.Header.LengthTicks);
             AssertThat(player.IsOutOfSync).IsFalse();
             AssertThat(player.VerifiedHashCount).IsEqual(replay.Hashes.Count);
@@ -91,8 +91,8 @@ public sealed class OrderQueueReplayTests
             AssertThat(nav.ReplayRecorder!.IsRecording).IsTrue();
             await runner.SimulateFrames(1);
 
-            Robot worker = match.GetRobots(SideId.Cyan)[0];
-            nav.PlayerInput.Selection.SelectSingleRobot(worker);
+            Unit worker = match.GetUnits(SideId.Cyan)[0];
+            nav.PlayerInput.Selection.SelectSingleUnit(worker);
             Vector3[] points = OrderQueueTests.ThreePointsNear(match, worker.GlobalPosition);
             for (int i = 0; i < QueuedOrders; i++)
             {

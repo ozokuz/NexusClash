@@ -24,20 +24,20 @@ public sealed class HighGroundTests
     {
         Vector3 low = match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f));
         Vector3 high = match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f));
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, low);
-        EntityId target = match.SpawnRobot(SideId.Orange, TestDamage.Striker, high);
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, low);
+        EntityId target = match.SpawnUnit(SideId.Orange, TestDamage.Striker, high);
         match.SetAmmo(shooter, 2);
-        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
+        match.Submit(SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
 
         System.Text.StringBuilder pattern = new();
         ammoSpent = 0;
         for (int i = 0; i < shots; i++)
         {
             match.SetAmmo(shooter, 2);
-            int hp = match.GetRobot(target).Hp;
+            int hp = match.GetUnit(target).Hp;
             ShotFired shot = NextShot(match, shooter);
-            ammoSpent += 2 - match.GetRobot(shooter).Weapon!.Ammo;
-            Assert.Equal(shot.Hit, match.GetRobot(target).Hp < hp);
+            ammoSpent += 2 - match.GetUnit(shooter).Weapon!.Ammo;
+            Assert.Equal(shot.Hit, match.GetUnit(target).Hp < hp);
             pattern.Append(shot.Hit ? 'o' : 'x');
         }
 
@@ -88,17 +88,17 @@ public sealed class HighGroundTests
     public void LevelAndDownhillShotsAlwaysHit(float shooterX, float shooterZ, float targetX, float targetZ)
     {
         Match match = CombatTestMatches.OnTwoLevelMap(uphillMissChance: 1f);
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(shooterX, 0f, shooterZ)));
-        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, match.Map.Terrain.OnGround(new Vector3(targetX, 0f, targetZ)));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(shooterX, 0f, shooterZ)));
+        EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Worker, match.Map.Terrain.OnGround(new Vector3(targetX, 0f, targetZ)));
         match.SetAmmo(shooter, 20);
-        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
+        match.Submit(SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
 
         // Five 10-damage hits leave the 80 HP Worker standing.
         for (int i = 0; i < 5; i++)
         {
-            int hp = match.GetRobot(target).Hp;
+            int hp = match.GetUnit(target).Hp;
             Assert.True(NextShot(match, shooter).Hit);
-            Assert.True(match.GetRobot(target).Hp < hp);
+            Assert.True(match.GetUnit(target).Hp < hp);
         }
     }
 
@@ -107,21 +107,21 @@ public sealed class HighGroundTests
     {
         Match match = CombatTestMatches.OnTwoLevelMap(uphillMissChance: 1f);
         MapRamp ramp = match.Map!.Terrain.Ramps[0];
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, ramp.BottomLanding(match.Map.Terrain));
-        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, ramp.TopLanding(match.Map.Terrain));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, ramp.BottomLanding(match.Map.Terrain));
+        EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Worker, ramp.TopLanding(match.Map.Terrain));
         match.SetAmmo(shooter, 20);
 
         TestOrders.For(match, MatchOrderKind.Attack, [shooter], target);
 
-        Assert.Equal(70, match.GetRobot(target).Hp);
+        Assert.Equal(70, match.GetUnit(target).Hp);
     }
 
     [Fact]
     public void AMissIsAShotEventWithoutDamage()
     {
         Match match = CombatTestMatches.OnTwoLevelMap(uphillMissChance: 1f, revealSeconds: 2f);
-        EntityId low = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
-        EntityId high = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
+        EntityId low = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
+        EntityId high = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
         match.SetAmmo(low, 5);
         match.SetAmmo(high, 5);
 
@@ -137,8 +137,8 @@ public sealed class HighGroundTests
     public void AHighGroundShooterIsRevealedToItsTargetsTeam()
     {
         Match match = CombatTestMatches.OnTwoLevelMap(uphillMissChance: 1f, revealSeconds: 2f, fogOfWar: true);
-        EntityId low = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
-        EntityId high = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
+        EntityId low = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(new Vector3(-3f, 0f, -10f)));
+        EntityId high = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, match.Map.Terrain.OnGround(new Vector3(3f, 0f, -10f)));
         match.SetAmmo(high, 5);
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, high));
 

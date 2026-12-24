@@ -4,9 +4,9 @@ using NexusClash.Simulation.MapGeneration;
 namespace NexusClash.Simulation.Tests.MapGeneration;
 
 /// <summary>
-/// Ground paths follow the navmesh a 0.5 m-radius Robot walks on: a corridor one cell wide is
-/// closed, Deposits and buildings block what they stand on plus the Robot's radius, and a target
-/// counts as reached once a Robot can stand within reach of its edge.
+/// Ground paths follow the navmesh a 0.5 m-radius Unit walks on: a corridor one cell wide is
+/// closed, Deposits and buildings block what they stand on plus the Unit's radius, and a target
+/// counts as reached once a Unit can stand within reach of its edge.
 /// </summary>
 public sealed class GroundDistanceFieldTests
 {
@@ -30,7 +30,7 @@ public sealed class GroundDistanceFieldTests
     }
 
     [Fact]
-    public void ACorridorOneCellWideIsClosedToARobot()
+    public void ACorridorOneCellWideIsClosedToAUnit()
     {
         MapTerrain terrain = TwoRooms(1, out int left, out int right);
 
@@ -66,7 +66,7 @@ public sealed class GroundDistanceFieldTests
     }
 
     [Fact]
-    public void ASourceInsideAFootprintStartsFromTheNearestGroundARobotCanStandOn()
+    public void ASourceInsideAFootprintStartsFromTheNearestGroundAUnitCanStandOn()
     {
         var terrain = MapTerrain.CreateFlat(20, 20);
         int hqCell = terrain.Index(10, 10);
@@ -119,10 +119,10 @@ public sealed class GroundDistanceFieldTests
     [InlineData(1, false)]
     [InlineData(2, true)]
     [InlineData(5, true)]
-    public void ARampNeedsRoomForARobotBetweenItsSides(int rampWidth, bool climbable)
+    public void ARampNeedsRoomForAUnitBetweenItsSides(int rampWidth, bool climbable)
     {
         // Level 1 on z >= 10; the only way up is a 4-long Ramp up +Z. Its sides are walls once
-        // they rise above a Robot's climb, so a Ramp one cell wide is too narrow.
+        // they rise above a Unit's climb, so a Ramp one cell wide is too narrow.
         var terrain = MapTerrain.CreateFlat(20, 20);
         for (int z = 10; z < 20; z++)
         {

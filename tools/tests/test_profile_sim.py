@@ -48,7 +48,7 @@ def sample_report(
                 "totalTickAllocatedBytes": int(alloc_per_tick * 600),
                 "totalMeasuredAllocatedBytes": int(alloc_per_tick * 600),
                 "allocatedBytesPerTick": alloc_per_tick,
-                "finalRobots": 18,
+                "finalUnits": 18,
                 "finalBuildings": 12,
                 "finalStateHash": state_hash,
                 "sections": [

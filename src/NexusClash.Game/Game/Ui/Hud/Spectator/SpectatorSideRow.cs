@@ -9,7 +9,7 @@ namespace NexusClash.Ui.Hud.Spectator;
 
 /// <summary>
 /// One Side in the Spectator's side panel, authored in spectator_side_row.tscn: the Side's name
-/// in its colour, its Faction, its Stockpile and Robots/Robot cap (a Stockpile bar) and its building count, read
+/// in its colour, its Faction, its Stockpile and Units/Unit cap (a Stockpile bar) and its building count, read
 /// from the spectator's <see cref="MatchView"/>.
 /// </summary>
 public sealed partial class SpectatorSideRow : HBoxContainer
@@ -27,7 +27,7 @@ public sealed partial class SpectatorSideRow : HBoxContainer
     public StockpileBarView Stockpile => _stockpile;
     public string BuildingCountText => _buildingsLabel.Text;
 
-    /// <summary>Shows <paramref name="sideState"/>, whose Robot cap is <paramref name="robotCap"/>.</summary>
+    /// <summary>Shows <paramref name="sideState"/>, whose Unit cap is <paramref name="unitCap"/>.</summary>
     public void Bind(SideState sideState, MatchController match)
     {
         _side = sideState;

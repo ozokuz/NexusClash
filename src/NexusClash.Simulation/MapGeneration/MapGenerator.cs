@@ -23,7 +23,7 @@ public static class MapGenerator
 
     /// <summary>
     /// Stages after the outline, in order. <see cref="MapElevation"/> raises Elevation levels and
-    /// Ramps, and <see cref="ReachableGround"/> cuts out any pocket a Robot can't walk to, before
+    /// Ramps, and <see cref="ReachableGround"/> cuts out any pocket a Unit can't walk to, before
     /// <see cref="HqPlacement"/>; Obstacles go after it so they can keep clear of the
     /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>.
     /// </summary>

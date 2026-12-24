@@ -1,90 +1,90 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Stepping off a Construction site (#54): a Side may place a building over its Team's Idle Robots.
+/// Stepping off a Construction site (#54): a Side may place a building over its Team's Idle Units.
 /// Placement sends each one standing on the footprint or its clearance ring to a free place clear
 /// of both, by stepping aside's rules (#53), and refuses when one has nowhere to go. Afterwards an
-/// Idle Robot of the site's Team found standing on the footprint is sent off again each tick; one
-/// with an Order carries it out first. Workers make no progress while any Robot stands on it.
+/// Idle Unit of the site's Team found standing on the footprint is sent off again each tick; one
+/// with an Order carries it out first. Workers make no progress while any Unit stands on it.
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far, in metres, past a footprint's edge a Robot's centre still counts as on it: float slack for the navmesh edge.</summary>
+    /// <summary>How far, in metres, past a footprint's edge a Unit's centre still counts as on it: float slack for the navmesh edge.</summary>
     private const float OnFootprintSlack = 0.01f;
 
-    private readonly List<RobotState> _robotsToStepOff = new();
+    private readonly List<UnitState> _unitsToStepOff = new();
     private readonly List<StepOff> _stepOffs = new();
     private readonly List<Vector3> _stepOffClaims = new();
 
     /// <summary>
-    /// Sorts the live Robots <paramref name="side"/> sees on the footprint or within its clearance
-    /// ring: false when one blocks the placement (an enemy, or a Robot that is not Idle), otherwise
-    /// true with the Team's Idle Robots there in <see cref="_robotsToStepOff"/>, in entity-id order.
+    /// Sorts the live Units <paramref name="side"/> sees on the footprint or within its clearance
+    /// ring: false when one blocks the placement (an enemy, or a Unit that is not Idle), otherwise
+    /// true with the Team's Idle Units there in <see cref="_unitsToStepOff"/>, in entity-id order.
     /// </summary>
-    private bool SortRobotsOnSite(SideId side, SiteArea area)
+    private bool SortUnitsOnSite(SideId side, SiteArea area)
     {
-        _robotsToStepOff.Clear();
-        foreach (RobotState robot in _robots)
+        _unitsToStepOff.Clear();
+        foreach (UnitState unit in _units)
         {
-            if (!robot.IsAlive || !Fog.IsVisibleTo(side, robot.Id) || area.DistanceTo(robot.Position) > robot.Radius + area.Padding)
+            if (!unit.IsAlive || !Fog.IsVisibleTo(side, unit.Id) || area.DistanceTo(unit.Position) > unit.Radius + area.Padding)
             {
                 continue;
             }
 
-            if (!MatchFormats.AreAllies(Settings.Format, side, robot.Side) || !IsRobotIdle(robot.Id))
+            if (!MatchFormats.AreAllies(Settings.Format, side, unit.Side) || !IsUnitIdle(unit.Id))
             {
                 return false;
             }
 
-            _robotsToStepOff.Add(robot);
+            _unitsToStepOff.Add(unit);
         }
 
         return true;
     }
 
     /// <summary>
-    /// Finds every Robot in <see cref="_robotsToStepOff"/> a distinct free place clear of
-    /// <paramref name="area"/>, as far as <paramref name="side"/> sees the Robots around, into
+    /// Finds every Unit in <see cref="_unitsToStepOff"/> a distinct free place clear of
+    /// <paramref name="area"/>, as far as <paramref name="side"/> sees the Units around, into
     /// <see cref="_stepOffs"/>; false when one has none.
     /// </summary>
     private bool TryFindStepOffPlaces(SideId side, SiteArea area)
     {
         _stepOffs.Clear();
         _stepOffClaims.Clear();
-        foreach (RobotState robot in _robotsToStepOff)
+        foreach (UnitState unit in _unitsToStepOff)
         {
-            if (!TryFindStepAsidePlace(robot, _stepOffClaims, area, other => Fog.IsVisibleTo(side, other.Id), out Vector3 place, out Vector3[] path))
+            if (!TryFindStepAsidePlace(unit, _stepOffClaims, area, other => Fog.IsVisibleTo(side, other.Id), out Vector3 place, out Vector3[] path))
             {
                 _stepOffs.Clear();
                 return false;
             }
 
             _stepOffClaims.Add(place);
-            _stepOffs.Add(new StepOff(robot, place, path));
+            _stepOffs.Add(new StepOff(unit, place, path));
         }
 
         return true;
     }
 
-    /// <summary>Sends the Robots <see cref="TryFindStepOffPlaces"/> found places for on their way, once the site stands.</summary>
-    private void SendRobotsOffSite()
+    /// <summary>Sends the Units <see cref="TryFindStepOffPlaces"/> found places for on their way, once the site stands.</summary>
+    private void SendUnitsOffSite()
     {
         float stopping = Definitions.Rules.StepAsideStoppingDistance;
         foreach (StepOff stepOff in _stepOffs)
         {
-            stepOff.Robot.Mover.StepAside(this, stepOff.Place, stepOff.Path, stopping);
+            stepOff.Unit.Mover.StepAside(this, stepOff.Place, stepOff.Path, stopping);
         }
 
         _stepOffs.Clear();
     }
 
     /// <summary>
-    /// In building then Robot entity-id order, sends every standing Idle Robot found on a live
+    /// In building then Unit entity-id order, sends every standing Idle Unit found on a live
     /// Construction site of its Team to a free place clear of the footprint and its ring; the places
     /// taken join the tick's step-aside claims. One with nowhere to go stays, and the Workers wait.
     /// </summary>
@@ -97,27 +97,27 @@ public sealed partial class Match
                 continue;
             }
 
-            var area = SiteArea.Of(site, Definitions.Rules.PlacementRobotClearancePadding);
-            foreach (RobotState robot in _robots)
+            var area = SiteArea.Of(site, Definitions.Rules.PlacementUnitClearancePadding);
+            foreach (UnitState unit in _units)
             {
-                if (robot.IsAlive && MatchFormats.AreAllies(Settings.Format, site.Side, robot.Side) && IsOnFootprint(robot, area)
-                    && IsRobotIdle(robot.Id)
-                    && TryFindStepAsidePlace(robot, _stepAsideClaims, area, null, out Vector3 place, out Vector3[] path))
+                if (unit.IsAlive && MatchFormats.AreAllies(Settings.Format, site.Side, unit.Side) && IsOnFootprint(unit, area)
+                    && IsUnitIdle(unit.Id)
+                    && TryFindStepAsidePlace(unit, _stepAsideClaims, area, null, out Vector3 place, out Vector3[] path))
                 {
-                    robot.Mover.StepAside(this, place, path, Definitions.Rules.StepAsideStoppingDistance);
+                    unit.Mover.StepAside(this, place, path, Definitions.Rules.StepAsideStoppingDistance);
                     _stepAsideClaims.Add(place);
                 }
             }
         }
     }
 
-    /// <summary>True when a live Robot stands on <paramref name="site"/>'s footprint: its Workers wait.</summary>
-    private bool AnyRobotOnFootprint(BuildingState site)
+    /// <summary>True when a live Unit stands on <paramref name="site"/>'s footprint: its Workers wait.</summary>
+    private bool AnyUnitOnFootprint(BuildingState site)
     {
         var area = SiteArea.Of(site, 0f);
-        foreach (RobotState robot in _robots)
+        foreach (UnitState unit in _units)
         {
-            if (robot.IsAlive && IsOnFootprint(robot, area))
+            if (unit.IsAlive && IsOnFootprint(unit, area))
             {
                 return true;
             }
@@ -127,17 +127,17 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// True when <paramref name="robot"/>'s centre stands on the footprint, off the navmesh it cuts,
+    /// True when <paramref name="unit"/>'s centre stands on the footprint, off the navmesh it cuts,
     /// or on its edge, where the navmesh holds one that left it partway. One beside it, its circle
     /// reaching over the edge, can still walk away and lets Workers build.
     /// </summary>
-    private static bool IsOnFootprint(RobotState robot, SiteArea area) => area.DistanceTo(robot.Position) < OnFootprintSlack;
+    private static bool IsOnFootprint(UnitState unit, SiteArea area) => area.DistanceTo(unit.Position) < OnFootprintSlack;
 
-    /// <summary>A Robot sent off a site, the free place it goes to and the path there.</summary>
-    private readonly record struct StepOff(RobotState Robot, Vector3 Place, Vector3[] Path);
+    /// <summary>A Unit sent off a site, the free place it goes to and the path there.</summary>
+    private readonly record struct StepOff(UnitState Unit, Vector3 Place, Vector3[] Path);
 }
 
-/// <summary>A footprint on the ground plane, with the clearance ring round it a Robot keeps off: <see cref="Padding"/> metres past its edge.</summary>
+/// <summary>A footprint on the ground plane, with the clearance ring round it a Unit keeps off: <see cref="Padding"/> metres past its edge.</summary>
 internal readonly record struct SiteArea(Vector3 Center, float HalfX, float HalfZ, float Padding)
 {
     public static SiteArea Of(BuildingState site, float padding) => new(site.Position, site.Footprint.X * 0.5f, site.Footprint.Y * 0.5f, padding);

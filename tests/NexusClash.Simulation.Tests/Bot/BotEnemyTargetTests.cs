@@ -12,7 +12,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Bot;
 
 /// <summary>
-/// With several enemy Sides a Bot's attack wave marches on the nearest enemy HQ its Robots can walk
+/// With several enemy Sides a Bot's attack wave marches on the nearest enemy HQ its Units can walk
 /// to, measured along the ground path, and moves on to the next once that Side is Defeated.
 /// </summary>
 public sealed class BotEnemyTargetTests
@@ -32,7 +32,7 @@ public sealed class BotEnemyTargetTests
     }
 
     [Fact]
-    public void TheWaveSkipsAnEnemyItsRobotsCannotWalkTo()
+    public void TheWaveSkipsAnEnemyItsUnitsCannotWalkTo()
     {
         MatchRunner cyan = FreeForAllThree(withRamp: false, SideId.Cyan);
         MatchRunner lime = FreeForAllThree(withRamp: false, SideId.Lime);
@@ -84,8 +84,8 @@ public sealed class BotEnemyTargetTests
         for (int i = 0; i < 6; i++)
         {
             Vector3 offset = (inward * (5f + (i / 3 * 1.5f))) + (new Vector3(inward.Z, 0f, -inward.X) * ((i % 3) - 1) * 1.5f);
-            EntityId robot = match.SpawnRobot(botSide, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(hq + offset));
-            match.SetAmmo(robot, match.GetRobot(robot).Weapon!.MagazineCapacity);
+            EntityId unit = match.SpawnUnit(botSide, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(hq + offset));
+            match.SetAmmo(unit, match.GetUnit(unit).Weapon!.MagazineCapacity);
         }
 
         return new MatchRunner(match, [new MatchBot(botSide)]);

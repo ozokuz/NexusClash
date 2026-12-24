@@ -30,7 +30,7 @@ public static class ReplayCodec
     private const int MaxCount = 50_000_000;
 
     /// <summary>
-    /// An order with no Robots: tick, phase, kind, Side, Robot count, target, point, spacing, stopping
+    /// An order with no Units: tick, phase, kind, Side, Unit count, target, point, spacing, stopping
     /// distance, value, an empty definition id and the Build grid placement.
     /// </summary>
     private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4 + 1 + 4 + 4 + 1;
@@ -341,8 +341,8 @@ public static class ReplayCodec
         writer.Write((byte)recorded.Phase);
         writer.Write((byte)order.Kind);
         writer.Write((byte)order.Side);
-        writer.Write(order.Robots.Count);
-        foreach (EntityId id in order.Robots)
+        writer.Write(order.Units.Count);
+        foreach (EntityId id in order.Units)
         {
             writer.Write(id.Value);
         }
@@ -366,16 +366,16 @@ public static class ReplayCodec
         MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
         MatchOrderKind kind = ReadEnum<MatchOrderKind>(reader.ReadByte());
         SideId side = ReadEnum<SideId>(reader.ReadByte());
-        int robotCount = ReadCount(reader, sizeof(int));
-        var robots = new EntityId[robotCount];
-        for (int i = 0; i < robotCount; i++)
+        int unitCount = ReadCount(reader, sizeof(int));
+        var units = new EntityId[unitCount];
+        for (int i = 0; i < unitCount; i++)
         {
-            robots[i] = new EntityId(reader.ReadInt32());
+            units[i] = new EntityId(reader.ReadInt32());
         }
 
         EntityId target = new(reader.ReadInt32());
         Vector3 point = new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-        MatchOrder order = new(kind, side, robots, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
+        MatchOrder order = new(kind, side, units, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         string definition = reader.ReadString();
         order = order with { Placement = new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), ReadEnum<BuildRotation>(reader.ReadByte())) };
         return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) });

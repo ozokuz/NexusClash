@@ -6,7 +6,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -43,12 +43,12 @@ public sealed class TuningResourceParityTests
         bool IsResourceStation,
         string StationGood,
         bool IsAutomaticFactory,
-        bool IsRobotFactory,
+        bool IsProductionBuilding,
         int WeaponDamage,
         float ShotInterval,
         float WeaponRange);
 
-    private readonly record struct ExpectedRobot(
+    private readonly record struct ExpectedUnit(
         DefinitionId Type,
         string DisplayName,
         string Description,
@@ -88,10 +88,10 @@ public sealed class TuningResourceParityTests
         new(BuildingIds.Hq, "HQ", "Your starting building and storage. You may build one more; lose every HQ and you lose the match.", true, 120, 80, 40f, 800, 18f, 4f, 4f, false, "", false, false, 0, 0f, 0f)
     };
 
-    private static readonly ExpectedRobot[] _expectedRobots =
+    private static readonly ExpectedUnit[] _expectedUnits =
     {
-        new(RobotIds.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
-        new(RobotIds.CombatRobot, "Combat robot", "Shoots enemy Robots and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
+        new(UnitIds.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
+        new(UnitIds.CombatRobot, "Combat robot", "Shoots enemy Units and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
     };
 
     [TestCase]
@@ -159,7 +159,7 @@ public sealed class TuningResourceParityTests
             AssertThat(def.FootprintSize).IsEqual(new Vector2(expected.FootprintX, expected.FootprintY));
             AssertThat(def.IsResourceStation).IsEqual(expected.IsResourceStation);
             AssertThat(def.IsAutomaticFactory).IsEqual(expected.IsAutomaticFactory);
-            AssertThat(def.IsRobotFactory).IsEqual(expected.IsRobotFactory);
+            AssertThat(def.IsProductionBuilding).IsEqual(expected.IsProductionBuilding);
             AssertThat(def.WeaponDamage).IsEqual(expected.WeaponDamage);
             AssertThat(def.ShotInterval).IsEqualApprox(expected.ShotInterval, 0.001f);
             AssertThat(def.WeaponRange).IsEqualApprox(expected.WeaponRange, 0.001f);
@@ -176,7 +176,7 @@ public sealed class TuningResourceParityTests
             AssertThat(BuildingCatalog.Default.Find(expected.Type)!.FootprintSize).IsEqual(new Vector2(expected.FootprintX, expected.FootprintY));
             AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsResourceStation).IsEqual(expected.IsResourceStation);
             AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsAutomaticFactory).IsEqual(expected.IsAutomaticFactory);
-            AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsRobotFactory).IsEqual(expected.IsRobotFactory);
+            AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsProductionBuilding).IsEqual(expected.IsProductionBuilding);
             if (expected.IsResourceStation)
             {
                 AssertThat(def.StationGood).IsEqual(expected.StationGood);
@@ -195,18 +195,18 @@ public sealed class TuningResourceParityTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void RobotCatalogResourceAndLookupMatchPreRefactorValues()
+    public void UnitCatalogResourceAndLookupMatchPreRefactorValues()
     {
-        RobotCatalogResource? catalog = ResourceLoader.Load<RobotCatalogResource>("res://Game/Data/robot_catalog.tres");
+        UnitCatalogResource? catalog = ResourceLoader.Load<UnitCatalogResource>("res://Game/Data/unit_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Robots.Length).IsEqual(_expectedRobots.Length);
+        AssertThat(catalog!.Units.Length).IsEqual(_expectedUnits.Length);
 
         MatchConfig config = new();
 
-        for (int i = 0; i < _expectedRobots.Length; i++)
+        for (int i = 0; i < _expectedUnits.Length; i++)
         {
-            ExpectedRobot expected = _expectedRobots[i];
-            RobotDefinition def = catalog.Robots[i];
+            ExpectedUnit expected = _expectedUnits[i];
+            UnitDefinition def = catalog.Units[i];
             AssertThat(def).IsNotNull();
             AssertThat(def.DefinitionId).IsEqual(expected.Type);
             AssertThat(def.DisplayName).IsEqual(expected.DisplayName);
@@ -228,13 +228,13 @@ public sealed class TuningResourceParityTests
             AssertThat(def.Icon).IsNotNull();
             AssertThat(def.Scene).IsNotNull();
 
-            AssertThat(RobotCatalog.Default.GetDisplayName(expected.Type)).IsEqual(expected.DisplayName);
-            AssertThat(RobotCatalog.Default.Find(expected.Type)!.Description).IsEqual(expected.Description);
+            AssertThat(UnitCatalog.Default.GetDisplayName(expected.Type)).IsEqual(expected.DisplayName);
+            AssertThat(UnitCatalog.Default.Find(expected.Type)!.Description).IsEqual(expected.Description);
 
-            GoodAmounts cost = config.GetRobotBuildCost(expected.Type);
+            GoodAmounts cost = config.GetUnitBuildCost(expected.Type);
             AssertThat(cost.Crystal).IsEqual(expected.CrystalCost);
             AssertThat(cost.Metal).IsEqual(expected.MetalCost);
-            AssertThat(config.Robots.Find(expected.Type)).IsSame(def);
+            AssertThat(config.Units.Find(expected.Type)).IsSame(def);
         }
     }
 
@@ -246,14 +246,14 @@ public sealed class TuningResourceParityTests
         AssertThat(rules).IsNotNull();
         AssertThat(rules!.GoodCatalog).IsNotNull();
         AssertThat(rules.BuildingCatalog).IsNotNull();
-        AssertThat(rules.RobotCatalog).IsNotNull();
+        AssertThat(rules.UnitCatalog).IsNotNull();
         AssertThat(rules.BotTuning).IsNotNull();
 
         MatchConfig config = new();
         AssertThat(config.MapGeneration.RetryBudget).IsEqual(16);
         AssertThat(config.MapSettings).IsEqual(MatchSettings.Default.Map);
-        AssertThat(config.DefaultFaction.RobotCap).IsEqual(24);
-        AssertThat(rules.MaxWaitingRobots).IsEqual(24);
+        AssertThat(config.DefaultFaction.UnitCap).IsEqual(24);
+        AssertThat(rules.MaxWaitingUnits).IsEqual(24);
         AssertThat(config.DefaultFaction.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
         AssertThat(config.MovingAvoidancePriority).IsEqual(40);
         AssertThat(config.IdleAvoidancePriority).IsEqual(60);
@@ -262,8 +262,8 @@ public sealed class TuningResourceParityTests
         AssertThat(config.ConstructionSiteSightRange).IsEqualApprox(6f, 0.001f);
         AssertThat(config.RecoveryDelaySeconds).IsEqualApprox(5f, 0.001f);
         AssertThat(config.BuildingRegenFractionPerSecond).IsEqualApprox(0.025f, 0.0001f);
-        AssertThat(config.RobotHqHealPerSecond).IsEqualApprox(5f, 0.001f);
-        AssertThat(config.RobotHqHealRange).IsEqualApprox(8f, 0.001f);
+        AssertThat(config.UnitHqHealPerSecond).IsEqualApprox(5f, 0.001f);
+        AssertThat(config.UnitHqHealRange).IsEqualApprox(8f, 0.001f);
         AssertThat(config.DeconstructRefundFraction).IsEqualApprox(0.5f, 0.001f);
         AssertThat(config.DeconstructDurationFraction).IsEqualApprox(0.5f, 0.001f);
 
@@ -309,10 +309,10 @@ public sealed class TuningResourceParityTests
         AssertThat(bot.WaveStoppingDistance).IsEqualApprox(2f, 0.001f);
 
         // Mutable test configuration isolation
-        config.WithDefaultFaction(faction => faction with { RobotCap = 1 });
+        config.WithDefaultFaction(faction => faction with { UnitCap = 1 });
         config.BotReserveCount = 9;
         MatchConfig fresh = new();
-        AssertThat(fresh.DefaultFaction.RobotCap).IsEqual(24);
+        AssertThat(fresh.DefaultFaction.UnitCap).IsEqual(24);
         AssertThat(fresh.BotReserveCount).IsEqual(2);
     }
 
@@ -359,7 +359,7 @@ public sealed class TuningResourceParityTests
         var config = MatchConfig.LoadDefault();
         var rules = MapGenerationRules.FromConfig(config);
 
-        AssertThat(rules.InteractionReach).IsEqual(config.Robots.Worker.InteractionReach);
+        AssertThat(rules.InteractionReach).IsEqual(config.Units.Worker.InteractionReach);
         foreach (DefinitionId raw in new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal })
         {
             Deposit deposit = GoodCatalog.GetDepositDefinition(raw)!.Value.Scene.Instantiate<Deposit>();

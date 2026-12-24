@@ -7,9 +7,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_bar_row.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/factory_panel.tscn" id="6"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/pause.png" id="7"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/robot_group.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_group.tscn" id="8"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/arrow.png" id="10"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/robot_tile_grid.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_tile_grid.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/building_removal_bar.tscn" id="12"]
 
 [node name="SelectionPanel" instance=ExtResource("1")]
@@ -125,7 +125,7 @@ vertical_alignment = 1
 [node name="HpBar" parent="Margin/Content" instance=ExtResource("5")]
 layout_mode = 2
 
-[node name="Icon_Robot" parent="Margin/Content/HpBar/Lead" index="0"]
+[node name="Icon_Unit" parent="Margin/Content/HpBar/Lead" index="0"]
 visible = false
 
 [node name="LeadText" parent="Margin/Content/HpBar/Lead" index="1"]
@@ -146,7 +146,7 @@ theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 columns = 3
 
-[node name="RobotTiles" parent="Margin/Content" instance=ExtResource("11")]
+[node name="UnitTiles" parent="Margin/Content" instance=ExtResource("11")]
 layout_mode = 2
 
 [node name="AutoRearmButton" parent="Margin/Content" instance=ExtResource("3")]
@@ -168,7 +168,7 @@ theme_override_constants/separation = 8
 [node name="ProgressBar" parent="Margin/Content/AutoFactory" instance=ExtResource("5")]
 layout_mode = 2
 
-[node name="Icon_Robot" parent="Margin/Content/AutoFactory/ProgressBar/Lead" index="0"]
+[node name="Icon_Unit" parent="Margin/Content/AutoFactory/ProgressBar/Lead" index="0"]
 modulate = Color(0.6745098, 0.7411765, 0.78039217, 1)
 texture = ExtResource("10")
 
@@ -191,7 +191,7 @@ _pauseIcon = NodePath("../Header/ProductionPauseButton/Content/Icon_Pause")
 [node name="RemovalBar" parent="Margin/Content" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_robotTiles", "_removalBar", "_autoRearmButton")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _titleText = NodePath("../Margin/Content/Header/Title")
@@ -208,7 +208,7 @@ _autoFactoryRoot = NodePath("../Margin/Content/AutoFactory")
 _autoProgressBar = NodePath("../Margin/Content/AutoFactory/ProgressBar")
 _autoPauseButton = NodePath("../Margin/Content/AutoFactory/PauseToggleButton")
 _factoryPanel = NodePath("../Margin/Content/FactoryControls")
-_robotTiles = NodePath("../Margin/Content/RobotTiles")
+_unitTiles = NodePath("../Margin/Content/UnitTiles")
 _removalBar = NodePath("../Margin/Content/RemovalBar")
 _autoRearmButton = NodePath("../Margin/Content/AutoRearmButton")
 

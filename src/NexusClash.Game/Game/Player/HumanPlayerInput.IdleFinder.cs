@@ -1,23 +1,23 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Player;
 
 /// <summary>
-/// The Idle finder: I selects the next Idle Robot and centers the camera on it, Shift+I selects all
-/// Idle Robots, and the HUD's Idle counts select the Idle Robots of one type. Local UI only.
+/// The Idle finder: I selects the next Idle Unit and centers the camera on it, Shift+I selects all
+/// Idle Units, and the HUD's Idle counts select the Idle Units of one type. Local UI only.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
-    private readonly List<Robot> _idleRobotBuffer = new();
-    private Robot? _lastCycledIdleRobot;
+    private readonly List<Unit> _idleUnitBuffer = new();
+    private Unit? _lastCycledIdleUnit;
 
-    /// <summary>Selects every Idle Robot of the local Side, only those of <paramref name="type"/> when given.</summary>
-    public bool SelectIdleRobots(DefinitionId? type, MatchController? match = null)
+    /// <summary>Selects every Idle Unit of the local Side, only those of <paramref name="type"/> when given.</summary>
+    public bool SelectIdleUnits(DefinitionId? type, MatchController? match = null)
     {
         match ??= ActiveMatch;
         if (match == null || match.IsSpectating)
@@ -25,28 +25,28 @@ public sealed partial class HumanPlayerInput
             return false;
         }
 
-        IdleRobots.Collect(match, LocalSide, type, _idleRobotBuffer);
-        if (_idleRobotBuffer.Count == 0)
+        IdleUnits.Collect(match, LocalSide, type, _idleUnitBuffer);
+        if (_idleUnitBuffer.Count == 0)
         {
             return false;
         }
 
-        _selection.ReplaceWithRobots(_idleRobotBuffer);
+        _selection.ReplaceWithUnits(_idleUnitBuffer);
         return true;
     }
 
-    /// <summary>Selects the Idle Robot after the last one cycled to, wrapping around, and centers the camera on it.</summary>
-    private bool CycleIdleRobot(MatchController match)
+    /// <summary>Selects the Idle Unit after the last one cycled to, wrapping around, and centers the camera on it.</summary>
+    private bool CycleIdleUnit(MatchController match)
     {
-        IdleRobots.Collect(match, LocalSide, null, _idleRobotBuffer);
-        if (_idleRobotBuffer.Count == 0)
+        IdleUnits.Collect(match, LocalSide, null, _idleUnitBuffer);
+        if (_idleUnitBuffer.Count == 0)
         {
             return false;
         }
 
-        Robot next = _idleRobotBuffer[NextIdleIndex(match)];
-        _lastCycledIdleRobot = next;
-        _selection.SelectSingleRobot(next);
+        Unit next = _idleUnitBuffer[NextIdleIndex(match)];
+        _lastCycledIdleUnit = next;
+        _selection.SelectSingleUnit(next);
         if (_mainCamera is RtsCameraController camera)
         {
             camera.CenterOn(next.GlobalPosition);
@@ -56,26 +56,26 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>
-    /// The first Idle Robot that comes after the last cycled one in the match's Robot order, so the cycle
-    /// carries on when that Robot is no longer Idle.
+    /// The first Idle Unit that comes after the last cycled one in the match's Unit order, so the cycle
+    /// carries on when that Unit is no longer Idle.
     /// </summary>
     private int NextIdleIndex(MatchController match)
     {
-        if (_lastCycledIdleRobot == null || !GodotObject.IsInstanceValid(_lastCycledIdleRobot))
+        if (_lastCycledIdleUnit == null || !GodotObject.IsInstanceValid(_lastCycledIdleUnit))
         {
             return 0;
         }
 
-        IReadOnlyList<Robot> robots = match.GetRobots(LocalSide);
-        int lastPosition = IndexOf(robots, _lastCycledIdleRobot);
+        IReadOnlyList<Unit> units = match.GetUnits(LocalSide);
+        int lastPosition = IndexOf(units, _lastCycledIdleUnit);
         if (lastPosition < 0)
         {
             return 0;
         }
 
-        for (int i = 0; i < _idleRobotBuffer.Count; i++)
+        for (int i = 0; i < _idleUnitBuffer.Count; i++)
         {
-            if (IndexOf(robots, _idleRobotBuffer[i]) > lastPosition)
+            if (IndexOf(units, _idleUnitBuffer[i]) > lastPosition)
             {
                 return i;
             }
@@ -84,11 +84,11 @@ public sealed partial class HumanPlayerInput
         return 0;
     }
 
-    private static int IndexOf(IReadOnlyList<Robot> robots, Robot robot)
+    private static int IndexOf(IReadOnlyList<Unit> units, Unit unit)
     {
-        for (int i = 0; i < robots.Count; i++)
+        for (int i = 0; i < units.Count; i++)
         {
-            if (robots[i] == robot)
+            if (units[i] == unit)
             {
                 return i;
             }

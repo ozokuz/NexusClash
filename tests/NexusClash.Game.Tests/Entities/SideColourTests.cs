@@ -3,7 +3,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -13,7 +13,7 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Entities;
 
 /// <summary>
-/// Each Seat has its fixed colour on its Robots and Buildings: Seat 1 Cyan, Seat 2 Orange,
+/// Each Seat has its fixed colour on its Units and Buildings: Seat 1 Cyan, Seat 2 Orange,
 /// Seat 3 Lime and Seat 4 Magenta, all four distinct.
 /// </summary>
 [TestSuite]
@@ -23,7 +23,7 @@ public sealed class SideColourTests
     private static readonly SideId[] _seats = [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
 
     [TestCase]
-    public void RobotsAndBuildingsWearTheirSeatsColour()
+    public void UnitsAndBuildingsWearTheirSeatsColour()
     {
         Node3D root = new() { Name = "SideColourRoot" };
         try
@@ -33,14 +33,14 @@ public sealed class SideColourTests
             for (int i = 0; i < _seats.Length; i++)
             {
                 SideId side = _seats[i];
-                Robot robot = ArenaBuilder.CreateRobotNode(side, RobotIds.Worker, new Vector3(i * 4f, 0f, 0f), 0f, config, root);
+                Unit unit = ArenaBuilder.CreateUnitNode(side, UnitIds.Worker, new Vector3(i * 4f, 0f, 0f), 0f, config, root);
                 Building hq = ArenaBuilder.CreateBuildingNode($"{side}HQ", new Vector3(i * 10f, 0f, 20f), side, BuildingIds.Hq, config, root);
-                var robotMaterial = robot.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+                var unitMaterial = unit.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
                 var hqMaterial = hq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body")?.MaterialOverride as StandardMaterial3D;
 
-                AssertThat(robotMaterial).IsNotNull();
+                AssertThat(unitMaterial).IsNotNull();
                 AssertThat(hqMaterial).IsNotNull();
-                AssertThat(robotMaterial!.AlbedoColor.IsEqualApprox(ArenaBuilder.SideColour(side))).IsTrue();
+                AssertThat(unitMaterial!.AlbedoColor.IsEqualApprox(ArenaBuilder.SideColour(side))).IsTrue();
                 AssertThat(hqMaterial!.AlbedoColor.IsEqualApprox(ArenaBuilder.SideColour(side))).IsTrue();
                 colours.Add(ArenaBuilder.SideColour(side));
             }

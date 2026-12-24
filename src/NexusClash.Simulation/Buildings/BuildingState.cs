@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Buildings;
 
 /// <summary>
 /// A building or Construction site in a <see cref="Match"/>: its Side, definition, place, HP and
-/// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Robot id),
+/// recovery, its construction (progress kept when builders leave, ADR 0003; builders by Unit id),
 /// a running Deconstruct, its factory production and a Turret's weapon.
 /// </summary>
 public sealed class BuildingState
@@ -53,7 +53,7 @@ public sealed class BuildingState
         _hp = _maxHp;
         _constructionDuration = underConstruction ? SimMath.Max(0f, record.ConstructionSeconds) : 0f;
         _isUnderConstruction = _constructionDuration > 0f;
-        RobotFactory = record.IsRobotFactory ? new RobotFactoryState() : null;
+        ProductionBuilding = record.IsProductionBuilding ? new ProductionBuildingState() : null;
         AutomaticFactory = record.IsAutomaticFactory ? new AutomaticFactoryState() : null;
         Turret = record.WeaponDamage > 0 ? new TurretState() : null;
     }
@@ -98,7 +98,7 @@ public sealed class BuildingState
     public float ConstructionElapsed => _constructionElapsed;
     public float ConstructionProgress => _constructionDuration <= 0f ? 1f : SimMath.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);
 
-    /// <summary>The Robots assigned to build this Construction site, by id.</summary>
+    /// <summary>The Units assigned to build this Construction site, by id.</summary>
     public IReadOnlyCollection<EntityId> Builders => _builders;
 
     public bool IsDeconstructing => _isDeconstructing;
@@ -109,8 +109,8 @@ public sealed class BuildingState
     /// <summary>Seconds left until enemy damage no longer blocks a Deconstruct or Demolish; 0 when not under attack.</summary>
     public float UnderAttackRemaining => _underAttackRemaining;
 
-    /// <summary>The Production queue of a Robot Factory; null for any other building.</summary>
-    public RobotFactoryState? RobotFactory { get; private set; }
+    /// <summary>The Production queue of a Production building; null for any other building.</summary>
+    public ProductionBuildingState? ProductionBuilding { get; private set; }
 
     /// <summary>The cycle of an automatic factory; null for any other building.</summary>
     public AutomaticFactoryState? AutomaticFactory { get; private set; }
@@ -130,9 +130,9 @@ public sealed class BuildingState
         return max - (max - 1f) * (float)SimMath.Pow(rules.ConstructionAdditionalBuilderDecay, activeBuilders - 1);
     }
 
-    internal bool AddBuilder(EntityId robot) => _isUnderConstruction && IsAlive && _builders.Add(robot);
+    internal bool AddBuilder(EntityId unit) => _isUnderConstruction && IsAlive && _builders.Add(unit);
 
-    internal bool RemoveBuilder(EntityId robot) => _builders.Remove(robot);
+    internal bool RemoveBuilder(EntityId unit) => _builders.Remove(unit);
 
     /// <summary>Takes <paramref name="amount"/> HP; opens the under-attack window. True when this hit destroyed it.</summary>
     internal bool TakeDamage(int amount, float underAttackSeconds)
@@ -347,14 +347,14 @@ public sealed class BuildingState
 
     private void WalkFactories(IStateWalker walker)
     {
-        bool hasRobotFactory = RobotFactory != null;
-        walker.Walk(ref hasRobotFactory);
+        bool hasProductionBuilding = ProductionBuilding != null;
+        walker.Walk(ref hasProductionBuilding);
         if (walker.IsReading)
         {
-            RobotFactory = hasRobotFactory ? new RobotFactoryState() : null;
+            ProductionBuilding = hasProductionBuilding ? new ProductionBuildingState() : null;
         }
 
-        RobotFactory?.Walk(walker);
+        ProductionBuilding?.Walk(walker);
         bool hasAutomaticFactory = AutomaticFactory != null;
         walker.Walk(ref hasAutomaticFactory);
         if (walker.IsReading)

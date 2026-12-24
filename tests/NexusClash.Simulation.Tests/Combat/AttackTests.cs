@@ -15,15 +15,15 @@ public sealed class AttackTests
     public void AnAttackKillsItsTargetAndKeepsItNamedAsDestroyed()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
-        EntityId worker = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
         match.SetAmmo(shooter, 24);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], worker).Succeeded);
-        Assert.Equal(CombatTarget.Live(worker), match.GetRobot(shooter).Weapon!.Target);
+        Assert.Equal(CombatTarget.Live(worker), match.GetUnit(shooter).Weapon!.Target);
 
-        Assert.True(TestMatches.RunUntil(match, () => !match.TryGetRobot(worker, out _), 15f));
-        WeaponState combat = match.GetRobot(shooter).Weapon!;
+        Assert.True(TestMatches.RunUntil(match, () => !match.TryGetUnit(worker, out _), 15f));
+        WeaponState combat = match.GetUnit(shooter).Weapon!;
         Assert.Equal(new CombatTarget(worker, TargetStatus.Destroyed), combat.Target);
         Assert.NotEqual(CombatTarget.None, combat.Target);
         Assert.Equal(CombatOrder.Idle, combat.Order);
@@ -34,10 +34,10 @@ public sealed class AttackTests
     public void ShotsAreEventsWithTheirTickPlaceAndSide()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
-        EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
         match.SetAmmo(shooter, 24);
-        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
+        match.Submit(SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Cyan, [shooter], target));
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 3);
 
@@ -49,17 +49,17 @@ public sealed class AttackTests
         Assert.True(shot.Hit);
         Assert.Equal(0.67f, shot.Position.Y, 2);
         EntityDamaged damaged = Assert.Single(events.OfType<EntityDamaged>());
-        Assert.Equal(new EntityDamaged(0, SideId.Orange, match.GetRobot(target).Position, target, shooter, 10, 70), damaged);
+        Assert.Equal(new EntityDamaged(0, SideId.Orange, match.GetUnit(target).Position, target, shooter, 10, 70), damaged);
     }
 
     [Fact]
     public void FriendlyEmptyAndHiddenTargetsAreRefused()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
-        EntityId friend = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(2f, 0f, 0f));
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
-        EntityId farEnemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(15f, 0f, 15f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId friend = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(2f, 0f, 0f));
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(4f, 0f, 0f));
+        EntityId farEnemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(15f, 0f, 15f));
 
         Assert.Equal(OrderRejection.MagazineEmpty, Attack(match, shooter, enemy));
         match.SetAmmo(shooter, 5);
@@ -73,22 +73,22 @@ public sealed class AttackTests
     public void RunningOutOfAmmoWithoutAutoRearmStopsWithANoteAndDropsTheQueue()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(6f, 0f, 0f));
         match.SetAmmo(shooter, 2);
         TestOrders.For(match, MatchOrderKind.Attack, [shooter], turret);
         Assert.True(TestOrders.Queue(match, MatchOrderKind.Move, [shooter], point: new Vector3(-5f, 0f, 0f)).Succeeded);
-        Assert.Equal(1, match.GetRobot(shooter).Queue.Count);
+        Assert.Equal(1, match.GetUnit(shooter).Queue.Count);
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 3 * TickRate.TicksPerSecond);
 
-        WeaponState combat = match.GetRobot(shooter).Weapon!;
+        WeaponState combat = match.GetUnit(shooter).Weapon!;
         Assert.Equal(0, combat.Ammo);
         Assert.Equal(CombatOrder.Idle, combat.Order);
         Assert.Equal(CombatStop.MagazineEmpty, combat.Stop);
-        Assert.Equal(0, match.GetRobot(shooter).Queue.Count);
+        Assert.Equal(0, match.GetUnit(shooter).Queue.Count);
         Assert.Equal(300 - 20, match.GetBuilding(turret).Hp);
-        Assert.Contains(events.OfType<CombatStopped>(), e => e.Robot == shooter && e.Reason == CombatStop.MagazineEmpty);
+        Assert.Contains(events.OfType<CombatStopped>(), e => e.Unit == shooter && e.Reason == CombatStop.MagazineEmpty);
     }
 
     [Fact]
@@ -96,16 +96,16 @@ public sealed class AttackTests
     {
         Match match = TestMatches.OnFlatGround();
         match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(0f, 0f, 8f));
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, -4f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, -4f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 30);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [shooter]).Succeeded);
-        Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Weapon!.Order);
+        Assert.Equal(CombatOrder.Rearming, match.GetUnit(shooter).Weapon!.Order);
 
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Weapon!.IsMagazineFull, 15f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(shooter).Weapon!.IsMagazineFull, 15f));
         Assert.Equal(6, CombatTestMatches.AmmoOf(match, SideId.Cyan));
         TestMatches.RunTicks(match, 1);
-        Assert.Equal(CombatOrder.Idle, match.GetRobot(shooter).Weapon!.Order);
+        Assert.Equal(CombatOrder.Idle, match.GetUnit(shooter).Weapon!.Order);
         Assert.Equal(OrderRejection.MagazineFull, TestOrders.For(match, MatchOrderKind.Rearm, [shooter]).Rejection);
     }
 
@@ -114,11 +114,11 @@ public sealed class AttackTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(0f, 0f, 2.5f));
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 5);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [shooter], factory).Succeeded);
-        WeaponState combat = match.GetRobot(shooter).Weapon!;
+        WeaponState combat = match.GetUnit(shooter).Weapon!;
         Assert.Equal(5, combat.Ammo);
         Assert.Equal(CombatOrder.WaitingForAmmo, combat.Order);
         Assert.Equal(CombatStop.WaitingForAmmo, combat.Stop);
@@ -137,7 +137,7 @@ public sealed class AttackTests
         EntityId enemyFactory = match.AddBuilding(SideId.Orange, TestMatches.MunitionsFactory, new Vector3(6f, 0f, 6f));
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(-6f, 0f, 6f), underConstruction: true);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-6f, 0f, -6f));
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
 
         Assert.Equal(OrderRejection.NotOwned, Rearm(match, shooter, enemyFactory));
         Assert.Equal(OrderRejection.MunitionsFactoryUnderConstruction, Rearm(match, shooter, site));
@@ -146,17 +146,17 @@ public sealed class AttackTests
     }
 
     [Fact]
-    public void WithAutoRearmAnEmptyRobotRearmsThenGoesBackToItsTarget()
+    public void WithAutoRearmAnEmptyUnitRearmsThenGoesBackToItsTarget()
     {
         Match match = TestMatches.OnFlatGround();
         match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(-6f, 0f, 0f));
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(8f, 0f, 0f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 30);
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [shooter], true)).Succeeded);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], turret).Succeeded);
-        WeaponState combat = match.GetRobot(shooter).Weapon!;
+        WeaponState combat = match.GetUnit(shooter).Weapon!;
         Assert.Equal(CombatOrder.Rearming, combat.Order);
         Assert.Equal(turret, combat.ResumeTarget);
 
@@ -166,36 +166,36 @@ public sealed class AttackTests
     }
 
     [Fact]
-    public void AnIdleCombatRobotFiresAtEnemyCombatRobotsInRangeButNotAtWorkers()
+    public void AnIdleCombatUnitFiresAtEnemyCombatUnitsInRangeButNotAtWorkers()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
-        EntityId worker = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(3f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(3f, 0f, 0f));
         match.SetAmmo(shooter, 10);
 
         TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
-        Assert.Equal(80, match.GetRobot(worker).Hp);
-        Assert.True(match.IsRobotIdle(shooter));
+        Assert.Equal(80, match.GetUnit(worker).Hp);
+        Assert.True(match.IsUnitIdle(shooter));
 
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(-5f, 0f, 0f));
-        Assert.False(match.IsRobotIdle(shooter));
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, new Vector3(-5f, 0f, 0f));
+        Assert.False(match.IsUnitIdle(shooter));
         TestMatches.RunTicks(match, 1);
-        Assert.Equal(110, match.GetRobot(enemy).Hp);
-        Assert.Equal(9, match.GetRobot(shooter).Weapon!.Ammo);
+        Assert.Equal(110, match.GetUnit(enemy).Hp);
+        Assert.Equal(9, match.GetUnit(shooter).Weapon!.Ammo);
     }
 
     [Fact]
     public void AMoveOrderCancelsTheAttack()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(5f, 0f, 0f));
         match.SetAmmo(shooter, 10);
         TestOrders.For(match, MatchOrderKind.Attack, [shooter], turret);
 
         Assert.True(TestOrders.Move(match, [shooter], new Vector3(-6f, 0f, 0f)).Succeeded);
 
-        WeaponState combat = match.GetRobot(shooter).Weapon!;
+        WeaponState combat = match.GetUnit(shooter).Weapon!;
         Assert.Equal(CombatOrder.Moving, combat.Order);
         Assert.Equal(CombatTarget.None, combat.Target);
         Assert.True(TestMatches.RunUntil(match, () => combat.Order == CombatOrder.Idle, 10f));
@@ -206,15 +206,15 @@ public sealed class AttackTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, new Vector3(0f, 0f, 3f));
-        EntityId shooter = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
+        EntityId shooter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(0f, 0f, 0f));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, new Vector3(6f, 0f, -2f));
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 24);
 
         Assert.True(TestOrders.Queue(match, MatchOrderKind.Rearm, [shooter], factory).Succeeded);
-        Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Weapon!.Order);
+        Assert.Equal(CombatOrder.Rearming, match.GetUnit(shooter).Weapon!.Order);
         Assert.True(TestOrders.Queue(match, MatchOrderKind.Attack, [shooter], turret).Succeeded);
 
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Weapon!.Order == CombatOrder.Attacking, 5f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(shooter).Weapon!.Order == CombatOrder.Attacking, 5f));
         Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(turret).Hp < 300, 5f));
     }
 

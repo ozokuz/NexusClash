@@ -7,19 +7,19 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// What one Bot decision sees and does: its Side of the match, the match's rules and the Bot tuning,
 /// read-only queries over the match, and the orders it gives, through the same sink as any other
-/// source, so every order is validated by the match. Robots and buildings are listed in entity-id order.
+/// source, so every order is validated by the match. Units and buildings are listed in entity-id order.
 /// </summary>
 internal sealed partial class BotWorld
 {
     private readonly BotGroundPaths _paths;
-    private readonly List<RobotState> _robots = new();
+    private readonly List<UnitState> _units = new();
     private readonly List<BuildingState> _buildings = new();
 
     public BotWorld(Match match, SideId side, IOrderSink sink, BotGroundPaths paths, BotRoster roster)
@@ -41,8 +41,8 @@ internal sealed partial class BotWorld
     public BotTuningRecord Tuning { get; }
     public BotRoster Roster { get; }
 
-    /// <summary>The Side's Robots, dead ones not yet removed included, in entity-id order.</summary>
-    public IReadOnlyList<RobotState> Robots => _robots;
+    /// <summary>The Side's Units, dead ones not yet removed included, in entity-id order.</summary>
+    public IReadOnlyList<UnitState> Units => _units;
 
     /// <summary>The Side's buildings, destroyed ones not yet removed included, in entity-id order.</summary>
     public IReadOnlyList<BuildingState> Buildings => _buildings;
@@ -50,15 +50,15 @@ internal sealed partial class BotWorld
     /// <summary>The Side's main HQ: its first live finished HQ, else its first live HQ site; null with none.</summary>
     public BuildingState? Hq { get; private set; }
 
-    /// <summary>Lists the Side's Robots and buildings again, after an order may have added a building.</summary>
+    /// <summary>Lists the Side's Units and buildings again, after an order may have added a building.</summary>
     public void Refresh()
     {
-        _robots.Clear();
-        foreach (RobotState robot in Match.Robots)
+        _units.Clear();
+        foreach (UnitState unit in Match.Units)
         {
-            if (robot.Side == Side)
+            if (unit.Side == Side)
             {
-                _robots.Add(robot);
+                _units.Add(unit);
             }
         }
 
@@ -111,17 +111,17 @@ internal sealed partial class BotWorld
     public bool IsFactory(BuildingState building)
     {
         BuildingRecord record = Match.Definitions.GetBuilding(building.Definition);
-        return record.IsAutomaticFactory || record.IsRobotFactory;
+        return record.IsAutomaticFactory || record.IsProductionBuilding;
     }
 
     /// <summary>The Raw resource <paramref name="building"/> gathers as a Resource Station; null when it is not one.</summary>
     public DefinitionId? StationGoodOf(BuildingState building) => Match.Definitions.GetBuilding(building.Definition).StationGood;
 
-    public RobotState? Robot(EntityId id) => Match.TryGetRobot(id, out RobotState robot) ? robot : null;
+    public UnitState? Unit(EntityId id) => Match.TryGetUnit(id, out UnitState unit) ? unit : null;
 
     public BuildingState? Building(EntityId id) => !id.IsNone && Match.TryGetBuilding(id, out BuildingState building) ? building : null;
 
-    public bool IsLive(EntityId robot) => Robot(robot) is { IsAlive: true };
+    public bool IsLive(EntityId unit) => Unit(unit) is { IsAlive: true };
 
     public bool IsVisible(EntityId entity) => Match.Fog.IsVisibleTo(Side, entity);
 
@@ -139,38 +139,38 @@ internal sealed partial class BotWorld
         return outcome;
     }
 
-    public OrderOutcome Move(IReadOnlyList<EntityId> robots, Vector3 point, float stoppingDistance) =>
-        Submit(MatchOrder.GroupMove(MatchOrderKind.Move, Side, Ids(robots), point, -1f, stoppingDistance));
+    public OrderOutcome Move(IReadOnlyList<EntityId> units, Vector3 point, float stoppingDistance) =>
+        Submit(MatchOrder.GroupMove(MatchOrderKind.Move, Side, Ids(units), point, -1f, stoppingDistance));
 
-    public OrderOutcome Move(EntityId robot, Vector3 point, float stoppingDistance) =>
-        Submit(MatchOrder.GroupMove(MatchOrderKind.Move, Side, One(robot), point, -1f, stoppingDistance));
+    public OrderOutcome Move(EntityId unit, Vector3 point, float stoppingDistance) =>
+        Submit(MatchOrder.GroupMove(MatchOrderKind.Move, Side, One(unit), point, -1f, stoppingDistance));
 
-    public OrderOutcome AttackMove(IReadOnlyList<EntityId> robots, Vector3 point, float stoppingDistance) =>
-        Submit(MatchOrder.GroupMove(MatchOrderKind.AttackMove, Side, Ids(robots), point, -1f, stoppingDistance));
+    public OrderOutcome AttackMove(IReadOnlyList<EntityId> units, Vector3 point, float stoppingDistance) =>
+        Submit(MatchOrder.GroupMove(MatchOrderKind.AttackMove, Side, Ids(units), point, -1f, stoppingDistance));
 
-    public OrderOutcome ForRobot(MatchOrderKind kind, EntityId robot, EntityId target) =>
-        Submit(MatchOrder.ForRobots(kind, Side, One(robot), target));
+    public OrderOutcome ForUnit(MatchOrderKind kind, EntityId unit, EntityId target) =>
+        Submit(MatchOrder.ForUnits(kind, Side, One(unit), target));
 
-    public OrderOutcome ForRobots(MatchOrderKind kind, IReadOnlyList<EntityId> robots, EntityId target) =>
-        Submit(MatchOrder.ForRobots(kind, Side, Ids(robots), target));
+    public OrderOutcome ForUnits(MatchOrderKind kind, IReadOnlyList<EntityId> units, EntityId target) =>
+        Submit(MatchOrder.ForUnits(kind, Side, Ids(units), target));
 
-    public OrderOutcome SetAutoRearm(IReadOnlyList<EntityId> robots) => Submit(MatchOrder.SetAutoRearm(Side, Ids(robots), true));
+    public OrderOutcome SetAutoRearm(IReadOnlyList<EntityId> units) => Submit(MatchOrder.SetAutoRearm(Side, Ids(units), true));
 
     public OrderOutcome PlaceBuilding(DefinitionId building, BuildPlacement placement) =>
         Submit(MatchOrder.PlaceBuilding(Side, building, placement));
 
-    public OrderOutcome EnqueueRobot(BuildingState factory, DefinitionId robot) =>
-        Submit(MatchOrder.EnqueueRobot(Side, factory.Id, robot));
+    public OrderOutcome EnqueueUnit(BuildingState factory, DefinitionId unit) =>
+        Submit(MatchOrder.EnqueueUnit(Side, factory.Id, unit));
 
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 
     public PlacementCheck CheckPlacement(DefinitionId building, BuildPlacement placement) => Match.CheckPlacement(Side, building, placement);
 
-    private static EntityId[] One(EntityId robot) => [robot];
+    private static EntityId[] One(EntityId unit) => [unit];
 
-    /// <summary>A copy of <paramref name="robots"/>: an order keeps its own list.</summary>
-    private static EntityId[] Ids(IReadOnlyList<EntityId> robots) => [.. robots];
+    /// <summary>A copy of <paramref name="units"/>: an order keeps its own list.</summary>
+    private static EntityId[] Ids(IReadOnlyList<EntityId> units) => [.. units];
 
     // --- Ground paths -------------------------------------------------------------------------
 

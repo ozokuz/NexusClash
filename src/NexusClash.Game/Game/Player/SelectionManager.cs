@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Player;
 
 /// <summary>
-/// The local player's selection: a set of Robot ids (in the order they were picked) or one
+/// The local player's selection: a set of Unit ids (in the order they were picked) or one
 /// building id, and the HUD's change event. The ids are the selection; an id may disappear from
 /// the match at any time (destroyed, out of sight, rewound by a keyframe restore), and
 /// <see cref="PruneMissing"/> drops those the latest <see cref="MatchView"/> no longer holds. Picking
@@ -19,45 +19,45 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed class SelectionManager
 {
-    private readonly List<EntityId> _robotIds = new();
-    private readonly HashSet<EntityId> _robotIdSet = new();
-    private readonly Dictionary<EntityId, Robot> _robotNodes = new();
-    private readonly List<Robot> _resolvedRobots = new();
+    private readonly List<EntityId> _unitIds = new();
+    private readonly HashSet<EntityId> _unitIdSet = new();
+    private readonly Dictionary<EntityId, Unit> _unitNodes = new();
+    private readonly List<Unit> _resolvedUnits = new();
     private EntityId _buildingId = EntityId.None;
     private Building? _buildingNode;
 
     public event Action? SelectionChanged;
 
-    /// <summary>The selected Robots' ids, in the order they were picked.</summary>
-    public IReadOnlyList<EntityId> SelectedRobotIds => _robotIds;
+    /// <summary>The selected Units' ids, in the order they were picked.</summary>
+    public IReadOnlyList<EntityId> SelectedUnitIds => _unitIds;
 
     /// <summary>The selected building's id; none when no building is selected.</summary>
     public EntityId SelectedBuildingId => _buildingId;
 
-    /// <summary>The selected Robots' nodes that still exist, in selection order.</summary>
-    public IReadOnlyList<Robot> SelectedRobots
+    /// <summary>The selected Units' nodes that still exist, in selection order.</summary>
+    public IReadOnlyList<Unit> SelectedUnits
     {
         get
         {
-            _resolvedRobots.Clear();
-            foreach (EntityId id in _robotIds)
+            _resolvedUnits.Clear();
+            foreach (EntityId id in _unitIds)
             {
-                if (_robotNodes.TryGetValue(id, out Robot? robot) && GodotObject.IsInstanceValid(robot))
+                if (_unitNodes.TryGetValue(id, out Unit? unit) && GodotObject.IsInstanceValid(unit))
                 {
-                    _resolvedRobots.Add(robot);
+                    _resolvedUnits.Add(unit);
                 }
             }
 
-            return _resolvedRobots;
+            return _resolvedUnits;
         }
     }
 
     public Building? SelectedBuilding => _buildingNode != null && GodotObject.IsInstanceValid(_buildingNode) ? _buildingNode : null;
-    public bool HasRobotSelection => _robotIds.Count > 0;
+    public bool HasUnitSelection => _unitIds.Count > 0;
     public bool HasBuildingSelection => !_buildingId.IsNone;
 
-    /// <summary>True when Robot or building <paramref name="id"/> is selected.</summary>
-    public bool Contains(EntityId id) => !id.IsNone && (_robotIdSet.Contains(id) || _buildingId == id);
+    /// <summary>True when Unit or building <paramref name="id"/> is selected.</summary>
+    public bool Contains(EntityId id) => !id.IsNone && (_unitIdSet.Contains(id) || _buildingId == id);
 
     /// <summary>The id a picked entity node stands for in the match and its views.</summary>
     public static EntityId IdOf(SideEntity entity)
@@ -66,16 +66,16 @@ public sealed class SelectionManager
         return entity.Id;
     }
 
-    /// <summary>Drops Robots and buildings whose nodes were freed or died (a LAN Guest has no view to prune by).</summary>
+    /// <summary>Drops Units and buildings whose nodes were freed or died (a LAN Guest has no view to prune by).</summary>
     public void PruneDeadEntities()
     {
         bool changed = false;
-        for (int i = _robotIds.Count - 1; i >= 0; i--)
+        for (int i = _unitIds.Count - 1; i >= 0; i--)
         {
-            EntityId id = _robotIds[i];
-            if (!_robotNodes.TryGetValue(id, out Robot? robot) || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive)
+            EntityId id = _unitIds[i];
+            if (!_unitNodes.TryGetValue(id, out Unit? unit) || !GodotObject.IsInstanceValid(unit) || !unit.IsAlive)
             {
-                RemoveRobotAt(i);
+                RemoveUnitAt(i);
                 changed = true;
             }
         }
@@ -93,18 +93,18 @@ public sealed class SelectionManager
     }
 
     /// <summary>
-    /// Drops the ids <paramref name="view"/> no longer holds: dead Robots and buildings, and enemies
+    /// Drops the ids <paramref name="view"/> no longer holds: dead Units and buildings, and enemies
     /// that left sight (a remembered building stays). Run on every new view, a keyframe restore's too.
     /// </summary>
     public void PruneMissing(MatchView view)
     {
         ArgumentNullException.ThrowIfNull(view);
         bool changed = false;
-        for (int i = _robotIds.Count - 1; i >= 0; i--)
+        for (int i = _unitIds.Count - 1; i >= 0; i--)
         {
-            if (!view.TryGetRobot(_robotIds[i], out _))
+            if (!view.TryGetUnit(_unitIds[i], out _))
             {
-                RemoveRobotAt(i);
+                RemoveUnitAt(i);
                 changed = true;
             }
         }
@@ -123,7 +123,7 @@ public sealed class SelectionManager
 
     public void Clear()
     {
-        bool changed = _robotIds.Count > 0 || !_buildingId.IsNone;
+        bool changed = _unitIds.Count > 0 || !_buildingId.IsNone;
         ClearWithoutNotify();
         if (changed)
         {
@@ -131,16 +131,16 @@ public sealed class SelectionManager
         }
     }
 
-    public void SelectSingleRobot(Robot robot)
+    public void SelectSingleUnit(Unit unit)
     {
-        if (robot == null)
+        if (unit == null)
         {
             Clear();
             return;
         }
 
         ClearWithoutNotify();
-        AddRobot(robot);
+        AddUnit(unit);
         SelectionChanged?.Invoke();
     }
 
@@ -159,37 +159,37 @@ public sealed class SelectionManager
         SelectionChanged?.Invoke();
     }
 
-    public void ToggleRobot(Robot robot)
+    public void ToggleUnit(Unit unit)
     {
-        if (robot == null)
+        if (unit == null)
         {
             return;
         }
 
         ClearBuilding();
-        int index = _robotIds.IndexOf(IdOf(robot));
+        int index = _unitIds.IndexOf(IdOf(unit));
         if (index >= 0)
         {
-            RemoveRobotAt(index);
+            RemoveUnitAt(index);
         }
         else
         {
-            AddRobot(robot);
+            AddUnit(unit);
         }
 
         SelectionChanged?.Invoke();
     }
 
-    public void ReplaceWithRobots(IReadOnlyList<Robot> robots)
+    public void ReplaceWithUnits(IReadOnlyList<Unit> units)
     {
         ClearWithoutNotify();
-        if (robots != null)
+        if (units != null)
         {
-            for (int i = 0; i < robots.Count; i++)
+            for (int i = 0; i < units.Count; i++)
             {
-                if (robots[i] != null)
+                if (units[i] != null)
                 {
-                    AddRobot(robots[i]);
+                    AddUnit(units[i]);
                 }
             }
         }
@@ -197,20 +197,20 @@ public sealed class SelectionManager
         SelectionChanged?.Invoke();
     }
 
-    public void AddRobots(IReadOnlyList<Robot> robots)
+    public void AddUnits(IReadOnlyList<Unit> units)
     {
-        if (robots == null || robots.Count == 0)
+        if (units == null || units.Count == 0)
         {
             return;
         }
 
         bool changed = !_buildingId.IsNone;
         ClearBuilding();
-        for (int i = 0; i < robots.Count; i++)
+        for (int i = 0; i < units.Count; i++)
         {
-            if (robots[i] != null)
+            if (units[i] != null)
             {
-                changed |= AddRobot(robots[i]);
+                changed |= AddUnit(units[i]);
             }
         }
 
@@ -220,17 +220,17 @@ public sealed class SelectionManager
         }
     }
 
-    /// <summary>Keeps only the selected Robots among <paramref name="ids"/>.</summary>
+    /// <summary>Keeps only the selected Units among <paramref name="ids"/>.</summary>
     public void KeepOnly(IReadOnlyCollection<EntityId> ids)
     {
         ArgumentNullException.ThrowIfNull(ids);
         HashSet<EntityId> keep = new(ids);
         bool changed = false;
-        for (int i = _robotIds.Count - 1; i >= 0; i--)
+        for (int i = _unitIds.Count - 1; i >= 0; i--)
         {
-            if (!keep.Contains(_robotIds[i]))
+            if (!keep.Contains(_unitIds[i]))
             {
-                RemoveRobotAt(i);
+                RemoveUnitAt(i);
                 changed = true;
             }
         }
@@ -241,39 +241,39 @@ public sealed class SelectionManager
         }
     }
 
-    /// <summary>Removes Robot <paramref name="id"/> from the selection.</summary>
-    public void RemoveRobot(EntityId id)
+    /// <summary>Removes Unit <paramref name="id"/> from the selection.</summary>
+    public void RemoveUnit(EntityId id)
     {
-        int index = _robotIds.IndexOf(id);
+        int index = _unitIds.IndexOf(id);
         if (index >= 0)
         {
-            RemoveRobotAt(index);
+            RemoveUnitAt(index);
             SelectionChanged?.Invoke();
         }
     }
 
-    private bool AddRobot(Robot robot)
+    private bool AddUnit(Unit unit)
     {
-        EntityId id = IdOf(robot);
-        if (!_robotIdSet.Add(id))
+        EntityId id = IdOf(unit);
+        if (!_unitIdSet.Add(id))
         {
             return false;
         }
 
-        _robotIds.Add(id);
-        _robotNodes[id] = robot;
-        robot.SetSelected(true);
+        _unitIds.Add(id);
+        _unitNodes[id] = unit;
+        unit.SetSelected(true);
         return true;
     }
 
-    private void RemoveRobotAt(int index)
+    private void RemoveUnitAt(int index)
     {
-        EntityId id = _robotIds[index];
-        _robotIds.RemoveAt(index);
-        _robotIdSet.Remove(id);
-        if (_robotNodes.Remove(id, out Robot? robot) && GodotObject.IsInstanceValid(robot))
+        EntityId id = _unitIds[index];
+        _unitIds.RemoveAt(index);
+        _unitIdSet.Remove(id);
+        if (_unitNodes.Remove(id, out Unit? unit) && GodotObject.IsInstanceValid(unit))
         {
-            robot.SetSelected(false);
+            unit.SetSelected(false);
         }
     }
 
@@ -290,9 +290,9 @@ public sealed class SelectionManager
 
     private void ClearWithoutNotify()
     {
-        for (int i = _robotIds.Count - 1; i >= 0; i--)
+        for (int i = _unitIds.Count - 1; i >= 0; i--)
         {
-            RemoveRobotAt(i);
+            RemoveUnitAt(i);
         }
 
         ClearBuilding();

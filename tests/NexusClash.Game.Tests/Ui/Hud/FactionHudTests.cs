@@ -5,7 +5,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -95,16 +95,16 @@ public sealed class FactionHudTests
         MatchStaging.FinishConstruction(workshop);
         input.Selection.SelectSingleBuilding(workshop);
         view.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
-        RobotFactoryPanelView panel = view.FactoryPanel;
+        ProductionBuildingPanelView panel = view.FactoryPanel;
 
         AssertThat(panel.QueueButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { SecondFaction.Hauler });
         AssertThat(panel.QueueButtons[0].Button.Badge!.Key).IsEqual("Z");
-        AssertThat(panel.RingTooltip()!.Body).IsEqual("Queue a robot with Z.");
+        AssertThat(panel.RingTooltip()!.Body).IsEqual("Queue a unit with Z.");
 
         AssertThat(input.HandleHotkey(Key.X, shiftHeld: false, match)).IsFalse();
         AssertThat(input.HandleHotkey(Key.Z, shiftHeld: false, match)).IsTrue();
         match.RunTicks(1);
-        AssertThat(workshop.RobotFactory!.ActiveRobot).IsEqual(SecondFaction.Hauler);
+        AssertThat(workshop.ProductionBuilding!.ActiveUnit).IsEqual(SecondFaction.Hauler);
     }
 
     [TestCase]
@@ -145,12 +145,12 @@ public sealed class FactionHudTests
     }
 
     [TestCase]
-    public void TheAutoRearmIconIsTheGoodTheRobotsWeaponFires()
+    public void TheAutoRearmIconIsTheGoodTheUnitsWeaponFires()
     {
         NavSceneRoot nav = Start(MatchSeats.HostVsBot, SecondFaction.Clankers, SecondFaction.Clankers, RulesWithManaWell());
         MatchController match = nav.MatchController;
         HumanPlayerInput input = nav.Arena!.PlayerInput;
-        input.Selection.ReplaceWithRobots(new List<Robot> { SpawnCombatRobot(match), match.GetRobots(SideId.Cyan)[0] });
+        input.Selection.ReplaceWithUnits(new List<Unit> { SpawnCombatRobot(match), match.GetUnits(SideId.Cyan)[0] });
         SelectionPanelView view = nav.Hud!.SelectionView;
         view.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
 
@@ -167,18 +167,18 @@ public sealed class FactionHudTests
                 building.DisplayName = "Mana Well";
                 building.RearmGood = ShippedGoods.Crystal.Value;
             })],
-            [TestCatalogs.CopyRobot(RobotIds.CombatRobot, robot => robot.WeaponGood = ShippedGoods.Crystal.Value)]);
+            [TestCatalogs.CopyUnit(UnitIds.CombatRobot, unit => unit.WeaponGood = ShippedGoods.Crystal.Value)]);
     }
 
-    private static Robot SpawnCombatRobot(MatchController match) =>
-        match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
+    private static Unit SpawnCombatRobot(MatchController match) =>
+        match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
 
     private static string NoticeWhenRearmingNowhere(NavSceneRoot nav)
     {
         MatchController match = nav.MatchController;
         HumanPlayerInput input = nav.Arena!.PlayerInput;
-        input.Selection.SelectSingleRobot(SpawnCombatRobot(match));
-        input.HandleHotkey(ControlBindings.RearmCombatRobots, shiftHeld: false, match);
+        input.Selection.SelectSingleUnit(SpawnCombatRobot(match));
+        input.HandleHotkey(ControlBindings.RearmCombatUnits, shiftHeld: false, match);
         match.RunTicks(1);
         return nav.Hud!.Notice.Message;
     }

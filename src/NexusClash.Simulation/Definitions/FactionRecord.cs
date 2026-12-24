@@ -5,7 +5,7 @@ using NexusClash.Simulation.Goods;
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
-/// A Faction: what a Side that plays it opens with, may place and may grow to. It names Goods, Robots
+/// A Faction: what a Side that plays it opens with, may place and may grow to. It names Goods, Units
 /// and buildings of the match's one catalogue by id, so Factions can share content. What a factory
 /// produces belongs to that factory's <see cref="BuildingRecord"/>.
 /// </summary>
@@ -19,14 +19,14 @@ public sealed record FactionRecord
     /// <summary>The buildings its Sides may place, in the order the UI shows them.</summary>
     public ValueList<DefinitionId> Buildings { get; init; } = [];
 
-    /// <summary>The Robots a Side opens with round its HQ, in the order they spawn.</summary>
-    public ValueList<OpeningRobots> OpeningRobots { get; init; } = [];
+    /// <summary>The Units a Side opens with round its HQ, in the order they spawn.</summary>
+    public ValueList<OpeningUnits> OpeningUnits { get; init; } = [];
 
     /// <summary>The Goods a Side opens with, before the Starting resources Match setting.</summary>
     public GoodAmounts OpeningGoods { get; init; } = [];
 
-    /// <summary>The most Robots a Side may have, those being built included.</summary>
-    public int RobotCap { get; init; }
+    /// <summary>The most Units a Side may have, those being built included.</summary>
+    public int UnitCap { get; init; }
 
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();

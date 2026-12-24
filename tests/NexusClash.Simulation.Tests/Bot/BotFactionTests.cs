@@ -5,7 +5,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Tests.Bot;
 
 /// <summary>
 /// The Bot plays a Faction it was not written for (<see cref="TestPotters"/>): it finds its Stations,
-/// factories and Robots by what they do and follows the plan authored on the Faction.
+/// factories and Units by what they do and follows the plan authored on the Faction.
 /// </summary>
 public sealed class BotFactionTests
 {
@@ -32,22 +32,22 @@ public sealed class BotFactionTests
         MatchRunner runner = new(match, [bot], record: false);
         List<MatchOrder> orders = [];
         HashSet<DefinitionId> gathered = [];
-        HashSet<EntityId> openingRobots = [.. match.Robots.Select(robot => robot.Id)];
+        HashSet<EntityId> openingUnits = [.. match.Units.Select(unit => unit.Id)];
         HashSet<DefinitionId> built = [];
 
         for (int tick = 0; tick < MaxSeconds * TickRate.TicksPerSecond && bot.LaunchCount == 0; tick++)
         {
             orders.AddRange(runner.Step().Applied.Select(applied => applied.Order));
-            foreach (RobotState robot in match.Robots.Where(robot => robot.Side == SideId.Orange))
+            foreach (UnitState unit in match.Units.Where(unit => unit.Side == SideId.Orange))
             {
-                if (robot.Gathering is { HasCargo: true, CargoType: DefinitionId good })
+                if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId good })
                 {
                     gathered.Add(good);
                 }
 
-                if (!openingRobots.Contains(robot.Id))
+                if (!openingUnits.Contains(unit.Id))
                 {
-                    built.Add(robot.Definition);
+                    built.Add(unit.Definition);
                 }
             }
         }
@@ -62,9 +62,9 @@ public sealed class BotFactionTests
         Assert.Contains(TestPotters.Bowman, built);
         Assert.True(bot.LaunchCount > 0, $"The Bot launched no attack within {MaxSeconds} s.");
         Assert.NotEmpty(bot.AttackGroup);
-        Assert.All(bot.AttackGroup, id => Assert.Equal(TestPotters.Bowman, match.GetRobot(id).Definition));
-        Assert.All(orders.Where(order => order.Kind == MatchOrderKind.Build).SelectMany(order => order.Robots),
-            id => Assert.Equal(TestPotters.Mason, match.GetRobot(id).Definition));
+        Assert.All(bot.AttackGroup, id => Assert.Equal(TestPotters.Bowman, match.GetUnit(id).Definition));
+        Assert.All(orders.Where(order => order.Kind == MatchOrderKind.Build).SelectMany(order => order.Units),
+            id => Assert.Equal(TestPotters.Mason, match.GetUnit(id).Definition));
     }
 
     /// <summary>The Potters without one role each; the plan still names what is gone.</summary>

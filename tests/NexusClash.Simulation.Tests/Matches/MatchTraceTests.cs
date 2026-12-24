@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Tests.Shared.Traces;
@@ -38,11 +38,11 @@ public sealed class MatchTraceTests
         MatchTrace[] traces = ParallelWork.Run([.. Enumerable.Range(0, _scenarios.Length)], i =>
         {
             StagedMatch staged = _scenarios[i].Declare().Build();
-            return MatchTrace.Record(staged, _scenarios[i].Seconds, () => rearmed[i] |= IsAnyRobotRearming(staged));
+            return MatchTrace.Record(staged, _scenarios[i].Seconds, () => rearmed[i] |= IsAnyUnitRearming(staged));
         });
 
         // The scenarios must keep reaching what they are here to pin.
-        Assert.True(rearmed[Array.FindIndex(_scenarios, scenario => scenario.Name == Combat)], "No Robot went to Rearm in the combat scenario.");
+        Assert.True(rearmed[Array.FindIndex(_scenarios, scenario => scenario.Name == Combat)], "No Unit went to Rearm in the combat scenario.");
         TraceEntry outcome = Traced(Result).Samples[^1].Entries.Single(entry => entry.Kind == "outcome");
         Assert.StartsWith("won by", outcome.Value, StringComparison.Ordinal);
 
@@ -76,27 +76,27 @@ public sealed class MatchTraceTests
     [Fact]
     public void AChangedCombatNumberIsReportedWithItsScenarioTickAndEntity()
     {
-        AssertReported(Combat, 60f, robot => robot.Weapon is { PicksTargets: true } weapon ? robot with { Weapon = weapon with { Damage = weapon.Damage + 1 } } : robot);
+        AssertReported(Combat, 60f, unit => unit.Weapon is { PicksTargets: true } weapon ? unit with { Weapon = weapon with { Damage = weapon.Damage + 1 } } : unit);
     }
 
     [Fact]
     public void AChangedGatheringNumberIsReportedWithItsScenarioTickAndEntity()
     {
-        AssertReported(Economy, 30f, robot => robot.Gathering is { } gathering ? robot with { Gathering = gathering with { FillSeconds = gathering.FillSeconds + 0.5f } } : robot);
+        AssertReported(Economy, 30f, unit => unit.Gathering is { } gathering ? unit with { Gathering = gathering with { FillSeconds = gathering.FillSeconds + 0.5f } } : unit);
     }
 
     [Fact]
     public void ATraceReadsBackFromItsText()
     {
-        MatchTrace trace = OneRobot("worker cyan hp=80 at=1.5,0,-2");
+        MatchTrace trace = OneUnit("worker cyan hp=80 at=1.5,0,-2");
 
         Assert.Null(MatchTrace.Parse(trace.Format()).DescribeDifference(trace, "Any"));
     }
 
     [Fact]
-    public void ARobotOnlyOneTraceHasIsReported()
+    public void AUnitOnlyOneTraceHasIsReported()
     {
-        MatchTrace with = OneRobot("worker cyan hp=80 at=1.5,0,-2");
+        MatchTrace with = OneUnit("worker cyan hp=80 at=1.5,0,-2");
         MatchTrace without = new([new TraceSample(100, [new TraceEntry("goods", "cyan", "")])]);
 
         Assert.Contains("tick 100: robot 12", with.DescribeDifference(without, "Any"), StringComparison.Ordinal);
@@ -106,19 +106,19 @@ public sealed class MatchTraceTests
     [Fact]
     public void ATraceThatEndsEarlyIsReported()
     {
-        MatchTrace trace = OneRobot("worker cyan hp=80 at=1.5,0,-2");
+        MatchTrace trace = OneUnit("worker cyan hp=80 at=1.5,0,-2");
 
         Assert.Contains("in length", trace.DescribeDifference(new MatchTrace([]), "Any"), StringComparison.Ordinal);
     }
 
-    private static MatchTrace OneRobot(string value) =>
+    private static MatchTrace OneUnit(string value) =>
         new([new TraceSample(100, [new TraceEntry("robot", "12", value), new TraceEntry("goods", "cyan", "")])]);
 
-    /// <summary>Plays the first <paramref name="seconds"/> of a scenario with changed Robots; its baseline must report it.</summary>
-    private static void AssertReported(string name, float seconds, Func<RobotRecord, RobotRecord> change)
+    /// <summary>Plays the first <paramref name="seconds"/> of a scenario with changed Units; its baseline must report it.</summary>
+    private static void AssertReported(string name, float seconds, Func<UnitRecord, UnitRecord> change)
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        MatchDefinitions changed = shipped.With(robots: [.. shipped.Robots.Select(change)]);
+        MatchDefinitions changed = shipped.With(units: [.. shipped.Units.Select(change)]);
         StagedMatch staged = _scenarios.Single(scenario => scenario.Name == name).Declare().WithDefinitions(changed).Build();
 
         string? difference = MatchTraceBaselines.Load(name).DescribeDifference(MatchTrace.Record(staged, seconds), name);
@@ -126,11 +126,11 @@ public sealed class MatchTraceTests
         Assert.Matches($"^Match trace \"{name}\" differs from its baseline at tick \\d+: (robot|building|deposit|goods) \\w+ ", difference);
     }
 
-    private static bool IsAnyRobotRearming(StagedMatch staged)
+    private static bool IsAnyUnitRearming(StagedMatch staged)
     {
-        foreach (RobotState robot in staged.Match.Robots)
+        foreach (UnitState unit in staged.Match.Units)
         {
-            if (robot is { IsAlive: true, Weapon.Order: CombatOrder.Rearming })
+            if (unit is { IsAlive: true, Weapon.Order: CombatOrder.Rearming })
             {
                 return true;
             }

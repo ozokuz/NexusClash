@@ -4,7 +4,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Tools;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -20,7 +20,7 @@ public sealed class CameraFocusTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public async Task SpaceCentersOnSelectedRobotsThenSelectedBuildingThenHq()
+    public async Task SpaceCentersOnSelectedUnitsThenSelectedBuildingThenHq()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "CameraFocusRoot" };
@@ -36,17 +36,17 @@ public sealed class CameraFocusTests
             SelectionManager selection = arena.PlayerInput.Selection;
             Vector3 playerHq = new(arena.Map.PlayerHq.X, 0f, arena.Map.PlayerHq.Z);
 
-            // Robots selected: the centroid of the selected Robots.
-            Robot a = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, new Vector3(-6f, 0f, 4f));
-            Robot b = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(2f, 0f, 8f));
-            selection.ReplaceWithRobots(new[] { a, b });
+            // Units selected: the centroid of the selected Units.
+            Unit a = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, new Vector3(-6f, 0f, 4f));
+            Unit b = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(2f, 0f, 8f));
+            selection.ReplaceWithUnits(new[] { a, b });
             cam.CenterOn(playerHq);
             cam.CenterOnSelectionOrHq();
             Vector3 centroid = (a.GlobalPosition + b.GlobalPosition) / 2f;
             AssertThat(cam.FocusPoint.X).IsEqualApprox(centroid.X, 0.01f);
             AssertThat(cam.FocusPoint.Z).IsEqualApprox(centroid.Z, 0.01f);
 
-            // It centers once: moving the Robots afterwards doesn't move the camera.
+            // It centers once: moving the Units afterwards doesn't move the camera.
             Vector3 focused = cam.FocusPoint;
             a.GlobalPosition += new Vector3(10f, 0f, 0f);
             await runner.SimulateFrames(2);

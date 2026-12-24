@@ -8,7 +8,7 @@ namespace NexusClash.Player;
 public sealed partial class HumanPlayerInput
 {
     /// <summary>
-    /// Raised when the player gives the selected Robots an Order, with its kind and where it leads.
+    /// Raised when the player gives the selected Units an Order, with its kind and where it leads.
     /// Local UI only (the order ping of the Path markers): fires on a LAN Guest too.
     /// </summary>
     public event System.Action<MatchOrderKind, Vector3>? OrderPinged;

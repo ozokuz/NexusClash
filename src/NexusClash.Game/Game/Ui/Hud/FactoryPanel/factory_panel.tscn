@@ -1,19 +1,19 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Ui/Hud/FactoryPanel/RobotFactoryPanelView.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/FactoryPanel/ProductionBuildingPanelView.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/FactoryPanel/FactoryRingControl.cs" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/queue_slot.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/robot_queue_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="4"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/worker.png" id="6"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/arrow.png" id="8"]
 
-[node name="FactoryControls" type="VBoxContainer" node_paths=PackedStringArray("_ringControl", "_ringRobotIcon", "_ringCenterText", "_ringSecondsBadge", "_ringSecondsText", "_slots", "_noteText", "_queueButtonGrid")]
+[node name="FactoryControls" type="VBoxContainer" node_paths=PackedStringArray("_ringControl", "_ringUnitIcon", "_ringCenterText", "_ringSecondsBadge", "_ringSecondsText", "_slots", "_noteText", "_queueButtonGrid")]
 visible = false
 mouse_filter = 2
 theme_override_constants/separation = 8
 script = ExtResource("1")
 _ringControl = NodePath("Conveyor/Ring")
-_ringRobotIcon = NodePath("Conveyor/Ring/Icon_Worker")
+_ringUnitIcon = NodePath("Conveyor/Ring/Icon_Worker")
 _ringCenterText = NodePath("Conveyor/Ring/CenterText")
 _ringSecondsBadge = NodePath("Conveyor/Ring/Seconds")
 _ringSecondsText = NodePath("Conveyor/Ring/Seconds/Text")

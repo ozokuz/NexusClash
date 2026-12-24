@@ -93,8 +93,8 @@ public sealed class BuildingKeyframeTests
                 if (!site.IsNone)
                 {
                     BuildingState placed = match.GetBuilding(site);
-                    EntityId builder = match.SpawnRobot(side, TestMatches.Worker, match.Map!.Terrain.OnGround(placed.Position + new Vector3(2.6f, 0f, 0f)));
-                    match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.Build, side, [builder], site));
+                    EntityId builder = match.SpawnUnit(side, TestMatches.Worker, match.Map!.Terrain.OnGround(placed.Position + new Vector3(2.6f, 0f, 0f)));
+                    match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Build, side, [builder], site));
                 }
             }
 

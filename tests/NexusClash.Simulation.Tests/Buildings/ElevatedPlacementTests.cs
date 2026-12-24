@@ -20,8 +20,8 @@ public sealed class ElevatedPlacementTests
         GeneratedMap map = TestElevationMaps.TwoLevelMap();
         Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
         // Placement needs current sight: two Cyan Workers stand by the spots under test.
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-3f, 0f, 6f));
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(14f, MapTerrain.LevelHeight, 5f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-3f, 0f, 6f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(14f, MapTerrain.LevelHeight, 5f));
         TestMatches.RunTicks(match, 1);
 
         // High ground: valid, and the building stands on the level's ground.

@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.MapGeneration;
 /// <summary>
 /// A Ramp: a rectangle of cells sloping from <see cref="LowLevel"/> up to the next Elevation level,
 /// climbing towards <see cref="Uphill"/>. Its low end opens onto ground of the low level and its
-/// high end onto ground of the level above; its sides are Cliffs. Robots move between levels only
+/// high end onto ground of the level above; its sides are Cliffs. Units move between levels only
 /// over Ramps. Cell coordinates are those of the <see cref="MapTerrain"/> it belongs to.
 /// </summary>
 public sealed record MapRamp(int LowLevel, int MinX, int MinZ, int SizeX, int SizeZ, RampUphill Uphill)

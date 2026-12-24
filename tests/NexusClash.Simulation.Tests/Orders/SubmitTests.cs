@@ -19,8 +19,8 @@ public sealed class SubmitTests
     {
         // The same order a Host gives, sent by a Guest playing Orange, is refused: the issuer, not the order, decides.
         Match match = TestMatches.OnFlatGround();
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
-        var order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot], _to, -1f, 0.5f);
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
+        var order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [unit], _to, -1f, 0.5f);
 
         Assert.Equal(OrderRejection.NotOwned, TestMatches.Order(match, SideId.Orange, order).Rejection);
         Assert.Equal(OrderRejection.NotOwned, TestMatches.Order(match, SideId.Orange, order with { Side = SideId.Orange }).Rejection);
@@ -32,11 +32,11 @@ public sealed class SubmitTests
     {
         Match match = new(
             new MatchStartSettings(MatchFormat.FreeForAllThree, 7), TestMatches.Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
 
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Succeeded);
         Assert.True(match.IsDefeated(SideId.Cyan));
-        Assert.Equal(OrderRejection.SideDefeated, TestOrders.Move(match, SideId.Cyan, [robot], _to).Rejection);
+        Assert.Equal(OrderRejection.SideDefeated, TestOrders.Move(match, SideId.Cyan, [unit], _to).Rejection);
         Assert.Equal(OrderRejection.SideDefeated, TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Rejection);
 
         Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.Surrender(SideId.Orange)).Succeeded);
@@ -56,27 +56,27 @@ public sealed class SubmitTests
     {
         // A Guest's order comes off the wire: the match, not the network layer, refuses what no input could give.
         Match match = TestMatches.OnFlatGround();
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
-        var order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot], new Vector3(x, 0f, z), spacing, stopping);
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
+        var order = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [unit], new Vector3(x, 0f, z), spacing, stopping);
 
         Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Order(match, SideId.Cyan, order).Rejection);
     }
 
     [Fact]
-    public void AnOrderWithNoLiveRobotsIsRefused()
+    public void AnOrderWithNoLiveUnitsIsRefused()
     {
         Match match = TestMatches.OnFlatGround();
 
-        Assert.Equal(OrderRejection.NoRobots, TestOrders.Move(match, SideId.Cyan, [new EntityId(99)], _to).Rejection);
+        Assert.Equal(OrderRejection.NoUnits, TestOrders.Move(match, SideId.Cyan, [new EntityId(99)], _to).Rejection);
     }
 
     [Fact]
     public void TheOutcomeCarriesTheTagBack()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
 
-        OrderOutcome outcome = TestOrders.Submit(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [robot], tag: 41);
+        OrderOutcome outcome = TestOrders.Submit(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [unit], tag: 41);
 
         Assert.Equal(new OrderTag(41), outcome.Tag);
         Assert.Equal(MatchOrderKind.SetAutoRearm, outcome.Kind);
@@ -86,9 +86,9 @@ public sealed class SubmitTests
     public void TheTickReturnsAppliedOrdersWithTheirPhaseAndEveryOutcome()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _to);
-        var playerMove = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot], _to, -1f, 0.5f);
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _to);
+        var playerMove = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [unit], _to, -1f, 0.5f);
         var refused = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [enemy], _to, -1f, 0.5f);
         var botMove = MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Orange, [enemy], _from, -1f, 0.5f);
 
@@ -107,29 +107,29 @@ public sealed class SubmitTests
     public void AnOrderAppliesOnlyAtTheNextTickBoundary()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId robot = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _from);
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
 
-        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [robot], _to, -1f, 0.5f), new OrderTag(9));
+        match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [unit], _to, -1f, 0.5f), new OrderTag(9));
 
-        Assert.True(match.IsRobotIdle(robot));
+        Assert.True(match.IsUnitIdle(unit));
         Assert.Single(match.PendingOrders);
         TickResult result = match.Step();
         Assert.Equal(new OrderTag(9), Assert.Single(result.Outcomes).Tag);
         Assert.Empty(match.PendingOrders);
-        Assert.False(match.IsRobotIdle(robot));
+        Assert.False(match.IsUnitIdle(unit));
     }
 
     [Fact]
     public void ARefusedOrderIsNotAppliedAndRaisesNothing()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _to);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _to);
         match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [enemy], _from, -1f, 0.5f));
         TickResult result = match.Step();
 
         Assert.False(Assert.Single(result.Outcomes).Applied);
         Assert.Empty(result.Applied);
-        Assert.True(match.IsRobotIdle(enemy));
+        Assert.True(match.IsUnitIdle(enemy));
     }
 
     [Fact]

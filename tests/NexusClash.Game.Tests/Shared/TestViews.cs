@@ -12,7 +12,7 @@ namespace NexusClash.Tests.Shared;
 /// <summary>Views of Host entities as a LAN Guest receives them, for tests that draw one directly.</summary>
 public static class TestViews
 {
-    public static RobotView Robot(int id, SideId side, DefinitionId type, Vector3 position, int hp = 100) =>
+    public static UnitView Unit(int id, SideId side, DefinitionId type, Vector3 position, int hp = 100) =>
         new(new EntityId(id), side, type, position.ToNumerics(), 0f, hp, hp, false, null);
 
     public static BuildingView Building(

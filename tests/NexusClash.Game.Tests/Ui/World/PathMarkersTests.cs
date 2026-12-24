@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -21,7 +21,7 @@ using NexusClash.Simulation.Orders;
 namespace NexusClash.Tests.Ui.World;
 
 /// <summary>
-/// Path markers (#138): the selected Robots' remaining navigation path, chained queued Orders with
+/// Path markers (#138): the selected Units' remaining navigation path, chained queued Orders with
 /// markers colored by order kind, and a short-lived ping where each order is issued.
 /// </summary>
 [TestSuite]
@@ -29,7 +29,7 @@ namespace NexusClash.Tests.Ui.World;
 public sealed class PathMarkersTests
 {
     [TestCase]
-    public async Task SelectingARobotWalkingUpARampShowsThePathThroughTheRamp()
+    public async Task SelectingAUnitWalkingUpARampShowsThePathThroughTheRamp()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PathMarkersScene" });
         Node3D root = new() { Name = "PathMarkersRoot" };
@@ -43,11 +43,11 @@ public sealed class PathMarkersTests
             await runner.SimulateFrames(1);
             PathMarkers markers = AddPathMarkers(root, arena);
 
-            Robot walker = match.GetRobots(SideId.Cyan)[0];
+            Unit walker = match.GetUnits(SideId.Cyan)[0];
             Vector3 goal = new(14f, 0f, 4f);
-            AssertThat(RobotCommandService.IssueMoveOrder(walker, goal).AcceptedCount).IsEqual(1);
+            AssertThat(UnitCommandService.IssueMoveOrder(walker, goal).AcceptedCount).IsEqual(1);
             match.RunTicks(5);
-            arena.PlayerInput.Selection.SelectSingleRobot(walker);
+            arena.PlayerInput.Selection.SelectSingleUnit(walker);
             match.RunTicks(1);
             markers.Refresh();
 
@@ -83,17 +83,17 @@ public sealed class PathMarkersTests
             await runner.SimulateFrames(1);
             PathMarkers markers = AddPathMarkers(root, arena);
 
-            Robot worker = match.GetRobots(SideId.Cyan)[0];
-            input.Selection.SelectSingleRobot(worker);
+            Unit worker = match.GetUnits(SideId.Cyan)[0];
+            input.Selection.SelectSingleUnit(worker);
             Vector3 first = OpenGround.Near(match, worker.GlobalPosition + new Vector3(4f, 0f, 0f), 1f);
             Vector3 second = OpenGround.Near(match, worker.GlobalPosition + new Vector3(4f, 0f, 4f), 1f);
 
-            // An Attack needs a target its Side sees: bring an enemy Robot into sight first.
-            EntityId enemyId = TestRobots.Of(match, SideId.Orange)[0].Id;
-            MatchStaging.WalkRobot(match, enemyId, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
+            // An Attack needs a target its Side sees: bring an enemy Unit into sight first.
+            EntityId enemyId = TestUnits.Of(match, SideId.Orange)[0].Id;
+            MatchStaging.WalkUnit(match, enemyId, OpenGround.Near(match, worker.GlobalPosition + new Vector3(-3f, 0f, 0f), 1f));
             match.RunTicks(1);
-            AssertThat(match.TryGetRobot(enemyId, out Robot? seenEnemy)).IsTrue();
-            Robot enemy = seenEnemy!;
+            AssertThat(match.TryGetUnit(enemyId, out Unit? seenEnemy)).IsTrue();
+            Unit enemy = seenEnemy!;
             input.HandleRightClickTarget(root, first, shiftHeld: false);
             input.HandleRightClickTarget(root, second, shiftHeld: true);
             QueueOrderResult attack = input.IssueQueuedOrderForLocalPlayer(
@@ -133,8 +133,8 @@ public sealed class PathMarkersTests
             await runner.SimulateFrames(1);
             PathMarkers markers = AddPathMarkers(root, arena);
 
-            Robot worker = match.GetRobots(SideId.Cyan)[0];
-            input.Selection.SelectSingleRobot(worker);
+            Unit worker = match.GetUnits(SideId.Cyan)[0];
+            input.Selection.SelectSingleUnit(worker);
             Vector3 point = OpenGround.Near(match, worker.GlobalPosition + new Vector3(5f, 0f, 0f), 1f);
             input.HandleRightClickTarget(root, point, shiftHeld: false);
             match.RunTicks(1);
@@ -172,9 +172,9 @@ public sealed class PathMarkersTests
             await runner.SimulateFrames(1);
             PathMarkers markers = AddPathMarkers(root, arena);
 
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, OpenGround.Near(match, arena.PlayerHq.GlobalPosition + new Vector3(6f, 0f, 6f), 1f));
+            Unit combat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, OpenGround.Near(match, arena.PlayerHq.GlobalPosition + new Vector3(6f, 0f, 6f), 1f));
             MatchStaging.SetAmmo(combat, combat.MagazineCapacity);
-            input.Selection.SelectSingleRobot(combat);
+            input.Selection.SelectSingleUnit(combat);
             Vector3 point = OpenGround.Near(match, combat.GlobalPosition + new Vector3(6f, 0f, 0f), 1f);
             input.HandleRightClickTarget(root, point, shiftHeld: false, ctrlHeld: true);
             match.RunTicks(1);

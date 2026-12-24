@@ -27,11 +27,11 @@ public sealed record BuildingRecord
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
 
-    /// <summary>The Robots this building manufactures as a Robot Factory, in the order the UI shows them; empty when it is not one.</summary>
+    /// <summary>The Units this building manufactures as a Production building, in the order the UI shows them; empty when it is not one.</summary>
     public ValueList<DefinitionId> Produces { get; init; } = [];
-    public bool IsRobotFactory => Produces.Count > 0;
+    public bool IsProductionBuilding => Produces.Count > 0;
 
-    /// <summary>The Good Combat robots Rearm here with, out of the Side's Goods; null when none do. Only Robots whose weapon fires it come.</summary>
+    /// <summary>The Good Combat units Rearm here with, out of the Side's Goods; null when none do. Only Units whose weapon fires it come.</summary>
     public DefinitionId? RearmGood { get; init; }
     public int WeaponDamage { get; init; }
     public float ShotInterval { get; init; }

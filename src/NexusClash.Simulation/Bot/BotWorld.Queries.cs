@@ -7,7 +7,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -124,27 +124,27 @@ internal sealed partial class BotWorld
     public int CountBuildings(DefinitionId type) => _buildings.Count(b => b.IsAlive && b.Definition == type);
 
     /// <summary>
-    /// The number of the Side's Robots whose definition <paramref name="counts"/>, live ones and those
-    /// its Robot Factories build or have waiting.
+    /// The number of the Side's Units whose definition <paramref name="counts"/>, live ones and those
+    /// its Production buildings build or have waiting.
     /// </summary>
-    public int CountRobotsAndQueued(Func<RobotRecord, bool> counts)
+    public int CountUnitsAndQueued(Func<UnitRecord, bool> counts)
     {
-        int count = CountLiveRobots(counts);
+        int count = CountLiveUnits(counts);
         foreach (BuildingState b in _buildings)
         {
-            if (!b.IsAlive || b.RobotFactory is not RobotFactoryState factory)
+            if (!b.IsAlive || b.ProductionBuilding is not ProductionBuildingState factory)
             {
                 continue;
             }
 
-            if (factory.HasActiveBuild && counts(Match.Definitions.GetRobot(factory.ActiveRobot)))
+            if (factory.HasActiveBuild && counts(Match.Definitions.GetUnit(factory.ActiveUnit)))
             {
                 count++;
             }
 
             foreach (DefinitionId waiting in factory.Waiting)
             {
-                if (counts(Match.Definitions.GetRobot(waiting)))
+                if (counts(Match.Definitions.GetUnit(waiting)))
                 {
                     count++;
                 }
@@ -154,27 +154,27 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    public int CountLiveRobots(Func<RobotRecord, bool> counts) => _robots.Count(r => r.IsAlive && counts(Match.Definitions.GetRobot(r.Definition)));
+    public int CountLiveUnits(Func<UnitRecord, bool> counts) => _units.Count(r => r.IsAlive && counts(Match.Definitions.GetUnit(r.Definition)));
 
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
 
-    /// <summary>True for a live Robot with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
-    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
+    /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
+    public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
 
-    /// <summary>True for a Robot the Bot fights with (<see cref="BotRoster.IsFighter"/>).</summary>
-    public bool IsFighter(RobotState robot) => BotRoster.IsFighter(Match.Definitions.GetRobot(robot.Definition));
+    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>).</summary>
+    public bool IsFighter(UnitState unit) => BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition));
 
-    /// <summary>The Good <paramref name="robot"/>'s weapon fires; null when it has no Magazine.</summary>
-    public DefinitionId? MagazineGoodOf(RobotState robot) => Match.Definitions.GetRobot(robot.Definition).Weapon?.Magazine?.Good;
+    /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
+    public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
 
-    /// <summary>True when the Side has a finished building <paramref name="robot"/> can Rearm at.</summary>
-    public bool CanRearm(RobotState robot) => MagazineGoodOf(robot) is DefinitionId good
+    /// <summary>True when the Side has a finished building <paramref name="unit"/> can Rearm at.</summary>
+    public bool CanRearm(UnitState unit) => MagazineGoodOf(unit) is DefinitionId good
         && _buildings.Exists(b => b.IsOperational && Match.Definitions.GetBuilding(b.Definition).RearmGood == good);
 
     public static bool IsRearming(WeaponState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
 
-    /// <summary>True when the Robot's Attack Order is on <paramref name="target"/>, still alive.</summary>
+    /// <summary>True when the Unit's Attack Order is on <paramref name="target"/>, still alive.</summary>
     public static bool IsAttacking(WeaponState combat, EntityId target) =>
         combat.Order == CombatOrder.Attacking && combat.Target.IsLive && combat.Target.Id == target;
 
@@ -252,17 +252,17 @@ internal sealed partial class BotWorld
         return Match.TrySampleNavMesh(desired, 6f, out Vector3 sampled) ? sampled : desired;
     }
 
-    public void PruneDeadRobots(List<EntityId> list) => list.RemoveAll(id => !IsLive(id));
+    public void PruneDeadUnits(List<EntityId> list) => list.RemoveAll(id => !IsLive(id));
 
-    /// <summary>The live enemy Robots the Side sees now, in entity-id order.</summary>
-    public void GetVisibleEnemyRobots(List<RobotState> results)
+    /// <summary>The live enemy Units the Side sees now, in entity-id order.</summary>
+    public void GetVisibleEnemyUnits(List<UnitState> results)
     {
         results.Clear();
-        foreach (RobotState robot in Match.Robots)
+        foreach (UnitState unit in Match.Units)
         {
-            if (robot.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, robot.Side, Side) && IsVisible(robot.Id))
+            if (unit.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, unit.Side, Side) && IsVisible(unit.Id))
             {
-                results.Add(robot);
+                results.Add(unit);
             }
         }
     }

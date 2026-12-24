@@ -6,7 +6,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -17,8 +17,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private static readonly Vector3 _robotMuzzle = new(0f, 0.67f, 0f);
-    private static readonly Vector3 _robotAim = new(0f, 0.5f, 0f);
+    private static readonly Vector3 _unitMuzzle = new(0f, 0.67f, 0f);
+    private static readonly Vector3 _unitAim = new(0f, 0.5f, 0f);
     private static readonly Vector3 _turretMuzzle = new(0f, 1.6f, 0f);
     private static readonly Vector3 _turretAim = new(0f, 0.5f, 0f);
 
@@ -55,7 +55,7 @@ public sealed partial class Match
         int damage = SimMath.Max(1, record.WeaponDamage);
         float interval = SimMath.Max(0.05f, record.ShotInterval);
 
-        RobotState? target = NearestVisibleEnemyRobot(turret.Side, turret.Position, range, fightersOnly: false);
+        UnitState? target = NearestVisibleEnemyUnit(turret.Side, turret.Position, range, fightersOnly: false);
         weapon.Target = target?.Id ?? EntityId.None;
         var at = GoodsContext.At(turret.Position);
         DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building with a weapon names one.
@@ -76,19 +76,19 @@ public sealed partial class Match
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
     }
 
-    /// <summary>The nearest live, visible enemy Robot (only those that pick targets by themselves with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
-    private RobotState? NearestVisibleEnemyRobot(SideId side, Vector3 from, float range, bool fightersOnly)
+    /// <summary>The nearest live, visible enemy Unit (only those that pick targets by themselves with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
+    private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly)
     {
-        RobotState? nearest = null;
+        UnitState? nearest = null;
         float best = float.MaxValue;
-        foreach (RobotState candidate in _robots)
+        foreach (UnitState candidate in _units)
         {
             if (!candidate.IsAlive || (fightersOnly && !candidate.PicksTargets) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
             {
                 continue;
             }
 
-            float distance = RobotEdgeDistance(candidate, from);
+            float distance = UnitEdgeDistance(candidate, from);
             if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id))
             {
                 continue;
@@ -103,9 +103,9 @@ public sealed partial class Match
 
     private bool IsVisibleTo(SideId side, EntityId id) => Fog.IsVisibleTo(side, id);
 
-    private static float RobotEdgeDistance(RobotState robot, Vector3 from)
+    private static float UnitEdgeDistance(UnitState unit, Vector3 from)
     {
-        Vector3 edge = robot.ClosestEdgePoint(from);
+        Vector3 edge = unit.ClosestEdgePoint(from);
         float dx = from.X - edge.X;
         float dz = from.Z - edge.Z;
         return SimMath.Sqrt(dx * dx + dz * dz);
@@ -140,13 +140,13 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Robot or building and records it.</summary>
+    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it.</summary>
     private void DealDamage(EntityId target, int amount, EntityId source)
     {
-        if (_robotsById.TryGetValue(target, out RobotState? robot) && robot.IsAlive)
+        if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
-            DamageRobot(target, amount);
-            _tickEvents.Add(new EntityDamaged(_tick, robot.Side, robot.Position, target, source, amount, robot.Hp));
+            DamageUnit(target, amount);
+            _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
         }
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive)
         {

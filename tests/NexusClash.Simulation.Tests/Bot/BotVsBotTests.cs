@@ -21,7 +21,7 @@ public sealed class BotVsBotTests
 
     private sealed record Run(int Seed, MatchFormat Format, int Seconds, int Copy);
 
-    private sealed record Played(StateHashLog Hashes, int Launches, int Robots, bool Ended);
+    private sealed record Played(StateHashLog Hashes, int Launches, int Units, bool Ended);
 
     [Fact]
     public void BotMatchesPlayedInParallelGiveTheSameHashesTwice()
@@ -44,7 +44,7 @@ public sealed class BotVsBotTests
             Assert.Equal(matches[i].Seconds, first.Hashes.Entries.Count);
             Assert.Null(first.Hashes.FirstDifferenceFrom(second.Hashes));
             Assert.Equal(first.Hashes.Entries.Count, second.Hashes.Entries.Count);
-            Assert.True(first.Robots > MatchFormats.SideCount(matches[i].Format) * 4, $"{matches[i]}: the Bots built no Robots.");
+            Assert.True(first.Units > MatchFormats.SideCount(matches[i].Format) * 4, $"{matches[i]}: the Bots built no Units.");
         }
 
         // In 1v1 the Bots launch attack waves within the first five and a half minutes.
@@ -63,7 +63,7 @@ public sealed class BotVsBotTests
         }
 
         int launches = runner.Sources.OfType<MatchBot>().Sum(bot => bot.LaunchCount);
-        int robots = runner.Match.Robots.Count(robot => robot.IsAlive);
-        return new Played(hashes, launches, robots, runner.Match.Outcome.IsOver);
+        int units = runner.Match.Units.Count(unit => unit.IsAlive);
+        return new Played(hashes, launches, units, runner.Match.Outcome.IsOver);
     }
 }

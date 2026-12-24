@@ -1,7 +1,7 @@
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
-/// A Robot's weapon. One with a <see cref="Magazine"/> shoots, using one of its Good a shot; one
+/// A Unit's weapon. One with a <see cref="Magazine"/> shoots, using one of its Good a shot; one
 /// without strikes in melee, for free.
 /// </summary>
 public sealed record WeaponRecord
@@ -14,7 +14,7 @@ public sealed record WeaponRecord
 
     /// <summary>
     /// True when it picks targets by itself, while Idle and on an Attack-move; false when it only
-    /// attacks what its player orders. Idle enemy Robots fire only at Robots with such a weapon.
+    /// attacks what its player orders. Idle enemy Units fire only at Units with such a weapon.
     /// </summary>
     public bool PicksTargets { get; init; }
 

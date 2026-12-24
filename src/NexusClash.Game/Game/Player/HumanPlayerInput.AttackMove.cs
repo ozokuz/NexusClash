@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
@@ -19,7 +19,7 @@ public sealed partial class HumanPlayerInput
     /// </summary>
     public void HandleMinimapOrder(Vector3 worldPoint, bool attackMove, bool queued = false)
     {
-        if (!_selection.HasRobotSelection || IsSpectating)
+        if (!_selection.HasUnitSelection || IsSpectating)
         {
             return;
         }
@@ -32,27 +32,27 @@ public sealed partial class HumanPlayerInput
         IssueRightClickOrder(attackMove ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, worldPoint, queued, null);
     }
 
-    public MoveOrderResult IssueAttackMoveOrderForLocalPlayer(IReadOnlyList<Robot> robots, Vector3 worldPoint)
+    public MoveOrderResult IssueAttackMoveOrderForLocalPlayer(IReadOnlyList<Unit> units, Vector3 worldPoint)
     {
-        if (robots == null || robots.Count == 0)
+        if (units == null || units.Count == 0)
         {
-            return new MoveOrderResult(0, 0, "No Robots selected");
+            return new MoveOrderResult(0, 0, "No Units selected");
         }
 
         if (IsSpectating)
         {
-            return new MoveOrderResult(0, robots.Count, SpectatingRefusal);
+            return new MoveOrderResult(0, units.Count, SpectatingRefusal);
         }
 
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
         {
-            return new MoveOrderResult(0, robots.Count, "Match not ready");
+            return new MoveOrderResult(0, units.Count, "Match not ready");
         }
 
         float spacing = GroupSpacing.Configured(ActiveMatch);
 
-        MoveOrderResult result = RobotCommandService.IssueAttackMoveOrder(robots, worldPoint, spacing);
+        MoveOrderResult result = UnitCommandService.IssueAttackMoveOrder(units, worldPoint, spacing);
         if (!result.AnyAccepted || result.RejectedCount > 0)
         {
             OrderRefused?.Invoke(string.IsNullOrEmpty(result.FailureReason) ? "Destination unreachable" : result.FailureReason);

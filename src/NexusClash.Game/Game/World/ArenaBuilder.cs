@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -83,9 +83,9 @@ public static class ArenaBuilder
         Node3D depositsRoot = new() { Name = "Deposits" };
         arenaRoot.AddChild(depositsRoot);
 
-        // 5. Runtime Robots container
-        Node3D robotsRoot = new() { Name = "Robots" };
-        arenaRoot.AddChild(robotsRoot);
+        // 5. Runtime Units container
+        Node3D unitsRoot = new() { Name = "Units" };
+        arenaRoot.AddChild(unitsRoot);
 
         // 6. Camera (fixed-heading 55° perspective)
         RtsCameraController cameraController = new() { Name = "MainCamera" };
@@ -124,7 +124,7 @@ public static class ArenaBuilder
             orangeHq,
             buildingsRoot,
             depositsRoot,
-            robotsRoot,
+            unitsRoot,
             map,
             fogOfWar);
         foreach (Building hq in extraHqs)
@@ -162,7 +162,7 @@ public static class ArenaBuilder
             StaticTerrainRoot = terrainRoot,
             BuildingsRoot = buildingsRoot,
             DepositsRoot = depositsRoot,
-            RobotsRoot = robotsRoot,
+            UnitsRoot = unitsRoot,
             PlayerHq = playerHq,
             OrangeHq = orangeHq,
             MainCamera = cameraController,
@@ -232,7 +232,7 @@ public static class ArenaBuilder
         return obstacleRoot;
     }
 
-    public static Robot CreateRobotNode(
+    public static Unit CreateUnitNode(
         SideId side,
         DefinitionId type,
         Vector3 worldPosition,
@@ -240,9 +240,9 @@ public static class ArenaBuilder
         MatchConfig config,
         Node parent)
     {
-        RobotDefinition definition = config.Robots.Find(type)
-            ?? throw new System.InvalidOperationException($"The match has no Robot {type}.");
-        return Robot.SpawnFromDefinition(definition, side, worldPosition, yawRadians, config, parent);
+        UnitDefinition definition = config.Units.Find(type)
+            ?? throw new System.InvalidOperationException($"The match has no Unit {type}.");
+        return Unit.SpawnFromDefinition(definition, side, worldPosition, yawRadians, config, parent);
     }
 
     public static Building CreateBuildingNode(

@@ -5,7 +5,7 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order and
-/// further factories here, then its Workers, its Robot Factories, and its Stations and second HQ.
+/// further factories here, then its Workers, its Production buildings, and its Stations and second HQ.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -84,7 +84,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         BuildingRecord building = w.Match.Definitions.GetBuilding(expansion.Building);
-        bool wanted = building.IsRobotFactory
+        bool wanted = building.IsProductionBuilding
             ? CanStockMoreFighters(w, building, stockpile)
             : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
         return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);
@@ -101,14 +101,14 @@ internal sealed partial class BotEconomyDirector
         bool makesFighters = false;
         foreach (DefinitionId id in factory.Produces)
         {
-            RobotRecord robot = w.Match.Definitions.GetRobot(id);
-            if (!BotRoster.IsFighter(robot))
+            UnitRecord unit = w.Match.Definitions.GetUnit(id);
+            if (!BotRoster.IsFighter(unit))
             {
                 continue;
             }
 
             makesFighters = true;
-            foreach (GoodAmount cost in robot.BuildCost)
+            foreach (GoodAmount cost in unit.BuildCost)
             {
                 if (stockpile[cost.Good] < cost.Amount * w.Roster.Plan.StockedFighterCosts)
                 {

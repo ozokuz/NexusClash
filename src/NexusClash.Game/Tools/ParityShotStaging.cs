@@ -3,8 +3,8 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots.Worker;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units.Worker;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
@@ -17,7 +17,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Tools;
 
@@ -181,19 +181,19 @@ public static class ParityShotStaging
         switch (shotId)
         {
             case "entity_worker_idle":
-                StageRobotPair(arena, container, spot, right, RobotIds.Worker, null);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, null);
                 break;
             case "entity_worker_carrying_wood":
-                StageRobotPair(arena, container, spot, right, RobotIds.Worker, StagedGoods.Wood);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, StagedGoods.Wood);
                 break;
             case "entity_worker_carrying_ore":
-                StageRobotPair(arena, container, spot, right, RobotIds.Worker, StagedGoods.Ore);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, StagedGoods.Ore);
                 break;
             case "entity_worker_carrying_crystal":
-                StageRobotPair(arena, container, spot, right, RobotIds.Worker, StagedGoods.Crystal);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, StagedGoods.Crystal);
                 break;
             case "entity_combat_robot":
-                StageRobotPair(arena, container, spot, right, RobotIds.CombatRobot, null);
+                StageUnitPair(arena, container, spot, right, UnitIds.CombatRobot, null);
                 break;
             case "entity_hq":
                 StageBuildingPair(arena, container, spot, right, BuildingIds.Hq, ConstructionLook.Complete);
@@ -276,7 +276,7 @@ public static class ParityShotStaging
         return _neutralGroundCandidates[0];
     }
 
-    private static void StageRobotPair(
+    private static void StageUnitPair(
         ArenaBuildResult arena,
         Node3D container,
         Vector3 spot,
@@ -284,16 +284,16 @@ public static class ParityShotStaging
         DefinitionId type,
         DefinitionId? cargo)
     {
-        float halfGap = type == RobotIds.CombatRobot ? 1.4f : 1.2f;
-        // Face the camera so both robots show their fronts.
+        float halfGap = type == UnitIds.CombatRobot ? 1.4f : 1.2f;
+        // Face the camera so both units show their fronts.
         float yaw = arena.CameraController.GlobalRotation.Y;
         foreach ((SideId side, float sign) in new[] { (SideId.Cyan, -1f), (SideId.Orange, 1f) })
         {
-            Robot robot = ArenaBuilder.CreateRobotNode(
+            Unit unit = ArenaBuilder.CreateUnitNode(
                 side, type, spot + right * (halfGap * sign), yaw, arena.Config, container);
-            if (cargo.HasValue && robot.Worker != null)
+            if (cargo.HasValue && unit.Worker != null)
             {
-                robot.Worker.ShowUnbound(cargo.Value, robot.Worker.CarryCapacity);
+                unit.Worker.ShowUnbound(cargo.Value, unit.Worker.CarryCapacity);
             }
         }
     }

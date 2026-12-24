@@ -6,7 +6,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using Xunit;
@@ -47,11 +47,11 @@ public sealed class MidGameCombatStageTests
     }
 
     [Fact]
-    public void WavesAttackMoveAndTheirRobotsRearmByThemselves()
+    public void WavesAttackMoveAndTheirUnitsRearmByThemselves()
     {
         StagedMatch staged = StageScenarios.MidGameCombat().Build();
         Match match = staged.Match;
-        Dictionary<EntityId, MatchOrderKind> lastOrderOfRobot = new();
+        Dictionary<EntityId, MatchOrderKind> lastOrderOfUnit = new();
         HashSet<SideId> attackMoved = new();
         HashSet<SideId> rearmedByThemselves = new();
 
@@ -66,19 +66,19 @@ public sealed class MidGameCombatStageTests
 
                 if (applied.Order.Kind != MatchOrderKind.SetAutoRearm)
                 {
-                    foreach (EntityId robot in applied.Order.Robots)
+                    foreach (EntityId unit in applied.Order.Units)
                     {
-                        lastOrderOfRobot[robot] = applied.Order.Kind;
+                        lastOrderOfUnit[unit] = applied.Order.Kind;
                     }
                 }
             }
 
-            foreach (RobotState robot in match.Robots)
+            foreach (UnitState unit in match.Units)
             {
-                if (robot is { IsAlive: true, Weapon.Order: CombatOrder.Rearming }
-                    && lastOrderOfRobot.TryGetValue(robot.Id, out MatchOrderKind last) && last == MatchOrderKind.AttackMove)
+                if (unit is { IsAlive: true, Weapon.Order: CombatOrder.Rearming }
+                    && lastOrderOfUnit.TryGetValue(unit.Id, out MatchOrderKind last) && last == MatchOrderKind.AttackMove)
                 {
-                    rearmedByThemselves.Add(robot.Side);
+                    rearmedByThemselves.Add(unit.Side);
                 }
             }
         });
@@ -159,9 +159,9 @@ public sealed class MidGameCombatStageTests
 
     private static void RememberSides(Match match, Dictionary<EntityId, SideId> sideOf)
     {
-        foreach (RobotState robot in match.Robots)
+        foreach (UnitState unit in match.Units)
         {
-            sideOf[robot.Id] = robot.Side;
+            sideOf[unit.Id] = unit.Side;
         }
 
         foreach (BuildingState building in match.Buildings)

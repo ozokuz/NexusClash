@@ -5,8 +5,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
@@ -78,31 +77,31 @@ public sealed class LanAttackMoveTests
         _guest.NotifyLocalArenaLoaded();
         AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && _guest.Phase == LanSessionPhase.Playing)).IsTrue();
 
-        // The Guest's Robots are out of the Host's sight: the Host reaches them by id.
-        EntityId orangeWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
-        EntityId orangeCombat = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.CombatRobot, TestRobots.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
-        Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
+        // The Guest's Units are out of the Host's sight: the Host reaches them by id.
+        EntityId orangeWorker = TestUnits.Of(match, SideId.Orange)[0].Id;
+        EntityId orangeCombat = MatchStaging.SpawnUnit(match, SideId.Orange, UnitIds.CombatRobot, TestUnits.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
+        Unit cyanWorker = match.GetUnits(SideId.Cyan)[0];
         List<MatchOrder> recorded = new();
         match.OrderRecorded += order => recorded.Add(order.Order);
 
-        // A Guest can't Attack-move the Host's Robots.
+        // A Guest can't Attack-move the Host's Units.
         LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
             MatchOrderKind.AttackMove, SideId.Orange, [cyanWorker.Id], (cyanWorker.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics(), 1f, 0.5f), tag: 1);
 
-        Vector3 point = TestRobots.PositionOf(match, orangeCombat) + new Vector3(-4f, 0f, 4f);
+        Vector3 point = TestUnits.PositionOf(match, orangeCombat) + new Vector3(-4f, 0f, 4f);
         LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
             MatchOrderKind.AttackMove, SideId.Orange, [orangeCombat], point.ToNumerics(), 1f, 0.5f), tag: 2);
 
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return TestRobots.State(match, orangeCombat).Weapon!.Order == NexusClash.Simulation.Combat.CombatOrder.AttackMoving;
+            return TestUnits.State(match, orangeCombat).Weapon!.Order == NexusClash.Simulation.Combat.CombatOrder.AttackMoving;
         })).IsTrue();
         AssertThat(cyanWorker.Mover!.IsMoving).IsFalse();
         MatchOrder attackMove = recorded.Find(order => order.Kind == MatchOrderKind.AttackMove)!;
         AssertThat(attackMove).IsNotNull();
         AssertThat(attackMove.Side).IsEqual(SideId.Orange);
-        AssertThat(attackMove.Robots).ContainsExactly(orangeCombat);
+        AssertThat(attackMove.Units).ContainsExactly(orangeCombat);
     }
 
     [TestCase(Timeout = 120000)]
@@ -129,7 +128,7 @@ public sealed class LanAttackMoveTests
         match.Surrender(SideId.Cyan);
         AssertThat(match.HasMatchEnded).IsTrue();
 
-        Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
+        Unit orangeWorker = match.GetUnits(SideId.Orange)[0];
         LanTestHelper.SendOrder(_guest, MatchOrder.GroupMove(
             MatchOrderKind.Move, SideId.Orange, [orangeWorker.Id], (orangeWorker.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics(), 1f, 0.5f), tag: 77);
 

@@ -12,14 +12,14 @@ internal static class DefinitionEdits
         this MatchDefinitions from,
         MatchRulesRecord? rules = null,
         IReadOnlyList<GoodRecord>? goods = null,
-        IReadOnlyList<RobotRecord>? robots = null,
+        IReadOnlyList<UnitRecord>? units = null,
         IReadOnlyList<BuildingRecord>? buildings = null,
         IReadOnlyList<FactoryRecipeRecord>? recipes = null,
         IReadOnlyList<FactionRecord>? factions = null) => new(
         rules ?? from.Rules,
         from.BotTuning,
         goods ?? from.Goods,
-        robots ?? from.Robots,
+        units ?? from.Units,
         buildings ?? from.Buildings,
         recipes ?? from.Recipes,
         factions ?? from.Factions);

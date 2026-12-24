@@ -20,7 +20,7 @@ public static class MapGenerationRulesConfig
             {
                 Format = config.Format,
                 HqFootprint = config.Buildings.Hq.FootprintSize.ToNumerics(),
-                InteractionReach = config.Robots.Worker.InteractionReach,
+                InteractionReach = config.Units.Worker.InteractionReach,
                 StationFootprint = LargestStationFootprint(config).ToNumerics(),
                 StationReach = config.ResourceStationDepositRange
             };

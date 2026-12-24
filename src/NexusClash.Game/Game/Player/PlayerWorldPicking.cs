@@ -3,7 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
@@ -11,12 +11,12 @@ using NexusClash.World;
 
 namespace NexusClash.Player;
 
-/// <summary>Camera raycasting, ground-plane intersection, click/box selection, and combat robot selection helpers.</summary>
+/// <summary>Camera raycasting, ground-plane intersection, click/box selection, and combat unit selection helpers.</summary>
 internal static class PlayerWorldPicking
 {
     /// <summary>
-    /// Selects the Robot or building under <paramref name="screenPos"/> if it belongs to
-    /// <paramref name="selectableSide"/>; with no Side (a Spectator), any Robot or building in view.
+    /// Selects the Unit or building under <paramref name="screenPos"/> if it belongs to
+    /// <paramref name="selectableSide"/>; with no Side (a Spectator), any Unit or building in view.
     /// </summary>
     public static void PerformClickSelection(
         Camera3D? mainCamera,
@@ -32,16 +32,16 @@ internal static class PlayerWorldPicking
 
         if (TryRaycastWorld(mainCamera, screenPos, out Node? hitNode, out _) && hitNode != null)
         {
-            Robot? hitRobot = FindAncestor<Robot>(hitNode);
-            if (hitRobot != null && hitRobot.IsAlive && IsSelectable(hitRobot, selectableSide))
+            Unit? hitUnit = FindAncestor<Unit>(hitNode);
+            if (hitUnit != null && hitUnit.IsAlive && IsSelectable(hitUnit, selectableSide))
             {
                 if (shiftHeld)
                 {
-                    selection.ToggleRobot(hitRobot);
+                    selection.ToggleUnit(hitUnit);
                 }
                 else
                 {
-                    selection.SelectSingleRobot(hitRobot);
+                    selection.SelectSingleUnit(hitUnit);
                 }
                 return;
             }
@@ -64,15 +64,15 @@ internal static class PlayerWorldPicking
     }
 
     /// <summary>
-    /// Selects the Robots of <paramref name="selectableSide"/> inside the dragged box; with no Side
-    /// (a Spectator), the Robots in view of whichever Sides are inside it.
+    /// Selects the Units of <paramref name="selectableSide"/> inside the dragged box; with no Side
+    /// (a Spectator), the Units in view of whichever Sides are inside it.
     /// </summary>
     public static void PerformBoxSelection(
         Camera3D? mainCamera,
         MatchController? activeMatch,
         SideId? selectableSide,
         SelectionManager selection,
-        List<Robot> boxCandidates,
+        List<Unit> boxCandidates,
         Vector2 startScreenPos,
         Vector2 endScreenPos,
         bool shiftHeld)
@@ -90,16 +90,16 @@ internal static class PlayerWorldPicking
             : activeMatch.SideIds;
         foreach (SideId side in sides)
         {
-            IReadOnlyList<Robot> sideRobots = activeMatch!.GetRobots(side);
-            for (int i = 0; i < sideRobots.Count; i++)
+            IReadOnlyList<Unit> sideUnits = activeMatch!.GetUnits(side);
+            for (int i = 0; i < sideUnits.Count; i++)
             {
-                Robot robot = sideRobots[i];
-                if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || !IsSelectable(robot, selectableSide))
+                Unit unit = sideUnits[i];
+                if (unit == null || !GodotObject.IsInstanceValid(unit) || !unit.IsAlive || !IsSelectable(unit, selectableSide))
                 {
                     continue;
                 }
 
-                Vector3 worldCenter = (robot.IsInsideTree() ? robot.GlobalPosition : robot.Position) + Vector3.Up * 0.6f;
+                Vector3 worldCenter = (unit.IsInsideTree() ? unit.GlobalPosition : unit.Position) + Vector3.Up * 0.6f;
                 if (mainCamera.IsPositionBehind(worldCenter))
                 {
                     continue;
@@ -108,57 +108,57 @@ internal static class PlayerWorldPicking
                 Vector2 projected = mainCamera.UnprojectPosition(worldCenter);
                 if (selectionRect.HasPoint(projected))
                 {
-                    boxCandidates.Add(robot);
+                    boxCandidates.Add(unit);
                 }
             }
         }
 
         if (shiftHeld)
         {
-            selection.AddRobots(boxCandidates);
+            selection.AddUnits(boxCandidates);
         }
         else
         {
-            selection.ReplaceWithRobots(boxCandidates);
+            selection.ReplaceWithUnits(boxCandidates);
         }
     }
 
-    public static bool SelectAllCombatRobots(
+    public static bool SelectAllCombatUnits(
         MatchController match,
         SideId localSide,
         SelectionManager selection,
-        List<Robot> combatRobotBuffer,
+        List<Unit> combatUnitBuffer,
         bool addToSelection)
     {
-        combatRobotBuffer.Clear();
-        IReadOnlyList<Robot> robots = match.GetRobots(localSide);
-        for (int i = 0; i < robots.Count; i++)
+        combatUnitBuffer.Clear();
+        IReadOnlyList<Unit> units = match.GetUnits(localSide);
+        for (int i = 0; i < units.Count; i++)
         {
-            Robot robot = robots[i];
-            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.PicksTargets)
+            Unit unit = units[i];
+            if (unit != null && GodotObject.IsInstanceValid(unit) && unit.IsAlive && unit.PicksTargets)
             {
-                combatRobotBuffer.Add(robot);
+                combatUnitBuffer.Add(unit);
             }
         }
 
-        if (combatRobotBuffer.Count == 0)
+        if (combatUnitBuffer.Count == 0)
         {
             return false;
         }
 
         if (addToSelection)
         {
-            selection.AddRobots(combatRobotBuffer);
+            selection.AddUnits(combatUnitBuffer);
         }
         else
         {
-            selection.ReplaceWithRobots(combatRobotBuffer);
+            selection.ReplaceWithUnits(combatUnitBuffer);
         }
 
         return true;
     }
 
-    /// <summary>A Robot or building of one's own Side, or for a Spectator any one shown in the current fog view.</summary>
+    /// <summary>A Unit or building of one's own Side, or for a Spectator any one shown in the current fog view.</summary>
     private static bool IsSelectable(SideEntity entity, SideId? selectableSide) =>
         selectableSide is SideId side ? entity.Side == side : entity.IsVisibleToPlayer;
 

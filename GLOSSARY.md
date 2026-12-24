@@ -7,7 +7,7 @@ Pruned from RoboRTS's glossary; the roster ticket on this repo's map decides whi
 ## Matches
 
 **Side**:
-One player's part of a match: one **HQ**, one **Stockpile** and one **Robot cap**, controlled from one **Seat**. It plays one **Faction**.
+One player's part of a match: one **HQ**, one **Stockpile** and one **Unit cap**, controlled from one **Seat**. It plays one **Faction**.
 _Avoid_: Player (when meaning the Side), faction (when meaning the Side), team (when meaning one Side)
 
 **Team**:
@@ -19,15 +19,15 @@ The people a **Side** plays, which decides what it can build, produce and start 
 _Avoid_: Race, species, civilization
 
 **Clankers**:
-The **Faction** whose mobile units are **Robots**.
+The **Faction** whose **Units** are **Robots**.
 _Avoid_: Robots (when meaning the Faction), Clanker (when meaning one Robot)
 
 **Elarans**:
-The **Faction** whose mobile units are **Humans**. _Elaran_ is the adjective, as in "an Elaran building".
+The **Faction** whose **Units** are **Humans**. _Elaran_ is the adjective, as in "an Elaran building".
 _Avoid_: Humans (when meaning the Faction), Elaran (when meaning one Human)
 
 **Human**:
-A mobile unit of the **Elarans**.
+A **Unit** of the **Elarans**.
 _Avoid_: Person, Elaran (as a noun)
 
 **Format**:
@@ -96,7 +96,7 @@ The player who creates a match in **Match setup** and runs it, either taking a *
 A player who joins the **Host**'s **LAN match**, either taking a **Seat** or spectating.
 
 **Bot**:
-A computer-controlled **Side**. It plays by the same rules, buildings and **Robots** as a human.
+A computer-controlled **Side**. It plays by the same rules, buildings and **Units** as a human.
 _Avoid_: AI, mirrored AI, CPU, computer
 
 **Surrender**:
@@ -106,7 +106,7 @@ _Avoid_: Forfeit, concede, resign
 ## Goods
 
 **Good**:
-Any item that can sit in a building's inventory and be carried by a robot.
+Any item that can sit in a building's inventory and be carried by a **Unit**.
 _Avoid_: Item, resource (when meaning any good), material
 
 **Raw resource**:
@@ -150,14 +150,21 @@ _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them: **Wood** and **Ore**, but not **Crystal**.
 _Avoid_: Home Cluster
 
-## Robots
+## Units
+
+**Unit**:
+Anything mobile that a **Side** owns and gives **Orders** to. Every Unit is at most half a **Build grid** cell wide.
+_Avoid_: Robot (when meaning any Faction's Unit), troop
 
 **Robot**:
-Any mobile unit. The **Robot Factory** manufactures additional **Robots** during normal play. Every **Robot** is at most half a **Build grid** cell wide.
-_Avoid_: Unit
+A **Unit** of the **Clankers**.
+
+**Hero**:
+A unique **Unit** specific to its **Faction**. A **Side** can have only one at a time.
+_Avoid_: Commander, champion
 
 **Worker**:
-A **Robot** that gathers from nearby **Deposits** and delivers to its assigned **Resource Station**. It can build at **Construction sites** and deal melee damage.
+A **Unit** that gathers **Raw resources**, builds at **Construction sites**, or both.
 _Avoid_: Gatherer, harvester, collector
 
 **Assign to Station**:
@@ -166,47 +173,53 @@ An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it
 **Deliver Cargo**:
 A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
 
+**Combat unit**:
+A **Unit** whose main job is fighting. One that fires **Ammo** carries it in a **Magazine**.
+_Avoid_: Soldier, battle unit
+
 **Combat robot**:
-A **Robot** that uses **Ammo** to shoot enemy robots and buildings.
-_Avoid_: Battle robot, soldier
+The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 
-**Production queue**:
-The **Robots** a **Robot Factory** has been ordered to build, waiting in order. No goods are spent until a robot's build starts.
-_Avoid_: Build order, wish list
-
-**Robot cap**:
-The most **Robots** a side may have, set by its **Faction**, counting robots alive plus robots a **Robot Factory** is building right now. Robots still waiting in a factory's queue do not count.
+**Unit cap**:
+The most **Units** a **Side** may have, counting those alive plus those being built right now. Units still waiting in a **Production queue** do not count.
 _Avoid_: Population, supply, unit limit
 
+**Production building**:
+A building that makes **Units**, such as the **Robot Factory**.
+
+**Production queue**:
+The **Units** a **Production building** has been ordered to build, waiting in order. No Goods are spent until a Unit's build starts.
+_Avoid_: Build order, wish list
+
 **Magazine**:
-The limited supply of **Ammo** carried by a **Combat robot**, refillable at a friendly **Munitions Factory**.
+The limited supply of **Ammo** carried by a **Combat unit**, refillable at a friendly **Munitions Factory**.
 
 **Rearm**:
-The action of a **Combat robot** refilling its **Magazine** from the **Stockpile** at a friendly **Munitions Factory**.
+The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly **Munitions Factory**.
 _Avoid_: Resupply, reload (as the order or state name)
 
 **Auto-rearm**:
-A **Combat robot**'s setting to go and **Rearm** by itself when its **Magazine** runs empty, then carry on with its **Orders**. When it is off, the robot stops and waits.
+A **Combat unit**'s setting to go and **Rearm** by itself when its **Magazine** runs empty, then carry on with its **Orders**. When it is off, the Unit stops and waits.
 
 **Idle**:
-A **Robot** with nothing to do: no **Order**, an empty **Order queue**, and not fighting, gathering, building, rearming or recovering health at an **HQ**.
+A **Unit** with nothing to do: no **Order**, an empty **Order queue**, and not fighting, gathering, building, rearming or recovering health at an **HQ**.
 _Avoid_: Inactive, unassigned
 
 **Step aside**:
-What an **Idle** **Robot**, or one waiting at a **Munitions Factory** for **Ammo**, does when a teammate held up behind it needs the space: it walks a short way to a free place clear of the teammates' paths and stays there. It never steps aside for enemies. The Team's **Idle** Robots also step aside off a building placed over them, clear of its **Construction site**.
+What an **Idle** **Unit**, or one waiting at a **Munitions Factory** for **Ammo**, does when a teammate held up behind it needs the space: it walks a short way to a free place clear of the teammates' paths and stays there. It never steps aside for enemies. The Team's **Idle** Units also step aside off a building placed over them, clear of its **Construction site**.
 _Avoid_: Make way, yield (as the behaviour's name)
 
 **Reserve**:
-The **Bot**'s **Combat robots** held near its **HQ** to defend it while other robots attack.
+The **Bot**'s **Combat units** held near its **HQ** to defend it while other Units attack.
 
 ## Humans
 
 **Guard**:
-A **Human** who fights in melee and needs no **Ammo** or **Mana**. Their shield can block a ranged shot.
+A **Combat unit** of the **Elarans**: a **Human** who fights in melee and needs no **Ammo** or **Mana**. Their shield can block a ranged shot.
 _Avoid_: Soldier, warrior, knight
 
 **Mage**:
-A **Human** who fights at range with **Mana** from a **Magazine**.
+A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Mana** from a **Magazine**.
 _Avoid_: Wizard, marksman
 
 **Retrain**:
@@ -216,32 +229,32 @@ _Avoid_: Produce, upgrade, convert
 ## Commands
 
 **Order**:
-An instruction a player or **Bot** gives its own **Robots** or buildings, such as a move, **Attack-move**, **Assign to Station** or **Demolish**. Orders are what a **Replay** records.
+An instruction a player or **Bot** gives its own **Units** or buildings, such as a move, **Attack-move**, **Assign to Station** or **Demolish**. Orders are what a **Replay** records.
 _Avoid_: Command (when meaning one instruction)
 
 **Attack-move**:
-An **Order** to move to a point and fight the enemy **Robots** and buildings met on the way, then carry on to the point.
+An **Order** to move to a point and fight the enemy **Units** and buildings met on the way, then carry on to the point.
 _Avoid_: A-move, attack-ground
 
 **Order queue**:
-The **Orders** a **Robot** has been given to carry out one after another once its current Order is done.
+The **Orders** a **Unit** has been given to carry out one after another once its current Order is done.
 _Avoid_: Waypoints, command queue
 
 **Command group**:
-A player's saved set of their own **Robots**, recalled with one key.
+A player's saved set of their own **Units**, recalled with one key.
 _Avoid_: Control group, squad, hotkey group
 
 ## Buildings
 
 **HQ**:
-The starting building and storage for a side, where idle friendly **Robots** can recover health nearby. A **Side** may build one more HQ; a Side with no HQ left is **Defeated**.
+The starting building and storage for a side, where idle friendly **Units** can recover health nearby. A **Side** may build one more HQ; a Side with no HQ left is **Defeated**.
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
 A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**.
 
 **Construction site**:
-A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Robots**, which **step aside** off it; Workers make no progress while any Robot stands on it.
+A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Units**, which **step aside** off it; Workers make no progress while any Unit stands on it.
 
 **Deconstruct**:
 To take apart one's own building or **Construction site** over time, getting back part of its cost when it is gone. A Construction site with no progress yet is removed at once with its full cost back.
@@ -304,18 +317,18 @@ _Avoid_: Terrace, tier, layer
 An impassable drop between two **Elevation levels**.
 
 **Ramp**:
-A walkable slope joining two **Elevation levels**. Robots can only move between levels by a Ramp.
+A walkable slope joining two **Elevation levels**. Units can only move between levels by a Ramp.
 _Avoid_: Slope (when meaning the passage)
 
 **High ground**:
-Ground on a higher **Elevation level** than the observer. Robots and buildings cannot see onto High ground across a **Cliff**, and their shots up a Cliff can miss.
+Ground on a higher **Elevation level** than the observer. Units and buildings cannot see onto High ground across a **Cliff**, and their shots up a Cliff can miss.
 
 **Obstacle**:
 An impassable feature on the ground of a **Map**, such as a rock or ridge, apart from **Cliffs**.
 _Avoid_: Blocker, doodad
 
 **Build grid**:
-The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage for **Robots**.
+The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage for **Units**.
 _Avoid_: Placement grid, tile grid
 
 **Minimap**:
@@ -332,7 +345,7 @@ A player's view of the map, based on their **Team**'s **Current sight** and **Ex
 The terrain and **Deposits** a **Team** has discovered during the match. They remain known after leaving **Current sight**.
 
 **Current sight**:
-The area presently in sight of a **Team**'s **Robots** and buildings. During normal play, the player sees enemy **Robots** and buildings only in **Current sight**.
+The area presently in sight of a **Team**'s **Units** and buildings. During normal play, the player sees enemy **Units** and buildings only in **Current sight**.
 
 ## Simulation
 
@@ -343,7 +356,7 @@ One fixed step of the match (ADR 0009). All gameplay advances in whole ticks; or
 _Avoid_: Frame, update
 
 **EntityId**:
-The number that names one **Robot**, building or **Deposit** of a match. It is never reused, and it is the same on the **Host**, on every **Guest** and in a **Replay**.
+The number that names one **Unit**, building or **Deposit** of a match. It is never reused, and it is the same on the **Host**, on every **Guest** and in a **Replay**.
 _Avoid_: Net id, node id
 
 **MatchRunner**:

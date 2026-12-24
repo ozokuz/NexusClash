@@ -53,7 +53,7 @@ public sealed record MapGenerationRules
 
     /// <summary>
     /// How close to a Deposit's or HQ's edge a Worker must stand to use it, in metres (the
-    /// Worker's interaction reach, from the Robot catalog).
+    /// Worker's interaction reach, from the Unit catalog).
     /// </summary>
     public required float InteractionReach { get; init; }
 
@@ -121,7 +121,7 @@ public sealed record MapGenerationRules
     public required float DepositSpacingInCluster { get; init; }
 
     /// <summary>
-    /// A Deposit's solid footprint (X × Z, in metres), which Robots walk around. Matches the
+    /// A Deposit's solid footprint (X × Z, in metres), which Units walk around. Matches the
     /// Deposit scene's footprint, which carves the navmesh.
     /// </summary>
     public required Vector2 DepositFootprint { get; init; }
@@ -251,7 +251,7 @@ public sealed record MapGenerationRules
 
         if (DepositSpacingInCluster - SimMath.Max(DepositFootprint.X, DepositFootprint.Y) < MapTerrain.AgentRadius * 2f)
         {
-            return "Deposits of one Cluster must leave room for a Robot between them.";
+            return "Deposits of one Cluster must leave room for a Unit between them.";
         }
 
         if (ClusterSpacing <= 0f || DepositSpacingInCluster <= 0f || DepositStepMax < DepositStepMin || ClusterSpreadBandWidth <= 0

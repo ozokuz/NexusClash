@@ -6,7 +6,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
-/// What a Bot's Faction can field, by role: the Station for a Raw resource, the Robots that gather,
+/// What a Bot's Faction can field, by role: the Station for a Raw resource, the Units that gather,
 /// build and fight, and the HQ to place. Read from the Faction and its catalogue, so the Bot plays any
 /// Faction; a role the Faction lacks is empty or null.
 /// </summary>
@@ -15,17 +15,17 @@ internal sealed class BotRoster
     private readonly MatchDefinitions _definitions;
     private readonly List<DefinitionId> _stationGoods = [];
     private readonly List<int> _staffingOrder = [];
-    private readonly List<RobotRecord> _fighters = [];
+    private readonly List<UnitRecord> _fighters = [];
 
     public BotRoster(MatchDefinitions definitions, FactionRecord faction)
     {
         _definitions = definitions;
         Faction = faction;
 
-        List<RobotRecord> robots = [];
-        foreach (OpeningRobots opening in faction.OpeningRobots)
+        List<UnitRecord> units = [];
+        foreach (OpeningUnits opening in faction.OpeningUnits)
         {
-            Add(robots, opening.Robot);
+            Add(units, opening.Unit);
         }
 
         foreach (DefinitionId id in faction.Buildings)
@@ -36,9 +36,9 @@ internal sealed class BotRoster
                 _stationGoods.Add(good);
             }
 
-            foreach (DefinitionId robot in building.Produces)
+            foreach (DefinitionId unit in building.Produces)
             {
-                Add(robots, robot);
+                Add(units, unit);
             }
         }
 
@@ -52,8 +52,8 @@ internal sealed class BotRoster
             AddToStaffingOrder(i);
         }
 
-        _fighters.AddRange(robots.FindAll(IsFighter));
-        RobotRecord? walker = robots.Find(robot => robot.Gathering != null) ?? robots.Find(robot => robot.CanBuild);
+        _fighters.AddRange(units.FindAll(IsFighter));
+        UnitRecord? walker = units.Find(unit => unit.Gathering != null) ?? units.Find(unit => unit.CanBuild);
         WorkerInteractionReach = walker?.InteractionReach ?? 0f;
     }
 
@@ -78,10 +78,10 @@ internal sealed class BotRoster
         ReferenceEquals(_definitions, match.Definitions) && ReferenceEquals(Faction, match.FactionOf(side));
 
     /// <summary>
-    /// True for a Robot the Bot fights with: it picks targets by itself and does no other work. One
+    /// True for a Unit the Bot fights with: it picks targets by itself and does no other work. One
     /// that also gathers or builds is a Worker to the Bot, so that only one of its directors orders it.
     /// </summary>
-    public static bool IsFighter(RobotRecord robot) => robot is { Weapon.PicksTargets: true, Gathering: null, CanBuild: false };
+    public static bool IsFighter(UnitRecord unit) => unit is { Weapon.PicksTargets: true, Gathering: null, CanBuild: false };
 
     /// <summary>The place of <paramref name="good"/> in <see cref="StationGoods"/>; -1 when none of its Stations gathers it.</summary>
     public int StationIndexOf(DefinitionId? good) => good is DefinitionId raw ? _stationGoods.IndexOf(raw) : -1;
@@ -90,7 +90,7 @@ internal sealed class BotRoster
     public int FighterCostIn(DefinitionId good)
     {
         int most = 0;
-        foreach (RobotRecord fighter in _fighters)
+        foreach (UnitRecord fighter in _fighters)
         {
             most = SimMath.Max(most, fighter.BuildCost[good]);
         }
@@ -102,7 +102,7 @@ internal sealed class BotRoster
     public int MagazineOf(DefinitionId good)
     {
         int most = 0;
-        foreach (RobotRecord fighter in _fighters)
+        foreach (UnitRecord fighter in _fighters)
         {
             if (fighter.Weapon?.Magazine is MagazineRecord magazine && magazine.Good == good)
             {
@@ -113,11 +113,11 @@ internal sealed class BotRoster
         return most;
     }
 
-    private void Add(List<RobotRecord> robots, DefinitionId id)
+    private void Add(List<UnitRecord> units, DefinitionId id)
     {
-        if (!robots.Exists(robot => robot.Id == id))
+        if (!units.Exists(unit => unit.Id == id))
         {
-            robots.Add(_definitions.GetRobot(id));
+            units.Add(_definitions.GetUnit(id));
         }
     }
 

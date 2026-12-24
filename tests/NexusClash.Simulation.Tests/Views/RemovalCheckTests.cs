@@ -23,7 +23,7 @@ public sealed class RemovalCheckTests
         EntityId hq = match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-12f, 0f, -12f));
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-12f, 0f, 4f));
         EntityId enemyHq = match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(12f, 0f, 12f));
-        EntityId raider = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(-12f, 0f, 10f));
+        EntityId raider = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, new Vector3(-12f, 0f, 10f));
         match.SetAmmo(raider, 10);
         match.Fog.Refresh();
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [raider], station).Succeeded);

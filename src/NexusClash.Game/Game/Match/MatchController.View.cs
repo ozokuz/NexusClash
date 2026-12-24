@@ -18,7 +18,7 @@ public sealed partial class MatchController
     /// <summary>
     /// Who the local player watches as: their Side's Team, or a spectator once they hold no Seat or
     /// are Defeated. A Defeated player whose ally still stands keeps their Team's view. Solo's debug
-    /// full-map reveal watches as a spectator too, so every Robot and building is drawn.
+    /// full-map reveal watches as a spectator too, so every Unit and building is drawn.
     /// </summary>
     public Viewer LocalViewer =>
         (IsSpectating && !(HoldsSeat && HasStandingAlly(LocalSide))) || _fogOfWar is { IsFullMapRevealEnabled: true }
@@ -29,7 +29,7 @@ public sealed partial class MatchController
     public MatchView? LastView => _lastView;
 
     /// <summary>
-    /// Takes a new <see cref="LastView"/> after a change made between ticks (a Robot spawned, a
+    /// Takes a new <see cref="LastView"/> after a change made between ticks (a Unit spawned, a
     /// building placed, a test's set-up); inside a tick the view waits for the tick's end.
     /// </summary>
     internal void RefreshViewBetweenTicks()
@@ -59,7 +59,7 @@ public sealed partial class MatchController
         _lastView = _simulation == null ? null : Observer.Observe(_simulation, LocalViewer);
     }
 
-    /// <summary>Takes each Side's Robot cap reservations and redraws the fog from <see cref="LastView"/>, then raises <see cref="ViewUpdated"/>.</summary>
+    /// <summary>Takes each Side's Unit cap reservations and redraws the fog from <see cref="LastView"/>, then raises <see cref="ViewUpdated"/>.</summary>
     private void PublishView()
     {
         if (_lastView == null || (ActiveLanSession != null && ActiveLanSession.IsLanGuest))

@@ -2,9 +2,8 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -21,7 +20,7 @@ namespace NexusClash.Tests.Systems.Production;
 
 /// <summary>
 /// Production in the views and input: a factory's countdown label and the Robot Factory hotkeys. The
-/// production rules are simulation tests (AutomaticFactoryTests, RobotFactoryTests).
+/// production rules are simulation tests (AutomaticFactoryTests, ProductionBuildingTests).
 /// </summary>
 [TestSuite]
 public sealed class ProductionTests
@@ -67,7 +66,7 @@ public sealed class ProductionTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void HumanPlayerInputHotkeysQueueAndPauseSelectedOperationalPlayerRobotFactory()
+    public void HumanPlayerInputHotkeysQueueAndPauseSelectedOperationalPlayerProductionBuilding()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "FactoryHotkeysScene" });
         Node3D host = new() { Name = "FactoryHotkeysHost" };
@@ -91,7 +90,7 @@ public sealed class ProductionTests
             // No selection -> Z/X/P do nothing
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
@@ -123,19 +122,19 @@ public sealed class ProductionTests
             MatchStaging.FinishConstruction(site);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(site.RobotFactory!.WaitingCount).IsEqual(2);
-            AssertThat(site.RobotFactory.WaitingQueue[0]).IsEqual(RobotIds.Worker);
-            AssertThat(site.RobotFactory.WaitingQueue[1]).IsEqual(RobotIds.CombatRobot);
+            AssertThat(site.ProductionBuilding!.WaitingCount).IsEqual(2);
+            AssertThat(site.ProductionBuilding.WaitingQueue[0]).IsEqual(UnitIds.Worker);
+            AssertThat(site.ProductionBuilding.WaitingQueue[1]).IsEqual(UnitIds.CombatRobot);
 
-            AssertThat(site.RobotFactory.IsPaused).IsFalse();
+            AssertThat(site.ProductionBuilding.IsPaused).IsFalse();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(site.RobotFactory.IsPaused).IsTrue();
+            AssertThat(site.ProductionBuilding.IsPaused).IsTrue();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(site.RobotFactory.IsPaused).IsFalse();
+            AssertThat(site.ProductionBuilding.IsPaused).IsFalse();
         }
         finally
         {

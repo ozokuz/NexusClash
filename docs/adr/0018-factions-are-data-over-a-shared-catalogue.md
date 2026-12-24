@@ -4,6 +4,8 @@ status: accepted
 
 # Factions are data over a shared catalogue
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 A match has one catalogue of Goods, Robots, buildings and recipes, and a **Faction** is a record that picks from it by id: its HQ, the buildings its Sides may place, the Robots and Goods they open with, and their **Robot cap**. Each Side is given a Faction when the match is created. The simulation refuses a placement the Side's Faction does not list, and a Robot the factory's own definition does not produce.
 
 We chose this because content that two Factions use alike, such as a Good or a Deposit's Station, is then written once, and because every existing rule keeps looking definitions up in one place. No code asks which Faction a Side plays; a rule that differs between Factions becomes a field on the record ([ADR 0017](0017-living-factions-share-a-baseline.md)).

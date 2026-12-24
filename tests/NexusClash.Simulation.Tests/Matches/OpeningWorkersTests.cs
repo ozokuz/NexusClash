@@ -6,7 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
 
@@ -23,7 +23,7 @@ public sealed class OpeningWorkersTests
             ?? throw new InvalidOperationException("No Map.");
         MatchStartSettings start = new(MatchFormat.OneVsOne, Seed) { Map = map };
         MatchDefinitions definitions = ShippedDefinitions.Create().WithFaction(faction =>
-            faction with { OpeningRobots = [new OpeningRobots(TestMatches.Worker, openingWorkers)] });
+            faction with { OpeningUnits = [new OpeningUnits(TestMatches.Worker, openingWorkers)] });
         return new Match(start, definitions, new DotRecastPathfinder(map.Terrain));
     }
 
@@ -34,7 +34,7 @@ public sealed class OpeningWorkersTests
 
         foreach (SideId side in MatchFormats.Sides(MatchFormat.OneVsOne))
         {
-            RobotState[] workers = [.. match.Robots.Where(robot => robot.Side == side)];
+            UnitState[] workers = [.. match.Units.Where(unit => unit.Side == side)];
             Assert.Equal(4, workers.Length);
             Assert.All(workers, worker => Assert.NotNull(worker.Gathering));
             Assert.All(workers, worker => Assert.Equal(match.GroundHeightAt(worker.Position), worker.Position.Y));
@@ -44,12 +44,12 @@ public sealed class OpeningWorkersTests
         }
 
         int lastDeposit = match.Deposits.Max(deposit => deposit.Id.Value);
-        Assert.All(match.Robots, robot => Assert.True(robot.Id.Value > lastDeposit));
+        Assert.All(match.Units, unit => Assert.True(unit.Id.Value > lastDeposit));
     }
 
     [Fact]
     public void AFactionCanStartWithNone()
     {
-        Assert.Empty(Create(openingWorkers: 0).Robots);
+        Assert.Empty(Create(openingWorkers: 0).Units);
     }
 }

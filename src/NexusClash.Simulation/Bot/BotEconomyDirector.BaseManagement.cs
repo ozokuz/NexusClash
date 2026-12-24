@@ -76,5 +76,5 @@ internal sealed partial class BotEconomyDirector
 
     private bool IsEconomyEstablished(BotWorld w) =>
         IsOpeningComplete
-        && w.CountLiveRobots(IsWorker) >= w.Tuning.SecondHqMinWorkers;
+        && w.CountLiveUnits(IsWorker) >= w.Tuning.SecondHqMinWorkers;
 }

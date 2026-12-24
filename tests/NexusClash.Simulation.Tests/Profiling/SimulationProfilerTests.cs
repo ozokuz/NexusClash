@@ -70,9 +70,9 @@ public sealed class SimulationProfilerTests
         Vector3 center = match.TrySampleNavMesh(Vector3.Zero, 10f, out Vector3 sampled) ? sampled : Vector3.Zero;
         Vector3 blueSpot = match.TrySampleNavMesh(center + new Vector3(-2f, 0f, 0f), 6f, out Vector3 bs) ? bs : center;
         Vector3 orangeSpot = match.TrySampleNavMesh(center + new Vector3(2f, 0f, 0f), 6f, out Vector3 os) ? os : center;
-        EntityId cyanCombat = match.SpawnRobot(SideId.Cyan, new DefinitionId("combat_robot"), blueSpot);
-        EntityId orangeCombat = match.SpawnRobot(SideId.Orange, new DefinitionId("combat_robot"), orangeSpot);
-        match.Submit(SideId.Cyan, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Cyan, [cyanCombat], orangeCombat));
+        EntityId cyanCombat = match.SpawnUnit(SideId.Cyan, new DefinitionId("combat_robot"), blueSpot);
+        EntityId orangeCombat = match.SpawnUnit(SideId.Orange, new DefinitionId("combat_robot"), orangeSpot);
+        match.Submit(SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Cyan, [cyanCombat], orangeCombat));
 
         var viewer = Viewer.Of(SideId.Cyan);
         for (int i = 0; i < ticks; i++)

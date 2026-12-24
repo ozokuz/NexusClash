@@ -191,13 +191,13 @@ public sealed class UiKitTests
             AssertThat(notice.Panel.Size.X).IsGreater(120f);
             AssertThat(notice.Panel.Size.Y).IsLess(55f);
 
-            // 3. TooltipService ("Robot cap" + multi-word body) must expand up to MaxWidth (300px), not ~90px.
+            // 3. TooltipService ("Unit cap" + multi-word body) must expand up to MaxWidth (300px), not ~90px.
             Control target = new() { Name = "TipTarget", Size = new Vector2(60f, 30f) };
             canvas.AddChild(target);
             UiTooltipTrigger trigger = UiKit.AddTooltip(target, new TooltipContent
             {
-                Title = "Robot cap",
-                Body = "4 of 24 Robots: 4 alive, 0 being built. Robots waiting in a Production queue do not count."
+                Title = "Unit cap",
+                Body = "4 of 24 Units: 4 alive, 0 being built. Units waiting in a Production queue do not count."
             });
             TooltipService tip = TooltipService.From(target)!;
             tip.BeginHover(trigger);

@@ -14,9 +14,9 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
-/// top centre with an icon and number per good, then the Robot cap as used/cap (amber at the cap).
+/// top centre with an icon and number per good, then the Unit cap as used/cap (amber at the cap).
 /// The script adds an entry (stockpile_entry.tscn) for each Good of the Good catalog, shows those the
-/// Side's Faction uses and binds the Side's Goods and Robot cap. The Goods have no change
+/// Side's Faction uses and binds the Side's Goods and Unit cap. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
 /// </summary>
@@ -26,9 +26,9 @@ public sealed partial class StockpileBarView : Node
 
     [Export] private PackedScene _entryScene = null!;
     [Export] private UiPanel _panel = null!;
-    [Export] private PanelContainer _robotCapEntry = null!;
-    [Export] private Label _robotCapUsed = null!;
-    [Export] private Label _robotCapMax = null!;
+    [Export] private PanelContainer _unitCapEntry = null!;
+    [Export] private Label _unitCapUsed = null!;
+    [Export] private Label _unitCapMax = null!;
 
     private readonly Dictionary<DefinitionId, Label> _amounts = new();
     private readonly Dictionary<DefinitionId, StockpileEntry> _entries = new();
@@ -42,10 +42,10 @@ public sealed partial class StockpileBarView : Node
 
     /// <summary>True when the bar has an entry for <paramref name="good"/>: the Side's Faction uses it.</summary>
     public bool IsShown(DefinitionId good) => _entries.TryGetValue(good, out StockpileEntry? entry) && entry.Visible;
-    public string RobotCapText => _robotCapUsed.Text + _robotCapMax.Text;
-    public Color RobotCapColor => _robotCapUsed.GetThemeColor("font_color");
-    public bool IsAtRobotCap => RobotCap > 0 && UsedRobotCap() >= RobotCap;
-    private int RobotCap => _side?.RobotCap ?? 0;
+    public string UnitCapText => _unitCapUsed.Text + _unitCapMax.Text;
+    public Color UnitCapColor => _unitCapUsed.GetThemeColor("font_color");
+    public bool IsAtUnitCap => UnitCap > 0 && UsedUnitCap() >= UnitCap;
+    private int UnitCap => _side?.UnitCap ?? 0;
 
     public override void _Ready()
     {
@@ -61,16 +61,16 @@ public sealed partial class StockpileBarView : Node
             UiKit.AddTooltip(entry, () => GoodTooltip(good));
         }
 
-        _ = new UiHoverHighlight(_robotCapEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
-        UiKit.AddTooltip(_robotCapEntry, RobotCapTooltip);
+        _ = new UiHoverHighlight(_unitCapEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
+        UiKit.AddTooltip(_unitCapEntry, UnitCapTooltip);
     }
 
-    /// <summary>Shows <paramref name="sideState"/>'s Robot cap and the Goods it holds in <paramref name="match"/>.</summary>
+    /// <summary>Shows <paramref name="sideState"/>'s Unit cap and the Goods it holds in <paramref name="match"/>.</summary>
     public void Bind(SideState? sideState, MatchController? match)
     {
         if (_side != null)
         {
-            _side.RobotCapChanged -= HandleRobotCapChanged;
+            _side.UnitCapChanged -= HandleUnitCapChanged;
         }
 
         if (_match != null && GodotObject.IsInstanceValid(_match))
@@ -89,7 +89,7 @@ public sealed partial class StockpileBarView : Node
         ShowGoodsUsed();
         if (_side != null)
         {
-            _side.RobotCapChanged += HandleRobotCapChanged;
+            _side.UnitCapChanged += HandleUnitCapChanged;
         }
 
         Refresh();
@@ -124,7 +124,7 @@ public sealed partial class StockpileBarView : Node
         }
     }
 
-    private void HandleRobotCapChanged(SideState _) => Refresh();
+    private void HandleUnitCapChanged(SideState _) => Refresh();
 
     private void HandleViewUpdated(MatchView _) => Refresh();
 
@@ -141,12 +141,12 @@ public sealed partial class StockpileBarView : Node
             ShowGoods(goods.Value);
         }
 
-        UiKit.SetText(_robotCapUsed, UsedRobotCap().ToString());
-        UiKit.SetText(_robotCapMax, "/" + RobotCap);
-        string capVariation = (IsAtRobotCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
-        if (_robotCapUsed.ThemeTypeVariation != capVariation)
+        UiKit.SetText(_unitCapUsed, UsedUnitCap().ToString());
+        UiKit.SetText(_unitCapMax, "/" + UnitCap);
+        string capVariation = (IsAtUnitCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
+        if (_unitCapUsed.ThemeTypeVariation != capVariation)
         {
-            _robotCapUsed.ThemeTypeVariation = capVariation;
+            _unitCapUsed.ThemeTypeVariation = capVariation;
         }
     }
 
@@ -161,16 +161,16 @@ public sealed partial class StockpileBarView : Node
         return _match.LastView?.SideOf(_side.Side)?.Goods;
     }
 
-    private int UsedRobotCap()
+    private int UsedUnitCap()
     {
         if (_side == null)
         {
             return 0;
         }
 
-        return _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView?.SideOf(_side.Side)?.RobotCount is int count
+        return _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView?.SideOf(_side.Side)?.UnitCount is int count
             ? count
-            : _side.UsedRobotCap;
+            : _side.UsedUnitCap;
     }
 
     private void ShowGoods(GoodAmounts goods)
@@ -187,15 +187,15 @@ public sealed partial class StockpileBarView : Node
         return new TooltipContent { Title = GoodCatalog.GetDisplayName(good), Body = GoodCatalog.GetUse(good) };
     }
 
-    public TooltipContent RobotCapTooltip()
+    public TooltipContent UnitCapTooltip()
     {
-        int alive = _side != null ? _side.LiveRobotCount : 0;
-        int building = _side != null ? _side.ReservedRobotSlots : 0;
+        int alive = _side != null ? _side.LiveUnitCount : 0;
+        int building = _side != null ? _side.ReservedUnitSlots : 0;
         return new TooltipContent
         {
-            Title = "Robot cap",
-            Body = $"{alive + building} of {RobotCap} Robots: {alive} alive, {building} being built. Robots waiting in a Production queue do not count.",
-            Warning = IsAtRobotCap ? "Robot cap reached" : null!
+            Title = "Unit cap",
+            Body = $"{alive + building} of {UnitCap} Units: {alive} alive, {building} being built. Units waiting in a Production queue do not count.",
+            Warning = IsAtUnitCap ? "Unit cap reached" : null!
         };
     }
 }

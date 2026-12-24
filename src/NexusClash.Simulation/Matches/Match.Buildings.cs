@@ -65,7 +65,7 @@ public sealed partial class Match
     /// <summary>
     /// Starts a Construction site of <paramref name="definition"/> for <paramref name="side"/> at
     /// <paramref name="placement"/> when <see cref="CheckPlacement(SideId, DefinitionId, BuildPlacement)"/>
-    /// accepts it, charging its cost to the Side's Goods there, and sends the Team's Idle Robots on the
+    /// accepts it, charging its cost to the Side's Goods there, and sends the Team's Idle Units on the
     /// footprint or its ring off to the places the check found (#54). Orders reach it through <see cref="Submit"/>.
     /// </summary>
     private PlacementRejection PlaceSite(SideId side, DefinitionId definition, BuildPlacement placement, out EntityId created)
@@ -91,15 +91,15 @@ public sealed partial class Match
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
         Pathfinder.ApplyChanges();
-        SendRobotsOffSite();
+        SendUnitsOffSite();
         created = site.Id;
         return PlacementRejection.None;
     }
 
-    /// <summary>Assigns Robot <paramref name="robot"/> to build <paramref name="site"/>; false when it isn't a live Construction site.</summary>
-    private bool AssignBuilder(EntityId site, EntityId robot)
+    /// <summary>Assigns Unit <paramref name="unit"/> to build <paramref name="site"/>; false when it isn't a live Construction site.</summary>
+    private bool AssignBuilder(EntityId site, EntityId unit)
     {
-        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.AddBuilder(robot);
+        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.AddBuilder(unit);
     }
 
     /// <summary>Finishes Construction site <paramref name="site"/> at once (staging and tests); false when it isn't one.</summary>
@@ -108,10 +108,10 @@ public sealed partial class Match
         return _buildingsById.TryGetValue(site, out BuildingState? building) && building.FinishConstruction();
     }
 
-    /// <summary>Takes Robot <paramref name="robot"/> off <paramref name="site"/>; the progress stays (ADR 0003).</summary>
-    private bool ReleaseBuilder(EntityId site, EntityId robot)
+    /// <summary>Takes Unit <paramref name="unit"/> off <paramref name="site"/>; the progress stays (ADR 0003).</summary>
+    private bool ReleaseBuilder(EntityId site, EntityId unit)
     {
-        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.RemoveBuilder(robot);
+        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.RemoveBuilder(unit);
     }
 
     /// <summary>
@@ -245,7 +245,7 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !AnyRobotOnFootprint(building))
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !AnyUnitOnFootprint(building))
         {
             if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
             {
@@ -305,7 +305,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Rebuilds the navmesh after a restore from the Map's terrain, then every live building's and
-    /// undepleted Deposit's footprint under its id, and puts the navigation version back, so Robots
+    /// undepleted Deposit's footprint under its id, and puts the navigation version back, so Units
     /// repath exactly as they did when the keyframe was taken. Footprints that were waiting to leave
     /// the navmesh wait again.
     /// </summary>
@@ -365,9 +365,9 @@ public sealed partial class Match
     private int CountActiveBuilders(BuildingState site)
     {
         int active = 0;
-        foreach (EntityId robot in site.Builders)
+        foreach (EntityId unit in site.Builders)
         {
-            if (IsActivelyBuilding(robot, site.Id))
+            if (IsActivelyBuilding(unit, site.Id))
             {
                 active++;
             }

@@ -67,7 +67,7 @@ public sealed class PlayerHelpTests
                 "melee", "right-click a visible enemy", "only attack when ordered",
                 "Ctrl-right-click the ground or the Minimap to Attack-move", "Workers just move",
                 "Nothing can be queued after Assign to Station", "unless Auto-rearm is on",
-                "idle Robots", "Shift+I", "8 m", "5 HP per second", "2.5%", "five seconds"
+                "idle Units", "Shift+I", "8 m", "5 HP per second", "2.5%", "five seconds"
             })
             {
                 AssertThat(allCopy.Contains(instruction, StringComparison.OrdinalIgnoreCase)).IsTrue();
@@ -95,7 +95,7 @@ public sealed class PlayerHelpTests
                 "Queue an order after the current one",
                 "Queue an Attack-move after the current order",
                 "Save selection as group",
-                "Select all Idle Robots",
+                "Select all Idle Units",
                 "Place building",
                 "Queue Worker"
             })

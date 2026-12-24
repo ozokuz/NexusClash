@@ -10,7 +10,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 
@@ -148,7 +148,7 @@ public sealed class AddedRawResourceTests
 
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan)[_ice] == 10, 40f));
 
-        Assert.Equal(_ice, match.GetRobot(worker).Gathering!.CargoType);
+        Assert.Equal(_ice, match.GetUnit(worker).Gathering!.CargoType);
         Assert.Contains(match.Deposits, deposit => deposit.Good == _ice && deposit.RemainingYield <= deposit.MaxYield - 10);
     }
 
@@ -156,20 +156,20 @@ public sealed class AddedRawResourceTests
     public void ACarriedLoadAndItsDepositSurviveAKeyframeAndTheWire()
     {
         (Match match, EntityId worker) = MatchWithAnIceWorker();
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Gathering!.CargoAmount > 0, 30f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(worker).Gathering!.CargoAmount > 0, 30f));
 
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         Match restored = CreateMatch();
         restored.RestoreKeyframe(keyframe);
         Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
-        Assert.Equal(_ice, restored.GetRobot(worker).Gathering!.CargoType);
+        Assert.Equal(_ice, restored.GetUnit(worker).Gathering!.CargoType);
 
         MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
         using PacketWriter writer = new();
         MatchViewCodec.Write(writer, view);
         using PacketReader reader = new(writer.ToArray());
         MatchView received = MatchViewCodec.Read(reader);
-        Assert.Equal(_ice, received.Robots.Single(robot => robot.Id == worker).Detail!.Cargo);
+        Assert.Equal(_ice, received.Units.Single(unit => unit.Id == worker).Detail!.Cargo);
         Assert.Equal(view.Deposits, received.Deposits);
     }
 
@@ -180,7 +180,7 @@ public sealed class AddedRawResourceTests
         DepositState nearest = match.Deposits.Where(deposit => deposit.Good == _ice).MinBy(deposit => Vector3.Distance(deposit.Position, hq))!;
         BuildPlacement spot = SpotBeside(match, nearest.Position);
         EntityId station = match.AddBuilding(SideId.Cyan, _iceStation, spot);
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, hq + new Vector3(0f, 0f, 4f));
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, hq + new Vector3(0f, 0f, 4f));
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
         return (match, worker);
     }
@@ -210,7 +210,7 @@ public sealed class AddedRawResourceTests
                 .. shipped.Goods,
                 .. new[] { _stone, _ice, _sulfur, _spice }.Select(good => new GoodRecord { Id = good, DepositYield = 80 }),
             ],
-            [.. shipped.Robots.Select(robot => robot.Gathering is { } gathering ? robot with { Gathering = gathering with { Goods = [_ice] } } : robot)],
+            [.. shipped.Units.Select(unit => unit.Gathering is { } gathering ? unit with { Gathering = gathering with { Goods = [_ice] } } : unit)],
             [.. shipped.Buildings, shipped.GetBuilding(TestMatches.Station) with { Id = _iceStation, StationGood = _ice }],
             shipped.Recipes,
             [shipped.Factions[0] with { Buildings = [.. shipped.Factions[0].Buildings, _iceStation] }]);
