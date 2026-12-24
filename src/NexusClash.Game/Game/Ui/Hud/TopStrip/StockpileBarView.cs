@@ -35,7 +35,7 @@ public sealed partial class StockpileBarView : Node
     private SideState? _side;
     private MatchController? _match;
     private GoodAmounts? _shownGoods;
-    private MatchGoods _goods = null!;
+    private MatchGoods? _goods;
 
     public UiPanel Panel => _panel;
     public string AmountText(DefinitionId good) => _amounts.TryGetValue(good, out Label? label) ? label.Text : string.Empty;
@@ -204,7 +204,8 @@ public sealed partial class StockpileBarView : Node
 
     public TooltipContent GoodTooltip(DefinitionId good)
     {
-        return new TooltipContent { Title = _goods.GetDisplayName(good), Body = _goods.GetUse(good) };
+        MatchGoods goods = _goods ?? MatchGoods.Shipped;
+        return new TooltipContent { Title = goods.GetDisplayName(good), Body = goods.GetUse(good) };
     }
 
     public TooltipContent UnitCapTooltip()

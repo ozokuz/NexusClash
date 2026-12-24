@@ -42,7 +42,7 @@ public sealed partial class CombatUnitLogic : Node
     public bool AutoRearm => Shown?.AutoRearm ?? false;
 
     public Building? RearmFactory => Shown is UnitDetail detail ? Resolve<Building>(detail.Targets.RearmStation) : null;
-    public string LastStatusNote => Shown is UnitDetail detail ? FormatStop(detail.Stop, WeaponGood, RearmBuildingName) : string.Empty;
+    public string LastStatusNote => Shown is UnitDetail detail ? FormatStop(detail.Stop, WeaponGood, RearmBuildingName, MatchController.FindFor(this)?.Config?.Goods) : string.Empty;
 
     /// <summary>The point this unit's Attack-move heads for, from its route; meaningful while <see cref="State"/> is <see cref="CombatUnitState.AttackMoving"/>.</summary>
     public Vector3 AttackMovePoint => Shown?.Route?.Current is RoutePoint { Kind: MatchOrderKind.AttackMove } point
@@ -55,15 +55,15 @@ public sealed partial class CombatUnitLogic : Node
     /// <summary>The name of the building of its Faction where it Rearms; null outside a match or when there is none.</summary>
     public string? RearmBuildingName => _unit == null ? null : MatchController.FindFor(this)?.Config?.GetRearmBuildingName(_unit.Side, WeaponGood);
 
-    /// <summary>"Waiting for Ammo": what a Unit that Rearms with <paramref name="weaponGood"/> waits for.</summary>
-    public static string FormatWaiting(DefinitionId? weaponGood) =>
-        weaponGood is { } good ? $"Waiting for {GoodCatalog.GetDisplayName(good)}" : "Waiting to Rearm";
+    /// <summary>"Waiting for Ammo": what a Unit that Rearms with <paramref name="weaponGood"/> waits for, named as in <paramref name="goods"/> (the shipped ones when null).</summary>
+    public static string FormatWaiting(DefinitionId? weaponGood, MatchGoods? goods = null) =>
+        weaponGood is { } good ? $"Waiting for {(goods ?? MatchGoods.Shipped).GetDisplayName(good)}" : "Waiting to Rearm";
 
     /// <summary>The status note shown for <paramref name="stop"/> of a Unit whose weapon fires <paramref name="weaponGood"/> and that Rearms at a <paramref name="rearmBuilding"/>.</summary>
-    public static string FormatStop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding) => stop switch
+    public static string FormatStop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding, MatchGoods? goods = null) => stop switch
     {
         CombatStop.MagazineEmpty => MagazineEmptyNote,
-        CombatStop.WaitingForAmmo => FormatWaiting(weaponGood),
+        CombatStop.WaitingForAmmo => FormatWaiting(weaponGood, goods),
         CombatStop.NoReachableMunitionsFactory => $"No reachable {rearmBuilding ?? OrderRejectionText.UnnamedRearmBuilding}",
         CombatStop.MunitionsFactoryUnreachable => $"{rearmBuilding ?? "Building"} unreachable",
         _ => string.Empty,

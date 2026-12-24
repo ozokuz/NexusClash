@@ -24,6 +24,7 @@ public sealed partial class BuildCard : Node
     [Export] private UiHotkeyBadge _badge = null!;
     [Export] private UiCostRow _costRow = null!;
     [Export] private Panel _ring = null!;
+    [Export] private float _narrowCostIconSize = 10f;
 
     /// <summary>Emitted when the player clicks the card, carrying the building's definition id.</summary>
     [Signal]
@@ -56,6 +57,13 @@ public sealed partial class BuildCard : Node
         _badge.Visible = hotkey != Key.None;
         _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
         Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));
+    }
+
+    /// <summary>Makes the card <paramref name="width"/> wide; a narrow one shows smaller Goods icons so that its cost still fits.</summary>
+    public void SetWidth(float width, bool isNarrow)
+    {
+        _button.CustomMinimumSize = new Vector2(width, _button.CustomMinimumSize.Y);
+        _costRow.Configure(isNarrow ? _narrowCostIconSize : UiCostRow.DefaultIconSize, UiCostRow.DefaultFontSize);
     }
 
     /// <summary>

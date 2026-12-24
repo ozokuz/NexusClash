@@ -56,7 +56,15 @@ vertical_alignment = 1
 [node name="CostRow" parent="Content/Stack" instance=ExtResource("2")]
 layout_mode = 2
 
-[node name="QueueLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_button", "_icon", "_name", "_badge", "_costRow")]
+[node name="Free" type="Label" parent="Content/Stack"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CostAmount12Label"
+text = "Free"
+vertical_alignment = 1
+
+[node name="QueueLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_button", "_icon", "_name", "_badge", "_costRow", "_free")]
 unique_name_in_owner = true
 script = ExtResource("3")
 _button = NodePath("..")
@@ -64,5 +72,6 @@ _icon = NodePath("../Content/Stack/NameRow/UnitIcon")
 _name = NodePath("../Content/Stack/NameRow/Name")
 _badge = NodePath("../Content/HotkeyBadge")
 _costRow = NodePath("../Content/Stack/CostRow")
+_free = NodePath("../Content/Stack/Free")
 
 [connection signal="pressed" from="." to="QueueLogic" method="OnPressed"]

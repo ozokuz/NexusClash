@@ -54,7 +54,7 @@ public sealed partial class SelectionPanelView
 
         for (int i = 0; i < offered.Count; i++)
         {
-            _retrainButtons[i].CostRow.SetCost(offered[i].Cost, StockpileAmounts(), _match?.Config?.Goods);
+            _retrainButtons[i].ShowCost(offered[i].Cost, StockpileAmounts(), _match?.Config?.Goods);
             _retrainButtons[i].Button.ThemeTypeVariation = offered[i].To == PickedRetrainJob ? UiStyles.ToggleOnButton : UiStyles.HudButton;
         }
 

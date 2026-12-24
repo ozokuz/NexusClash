@@ -143,6 +143,29 @@ public sealed class FactionHudTests
     }
 
     [TestCase]
+    public void ARetrainButtonSaysWhenTheJobIsFree()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Elarans.Id, SecondFaction.Clankers);
+        MatchController match = nav.MatchController;
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        SelectionPanelView view = nav.Hud!.SelectionView;
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Elarans.Barracks));
+        match.RunTicks(1);
+
+        selection.SelectSingleUnit(match.SpawnUnit(SideId.Cyan, Elarans.Mage, match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f)));
+        view.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        UnitQueueButton toWorker = view.RetrainButtons.Single();
+        AssertThat(toWorker.Type).IsEqual(Elarans.Worker);
+        AssertThat(toWorker.IsShownFree).IsTrue();
+
+        selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+        view.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        AssertThat(view.RetrainButtons.Count).IsEqual(2);
+        AssertThat(view.RetrainButtons.Any(button => button.IsShownFree)).IsFalse();
+    }
+
+    [TestCase]
     public void ASpectatorSeesEachSidesFactionAndItsGoods()
     {
         NavSceneRoot nav = Start(MatchSeats.BotVsBot, SecondFaction.Clankers, SecondFaction.Homesteaders);

@@ -129,7 +129,7 @@ public sealed class TuningResourceParityTests
 
             AssertThat(GoodCatalog.All[i]).IsEqual(expected.Id);
             AssertThat(GoodCatalog.GetDisplayName(expected.Id)).IsEqual(expected.DisplayName);
-            AssertThat(GoodCatalog.GetUse(expected.Id)).IsEqual(expected.Use);
+            AssertThat(MatchGoods.Shipped.GetUse(expected.Id)).IsEqual(expected.Use);
         }
     }
 

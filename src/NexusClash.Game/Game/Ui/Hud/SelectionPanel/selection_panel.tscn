@@ -99,47 +99,57 @@ texture = ExtResource("7")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Details" type="Label" parent="Margin/Content"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/Content"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Sections" type="VBoxContainer" parent="Margin/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Details" type="Label" parent="Margin/Content/Scroll/Sections"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Recipe" type="HBoxContainer" parent="Margin/Content"]
+[node name="Recipe" type="HBoxContainer" parent="Margin/Content/Scroll/Sections"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="RecipeRow" parent="Margin/Content/Recipe" instance=ExtResource("4")]
+[node name="RecipeRow" parent="Margin/Content/Scroll/Sections/Recipe" instance=ExtResource("4")]
 layout_mode = 2
 _iconSize = 16.0
 _fontSize = 14
 
-[node name="CycleTime" type="Label" parent="Margin/Content/Recipe"]
+[node name="CycleTime" type="Label" parent="Margin/Content/Scroll/Sections/Recipe"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 vertical_alignment = 1
 
-[node name="HpBar" parent="Margin/Content" instance=ExtResource("5")]
+[node name="HpBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("5")]
 layout_mode = 2
 
-[node name="Icon_Unit" parent="Margin/Content/HpBar/Lead" index="0"]
+[node name="Icon_Unit" parent="Margin/Content/Scroll/Sections/HpBar/Lead" index="0"]
 visible = false
 
-[node name="LeadText" parent="Margin/Content/HpBar/Lead" index="1"]
+[node name="LeadText" parent="Margin/Content/Scroll/Sections/HpBar/Lead" index="1"]
 visible = true
 text = "HP"
 
-[node name="CargoBar" parent="Margin/Content" instance=ExtResource("5")]
+[node name="CargoBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("5")]
 layout_mode = 2
 
-[node name="MagazineBar" parent="Margin/Content" instance=ExtResource("5")]
+[node name="MagazineBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("5")]
 layout_mode = 2
 
-[node name="Groups" type="GridContainer" parent="Margin/Content"]
+[node name="Groups" type="GridContainer" parent="Margin/Content/Scroll/Sections"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -147,20 +157,20 @@ theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 columns = 3
 
-[node name="UnitTiles" parent="Margin/Content" instance=ExtResource("11")]
+[node name="UnitTiles" parent="Margin/Content/Scroll/Sections" instance=ExtResource("11")]
 layout_mode = 2
 
-[node name="AutoRearmButton" parent="Margin/Content" instance=ExtResource("3")]
+[node name="AutoRearmButton" parent="Margin/Content/Scroll/Sections" instance=ExtResource("3")]
 visible = false
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 theme_type_variation = &"HudSmallButton"
 
-[node name="Label" parent="Margin/Content/AutoRearmButton/Content" index="1"]
+[node name="Label" parent="Margin/Content/Scroll/Sections/AutoRearmButton/Content" index="1"]
 theme_type_variation = &"ButtonLabelSmall"
 text = "Auto-rearm: Off"
 
-[node name="RetrainButtons" type="GridContainer" parent="Margin/Content"]
+[node name="RetrainButtons" type="GridContainer" parent="Margin/Content/Scroll/Sections"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -168,67 +178,69 @@ theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="AutoFactory" type="VBoxContainer" parent="Margin/Content"]
+[node name="AutoFactory" type="VBoxContainer" parent="Margin/Content/Scroll/Sections"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="ProgressBar" parent="Margin/Content/AutoFactory" instance=ExtResource("5")]
+[node name="ProgressBar" parent="Margin/Content/Scroll/Sections/AutoFactory" instance=ExtResource("5")]
 layout_mode = 2
 
-[node name="Icon_Unit" parent="Margin/Content/AutoFactory/ProgressBar/Lead" index="0"]
+[node name="Icon_Unit" parent="Margin/Content/Scroll/Sections/AutoFactory/ProgressBar/Lead" index="0"]
 modulate = Color(0.6745098, 0.7411765, 0.78039217, 1)
 texture = ExtResource("10")
 
-[node name="PauseToggleButton" parent="Margin/Content/AutoFactory" instance=ExtResource("3")]
+[node name="PauseToggleButton" parent="Margin/Content/Scroll/Sections/AutoFactory" instance=ExtResource("3")]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 theme_type_variation = &"HudSmallButton"
 
-[node name="Label" parent="Margin/Content/AutoFactory/PauseToggleButton/Content" index="1"]
+[node name="Label" parent="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton/Content" index="1"]
 theme_type_variation = &"ButtonLabelSmall"
 text = "Pause Production"
 
-[node name="FactoryControls" parent="Margin/Content" node_paths=PackedStringArray("_chipRoot", "_chipText", "_pauseButton", "_pauseIcon") instance=ExtResource("6")]
+[node name="FactoryControls" parent="Margin/Content/Scroll/Sections" node_paths=PackedStringArray("_chipRoot", "_chipText", "_pauseButton", "_pauseIcon") instance=ExtResource("6")]
 layout_mode = 2
-_chipRoot = NodePath("../Header/StatusChip")
-_chipText = NodePath("../Header/StatusChip/Text")
-_pauseButton = NodePath("../Header/ProductionPauseButton")
-_pauseIcon = NodePath("../Header/ProductionPauseButton/Content/Icon_Pause")
+_chipRoot = NodePath("../../../Header/StatusChip")
+_chipText = NodePath("../../../Header/StatusChip/Text")
+_pauseButton = NodePath("../../../Header/ProductionPauseButton")
+_pauseIcon = NodePath("../../../Header/ProductionPauseButton/Content/Icon_Pause")
 
-[node name="RemovalBar" parent="Margin/Content" instance=ExtResource("12")]
+[node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid")]
 script = ExtResource("2")
 _panel = NodePath("..")
+_scroll = NodePath("../Margin/Content/Scroll")
+_sections = NodePath("../Margin/Content/Scroll/Sections")
 _titleText = NodePath("../Margin/Content/Header/Title")
-_detailsText = NodePath("../Margin/Content/Details")
-_recipeRoot = NodePath("../Margin/Content/Recipe")
-_recipeRow = NodePath("../Margin/Content/Recipe/RecipeRow")
-_recipeTime = NodePath("../Margin/Content/Recipe/CycleTime")
-_hpBar = NodePath("../Margin/Content/HpBar")
-_cargoBar = NodePath("../Margin/Content/CargoBar")
-_magazineBar = NodePath("../Margin/Content/MagazineBar")
-_groupsRoot = NodePath("../Margin/Content/Groups")
+_detailsText = NodePath("../Margin/Content/Scroll/Sections/Details")
+_recipeRoot = NodePath("../Margin/Content/Scroll/Sections/Recipe")
+_recipeRow = NodePath("../Margin/Content/Scroll/Sections/Recipe/RecipeRow")
+_recipeTime = NodePath("../Margin/Content/Scroll/Sections/Recipe/CycleTime")
+_hpBar = NodePath("../Margin/Content/Scroll/Sections/HpBar")
+_cargoBar = NodePath("../Margin/Content/Scroll/Sections/CargoBar")
+_magazineBar = NodePath("../Margin/Content/Scroll/Sections/MagazineBar")
+_groupsRoot = NodePath("../Margin/Content/Scroll/Sections/Groups")
 _groupScene = ExtResource("8")
-_autoFactoryRoot = NodePath("../Margin/Content/AutoFactory")
-_autoProgressBar = NodePath("../Margin/Content/AutoFactory/ProgressBar")
-_autoPauseButton = NodePath("../Margin/Content/AutoFactory/PauseToggleButton")
-_factoryPanel = NodePath("../Margin/Content/FactoryControls")
-_unitTiles = NodePath("../Margin/Content/UnitTiles")
-_removalBar = NodePath("../Margin/Content/RemovalBar")
-_autoRearmButton = NodePath("../Margin/Content/AutoRearmButton")
-_retrainGrid = NodePath("../Margin/Content/RetrainButtons")
+_autoFactoryRoot = NodePath("../Margin/Content/Scroll/Sections/AutoFactory")
+_autoProgressBar = NodePath("../Margin/Content/Scroll/Sections/AutoFactory/ProgressBar")
+_autoPauseButton = NodePath("../Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton")
+_factoryPanel = NodePath("../Margin/Content/Scroll/Sections/FactoryControls")
+_unitTiles = NodePath("../Margin/Content/Scroll/Sections/UnitTiles")
+_removalBar = NodePath("../Margin/Content/Scroll/Sections/RemovalBar")
+_autoRearmButton = NodePath("../Margin/Content/Scroll/Sections/AutoRearmButton")
+_retrainGrid = NodePath("../Margin/Content/Scroll/Sections/RetrainButtons")
 _retrainButtonScene = ExtResource("13")
 
-[connection signal="pressed" from="Margin/Content/Header/ProductionPauseButton" to="Margin/Content/FactoryControls" method="OnProductionPauseClicked"]
-[connection signal="pressed" from="Margin/Content/AutoFactory/PauseToggleButton" to="SelectionPanelLogic" method="OnAutoFactoryPauseClicked"]
-[connection signal="pressed" from="Margin/Content/AutoRearmButton" to="SelectionPanelLogic" method="OnAutoRearmClicked"]
+[connection signal="pressed" from="Margin/Content/Header/ProductionPauseButton" to="Margin/Content/Scroll/Sections/FactoryControls" method="OnProductionPauseClicked"]
+[connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton" to="SelectionPanelLogic" method="OnAutoFactoryPauseClicked"]
+[connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoRearmButton" to="SelectionPanelLogic" method="OnAutoRearmClicked"]
 
 [editable path="Margin/Content/Header/ProductionPauseButton"]
-[editable path="Margin/Content/HpBar"]
-[editable path="Margin/Content/AutoFactory/ProgressBar"]
-[editable path="Margin/Content/AutoFactory/PauseToggleButton"]
-[editable path="Margin/Content/AutoRearmButton"]
+[editable path="Margin/Content/Scroll/Sections/HpBar"]
+[editable path="Margin/Content/Scroll/Sections/AutoFactory/ProgressBar"]
+[editable path="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton"]
+[editable path="Margin/Content/Scroll/Sections/AutoRearmButton"]
