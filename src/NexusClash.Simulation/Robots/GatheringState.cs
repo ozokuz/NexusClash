@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Robots;
@@ -13,7 +14,7 @@ public sealed class GatheringState
     private EntityId _station;
     private EntityId _stationAfterUnload;
     private EntityId _deposit;
-    private RawResourceType _cargoType;
+    private DefinitionId? _cargoType;
     private int _cargoAmount;
     private bool _oneTimeDelivery;
     private float _gatherUnitTimer;
@@ -28,7 +29,8 @@ public sealed class GatheringState
     public EntityId StationAfterUnload { get => _stationAfterUnload; internal set => _stationAfterUnload = value; }
 
     public EntityId Deposit { get => _deposit; internal set => _deposit = value; }
-    public RawResourceType CargoType { get => _cargoType; internal set => _cargoType = value; }
+    /// <summary>The Raw resource it carries, or carried last; null before its first cargo.</summary>
+    public DefinitionId? CargoType { get => _cargoType; internal set => _cargoType = value; }
     public int CargoAmount { get => _cargoAmount; internal set => _cargoAmount = value; }
     public bool HasCargo => _cargoAmount > 0;
     public bool IsOneTimeDelivery { get => _oneTimeDelivery; internal set => _oneTimeDelivery = value; }
@@ -46,9 +48,7 @@ public sealed class GatheringState
         WalkId(walker, ref _station);
         WalkId(walker, ref _stationAfterUnload);
         WalkId(walker, ref _deposit);
-        int cargoType = (int)_cargoType;
-        walker.Walk(ref cargoType);
-        _cargoType = (RawResourceType)cargoType;
+        walker.Walk(ref _cargoType);
         walker.Walk(ref _cargoAmount);
         walker.Walk(ref _oneTimeDelivery);
         walker.Walk(ref _gatherUnitTimer);

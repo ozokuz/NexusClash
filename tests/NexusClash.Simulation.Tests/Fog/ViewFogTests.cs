@@ -23,7 +23,7 @@ public sealed class ViewFogTests
     public void TheFogWorkedOutFromEachViewMatchesTheHostsTeamFog()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _west + new Vector3(3f, 0f, 2f), 50);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(3f, 0f, 2f), 50);
         match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-12f, 0f, -12f));
         EntityId enemyStation = match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(2f, 0f, 0f));
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);

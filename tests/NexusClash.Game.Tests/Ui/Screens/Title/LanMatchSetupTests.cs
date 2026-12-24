@@ -89,7 +89,7 @@ public sealed class LanMatchSetupTests
             setup.SeatRow(SideId.Orange).IsHighlighted, setup.StartingResourcesRow.IsHighlighted, setup.DepositYieldRow.IsHighlighted,
             setup.HiddenMapRow.IsHighlighted, setup.SeedField.IsHighlighted,
             setup.MapControls.ShapeRow.IsHighlighted, setup.MapControls.WidthRow.IsHighlighted,
-            setup.MapControls.WoodClustersRow.IsHighlighted
+            setup.MapControls.ClustersRow(ShippedGoods.Wood).IsHighlighted
         ];
         return rows.Count(highlighted => highlighted);
     }
@@ -251,7 +251,7 @@ public sealed class LanMatchSetupTests
         MatchSettings hostMap = _hostChoice with
         {
             MapSeed = 2468,
-            Map = TestMapSettings.Standard(MapShape.Rectangle, 112, 80) with { WoodClusters = 10 }
+            Map = TestMapSettings.Standard(MapShape.Rectangle, 112, 80) with { Clusters = TestMapSettings.Clusters(wood: 10) }
         };
         AssertThat(_standIn!.StartHost(17855)).IsTrue();
         _standIn.UpdateMatchSettings(hostMap);
@@ -271,7 +271,7 @@ public sealed class LanMatchSetupTests
         AssertThat(map.WidthRow.NameLabel.Text).IsEqual("Width 112 m");
         AssertThat(map.ShapeRow.Dropdown.Disabled).IsTrue();
         AssertThat(map.WidthRow.Slider.Editable).IsFalse();
-        AssertThat(map.CrystalHighGroundRow.Dropdown.Disabled).IsTrue();
+        AssertThat(map.HighGroundRow.Dropdown.Disabled).IsTrue();
         AssertThat(setup.HiddenMapRow.Toggle.Interactable).IsFalse();
 
         // The seed is shown and can be copied, but not typed or re-rolled.
@@ -297,12 +297,12 @@ public sealed class LanMatchSetupTests
         AssertThat(setup.Preview.UpHeadingDegrees).IsEqual(MinimapTerrainShading.UpHeadingFor(guestStart));
 
         // A Host change shows live with a highlight and a new preview.
-        MatchSettings changed = hostMap with { MapSeed = 1357, Map = hostMap.Map with { WoodClusters = 8 } };
+        MatchSettings changed = hostMap with { MapSeed = 1357, Map = hostMap.Map with { Clusters = TestMapSettings.Clusters(wood: 8) } };
         _standIn.UpdateMatchSettings(changed);
         bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, _standIn);
         AssertThat(updated).IsTrue();
-        AssertThat(map.WoodClustersRow.NameLabel.Text).IsEqual("Wood Clusters 8");
-        AssertThat(map.WoodClustersRow.IsHighlighted).IsTrue();
+        AssertThat(map.ClustersRow(ShippedGoods.Wood).NameLabel.Text).IsEqual("Wood Clusters 8");
+        AssertThat(map.ClustersRow(ShippedGoods.Wood).IsHighlighted).IsTrue();
         AssertThat(map.WidthRow.IsHighlighted).IsFalse();
         AssertThat(setup.SeedField.IsHighlighted).IsTrue();
         AssertThat(setup.SeedField.SeedEdit.Text).IsEqual("1357");

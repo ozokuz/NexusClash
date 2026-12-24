@@ -49,7 +49,7 @@ public static class MatchViewCodec
         foreach (DepositView deposit in view.Deposits)
         {
             writer.Write(deposit.Id);
-            writer.Write((byte)deposit.Good);
+            writer.Write(deposit.Good);
             writer.Write(deposit.Position);
             writer.Write(deposit.MaxYield);
             writer.Write(deposit.Yield);
@@ -91,7 +91,7 @@ public static class MatchViewCodec
         {
             deposits[i] = new DepositView(
                 reader.ReadEntityId(),
-                reader.ReadEnum<RawResourceType>(),
+                reader.ReadDefinitionId(),
                 reader.ReadVector3(),
                 reader.ReadInt32(),
                 reader.ReadInt32(),
@@ -189,7 +189,7 @@ public static class MatchViewCodec
         }
 
         WriteOptionalByte(writer, detail.Gathering is GatheringPhase gathering ? (byte)gathering : null);
-        writer.Write((byte)detail.Cargo);
+        WriteOptionalDefinition(writer, detail.Cargo);
         writer.Write(detail.CargoAmount);
         WriteOptionalByte(writer, detail.Building is BuilderPhase building ? (byte)building : null);
         WriteOptionalByte(writer, detail.CombatOrder is CombatOrder order ? (byte)order : null);
@@ -200,7 +200,7 @@ public static class MatchViewCodec
         writer.Write(detail.QueuedOrders);
         writer.Write((byte)detail.Activity.Kind);
         WriteOptionalDefinition(writer, detail.Activity.Subject);
-        WriteOptionalByte(writer, detail.Activity.Good is RawResourceType good ? (byte)good : null);
+        WriteOptionalDefinition(writer, detail.Activity.Good);
         writer.Write(detail.Targets.Station);
         writer.Write(detail.Targets.Deposit);
         writer.Write(detail.Targets.ConstructionSite);
@@ -249,7 +249,7 @@ public static class MatchViewCodec
         if (reader.ReadBool())
         {
             GatheringPhase? gathering = reader.ReadBool() ? reader.ReadEnum<GatheringPhase>() : null;
-            RawResourceType cargo = reader.ReadEnum<RawResourceType>();
+            DefinitionId? cargo = ReadOptionalDefinition(reader);
             int cargoAmount = reader.ReadInt32();
             BuilderPhase? building = reader.ReadBool() ? reader.ReadEnum<BuilderPhase>() : null;
             CombatOrder? combatOrder = reader.ReadBool() ? reader.ReadEnum<CombatOrder>() : null;
@@ -261,7 +261,7 @@ public static class MatchViewCodec
             var activity = new RobotActivity(
                 reader.ReadEnum<RobotActivityKind>(),
                 ReadOptionalDefinition(reader),
-                reader.ReadBool() ? reader.ReadEnum<RawResourceType>() : null);
+                ReadOptionalDefinition(reader));
             var targets = new OrderTargets(
                 reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId());
             bool isIdle = reader.ReadBool();

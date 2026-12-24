@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -215,7 +216,7 @@ public sealed class MultiSideMapTests
             }
         }
 
-        foreach (RawResourceType type in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
+        foreach (DefinitionId type in new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal })
         {
             float nearestOfAll = float.PositiveInfinity;
             float furthestOfAll = 0f;
@@ -224,7 +225,7 @@ public sealed class MultiSideMapTests
                 float nearest = float.PositiveInfinity;
                 foreach (GeneratedCluster cluster in map.Clusters)
                 {
-                    if (cluster.Type != type)
+                    if (cluster.Good != type)
                     {
                         continue;
                     }

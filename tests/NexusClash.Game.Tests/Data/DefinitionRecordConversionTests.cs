@@ -154,7 +154,7 @@ public sealed class DefinitionRecordConversionTests
         {
             Id = BuildingIds.CrystalStation.Value,
             IsResourceStation = true,
-            StationResourceType = RawResourceType.Crystal,
+            StationGood = "crystal",
         };
         BuildingDefinition factory = new() { Id = BuildingIds.MetalFactory.Value, IsAutomaticFactory = true, RearmGood = "metal" };
         BuildingDefinition robotFactory = new() { Id = BuildingIds.RobotFactory.Value, Produces = ["worker", "combat_robot"] };
@@ -226,12 +226,6 @@ public sealed class DefinitionRecordConversionTests
             DeconstructRefundFraction = 0.5f,
             UphillMissChance = 0.25f,
             PlaybackSpeeds = [2f, 4f],
-            WoodDepositsPerClusterMin = 3,
-            WoodDepositsPerClusterMax = 5,
-            OreDepositsPerClusterMin = 2,
-            OreDepositsPerClusterMax = 4,
-            CrystalDepositsPerClusterMin = 1,
-            CrystalDepositsPerClusterMax = 2,
             StartingResourcesMultipliers = [0.5f, 1f, 2f],
             DepositYieldMultipliers = [0.6f, 1f, 1.5f],
             OpeningWorkerSpacing = 3f,
@@ -280,12 +274,6 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.DeconstructRefundFraction).IsEqual(0.5f);
         AssertThat(record.UphillMissChance).IsEqual(0.25f);
         AssertThat(record.PlaybackSpeeds).IsEqual(Floats(1f, 2f, 4f));
-        AssertThat(record.ClusterDeposits).IsEqual(ValueList.Create<ClusterDepositCount>(
-        [
-            new ClusterDepositCount(_wood, 3, 5),
-            new ClusterDepositCount(_ore, 2, 4),
-            new ClusterDepositCount(_crystal, 1, 2),
-        ]));
         AssertThat(record.StartingResourcesMultipliers).IsEqual(Floats(0.5f, 1f, 2f));
         AssertThat(record.DepositYieldMultipliers).IsEqual(Floats(0.6f, 1f, 1.5f));
     }

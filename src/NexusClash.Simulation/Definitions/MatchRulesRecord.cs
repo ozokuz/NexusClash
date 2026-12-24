@@ -2,8 +2,8 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// Match-wide rules, the same for every Faction: movement and avoidance, construction
-/// and placement, recovery, high ground, playback speeds, Deposits per Cluster and the Match
-/// setting levels. The Map generator's tuning is not part of it.
+/// and placement, recovery, high ground, playback speeds and the Match setting
+/// levels. The Map generator's tuning is not part of it.
 /// </summary>
 public sealed record MatchRulesRecord
 {
@@ -108,9 +108,6 @@ public sealed record MatchRulesRecord
 
     /// <summary>The playback speeds a match with no human in any Seat can run at, slowest first; always holds 1.</summary>
     public ValueList<float> PlaybackSpeeds { get; init; } = [1f];
-
-    /// <summary>Deposits per Cluster for each Good that has Clusters.</summary>
-    public ValueList<ClusterDepositCount> ClusterDeposits { get; init; } = [];
 
     /// <summary>Starting resources Match setting: the Stockpile multiplier at each level, lowest first.</summary>
     public ValueList<float> StartingResourcesMultipliers { get; init; } = [];

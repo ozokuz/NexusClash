@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Robots;
@@ -20,7 +21,7 @@ public sealed partial class WorkerBehavior : Node
 {
     [Export] private Robot _robot = null!;
 
-    private RawResourceType _unboundCargoType = RawResourceType.Wood;
+    private DefinitionId? _unboundCargoType;
     private int _unboundCargoAmount;
 
     private int _lastSyncedCargo;
@@ -38,7 +39,8 @@ public sealed partial class WorkerBehavior : Node
     public Building? AssignedConstructionSite => Shown is RobotDetail detail ? ResolveBuilding(detail.Targets.ConstructionSite) : null;
     public Deposit? TargetDeposit => Shown is RobotDetail detail ? ResolveDeposit(detail.Targets.Deposit) : null;
     public SideEntity? AttackTarget => Shown is RobotDetail detail ? ResolveEntity(detail.Targets.Attack) : null;
-    public RawResourceType CargoType => Shown?.Cargo ?? _unboundCargoType;
+    /// <summary>The Good last carried; null before the first cargo.</summary>
+    public DefinitionId? CargoType => Shown?.Cargo ?? _unboundCargoType;
     public int CargoAmount => Shown?.CargoAmount ?? _unboundCargoAmount;
     public bool HasCargo => CargoAmount > 0;
     public bool IsOneTimeDelivery => Shown?.IsOneTimeDelivery ?? false;
@@ -75,7 +77,7 @@ public sealed partial class WorkerBehavior : Node
     }
 
     /// <summary>Shows cargo on a Worker node outside any match (screenshot previews).</summary>
-    internal void ShowUnbound(RawResourceType cargo, int amount)
+    internal void ShowUnbound(DefinitionId cargo, int amount)
     {
         _unboundCargoType = cargo;
         _unboundCargoAmount = Mathf.Max(0, amount);

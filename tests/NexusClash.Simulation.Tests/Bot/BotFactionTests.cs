@@ -40,9 +40,9 @@ public sealed class BotFactionTests
             orders.AddRange(runner.Step().Applied.Select(applied => applied.Order));
             foreach (RobotState robot in match.Robots.Where(robot => robot.Side == SideId.Orange))
             {
-                if (robot.Gathering is { HasCargo: true } job)
+                if (robot.Gathering is { HasCargo: true, CargoType: DefinitionId good })
                 {
-                    gathered.Add(job.CargoType);
+                    gathered.Add(good);
                 }
 
                 if (!openingRobots.Contains(robot.Id))

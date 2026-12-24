@@ -128,9 +128,9 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (job.HasCargo)
+            if (job.HasCargo && job.CargoType is DefinitionId cargo)
             {
-                BuildingState? cargoStation = w.FindOperationalStationByResource(job.CargoType.ToGoodId());
+                BuildingState? cargoStation = w.FindOperationalStationByResource(cargo);
                 if (cargoStation != null && w.ForRobot(MatchOrderKind.AssignWorker, worker.Id, cargoStation.Id).Applied)
                 {
                     CountStaff(w, cargoStation);

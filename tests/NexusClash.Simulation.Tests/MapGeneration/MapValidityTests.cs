@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -121,8 +122,7 @@ public sealed class MapValidityTests
         MapSettings crowded = TestMapSettings.Standard(MapShape.Square, 48, 48)
         with
         {
-            WoodClusters = 400,
-            OreClusters = 400
+            Clusters = TestMapSettings.Clusters(wood: 400, ore: 400)
         };
 
         MapGenerationResult result = MapGenerator.Generate(crowded, 3, rules);
@@ -180,8 +180,8 @@ public sealed class MapValidityTests
             }
         }
 
-        Dictionary<RawResourceType, float> playerNearest = new();
-        Dictionary<RawResourceType, float> orangeNearest = new();
+        Dictionary<DefinitionId, float> playerNearest = new();
+        Dictionary<DefinitionId, float> orangeNearest = new();
         foreach (GeneratedCluster cluster in map.Clusters)
         {
             foreach (Vector3 deposit in cluster.Deposits)
@@ -190,15 +190,15 @@ public sealed class MapValidityTests
                 int cell = terrain.Index(dx, dz);
                 if (!terrain.IsWalkable(cell) || !fromPlayer.IsReachable(cell) || !fromOrange.IsReachable(cell))
                 {
-                    problems.Add($"{label}: a {cluster.Type} Deposit can't be reached from both HQs.");
+                    problems.Add($"{label}: a {cluster.Good} Deposit can't be reached from both HQs.");
                 }
 
-                playerNearest[cluster.Type] = Math.Min(playerNearest.GetValueOrDefault(cluster.Type, float.MaxValue), fromPlayer.MetersAt(cell));
-                orangeNearest[cluster.Type] = Math.Min(orangeNearest.GetValueOrDefault(cluster.Type, float.MaxValue), fromOrange.MetersAt(cell));
+                playerNearest[cluster.Good] = Math.Min(playerNearest.GetValueOrDefault(cluster.Good, float.MaxValue), fromPlayer.MetersAt(cell));
+                orangeNearest[cluster.Good] = Math.Min(orangeNearest.GetValueOrDefault(cluster.Good, float.MaxValue), fromOrange.MetersAt(cell));
             }
         }
 
-        foreach (RawResourceType type in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
+        foreach (DefinitionId type in new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal })
         {
             if (!playerNearest.ContainsKey(type))
             {

@@ -143,8 +143,8 @@ public sealed class ObserverTests
     public void ADepositOutOfSightShowsTheYieldLastSeen()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _west + new Vector3(3f, 0f, 0f), 50);
-        EntityId hidden = match.AddDeposit(RawResourceType.Wood, _east, 50);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(3f, 0f, 0f), 50);
+        EntityId hidden = match.AddDeposit(ShippedGoods.Wood, _east, 50);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         match.Fog.Refresh();
         TestOrders.WalkTo(match, worker, new Vector3(0f, 0f, 14f));
@@ -166,7 +166,7 @@ public sealed class ObserverTests
         EntityId cyan = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         EntityId orange = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _east + new Vector3(0f, 0f, 8f));
-        match.AddDeposit(RawResourceType.Wood, Vector3.Zero, 30);
+        match.AddDeposit(ShippedGoods.Wood, Vector3.Zero, 30);
         match.Fog.Refresh();
 
         MatchView view = Observer.Observe(match, Viewer.Spectator);

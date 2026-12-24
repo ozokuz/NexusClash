@@ -21,7 +21,7 @@ internal sealed partial class BotWorld
         int count = 0;
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (!deposit.IsDepleted && deposit.Good.ToGoodId() == good && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            if (!deposit.IsDepleted && deposit.Good == good && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
             {
                 count++;
             }
@@ -94,7 +94,7 @@ internal sealed partial class BotWorld
         Vector2 footprint = Match.Settings.DepositFootprint;
         foreach (DepositState d in Match.Deposits)
         {
-            if (d.IsDepleted || d.Good.ToGoodId() != good)
+            if (d.IsDepleted || d.Good != good)
             {
                 continue;
             }

@@ -21,13 +21,14 @@ public static class StatusText
     public static string Activity(RobotActivity activity, DefinitionId? weaponGood, MatchConfig? config = null)
     {
         string? subject = activity.Subject is { } id ? MatchConfig.DisplayNameOf(id, config) : null;
+        string? cargo = activity.Good is { } carried ? GoodCatalog.GetDisplayName(carried) : null;
         return activity.Kind switch
         {
             RobotActivityKind.Moving => "Moving",
             RobotActivityKind.AttackMoving => "Attack-moving",
-            RobotActivityKind.MovingToDeposit => activity.Good is { } good ? $"Moving to {good} Deposit" : "Moving to Deposit",
-            RobotActivityKind.Gathering => activity.Good is { } good ? $"Gathering {good}" : "Gathering",
-            RobotActivityKind.DeliveringCargo => subject != null ? $"Delivering {activity.Good} to {subject}" : "Delivering cargo",
+            RobotActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
+            RobotActivityKind.Gathering => cargo != null ? $"Gathering {cargo}" : "Gathering",
+            RobotActivityKind.DeliveringCargo => subject != null && cargo != null ? $"Delivering {cargo} to {subject}" : "Delivering cargo",
             RobotActivityKind.ReturningCargo => subject != null ? $"Returning to {subject}" : "Returning cargo",
             RobotActivityKind.Unloading => subject != null ? $"Unloading at {subject}" : "Unloading",
             RobotActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",

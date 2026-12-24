@@ -84,7 +84,7 @@ internal sealed class ScenarioBuilder
     /// the Deposit of it nearest its HQ on its level, and assigns <paramref name="workers"/> Workers to
     /// it: its idle Workers first, then new ones spawned beside the HQ.
     /// </summary>
-    public ScenarioBuilder WithStation(SideId side, RawResourceType good, int workers = 0) =>
+    public ScenarioBuilder WithStation(SideId side, DefinitionId good, int workers = 0) =>
         Stage(match => ScenarioStaging.AddStation(match, side, good, workers));
 
     /// <summary>

@@ -47,7 +47,12 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>True for the building each Side starts with, and loses the match without.</summary>
     [Export] public bool IsHq { get; set; }
     [Export] public bool IsResourceStation { get; set; }
-    [Export] public RawResourceType StationResourceType { get; set; }
+    /// <summary>The id of the Good a Resource Station collects; empty for any other building.</summary>
+    [Export] public string StationGood { get; set; } = string.Empty;
+
+    /// <summary>The Good a Resource Station collects; null for any other building.</summary>
+    public DefinitionId? StationGoodId => IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null;
+
     [Export] public bool IsAutomaticFactory { get; set; }
     /// <summary>The ids of the Robots this building manufactures, in display order; empty when it is no Robot Factory.</summary>
     [Export] public string[] Produces { get; set; } = [];
@@ -83,7 +88,7 @@ public sealed partial class BuildingDefinition : Resource
         SightRange = SightRange,
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
-        StationGood = IsResourceStation ? StationResourceType.ToGoodId() : null,
+        StationGood = StationGoodId,
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),

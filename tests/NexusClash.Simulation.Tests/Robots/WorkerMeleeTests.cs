@@ -42,7 +42,7 @@ public sealed class WorkerMeleeTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _base + new Vector3(-4f, 0f, 0f));
-        match.AddDeposit(RawResourceType.Wood, _base + new Vector3(2f, 0f, 0f), 100);
+        match.AddDeposit(ShippedGoods.Wood, _base + new Vector3(2f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _base);
         Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Gathering!.Phase == GatheringPhase.Gathering, 10f));
@@ -66,7 +66,7 @@ public sealed class WorkerMeleeTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _base);
-        match.SetWorkerCargo(worker, RawResourceType.Wood, 6);
+        match.SetWorkerCargo(worker, ShippedGoods.Wood, 6);
         EntityId target = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _base + new Vector3(1.5f, 0f, 0f));
         TestMatches.RunTicks(match, 1);
         int ammo = TestMatches.GoodsOf(match, SideId.Cyan).Ammo;

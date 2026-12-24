@@ -12,6 +12,10 @@ public sealed partial class GoodDefinition : Resource
     [Export] public string DisplayName { get; set; } = string.Empty;
     [Export] public string Use { get; set; } = string.Empty;
     [Export] public Texture2D? Icon { get; set; }
+    /// <summary>The colour of its Deposits on the Minimap and the Map preview.</summary>
+    [Export] public Color MapColor { get; set; } = Colors.White;
+    /// <summary>The fill of a cargo bar holding it.</summary>
+    [Export] public Color BarColor { get; set; } = Colors.White;
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
 

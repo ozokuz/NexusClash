@@ -131,7 +131,7 @@ public sealed class FogOfWarTests
     public void AFoundDepositKeepsTheYieldLastSeenWhileOutOfSight()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _west + new Vector3(3f, 0f, 0f), 50);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(3f, 0f, 0f), 50);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
 
@@ -158,7 +158,7 @@ public sealed class FogOfWarTests
     public void ADepositSeenRunningDryIsRememberedEmpty()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _west + new Vector3(3f, 0f, 0f), 50);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(3f, 0f, 0f), 50);
         match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
 
@@ -267,7 +267,7 @@ public sealed class FogOfWarTests
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(0f, 0f, 3f), 40);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(0f, 0f, 3f), 40);
         TestMatches.RunTicks(match, 2);
         match.Fog.Reveal(SideId.Cyan, enemy, 3f);
         match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], _east, -1f, TestOrders.StoppingDistance));

@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
@@ -6,7 +7,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// <summary>
 /// The Map generator rules the game ships: match_rules.tres's Map generator tuning, the HQ and
 /// Resource Station footprints from the building catalog, the Worker's interaction reach from the
-/// Robot catalog, and the Deposit count ranges and Station reach from the match rules. The game's
+/// Robot catalog, and the Station reach from the match rules. The game's
 /// gdUnit4 suite links this file and checks that converting match_rules.tres gives exactly these
 /// rules, so a tuning change shows up there first.
 /// </summary>
@@ -39,9 +40,12 @@ internal static class TestMapRules
         ClusterSpacing = 11f,
         ClusterHqClearance = 10f,
         ClusterEdgeInset = 4f,
-        WoodClusterRadius = 6.6f,
-        OreClusterRadius = 5f,
-        CrystalClusterRadius = 3.8f,
+        RawResources =
+        [
+            new RawResourceRules { Good = new DefinitionId("wood"), Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true, MaxClusters = 24 },
+            new RawResourceRules { Good = new DefinitionId("ore"), Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true, MaxClusters = 24 },
+            new RawResourceRules { Good = new DefinitionId("crystal"), Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true, MaxClusters = 12 },
+        ],
         DepositSpacingInCluster = 3f,
         DepositFootprint = new Vector2(2f, 2f),
         DepositStepMin = 3f,
@@ -78,10 +82,7 @@ internal static class TestMapRules
         HqFootprint = new Vector2(4f, 4f),
         InteractionReach = 1.25f,
         StationFootprint = new Vector2(3f, 3f),
-        StationReach = 12f,
-        WoodDeposits = new DepositCountRange(3, 6),
-        OreDeposits = new DepositCountRange(2, 3),
-        CrystalDeposits = new DepositCountRange(1, 3)
+        StationReach = 12f
     };
 
     /// <summary>Rules with every value zero or empty: what a caller without the authored tuning would have.</summary>
@@ -111,9 +112,7 @@ internal static class TestMapRules
         ClusterSpacing = 0f,
         ClusterHqClearance = 0f,
         ClusterEdgeInset = 0f,
-        WoodClusterRadius = 0f,
-        OreClusterRadius = 0f,
-        CrystalClusterRadius = 0f,
+        RawResources = [],
         DepositSpacingInCluster = 0f,
         DepositFootprint = Vector2.Zero,
         DepositStepMin = 0f,
@@ -149,9 +148,6 @@ internal static class TestMapRules
         HqFootprint = Vector2.Zero,
         InteractionReach = 0f,
         StationFootprint = Vector2.Zero,
-        StationReach = 0f,
-        WoodDeposits = default,
-        OreDeposits = default,
-        CrystalDeposits = default
+        StationReach = 0f
     };
 }

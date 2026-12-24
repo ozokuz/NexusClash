@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
@@ -16,13 +17,15 @@ internal static class TestMapSettings
         ElevationCoverage = 0,
         ObstacleDensity = 0,
         ObstacleBias = 0,
-        WoodClusters = 12,
-        OreClusters = 12,
-        CrystalClusters = 6,
+        Clusters = Clusters(wood: 12, ore: 12, crystal: 6),
         StarterClustersPerSide = 2,
         ClusterSpread = 0.5f,
-        CrystalPrefersHighGround = false
+        PreferHighGround = false
     };
+
+    /// <summary>The Standard Map preset's Clusters, with other counts where given.</summary>
+    public static ValueList<ClusterCount> Clusters(int wood = 12, int ore = 12, int crystal = 6) =>
+        [new ClusterCount(new DefinitionId("wood"), wood), new ClusterCount(new DefinitionId("ore"), ore), new ClusterCount(new DefinitionId("crystal"), crystal)];
 
     /// <summary>The Standard Map settings with another Shape, Width and Depth.</summary>
     public static MapSettings Standard(MapShape shape, int width, int depth)
