@@ -590,28 +590,6 @@ public static class Observer
             turret,
             building.UnderAttackRemaining,
             ArrivalView.Of(match, building),
-            InteriorOf(match, building));
-    }
-
-    private static InteriorView? InteriorOf(Match match, BuildingState building)
-    {
-        int places = match.Definitions.GetBuilding(building.Definition).Places;
-        if (places <= 0)
-        {
-            return null;
-        }
-
-        List<InsideUnitView> inside = new();
-        foreach (UnitState unit in match.UnitsInside)
-        {
-            if (unit.Inside == building.Id)
-            {
-                inside.Add(new InsideUnitView(
-                    unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
-                    unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f));
-            }
-        }
-
-        return new InteriorView(places, building.IsClosedToUnits, [.. inside]);
+            InteriorView.Of(match, building));
     }
 }
