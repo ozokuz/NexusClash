@@ -26,9 +26,7 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The match rules this config was built from.</summary>
     private MatchRulesResource? _rules;
 
-    private RobotCatalogResource? _robotCatalogOverride;
     private GoodCatalogResource? _goodCatalogOverride;
-    private Dictionary<RobotType, RobotDefinition>? _robotDefinitionOverrides;
     private Dictionary<GoodType, GoodDefinition>? _goodDefinitionOverrides;
 
     // Map: the generator's tuning, plus the Map settings and Map seed of this match (ADR 0008).
@@ -64,28 +62,7 @@ public sealed partial class MatchConfig : Resource
     public float WaypointReachDistance;
     public float FallbackRobotRadius;
 
-    // Worker
-    public int WorkerMaxHp;
-    public float WorkerSpeed;
-    public float WorkerSightRange;
-    public int WorkerCarryCapacity;
-    public float WorkerFillSeconds;
-    public float WorkerUnloadSeconds;
-    public int WorkerMeleeDamage;
-    public float WorkerMeleeInterval;
-    public float WorkerMeleeRange;
-    public float WorkerInteractionReach;
     public float ResourceStationDepositRange;
-
-    // Combat Robot
-    public int CombatRobotMaxHp;
-    public float CombatRobotSpeed;
-    public float CombatRobotSightRange;
-    public int CombatRobotDamage;
-    public float CombatRobotShotInterval;
-    public float CombatRobotRange;
-    public int CombatRobotMagazineCapacity;
-    public float CombatRobotRearmReach;
 
     // High ground
     public float UphillMissChance;
@@ -106,6 +83,9 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The buildings of this match, by definition id.</summary>
     public BuildingCatalog Buildings { get; private set; } = null!;
 
+    /// <summary>The Robots of this match, by definition id.</summary>
+    public RobotCatalog Robots { get; private set; } = null!;
+
     // Construction and placement
     public float ConstructionSiteSightRange;
     public float ConstructionMaxSpeedMultiplier;
@@ -114,12 +94,6 @@ public sealed partial class MatchConfig : Resource
     public float PlacementRobotClearancePadding;
     public float PlacementDepositClearancePadding;
     public float PlacementObstacleClearancePadding;
-
-    public GoodAmounts WorkerBuildCost;
-    public float WorkerBuildSeconds;
-
-    public GoodAmounts CombatRobotBuildCost;
-    public float CombatRobotBuildSeconds;
 
     // Clusters and Deposits
     public int WoodDepositsPerClusterMin;
@@ -258,7 +232,7 @@ public sealed partial class MatchConfig : Resource
 
         ApplyGoodDefinitions(rules.GoodCatalog);
         Buildings = BuildingCatalog.For(rules.BuildingCatalog);
-        ApplyRobotDefinitions(rules.RobotCatalog);
+        Robots = RobotCatalog.For(rules.RobotCatalog);
     }
 
     private void ApplyGoodDefinitions(GoodCatalogResource? catalog)
@@ -281,71 +255,6 @@ public sealed partial class MatchConfig : Resource
         }
 
         _goodDefinitionOverrides = defs;
-    }
-
-    private void ApplyRobotDefinitions(RobotCatalogResource? catalog)
-    {
-        _robotCatalogOverride = catalog;
-        Dictionary<RobotType, RobotDefinition> defs = new();
-        if (catalog != null)
-        {
-            for (int i = 0; i < catalog.Robots.Length; i++)
-            {
-                RobotDefinition? def = catalog.Robots[i];
-                if (def != null)
-                {
-                    defs[def.Type] = def;
-                }
-            }
-        }
-
-        _robotDefinitionOverrides = catalog != null ? defs : null;
-
-        RobotDefinition? Resolve(RobotType type) =>
-            defs.TryGetValue(type, out RobotDefinition? def) ? def : BuildingCatalog.GetRobotDefinition(type);
-
-        RobotDefinition? worker = Resolve(RobotType.Worker);
-        if (worker != null)
-        {
-            WorkerMaxHp = worker.MaxHp;
-            WorkerSpeed = worker.Speed;
-            WorkerSightRange = worker.SightRange;
-            WorkerCarryCapacity = worker.CarryCapacity;
-            WorkerFillSeconds = worker.FillSeconds;
-            WorkerUnloadSeconds = worker.UnloadSeconds;
-            WorkerMeleeDamage = worker.WeaponDamage;
-            WorkerMeleeInterval = worker.AttackInterval;
-            WorkerMeleeRange = worker.AttackRange;
-            WorkerInteractionReach = worker.InteractionReach;
-            WorkerBuildCost = worker.GetBuildCost();
-            WorkerBuildSeconds = worker.BuildSeconds;
-        }
-
-        RobotDefinition? combat = Resolve(RobotType.CombatRobot);
-        if (combat != null)
-        {
-            CombatRobotMaxHp = combat.MaxHp;
-            CombatRobotSpeed = combat.Speed;
-            CombatRobotSightRange = combat.SightRange;
-            CombatRobotDamage = combat.WeaponDamage;
-            CombatRobotShotInterval = combat.AttackInterval;
-            CombatRobotRange = combat.AttackRange;
-            CombatRobotMagazineCapacity = combat.MagazineCapacity;
-            CombatRobotRearmReach = combat.InteractionReach;
-            CombatRobotBuildCost = combat.GetBuildCost();
-            CombatRobotBuildSeconds = combat.BuildSeconds;
-        }
-    }
-
-    public RobotDefinition? GetRobotDefinition(RobotType type)
-    {
-        if (_robotDefinitionOverrides != null
-            && _robotDefinitionOverrides.TryGetValue(type, out RobotDefinition? def))
-        {
-            return def;
-        }
-
-        return BuildingCatalog.GetRobotDefinition(type);
     }
 
     public GoodDefinition? GetGoodDefinition(GoodType type)
@@ -419,16 +328,8 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The player's name for Robot or building <paramref name="id"/> in <paramref name="config"/>'s match, or in the default catalogues without one.</summary>
     public static string DisplayNameOf(DefinitionId id, MatchConfig? config) =>
         (config?.Buildings ?? BuildingCatalog.Default).TryFind(id, out BuildingDefinition? building) ? building.DisplayName
-        : id.Value is "worker" or "combat_robot" ? BuildingCatalog.GetRobotDisplayName(DefinitionIds.RobotTypeOf(id))
-        : id.Value;
+        : (config?.Robots ?? RobotCatalog.Default).GetDisplayName(id);
 
-    public GoodAmounts GetRobotBuildCost(RobotType type)
-    {
-        return type == RobotType.CombatRobot ? CombatRobotBuildCost : WorkerBuildCost;
-    }
-
-    public float GetRobotBuildSeconds(RobotType type)
-    {
-        return type == RobotType.CombatRobot ? CombatRobotBuildSeconds : WorkerBuildSeconds;
-    }
+    /// <summary>What Robot <paramref name="id"/> costs to build; nothing when the match has no such Robot.</summary>
+    public GoodAmounts GetRobotBuildCost(DefinitionId id) => Robots.Find(id)?.GetBuildCost() ?? default;
 }

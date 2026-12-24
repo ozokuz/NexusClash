@@ -3,6 +3,7 @@ using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -35,23 +36,23 @@ public sealed class IdleFinderViewTests
             RobotCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
             match.RunTicks(1);
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, hqPos + new Vector3(12f, 0f, 12f));
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(14f, 0f, 12f));
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(16f, 0f, 12f));
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, hqPos + new Vector3(12f, 0f, 12f));
+            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, hqPos + new Vector3(14f, 0f, 12f));
+            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, hqPos + new Vector3(16f, 0f, 12f));
 
             view.Refresh();
             AssertThat(view.IsShown).IsTrue();
-            AssertThat(view.IdleCount(RobotType.Worker)).IsEqual(1);
-            AssertThat(view.IdleCount(RobotType.CombatRobot)).IsEqual(2);
-            AssertThat(view.CountText(RobotType.CombatRobot)).IsEqual("2");
+            AssertThat(view.IdleCount(RobotIds.Worker)).IsEqual(1);
+            AssertThat(view.IdleCount(RobotIds.CombatRobot)).IsEqual(2);
+            AssertThat(view.CountText(RobotIds.CombatRobot)).IsEqual("2");
 
-            view.Button(RobotType.CombatRobot).InvokeClick();
+            view.Button(RobotIds.CombatRobot).InvokeClick();
             match.RunTicks(1);
             AssertThat(input.Selection.SelectedRobots.Count).IsEqual(2);
             AssertThat(input.Selection.SelectedRobots.Contains(combatA)).IsTrue();
             AssertThat(input.Selection.SelectedRobots.Contains(combatB)).IsTrue();
 
-            view.Button(RobotType.Worker).InvokeClick();
+            view.Button(RobotIds.Worker).InvokeClick();
             match.RunTicks(1);
             AssertThat(input.Selection.SelectedRobots.Count).IsEqual(1);
             AssertThat(input.Selection.SelectedRobots[0]).IsEqual(worker);
@@ -74,12 +75,12 @@ public sealed class IdleFinderViewTests
             List<Robot> starting = new(match.GetRobots(SideId.Cyan));
             RobotCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(6f, 0f, 0f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, hqPos + new Vector3(6f, 0f, 0f));
 
             MatchStaging.Damage(combat, 10);
             view.Refresh();
-            AssertThat(view.IdleCount(RobotType.CombatRobot)).IsEqual(0);
-            AssertThat(view.Button(RobotType.CombatRobot).Disabled).IsTrue();
+            AssertThat(view.IdleCount(RobotIds.CombatRobot)).IsEqual(0);
+            AssertThat(view.Button(RobotIds.CombatRobot).Disabled).IsTrue();
         }
         finally
         {

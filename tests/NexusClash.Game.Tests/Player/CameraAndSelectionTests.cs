@@ -219,7 +219,7 @@ public sealed class CameraAndSelectionTests
             AssertThat(refusedMsg).IsEqual("Destination unreachable");
 
             // Q hotkey selects Combat robots.
-            Robot combat = arena.MatchController.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(-26f, 0f, -26f));
+            Robot combat = arena.MatchController.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(-26f, 0f, -26f));
             AssertThat(input.HandleHotkey(Key.Q, shiftHeld: false, arena.MatchController)).IsTrue();
             AssertThat(sel.SelectedRobots.Count).IsEqual(1);
             AssertThat(sel.SelectedRobots[0]).IsEqual(combat);

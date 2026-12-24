@@ -35,11 +35,10 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(DefinitionIds.Of(GoodType.Wood).Value).IsEqual("wood");
         AssertThat(DefinitionIds.Of(GoodType.Ammo).Value).IsEqual("ammo");
         AssertThat(DefinitionIds.Of(RawResourceType.Crystal).Value).IsEqual("crystal");
-        AssertThat(DefinitionIds.Of(RobotType.Worker).Value).IsEqual("worker");
-        AssertThat(DefinitionIds.Of(RobotType.CombatRobot).Value).IsEqual("combat_robot");
+        AssertThat(RobotIds.Worker.Value).IsEqual("worker");
+        AssertThat(RobotIds.CombatRobot.Value).IsEqual("combat_robot");
 
         AssertDistinct(Enum.GetValues<GoodType>().Select(DefinitionIds.Of));
-        AssertDistinct(Enum.GetValues<RobotType>().Select(DefinitionIds.Of));
     }
 
     [TestCase]
@@ -57,7 +56,7 @@ public sealed class DefinitionRecordConversionTests
     {
         RobotDefinition robot = new()
         {
-            Type = RobotType.CombatRobot,
+            Id = "combat_robot",
             DisplayName = "Combat robot",
             CrystalCost = 4,
             MetalCost = 8,
@@ -315,17 +314,19 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.GetGood(_wood).DepositYield)
             .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(GoodType.Wood), 1f));
 
-        RobotRecord worker = definitions.GetRobot(DefinitionIds.Of(RobotType.Worker));
-        AssertThat(worker.MaxHp).IsEqual(config.WorkerMaxHp);
-        AssertThat(worker.Speed).IsEqual(config.WorkerSpeed);
-        AssertThat(worker.CarryCapacity).IsEqual(config.WorkerCarryCapacity);
-        AssertThat(worker.BuildSeconds).IsEqual(config.WorkerBuildSeconds);
-        RobotRecord combat = definitions.GetRobot(DefinitionIds.Of(RobotType.CombatRobot));
-        AssertThat(combat.MagazineCapacity).IsEqual(config.CombatRobotMagazineCapacity);
-        AssertThat(combat.AttackRange).IsEqual(config.CombatRobotRange);
+        RobotDefinition authoredWorker = config.Robots.Find(RobotIds.Worker)!;
+        RobotRecord worker = definitions.GetRobot(RobotIds.Worker);
+        AssertThat(worker.MaxHp).IsEqual(authoredWorker.MaxHp);
+        AssertThat(worker.Speed).IsEqual(authoredWorker.Speed);
+        AssertThat(worker.CarryCapacity).IsEqual(authoredWorker.CarryCapacity);
+        AssertThat(worker.BuildSeconds).IsEqual(authoredWorker.BuildSeconds);
+        RobotDefinition authoredCombat = config.Robots.Find(RobotIds.CombatRobot)!;
+        RobotRecord combat = definitions.GetRobot(RobotIds.CombatRobot);
+        AssertThat(combat.MagazineCapacity).IsEqual(authoredCombat.MagazineCapacity);
+        AssertThat(combat.AttackRange).IsEqual(authoredCombat.AttackRange);
         AssertThat(combat.BuildCost).IsEqual(Amounts(
-            new GoodAmount(_crystal, config.CombatRobotBuildCost.Crystal),
-            new GoodAmount(_metal, config.CombatRobotBuildCost.Metal)));
+            new GoodAmount(_crystal, authoredCombat.CrystalCost),
+            new GoodAmount(_metal, authoredCombat.MetalCost)));
 
         AssertThat(definitions.Buildings.Select(b => b.Id).ToArray())
             .IsEqual(config.Buildings.All.Select(b => b.DefinitionId).ToArray());

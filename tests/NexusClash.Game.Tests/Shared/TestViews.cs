@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -11,8 +12,8 @@ namespace NexusClash.Tests.Shared;
 /// <summary>Views of Host entities as a LAN Guest receives them, for tests that draw one directly.</summary>
 public static class TestViews
 {
-    public static RobotView Robot(int id, SideId side, RobotType type, Vector3 position, int hp = 100) =>
-        new(new EntityId(id), side, DefinitionIds.Of(type), type == RobotType.Worker, position.ToNumerics(), 0f, hp, hp, false, null);
+    public static RobotView Robot(int id, SideId side, DefinitionId type, Vector3 position, int hp = 100) =>
+        new(new EntityId(id), side, type, type == RobotIds.Worker, position.ToNumerics(), 0f, hp, hp, false, null);
 
     public static BuildingView Building(
         int id, SideId side, DefinitionId type, Vector3 position, int hp, int maxHp, bool underConstruction = false, float progress = 1f) =>

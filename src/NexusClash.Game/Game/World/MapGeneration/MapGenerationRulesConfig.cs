@@ -23,7 +23,7 @@ public static class MapGenerationRulesConfig
             {
                 Format = config.Format,
                 HqFootprint = config.Buildings.Hq.FootprintSize.ToNumerics(),
-                InteractionReach = config.WorkerInteractionReach,
+                InteractionReach = config.Robots.Worker.InteractionReach,
                 StationFootprint = LargestStationFootprint(config).ToNumerics(),
                 StationReach = config.ResourceStationDepositRange,
                 WoodDeposits = new DepositCountRange(woodMin, woodMax),

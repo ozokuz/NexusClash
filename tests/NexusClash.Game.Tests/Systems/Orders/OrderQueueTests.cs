@@ -162,7 +162,7 @@ public sealed class OrderQueueTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
             input.Selection.SelectSingleRobot(combat);
             Vector3[] points = ThreePointsNear(match, combat.GlobalPosition);
             input.HandleRightClickTarget(root, points[2], shiftHeld: false);

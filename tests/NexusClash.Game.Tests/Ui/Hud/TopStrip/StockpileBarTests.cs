@@ -171,13 +171,13 @@ public sealed class StockpileBarTests
             match.AddGoods(side.Side, GoodType.Ore, 500);
             Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(robotFactory);
-            AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotType.Worker, match)).IsTrue();
+            AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotIds.Worker, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(side.ReservedRobotSlots).IsEqual(1);
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 8f);
             while (side.UsedRobotCap < cap)
             {
-                match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos);
+                match.SpawnRobot(SideId.Cyan, RobotIds.Worker, pos);
             }
 
             AssertThat(bar.RobotCapText).IsEqual($"{cap}/{cap}");

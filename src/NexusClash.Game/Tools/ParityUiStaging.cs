@@ -110,9 +110,9 @@ public static class ParityUiStaging
                         break;
                     }
 
-                    factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
-                    factory.RobotFactory.EnqueueRobot(RobotType.CombatRobot, match);
-                    factory.RobotFactory.EnqueueRobot(RobotType.Worker, match);
+                    factory.RobotFactory.EnqueueRobot(RobotIds.Worker, match);
+                    factory.RobotFactory.EnqueueRobot(RobotIds.CombatRobot, match);
+                    factory.RobotFactory.EnqueueRobot(RobotIds.Worker, match);
                     selection.SelectSingleBuilding(factory);
                     focus = hq + new Vector3(2.5f, 0f, 4.5f);
                     break;
@@ -302,7 +302,7 @@ public static class ParityUiStaging
         }
 
         Robot guard = SpawnArmed(match, SideId.Cyan, hq + new Vector3(5f, 0f, 5f));
-        Robot enemy = match.SpawnRobot(SideId.Orange, RobotType.Worker, hq + new Vector3(8f, 0f, 6f));
+        Robot enemy = match.SpawnRobot(SideId.Orange, RobotIds.Worker, hq + new Vector3(8f, 0f, 6f));
         MatchStaging.Damage(enemy, 30);
         arena.PlayerInput.Selection.SelectSingleRobot(guard);
     }
@@ -316,7 +316,7 @@ public static class ParityUiStaging
         PlaceCompleted(match, BuildingIds.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
         PlaceCompleted(match, BuildingIds.RobotFactory, hq + new Vector3(9.5f, 0f, 8f));
         SpawnArmed(match, SideId.Cyan, new Vector3(-16f, 0f, -14f));
-        match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(-13f, 0f, -12f));
+        match.SpawnRobot(SideId.Orange, RobotIds.Worker, new Vector3(-13f, 0f, -12f));
         arena.FogOfWar?.ExploreWholeMap();
         MatchStaging.SetGoods(match, SideId.Cyan, new GoodAmounts(94, 72, 18, 22, 46));
     }
@@ -324,7 +324,7 @@ public static class ParityUiStaging
     // Combat robots leave the factory armed in a real match; spawned ones start empty.
     private static Robot SpawnArmed(MatchController match, SideId side, Vector3 position)
     {
-        Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, position);
+        Robot robot = match.SpawnRobot(side, RobotIds.CombatRobot, position);
         MatchStaging.SetAmmo(robot, robot.MagazineCapacity);
         return robot;
     }

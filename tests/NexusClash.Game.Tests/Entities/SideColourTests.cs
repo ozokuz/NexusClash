@@ -33,7 +33,7 @@ public sealed class SideColourTests
             for (int i = 0; i < _seats.Length; i++)
             {
                 SideId side = _seats[i];
-                Robot robot = ArenaBuilder.CreateRobotNode(side, RobotType.Worker, new Vector3(i * 4f, 0f, 0f), 0f, config, root);
+                Robot robot = ArenaBuilder.CreateRobotNode(side, RobotIds.Worker, new Vector3(i * 4f, 0f, 0f), 0f, config, root);
                 Building hq = ArenaBuilder.CreateBuildingNode($"{side}HQ", new Vector3(i * 10f, 0f, 20f), side, BuildingIds.Hq, config, root);
                 var robotMaterial = robot.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
                 var hqMaterial = hq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Body")?.MaterialOverride as StandardMaterial3D;

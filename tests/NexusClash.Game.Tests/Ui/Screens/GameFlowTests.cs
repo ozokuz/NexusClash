@@ -161,7 +161,7 @@ public sealed class GameFlowTests
 
             // Build cue on building completion: a Worker builds the site until the match finishes it
             Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
-            Robot builder = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotType.Worker);
+            Robot builder = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotIds.Worker);
             RobotCommandService.IssueBuildOrder(builder, woodStation);
             for (int tick = 0; tick < 60 * TickRate.TicksPerSecond && woodStation.IsUnderConstruction; tick++)
             {
@@ -173,9 +173,9 @@ public sealed class GameFlowTests
 
             // Shoot & Hit cues + WorldHealthBar on damaged entity
             Vector3 combatPos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
-            Robot playerCombat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, combatPos);
+            Robot playerCombat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, combatPos);
             MatchStaging.SetAmmo(playerCombat, 12);
-            Robot orangeTarget = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, combatPos + new Vector3(4f, 0f, 0f));
+            Robot orangeTarget = match.SpawnRobot(SideId.Orange, RobotIds.CombatRobot, combatPos + new Vector3(4f, 0f, 0f));
             orangeTarget.SetVisibleToPlayer(true);
 
             RobotCommandService.IssueAttackOrder(playerCombat, orangeTarget, match);

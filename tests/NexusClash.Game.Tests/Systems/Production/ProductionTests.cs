@@ -126,8 +126,8 @@ public sealed class ProductionTests
             AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(site.RobotFactory!.WaitingCount).IsEqual(2);
-            AssertThat(site.RobotFactory.WaitingQueue[0]).IsEqual(RobotType.Worker);
-            AssertThat(site.RobotFactory.WaitingQueue[1]).IsEqual(RobotType.CombatRobot);
+            AssertThat(site.RobotFactory.WaitingQueue[0]).IsEqual(RobotIds.Worker);
+            AssertThat(site.RobotFactory.WaitingQueue[1]).IsEqual(RobotIds.CombatRobot);
 
             AssertThat(site.RobotFactory.IsPaused).IsFalse();
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsTrue();

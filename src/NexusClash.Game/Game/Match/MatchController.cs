@@ -388,7 +388,7 @@ public sealed partial class MatchController : Node
     /// </summary>
     public Robot SpawnRobot(
         SideId side,
-        RobotType type,
+        DefinitionId type,
         Vector3 worldPosition,
         float yawRadians = 0f,
         bool registerImmediately = true)

@@ -62,6 +62,9 @@ public static class ControlBindings
 
     public const Key QueueWorker = Key.Z;
     public const Key QueueCombatRobot = Key.X;
+
+    /// <summary>The Production queue keys: the match's Robot i is on QueueRobot[i], and later Robots have none.</summary>
+    public static readonly Key[] QueueRobot = { QueueWorker, QueueCombatRobot };
     public const Key ToggleProductionPause = Key.P;
     public const Key SelectCombatRobots = Key.Q;
     public const Key RearmCombatRobots = Key.R;
@@ -157,6 +160,29 @@ public static class ControlBindings
 
         type = default;
         return false;
+    }
+
+    /// <summary>The Robot of <paramref name="robots"/> that <paramref name="key"/> queues.</summary>
+    public static bool TryGetRobotForKey(Key key, RobotCatalog robots, out DefinitionId type)
+    {
+        int index = Array.IndexOf(QueueRobot, key);
+        bool found = index >= 0 && index < robots.All.Count;
+        type = found ? robots.All[index].DefinitionId : default;
+        return found;
+    }
+
+    /// <summary>The key that queues <paramref name="type"/>: its place among <paramref name="robots"/>; none past the last key.</summary>
+    public static Key QueueRobotKey(DefinitionId type, RobotCatalog robots)
+    {
+        for (int i = 0; i < QueueRobot.Length && i < robots.All.Count; i++)
+        {
+            if (robots.All[i].DefinitionId == type)
+            {
+                return QueueRobot[i];
+            }
+        }
+
+        return Key.None;
     }
 
     /// <summary>The Command group on <paramref name="key"/>, or -1 when the key is not a digit.</summary>

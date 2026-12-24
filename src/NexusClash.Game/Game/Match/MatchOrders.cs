@@ -48,8 +48,8 @@ public static class MatchOrders
         MatchOrder.ForBuilding(kind, building.Side, building.Id, value);
 
     /// <summary>A Robot of <paramref name="type"/> joins <paramref name="factory"/>'s queue.</summary>
-    public static MatchOrder EnqueueRobot(Building factory, RobotType type) =>
-        MatchOrder.EnqueueRobot(factory.Side, factory.Id, DefinitionIds.Of(type));
+    public static MatchOrder EnqueueRobot(Building factory, DefinitionId type) =>
+        MatchOrder.EnqueueRobot(factory.Side, factory.Id, type);
 
     private static SideId SideOf(IReadOnlyList<Robot> robots)
     {

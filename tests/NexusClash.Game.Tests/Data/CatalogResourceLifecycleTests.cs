@@ -32,7 +32,7 @@ public sealed class CatalogResourceLifecycleTests
         BuildingIds.Hq, BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation,
         BuildingIds.MetalFactory, BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret,
     ];
-    private static readonly RobotType[] _allRobotTypes = Enum.GetValues<RobotType>();
+    private static readonly DefinitionId[] _allRobotTypes = [RobotIds.Worker, RobotIds.CombatRobot];
     private static readonly GoodType[] _allGoodTypes = Enum.GetValues<GoodType>();
 
     [TestCase]
@@ -62,8 +62,8 @@ public sealed class CatalogResourceLifecycleTests
         WeakReference<BuildingDefinition> hqRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.Hq)!);
         WeakReference<PackedScene> hqSceneRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.Hq)!.Scene!);
         WeakReference<Texture2D> previewRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.WoodStation)!.PreviewIcon!);
-        WeakReference<RobotDefinition> workerRef = CaptureWeak(() => BuildingCatalog.GetRobotDefinition(RobotType.Worker)!);
-        WeakReference<Texture2D> workerIconRef = CaptureWeak(() => BuildingCatalog.GetRobotIcon(RobotType.Worker)!);
+        WeakReference<RobotDefinition> workerRef = CaptureWeak(() => RobotCatalog.Default.Find(RobotIds.Worker)!);
+        WeakReference<Texture2D> workerIconRef = CaptureWeak(() => RobotCatalog.Default.Find(RobotIds.Worker)!.Icon!);
         WeakReference<GoodDefinition> woodRef = CaptureWeak(() => GoodCatalog.GetDefinition(GoodType.Wood)!);
         WeakReference<PackedScene> depositSceneRef = CaptureWeak(() => GoodCatalog.GetDepositDefinition(GoodType.Wood)!.Value.Scene);
         WeakReference<Texture2D> woodIconRef = CaptureWeak(() => GoodCatalog.GetIcon(GoodType.Wood)!);
@@ -76,8 +76,8 @@ public sealed class CatalogResourceLifecycleTests
         AssertRetained(hqRef, BuildingCatalog.Default.Find(BuildingIds.Hq));
         AssertRetained(hqSceneRef, BuildingCatalog.Default.Find(BuildingIds.Hq)!.Scene);
         AssertRetained(previewRef, BuildingCatalog.Default.Find(BuildingIds.WoodStation)!.PreviewIcon);
-        AssertRetained(workerRef, BuildingCatalog.GetRobotDefinition(RobotType.Worker));
-        AssertRetained(workerIconRef, BuildingCatalog.GetRobotIcon(RobotType.Worker));
+        AssertRetained(workerRef, RobotCatalog.Default.Find(RobotIds.Worker));
+        AssertRetained(workerIconRef, RobotCatalog.Default.Find(RobotIds.Worker)!.Icon);
         AssertRetained(woodRef, GoodCatalog.GetDefinition(GoodType.Wood));
         AssertRetained(depositSceneRef, GoodCatalog.GetDepositDefinition(GoodType.Wood)!.Value.Scene);
         AssertRetained(woodIconRef, GoodCatalog.GetIcon(GoodType.Wood));
@@ -173,8 +173,8 @@ public sealed class CatalogResourceLifecycleTests
 
         for (int i = 0; i < _allRobotTypes.Length; i++)
         {
-            RobotType type = _allRobotTypes[i];
-            RobotDefinition? def = BuildingCatalog.GetRobotDefinition(type);
+            DefinitionId type = _allRobotTypes[i];
+            RobotDefinition? def = RobotCatalog.Default.Find(type);
             if (def == null || !GodotObject.IsInstanceValid(def))
             {
                 throw new InvalidOperationException($"RobotDefinition invalid for {type}.");
@@ -182,7 +182,7 @@ public sealed class CatalogResourceLifecycleTests
 
             _ = def.DisplayName;
 
-            Texture2D? icon = BuildingCatalog.GetRobotIcon(type);
+            Texture2D? icon = RobotCatalog.Default.Find(type)!.Icon;
             if (icon == null || !GodotObject.IsInstanceValid(icon))
             {
                 throw new InvalidOperationException($"RobotIcon invalid for {type}.");

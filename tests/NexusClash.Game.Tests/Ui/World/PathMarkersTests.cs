@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Matches;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -171,7 +172,7 @@ public sealed class PathMarkersTests
             await runner.SimulateFrames(1);
             PathMarkers markers = AddPathMarkers(root, arena);
 
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, OpenGround.Near(match, arena.PlayerHq.GlobalPosition + new Vector3(6f, 0f, 6f), 1f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, OpenGround.Near(match, arena.PlayerHq.GlobalPosition + new Vector3(6f, 0f, 6f), 1f));
             MatchStaging.SetAmmo(combat, combat.MagazineCapacity);
             input.Selection.SelectSingleRobot(combat);
             Vector3 point = OpenGround.Near(match, combat.GlobalPosition + new Vector3(6f, 0f, 0f), 1f);

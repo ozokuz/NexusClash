@@ -11,7 +11,7 @@ namespace NexusClash.Data;
 /// The buildings a match uses, found by definition id and listed in their authored order: what the
 /// Build bar, placement, the views and the HUD read a building's name, icon, scene and cost from.
 /// </summary>
-public sealed partial class BuildingCatalog
+public sealed class BuildingCatalog
 {
     public const string DefaultBuildingCatalogPath = "res://Game/Data/building_catalog.tres";
 
@@ -88,7 +88,6 @@ public sealed partial class BuildingCatalog
     {
         _default = null;
         _defaultResource = null;
-        ReloadRobots();
     }
 
     public BuildingDefinition? Find(DefinitionId id) => _byId.GetValueOrDefault(id);

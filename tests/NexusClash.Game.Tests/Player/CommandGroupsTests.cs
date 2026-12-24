@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -114,8 +115,8 @@ public sealed class CommandGroupsTests
             MatchController match = arena.MatchController;
             HumanPlayerInput input = arena.PlayerInput;
             RtsCameraController camera = arena.CameraController;
-            Robot a = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(10f, 0f, 20f));
-            Robot b = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(14f, 0f, 24f));
+            Robot a = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(10f, 0f, 20f));
+            Robot b = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(14f, 0f, 24f));
             Vector3 centre = (a.GlobalPosition + b.GlobalPosition) / 2f;
 
             input.Selection.ReplaceWithRobots(new[] { a, b });

@@ -316,11 +316,11 @@ public sealed partial class BuildingPlacementTests
             placement.CursorMessageShown += (msg, _) => lastCursorMessage = msg;
 
             // A scout first, so the spots are found with the ground round them in sight.
-            match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(-24f, 0f, -30f));
+            match.SpawnRobot(SideId.Cyan, RobotIds.Worker, new Vector3(-24f, 0f, -30f));
             match.RunTicks(1);
             placement.BeginPlacement(BuildingIds.Turret);
             Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingIds.Turret, new Vector3(-24f, 0f, -24f), includeCost: true);
-            Robot idle = match.SpawnRobot(SideId.Cyan, RobotType.Worker, openSpot);
+            Robot idle = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, openSpot);
             match.RunTicks(1);
 
             // An Idle Robot of yours on the footprint: the spot is valid, and the Robot shows it will move.
@@ -337,7 +337,7 @@ public sealed partial class BuildingPlacementTests
             AssertThat(idle.IsMarkedToMove).IsTrue();
 
             // An enemy there too: the spot is red and blocked by a Robot, and nobody is marked.
-            match.SpawnRobot(SideId.Orange, RobotType.Worker, openSpot + new Vector3(0.6f, 0f, 0f));
+            match.SpawnRobot(SideId.Orange, RobotIds.Worker, openSpot + new Vector3(0.6f, 0f, 0f));
             match.RunTicks(1);
             placement.UpdatePreviewAt(openSpot, new Vector2(400f, 300f));
             AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.Invalid);

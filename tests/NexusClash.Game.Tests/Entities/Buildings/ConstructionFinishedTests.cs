@@ -47,7 +47,7 @@ public sealed class ConstructionFinishedTests
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);
         NexusClashAudio audio = nav.Audio!;
-        Robot worker = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotType.Worker);
+        Robot worker = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotIds.Worker);
 
         // A seek's fast-forward finishes the first site quietly.
         audio.ResetPlayCounts();

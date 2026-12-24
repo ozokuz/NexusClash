@@ -203,7 +203,7 @@ public sealed class SpectatorViewTests
         SelectionPanelView card = nav.Hud!.SelectionView;
         AssertThat(card.IsVisible).IsTrue();
         AssertThat(card.FactoryPanel.IsShown).IsFalse();
-        card.FactoryPanel.OnQueueWorkerPressed();
+        card.FactoryPanel.OnQueueClicked(RobotIds.Worker);
         AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, shiftHeld: false, match)).IsFalse();
         AssertThat(factory.RobotFactory!.WaitingCount).IsEqual(0);
         AssertThat(factory.RobotFactory.HasActiveBuild).IsFalse();

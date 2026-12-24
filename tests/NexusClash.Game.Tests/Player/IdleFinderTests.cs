@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -118,8 +119,8 @@ public sealed class IdleFinderTests
     private static (Robot A, Robot B) SpawnTwoIdleCombatRobots(MatchController match)
     {
         KeepStartingRobotsBusy(match);
-        Robot a = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(10f, 0f, 20f));
-        Robot b = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(16f, 0f, 26f));
+        Robot a = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(10f, 0f, 20f));
+        Robot b = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(16f, 0f, 26f));
         return (a, b);
     }
 

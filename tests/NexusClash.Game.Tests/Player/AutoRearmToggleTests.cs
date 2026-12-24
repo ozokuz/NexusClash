@@ -2,6 +2,7 @@ using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -48,9 +49,9 @@ public sealed class AutoRearmToggleTests
             MatchController match = nav.Arena!.MatchController;
             HumanPlayerInput input = nav.Arena.PlayerInput;
             Vector3 spawnBase = match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f);
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase);
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
+            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase);
+            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
             RobotCommandService.IssueSetAutoRearmOrder(new[] { combatA }, true, match);
 
             input.Selection.ReplaceWithRobots(new[] { combatA, combatB, worker });
@@ -85,9 +86,9 @@ public sealed class AutoRearmToggleTests
             ArenaHudController hud = nav.Hud!;
             SelectionPanelView panel = hud.SelectionView;
             Vector3 spawnBase = match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f);
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase);
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
+            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase);
+            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
 
             // One Combat robot: the button and the details line show its setting.
             input.Selection.SelectSingleRobot(combatA);

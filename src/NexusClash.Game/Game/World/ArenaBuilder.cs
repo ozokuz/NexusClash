@@ -234,13 +234,14 @@ public static class ArenaBuilder
 
     public static Robot CreateRobotNode(
         SideId side,
-        RobotType type,
+        DefinitionId type,
         Vector3 worldPosition,
         float yawRadians,
         MatchConfig config,
         Node parent)
     {
-        RobotDefinition definition = config.GetRobotDefinition(type) ?? Robot.GetDefinition(type);
+        RobotDefinition definition = config.Robots.Find(type)
+            ?? throw new System.InvalidOperationException($"The match has no Robot {type}.");
         return Robot.SpawnFromDefinition(definition, side, worldPosition, yawRadians, config, parent);
     }
 

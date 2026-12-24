@@ -114,10 +114,10 @@ public sealed class HotkeysTests
 
             // Q / Shift+Q Combat robot selection
             Vector3 spawnBase = match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f);
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase);
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
-            match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, spawnBase + new Vector3(0f, 0f, 3f));
+            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase);
+            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
+            match.SpawnRobot(SideId.Orange, RobotIds.CombatRobot, spawnBase + new Vector3(0f, 0f, 3f));
 
             selection.SelectSingleRobot(worker);
             AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, false, match)).IsTrue();

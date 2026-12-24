@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Bot;
 using NexusClash.Systems.Lan;
@@ -21,7 +22,7 @@ internal static class MatchSetup
         MatchViewNodes nodes,
         Systems.FogOfWar.FogOfWarSystem? fogOfWar,
         SideId side,
-        RobotType type,
+        DefinitionId type,
         Vector3 worldPosition,
         float yawRadians,
         bool registerImmediately)

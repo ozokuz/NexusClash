@@ -21,12 +21,9 @@ public sealed partial class CombatRobotLogic : Node
 {
     public const string MagazineEmptyNote = "Magazine empty";
 
-    public static float RearmInteractionReach => Robot.GetDefinition(RobotType.CombatRobot).InteractionReach;
-
     [Export] private Robot _robot = null!;
     [Export] private MoveToTarget _mover = null!;
 
-    private int _unboundCapacity;
     private int _lastSyncedAmmo = -1;
 
     public event Action<CombatRobotLogic>? AmmoChanged;
@@ -37,7 +34,7 @@ public sealed partial class CombatRobotLogic : Node
     public CombatRobotState State => Shown?.CombatOrder is CombatOrder order ? (CombatRobotState)order : CombatRobotState.Idle;
     public int MagazineCapacity => Shown is { MagazineCapacity: > 0 } detail
         ? detail.MagazineCapacity
-        : (_unboundCapacity > 0 ? _unboundCapacity : Robot.GetDefinition(RobotType.CombatRobot).MagazineCapacity);
+        : Mathf.Max(1, _robot?.Definition?.MagazineCapacity ?? 0);
     public int CurrentAmmo => Shown?.Ammo ?? 0;
     public bool AutoRearm => Shown?.AutoRearm ?? false;
 
@@ -92,12 +89,8 @@ public sealed partial class CombatRobotLogic : Node
         _ => rearm ? "Cannot rearm" : "Cannot attack target",
     };
 
-    /// <summary>Kept for the Robot's set-up: a Combat robot's Magazine comes from the match view; this sizes it outside a match.</summary>
-    public void Configure(MatchConfig? config)
-    {
-        _unboundCapacity = Mathf.Max(1, config?.CombatRobotMagazineCapacity ?? Robot.GetDefinition(RobotType.CombatRobot).MagazineCapacity);
-        AmmoChanged?.Invoke(this);
-    }
+    /// <summary>The Robot got its definition, which sizes the Magazine outside a match: raises <see cref="AmmoChanged"/>.</summary>
+    public void Configure() => AmmoChanged?.Invoke(this);
 
     /// <summary>The Robot view redrew from the match: raises <see cref="AmmoChanged"/> when the Magazine changed.</summary>
     internal void ObserveSync() => NotifyAmmo();

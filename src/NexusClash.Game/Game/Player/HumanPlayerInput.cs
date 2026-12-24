@@ -199,15 +199,16 @@ public sealed partial class HumanPlayerInput : Node
             return true;
         }
 
+        if (ControlBindings.TryGetRobotForKey(key, match.Config.Robots, out DefinitionId queued))
+        {
+            return QueueRobotOnSelectedFactory(queued, match);
+        }
+
         switch (key)
         {
             case ControlBindings.BuildMenu:
                 _isBuildMenuArmed = _placementController != null;
                 return _isBuildMenuArmed;
-            case ControlBindings.QueueWorker:
-                return QueueRobotOnSelectedFactory(RobotType.Worker, match);
-            case ControlBindings.QueueCombatRobot:
-                return QueueRobotOnSelectedFactory(RobotType.CombatRobot, match);
             case ControlBindings.ToggleProductionPause:
                 return TogglePauseOnSelectedFactory(match);
             case ControlBindings.SelectCombatRobots:
@@ -240,7 +241,7 @@ public sealed partial class HumanPlayerInput : Node
         return building.RobotFactory;
     }
 
-    private bool QueueRobotOnSelectedFactory(RobotType type, MatchController match)
+    private bool QueueRobotOnSelectedFactory(DefinitionId type, MatchController match)
     {
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)

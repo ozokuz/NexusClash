@@ -2,9 +2,7 @@ using System;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.Worker;
 using NexusClash.Simulation;
-using NexusClash.Match;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -29,7 +27,7 @@ public sealed partial class RobotTile : Button
 
     private EntityId _robotId = EntityId.None;
     private string _robotName = "Robot";
-    private RobotType? _shownType;
+    private RobotDefinition? _shownDefinition;
     private float _hpFraction;
     private float _magazineFraction;
     private float _cargoFraction;
@@ -66,11 +64,11 @@ public sealed partial class RobotTile : Button
     }
 
     /// <summary>Shows <paramref name="target"/>'s HP and, when its Team's, its Magazine, Cargo and Auto-rearm.</summary>
-    public void Bind(RobotView target, int carryCapacity, MatchConfig? config = null)
+    public void Bind(RobotView target, RobotDefinition definition)
     {
         _robotId = target.Id;
-        _robotName = MatchConfig.DisplayNameOf(target.Definition, config);
-        ShowType(target.IsWorker ? RobotType.Worker : RobotType.CombatRobot);
+        _robotName = definition.DisplayName;
+        ShowIcon(definition);
         _hpFraction = SetFill(_hpFill, target.MaxHp > 0 ? target.Hp / (float)target.MaxHp : 0f, UiStyles.BarFillGreen);
 
         RobotDetail? detail = target.Detail;
@@ -87,6 +85,7 @@ public sealed partial class RobotTile : Button
         if (worker)
         {
             var good = detail!.Cargo.ToGoodType();
+            int carryCapacity = definition.CarryCapacity;
             _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFill(good));
         }
 
@@ -99,12 +98,12 @@ public sealed partial class RobotTile : Button
         _robotId = EntityId.None;
     }
 
-    private void ShowType(RobotType type)
+    private void ShowIcon(RobotDefinition definition)
     {
-        if (_shownType != type)
+        if (_shownDefinition != definition)
         {
-            _shownType = type;
-            _robotIcon.Texture = UiIcons.Robot(type);
+            _shownDefinition = definition;
+            _robotIcon.Texture = UiIcons.Robot(definition);
         }
     }
 

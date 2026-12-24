@@ -112,7 +112,7 @@ public sealed class LanPlacementQueryTests
     {
         host.FogOfWar!.RefreshVisibility();
         Vector3 spot = LanTestHelper.FindValidBuildSpot(host, SideId.Orange, BuildingIds.WoodStation, host.OrangeHq!.GlobalPosition + new Vector3(-5f, 0f, -2f));
-        EntityId idle = MatchStaging.SpawnRobot(host, SideId.Orange, RobotType.Worker, spot);
+        EntityId idle = MatchStaging.SpawnRobot(host, SideId.Orange, RobotIds.Worker, spot);
         host.RunTicks(1);
         PlacementValidationResult check = BuildingPlacementService.ValidatePlacement(SideId.Orange, BuildingIds.WoodStation, spot, host);
         AssertThat(check.RobotsToMove).Contains(idle);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
@@ -69,7 +70,7 @@ internal static class BotTestHarness
 
     public static Robot SpawnLoadedCombatRobot(MatchController match, SideId side, Vector3 pos)
     {
-        Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, pos);
+        Robot robot = match.SpawnRobot(side, RobotIds.CombatRobot, pos);
         MatchStaging.SetAmmo(robot, robot.MagazineCapacity);
         return robot;
     }
@@ -101,7 +102,7 @@ internal static class BotTestHarness
         return null;
     }
 
-    public static int CountLiveRobots(SideState side, RobotType type)
+    public static int CountLiveRobots(SideState side, DefinitionId type)
     {
         int count = 0;
         for (int i = 0; i < side.Robots.Count; i++)
@@ -121,7 +122,7 @@ internal static class BotTestHarness
         for (int i = 0; i < side.Robots.Count; i++)
         {
             Robot r = side.Robots[i];
-            if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.Worker || r.Worker == null)
+            if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotIds.Worker || r.Worker == null)
             {
                 continue;
             }

@@ -54,7 +54,7 @@ internal sealed class HostViewSync
         }
 
         Vector3 position = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
-        EntityId id = _simulation.SpawnRobot(robot.Side, DefinitionIds.Of(robot.Type), position.ToNumerics(), robot.Rotation.Y);
+        EntityId id = _simulation.SpawnRobot(robot.Side, robot.Type, position.ToNumerics(), robot.Rotation.Y);
         robot.Bind(_simulation, id);
     }
 
@@ -424,7 +424,7 @@ internal sealed class HostViewSync
                 }
 
                 if (!robot.IsAlive || !_simulation.TryGetRobot(robot.Id, out RobotState state) || !state.IsAlive
-                    || state.Definition != DefinitionIds.Of(robot.Type))
+                    || state.Definition != robot.Type)
                 {
                     gone.Add(robot);
                 }

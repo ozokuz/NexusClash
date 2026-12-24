@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 
 namespace NexusClash.Ui.Kit;
@@ -82,10 +83,7 @@ public static class UiIcons
 
     public static Texture2D? Good(GoodType good) => GoodCatalog.GetIcon(good) ?? Get(ToIcon(good));
 
-    public static UiIcon ToIcon(RobotType type) =>
-        type == RobotType.CombatRobot ? UiIcon.CombatRobot : UiIcon.Worker;
-
-    public static Texture2D? Robot(RobotType type) => BuildingCatalog.GetRobotIcon(type) ?? Get(ToIcon(type));
+    public static Texture2D? Robot(RobotDefinition? robot) => robot?.Icon ?? Get(UiIcon.Robot);
 
     public static UiIcon ToIcon(GoodType good) => (UiIcon)(int)good;
 

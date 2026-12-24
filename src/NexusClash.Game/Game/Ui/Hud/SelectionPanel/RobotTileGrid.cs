@@ -3,17 +3,17 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
-using NexusClash.Match;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
 /// The tiles of the multi-Robot Info card, authored in robot_tile_grid.tscn: one
-/// <see cref="RobotTile"/> per selected Robot, Workers first and then Combat robots, each type in
-/// its own grid. At most <see cref="MaxTiles"/> tiles are shown; the rest are counted as "+N".
+/// <see cref="RobotTile"/> per selected Robot, in the order of the match's Robot catalogue, each
+/// Robot definition in its own grid. At most <see cref="MaxTiles"/> tiles are shown; the rest are counted as "+N".
 /// Tiles are pooled, so refreshing every frame only rebinds them.
 /// </summary>
 public sealed partial class RobotTileGrid : VBoxContainer
@@ -21,12 +21,12 @@ public sealed partial class RobotTileGrid : VBoxContainer
     public const int MaxTiles = 24;
 
     [Export] private PackedScene _tileScene = null!;
-    [Export] private GridContainer _workerTiles = null!;
-    [Export] private GridContainer _combatTiles = null!;
+    [Export] private PackedScene _gridScene = null!;
+    [Export] private VBoxContainer _grids = null!;
     [Export] private Label _moreText = null!;
 
-    private readonly List<RobotTile> _workerPool = new();
-    private readonly List<RobotTile> _combatPool = new();
+    private readonly Dictionary<DefinitionId, (GridContainer Grid, List<RobotTile> Pool)> _byType = [];
+    private RobotCatalog? _shownRobots;
     private readonly List<RobotTile> _shown = new();
 
     /// <summary>Raised with the clicked tile's Robot id and whether Shift was held.</summary>
@@ -37,41 +37,58 @@ public sealed partial class RobotTileGrid : VBoxContainer
     public bool IsMoreShown => _moreText.Visible;
     public string MoreText => _moreText.Text;
 
-    /// <summary>Shows a tile for each Robot of <paramref name="robots"/> (taken from a view), grouped by type.</summary>
-    public void ShowRobots(IReadOnlyList<RobotView> robots, int carryCapacity, MatchConfig? config = null)
+    /// <summary>Shows a tile for each Robot of <paramref name="robots"/> (taken from a view), grouped by definition in <paramref name="catalog"/> order.</summary>
+    public void ShowRobots(IReadOnlyList<RobotView> robots, RobotCatalog catalog)
     {
+        ShowGridsOf(catalog);
         _shown.Clear();
-        int workers = 0;
-        int combat = 0;
-        for (int pass = 0; pass < 2; pass++)
+        foreach (RobotDefinition definition in catalog.All)
         {
-            bool isWorker = pass == 0;
+            (GridContainer grid, List<RobotTile> pool) = _byType[definition.DefinitionId];
+            int used = 0;
             foreach (RobotView robot in robots)
             {
-                if (robot.IsWorker != isWorker || _shown.Count >= MaxTiles)
+                if (robot.Definition != definition.DefinitionId || _shown.Count >= MaxTiles)
                 {
                     continue;
                 }
 
-                RobotTile tile = TileAt(isWorker ? _workerPool : _combatPool, isWorker ? _workerTiles : _combatTiles, isWorker ? workers++ : combat++);
-                tile.Bind(robot, carryCapacity, config);
+                RobotTile tile = TileAt(pool, grid, used++);
+                tile.Bind(robot, definition);
                 _shown.Add(tile);
             }
+
+            HideUnused(pool, used);
+            UiKit.SetActive(grid, used > 0);
         }
 
-        FinishShowing(robots.Count, workers, combat);
-    }
-
-    private void FinishShowing(int alive, int workers, int combat)
-    {
-        HideUnused(_workerPool, workers);
-        HideUnused(_combatPool, combat);
-        UiKit.SetActive(_workerTiles, workers > 0);
-        UiKit.SetActive(_combatTiles, combat > 0);
-
-        int hidden = alive - _shown.Count;
+        int hidden = robots.Count - _shown.Count;
         UiKit.SetActive(_moreText, hidden > 0);
         UiKit.SetText(_moreText, hidden > 0 ? $"+{hidden}" : string.Empty);
+    }
+
+    private void ShowGridsOf(RobotCatalog catalog)
+    {
+        if (ReferenceEquals(_shownRobots, catalog))
+        {
+            return;
+        }
+
+        _shownRobots = catalog;
+        foreach ((GridContainer old, _) in _byType.Values)
+        {
+            _grids.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        _byType.Clear();
+        foreach (RobotDefinition definition in catalog.All)
+        {
+            GridContainer grid = _gridScene.Instantiate<GridContainer>();
+            grid.Name = $"Tiles_{definition.Id}";
+            _grids.AddChild(grid);
+            _byType[definition.DefinitionId] = (grid, []);
+        }
     }
 
     private RobotTile TileAt(List<RobotTile> pool, GridContainer parent, int index)

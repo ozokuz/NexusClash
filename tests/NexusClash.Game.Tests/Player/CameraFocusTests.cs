@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
@@ -36,8 +37,8 @@ public sealed class CameraFocusTests
             Vector3 playerHq = new(arena.Map.PlayerHq.X, 0f, arena.Map.PlayerHq.Z);
 
             // Robots selected: the centroid of the selected Robots.
-            Robot a = match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(-6f, 0f, 4f));
-            Robot b = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(2f, 0f, 8f));
+            Robot a = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, new Vector3(-6f, 0f, 4f));
+            Robot b = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(2f, 0f, 8f));
             selection.ReplaceWithRobots(new[] { a, b });
             cam.CenterOn(playerHq);
             cam.CenterOnSelectionOrHq();

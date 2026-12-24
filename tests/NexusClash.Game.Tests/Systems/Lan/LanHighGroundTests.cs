@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Simulation.Orders;
+using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
@@ -63,9 +64,9 @@ public sealed class LanHighGroundTests
             LanMatchSync hostSync = hostMatch.LanSync!;
 
             // Guest Combat robot on low ground, Host Combat robot on High ground across the Cliff.
-            Robot guestLow = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, 20f).ToNumerics()).ToGodot());
+            Robot guestLow = hostMatch.SpawnRobot(SideId.Orange, RobotIds.CombatRobot, map.Terrain.OnGround(new Vector3(-3f, 0f, 20f).ToNumerics()).ToGodot());
             MatchStaging.SetAmmo(guestLow, 10);
-            Robot hostHigh = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
+            Robot hostHigh = hostMatch.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, map.Terrain.OnGround(new Vector3(3f, 0f, 20f).ToNumerics()).ToGodot());
             MatchStaging.SetAmmo(hostHigh, 10);
             EntityId hostHighId = hostHigh.Id;
             EntityId guestLowId = guestLow.Id;

@@ -50,7 +50,7 @@ public sealed class FogOfWarTests
 
             Deposit centerDeposit = CreateTestDeposit(arena.DepositsRoot, new Vector3(0f, 0f, 0f), RawResourceType.Crystal);
             match.RegisterDeposit(centerDeposit);
-            EntityId centerOrangeRobot = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.Worker, new Vector3(2f, 0f, 0f));
+            EntityId centerOrangeRobot = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.Worker, new Vector3(2f, 0f, 0f));
             Building centerOrangeBuilding = ArenaBuilder.CreateBuildingNode("CenterOrangeStation", new Vector3(-2f, 0f, 4f), SideId.Orange, BuildingIds.OreStation, config, arena.BuildingsRoot);
             match.RegisterBuilding(centerOrangeBuilding);
             Building centerOrangeSite = ArenaBuilder.CreateBuildingNode("CenterOrangeSite", new Vector3(4f, 0f, -4f), SideId.Orange, BuildingIds.WoodStation, config, arena.BuildingsRoot, startUnderConstruction: true);
@@ -75,7 +75,7 @@ public sealed class FogOfWarTests
             AssertThat(match.TryGetBuilding(siteId, out _)).IsFalse();
 
             // In sight: drawn.
-            Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, Vector3.Zero);
+            Robot scout = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, Vector3.Zero);
             MatchStaging.WalkRobot(scout, Vector3.Zero);
             fog.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Visible);
@@ -121,7 +121,7 @@ public sealed class FogOfWarTests
 
             FogOfWarSystem fog = match.FogOfWar!;
 
-            EntityId hiddenEnemy = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.CombatRobot, new Vector3(10f, 0f, 10f));
+            EntityId hiddenEnemy = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.CombatRobot, new Vector3(10f, 0f, 10f));
             MatchStaging.WalkRobot(match, hiddenEnemy, new Vector3(10f, 0f, 10f));
             fog.RefreshVisibility();
             AssertThat(match.TryGetRobot(hiddenEnemy, out _)).IsFalse();
@@ -218,7 +218,7 @@ public sealed class FogOfWarTests
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(0);
 
             // Scout center -> pixel becomes 255; retreat -> pixel becomes 128.
-            Robot scout = match.SpawnRobot(SideId.Cyan, RobotType.Worker, Vector3.Zero);
+            Robot scout = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, Vector3.Zero);
             MatchStaging.WalkRobot(scout, Vector3.Zero);
             fog.RefreshVisibility();
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(255);

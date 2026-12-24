@@ -181,19 +181,19 @@ public static class ParityShotStaging
         switch (shotId)
         {
             case "entity_worker_idle":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, null);
+                StageRobotPair(arena, container, spot, right, RobotIds.Worker, null);
                 break;
             case "entity_worker_carrying_wood":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Wood);
+                StageRobotPair(arena, container, spot, right, RobotIds.Worker, RawResourceType.Wood);
                 break;
             case "entity_worker_carrying_ore":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Ore);
+                StageRobotPair(arena, container, spot, right, RobotIds.Worker, RawResourceType.Ore);
                 break;
             case "entity_worker_carrying_crystal":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Crystal);
+                StageRobotPair(arena, container, spot, right, RobotIds.Worker, RawResourceType.Crystal);
                 break;
             case "entity_combat_robot":
-                StageRobotPair(arena, container, spot, right, RobotType.CombatRobot, null);
+                StageRobotPair(arena, container, spot, right, RobotIds.CombatRobot, null);
                 break;
             case "entity_hq":
                 StageBuildingPair(arena, container, spot, right, BuildingIds.Hq, ConstructionLook.Complete);
@@ -281,10 +281,10 @@ public static class ParityShotStaging
         Node3D container,
         Vector3 spot,
         Vector3 right,
-        RobotType type,
+        DefinitionId type,
         RawResourceType? cargo)
     {
-        float halfGap = type == RobotType.CombatRobot ? 1.4f : 1.2f;
+        float halfGap = type == RobotIds.CombatRobot ? 1.4f : 1.2f;
         // Face the camera so both robots show their fronts.
         float yaw = arena.CameraController.GlobalRotation.Y;
         foreach ((SideId side, float sign) in new[] { (SideId.Cyan, -1f), (SideId.Orange, 1f) })

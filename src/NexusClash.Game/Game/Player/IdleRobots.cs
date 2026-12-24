@@ -3,6 +3,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Player;
 
@@ -10,7 +11,7 @@ namespace NexusClash.Player;
 public static class IdleRobots
 {
     /// <summary>Fills <paramref name="into"/> with the Side's Idle Robots, only those of <paramref name="type"/> when given.</summary>
-    public static void Collect(MatchController match, SideId side, RobotType? type, List<Robot> into)
+    public static void Collect(MatchController match, SideId side, DefinitionId? type, List<Robot> into)
     {
         into.Clear();
         IReadOnlyList<Robot> robots = match.GetRobots(side);
@@ -25,7 +26,7 @@ public static class IdleRobots
     }
 
     /// <summary>Counts the Side's Idle Robots of <paramref name="type"/>.</summary>
-    public static int Count(MatchController match, SideId side, RobotType type)
+    public static int Count(MatchController match, SideId side, DefinitionId type)
     {
         int count = 0;
         IReadOnlyList<Robot> robots = match.GetRobots(side);

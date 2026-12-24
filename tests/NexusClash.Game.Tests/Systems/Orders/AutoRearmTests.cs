@@ -47,7 +47,7 @@ public sealed class AutoRearmTests
             match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0, ammo: 100));
             Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingIds.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
 
-            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
+            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, basePos);
             MatchStaging.SetAmmo(attacker, 1);
             AssertThat(RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match).AllAccepted).IsTrue();
 
@@ -88,8 +88,8 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, basePos + new Vector3(2f, 0f, 0f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, basePos);
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, basePos + new Vector3(2f, 0f, 0f));
             List<MatchOrder> recorded = new();
             match.OrderRecorded += order => recorded.Add(order.Order);
 

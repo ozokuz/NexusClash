@@ -73,10 +73,10 @@ public sealed class ThemeStylingTests
             MatchStaging.FinishConstruction(factory);
             input.Selection.SelectSingleBuilding(factory);
             hud.SelectionView!.Refresh(input.Selection, side, match);
-            hud.SelectionView.FactoryPanel!.QueueCombatButton.InvokeClick();
+            hud.SelectionView.FactoryPanel!.QueueButton(RobotIds.CombatRobot).Button.InvokeClick();
             hud.SelectionView.Refresh(input.Selection, side, match);
 
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
             input.Selection.SelectSingleRobot(worker);
             hud.SelectionView.Refresh(input.Selection, side, match);
 

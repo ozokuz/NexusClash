@@ -105,7 +105,7 @@ public sealed partial class HumanPlayerInput
                 continue;
             }
 
-            if (!QueueableOrders.CanTake(robot.Type, kind, out string reason))
+            if (!QueueableOrders.CanTake(robot.IsWorker, kind, out string reason))
             {
                 refusal = reason;
                 continue;

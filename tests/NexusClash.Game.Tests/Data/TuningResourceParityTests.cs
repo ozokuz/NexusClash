@@ -48,7 +48,7 @@ public sealed class TuningResourceParityTests
         float WeaponRange);
 
     private readonly record struct ExpectedRobot(
-        RobotType Type,
+        DefinitionId Type,
         string DisplayName,
         string Description,
         int CrystalCost,
@@ -89,8 +89,8 @@ public sealed class TuningResourceParityTests
 
     private static readonly ExpectedRobot[] _expectedRobots =
     {
-        new(RobotType.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
-        new(RobotType.CombatRobot, "Combat robot", "Shoots enemy Robots and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
+        new(RobotIds.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
+        new(RobotIds.CombatRobot, "Combat robot", "Shoots enemy Robots and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
     };
 
     [TestCase]
@@ -194,7 +194,7 @@ public sealed class TuningResourceParityTests
             ExpectedRobot expected = _expectedRobots[i];
             RobotDefinition def = catalog.Robots[i];
             AssertThat(def).IsNotNull();
-            AssertThat(def.Type).IsEqual(expected.Type);
+            AssertThat(def.DefinitionId).IsEqual(expected.Type);
             AssertThat(def.DisplayName).IsEqual(expected.DisplayName);
             AssertThat(def.Description).IsEqual(expected.Description);
             AssertThat(def.CrystalCost).IsEqual(expected.CrystalCost);
@@ -214,13 +214,13 @@ public sealed class TuningResourceParityTests
             AssertThat(def.Icon).IsNotNull();
             AssertThat(def.Scene).IsNotNull();
 
-            AssertThat(BuildingCatalog.GetRobotDisplayName(expected.Type)).IsEqual(expected.DisplayName);
-            AssertThat(BuildingCatalog.GetRobotDescription(expected.Type)).IsEqual(expected.Description);
+            AssertThat(RobotCatalog.Default.GetDisplayName(expected.Type)).IsEqual(expected.DisplayName);
+            AssertThat(RobotCatalog.Default.Find(expected.Type)!.Description).IsEqual(expected.Description);
 
             GoodAmounts cost = config.GetRobotBuildCost(expected.Type);
             AssertThat(cost.Crystal).IsEqual(expected.CrystalCost);
             AssertThat(cost.Metal).IsEqual(expected.MetalCost);
-            AssertThat(config.GetRobotBuildSeconds(expected.Type)).IsEqualApprox(expected.BuildSeconds, 0.001f);
+            AssertThat(config.Robots.Find(expected.Type)).IsSame(def);
         }
     }
 
@@ -361,7 +361,7 @@ public sealed class TuningResourceParityTests
         var config = MatchConfig.LoadDefault();
         var rules = MapGenerationRules.FromConfig(config);
 
-        AssertThat(rules.InteractionReach).IsEqual(config.WorkerInteractionReach);
+        AssertThat(rules.InteractionReach).IsEqual(config.Robots.Worker.InteractionReach);
         foreach (GoodType raw in new[] { GoodType.Wood, GoodType.Ore, GoodType.Crystal })
         {
             Deposit deposit = GoodCatalog.GetDepositDefinition(raw)!.Value.Scene.Instantiate<Deposit>();

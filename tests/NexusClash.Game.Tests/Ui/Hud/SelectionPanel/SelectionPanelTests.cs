@@ -44,7 +44,7 @@ public sealed class SelectionPanelTests
 
             // Worker
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos);
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, pos);
             input.Selection.SelectSingleRobot(worker);
             view.Refresh(input.Selection, side, match);
             AssertThat(view.IsVisible).IsTrue();
@@ -57,7 +57,7 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.IsShown).IsFalse();
 
             // Combat robot
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, pos + new Vector3(2f, 0f, 0f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, pos + new Vector3(2f, 0f, 0f));
             input.Selection.SelectSingleRobot(combat);
             view.Refresh(input.Selection, side, match);
             AssertThat(view.TitleLabel.Text).IsEqual("Combat robot");
@@ -70,18 +70,18 @@ public sealed class SelectionPanelTests
             AssertThat(view.MagazineBar.ValueText).IsEqual($"Magazine 3/{combat.MagazineCapacity}");
 
             // Multi-selection groups
-            Robot combat2 = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, pos + new Vector3(4f, 0f, 0f));
+            Robot combat2 = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, pos + new Vector3(4f, 0f, 0f));
             input.Selection.ReplaceWithRobots(new List<Robot> { worker, combat, combat2 });
             view.Refresh(input.Selection, side, match);
             AssertThat(view.TitleLabel.Text).IsEqual("3 Robots");
             AssertThat(view.IsGroupsShown).IsTrue();
-            AssertThat(view.GroupCountText(RobotType.Worker)).IsEqual("×1");
-            AssertThat(view.GroupCountText(RobotType.CombatRobot)).IsEqual("×2");
+            AssertThat(view.GroupCountText(RobotIds.Worker)).IsEqual("×1");
+            AssertThat(view.GroupCountText(RobotIds.CombatRobot)).IsEqual("×2");
 
-            view.GroupButton(RobotType.CombatRobot).InvokeClick();
+            view.GroupButton(RobotIds.CombatRobot).InvokeClick();
             match.RunTicks(1);
             AssertThat(input.Selection.SelectedRobots.Count).IsEqual(2);
-            AssertThat(input.Selection.SelectedRobots[0].Type).IsEqual(RobotType.CombatRobot);
+            AssertThat(input.Selection.SelectedRobots[0].Type).IsEqual(RobotIds.CombatRobot);
 
             // HQ
             input.Selection.SelectSingleBuilding(match.PlayerHq);
@@ -124,11 +124,11 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.ChipText).IsEqual("IDLE");
             AssertThat(factoryView.RingCenterText).IsEqual("idle");
             AssertThat(factoryView.ProductionPauseButton!.Badge!.Key).IsEqual("P");
-            AssertThat(factoryView.QueueWorkerButton!.Badge!.Key).IsEqual("Z");
-            AssertThat(factoryView.QueueCombatButton!.Badge!.Key).IsEqual("X");
+            AssertThat(factoryView.QueueButton(RobotIds.Worker).Button.Badge!.Key).IsEqual("Z");
+            AssertThat(factoryView.QueueButton(RobotIds.CombatRobot).Button.Badge!.Key).IsEqual("X");
 
             // Queue blocked robot -> Waiting + amber ring + note
-            factoryView.QueueCombatButton.InvokeClick();
+            factoryView.QueueButton(RobotIds.CombatRobot).Button.InvokeClick();
             match.RunTicks(1);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory!.HasActiveBuild).IsFalse();
@@ -139,7 +139,7 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.RingProgress).IsEqualApprox(1f, 0.01f);
             AssertThat(factoryView.NoteLabel.Text).IsEqual("Waiting for 4 Crystal and 8 Metal");
             AssertThat(factoryView.IsSlotFull(0)).IsTrue();
-            AssertThat(factoryView.SlotIcon(0).Texture).IsEqual(UiIcons.Robot(RobotType.CombatRobot));
+            AssertThat(factoryView.SlotIcon(0).Texture).IsEqual(UiIcons.Robot(match.Config.Robots.Find(RobotIds.CombatRobot)));
 
             // Goods arrive -> Producing + teal ring
             match.AddGoods(side.Side, GoodType.Metal, 400);
@@ -155,7 +155,7 @@ public sealed class SelectionPanelTests
             // Queue 10 waiting -> last slot shows +6
             for (int n = 1; n <= 10; n++)
             {
-                (n % 2 == 0 ? factoryView.QueueCombatButton : factoryView.QueueWorkerButton).InvokeClick();
+                factoryView.QueueButton(n % 2 == 0 ? RobotIds.CombatRobot : RobotIds.Worker).Button.InvokeClick();
             }
             match.RunTicks(1);
             view.Refresh(input.Selection, side, match);

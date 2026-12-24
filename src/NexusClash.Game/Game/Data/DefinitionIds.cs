@@ -8,7 +8,7 @@ using NexusClash.Systems.Goods;
 namespace NexusClash.Data;
 
 /// <summary>
-/// The stable definition id of each Good and Robot type, used when Resources are
+/// The stable definition id of each Good, used when Resources are
 /// converted to simulation definition records. Ids are written out here, not derived from enum
 /// names, so renaming an enum member never changes an id.
 /// </summary>
@@ -25,21 +25,6 @@ public static class DefinitionIds
     });
 
     public static DefinitionId Of(RawResourceType resource) => Of(resource.ToGoodType());
-
-    public static DefinitionId Of(RobotType robot) => new(robot switch
-    {
-        RobotType.Worker => "worker",
-        RobotType.CombatRobot => "combat_robot",
-        _ => throw new ArgumentOutOfRangeException(nameof(robot), robot, null),
-    });
-
-    /// <summary>The Robot type with id <paramref name="id"/>.</summary>
-    public static RobotType RobotTypeOf(DefinitionId id) => id.Value switch
-    {
-        "worker" => RobotType.Worker,
-        "combat_robot" => RobotType.CombatRobot,
-        _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
-    };
 
     /// <summary>The non-zero amounts in <paramref name="amounts"/>, in Good order.</summary>
     public static ValueList<GoodAmount> AmountsOf(GoodAmounts amounts)

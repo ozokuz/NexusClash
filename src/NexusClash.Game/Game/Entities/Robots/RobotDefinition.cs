@@ -6,11 +6,31 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Entities.Robots;
 
-/// <summary>Editor-authored definition of a Robot type: build cost/time, HP, speed, sight, gathering, combat, Magazine, icon, and optional scene.</summary>
+/// <summary>Editor-authored definition of a Robot: its id, build cost/time, HP, speed, sight, gathering, combat, Magazine, icon, and optional scene.</summary>
 [GlobalClass]
 public sealed partial class RobotDefinition : Resource
 {
-    [Export] public RobotType Type { get; set; }
+    private string _id = string.Empty;
+    private DefinitionId? _definitionId;
+
+    /// <summary>The Robot's stable id in lowercase snake_case, unique in its catalogue. Orders, Replays and LAN name the Robot by it.</summary>
+    [Export]
+    public string Id
+    {
+        get => _id;
+        set
+        {
+            _id = value;
+            _definitionId = null;
+        }
+    }
+
+    /// <summary><see cref="Id"/> as the simulation keys it.</summary>
+    public DefinitionId DefinitionId => _definitionId ??= new DefinitionId(_id);
+
+    /// <summary>True for a Worker: it gathers, delivers, builds and fights in melee.</summary>
+    [Export] public bool IsWorker { get; set; }
+
     [Export] public string DisplayName { get; set; } = string.Empty;
     [Export] public string Description { get; set; } = string.Empty;
     [Export] public int WoodCost { get; set; }
@@ -46,7 +66,7 @@ public sealed partial class RobotDefinition : Resource
 
     public RobotRecord ToRecord() => new()
     {
-        Id = DefinitionIds.Of(Type),
+        Id = DefinitionId,
         BuildCost = DefinitionIds.AmountsOf(GetBuildCost()),
         BuildSeconds = BuildSeconds,
         MaxHp = MaxHp,
@@ -60,7 +80,7 @@ public sealed partial class RobotDefinition : Resource
         AttackRange = AttackRange,
         MagazineCapacity = MagazineCapacity,
         InteractionReach = InteractionReach,
-        IsWorker = Type == RobotType.Worker,
+        IsWorker = IsWorker,
         Radius = Radius,
         Height = Height,
     };

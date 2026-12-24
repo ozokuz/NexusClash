@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -207,7 +208,7 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_detailsText, activity);
         if (worker)
         {
-            int carry = WorkerOrderPlanner.GetCarryCapacity(_match);
+            int carry = (_match?.Config?.Robots ?? RobotCatalog.Default).Find(robot.Definition)?.CarryCapacity ?? 0;
             var good = detail.Cargo.ToGoodType();
             _cargoBar.SetIcon(UiIcons.Good(good), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
@@ -224,31 +225,21 @@ public sealed partial class SelectionPanelView
 
     private void ShowRobotGroups(IReadOnlyList<RobotView> robots)
     {
-        int workers = 0;
-        int combat = 0;
-        foreach (RobotView robot in robots)
-        {
-            if (robot.IsWorker)
-            {
-                workers++;
-            }
-            else
-            {
-                combat++;
-            }
-        }
-
+        ShowGroupsOf(_match?.Config?.Robots ?? RobotCatalog.Default);
         ResetSections(false, false, false, true, false, false, false, true);
-        int total = workers + combat;
+        int total = robots.Count;
         UiKit.SetText(_titleText, total == 1 ? "1 Robot" : $"{total} Robots");
         UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
-        SetGroup(RobotType.Worker, workers);
-        SetGroup(RobotType.CombatRobot, combat);
-        _robotTiles.ShowRobots(robots, WorkerOrderPlanner.GetCarryCapacity(_match), _match?.Config);
+        foreach (RobotCountTile group in _groups.Values)
+        {
+            SetGroup(group, robots.Count(robot => robot.Definition == group.Type));
+        }
+
+        _robotTiles.ShowRobots(robots, _shownRobots!);
     }
 
     /// <summary>The selected Robots of <paramref name="type"/> the view still holds.</summary>
-    private List<EntityId> SelectedIdsOf(RobotType type)
+    private List<EntityId> SelectedIdsOf(DefinitionId type)
     {
         List<EntityId> only = new();
         MatchView? view = _match?.LastView;
@@ -259,7 +250,7 @@ public sealed partial class SelectionPanelView
 
         foreach (EntityId id in _selection.SelectedRobotIds)
         {
-            if (view.TryGetRobot(id, out RobotView robot) && robot.IsWorker == (type == RobotType.Worker))
+            if (view.TryGetRobot(id, out RobotView robot) && robot.Definition == type)
             {
                 only.Add(id);
             }

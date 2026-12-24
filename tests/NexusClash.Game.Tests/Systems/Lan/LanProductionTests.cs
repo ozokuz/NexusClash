@@ -172,22 +172,22 @@ public sealed class LanProductionTests
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -6f));
 
             // Ownership rejection
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrders.EnqueueRobot(hostRf, RobotType.Worker)).Applied).IsFalse();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrders.EnqueueRobot(hostRf, RobotIds.Worker)).Applied).IsFalse();
 
             // Enqueue Worker + CombatRobot + Worker on Guest RobotFactory
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.EnqueueRobot(SideId.Orange, guestRf, DefinitionIds.Of(RobotType.Worker))).Applied).IsTrue();
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.EnqueueRobot(SideId.Orange, guestRf, DefinitionIds.Of(RobotType.CombatRobot))).Applied).IsTrue();
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.EnqueueRobot(SideId.Orange, guestRf, DefinitionIds.Of(RobotType.Worker))).Applied).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.EnqueueRobot(SideId.Orange, guestRf, RobotIds.Worker)).Applied).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.EnqueueRobot(SideId.Orange, guestRf, RobotIds.CombatRobot)).Applied).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.EnqueueRobot(SideId.Orange, guestRf, RobotIds.Worker)).Applied).IsTrue();
 
             AssertThat(hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.HasActiveBuild).IsTrue();
-            AssertThat(hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.ActiveRobot).IsEqual(DefinitionIds.Of(RobotType.Worker));
+            AssertThat(hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.ActiveRobot).IsEqual(RobotIds.Worker);
             AssertThat(hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.Waiting.Count).IsEqual(2);
 
             // Cancel waiting entry 0 (CombatRobot)
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(
                 MatchOrderKind.CancelWaitingRobot, SideId.Orange, guestRf, 0)).Applied).IsTrue();
             AssertThat(hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.Waiting.Count).IsEqual(1);
-            AssertThat(hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.Waiting[0]).IsEqual(DefinitionIds.Of(RobotType.Worker));
+            AssertThat(hostMatch.Simulation!.GetBuilding(guestRf).RobotFactory!.Waiting[0]).IsEqual(RobotIds.Worker);
 
             int guestRfId = guestRf.Value;
             byte[] snapQueue = LanTestHelper.SerializeGuestSnapshot(hostSync);

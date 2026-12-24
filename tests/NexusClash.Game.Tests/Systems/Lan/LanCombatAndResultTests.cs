@@ -57,9 +57,9 @@ public sealed class LanCombatAndResultTests
             Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.Turret,
                 hostMatch.PlayerHq.GlobalPosition + new Vector3(10f, 0f, 6f));
 
-            Robot hostCombat = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot,
+            Robot hostCombat = hostMatch.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot,
                 hostMatch.PlayerHq.GlobalPosition + new Vector3(5f, 0f, 5f));
-            EntityId guestCombat = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotType.CombatRobot,
+            EntityId guestCombat = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotIds.CombatRobot,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, -5f));
             MatchStaging.SetAmmo(hostCombat, 18);
             hostMatch.FogOfWar.RefreshVisibility();

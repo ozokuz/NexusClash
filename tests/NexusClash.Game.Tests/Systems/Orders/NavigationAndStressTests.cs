@@ -228,7 +228,7 @@ public sealed class NavigationAndStressTests
 
             Vector3 snapped = sampled.ToGodot();
 
-            RobotType type = (index % 2 == 0) ? RobotType.CombatRobot : RobotType.Worker;
+            DefinitionId type = (index % 2 == 0) ? RobotIds.CombatRobot : RobotIds.Worker;
             match.SpawnRobot(side, type, snapped, yaw);
         }
     }

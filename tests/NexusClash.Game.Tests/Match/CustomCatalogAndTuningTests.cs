@@ -60,7 +60,7 @@ public sealed class CustomCatalogAndTuningTests
     {
         MatchRulesResource defaultRules = MatchConfig.LoadDefaultRules();
         BuildingDefinition defaultTurret = BuildingCatalog.Default.Find(BuildingIds.Turret)!;
-        RobotDefinition defaultWorker = BuildingCatalog.GetRobotDefinition(RobotType.Worker)!;
+        RobotDefinition defaultWorker = RobotCatalog.Default.Find(RobotIds.Worker)!;
         GoodDefinition defaultWood = GoodCatalog.GetDefinition(GoodType.Wood)!;
 
         var customTurret = (BuildingDefinition)defaultTurret.Duplicate();
@@ -139,7 +139,7 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(box.Size.Z).IsEqualApprox(4f, 0.001f);
 
         // 4. LAN proxy paths also use custom MatchConfig definitions
-        Robot proxyRobot = match.GuestViews.ShowRobot(TestViews.Robot(901, SideId.Orange, RobotType.Worker, new Vector3(20f, 0f, 20f)));
+        Robot proxyRobot = match.GuestViews.ShowRobot(TestViews.Robot(901, SideId.Orange, RobotIds.Worker, new Vector3(20f, 0f, 20f)));
         AssertThat(proxyRobot.Definition).IsSame(customWorker);
 
         match.GuestViews.ShowBuilding(TestViews.Building(902, SideId.Orange, BuildingIds.Turret, new Vector3(18f, 0f, 18f), 345, 345));

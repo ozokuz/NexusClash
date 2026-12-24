@@ -81,16 +81,14 @@ public sealed class ScopingAndResourceLifetimeTests
         Node3D rootB = CreateRoot("ScopeMatchB");
 
         var configA = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
-            TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 33)));
+            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 33)],
+            [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (11, 7))]));
         configA.StartingWorkers = 1;
-        configA.WorkerCarryCapacity = 11;
-        configA.WorkerMeleeDamage = 7;
 
         var configB = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
-            TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 77)));
+            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 77)],
+            [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (22, 19))]));
         configB.StartingWorkers = 1;
-        configB.WorkerCarryCapacity = 22;
-        configB.WorkerMeleeDamage = 19;
 
         ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, configA, initializeMatch: true);
         ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, configB, initializeMatch: true);
@@ -116,7 +114,7 @@ public sealed class ScopingAndResourceLifetimeTests
         arenaB.MatchController.CombatRobotStoppedWithNote += (_, note) => notesB.Add(note);
 
         Robot combatB = arenaB.MatchController.SpawnRobot(
-            SideId.Cyan, RobotType.CombatRobot, new Vector3(-28f, 0f, -28f), 0f);
+            SideId.Cyan, RobotIds.CombatRobot, new Vector3(-28f, 0f, -28f), 0f);
         MatchStaging.SetAmmo(combatB, 0);
         // Directly notify via owning match when stopping with note
         arenaB.MatchController.NotifyCombatRobotStoppedWithNote(combatB.Combat!, "Out of Ammo");

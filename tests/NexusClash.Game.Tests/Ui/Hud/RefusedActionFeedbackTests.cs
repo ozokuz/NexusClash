@@ -140,7 +140,7 @@ public sealed class RefusedActionFeedbackTests
 
             // HQ under attack alert + 10s rate limit: an enemy Combat robot shoots the HQ.
             Building hq = match.PlayerHq!;
-            Robot attacker = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot,
+            Robot attacker = match.SpawnRobot(SideId.Orange, RobotIds.CombatRobot,
                 OpenGround.Near(match, hq.GlobalPosition + new Vector3(7f, 0f, 0f), 1f));
             MatchStaging.SetAmmo(attacker, attacker.MagazineCapacity);
             RobotCommandService.IssueAttackOrder(attacker, hq, match);

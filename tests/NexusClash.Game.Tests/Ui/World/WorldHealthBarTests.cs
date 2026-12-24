@@ -54,9 +54,8 @@ public sealed class WorldHealthBarTests
                 AssertThat(bar.IsVisible).IsFalse();
             }
 
-            foreach (RobotType type in Enum.GetValues<RobotType>())
+            foreach (RobotDefinition def in RobotCatalog.Default.All)
             {
-                RobotDefinition def = Robot.GetDefinition(type);
                 AssertThat(def.Scene).IsNotNull();
                 Robot robot = def.Scene!.Instantiate<Robot>();
                 host.AddChild(robot);

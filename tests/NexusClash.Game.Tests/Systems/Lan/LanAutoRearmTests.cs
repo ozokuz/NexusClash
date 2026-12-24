@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Tools;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
@@ -81,8 +82,8 @@ public sealed class LanAutoRearmTests
 
         // The Guest's Robots are out of the Host's sight: the Host reaches them by id.
         EntityId orangeWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
-        EntityId orangeCombat = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.CombatRobot, TestRobots.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
-        Robot cyanCombat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 8f));
+        EntityId orangeCombat = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.CombatRobot, TestRobots.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
+        Robot cyanCombat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 8f));
         List<MatchOrder> recorded = new();
         match.OrderRecorded += order => recorded.Add(order.Order);
 
@@ -114,8 +115,8 @@ public sealed class LanAutoRearmTests
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
             Vector3 near = hostMatch.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, 8f);
-            EntityId on = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotType.CombatRobot, near);
-            EntityId off = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotType.CombatRobot, near + new Vector3(2f, 0f, 0f));
+            EntityId on = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotIds.CombatRobot, near);
+            EntityId off = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotIds.CombatRobot, near + new Vector3(2f, 0f, 0f));
 
             OrderOutcome resultOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.SetAutoRearm(SideId.Orange, [on], true));
             AssertThat(resultOutcome.Succeeded).IsTrue();
