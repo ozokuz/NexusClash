@@ -7,14 +7,16 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_section_header.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Dialogs/Controls/controls_entry_row.tscn" id="6"]
 
-[node name="ControlsOverlay" type="CanvasLayer" node_paths=PackedStringArray("_screenRoot", "_card", "_leftColumn", "_rightColumn", "_closeButton")]
+[node name="ControlsOverlay" type="CanvasLayer" node_paths=PackedStringArray("_screenRoot", "_card", "_scroll", "_columns", "_leftColumn", "_rightColumn", "_closeButton")]
 process_mode = 3
 layer = 60
 script = ExtResource("1")
 _screenRoot = NodePath("ControlsScreen")
 _card = NodePath("ControlsScreen/Center/Card")
-_leftColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/LeftColumn")
-_rightColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Columns/RightColumn")
+_scroll = NodePath("ControlsScreen/Center/Card/Margin/Content/Scroll")
+_columns = NodePath("ControlsScreen/Center/Card/Margin/Content/Scroll/Columns")
+_leftColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Scroll/Columns/LeftColumn")
+_rightColumn = NodePath("ControlsScreen/Center/Card/Margin/Content/Scroll/Columns/RightColumn")
 _closeButton = NodePath("ControlsScreen/Center/Card/Margin/Content/CloseButton")
 _sectionHeaderScene = ExtResource("5")
 _entryRowScene = ExtResource("6")
@@ -85,18 +87,23 @@ text = "Keyboard and mouse"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Columns" type="HBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content"]
+[node name="Scroll" type="ScrollContainer" parent="ControlsScreen/Center/Card/Margin/Content"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Columns" type="HBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 28
 
-[node name="LeftColumn" type="VBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content/Columns"]
+[node name="LeftColumn" type="VBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content/Scroll/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 7
 
-[node name="RightColumn" type="VBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content/Columns"]
+[node name="RightColumn" type="VBoxContainer" parent="ControlsScreen/Center/Card/Margin/Content/Scroll/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -130,5 +137,7 @@ custom_minimum_size = Vector2(0, 6)
 [node name="Right" parent="ControlsScreen/Center/Card/TopStrip/StripRow" index="1"]
 custom_minimum_size = Vector2(0, 6)
 
+[connection signal="resized" from="ControlsScreen" to="." method="FitCardToScreen"]
+[connection signal="minimum_size_changed" from="ControlsScreen/Center/Card/Margin/Content/Scroll/Columns" to="." method="FitCardToScreen"]
 [connection signal="gui_input" from="ControlsScreen/Backdrop" to="." method="OnBackdropGuiInput"]
 [connection signal="pressed" from="ControlsScreen/Center/Card/Margin/Content/CloseButton" to="." method="Close"]

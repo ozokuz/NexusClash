@@ -24,7 +24,7 @@ public sealed partial class FieldGuide : CanvasLayer
         ("Objective and arena",
             "Objective: protect your HQ while building an economy and Combat units to destroy the enemy HQ. "
             + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
-            + "Each player picks a Faction in Match setup: the Clankers build Robots in factories, and the Elarans Retrain Humans who live in their Housing. "
+            + "The Host picks a Faction for every Seat in Match setup: the Clankers build Robots in factories, and the Elarans Retrain Humans who live in their Housing. "
             + "Both start with an HQ, four Workers, and a Stockpile of 40 Wood, 20 Ore, 8 Crystal and 0 Metal, plus 24 of what their weapons fire: Ammo for the Clankers, Mana for the Elarans.\n\n"
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),

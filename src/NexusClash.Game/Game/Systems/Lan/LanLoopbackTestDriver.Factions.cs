@@ -68,7 +68,7 @@ public sealed partial class LanLoopbackTestDriver
             MatchStaging.SetGoods(match, SideId.Orange, goods);
             if (!StageGuestBarracks(match))
             {
-                Fail("Host found no room for the Guest's Barracks.");
+                Fail("Host found no Guest HQ, or no room near it for the Guest's Barracks.");
                 return;
             }
 
@@ -82,7 +82,13 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            Vector3 hq = match.GetHq(SideId.Cyan)!.GlobalPosition;
+            if (match.GetHq(SideId.Cyan) is not Building hostHq)
+            {
+                Fail("Host has no HQ to stage the Guest's Guards at.");
+                return;
+            }
+
+            Vector3 hq = hostHq.GlobalPosition;
             for (int i = 0; i < FactionsStagedGuards; i++)
             {
                 float angle = i * Mathf.Tau / FactionsStagedGuards;
@@ -142,7 +148,13 @@ public sealed partial class LanLoopbackTestDriver
             return;
         }
 
-        HumanPlayerInput input = nav.Arena!.PlayerInput;
+        if (nav.Arena is not ArenaBuildResult arena)
+        {
+            Fail("Guest's match scene has no arena.");
+            return;
+        }
+
+        HumanPlayerInput input = arena.PlayerInput;
         IReadOnlyList<Unit> units = match.GetUnits(SideId.Orange);
         if (_step == 1)
         {
@@ -185,10 +197,15 @@ public sealed partial class LanLoopbackTestDriver
         }
     }
 
-    /// <summary>Finishes a Barracks for the Guest on the nearest free ground to its HQ; false when there is none.</summary>
+    /// <summary>Finishes a Barracks for the Guest on the nearest free ground to its HQ; false when there is no such ground or no HQ.</summary>
     private static bool StageGuestBarracks(MatchController match)
     {
-        Vector3 hq = match.GetHq(SideId.Orange)!.GlobalPosition;
+        if (match.GetHq(SideId.Orange) is not Building guestHq)
+        {
+            return false;
+        }
+
+        Vector3 hq = guestHq.GlobalPosition;
         for (int i = 0; i < 48; i++)
         {
             float angle = i * Mathf.Tau / 12f;

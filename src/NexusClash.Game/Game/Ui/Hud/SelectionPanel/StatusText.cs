@@ -21,7 +21,7 @@ public static class StatusText
     public static string Activity(UnitActivity activity, DefinitionId? weaponGood, MatchConfig? config = null)
     {
         string? subject = activity.Subject is { } id ? MatchConfig.DisplayNameOf(id, config) : null;
-        string? cargo = activity.Good is { } carried ? GoodCatalog.GetDisplayName(carried) : null;
+        string? cargo = activity.Good is { } carried ? GoodsOf(config).GetDisplayName(carried) : null;
         string? job = activity.Job is { } trained ? MatchConfig.DisplayNameOf(trained, config) : null;
         return activity.Kind switch
         {
@@ -36,7 +36,7 @@ public static class StatusText
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
-            UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood),
+            UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),
             UnitActivityKind.MovingToRetrain => job != null ? $"Moving to Retrain as {job}" : "Moving to Retrain",
             UnitActivityKind.WaitingToRetrain => job != null ? $"Waiting to Retrain as {job}" : "Waiting to Retrain",
             _ => "Idle",
@@ -44,13 +44,15 @@ public static class StatusText
     }
 
     /// <summary>Why a Combat unit stopped; empty when it did not.</summary>
-    public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding) =>
-        CombatUnitLogic.FormatStop(stop, weaponGood, rearmBuilding);
+    public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding, MatchConfig? config = null) =>
+        CombatUnitLogic.FormatStop(stop, weaponGood, rearmBuilding, config?.Goods);
+
+    private static MatchGoods GoodsOf(MatchConfig? config) => config?.Goods ?? MatchGoods.Shipped;
 
     /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
     public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null)
     {
-        string good = weaponGood is { } fired ? GoodCatalog.GetDisplayName(fired) : "Goods";
+        string good = weaponGood is { } fired ? GoodsOf(config).GetDisplayName(fired) : "Goods";
         if (turret.StockpileAmmo is not int stockpile)
         {
             return turret.OutOfAmmo ? $"No {good} in Stockpile"

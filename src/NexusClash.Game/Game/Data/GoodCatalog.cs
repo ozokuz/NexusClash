@@ -15,7 +15,6 @@ public static class GoodCatalog
     private readonly record struct GoodEntry(
         DefinitionId Id,
         string DisplayName,
-        string Use,
         GoodDefinition Definition,
         Texture2D? Icon,
         PackedScene? DepositScene,
@@ -55,13 +54,6 @@ public static class GoodCatalog
     {
         EnsureLoaded();
         return _cachedById!.TryGetValue(good, out GoodEntry entry) ? entry.DisplayName : string.Empty;
-    }
-
-    /// <summary>What the Good is for, in one line.</summary>
-    public static string GetUse(DefinitionId good)
-    {
-        EnsureLoaded();
-        return _cachedById!.TryGetValue(good, out GoodEntry entry) ? entry.Use : string.Empty;
     }
 
     public static Texture2D? GetIcon(DefinitionId good)
@@ -107,7 +99,6 @@ public static class GoodCatalog
             GoodEntry entry = new(
                 id,
                 def.DisplayName,
-                def.Use,
                 def,
                 def.Icon,
                 def.DepositScene,

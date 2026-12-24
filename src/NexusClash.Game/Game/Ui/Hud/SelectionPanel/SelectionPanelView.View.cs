@@ -22,6 +22,9 @@ public sealed partial class SelectionPanelView
 {
     private readonly List<UnitView> _selectedViews = new();
 
+    /// <summary>The match's Goods, which name and draw what the panel shows; the shipped ones without a match.</summary>
+    private MatchGoods Goods => _match?.Config?.Goods ?? MatchGoods.Shipped;
+
     private void RefreshFromView(MatchView view)
     {
         if (_selection.HasBuildingSelection)
@@ -137,7 +140,7 @@ public sealed partial class SelectionPanelView
                 UiKit.SetText(_recipeTime, $"every {recipe.CycleSeconds:0}s");
             }
 
-            UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null, _match?.Config?.Goods ?? MatchGoods.Shipped), housing));
+            UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null, Goods), housing));
             _autoProgressBar.Set(factory.Progress, $"{Mathf.RoundToInt(factory.Progress * 100f)}%",
                 factory.IsPaused ? UiStyles.BarFillPaused : UiStyles.BarFillProgress);
             _autoPauseButton.ThemeTypeVariation = factory.IsPaused ? UiStyles.HudSmallPausedButton : UiStyles.HudSmallButton;
@@ -155,7 +158,7 @@ public sealed partial class SelectionPanelView
         else if (definition?.StationGoodId is { } stationGood)
         {
             int inRange = CountDepositsServing(view, building.Position, stationGood);
-            UiKit.SetText(_detailsText, WithLine($"Operational  •  {GoodCatalog.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
+            UiKit.SetText(_detailsText, WithLine($"Operational  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
         }
         else
         {
@@ -202,7 +205,7 @@ public sealed partial class SelectionPanelView
 
         DefinitionId? weaponGood = _match?.Definitions?.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
         string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
-        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood));
+        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood), _match?.Config);
         if (combat && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
@@ -218,16 +221,17 @@ public sealed partial class SelectionPanelView
         {
             int carry = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition)?.CarryCapacity ?? 0;
             DefinitionId? good = detail.Cargo;
-            _cargoBar.SetIcon(UiIcons.Good(good ?? GoodCatalog.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
+            MatchGoods goods = Goods;
+            _cargoBar.SetIcon(goods.GetIcon(good ?? goods.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
-                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFillGood, GoodCatalog.GetBarColor(good));
+                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFillGood, good is { } held ? goods.Find(held)?.BarColor ?? Colors.White : Colors.White);
         }
 
         if (combat)
         {
             int capacity = detail.MagazineCapacity;
             int ammo = detail.Ammo ?? 0;
-            _magazineBar.SetIcon(weaponGood is { } fired ? UiIcons.Good(fired) : null, Colors.White);
+            _magazineBar.SetIcon(weaponGood is { } fired ? Goods.GetIcon(fired) : null, Colors.White);
             _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillMagazine);
         }
     }

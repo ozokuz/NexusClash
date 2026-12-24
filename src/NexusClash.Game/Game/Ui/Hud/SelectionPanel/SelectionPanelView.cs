@@ -14,23 +14,31 @@ using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Production;
+using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.FactoryPanel;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
-/// The bottom-right selection panel ("SelectionPanel"), authored in selection_panel.tscn:
+/// The selection panel above the right end of the Build bar ("SelectionPanel"), authored in selection_panel.tscn:
 /// title and activity line, HP / Cargo / Magazine bars, unit-type groups and per-Unit tiles for multi-selection,
 /// automatic factory recipe/progress/pause, and the Conveyor ProductionBuildingPanelView.
-/// The script binds the selection to the authored sections and sizes the panel to them.
+/// The script binds the selection to the authored sections and sizes the panel to them;
+/// when they need more height than there is between the top strip and the Build bar, they scroll below the title.
 /// </summary>
 public sealed partial class SelectionPanelView : Node
 {
     public const float PanelWidth = 370f;
     public const float ScreenMargin = 14f;
 
+    /// <summary>The height at the top of the screen that the match timer and Stockpile bar take.</summary>
+    private const float ReservedTop = 62f;
+    private const float BuildBarGap = 8f;
+
     [Export] private UiPanel _panel = null!;
+    [Export] private ScrollContainer _scroll = null!;
+    [Export] private Control _sections = null!;
     [Export] private Label _titleText = null!;
     [Export] private Label _detailsText = null!;
 
@@ -58,6 +66,9 @@ public sealed partial class SelectionPanelView : Node
     private SelectionManager _selection = null!;
     private SideState? _side;
     private MatchController? _match;
+
+    /// <summary>The Build bar the panel stays above while that shows; without one it sits at the screen's edge.</summary>
+    public BuildBarView? BuildBar { get; set; }
 
     public UiPanel Panel => _panel;
     public Label TitleLabel => _titleText;
@@ -146,12 +157,16 @@ public sealed partial class SelectionPanelView : Node
 
     private void RefitAndAnchor()
     {
+        float bottom = BuildBar is { Panel.Visible: true } bar ? bar.TopEdge + BuildBarGap : ScreenMargin;
+        float fixedHeight = _panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y;
+        float room = _panel.GetViewportRect().Size.Y - ReservedTop - bottom - fixedHeight;
+        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(_sections.GetCombinedMinimumSize().Y, room)));
         _panel.RefitToContent();
         Vector2 sz = _panel.Size;
         _panel.OffsetLeft = -(ScreenMargin + sz.X);
         _panel.OffsetRight = -ScreenMargin;
-        _panel.OffsetTop = -(ScreenMargin + sz.Y);
-        _panel.OffsetBottom = -ScreenMargin;
+        _panel.OffsetTop = -(bottom + sz.Y);
+        _panel.OffsetBottom = -bottom;
     }
 
     private void Show()

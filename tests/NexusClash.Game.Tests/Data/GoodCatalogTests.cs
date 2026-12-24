@@ -35,7 +35,7 @@ public sealed class GoodCatalogTests
         foreach (DefinitionId good in GoodCatalog.All)
         {
             AssertThat(GoodCatalog.GetDisplayName(good)).IsEqual(good.Value.ToPascalCase());
-            AssertThat(GoodCatalog.GetUse(good)).IsNotEmpty();
+            AssertThat(MatchGoods.Shipped.GetUse(good)).IsNotEmpty();
         }
 
         GoodAmounts cost = ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, metal: 8, ammo: 0);

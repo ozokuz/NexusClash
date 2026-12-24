@@ -51,7 +51,7 @@ public sealed partial class AutomaticFactory : Node
                 return "Paused";
             }
 
-            return view.IsProducing ? string.Empty : ProductionStatusText.Format(view.Block, view.Missing, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
+            return view.IsProducing ? string.Empty : ProductionStatusText.Format(view.Block, view.Missing, GoodsOf(MatchController.FindFor(this)));
         }
     }
 
@@ -90,12 +90,14 @@ public sealed partial class AutomaticFactory : Node
         if (IsProducing && TryGetRecipe(out FactoryRecipeTuning recipe, match))
         {
             int pct = Mathf.RoundToInt(Progress * 100f);
-            return $"Producing {recipe.OutputAmount} {GoodCatalog.GetDisplayName(recipe.OutputGood)}  {pct}% ({RemainingSeconds:0.0}s left)";
+            return $"Producing {recipe.OutputAmount} {GoodsOf(match ?? MatchController.FindFor(this)).GetDisplayName(recipe.OutputGood)}  {pct}% ({RemainingSeconds:0.0}s left)";
         }
 
         string reason = BlockReason;
         return string.IsNullOrEmpty(reason) ? "Idle" : $"Waiting: {reason}";
     }
+
+    private static MatchGoods GoodsOf(MatchController? match) => match?.Config?.Goods ?? MatchGoods.Shipped;
 
     public override void _Ready()
     {

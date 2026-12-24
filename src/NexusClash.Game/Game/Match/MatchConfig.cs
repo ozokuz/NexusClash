@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
@@ -27,12 +28,12 @@ public sealed partial class MatchConfig : Resource
     private MatchRulesResource? _rules;
 
     /// <summary>The Goods of the match: names, icons and definitions, in display order.</summary>
-    public MatchGoods Goods { get; private set; } = null!;
+    public MatchGoods Goods { get; private set; }
 
     // Map: the generator's tuning, plus the Map settings and Map seed of this match (ADR 0008).
-    public MapGenerationRules MapGeneration = null!;
+    public MapGenerationRules MapGeneration;
     /// <summary>The Map settings to generate; the Standard Map preset's until Match settings are applied.</summary>
-    public MapSettings MapSettings = null!;
+    public MapSettings MapSettings;
 
     /// <summary>The built-in Map presets from the match rules, Standard first.</summary>
     public IReadOnlyList<MapPreset> BuiltInMapPresets = [];
@@ -88,10 +89,10 @@ public sealed partial class MatchConfig : Resource
     public float UnitHqHealRange;
 
     /// <summary>The buildings of this match, by definition id.</summary>
-    public BuildingCatalog Buildings { get; private set; } = null!;
+    public BuildingCatalog Buildings { get; private set; }
 
     /// <summary>The Units of this match, by definition id.</summary>
-    public UnitCatalog Units { get; private set; } = null!;
+    public UnitCatalog Units { get; private set; }
 
     // Construction and placement
     public float ConstructionSiteSightRange;
@@ -171,6 +172,7 @@ public sealed partial class MatchConfig : Resource
         return new MatchConfig(rules);
     }
 
+    [MemberNotNull(nameof(Goods), nameof(MapGeneration), nameof(MapSettings), nameof(Buildings), nameof(Units))]
     private void ApplyFromResources(MatchRulesResource rules)
     {
         _rules = rules;
