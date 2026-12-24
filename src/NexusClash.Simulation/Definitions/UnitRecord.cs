@@ -24,6 +24,9 @@ public sealed record UnitRecord
     /// <summary>Its weapon; null when it can't attack.</summary>
     public WeaponRecord? Weapon { get; init; }
 
+    /// <summary>Chance, from 0 to 1, that its shield blocks a shot completely, from any direction; 0 without a shield. Melee strikes always land.</summary>
+    public float ShieldBlockChance { get; init; }
+
     /// <summary>How close to an edge it must stand to gather, unload, build or Rearm, in metres.</summary>
     public float InteractionReach { get; init; }
 

@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Match;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
 using NexusClash.World;
 
@@ -10,9 +11,10 @@ namespace NexusClash.Systems.Combat;
 
 /// <summary>
 /// Plays a <see cref="ShotFired"/> event the local viewer saw: the tracer (a miss lands off to one
-/// side, picked by this view's own random numbers, never the match's) and the Shoot cue when the
+/// side, picked by this view's own random numbers, never the match's; a blocked shot stops at a flash
+/// of the target's shield) and the Shoot cue when the
 /// shooter is visible to the player. A shot from a hidden shooter reaches the views as an
-/// <see cref="UnseenShot"/>: a miss streaks past its target, a hit shows only as the hit.
+/// <see cref="UnseenShot"/>: a miss streaks past its target, a block flashes the shield, a hit shows only as the hit.
 /// </summary>
 public static class CombatEffects
 {
@@ -21,14 +23,22 @@ public static class CombatEffects
     /// <summary>How long the streak of an unseen miss is, ending beside its target.</summary>
     private const float UnseenStreakLength = 1.2f;
 
+    /// <summary>How far in front of its target a blocked shot stops, in metres.</summary>
+    private const float ShieldDistance = 0.45f;
+
     public static void Play(MatchController match, ShotFired shot)
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(shot);
         Vector3 muzzle = shot.Position.ToGodot();
         Vector3 aim = shot.TargetPoint.ToGodot();
-        Vector3 end = shot.Hit ? aim : MissEndpoint(muzzle, aim, _cosmetic);
-        CombatTracer.Spawn(muzzle, end, shot.Side, isMiss: !shot.Hit);
+        Vector3 end = shot.Result switch
+        {
+            ShotResult.Missed => MissEndpoint(muzzle, aim, _cosmetic),
+            ShotResult.Blocked => aim + ((muzzle - aim).Normalized() * ShieldDistance),
+            _ => aim,
+        };
+        CombatTracer.Spawn(muzzle, end, shot.Side, result: shot.Result);
 
         match.TryGetEntity(shot.Shooter, out SideEntity? shooter);
         if (shooter != null && GodotObject.IsInstanceValid(shooter) && shooter.IsVisibleToPlayer)
@@ -39,7 +49,7 @@ public static class CombatEffects
 
     /// <summary>
     /// Plays a shot from a shooter the local viewer didn't see: a miss streaks past the target from
-    /// no particular way; a hit shows on its target through its damage event alone.
+    /// no particular way, a blocked shot drops onto the shield from above, and a hit shows on its target through its damage event alone.
     /// </summary>
     public static void Play(UnseenShot shot)
     {
@@ -50,8 +60,15 @@ public static class CombatEffects
         }
 
         Vector3 aim = shot.Position.ToGodot();
+        if (shot.Result == ShotResult.Blocked)
+        {
+            Vector3 shield = aim + (Vector3.Up * ShieldDistance);
+            CombatTracer.Spawn(shield + (Vector3.Up * UnseenStreakLength), shield, shot.Side, result: ShotResult.Blocked);
+            return;
+        }
+
         Vector3 end = MissEndpoint(aim + Vector3.Up, aim, _cosmetic);
-        CombatTracer.Spawn(end + ((end - aim).Normalized() * -UnseenStreakLength), end, shot.Side, isMiss: true);
+        CombatTracer.Spawn(end + ((end - aim).Normalized() * -UnseenStreakLength), end, shot.Side, result: ShotResult.Missed);
     }
 
     /// <summary>Where a missed shot from <paramref name="muzzle"/> at <paramref name="aim"/> is drawn: beside and above the target.</summary>

@@ -397,6 +397,19 @@ public sealed class MatchDefinitions
         {
             RequireGood(magazine.Good, owner);
         }
+
+        if (unit.Weapon is { Charge: ChargeRecord charge } weapon)
+        {
+            if (!weapon.PicksTargets)
+            {
+                throw new ArgumentException($"{owner} has an engage range but picks no targets.");
+            }
+
+            if (charge.EngageRange <= weapon.Range || charge.Leash <= 0f)
+            {
+                throw new ArgumentException($"{owner} needs an engage range longer than its weapon range, and a leash.");
+            }
+        }
     }
 
     private void RequireWeaponGood(DefinitionId? weaponGood, bool firesGoods, string owner)

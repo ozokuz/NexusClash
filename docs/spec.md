@@ -134,6 +134,8 @@ Each Side may have 24 Units, counting live Units and active builds. Entries wait
 - Workers attack only on Orders and use no Ammo. A Worker that is attacked keeps gathering or building.
 - Idle Combat units fire at visible enemy Combat units in range. An attack Order can target any visible enemy Unit, building or Construction site, and ends when the target leaves sight.
 - On an **Attack-move**, Combat units fight visible enemies in weapon range on the way (Combat units first, then Turrets, Workers and other buildings), then carry on to the point.
+- A Combat unit whose weapon has an **engage range** charges enemies past its weapon range. When Idle it charges the nearest visible enemy Combat unit within engage range that it can reach. It gives up once it is further than its **leash** from where it stood, and walks back there after the fight. On an Attack-move it charges by the priorities above without a leash, then carries on to the point. It leaves an enemy alone when the way there leads out of the leash, or on an Attack-move out of engage range of that enemy. No Clankers Unit charges.
+- A Unit with a **shield** has a chance to block a shot from a Unit or defence building completely, from any direction. A blocked shot still uses its Ammo or Mana, and shows as a flash of the shield. Melee strikes are never blocked.
 - Turrets fire at the nearest visible enemy Unit in range.
 - Each shot uses one Ammo, from the Combat unit's Magazine or the Turret owner's Stockpile. A Turret stops firing when the Stockpile has no Ammo.
 

@@ -70,6 +70,9 @@ public sealed class DefinitionRecordConversionTests
             WeaponDamage = 10,
             AttackInterval = 1f,
             AttackRange = 7f,
+            EngageRange = 9f,
+            EngageLeash = 12f,
+            ShieldBlockChance = 0.4f,
             MagazineCapacity = 24,
             WeaponGood = "ammo",
             InteractionReach = 1.25f,
@@ -91,8 +94,10 @@ public sealed class DefinitionRecordConversionTests
                 Interval = 1f,
                 Range = 7f,
                 PicksTargets = true,
+                Charge = new ChargeRecord(9f, 12f),
                 Magazine = new MagazineRecord(24, _ammo),
             },
+            ShieldBlockChance = 0.4f,
             InteractionReach = 1.25f,
         });
     }
@@ -245,6 +250,7 @@ public sealed class DefinitionRecordConversionTests
             CombatStoppingDistance = 0.3f,
             MoveStoppingDistance = 0.6f,
             WeaponRangeTolerance = 0.06f,
+            MeleeRangeTolerance = 0.16f,
             RearmReachTolerance = 0.2f,
             WorkerStopDistance = 0.35f,
             MeleeStopDistance = 0.25f,
@@ -267,6 +273,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.CombatStoppingDistance).IsEqual(0.3f);
         AssertThat(record.MoveStoppingDistance).IsEqual(0.6f);
         AssertThat(record.WeaponRangeTolerance).IsEqual(0.06f);
+        AssertThat(record.MeleeRangeTolerance).IsEqual(0.16f);
         AssertThat(record.RearmReachTolerance).IsEqual(0.2f);
         AssertThat(record.WorkerStopDistance).IsEqual(0.35f);
         AssertThat(record.MeleeStopDistance).IsEqual(0.25f);
@@ -481,6 +488,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.CombatStoppingDistance).IsEqual(0.2f);
         AssertThat(record.MoveStoppingDistance).IsEqual(0.5f);
         AssertThat(record.WeaponRangeTolerance).IsEqual(0.05f);
+        AssertThat(record.MeleeRangeTolerance).IsEqual(0.15f);
         AssertThat(record.RearmReachTolerance).IsEqual(0.15f);
         AssertThat(record.WorkerStopDistance).IsEqual(0.25f);
         AssertThat(record.MeleeStopDistance).IsEqual(0.2f);

@@ -198,7 +198,7 @@ public sealed class ObserverTests
         EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east);
         match.Fog.Refresh();
         Vector3 targetPoint = _east + new Vector3(0f, 1f, 0f);
-        ShotFired shot = new(0, SideId.Cyan, _west + new Vector3(0f, 1.2f, 0f), shooter, target, targetPoint, true);
+        ShotFired shot = new(0, SideId.Cyan, _west + new Vector3(0f, 1.2f, 0f), shooter, target, targetPoint, ShotResult.Hit);
         EntityDamaged damaged = new(0, SideId.Orange, _east, target, shooter, 10, 70);
         MatchView orange = Observer.Observe(match, Viewer.Of(SideId.Orange));
 
@@ -206,7 +206,7 @@ public sealed class ObserverTests
 
         Assert.Empty(seen.OfType<ShotFired>());
         UnseenShot masked = Assert.Single(seen.OfType<UnseenShot>());
-        Assert.Equal(new UnseenShot(0, SideId.Orange, targetPoint, target, true), masked);
+        Assert.Equal(new UnseenShot(0, SideId.Orange, targetPoint, target, ShotResult.Hit), masked);
         Assert.Equal(EntityId.None, Assert.Single(seen.OfType<EntityDamaged>()).Source);
         Assert.Equal(seen, Observer.FilterEvents([shot, damaged], null, match, Viewer.Of(SideId.Orange)));
         Assert.Equal([shot, damaged], Observer.FilterEvents([shot, damaged], null, match, Viewer.Spectator));
@@ -220,7 +220,7 @@ public sealed class ObserverTests
         EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east);
         match.Fog.Refresh();
         Vector3 muzzle = _west + new Vector3(0f, 1.2f, 0f);
-        ShotFired shot = new(0, SideId.Cyan, muzzle, shooter, target, _east + new Vector3(0f, 1f, 0f), false);
+        ShotFired shot = new(0, SideId.Cyan, muzzle, shooter, target, _east + new Vector3(0f, 1f, 0f), ShotResult.Missed);
 
         ShotFired seen = Assert.IsType<ShotFired>(Assert.Single(Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan))));
 
@@ -243,7 +243,7 @@ public sealed class ObserverTests
         EntityId shooter = match.SpawnUnit(third, TestMatches.CombatRobot, _east);
         EntityId target = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
         match.Fog.Refresh();
-        ShotFired shot = new(0, third, _east, shooter, target, _west, false);
+        ShotFired shot = new(0, third, _east, shooter, target, _west, ShotResult.Missed);
 
         IReadOnlyList<TickEvent> seen = Observer.FilterEvents([shot], null, match, Viewer.Of(SideId.Cyan));
 
@@ -285,7 +285,7 @@ public sealed class ObserverTests
         EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east + new Vector3(4f, 0f, 0f));
         match.SpawnUnit(third, TestMatches.Worker, _west);
         match.Fog.Refresh();
-        ShotFired shot = new(0, SideId.Cyan, _east, shooter, target, _east, true);
+        ShotFired shot = new(0, SideId.Cyan, _east, shooter, target, _east, ShotResult.Hit);
 
         Assert.Empty(Observer.FilterEvents([shot], null, Observer.Observe(match, Viewer.Of(third))));
     }
