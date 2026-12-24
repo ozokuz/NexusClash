@@ -1,6 +1,47 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Factions/BotExpansionDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="more_metal"]
+script = ExtResource("3")
+Building = "metal_factory"
+MaxCount = 2
+MinStockpile = Dictionary[String, int]({"wood": 50, "ore": 35})
+
+[sub_resource type="Resource" id="more_ammo"]
+script = ExtResource("3")
+Building = "munitions_factory"
+MaxCount = 2
+MinStockpile = Dictionary[String, int]({"wood": 60, "ore": 40, "metal": 6})
+
+[sub_resource type="Resource" id="more_robots"]
+script = ExtResource("3")
+Building = "robot_factory"
+MaxCount = 2
+
+[sub_resource type="Resource" id="scarce_wood"]
+script = ExtResource("4")
+Good = "wood"
+Below = 31
+ComparedTo = "ore"
+DonorPenalty = 80.0
+
+[sub_resource type="Resource" id="scarce_crystal"]
+script = ExtResource("4")
+Good = "crystal"
+Below = 16
+DonorPenalty = 60.0
+
+[sub_resource type="Resource" id="bot_plan"]
+script = ExtResource("2")
+Opening = PackedStringArray("wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory")
+Expansions = Array[Resource]([SubResource("more_metal"), SubResource("more_ammo"), SubResource("more_robots")])
+StockedFighterCosts = 2
+StaffFirst = PackedStringArray("crystal")
+ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_crystal")])
 
 [resource]
 script = ExtResource("1")
@@ -11,3 +52,4 @@ Buildings = PackedStringArray("wood_station", "ore_station", "crystal_station", 
 OpeningRobots = Dictionary[String, int]({"worker": 4})
 OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "ammo": 24})
 RobotCap = 24
+BotPlan = SubResource("bot_plan")
