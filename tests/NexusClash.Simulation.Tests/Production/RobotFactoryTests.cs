@@ -81,7 +81,7 @@ public sealed class RobotFactoryTests
         Assert.Equal(SideId.Cyan, made.Side);
         RobotState robot = match.GetRobot(made.Robot);
         Assert.Equal(SideId.Cyan, robot.Side);
-        Assert.NotNull(robot.Worker);
+        Assert.NotNull(robot.Gathering);
         Vector3 offset = robot.Position - _factoryAt;
         Assert.True(System.MathF.Abs(offset.X) >= 2f || System.MathF.Abs(offset.Z) >= 2f, "The Robot stands outside the footprint.");
         Assert.InRange(new Vector2(offset.X, offset.Z).Length(), 2f, 7f);

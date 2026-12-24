@@ -140,15 +140,20 @@ internal static class ShippedDefinitions
     [
         new RobotRecord
         {
-            Id = new DefinitionId("worker"), IsWorker = true, BuildCost = [Amount("crystal", 2), Amount("metal", 4)], BuildSeconds = 15f,
-            MaxHp = 80, Speed = 3.5f, SightRange = 10f, CarryCapacity = 10, FillSeconds = 8f, UnloadSeconds = 1f,
-            WeaponDamage = 5, AttackInterval = 1f, AttackRange = 1.25f, InteractionReach = 1.25f,
+            Id = new DefinitionId("worker"), BuildCost = [Amount("crystal", 2), Amount("metal", 4)], BuildSeconds = 15f,
+            MaxHp = 80, Speed = 3.5f, SightRange = 10f, InteractionReach = 1.25f, CanBuild = true,
+            Gathering = new GatheringRecord
+            {
+                Goods = [new DefinitionId("wood"), new DefinitionId("ore"), new DefinitionId("crystal")], CarryCapacity = 10, FillSeconds = 8f, UnloadSeconds = 1f,
+            },
+            Weapon = new WeaponRecord { Damage = 5, Interval = 1f, Range = 1.25f },
         },
         new RobotRecord
         {
             Id = new DefinitionId("combat_robot"), BuildCost = [Amount("crystal", 4), Amount("metal", 8)], BuildSeconds = 24f,
-            MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f, AttackRange = 7f,
-            MagazineCapacity = 24, WeaponGood = new DefinitionId("ammo"), InteractionReach = 1.25f, Radius = 0.25f, Height = 1.5f,
+            MaxHp = 120, Speed = 3f, SightRange = 12f,
+            Weapon = new WeaponRecord { Damage = 10, Interval = 1f, Range = 7f, PicksTargets = true, Magazine = new MagazineRecord(24, new DefinitionId("ammo")) },
+            InteractionReach = 1.25f, Radius = 0.25f, Height = 1.5f,
         },
     ];
 

@@ -13,7 +13,7 @@ namespace NexusClash.Tests.Shared;
 public static class TestViews
 {
     public static RobotView Robot(int id, SideId side, DefinitionId type, Vector3 position, int hp = 100) =>
-        new(new EntityId(id), side, type, type == RobotIds.Worker, position.ToNumerics(), 0f, hp, hp, false, null);
+        new(new EntityId(id), side, type, position.ToNumerics(), 0f, hp, hp, false, null);
 
     public static BuildingView Building(
         int id, SideId side, DefinitionId type, Vector3 position, int hp, int maxHp, bool underConstruction = false, float progress = 1f) =>

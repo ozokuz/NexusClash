@@ -5,13 +5,14 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Combat;
 
 /// <summary>
-/// A Combat robot's weapon, Magazine and Orders in a <see cref="Match"/>: its target by id, the
-/// target it goes back to after Rearming, the Munitions Factory it Rearms at, its Attack-move and
-/// its Auto-rearm setting. Combat robots start with an empty Magazine.
+/// The weapon part of a Robot that can attack, with its Magazine when it has one, and its combat
+/// Orders in a <see cref="Match"/>: its target by id, the target it goes back to after Rearming, the
+/// building it Rearms at, its Attack-move and its Auto-rearm setting. Magazines start empty.
 /// </summary>
-public sealed class CombatState
+public sealed class WeaponState
 {
     private int _order;
+    private bool _picksTargets;
     private int _magazineCapacity;
     private int _ammo;
     private int _damagePerShot;
@@ -19,7 +20,6 @@ public sealed class CombatState
     private float _weaponRange;
     private float _rearmReach;
     private float _shotCooldown;
-    private float _repathCooldown;
     private int _targetId;
     private int _targetStatus;
     private int _resumeTarget;
@@ -30,23 +30,35 @@ public sealed class CombatState
     private bool _attackMoveHalted;
     private bool _autoRearm;
 
-    internal CombatState()
+    internal WeaponState()
     {
     }
 
-    internal CombatState(RobotRecord record)
+    internal WeaponState(WeaponRecord record, float interactionReach)
     {
-        _magazineCapacity = SimMath.Max(1, record.MagazineCapacity);
-        _damagePerShot = SimMath.Max(1, record.WeaponDamage);
-        _shotInterval = SimMath.Max(0.05f, record.AttackInterval);
-        _weaponRange = SimMath.Max(0.5f, record.AttackRange);
-        _rearmReach = record.InteractionReach;
+        _picksTargets = record.PicksTargets;
+        _magazineCapacity = record.Magazine is MagazineRecord magazine ? SimMath.Max(1, magazine.Capacity) : 0;
+        _damagePerShot = SimMath.Max(1, record.Damage);
+        _shotInterval = SimMath.Max(0.05f, record.Interval);
+        _weaponRange = SimMath.Max(0.5f, record.Range);
+        _rearmReach = interactionReach;
     }
 
     public CombatOrder Order { get => (CombatOrder)_order; internal set => _order = (int)value; }
+
+    /// <summary>True when it picks targets by itself, while Idle and on an Attack-move.</summary>
+    public bool PicksTargets => _picksTargets;
+
+    /// <summary>True when it shoots from a Magazine that needs Rearming; false for a melee weapon.</summary>
+    public bool HasMagazine => _magazineCapacity > 0;
+
+    /// <summary>How many shots its Magazine holds; 0 without one.</summary>
     public int MagazineCapacity => _magazineCapacity;
     public int Ammo { get => _ammo; internal set => _ammo = SimMath.Clamp(value, 0, _magazineCapacity); }
     public bool IsMagazineFull => _ammo >= _magazineCapacity;
+
+    /// <summary>True when it can fire or strike: a melee weapon always can.</summary>
+    public bool IsLoaded => !HasMagazine || _ammo > 0;
     public int DamagePerShot => _damagePerShot;
     public float ShotInterval => _shotInterval;
     public float WeaponRange => _weaponRange;
@@ -55,7 +67,6 @@ public sealed class CombatState
     public float RearmReach => _rearmReach;
 
     public float ShotCooldown { get => _shotCooldown; internal set => _shotCooldown = value; }
-    internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
 
     /// <summary>What it attacks: none, a live target, or the target it was attacking when that was destroyed.</summary>
     public CombatTarget Target
@@ -85,9 +96,20 @@ public sealed class CombatState
     /// <summary>True when it goes to Rearm by itself once its Magazine runs empty.</summary>
     public bool AutoRearm { get => _autoRearm; internal set => _autoRearm = value; }
 
+    /// <summary>Drops its combat Order and everything it worked on, leaving it Idle; its Ammo and Auto-rearm setting stay.</summary>
+    internal void ClearOrder()
+    {
+        Target = CombatTarget.None;
+        ResumeTarget = EntityId.None;
+        RearmStation = EntityId.None;
+        Stop = CombatStop.None;
+        Order = CombatOrder.Idle;
+    }
+
     internal void Walk(IStateWalker walker)
     {
         walker.Walk(ref _order);
+        walker.Walk(ref _picksTargets);
         walker.Walk(ref _magazineCapacity);
         walker.Walk(ref _ammo);
         walker.Walk(ref _damagePerShot);
@@ -95,7 +117,6 @@ public sealed class CombatState
         walker.Walk(ref _weaponRange);
         walker.Walk(ref _rearmReach);
         walker.Walk(ref _shotCooldown);
-        walker.Walk(ref _repathCooldown);
         walker.Walk(ref _targetId);
         walker.Walk(ref _targetStatus);
         walker.Walk(ref _resumeTarget);

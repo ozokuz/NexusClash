@@ -85,7 +85,7 @@ public sealed class BotEnemyTargetTests
         {
             Vector3 offset = (inward * (5f + (i / 3 * 1.5f))) + (new Vector3(inward.Z, 0f, -inward.X) * ((i % 3) - 1) * 1.5f);
             EntityId robot = match.SpawnRobot(botSide, TestMatches.CombatRobot, match.Map!.Terrain.OnGround(hq + offset));
-            match.SetAmmo(robot, match.GetRobot(robot).Combat!.MagazineCapacity);
+            match.SetAmmo(robot, match.GetRobot(robot).Weapon!.MagazineCapacity);
         }
 
         return new MatchRunner(match, [new MatchBot(botSide)]);

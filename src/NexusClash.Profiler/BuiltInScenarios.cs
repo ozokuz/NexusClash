@@ -213,7 +213,7 @@ public static class BuiltInScenarios
             List<EntityId> workers = new();
             foreach (RobotState robot in match.Robots)
             {
-                if (robot.Side == side && robot.IsWorker)
+                if (robot.Side == side && robot.Gathering != null)
                 {
                     workers.Add(robot.Id);
                 }

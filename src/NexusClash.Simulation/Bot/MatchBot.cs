@@ -157,13 +157,13 @@ public sealed class MatchBot : IOrderSource
         }
     }
 
-    /// <summary>Turns Auto-rearm on, in one Order, for every live Combat robot of the Side that has it off.</summary>
+    /// <summary>Turns Auto-rearm on, in one Order, for every live Robot of the Side with a Magazine that has it off.</summary>
     private void KeepAutoRearmOn(BotWorld w)
     {
         _autoRearmOffRobots.Clear();
         foreach (RobotState robot in w.Robots)
         {
-            if (robot.IsAlive && robot.Combat is { AutoRearm: false })
+            if (robot.IsAlive && robot.Weapon is { HasMagazine: true, AutoRearm: false })
             {
                 _autoRearmOffRobots.Add(robot.Id);
             }

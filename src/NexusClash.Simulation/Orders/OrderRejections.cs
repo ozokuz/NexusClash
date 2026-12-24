@@ -11,7 +11,9 @@ public static class OrderRejections
     public static OrderRejection From(WorkerOrderRejection rejection) => rejection switch
     {
         WorkerOrderRejection.None => OrderRejection.None,
-        WorkerOrderRejection.NotAWorker => OrderRejection.NotAWorker,
+        WorkerOrderRejection.CannotGather => OrderRejection.CannotGather,
+        WorkerOrderRejection.CannotGatherGood => OrderRejection.CannotGatherGood,
+        WorkerOrderRejection.CannotBuild => OrderRejection.CannotBuild,
         WorkerOrderRejection.InvalidStation or WorkerOrderRejection.NotAStation => OrderRejection.NotAStation,
         WorkerOrderRejection.EnemyStation or WorkerOrderRejection.EnemyConstructionSite => OrderRejection.NotOwned,
         WorkerOrderRejection.StationUnderConstruction => OrderRejection.StationUnderConstruction,
@@ -23,18 +25,14 @@ public static class OrderRejections
         WorkerOrderRejection.InvalidConstructionSite => OrderRejection.InvalidConstructionSite,
         WorkerOrderRejection.AlreadyComplete => OrderRejection.AlreadyComplete,
         WorkerOrderRejection.ConstructionSiteUnreachable => OrderRejection.ConstructionSiteUnreachable,
-        WorkerOrderRejection.MatchEnded => OrderRejection.MatchEnded,
-        WorkerOrderRejection.InvalidTarget => OrderRejection.InvalidTarget,
-        WorkerOrderRejection.FriendlyTarget => OrderRejection.FriendlyTarget,
-        WorkerOrderRejection.TargetNotVisible => OrderRejection.TargetNotVisible,
-        WorkerOrderRejection.TargetUnreachable => OrderRejection.TargetUnreachable,
         _ => OrderRejection.InvalidOrder,
     };
 
     public static OrderRejection From(CombatOrderRejection rejection) => rejection switch
     {
         CombatOrderRejection.None => OrderRejection.None,
-        CombatOrderRejection.NotACombatRobot => OrderRejection.NotACombatRobot,
+        CombatOrderRejection.CannotAttack => OrderRejection.CannotAttack,
+        CombatOrderRejection.CannotRearm => OrderRejection.CannotRearm,
         CombatOrderRejection.MatchEnded => OrderRejection.MatchEnded,
         CombatOrderRejection.InvalidTarget => OrderRejection.InvalidTarget,
         CombatOrderRejection.FriendlyTarget => OrderRejection.FriendlyTarget,
@@ -54,8 +52,10 @@ public static class OrderRejections
     {
         QueueRejection.None => OrderRejection.None,
         QueueRejection.AfterLoopingOrder => OrderRejection.AfterLoopingOrder,
-        QueueRejection.WorkersOnly => OrderRejection.NotAWorker,
-        QueueRejection.CombatRobotsOnly => OrderRejection.NotACombatRobot,
+        QueueRejection.CannotGather => OrderRejection.CannotGather,
+        QueueRejection.CannotBuild => OrderRejection.CannotBuild,
+        QueueRejection.CannotAttack => OrderRejection.CannotAttack,
+        QueueRejection.CannotRearm => OrderRejection.CannotRearm,
         _ => OrderRejection.NotQueueable,
     };
 

@@ -25,7 +25,7 @@ public sealed partial class HumanPlayerInput
         _autoRearmBuffer.Clear();
         foreach (Robot robot in _selection.SelectedRobots)
         {
-            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.Combat != null && robot.Side == LocalSide)
+            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive && robot.HasMagazine && robot.Side == LocalSide)
             {
                 _autoRearmBuffer.Add(robot);
             }

@@ -78,18 +78,18 @@ public sealed partial class Match
     /// </summary>
     private bool HasNothingToDo(RobotState robot)
     {
-        if (!robot.Mover.NavigationEnabled || robot.Worker is { State: not WorkerState.Idle })
+        if (!robot.Mover.NavigationEnabled || robot.IsWorking)
         {
             return false;
         }
 
-        if (robot.Combat is CombatState { Order: CombatOrder.WaitingForAmmo })
+        if (robot.Weapon is { Order: CombatOrder.WaitingForAmmo })
         {
             // Waiting, even with Orders queued after the Rearm.
             return true;
         }
 
-        if (robot.Queue.Count > 0 || (robot.Combat is CombatState combat && (combat.Order != CombatOrder.Idle || IsAutoFiring(robot, combat))))
+        if (robot.Queue.Count > 0 || (robot.Weapon is WeaponState combat && (combat.Order != CombatOrder.Idle || IsAutoFiring(robot, combat))))
         {
             return false;
         }

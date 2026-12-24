@@ -53,8 +53,8 @@ public sealed class OrderQueueTests
 
         Assert.True(TestOrders.Queue(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
         Assert.Equal(OrderRejection.AfterLoopingOrder, TestOrders.Queue(match, MatchOrderKind.Move, [worker]).Rejection);
-        Assert.Equal(OrderRejection.NotAWorker, TestOrders.Queue(match, MatchOrderKind.Build, [combat], station).Rejection);
-        Assert.Equal(OrderRejection.NotACombatRobot, TestOrders.Queue(match, MatchOrderKind.Rearm, [idleWorker]).Rejection);
+        Assert.Equal(OrderRejection.CannotBuild, TestOrders.Queue(match, MatchOrderKind.Build, [combat], station).Rejection);
+        Assert.Equal(OrderRejection.CannotRearm, TestOrders.Queue(match, MatchOrderKind.Rearm, [idleWorker]).Rejection);
     }
 
     [Fact]

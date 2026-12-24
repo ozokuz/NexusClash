@@ -144,7 +144,7 @@ public sealed class BuildingOrderTests
         Assert.False(view.TryGetBuilding(station, out _));
         Assert.False(view.TryGetBuilding(factory, out _));
         Assert.True(view.TryGetRobot(worker, out RobotView robot));
-        Assert.Equal(WorkerState.Idle, robot.Detail!.WorkerState);
+        Assert.Equal(GatheringPhase.Idle, robot.Detail!.Gathering);
         Assert.Equal(RobotActivityKind.Idle, robot.Detail.Activity.Kind);
         Assert.Equal(1, CapCount(match));
     }

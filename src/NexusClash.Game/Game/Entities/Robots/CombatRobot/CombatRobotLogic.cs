@@ -17,7 +17,7 @@ namespace NexusClash.Entities.Robots.CombatRobot;
 /// <summary>
 /// The Combat robot part of a Robot view: it reads the Robot's Order, Magazine and targets from the
 /// local viewer's match view (<see cref="RobotDetail"/>) on a Host, a Guest and in a Replay alike,
-/// and turns refusals of Attack, Rearm, Attack-move and Auto-rearm into the UI's text.
+/// and words why it stopped.
 /// </summary>
 public sealed partial class CombatRobotLogic : Node
 {
@@ -51,16 +51,6 @@ public sealed partial class CombatRobotLogic : Node
         ? point.Point.ToGodot()
         : Vector3.Zero;
 
-    public string ActivityLabel => State switch
-    {
-        CombatRobotState.Attacking => ExplicitTarget is SideEntity target ? $"Attacking {target.DisplayName}" : "Attacking",
-        CombatRobotState.Rearming => "Rearming",
-        CombatRobotState.WaitingForAmmo => FormatWaiting(WeaponGood),
-        CombatRobotState.Moving => "Moving",
-        CombatRobotState.AttackMoving => "Attack-moving",
-        _ => _mover != null && _mover.IsMoving ? "Moving" : "Idle",
-    };
-
     /// <summary>The Good its weapon fires.</summary>
     public DefinitionId? WeaponGood => AuthoredGoods.ToOptionalId(_robot?.Definition?.WeaponGood ?? string.Empty);
 
@@ -76,26 +66,6 @@ public sealed partial class CombatRobotLogic : Node
         CombatStop.NoReachableMunitionsFactory => "No reachable Munitions Factory",
         CombatStop.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
         _ => string.Empty,
-    };
-
-    /// <summary>The UI text for a refused Attack or Rearm Order.</summary>
-    public static string FormatRejection(CombatOrderRejection rejection, bool rearm) => rejection switch
-    {
-        CombatOrderRejection.None => string.Empty,
-        CombatOrderRejection.NotACombatRobot => rearm ? "Only Combat robots can rearm" : "Only Combat robots can attack",
-        CombatOrderRejection.MatchEnded => "Match has ended",
-        CombatOrderRejection.InvalidTarget => "Invalid target",
-        CombatOrderRejection.FriendlyTarget => "Cannot attack friendly entity",
-        CombatOrderRejection.TargetNotVisible => "Target not visible",
-        CombatOrderRejection.TargetUnreachable => "Target unreachable",
-        CombatOrderRejection.MagazineEmpty => MagazineEmptyNote,
-        CombatOrderRejection.MagazineFull => "Magazine already full",
-        CombatOrderRejection.NotAMunitionsFactory => "Not a Munitions Factory",
-        CombatOrderRejection.EnemyMunitionsFactory => "Cannot rearm at enemy building",
-        CombatOrderRejection.MunitionsFactoryUnderConstruction => "Munitions Factory under construction",
-        CombatOrderRejection.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
-        CombatOrderRejection.NoReachableMunitionsFactory => "No reachable Munitions Factory",
-        _ => rearm ? "Cannot rearm" : "Cannot attack target",
     };
 
     /// <summary>The Robot got its definition, which sizes the Magazine outside a match: raises <see cref="AmmoChanged"/>.</summary>

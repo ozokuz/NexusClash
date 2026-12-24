@@ -129,7 +129,7 @@ internal static class TestDamage
         {
             foreach ((EntityId striker, EntityId target, _) in strikers)
             {
-                if (match.GetRobot(striker).Combat!.Ammo > 0 && IsStanding(match, target))
+                if (match.GetRobot(striker).Weapon!.Ammo > 0 && IsStanding(match, target))
                 {
                     return false;
                 }
@@ -234,11 +234,14 @@ internal static class TestDamage
         MaxHp = 1_000_000,
         Speed = 3f,
         SightRange = 10f,
-        WeaponDamage = damage,
-        AttackInterval = interval,
-        AttackRange = AttackRange,
-        MagazineCapacity = magazine,
-        WeaponGood = ShippedGoods.Ammo,
+        Weapon = new WeaponRecord
+        {
+            Damage = damage,
+            Interval = interval,
+            Range = AttackRange,
+            PicksTargets = true,
+            Magazine = new MagazineRecord(magazine, ShippedGoods.Ammo),
+        },
         InteractionReach = 1.25f,
         Radius = 0.25f,
     };

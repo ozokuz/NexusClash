@@ -77,17 +77,17 @@ public sealed class LanCombatAndResultTests
 
             // 6. Valid rearm fills empty magazine from Guest's 24 opening Ammo
             LanTestHelper.WarpRobot(hostMatch, guestCombat, hostMatch.Simulation!.GetBuilding(guestMunitions).Position.ToGodot() + new Vector3(-2.4f, 0f, 0f));
-            AssertThat(TestRobots.State(hostMatch, guestCombat).Combat!.Ammo).IsEqual(0);
+            AssertThat(TestRobots.State(hostMatch, guestCombat).Weapon!.Ammo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(24);
             OrderOutcome validRearmOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Rearm, SideId.Orange, [guestCombat], EntityId.None));
             AssertThat(validRearmOutcome.Applied).IsTrue();
-            AssertThat(TestRobots.State(hostMatch, guestCombat).Combat!.Ammo).IsEqual(TestRobots.State(hostMatch, guestCombat).Combat!.MagazineCapacity);
+            AssertThat(TestRobots.State(hostMatch, guestCombat).Weapon!.Ammo).IsEqual(TestRobots.State(hostMatch, guestCombat).Weapon!.MagazineCapacity);
             AssertThat(hostMatch.GoodsOf(SideId.Orange).Ammo).IsEqual(0);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(24);
 
             // 7. Bring Guest Combat robot into sight and range of Host Combat robot & Turret. They walk
             // there through each other's range, so nobody holds Ammo on the way.
-            int guestAmmo = TestRobots.State(hostMatch, guestCombat).Combat!.Ammo;
+            int guestAmmo = TestRobots.State(hostMatch, guestCombat).Weapon!.Ammo;
             GoodAmounts hostGoods = hostMatch.GoodsOf(SideId.Cyan);
             MatchStaging.SetAmmo(hostMatch, guestCombat, 0);
             MatchStaging.SetAmmo(hostCombat, 0);
@@ -105,19 +105,19 @@ public sealed class LanCombatAndResultTests
             int shotsBeforeVisible = hostSync.CombatShotsSentToGuest;
             OrderOutcome validAttackOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [guestCombat], hostCombat.Id));
             AssertThat(validAttackOutcome.Applied).IsTrue();
-            AssertThat(TestRobots.State(hostMatch, guestCombat).Combat!.Order).IsEqual(NexusClash.Simulation.Combat.CombatOrder.Attacking);
+            AssertThat(TestRobots.State(hostMatch, guestCombat).Weapon!.Order).IsEqual(NexusClash.Simulation.Combat.CombatOrder.Attacking);
 
             // The Guest's robot, the Host's robot and the Host's Turret all fire within the same moment.
             TestTicks.RunSeconds(hostMatch, 0.1f);
             AssertThat(hostCombat.CurrentHp).IsLess(hostHpBefore);
-            AssertThat(TestRobots.State(hostMatch, guestCombat).Combat!.Ammo).IsEqual(TestRobots.State(hostMatch, guestCombat).Combat!.MagazineCapacity - 1);
+            AssertThat(TestRobots.State(hostMatch, guestCombat).Weapon!.Ammo).IsEqual(TestRobots.State(hostMatch, guestCombat).Weapon!.MagazineCapacity - 1);
             AssertThat(TestRobots.State(hostMatch, guestCombat).Hp).IsLess(guestHpBefore);
             AssertThat(hostMatch.GoodsOf(SideId.Cyan).Ammo).IsEqual(23);
             AssertThat(hostSync.CombatShotsSentToGuest).IsGreaterEqual(shotsBeforeVisible + 2);
 
             int guestCombatId = guestCombat.Value;
             int hostCombatId = hostCombat.Id.Value;
-            int expectedGuestAmmo = TestRobots.State(hostMatch, guestCombat).Combat!.Ammo;
+            int expectedGuestAmmo = TestRobots.State(hostMatch, guestCombat).Weapon!.Ammo;
             int expectedGuestHp = TestRobots.State(hostMatch, guestCombat).Hp;
             byte[] snapBytes = LanTestHelper.SerializeGuestSnapshot(hostSync);
 

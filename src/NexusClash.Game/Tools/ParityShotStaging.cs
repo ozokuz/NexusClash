@@ -293,7 +293,7 @@ public static class ParityShotStaging
                 side, type, spot + right * (halfGap * sign), yaw, arena.Config, container);
             if (cargo.HasValue && robot.Worker != null)
             {
-                robot.Worker.ShowUnbound(WorkerState.MovingToStation, cargo.Value, robot.Worker.CarryCapacity);
+                robot.Worker.ShowUnbound(cargo.Value, robot.Worker.CarryCapacity);
             }
         }
     }

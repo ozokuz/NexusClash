@@ -157,12 +157,12 @@ internal sealed partial class BotWorld
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => CountBuildings(BotDefinitions.Hq);
 
-    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Combat: CombatState combat } && combat.MagazineCapacity > 0 && combat.Ammo >= combat.MagazineCapacity;
+    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Weapon: WeaponState combat } && combat.MagazineCapacity > 0 && combat.Ammo >= combat.MagazineCapacity;
 
-    public static bool IsRearming(CombatState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
+    public static bool IsRearming(WeaponState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
 
     /// <summary>True when the Combat robot's Attack Order is on <paramref name="target"/>, still alive.</summary>
-    public static bool IsAttacking(CombatState combat, EntityId target) =>
+    public static bool IsAttacking(WeaponState combat, EntityId target) =>
         combat.Order == CombatOrder.Attacking && combat.Target.IsLive && combat.Target.Id == target;
 
     /// <summary>

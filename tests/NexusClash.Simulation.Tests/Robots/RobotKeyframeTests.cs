@@ -44,8 +44,8 @@ public sealed class RobotKeyframeTests
             Assert.Equal(a.Position, b.Position);
             Assert.Equal(a.Mover.Path, b.Mover.Path);
             Assert.Equal(a.Queue.Entries, b.Queue.Entries);
-            Assert.Equal(a.Worker?.State, b.Worker?.State);
-            Assert.Equal(a.Worker?.CargoAmount, b.Worker?.CargoAmount);
+            Assert.Equal(a.Gathering?.Phase, b.Gathering?.Phase);
+            Assert.Equal(a.Gathering?.CargoAmount, b.Gathering?.CargoAmount);
         }
     }
 

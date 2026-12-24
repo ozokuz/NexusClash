@@ -44,7 +44,7 @@ public sealed class AttackMoveInputTests
 
             AssertThat(combat.Combat!.State).IsEqual(CombatRobotState.AttackMoving);
             AssertThat(Flat(combat.Combat.AttackMovePoint - target)).IsLess(4f);
-            AssertThat(worker.Worker!.State).IsEqual(WorkerState.Idle);
+            AssertThat(worker.Worker!.Phase).IsEqual(GatheringPhase.Idle);
             AssertThat(worker.Mover!.IsMoving).IsTrue();
             AssertThat(Flat(worker.Mover.CurrentDestination - target)).IsLess(4f);
 

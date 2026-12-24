@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Matches;
 /// The match's Robots and the two phases of its tick that run them.
 /// <list type="number">
 /// <item><see cref="RunSidePhase"/>: each Side in Seat order runs its Robots in entity-id order
-/// (HQ healing, then its Order queue, then its Worker Order or its combat), then its buildings in
+/// (HQ healing, then its Order queue, then its gathering or building, then its weapon), then its buildings in
 /// entity-id order (a Turret fires in its building's slot). Damage lands at once; dead entities
 /// stay in the match, skipped by targeting, until the removal point.</item>
 /// <item>The game runs Defeats and the Bots in between (until #19 and #23).</item>
@@ -69,11 +69,7 @@ public sealed partial class Match
         }
 
         robot.Mover.Disable(this);
-        if (robot.Worker != null)
-        {
-            ClearWorkerOrder(robot);
-        }
-
+        ClearWork(robot);
         robot.Queue.Clear();
         return true;
     }
@@ -151,7 +147,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of Robot <paramref name="id"/>'s Side-phase step alone: HQ healing, its Order
-    /// queue, its Worker Order, then its combat. <see cref="RunSidePhase"/> runs it for every Robot.
+    /// queue, its gathering or building, then its weapon. <see cref="RunSidePhase"/> runs it for every Robot.
     /// </summary>
     private void TickRobot(EntityId id, bool matchEnded)
     {
@@ -162,19 +158,26 @@ public sealed partial class Match
 
         TickHqHealing(robot, matchEnded);
         TickOrderQueue(robot);
+        if (matchEnded)
+        {
+            return;
+        }
+
+        const float dt = TickRate.TickSeconds;
+        robot.RepathCooldown = SimMath.Max(0f, robot.RepathCooldown - dt);
         ISimulationProfiler? profiler = _profiler;
-        if (robot.Worker != null)
+        if (robot.IsWorking)
         {
             if (profiler == null)
             {
-                TickWorker(robot, matchEnded);
+                TickWork(robot);
             }
             else
             {
                 profiler.BeginSection(SimulationProfileSection.WorkersAndGathering);
                 try
                 {
-                    TickWorker(robot, matchEnded);
+                    TickWork(robot);
                 }
                 finally
                 {
@@ -182,18 +185,20 @@ public sealed partial class Match
                 }
             }
         }
-        else if (robot.Combat != null)
+
+        if (robot.Weapon is WeaponState weapon)
         {
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - dt);
             if (profiler == null)
             {
-                TickCombat(robot, robot.Combat, matchEnded);
+                TickCombat(robot, weapon);
             }
             else
             {
                 profiler.BeginSection(SimulationProfileSection.CombatAndShots);
                 try
                 {
-                    TickCombat(robot, robot.Combat, matchEnded);
+                    TickCombat(robot, weapon);
                 }
                 finally
                 {
@@ -351,7 +356,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (robot.Combat != null && (robot.Combat.Order != CombatOrder.Idle || IsAutoFiring(robot, robot.Combat)))
+        if (robot.Weapon != null && IsAutoFiring(robot, robot.Weapon))
         {
             return false;
         }
@@ -364,8 +369,8 @@ public sealed partial class Match
     {
         ArgumentNullException.ThrowIfNull(robot);
         return robot.Mover.IsMoving
-            || (robot.Worker != null && robot.Worker.State != WorkerState.Idle)
-            || (robot.Combat != null && robot.Combat.Order != CombatOrder.Idle);
+            || robot.IsWorking
+            || robot.Weapon is { Order: not CombatOrder.Idle };
     }
 
     /// <summary>True when Robot <paramref name="robot"/> stands within heal range of a finished HQ of its Side.</summary>
@@ -395,8 +400,8 @@ public sealed partial class Match
     {
         return robot.IsAlive
             && !robot.Mover.IsMoving
-            && (robot.Worker == null || robot.Worker.State == WorkerState.Idle)
-            && !(robot.Combat != null && (robot.Combat.Order != CombatOrder.Idle || IsAutoFiring(robot, robot.Combat)));
+            && !robot.IsWorking
+            && !(robot.Weapon is WeaponState weapon && (weapon.Order != CombatOrder.Idle || IsAutoFiring(robot, weapon)));
     }
 
     private void TickHqHealing(RobotState robot, bool matchEnded)

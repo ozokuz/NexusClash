@@ -148,7 +148,7 @@ public sealed class AddedRawResourceTests
 
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan)[_ice] == 10, 40f));
 
-        Assert.Equal(_ice, match.GetRobot(worker).Worker!.CargoType);
+        Assert.Equal(_ice, match.GetRobot(worker).Gathering!.CargoType);
         Assert.Contains(match.Deposits, deposit => deposit.Good == _ice && deposit.RemainingYield <= deposit.MaxYield - 10);
     }
 
@@ -156,13 +156,13 @@ public sealed class AddedRawResourceTests
     public void ACarriedLoadAndItsDepositSurviveAKeyframeAndTheWire()
     {
         (Match match, EntityId worker) = MatchWithAnIceWorker();
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.CargoAmount > 0, 30f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Gathering!.CargoAmount > 0, 30f));
 
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         Match restored = CreateMatch();
         restored.RestoreKeyframe(keyframe);
         Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
-        Assert.Equal(_ice, restored.GetRobot(worker).Worker!.CargoType);
+        Assert.Equal(_ice, restored.GetRobot(worker).Gathering!.CargoType);
 
         MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
         using PacketWriter writer = new();
@@ -210,7 +210,7 @@ public sealed class AddedRawResourceTests
                 .. shipped.Goods,
                 .. new[] { _stone, _ice, _sulfur, _spice }.Select(good => new GoodRecord { Id = good, DepositYield = 80 }),
             ],
-            shipped.Robots,
+            [.. shipped.Robots.Select(robot => robot.Gathering is { } gathering ? robot with { Gathering = gathering with { Goods = [_ice] } } : robot)],
             [.. shipped.Buildings, shipped.GetBuilding(TestMatches.Station) with { Id = _iceStation, StationGood = _ice }],
             shipped.Recipes,
             [shipped.Factions[0] with { Buildings = [.. shipped.Factions[0].Buildings, _iceStation] }]);
