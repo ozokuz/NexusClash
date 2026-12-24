@@ -366,6 +366,18 @@ public sealed class DefinitionRecordConversionTests
             OpeningRobots = new() { ["test_archer"] = 2, ["worker"] = 1 },
             OpeningGoods = new() { ["wood"] = 150, ["crystal"] = 10 },
             RobotCap = 60,
+            BotPlan = new BotPlanDefinition
+            {
+                Opening = ["test_lodge", "test_hall"],
+                Expansions = [new BotExpansionDefinition { Building = "test_hall", MaxCount = 3, MinStockpile = new() { ["wood"] = 70 } }],
+                StockedFighterCosts = 4,
+                StaffFirst = ["crystal"],
+                ScarceGoods =
+                [
+                    new BotScarceGoodDefinition { Good = "wood", Below = 5, ComparedTo = "crystal", DonorPenalty = 9f },
+                    new BotScarceGoodDefinition { Good = "crystal", Below = 6, DonorPenalty = 8f },
+                ],
+            },
         };
 
         AssertThat(faction.ToRecord()).IsEqual(new FactionRecord
@@ -376,6 +388,18 @@ public sealed class DefinitionRecordConversionTests
             OpeningRobots = [new OpeningRobots(new DefinitionId("test_archer"), 2), new OpeningRobots(new DefinitionId("worker"), 1)],
             OpeningGoods = Amounts(new GoodAmount(_wood, 150), new GoodAmount(_crystal, 10)),
             RobotCap = 60,
+            BotPlan = new BotPlanRecord
+            {
+                Opening = [new DefinitionId("test_lodge"), new DefinitionId("test_hall")],
+                Expansions = [new BotExpansionRecord { Building = new DefinitionId("test_hall"), MaxCount = 3, MinStockpile = Amounts(new GoodAmount(_wood, 70)) }],
+                StockedFighterCosts = 4,
+                StaffFirst = [_crystal],
+                ScarceGoods =
+                [
+                    new BotScarceGoodRecord { Good = _wood, Below = 5, ComparedTo = _crystal, DonorPenalty = 9f },
+                    new BotScarceGoodRecord { Good = _crystal, Below = 6, DonorPenalty = 8f },
+                ],
+            },
         });
     }
 
@@ -395,6 +419,35 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(clankers.RobotCap).IsEqual(24);
         AssertThat(definitions.GetBuilding(BuildingIds.RobotFactory).Produces.ToArray())
             .IsEqual(new[] { RobotIds.Worker, RobotIds.CombatRobot });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TheClankersAuthorTheBotsBuildOrderAndThresholds()
+    {
+        BotPlanRecord plan = MatchConfig.LoadDefault().BuildDefinitions().Factions[0].BotPlan;
+
+        AssertThat(plan).IsEqual(new BotPlanRecord
+        {
+            Opening =
+            [
+                BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.MetalFactory,
+                BuildingIds.CrystalStation, BuildingIds.RobotFactory, BuildingIds.MunitionsFactory,
+            ],
+            Expansions =
+            [
+                new BotExpansionRecord { Building = BuildingIds.MetalFactory, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 50, ore: 35) },
+                new BotExpansionRecord { Building = BuildingIds.MunitionsFactory, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 60, ore: 40, metal: 6) },
+                new BotExpansionRecord { Building = BuildingIds.RobotFactory, MaxCount = 2 },
+            ],
+            StockedFighterCosts = 2,
+            StaffFirst = [_crystal],
+            ScarceGoods =
+            [
+                new BotScarceGoodRecord { Good = _wood, Below = 31, ComparedTo = _ore, DonorPenalty = 80f },
+                new BotScarceGoodRecord { Good = _crystal, Below = 16, DonorPenalty = 60f },
+            ],
+        });
     }
 
     [TestCase]
@@ -464,15 +517,6 @@ public sealed class DefinitionRecordConversionTests
         PreferredBuildingSeparation = v.PreferredBuildingSeparation,
         PlacementThreatRadius = v.PlacementThreatRadius,
         MaxBuildDetourFactor = v.MaxBuildDetourFactor,
-        MaxMetalFactories = v.MaxMetalFactories,
-        SecondMetalFactoryWoodThreshold = v.SecondMetalFactoryWoodThreshold,
-        SecondMetalFactoryOreThreshold = v.SecondMetalFactoryOreThreshold,
-        MaxMunitionsFactories = v.MaxMunitionsFactories,
-        SecondMunitionsFactoryMetalThreshold = v.SecondMunitionsFactoryMetalThreshold,
-        SecondMunitionsFactoryWoodThreshold = v.SecondMunitionsFactoryWoodThreshold,
-        SecondMunitionsFactoryOreThreshold = v.SecondMunitionsFactoryOreThreshold,
-        MaxRobotFactories = v.MaxRobotFactories,
-        SecondRobotFactoryCostMultiplier = v.SecondRobotFactoryCostMultiplier,
         MinDonorStationWorkers = v.MinDonorStationWorkers,
         OpeningDesiredWorkersMin = v.OpeningDesiredWorkersMin,
         PostOpeningDesiredWorkersMin = v.PostOpeningDesiredWorkersMin,

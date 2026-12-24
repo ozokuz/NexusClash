@@ -190,6 +190,36 @@ public sealed class MatchDefinitions
             }
 
             RequireGoods(faction.OpeningGoods, owner);
+            ValidateBotPlan(faction.BotPlan, $"the Bot plan of {owner}");
+        }
+    }
+
+    /// <summary>The plan may name a building its Faction can't place, which the Bot skips, but not one the match lacks.</summary>
+    private void ValidateBotPlan(BotPlanRecord plan, string owner)
+    {
+        foreach (DefinitionId building in plan.Opening)
+        {
+            RequireBuilding(building, owner);
+        }
+
+        foreach (BotExpansionRecord expansion in plan.Expansions)
+        {
+            RequireBuilding(expansion.Building, owner);
+            RequireGoods(expansion.MinStockpile, owner);
+        }
+
+        foreach (DefinitionId good in plan.StaffFirst)
+        {
+            RequireGood(good, owner);
+        }
+
+        foreach (BotScarceGoodRecord scarce in plan.ScarceGoods)
+        {
+            RequireGood(scarce.Good, owner);
+            if (scarce.ComparedTo is DefinitionId comparedTo)
+            {
+                RequireGood(comparedTo, owner);
+            }
         }
     }
 

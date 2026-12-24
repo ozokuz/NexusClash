@@ -353,7 +353,7 @@ internal sealed partial class BotPlacementPlanner
         float radiusSqr = radius * radius;
         foreach (RobotState enemy in _visibleEnemyRobotsBuffer)
         {
-            if (enemy.Definition == BotDefinitions.CombatRobot && BotWorld.HorizontalSqrDistance(enemy.Position, worldPos) <= radiusSqr)
+            if (enemy.PicksTargets && BotWorld.HorizontalSqrDistance(enemy.Position, worldPos) <= radiusSqr)
             {
                 return true;
             }

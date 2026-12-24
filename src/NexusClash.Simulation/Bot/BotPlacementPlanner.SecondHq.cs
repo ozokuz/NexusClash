@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -8,11 +9,11 @@ namespace NexusClash.Simulation.Bot;
 internal sealed partial class BotPlacementPlanner
 {
     /// <summary>
-    /// Places a second HQ at least the tuning's second-HQ distance from <paramref name="ownHq"/>, in
+    /// Places <paramref name="hq"/> as a second HQ at least the tuning's second-HQ distance from <paramref name="ownHq"/>, in
     /// the half facing away from the nearest enemy HQ, so one raid can't reach both and the Side keeps
     /// a fallback. Spots a short walk from the starting HQ only.
     /// </summary>
-    public bool TryPlaceSecondHq(BotWorld w, BuildingState? ownHq)
+    public bool TryPlaceSecondHq(BotWorld w, DefinitionId hq, BuildingState? ownHq)
     {
         if (ownHq == null)
         {
@@ -33,6 +34,6 @@ internal sealed partial class BotPlacementPlanner
 
         // Straight back first, then out to either side, but never past side-on toward the enemy.
         int rearAngles = (RingAngleSteps / 2) + 1;
-        return TryPlaceOnRings(w, BotDefinitions.Hq, ownHq, baseAngle, radii, rearAngles, w.Tuning.SecondHqMinDistance);
+        return TryPlaceOnRings(w, hq, ownHq, baseAngle, radii, rearAngles, w.Tuning.SecondHqMinDistance);
     }
 }

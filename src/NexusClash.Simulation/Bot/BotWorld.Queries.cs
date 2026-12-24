@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -29,12 +30,12 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    public bool HasActiveOrBuildingStationServingDeposits(DefinitionId stationType, DefinitionId good)
+    public bool HasActiveOrBuildingStationServingDeposits(DefinitionId good)
     {
         float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsAlive && b.Definition == stationType && CountDepositsInRange(b.Position, good, range) > 0)
+            if (b.IsAlive && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good, range) > 0)
             {
                 return true;
             }
@@ -44,12 +45,12 @@ internal sealed partial class BotWorld
         return FindNearestAvailableDeposit(good) == null;
     }
 
-    public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId stationType, DefinitionId good)
+    public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId good)
     {
         float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsOperational && b.Definition == stationType && CountDepositsInRange(b.Position, good, range) > 0)
+            if (b.IsOperational && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good, range) > 0)
             {
                 return b;
             }
@@ -60,10 +61,9 @@ internal sealed partial class BotWorld
 
     public BuildingState? FindOperationalStationByResource(DefinitionId good)
     {
-        DefinitionId stationType = BotDefinitions.StationFor(good);
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsOperational && b.Definition == stationType)
+            if (b.IsOperational && StationGoodOf(b) == good)
             {
                 return b;
             }
@@ -123,13 +123,13 @@ internal sealed partial class BotWorld
 
     public int CountBuildings(DefinitionId type) => _buildings.Count(b => b.IsAlive && b.Definition == type);
 
-    public int CountOperationalBuildings(DefinitionId type) => _buildings.Count(b => b.IsOperational && b.Definition == type);
-
-    public int CountLiveRobots(DefinitionId type) => _robots.Count(r => r.IsAlive && r.Definition == type);
-
-    public int CountQueuedOrBuildingRobots(DefinitionId type)
+    /// <summary>
+    /// The number of the Side's Robots whose definition <paramref name="counts"/>, live ones and those
+    /// its Robot Factories build or have waiting.
+    /// </summary>
+    public int CountRobotsAndQueued(Func<RobotRecord, bool> counts)
     {
-        int count = 0;
+        int count = CountLiveRobots(counts);
         foreach (BuildingState b in _buildings)
         {
             if (!b.IsAlive || b.RobotFactory is not RobotFactoryState factory)
@@ -137,14 +137,14 @@ internal sealed partial class BotWorld
                 continue;
             }
 
-            if (factory.HasActiveBuild && factory.ActiveRobot == type)
+            if (factory.HasActiveBuild && counts(Match.Definitions.GetRobot(factory.ActiveRobot)))
             {
                 count++;
             }
 
             foreach (DefinitionId waiting in factory.Waiting)
             {
-                if (waiting == type)
+                if (counts(Match.Definitions.GetRobot(waiting)))
                 {
                     count++;
                 }
@@ -154,14 +154,27 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
-    public int CountHqsAndSites() => CountBuildings(BotDefinitions.Hq);
+    public int CountLiveRobots(Func<RobotRecord, bool> counts) => _robots.Count(r => r.IsAlive && counts(Match.Definitions.GetRobot(r.Definition)));
 
-    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Weapon: WeaponState combat } && combat.MagazineCapacity > 0 && combat.Ammo >= combat.MagazineCapacity;
+    /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
+    public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
+
+    /// <summary>True for a live Robot with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
+    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
+
+    /// <summary>True for a Robot the Bot fights with (<see cref="BotRoster.IsFighter"/>).</summary>
+    public bool IsFighter(RobotState robot) => BotRoster.IsFighter(Match.Definitions.GetRobot(robot.Definition));
+
+    /// <summary>The Good <paramref name="robot"/>'s weapon fires; null when it has no Magazine.</summary>
+    public DefinitionId? MagazineGoodOf(RobotState robot) => Match.Definitions.GetRobot(robot.Definition).Weapon?.Magazine?.Good;
+
+    /// <summary>True when the Side has a finished building <paramref name="robot"/> can Rearm at.</summary>
+    public bool CanRearm(RobotState robot) => MagazineGoodOf(robot) is DefinitionId good
+        && _buildings.Exists(b => b.IsOperational && Match.Definitions.GetBuilding(b.Definition).RearmGood == good);
 
     public static bool IsRearming(WeaponState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
 
-    /// <summary>True when the Combat robot's Attack Order is on <paramref name="target"/>, still alive.</summary>
+    /// <summary>True when the Robot's Attack Order is on <paramref name="target"/>, still alive.</summary>
     public static bool IsAttacking(WeaponState combat, EntityId target) =>
         combat.Order == CombatOrder.Attacking && combat.Target.IsLive && combat.Target.Id == target;
 
@@ -217,7 +230,7 @@ internal sealed partial class BotWorld
         List<BuildingState> hqs = new();
         foreach (BuildingState building in Match.Buildings)
         {
-            if (building.Side == side && building.IsAlive && !building.IsUnderConstruction && building.Definition == BotDefinitions.Hq)
+            if (building.Side == side && building.IsAlive && !building.IsUnderConstruction && IsHq(building))
             {
                 hqs.Add(building);
             }
