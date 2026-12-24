@@ -120,9 +120,9 @@ internal static class TestMatches
                 UnloadSeconds = 1f, WeaponDamage = 5, AttackInterval = 1f, AttackRange = 1.25f, InteractionReach = 1.25f, Radius = 0.25f },
             new RobotRecord { Id = CombatRobot, BuildSeconds = 3f,
                 BuildCost = [new GoodAmount(new DefinitionId("ore"), 40), new GoodAmount(new DefinitionId("metal"), 10)], MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
-                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.25f },
+                AttackRange = 7f, MagazineCapacity = 24, WeaponGood = ShippedGoods.Ammo, InteractionReach = 1.25f, Radius = 0.25f },
             new RobotRecord { Id = Runner, MaxHp = 1_000_000, Speed = 12f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f,
-                AttackRange = 7f, MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.25f },
+                AttackRange = 7f, MagazineCapacity = 24, WeaponGood = ShippedGoods.Ammo, InteractionReach = 1.25f, Radius = 0.25f },
         ],
         buildings:
         [
@@ -134,14 +134,14 @@ internal static class TestMatches
                 StationGood = new DefinitionId("ore"), Cost = [new GoodAmount(new DefinitionId("wood"), 50)] },
             new BuildingRecord { Id = Turret, Buildable = true, MaxPerSide = 1, MaxHp = 300, ConstructionSeconds = 8f, WidthCells = 2, DepthCells = 2,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 30), new GoodAmount(new DefinitionId("ore"), 20)],
-                WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f },
+                WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f, WeaponGood = ShippedGoods.Ammo },
             new BuildingRecord { Id = Shed, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, WidthCells = 4, DepthCells = 2,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 20)] },
             new BuildingRecord { Id = RobotFactory, IsRobotFactory = true, Buildable = true, MaxHp = 600, ConstructionSeconds = 20f,
                 WidthCells = 4, DepthCells = 4, Cost = [new GoodAmount(new DefinitionId("wood"), 100)] },
             new BuildingRecord { Id = MetalFactory, IsAutomaticFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
                 WidthCells = 3, DepthCells = 3, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
-            new BuildingRecord { Id = MunitionsFactory, IsAutomaticFactory = true, IsMunitionsFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
+            new BuildingRecord { Id = MunitionsFactory, IsAutomaticFactory = true, RearmGood = ShippedGoods.Ammo, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
                 WidthCells = 3, DepthCells = 3, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
         ],
         recipes:

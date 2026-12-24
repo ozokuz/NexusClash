@@ -88,8 +88,8 @@ public static class BuiltInScenarios
     private static ScenarioReport RunCombatSkirmish(int ticks, int warmup, int seed)
     {
         (Match match, double mapGenMs, double navInitMs) = CreateStandardMatch(seed, MatchFormat.OneVsOne);
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, new GoodAmounts(500, 500, 500, 500, 2000));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, new GoodAmounts(500, 500, 500, 500, 2000));
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, Amounts(500, 500, 500, 500, 2000));
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, Amounts(500, 500, 500, 500, 2000));
 
         Vector3 center = SampleOrFallback(match, Vector3.Zero, 10f);
         BuildingState cyanHq = match.GetBuilding(match.StartingHqOf(SideId.Cyan));
@@ -135,8 +135,8 @@ public static class BuiltInScenarios
     private static ScenarioReport RunNavmeshStress(int ticks, int warmup, int seed)
     {
         (Match match, double mapGenMs, double navInitMs) = CreateStandardMatch(seed, MatchFormat.OneVsOne);
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, new GoodAmounts(5000, 5000, 5000, 5000, 5000));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, new GoodAmounts(5000, 5000, 5000, 5000, 5000));
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, Amounts(5000, 5000, 5000, 5000, 5000));
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, Amounts(5000, 5000, 5000, 5000, 5000));
 
         Vector3 center = SampleOrFallback(match, Vector3.Zero, 10f);
         BuildingState cyanHq = match.GetBuilding(match.StartingHqOf(SideId.Cyan));
@@ -203,8 +203,8 @@ public static class BuiltInScenarios
     private static ScenarioReport RunEconomyWorkers(int ticks, int warmup, int seed)
     {
         (Match match, double mapGenMs, double navInitMs) = CreateStandardMatch(seed, MatchFormat.OneVsOne);
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, new GoodAmounts(400, 400, 200, 200, 200));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, new GoodAmounts(400, 400, 200, 200, 200));
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, Amounts(400, 400, 200, 200, 200));
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, Amounts(400, 400, 200, 200, 200));
 
         List<EntityId> factories = new();
         foreach (SideId side in MatchFormats.Sides(MatchFormat.OneVsOne))
@@ -470,4 +470,13 @@ public static class BuiltInScenarios
 
         return live;
     }
+
+    private static GoodAmounts Amounts(int wood, int ore, int crystal, int metal, int ammo) =>
+    [
+        new GoodAmount(new DefinitionId("wood"), wood),
+        new GoodAmount(new DefinitionId("ore"), ore),
+        new GoodAmount(new DefinitionId("crystal"), crystal),
+        new GoodAmount(new DefinitionId("metal"), metal),
+        new GoodAmount(new DefinitionId("ammo"), ammo),
+    ];
 }

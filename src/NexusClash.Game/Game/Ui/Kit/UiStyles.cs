@@ -1,4 +1,6 @@
+using Godot;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Ui.Kit;
 
@@ -62,7 +64,7 @@ public static class UiStyles
     public const string TopStripPlayer = "TopStripPlayer";
     public const string TopStripPrimary = "TopStripPrimary";
     public const string BarFillGreen = "BarFillGreen";
-    public const string BarFillAmmo = "BarFillAmmo";
+    public const string BarFillMagazine = "BarFillMagazine";
     public const string BarFillProgress = "BarFillProgress";
     public const string BarFillPaused = "BarFillPaused";
     public const string BuildCardRing = "BuildCardRing";
@@ -75,7 +77,7 @@ public static class UiStyles
     public const string ReleaseNotes = "ReleaseNotes";
 
     /// <summary>The bar fill in a good's colour.</summary>
-    public static string BarFill(GoodType good) => "BarFill" + good;
+    public static string BarFill(DefinitionId good) => "BarFill" + good.Value.ToPascalCase();
 
     /// <summary>The cost-row amount label for a font size of 12, 13 or 14 and a state.</summary>
     public static string CostAmount(int fontSize, UiCostAmountState state) => state switch

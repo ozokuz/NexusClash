@@ -26,8 +26,7 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
         && string.IsNullOrEmpty(Warning);
 
     public bool HasCost =>
-        Cost.HasValue
-        && (Cost.Value.Wood > 0 || Cost.Value.Ore > 0 || Cost.Value.Crystal > 0 || Cost.Value.Metal > 0 || Cost.Value.Ammo > 0);
+        Cost is { IsEmpty: false };
 
     public bool Equals(TooltipContent? other)
     {

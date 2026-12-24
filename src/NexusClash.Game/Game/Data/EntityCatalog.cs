@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
@@ -161,13 +162,13 @@ public static class BuildingCatalog
 
     public static string FormatShortage(GoodAmounts cost, GoodAmounts stockpile)
     {
-        GoodType[] order = GoodCatalog.All;
+        DefinitionId[] order = GoodCatalog.All;
         List<string> missing = new(order.Length);
         for (int i = 0; i < order.Length; i++)
         {
-            GoodType good = order[i];
-            int required = cost.Get(good);
-            int available = stockpile.Get(good);
+            DefinitionId good = order[i];
+            int required = cost[good];
+            int available = stockpile[good];
             if (available < required)
             {
                 missing.Add($"{required} {GoodCatalog.GetDisplayName(good)} (have {available})");

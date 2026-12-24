@@ -2,9 +2,14 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Bot;
 
-/// <summary>The buildings and Robots the Bot's build order names, by their stable definition ids.</summary>
+/// <summary>The Goods, buildings and Robots the Bot's build order names, by their stable definition ids.</summary>
 internal static class BotDefinitions
 {
+    public static readonly DefinitionId Wood = new("wood");
+    public static readonly DefinitionId Ore = new("ore");
+    public static readonly DefinitionId Crystal = new("crystal");
+    public static readonly DefinitionId Metal = new("metal");
+    public static readonly DefinitionId Ammo = new("ammo");
     public static readonly DefinitionId Hq = new("hq");
     public static readonly DefinitionId WoodStation = new("wood_station");
     public static readonly DefinitionId OreStation = new("ore_station");

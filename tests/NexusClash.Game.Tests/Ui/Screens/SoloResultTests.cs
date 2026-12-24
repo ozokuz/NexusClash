@@ -72,7 +72,7 @@ public sealed class SoloResultTests
     }
 
     private static int StartingWood(NavSceneRoot nav) =>
-        nav.Arena!.MatchController.GoodsOf(SideId.Cyan).Get(GoodType.Wood);
+        nav.Arena!.MatchController.GoodsOf(SideId.Cyan)[ShippedGoods.Wood];
 
     [TestCase]
     public void VictoryAndDefeatShowRestartBackToMatchSetupAndQuitToTitle()

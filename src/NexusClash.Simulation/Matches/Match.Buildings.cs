@@ -84,7 +84,7 @@ public sealed partial class Match
             return room;
         }
 
-        if (!Goods.TryCharge(side, GoodsContext.At(check.Position), GoodAmounts.From(record.Cost)))
+        if (!Goods.TryCharge(side, GoodsContext.At(check.Position), record.Cost))
         {
             return PlacementRejection.InsufficientResources;
         }
@@ -434,15 +434,11 @@ public sealed partial class Match
     /// <summary>Puts <paramref name="fraction"/> of the building's cost, each Good rounded down, back into its Side's Goods there.</summary>
     private void Refund(BuildingState building, float fraction)
     {
-        var cost = GoodAmounts.From(Definitions.GetBuilding(building.Definition).Cost);
-        GoodAmounts refund = new(
-            RoundDown(cost.Wood * fraction),
-            RoundDown(cost.Ore * fraction),
-            RoundDown(cost.Crystal * fraction),
-            RoundDown(cost.Metal * fraction),
-            RoundDown(cost.Ammo * fraction));
-
-        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), refund);
+        GoodsContext at = new(building.Id, building.Position);
+        foreach (GoodAmount cost in Definitions.GetBuilding(building.Definition).Cost)
+        {
+            Goods.Deposit(building.Side, at, cost.Good, RoundDown(cost.Amount * fraction));
+        }
     }
 
     private static int RoundDown(float value) => (int)SimMath.Floor(value);

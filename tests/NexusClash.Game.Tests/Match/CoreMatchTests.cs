@@ -40,7 +40,7 @@ public sealed class CoreMatchTests
     [TestCase]
     public void SideStateTracksStockpileAndRobotCap()
     {
-        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], new GoodAmounts(wood: 40, ore: 20, crystal: 8, metal: 4, ammo: 24));
+        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], ShippedGoods.Records, ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 4, ammo: 24));
         SideState side = new(SideId.Cyan);
         AssertThat(side.Side).IsEqual(SideId.Cyan);
         AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Wood).IsEqual(40);

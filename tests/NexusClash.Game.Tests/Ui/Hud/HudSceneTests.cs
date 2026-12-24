@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -167,7 +168,7 @@ public sealed class HudSceneTests
             AssertThat(hud.PauseButton.IconRect!.Texture).IsEqual(UiIcons.Get(UiIcon.Pause));
             AssertThat(hud.ControlsButton.Text).IsEqual("?");
 
-            List<GoodType> goods = new();
+            List<DefinitionId> goods = new();
             foreach (Node child in hud.StockpileBar.Panel.Content.GetChildren())
             {
                 if (child is StockpileEntry entry)

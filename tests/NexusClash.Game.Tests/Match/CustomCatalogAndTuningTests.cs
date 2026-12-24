@@ -60,7 +60,7 @@ public sealed class CustomCatalogAndTuningTests
         MatchRulesResource defaultRules = MatchConfig.LoadDefaultRules();
         BuildingDefinition defaultTurret = BuildingCatalog.GetBuildingDefinition(BuildingType.Turret)!;
         RobotDefinition defaultWorker = BuildingCatalog.GetRobotDefinition(RobotType.Worker)!;
-        GoodDefinition defaultWood = GoodCatalog.GetDefinition(GoodType.Wood)!;
+        GoodDefinition defaultWood = GoodCatalog.GetDefinition(ShippedGoods.Wood)!;
 
         var customTurret = (BuildingDefinition)defaultTurret.Duplicate();
         customTurret.DisplayName = "Heavy Custom Turret";

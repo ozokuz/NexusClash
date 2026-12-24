@@ -42,7 +42,7 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0, ammo: 100));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(0, 0, ammo: 100));
             Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
 
             Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);

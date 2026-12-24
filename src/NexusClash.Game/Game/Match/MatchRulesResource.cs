@@ -28,11 +28,8 @@ public sealed partial class MatchRulesResource : Resource
 
     /// <summary>How many Robots may wait behind a Robot Factory's active build.</summary>
     [Export] public int MaxWaitingRobots { get; set; }
-    [Export] public int StartingWood { get; set; }
-    [Export] public int StartingOre { get; set; }
-    [Export] public int StartingCrystal { get; set; }
-    [Export] public int StartingMetal { get; set; }
-    [Export] public int StartingAmmo { get; set; }
+    /// <summary>The amount of each Good a Side opens with, by Good id, before the Starting resources Match setting.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> StartingStockpile { get; set; } = new();
 
     [Export] public int MovingAvoidancePriority { get; set; }
     [Export] public int IdleAvoidancePriority { get; set; }
@@ -181,13 +178,13 @@ public sealed partial class MatchRulesResource : Resource
     public GoodAmounts GetStartingStockpile(StartingResourcesLevel level)
     {
         float multiplier = GetStartingResourcesMultiplier(level);
-        GoodAmounts start = GetStartingStockpile();
-        return new GoodAmounts(
-            wood: MatchSettings.Scale(start.Wood, multiplier),
-            ore: MatchSettings.Scale(start.Ore, multiplier),
-            crystal: MatchSettings.Scale(start.Crystal, multiplier),
-            metal: MatchSettings.Scale(start.Metal, multiplier),
-            ammo: MatchSettings.Scale(start.Ammo, multiplier));
+        List<GoodAmount> scaled = [];
+        foreach (GoodAmount start in GetStartingStockpile())
+        {
+            scaled.Add(start with { Amount = MatchSettings.Scale(start.Amount, multiplier) });
+        }
+
+        return [.. scaled];
     }
 
     /// <summary>
@@ -199,7 +196,7 @@ public sealed partial class MatchRulesResource : Resource
         StartingWorkers = StartingWorkers,
         MaxRobotsPerSide = MaxRobotsPerSide,
         MaxWaitingRobots = MaxWaitingRobots,
-        StartingStockpile = DefinitionIds.AmountsOf(GetStartingStockpile()),
+        StartingStockpile = GetStartingStockpile(),
         MovingAvoidancePriority = MovingAvoidancePriority,
         IdleAvoidancePriority = IdleAvoidancePriority,
         GroupDestinationSpacing = GroupDestinationSpacing,
@@ -241,9 +238,9 @@ public sealed partial class MatchRulesResource : Resource
         PlaybackSpeeds = ValueList.Create<float>([.. GetPlaybackSpeeds()]),
         ClusterDeposits =
         [
-            new ClusterDepositCount(DefinitionIds.Of(GoodType.Wood), WoodDepositsPerClusterMin, WoodDepositsPerClusterMax),
-            new ClusterDepositCount(DefinitionIds.Of(GoodType.Ore), OreDepositsPerClusterMin, OreDepositsPerClusterMax),
-            new ClusterDepositCount(DefinitionIds.Of(GoodType.Crystal), CrystalDepositsPerClusterMin, CrystalDepositsPerClusterMax),
+            new ClusterDepositCount(RawResourceType.Wood.ToGoodId(), WoodDepositsPerClusterMin, WoodDepositsPerClusterMax),
+            new ClusterDepositCount(RawResourceType.Ore.ToGoodId(), OreDepositsPerClusterMin, OreDepositsPerClusterMax),
+            new ClusterDepositCount(RawResourceType.Crystal.ToGoodId(), CrystalDepositsPerClusterMin, CrystalDepositsPerClusterMax),
         ],
         StartingResourcesMultipliers = ValueList.Create<float>(StartingResourcesMultipliers),
         DepositYieldMultipliers = ValueList.Create<float>(DepositYieldMultipliers),
@@ -269,11 +266,6 @@ public sealed partial class MatchRulesResource : Resource
 
     public GoodAmounts GetStartingStockpile()
     {
-        return new GoodAmounts(
-            wood: StartingWood,
-            ore: StartingOre,
-            crystal: StartingCrystal,
-            metal: StartingMetal,
-            ammo: StartingAmmo);
+        return AuthoredGoods.ToAmounts(StartingStockpile);
     }
 }

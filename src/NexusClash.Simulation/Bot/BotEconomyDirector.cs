@@ -91,13 +91,13 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        var combatCost = GoodAmounts.From(w.CombatRobotRecord.BuildCost);
+        GoodAmounts combatCost = w.CombatRobotRecord.BuildCost;
         int metalFactories = w.CountBuildings(BotDefinitions.MetalFactory);
         if (metalFactories < tuning.MaxMetalFactories
-            && stockpile.Metal < combatCost.Metal * tuning.SecondRobotFactoryCostMultiplier
+            && stockpile[BotDefinitions.Metal] < combatCost[BotDefinitions.Metal] * tuning.SecondRobotFactoryCostMultiplier
             && w.CanAfford(w.BuildingCost(BotDefinitions.MetalFactory))
-            && stockpile.Wood >= tuning.SecondMetalFactoryWoodThreshold
-            && stockpile.Ore >= tuning.SecondMetalFactoryOreThreshold)
+            && stockpile[BotDefinitions.Wood] >= tuning.SecondMetalFactoryWoodThreshold
+            && stockpile[BotDefinitions.Ore] >= tuning.SecondMetalFactoryOreThreshold)
         {
             if (_placement.TryPlaceNearHq(w, BotDefinitions.MetalFactory, ownHq))
             {
@@ -107,11 +107,11 @@ internal sealed partial class BotEconomyDirector
 
         int munitionsFactories = w.CountBuildings(BotDefinitions.MunitionsFactory);
         if (munitionsFactories < tuning.MaxMunitionsFactories
-            && stockpile.Ammo < w.CombatRobotRecord.MagazineCapacity
-            && stockpile.Metal >= tuning.SecondMunitionsFactoryMetalThreshold
+            && stockpile[BotDefinitions.Ammo] < w.CombatRobotRecord.MagazineCapacity
+            && stockpile[BotDefinitions.Metal] >= tuning.SecondMunitionsFactoryMetalThreshold
             && w.CanAfford(w.BuildingCost(BotDefinitions.MunitionsFactory))
-            && stockpile.Wood >= tuning.SecondMunitionsFactoryWoodThreshold
-            && stockpile.Ore >= tuning.SecondMunitionsFactoryOreThreshold)
+            && stockpile[BotDefinitions.Wood] >= tuning.SecondMunitionsFactoryWoodThreshold
+            && stockpile[BotDefinitions.Ore] >= tuning.SecondMunitionsFactoryOreThreshold)
         {
             if (_placement.TryPlaceNearHq(w, BotDefinitions.MunitionsFactory, ownHq))
             {
@@ -121,8 +121,8 @@ internal sealed partial class BotEconomyDirector
 
         int robotFactories = w.CountBuildings(BotDefinitions.RobotFactory);
         if (robotFactories < tuning.MaxRobotFactories
-            && stockpile.Metal >= combatCost.Metal * tuning.SecondRobotFactoryCostMultiplier
-            && stockpile.Crystal >= combatCost.Crystal * tuning.SecondRobotFactoryCostMultiplier
+            && stockpile[BotDefinitions.Metal] >= combatCost[BotDefinitions.Metal] * tuning.SecondRobotFactoryCostMultiplier
+            && stockpile[BotDefinitions.Crystal] >= combatCost[BotDefinitions.Crystal] * tuning.SecondRobotFactoryCostMultiplier
             && w.CanAfford(w.BuildingCost(BotDefinitions.RobotFactory)))
         {
             _placement.TryPlaceNearHq(w, BotDefinitions.RobotFactory, ownHq);
@@ -367,11 +367,11 @@ internal sealed partial class BotEconomyDirector
             if (station != null)
             {
                 stationWorkers = StationCount(station.Definition, woodCount, oreCount, crystalCount);
-                if (station.Definition == BotDefinitions.WoodStation && stockpile.Wood <= stockpile.Ore + 30)
+                if (station.Definition == BotDefinitions.WoodStation && stockpile[BotDefinitions.Wood] <= stockpile[BotDefinitions.Ore] + 30)
                 {
                     scarcityPenalty = 80f;
                 }
-                else if (station.Definition == BotDefinitions.CrystalStation && stockpile.Crystal < 16)
+                else if (station.Definition == BotDefinitions.CrystalStation && stockpile[BotDefinitions.Crystal] < 16)
                 {
                     scarcityPenalty = 60f;
                 }
@@ -478,21 +478,21 @@ internal sealed partial class BotEconomyDirector
         int bestCount = int.MaxValue;
         int bestAmount = int.MaxValue;
 
-        if (woodStation != null && (woodCount < bestCount || (woodCount == bestCount && stockpile.Wood < bestAmount)))
+        if (woodStation != null && (woodCount < bestCount || (woodCount == bestCount && stockpile[BotDefinitions.Wood] < bestAmount)))
         {
             best = woodStation;
             bestCount = woodCount;
-            bestAmount = stockpile.Wood;
+            bestAmount = stockpile[BotDefinitions.Wood];
         }
 
-        if (oreStation != null && (oreCount < bestCount || (oreCount == bestCount && stockpile.Ore < bestAmount)))
+        if (oreStation != null && (oreCount < bestCount || (oreCount == bestCount && stockpile[BotDefinitions.Ore] < bestAmount)))
         {
             best = oreStation;
             bestCount = oreCount;
-            bestAmount = stockpile.Ore;
+            bestAmount = stockpile[BotDefinitions.Ore];
         }
 
-        if (crystalStation != null && (crystalCount < bestCount || (crystalCount == bestCount && stockpile.Crystal < bestAmount)))
+        if (crystalStation != null && (crystalCount < bestCount || (crystalCount == bestCount && stockpile[BotDefinitions.Crystal] < bestAmount)))
         {
             best = crystalStation;
         }

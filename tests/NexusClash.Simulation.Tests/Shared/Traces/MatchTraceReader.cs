@@ -40,24 +40,10 @@ internal static class MatchTraceReader
     /// </summary>
     private static string DescribeGoods(Match match, SideId side)
     {
-        IEnumerable<string> held = GoodsOf(match, side)
-            .Where(good => good.Amount != 0)
-            .OrderBy(good => good.Good, StringComparer.Ordinal)
+        IEnumerable<string> held = match.Goods.Available(side, GoodsContext.SideWide)
+            .OrderBy(good => good.Good.Value, StringComparer.Ordinal)
             .Select(good => $"{good.Good}:{Text(good.Amount)}");
         return string.Join(' ', held);
-    }
-
-    private static IEnumerable<(string Good, int Amount)> GoodsOf(Match match, SideId side)
-    {
-        GoodAmounts goods = match.Goods.Available(side, GoodsContext.SideWide);
-        return
-        [
-            ("wood", goods.Wood),
-            ("ore", goods.Ore),
-            ("crystal", goods.Crystal),
-            ("metal", goods.Metal),
-            ("ammo", goods.Ammo),
-        ];
     }
 
     private static string Describe(MatchOutcome outcome)

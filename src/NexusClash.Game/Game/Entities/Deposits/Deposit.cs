@@ -67,13 +67,13 @@ public sealed partial class Deposit : Node3D
 
     public static GoodDefinition GetGoodDefinition(RawResourceType type)
     {
-        return GoodCatalog.GetDefinition(type.ToGoodType())
+        return GoodCatalog.GetDefinition(type.ToGoodId())
             ?? throw new InvalidOperationException($"Missing GoodDefinition for {type}.");
     }
 
     internal static DepositDefinition GetDefinition(RawResourceType type)
     {
-        return GoodCatalog.GetDepositDefinition(type.ToGoodType())
+        return GoodCatalog.GetDepositDefinition(type.ToGoodId())
             ?? throw new InvalidOperationException($"Missing Deposit definition for {type}.");
     }
 
@@ -104,7 +104,7 @@ public sealed partial class Deposit : Node3D
     internal static Deposit Instantiate(RawResourceType type, DepositDefinition definition)
     {
         Deposit deposit = definition.Scene.Instantiate<Deposit>();
-        deposit.Definition = GoodCatalog.GetDefinition(type.ToGoodType());
+        deposit.Definition = GoodCatalog.GetDefinition(type.ToGoodId());
         deposit.Configure(type, definition);
         return deposit;
     }

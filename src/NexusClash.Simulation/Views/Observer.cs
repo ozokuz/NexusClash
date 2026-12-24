@@ -577,7 +577,9 @@ public static class Observer
             bool aiming = TryLocate(match, weapon.Target, viewer, out _);
             turret = new TurretView(
                 weapon.OutOfAmmo,
-                ownGoods ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position)).Ammo : null,
+                ownGoods && match.Definitions.GetBuilding(building.Definition).WeaponGood is DefinitionId good
+                    ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position), good)
+                    : null,
                 aiming ? DefinitionOf(match, weapon.Target) : null,
                 aiming ? weapon.Target : EntityId.None);
         }

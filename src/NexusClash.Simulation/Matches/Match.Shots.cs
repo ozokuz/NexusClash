@@ -58,20 +58,21 @@ public sealed partial class Match
         RobotState? target = NearestVisibleEnemyRobot(turret.Side, turret.Position, range, combatOnly: false);
         weapon.Target = target?.Id ?? EntityId.None;
         var at = GoodsContext.At(turret.Position);
-        weapon.OutOfAmmo = Goods.Available(turret.Side, at).Ammo <= 0;
+        DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building with a weapon names one.
+        weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
         if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f)
         {
             return;
         }
 
-        if (!Goods.TryCharge(turret.Side, at, new GoodAmounts(0, 0, 0, 0, 1)))
+        if (!Goods.TryCharge(turret.Side, at, good, 1))
         {
             weapon.OutOfAmmo = true;
             return;
         }
 
         weapon.ShotCooldown = interval;
-        weapon.OutOfAmmo = Goods.Available(turret.Side, at).Ammo <= 0;
+        weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
     }
 

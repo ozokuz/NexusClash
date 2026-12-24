@@ -12,27 +12,20 @@ namespace NexusClash.Match;
 public sealed partial class FactoryRecipeDefinition : Resource
 {
     [Export] public BuildingType FactoryType { get; set; }
-    [Export] public GoodType OutputGood { get; set; }
+    /// <summary>The id of the Good each cycle makes.</summary>
+    [Export] public string OutputGood { get; set; } = string.Empty;
     [Export] public int OutputAmount { get; set; }
-    [Export] public int InputWood { get; set; }
-    [Export] public int InputOre { get; set; }
-    [Export] public int InputCrystal { get; set; }
-    [Export] public int InputMetal { get; set; }
-    [Export] public int InputAmmo { get; set; }
+    /// <summary>The amount of each Good a cycle takes, by Good id.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> Inputs { get; set; } = new();
     [Export] public float CycleSeconds { get; set; }
 
     public FactoryRecipeTuning ToFactoryRecipeTuning()
     {
         return new FactoryRecipeTuning
         {
-            OutputGood = OutputGood,
+            OutputGood = new DefinitionId(OutputGood),
             OutputAmount = OutputAmount,
-            InputCost = new GoodAmounts(
-                wood: InputWood,
-                ore: InputOre,
-                crystal: InputCrystal,
-                metal: InputMetal,
-                ammo: InputAmmo),
+            InputCost = AuthoredGoods.ToAmounts(Inputs),
             CycleSeconds = CycleSeconds
         };
     }
@@ -40,9 +33,9 @@ public sealed partial class FactoryRecipeDefinition : Resource
     public FactoryRecipeRecord ToRecord() => new()
     {
         Factory = DefinitionIds.Of(FactoryType),
-        OutputGood = DefinitionIds.Of(OutputGood),
+        OutputGood = new DefinitionId(OutputGood),
         OutputAmount = OutputAmount,
-        Inputs = DefinitionIds.AmountsOf(ToFactoryRecipeTuning().InputCost),
+        Inputs = AuthoredGoods.ToAmounts(Inputs),
         CycleSeconds = CycleSeconds,
     };
 }

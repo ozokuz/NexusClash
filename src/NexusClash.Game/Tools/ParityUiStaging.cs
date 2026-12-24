@@ -62,7 +62,7 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        MatchStaging.SetGoods(match, side.Side, new GoodAmounts(140, 100, 20, 24, 24));
+        MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
 
         switch (shotId)
         {
@@ -103,7 +103,7 @@ public static class ParityUiStaging
             case "hud_factory_queue":
                 {
                     Building? factory = PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
-                    MatchStaging.SetGoods(match, side.Side, new GoodAmounts(140, 100, 20, 24, 24));
+                    MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
                     if (factory?.RobotFactory == null)
                     {
                         break;
@@ -310,14 +310,14 @@ public static class ParityUiStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        MatchStaging.SetGoods(match, SideId.Cyan, new GoodAmounts(300, 220, 40, 60, 80));
+        MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(300, 220, 40, 60, 80));
         PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
         PlaceCompleted(match, BuildingType.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
         PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(9.5f, 0f, 8f));
         SpawnArmed(match, SideId.Cyan, new Vector3(-16f, 0f, -14f));
         match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(-13f, 0f, -12f));
         arena.FogOfWar?.ExploreWholeMap();
-        MatchStaging.SetGoods(match, SideId.Cyan, new GoodAmounts(94, 72, 18, 22, 46));
+        MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(94, 72, 18, 22, 46));
     }
 
     // Combat robots leave the factory armed in a real match; spawned ones start empty.

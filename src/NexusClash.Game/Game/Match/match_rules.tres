@@ -12,25 +12,17 @@
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
 FactoryType = 4
-OutputGood = 3
+OutputGood = "metal"
 OutputAmount = 2
-InputWood = 1
-InputOre = 2
-InputCrystal = 0
-InputMetal = 0
-InputAmmo = 0
+Inputs = Dictionary[String, int]({"wood": 1, "ore": 2})
 CycleSeconds = 6.0
 
 [sub_resource type="Resource" id="ammo_recipe"]
 script = ExtResource("2")
 FactoryType = 6
-OutputGood = 4
+OutputGood = "ammo"
 OutputAmount = 12
-InputWood = 0
-InputOre = 0
-InputCrystal = 0
-InputMetal = 1
-InputAmmo = 0
+Inputs = Dictionary[String, int]({"metal": 1})
 CycleSeconds = 6.0
 
 [sub_resource type="Resource" id="bot_tuning"]
@@ -210,11 +202,7 @@ BuiltInMapPresets = Array[Resource]([SubResource("map_preset_standard"), SubReso
 StartingWorkers = 4
 MaxRobotsPerSide = 24
 MaxWaitingRobots = 24
-StartingWood = 40
-StartingOre = 20
-StartingCrystal = 8
-StartingMetal = 0
-StartingAmmo = 24
+StartingStockpile = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "ammo": 24})
 MovingAvoidancePriority = 40
 IdleAvoidancePriority = 60
 GroupDestinationSpacing = 1.6

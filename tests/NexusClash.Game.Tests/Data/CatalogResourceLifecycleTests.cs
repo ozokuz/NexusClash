@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tests.Shared;
 using System;
 using System.Runtime.CompilerServices;
 using GdUnit4;
@@ -27,7 +29,6 @@ public sealed class CatalogResourceLifecycleTests
 
     private static readonly BuildingType[] _allBuildingTypes = Enum.GetValues<BuildingType>();
     private static readonly RobotType[] _allRobotTypes = Enum.GetValues<RobotType>();
-    private static readonly GoodType[] _allGoodTypes = Enum.GetValues<GoodType>();
 
     [TestCase]
     [RequireGodotRuntime]
@@ -58,9 +59,9 @@ public sealed class CatalogResourceLifecycleTests
         WeakReference<Texture2D> previewRef = CaptureWeak(() => BuildingCatalog.GetPreviewIcon(BuildingType.WoodStation)!);
         WeakReference<RobotDefinition> workerRef = CaptureWeak(() => BuildingCatalog.GetRobotDefinition(RobotType.Worker)!);
         WeakReference<Texture2D> workerIconRef = CaptureWeak(() => BuildingCatalog.GetRobotIcon(RobotType.Worker)!);
-        WeakReference<GoodDefinition> woodRef = CaptureWeak(() => GoodCatalog.GetDefinition(GoodType.Wood)!);
-        WeakReference<PackedScene> depositSceneRef = CaptureWeak(() => GoodCatalog.GetDepositDefinition(GoodType.Wood)!.Value.Scene);
-        WeakReference<Texture2D> woodIconRef = CaptureWeak(() => GoodCatalog.GetIcon(GoodType.Wood)!);
+        WeakReference<GoodDefinition> woodRef = CaptureWeak(() => GoodCatalog.GetDefinition(ShippedGoods.Wood)!);
+        WeakReference<PackedScene> depositSceneRef = CaptureWeak(() => GoodCatalog.GetDepositDefinition(ShippedGoods.Wood)!.Value.Scene);
+        WeakReference<Texture2D> woodIconRef = CaptureWeak(() => GoodCatalog.GetIcon(ShippedGoods.Wood)!);
         WeakReference<MatchRulesResource> rulesRef = CaptureWeak(MatchConfig.LoadDefaultRules);
 
         GC.Collect(2, GCCollectionMode.Forced, blocking: true);
@@ -72,9 +73,9 @@ public sealed class CatalogResourceLifecycleTests
         AssertRetained(previewRef, BuildingCatalog.GetPreviewIcon(BuildingType.WoodStation));
         AssertRetained(workerRef, BuildingCatalog.GetRobotDefinition(RobotType.Worker));
         AssertRetained(workerIconRef, BuildingCatalog.GetRobotIcon(RobotType.Worker));
-        AssertRetained(woodRef, GoodCatalog.GetDefinition(GoodType.Wood));
-        AssertRetained(depositSceneRef, GoodCatalog.GetDepositDefinition(GoodType.Wood)!.Value.Scene);
-        AssertRetained(woodIconRef, GoodCatalog.GetIcon(GoodType.Wood));
+        AssertRetained(woodRef, GoodCatalog.GetDefinition(ShippedGoods.Wood));
+        AssertRetained(depositSceneRef, GoodCatalog.GetDepositDefinition(ShippedGoods.Wood)!.Value.Scene);
+        AssertRetained(woodIconRef, GoodCatalog.GetIcon(ShippedGoods.Wood));
         AssertRetained(rulesRef, MatchConfig.LoadDefaultRules());
     }
 
@@ -183,9 +184,8 @@ public sealed class CatalogResourceLifecycleTests
             }
         }
 
-        for (int i = 0; i < _allGoodTypes.Length; i++)
+        foreach (DefinitionId good in GoodCatalog.All)
         {
-            GoodType good = _allGoodTypes[i];
             GoodDefinition? def = GoodCatalog.GetDefinition(good);
             if (def == null || !GodotObject.IsInstanceValid(def))
             {
@@ -200,7 +200,7 @@ public sealed class CatalogResourceLifecycleTests
                 throw new InvalidOperationException($"GoodIcon invalid for {good}.");
             }
 
-            if (good is GoodType.Wood or GoodType.Ore or GoodType.Crystal)
+            if (good == ShippedGoods.Wood || good == ShippedGoods.Ore || good == ShippedGoods.Crystal)
             {
                 DepositDefinition? deposit = GoodCatalog.GetDepositDefinition(good);
                 if (deposit == null || !GodotObject.IsInstanceValid(deposit.Value.Scene))

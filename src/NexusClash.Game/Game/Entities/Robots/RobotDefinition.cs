@@ -13,11 +13,8 @@ public sealed partial class RobotDefinition : Resource
     [Export] public RobotType Type { get; set; }
     [Export] public string DisplayName { get; set; } = string.Empty;
     [Export] public string Description { get; set; } = string.Empty;
-    [Export] public int WoodCost { get; set; }
-    [Export] public int OreCost { get; set; }
-    [Export] public int CrystalCost { get; set; }
-    [Export] public int MetalCost { get; set; }
-    [Export] public int AmmoCost { get; set; }
+    /// <summary>The amount of each Good, by Good id.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> BuildCost { get; set; } = new();
     [Export] public float BuildSeconds { get; set; }
     [Export] public int MaxHp { get; set; }
     [Export] public float Speed { get; set; }
@@ -29,6 +26,8 @@ public sealed partial class RobotDefinition : Resource
     [Export] public float AttackInterval { get; set; }
     [Export] public float AttackRange { get; set; }
     [Export] public int MagazineCapacity { get; set; }
+    /// <summary>The id of the Good its weapon fires and its Magazine holds; empty without a Magazine.</summary>
+    [Export] public string WeaponGood { get; set; } = string.Empty;
     [Export] public float InteractionReach { get; set; }
 
     /// <summary>The Robot's radius for avoidance, picking and reach, in metres.</summary>
@@ -41,13 +40,13 @@ public sealed partial class RobotDefinition : Resource
 
     public GoodAmounts GetBuildCost()
     {
-        return new GoodAmounts(wood: WoodCost, ore: OreCost, crystal: CrystalCost, metal: MetalCost, ammo: AmmoCost);
+        return AuthoredGoods.ToAmounts(BuildCost);
     }
 
     public RobotRecord ToRecord() => new()
     {
         Id = DefinitionIds.Of(Type),
-        BuildCost = DefinitionIds.AmountsOf(GetBuildCost()),
+        BuildCost = GetBuildCost(),
         BuildSeconds = BuildSeconds,
         MaxHp = MaxHp,
         Speed = Speed,
@@ -59,6 +58,7 @@ public sealed partial class RobotDefinition : Resource
         AttackInterval = AttackInterval,
         AttackRange = AttackRange,
         MagazineCapacity = MagazineCapacity,
+        WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         InteractionReach = InteractionReach,
         IsWorker = Type == RobotType.Worker,
         Radius = Radius,

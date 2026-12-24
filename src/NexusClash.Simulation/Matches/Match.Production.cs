@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -153,11 +154,11 @@ public sealed partial class Match
             return;
         }
 
-        var cost = GoodAmounts.From(next.BuildCost);
+        GoodAmounts cost = next.BuildCost;
         GoodsContext at = new(building.Id, building.Position);
         if (!Goods.TryCharge(building.Side, at, cost))
         {
-            queue.SetBlock(ProductionBlock.MissingGoods, MissingGoods(cost, Goods.Available(building.Side, at)));
+            queue.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, cost, queue.Missing));
             return;
         }
 
@@ -199,7 +200,8 @@ public sealed partial class Match
         Goods.Deposit(
             building.Side,
             new GoodsContext(building.Id, building.Position),
-            GoodAmounts.From([new GoodAmount(recipe.OutputGood, recipe.OutputAmount)]));
+            recipe.OutputGood,
+            recipe.OutputAmount);
         TryStartCycle(building, cycle);
     }
 
@@ -211,11 +213,11 @@ public sealed partial class Match
             return false;
         }
 
-        var inputs = GoodAmounts.From(recipe.Inputs);
+        GoodAmounts inputs = recipe.Inputs;
         GoodsContext at = new(building.Id, building.Position);
         if (!Goods.TryCharge(building.Side, at, inputs))
         {
-            cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(inputs, Goods.Available(building.Side, at)));
+            cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));
             return false;
         }
 
@@ -260,12 +262,34 @@ public sealed partial class Match
         return true;
     }
 
-    private static GoodAmounts MissingGoods(GoodAmounts cost, GoodAmounts available) => new(
-        SimMath.Max(0, cost.Wood - available.Wood),
-        SimMath.Max(0, cost.Ore - available.Ore),
-        SimMath.Max(0, cost.Crystal - available.Crystal),
-        SimMath.Max(0, cost.Metal - available.Metal),
-        SimMath.Max(0, cost.Ammo - available.Ammo));
+    /// <summary>
+    /// What <paramref name="side"/> lacks at <paramref name="at"/> to pay <paramref name="cost"/>. A blocked
+    /// factory asks every tick, so an unchanged shortage is returned as <paramref name="known"/> without allocating.
+    /// </summary>
+    private GoodAmounts MissingGoods(SideId side, GoodsContext at, GoodAmounts cost, GoodAmounts known)
+    {
+        int goodsShort = 0;
+        bool unchanged = true;
+        foreach (GoodAmount amount in cost)
+        {
+            int missing = SimMath.Max(0, amount.Amount - Goods.Available(side, at, amount.Good));
+            goodsShort += missing > 0 ? 1 : 0;
+            unchanged &= known[amount.Good] == missing;
+        }
+
+        if (unchanged && known.Count == goodsShort)
+        {
+            return known;
+        }
+
+        List<GoodAmount> shortage = new(goodsShort);
+        foreach (GoodAmount amount in cost)
+        {
+            shortage.Add(new GoodAmount(amount.Good, SimMath.Max(0, amount.Amount - Goods.Available(side, at, amount.Good))));
+        }
+
+        return [.. shortage];
+    }
 
     private bool TryFindSpawnPoint(BuildingState building, bool allowFallback, out Vector3 position, out float yaw)
     {

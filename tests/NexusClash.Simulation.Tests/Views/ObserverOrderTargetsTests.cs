@@ -68,7 +68,7 @@ public sealed class ObserverOrderTargetsTests
     public void ATurretNamesTheRobotItAimsAtToItsTeam()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
         EntityId turret = match.AddBuilding(SideId.Cyan, TestMatches.Turret, Vector3.Zero);
         match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 3f));
         EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, new Vector3(6f, 0f, 0f));

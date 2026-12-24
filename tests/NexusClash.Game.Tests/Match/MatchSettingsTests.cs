@@ -29,15 +29,15 @@ public sealed class MatchSettingsTests
     public void StartingResourcesScaleEveryGoodRoundingDownAndKeepFourWorkers()
     {
         MatchConfig meager = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Meager });
-        AssertThat(meager.StartingStockpile).IsEqual(new GoodAmounts(wood: 20, ore: 10, crystal: 4, metal: 0, ammo: 12));
+        AssertThat(meager.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, metal: 0, ammo: 12));
         AssertThat(meager.StartingWorkers).IsEqual(4);
 
         MatchConfig standard = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Standard });
-        AssertThat(standard.StartingStockpile).IsEqual(new GoodAmounts(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
+        AssertThat(standard.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
         AssertThat(standard.StartingWorkers).IsEqual(4);
 
         MatchConfig plentiful = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Plentiful });
-        AssertThat(plentiful.StartingStockpile).IsEqual(new GoodAmounts(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48));
+        AssertThat(plentiful.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48));
         AssertThat(plentiful.StartingWorkers).IsEqual(4);
     }
 
@@ -45,16 +45,12 @@ public sealed class MatchSettingsTests
     public void MeagerStartingResourcesRoundOddAmountsDown()
     {
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
-        rules.StartingWood = 41;
-        rules.StartingOre = 21;
-        rules.StartingCrystal = 7;
-        rules.StartingMetal = 3;
-        rules.StartingAmmo = 25;
+        rules.StartingStockpile = new() { ["wood"] = 41, ["ore"] = 21, ["crystal"] = 7, ["metal"] = 3, ["ammo"] = 25 };
         var config = MatchConfig.FromRules(rules);
 
         (MatchSettings.Default with { StartingResources = StartingResourcesLevel.Meager }).ApplyTo(config, rules);
 
-        AssertThat(config.StartingStockpile).IsEqual(new GoodAmounts(wood: 20, ore: 10, crystal: 3, metal: 1, ammo: 12));
+        AssertThat(config.StartingStockpile).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 3, metal: 1, ammo: 12));
     }
 
     [TestCase]

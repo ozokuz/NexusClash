@@ -143,7 +143,7 @@ public sealed class PlacementTests
         // The hidden Station's navmesh cut reaches past its edge toward the footprint; the order must
         // still answer as the placing Side's view does, never with unbuildable ground.
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500));
         Vector3 worker = new(-12f, 0f, 0f);
         match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
         Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
@@ -172,12 +172,12 @@ public sealed class PlacementTests
     public void UnaffordablePlacementIsRefusedAndChargesNothing()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(10, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(10, 0));
 
         OrderOutcome outcome = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open, 7);
 
         Assert.Equal(OrderOutcome.Refuse(new OrderTag(7), MatchOrderKind.PlaceBuilding, OrderRejection.NotAffordable), outcome);
-        Assert.Equal(new GoodAmounts(10, 0), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(10, 0), TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.Empty(match.Buildings);
     }
 
@@ -196,7 +196,7 @@ public sealed class PlacementTests
         BuildingState site = match.GetBuilding(outcome.Created);
         Assert.True(site.IsUnderConstruction);
         Assert.Equal(0f, site.ConstructionElapsed);
-        Assert.Equal(new GoodAmounts(150, 100), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(150, 100), TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.True(match.Pathfinder.Footprints.ContainsKey(site.Id));
         Assert.True(Length(match.Pathfinder.FindPath(from, to)) > straight + 0.1f);
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Orange, TestMatches.Station, _open).Rejection);

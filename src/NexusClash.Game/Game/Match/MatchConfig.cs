@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -30,7 +31,7 @@ public sealed partial class MatchConfig : Resource
     private GoodCatalogResource? _goodCatalogOverride;
     private Dictionary<BuildingType, BuildingDefinition>? _buildingDefinitionOverrides;
     private Dictionary<RobotType, RobotDefinition>? _robotDefinitionOverrides;
-    private Dictionary<GoodType, GoodDefinition>? _goodDefinitionOverrides;
+    private Dictionary<DefinitionId, GoodDefinition>? _goodDefinitionOverrides;
 
     // Map: the generator's tuning, plus the Map settings and Map seed of this match (ADR 0008).
     public MapGenerationRules MapGeneration = null!;
@@ -286,13 +287,13 @@ public sealed partial class MatchConfig : Resource
             return;
         }
 
-        Dictionary<GoodType, GoodDefinition> defs = new(catalog.Goods.Length);
+        Dictionary<DefinitionId, GoodDefinition> defs = new(catalog.Goods.Length);
         for (int i = 0; i < catalog.Goods.Length; i++)
         {
             GoodDefinition? def = catalog.Goods[i];
             if (def != null)
             {
-                defs[def.Type] = def;
+                defs.Add(def.GoodId, def);
             }
         }
 
@@ -469,15 +470,15 @@ public sealed partial class MatchConfig : Resource
         return BuildingCatalog.GetRobotDefinition(type);
     }
 
-    public GoodDefinition? GetGoodDefinition(GoodType type)
+    public GoodDefinition? GetGoodDefinition(DefinitionId good)
     {
         if (_goodDefinitionOverrides != null
-            && _goodDefinitionOverrides.TryGetValue(type, out GoodDefinition? def))
+            && _goodDefinitionOverrides.TryGetValue(good, out GoodDefinition? def))
         {
             return def;
         }
 
-        return GoodCatalog.GetDefinition(type);
+        return GoodCatalog.GetDefinition(good);
     }
 
     public Vector2 GetBuildingFootprint(BuildingType type)
@@ -506,8 +507,7 @@ public sealed partial class MatchConfig : Resource
 
     public GoodAmounts GetBuildingCost(BuildingType type)
     {
-        BuildingTuning tuning = GetBuildingTuning(type);
-        return new GoodAmounts(wood: tuning.WoodCost, ore: tuning.OreCost);
+        return GetBuildingTuning(type).Cost;
     }
 
     public void GetClusterDepositRange(RawResourceType type, out int minCount, out int maxCount)
@@ -536,7 +536,7 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The Yield each new Deposit of <paramref name="type"/> holds, after the Deposit yield multiplier.</summary>
     public int GetDepositYield(RawResourceType type)
     {
-        return ScaleDepositYield(GetGoodDefinition(type.ToGoodType()), DepositYieldMultiplier);
+        return ScaleDepositYield(GetGoodDefinition(type.ToGoodId()), DepositYieldMultiplier);
     }
 
     /// <summary>One Deposit's Yield of <paramref name="definition"/>'s Good under the Deposit yield multiplier.</summary>

@@ -216,7 +216,7 @@ internal sealed partial class BotCombatDirector
     private void DriveHomeCombatRobots(BotWorld w, EntityId hqThreat, Vector3 hqRallyPoint, float rallyArrivalTolerance)
     {
         bool hasMunitionsFactory = w.CountOperationalBuildings(BotDefinitions.MunitionsFactory) > 0;
-        bool hasAmmoInStockpile = w.Stockpile.Ammo > 0;
+        bool hasAmmoInStockpile = w.InStockpile(BotDefinitions.Ammo) > 0;
         _groupMoveBuffer.Clear();
 
         foreach (RobotState robot in w.Robots)

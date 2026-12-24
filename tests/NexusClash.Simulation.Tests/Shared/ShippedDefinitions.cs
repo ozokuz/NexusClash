@@ -137,7 +137,7 @@ internal static class ShippedDefinitions
         {
             Id = new DefinitionId("combat_robot"), BuildCost = [Amount("crystal", 4), Amount("metal", 8)], BuildSeconds = 24f,
             MaxHp = 120, Speed = 3f, SightRange = 12f, WeaponDamage = 10, AttackInterval = 1f, AttackRange = 7f,
-            MagazineCapacity = 24, InteractionReach = 1.25f, Radius = 0.25f, Height = 1.5f,
+            MagazineCapacity = 24, WeaponGood = new DefinitionId("ammo"), InteractionReach = 1.25f, Radius = 0.25f, Height = 1.5f,
         },
     ];
 
@@ -148,11 +148,12 @@ internal static class ShippedDefinitions
         Station("crystal_station", "crystal", 30, 15, 8f),
         Factory("metal_factory") with { IsAutomaticFactory = true },
         Factory("robot_factory") with { IsRobotFactory = true },
-        Factory("munitions_factory") with { IsAutomaticFactory = true, IsMunitionsFactory = true },
+        Factory("munitions_factory") with { IsAutomaticFactory = true, RearmGood = new DefinitionId("ammo") },
         new BuildingRecord
         {
             Id = new DefinitionId("turret"), Buildable = true, Cost = [Amount("wood", 30), Amount("ore", 20)], ConstructionSeconds = 10f,
             MaxHp = 200, SightRange = 12f, WidthCells = 2, DepthCells = 2, WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f,
+            WeaponGood = new DefinitionId("ammo"),
         },
         new BuildingRecord
         {

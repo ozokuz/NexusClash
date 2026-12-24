@@ -2,15 +2,16 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Rearming: a Combat robot walks to a finished Munitions Factory of its Side (one it was sent to,
-/// or the nearest it can reach), fills its Magazine from the Side's Ammo, waits there while the
-/// Stockpile is short, then goes back to the target it was attacking.
+/// Rearming: a Combat robot walks to a finished building of its Side that offers the Good its
+/// weapon fires, such as a Munitions Factory for Ammo (one it was sent to, or the nearest it can
+/// reach), fills its Magazine from the Side's Goods, waits there while the Stockpile is short, then goes back to the target it was attacking.
 /// </summary>
 public sealed partial class Match
 {
@@ -39,7 +40,7 @@ public sealed partial class Match
         Vector3[]? path = null;
         if (!station.IsNone)
         {
-            if (!_buildingsById.TryGetValue(station, out BuildingState? factory) || !factory.IsAlive || !IsMunitionsFactory(factory))
+            if (!_buildingsById.TryGetValue(station, out BuildingState? factory) || !factory.IsAlive || !CanRearmAt(robot, factory))
             {
                 return CombatOrderRejection.NotAMunitionsFactory;
             }
@@ -85,7 +86,12 @@ public sealed partial class Match
         return CombatOrderRejection.None;
     }
 
-    private bool IsMunitionsFactory(BuildingState building) => Definitions.GetBuilding(building.Definition).IsMunitionsFactory;
+    /// <summary>The Good <paramref name="robot"/>'s weapon fires; null for one that fires none.</summary>
+    private DefinitionId? WeaponGoodOf(RobotState robot) => Definitions.GetRobot(robot.Definition).WeaponGood;
+
+    /// <summary>True when <paramref name="building"/> is of a kind that offers the Good <paramref name="robot"/>'s weapon fires.</summary>
+    private bool CanRearmAt(RobotState robot, BuildingState building) =>
+        WeaponGoodOf(robot) is DefinitionId good && Definitions.GetBuilding(building.Definition).RearmGood == good;
 
     private bool TryGetOperationalStation(CombatState combat, out BuildingState station)
     {
@@ -143,7 +149,7 @@ public sealed partial class Match
             return;
         }
 
-        if (Goods.Available(robot.Side, GoodsContext.At(robot.Position)).Ammo > 0)
+        if (WeaponGoodOf(robot) is DefinitionId good && Goods.Available(robot.Side, GoodsContext.At(robot.Position), good) > 0)
         {
             TryReload(robot, combat);
         }
@@ -203,7 +209,7 @@ public sealed partial class Match
         List<BuildingState> candidates = new();
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == robot.Side && building.IsOperational && IsMunitionsFactory(building))
+            if (building.Side == robot.Side && building.IsOperational && CanRearmAt(robot, building))
             {
                 candidates.Add(building);
             }
@@ -241,10 +247,13 @@ public sealed partial class Match
     {
         int needed = SimMath.Max(0, combat.MagazineCapacity - combat.Ammo);
         var at = GoodsContext.At(robot.Position);
-        int take = SimMath.Min(needed, Goods.Available(robot.Side, at).Ammo);
-        if (take > 0 && Goods.TryCharge(robot.Side, at, new GoodAmounts(0, 0, 0, 0, take)))
+        if (WeaponGoodOf(robot) is DefinitionId good)
         {
-            combat.Ammo += take;
+            int take = SimMath.Min(needed, Goods.Available(robot.Side, at, good));
+            if (take > 0 && Goods.TryCharge(robot.Side, at, good, take))
+            {
+                combat.Ammo += take;
+            }
         }
 
         if (IsRearmSatisfied(combat))

@@ -91,7 +91,7 @@ public sealed class HighGroundSightTests
     {
         Match match = OnTwoLevels();
         MapTerrain terrain = match.Map!.Terrain;
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, GoodType.Ammo, 10);
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ammo, 10);
         EntityId target = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, terrain.OnGround(new Vector3(-3f, 0f, 12f)));
         EntityId turret = match.AddBuilding(SideId.Orange, TestMatches.Turret, terrain.OnGround(new Vector3(3f, 0f, 12f)));
         Assert.False(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(turret));

@@ -93,7 +93,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"BarFillAmmo"
+theme_type_variation = &"BarFillMagazine"
 
 [node name="CargoTrack" type="Panel" parent="Bars"]
 visible = false
