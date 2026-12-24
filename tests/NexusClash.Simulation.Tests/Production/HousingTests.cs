@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -32,7 +33,7 @@ public sealed class HousingTests
     {
         Match match = TestVillagers.OnFlatGround();
         EntityId hq = match.AddBuilding(SideId.Cyan, TestVillagers.Longhouse, _hqAt);
-        var goods = TestMatches.GoodsOf(match, SideId.Cyan);
+        GoodAmounts goods = TestMatches.GoodsOf(match, SideId.Cyan);
 
         TestMatches.RunTicks(match, Ticks(4f) - 1);
         Assert.Empty(match.Units);
