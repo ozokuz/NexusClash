@@ -56,7 +56,7 @@ public sealed class FreeForAllBotMatchTests
         GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, MapSeed, TestMapRules.Shipped() with { Format = format }).Map
             ?? throw new InvalidOperationException($"Seed {MapSeed} made no {format} Map.");
         MatchDefinitions definitions = ShippedDefinitions.Create();
-        var start = definitions.Rules.StartingStockpile;
+        GoodAmounts start = definitions.Rules.StartingStockpile;
         MatchStartSettings settings = new(format, MapSeed)
         {
             Map = map,
