@@ -8,8 +8,9 @@ namespace NexusClash.Simulation.Robots;
 
 /// <summary>
 /// A Robot in a <see cref="Match"/>: its Side, definition, place and facing, HP and recovery at an
-/// HQ, its movement, its Order queue and, for a Worker, its <see cref="WorkerJob"/>; for a Combat
-/// robot, its <see cref="CombatState"/>.
+/// HQ, its movement, its Order queue, and one part for each ability its definition gives it:
+/// <see cref="Gathering"/>, <see cref="Builder"/> and <see cref="Weapon"/>. A Robot has a single
+/// current Order, so at most one part is busy at a time (ADR 0011).
 /// </summary>
 public sealed class RobotState
 {
@@ -18,7 +19,6 @@ public sealed class RobotState
     private EntityId _id;
     private SideId _side;
     private DefinitionId _definition;
-    private bool _isWorker;
     private Vector3 _position;
     private float _yaw;
     private float _speed;
@@ -28,6 +28,7 @@ public sealed class RobotState
     private int _hp;
     private float _secondsSinceLastDamage;
     private float _healRemainder;
+    private float _repathCooldown;
 
     internal RobotState()
     {
@@ -40,7 +41,6 @@ public sealed class RobotState
         _id = id;
         _side = side;
         _definition = record.Id;
-        _isWorker = record.IsWorker;
         _position = position;
         _yaw = yaw;
         _speed = SimMath.Max(0.1f, record.Speed);
@@ -48,16 +48,14 @@ public sealed class RobotState
         _height = record.Height;
         _maxHp = SimMath.Max(1, record.MaxHp);
         _hp = _maxHp;
-        Worker = _isWorker ? new WorkerJob() : null;
-        Combat = _isWorker ? null : new CombatState(record);
+        Gathering = record.Gathering != null ? new GatheringState() : null;
+        Builder = record.CanBuild ? new BuilderState() : null;
+        Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
     }
 
     public EntityId Id => _id;
     public SideId Side => _side;
     public DefinitionId Definition => _definition;
-
-    /// <summary>True for a Worker: it gathers, delivers, builds and fights in melee.</summary>
-    public bool IsWorker => _isWorker;
 
     /// <summary>Where it stands, on the ground.</summary>
     public Vector3 Position { get => _position; set => _position = value; }
@@ -88,11 +86,26 @@ public sealed class RobotState
 
     public RobotOrderQueue Queue { get; } = new();
 
-    /// <summary>A Worker's Order and cargo; null for a Combat robot.</summary>
-    public WorkerJob? Worker { get; private set; }
+    /// <summary>Its gathering Order and cargo; null when it can't gather.</summary>
+    public GatheringState? Gathering { get; private set; }
 
-    /// <summary>A Combat robot's weapon, Magazine and Orders; null for a Worker.</summary>
-    public CombatState? Combat { get; private set; }
+    /// <summary>Its Build Order; null when it can't build.</summary>
+    public BuilderState? Builder { get; private set; }
+
+    /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
+    public WeaponState? Weapon { get; private set; }
+
+    /// <summary>True when it fights by itself: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
+    public bool PicksTargets => Weapon is { PicksTargets: true };
+
+    /// <summary>True when it has a Magazine to Rearm.</summary>
+    public bool HasMagazine => Weapon is { HasMagazine: true };
+
+    /// <summary>True while it gathers, delivers or builds: its weapon then picks no targets.</summary>
+    public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle };
+
+    /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
+    internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
 
     /// <summary>The nearest point of its circle to <paramref name="from"/>, at its own height.</summary>
     public Vector3 ClosestEdgePoint(Vector3 from)
@@ -192,7 +205,6 @@ public sealed class RobotState
         walker.Walk(ref side);
         _side = (SideId)side;
         walker.Walk(ref _definition);
-        walker.Walk(ref _isWorker);
         walker.Walk(ref _position);
         walker.Walk(ref _yaw);
         walker.Walk(ref _speed);
@@ -202,15 +214,24 @@ public sealed class RobotState
         walker.Walk(ref _hp);
         walker.Walk(ref _secondsSinceLastDamage);
         walker.Walk(ref _healRemainder);
+        walker.Walk(ref _repathCooldown);
         Mover.Walk(walker);
         Queue.Walk(walker);
+        bool gathers = Gathering != null;
+        bool builds = Builder != null;
+        bool armed = Weapon != null;
+        walker.Walk(ref gathers);
+        walker.Walk(ref builds);
+        walker.Walk(ref armed);
         if (walker.IsReading)
         {
-            Worker = _isWorker ? new WorkerJob() : null;
-            Combat = _isWorker ? null : new CombatState();
+            Gathering = gathers ? new GatheringState() : null;
+            Builder = builds ? new BuilderState() : null;
+            Weapon = armed ? new WeaponState() : null;
         }
 
-        Worker?.Walk(walker);
-        Combat?.Walk(walker);
+        Gathering?.Walk(walker);
+        Builder?.Walk(walker);
+        Weapon?.Walk(walker);
     }
 }

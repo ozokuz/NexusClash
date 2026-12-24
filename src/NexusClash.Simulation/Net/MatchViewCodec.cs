@@ -175,7 +175,6 @@ public static class MatchViewCodec
         writer.Write(robot.Id);
         writer.Write(robot.Side);
         writer.Write(robot.Definition);
-        writer.Write(robot.IsWorker);
         writer.Write(robot.Position);
         writer.Write(robot.Yaw);
         writer.Write(robot.Hp);
@@ -187,9 +186,10 @@ public static class MatchViewCodec
             return;
         }
 
-        WriteOptionalByte(writer, detail.WorkerState is WorkerState state ? (byte)state : null);
+        WriteOptionalByte(writer, detail.Gathering is GatheringPhase gathering ? (byte)gathering : null);
         writer.Write((byte)detail.Cargo);
         writer.Write(detail.CargoAmount);
+        WriteOptionalByte(writer, detail.Building is BuilderPhase building ? (byte)building : null);
         WriteOptionalByte(writer, detail.CombatOrder is CombatOrder order ? (byte)order : null);
         writer.Write((byte)detail.Stop);
         WriteOptional(writer, detail.Ammo);
@@ -238,7 +238,6 @@ public static class MatchViewCodec
         EntityId id = reader.ReadEntityId();
         SideId side = reader.ReadSide();
         DefinitionId definition = reader.ReadDefinitionId();
-        bool isWorker = reader.ReadBool();
         Vector3 position = reader.ReadVector3();
         float yaw = reader.ReadSingle();
         int hp = reader.ReadInt32();
@@ -247,9 +246,10 @@ public static class MatchViewCodec
         RobotDetail? detail = null;
         if (reader.ReadBool())
         {
-            WorkerState? workerState = reader.ReadBool() ? reader.ReadEnum<WorkerState>() : null;
+            GatheringPhase? gathering = reader.ReadBool() ? reader.ReadEnum<GatheringPhase>() : null;
             RawResourceType cargo = reader.ReadEnum<RawResourceType>();
             int cargoAmount = reader.ReadInt32();
+            BuilderPhase? building = reader.ReadBool() ? reader.ReadEnum<BuilderPhase>() : null;
             CombatOrder? combatOrder = reader.ReadBool() ? reader.ReadEnum<CombatOrder>() : null;
             CombatStop stop = reader.ReadEnum<CombatStop>();
             int? ammo = ReadOptionalInt(reader);
@@ -286,11 +286,11 @@ public static class MatchViewCodec
                 route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
             }
 
-            detail = new RobotDetail(workerState, cargo, cargoAmount, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
+            detail = new RobotDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach);
         }
 
-        return new RobotView(id, side, definition, isWorker, position, yaw, hp, maxHp, moving, detail);
+        return new RobotView(id, side, definition, position, yaw, hp, maxHp, moving, detail);
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)

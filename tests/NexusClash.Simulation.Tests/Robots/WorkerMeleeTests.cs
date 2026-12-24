@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
@@ -30,7 +31,7 @@ public sealed class WorkerMeleeTests
 
         TestMatches.RunTicks(match, (int)(1.5f / TickRate.TickSeconds));
 
-        Assert.Equal(WorkerState.Idle, match.GetRobot(worker).Worker!.State);
+        Assert.Equal(CombatOrder.Idle, match.GetRobot(worker).Weapon!.Order);
         Assert.Equal(80, match.GetRobot(enemyWorker).Hp);
         Assert.Equal(match.GetRobot(enemyCombat).MaxHp, match.GetRobot(enemyCombat).Hp);
         Assert.Equal(match.GetBuilding(enemyStation).MaxHp, match.GetBuilding(enemyStation).Hp);
@@ -44,19 +45,19 @@ public sealed class WorkerMeleeTests
         match.AddDeposit(RawResourceType.Wood, _base + new Vector3(2f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _base);
         Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Worker!.State == WorkerState.Gathering, 10f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(worker).Gathering!.Phase == GatheringPhase.Gathering, 10f));
 
         TestDamage.Deal(match, worker, 15);
         TestMatches.RunTicks(match, 3);
-        Assert.Equal(WorkerState.Gathering, match.GetRobot(worker).Worker!.State);
+        Assert.Equal(GatheringPhase.Gathering, match.GetRobot(worker).Gathering!.Phase);
 
         EntityId hidden = match.SpawnRobot(SideId.Orange, TestMatches.Worker, new Vector3(14f, 0f, 14f));
         TestMatches.RunTicks(match, 1);
         Assert.False(Attack(match, worker, station).Succeeded);
         Assert.False(Attack(match, worker, hidden).Succeeded);
 
-        WorkerJob job = match.GetRobot(worker).Worker!;
-        Assert.Equal(WorkerState.Gathering, job.State);
+        GatheringState job = match.GetRobot(worker).Gathering!;
+        Assert.Equal(GatheringPhase.Gathering, job.Phase);
         Assert.Equal(station, job.Station);
     }
 
@@ -71,8 +72,8 @@ public sealed class WorkerMeleeTests
         int ammo = TestMatches.GoodsOf(match, SideId.Cyan).Ammo;
 
         Assert.True(Attack(match, worker, target).Succeeded);
-        WorkerJob job = match.GetRobot(worker).Worker!;
-        Assert.Equal(WorkerState.Attacking, job.State);
+        GatheringState job = match.GetRobot(worker).Gathering!;
+        Assert.Equal(CombatOrder.Attacking, match.GetRobot(worker).Weapon!.Order);
         Assert.Equal(6, job.CargoAmount);
         Assert.Equal(75, match.GetRobot(target).Hp);
 
@@ -84,9 +85,9 @@ public sealed class WorkerMeleeTests
 
         TestDamage.Destroy(match, target);
         TestMatches.RunTicks(match, 2);
-        job = match.GetRobot(worker).Worker!;
-        Assert.Equal(WorkerState.Idle, job.State);
-        Assert.True(job.AttackTarget.IsNone);
+        job = match.GetRobot(worker).Gathering!;
+        Assert.Equal(CombatOrder.Idle, match.GetRobot(worker).Weapon!.Order);
+        Assert.False(match.GetRobot(worker).Weapon!.Target.IsLive);
         Assert.Equal(6, job.CargoAmount);
     }
 
@@ -103,7 +104,7 @@ public sealed class WorkerMeleeTests
         Assert.True(TestMatches.RunUntil(match, () => !match.Fog.IsVisibleTo(SideId.Cyan, target), 5f));
         TestMatches.RunTicks(match, 2);
 
-        Assert.Equal(WorkerState.Idle, match.GetRobot(worker).Worker!.State);
+        Assert.Equal(CombatOrder.Idle, match.GetRobot(worker).Weapon!.Order);
     }
 
     [Fact]

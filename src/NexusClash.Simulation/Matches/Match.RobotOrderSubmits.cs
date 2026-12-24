@@ -62,12 +62,6 @@ public sealed partial class Match
         RobotTally tally = new(tag, order.Kind);
         foreach (RobotState robot in robots)
         {
-            if (robot.Worker == null)
-            {
-                tally.Refuse(OrderRejection.NotAWorker);
-                continue;
-            }
-
             WorkerOrderRejection result = order.Kind switch
             {
                 MatchOrderKind.AssignWorker => AssignWorker(robot.Id, target),
@@ -97,10 +91,7 @@ public sealed partial class Match
         RobotTally tally = new(tag, order.Kind);
         foreach (RobotState robot in robots)
         {
-            OrderRejection result = robot.Worker != null
-                ? OrderRejections.From(WorkerAttack(robot.Id, target))
-                : OrderRejections.From(Attack(robot.Id, target));
-            AcceptReplacing(tally, robot, result);
+            AcceptReplacing(tally, robot, OrderRejections.From(Attack(robot.Id, target)));
         }
 
         return tally.Outcome();
@@ -124,11 +115,7 @@ public sealed partial class Match
         int alreadyFull = 0;
         foreach (RobotState robot in robots)
         {
-            if (robot.Combat == null)
-            {
-                tally.Refuse(OrderRejection.NotACombatRobot);
-            }
-            else if (robot.Combat.IsMagazineFull)
+            if (robot.Weapon is { HasMagazine: true, IsMagazineFull: true })
             {
                 alreadyFull++;
             }
@@ -155,7 +142,7 @@ public sealed partial class Match
         RobotTally tally = new(tag, order.Kind);
         foreach (RobotState robot in robots)
         {
-            tally.Add(SetAutoRearm(robot.Id, order.Value != 0) ? OrderRejection.None : OrderRejection.NotACombatRobot);
+            tally.Add(SetAutoRearm(robot.Id, order.Value != 0) ? OrderRejection.None : OrderRejection.CannotRearm);
         }
 
         return tally.Outcome();

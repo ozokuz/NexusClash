@@ -131,7 +131,7 @@ public sealed class PlaceOverIdleRobotsTests
         Assert.True(TestOrders.For(match, MatchOrderKind.Build, [worker], site).Succeeded);
 
         TestMatches.RunTicks(match, 4 * TickRate.TicksPerSecond);
-        Assert.Equal(WorkerState.Building, match.GetRobot(worker).Worker!.State);
+        Assert.Equal(BuilderPhase.Building, match.GetRobot(worker).Builder!.Phase);
         Assert.Equal(0f, match.GetBuilding(site).ConstructionElapsed);
 
         TestDamage.Destroy(match, enemy, from: _siteCenter + new Vector3(0f, 0f, 6f));
@@ -168,7 +168,7 @@ public sealed class PlaceOverIdleRobotsTests
 
         Assert.True(
             TestMatches.RunUntil(match, () => match.GetBuilding(placed.Created).ConstructionElapsed > 0f, 8f),
-            $"the Worker stood at {match.GetRobot(worker).Position} in state {match.GetRobot(worker).Worker!.State} and never built");
+            $"the Worker stood at {match.GetRobot(worker).Position} in state {match.GetRobot(worker).Builder!.Phase} and never built");
         AssertClearOfFootprint(match, worker);
     }
 

@@ -277,7 +277,7 @@ internal sealed partial class BotPlacementPlanner
 
         Vector3 scoutGoal = ScoutGoalBeside(w, targetDeposit.Position, hqPos);
 
-        if (w.Robot(_stationScoutWorker) is { IsAlive: true, IsWorker: true } scout && _stationScoutTargetDeposit == targetDeposit.Id)
+        if (w.Robot(_stationScoutWorker) is { IsAlive: true, Gathering: not null } scout && _stationScoutTargetDeposit == targetDeposit.Id)
         {
             bool nearGoal = BotWorld.HorizontalSqrDistance(scout.Position, scoutGoal) <= 3.5f * 3.5f;
             if (!nearGoal && !scout.Mover.HasActivePath)
@@ -293,12 +293,12 @@ internal sealed partial class BotPlacementPlanner
         float bestDistSqr = float.MaxValue;
         foreach (RobotState r in w.Robots)
         {
-            if (!r.IsAlive || r.Worker is not WorkerJob job)
+            if (!r.IsAlive || r.Gathering is not GatheringState job)
             {
                 continue;
             }
 
-            bool isIdle = job.State == WorkerState.Idle || w.Building(job.Station) is not { IsOperational: true };
+            bool isIdle = job.Phase == GatheringPhase.Idle || w.Building(job.Station) is not { IsOperational: true };
             int priority = isIdle ? 0 : (job.HasCargo ? 2 : 1);
             float distSqr = BotWorld.HorizontalSqrDistance(r.Position, scoutGoal);
             if (priority < bestPriority || (priority == bestPriority && distSqr < bestDistSqr))

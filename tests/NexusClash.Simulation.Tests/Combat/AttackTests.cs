@@ -20,10 +20,10 @@ public sealed class AttackTests
         match.SetAmmo(shooter, 24);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], worker).Succeeded);
-        Assert.Equal(CombatTarget.Live(worker), match.GetRobot(shooter).Combat!.Target);
+        Assert.Equal(CombatTarget.Live(worker), match.GetRobot(shooter).Weapon!.Target);
 
         Assert.True(TestMatches.RunUntil(match, () => !match.TryGetRobot(worker, out _), 15f));
-        CombatState combat = match.GetRobot(shooter).Combat!;
+        WeaponState combat = match.GetRobot(shooter).Weapon!;
         Assert.Equal(new CombatTarget(worker, TargetStatus.Destroyed), combat.Target);
         Assert.NotEqual(CombatTarget.None, combat.Target);
         Assert.Equal(CombatOrder.Idle, combat.Order);
@@ -82,7 +82,7 @@ public sealed class AttackTests
 
         List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 3 * TickRate.TicksPerSecond);
 
-        CombatState combat = match.GetRobot(shooter).Combat!;
+        WeaponState combat = match.GetRobot(shooter).Weapon!;
         Assert.Equal(0, combat.Ammo);
         Assert.Equal(CombatOrder.Idle, combat.Order);
         Assert.Equal(CombatStop.MagazineEmpty, combat.Stop);
@@ -100,12 +100,12 @@ public sealed class AttackTests
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 30);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [shooter]).Succeeded);
-        Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Combat!.Order);
+        Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Weapon!.Order);
 
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Combat!.IsMagazineFull, 15f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Weapon!.IsMagazineFull, 15f));
         Assert.Equal(6, CombatTestMatches.AmmoOf(match, SideId.Cyan));
         TestMatches.RunTicks(match, 1);
-        Assert.Equal(CombatOrder.Idle, match.GetRobot(shooter).Combat!.Order);
+        Assert.Equal(CombatOrder.Idle, match.GetRobot(shooter).Weapon!.Order);
         Assert.Equal(OrderRejection.MagazineFull, TestOrders.For(match, MatchOrderKind.Rearm, [shooter]).Rejection);
     }
 
@@ -118,7 +118,7 @@ public sealed class AttackTests
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 5);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [shooter], factory).Succeeded);
-        CombatState combat = match.GetRobot(shooter).Combat!;
+        WeaponState combat = match.GetRobot(shooter).Weapon!;
         Assert.Equal(5, combat.Ammo);
         Assert.Equal(CombatOrder.WaitingForAmmo, combat.Order);
         Assert.Equal(CombatStop.WaitingForAmmo, combat.Stop);
@@ -156,7 +156,7 @@ public sealed class AttackTests
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [shooter], true)).Succeeded);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], turret).Succeeded);
-        CombatState combat = match.GetRobot(shooter).Combat!;
+        WeaponState combat = match.GetRobot(shooter).Weapon!;
         Assert.Equal(CombatOrder.Rearming, combat.Order);
         Assert.Equal(turret, combat.ResumeTarget);
 
@@ -181,7 +181,7 @@ public sealed class AttackTests
         Assert.False(match.IsRobotIdle(shooter));
         TestMatches.RunTicks(match, 1);
         Assert.Equal(110, match.GetRobot(enemy).Hp);
-        Assert.Equal(9, match.GetRobot(shooter).Combat!.Ammo);
+        Assert.Equal(9, match.GetRobot(shooter).Weapon!.Ammo);
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public sealed class AttackTests
 
         Assert.True(TestOrders.Move(match, [shooter], new Vector3(-6f, 0f, 0f)).Succeeded);
 
-        CombatState combat = match.GetRobot(shooter).Combat!;
+        WeaponState combat = match.GetRobot(shooter).Weapon!;
         Assert.Equal(CombatOrder.Moving, combat.Order);
         Assert.Equal(CombatTarget.None, combat.Target);
         Assert.True(TestMatches.RunUntil(match, () => combat.Order == CombatOrder.Idle, 10f));
@@ -211,10 +211,10 @@ public sealed class AttackTests
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 24);
 
         Assert.True(TestOrders.Queue(match, MatchOrderKind.Rearm, [shooter], factory).Succeeded);
-        Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Combat!.Order);
+        Assert.Equal(CombatOrder.Rearming, match.GetRobot(shooter).Weapon!.Order);
         Assert.True(TestOrders.Queue(match, MatchOrderKind.Attack, [shooter], turret).Succeeded);
 
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Combat!.Order == CombatOrder.Attacking, 5f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Weapon!.Order == CombatOrder.Attacking, 5f));
         Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(turret).Hp < 300, 5f));
     }
 

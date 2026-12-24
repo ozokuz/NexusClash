@@ -2,7 +2,10 @@ using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>A Robot's gameplay values: build cost and time, HP, size, movement, sight, gathering and combat.</summary>
+/// <summary>
+/// A Robot's gameplay values: build cost and time, HP, size, movement and sight, and what it can do.
+/// Each ability is independent: a Robot may have any mix of them, or none.
+/// </summary>
 public sealed record RobotRecord
 {
     public required DefinitionId Id { get; init; }
@@ -11,20 +14,18 @@ public sealed record RobotRecord
     public int MaxHp { get; init; }
     public float Speed { get; init; }
     public float SightRange { get; init; }
-    public int CarryCapacity { get; init; }
-    public float FillSeconds { get; init; }
-    public float UnloadSeconds { get; init; }
-    public int WeaponDamage { get; init; }
-    public float AttackInterval { get; init; }
-    public float AttackRange { get; init; }
-    public int MagazineCapacity { get; init; }
 
-    /// <summary>The Good its weapon fires and its Magazine holds; needed by a Robot with a Magazine.</summary>
-    public DefinitionId? WeaponGood { get; init; }
+    /// <summary>How it gathers Raw resources and delivers them; null when it can't.</summary>
+    public GatheringRecord? Gathering { get; init; }
+
+    /// <summary>True when it can work on Construction sites.</summary>
+    public bool CanBuild { get; init; }
+
+    /// <summary>Its weapon; null when it can't attack.</summary>
+    public WeaponRecord? Weapon { get; init; }
+
+    /// <summary>How close to an edge it must stand to gather, unload, build or Rearm, in metres.</summary>
     public float InteractionReach { get; init; }
-
-    /// <summary>True for a Worker: it gathers, delivers, builds and fights in melee.</summary>
-    public bool IsWorker { get; init; }
 
     /// <summary>Its radius for avoidance, picking and reach, in metres.</summary>
     public float Radius { get; init; } = 0.25f;

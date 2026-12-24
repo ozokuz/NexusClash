@@ -9,18 +9,18 @@ using NexusClash.Simulation.Robots;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Rearming: a Combat robot walks to a finished building of its Side that offers the Good its
+/// Rearming: a Robot with a Magazine walks to a finished building of its Side that offers the Good its
 /// weapon fires, such as a Munitions Factory for Ammo (one it was sent to, or the nearest it can
 /// reach), fills its Magazine from the Side's Goods, waits there while the Stockpile is short, then goes back to the target it was attacking.
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>Gives Combat robot <paramref name="id"/> a Rearm Order at <paramref name="station"/>, or the nearest reachable Munitions Factory when none.</summary>
+    /// <summary>Gives Robot <paramref name="id"/> a Rearm Order at <paramref name="station"/>, or the nearest reachable Munitions Factory when none.</summary>
     private CombatOrderRejection Rearm(EntityId id, EntityId station, bool matchEnded = false)
     {
-        if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive || robot.Combat == null)
+        if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive || robot.Weapon is not { HasMagazine: true } combat)
         {
-            return CombatOrderRejection.NotACombatRobot;
+            return CombatOrderRejection.CannotRearm;
         }
 
         if (matchEnded)
@@ -28,7 +28,6 @@ public sealed partial class Match
             return CombatOrderRejection.MatchEnded;
         }
 
-        CombatState combat = robot.Combat;
         if (combat.IsMagazineFull)
         {
             return CombatOrderRejection.MagazineFull;
@@ -68,10 +67,8 @@ public sealed partial class Match
             return CombatOrderRejection.NoReachableMunitionsFactory;
         }
 
-        combat.Target = CombatTarget.None;
-        combat.ResumeTarget = EntityId.None;
+        ClearOrders(robot);
         combat.RearmStation = chosen;
-        combat.Stop = CombatStop.None;
         combat.Order = CombatOrder.Rearming;
         if (inReach)
         {
@@ -86,19 +83,19 @@ public sealed partial class Match
         return CombatOrderRejection.None;
     }
 
-    /// <summary>The Good <paramref name="robot"/>'s weapon fires; null for one that fires none.</summary>
-    private DefinitionId? WeaponGoodOf(RobotState robot) => Definitions.GetRobot(robot.Definition).WeaponGood;
+    /// <summary>The Good <paramref name="robot"/>'s weapon fires; null for one without a Magazine.</summary>
+    private DefinitionId? WeaponGoodOf(RobotState robot) => Definitions.GetRobot(robot.Definition).Weapon?.Magazine?.Good;
 
     /// <summary>True when <paramref name="building"/> is of a kind that offers the Good <paramref name="robot"/>'s weapon fires.</summary>
     private bool CanRearmAt(RobotState robot, BuildingState building) =>
         WeaponGoodOf(robot) is DefinitionId good && Definitions.GetBuilding(building.Definition).RearmGood == good;
 
-    private bool TryGetOperationalStation(CombatState combat, out BuildingState station)
+    private bool TryGetOperationalStation(WeaponState combat, out BuildingState station)
     {
         return _buildingsById.TryGetValue(combat.RearmStation, out station!) && station.IsOperational;
     }
 
-    private void TickRearming(RobotState robot, CombatState combat)
+    private void TickRearming(RobotState robot, WeaponState combat)
     {
         if (!TryGetOperationalStation(combat, out BuildingState station))
         {
@@ -117,9 +114,9 @@ public sealed partial class Match
             return;
         }
 
-        if (!robot.Mover.IsMoving && combat.RepathCooldown <= 0f)
+        if (!robot.Mover.IsMoving && robot.RepathCooldown <= 0f)
         {
-            combat.RepathCooldown = Definitions.Rules.CombatRepathSeconds;
+            robot.RepathCooldown = Definitions.Rules.CombatRepathSeconds;
             if (TryFindInteractionPoint(robot, station.Position, station.Footprint, combat.RearmReach, out Vector3 point, out Vector3[]? path))
             {
                 robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
@@ -131,7 +128,7 @@ public sealed partial class Match
         }
     }
 
-    private void TickWaitingForAmmo(RobotState robot, CombatState combat)
+    private void TickWaitingForAmmo(RobotState robot, WeaponState combat)
     {
         if (!TryGetOperationalStation(combat, out _))
         {
@@ -155,13 +152,13 @@ public sealed partial class Match
         }
     }
 
-    private bool IsRearmSatisfied(CombatState combat)
+    private bool IsRearmSatisfied(WeaponState combat)
     {
         bool hasPendingAttack = !combat.ResumeTarget.IsNone && TryGetTarget(combat.ResumeTarget, out _);
         return hasPendingAttack ? combat.Ammo > 0 : combat.IsMagazineFull;
     }
 
-    private bool BeginRearming(RobotState robot, CombatState combat, EntityId targetToResume)
+    private bool BeginRearming(RobotState robot, WeaponState combat, EntityId targetToResume)
     {
         combat.ResumeTarget = !targetToResume.IsNone && TryGetTarget(targetToResume, out _) ? targetToResume : EntityId.None;
         combat.Target = CombatTarget.None;
@@ -174,7 +171,7 @@ public sealed partial class Match
         return true;
     }
 
-    private bool TrySelectAndMoveToMunitionsFactory(RobotState robot, CombatState combat)
+    private bool TrySelectAndMoveToMunitionsFactory(RobotState robot, WeaponState combat)
     {
         combat.RearmStation = EntityId.None;
         if (!TryFindNearestMunitionsFactory(robot, combat, out EntityId station, out bool inReach, out Vector3 point, out Vector3[]? path))
@@ -200,7 +197,7 @@ public sealed partial class Match
 
     /// <summary>The nearest finished Munitions Factory of the robot's Side that it stands at or can reach.</summary>
     private bool TryFindNearestMunitionsFactory(
-        RobotState robot, CombatState combat, out EntityId station, out bool inReach, out Vector3 point, out Vector3[]? path)
+        RobotState robot, WeaponState combat, out EntityId station, out bool inReach, out Vector3 point, out Vector3[]? path)
     {
         station = EntityId.None;
         inReach = false;
@@ -243,7 +240,7 @@ public sealed partial class Match
         return false;
     }
 
-    private void TryReload(RobotState robot, CombatState combat)
+    private void TryReload(RobotState robot, WeaponState combat)
     {
         int needed = SimMath.Max(0, combat.MagazineCapacity - combat.Ammo);
         var at = GoodsContext.At(robot.Position);
@@ -272,7 +269,7 @@ public sealed partial class Match
         }
     }
 
-    private void ResumeAfterRearm(RobotState robot, CombatState combat)
+    private void ResumeAfterRearm(RobotState robot, WeaponState combat)
     {
         EntityId pending = combat.ResumeTarget;
         combat.RearmStation = EntityId.None;

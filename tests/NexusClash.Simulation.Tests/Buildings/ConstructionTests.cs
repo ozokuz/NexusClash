@@ -48,7 +48,7 @@ public sealed class ConstructionTests
         EntityId walking = AddBuilder(match, site, new Vector3(-10f, 0f, 10f));
         Tick(match, TickRate.TicksPerSecond);
         Assert.Equal(new[] { walking }, match.GetBuilding(site).Builders);
-        Assert.Equal(WorkerState.MovingToConstructionSite, match.GetRobot(walking).Worker!.State);
+        Assert.Equal(BuilderPhase.MovingToConstructionSite, match.GetRobot(walking).Builder!.Phase);
         Assert.Equal(progress, match.GetBuilding(site).ConstructionElapsed);
 
         // A builder given another Order leaves the site.

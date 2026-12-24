@@ -99,7 +99,7 @@ public sealed class MatchDefinitions
         foreach (RobotRecord robot in Robots)
         {
             RequireGoods(robot.BuildCost, $"Robot \"{robot.Id}\"");
-            RequireWeaponGood(robot.WeaponGood, robot.MagazineCapacity > 0, $"Robot \"{robot.Id}\"");
+            RequireAbilities(robot);
         }
 
         foreach (BuildingRecord building in Buildings)
@@ -135,6 +135,28 @@ public sealed class MatchDefinitions
         foreach (GoodAmount amount in amounts)
         {
             RequireGood(amount.Good, owner);
+        }
+    }
+
+    private void RequireAbilities(RobotRecord robot)
+    {
+        string owner = $"Robot \"{robot.Id}\"";
+        if (robot.Gathering is GatheringRecord gathering)
+        {
+            if (gathering.Goods.Count == 0)
+            {
+                throw new ArgumentException($"{owner} gathers but names no Good it gathers.");
+            }
+
+            foreach (DefinitionId good in gathering.Goods)
+            {
+                RequireGood(good, owner);
+            }
+        }
+
+        if (robot.Weapon?.Magazine is MagazineRecord magazine)
+        {
+            RequireGood(magazine.Good, owner);
         }
     }
 

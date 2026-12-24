@@ -147,7 +147,7 @@ public sealed class AddedGoodTests
 
         Assert.False(TestOrders.For(match, MatchOrderKind.Rearm, [lancer], munitions).Succeeded);
         Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [lancer]).Succeeded);
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(lancer).Combat!.IsMagazineFull, 15f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(lancer).Weapon!.IsMagazineFull, 15f));
 
         Assert.Equal(StartingAlloy - 8, AlloyOf(match, SideId.Cyan));
         Assert.Equal(50, CombatTestMatches.AmmoOf(match, SideId.Cyan));
@@ -198,7 +198,8 @@ public sealed class AddedGoodTests
             [.. shipped.Goods, new GoodRecord { Id = _alloy }],
             [.. shipped.Robots, shipped.GetRobot(TestMatches.CombatRobot) with
             {
-                Id = _lancer, BuildCost = [new GoodAmount(_alloy, 7)], MagazineCapacity = 8, WeaponGood = _alloy,
+                Id = _lancer, BuildCost = [new GoodAmount(_alloy, 7)], 
+                Weapon = shipped.GetRobot(TestMatches.CombatRobot).Weapon! with { Magazine = new MagazineRecord(8, _alloy) },
             }],
             [
                 .. shipped.Buildings,

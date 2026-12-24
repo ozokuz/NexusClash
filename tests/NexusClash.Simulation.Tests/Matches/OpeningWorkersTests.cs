@@ -35,7 +35,7 @@ public sealed class OpeningWorkersTests
         {
             RobotState[] workers = [.. match.Robots.Where(robot => robot.Side == side)];
             Assert.Equal(expected, workers.Length);
-            Assert.All(workers, worker => Assert.True(worker.IsWorker));
+            Assert.All(workers, worker => Assert.NotNull(worker.Gathering));
             Assert.All(workers, worker => Assert.Equal(match.GroundHeightAt(worker.Position), worker.Position.Y));
             BuildingState hq = match.GetBuilding(match.StartingHqOf(side));
             Assert.All(workers, worker => Assert.InRange(Vector2.Distance(

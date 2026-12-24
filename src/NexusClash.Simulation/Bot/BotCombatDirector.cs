@@ -158,7 +158,7 @@ internal sealed partial class BotCombatDirector
 
     private static bool TryIssueRecallAttackOrder(BotWorld w, EntityId robot, EntityId threat)
     {
-        if (threat.IsNone || w.Robot(robot) is not { IsAlive: true, Combat: CombatState combat } || combat.Ammo <= 0)
+        if (threat.IsNone || w.Robot(robot) is not { IsAlive: true, Weapon: WeaponState combat } || !combat.IsLoaded)
         {
             return false;
         }
@@ -184,7 +184,7 @@ internal sealed partial class BotCombatDirector
 
         // A stable sort: equal candidates keep entity-id order.
         List<RobotState> sorted = new(candidates.Count);
-        foreach (RobotState candidate in candidates.OrderByDescending(r => w.IsFullyLoaded(r.Id) ? 1 : 0).ThenByDescending(r => r.Combat?.Ammo ?? 0))
+        foreach (RobotState candidate in candidates.OrderByDescending(r => w.IsFullyLoaded(r.Id) ? 1 : 0).ThenByDescending(r => r.Weapon?.Ammo ?? 0))
         {
             sorted.Add(candidate);
         }
@@ -221,7 +221,7 @@ internal sealed partial class BotCombatDirector
 
         foreach (RobotState robot in w.Robots)
         {
-            if (!robot.IsAlive || robot.Definition != BotDefinitions.CombatRobot || robot.Combat is not CombatState combat)
+            if (!robot.IsAlive || robot.Definition != BotDefinitions.CombatRobot || robot.Weapon is not WeaponState combat)
             {
                 continue;
             }
@@ -231,7 +231,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (!hqThreat.IsNone && combat.Ammo > 0)
+            if (!hqThreat.IsNone && combat.IsLoaded)
             {
                 if (!BotWorld.IsAttacking(combat, hqThreat))
                 {
@@ -243,7 +243,7 @@ internal sealed partial class BotCombatDirector
 
             if (!w.IsFullyLoaded(robot.Id) && hasMunitionsFactory)
             {
-                if (combat.Ammo == 0 || hasAmmoInStockpile)
+                if (!combat.IsLoaded || hasAmmoInStockpile)
                 {
                     w.ForRobot(MatchOrderKind.Rearm, robot.Id, EntityId.None);
                 }
@@ -282,7 +282,7 @@ internal sealed partial class BotCombatDirector
         _readyAttackersBuffer.Clear();
         foreach (RobotState r in w.Robots)
         {
-            if (!r.IsAlive || r.Definition != BotDefinitions.CombatRobot || r.Combat is not CombatState combat)
+            if (!r.IsAlive || r.Definition != BotDefinitions.CombatRobot || r.Weapon is not WeaponState combat)
             {
                 continue;
             }

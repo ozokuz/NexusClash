@@ -54,5 +54,5 @@ public sealed class EarlyEconomyStageTests
 
     private static bool HasStaffedWoodStation(Match match, SideId side) =>
         match.Buildings.Any(station => station is { IsAlive: true, IsOperational: true } && station.Side == side && station.Definition == TestMatches.Station
-            && match.Robots.Any(robot => robot.IsAlive && robot.Worker is WorkerJob job && job.Station == station.Id));
+            && match.Robots.Any(robot => robot.IsAlive && robot.Gathering is GatheringState job && job.Station == station.Id));
 }

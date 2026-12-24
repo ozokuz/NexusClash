@@ -55,7 +55,7 @@ public sealed partial class Match
         int damage = SimMath.Max(1, record.WeaponDamage);
         float interval = SimMath.Max(0.05f, record.ShotInterval);
 
-        RobotState? target = NearestVisibleEnemyRobot(turret.Side, turret.Position, range, combatOnly: false);
+        RobotState? target = NearestVisibleEnemyRobot(turret.Side, turret.Position, range, fightersOnly: false);
         weapon.Target = target?.Id ?? EntityId.None;
         var at = GoodsContext.At(turret.Position);
         DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building with a weapon names one.
@@ -76,14 +76,14 @@ public sealed partial class Match
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
     }
 
-    /// <summary>The nearest live, visible enemy Robot (only Combat robots with <paramref name="combatOnly"/>) whose edge is within <paramref name="range"/>.</summary>
-    private RobotState? NearestVisibleEnemyRobot(SideId side, Vector3 from, float range, bool combatOnly)
+    /// <summary>The nearest live, visible enemy Robot (only those that pick targets by themselves with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
+    private RobotState? NearestVisibleEnemyRobot(SideId side, Vector3 from, float range, bool fightersOnly)
     {
         RobotState? nearest = null;
         float best = float.MaxValue;
         foreach (RobotState candidate in _robots)
         {
-            if (!candidate.IsAlive || (combatOnly && candidate.IsWorker) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
+            if (!candidate.IsAlive || (fightersOnly && !candidate.PicksTargets) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
             {
                 continue;
             }

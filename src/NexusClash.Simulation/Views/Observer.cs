@@ -83,7 +83,6 @@ public static class Observer
                 robot.Id,
                 robot.Side,
                 robot.Definition,
-                robot.IsWorker,
                 robot.Position,
                 robot.Yaw,
                 robot.Hp,
@@ -338,15 +337,17 @@ public static class Observer
 
     private static RobotDetail DetailOf(Match match, RobotState robot, bool withRoute, SideId? viewer)
     {
-        WorkerJob? worker = robot.Worker;
-        CombatState? combat = robot.Combat;
+        GatheringState? gathering = robot.Gathering;
+        BuilderState? builder = robot.Builder;
+        WeaponState? combat = robot.Weapon;
         return new RobotDetail(
-            worker?.State,
-            worker?.CargoType ?? default,
-            worker?.CargoAmount ?? 0,
+            gathering?.Phase,
+            gathering?.CargoType ?? default,
+            gathering?.CargoAmount ?? 0,
+            builder?.Phase,
             combat?.Order,
             combat?.Stop ?? CombatStop.None,
-            combat?.Ammo,
+            combat is { HasMagazine: true } ? combat.Ammo : null,
             combat?.MagazineCapacity ?? 0,
             combat?.AutoRearm ?? false,
             robot.Queue.Count,
@@ -355,33 +356,20 @@ public static class Observer
             TargetsOf(match, robot, viewer),
             match.IsRobotIdle(robot.Id),
             match.EndsWithLoopingOrder(robot.Id),
-            worker?.IsOneTimeDelivery ?? false,
-            worker != null && match.IsActivelyBuilding(robot.Id, worker.ConstructionSite));
+            gathering?.IsOneTimeDelivery ?? false,
+            builder != null && match.IsActivelyBuilding(robot.Id, builder.ConstructionSite));
     }
 
     /// <summary>What <paramref name="robot"/>'s Order works on, naming only what the viewer may know.</summary>
     private static OrderTargets TargetsOf(Match match, RobotState robot, SideId? viewer)
     {
         EntityId Known(EntityId id) => TryLocate(match, id, viewer, out _) ? id : EntityId.None;
-        EntityId attack = EntityId.None;
-        EntityId rearm = EntityId.None;
-        if (robot.Combat is CombatState combat)
-        {
-            attack = combat.Target.IsLive ? Known(combat.Target.Id) : EntityId.None;
-            rearm = Known(combat.RearmStation);
-        }
-
-        if (robot.Worker is not WorkerJob worker)
-        {
-            return new OrderTargets(EntityId.None, EntityId.None, EntityId.None, attack, rearm);
-        }
-
         return new OrderTargets(
-            Known(worker.Station),
-            KnownDeposit(match, worker.Deposit, viewer),
-            Known(worker.ConstructionSite),
-            Known(worker.AttackTarget),
-            rearm);
+            Known(robot.Gathering?.Station ?? EntityId.None),
+            KnownDeposit(match, robot.Gathering?.Deposit ?? EntityId.None, viewer),
+            Known(robot.Builder?.ConstructionSite ?? EntityId.None),
+            robot.Weapon is { Target: { IsLive: true } target } ? Known(target.Id) : EntityId.None,
+            Known(robot.Weapon?.RearmStation ?? EntityId.None));
     }
 
     /// <summary><paramref name="id"/> when the viewer sees that Deposit or its Team found it; otherwise none.</summary>
@@ -402,25 +390,28 @@ public static class Observer
     private static RobotActivity ActivityOf(Match match, RobotState robot, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if (robot.Worker is WorkerJob worker)
+        if (robot.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
-            RawResourceType? depositGood = match.TryGetDeposit(worker.Deposit, out DepositState deposit) ? deposit.Good : null;
-            return worker.State switch
+            RawResourceType? depositGood = match.TryGetDeposit(gathering.Deposit, out DepositState deposit) ? deposit.Good : null;
+            return gathering.Phase switch
             {
-                WorkerState.MovingToDeposit => new RobotActivity(RobotActivityKind.MovingToDeposit, null, depositGood),
-                WorkerState.Gathering => new RobotActivity(RobotActivityKind.Gathering, null, depositGood),
-                WorkerState.MovingToStation => worker.IsOneTimeDelivery
-                    ? new RobotActivity(RobotActivityKind.DeliveringCargo, Subject(worker.Station), worker.CargoType)
-                    : new RobotActivity(RobotActivityKind.ReturningCargo, Subject(worker.Station)),
-                WorkerState.Unloading => new RobotActivity(RobotActivityKind.Unloading, Subject(worker.Station)),
-                WorkerState.MovingToConstructionSite => new RobotActivity(RobotActivityKind.MovingToBuild, Subject(worker.ConstructionSite)),
-                WorkerState.Building => new RobotActivity(RobotActivityKind.Building, Subject(worker.ConstructionSite)),
-                WorkerState.Attacking => new RobotActivity(RobotActivityKind.Attacking, Subject(worker.AttackTarget)),
-                _ => new RobotActivity(robot.Mover.IsMoving ? RobotActivityKind.Moving : RobotActivityKind.Idle),
+                GatheringPhase.MovingToDeposit => new RobotActivity(RobotActivityKind.MovingToDeposit, null, depositGood),
+                GatheringPhase.Gathering => new RobotActivity(RobotActivityKind.Gathering, null, depositGood),
+                GatheringPhase.Unloading => new RobotActivity(RobotActivityKind.Unloading, Subject(gathering.Station)),
+                _ => gathering.IsOneTimeDelivery
+                    ? new RobotActivity(RobotActivityKind.DeliveringCargo, Subject(gathering.Station), gathering.CargoType)
+                    : new RobotActivity(RobotActivityKind.ReturningCargo, Subject(gathering.Station)),
             };
         }
 
-        if (robot.Combat is CombatState combat)
+        if (robot.Builder is { Phase: not BuilderPhase.Idle } builder)
+        {
+            return new RobotActivity(
+                builder.Phase == BuilderPhase.Building ? RobotActivityKind.Building : RobotActivityKind.MovingToBuild,
+                Subject(builder.ConstructionSite));
+        }
+
+        if (robot.Weapon is { Order: not CombatOrder.Idle } combat)
         {
             return combat.Order switch
             {
@@ -429,9 +420,8 @@ public static class Observer
                     combat.Target.IsLive ? Subject(combat.Target.Id) : null),
                 CombatOrder.Rearming => new RobotActivity(RobotActivityKind.Rearming),
                 CombatOrder.WaitingForAmmo => new RobotActivity(RobotActivityKind.WaitingForAmmo),
-                CombatOrder.Moving => new RobotActivity(RobotActivityKind.Moving),
                 CombatOrder.AttackMoving => new RobotActivity(RobotActivityKind.AttackMoving),
-                _ => new RobotActivity(robot.Mover.IsMoving ? RobotActivityKind.Moving : RobotActivityKind.Idle),
+                _ => new RobotActivity(RobotActivityKind.Moving),
             };
         }
 
@@ -466,7 +456,7 @@ public static class Observer
     {
         EntityId target = EntityId.None;
         MatchOrderKind kind = MatchOrderKind.Move;
-        if (robot.Combat is CombatState combat)
+        if (robot.Weapon is WeaponState combat)
         {
             switch (combat.Order)
             {
@@ -484,27 +474,15 @@ public static class Observer
             }
         }
 
-        if (robot.Worker is WorkerJob worker)
+        if (robot.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
-            switch (worker.State)
-            {
-                case WorkerState.Attacking:
-                    target = worker.AttackTarget;
-                    kind = MatchOrderKind.Attack;
-                    break;
-                case WorkerState.MovingToConstructionSite:
-                case WorkerState.Building:
-                    target = worker.ConstructionSite;
-                    kind = MatchOrderKind.Build;
-                    break;
-                case WorkerState.MovingToDeposit:
-                case WorkerState.Gathering:
-                case WorkerState.MovingToStation:
-                case WorkerState.Unloading:
-                    target = worker.Station;
-                    kind = MatchOrderKind.AssignWorker;
-                    break;
-            }
+            target = gathering.Station;
+            kind = MatchOrderKind.AssignWorker;
+        }
+        else if (robot.Builder is { Phase: not BuilderPhase.Idle } builder)
+        {
+            target = builder.ConstructionSite;
+            kind = MatchOrderKind.Build;
         }
 
         if (TryLocate(match, target, viewer, out Vector3 point))

@@ -61,7 +61,7 @@ public sealed class BotDuelTests
 
             foreach (RobotState robot in match.Robots)
             {
-                if (robot is { IsAlive: true, Combat.Order: CombatOrder.Rearming }
+                if (robot is { IsAlive: true, Weapon.Order: CombatOrder.Rearming }
                     && lastOrderOfRobot.TryGetValue(robot.Id, out MatchOrderKind last) && last == MatchOrderKind.AttackMove)
                 {
                     rearmedByThemselves.Add(robot.Side);

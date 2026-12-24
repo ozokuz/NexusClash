@@ -77,11 +77,22 @@ public sealed class MatchDefinitionsTests
     [Fact]
     public void AWeaponMustNameAKnownGood()
     {
-        RobotRecord armed = Worker() with { MagazineCapacity = 10 };
+        static RobotRecord Firing(DefinitionId good) =>
+            Worker() with { Weapon = new WeaponRecord { Damage = 1, Magazine = new MagazineRecord(10, good) } };
 
-        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [armed]));
-        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [armed with { WeaponGood = new DefinitionId("gold") }]));
-        Assert.True(BuildDefinitions(robots: [armed with { WeaponGood = _metal }]).HasRobot(_worker));
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [Firing(new DefinitionId("gold"))]));
+        Assert.True(BuildDefinitions(robots: [Firing(_metal)]).HasRobot(_worker));
+    }
+
+    [Fact]
+    public void AGatheringRobotMustNameKnownGoods()
+    {
+        static RobotRecord Gathering(params DefinitionId[] goods) =>
+            Worker() with { Gathering = new GatheringRecord { Goods = [.. goods], CarryCapacity = 1 } };
+
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [Gathering()]));
+        Assert.Throws<ArgumentException>(() => BuildDefinitions(robots: [Gathering(_wood, new DefinitionId("gold"))]));
+        Assert.True(BuildDefinitions(robots: [Gathering(_wood)]).HasRobot(_worker));
     }
 
     [Fact]

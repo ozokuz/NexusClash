@@ -38,8 +38,8 @@ public sealed class QueuedOrderTests
         Assert.Equal(OrderRejection.NotQueueable, TestOrders.Queue(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [combat]).Rejection);
         Assert.Equal(OrderRejection.FriendlyTarget, TestOrders.Queue(match, MatchOrderKind.Attack, SideId.Cyan, [combat], friend).Rejection);
         Assert.Equal(OrderRejection.NotOwned, TestOrders.Queue(match, MatchOrderKind.DeliverCargo, SideId.Cyan, [worker], enemyStation).Rejection);
-        Assert.Equal(OrderRejection.NotAWorker, TestOrders.Queue(match, MatchOrderKind.Build, SideId.Cyan, [combat], station).Rejection);
-        Assert.Equal(OrderRejection.NotACombatRobot, TestOrders.Queue(match, MatchOrderKind.Rearm, SideId.Cyan, [worker]).Rejection);
+        Assert.Equal(OrderRejection.CannotBuild, TestOrders.Queue(match, MatchOrderKind.Build, SideId.Cyan, [combat], station).Rejection);
+        Assert.Equal(OrderRejection.CannotRearm, TestOrders.Queue(match, MatchOrderKind.Rearm, SideId.Cyan, [worker]).Rejection);
     }
 
     [Fact]
