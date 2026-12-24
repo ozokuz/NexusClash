@@ -67,6 +67,87 @@ public sealed class ChargeScanTests
         Assert.True(TestMatches.RunUntil(match, () => !match.TryGetUnit(below, out _), 25f));
     }
 
+    /// <summary>However many enemies above rank before it, the fighter it can reach is found, even past a building it can already hit.</summary>
+    [Theory]
+    [InlineData(0, true, true)]
+    [InlineData(2, true, true)]
+    [InlineData(3, true, true)]
+    [InlineData(6, true, true)]
+    [InlineData(3, false, true)]
+    [InlineData(6, false, true)]
+    [InlineData(3, true, false)]
+    [InlineData(6, true, false)]
+    public void AUnitPrefersAFighterItCanReachToABuildingInRange(int above, bool withBuilding, bool attackMove)
+    {
+        Match match = BelowACliff(withRamp: false, out _, out GeneratedMap map);
+        for (int i = 0; i < above; i++)
+        {
+            SpawnAbove(match, map, i);
+        }
+
+        EntityId fighter = StageFighterBelow(match, map, withBuilding, attackMove);
+
+        Assert.True(TestMatches.RunUntil(match, () => !match.TryGetUnit(fighter, out _), 15f));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void AUnitFindsTheFighterItCanReachWhileThoseAboveDieOrMove(bool die, bool attackMove)
+    {
+        Match match = BelowACliff(withRamp: false, out _, out GeneratedMap map);
+        List<EntityId> above = [];
+        for (int i = 0; i < 8; i++)
+        {
+            above.Add(SpawnAbove(match, map, i));
+        }
+
+        EntityId fighter = StageFighterBelow(match, map, withBuilding: true, attackMove);
+
+        // Every few ticks, so that the order of the enemies changes between one scan and the next.
+        for (int tick = 0; tick < 15 * TickRate.TicksPerSecond && match.TryGetUnit(fighter, out _); tick++)
+        {
+            int step = tick / 7;
+            if (tick % 7 == 0 && die && step < above.Count)
+            {
+                TestDamage.Destroy(match, above[step]);
+            }
+            else if (tick % 7 == 0 && !die)
+            {
+                Vector3 to = map.Terrain.OnGround(new Vector3(step % 2 == 0 ? 3f : 6f, 0f, 13f + (step % 5)));
+                Assert.True(TestOrders.Move(match, [above[step % above.Count]], to).Succeeded);
+            }
+            else
+            {
+                match.Step();
+            }
+        }
+
+        Assert.False(match.TryGetUnit(fighter, out _));
+    }
+
+    [Fact]
+    public void ACrowdHittingABuildingSearchesFewPathsToTheFightersAbove()
+    {
+        Match match = BelowACliff(withRamp: false, out CountingPathfinder paths, out GeneratedMap map);
+        List<EntityId> crowd = SpawnCrowd(match, map, TestMelee.Swordsman);
+        for (int i = 0; i < 20; i++)
+        {
+            SpawnAbove(match, map, i);
+        }
+
+        EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, map.Terrain.OnGround(new Vector3(-3f, 0f, 19f)));
+        Vector3 point = map.Terrain.OnGround(new Vector3(-3f, 0f, 23f));
+        Assert.True(TestOrders.Move(match, [.. crowd], point, MatchOrderKind.AttackMove).Succeeded);
+
+        int peak = PeakSearches(match, paths);
+
+        Assert.InRange(peak, 1, MostSearches);
+        Assert.False(match.TryGetBuilding(station, out _), "The crowd did not hit the building down.");
+    }
+
     [Fact]
     public void UnitsThatDoNotChargeSearchNoPaths()
     {
@@ -99,7 +180,25 @@ public sealed class ChargeScanTests
         return crowd;
     }
 
-    private static void SpawnAbove(Match match, GeneratedMap map, int index) =>
+    /// <summary>A tough melee Unit below the cliff, a fighter it can reach further off, and perhaps a building in its weapon range.</summary>
+    private static EntityId StageFighterBelow(Match match, GeneratedMap map, bool withBuilding, bool attackMove)
+    {
+        if (withBuilding)
+        {
+            match.AddBuilding(SideId.Orange, TestMatches.Station, map.Terrain.OnGround(new Vector3(-1f, 0f, 18f)));
+        }
+
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMelee.Shieldbearer, map.Terrain.OnGround(new Vector3(-1f, 0f, 15.6f)));
+        EntityId fighter = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, map.Terrain.OnGround(new Vector3(-8f, 0f, 14f)));
+        if (attackMove)
+        {
+            Assert.True(TestOrders.Move(match, [unit], map.Terrain.OnGround(new Vector3(-1f, 0f, 10f)), MatchOrderKind.AttackMove).Succeeded);
+        }
+
+        return fighter;
+    }
+
+    private static EntityId SpawnAbove(Match match, GeneratedMap map, int index) =>
         match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, map.Terrain.OnGround(new Vector3(3f + (index % 4 * 0.6f), 0f, 15f + (index / 4 * 0.6f))));
 
     /// <summary>The most path searches in one tick, over a few seconds.</summary>

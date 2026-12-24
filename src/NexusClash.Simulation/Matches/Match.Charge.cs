@@ -180,7 +180,8 @@ public sealed partial class Match
     /// Makes the best enemy in engage range that the Unit can reach its charge's target and sets off
     /// for it: the nearest fighter while Idle, by an Attack-move's priorities on one. One scan looks for
     /// a path to a few enemies, best first; when it finds none, the next scan goes on after them, and the
-    /// enemy already charged stays the target while it can be reached. False when there is none.
+    /// enemy already charged stays the target while it can be reached, or else it fights one that is in
+    /// weapon range already. False when there is none.
     /// </summary>
     private bool TryPickChargeTarget(UnitState unit, WeaponState combat, ChargeState charge, bool attackMove)
     {
@@ -189,6 +190,7 @@ public sealed partial class Match
         int end = from + SimMath.Max(1, Definitions.Rules.ChargeScanPaths);
         charge.ScanFrom = 0;
         TargetShape? charged = null;
+        EntityId inReach = EntityId.None;
         for (int i = 0; i < _chargeCandidates.Count; i++)
         {
             EntityId id = _chargeCandidates[i].Id;
@@ -204,6 +206,13 @@ public sealed partial class Match
                 continue;
             }
 
+            if (i >= end)
+            {
+                // Better ones may still be reachable: it fights this one while the next scans look at them.
+                inReach = id;
+                break;
+            }
+
             if (inRange || TrySetOff(shape))
             {
                 charge.Target = id;
@@ -212,7 +221,13 @@ public sealed partial class Match
         }
 
         charge.ScanFrom = end < _chargeCandidates.Count ? end : 0;
-        return charged is TargetShape current && TrySetOff(current);
+        if (charged is TargetShape current && TrySetOff(current))
+        {
+            return true;
+        }
+
+        charge.Target = inReach.IsNone ? charge.Target : inReach;
+        return !inReach.IsNone;
 
         bool TrySetOff(TargetShape shape) =>
             TryFindChargePath(unit, combat, shape, out Vector3 point, out Vector3[]? path)
