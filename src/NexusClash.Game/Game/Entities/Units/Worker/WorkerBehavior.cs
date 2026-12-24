@@ -36,9 +36,7 @@ public sealed partial class WorkerBehavior : Node
 
     public GatheringPhase Phase => Shown?.Gathering ?? GatheringPhase.Idle;
     public Building? AssignedStation => Shown is UnitDetail detail ? ResolveBuilding(detail.Targets.Station) : null;
-    public Building? AssignedConstructionSite => Shown is UnitDetail detail ? ResolveBuilding(detail.Targets.ConstructionSite) : null;
     public Deposit? TargetDeposit => Shown is UnitDetail detail ? ResolveDeposit(detail.Targets.Deposit) : null;
-    public SideEntity? AttackTarget => Shown is UnitDetail detail ? ResolveEntity(detail.Targets.Attack) : null;
     /// <summary>The Good last carried; null before the first cargo.</summary>
     public DefinitionId? CargoType => Shown?.Cargo ?? _unboundCargoType;
     public int CargoAmount => Shown?.CargoAmount ?? _unboundCargoAmount;
@@ -96,14 +94,6 @@ public sealed partial class WorkerBehavior : Node
         return !id.IsNone && Controller is MatchController controller
             && controller.TryGetDeposit(id, out Deposit? deposit) && deposit != null && GodotObject.IsInstanceValid(deposit)
             ? deposit
-            : null;
-    }
-
-    private SideEntity? ResolveEntity(EntityId id)
-    {
-        return !id.IsNone && Controller is MatchController controller
-            && controller.TryGetEntity(id, out SideEntity? entity) && entity != null && GodotObject.IsInstanceValid(entity)
-            ? entity
             : null;
     }
 }

@@ -57,7 +57,7 @@ public sealed class BuildingCatalog
     /// <summary>The ids a player can place, in Build bar and hotkey order.</summary>
     public DefinitionId[] Buildable { get; }
 
-    /// <summary>The building each Side starts with.</summary>
+    /// <summary>The first HQ listed, for what every HQ shares, such as its footprint; a Side starts with its Faction's.</summary>
     public BuildingDefinition Hq
     {
         get

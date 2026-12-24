@@ -49,6 +49,8 @@ internal static class ShippedDefinitions
                 new BotScarceGoodRecord { Good = new DefinitionId("wood"), Below = 31, ComparedTo = new DefinitionId("ore"), DonorPenalty = 80f },
                 new BotScarceGoodRecord { Good = new DefinitionId("crystal"), Below = 16, DonorPenalty = 60f },
             ],
+            UnderstaffedDonorPenalty = 200f,
+            CargoDonorPenalty = 50f,
         },
     };
 

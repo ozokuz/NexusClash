@@ -31,6 +31,12 @@ public sealed record BotPlanRecord
 
     /// <summary>When taking a Worker off gathering a Raw resource, to build, costs the Side more than the walk.</summary>
     public ValueList<BotScarceGoodRecord> ScarceGoods { get; init; } = [];
+
+    /// <summary>The metres of walking it is worth to take a builder from another Station instead of one that would be left short of Workers.</summary>
+    public float UnderstaffedDonorPenalty { get; init; }
+
+    /// <summary>The metres of walking it is worth to take another Worker to build instead of one carrying cargo.</summary>
+    public float CargoDonorPenalty { get; init; }
 }
 
 /// <summary>A factory the Bot adds more of after its opening: it does so while what the factory makes is short, or for a Production building plentiful.</summary>
