@@ -71,6 +71,12 @@ public static class GoodCatalog
         return _cachedById!.TryGetValue(good, out GoodEntry entry) ? entry.Icon : null;
     }
 
+    /// <summary>The colour of the Good's Deposits on the Minimap and the Map preview.</summary>
+    public static Color GetMapColor(DefinitionId good) => GetDefinition(good)?.MapColor ?? Colors.White;
+
+    /// <summary>The fill of a cargo bar holding the Good; white for none.</summary>
+    public static Color GetBarColor(DefinitionId? good) => good is { } held ? GetDefinition(held)?.BarColor ?? Colors.White : Colors.White;
+
     /// <summary>
     /// The Goods still missing from <paramref name="available"/> to pay
     /// <paramref name="cost"/>, in running text: "3 Metal", "3 Metal and 2 Crystal",

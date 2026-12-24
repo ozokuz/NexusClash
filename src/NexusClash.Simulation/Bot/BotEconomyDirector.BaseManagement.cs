@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Bot;
@@ -22,7 +23,7 @@ internal sealed partial class BotEconomyDirector
         _depletedStationsBuffer.Clear();
         foreach (BuildingState b in w.Buildings)
         {
-            if (!b.IsAlive || b.IsDeconstructing || !w.TryGetStationGood(b, out RawResourceType good))
+            if (!b.IsAlive || b.IsDeconstructing || !w.TryGetStationGood(b, out DefinitionId good))
             {
                 continue;
             }

@@ -222,7 +222,7 @@ public sealed partial class HumanPlayerInput
         for (int i = 0; i < selected.Count; i++)
         {
             Robot r = selected[i];
-            if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && !r.IsWorker)
+            if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.HasMagazine)
             {
                 hasCombatRobot = true;
                 break;

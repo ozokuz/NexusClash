@@ -133,7 +133,7 @@ internal static class BotTestHarness
             }
 
             string st = r.Worker.AssignedStation != null ? r.Worker.AssignedStation.Type.ToString() : "None";
-            sb.Append($"{r.Worker.State}({st},cargo={r.Worker.CargoAmount})");
+            sb.Append($"{r.Worker.Phase}({st},cargo={r.Worker.CargoAmount})");
         }
         return sb.ToString();
     }

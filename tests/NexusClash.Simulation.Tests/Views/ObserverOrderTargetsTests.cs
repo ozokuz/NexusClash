@@ -23,7 +23,7 @@ public sealed class ObserverOrderTargetsTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, _west);
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _west + new Vector3(5f, 0f, 0f), 100);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(5f, 0f, 0f), 100);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west + new Vector3(0f, 0f, 3f));
         match.Fog.Refresh();
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetRobot(worker, out RobotView idle));

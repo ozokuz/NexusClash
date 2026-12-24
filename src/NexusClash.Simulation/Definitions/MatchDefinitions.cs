@@ -91,7 +91,7 @@ public sealed class MatchDefinitions
         AddGoods(used, faction.OpeningGoods);
         foreach (OpeningRobots opening in faction.OpeningRobots)
         {
-            AddGood(used, GetRobot(opening.Robot).WeaponGood);
+            AddGood(used, GetRobot(opening.Robot).Weapon?.Magazine?.Good);
         }
 
         AddGoodsOfUsing(used, GetBuilding(faction.Hq));
@@ -130,7 +130,7 @@ public sealed class MatchDefinitions
         {
             RobotRecord robot = GetRobot(id);
             AddGoods(used, robot.BuildCost);
-            AddGood(used, robot.WeaponGood);
+            AddGood(used, robot.Weapon?.Magazine?.Good);
         }
     }
 
@@ -177,15 +177,10 @@ public sealed class MatchDefinitions
 
     private void Validate()
     {
-        foreach (ClusterDepositCount count in Rules.ClusterDeposits)
-        {
-            RequireGood(count.Good, "the Deposits per Cluster");
-        }
-
         foreach (RobotRecord robot in Robots)
         {
             RequireGoods(robot.BuildCost, $"Robot \"{robot.Id}\"");
-            RequireWeaponGood(robot.WeaponGood, robot.MagazineCapacity > 0, $"Robot \"{robot.Id}\"");
+            RequireAbilities(robot);
         }
 
         foreach (BuildingRecord building in Buildings)
@@ -293,6 +288,28 @@ public sealed class MatchDefinitions
         foreach (GoodAmount amount in amounts)
         {
             RequireGood(amount.Good, owner);
+        }
+    }
+
+    private void RequireAbilities(RobotRecord robot)
+    {
+        string owner = $"Robot \"{robot.Id}\"";
+        if (robot.Gathering is GatheringRecord gathering)
+        {
+            if (gathering.Goods.Count == 0)
+            {
+                throw new ArgumentException($"{owner} gathers but names no Good it gathers.");
+            }
+
+            foreach (DefinitionId good in gathering.Goods)
+            {
+                RequireGood(good, owner);
+            }
+        }
+
+        if (robot.Weapon?.Magazine is MagazineRecord magazine)
+        {
+            RequireGood(magazine.Good, owner);
         }
     }
 

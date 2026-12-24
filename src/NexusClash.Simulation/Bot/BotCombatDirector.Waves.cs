@@ -32,7 +32,7 @@ internal sealed partial class BotCombatDirector
         _emptyMagazineBuffer.Clear();
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Robot(id) is not { IsAlive: true, Combat: CombatState combat } attacker)
+            if (w.Robot(id) is not { IsAlive: true, Weapon: WeaponState combat } attacker)
             {
                 continue;
             }
@@ -43,7 +43,7 @@ internal sealed partial class BotCombatDirector
             }
 
             // It ran empty with no Munitions Factory to go to and stopped: Rearm it by Order once one stands.
-            if (combat.Ammo <= 0)
+            if (!combat.IsLoaded)
             {
                 if (canRearm && combat.Order == CombatOrder.Idle)
                 {
@@ -170,7 +170,7 @@ internal sealed partial class BotCombatDirector
         int count = 0;
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Robot(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Combat))
+            if (w.Robot(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Weapon))
             {
                 sum += r.Position;
                 count++;
@@ -198,7 +198,7 @@ internal sealed partial class BotCombatDirector
         float radiusSqr = radius * radius;
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Robot(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Combat)
+            if (w.Robot(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Weapon)
                 && BotWorld.HorizontalSqrDistance(r.Position, worldPos) <= radiusSqr)
             {
                 return true;

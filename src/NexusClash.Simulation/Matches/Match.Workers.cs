@@ -8,9 +8,10 @@ using NexusClash.Simulation.Robots;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Worker Orders: Assign to Station (gather from Deposits in the Station's range, unload, repeat),
-/// Deliver Cargo, Build, and melee attacks. Cargo is never thrown away: a Worker that loses its
-/// Station keeps it. Every target is named by entity id and checked again each tick.
+/// Gathering and Build Orders: Assign to Station (gather from Deposits in the Station's range, unload,
+/// repeat) and Deliver Cargo for Robots that can gather, Build for those that can build. Cargo is
+/// never thrown away: a Robot that loses its Station keeps it. Every target is named by entity id
+/// and checked again each tick.
 /// </summary>
 public sealed partial class Match
 {
@@ -18,13 +19,13 @@ public sealed partial class Match
     private WorkerOrderRejection AssignWorker(EntityId robot, EntityId station)
     {
         WorkerOrderRejection rejection = ValidateStationOrder(robot, station, requireCargo: false,
-            out RobotState? worker, out RawResourceType stationGood, out bool inReach, out Vector3 point, out Vector3[]? path);
+            out RobotState? worker, out DefinitionId stationGood, out bool inReach, out Vector3 point, out Vector3[]? path);
         if (rejection != WorkerOrderRejection.None)
         {
             return rejection;
         }
 
-        WorkerJob job = worker!.Worker!;
+        GatheringState job = worker!.Gathering!;
         if (job.HasCargo)
         {
             EntityId cargoStation = station;
@@ -34,7 +35,7 @@ public sealed partial class Match
                 return WorkerOrderRejection.NoCargoStation;
             }
 
-            ClearWorkerOrder(worker);
+            ClearOrders(worker);
             job.StationAfterUnload = cargoStation == station ? EntityId.None : station;
             BeginStationTrip(worker, cargoStation, inReach, point, path);
             return WorkerOrderRejection.None;
@@ -45,10 +46,10 @@ public sealed partial class Match
             return WorkerOrderRejection.NoReachableDeposit;
         }
 
-        ClearWorkerOrder(worker);
+        ClearOrders(worker);
         job.Station = station;
         job.Deposit = deposit;
-        job.State = WorkerState.MovingToDeposit;
+        job.Phase = GatheringPhase.MovingToDeposit;
         worker.Mover.TryMoveToValidated(this, depositPoint, depositPath, Definitions.Rules.WorkerStopDistance);
         return WorkerOrderRejection.None;
     }
@@ -63,8 +64,8 @@ public sealed partial class Match
             return rejection;
         }
 
-        ClearWorkerOrder(worker!);
-        worker!.Worker!.IsOneTimeDelivery = true;
+        ClearOrders(worker!);
+        worker!.Gathering!.IsOneTimeDelivery = true;
         BeginStationTrip(worker, station, inReach, point, path);
         return WorkerOrderRejection.None;
     }
@@ -72,9 +73,9 @@ public sealed partial class Match
     /// <summary>Sends Worker <paramref name="robot"/> to build Construction site <paramref name="site"/>.</summary>
     private WorkerOrderRejection Build(EntityId robot, EntityId site)
     {
-        if (!_robotsById.TryGetValue(robot, out RobotState? worker) || !worker.IsAlive || worker.Worker == null)
+        if (!_robotsById.TryGetValue(robot, out RobotState? worker) || !worker.IsAlive || worker.Builder == null)
         {
-            return WorkerOrderRejection.NotAWorker;
+            return WorkerOrderRejection.CannotBuild;
         }
 
         if (!_buildingsById.TryGetValue(site, out BuildingState? building) || !building.IsAlive)
@@ -101,71 +102,19 @@ public sealed partial class Match
             return WorkerOrderRejection.ConstructionSiteUnreachable;
         }
 
-        ClearWorkerOrder(worker);
-        WorkerJob job = worker.Worker;
+        ClearOrders(worker);
+        BuilderState job = worker.Builder;
         job.ConstructionSite = site;
         AssignBuilder(site, worker.Id);
         if (inReach)
         {
             worker.Mover.Stop(this);
-            job.State = WorkerState.Building;
+            job.Phase = BuilderPhase.Building;
         }
         else
         {
-            job.State = WorkerState.MovingToConstructionSite;
+            job.Phase = BuilderPhase.MovingToConstructionSite;
             worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
-        }
-
-        return WorkerOrderRejection.None;
-    }
-
-    /// <summary>Sends Worker <paramref name="robot"/> to attack Robot or building <paramref name="target"/> in melee.</summary>
-    private WorkerOrderRejection WorkerAttack(EntityId robot, EntityId target, bool matchEnded = false)
-    {
-        if (!_robotsById.TryGetValue(robot, out RobotState? worker) || !worker.IsAlive || worker.Worker == null)
-        {
-            return WorkerOrderRejection.NotAWorker;
-        }
-
-        if (matchEnded)
-        {
-            return WorkerOrderRejection.MatchEnded;
-        }
-
-        if (!TryGetTarget(target, out TargetShape shape))
-        {
-            return WorkerOrderRejection.InvalidTarget;
-        }
-
-        if (MatchFormats.AreAllies(Settings.Format, shape.Side, worker.Side))
-        {
-            return WorkerOrderRejection.FriendlyTarget;
-        }
-
-        if (!Fog.CanTarget(worker.Side, target))
-        {
-            return WorkerOrderRejection.TargetNotVisible;
-        }
-
-        float meleeRange = MeleeRangeOf(worker);
-        Vector3 point = worker.Position;
-        Vector3[]? path = null;
-        bool inRange = shape.DistanceToEdge(worker.Position) <= meleeRange + 0.15f;
-        if (!inRange && !TryFindAttackPoint(worker, shape, meleeRange, out point, out path))
-        {
-            return WorkerOrderRejection.TargetUnreachable;
-        }
-
-        ClearWorkerOrder(worker);
-        worker.Worker.AttackTarget = target;
-        worker.Worker.State = WorkerState.Attacking;
-        if (inRange)
-        {
-            worker.Mover.Stop(this);
-        }
-        else
-        {
-            worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.MeleeStopDistance);
         }
 
         return WorkerOrderRejection.None;
@@ -174,10 +123,10 @@ public sealed partial class Match
     /// <summary>True when Robot <paramref name="robot"/> is in reach of <paramref name="site"/> and building it.</summary>
     internal bool IsActivelyBuilding(EntityId robot, EntityId site)
     {
-        return _robotsById.TryGetValue(robot, out RobotState? worker) && worker.IsAlive && worker.Worker != null
+        return _robotsById.TryGetValue(robot, out RobotState? worker) && worker.IsAlive && worker.Builder != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
             && building.IsAlive && building.IsUnderConstruction && building.Side == worker.Side
-            && worker.Worker.State == WorkerState.Building && worker.Worker.ConstructionSite == site
+            && worker.Builder.Phase == BuilderPhase.Building && worker.Builder.ConstructionSite == site
             && IsInBuildReach(worker, building);
     }
 
@@ -190,33 +139,48 @@ public sealed partial class Match
         && !IsOnFootprint(worker, SiteArea.Of(site, 0f));
 
     /// <summary>The Good a Resource Station takes; false for any other building.</summary>
-    internal bool TryGetStationGood(EntityId building, out RawResourceType good)
+    internal bool TryGetStationGood(EntityId building, out DefinitionId good)
     {
-        good = RawResourceType.Wood;
+        good = default;
         return _buildingsById.TryGetValue(building, out BuildingState? state) && TryGetStationGood(state, out good);
     }
 
-    /// <summary>Drops the Worker's Order and lets go of its Station and Construction site; its cargo stays.</summary>
-    private void ClearWorkerOrder(RobotState worker)
+    /// <summary>Drops whatever Order <paramref name="robot"/> has, in every part, before it takes another; its cargo and Ammo stay.</summary>
+    private void ClearOrders(RobotState robot)
     {
-        WorkerJob job = worker.Worker!;
-        ReleaseConstructionSite(worker);
+        ClearWork(robot);
+        robot.Weapon?.ClearOrder();
+    }
+
+    /// <summary>Drops the Robot's gathering or Build Order and lets go of its Station and Construction site; its cargo stays.</summary>
+    private void ClearWork(RobotState robot)
+    {
+        ReleaseConstructionSite(robot);
+        if (robot.Gathering is not GatheringState job)
+        {
+            return;
+        }
+
         job.Station = EntityId.None;
         job.StationAfterUnload = EntityId.None;
         job.Deposit = EntityId.None;
         job.IsOneTimeDelivery = false;
-        job.AttackTarget = EntityId.None;
-        job.State = WorkerState.Idle;
+        job.Phase = GatheringPhase.Idle;
         job.GatherUnitTimer = 0f;
         job.UnloadTimer = 0f;
     }
 
-    private void ReleaseConstructionSite(RobotState worker)
+    private void ReleaseConstructionSite(RobotState robot)
     {
-        WorkerJob job = worker.Worker!;
+        if (robot.Builder is not BuilderState job)
+        {
+            return;
+        }
+
+        job.Phase = BuilderPhase.Idle;
         if (!job.ConstructionSite.IsNone)
         {
-            ReleaseBuilder(job.ConstructionSite, worker.Id);
+            ReleaseBuilder(job.ConstructionSite, robot.Id);
             job.ConstructionSite = EntityId.None;
         }
     }
@@ -226,18 +190,18 @@ public sealed partial class Match
         EntityId station,
         bool requireCargo,
         out RobotState? worker,
-        out RawResourceType stationGood,
+        out DefinitionId stationGood,
         out bool inReach,
         out Vector3 point,
         out Vector3[]? path)
     {
-        stationGood = RawResourceType.Wood;
+        stationGood = default;
         inReach = false;
         point = Vector3.Zero;
         path = null;
-        if (!_robotsById.TryGetValue(robot, out worker) || !worker.IsAlive || worker.Worker == null)
+        if (!_robotsById.TryGetValue(robot, out worker) || !worker.IsAlive || worker.Gathering == null)
         {
-            return WorkerOrderRejection.NotAWorker;
+            return WorkerOrderRejection.CannotGather;
         }
 
         if (!_buildingsById.TryGetValue(station, out BuildingState? building) || !building.IsAlive)
@@ -262,15 +226,19 @@ public sealed partial class Match
 
         if (requireCargo)
         {
-            if (worker.Worker.CargoAmount <= 0)
+            if (worker.Gathering.CargoAmount <= 0)
             {
                 return WorkerOrderRejection.NoCargo;
             }
 
-            if (worker.Worker.CargoType != stationGood)
+            if (worker.Gathering.CargoType != stationGood)
             {
                 return WorkerOrderRejection.CargoMismatch;
             }
+        }
+        else if (!Definitions.GetRobot(worker.Definition).Gathering!.Gathers(stationGood))
+        {
+            return WorkerOrderRejection.CannotGatherGood;
         }
 
         return TryFindStationApproach(worker, building, out inReach, out point, out path)
@@ -280,7 +248,7 @@ public sealed partial class Match
 
     private bool TryFindClosestCargoStation(
         RobotState worker,
-        RawResourceType cargoType,
+        DefinitionId? cargoType,
         out EntityId station,
         out bool inReach,
         out Vector3 point,
@@ -294,7 +262,7 @@ public sealed partial class Match
         foreach (BuildingState candidate in _buildings)
         {
             if (candidate.Side != worker.Side || !candidate.IsOperational
-                || !TryGetStationGood(candidate, out RawResourceType good) || good != cargoType)
+                || !TryGetStationGood(candidate, out DefinitionId good) || good != cargoType)
             {
                 continue;
             }
@@ -329,7 +297,7 @@ public sealed partial class Match
     private bool TryFindReachableDeposit(
         RobotState worker,
         BuildingState station,
-        RawResourceType good,
+        DefinitionId good,
         out EntityId chosen,
         out Vector3 point,
         out Vector3[]? path)
@@ -387,27 +355,14 @@ public sealed partial class Match
         return _depositsById.TryGetValue(id, out deposit) && !deposit.IsDepleted;
     }
 
-    private bool TryGetStationGood(BuildingState building, out RawResourceType good)
+    private bool TryGetStationGood(BuildingState building, out DefinitionId good)
     {
-        good = RawResourceType.Wood;
         DefinitionId? stationGood = Definitions.GetBuilding(building.Definition).StationGood;
-        if (stationGood is not DefinitionId id)
-        {
-            return false;
-        }
-
-        switch (id.Value)
-        {
-            case "wood": good = RawResourceType.Wood; return true;
-            case "ore": good = RawResourceType.Ore; return true;
-            case "crystal": good = RawResourceType.Crystal; return true;
-            default: return false;
-        }
+        good = stationGood.GetValueOrDefault();
+        return stationGood.HasValue;
     }
 
     private float InteractionReachOf(RobotState robot) => Definitions.GetRobot(robot.Definition).InteractionReach;
-
-    private float MeleeRangeOf(RobotState robot) => SimMath.Max(0.5f, Definitions.GetRobot(robot.Definition).AttackRange);
 
     private static bool IsWithinReach(RobotState robot, Vector3 closestEdgePoint, float reach)
     {

@@ -27,11 +27,11 @@ public sealed class AttackMoveTests
         match.SetAmmo(shooter, 24);
 
         StartAttackMove(match, shooter, new Vector3(12f, 0f, 0f));
-        Assert.Equal(CombatOrder.AttackMoving, match.GetRobot(shooter).Combat!.Order);
+        Assert.Equal(CombatOrder.AttackMoving, match.GetRobot(shooter).Weapon!.Order);
 
         Assert.True(TestMatches.RunUntil(match, () => !match.TryGetRobot(worker, out _), 20f));
         Assert.True(match.GetRobot(shooter).Position.X < 0f);
-        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Combat!.Order == CombatOrder.Idle, 20f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetRobot(shooter).Weapon!.Order == CombatOrder.Idle, 20f));
         Assert.True(match.GetRobot(shooter).Position.X > 10f);
     }
 
@@ -65,7 +65,7 @@ public sealed class AttackMoveTests
         TestMatches.RunTicks(match, 1);
 
         RobotState robot = match.GetRobot(shooter);
-        Assert.Equal(CombatOrder.Rearming, robot.Combat!.Order);
+        Assert.Equal(CombatOrder.Rearming, robot.Weapon!.Order);
         QueuedOrder next = Assert.Single(robot.Queue.Entries);
         Assert.Equal(RobotOrderKind.AttackMove, next.Kind);
         Assert.Equal(10f, next.Point.X, 0.5f);
@@ -103,8 +103,8 @@ public sealed class AttackMoveTests
             TickResult result = ScenarioKeyframes.Step(match);
             Assert.All(result.Outcomes, outcome => Assert.Equal(2, outcome.Accepted));
             deaths.AddRange(result.Events.OfType<EntityDestroyed>().Select(destroyed => destroyed.Entity));
-            workerAttacked |= match.GetRobot(worker).Worker!.State == WorkerState.Attacking;
-            if (deaths.Count == 4 && match.GetRobot(attacker).Combat!.Order == CombatOrder.Idle && !IsMoving(match, worker))
+            workerAttacked |= match.GetRobot(worker).Weapon!.Order == CombatOrder.Attacking;
+            if (deaths.Count == 4 && match.GetRobot(attacker).Weapon!.Order == CombatOrder.Idle && !IsMoving(match, worker))
             {
                 break;
             }
@@ -137,14 +137,14 @@ public sealed class AttackMoveTests
             TickResult result = ScenarioKeyframes.Step(match);
             Assert.All(result.Outcomes, outcome => Assert.True(outcome.Succeeded));
             events.AddRange(result.Events);
-            wentToRearm |= match.GetRobot(attacker).Combat!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
+            wentToRearm |= match.GetRobot(attacker).Weapon!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
         }
 
         RobotState robot = match.GetRobot(attacker);
-        Assert.Equal(0, robot.Combat!.Ammo);
+        Assert.Equal(0, robot.Weapon!.Ammo);
         Assert.Equal(2, events.OfType<EntityDamaged>().Count(damaged => damaged.Target == station && damaged.Source == attacker));
         Assert.False(wentToRearm);
-        Assert.Equal(CombatOrder.Idle, robot.Combat.Order);
+        Assert.Equal(CombatOrder.Idle, robot.Weapon.Order);
         Assert.False(IsMoving(match, attacker));
         Assert.True(Vector3.Distance(robot.Position, point) > 2.5f);
         Assert.Contains(events.OfType<CombatStopped>(), stopped => stopped.Robot == attacker && stopped.Reason == CombatStop.MagazineEmpty);

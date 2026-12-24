@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -91,7 +92,7 @@ public sealed class ThemeAndWidgetSceneTests
 
             UiBarRow bar = UiKit.BarRow(panel.Content, "Bar");
             AssertThat(bar.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_bar_row.tscn");
-            bar.Set(0.5f, "5/10", UiStyles.BarFill(ShippedGoods.Wood));
+            bar.Set(0.5f, "5/10", UiStyles.BarFillGood, GoodCatalog.GetBarColor(ShippedGoods.Wood));
             AssertThat(bar.FillColor).IsEqual(Color.Color8(192, 138, 85));
 
             UiCostRow cost = UiKit.CostRow(panel.Content, "Cost");

@@ -147,7 +147,7 @@ public sealed partial class Match
     /// Adds a Deposit of <paramref name="good"/> holding <paramref name="yield"/>, snapped onto the
     /// Build grid (ADR 0014) nearest <paramref name="position"/> so its footprint covers whole cells.
     /// </summary>
-    public EntityId AddDeposit(RawResourceType good, Vector3 position, int yield)
+    public EntityId AddDeposit(DefinitionId good, Vector3 position, int yield)
     {
         EntityId id = CreateDeposit(good, BuildGrid.SnapFootprint(position, Settings.DepositFootprint), yield).Id;
         Pathfinder.ApplyChanges();
@@ -303,15 +303,15 @@ public sealed partial class Match
     {
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            int yield = DepositYieldOf(cluster.Type);
+            int yield = DepositYieldOf(cluster.Good);
             foreach (Vector3 position in cluster.Deposits)
             {
-                CreateDeposit(cluster.Type, position, yield);
+                CreateDeposit(cluster.Good, position, yield);
             }
         }
     }
 
-    private DepositState CreateDeposit(RawResourceType good, Vector3 position, int yield)
+    private DepositState CreateDeposit(DefinitionId good, Vector3 position, int yield)
     {
         DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
         _deposits.Add(deposit);
@@ -323,9 +323,9 @@ public sealed partial class Match
     private EntityId AllocateId() => new(_nextEntityId++);
 
     /// <summary>One Deposit's Yield of <paramref name="good"/> under the Deposit yield multiplier, rounded down.</summary>
-    private int DepositYieldOf(RawResourceType good)
+    private int DepositYieldOf(DefinitionId good)
     {
-        int authored = Definitions.GetGood(good.ToGoodId()).DepositYield;
+        int authored = Definitions.GetGood(good).DepositYield;
         // Ignores float noise just below a whole number, as the game's Match settings do.
         return (int)SimMath.Floor(authored * (double)Settings.DepositYieldMultiplier + 1e-4);
     }

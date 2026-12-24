@@ -16,7 +16,6 @@ MaxHp = 240
 SightRange = 10.0
 FootprintCells = Vector2i(4, 4)
 IsResourceStation = false
-StationResourceType = 0
 IsAutomaticFactory = false
 Produces = PackedStringArray("worker", "combat_robot")
 WeaponDamage = 0

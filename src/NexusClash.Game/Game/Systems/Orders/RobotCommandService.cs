@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
@@ -121,12 +123,12 @@ public static partial class RobotCommandService
         {
             string? cargo = null;
             string? stationGood = null;
-            if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation)
+            if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation or OrderRejection.CannotGatherGood)
             {
-                cargo = FirstWorkerOf(robots)?.Worker?.CargoType.ToString();
-                if (target != null && GodotObject.IsInstanceValid(target) && target.TryGetStationResourceType(out RawResourceType good))
+                cargo = FirstWorkerOf(robots)?.Worker?.CargoType is { } carried ? GoodCatalog.GetDisplayName(carried) : null;
+                if (target != null && GodotObject.IsInstanceValid(target) && target.TryGetStationGood(out DefinitionId good))
                 {
-                    stationGood = good.ToString();
+                    stationGood = GoodCatalog.GetDisplayName(good);
                 }
             }
 

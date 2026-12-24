@@ -128,7 +128,7 @@ public sealed class BuildingOrderTests
         Match match = TestMatches.OnFlatGround();
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500));
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, 0f));
-        match.AddDeposit(RawResourceType.Wood, new Vector3(-8f, 0f, 6f), 100);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(-8f, 0f, 6f), 100);
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(8f, 0f, 0f));
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 4f));
         Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
@@ -144,7 +144,7 @@ public sealed class BuildingOrderTests
         Assert.False(view.TryGetBuilding(station, out _));
         Assert.False(view.TryGetBuilding(factory, out _));
         Assert.True(view.TryGetRobot(worker, out RobotView robot));
-        Assert.Equal(WorkerState.Idle, robot.Detail!.WorkerState);
+        Assert.Equal(GatheringPhase.Idle, robot.Detail!.Gathering);
         Assert.Equal(RobotActivityKind.Idle, robot.Detail.Activity.Kind);
         Assert.Equal(1, CapCount(match));
     }

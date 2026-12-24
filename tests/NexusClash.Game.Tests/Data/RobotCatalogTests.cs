@@ -36,7 +36,7 @@ public sealed class RobotCatalogTests
     public void TheShippedRobotsKeepTheirIdsOrderAndKeys()
     {
         AssertThat(string.Join(" ", RobotCatalog.Default.All.Select(r => r.Id))).IsEqual("worker combat_robot");
-        AssertThat(RobotCatalog.Default.All.Select(r => r.IsWorker).ToArray()).IsEqual(new[] { true, false });
+        AssertThat(RobotCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(new[] { true, false });
         AssertThat(ControlBindings.QueueRobotKey(RobotIds.Worker, [RobotIds.Worker, RobotIds.CombatRobot])).IsEqual(Key.Z);
         AssertThat(ControlBindings.QueueRobotKey(RobotIds.CombatRobot, [RobotIds.Worker, RobotIds.CombatRobot])).IsEqual(Key.X);
     }
@@ -72,7 +72,7 @@ public sealed class RobotCatalogTests
             Robot built = match.GetRobots(SideId.Cyan).Single(r => r.Type == _scout);
             AssertThat(built.DisplayName).IsEqual("Scout");
             AssertThat(built.MaxHp).IsEqual(55);
-            AssertThat(built.IsWorker).IsFalse();
+            AssertThat(built.PicksTargets).IsTrue();
             AssertThat(built.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")).IsNotNull();
             AssertThat(match.LastView!.TryGetRobot(built.Id, out _)).IsTrue();
 
@@ -80,7 +80,7 @@ public sealed class RobotCatalogTests
             view.Refresh(input.Selection, side, match);
             AssertThat(view.TitleLabel.Text).IsEqual("Scout");
 
-            Robot worker = match.GetRobots(SideId.Cyan).First(r => r.IsWorker);
+            Robot worker = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotIds.Worker);
             Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, built.GlobalPosition + new Vector3(3f, 0f, 0f));
             input.Selection.ReplaceWithRobots(new List<Robot> { built, combat, worker });
             view.Refresh(input.Selection, side, match);

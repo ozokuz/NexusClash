@@ -45,7 +45,7 @@ internal static class ScenarioStaging
         return match.AddBuilding(side, building, spot, underConstruction: !finished);
     }
 
-    public static EntityId AddStation(Match match, SideId side, RawResourceType good, int workers)
+    public static EntityId AddStation(Match match, SideId side, DefinitionId good, int workers)
     {
         BuildingState hq = HqOf(match, side);
         DefinitionId station = StationFor(match, good);
@@ -92,7 +92,7 @@ internal static class ScenarioStaging
                 {
                     float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
                     EntityId id = match.SpawnRobot(side, robot, sampled, yaw);
-                    if (loaded && match.GetRobot(id).Combat is { } combat)
+                    if (loaded && match.GetRobot(id).Weapon is { } combat)
                     {
                         match.SetAmmo(id, combat.MagazineCapacity);
                     }
@@ -123,7 +123,7 @@ internal static class ScenarioStaging
 
         HashSet<EntityId> taken = [.. match.PendingOrders.SelectMany(order => order.Order.Robots)];
         List<EntityId> workers = [.. match.Robots
-            .Where(r => r.IsAlive && r.Side == side && r.Worker != null && !taken.Contains(r.Id) && match.IsRobotIdle(r.Id))
+            .Where(r => r.IsAlive && r.Side == side && r.Gathering != null && !taken.Contains(r.Id) && match.IsRobotIdle(r.Id))
             .OrderBy(r => r.Id.Value)
             .Select(r => r.Id)
             .Take(count)];
@@ -220,10 +220,10 @@ internal static class ScenarioStaging
 
     private static BuildingState HqOf(Match match, SideId side) => match.GetBuilding(match.StartingHqOf(side));
 
-    private static DefinitionId StationFor(Match match, RawResourceType good) =>
+    private static DefinitionId StationFor(Match match, DefinitionId good) =>
         match.Definitions.Buildings.First(b => b.StationGood == new DefinitionId(good.ToString().ToLowerInvariant())).Id;
 
-    private static DefinitionId WorkerDefinition(Match match) => match.Definitions.Robots.First(r => r.IsWorker).Id;
+    private static DefinitionId WorkerDefinition(Match match) => match.Definitions.Robots.First(r => r.Gathering != null).Id;
 
     private static Vector3 TowardCentre(Vector3 from) => new(-from.X, 0f, -from.Z);
 

@@ -18,7 +18,7 @@ namespace NexusClash.Entities.Robots.CombatRobot;
 /// <summary>
 /// The Combat robot part of a Robot view: it reads the Robot's Order, Magazine and targets from the
 /// local viewer's match view (<see cref="RobotDetail"/>) on a Host, a Guest and in a Replay alike,
-/// and words why the Robot stopped.
+/// and words why it stopped.
 /// </summary>
 public sealed partial class CombatRobotLogic : Node
 {
@@ -51,16 +51,6 @@ public sealed partial class CombatRobotLogic : Node
     public Vector3 AttackMovePoint => Shown?.Route?.Current is RoutePoint { Kind: MatchOrderKind.AttackMove } point
         ? point.Point.ToGodot()
         : Vector3.Zero;
-
-    public string ActivityLabel => State switch
-    {
-        CombatRobotState.Attacking => ExplicitTarget is SideEntity target ? $"Attacking {target.DisplayName}" : "Attacking",
-        CombatRobotState.Rearming => "Rearming",
-        CombatRobotState.WaitingForAmmo => FormatWaiting(WeaponGood),
-        CombatRobotState.Moving => "Moving",
-        CombatRobotState.AttackMoving => "Attack-moving",
-        _ => _mover != null && _mover.IsMoving ? "Moving" : "Idle",
-    };
 
     /// <summary>The Good its weapon fires.</summary>
     public DefinitionId? WeaponGood => AuthoredGoods.ToOptionalId(_robot?.Definition?.WeaponGood ?? string.Empty);

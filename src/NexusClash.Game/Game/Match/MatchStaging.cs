@@ -5,8 +5,8 @@ using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
-using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -156,7 +156,7 @@ public static class MatchStaging
     }
 
     /// <summary>Gives Worker <paramref name="robot"/> <paramref name="amount"/> of <paramref name="cargo"/> to carry.</summary>
-    public static void SetCargo(Robot robot, RawResourceType cargo, int amount)
+    public static void SetCargo(Robot robot, DefinitionId cargo, int amount)
     {
         MatchController match = ControllerOf(robot);
         SimulationOf(match).SetWorkerCargo(robot.Id, cargo, amount);
@@ -270,13 +270,13 @@ public static class MatchStaging
         }
 
         List<EntityId> all = [.. volleys.SelectMany(volley => volley.Shooters)];
-        float interval = ShooterOf(simulation).AttackInterval;
+        float interval = ShooterOf(simulation).Weapon!.Interval;
         int ticks = (int)((most + 3) * interval * TickRate.TicksPerSecond);
         for (int i = 0; i <= ticks; i++)
         {
             match.RunTicks(1);
             bool targetsGone = volleys.TrueForAll(volley => HpOf(simulation, volley.Target) <= 0);
-            bool shotsFired = all.TrueForAll(shooter => !simulation.TryGetRobot(shooter, out RobotState state) || state.Combat!.Ammo == 0);
+            bool shotsFired = all.TrueForAll(shooter => !simulation.TryGetRobot(shooter, out RobotState state) || state.Weapon!.Ammo == 0);
             if (targetsGone || shotsFired)
             {
                 RemoveShooters(match, all);
@@ -377,11 +377,11 @@ public static class MatchStaging
     }
 
     private static int ShotDamage(MatchController match) =>
-        ShooterOf(SimulationOf(match)).WeaponDamage;
+        ShooterOf(SimulationOf(match)).Weapon!.Damage;
 
     /// <summary>The Robot staging shoots with: the match's first Combat robot.</summary>
     private static RobotRecord ShooterOf(SimulationMatch simulation) =>
-        simulation.Definitions.Robots.First(robot => !robot.IsWorker);
+        simulation.Definitions.Robots.First(robot => robot.Weapon is { Magazine: not null });
 
     /// <summary>The HP Robot or building <paramref name="id"/> has; 0 once it is gone.</summary>
     private static int HpOf(SimulationMatch simulation, EntityId id)

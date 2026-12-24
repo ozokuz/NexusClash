@@ -31,7 +31,7 @@ public sealed class DepositNavigationTests
         Match match = TestMatches.OnFlatGround();
         float straight = Length(match.Pathfinder.FindPath(_from, _to));
 
-        match.AddDeposit(RawResourceType.Ore, Vector3.Zero, 5);
+        match.AddDeposit(ShippedGoods.Ore, Vector3.Zero, 5);
 
         Assert.True(Length(match.Pathfinder.FindPath(_from, _to)) > straight + 0.1f);
     }
@@ -41,7 +41,7 @@ public sealed class DepositNavigationTests
     {
         Match match = TestMatches.OnFlatGround();
         float straight = Length(match.Pathfinder.FindPath(_from, _to));
-        EntityId deposit = match.AddDeposit(RawResourceType.Ore, Vector3.Zero, 1);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Ore, Vector3.Zero, 1);
 
         match.ExtractFromDeposit(deposit, 1);
         Assert.True(Length(match.Pathfinder.FindPath(_from, _to)) > straight + 0.1f);
@@ -55,8 +55,8 @@ public sealed class DepositNavigationTests
     public void AKeyframeTakenWhileADepletedDepositWaitsToLeaveTheNavmeshCarriesThatOn()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId deposit = match.AddDeposit(RawResourceType.Ore, Vector3.Zero, 1);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(0f, 0f, 8f), 5);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Ore, Vector3.Zero, 1);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(0f, 0f, 8f), 5);
         match.ExtractFromDeposit(deposit, 1);
 
         SimulationKeyframe keyframe = match.CaptureKeyframe();

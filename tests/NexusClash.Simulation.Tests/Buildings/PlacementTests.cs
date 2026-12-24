@@ -97,7 +97,7 @@ public sealed class PlacementTests
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
 
         Vector3 elsewhere = new(-6f, 0f, -6f);
-        match.AddDeposit(RawResourceType.Wood, elsewhere + new Vector3(1.5f, 0f, 0f), 10);
+        match.AddDeposit(ShippedGoods.Wood, elsewhere + new Vector3(1.5f, 0f, 0f), 10);
         Assert.Equal(PlacementRejection.BlockedByDeposit, match.CheckPlacement(SideId.Cyan, TestMatches.Station, elsewhere).Rejection);
 
         Vector3 third = new(-6f, 0f, 8f);
@@ -159,7 +159,7 @@ public sealed class PlacementTests
     public void ADepletedDepositNoLongerBlocks()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _open, 5);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _open, 5);
 
         match.ExtractFromDeposit(deposit, 5);
         // Its footprint leaves the navmesh with the tick's other removals.

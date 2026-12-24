@@ -61,9 +61,12 @@ public sealed class DefinitionRecordConversionTests
             MaxHp = 120,
             Speed = 3f,
             SightRange = 12f,
+            GatherGoods = ["ore", "wood"],
             CarryCapacity = 1,
             FillSeconds = 2f,
             UnloadSeconds = 0.5f,
+            CanBuild = true,
+            PicksTargets = true,
             WeaponDamage = 10,
             AttackInterval = 1f,
             AttackRange = 7f,
@@ -80,16 +83,29 @@ public sealed class DefinitionRecordConversionTests
             MaxHp = 120,
             Speed = 3f,
             SightRange = 12f,
-            CarryCapacity = 1,
-            FillSeconds = 2f,
-            UnloadSeconds = 0.5f,
-            WeaponDamage = 10,
-            AttackInterval = 1f,
-            AttackRange = 7f,
-            MagazineCapacity = 24,
-            WeaponGood = _ammo,
+            Gathering = new GatheringRecord { Goods = [_ore, _wood], CarryCapacity = 1, FillSeconds = 2f, UnloadSeconds = 0.5f },
+            CanBuild = true,
+            Weapon = new WeaponRecord
+            {
+                Damage = 10,
+                Interval = 1f,
+                Range = 7f,
+                PicksTargets = true,
+                Magazine = new MagazineRecord(24, _ammo),
+            },
             InteractionReach = 1.25f,
         });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void ARobotWithoutAbilitiesHasNoneInItsRecord()
+    {
+        RobotRecord record = new RobotDefinition { Id = "drone", MaxHp = 10 }.ToRecord();
+
+        AssertThat(record.Gathering == null).IsTrue();
+        AssertThat(record.CanBuild).IsFalse();
+        AssertThat(record.Weapon == null).IsTrue();
     }
 
     [TestCase]
@@ -138,7 +154,7 @@ public sealed class DefinitionRecordConversionTests
         {
             Id = BuildingIds.CrystalStation.Value,
             IsResourceStation = true,
-            StationResourceType = RawResourceType.Crystal,
+            StationGood = "crystal",
         };
         BuildingDefinition factory = new() { Id = BuildingIds.MetalFactory.Value, IsAutomaticFactory = true, RearmGood = "metal" };
         BuildingDefinition robotFactory = new() { Id = BuildingIds.RobotFactory.Value, Produces = ["worker", "combat_robot"] };
@@ -210,12 +226,6 @@ public sealed class DefinitionRecordConversionTests
             DeconstructRefundFraction = 0.5f,
             UphillMissChance = 0.25f,
             PlaybackSpeeds = [2f, 4f],
-            WoodDepositsPerClusterMin = 3,
-            WoodDepositsPerClusterMax = 5,
-            OreDepositsPerClusterMin = 2,
-            OreDepositsPerClusterMax = 4,
-            CrystalDepositsPerClusterMin = 1,
-            CrystalDepositsPerClusterMax = 2,
             StartingResourcesMultipliers = [0.5f, 1f, 2f],
             DepositYieldMultipliers = [0.6f, 1f, 1.5f],
             OpeningWorkerSpacing = 3f,
@@ -264,12 +274,6 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.DeconstructRefundFraction).IsEqual(0.5f);
         AssertThat(record.UphillMissChance).IsEqual(0.25f);
         AssertThat(record.PlaybackSpeeds).IsEqual(Floats(1f, 2f, 4f));
-        AssertThat(record.ClusterDeposits).IsEqual(ValueList.Create<ClusterDepositCount>(
-        [
-            new ClusterDepositCount(_wood, 3, 5),
-            new ClusterDepositCount(_ore, 2, 4),
-            new ClusterDepositCount(_crystal, 1, 2),
-        ]));
         AssertThat(record.StartingResourcesMultipliers).IsEqual(Floats(0.5f, 1f, 2f));
         AssertThat(record.DepositYieldMultipliers).IsEqual(Floats(0.6f, 1f, 1.5f));
     }
@@ -313,12 +317,12 @@ public sealed class DefinitionRecordConversionTests
         RobotRecord worker = definitions.GetRobot(RobotIds.Worker);
         AssertThat(worker.MaxHp).IsEqual(authoredWorker.MaxHp);
         AssertThat(worker.Speed).IsEqual(authoredWorker.Speed);
-        AssertThat(worker.CarryCapacity).IsEqual(authoredWorker.CarryCapacity);
+        AssertThat(worker.Gathering!.CarryCapacity).IsEqual(authoredWorker.CarryCapacity);
         AssertThat(worker.BuildSeconds).IsEqual(authoredWorker.BuildSeconds);
         RobotDefinition authoredCombat = config.Robots.Find(RobotIds.CombatRobot)!;
         RobotRecord combat = definitions.GetRobot(RobotIds.CombatRobot);
-        AssertThat(combat.MagazineCapacity).IsEqual(authoredCombat.MagazineCapacity);
-        AssertThat(combat.AttackRange).IsEqual(authoredCombat.AttackRange);
+        AssertThat(combat.Weapon!.Magazine!.Capacity).IsEqual(authoredCombat.MagazineCapacity);
+        AssertThat(combat.Weapon!.Range).IsEqual(authoredCombat.AttackRange);
         AssertThat(combat.BuildCost).IsEqual(Amounts(
             new GoodAmount(_crystal, authoredCombat.GetBuildCost()[_crystal]),
             new GoodAmount(_metal, authoredCombat.GetBuildCost()[_metal])));

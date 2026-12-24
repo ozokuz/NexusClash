@@ -5,6 +5,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
+using NexusClash.Tests.Shared;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Net;
 
@@ -34,12 +35,10 @@ public sealed class LanMatchSettingsMessageTests
                             yield,
                             new MapSettings(shape, 64 + (int)yield * 40, 72 + (int)starting * 30)
                             {
-                                WoodClusters = 6 + (int)shape * 2,
-                                OreClusters = 6 + (int)starting * 2,
-                                CrystalClusters = 2 + (int)yield * 2,
+                                Clusters = TestMapSettings.Clusters(wood: 6 + (int)shape * 2, ore: 6 + (int)starting * 2, crystal: 2 + (int)yield * 2),
                                 StarterClustersPerSide = (int)starting,
                                 ClusterSpread = (int)shape * 0.25f,
-                                CrystalPrefersHighGround = ((int)shape + mode) % 2 == 1,
+                                PreferHighGround = ((int)shape + mode) % 2 == 1,
                                 ElevationLevels = (int)shape % 4,
                                 ElevationCoverage = 10 * (int)yield + 5 * (int)starting,
                                 ObstacleDensity = 15 * (int)shape + 5 * (int)yield,

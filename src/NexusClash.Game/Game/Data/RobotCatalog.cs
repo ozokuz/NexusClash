@@ -45,20 +45,20 @@ public sealed class RobotCatalog
     /// <summary>Every Robot, in production panel and hotkey order.</summary>
     public IReadOnlyList<RobotDefinition> All { get; }
 
-    /// <summary>The Worker each Side starts with.</summary>
+    /// <summary>The Robot each Side starts with: the first that gathers.</summary>
     public RobotDefinition Worker
     {
         get
         {
             foreach (RobotDefinition robot in All)
             {
-                if (robot.IsWorker)
+                if (robot.CanGather)
                 {
                     return robot;
                 }
             }
 
-            throw new InvalidOperationException("The Robot catalogue has no Worker.");
+            throw new InvalidOperationException("The Robot catalogue has no Robot that gathers.");
         }
     }
 

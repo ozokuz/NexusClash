@@ -86,9 +86,9 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
         CombatTestMatches.AddAmmo(match, SideId.Cyan, robots / 2 * magazine);
 
         Assert.Equal(robots, TestOrders.For(match, MatchOrderKind.Rearm, [.. group], factory).Accepted);
-        TestMatches.RunUntil(match, () => group.Any(id => match.GetRobot(id).Combat!.Order == CombatOrder.WaitingForAmmo), seconds);
+        TestMatches.RunUntil(match, () => group.Any(id => match.GetRobot(id).Weapon!.Order == CombatOrder.WaitingForAmmo), seconds);
         TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
-        Assert.Contains(group, id => match.GetRobot(id).Combat!.Order == CombatOrder.WaitingForAmmo);
+        Assert.Contains(group, id => match.GetRobot(id).Weapon!.Order == CombatOrder.WaitingForAmmo);
         CombatTestMatches.AddAmmo(match, SideId.Cyan, (robots - (robots / 2)) * magazine);
 
         AssertAllRearmWithin(match, group, seconds);
@@ -103,9 +103,9 @@ public sealed class GroupRearmTests(ITestOutputHelper output)
         Assert.True(done, $"after {seconds} s, {group.Count(id => !IsFull(match, id))} of {group.Count} Robots had not rearmed");
     }
 
-    private static bool IsFull(Match match, EntityId id) => match.GetRobot(id).Combat!.IsMagazineFull;
+    private static bool IsFull(Match match, EntityId id) => match.GetRobot(id).Weapon!.IsMagazineFull;
 
-    private static int Magazine(Match match, EntityId id) => match.GetRobot(id).Combat!.MagazineCapacity;
+    private static int Magazine(Match match, EntityId id) => match.GetRobot(id).Weapon!.MagazineCapacity;
 
     /// <summary>
     /// Stages <paramref name="layout"/>: a Cyan Munitions Factory east of a block of

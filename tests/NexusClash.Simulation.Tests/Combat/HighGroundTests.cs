@@ -36,7 +36,7 @@ public sealed class HighGroundTests
             match.SetAmmo(shooter, 2);
             int hp = match.GetRobot(target).Hp;
             ShotFired shot = NextShot(match, shooter);
-            ammoSpent += 2 - match.GetRobot(shooter).Combat!.Ammo;
+            ammoSpent += 2 - match.GetRobot(shooter).Weapon!.Ammo;
             Assert.Equal(shot.Hit, match.GetRobot(target).Hp < hp);
             pattern.Append(shot.Hit ? 'o' : 'x');
         }

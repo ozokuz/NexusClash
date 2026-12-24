@@ -213,7 +213,7 @@ public static class BuiltInScenarios
             List<EntityId> workers = new();
             foreach (RobotState robot in match.Robots)
             {
-                if (robot.Side == side && robot.IsWorker)
+                if (robot.Side == side && robot.Gathering != null)
                 {
                     workers.Add(robot.Id);
                 }
@@ -221,9 +221,9 @@ public static class BuiltInScenarios
 
             workers.AddRange(SpawnSquad(match, side, new DefinitionId("worker"), hq.Position, 8));
 
-            EntityId woodStation = PlaceStationNearDeposit(match, side, RawResourceType.Wood, new DefinitionId("wood_station"), hq.Position);
-            EntityId oreStation = PlaceStationNearDeposit(match, side, RawResourceType.Ore, new DefinitionId("ore_station"), hq.Position);
-            EntityId crystalStation = PlaceStationNearDeposit(match, side, RawResourceType.Crystal, new DefinitionId("crystal_station"), hq.Position);
+            EntityId woodStation = PlaceStationNearDeposit(match, side, new DefinitionId("wood"), new DefinitionId("wood_station"), hq.Position);
+            EntityId oreStation = PlaceStationNearDeposit(match, side, new DefinitionId("ore"), new DefinitionId("ore_station"), hq.Position);
+            EntityId crystalStation = PlaceStationNearDeposit(match, side, new DefinitionId("crystal"), new DefinitionId("crystal_station"), hq.Position);
             PlaceNear(match, side, new DefinitionId("metal_factory"), hq.Position + new Vector3(6f, 0f, 0f));
             PlaceNear(match, side, new DefinitionId("munitions_factory"), hq.Position + new Vector3(-6f, 0f, 0f));
             EntityId robotFactory = PlaceNear(match, side, new DefinitionId("robot_factory"), hq.Position + new Vector3(0f, 0f, 6f));
@@ -407,7 +407,7 @@ public static class BuiltInScenarios
     private static EntityId PlaceStationNearDeposit(
         Match match,
         SideId side,
-        RawResourceType good,
+        DefinitionId good,
         DefinitionId stationDef,
         Vector3 hqPosition)
     {

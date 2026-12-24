@@ -20,6 +20,7 @@ UnloadSeconds = 0.0
 WeaponDamage = 10
 AttackInterval = 1.0
 AttackRange = 7.0
+PicksTargets = true
 MagazineCapacity = 24
 WeaponGood = "ammo"
 InteractionReach = 1.25

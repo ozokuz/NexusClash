@@ -32,8 +32,6 @@ public sealed class CoreMatchTests
         AssertThat(config.MovingAvoidancePriority).IsEqual(40);
         AssertThat(config.IdleAvoidancePriority).IsEqual(60);
         AssertThat(config.GroupDestinationSpacing).IsEqual(1.6f);
-        AssertThat(config.WoodDepositsPerClusterMax).IsEqual(6);
-        AssertThat(config.OreDepositsPerClusterMax).IsEqual(3);
     }
 
     [TestCase]

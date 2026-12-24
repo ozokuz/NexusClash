@@ -5,7 +5,7 @@ namespace NexusClash.Ui.Kit;
 /// <summary>
 /// A thin labelled bar authored in ui_bar_row.tscn: [18-unit lead (icon or short text) | 8-unit bar | value].
 /// Used for HP, Cargo and Magazine in the selection panel. The fill colour is a Panel theme
-/// variation (<see cref="UiStyles.BarFill"/>).
+/// variation, such as <see cref="UiStyles.BarFillGreen"/>, times an optional tint.
 /// </summary>
 public sealed partial class UiBarRow : HBoxContainer
 {
@@ -24,7 +24,7 @@ public sealed partial class UiBarRow : HBoxContainer
     public Label ValueLabel => _valueText;
     public string ValueText => _valueText.Text;
     public float Fraction => _fraction;
-    public Color FillColor => _fillPanel.GetThemeStylebox("panel") is StyleBoxFlat box ? box.BgColor : Colors.Transparent;
+    public Color FillColor => _fillPanel.GetThemeStylebox("panel") is StyleBoxFlat box ? box.BgColor * _fillPanel.SelfModulate : Colors.Transparent;
 
     public void SetIcon(Texture2D? texture, Color tint)
     {
@@ -41,11 +41,12 @@ public sealed partial class UiBarRow : HBoxContainer
         _icon.Visible = false;
     }
 
-    public void Set(float value, string text, string fillVariation)
+    public void Set(float value, string text, string fillVariation, Color? tint = null)
     {
         _fraction = Mathf.Clamp(value, 0f, 1f);
         _fillPanel.AnchorRight = _fraction;
         _fillPanel.Visible = _fraction > 0f;
+        _fillPanel.SelfModulate = tint ?? Colors.White;
         if (_fillPanel.ThemeTypeVariation != fillVariation)
         {
             _fillPanel.ThemeTypeVariation = fillVariation;

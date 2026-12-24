@@ -1,12 +1,18 @@
 namespace NexusClash.Simulation.Robots;
 
-/// <summary>Why a Robot refused a Worker Order (Assign to Station, Deliver Cargo, Build, melee Attack); the game words each one.</summary>
+/// <summary>Why a Robot refused a gathering or Build Order (Assign to Station, Deliver Cargo, Build); the game words each one.</summary>
 public enum WorkerOrderRejection
 {
     None = 0,
 
-    /// <summary>The Robot is not a live Worker.</summary>
-    NotAWorker,
+    /// <summary>Assign to Station or Deliver Cargo: the Robot is dead or has no gathering ability.</summary>
+    CannotGather,
+
+    /// <summary>Assign to Station: it gathers, but not the Station's Good.</summary>
+    CannotGatherGood,
+
+    /// <summary>Build: the Robot is dead or has no building ability.</summary>
+    CannotBuild,
     InvalidStation,
     EnemyStation,
     NotAStation,
@@ -26,9 +32,4 @@ public enum WorkerOrderRejection
     EnemyConstructionSite,
     AlreadyComplete,
     ConstructionSiteUnreachable,
-    MatchEnded,
-    InvalidTarget,
-    FriendlyTarget,
-    TargetNotVisible,
-    TargetUnreachable,
 }

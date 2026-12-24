@@ -78,7 +78,7 @@ public sealed class LanOrderQueueTests
             QueueOrderResult result = guestNav.Arena.PlayerInput.IssueQueuedOrderForLocalPlayer(
                 [worker!], MatchOrderKind.Rearm, null, worker!.GlobalPosition, Vector2.Zero);
             AssertThat(result.AnyAccepted).IsFalse();
-            AssertThat(result.FailureReason).IsEqual(QueueableOrders.CombatRobotsOnlyRefusal);
+            AssertThat(result.FailureReason).IsEqual(OrderRejectionText.CannotRearm);
         }
         finally
         {

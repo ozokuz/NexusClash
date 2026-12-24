@@ -73,7 +73,7 @@ public sealed partial class RobotTile : Button
         _hpFraction = SetFill(_hpFill, target.MaxHp > 0 ? target.Hp / (float)target.MaxHp : 0f, UiStyles.BarFillGreen);
 
         RobotDetail? detail = target.Detail;
-        bool combat = !target.IsWorker && detail != null;
+        bool combat = detail is { HasMagazine: true };
         UiKit.SetActive(_magazineTrack, combat);
         if (combat)
         {
@@ -81,12 +81,13 @@ public sealed partial class RobotTile : Button
             _magazineFraction = SetFill(_magazineFill, capacity > 0 ? (detail.Ammo ?? 0) / (float)capacity : 0f, UiStyles.BarFillMagazine);
         }
 
-        bool worker = target.IsWorker && detail != null;
+        bool worker = detail is { Gathering: not null };
         UiKit.SetActive(_cargoTrack, worker);
         if (worker)
         {
             int carryCapacity = definition.CarryCapacity;
-            _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail!.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFill(detail!.Cargo.ToGoodId()));
+            _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail!.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFillGood);
+            _cargoFill.SelfModulate = GoodCatalog.GetBarColor(detail!.Cargo);
         }
 
         UiKit.SetActive(_autoRearmIndicator, combat && detail!.AutoRearm);

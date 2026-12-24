@@ -24,7 +24,7 @@ public sealed class BotDecisionTests
     public void TheBotPutsAnIdleWorkerToWorkAndQueuesRobots()
     {
         StagedMatch staged = StageScenarios.BotDecisions().WithRobots(SideId.Cyan, TestMatches.Worker, 1, loaded: false).Build();
-        EntityId idle = staged.Match.Robots.Last(robot => robot.Side == SideId.Cyan && robot.Worker != null).Id;
+        EntityId idle = staged.Match.Robots.Last(robot => robot.Side == SideId.Cyan && robot.Gathering != null).Id;
         List<AppliedOrder> applied = new();
 
         staged.RunFor(DecisionSeconds, result => applied.AddRange(result.Applied.Where(a => a.Phase == MatchOrderPhase.Bots)));
@@ -41,7 +41,7 @@ public sealed class BotDecisionTests
             .WithRobots(SideId.Orange, TestMatches.CombatRobot, 1, besideHqOf: SideId.Cyan)
             .Build();
         Match match = staged.Match;
-        EntityId raider = match.Robots.Single(robot => robot.Side == SideId.Orange && robot.Combat != null).Id;
+        EntityId raider = match.Robots.Single(robot => robot.Side == SideId.Orange && robot.PicksTargets).Id;
         List<AppliedOrder> applied = new();
         applied.AddRange(staged.Runner.Step(
             [new SubmittedOrder(SideId.Orange, MatchOrder.ForRobots(MatchOrderKind.Attack, SideId.Orange, [raider], match.StartingHqOf(SideId.Cyan)))]).Applied);
@@ -76,7 +76,7 @@ public sealed class BotDecisionTests
         Match match = staged.Match;
         BuildingState station = match.Buildings.Single(b => b.Side == SideId.Cyan && b.Definition == TestMatches.Station);
         float range = match.Definitions.Rules.ResourceStationDepositRange;
-        foreach (DepositState deposit in match.Deposits.Where(d => d.Good == RawResourceType.Wood && Horizontal(d.Position, station.Position) <= range))
+        foreach (DepositState deposit in match.Deposits.Where(d => d.Good == ShippedGoods.Wood && Horizontal(d.Position, station.Position) <= range))
         {
             match.ExtractFromDeposit(deposit.Id, deposit.RemainingYield);
         }

@@ -42,17 +42,17 @@ internal sealed partial class BotEconomyDirector
         GoodAmounts stockpile = w.Stockpile;
         BuildingState? ownHq = w.Hq;
 
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.WoodStation, RawResourceType.Wood))
+        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.WoodStation, BotDefinitions.Wood))
         {
             OpeningStage = BotOpeningStage.WoodStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.WoodStation, RawResourceType.Wood);
+            _placement.TryPlaceResourceStation(w, BotDefinitions.WoodStation, BotDefinitions.Wood);
             return;
         }
 
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.OreStation, RawResourceType.Ore))
+        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.OreStation, BotDefinitions.Ore))
         {
             OpeningStage = BotOpeningStage.OreStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.OreStation, RawResourceType.Ore);
+            _placement.TryPlaceResourceStation(w, BotDefinitions.OreStation, BotDefinitions.Ore);
             return;
         }
 
@@ -63,10 +63,10 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal))
+        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.CrystalStation, BotDefinitions.Crystal))
         {
             OpeningStage = BotOpeningStage.CrystalStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.CrystalStation, RawResourceType.Crystal);
+            _placement.TryPlaceResourceStation(w, BotDefinitions.CrystalStation, BotDefinitions.Crystal);
             return;
         }
 
@@ -107,7 +107,7 @@ internal sealed partial class BotEconomyDirector
 
         int munitionsFactories = w.CountBuildings(BotDefinitions.MunitionsFactory);
         if (munitionsFactories < tuning.MaxMunitionsFactories
-            && stockpile[BotDefinitions.Ammo] < w.CombatRobotRecord.MagazineCapacity
+            && stockpile[BotDefinitions.Ammo] < (w.CombatRobotRecord.Weapon?.Magazine?.Capacity ?? 0)
             && stockpile[BotDefinitions.Metal] >= tuning.SecondMunitionsFactoryMetalThreshold
             && w.CanAfford(w.BuildingCost(BotDefinitions.MunitionsFactory))
             && stockpile[BotDefinitions.Wood] >= tuning.SecondMunitionsFactoryWoodThreshold
@@ -132,9 +132,9 @@ internal sealed partial class BotEconomyDirector
     public void TickWorkers(BotWorld w)
     {
         BotTuningRecord tuning = w.Tuning;
-        BuildingState? woodStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, RawResourceType.Wood);
-        BuildingState? oreStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, RawResourceType.Ore);
-        BuildingState? crystalStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal);
+        BuildingState? woodStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, BotDefinitions.Wood);
+        BuildingState? oreStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, BotDefinitions.Ore);
+        BuildingState? crystalStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, BotDefinitions.Crystal);
 
         _constructionSitesBuffer.Clear();
         foreach (BuildingState b in w.Buildings)
@@ -153,7 +153,7 @@ internal sealed partial class BotEconomyDirector
 
         foreach (RobotState robot in w.Robots)
         {
-            if (!robot.IsAlive || robot.Worker is not WorkerJob worker)
+            if (!robot.IsAlive || (robot.Gathering == null && robot.Builder == null))
             {
                 continue;
             }
@@ -163,8 +163,8 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            BuildingState? assignedSite = w.Building(worker.ConstructionSite);
-            bool activelyBuilding = (worker.State == WorkerState.MovingToConstructionSite || worker.State == WorkerState.Building)
+            BuildingState? assignedSite = w.Building(robot.Builder?.ConstructionSite ?? EntityId.None);
+            bool activelyBuilding = robot.Builder is { Phase: not BuilderPhase.Idle }
                 && assignedSite != null
                 && assignedSite.IsAlive
                 && assignedSite.IsUnderConstruction;
@@ -185,8 +185,8 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            BuildingState? assigned = w.Building(worker.Station);
-            bool activelyWorking = worker.State != WorkerState.Idle && assigned != null && assigned.IsOperational;
+            BuildingState? assigned = w.Building(robot.Gathering?.Station ?? EntityId.None);
+            bool activelyWorking = robot.Gathering is { Phase: not GatheringPhase.Idle } && assigned != null && assigned.IsOperational;
             if (!activelyWorking)
             {
                 _idleWorkersBuffer.Add(robot);
@@ -227,15 +227,14 @@ internal sealed partial class BotEconomyDirector
 
         foreach (RobotState worker in _idleWorkersBuffer)
         {
-            WorkerJob? job = worker.Worker;
-            if (job == null)
+            if (worker.Gathering is not GatheringState job)
             {
                 continue;
             }
 
-            if (job.HasCargo)
+            if (job.HasCargo && job.CargoType is DefinitionId cargo)
             {
-                BuildingState? cargoStation = w.FindOperationalStationByResource(job.CargoType);
+                BuildingState? cargoStation = w.FindOperationalStationByResource(cargo);
                 if (cargoStation != null && w.ForRobot(MatchOrderKind.AssignWorker, worker.Id, cargoStation.Id).Applied)
                 {
                     IncrementStationCount(cargoStation.Definition, ref woodCount, ref oreCount, ref crystalCount);
@@ -269,17 +268,17 @@ internal sealed partial class BotEconomyDirector
         int totalWorkers = w.CountLiveRobots(BotDefinitions.Worker) + w.CountQueuedOrBuildingRobots(BotDefinitions.Worker);
 
         int activeStationTypes = 0;
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, RawResourceType.Wood) != null)
+        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, BotDefinitions.Wood) != null)
         {
             activeStationTypes++;
         }
 
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, RawResourceType.Ore) != null)
+        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, BotDefinitions.Ore) != null)
         {
             activeStationTypes++;
         }
 
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal) != null)
+        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, BotDefinitions.Crystal) != null)
         {
             activeStationTypes++;
         }
@@ -320,6 +319,11 @@ internal sealed partial class BotEconomyDirector
                 float bestSqr = float.MaxValue;
                 for (int i = 0; i < _idleWorkersBuffer.Count; i++)
                 {
+                    if (_idleWorkersBuffer[i].Builder == null)
+                    {
+                        continue;
+                    }
+
                     float sqr = BotWorld.HorizontalSqrDistance(_idleWorkersBuffer[i].Position, entry.Site.Position);
                     if (sqr < bestSqr)
                     {
@@ -356,7 +360,7 @@ internal sealed partial class BotEconomyDirector
 
         foreach (RobotState candidate in _gatheringWorkersBuffer)
         {
-            if (!candidate.IsAlive || candidate.Worker is not WorkerJob job)
+            if (!candidate.IsAlive || candidate.Builder == null || candidate.Gathering is not GatheringState job)
             {
                 continue;
             }
@@ -427,7 +431,7 @@ internal sealed partial class BotEconomyDirector
 
         foreach (RobotState r in w.Robots)
         {
-            if (!r.IsAlive || r.Worker is not WorkerJob job)
+            if (!r.IsAlive || r.Gathering is not GatheringState job)
             {
                 continue;
             }

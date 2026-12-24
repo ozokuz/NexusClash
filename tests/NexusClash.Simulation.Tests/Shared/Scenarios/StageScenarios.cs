@@ -102,9 +102,9 @@ internal static class StageScenarios
 
     /// <summary>Declares <paramref name="side"/>'s opening build order done: staffed Stations and the three factories.</summary>
     public static ScenarioBuilder EstablishedBase(ScenarioBuilder builder, SideId side) => builder
-        .WithStation(side, RawResourceType.Wood, workers: 2)
-        .WithStation(side, RawResourceType.Ore, workers: 2)
-        .WithStation(side, RawResourceType.Crystal, workers: 1)
+        .WithStation(side, ShippedGoods.Wood, workers: 2)
+        .WithStation(side, ShippedGoods.Ore, workers: 2)
+        .WithStation(side, ShippedGoods.Crystal, workers: 1)
         .WithBuilding(side, MetalFactory)
         .WithBuilding(side, RobotFactory)
         .WithBuilding(side, MunitionsFactory);

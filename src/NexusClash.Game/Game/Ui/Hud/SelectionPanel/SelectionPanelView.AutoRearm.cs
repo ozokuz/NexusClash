@@ -29,7 +29,7 @@ public sealed partial class SelectionPanelView
         {
             foreach (RobotView robot in views)
             {
-                if (robot.IsWorker || robot.Detail == null || robot.Side != _side.Side)
+                if (robot.Detail is not { HasMagazine: true } || robot.Side != _side.Side)
                 {
                     continue;
                 }

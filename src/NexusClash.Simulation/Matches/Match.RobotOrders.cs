@@ -168,15 +168,12 @@ public sealed partial class Match
         }
 
         state.Queue.Clear();
-        if (state.Worker != null)
+        ClearWork(state);
+        if (state.Weapon != null)
         {
-            ClearWorkerOrder(state);
+            HoldFireForMove(state.Weapon);
         }
 
-        if (state.Combat != null)
-        {
-            CancelCombatOrders(state.Combat);
-        }
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
     }
 
@@ -189,7 +186,7 @@ public sealed partial class Match
         }
 
         QueuedOrder? last = state.Queue.Last;
-        return last != null ? last.Value.IsLooping : state.Worker != null && state.Worker.IsOnLoopingOrder;
+        return last != null ? last.Value.IsLooping : state.Gathering is { IsOnLoopingOrder: true };
     }
 
     /// <summary>Whether Robot <paramref name="robot"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
@@ -202,10 +199,12 @@ public sealed partial class Match
 
         return kind switch
         {
-            RobotOrderKind.Move or RobotOrderKind.AttackMove or RobotOrderKind.Attack => QueueRejection.None,
-            RobotOrderKind.AssignWorker or RobotOrderKind.Build or RobotOrderKind.DeliverCargo
-                => state.IsWorker ? QueueRejection.None : QueueRejection.WorkersOnly,
-            RobotOrderKind.Rearm => state.IsWorker ? QueueRejection.CombatRobotsOnly : QueueRejection.None,
+            RobotOrderKind.Move or RobotOrderKind.AttackMove => QueueRejection.None,
+            RobotOrderKind.Attack => state.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
+            RobotOrderKind.AssignWorker or RobotOrderKind.DeliverCargo
+                => state.Gathering != null ? QueueRejection.None : QueueRejection.CannotGather,
+            RobotOrderKind.Build => state.Builder != null ? QueueRejection.None : QueueRejection.CannotBuild,
+            RobotOrderKind.Rearm => state.HasMagazine ? QueueRejection.None : QueueRejection.CannotRearm,
             _ => QueueRejection.NotQueueable,
         };
     }
@@ -283,8 +282,6 @@ public sealed partial class Match
                 return Build(id, order.Target) == WorkerOrderRejection.None;
             case RobotOrderKind.DeliverCargo:
                 return DeliverCargo(id, order.Target) == WorkerOrderRejection.None;
-            case RobotOrderKind.Attack when robot.IsWorker:
-                return WorkerAttack(id, order.Target) == WorkerOrderRejection.None;
             case RobotOrderKind.Attack:
                 return Attack(id, order.Target) == CombatOrderRejection.None;
             case RobotOrderKind.Rearm:
@@ -314,6 +311,10 @@ public enum QueueRejection
 
     /// <summary>Its last Order (Assign to Station) never ends, so nothing can follow it.</summary>
     AfterLoopingOrder,
-    WorkersOnly,
-    CombatRobotsOnly,
+
+    // The ability the Order needs and the Robot lacks.
+    CannotGather,
+    CannotBuild,
+    CannotAttack,
+    CannotRearm,
 }

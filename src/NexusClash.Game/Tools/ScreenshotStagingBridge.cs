@@ -193,7 +193,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         {
             Robot w = workers[0];
             MatchStaging.WalkRobot(w, woodStation.GlobalPosition + new Vector3(2.8f, 0f, 0.6f));
-            MatchStaging.SetCargo(w, RawResourceType.Wood, 1);
+            MatchStaging.SetCargo(w, StagedGoods.Wood, 1);
             arena.PlayerInput.Selection.SelectSingleRobot(w);
         }
     }

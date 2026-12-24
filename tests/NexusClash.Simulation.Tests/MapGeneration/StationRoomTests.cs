@@ -82,7 +82,7 @@ public sealed class StationRoomTests
             ElevationLevels = 2,
             ElevationCoverage = 40,
             ObstacleDensity = 15,
-            CrystalPrefersHighGround = true
+            PreferHighGround = true
         };
         GeneratedMap map = MapGenerator.Generate(settings, seed, rules).Map!;
 
@@ -94,7 +94,7 @@ public sealed class StationRoomTests
 
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            Assert.True(StationRoom.Exists(map.Terrain, rules, cluster.Deposits, all, _ => true), $"seed {seed}: no room for a {cluster.Type} Station at {cluster.Deposits[0]}");
+            Assert.True(StationRoom.Exists(map.Terrain, rules, cluster.Deposits, all, _ => true), $"seed {seed}: no room for a {cluster.Good} Station at {cluster.Deposits[0]}");
         }
     }
 }

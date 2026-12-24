@@ -5,13 +5,11 @@ using NexusClash.Match;
 
 namespace NexusClash.Systems.Orders;
 
-/// <summary>The Auto-rearm toggle: an Order that turns each selected Combat robot's Auto-rearm on or off.</summary>
+/// <summary>The Auto-rearm toggle: an Order that turns Auto-rearm on or off for each selected Robot with a Magazine.</summary>
 public static partial class RobotCommandService
 {
-    public const string OnlyCombatRobotsHaveAutoRearm = OrderRejectionText.OnlyCombatRobotsHaveAutoRearm;
-
     /// <summary>
-    /// Turns Auto-rearm on or off for every Combat robot in <paramref name="robots"/>; Workers are refused.
+    /// Turns Auto-rearm on or off for every Robot in <paramref name="robots"/> with a Magazine; the others are refused.
     /// The robots' current Orders and Order queues are left as they are.
     /// </summary>
     public static AutoRearmOrderResult IssueSetAutoRearmOrder(IReadOnlyList<Robot>? robots, bool enabled, MatchController? match = null)
@@ -28,7 +26,7 @@ public static partial class RobotCommandService
     {
         foreach (Robot robot in robots)
         {
-            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.Combat != null && !robot.Combat.AutoRearm)
+            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.HasMagazine && robot.ShownDetail is not { AutoRearm: true })
             {
                 return true;
             }

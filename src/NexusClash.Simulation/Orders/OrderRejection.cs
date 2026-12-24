@@ -21,9 +21,22 @@ public enum OrderRejection : byte
     TargetUnreachable = 13,
     DestinationUnreachable = 14,
 
-    // Robots.
-    NotAWorker = 20,
-    NotACombatRobot = 21,
+    // Abilities a Robot lacks (20 and 21 were "not a Worker" and "not a Combat robot").
+
+    /// <summary>Assign to Station or Deliver Cargo to a Robot that can't gather.</summary>
+    CannotGather = 22,
+
+    /// <summary>Assign to Station to a Robot that gathers, but not that Station's Good.</summary>
+    CannotGatherGood = 23,
+
+    /// <summary>Build to a Robot that can't build.</summary>
+    CannotBuild = 24,
+
+    /// <summary>Attack to a Robot without a weapon.</summary>
+    CannotAttack = 25,
+
+    /// <summary>Rearm or Auto-rearm to a Robot without a Magazine.</summary>
+    CannotRearm = 26,
 
     // Worker Orders.
     NotAStation = 30,

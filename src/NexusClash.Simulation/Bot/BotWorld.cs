@@ -114,7 +114,7 @@ internal sealed partial class BotWorld
         return record.IsAutomaticFactory || record.IsRobotFactory;
     }
 
-    public bool TryGetStationGood(BuildingState building, out RawResourceType good) => Match.TryGetStationGood(building.Id, out good);
+    public bool TryGetStationGood(BuildingState building, out DefinitionId good) => Match.TryGetStationGood(building.Id, out good);
 
     public RobotState? Robot(EntityId id) => Match.TryGetRobot(id, out RobotState robot) ? robot : null;
 

@@ -76,13 +76,13 @@ public sealed class MatchTraceTests
     [Fact]
     public void AChangedCombatNumberIsReportedWithItsScenarioTickAndEntity()
     {
-        AssertReported(Combat, 60f, robot => robot.IsWorker ? robot : robot with { WeaponDamage = robot.WeaponDamage + 1 });
+        AssertReported(Combat, 60f, robot => robot.Weapon is { PicksTargets: true } weapon ? robot with { Weapon = weapon with { Damage = weapon.Damage + 1 } } : robot);
     }
 
     [Fact]
     public void AChangedGatheringNumberIsReportedWithItsScenarioTickAndEntity()
     {
-        AssertReported(Economy, 30f, robot => robot.IsWorker ? robot with { FillSeconds = robot.FillSeconds + 0.5f } : robot);
+        AssertReported(Economy, 30f, robot => robot.Gathering is { } gathering ? robot with { Gathering = gathering with { FillSeconds = gathering.FillSeconds + 0.5f } } : robot);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class MatchTraceTests
     {
         foreach (RobotState robot in staged.Match.Robots)
         {
-            if (robot is { IsAlive: true, Combat.Order: CombatOrder.Rearming })
+            if (robot is { IsAlive: true, Weapon.Order: CombatOrder.Rearming })
             {
                 return true;
             }

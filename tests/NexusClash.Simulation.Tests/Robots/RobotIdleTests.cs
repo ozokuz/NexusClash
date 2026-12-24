@@ -66,12 +66,12 @@ public sealed class RobotIdleTests
         Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
         Assert.False(match.IsRobotIdle(worker));
-        Assert.NotEqual(WorkerState.Idle, RobotOf(match, worker).Detail!.WorkerState);
+        Assert.NotEqual(GatheringPhase.Idle, RobotOf(match, worker).Detail!.Gathering);
 
         Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.CancelDeconstruct, SideId.Cyan, station).Succeeded);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
         Assert.False(match.IsRobotIdle(worker));
-        Assert.NotEqual(WorkerState.Idle, RobotOf(match, worker).Detail!.WorkerState);
+        Assert.NotEqual(GatheringPhase.Idle, RobotOf(match, worker).Detail!.Gathering);
 
         Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, SideId.Cyan, station).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => !Observer.Observe(match, Viewer.Of(SideId.Cyan)).TryGetBuilding(station, out _), 30f));
@@ -105,7 +105,7 @@ public sealed class RobotIdleTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(-8f, 0f, 0f));
-        match.AddDeposit(RawResourceType.Wood, new Vector3(-8f, 0f, 6f), 1000);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(-8f, 0f, 6f), 1000);
         EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(0f, 0f, 4f));
         Assert.True(TestOrders.Submit(match, MatchOrderKind.AssignWorker, SideId.Cyan, [worker], station).Succeeded);
         TestMatches.RunTicks(match, 5);
