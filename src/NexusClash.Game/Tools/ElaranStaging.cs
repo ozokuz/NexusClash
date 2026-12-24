@@ -33,6 +33,9 @@ internal static class ElaranStaging
     private static readonly DefinitionId _guard = new("guard");
     private static readonly DefinitionId _mage = new("mage");
 
+    /// <summary>True when <see cref="Stage"/> stages <paramref name="shotId"/>, in a match set up with <see cref="ChooseFactions"/>.</summary>
+    public static bool IsElaranShot(string shotId) => shotId is BaseShot or BarracksShot or FightShot;
+
     /// <summary>Has the next match scene pit the Elarans, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Factions = [Elarans, new DefinitionId("clankers")] });

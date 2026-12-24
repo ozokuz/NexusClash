@@ -99,6 +99,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         // Disable autonomous Bot ticking during deterministic screenshot staging
         match.SetBotEnabled(false);
 
+        Vector3? stagedFocus = null;
         switch (shotId)
         {
             case "Arena":
@@ -123,7 +124,7 @@ public sealed partial class ScreenshotStagingBridge : Node
                 break;
 
             case "Elarans":
-                ElaranStaging.Stage(arena, ElaranStaging.BaseShot);
+                stagedFocus = ElaranStaging.Stage(arena, ElaranStaging.BaseShot);
                 break;
 
             case "Combat":
@@ -153,7 +154,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         // Keep selection & inspector cleanly synced
         if (input != null && match != null)
         {
-            cam?.CenterOn(GetShotFocus(shotId, arena));
+            cam?.CenterOn(stagedFocus ?? GetShotFocus(shotId, arena));
         }
 
         return navRoot;
@@ -168,7 +169,6 @@ public sealed partial class ScreenshotStagingBridge : Node
             "StationOrders" => hq + new Vector3(3.5f, 0f, 1.5f),
             "Construction" => hq + new Vector3(3.0f, 0f, 1.5f),
             "Production" => hq + new Vector3(2.5f, 0f, 4.5f),
-            "Elarans" => hq + new Vector3(3f, 0f, 4f),
             "Combat" => hq + new Vector3(4.5f, 0f, 3.0f),
             "Recovery" => hq + new Vector3(2.0f, 0f, 2.5f),
             "mid_match" => hq + new Vector3(9.0f, 0f, 9.0f),

@@ -57,7 +57,7 @@ public static class ParityUiStaging
                 return StageTitle(parent, shotId);
         }
 
-        if (shotId.StartsWith("hud_elaran_"))
+        if (ElaranStaging.IsElaranShot(shotId))
         {
             ElaranStaging.ChooseFactions();
         }
