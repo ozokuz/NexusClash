@@ -250,6 +250,7 @@ public static class PlacementRejectionText
     {
         PlacementRejection.None => string.Empty,
         PlacementRejection.InvalidBuildingType => $"Cannot build {BuildingCatalog.GetDisplayName(type)}",
+        PlacementRejection.NotInFaction => $"Your Faction cannot build {BuildingCatalog.GetDisplayName(type)}",
         PlacementRejection.MatchEnded => "Match has ended",
         PlacementRejection.BuildingLimitReached => LimitReached(type),
         PlacementRejection.OutOfBounds => "Outside playable bounds",

@@ -61,8 +61,8 @@ public sealed class ScopingAndResourceLifetimeTests
     {
         Node3D rootA = CreateRoot("QueuedMatchA");
         Node3D rootB = CreateRoot("LiveMatchB");
-        ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, new MatchConfig { StartingWorkers = 0 }, initializeMatch: false);
-        ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, new MatchConfig { StartingWorkers = 0 }, initializeMatch: false);
+        ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, new MatchConfig().WithOpeningWorkers(0), initializeMatch: false);
+        ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, new MatchConfig().WithOpeningWorkers(0), initializeMatch: false);
 
         arenaA.MatchController.QueueFree();
         arenaA.FogOfWar.QueueFree();
@@ -81,18 +81,18 @@ public sealed class ScopingAndResourceLifetimeTests
 
         MatchConfig configA = new()
         {
-            StartingWorkers = 1,
             WorkerCarryCapacity = 11,
             WorkerMeleeDamage = 7
         };
+        configA.WithOpeningWorkers(1);
         configA.Turret.Cost = ShippedGoods.Of(wood: 33);
 
         MatchConfig configB = new()
         {
-            StartingWorkers = 1,
             WorkerCarryCapacity = 22,
             WorkerMeleeDamage = 19
         };
+        configB.WithOpeningWorkers(1);
         configB.Turret.Cost = ShippedGoods.Of(wood: 77);
 
         ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, configA, initializeMatch: true);

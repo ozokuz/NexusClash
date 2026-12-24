@@ -88,7 +88,7 @@ public sealed partial class RobotFactory : Node
             return null;
         }
 
-        if (side.UsedRobotCap >= config.MaxRobotsPerSide)
+        if (side.UsedRobotCap >= side.RobotCap)
         {
             return "Robot cap reached";
         }

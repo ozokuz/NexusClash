@@ -48,10 +48,17 @@ public sealed partial class MatchConfig : Resource
     /// <summary>Who holds each Side's Seat; the Host against a Bot until Match settings are applied.</summary>
     public MatchSeats Seats = MatchSeats.HostVsBot;
 
-    // Opening Roster and Stockpile
-    public int StartingWorkers;
-    public int MaxRobotsPerSide;
-    public GoodAmounts StartingStockpile;
+    /// <summary>
+    /// The Factions a Side of this match may play, the default one first. Unlike the other fields,
+    /// changes here reach the definitions (<see cref="BuildDefinitions"/>).
+    /// </summary>
+    public IReadOnlyList<FactionRecord> Factions = [];
+
+    /// <summary>The Faction each Side plays, in Seat order; empty when every Side plays the default one.</summary>
+    public IReadOnlyList<DefinitionId> SideFactions = [];
+
+    /// <summary>Starting resources Match setting: multiplies each Faction's opening Goods.</summary>
+    public float StartingResourcesMultiplier = 1f;
 
     // Navigation (Unity-scale 0..99 priorities; mapped to Godot 0..1 by MoveToTarget)
     public int MovingAvoidancePriority;
@@ -224,9 +231,9 @@ public sealed partial class MatchConfig : Resource
         MapSettings = BuiltInMapPresets.Count > 0
             ? BuiltInMapPresets[0].Map
             : throw new InvalidOperationException("The match rules have no built-in Map presets; the first is the Standard Map settings.");
-        StartingWorkers = rules.StartingWorkers;
-        MaxRobotsPerSide = rules.MaxRobotsPerSide;
-        StartingStockpile = rules.GetStartingStockpile();
+        Factions = (rules.FactionCatalog ?? LoadDefaultRules().FactionCatalog)?.Factions is { Length: > 0 } factions
+            ? Array.AsReadOnly(Array.ConvertAll(factions, faction => faction.ToRecord()))
+            : throw new InvalidOperationException("The match rules have no Factions (FactionCatalog).");
 
         MovingAvoidancePriority = rules.MovingAvoidancePriority;
         IdleAvoidancePriority = rules.IdleAvoidancePriority;

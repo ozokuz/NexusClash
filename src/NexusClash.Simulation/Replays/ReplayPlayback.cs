@@ -34,7 +34,7 @@ public sealed class ReplayPlayback : IOrderSource
 
     /// <summary>
     /// Plays <paramref name="replay"/> on <paramref name="match"/>, which must not have run a tick and
-    /// must be built from the Replay's settings. Throws when this build can't play it.
+    /// must be built from the Replay's settings and Factions. Throws when this build can't play it.
     /// </summary>
     public ReplayPlayback(Replay replay, Match match)
     {
@@ -49,6 +49,11 @@ public sealed class ReplayPlayback : IOrderSource
         if (match.Tick != 0)
         {
             throw new InvalidOperationException("A Replay plays from a match that has not started.");
+        }
+
+        if (!replay.Header.Factions.SequenceEqual(match.Factions.Select(faction => faction.Id)))
+        {
+            throw new InvalidOperationException("The match's Sides do not play the Factions the Replay recorded.");
         }
 
         Replay = replay;

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Id = "clankers"
+DisplayName = "Clankers"
+Hq = "hq"
+Buildings = PackedStringArray("wood_station", "ore_station", "crystal_station", "metal_factory", "robot_factory", "munitions_factory", "turret", "hq")
+OpeningRobots = Dictionary[String, int]({"worker": 4})
+OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "ammo": 24})
+RobotCap = 24

@@ -9,9 +9,6 @@ public sealed partial class MatchController
     /// <summary>Every Side of this match, in Seat order: the same as <see cref="Sides"/>.</summary>
     public IReadOnlyList<SideId> SideIds => Sides;
 
-    /// <summary>The Robot cap of every Side.</summary>
-    public int MaxRobotsPerSide => Config.MaxRobotsPerSide;
-
     /// <summary>How far a Resource station reaches for Deposits.</summary>
     public float ResourceStationDepositRange => Config.ResourceStationDepositRange;
 

@@ -28,8 +28,8 @@ public sealed partial class MatchController
     {
         Map = _map,
         DepositYieldMultiplier = _config.DepositYieldMultiplier,
-        StartingStockpile = _config.StartingStockpile,
-        StartingWorkers = Mathf.Max(0, _config.StartingWorkers),
+        Factions = _config.SideFactions,
+        StartingResourcesMultiplier = _config.StartingResourcesMultiplier,
         RampBuildClearance = _config.MapGeneration.RampBuildClearance,
         DepositFootprint = _config.MapGeneration.DepositFootprint,
         FogOfWar = _fogOfWar != null,

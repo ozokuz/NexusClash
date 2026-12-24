@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
@@ -63,6 +64,11 @@ public sealed partial class Match
                 if (order.Definition is not DefinitionId robot || !Definitions.HasRobot(robot))
                 {
                     return OrderRejection.InvalidRobotType;
+                }
+
+                if (!Definitions.GetBuilding(building.Definition).Produces.Contains(robot))
+                {
+                    return OrderRejection.RobotNotProducedHere;
                 }
 
                 if (building.RobotFactory!.Waiting.Count >= Definitions.Rules.MaxWaitingRobots)

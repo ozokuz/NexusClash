@@ -150,6 +150,7 @@ public static class MatchViewCodec
     {
         writer.Write(side.Side);
         writer.Write(side.Team.Index);
+        writer.Write(side.Faction);
         writer.Write(side.IsDefeated);
         writer.Write(side.Goods.HasValue);
         if (side.Goods is GoodAmounts goods)
@@ -165,9 +166,10 @@ public static class MatchViewCodec
     {
         SideId side = reader.ReadSide();
         TeamId team = new(reader.ReadInt32());
+        DefinitionId faction = reader.ReadDefinitionId();
         bool defeated = reader.ReadBool();
         GoodAmounts? goods = reader.ReadBool() ? ReadGoods(reader) : null;
-        return new SideView(side, team, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32());
+        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32());
     }
 
     private static void WriteRobot(PacketWriter writer, RobotView robot)

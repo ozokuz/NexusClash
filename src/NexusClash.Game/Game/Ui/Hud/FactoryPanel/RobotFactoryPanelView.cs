@@ -223,7 +223,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         content.Available = StockpileAmounts();
         if (_side != null)
         {
-            if (_side.UsedRobotCap >= config.MaxRobotsPerSide)
+            if (_side.UsedRobotCap >= _side.RobotCap)
             {
                 content.Warning = "Robot cap reached: it will wait in the queue";
             }

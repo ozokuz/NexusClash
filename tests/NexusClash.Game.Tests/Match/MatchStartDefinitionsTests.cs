@@ -46,7 +46,7 @@ public sealed class MatchStartDefinitionsTests
         MatchDefinitions? definitions = match.Definitions;
         AssertThat(definitions).IsNotNull();
         AssertThat(definitions!.Rules).IsEqual(config.BuildDefinitions().Rules);
-        AssertThat(definitions.Rules.StartingWorkers).IsEqual(config.StartingWorkers);
+        AssertThat(definitions.Factions).IsEqual(config.BuildDefinitions().Factions);
         AssertThat(definitions.GetRobot(DefinitionIds.Of(RobotType.Worker)).MaxHp).IsEqual(config.WorkerMaxHp);
         AssertThat(definitions.GetBuilding(DefinitionIds.Of(BuildingType.HQ)).MaxHp).IsEqual(config.Hq.MaxHp);
     }

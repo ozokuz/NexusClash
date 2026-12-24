@@ -28,6 +28,7 @@ public sealed class AddedGoodTests
     private static readonly DefinitionId _foundry = new("test_foundry");
     private static readonly DefinitionId _alloyTurret = new("test_alloy_turret");
     private static readonly DefinitionId _arsenal = new("test_arsenal");
+    private static readonly DefinitionId _lancerYard = new("test_lancer_yard");
     private static readonly DefinitionId _lancer = new("test_lancer");
     private static readonly Vector3 _open = new(6f, 0f, 6f);
 
@@ -80,7 +81,7 @@ public sealed class AddedGoodTests
     {
         Match match = MatchWithAlloy();
         match.AddBuilding(SideId.Cyan, _foundry, _open);
-        EntityId robotFactory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f));
+        EntityId robotFactory = match.AddBuilding(SideId.Cyan, _lancerYard, new Vector3(-6f, 0f, -6f));
 
         Assert.True(TestMatches.RunUntil(match, () => AlloyOf(match, SideId.Cyan) > StartingAlloy, 5f));
         Assert.Equal(StartingAlloy + 3, AlloyOf(match, SideId.Cyan));
@@ -187,21 +188,21 @@ public sealed class AddedGoodTests
 
     /// <summary>
     /// The test match with Alloy: a Foundry (100 Wood + 24 Alloy; 2 Ore → 3 Alloy, 2 s), a Turret firing Alloy
-    /// (10 Alloy), an Arsenal that Rearms with it, and the Lancer (7 Alloy, a Magazine of 8 Alloy, spawning empty).
+    /// (10 Alloy), an Arsenal that Rearms with it, a Lancer yard that makes only the Lancer, and the Lancer (7 Alloy, a Magazine of 8 Alloy, spawning empty).
     /// </summary>
     private static Match MatchWithAlloy()
     {
         MatchDefinitions shipped = TestMatches.Definitions();
-        MatchDefinitions definitions = new(
-            shipped.Rules with { StartingStockpile = [.. shipped.Rules.StartingStockpile, new GoodAmount(_alloy, StartingAlloy)] },
-            shipped.BotTuning,
-            [.. shipped.Goods, new GoodRecord { Id = _alloy }],
-            [.. shipped.Robots, shipped.GetRobot(TestMatches.CombatRobot) with
+        MatchDefinitions definitions = shipped.With(
+            goods: [.. shipped.Goods, new GoodRecord { Id = _alloy }],
+            robots: [.. shipped.Robots, shipped.GetRobot(TestMatches.CombatRobot) with
             {
                 Id = _lancer, BuildCost = [new GoodAmount(_alloy, 7)], MagazineCapacity = 8, WeaponGood = _alloy,
             }],
+            buildings:
             [
                 .. shipped.Buildings,
+                shipped.GetBuilding(TestMatches.RobotFactory) with { Id = _lancerYard, Produces = [_lancer] },
                 shipped.GetBuilding(TestMatches.MetalFactory) with
                 {
                     Id = _foundry, Cost = [new GoodAmount(ShippedGoods.Wood, 100), new GoodAmount(_alloy, 24)],
@@ -209,11 +210,20 @@ public sealed class AddedGoodTests
                 shipped.GetBuilding(TestMatches.Turret) with { Id = _alloyTurret, Cost = [new GoodAmount(_alloy, 10)], WeaponGood = _alloy },
                 shipped.GetBuilding(TestMatches.Shed) with { Id = _arsenal, RearmGood = _alloy },
             ],
+            recipes:
             [
                 .. shipped.Recipes,
                 new FactoryRecipeRecord
                 {
                     Factory = _foundry, OutputGood = _alloy, OutputAmount = 3, CycleSeconds = 2f, Inputs = [new GoodAmount(ShippedGoods.Ore, 2)],
+                },
+            ],
+            factions:
+            [
+                shipped.Factions[0] with
+                {
+                    Buildings = [.. shipped.Factions[0].Buildings, _foundry, _alloyTurret, _arsenal],
+                    OpeningGoods = [.. shipped.Factions[0].OpeningGoods, new GoodAmount(_alloy, StartingAlloy)],
                 },
             ]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };

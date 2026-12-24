@@ -59,10 +59,11 @@ public static class Observer
             sides.Add(new SideView(
                 each,
                 MatchFormats.TeamOf(format, each),
+                match.FactionOf(each).Id,
                 match.IsDefeated(each),
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.RobotCountOf(each) : null,
-                match.Definitions.Rules.MaxRobotsPerSide));
+                match.FactionOf(each).RobotCap));
         }
 
         List<RobotView> robots = new();

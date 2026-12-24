@@ -23,13 +23,12 @@ public sealed class CoreMatchTests
         MatchConfig config = new();
 
         AssertThat(config.MapSettings).IsEqual(MatchSettings.Default.Map);
-        AssertThat(config.StartingWorkers).IsEqual(4);
-        AssertThat(config.MaxRobotsPerSide).IsEqual(24);
-        AssertThat(config.StartingStockpile.Wood).IsEqual(40);
-        AssertThat(config.StartingStockpile.Ore).IsEqual(20);
-        AssertThat(config.StartingStockpile.Crystal).IsEqual(8);
-        AssertThat(config.StartingStockpile.Metal).IsEqual(0);
-        AssertThat(config.StartingStockpile.Ammo).IsEqual(24);
+        AssertThat(config.DefaultFaction.RobotCap).IsEqual(24);
+        AssertThat(config.DefaultFaction.OpeningGoods.Wood).IsEqual(40);
+        AssertThat(config.DefaultFaction.OpeningGoods.Ore).IsEqual(20);
+        AssertThat(config.DefaultFaction.OpeningGoods.Crystal).IsEqual(8);
+        AssertThat(config.DefaultFaction.OpeningGoods.Metal).IsEqual(0);
+        AssertThat(config.DefaultFaction.OpeningGoods.Ammo).IsEqual(24);
         AssertThat(config.MovingAvoidancePriority).IsEqual(40);
         AssertThat(config.IdleAvoidancePriority).IsEqual(60);
         AssertThat(config.GroupDestinationSpacing).IsEqual(1.6f);
@@ -40,7 +39,7 @@ public sealed class CoreMatchTests
     [TestCase]
     public void SideStateTracksStockpileAndRobotCap()
     {
-        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], ShippedGoods.Records, ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 4, ammo: 24));
+        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], ShippedGoods.Records, [ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 4, ammo: 24), ShippedGoods.Of()]);
         SideState side = new(SideId.Cyan);
         AssertThat(side.Side).IsEqual(SideId.Cyan);
         AssertThat(goods.Available(side.Side, GoodsContext.SideWide).Wood).IsEqual(40);

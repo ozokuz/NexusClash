@@ -18,7 +18,6 @@ FootprintCells = Vector2i(3, 3)
 IsResourceStation = true
 StationResourceType = 1
 IsAutomaticFactory = false
-IsRobotFactory = false
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0

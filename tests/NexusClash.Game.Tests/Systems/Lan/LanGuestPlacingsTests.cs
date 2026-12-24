@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -95,8 +96,8 @@ public sealed class LanGuestPlacingsTests
             0,
             Viewer.Spectator,
             [
-                new SideView(SideId.Cyan, new TeamId(0), false, ShippedGoods.Of(1, 2, 3, 4, 5), 0, 50),
-                new SideView(SideId.Lime, new TeamId(2), false, ShippedGoods.Of(9, 8, 7, 6, 5), 1, 50),
+                new SideView(SideId.Cyan, new TeamId(0), new DefinitionId("clankers"), false, ShippedGoods.Of(1, 2, 3, 4, 5), 0, 50),
+                new SideView(SideId.Lime, new TeamId(2), new DefinitionId("clankers"), false, ShippedGoods.Of(9, 8, 7, 6, 5), 1, 50),
             ],
             [],
             [],

@@ -159,12 +159,18 @@ internal sealed class MatchViewNodes
         return count;
     }
 
-    /// <summary>Takes each Side's Robot cap reservations from <paramref name="view"/>: its Robot count less the live Robots, where the view shows the count.</summary>
+    /// <summary>Takes each Side's Robot cap and its reservations from <paramref name="view"/>: its Robot count less the live Robots, where the view shows the count.</summary>
     public void ShowReservations(MatchView view)
     {
         foreach (SideView side in view.Sides)
         {
-            if (side.RobotCount is not int robotCount || !Sides.TryGetValue(side.Side, out SideState? state))
+            if (!Sides.TryGetValue(side.Side, out SideState? state))
+            {
+                continue;
+            }
+
+            state.SetRobotCap(side.RobotCap);
+            if (side.RobotCount is not int robotCount)
             {
                 continue;
             }

@@ -16,4 +16,7 @@ public enum PlacementRejection
     NearRamp = 10,
     BuildingLimitReached = 11,
     MatchEnded = 12,
+
+    /// <summary>The Side's Faction does not have this building.</summary>
+    NotInFaction = 13,
 }

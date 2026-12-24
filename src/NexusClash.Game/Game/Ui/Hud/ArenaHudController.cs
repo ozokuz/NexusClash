@@ -211,7 +211,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         _shownGoods = null;
-        _stockpileBar?.Bind(_playerSide, MaxRobots(), GoodsMatch());
+        _stockpileBar?.Bind(_playerSide, GoodsMatch());
         RefreshGoods();
     }
 
@@ -532,12 +532,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         RefreshBuildMenuVisuals();
-    }
-
-    private int MaxRobots()
-    {
-        MatchController? match = _boundMatch ?? MatchController.FindFor(this);
-        return match?.Config.MaxRobotsPerSide ?? 0;
     }
 
     private MatchController? GoodsMatch() => _boundMatch ?? MatchController.FindFor(this);

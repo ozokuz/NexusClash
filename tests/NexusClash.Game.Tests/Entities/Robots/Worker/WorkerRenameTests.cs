@@ -1,5 +1,7 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Robots;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System;
 using GdUnit4;
@@ -68,7 +70,7 @@ public sealed class WorkerRenameTests
     public void MatchConfigPreservesWorkerTuningValues()
     {
         MatchConfig config = new();
-        AssertThat(config.StartingWorkers).IsEqual(4);
+        AssertThat(config.DefaultFaction.OpeningRobots.Single()).IsEqual(new OpeningRobots(new DefinitionId("worker"), 4));
         AssertThat(config.WorkerMaxHp).IsEqual(80);
         AssertThat(config.WorkerSpeed).IsEqualApprox(3.5f, 0.001f);
         AssertThat(config.WorkerSightRange).IsEqualApprox(10f, 0.001f);
