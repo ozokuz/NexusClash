@@ -54,7 +54,7 @@ public sealed partial class SelectionPanelView
 
         for (int i = 0; i < offered.Count; i++)
         {
-            _retrainButtons[i].CostRow.SetCost(offered[i].Cost, StockpileAmounts());
+            _retrainButtons[i].CostRow.SetCost(offered[i].Cost, StockpileAmounts(), _match?.Config?.Goods);
             _retrainButtons[i].Button.ThemeTypeVariation = offered[i].To == PickedRetrainJob ? UiStyles.ToggleOnButton : UiStyles.HudButton;
         }
 
@@ -90,6 +90,7 @@ public sealed partial class SelectionPanelView
                 Title = $"Retrain as {unit.DisplayName}",
                 Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.",
                 Cost = change.Cost,
+                Goods = _match?.Config?.Goods,
                 Available = StockpileAmounts(),
             });
             job.Picked += OnRetrainJobPicked;

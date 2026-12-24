@@ -51,7 +51,7 @@ public sealed partial class AutomaticFactory : Node
                 return "Paused";
             }
 
-            return view.IsProducing ? string.Empty : ProductionStatusText.Format(view.Block, view.Missing);
+            return view.IsProducing ? string.Empty : ProductionStatusText.Format(view.Block, view.Missing, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
         }
     }
 

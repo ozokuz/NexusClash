@@ -16,11 +16,11 @@ public sealed partial class UiCostEntry : HBoxContainer
     public Label Amount => _amount;
     public Color AmountColor => _amount.GetThemeColor("font_color");
 
-    /// <summary>Makes this the entry of <paramref name="good"/>, with its icon.</summary>
-    public void ShowGood(DefinitionId good)
+    /// <summary>Makes this the entry of <paramref name="good"/>, with its <paramref name="icon"/>.</summary>
+    public void ShowGood(DefinitionId good, Texture2D? icon)
     {
         Good = good;
-        _icon.Texture = UiIcons.Good(good);
+        _icon.Texture = icon;
     }
 
     /// <summary>Sizes the icon and spacing for a row with the given icon size.</summary>

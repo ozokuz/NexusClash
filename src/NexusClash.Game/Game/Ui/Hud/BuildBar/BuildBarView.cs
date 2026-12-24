@@ -152,9 +152,9 @@ public sealed partial class BuildBarView : Node
             BuildCard card = _cards[i];
             GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
             bool affordable = config == null || !available.HasValue
-                || string.IsNullOrEmpty(GoodCatalog.FormatMissing(cost, available.Value));
+                || string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value));
             bool withinLimit = LimitWarning(match, card.Type) == null;
-            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit);
+            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods);
         }
     }
 
@@ -186,9 +186,10 @@ public sealed partial class BuildBarView : Node
             GoodAmounts cost = config.GetBuildingCost(type);
             content.Cost = cost;
             content.Available = available;
+            content.Goods = config.Goods;
             if (available.HasValue)
             {
-                string missing = GoodCatalog.FormatMissing(cost, available.Value, "more ");
+                string missing = config.Goods.FormatMissing(cost, available.Value, "more ");
                 if (!string.IsNullOrEmpty(missing))
                 {
                     content.Warning = $"Need {missing}";

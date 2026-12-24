@@ -14,8 +14,7 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Retrain from the local player: they pick a job for the selected Units in the selection panel, then
-/// right-click a building that offers it. Where a building offers the selection only one job, a
-/// right-click alone is enough.
+/// right-click a building that offers it. A right-click without a job only says that one is needed.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
@@ -79,7 +78,7 @@ public sealed partial class HumanPlayerInput
 
     /// <summary>
     /// Takes a right-click on the own finished <paramref name="building"/> as a Retrain Order when it
-    /// offers the picked job, or, with none picked, offers the selection a job; false when the click means something else.
+    /// offers the picked job. With none picked, asks for one where the building offers the selection any; false when the click means something else.
     /// </summary>
     private bool TryRightClickRetrain(Building building, bool queued, Vector2? cursorPos)
     {
@@ -94,22 +93,16 @@ public sealed partial class HumanPlayerInput
             return false;
         }
 
-        List<RetrainRecord> offered = RetrainJobs.OfferedAt(record, SelectedViews(view));
-        if (PickedRetrainJob == null)
+        if (PickedRetrainJob is not DefinitionId job)
         {
-            if (offered.Count == 0)
+            if (RetrainJobs.OfferedAt(record, SelectedViews(view)).Count == 0)
             {
                 return false;
             }
 
-            if (offered.Count > 1)
-            {
-                OrderRefusedAtCursor?.Invoke(PickAJobRefusal, cursorPos ?? GetViewport()?.GetMousePosition() ?? Vector2.Zero);
-                return true;
-            }
+            OrderRefusedAtCursor?.Invoke(PickAJobRefusal, cursorPos ?? GetViewport()?.GetMousePosition() ?? Vector2.Zero);
+            return true;
         }
-
-        DefinitionId job = PickedRetrainJob ?? offered[0].To;
 
         // The rest of a mixed selection keeps to what it does; with nobody fit, the match says why.
         List<Unit> able = [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown

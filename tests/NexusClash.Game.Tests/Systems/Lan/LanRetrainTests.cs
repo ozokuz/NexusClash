@@ -94,6 +94,10 @@ public sealed class LanRetrainTests
         AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, guest)).IsFalse();
         input.Selection.SelectSingleBuilding(drawnYard);
         AssertThat(panel.DetailsLabel.Text).Contains("Inside 1/2");
+        SideState side = guest.GetSide(SideId.Orange);
+        AssertThat(nav.Hud.StockpileBar.UnitCapTooltip().Body)
+            .Contains($"{side.LiveUnitCount + 1} alive (1 inside buildings), 0 being built");
+        AssertThat(side.UsedUnitCap).IsEqual(side.LiveUnitCount + 1);
 
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, after);
         AssertThat(guest.TryGetUnit(worker, out Unit? fighter)).IsTrue();

@@ -239,7 +239,7 @@ public static class BuildingPlacementService
 
         GoodsContext at = GoodsContexts.At(position);
         string message = PlacementRejectionText.Format(
-            rejection, type, controller.Config!.Buildings, controller.Config.GetBuildingCost(type), controller.GoodsAt(side, at));
+            rejection, type, controller.Config!, controller.GoodsAt(side, at));
         return new PlacementValidationResult(false, rejection, message, position, placement, unitsToMove);
     }
 }
@@ -247,13 +247,13 @@ public static class BuildingPlacementService
 /// <summary>The UI text of each <see cref="PlacementRejection"/>: the cursor message, the Bot's notes and LAN Guest feedback.</summary>
 public static class PlacementRejectionText
 {
-    public static string Format(PlacementRejection rejection, DefinitionId type, BuildingCatalog buildings, GoodAmounts cost, GoodAmounts available) => rejection switch
+    public static string Format(PlacementRejection rejection, DefinitionId type, MatchConfig config, GoodAmounts available) => rejection switch
     {
         PlacementRejection.None => string.Empty,
-        PlacementRejection.InvalidBuildingType => $"Cannot build {buildings.GetDisplayName(type)}",
-        PlacementRejection.NotInFaction => $"Your Faction cannot build {buildings.GetDisplayName(type)}",
+        PlacementRejection.InvalidBuildingType => $"Cannot build {config.Buildings.GetDisplayName(type)}",
+        PlacementRejection.NotInFaction => $"Your Faction cannot build {config.Buildings.GetDisplayName(type)}",
         PlacementRejection.MatchEnded => "Match has ended",
-        PlacementRejection.BuildingLimitReached => LimitReached(type, buildings),
+        PlacementRejection.BuildingLimitReached => LimitReached(type, config.Buildings),
         PlacementRejection.OutOfBounds => "Outside playable bounds",
         PlacementRejection.NearRamp => "Too close to a Ramp",
         PlacementRejection.InFogOfWar => "In fog of war",
@@ -262,17 +262,17 @@ public static class PlacementRejectionText
         PlacementRejection.BlockedByDeposit => "Blocked by Deposit",
         PlacementRejection.BlockedByObstacle => "Blocked by terrain",
         PlacementRejection.UnbuildableGround => "Unbuildable ground",
-        PlacementRejection.InsufficientResources => Shortage(cost, available),
+        PlacementRejection.InsufficientResources => Shortage(type, config, available),
         _ => "Can't build here",
     };
 
     public static string LimitReached(DefinitionId type, BuildingCatalog buildings) =>
         $"{buildings.GetDisplayName(type)} limit reached ({buildings.Find(type)?.MaxPerSide ?? 0})";
 
-    private static string Shortage(GoodAmounts cost, GoodAmounts available)
+    private static string Shortage(DefinitionId type, MatchConfig config, GoodAmounts available)
     {
         // The missing amounts: "Need 12 more Ore", "Need 5 more Wood and 12 more Ore".
-        string missing = GoodCatalog.FormatMissing(cost, available, "more ");
+        string missing = config.Goods.FormatMissing(config.GetBuildingCost(type), available, "more ");
         return string.IsNullOrEmpty(missing) ? "Not enough goods" : $"Need {missing}";
     }
 }
