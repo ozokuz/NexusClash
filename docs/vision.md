@@ -5,7 +5,7 @@
 
 ## Setting & Identity
 
-**Science-Fantasy Frontier.** NexusClash expands beyond "just robots" into a multi-world setting where wildly different factions—**Clankers (robots), Humans, Dwarves, Elves, Goblins**, and more—colonize, exploit, and fight across contrasting planetary environments.
+**Science-Fantasy Frontier.** NexusClash expands beyond "just robots" into a multi-world setting where wildly different factions—**Clankers (robots), Elarans (humans), Dwarves, Elves, Goblins**, and more—colonize, exploit, and fight across contrasting planetary environments.
 
 ### Core Inspirations
 - **Against the Storm:** Periodic storms, environmental hazards, and glade exploration/events.
@@ -34,17 +34,22 @@ All modes support **PvE (Solo / vs Bots)** and **PvP (LAN)**.
 
 ## Asymmetric Factions (Examples & Direction)
 
-Factions differ at the core-mechanic level, not just stat reskins:
+Factions differ at the core-mechanic level, not just stat reskins. Living factions share a baseline, and the Clankers are the exception to it ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)):
 
-- **Clankers** (their units are Robots)
-  - Workers **require roads** to move; roads are built instantly by the operator and cost resources (with higher tiers granting speed bonuses across all factions).
-  - **Battery capacity:** Units periodically recharge at Charging Stations.
-  - **Specialized early-tech workers:** Separate worker units for logging, farming, mining, construction, etc.
-  - Require **electricity** from the start instead of food; vulnerable to environmental hazards like rain (short-circuiting) unless mitigated/sheltered.
-- **Humans**
-  - Can walk off-road freely; roads grant a speed bonus.
-  - Basic dirt roads are **free** (no resource cost) but take time to build.
-  - Require **food** (berries, wildlife/boars, farming) rather than electricity at match start.
+| | Living factions | Clankers |
+| --- | --- | --- |
+| **Getting Units** | People arrive for free over time; Housing sets the cap | Robots are bought, up to a fixed cap |
+| **Fighters** | A Worker Retrains into one and can go back | Built as a fighter for good |
+| **Industry** | Needs a crew inside | Runs by itself |
+
+- **Clankers** (their units are Robots): predictable and cheap to run, but rigid.
+  - After v1: **specialized early-tech workers**, with separate units for logging, farming, mining, construction, etc.
+  - In Long matches: workers **require roads** to move, which are built instantly by the operator and cost resources (higher tiers grant speed bonuses across all factions). Units have a **battery** and recharge at Charging Stations. They need **electricity** from the start instead of food, and are vulnerable to hazards like rain (short-circuiting) unless sheltered.
+- **Elarans** (their units are Humans): flexible, but every person has several possible jobs.
+  - One all-round Worker, who can become a **Guard** (melee, no ammunition, a shield that can block shots) or a **Mage** (ranged, fires **Mana** made from Crystal).
+  - People **evacuate** a building that is close to destruction.
+  - Hungry for Wood: Houses, Guards and the Smelter all need it.
+  - In Long matches: they walk off-road freely, and roads grant a speed bonus. Basic dirt roads are **free** but take time to build. They need **food** (berries, wildlife/boars, farming) rather than electricity.
 - **Future Factions:** Dwarves, Elves, Goblins, and others—each with distinct logistics, resource needs, and environmental strengths/weaknesses.
 
 ## Environments & Biomes
@@ -62,7 +67,13 @@ Structures housing a faction's units—serving roles such as unit capacity, mora
 
 To keep scope focused while enabling all three modes cleanly:
 
-- **v1 Target:** **Short — Combat** mode first, with **2 factions (Clankers + Humans)** and **2 environments (Forest + Mineral Planet)**.
+- **v1 Target:** **Short — Combat** mode first, with **2 factions (Clankers + Elarans)** and **2 environments (Forest + Mineral Planet)**.
+- **In v1:**
+  - The Clankers as they play today.
+  - The Elarans with Housing and arrivals, Retraining, Guards, Mages and Mana.
+  - After the first playable Elarans: **crews** for Elaran buildings, and one **Hero** per faction.
+- **Not in v1:** roads, electricity, batteries, food, map objectives, and specialized Clanker workers. Map objectives stay part of Short Combat, but come later.
+- **Open for the Mineral Planet:** Wood is scarce there and the Elarans depend on it. The work on that environment has to solve this.
 - **Up-front Architecture Seams:** Design clear boundaries for:
   - `Faction` (roster, worker rules, road rules, resource/power/food needs, hazard modifiers)
   - `Environment` (biome deposits, hazards/storms, glade events, production chain availability)

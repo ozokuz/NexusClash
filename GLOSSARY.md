@@ -22,6 +22,14 @@ _Avoid_: Race, species, civilization
 The **Faction** whose mobile units are **Robots**.
 _Avoid_: Robots (when meaning the Faction), Clanker (when meaning one Robot)
 
+**Elarans**:
+The **Faction** whose mobile units are **Humans**. _Elaran_ is the adjective, as in "an Elaran building".
+_Avoid_: Humans (when meaning the Faction), Elaran (when meaning one Human)
+
+**Human**:
+A mobile unit of the **Elarans**.
+_Avoid_: Person, Elaran (as a noun)
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode
@@ -120,6 +128,10 @@ A **Good** refined from **Ore**. It is used to manufacture **Robots** and **Ammo
 **Ammo**:
 A **Good** made from **Metal** and consumed when **Combat robots** and **Turrets** fire.
 
+**Mana**:
+A **Good** made from **Crystal** and consumed when **Mages** and **Arcane Towers** fire. The **Elarans** use it where the **Clankers** use **Ammo**.
+_Avoid_: Energy, magic
+
 **Stockpile**:
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
 
@@ -187,6 +199,20 @@ _Avoid_: Make way, yield (as the behaviour's name)
 **Reserve**:
 The **Bot**'s **Combat robots** held near its **HQ** to defend it while other robots attack.
 
+## Humans
+
+**Guard**:
+A **Human** who fights in melee and needs no **Ammo** or **Mana**. Their shield can block a ranged shot.
+_Avoid_: Soldier, warrior, knight
+
+**Mage**:
+A **Human** who fights at range with **Mana** from a **Magazine**.
+_Avoid_: Wizard, marksman
+
+**Retrain**:
+An **Order** for a **Human** to go to a **Barracks** and change job: a **Worker** becomes a **Guard** or **Mage**, or either of those becomes a Worker again. They stay the same Human throughout.
+_Avoid_: Produce, upgrade, convert
+
 ## Commands
 
 **Order**:
@@ -236,6 +262,30 @@ The building that manufactures **Ammo** from **Metal**.
 
 **Turret**:
 A stationary defense building that consumes **Ammo** to fire.
+
+**House**:
+An **Elaran** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: Home, hut
+
+**Housing**:
+The room for **Humans** in a **Side**'s **HQs** and **Houses**, which sets how many it may have. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
+_Avoid_: Shelter (that is protection from hazards), population, supply
+
+**Barracks**:
+The **Elaran** building where **Humans** **Retrain**.
+
+**Smelter**:
+The **Elaran** building that refines **Ore** into **Metal** using **Wood** as fuel.
+
+**Mana Well**:
+The **Elaran** building that makes **Mana** from **Crystal**, and where **Mages** **Rearm**.
+
+**Arcane Tower**:
+The **Elaran** stationary defense building, which consumes **Mana** to fire.
+_Avoid_: Turret (that is the Clankers' building), mage tower
+
+**Evacuate**:
+What the **Humans** inside a building do when it is close to destruction, or is about to be **Deconstructed** or **Demolished**: they all come out next to it. Nobody can go in again until it has recovered.
 
 ## Map
 
