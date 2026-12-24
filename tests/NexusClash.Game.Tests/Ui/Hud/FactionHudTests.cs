@@ -133,7 +133,7 @@ public sealed class FactionHudTests
         AssertThat(match.Config.UnitsOf(SideId.Orange).Select(unit => unit.DefinitionId).ToArray())
             .IsEqual(new[] { UnitIds.Worker, UnitIds.CombatRobot });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
-        MatchDebugMenu debugMenu = MatchDebugMenu.Instantiate();
+        var debugMenu = MatchDebugMenu.Instantiate();
         _host!.AddChild(debugMenu);
         debugMenu.Open(match);
         AssertThat(debugMenu.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });

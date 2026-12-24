@@ -13,6 +13,7 @@ using NexusClash.Systems.Construction;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
 using NexusClash.World;
+using NexusClash.Systems.Orders;
 
 namespace NexusClash.Systems.Lan;
 
@@ -167,7 +168,7 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            var result = input.IssueRetrainOrderForLocalPlayer([.. units.Take(FactionsRetrained)], barracks, _guard);
+            QueueOrderResult result = input.IssueRetrainOrderForLocalPlayer([.. units.Take(FactionsRetrained)], barracks, _guard);
             GD.Print($"[LanLoopback:Guest] Ordered {result.AcceptedCount} Workers to Retrain into Guards.");
             AdvanceStep(3);
         }
