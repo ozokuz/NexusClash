@@ -13,7 +13,6 @@ height = 2.0
 [sub_resource type="BoxMesh" id="BoxMesh_visor"]
 
 [node name="Worker" node_paths=PackedStringArray("_workerBehavior", "_sideColorMeshes") instance=ExtResource("1")]
-_robotType = 0
 _workerBehavior = NodePath("WorkerBehavior")
 _sideColorMeshes = [NodePath("Visuals/Chassis")]
 

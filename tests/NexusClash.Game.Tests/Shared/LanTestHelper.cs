@@ -416,7 +416,7 @@ internal static class LanTestHelper
         return null;
     }
 
-    public static Vector3 FindValidBuildSpot(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    public static Vector3 FindValidBuildSpot(MatchController match, SideId side, DefinitionId type, Vector3 preferredOrigin)
     {
         for (int radius = 0; radius <= 16; radius += 2)
         {
@@ -440,7 +440,7 @@ internal static class LanTestHelper
     public static Vector3 FindSpotWithReason(
         MatchController match,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 preferredOrigin,
         PlacementRejection expectedReason)
     {
@@ -464,7 +464,7 @@ internal static class LanTestHelper
     }
 
     /// <summary>A finished <paramref name="type"/> of <paramref name="side"/> near <paramref name="preferredOrigin"/>, drawn by the local viewer.</summary>
-    public static Building PlaceOperationalBuilding(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    public static Building PlaceOperationalBuilding(MatchController match, SideId side, DefinitionId type, Vector3 preferredOrigin)
     {
         EntityId id = PlaceOperational(match, side, type, preferredOrigin);
         if (!match.TryGetBuilding(id, out Building? building))
@@ -479,18 +479,17 @@ internal static class LanTestHelper
     /// <paramref name="side"/>'s order to place <paramref name="type"/> unturned on the Build grid
     /// cells whose footprint centre is nearest <paramref name="near"/>.
     /// </summary>
-    public static MatchOrder PlaceNear(MatchController match, SideId side, BuildingType type, Vector3 near)
+    public static MatchOrder PlaceNear(MatchController match, SideId side, DefinitionId type, Vector3 near)
     {
         BuildGrid grid = match.Simulation?.BuildGrid ?? BuildGrid.For(match.StartSettings());
-        DefinitionId building = DefinitionIds.Of(type);
-        return MatchOrder.PlaceBuilding(side, building, grid.Near(match.Definitions!.GetBuilding(building), near.ToNumerics()));
+        return MatchOrder.PlaceBuilding(side, type, grid.Near(match.Definitions!.GetBuilding(type), near.ToNumerics()));
     }
 
     /// <summary>
     /// Places a finished <paramref name="type"/> for <paramref name="side"/> near
     /// <paramref name="preferredOrigin"/> through the order path; its id, seen by the local viewer or not.
     /// </summary>
-    public static EntityId PlaceOperational(MatchController match, SideId side, BuildingType type, Vector3 preferredOrigin)
+    public static EntityId PlaceOperational(MatchController match, SideId side, DefinitionId type, Vector3 preferredOrigin)
     {
         Vector3 spot = FindValidBuildSpot(match, side, type, preferredOrigin);
         match.Submit(side, PlaceNear(match, side, type, spot));
@@ -505,7 +504,7 @@ internal static class LanTestHelper
     }
 
     /// <summary>The newest building of <paramref name="type"/> <paramref name="side"/> has, or null.</summary>
-    public static Building? LastBuildingOf(MatchController match, SideId side, BuildingType type)
+    public static Building? LastBuildingOf(MatchController match, SideId side, DefinitionId type)
     {
         Building? last = null;
         foreach (Building building in match.GetBuildings(side))

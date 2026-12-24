@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.SelectionPanel;
@@ -41,7 +42,7 @@ public sealed class TurretBehaviorTests
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);
         match.SetGoods(SideId.Orange, ShippedGoods.Of(500, 500, 500, 500, 500));
-        Building turret = LanTestHelper.PlaceOperationalBuilding(match, SideId.Orange, BuildingType.Turret,
+        Building turret = LanTestHelper.PlaceOperationalBuilding(match, SideId.Orange, BuildingIds.Turret,
             match.GetHq(SideId.Orange)!.GlobalPosition + new Vector3(6f, 0f, 2f));
         match.RunTicks(1);
 

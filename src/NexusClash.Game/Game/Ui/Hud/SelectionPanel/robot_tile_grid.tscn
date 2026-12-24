@@ -2,32 +2,22 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/RobotTileGrid.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/robot_tile.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/robot_type_tiles.tscn" id="3"]
 
-[node name="RobotTiles" type="VBoxContainer" node_paths=PackedStringArray("_workerTiles", "_combatTiles", "_moreText")]
+[node name="RobotTiles" type="VBoxContainer" node_paths=PackedStringArray("_grids", "_moreText")]
 visible = false
 mouse_filter = 2
 theme_override_constants/separation = 6
 script = ExtResource("1")
 _tileScene = ExtResource("2")
-_workerTiles = NodePath("WorkerTiles")
-_combatTiles = NodePath("CombatTiles")
+_gridScene = ExtResource("3")
+_grids = NodePath("Grids")
 _moreText = NodePath("More")
 
-[node name="WorkerTiles" type="GridContainer" parent="."]
-visible = false
+[node name="Grids" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
-columns = 8
-
-[node name="CombatTiles" type="GridContainer" parent="."]
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
-columns = 8
+theme_override_constants/separation = 6
 
 [node name="More" type="Label" parent="."]
 visible = false

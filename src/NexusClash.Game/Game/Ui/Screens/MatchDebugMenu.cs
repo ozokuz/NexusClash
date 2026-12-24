@@ -2,8 +2,10 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Ui.Kit;
 
@@ -27,12 +29,18 @@ public sealed partial class MatchDebugMenu : Control
     public delegate void CloseRequestedEventHandler();
 
     [Export] private UiButton _fullMapVisibilityButton = null!;
+    [Export] private Control _spawnButtons = null!;
+    [Export] private PackedScene _spawnButtonScene = null!;
     [Export] private Label _status = null!;
 
     private MatchController? _boundMatch;
+    private RobotCatalog? _shownRobots;
 
     public Control Root => this;
     public bool IsOpen => Visible;
+
+    /// <summary>The button that spawns Robot <paramref name="type"/>, once the menu has opened on a match with it.</summary>
+    public UiButton SpawnButton(DefinitionId type) => _spawnButtons.GetNode<UiButton>($"Spawn_{type}");
 
     /// <summary>Instantiates the authored debug menu scene.</summary>
     public static MatchDebugMenu Instantiate()
@@ -43,6 +51,7 @@ public sealed partial class MatchDebugMenu : Control
     public void Open(MatchController? match)
     {
         _boundMatch = match;
+        ShowSpawnButtons(match?.Config?.Robots ?? RobotCatalog.Default);
         UpdateFullMapVisibilityButton();
         _status.Visible = false;
         Visible = true;
@@ -80,14 +89,34 @@ public sealed partial class MatchDebugMenu : Control
         NexusClashAudio.PlayCue(this, outcome is { Applied: true } ? AudioCue.UiClick : AudioCue.Error);
     }
 
-    /// <summary>Connected to SpawnWorkerButton in match_debug_menu.tscn.</summary>
-    public void OnSpawnWorkerPressed() => SpawnRobot(RobotType.Worker);
-
-    /// <summary>Connected to SpawnCombatRobotButton in match_debug_menu.tscn.</summary>
-    public void OnSpawnCombatRobotPressed() => SpawnRobot(RobotType.CombatRobot);
-
     /// <summary>Connected to CloseButton in match_debug_menu.tscn.</summary>
     public void OnClosePressed() => EmitSignal(SignalName.CloseRequested);
+
+    /// <summary>One button per Robot of <paramref name="robots"/>, in catalogue order.</summary>
+    private void ShowSpawnButtons(RobotCatalog robots)
+    {
+        if (ReferenceEquals(_shownRobots, robots))
+        {
+            return;
+        }
+
+        _shownRobots = robots;
+        foreach (Node old in _spawnButtons.GetChildren())
+        {
+            _spawnButtons.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        foreach (RobotDefinition robot in robots.All)
+        {
+            DefinitionId id = robot.DefinitionId;
+            UiButton button = _spawnButtonScene.Instantiate<UiButton>();
+            button.Name = $"Spawn_{id}";
+            _spawnButtons.AddChild(button);
+            button.Text = $"Spawn {robot.DisplayName}";
+            button.Pressed += () => SpawnRobot(id);
+        }
+    }
 
     private void UpdateFullMapVisibilityButton()
     {
@@ -96,7 +125,8 @@ public sealed partial class MatchDebugMenu : Control
         _fullMapVisibilityButton.ThemeTypeVariation = reveal ? UiStyles.AccentButton : UiStyles.Button;
     }
 
-    private void SpawnRobot(RobotType type)
+    /// <summary>Spawns a Robot <paramref name="type"/> for the local player beside their HQ, or shows why it cannot.</summary>
+    public void SpawnRobot(DefinitionId type)
     {
         if (_boundMatch == null)
         {
@@ -106,7 +136,7 @@ public sealed partial class MatchDebugMenu : Control
         Building? hq = _boundMatch.LocalHq;
         OrderOutcome? outcome = hq == null || !hq.IsAlive
             ? null
-            : _boundMatch.GiveDebugOrder(MatchOrder.DebugSpawnRobot(_boundMatch.LocalSide, hq.Id, DefinitionIds.Of(type)));
+            : _boundMatch.GiveDebugOrder(MatchOrder.DebugSpawnRobot(_boundMatch.LocalSide, hq.Id, type));
         if (outcome is not { Applied: true })
         {
             _status.Visible = true;

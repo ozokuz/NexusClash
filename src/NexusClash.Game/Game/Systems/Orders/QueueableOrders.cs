@@ -4,7 +4,7 @@ using NexusClash.Simulation.Orders;
 namespace NexusClash.Systems.Orders;
 
 /// <summary>
-/// Which Order kinds can join an Order queue, and which Robot types can take each: a local UI hint
+/// Which Order kinds can join an Order queue, and whether Workers or Combat robots can take each: a local UI hint
 /// the player's input reads before giving an order (a LAN Guest has no match to ask). The match
 /// checks queued orders itself.
 /// </summary>
@@ -19,15 +19,15 @@ public static class QueueableOrders
         or MatchOrderKind.Attack or MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo
         or MatchOrderKind.Rearm;
 
-    /// <summary>Whether a Robot of <paramref name="type"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
-    public static bool CanTake(RobotType type, MatchOrderKind kind, out string reason)
+    /// <summary>Whether a Worker (<paramref name="isWorker"/>) or a Combat robot can take a queued Order of <paramref name="kind"/>, and why not.</summary>
+    public static bool CanTake(bool isWorker, MatchOrderKind kind, out string reason)
     {
         reason = kind switch
         {
             MatchOrderKind.Move or MatchOrderKind.AttackMove or MatchOrderKind.Attack => string.Empty,
             MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo
-                => type == RobotType.Worker ? string.Empty : WorkersOnlyRefusal,
-            MatchOrderKind.Rearm => type == RobotType.CombatRobot ? string.Empty : CombatRobotsOnlyRefusal,
+                => isWorker ? string.Empty : WorkersOnlyRefusal,
+            MatchOrderKind.Rearm => !isWorker ? string.Empty : CombatRobotsOnlyRefusal,
             _ => NotQueueableRefusal,
         };
         return reason.Length == 0;

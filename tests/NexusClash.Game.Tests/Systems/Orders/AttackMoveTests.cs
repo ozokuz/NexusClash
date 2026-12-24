@@ -1,4 +1,5 @@
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -41,7 +42,7 @@ public sealed class AttackMoveTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
+            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, basePos);
             List<MatchOrder> recorded = new();
             match.OrderRecorded += order => recorded.Add(order.Order);
 

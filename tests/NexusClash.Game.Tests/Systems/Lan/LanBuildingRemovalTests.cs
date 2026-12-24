@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -35,11 +36,11 @@ public sealed class LanBuildingRemovalTests
             hostMatch.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500));
             hostMatch.SetGoods(SideId.Orange, ShippedGoods.Of(500, 500));
 
-            Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.Turret,
+            Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.Turret,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
-            EntityId guestFactory = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.MetalFactory,
+            EntityId guestFactory = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.MetalFactory,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
-            EntityId guestTurret = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.Turret,
+            EntityId guestTurret = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.Turret,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-2f, 0f, -6f));
 
             AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.ForBuilding(MatchOrderKind.Demolish, SideId.Orange, hostTurret.Id)).Applied).IsFalse();
@@ -95,7 +96,7 @@ public sealed class LanBuildingRemovalTests
             MatchController hostMatch = hostNav.Arena!.MatchController;
             hostMatch.FogOfWar!.RefreshVisibility();
             hostMatch.SetGoods(SideId.Orange, ShippedGoods.Of(500, 500));
-            EntityId guestTurret = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.Turret,
+            EntityId guestTurret = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.Turret,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-2f, 0f, -6f));
             int guestTurretId = guestTurret.Value;
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostMatch.LanSync!);

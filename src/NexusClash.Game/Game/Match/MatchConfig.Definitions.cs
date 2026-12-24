@@ -36,21 +36,15 @@ public sealed partial class MatchConfig
         }
 
         List<RobotRecord> robots = [];
-        foreach (RobotType type in Enum.GetValues<RobotType>())
+        foreach (RobotDefinition robot in Robots.All)
         {
-            if (GetRobotDefinition(type) is RobotDefinition robot)
-            {
-                robots.Add(robot.ToRecord());
-            }
+            robots.Add(robot.ToRecord());
         }
 
         List<BuildingRecord> buildings = [];
-        foreach (BuildingType type in Enum.GetValues<BuildingType>())
+        foreach (BuildingDefinition building in Buildings.All)
         {
-            if (GetBuildingDefinition(type) is BuildingDefinition building)
-            {
-                buildings.Add(building.ToRecord());
-            }
+            buildings.Add(building.ToRecord());
         }
 
         List<FactoryRecipeRecord> recipes = [];

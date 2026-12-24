@@ -128,7 +128,7 @@ internal sealed class MatchViewNodes
 
         foreach (Building building in state.Buildings)
         {
-            if (building.Type == BuildingType.HQ && GodotObject.IsInstanceValid(building) && building.IsAlive)
+            if (building.IsHq && GodotObject.IsInstanceValid(building) && building.IsAlive)
             {
                 yield return building;
             }

@@ -1,4 +1,6 @@
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -43,13 +45,13 @@ public sealed class AutoRearmTests
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
             match.SetGoods(SideId.Cyan, ShippedGoods.Of(0, 0, ammo: 100));
-            Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
+            Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingIds.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
 
-            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
+            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, basePos);
             MatchStaging.SetAmmo(attacker, 1);
             AssertThat(RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match).AllAccepted).IsTrue();
 
-            Building station = CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingType.WoodStation, basePos + new Vector3(8f, 0f, 3f));
+            Building station = CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingIds.WoodStation, basePos + new Vector3(8f, 0f, 3f));
             arena.FogOfWar.RefreshVisibility();
 
             Vector3 point = basePos + new Vector3(16f, 0f, 0f);
@@ -86,8 +88,8 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, basePos + new Vector3(2f, 0f, 0f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, basePos);
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, basePos + new Vector3(2f, 0f, 0f));
             List<MatchOrder> recorded = new();
             match.OrderRecorded += order => recorded.Add(order.Order);
 
@@ -135,7 +137,7 @@ public sealed class AutoRearmTests
     }
 
     private static Building CreateOperationalBuilding(
-        ArenaBuildResult arena, MatchController match, string name, SideId side, BuildingType type, Vector3 position)
+        ArenaBuildResult arena, MatchController match, string name, SideId side, DefinitionId type, Vector3 position)
     {
         Building building = ArenaBuilder.CreateBuildingNode(name, position, side, type, arena.Config, arena.BuildingsRoot, startUnderConstruction: false);
         match.RegisterBuilding(building);

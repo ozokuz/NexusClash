@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -27,7 +28,7 @@ public sealed class GuestInterpolationTests
 
     private static MatchSnapshot Snapshot(long tick, Vector3 at, int epoch = 0)
     {
-        RobotView robot = TestViews.Robot(RobotId, SideId.Orange, RobotType.Worker, at);
+        RobotView robot = TestViews.Robot(RobotId, SideId.Orange, RobotIds.Worker, at);
         var view = new MatchView(tick, epoch, Viewer.Of(SideId.Orange), [], [robot], [], [], null, MatchOutcome.Ongoing);
         return new MatchSnapshot(view, []);
     }

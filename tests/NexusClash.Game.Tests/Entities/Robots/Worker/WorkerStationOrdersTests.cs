@@ -8,6 +8,8 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -26,7 +28,7 @@ public sealed class WorkerStationOrdersTests
     private static Building PlaceTestBuildingNear(
         ArenaBuildResult arena,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 preferredPosition,
         string name,
         bool startUnderConstruction = false)
@@ -63,8 +65,8 @@ public sealed class WorkerStationOrdersTests
             .Select(deposit => deposit.Position.ToGodot())
             .MinBy(position => position.DistanceSquaredTo(hq));
         Vector3 spot = LanTestHelper.FindValidBuildSpot(
-            arena.MatchController, SideId.Cyan, BuildingType.WoodStation, wood + ((hq - wood) with { Y = 0f }).Normalized() * 3.5f);
-        Building station = PlaceTestBuildingNear(arena, SideId.Cyan, BuildingType.WoodStation, spot, "WoodStation");
+            arena.MatchController, SideId.Cyan, BuildingIds.WoodStation, wood + ((hq - wood) with { Y = 0f }).Normalized() * 3.5f);
+        Building station = PlaceTestBuildingNear(arena, SideId.Cyan, BuildingIds.WoodStation, spot, "WoodStation");
         return (arena, station);
     }
 

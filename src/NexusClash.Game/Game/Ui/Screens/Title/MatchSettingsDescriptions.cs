@@ -52,7 +52,7 @@ public static class MatchSettingsDescriptions
         {
             FactionRecord faction = definition.ToRecord();
             string name = factions.Length > 1 ? $"{definition.DisplayName}: " : string.Empty;
-            openings.Add($"{name}{FormatGoods(faction.OpeningGoodsAt(multiplier))}. Each side still starts with {FormatRobots(faction.OpeningRobots)}.");
+            openings.Add($"{name}{FormatGoods(faction.OpeningGoodsAt(multiplier))}. Each side still starts with {FormatRobots(faction.OpeningRobots, RobotCatalog.For(rules.RobotCatalog))}.");
         }
 
         return Tooltip(level.ToString(), $"{scaling} {string.Join('\n', openings)}");
@@ -94,12 +94,12 @@ public static class MatchSettingsDescriptions
         return parts.Count == 0 ? "nothing" : JoinList(parts);
     }
 
-    private static string FormatRobots(ValueList<OpeningRobots> openings)
+    private static string FormatRobots(ValueList<OpeningRobots> openings, RobotCatalog robots)
     {
         List<string> parts = new();
         foreach (OpeningRobots opening in openings)
         {
-            parts.Add($"{opening.Count} {DefinitionIds.DisplayNameOf(opening.Robot)}{(opening.Count == 1 ? "" : "s")}");
+            parts.Add($"{opening.Count} {robots.GetDisplayName(opening.Robot)}{(opening.Count == 1 ? "" : "s")}");
         }
 
         return parts.Count == 0 ? "no Robots" : JoinList(parts);

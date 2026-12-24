@@ -1,6 +1,7 @@
 using System;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 
 namespace NexusClash.Tests.Shared;
 
@@ -14,9 +15,9 @@ internal static class TestFactionConfigs
     public static FactionRecord Settlers { get; } = new()
     {
         Id = new DefinitionId("test_settlers"),
-        Hq = new DefinitionId("hq"),
-        Buildings = [new DefinitionId("wood_station"), new DefinitionId("ore_station"), new DefinitionId("metal_factory"), new DefinitionId("robot_factory")],
-        OpeningRobots = [new OpeningRobots(new DefinitionId("combat_robot"), 1)],
+        Hq = BuildingIds.Hq,
+        Buildings = [BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.MetalFactory, BuildingIds.RobotFactory],
+        OpeningRobots = [new OpeningRobots(RobotIds.CombatRobot, 1)],
         OpeningGoods = ShippedGoods.Of(wood: 15),
         RobotCap = 3,
     };
@@ -33,7 +34,7 @@ internal static class TestFactionConfigs
         }
 
         public MatchConfig WithOpeningWorkers(int count) =>
-            config.WithDefaultFaction(faction => faction with { OpeningRobots = [new OpeningRobots(new DefinitionId("worker"), count)] });
+            config.WithDefaultFaction(faction => faction with { OpeningRobots = [new OpeningRobots(RobotIds.Worker, count)] });
 
         /// <summary>Adds <see cref="Settlers"/> and has Cyan play the Clankers and Orange the Settlers.</summary>
         public MatchConfig WithSettlersForOrange()

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -30,9 +32,9 @@ public sealed class RobotTileGridTests
         {
             (MatchController match, HumanPlayerInput input, SelectionPanelView view) = Setup(nav);
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, pos);
-            Robot workerA = match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos + new Vector3(2f, 0f, 0f));
-            Robot workerB = match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos + new Vector3(4f, 0f, 0f));
+            Robot combat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, pos);
+            Robot workerA = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, pos + new Vector3(2f, 0f, 0f));
+            Robot workerB = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, pos + new Vector3(4f, 0f, 0f));
 
             input.Selection.ReplaceWithRobots(new List<Robot> { combat, workerA, workerB });
             view.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
@@ -81,9 +83,9 @@ public sealed class RobotTileGridTests
         {
             (MatchController match, HumanPlayerInput input, SelectionPanelView view) = Setup(nav);
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos);
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, pos + new Vector3(2f, 0f, 0f));
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, pos + new Vector3(4f, 0f, 0f));
+            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, pos);
+            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, pos + new Vector3(2f, 0f, 0f));
+            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, pos + new Vector3(4f, 0f, 0f));
             SideState side = match.GetSide(SideId.Cyan);
 
             input.Selection.ReplaceWithRobots(new List<Robot> { worker, combatA, combatB });
@@ -116,7 +118,7 @@ public sealed class RobotTileGridTests
             List<Robot> robots = new();
             for (int i = 0; i < 30; i++)
             {
-                RobotType type = i % 3 == 0 ? RobotType.Worker : RobotType.CombatRobot;
+                DefinitionId type = i % 3 == 0 ? RobotIds.Worker : RobotIds.CombatRobot;
                 robots.Add(match.SpawnRobot(SideId.Cyan, type, pos + new Vector3(i % 6 * 1.5f, 0f, i / 6 * 1.5f)));
             }
 

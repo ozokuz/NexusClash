@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Robots;
 using NexusClash.Simulation.Views;
 
@@ -15,7 +16,6 @@ namespace NexusClash.Entities.Robots;
 /// <summary>Mobile unit (Worker or Combat robot) with scene-authored visuals, navigation, and role behaviour.</summary>
 public sealed partial class Robot : SideEntity
 {
-    [Export] private RobotType _robotType = RobotType.Worker;
     [Export] private float _moveSpeed;
     [Export] private MoveToTarget _mover = null!;
     [Export] private Node3D _selectionRing = null!;
@@ -31,7 +31,11 @@ public sealed partial class Robot : SideEntity
     private bool _destructionNotified;
     private bool _isRemoteView;
 
-    public RobotType Type => _robotType;
+    /// <summary>The Robot's definition id; none before it has a definition.</summary>
+    public DefinitionId Type => Definition?.DefinitionId ?? default;
+
+    /// <summary>True for a Worker, false for a Combat robot.</summary>
+    public bool IsWorker => Definition is { IsWorker: true };
 
     /// <summary>The match config this view was set up with (<see cref="ConfigureRobot"/>); null before.</summary>
     public MatchConfig? Config { get; private set; }
@@ -41,12 +45,12 @@ public sealed partial class Robot : SideEntity
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatRobotLogic? Combat => _combatLogic;
     public float MoveSpeed => _moveSpeed;
-    public int MagazineCapacity => _robotType == RobotType.CombatRobot && Combat != null ? Combat.MagazineCapacity : _magazineCapacity;
-    public int CurrentAmmo => _robotType == RobotType.CombatRobot && Combat != null ? Combat.CurrentAmmo : 0;
+    public int MagazineCapacity => Combat != null ? Combat.MagazineCapacity : _magazineCapacity;
+    public int CurrentAmmo => Combat != null ? Combat.CurrentAmmo : 0;
     public float CollisionRadius => Mathf.Max(0.25f, Mover?.Radius ?? 0f);
     public float MoveSpeedOrDefault => _moveSpeed;
-    public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (_robotType == RobotType.CombatRobot ? 1.06f : 1.167f);
-    public override float HealthBarWidth => _robotType == RobotType.CombatRobot ? 1.35f : 1.15f;
+    public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (Combat != null ? 1.06f : 1.167f);
+    public override float HealthBarWidth => Combat != null ? 1.35f : 1.15f;
 
     /// <summary>What this Robot is doing, from the local viewer's match view.</summary>
     public RobotActivity Activity
@@ -55,7 +59,7 @@ public sealed partial class Robot : SideEntity
         {
             bool isMoving = Mover != null && Mover.IsMoving;
 
-            if (_robotType == RobotType.Worker && Worker != null)
+            if (Worker != null)
             {
                 RobotActivity mapped = MapWorkerActivity(Worker.State);
                 if (mapped != RobotActivity.Idle)
@@ -63,7 +67,7 @@ public sealed partial class Robot : SideEntity
                     return mapped;
                 }
             }
-            else if (_robotType == RobotType.CombatRobot && Combat != null)
+            else if (Combat != null)
             {
                 switch (Combat.State)
                 {
@@ -101,24 +105,18 @@ public sealed partial class Robot : SideEntity
     {
         get
         {
-            if (_robotType == RobotType.Worker && Worker != null)
+            if (Worker != null)
             {
                 return Worker.ActivityLabel;
             }
 
-            if (_robotType == RobotType.CombatRobot && Combat != null)
+            if (Combat != null)
             {
                 return Combat.ActivityLabel;
             }
 
             return Mover != null && Mover.IsMoving ? "Moving" : "Idle";
         }
-    }
-
-    public static RobotDefinition GetDefinition(RobotType type)
-    {
-        return BuildingCatalog.GetRobotDefinition(type)
-            ?? throw new InvalidOperationException($"Missing RobotDefinition for {type}.");
     }
 
     public static Robot SpawnFromDefinition(
@@ -131,16 +129,16 @@ public sealed partial class Robot : SideEntity
     {
         if (definition.Scene == null)
         {
-            throw new InvalidOperationException($"RobotDefinition '{definition.DisplayName}' ({definition.Type}) has no Scene assigned.");
+            throw new InvalidOperationException($"RobotDefinition '{definition.DisplayName}' ({definition.Id}) has no Scene assigned.");
         }
 
         Robot robot = definition.Scene.Instantiate<Robot>();
-        robot.Name = $"{side}_{definition.Type}";
+        robot.Name = $"{side}_{definition.Id}";
         robot.Position = worldPosition;
         robot.Rotation = new Vector3(0f, yawRadians, 0f);
         robot.Definition = definition;
         parent.AddChild(robot);
-        robot.ConfigureRobot(side, definition.Type, config);
+        robot.ConfigureRobot(side, definition, config);
         return robot;
     }
 
@@ -152,35 +150,23 @@ public sealed partial class Robot : SideEntity
         }
 
         base._Ready();
-        if (_moveSpeed <= 0f)
+        if (_moveSpeed <= 0f && Definition != null)
         {
-            _moveSpeed = (Definition ?? GetDefinition(_robotType)).Speed;
+            _moveSpeed = Definition.Speed;
         }
     }
 
-    public void ConfigureRobot(SideId ownerSide, RobotType type, MatchConfig config)
+    public void ConfigureRobot(SideId ownerSide, RobotDefinition definition, MatchConfig config)
     {
-        _robotType = type;
+        Definition = definition;
         Config = config;
-        RobotDefinition? def = Definition;
-
-        int hp = type == RobotType.Worker ? config.WorkerMaxHp : config.CombatRobotMaxHp;
-        float sight = type == RobotType.Worker ? config.WorkerSightRange : config.CombatRobotSightRange;
-        _moveSpeed = type == RobotType.Worker ? config.WorkerSpeed : config.CombatRobotSpeed;
-        _magazineCapacity = type == RobotType.CombatRobot ? Mathf.Max(0, config.CombatRobotMagazineCapacity) : 0;
+        _moveSpeed = definition.Speed;
+        _magazineCapacity = Mathf.Max(0, definition.MagazineCapacity);
         _destructionNotified = false;
-        string label = def != null && !string.IsNullOrEmpty(def.DisplayName)
-            ? def.DisplayName
-            : BuildingCatalog.GetRobotDisplayName(type);
 
         ApplySideMaterial(ownerSide);
-        InitializeEntity(ownerSide, label, hp, sight);
-
-        if (type == RobotType.CombatRobot && Combat != null)
-        {
-            Combat.Configure(config);
-        }
-
+        InitializeEntity(ownerSide, definition.DisplayName, definition.MaxHp, definition.SightRange);
+        Combat?.Configure();
     }
 
     /// <summary>

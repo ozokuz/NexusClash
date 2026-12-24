@@ -1,4 +1,5 @@
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -96,7 +97,7 @@ public sealed class ReplayKeyframeTests
         // volley in a tick or two, so it is done before the next recorded hash takes playback out of sync.
         MatchController match = scene.Match;
         Robot cyanRobot = match.GetRobots(SideId.Cyan)[0];
-        Building? cyanBuilding = System.Linq.Enumerable.FirstOrDefault(match.GetBuildings(SideId.Cyan), building => building.Type != BuildingType.HQ);
+        Building? cyanBuilding = System.Linq.Enumerable.FirstOrDefault(match.GetBuildings(SideId.Cyan), building => building.Type != BuildingIds.Hq);
         MatchStaging.Destroy(cyanBuilding is null ? [cyanRobot] : [cyanRobot, cyanBuilding]);
         MatchStaging.Destroy(match.GetHq(SideId.Orange)!);
         AssertThat(match.HasMatchEnded).IsTrue();

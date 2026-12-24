@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Robots;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
@@ -73,7 +74,7 @@ public sealed class TeamMatchTests
 
             List<RobotState> robots = TestRobots.Of(match, side);
             AssertThat(robots.Count).IsGreater(0);
-            AssertThat(DefinitionIds.RobotTypeOf(robots[0].Definition)).IsEqual(RobotType.Worker);
+            AssertThat(robots[0].Definition).IsEqual(RobotIds.Worker);
         }
 
         AssertThat(match.BotFor(SideId.Cyan)).IsNull();

@@ -10,6 +10,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -33,13 +34,9 @@ public sealed class DefinitionRecordConversionTests
     [TestCase]
     public void EveryTypeHasItsOwnStableId()
     {
-        AssertThat(DefinitionIds.Of(RobotType.Worker).Value).IsEqual("worker");
-        AssertThat(DefinitionIds.Of(RobotType.CombatRobot).Value).IsEqual("combat_robot");
-        AssertThat(DefinitionIds.Of(BuildingType.HQ).Value).IsEqual("hq");
-        AssertThat(DefinitionIds.Of(BuildingType.MunitionsFactory).Value).IsEqual("munitions_factory");
+        AssertThat(RobotIds.Worker.Value).IsEqual("worker");
+        AssertThat(RobotIds.CombatRobot.Value).IsEqual("combat_robot");
 
-        AssertDistinct(Enum.GetValues<RobotType>().Select(DefinitionIds.Of));
-        AssertDistinct(Enum.GetValues<BuildingType>().Select(DefinitionIds.Of));
     }
 
     [TestCase]
@@ -57,7 +54,7 @@ public sealed class DefinitionRecordConversionTests
     {
         RobotDefinition robot = new()
         {
-            Type = RobotType.CombatRobot,
+            Id = "combat_robot",
             DisplayName = "Combat robot",
             BuildCost = new() { ["crystal"] = 4, ["metal"] = 8 },
             BuildSeconds = 24f,
@@ -101,7 +98,7 @@ public sealed class DefinitionRecordConversionTests
     {
         BuildingDefinition turret = new()
         {
-            Type = BuildingType.Turret,
+            Id = BuildingIds.Turret.Value,
             Buildable = true,
             MaxPerSide = 3,
             Cost = new() { ["wood"] = 30, ["ore"] = 20 },
@@ -139,12 +136,12 @@ public sealed class DefinitionRecordConversionTests
     {
         BuildingDefinition station = new()
         {
-            Type = BuildingType.CrystalStation,
+            Id = BuildingIds.CrystalStation.Value,
             IsResourceStation = true,
             StationResourceType = RawResourceType.Crystal,
         };
-        BuildingDefinition factory = new() { Type = BuildingType.MetalFactory, IsAutomaticFactory = true, RearmGood = "metal" };
-        BuildingDefinition robotFactory = new() { Type = BuildingType.RobotFactory, Produces = ["worker", "combat_robot"] };
+        BuildingDefinition factory = new() { Id = BuildingIds.MetalFactory.Value, IsAutomaticFactory = true, RearmGood = "metal" };
+        BuildingDefinition robotFactory = new() { Id = BuildingIds.RobotFactory.Value, Produces = ["worker", "combat_robot"] };
 
         AssertThat(station.ToRecord().StationGood).IsEqual(_crystal);
         AssertThat(factory.ToRecord().StationGood).IsNull();
@@ -161,7 +158,7 @@ public sealed class DefinitionRecordConversionTests
     {
         FactoryRecipeDefinition recipe = new()
         {
-            FactoryType = BuildingType.MunitionsFactory,
+            Factory = "munitions_factory",
             OutputGood = "ammo",
             OutputAmount = 12,
             Inputs = new() { ["metal"] = 1, ["crystal"] = 2 },
@@ -312,35 +309,38 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.GetGood(_wood).DepositYield)
             .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(ShippedGoods.Wood), 1f));
 
-        RobotRecord worker = definitions.GetRobot(DefinitionIds.Of(RobotType.Worker));
-        AssertThat(worker.MaxHp).IsEqual(config.WorkerMaxHp);
-        AssertThat(worker.Speed).IsEqual(config.WorkerSpeed);
-        AssertThat(worker.CarryCapacity).IsEqual(config.WorkerCarryCapacity);
-        AssertThat(worker.BuildSeconds).IsEqual(config.WorkerBuildSeconds);
-        RobotRecord combat = definitions.GetRobot(DefinitionIds.Of(RobotType.CombatRobot));
-        AssertThat(combat.MagazineCapacity).IsEqual(config.CombatRobotMagazineCapacity);
-        AssertThat(combat.AttackRange).IsEqual(config.CombatRobotRange);
+        RobotDefinition authoredWorker = config.Robots.Find(RobotIds.Worker)!;
+        RobotRecord worker = definitions.GetRobot(RobotIds.Worker);
+        AssertThat(worker.MaxHp).IsEqual(authoredWorker.MaxHp);
+        AssertThat(worker.Speed).IsEqual(authoredWorker.Speed);
+        AssertThat(worker.CarryCapacity).IsEqual(authoredWorker.CarryCapacity);
+        AssertThat(worker.BuildSeconds).IsEqual(authoredWorker.BuildSeconds);
+        RobotDefinition authoredCombat = config.Robots.Find(RobotIds.CombatRobot)!;
+        RobotRecord combat = definitions.GetRobot(RobotIds.CombatRobot);
+        AssertThat(combat.MagazineCapacity).IsEqual(authoredCombat.MagazineCapacity);
+        AssertThat(combat.AttackRange).IsEqual(authoredCombat.AttackRange);
         AssertThat(combat.BuildCost).IsEqual(Amounts(
-            new GoodAmount(_crystal, config.CombatRobotBuildCost.Crystal),
-            new GoodAmount(_metal, config.CombatRobotBuildCost.Metal)));
+            new GoodAmount(_crystal, authoredCombat.GetBuildCost()[_crystal]),
+            new GoodAmount(_metal, authoredCombat.GetBuildCost()[_metal])));
 
-        foreach (BuildingType type in Enum.GetValues<BuildingType>())
+        AssertThat(definitions.Buildings.Select(b => b.Id).ToArray())
+            .IsEqual(config.Buildings.All.Select(b => b.DefinitionId).ToArray());
+        foreach (BuildingDefinition authored in config.Buildings.All)
         {
-            BuildingRecord building = definitions.GetBuilding(DefinitionIds.Of(type));
-            BuildingTuning tuning = config.GetBuildingTuning(type);
-            AssertThat(building.MaxHp).IsEqual(tuning.MaxHp);
-            AssertThat(building.ConstructionSeconds).IsEqual(tuning.ConstructionSeconds);
-            AssertThat(building.SightRange).IsEqual(tuning.SightRange);
-            AssertThat((float)building.WidthCells).IsEqual(config.GetBuildingFootprint(type).X);
-            AssertThat(building.MaxPerSide).IsEqual(BuildingCatalog.GetMaxPerSide(type));
+            AssertThat(definitions.GetBuilding(authored.DefinitionId)).IsEqual(authored.ToRecord());
         }
 
-        AssertThat(definitions.GetBuilding(DefinitionIds.Of(BuildingType.Turret)).WeaponRange).IsEqual(config.TurretRange);
+        BuildingRecord hq = definitions.GetBuilding(BuildingIds.Hq);
+        AssertThat(hq.IsHq).IsTrue();
+        AssertThat(definitions.Buildings.Count(b => b.IsHq)).IsEqual(1);
+        AssertThat(definitions.GetBuilding(BuildingIds.MunitionsFactory).RearmGood).IsEqual(_ammo);
+        AssertThat(definitions.Buildings.Count(b => b.RearmGood != null)).IsEqual(1);
 
-        AssertThat(definitions.TryGetRecipe(DefinitionIds.Of(BuildingType.MetalFactory), out FactoryRecipeRecord? metal)).IsTrue();
-        AssertThat(metal!.OutputAmount).IsEqual(config.MetalRecipe.OutputAmount);
-        AssertThat(metal.CycleSeconds).IsEqual(config.MetalRecipe.CycleSeconds);
-        AssertThat(definitions.TryGetRecipe(DefinitionIds.Of(BuildingType.MunitionsFactory), out FactoryRecipeRecord? ammo)).IsTrue();
+        AssertThat(definitions.TryGetRecipe(BuildingIds.MetalFactory, out FactoryRecipeRecord? metal)).IsTrue();
+        AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MetalFactory, out FactoryRecipeTuning metalTuning)).IsTrue();
+        AssertThat(metal!.OutputAmount).IsEqual(metalTuning.OutputAmount);
+        AssertThat(metal.CycleSeconds).IsEqual(metalTuning.CycleSeconds);
+        AssertThat(definitions.TryGetRecipe(BuildingIds.MunitionsFactory, out FactoryRecipeRecord? ammo)).IsTrue();
         AssertThat(ammo!.OutputGood).IsEqual(_ammo);
 
         AssertThat(definitions.Factions.ToArray()).IsEqual(config.Factions.ToArray());
@@ -384,13 +384,13 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.Factions.Count).IsEqual(1);
         FactionRecord clankers = definitions.Factions[0];
         AssertThat(clankers.Id).IsEqual(new DefinitionId("clankers"));
-        AssertThat(clankers.Hq).IsEqual(DefinitionIds.Of(BuildingType.HQ));
-        AssertThat(clankers.Buildings.ToArray()).IsEqual(BuildingCatalog.BuildableTypes.Select(DefinitionIds.Of).ToArray());
-        AssertThat(clankers.OpeningRobots.ToArray()).IsEqual(new[] { new OpeningRobots(DefinitionIds.Of(RobotType.Worker), 4) });
+        AssertThat(clankers.Hq).IsEqual(BuildingIds.Hq);
+        AssertThat(clankers.Buildings.ToArray()).IsEqual(BuildingCatalog.Default.Buildable);
+        AssertThat(clankers.OpeningRobots.ToArray()).IsEqual(new[] { new OpeningRobots(RobotIds.Worker, 4) });
         AssertThat(clankers.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24));
         AssertThat(clankers.RobotCap).IsEqual(24);
-        AssertThat(definitions.GetBuilding(DefinitionIds.Of(BuildingType.RobotFactory)).Produces.ToArray())
-            .IsEqual(new[] { DefinitionIds.Of(RobotType.Worker), DefinitionIds.Of(RobotType.CombatRobot) });
+        AssertThat(definitions.GetBuilding(BuildingIds.RobotFactory).Produces.ToArray())
+            .IsEqual(new[] { RobotIds.Worker, RobotIds.CombatRobot });
     }
 
     [TestCase]

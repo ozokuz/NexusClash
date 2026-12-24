@@ -9,6 +9,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.BuildBar;
@@ -79,21 +80,15 @@ public sealed class ScopingAndResourceLifetimeTests
         Node3D rootA = CreateRoot("ScopeMatchA");
         Node3D rootB = CreateRoot("ScopeMatchB");
 
-        MatchConfig configA = new()
-        {
-            WorkerCarryCapacity = 11,
-            WorkerMeleeDamage = 7
-        };
+        var configA = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
+            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 33 })],
+            [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (11, 7))]));
         configA.WithOpeningWorkers(1);
-        configA.Turret.Cost = ShippedGoods.Of(wood: 33);
 
-        MatchConfig configB = new()
-        {
-            WorkerCarryCapacity = 22,
-            WorkerMeleeDamage = 19
-        };
+        var configB = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
+            [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 77 })],
+            [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (22, 19))]));
         configB.WithOpeningWorkers(1);
-        configB.Turret.Cost = ShippedGoods.Of(wood: 77);
 
         ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, configA, initializeMatch: true);
         ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, configB, initializeMatch: true);
@@ -107,8 +102,8 @@ public sealed class ScopingAndResourceLifetimeTests
         AssertThat(workerB.Worker.MeleeDamage).IsEqual(19);
 
         // 2. BuildBar tooltip resolves from context match, not first match in tree
-        TooltipContent tipA = BuildBarView.TooltipFor(BuildingType.Turret, null, arenaA.ArenaRoot);
-        TooltipContent tipB = BuildBarView.TooltipFor(BuildingType.Turret, null, arenaB.ArenaRoot);
+        TooltipContent tipA = BuildBarView.TooltipFor(BuildingIds.Turret, null, arenaA.ArenaRoot);
+        TooltipContent tipB = BuildBarView.TooltipFor(BuildingIds.Turret, null, arenaB.ArenaRoot);
         AssertThat(tipA.Cost!.Value.Wood).IsEqual(33);
         AssertThat(tipB.Cost!.Value.Wood).IsEqual(77);
 
@@ -119,7 +114,7 @@ public sealed class ScopingAndResourceLifetimeTests
         arenaB.MatchController.CombatRobotStoppedWithNote += (_, note) => notesB.Add(note);
 
         Robot combatB = arenaB.MatchController.SpawnRobot(
-            SideId.Cyan, RobotType.CombatRobot, new Vector3(-28f, 0f, -28f), 0f);
+            SideId.Cyan, RobotIds.CombatRobot, new Vector3(-28f, 0f, -28f), 0f);
         MatchStaging.SetAmmo(combatB, 0);
         // Directly notify via owning match when stopping with note
         arenaB.MatchController.NotifyCombatRobotStoppedWithNote(combatB.Combat!, "Out of Ammo");

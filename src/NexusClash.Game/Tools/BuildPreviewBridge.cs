@@ -1,8 +1,8 @@
-using System;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Tools;
 
@@ -15,7 +15,7 @@ public sealed partial class BuildPreviewBridge : Node
     public Godot.Collections.Array<string> GetBuildableNames()
     {
         Godot.Collections.Array<string> names = new();
-        foreach (BuildingType type in BuildingCatalog.BuildableTypes)
+        foreach (DefinitionId type in BuildingCatalog.Default.Buildable)
         {
             names.Add(type.ToString());
         }
@@ -24,13 +24,8 @@ public sealed partial class BuildPreviewBridge : Node
 
     public Node3D? BuildOperationalVisual(Node3D parent, string typeName)
     {
-        if (!Enum.TryParse(typeName, out BuildingType type))
-        {
-            return null;
-        }
-
-        BuildingDefinition? definition = BuildingCatalog.GetBuildingDefinition(type);
-        PackedScene? scene = definition?.Scene ?? BuildingCatalog.GetBuildingScene(type);
+        BuildingDefinition? definition = BuildingCatalog.Default.Find(new DefinitionId(typeName));
+        PackedScene? scene = definition?.Scene;
         if (scene == null)
         {
             return null;

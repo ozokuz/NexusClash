@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Player;
 
@@ -16,7 +17,7 @@ public sealed partial class HumanPlayerInput
     private Robot? _lastCycledIdleRobot;
 
     /// <summary>Selects every Idle Robot of the local Side, only those of <paramref name="type"/> when given.</summary>
-    public bool SelectIdleRobots(RobotType? type, MatchController? match = null)
+    public bool SelectIdleRobots(DefinitionId? type, MatchController? match = null)
     {
         match ??= ActiveMatch;
         if (match == null || match.IsSpectating)
