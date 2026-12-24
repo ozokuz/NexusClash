@@ -19,9 +19,9 @@ public static class MapElevation
     private const int MaxReachPasses = 8;
     private const int MaxPocketPasses = 3;
 
-    public static bool TryRaise(MapDraft draft, MapRandom random, out string failure)
+    public static bool TryRaise(MapDraft draft, MapRandom random, out MapFailure failure)
     {
-        failure = string.Empty;
+        failure = MapFailure.None;
         if (draft.Settings.IsFlat)
         {
             return true;

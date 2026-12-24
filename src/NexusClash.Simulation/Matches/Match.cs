@@ -26,6 +26,7 @@ public sealed partial class Match
     private readonly List<DepositState> _deposits = new();
     private readonly Dictionary<EntityId, DepositState> _depositsById = new();
     private readonly SideStockpiles _stockpiles;
+    private readonly IReadOnlyList<SideId> _sides;
     private ISimulationProfiler? _profiler;
     private long _tick;
     private int _nextEntityId = 1;
@@ -40,10 +41,10 @@ public sealed partial class Match
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
         BuildGrid = BuildGrid.For(settings);
-        IReadOnlyList<SideId> sides = MatchFormats.Sides(settings.Format);
-        Factions = FactionsOf(settings, definitions, sides.Count);
+        _sides = MatchFormats.Sides(settings.Format);
+        Factions = FactionsOf(settings, definitions, _sides.Count);
         _stockpiles = new SideStockpiles(
-            sides,
+            _sides,
             definitions.Goods,
             [.. Factions.Select(faction => faction.OpeningGoodsAt(settings.StartingResourcesMultiplier))]);
         if (settings.Map != null)
@@ -98,10 +99,9 @@ public sealed partial class Match
     /// <summary>The Faction <paramref name="side"/> plays: what it may place and grow to.</summary>
     public FactionRecord FactionOf(SideId side)
     {
-        IReadOnlyList<SideId> sides = MatchFormats.Sides(Settings.Format);
-        for (int i = 0; i < sides.Count; i++)
+        for (int i = 0; i < _sides.Count; i++)
         {
-            if (sides[i] == side)
+            if (_sides[i] == side)
             {
                 return Factions[i];
             }

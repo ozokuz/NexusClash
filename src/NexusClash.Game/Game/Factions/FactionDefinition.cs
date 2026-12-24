@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
@@ -24,8 +24,8 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The ids of the buildings its Sides may place, in display order; list the HQ to allow a second one.</summary>
     [Export] public string[] Buildings { get; set; } = [];
 
-    /// <summary>How many of each Unit a Side opens with, by Unit id.</summary>
-    [Export] public Godot.Collections.Dictionary<string, int> OpeningUnits { get; set; } = new();
+    /// <summary>The Units a Side opens with, in the order they spawn.</summary>
+    [Export] public OpeningUnitsDefinition[] OpeningUnits { get; set; } = [];
 
     /// <summary>The amount of each Good a Side opens with, by Good id, before the Starting resources Match setting.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
@@ -36,23 +36,14 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
-    public FactionRecord ToRecord()
+    public FactionRecord ToRecord() => new()
     {
-        List<OpeningUnits> units = new(OpeningUnits.Count);
-        foreach ((string unit, int count) in OpeningUnits)
-        {
-            units.Add(new OpeningUnits(new DefinitionId(unit), count));
-        }
-
-        return new FactionRecord
-        {
-            Id = new DefinitionId(Id),
-            Hq = new DefinitionId(Hq),
-            Buildings = AuthoredIds.ToIds(Buildings),
-            OpeningUnits = [.. units],
-            OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
-            UnitCap = UnitCap,
-            BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
-        };
-    }
+        Id = new DefinitionId(Id),
+        Hq = new DefinitionId(Hq),
+        Buildings = AuthoredIds.ToIds(Buildings),
+        OpeningUnits = [.. Array.ConvertAll(OpeningUnits, opening => opening.ToRecord())],
+        OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
+        UnitCap = UnitCap,
+        BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
+    };
 }

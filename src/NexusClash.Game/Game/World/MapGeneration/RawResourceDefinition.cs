@@ -34,7 +34,6 @@ public sealed partial class RawResourceDefinition : Resource
             ClusterRadius = ClusterRadius,
             FormsStarterClusters = FormsStarterClusters,
             PrefersHighGround = PrefersHighGround,
-            MaxClusters = MaxClusters,
         };
     }
 }

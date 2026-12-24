@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
 [ext_resource type="Script" path="res://Game/Factions/BotExpansionDefinition.cs" id="3"]
 [ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
 
 [sub_resource type="Resource" id="more_metal"]
 script = ExtResource("3")
@@ -42,6 +43,13 @@ Expansions = Array[Resource]([SubResource("more_metal"), SubResource("more_ammo"
 StockedFighterCosts = 2
 StaffFirst = PackedStringArray("crystal")
 ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_crystal")])
+UnderstaffedDonorPenalty = 200.0
+CargoDonorPenalty = 50.0
+
+[sub_resource type="Resource" id="opening_workers"]
+script = ExtResource("5")
+Unit = "worker"
+Count = 4
 
 [resource]
 script = ExtResource("1")
@@ -49,7 +57,7 @@ Id = "clankers"
 DisplayName = "Clankers"
 Hq = "hq"
 Buildings = PackedStringArray("wood_station", "ore_station", "crystal_station", "metal_factory", "robot_factory", "munitions_factory", "turret", "hq")
-OpeningUnits = Dictionary[String, int]({"worker": 4})
+OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "ammo": 24})
 UnitCap = 24
 BotPlan = SubResource("bot_plan")

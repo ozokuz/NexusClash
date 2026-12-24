@@ -73,9 +73,9 @@ public static class ReachableGround
     /// A pocket larger than <see cref="MapGenerationRules.MinPlateauArea"/> would leave a visible
     /// hole, so the attempt fails instead and the Map is re-rolled.
     /// </summary>
-    public static bool TryTrim(MapDraft draft, MapRandom random, out string failure)
+    public static bool TryTrim(MapDraft draft, MapRandom random, out MapFailure failure)
     {
-        failure = string.Empty;
+        failure = MapFailure.None;
         FindPockets(draft.Terrain, out List<List<int>> pockets);
         foreach (List<int> pocket in pockets)
         {

@@ -8,24 +8,29 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 public sealed class MapGenerationResult
 {
-    private MapGenerationResult(GeneratedMap? map, string failureReason, int attemptsUsed)
+    private readonly MapFailure _failure;
+
+    private MapGenerationResult(GeneratedMap? map, MapFailure failure, int attemptsUsed)
     {
         Map = map;
-        FailureReason = failureReason;
+        _failure = failure;
         AttemptsUsed = attemptsUsed;
     }
 
     public GeneratedMap? Map { get; }
 
-    /// <summary>Why no Map came out; empty on success.</summary>
-    public string FailureReason { get; }
+    /// <summary>Why no Map came out, naming a Good only by its id; empty on success.</summary>
+    public string FailureReason => _failure.Reason;
+
+    /// <summary>What <see cref="FailureReason"/> is about when it is one Raw resource, for the game to word.</summary>
+    public RawResourceFailure? RawResourceFailure => _failure.RawResource;
 
     public int AttemptsUsed { get; }
 
     [MemberNotNullWhen(true, nameof(Map))]
     public bool Succeeded => Map != null;
 
-    public static MapGenerationResult Success(GeneratedMap map, int attemptsUsed) => new(map, string.Empty, attemptsUsed);
+    public static MapGenerationResult Success(GeneratedMap map, int attemptsUsed) => new(map, MapFailure.None, attemptsUsed);
 
-    public static MapGenerationResult Failure(string reason, int attemptsUsed) => new(null, reason, attemptsUsed);
+    public static MapGenerationResult Failure(MapFailure failure, int attemptsUsed) => new(null, failure, attemptsUsed);
 }

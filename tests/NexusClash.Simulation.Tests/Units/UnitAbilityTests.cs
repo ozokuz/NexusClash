@@ -29,6 +29,9 @@ public sealed class UnitAbilityTests
     /// <summary>Gathers every Raw resource and shoots, picking targets by itself.</summary>
     private static readonly DefinitionId _ranger = new("test_ranger");
 
+    /// <summary>Units whose weapon fires Ore Rearm at it.</summary>
+    private static readonly DefinitionId _oreArsenal = new("test_ore_arsenal");
+
     private static readonly Vector3 _stationAt = Vector3.Zero;
 
     [Fact]
@@ -46,6 +49,46 @@ public sealed class UnitAbilityTests
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [miner], oreStation).Succeeded);
 
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan).Ore == before + 4, 20f));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AQueuedAssignToAStationOfAGoodItCannotGatherIsRefused(bool busy)
+    {
+        Match match = NewMatch();
+        EntityId woodStation = match.AddBuilding(SideId.Cyan, TestMatches.Station, _stationAt);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(5f, 0f, 0f), 100);
+        EntityId miner = match.SpawnUnit(SideId.Cyan, _miner, new Vector3(-4f, 0f, 2f));
+        if (busy)
+        {
+            Assert.True(TestOrders.Move(match, [miner], new Vector3(-8f, 0f, 8f)).Succeeded);
+        }
+
+        OrderOutcome outcome = TestOrders.Queue(match, MatchOrderKind.AssignWorker, [miner], woodStation);
+
+        Assert.Equal((0, 1, OrderRejection.CannotGatherGood), (outcome.Accepted, outcome.Refused, outcome.Rejection));
+        Assert.Equal(0, match.GetUnit(miner).Queue.Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AQueuedRearmAtABuildingWithoutItsWeaponsGoodIsRefused(bool busy)
+    {
+        Match match = NewMatch();
+        EntityId arsenal = match.AddBuilding(SideId.Cyan, _oreArsenal, _stationAt);
+        EntityId ranger = match.SpawnUnit(SideId.Cyan, _ranger, new Vector3(-4f, 0f, 2f));
+        match.SetAmmo(ranger, 1);
+        if (busy)
+        {
+            Assert.True(TestOrders.Move(match, [ranger], new Vector3(-8f, 0f, 8f)).Succeeded);
+        }
+
+        OrderOutcome outcome = TestOrders.Queue(match, MatchOrderKind.Rearm, [ranger], arsenal);
+
+        Assert.Equal((0, 1, OrderRejection.NotAMunitionsFactory), (outcome.Accepted, outcome.Refused, outcome.Rejection));
+        Assert.Equal(0, match.GetUnit(ranger).Queue.Count);
     }
 
     [Fact]
@@ -309,7 +352,9 @@ public sealed class UnitAbilityTests
                 },
             },
         ];
-        MatchDefinitions definitions = shipped.With(units: [.. shipped.Units, .. added]);
+        MatchDefinitions definitions = shipped.With(
+            units: [.. shipped.Units, .. added],
+            buildings: [.. shipped.Buildings, shipped.GetBuilding(TestMatches.Shed) with { Id = _oreArsenal, RearmGood = ShippedGoods.Ore }]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
         return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }

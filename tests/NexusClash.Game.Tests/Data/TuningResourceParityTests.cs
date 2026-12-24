@@ -336,9 +336,9 @@ public sealed class TuningResourceParityTests
         AssertThat(rules.BuildableDepositClearance).IsEqual(2f);
         AssertThat(rules.RawResources).IsEqual(ValueList.Create<RawResourceRules>(
         [
-            new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true, MaxClusters = 24 },
-            new() { Good = ShippedGoods.Ore, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true, MaxClusters = 24 },
-            new() { Good = ShippedGoods.Crystal, Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true, MaxClusters = 12 },
+            new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true },
+            new() { Good = ShippedGoods.Ore, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true },
+            new() { Good = ShippedGoods.Crystal, Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true },
         ]));
         AssertThat(rules.DepositSpacingInCluster).IsEqual(3f);
         AssertThat(rules.DepositSpacingBetweenClusters).IsEqual(4.6f);

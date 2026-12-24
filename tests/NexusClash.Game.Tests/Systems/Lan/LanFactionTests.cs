@@ -57,13 +57,23 @@ public sealed class LanFactionTests
 
     private static DefinitionId[] BuildBarOf(NavSceneRoot nav) => [.. nav.Hud!.BuildBar.Cards.Select(card => card.Type)];
 
+    /// <summary>Each Side's starting HQ is drawn as its own Faction's.</summary>
+    private static void AssertHqs(MatchController match)
+    {
+        AssertThat(match.GetHq(SideId.Cyan)!.Type).IsEqual(BuildingIds.Hq);
+        AssertThat(match.GetHq(SideId.Orange)!.Type).IsEqual(SecondFaction.Homestead);
+        AssertThat(match.GetHq(SideId.Orange)!.Definition!.DisplayName).IsEqual("Homestead");
+    }
+
     [TestCase]
     public void HostAndGuestEachSeeTheirOwnBuildBarAndTheMatchEndsForBoth()
     {
         NavSceneRoot host = Play(NetworkRole.LanHost);
         MatchController hostMatch = host.MatchController;
         AssertThat(BuildBarOf(host)).IsEqual(_clankersBuildings);
+        AssertHqs(hostMatch);
         hostMatch.RunTicks(30);
+        AssertHqs(hostMatch);
         AssertThat(TestUnits.Of(hostMatch, SideId.Orange).Select(unit => unit.Definition).ToArray())
             .IsEqual(new[] { SecondFaction.Hauler, SecondFaction.Hauler, SecondFaction.Hauler });
         byte[] running = LanTestHelper.SerializeLastTickForGuest(hostMatch);
@@ -73,7 +83,9 @@ public sealed class LanFactionTests
 
         NavSceneRoot guest = Play(NetworkRole.LanGuest);
         MatchController guestMatch = guest.MatchController;
+        AssertHqs(guestMatch);
         LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, running);
+        AssertHqs(guestMatch);
         AssertThat(BuildBarOf(guest)).IsEqual(SecondFaction.Buildings);
         AssertThat(guest.Hud!.StockpileBar.IsShown(ShippedGoods.Ammo)).IsFalse();
         AssertThat(guestMatch.LastView!.SideOf(SideId.Orange)!.Faction).IsEqual(SecondFaction.Homesteaders);

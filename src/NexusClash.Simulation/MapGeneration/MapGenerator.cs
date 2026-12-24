@@ -19,7 +19,7 @@ public static class MapGenerator
     public const int Version = 10;
 
     /// <summary>A generator stage. Returns false with a reason when this attempt can't continue.</summary>
-    public delegate bool Stage(MapDraft draft, MapRandom random, out string failure);
+    public delegate bool Stage(MapDraft draft, MapRandom random, out MapFailure failure);
 
     /// <summary>
     /// Stages after the outline, in order. <see cref="MapElevation"/> raises Elevation levels and
@@ -47,12 +47,12 @@ public static class MapGenerator
             return MapGenerationResult.Failure(rulesProblem, 0);
         }
 
-        if (!AreSettingsInRange(settings, rules, out string rangeFailure))
+        if (!AreSettingsInRange(settings, rules, out MapFailure rangeFailure))
         {
             return MapGenerationResult.Failure(rangeFailure, 0);
         }
 
-        string lastFailure = string.Empty;
+        MapFailure lastFailure = MapFailure.None;
         int budget = SimMath.Max(1, rules.RetryBudget);
         for (int attempt = 0; attempt < budget; attempt++)
         {
@@ -64,7 +64,7 @@ public static class MapGenerator
             }
         }
 
-        return MapGenerationResult.Failure($"No valid Map in {budget} tries. {lastFailure}", budget);
+        return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {budget} tries. {lastFailure.Reason}" }, budget);
     }
 
     private static GeneratedMap? TryAttempt(
@@ -73,7 +73,7 @@ public static class MapGenerator
         int attempt,
         MapGenerationRules rules,
         MapRandom random,
-        out string failure)
+        out MapFailure failure)
     {
         MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random));
         foreach (Stage stage in _stages)
@@ -104,7 +104,7 @@ public static class MapGenerator
             draft.Sides.Skip(2).Select(draft.HqPosition).ToArray());
     }
 
-    private static bool AreSettingsInRange(MapSettings settings, MapGenerationRules rules, out string failure)
+    private static bool AreSettingsInRange(MapSettings settings, MapGenerationRules rules, out MapFailure failure)
     {
         if (!Enum.IsDefined(settings.Shape))
         {
@@ -153,7 +153,7 @@ public static class MapGenerator
             resource => resource.FormsStarterClusters && settings.ClustersOf(resource.Good) < requiredStarters);
         if (tooFew != null)
         {
-            failure = $"The {tooFew.Name} Cluster count must be at least {requiredStarters} to fit {settings.StarterClustersPerSide} Starter Clusters per side.";
+            failure = new RawResourceFailure(RawResourceFailureKind.TooFewClusters, tooFew.Good, requiredStarters, settings.StarterClustersPerSide);
             return false;
         }
 
@@ -176,7 +176,7 @@ public static class MapGenerator
             return false;
         }
 
-        failure = string.Empty;
+        failure = MapFailure.None;
         return true;
     }
 }

@@ -78,15 +78,16 @@ public sealed partial class MapSettingsControls : Node
 
     /// <summary>
     /// Takes the Width, Depth and Elevation coverage limits and the Raw resources to show from the
-    /// generator rules.
+    /// generator rules, and the most Clusters to offer of each from <paramref name="maxClusters"/>.
     /// </summary>
-    public void ApplyLimits(MapGenerationRules rules)
+    public void ApplyLimits(MapGenerationRules rules, Func<DefinitionId, int> maxClusters)
     {
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(maxClusters);
         _widthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
         _depthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
         _elevationCoverageRow.SetRange(0, rules.MaxElevationCoverage);
-        AddClusterRows(rules.RawResources);
+        AddClusterRows(rules.RawResources, maxClusters);
         Display(Shown);
     }
 
@@ -183,7 +184,7 @@ public sealed partial class MapSettingsControls : Node
     }
 
     /// <summary>One slider for each of <paramref name="rawResources"/>, replacing any already shown.</summary>
-    private void AddClusterRows(IEnumerable<RawResourceRules> rawResources)
+    private void AddClusterRows(IEnumerable<RawResourceRules> rawResources, Func<DefinitionId, int> maxClusters)
     {
         foreach ((_, MatchSliderRow row) in _clusters)
         {
@@ -197,7 +198,7 @@ public sealed partial class MapSettingsControls : Node
             MatchSliderRow row = _clusterRowScene.Instantiate<MatchSliderRow>();
             row.Name = $"{raw.Good.Value.ToPascalCase()}ClustersRow";
             row.OptionName = $"{GoodCatalog.GetDisplayName(raw.Good)} Clusters";
-            row.MaxValue = raw.MaxClusters;
+            row.MaxValue = maxClusters(raw.Good);
             row.ValueChosen += value => Choose(Shown.WithClusters(raw.Good, value));
             _clusterRows.AddChild(row);
             _clusters.Add((raw, row));
