@@ -19,7 +19,7 @@ public sealed partial class Match
 {
     private readonly List<UnitState> _unitsInside = new();
 
-    /// <summary>Every Unit inside a building, in entity-id order; none of them is in <see cref="Units"/>.</summary>
+    /// <summary>Every Unit inside a building, in entity-id order; none of them is in <see cref="Units"/>. Dead ones stay until the end of the movement phase.</summary>
     public IReadOnlyList<UnitState> UnitsInside => _unitsInside;
 
     /// <summary>True when <paramref name="building"/> takes one more Unit in now: it is finished, open and has a free place.</summary>
@@ -27,20 +27,22 @@ public sealed partial class Match
         building.IsOperational && !building.IsClosedToUnits
         && CountInside(building.Id) < Definitions.GetBuilding(building.Definition).Places;
 
+    /// <summary>True while <paramref name="unit"/> is alive inside a building.</summary>
     private bool IsInsideBuilding(EntityId unit)
     {
         foreach (UnitState inside in _unitsInside)
         {
             if (inside.Id == unit)
             {
-                return true;
+                return inside.IsAlive;
             }
         }
 
         return false;
     }
 
-    private int CountInside(EntityId building)
+    /// <summary>How many Units are inside <paramref name="building"/>.</summary>
+    internal int CountInside(EntityId building)
     {
         int count = 0;
         foreach (UnitState unit in _unitsInside)
@@ -54,7 +56,8 @@ public sealed partial class Match
         return count;
     }
 
-    private List<UnitState> UnitsInsideOf(EntityId building)
+    /// <summary>The Units inside <paramref name="building"/> now, in entity-id order, in a list of their own: they may leave while it is walked.</summary>
+    internal List<UnitState> UnitsInsideOf(EntityId building)
     {
         List<UnitState> inside = new();
         foreach (UnitState unit in _unitsInside)
@@ -124,13 +127,29 @@ public sealed partial class Match
     /// <summary>True while the building's HP is at or under <paramref name="share"/> of its full HP.</summary>
     private static bool IsUnderHpShare(BuildingState building, float share) => building.Hp <= share * (double)building.MaxHp;
 
-    /// <summary>The hit that destroyed <paramref name="building"/> kills everyone inside; they leave the match at once.</summary>
+    /// <summary>The hit that destroyed <paramref name="building"/> kills everyone inside; they leave the match at the tick's removal point.</summary>
     private void KillUnitsInside(BuildingState building)
     {
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
-            _unitsInside.Remove(unit);
-            _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, building.Position, unit.Id));
+            unit.TakeDamage(unit.Hp);
+        }
+    }
+
+    /// <summary>Drops Units killed inside a building in entity-id order, each with an <see cref="EntityDestroyed"/> event.</summary>
+    private void ApplyInsideRemovals()
+    {
+        for (int i = 0; i < _unitsInside.Count;)
+        {
+            UnitState unit = _unitsInside[i];
+            if (unit.IsAlive)
+            {
+                i++;
+                continue;
+            }
+
+            _unitsInside.RemoveAt(i);
+            _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
     }
 

@@ -56,6 +56,7 @@ public static class OrderRejections
         QueueRejection.CannotBuild => OrderRejection.CannotBuild,
         QueueRejection.CannotAttack => OrderRejection.CannotAttack,
         QueueRejection.CannotRearm => OrderRejection.CannotRearm,
+        QueueRejection.NotAStation => OrderRejection.NotAStation,
         QueueRejection.CannotGatherGood => OrderRejection.CannotGatherGood,
         QueueRejection.NotAMunitionsFactory => OrderRejection.NotAMunitionsFactory,
         QueueRejection.CannotRetrain => OrderRejection.CannotRetrain,

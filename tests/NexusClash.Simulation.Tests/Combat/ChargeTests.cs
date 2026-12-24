@@ -70,7 +70,7 @@ public sealed class ChargeTests
     {
         Match match = OnFlatGround();
         EntityId swordsman = match.SpawnUnit(SideId.Cyan, TestMelee.Swordsman, _post);
-        EntityId runner = match.SpawnUnit(SideId.Orange, TestMatches.Runner, new Vector3(6f, 0f, 0f));
+        EntityId runner = match.SpawnUnit(SideId.Orange, TestMatches.Runner, new Vector3(4f, 0f, 0f));
         Assert.True(TestOrders.Move(match, [runner], new Vector3(20f, 0f, 0f)).Succeeded);
 
         float furthest = 0f;
@@ -83,6 +83,81 @@ public sealed class ChargeTests
         Assert.InRange(furthest, TestMelee.Leash, TestMelee.Leash + 0.5f);
         Assert.True(DistanceFrom(_post, match, swordsman) < 0.5f);
         Assert.Equal(match.GetUnit(runner).MaxHp, match.GetUnit(runner).Hp);
+    }
+
+    [Fact]
+    public void BeingBaitedOverAndOverDoesNotMoveItsPost()
+    {
+        const int cycles = 25;
+        Match match = OnFlatGround();
+        EntityId swordsman = match.SpawnUnit(SideId.Cyan, TestMelee.Swordsman, _post);
+
+        for (int cycle = 0; cycle < cycles; cycle++)
+        {
+            // Always from the same side, so that stopping short of the post adds up if it is taken anew.
+            EntityId bait = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, new Vector3(6f, 0f, 0f));
+            Assert.True(TestMatches.RunUntil(match, () => !match.TryGetUnit(bait, out _), 20f));
+            Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(swordsman), 10f));
+            Assert.True(DistanceFrom(_post, match, swordsman) < 0.3f, $"After {cycle + 1} baits it stands {DistanceFrom(_post, match, swordsman)} m from its post.");
+        }
+    }
+
+    [Fact]
+    public void AUnitThatMovedAwayGuardsItsNewPost()
+    {
+        Match match = OnFlatGround();
+        EntityId swordsman = match.SpawnUnit(SideId.Cyan, TestMelee.Swordsman, _post);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        var newPost = new Vector3(-10f, 0f, 0f);
+        Assert.True(TestOrders.Move(match, [swordsman], newPost).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(swordsman), 10f));
+
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, new Vector3(-4f, 0f, 0f));
+        Assert.True(TestMatches.RunUntil(match, () => !match.TryGetUnit(enemy, out _), 20f));
+        Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(swordsman), 10f));
+
+        Assert.True(DistanceFrom(newPost, match, swordsman) < 1f);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AKeyframeInTheMiddleOfAChargeOrTheWalkBackPlaysOnTheSame(bool walkingBack)
+    {
+        Match match = OnFlatGround();
+        EntityId swordsman = match.SpawnUnit(SideId.Cyan, TestMelee.Swordsman, _post);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, new Vector3(7f, 0f, 0f));
+        if (walkingBack)
+        {
+            Assert.True(TestMatches.RunUntil(match, () => !match.TryGetUnit(enemy, out _), 20f));
+            Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(swordsman).Mover.IsMoving, 2f));
+        }
+        else
+        {
+            TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        }
+
+        Assert.Equal(CombatOrder.Charging, match.GetUnit(swordsman).Weapon!.Order);
+        Assert.Equal(walkingBack, match.GetUnit(swordsman).Weapon!.Charge!.Target.IsNone);
+        Assert.True(match.GetUnit(swordsman).Mover.IsMoving);
+        Match restored = OnFlatGround();
+        restored.RestoreKeyframe(match.CaptureKeyframe());
+
+        // Another enemy joins both, so the restored scan has something to pick too.
+        foreach (Match each in new[] { match, restored })
+        {
+            each.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, new Vector3(0f, 0f, 7f));
+        }
+
+        for (int tick = 0; tick < 25 * TickRate.TicksPerSecond; tick++)
+        {
+            match.Step();
+            restored.Step();
+            Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
+        }
+
+        Assert.True(match.IsUnitIdle(swordsman));
+        Assert.True(DistanceFrom(_post, restored, swordsman) < 0.5f);
     }
 
     /// <summary>With no Ramp the enemy can't be reached; with one, the way round leads past the leash.</summary>

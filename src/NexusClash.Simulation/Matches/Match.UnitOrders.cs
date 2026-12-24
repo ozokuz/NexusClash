@@ -205,10 +205,11 @@ public sealed partial class Match
         {
             UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
             UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
+            UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when job.Gathering == null => QueueRejection.CannotGather,
+            UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when !TryGetStationGood(order.Target, out _) => QueueRejection.NotAStation,
             UnitOrderKind.AssignWorker when job.Gathering != null && TryGetStationGood(order.Target, out DefinitionId good)
                 && !job.Gathering.Gathers(good) => QueueRejection.CannotGatherGood,
-            UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo
-                => job.Gathering != null ? QueueRejection.None : QueueRejection.CannotGather,
+            UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo => QueueRejection.None,
             UnitOrderKind.Build => job.CanBuild ? QueueRejection.None : QueueRejection.CannotBuild,
             UnitOrderKind.Rearm when job.Weapon?.Magazine != null && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
                 && !CanRearmAt(job, station) => QueueRejection.NotAMunitionsFactory,
@@ -328,6 +329,9 @@ public enum QueueRejection
     CannotBuild,
     CannotAttack,
     CannotRearm,
+
+    /// <summary>The target of an Assign to Station or Deliver Cargo is no Resource Station.</summary>
+    NotAStation,
 
     // The target deals in another Good than the Unit's.
     CannotGatherGood,

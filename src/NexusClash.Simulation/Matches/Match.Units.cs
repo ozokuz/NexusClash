@@ -22,8 +22,8 @@ namespace NexusClash.Simulation.Matches;
 /// <item>The game runs Defeats and the Bots in between (until #19 and #23).</item>
 /// <item><see cref="RunMovementPhase"/>: every live Unit in entity-id order picks its path
 /// velocity, <see cref="UnitAvoidance"/> bends them all around each other at once, then every
-/// Unit moves in entity-id order. Then comes the tick's one removal point: dead Units, then
-/// destroyed buildings, leave the match in entity-id order, each with an <see cref="EntityDestroyed"/> event.</item>
+/// Unit moves in entity-id order. Then comes the tick's one removal point: dead Units, those
+/// killed inside buildings, then destroyed buildings, leave the match in entity-id order, each with an <see cref="EntityDestroyed"/> event.</item>
 /// </list>
 /// </summary>
 public sealed partial class Match
@@ -278,6 +278,7 @@ public sealed partial class Match
         }
 
         ApplyUnitRemovals();
+        ApplyInsideRemovals();
         ApplyBuildingRemovals();
     }
 

@@ -19,14 +19,11 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
         }
 
         List<InsideUnitView> inside = [];
-        foreach (UnitState unit in match.UnitsInside)
+        foreach (UnitState unit in match.UnitsInsideOf(building.Id))
         {
-            if (unit.Inside == building.Id)
-            {
-                inside.Add(new InsideUnitView(
-                    unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
-                    unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f));
-            }
+            inside.Add(new InsideUnitView(
+                unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
+                unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f));
         }
 
         return new InteriorView(places, building.IsClosedToUnits, [.. inside]);

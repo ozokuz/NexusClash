@@ -274,6 +274,7 @@ public sealed class DefinitionRecordConversionTests
             MoveStoppingDistance = 0.6f,
             WeaponRangeTolerance = 0.06f,
             MeleeRangeTolerance = 0.16f,
+            ChargeScanPaths = 5,
             RearmReachTolerance = 0.2f,
             WorkerStopDistance = 0.35f,
             MeleeStopDistance = 0.25f,
@@ -297,6 +298,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.MoveStoppingDistance).IsEqual(0.6f);
         AssertThat(record.WeaponRangeTolerance).IsEqual(0.06f);
         AssertThat(record.MeleeRangeTolerance).IsEqual(0.16f);
+        AssertThat(record.ChargeScanPaths).IsEqual(5);
         AssertThat(record.RearmReachTolerance).IsEqual(0.2f);
         AssertThat(record.WorkerStopDistance).IsEqual(0.35f);
         AssertThat(record.MeleeStopDistance).IsEqual(0.25f);
@@ -514,6 +516,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.MoveStoppingDistance).IsEqual(0.5f);
         AssertThat(record.WeaponRangeTolerance).IsEqual(0.05f);
         AssertThat(record.MeleeRangeTolerance).IsEqual(0.15f);
+        AssertThat(record.ChargeScanPaths).IsEqual(3);
         AssertThat(record.RearmReachTolerance).IsEqual(0.15f);
         AssertThat(record.WorkerStopDistance).IsEqual(0.25f);
         AssertThat(record.MeleeStopDistance).IsEqual(0.2f);
