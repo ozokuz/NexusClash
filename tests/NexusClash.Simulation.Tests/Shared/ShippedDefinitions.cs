@@ -103,6 +103,7 @@ internal static class ShippedDefinitions
         MoveStoppingDistance = 0.5f,
         WeaponRangeTolerance = 0.05f,
         MeleeRangeTolerance = 0.15f,
+        ChargeScanPaths = 3,
         RearmReachTolerance = 0.15f,
         WorkerStopDistance = 0.25f,
         MeleeStopDistance = 0.2f,

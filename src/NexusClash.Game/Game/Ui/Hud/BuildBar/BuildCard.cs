@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Player;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -61,14 +62,14 @@ public sealed partial class BuildCard : Node
     /// Shows the cost against the Stockpile, and whether this building is being placed. A card past
     /// its building limit (<paramref name="withinLimit"/> false) is muted like an unaffordable one.
     /// </summary>
-    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true)
+    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null)
     {
         IsAffordable = affordable;
         IsAvailable = withinLimit;
         IsActive = active;
         affordable = affordable && withinLimit;
         _costRow.SetTextState(affordable ? UiCostAmountState.Normal : UiCostAmountState.Muted);
-        _costRow.SetCost(cost, available);
+        _costRow.SetCost(cost, available, goods);
         _button.ThemeTypeVariation = Variation(affordable, active);
         _preview.Modulate = affordable ? Colors.White : UiTheme.Palette("preview_unaffordable");
         _fallbackName.ThemeTypeVariation = (affordable ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;

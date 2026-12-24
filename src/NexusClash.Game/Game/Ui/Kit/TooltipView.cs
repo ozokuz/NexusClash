@@ -45,7 +45,7 @@ public sealed partial class TooltipView : CanvasLayer
         UiKit.SetActive(_cost, hasCost);
         if (hasCost)
         {
-            _cost.SetCost(content.Cost!.Value, content.Available);
+            _cost.SetCost(content.Cost!.Value, content.Available, content.Goods);
         }
 
         UiKit.SetText(_warning, content.Warning);

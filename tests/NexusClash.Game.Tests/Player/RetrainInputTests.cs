@@ -13,6 +13,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.Ui.Hud.TopStrip;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Player;
@@ -30,6 +31,7 @@ public sealed class RetrainInputTests
     private MatchController _match = null!;
     private HumanPlayerInput _input = null!;
     private SelectionPanelView _panel = null!;
+    private StockpileBarView _bar = null!;
     private Building _yard = null!;
     private readonly List<string> _refusals = [];
 
@@ -41,6 +43,7 @@ public sealed class RetrainInputTests
         _match = nav.Arena!.MatchController;
         _input = nav.Arena.PlayerInput;
         _panel = nav.Hud!.SelectionView;
+        _bar = nav.Hud.StockpileBar;
         _refusals.Clear();
         _input.OrderRefusedAtCursor += (reason, _) => _refusals.Add(reason);
         _input.OrderRefused += _refusals.Add;
@@ -95,19 +98,37 @@ public sealed class RetrainInputTests
     }
 
     [TestCase]
-    public void ARightClickAloneDoesWhereTheBuildingOffersOneJobAndAsksWhereItOffersMore()
+    public void ARightClickWithoutAPickedJobAsksForOneEvenWhereTheBuildingOffersOnlyOne()
     {
         Unit worker = _match.GetUnits(SideId.Cyan)[0];
-        _input.Selection.SelectSingleUnit(worker);
-        RightClickYard();
-        AssertThat(_refusals.Single()).Contains("Pick a job");
-
         Unit fighter = _match.SpawnUnit(SideId.Cyan, RetrainingRules.Pikeman, _yard.GlobalPosition + new Vector3(6f, 0f, 0f));
-        EntityId id = fighter.Id;
-        _input.Selection.SelectSingleUnit(fighter);
-        RightClickYard();
+        foreach (Unit unit in new[] { worker, fighter })
+        {
+            _refusals.Clear();
+            _input.Selection.SelectSingleUnit(unit);
+            RightClickYard();
+            _match.RunTicks(1);
+            AssertThat(_refusals.Single()).Contains("Pick a job");
+            AssertThat(_match.Simulation!.GetUnit(unit.Id).Retraining).IsNull();
+        }
+    }
+
+    [TestCase]
+    public void TheUnitCapTooltipCountsThoseInsideAsAliveAndNotAsBeingBuilt()
+    {
+        Unit worker = _match.GetUnits(SideId.Cyan)[0];
+        EntityId id = worker.Id;
+        SideState side = _match.GetSide(SideId.Cyan);
+        int count = side.LiveUnitCount;
+        AssertThat(_bar.UnitCapTooltip().Body).Contains($"{count} alive, 0 being built");
+
+        _input.IssueRetrainOrderForLocalPlayer([worker], _yard, UnitIds.CombatRobot);
         AssertThat(RunUntil(() => IsInside(id))).IsTrue();
-        AssertThat(RunUntil(() => _match.TryGetUnit(id, out Unit? unit) && unit.Type == UnitIds.Worker)).IsTrue();
+        AssertThat(_bar.UnitCapTooltip().Body).Contains($"{count} of {side.UnitCap} Units: {count} alive (1 inside buildings), 0 being built");
+        AssertThat(side.UsedUnitCap).IsEqual(count);
+
+        AssertThat(RunUntil(() => !IsInside(id))).IsTrue();
+        AssertThat(_bar.UnitCapTooltip().Body).Contains($"{count} alive, 0 being built");
     }
 
     [TestCase]
@@ -116,6 +137,7 @@ public sealed class RetrainInputTests
         Unit fighter = _match.SpawnUnit(SideId.Cyan, RetrainingRules.Pikeman, _yard.GlobalPosition + new Vector3(6f, 0f, 0f));
         EntityId id = fighter.Id;
         _input.Selection.SelectSingleUnit(fighter);
+        _input.ToggleRetrainJob(UnitIds.Worker);
         RightClickYard();
         _match.RunTicks(1);
         Refresh();

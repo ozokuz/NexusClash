@@ -42,6 +42,20 @@ public sealed class QueuedOrderTests
         Assert.Equal(OrderRejection.CannotRearm, TestOrders.Queue(match, MatchOrderKind.Rearm, SideId.Cyan, [worker]).Rejection);
     }
 
+    [Theory]
+    [InlineData(MatchOrderKind.AssignWorker)]
+    [InlineData(MatchOrderKind.DeliverCargo)]
+    public void AQueuedOrderForAStationIsRefusedAtAnyOtherBuildingLikeThePlainOne(MatchOrderKind kind)
+    {
+        Match match = TestMatches.OnFlatGround();
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
+        EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, Vector3.Zero);
+        TestOrders.Move(match, SideId.Cyan, [worker], new Vector3(-8f, 0f, 8f));
+
+        Assert.Equal(OrderRejection.NotAStation, TestOrders.Queue(match, kind, SideId.Cyan, [worker], factory).Rejection);
+        Assert.Equal(0, match.GetUnit(worker).Queue.Count);
+    }
+
     [Fact]
     public void NothingCanBeQueuedAfterAssignToStation()
     {

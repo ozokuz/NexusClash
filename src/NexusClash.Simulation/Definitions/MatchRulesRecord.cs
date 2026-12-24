@@ -136,6 +136,9 @@ public sealed record MatchRulesRecord
     /// <summary>Slack, in metres, past a melee weapon's range within which a strike still lands.</summary>
     public float MeleeRangeTolerance { get; init; }
 
+    /// <summary>How many enemies one scan of a charging Unit looks for a path to, best first; its next scan goes on with those after them.</summary>
+    public int ChargeScanPaths { get; init; }
+
     /// <summary>Slack, in metres, past a Combat unit's rearm reach within which it can rearm.</summary>
     public float RearmReachTolerance { get; init; }
 

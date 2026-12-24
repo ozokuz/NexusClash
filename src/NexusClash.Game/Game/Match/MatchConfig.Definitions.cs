@@ -23,11 +23,8 @@ public sealed partial class MatchConfig
     {
         MatchRulesResource rules = _rules ?? LoadDefaultRules();
 
-        // This config's own Goods in their catalog order, then the shipped ones it does not replace.
-        List<DefinitionId> goodIds = [.. (_goodCatalogOverride?.Goods ?? []).Where(g => g != null).Select(g => g.GoodId)];
-        goodIds.AddRange(GoodCatalog.All.Except(goodIds));
         List<GoodRecord> goods = [];
-        foreach (DefinitionId id in goodIds)
+        foreach (DefinitionId id in Goods.All)
         {
             if (GetGoodDefinition(id) is GoodDefinition good)
             {

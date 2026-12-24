@@ -26,7 +26,7 @@ public sealed partial class Match
             rejection = ValidateRetrainTarget(issuer, order);
         }
 
-        if (rejection != OrderRejection.None)
+        if (rejection != OrderRejection.None || order.Definition is not DefinitionId to)
         {
             return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
         }
@@ -34,7 +34,7 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in units)
         {
-            AcceptReplacing(tally, unit, StartRetrain(unit, order.Target, order.Definition!.Value));
+            AcceptReplacing(tally, unit, StartRetrain(unit, order.Target, to));
         }
 
         return tally.Outcome();
@@ -49,12 +49,12 @@ public sealed partial class Match
         }
 
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (rejection != OrderRejection.None)
+        if (rejection != OrderRejection.None || building == null)
         {
             return rejection;
         }
 
-        if (!Definitions.GetBuilding(building!.Definition).TrainsFor(to))
+        if (!Definitions.GetBuilding(building.Definition).TrainsFor(to))
         {
             return OrderRejection.JobNotTrainedHere;
         }
@@ -124,7 +124,12 @@ public sealed partial class Match
             order.Phase = RetrainPhase.Waiting;
         }
 
-        RetrainRecord change = Definitions.GetBuilding(building.Definition).RetrainOf(unit.Definition, order.To)!;
+        if (Definitions.GetBuilding(building.Definition).RetrainOf(unit.Definition, order.To) is not RetrainRecord change)
+        {
+            unit.Retraining = null;
+            return;
+        }
+
         GoodsContext at = new(building.Id, building.Position);
         if (!HasFreePlace(building) || !Goods.CanAfford(unit.Side, at, change.Cost))
         {
@@ -183,16 +188,17 @@ public sealed partial class Match
     /// <summary>One tick of the training inside <paramref name="building"/>, in entity-id order; whoever is done comes out.</summary>
     private void TickRetraining(BuildingState building)
     {
-        if (_unitsInside.Count == 0)
+        for (int i = 0; i < _unitsInside.Count;)
         {
-            return;
-        }
-
-        foreach (UnitState unit in UnitsInsideOf(building.Id))
-        {
-            if (unit.Retraining is { Phase: RetrainPhase.Training } order && order.Advance(TickRate.TickSeconds))
+            UnitState unit = _unitsInside[i];
+            if (unit.Inside == building.Id && unit.Retraining is { Phase: RetrainPhase.Training } order && order.Advance(TickRate.TickSeconds))
             {
+                // It leaves the list, so the next one takes its place.
                 CompleteRetraining(unit, order, building);
+            }
+            else
+            {
+                i++;
             }
         }
     }

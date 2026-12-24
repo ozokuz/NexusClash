@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -9,21 +10,27 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// Retrains the Workers the Bot can spare into fighters, where its Faction has buildings for it: no
-/// more at once than have a place and can be paid, and never the ones its economy needs.
+/// more at once than have a place and can be paid, and never the ones its economy needs. A Bot left
+/// without anyone to build or to gather, and with no other way to get one, Retrains a fighter back.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
     public void TickRetraining(BotWorld w, bool hasFullReserve)
     {
+        if (TryRetrainFighterBack(w, unit => unit.CanBuild) || TryRetrainFighterBack(w, unit => unit.Gathering != null))
+        {
+            return;
+        }
+
         foreach (BuildingState building in w.Buildings)
         {
             ValueList<RetrainRecord> changes = w.Match.Definitions.GetBuilding(building.Definition).Retrains;
-            if (changes.Count == 0 || !building.IsOperational || building.IsClosedToUnits)
+            if (changes.Count == 0)
             {
                 continue;
             }
 
-            int free = w.Match.Definitions.GetBuilding(building.Definition).Places - CountRetrainingAt(w, building.Id);
+            int free = FreePlacesAt(w, building);
             while (free > 0 && TryRetrainSpareWorker(w, building, changes, DesiredWorkers(w, hasFullReserve)))
             {
                 free--;
@@ -37,6 +44,83 @@ internal sealed partial class BotEconomyDirector
     /// </summary>
     internal static bool IsCommittedToRetrain(BotWorld w, UnitState unit) =>
         unit.Retraining is RetrainState order && w.Building(order.Building) is { IsClosedToUnits: false };
+
+    /// <summary>
+    /// Sends the nearest fighter to become a Worker that <paramref name="fits"/> when the Side has none,
+    /// nor one on the way, and nothing else can bring it one. True when a fighter goes.
+    /// </summary>
+    private static bool TryRetrainFighterBack(BotWorld w, Func<UnitRecord, bool> fits)
+    {
+        if (w.CountUnitsAndQueued(fits) > 0 || CanGetOtherwise(w, fits))
+        {
+            return false;
+        }
+
+        UnitState? fighter = null;
+        BuildingState? at = null;
+        DefinitionId job = default;
+        float nearest = float.MaxValue;
+        foreach (BuildingState building in w.Buildings)
+        {
+            ValueList<RetrainRecord> changes = w.Match.Definitions.GetBuilding(building.Definition).Retrains;
+            if (changes.Count == 0 || FreePlacesAt(w, building) <= 0)
+            {
+                continue;
+            }
+
+            foreach (UnitState unit in w.Units)
+            {
+                float sqr = BotWorld.HorizontalSqrDistance(unit.Position, building.Position);
+                if (!unit.IsAlive || !w.IsFighter(unit) || sqr >= nearest)
+                {
+                    continue;
+                }
+
+                foreach (RetrainRecord change in changes)
+                {
+                    if (change.From == unit.Definition && fits(w.Match.Definitions.GetUnit(change.To)) && CanPayAfterPending(w, change.Cost))
+                    {
+                        (fighter, at, job, nearest) = (unit, building, change.To, sqr);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return fighter != null && at != null && w.Retrain(fighter.Id, at, job).Applied;
+    }
+
+    /// <summary>True when the Side has room for one more Unit and a finished building that brings one that <paramref name="fits"/>, or makes one it can pay for.</summary>
+    private static bool CanGetOtherwise(BotWorld w, Func<UnitRecord, bool> fits)
+    {
+        if (w.Match.UnitCountOf(w.Side) >= w.Match.UnitCapOf(w.Side))
+        {
+            return false;
+        }
+
+        foreach (BuildingState building in w.Buildings)
+        {
+            if (!building.IsOperational)
+            {
+                continue;
+            }
+
+            BuildingRecord record = w.Match.Definitions.GetBuilding(building.Definition);
+            if ((record.Arrivals is ArrivalRecord arrivals && fits(w.Match.Definitions.GetUnit(arrivals.Unit)))
+                || (FirstProduced(w, record, fits) is UnitRecord made && w.CanAfford(made.BuildCost)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>How many more Units <paramref name="building"/> can train than are inside or on their way; 0 while it takes nobody in.</summary>
+    private static int FreePlacesAt(BotWorld w, BuildingState building) =>
+        building.IsOperational && !building.IsClosedToUnits
+            ? w.Match.Definitions.GetBuilding(building.Definition).Places - CountRetrainingAt(w, building.Id)
+            : 0;
 
     /// <summary>Sends one spare Worker to become the affordable fighter the Side has fewest of; false when there is no such Worker or fighter.</summary>
     private bool TryRetrainSpareWorker(BotWorld w, BuildingState building, ValueList<RetrainRecord> changes, int desiredWorkers)
@@ -61,7 +145,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
-        return best != null && w.Retrain(worker!.Id, building, best.To).Applied;
+        return best != null && worker != null && w.Retrain(worker.Id, building, best.To).Applied;
     }
 
     /// <summary>
@@ -128,18 +212,10 @@ internal sealed partial class BotEconomyDirector
 
     private static int CountRetrainingAt(BotWorld w, EntityId building)
     {
-        int count = 0;
+        int count = w.Match.CountInside(building);
         foreach (UnitState unit in w.Units)
         {
             if (unit.IsAlive && unit.Retraining?.Building == building)
-            {
-                count++;
-            }
-        }
-
-        foreach (UnitState unit in w.Match.UnitsInside)
-        {
-            if (unit.Inside == building)
             {
                 count++;
             }
