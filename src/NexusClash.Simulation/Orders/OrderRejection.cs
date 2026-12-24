@@ -100,4 +100,12 @@ public enum OrderRejection : byte
 
     // Debug orders.
     NoSpawnRoom = 110,
+
+    // Retrain.
+
+    /// <summary>The building Retrains nobody into that Unit.</summary>
+    JobNotTrainedHere = 120,
+
+    /// <summary>The building Retrains others into that Unit, but not this one.</summary>
+    CannotRetrain = 121,
 }

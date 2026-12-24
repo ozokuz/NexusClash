@@ -230,7 +230,10 @@ public sealed partial class Match
         EntityId target = combat.Target.Id;
         if (!combat.Target.IsLive || !TryGetTarget(target, out TargetShape shape))
         {
-            combat.Target = combat.Target.IsLive ? new CombatTarget(target, TargetStatus.Destroyed) : combat.Target;
+            // A target that went inside a building got away; it is not destroyed.
+            combat.Target = !combat.Target.IsLive ? combat.Target
+                : IsInsideBuilding(target) ? CombatTarget.None
+                : new CombatTarget(target, TargetStatus.Destroyed);
             unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
             return;

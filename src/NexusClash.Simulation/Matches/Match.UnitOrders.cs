@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -189,22 +191,24 @@ public sealed partial class Match
         return last != null ? last.Value.IsLooping : state.Gathering is { IsOnLoopingOrder: true };
     }
 
-    /// <summary>Whether Unit <paramref name="unit"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
-    private QueueRejection CanQueue(EntityId unit, UnitOrderKind kind)
+    /// <summary>Whether Unit <paramref name="unit"/> can queue <paramref name="order"/> with the job it has by then, and why not.</summary>
+    private QueueRejection CanQueue(EntityId unit, QueuedOrder order)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? state))
         {
             return QueueRejection.NotQueueable;
         }
 
-        return kind switch
+        UnitRecord job = Definitions.GetUnit(DefinitionAfterQueue(state));
+        return order.Kind switch
         {
             UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
-            UnitOrderKind.Attack => state.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
+            UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo
-                => state.Gathering != null ? QueueRejection.None : QueueRejection.CannotGather,
-            UnitOrderKind.Build => state.Builder != null ? QueueRejection.None : QueueRejection.CannotBuild,
-            UnitOrderKind.Rearm => state.HasMagazine ? QueueRejection.None : QueueRejection.CannotRearm,
+                => job.Gathering != null ? QueueRejection.None : QueueRejection.CannotGather,
+            UnitOrderKind.Build => job.CanBuild ? QueueRejection.None : QueueRejection.CannotBuild,
+            UnitOrderKind.Rearm => job.Weapon?.Magazine != null ? QueueRejection.None : QueueRejection.CannotRearm,
+            UnitOrderKind.Retrain => CanQueueRetrain(state, order) ? QueueRejection.None : QueueRejection.CannotRetrain,
             _ => QueueRejection.NotQueueable,
         };
     }
@@ -225,7 +229,7 @@ public sealed partial class Match
             return QueueRejection.AfterLoopingOrder;
         }
 
-        QueueRejection rejection = CanQueue(unit, order.Kind);
+        QueueRejection rejection = CanQueue(unit, order);
         if (rejection == QueueRejection.None)
         {
             state.Queue.Append(order);
@@ -286,6 +290,8 @@ public sealed partial class Match
                 return Attack(id, order.Target) == CombatOrderRejection.None;
             case UnitOrderKind.Rearm:
                 return Rearm(id, order.Target) == CombatOrderRejection.None;
+            case UnitOrderKind.Retrain:
+                return order.Definition is DefinitionId to && StartRetrain(unit, order.Target, to) == OrderRejection.None;
             case UnitOrderKind.AttackMove:
                 if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath))
                 {
@@ -317,4 +323,7 @@ public enum QueueRejection
     CannotBuild,
     CannotAttack,
     CannotRearm,
+
+    /// <summary>The building doesn't offer the change from the job the Unit will have by then.</summary>
+    CannotRetrain,
 }

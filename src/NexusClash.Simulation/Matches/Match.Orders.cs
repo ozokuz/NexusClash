@@ -120,6 +120,7 @@ public sealed partial class Match
             MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
+            MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.SetAutoRearm => SubmitSetAutoRearm(issuer, order, tag),
             MatchOrderKind.PlaceBuilding => SubmitPlaceBuilding(issuer, order, tag),
             MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit

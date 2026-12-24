@@ -161,6 +161,7 @@ public sealed partial class Match
                 MatchOrderKind.Attack => ValidateAttackTarget(issuer, target),
                 MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo => ValidateOwnBuildingTarget(issuer, order.Kind, target),
                 MatchOrderKind.Rearm => target.IsNone ? OrderRejection.None : ValidateOwnBuildingTarget(issuer, order.Kind, target),
+                MatchOrderKind.Retrain => ValidateRetrainTarget(issuer, order),
                 _ => OrderRejection.NotQueueable,
             };
         }
@@ -178,8 +179,9 @@ public sealed partial class Match
         for (int i = 0; i < units.Count; i++)
         {
             UnitState unit = units[i];
-            QueuedOrder entry = new(kind, points[i], target, ResolveMoveStoppingDistance(order.StoppingDistance));
-            QueueRejection queueable = EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, kind);
+            QueuedOrder entry = new(kind, points[i], target, ResolveMoveStoppingDistance(order.StoppingDistance),
+                order.Kind == MatchOrderKind.Retrain ? order.Definition : null);
+            QueueRejection queueable = EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, entry);
             if (queueable != QueueRejection.None)
             {
                 tally.Refuse(OrderRejections.From(queueable));

@@ -132,6 +132,12 @@ public sealed class MatchDefinitions
             AddGoods(used, unit.BuildCost);
             AddGood(used, unit.Weapon?.Magazine?.Good);
         }
+
+        foreach (RetrainRecord change in building.Retrains)
+        {
+            AddGoods(used, change.Cost);
+            AddGood(used, GetUnit(change.To).Weapon?.Magazine?.Good);
+        }
     }
 
     private static void AddGood(HashSet<DefinitionId> used, DefinitionId? good)
@@ -201,6 +207,8 @@ public sealed class MatchDefinitions
             {
                 RequireUnit(unit, $"building \"{building.Id}\"");
             }
+
+            ValidateRetrains(building);
         }
 
         foreach (FactoryRecipeRecord recipe in Recipes)
@@ -216,6 +224,27 @@ public sealed class MatchDefinitions
 
         ValidateHqFootprints();
         ValidateFactions();
+    }
+
+    private void ValidateRetrains(BuildingRecord building)
+    {
+        string owner = $"building \"{building.Id}\"";
+        if (building.Retrains.Count > 0 && building.Places <= 0)
+        {
+            throw new ArgumentException($"{owner} Retrains Units but has no place for one.");
+        }
+
+        HashSet<(DefinitionId From, DefinitionId To)> offered = [];
+        foreach (RetrainRecord change in building.Retrains)
+        {
+            RequireUnit(change.From, owner);
+            RequireUnit(change.To, owner);
+            RequireGoods(change.Cost, owner);
+            if (change.From == change.To || !offered.Add((change.From, change.To)))
+            {
+                throw new ArgumentException($"{owner} lists the change from \"{change.From}\" to \"{change.To}\", which is no change or listed already.");
+            }
+        }
     }
 
     /// <summary>The Map generator reserves HQ ground before it knows which Factions play, so every HQ must cover the same cells.</summary>

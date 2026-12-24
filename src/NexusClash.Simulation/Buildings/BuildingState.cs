@@ -36,6 +36,7 @@ public sealed class BuildingState
     private float _deconstructDuration;
     private float _deconstructElapsed;
     private float _underAttackRemaining;
+    private bool _isClosedToUnits;
 
     internal BuildingState()
     {
@@ -108,6 +109,9 @@ public sealed class BuildingState
 
     /// <summary>Seconds left until enemy damage no longer blocks a Deconstruct or Demolish; 0 when not under attack.</summary>
     public float UnderAttackRemaining => _underAttackRemaining;
+
+    /// <summary>True after it was evacuated, until its HP is high enough again: no Unit can go in.</summary>
+    public bool IsClosedToUnits { get => _isClosedToUnits; internal set => _isClosedToUnits = value; }
 
     /// <summary>The Production queue of a Production building; null for any other building.</summary>
     public ProductionBuildingState? ProductionBuilding { get; private set; }
@@ -313,6 +317,7 @@ public sealed class BuildingState
         walker.Walk(ref _deconstructDuration);
         walker.Walk(ref _deconstructElapsed);
         walker.Walk(ref _underAttackRemaining);
+        walker.Walk(ref _isClosedToUnits);
         bool hasTurret = Turret != null;
         walker.Walk(ref hasTurret);
         if (walker.IsReading)

@@ -20,13 +20,21 @@ public sealed partial class Match
     private readonly int[] _reservedUnitSlots = new int[SideIds.All.Count];
 
 
-    /// <summary>What counts against <paramref name="side"/>'s Unit cap: its live Units and its running Unit builds.</summary>
+    /// <summary>What counts against <paramref name="side"/>'s Unit cap: its live Units, those inside buildings too, and its running Unit builds.</summary>
     public int UnitCountOf(SideId side)
     {
         int count = _reservedUnitSlots[(int)side];
         foreach (UnitState unit in _units)
         {
             if (unit.Side == side && unit.IsAlive)
+            {
+                count++;
+            }
+        }
+
+        foreach (UnitState unit in _unitsInside)
+        {
+            if (unit.Side == side)
             {
                 count++;
             }

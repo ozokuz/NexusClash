@@ -112,6 +112,8 @@ internal static class ShippedDefinitions
         OrderPointSeparation = 0.85f,
         OrderPointRings = 5,
         OrderPointAngleSteps = 12,
+        EvacuateBelowHpShare = 0.25f,
+        ReopenAboveHpShare = 0.5f,
     };
 
     private static BotTuningRecord BotTuning() => new()

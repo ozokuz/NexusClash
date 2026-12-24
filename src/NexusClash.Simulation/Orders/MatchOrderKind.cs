@@ -26,6 +26,9 @@ public enum MatchOrderKind : byte
     DebugExploreMap = 19,
     DebugAddGoods = 20,
     DebugDestroy = 21,
+
+    /// <summary>Units walk to a building and become another Unit there.</summary>
+    Retrain = 22,
 }
 
 /// <summary>

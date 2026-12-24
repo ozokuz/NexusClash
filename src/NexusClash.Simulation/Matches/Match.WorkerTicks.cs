@@ -29,6 +29,11 @@ public sealed partial class Match
             case BuilderPhase.MovingToConstructionSite: TickMovingToConstructionSite(unit); break;
             case BuilderPhase.Building: TickBuildingSite(unit); break;
         }
+
+        if (unit.Retraining is RetrainState retraining)
+        {
+            TickRetrainOrder(unit, retraining);
+        }
     }
 
     private void TickMovingToDeposit(UnitState worker)

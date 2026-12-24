@@ -186,6 +186,12 @@ public sealed partial class Match
             }
         }
 
+        if (!unit.Inside.IsNone)
+        {
+            // Its work took it into a building.
+            return;
+        }
+
         if (unit.Weapon is WeaponState weapon)
         {
             weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - dt);
