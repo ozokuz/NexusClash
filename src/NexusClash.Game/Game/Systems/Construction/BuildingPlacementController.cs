@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
@@ -28,7 +29,7 @@ public sealed partial class BuildingPlacementController : Node
     [Export] private MatchController? _matchController;
 
     private bool _isPlacing;
-    private BuildingType _activeBuildingType;
+    private DefinitionId _activeBuildingType;
     private Node3D? _previewObject;
     private MeshInstance3D[]? _previewRenderers;
     private BuildGridOverlay? _gridOverlay;
@@ -41,13 +42,13 @@ public sealed partial class BuildingPlacementController : Node
     private PlacementPreviewState _previewState = PlacementPreviewState.Valid;
     private Vector2 _pendingPlacementScreenPos;
 
-    public event Action<bool, BuildingType>? PlacementModeChanged;
+    public event Action<bool, DefinitionId>? PlacementModeChanged;
     public event Action<string, Vector2>? CursorMessageShown;
     public event Action<bool>? CursorMessageHidden;
     public event Action<string, Vector2>? PlacementRefusedAtCursor;
 
     public bool IsPlacing => _isPlacing;
-    public BuildingType ActiveBuildingType => _activeBuildingType;
+    public DefinitionId ActiveBuildingType => _activeBuildingType;
     public PlacementValidationResult LastValidation => _lastValidation;
     /// <summary>The ghost's tint after the last preview update (amber = waiting for goods).</summary>
     public PlacementPreviewState PreviewState => _previewState;
@@ -220,14 +221,15 @@ public sealed partial class BuildingPlacementController : Node
         }
     }
 
-    public void BeginPlacement(BuildingType type)
+    public void BeginPlacement(DefinitionId type)
     {
-        if (Array.IndexOf(BuildingCatalog.BuildableTypes, type) < 0)
+        MatchController? match = ActiveMatch;
+        MatchConfig? config = match?.Config;
+        if ((config?.Buildings ?? BuildingCatalog.Default).Find(type) is not { Buildable: true } definition)
         {
             return;
         }
 
-        MatchController? match = ActiveMatch;
         if (match != null && (match.HasMatchEnded || match.IsSpectating))
         {
             return;
@@ -254,19 +256,17 @@ public sealed partial class BuildingPlacementController : Node
         _rotation = BuildRotation.Deg0;
         _isPlacing = true;
 
-        MatchConfig? config = match?.Config;
-        Vector2 footprint = config != null ? config.GetBuildingFootprint(type) : BuildingCatalog.GetFootprintSize(type);
         float previewRange = 0f;
-        if (BuildingCatalog.IsResourceStation(type))
+        if (definition.IsResourceStation)
         {
             previewRange = config != null ? config.ResourceStationDepositRange : 12f;
         }
-        else if (type == BuildingType.Turret)
+        else if (definition.IsTurret)
         {
-            previewRange = config != null ? config.TurretRange : 9f;
+            previewRange = definition.WeaponRange;
         }
 
-        _previewObject = BuildingPlacementPreview.CreatePlacementPreview(type, footprint, previewRange, out _previewRenderers);
+        _previewObject = BuildingPlacementPreview.CreatePlacementPreview(type, definition.FootprintSize, previewRange, out _previewRenderers);
         Node previewParent = match?.BuildingsContainer?.GetParent() ?? GetParent() ?? this;
         previewParent.AddChild(_previewObject);
         _previewObject.Visible = false;
@@ -438,7 +438,7 @@ public sealed partial class BuildingPlacementController : Node
             // The Guest can't check the Host's match, so the order goes as is and its outcome decides.
             _pendingPlacementScreenPos = screenPos;
             SideId side = match.LocalSide;
-            BuildingType type = _activeBuildingType;
+            DefinitionId type = _activeBuildingType;
             Vector3 position = _lastValidation.PlacementPosition;
             BuildPlacement placement = _lastValidation.Placement;
             match.Submit(MatchOrders.PlaceBuilding(side, type, placement), outcome =>
@@ -541,7 +541,7 @@ public sealed partial class BuildingPlacementController : Node
 
         BuildGrid grid = match.Simulation?.BuildGrid ?? BuildGrid.For(match.StartSettings());
         MapTerrain? terrain = match.Map?.Terrain;
-        Vector2I footprintCells = match.Config.GetBuildingDefinition(_activeBuildingType)?.FootprintCells ?? Vector2I.One;
+        Vector2I footprintCells = match.Config.Buildings.Find(_activeBuildingType)?.FootprintCells ?? Vector2I.One;
         (int cellsX, int cellsZ) = BuildGrid.CellsOf(footprintCells.X, footprintCells.Y, _rotation);
         BuildPlacement placement = _lastValidation.Placement;
         _overlayCells.Clear();

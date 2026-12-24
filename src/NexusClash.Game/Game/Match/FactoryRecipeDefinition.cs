@@ -11,7 +11,8 @@ namespace NexusClash.Match;
 [GlobalClass]
 public sealed partial class FactoryRecipeDefinition : Resource
 {
-    [Export] public BuildingType FactoryType { get; set; }
+    /// <summary>The definition id of the building that runs this recipe.</summary>
+    [Export] public string Factory { get; set; } = string.Empty;
     [Export] public GoodType OutputGood { get; set; }
     [Export] public int OutputAmount { get; set; }
     [Export] public int InputWood { get; set; }
@@ -39,7 +40,7 @@ public sealed partial class FactoryRecipeDefinition : Resource
 
     public FactoryRecipeRecord ToRecord() => new()
     {
-        Factory = DefinitionIds.Of(FactoryType),
+        Factory = new DefinitionId(Factory),
         OutputGood = DefinitionIds.Of(OutputGood),
         OutputAmount = OutputAmount,
         Inputs = DefinitionIds.AmountsOf(ToFactoryRecipeTuning().InputCost),

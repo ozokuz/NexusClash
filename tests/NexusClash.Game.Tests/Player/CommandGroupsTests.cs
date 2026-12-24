@@ -160,7 +160,7 @@ public sealed class CommandGroupsTests
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match)).IsTrue();
             AssertThat(placement.IsPlacing).IsTrue();
-            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingCatalog.BuildableTypes[0]);
+            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingCatalog.Default.Buildable[0]);
 
             // B only arms the next key: another key in between drops it.
             placement.CancelPlacement();

@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
@@ -39,7 +40,7 @@ public sealed class CameraHqToggleTests
             Vector3 toward = arena.OrangeHq.GlobalPosition - startingHq.GlobalPosition;
             Vector3 secondSpot = OpenGround.Near(match, startingHq.GlobalPosition + (toward.Normalized() * 30f), 14f);
             Building secondHq = ArenaBuilder.CreateBuildingNode(
-                "SecondHq", secondSpot, SideId.Cyan, BuildingType.HQ, arena.Config, arena.BuildingsRoot,
+                "SecondHq", secondSpot, SideId.Cyan, BuildingIds.Hq, arena.Config, arena.BuildingsRoot,
                 startUnderConstruction: false);
             match.RegisterBuilding(secondHq);
 

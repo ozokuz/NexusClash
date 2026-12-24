@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Player;
 
@@ -144,17 +145,17 @@ public static class ControlBindings
         }
     }
 
-    public static bool TryGetBuildingForKey(Key key, out BuildingType type)
+    public static bool TryGetBuildingForKey(Key key, BuildingCatalog buildings, out DefinitionId type)
     {
         int index = Array.IndexOf(PickBuilding, key);
-        BuildingType[] buildables = BuildingCatalog.BuildableTypes;
+        DefinitionId[] buildables = buildings.Buildable;
         if (index >= 0 && index < buildables.Length)
         {
             type = buildables[index];
             return true;
         }
 
-        type = BuildingType.HQ;
+        type = default;
         return false;
     }
 
@@ -162,15 +163,16 @@ public static class ControlBindings
     public static int CommandGroupForKey(Key key) => Array.IndexOf(CommandGroup, key);
 
     /// <summary>The full key sequence that picks <paramref name="type"/>, e.g. "B 1", or empty when it has none.</summary>
-    public static string PickBuildingLabel(BuildingType type)
+    public static string PickBuildingLabel(DefinitionId type, BuildingCatalog buildings)
     {
-        Key key = PickBuildingKey(type);
+        Key key = PickBuildingKey(type, buildings);
         return key == Key.None ? string.Empty : $"{KeyLabel(BuildMenu)} {KeyLabel(key)}";
     }
 
-    public static Key PickBuildingKey(BuildingType type)
+    /// <summary>The digit that picks <paramref name="type"/> after B: its place among the buildable <paramref name="buildings"/>.</summary>
+    public static Key PickBuildingKey(DefinitionId type, BuildingCatalog buildings)
     {
-        int index = Array.IndexOf(BuildingCatalog.BuildableTypes, type);
+        int index = Array.IndexOf(buildings.Buildable, type);
         return index >= 0 && index < PickBuilding.Length ? PickBuilding[index] : Key.None;
     }
 

@@ -7,6 +7,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Dialogs.FieldGuide;
@@ -68,7 +69,7 @@ public sealed class ThemeStylingTests
 
             match.AddGoods(side.Side, GoodType.Wood, 500);
             match.AddGoods(side.Side, GoodType.Ore, 500);
-            Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(factory);
             input.Selection.SelectSingleBuilding(factory);
             hud.SelectionView!.Refresh(input.Selection, side, match);

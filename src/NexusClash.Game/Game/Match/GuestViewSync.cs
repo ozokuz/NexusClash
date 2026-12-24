@@ -76,7 +76,7 @@ internal sealed class GuestViewSync
 
             hq.BecomeRemoteView();
             hq.SetId(EntityId.None);
-            hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, _match.Config);
+            hq.ConfigureBuilding(side, _match.Config.Buildings.Hq.DefinitionId, hq.FootprintSize, _match.Config);
             if (_match.HoldsSeat && _match.AreAllies(side, _match.LocalSide))
             {
                 _nodes.Sides[side].RegisterBuilding(hq);

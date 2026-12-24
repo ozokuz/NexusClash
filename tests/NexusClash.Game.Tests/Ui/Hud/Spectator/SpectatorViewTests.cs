@@ -6,6 +6,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -196,7 +197,7 @@ public sealed class SpectatorViewTests
 
         // A Robot Factory's info card is read-only: no queue controls, and its hotkeys do nothing.
         match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
-        Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+        Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
         MatchStaging.FinishConstruction(factory);
         selection.SelectSingleBuilding(factory);
         SelectionPanelView card = nav.Hud!.SelectionView;
@@ -222,7 +223,7 @@ public sealed class SpectatorViewTests
         AssertThat(panel.SideRows.Count).IsEqual(2);
 
         match.SetGoods(SideId.Orange, new GoodAmounts(7, 8, 9, 10, 11));
-        UiTestHelper.PlacePlayerBuilding(match, BuildingType.WoodStation);
+        UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
         panel.RefreshNow();
 
         SpectatorSideRow cyan = panel.SideRows[0];

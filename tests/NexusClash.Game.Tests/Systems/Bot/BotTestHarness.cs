@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
@@ -56,7 +57,7 @@ internal static class BotTestHarness
         Node parent,
         string name,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 pos,
         MatchConfig config,
         MatchController match)
@@ -73,7 +74,7 @@ internal static class BotTestHarness
         return robot;
     }
 
-    public static int CountBuildings(SideState side, BuildingType type)
+    public static int CountBuildings(SideState side, DefinitionId type)
     {
         int count = 0;
         for (int i = 0; i < side.Buildings.Count; i++)
@@ -87,7 +88,7 @@ internal static class BotTestHarness
         return count;
     }
 
-    public static Building? FindFirstBuilding(SideState side, BuildingType type)
+    public static Building? FindFirstBuilding(SideState side, DefinitionId type)
     {
         for (int i = 0; i < side.Buildings.Count; i++)
         {

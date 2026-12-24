@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -86,12 +87,12 @@ public sealed class RefusedActionFeedbackTests
 
             // Refused placement flashes cursor box and plays Error (not notice line)
             match.TrySpendGoods(SideId.Cyan, match.GoodsOf(SideId.Cyan));
-            GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.WoodStation);
+            GoodAmounts cost = match.Config!.GetBuildingCost(BuildingIds.WoodStation);
             match.AddGoods(SideId.Cyan, GoodType.Ore, cost.Ore);
-            Vector3 spot = UiTestHelper.FindSpot(match, BuildingType.WoodStation, Vector3.Zero);
+            Vector3 spot = UiTestHelper.FindSpot(match, BuildingIds.WoodStation, Vector3.Zero);
             Vector2 pointer = new(400f, 300f);
 
-            placement.BeginPlacement(BuildingType.WoodStation);
+            placement.BeginPlacement(BuildingIds.WoodStation);
             AssertThat(placement.TryConfirmPlacementAt(spot, pointer)).IsFalse();
             AssertThat(audio.GetPlayCount(AudioCue.Error)).IsEqual(1);
             AssertThat(hud.CursorMessage.IsVisible).IsTrue();

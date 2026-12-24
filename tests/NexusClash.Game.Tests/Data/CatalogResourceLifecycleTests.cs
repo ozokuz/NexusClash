@@ -8,6 +8,8 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.World.MapGeneration;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -25,7 +27,11 @@ public sealed class CatalogResourceLifecycleTests
 {
     private const int StressIterations = 500;
 
-    private static readonly BuildingType[] _allBuildingTypes = Enum.GetValues<BuildingType>();
+    private static readonly DefinitionId[] _allBuildingTypes =
+    [
+        BuildingIds.Hq, BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation,
+        BuildingIds.MetalFactory, BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret,
+    ];
     private static readonly RobotType[] _allRobotTypes = Enum.GetValues<RobotType>();
     private static readonly GoodType[] _allGoodTypes = Enum.GetValues<GoodType>();
 
@@ -53,9 +59,9 @@ public sealed class CatalogResourceLifecycleTests
     [RequireGodotRuntime]
     public void CatalogAndRulesLookupsRetainStrongReferencesAcrossGc()
     {
-        WeakReference<BuildingDefinition> hqRef = CaptureWeak(() => BuildingCatalog.GetBuildingDefinition(BuildingType.HQ)!);
-        WeakReference<PackedScene> hqSceneRef = CaptureWeak(() => BuildingCatalog.GetBuildingScene(BuildingType.HQ)!);
-        WeakReference<Texture2D> previewRef = CaptureWeak(() => BuildingCatalog.GetPreviewIcon(BuildingType.WoodStation)!);
+        WeakReference<BuildingDefinition> hqRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.Hq)!);
+        WeakReference<PackedScene> hqSceneRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.Hq)!.Scene!);
+        WeakReference<Texture2D> previewRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.WoodStation)!.PreviewIcon!);
         WeakReference<RobotDefinition> workerRef = CaptureWeak(() => BuildingCatalog.GetRobotDefinition(RobotType.Worker)!);
         WeakReference<Texture2D> workerIconRef = CaptureWeak(() => BuildingCatalog.GetRobotIcon(RobotType.Worker)!);
         WeakReference<GoodDefinition> woodRef = CaptureWeak(() => GoodCatalog.GetDefinition(GoodType.Wood)!);
@@ -67,9 +73,9 @@ public sealed class CatalogResourceLifecycleTests
         GC.WaitForPendingFinalizers();
         GC.Collect(2, GCCollectionMode.Forced, blocking: true);
 
-        AssertRetained(hqRef, BuildingCatalog.GetBuildingDefinition(BuildingType.HQ));
-        AssertRetained(hqSceneRef, BuildingCatalog.GetBuildingScene(BuildingType.HQ));
-        AssertRetained(previewRef, BuildingCatalog.GetPreviewIcon(BuildingType.WoodStation));
+        AssertRetained(hqRef, BuildingCatalog.Default.Find(BuildingIds.Hq));
+        AssertRetained(hqSceneRef, BuildingCatalog.Default.Find(BuildingIds.Hq)!.Scene);
+        AssertRetained(previewRef, BuildingCatalog.Default.Find(BuildingIds.WoodStation)!.PreviewIcon);
         AssertRetained(workerRef, BuildingCatalog.GetRobotDefinition(RobotType.Worker));
         AssertRetained(workerIconRef, BuildingCatalog.GetRobotIcon(RobotType.Worker));
         AssertRetained(woodRef, GoodCatalog.GetDefinition(GoodType.Wood));
@@ -140,8 +146,8 @@ public sealed class CatalogResourceLifecycleTests
     {
         for (int i = 0; i < _allBuildingTypes.Length; i++)
         {
-            BuildingType type = _allBuildingTypes[i];
-            BuildingDefinition? def = BuildingCatalog.GetBuildingDefinition(type);
+            DefinitionId type = _allBuildingTypes[i];
+            BuildingDefinition? def = BuildingCatalog.Default.Find(type);
             if (def == null || !GodotObject.IsInstanceValid(def))
             {
                 throw new InvalidOperationException($"BuildingDefinition invalid for {type}.");
@@ -149,15 +155,15 @@ public sealed class CatalogResourceLifecycleTests
 
             _ = def.DisplayName;
 
-            PackedScene? scene = BuildingCatalog.GetBuildingScene(type);
+            PackedScene? scene = BuildingCatalog.Default.Find(type)!.Scene;
             if (scene == null || !GodotObject.IsInstanceValid(scene))
             {
                 throw new InvalidOperationException($"BuildingScene invalid for {type}.");
             }
 
-            if (type != BuildingType.HQ)
+            if (type != BuildingIds.Hq)
             {
-                Texture2D? preview = BuildingCatalog.GetPreviewIcon(type);
+                Texture2D? preview = BuildingCatalog.Default.Find(type)!.PreviewIcon;
                 if (preview == null || !GodotObject.IsInstanceValid(preview))
                 {
                     throw new InvalidOperationException($"PreviewIcon invalid for {type}.");

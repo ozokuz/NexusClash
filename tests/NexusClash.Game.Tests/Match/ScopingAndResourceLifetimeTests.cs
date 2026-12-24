@@ -8,6 +8,8 @@ using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tests.Shared;
+using NexusClash.Tools;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.BuildBar;
@@ -78,21 +80,17 @@ public sealed class ScopingAndResourceLifetimeTests
         Node3D rootA = CreateRoot("ScopeMatchA");
         Node3D rootB = CreateRoot("ScopeMatchB");
 
-        MatchConfig configA = new()
-        {
-            StartingWorkers = 1,
-            WorkerCarryCapacity = 11,
-            WorkerMeleeDamage = 7
-        };
-        configA.Turret.WoodCost = 33;
+        var configA = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
+            TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 33)));
+        configA.StartingWorkers = 1;
+        configA.WorkerCarryCapacity = 11;
+        configA.WorkerMeleeDamage = 7;
 
-        MatchConfig configB = new()
-        {
-            StartingWorkers = 1,
-            WorkerCarryCapacity = 22,
-            WorkerMeleeDamage = 19
-        };
-        configB.Turret.WoodCost = 77;
+        var configB = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
+            TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.WoodCost = 77)));
+        configB.StartingWorkers = 1;
+        configB.WorkerCarryCapacity = 22;
+        configB.WorkerMeleeDamage = 19;
 
         ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, configA, initializeMatch: true);
         ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, configB, initializeMatch: true);
@@ -106,8 +104,8 @@ public sealed class ScopingAndResourceLifetimeTests
         AssertThat(workerB.Worker.MeleeDamage).IsEqual(19);
 
         // 2. BuildBar tooltip resolves from context match, not first match in tree
-        TooltipContent tipA = BuildBarView.TooltipFor(BuildingType.Turret, null, arenaA.ArenaRoot);
-        TooltipContent tipB = BuildBarView.TooltipFor(BuildingType.Turret, null, arenaB.ArenaRoot);
+        TooltipContent tipA = BuildBarView.TooltipFor(BuildingIds.Turret, null, arenaA.ArenaRoot);
+        TooltipContent tipB = BuildBarView.TooltipFor(BuildingIds.Turret, null, arenaB.ArenaRoot);
         AssertThat(tipA.Cost!.Value.Wood).IsEqual(33);
         AssertThat(tipB.Cost!.Value.Wood).IsEqual(77);
 

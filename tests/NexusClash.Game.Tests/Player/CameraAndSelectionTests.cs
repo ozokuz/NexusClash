@@ -6,6 +6,8 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -149,9 +151,9 @@ public sealed class CameraAndSelectionTests
         AssertThat(ControlBindings.KeyLabel(ControlBindings.CameraResetHeading)).IsEqual("Home");
         AssertThat(InputMap.HasAction(ControlBindings.ActionSelectCombatRobots)).IsTrue();
 
-        AssertThat(ControlBindings.TryGetBuildingForKey(Key.Key1, out BuildingType first)).IsTrue();
-        AssertThat(first).IsEqual(BuildingType.WoodStation);
-        AssertThat(ControlBindings.PickBuildingKey(BuildingType.Turret)).IsEqual(Key.Key7);
+        AssertThat(ControlBindings.TryGetBuildingForKey(Key.Key1, BuildingCatalog.Default, out DefinitionId first)).IsTrue();
+        AssertThat(first).IsEqual(BuildingIds.WoodStation);
+        AssertThat(ControlBindings.PickBuildingKey(BuildingIds.Turret, BuildingCatalog.Default)).IsEqual(Key.Key7);
         AssertThat(ControlBindings.KeyLabel(Key.Key3)).IsEqual("3");
         AssertThat(ControlBindings.Sections.Count).IsEqual(7);
         AssertThat(InputMap.HasAction(ControlBindings.ActionBuildMenu)).IsTrue();

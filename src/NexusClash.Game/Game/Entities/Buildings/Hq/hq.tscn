@@ -6,7 +6,6 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/roof_ink.tres" id="4"]
 
 [node name="HQ" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
-_buildingType = 0
 _footprintSize = Vector2(4, 4)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Body")]
 

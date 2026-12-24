@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -25,10 +26,8 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The match rules this config was built from.</summary>
     private MatchRulesResource? _rules;
 
-    private BuildingCatalogResource? _buildingCatalogOverride;
     private RobotCatalogResource? _robotCatalogOverride;
     private GoodCatalogResource? _goodCatalogOverride;
-    private Dictionary<BuildingType, BuildingDefinition>? _buildingDefinitionOverrides;
     private Dictionary<RobotType, RobotDefinition>? _robotDefinitionOverrides;
     private Dictionary<GoodType, GoodDefinition>? _goodDefinitionOverrides;
 
@@ -88,11 +87,6 @@ public sealed partial class MatchConfig : Resource
     public int CombatRobotMagazineCapacity;
     public float CombatRobotRearmReach;
 
-    // Turret Combat
-    public int TurretDamage;
-    public float TurretShotInterval;
-    public float TurretRange;
-
     // High ground
     public float UphillMissChance;
     public float HighGroundRevealSeconds;
@@ -109,7 +103,10 @@ public sealed partial class MatchConfig : Resource
     public float RemovalUnderAttackSeconds;
     public float RobotHqHealRange;
 
-    // Buildings
+    /// <summary>The buildings of this match, by definition id.</summary>
+    public BuildingCatalog Buildings { get; private set; } = null!;
+
+    // Construction and placement
     public float ConstructionSiteSightRange;
     public float ConstructionMaxSpeedMultiplier;
     public float ConstructionAdditionalBuilderDecay;
@@ -117,18 +114,6 @@ public sealed partial class MatchConfig : Resource
     public float PlacementRobotClearancePadding;
     public float PlacementDepositClearancePadding;
     public float PlacementObstacleClearancePadding;
-    public BuildingTuning Hq;
-    public BuildingTuning WoodStation;
-    public BuildingTuning OreStation;
-    public BuildingTuning CrystalStation;
-    public BuildingTuning MetalFactory;
-    public BuildingTuning RobotFactory;
-    public BuildingTuning MunitionsFactory;
-    public BuildingTuning Turret;
-
-    // Production Recipes
-    public FactoryRecipeTuning MetalRecipe;
-    public FactoryRecipeTuning AmmoRecipe;
 
     public GoodAmounts WorkerBuildCost;
     public float WorkerBuildSeconds;
@@ -271,9 +256,8 @@ public sealed partial class MatchConfig : Resource
 
         BotTuning = rules.BotTuning != null ? rules.BotTuning.ToValues() : new BotTuningValues();
 
-        ApplyRecipes(rules);
         ApplyGoodDefinitions(rules.GoodCatalog);
-        ApplyBuildingDefinitions(rules.BuildingCatalog);
+        Buildings = BuildingCatalog.For(rules.BuildingCatalog);
         ApplyRobotDefinitions(rules.RobotCatalog);
     }
 
@@ -297,100 +281,6 @@ public sealed partial class MatchConfig : Resource
         }
 
         _goodDefinitionOverrides = defs;
-    }
-
-    private void ApplyRecipes(MatchRulesResource rules)
-    {
-        for (int i = 0; i < rules.AutomaticRecipes.Length; i++)
-        {
-            FactoryRecipeDefinition? recipe = rules.AutomaticRecipes[i];
-            if (recipe == null)
-            {
-                continue;
-            }
-
-            if (recipe.FactoryType == BuildingType.MetalFactory)
-            {
-                MetalRecipe = recipe.ToFactoryRecipeTuning();
-            }
-            else if (recipe.FactoryType == BuildingType.MunitionsFactory)
-            {
-                AmmoRecipe = recipe.ToFactoryRecipeTuning();
-            }
-        }
-    }
-
-    private void ApplyBuildingDefinitions(BuildingCatalogResource? catalog)
-    {
-        _buildingCatalogOverride = catalog;
-        Dictionary<BuildingType, BuildingDefinition> defs = new();
-        if (catalog != null)
-        {
-            for (int i = 0; i < catalog.Buildings.Length; i++)
-            {
-                BuildingDefinition? def = catalog.Buildings[i];
-                if (def != null)
-                {
-                    defs[def.Type] = def;
-                }
-            }
-        }
-
-        _buildingDefinitionOverrides = catalog != null ? defs : null;
-
-        BuildingDefinition? Resolve(BuildingType type) =>
-            defs.TryGetValue(type, out BuildingDefinition? def) ? def : BuildingCatalog.GetBuildingDefinition(type);
-
-        BuildingDefinition? hq = Resolve(BuildingType.HQ);
-        if (hq != null)
-        {
-            Hq = hq.ToBuildingTuning();
-        }
-
-        BuildingDefinition? woodStation = Resolve(BuildingType.WoodStation);
-        if (woodStation != null)
-        {
-            WoodStation = woodStation.ToBuildingTuning();
-        }
-
-        BuildingDefinition? oreStation = Resolve(BuildingType.OreStation);
-        if (oreStation != null)
-        {
-            OreStation = oreStation.ToBuildingTuning();
-        }
-
-        BuildingDefinition? crystalStation = Resolve(BuildingType.CrystalStation);
-        if (crystalStation != null)
-        {
-            CrystalStation = crystalStation.ToBuildingTuning();
-        }
-
-        BuildingDefinition? metalFactory = Resolve(BuildingType.MetalFactory);
-        if (metalFactory != null)
-        {
-            MetalFactory = metalFactory.ToBuildingTuning();
-        }
-
-        BuildingDefinition? robotFactory = Resolve(BuildingType.RobotFactory);
-        if (robotFactory != null)
-        {
-            RobotFactory = robotFactory.ToBuildingTuning();
-        }
-
-        BuildingDefinition? munitionsFactory = Resolve(BuildingType.MunitionsFactory);
-        if (munitionsFactory != null)
-        {
-            MunitionsFactory = munitionsFactory.ToBuildingTuning();
-        }
-
-        BuildingDefinition? turret = Resolve(BuildingType.Turret);
-        if (turret != null)
-        {
-            Turret = turret.ToBuildingTuning();
-            TurretDamage = turret.WeaponDamage;
-            TurretShotInterval = turret.ShotInterval;
-            TurretRange = turret.WeaponRange;
-        }
     }
 
     private void ApplyRobotDefinitions(RobotCatalogResource? catalog)
@@ -447,17 +337,6 @@ public sealed partial class MatchConfig : Resource
         }
     }
 
-    public BuildingDefinition? GetBuildingDefinition(BuildingType type)
-    {
-        if (_buildingDefinitionOverrides != null
-            && _buildingDefinitionOverrides.TryGetValue(type, out BuildingDefinition? def))
-        {
-            return def;
-        }
-
-        return BuildingCatalog.GetBuildingDefinition(type);
-    }
-
     public RobotDefinition? GetRobotDefinition(RobotType type)
     {
         if (_robotDefinitionOverrides != null
@@ -480,35 +359,11 @@ public sealed partial class MatchConfig : Resource
         return GoodCatalog.GetDefinition(type);
     }
 
-    public Vector2 GetBuildingFootprint(BuildingType type)
-    {
-        BuildingDefinition? def = GetBuildingDefinition(type);
-        return def != null && def.FootprintSize.LengthSquared() > 0.01f
-            ? def.FootprintSize
-            : BuildingCatalog.GetFootprintSize(type);
-    }
+    /// <summary>The unturned footprint of building <paramref name="id"/> in metres; zero when the match has no such building.</summary>
+    public Vector2 GetBuildingFootprint(DefinitionId id) => Buildings.Find(id)?.FootprintSize ?? Vector2.Zero;
 
-    public BuildingTuning GetBuildingTuning(BuildingType type)
-    {
-        return type switch
-        {
-            BuildingType.HQ => Hq,
-            BuildingType.WoodStation => WoodStation,
-            BuildingType.OreStation => OreStation,
-            BuildingType.CrystalStation => CrystalStation,
-            BuildingType.MetalFactory => MetalFactory,
-            BuildingType.RobotFactory => RobotFactory,
-            BuildingType.MunitionsFactory => MunitionsFactory,
-            BuildingType.Turret => Turret,
-            _ => Hq
-        };
-    }
-
-    public GoodAmounts GetBuildingCost(BuildingType type)
-    {
-        BuildingTuning tuning = GetBuildingTuning(type);
-        return new GoodAmounts(wood: tuning.WoodCost, ore: tuning.OreCost);
-    }
+    /// <summary>What building <paramref name="id"/> costs; nothing when the match has no such building.</summary>
+    public GoodAmounts GetBuildingCost(DefinitionId id) => Buildings.Find(id)?.GetCost() ?? default;
 
     public void GetClusterDepositRange(RawResourceType type, out int minCount, out int maxCount)
     {
@@ -545,21 +400,27 @@ public sealed partial class MatchConfig : Resource
         return MatchSettings.Scale(definition?.DepositYield ?? 0, multiplier);
     }
 
-    public bool TryGetAutomaticRecipe(BuildingType type, out FactoryRecipeTuning recipe)
+    /// <summary>The recipe the automatic factory <paramref name="factory"/> runs, if the match rules author one.</summary>
+    public bool TryGetAutomaticRecipe(DefinitionId factory, out FactoryRecipeTuning recipe)
     {
-        switch (type)
+        foreach (FactoryRecipeDefinition? authored in (_rules ?? LoadDefaultRules()).AutomaticRecipes)
         {
-            case BuildingType.MetalFactory:
-                recipe = MetalRecipe;
+            if (authored != null && authored.Factory == factory.Value)
+            {
+                recipe = authored.ToFactoryRecipeTuning();
                 return true;
-            case BuildingType.MunitionsFactory:
-                recipe = AmmoRecipe;
-                return true;
-            default:
-                recipe = default;
-                return false;
+            }
         }
+
+        recipe = default;
+        return false;
     }
+
+    /// <summary>The player's name for Robot or building <paramref name="id"/> in <paramref name="config"/>'s match, or in the default catalogues without one.</summary>
+    public static string DisplayNameOf(DefinitionId id, MatchConfig? config) =>
+        (config?.Buildings ?? BuildingCatalog.Default).TryFind(id, out BuildingDefinition? building) ? building.DisplayName
+        : id.Value is "worker" or "combat_robot" ? BuildingCatalog.GetRobotDisplayName(DefinitionIds.RobotTypeOf(id))
+        : id.Value;
 
     public GoodAmounts GetRobotBuildCost(RobotType type)
     {

@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -80,7 +81,7 @@ public sealed class LanPlacementQueryTests
             AssertThat(guestMatch.TryGetRobot(idle, out Robot? robot)).IsTrue();
 
             // Before the Host answers, the view's answer shows, and the Guest has asked once.
-            placement.BeginPlacement(BuildingType.WoodStation);
+            placement.BeginPlacement(BuildingIds.WoodStation);
             placement.UpdatePreviewAt(spot, new Vector2(300f, 300f));
             AssertThat(placement.LastValidation.Placement).IsEqual(query.Placement);
             AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.Valid);
@@ -110,11 +111,11 @@ public sealed class LanPlacementQueryTests
     private static (PlacementQuery Query, EntityId Idle, Vector3 Spot) StageIdleOrangeRobotOnASite(MatchController host)
     {
         host.FogOfWar!.RefreshVisibility();
-        Vector3 spot = LanTestHelper.FindValidBuildSpot(host, SideId.Orange, BuildingType.WoodStation, host.OrangeHq!.GlobalPosition + new Vector3(-5f, 0f, -2f));
+        Vector3 spot = LanTestHelper.FindValidBuildSpot(host, SideId.Orange, BuildingIds.WoodStation, host.OrangeHq!.GlobalPosition + new Vector3(-5f, 0f, -2f));
         EntityId idle = MatchStaging.SpawnRobot(host, SideId.Orange, RobotType.Worker, spot);
         host.RunTicks(1);
-        PlacementValidationResult check = BuildingPlacementService.ValidatePlacement(SideId.Orange, BuildingType.WoodStation, spot, host);
+        PlacementValidationResult check = BuildingPlacementService.ValidatePlacement(SideId.Orange, BuildingIds.WoodStation, spot, host);
         AssertThat(check.RobotsToMove).Contains(idle);
-        return (new PlacementQuery(DefinitionIds.Of(BuildingType.WoodStation), check.Placement), idle, check.PlacementPosition);
+        return (new PlacementQuery(BuildingIds.WoodStation, check.Placement), idle, check.PlacementPosition);
     }
 }

@@ -11,6 +11,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -43,7 +44,7 @@ public sealed class GameFlowTests
             MatchFlowController? flow = nav.MatchFlow;
 
             // 1. Esc cancels placement before opening pause
-            placement.BeginPlacement(BuildingType.WoodStation);
+            placement.BeginPlacement(BuildingIds.WoodStation);
             AssertThat(placement.IsPlacing).IsTrue();
             flow!.HandleEscapePressed();
             AssertThat(placement.IsPlacing).IsFalse();
@@ -159,7 +160,7 @@ public sealed class GameFlowTests
             AssertThat(audio.GetPlayCount(AudioCue.UiClick)).IsGreater(0);
 
             // Build cue on building completion: a Worker builds the site until the match finishes it
-            Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingType.WoodStation);
+            Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
             Robot builder = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotType.Worker);
             RobotCommandService.IssueBuildOrder(builder, woodStation);
             for (int tick = 0; tick < 60 * TickRate.TicksPerSecond && woodStation.IsUnderConstruction; tick++)

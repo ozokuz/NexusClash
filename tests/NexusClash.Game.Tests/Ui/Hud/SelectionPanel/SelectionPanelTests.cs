@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -110,7 +111,7 @@ public sealed class SelectionPanelTests
 
             match.AddGoods(side.Side, GoodType.Wood, 500);
             match.AddGoods(side.Side, GoodType.Ore, 500);
-            Building building = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            Building building = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(building);
             RobotFactory? factory = building.RobotFactory;
             match.TrySpendGoods(side.Side, new GoodAmounts(0, 0, match.GoodsOf(side.Side).Crystal, match.GoodsOf(side.Side).Metal, 0));

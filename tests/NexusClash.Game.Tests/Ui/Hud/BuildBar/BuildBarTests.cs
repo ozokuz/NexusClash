@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -33,7 +34,7 @@ public sealed class BuildBarTests
     public void BuildPreviewImagesExistWithCorrectSizeAndTransparentBackground()
     {
         BuildPreviewSet.ClearCache();
-        foreach (BuildingType type in BuildingCatalog.BuildableTypes)
+        foreach (DefinitionId type in BuildingCatalog.Default.Buildable)
         {
             string absPath = GameProjectFiles.GlobalizePath(BuildPreviewSet.ResourcePathFor(type));
             AssertThat(File.Exists(absPath)).IsTrue();
@@ -46,7 +47,7 @@ public sealed class BuildBarTests
 
         // Transparent corners, opaque teal building in center
         Image img = new();
-        string woodAbs = GameProjectFiles.GlobalizePath(BuildPreviewSet.ResourcePathFor(BuildingType.WoodStation));
+        string woodAbs = GameProjectFiles.GlobalizePath(BuildPreviewSet.ResourcePathFor(BuildingIds.WoodStation));
         AssertThat(img.Load(woodAbs)).IsEqual(Error.Ok);
         AssertThat(img.GetPixel(1, 1).A).IsLess(0.01f);
         Color center = img.GetPixel(img.GetWidth() / 2, img.GetHeight() / 2);
@@ -68,7 +69,7 @@ public sealed class BuildBarTests
             HumanPlayerInput input = nav.Arena!.PlayerInput;
 
             BuildBarView bar = hud.BuildBar;
-            BuildingType[] buildables = BuildingCatalog.BuildableTypes;
+            DefinitionId[] buildables = BuildingCatalog.Default.Buildable;
             AssertThat(bar.Cards.Count).IsEqual(8);
             for (int i = 0; i < buildables.Length; i++)
             {
@@ -84,8 +85,8 @@ public sealed class BuildBarTests
             AssertThat(hud.PlacementHint.IsVisible).IsFalse();
 
             // Live affordability
-            BuildCard woodCard = bar.CardFor(BuildingType.WoodStation)!;
-            GoodAmounts cost = match.Config!.GetBuildingCost(BuildingType.WoodStation);
+            BuildCard woodCard = bar.CardFor(BuildingIds.WoodStation)!;
+            GoodAmounts cost = match.Config!.GetBuildingCost(BuildingIds.WoodStation);
             match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
             hud.RefreshBuildMenuVisuals();
             Color affordableBg = woodCard.Button.BaseColor;
@@ -102,12 +103,12 @@ public sealed class BuildBarTests
 
             // Unaffordable placement: amber ghost + waiting chip + refused click + auto recovery
             match.SetGoods(SideId.Cyan, new GoodAmounts(cost.Wood, 0));
-            Vector3 spot = UiTestHelper.FindSpot(match, BuildingType.WoodStation, Vector3.Zero);
+            Vector3 spot = UiTestHelper.FindSpot(match, BuildingIds.WoodStation, Vector3.Zero);
             Vector2 pointer = new(500f, 300f);
 
             woodCard.Button.InvokeClick();
             AssertThat(placement.IsPlacing).IsTrue();
-            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingType.WoodStation);
+            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.WoodStation);
             AssertThat(woodCard.IsActive).IsTrue();
             AssertThat(woodCard.Ring.Visible).IsTrue();
             AssertThat(hud.PlacementHint.IsVisible).IsTrue();
@@ -140,10 +141,10 @@ public sealed class BuildBarTests
             match.SetGoods(SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
             input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key3, false, match)).IsTrue();
-            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingType.CrystalStation);
+            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.CrystalStation);
             input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key7, false, match)).IsTrue();
-            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingType.Turret);
+            AssertThat(placement.ActiveBuildingType).IsEqual(BuildingIds.Turret);
             input.HandleHotkey(ControlBindings.BuildMenu, false, match);
             AssertThat(input.HandleHotkey(Key.Key7, false, match)).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
@@ -161,9 +162,9 @@ public sealed class BuildBarTests
             flow.ResumeMatch();
 
             // Tooltips
-            GoodAmounts metalCost = match.Config!.GetBuildingCost(BuildingType.MetalFactory);
+            GoodAmounts metalCost = match.Config!.GetBuildingCost(BuildingIds.MetalFactory);
             match.SetGoods(SideId.Cyan, new GoodAmounts(metalCost.Wood, 0));
-            BuildCard metalCard = bar.CardFor(BuildingType.MetalFactory)!;
+            BuildCard metalCard = bar.CardFor(BuildingIds.MetalFactory)!;
             TooltipContent? tip = metalCard.Tooltip.GetContent();
             AssertThat(tip!.Title).IsEqual("Metal Factory");
             AssertThat(tip.Hotkey).IsEqual("B 4");

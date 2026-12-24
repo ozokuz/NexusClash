@@ -40,12 +40,9 @@ public sealed partial class MatchConfig
         }
 
         List<BuildingRecord> buildings = [];
-        foreach (BuildingType type in Enum.GetValues<BuildingType>())
+        foreach (BuildingDefinition building in Buildings.All)
         {
-            if (GetBuildingDefinition(type) is BuildingDefinition building)
-            {
-                buildings.Add(building.ToRecord());
-            }
+            buildings.Add(building.ToRecord());
         }
 
         List<FactoryRecipeRecord> recipes = [];

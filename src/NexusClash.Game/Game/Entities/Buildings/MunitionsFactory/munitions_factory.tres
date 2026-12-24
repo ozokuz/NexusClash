@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1")
-Type = 6
+Id = "munitions_factory"
 DisplayName = "Munitions Factory"
 Description = "Manufactures Ammo from Metal."
 Buildable = true
@@ -20,6 +20,7 @@ IsResourceStation = false
 StationResourceType = 0
 IsAutomaticFactory = true
 IsRobotFactory = false
+IsMunitionsFactory = true
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0

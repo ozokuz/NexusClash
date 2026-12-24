@@ -9,6 +9,8 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
@@ -40,9 +42,9 @@ public sealed class WorkerRenameTests
         AssertThat(BuildingCatalog.GetRobotDisplayName(workerType)).IsEqual("Worker");
         AssertThat(ContainsGatherer(BuildingCatalog.GetRobotDescription(workerType))).IsFalse();
 
-        foreach (BuildingType station in new[] { BuildingType.WoodStation, BuildingType.OreStation, BuildingType.CrystalStation })
+        foreach (DefinitionId station in new[] { BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation })
         {
-            string desc = BuildingCatalog.GetDescription(station);
+            string desc = BuildingCatalog.Default.Find(station)!.Description;
             AssertThat(desc.Contains("Workers")).IsTrue();
             AssertThat(ContainsGatherer(desc)).IsFalse();
         }

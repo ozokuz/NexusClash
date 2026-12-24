@@ -1,5 +1,4 @@
 using Godot;
-using NexusClash.Data;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Views;
@@ -15,9 +14,9 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 public static class StatusText
 {
     /// <summary>"Gathering Wood", "Returning to Wood Station", "Attacking Worker", "Idle"…</summary>
-    public static string Activity(RobotActivity activity)
+    public static string Activity(RobotActivity activity, MatchConfig? config = null)
     {
-        string? subject = activity.Subject is { } id ? DefinitionIds.DisplayNameOf(id) : null;
+        string? subject = activity.Subject is { } id ? MatchConfig.DisplayNameOf(id, config) : null;
         return activity.Kind switch
         {
             RobotActivityKind.Moving => "Moving",
@@ -40,12 +39,12 @@ public static class StatusText
     public static string Stop(CombatStop stop) => CombatRobotLogic.FormatStop(stop);
 
     /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
-    public static string Turret(TurretView turret)
+    public static string Turret(TurretView turret, MatchConfig? config = null)
     {
         if (turret.StockpileAmmo is not int stockpile)
         {
             return turret.OutOfAmmo ? "No Ammo in Stockpile"
-                : turret.Target is { } aimed ? $"Firing at {DefinitionIds.DisplayNameOf(aimed)}" : "Ready";
+                : turret.Target is { } aimed ? $"Firing at {MatchConfig.DisplayNameOf(aimed, config)}" : "Ready";
         }
 
         if (stockpile <= 0)
@@ -54,7 +53,7 @@ public static class StatusText
         }
 
         return turret.Target is { } target
-            ? $"Firing at {DefinitionIds.DisplayNameOf(target)}  •  Stockpile Ammo: {stockpile}"
+            ? $"Firing at {MatchConfig.DisplayNameOf(target, config)}  •  Stockpile Ammo: {stockpile}"
             : $"Ready  •  Stockpile Ammo: {stockpile}";
     }
 

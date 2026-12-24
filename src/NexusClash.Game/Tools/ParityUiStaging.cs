@@ -6,6 +6,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -85,7 +86,7 @@ public static class ParityUiStaging
 
             case "hud_selection_building":
                 {
-                    Building? station = PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+                    Building? station = PlaceCompleted(match, BuildingIds.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
                     if (station != null)
                     {
                         selection.SelectSingleBuilding(station);
@@ -102,7 +103,7 @@ public static class ParityUiStaging
 
             case "hud_factory_queue":
                 {
-                    Building? factory = PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
+                    Building? factory = PlaceCompleted(match, BuildingIds.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
                     MatchStaging.SetGoods(match, side.Side, new GoodAmounts(140, 100, 20, 24, 24));
                     if (factory?.RobotFactory == null)
                     {
@@ -182,7 +183,7 @@ public static class ParityUiStaging
         {
             case "hud_build_bar_tooltip":
                 {
-                    BuildCard card = hud.BuildBar.CardFor(BuildingType.WoodStation)!;
+                    BuildCard card = hud.BuildBar.CardFor(BuildingIds.WoodStation)!;
                     Vector2 pointer = card.Button.GetGlobalRect().GetCenter();
                     TooltipService tooltips = TooltipService.From(hud)!;
                     tooltips.BeginHover(card.Tooltip);
@@ -196,7 +197,7 @@ public static class ParityUiStaging
                 break;
 
             case "hud_placement_valid":
-                StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingType.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
+                StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingIds.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
                 break;
 
             case "hud_placement_invalid":
@@ -263,7 +264,7 @@ public static class ParityUiStaging
     private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint)
     {
         BuildingPlacementController placement = arena.PlacementController;
-        placement.BeginPlacement(BuildingType.WoodStation);
+        placement.BeginPlacement(BuildingIds.WoodStation);
         Vector2 screen = cam.UnprojectPosition(groundPoint);
         placement.UpdatePreviewAt(groundPoint, screen);
         // Freeze the ghost where it is staged instead of following the real mouse.
@@ -288,7 +289,7 @@ public static class ParityUiStaging
         IReadOnlyList<Robot> workers = match.GetSide(SideId.Cyan).Robots;
 
         MatchStaging.Damage(arena.PlayerHq, 240);
-        Building? station = PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+        Building? station = PlaceCompleted(match, BuildingIds.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
         if (station != null)
         {
             MatchStaging.Damage(station, 40);
@@ -311,9 +312,9 @@ public static class ParityUiStaging
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         MatchStaging.SetGoods(match, SideId.Cyan, new GoodAmounts(300, 220, 40, 60, 80));
-        PlaceCompleted(match, BuildingType.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
-        PlaceCompleted(match, BuildingType.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
-        PlaceCompleted(match, BuildingType.RobotFactory, hq + new Vector3(9.5f, 0f, 8f));
+        PlaceCompleted(match, BuildingIds.WoodStation, hq + new Vector3(7f, 0f, 0.5f));
+        PlaceCompleted(match, BuildingIds.OreStation, hq + new Vector3(0.5f, 0f, 7.5f));
+        PlaceCompleted(match, BuildingIds.RobotFactory, hq + new Vector3(9.5f, 0f, 8f));
         SpawnArmed(match, SideId.Cyan, new Vector3(-16f, 0f, -14f));
         match.SpawnRobot(SideId.Orange, RobotType.Worker, new Vector3(-13f, 0f, -12f));
         arena.FogOfWar?.ExploreWholeMap();
@@ -329,7 +330,7 @@ public static class ParityUiStaging
     }
 
     // Deposits are rolled per match, so a preferred spot may be taken: spiral out to the nearest free one.
-    private static Vector3 FindFreeSpot(MatchController match, BuildingType type, Vector3 preferred)
+    private static Vector3 FindFreeSpot(MatchController match, DefinitionId type, Vector3 preferred)
     {
         for (int ring = 0; ring <= 8; ring++)
         {
@@ -349,7 +350,7 @@ public static class ParityUiStaging
         return preferred;
     }
 
-    private static Building? PlaceCompleted(MatchController match, BuildingType type, Vector3 preferred)
+    private static Building? PlaceCompleted(MatchController match, DefinitionId type, Vector3 preferred)
     {
         Vector3 position = FindFreeSpot(match, type, preferred);
         if (!match.TryPlaceBuilding(SideId.Cyan, type, position, out Building? placed, out PlacementValidationResult validation))

@@ -8,6 +8,8 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -24,11 +26,11 @@ namespace NexusClash.Tests.Systems.Production;
 [TestSuite]
 public sealed class ProductionTests
 {
-    private static Building CreateTestBuilding(Node parent, MatchController match, string name, SideId side, BuildingType type, MatchConfig config)
+    private static Building CreateTestBuilding(Node parent, MatchController match, string name, SideId side, DefinitionId type, MatchConfig config)
     {
         Building building = new() { Name = name };
         parent.AddChild(building);
-        building.ConfigureBuilding(side, type, BuildingCatalog.GetFootprintSize(type), config);
+        building.ConfigureBuilding(side, type, BuildingCatalog.Default.Find(type)!.FootprintSize, config);
         match.RegisterBuilding(building);
         return building;
     }
@@ -49,7 +51,7 @@ public sealed class ProductionTests
             match.ConfigureReferences(config, null, null, host, null, host);
             match.InitializeMatch();
             match.SetGoods(SideId.Cyan, new GoodAmounts(wood: 1, ore: 2, crystal: 0, metal: 0, ammo: 0));
-            Building metal = CreateTestBuilding(host, match, "MetalA", SideId.Cyan, BuildingType.MetalFactory, config);
+            Building metal = CreateTestBuilding(host, match, "MetalA", SideId.Cyan, BuildingIds.MetalFactory, config);
 
             TestTicks.RunSeconds(match, 0.1f);
 
@@ -94,14 +96,14 @@ public sealed class ProductionTests
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Metal Factory selected -> Z/X/P do nothing (only Robot Factory)
-            Building metalFactory = CreateTestBuilding(host, match, "PlayerMetal", SideId.Cyan, BuildingType.MetalFactory, config);
+            Building metalFactory = CreateTestBuilding(host, match, "PlayerMetal", SideId.Cyan, BuildingIds.MetalFactory, config);
             input.Selection.SelectSingleBuilding(metalFactory);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
             AssertThat(input.HandleHotkey(ControlBindings.ToggleProductionPause, false, match)).IsFalse();
 
             // Enemy Robot Factory selected -> Z/X/P do nothing
-            Building orangeRobotFactory = CreateTestBuilding(host, match, "OrangeRobotFac", SideId.Orange, BuildingType.RobotFactory, config);
+            Building orangeRobotFactory = CreateTestBuilding(host, match, "OrangeRobotFac", SideId.Orange, BuildingIds.RobotFactory, config);
             input.Selection.SelectSingleBuilding(orangeRobotFactory);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();
             match.RunTicks(1);
@@ -110,7 +112,7 @@ public sealed class ProductionTests
             // Under-construction Player Robot Factory -> Z/X/P do nothing
             Building site = new() { Name = "PlayerRobotSite" };
             host.AddChild(site);
-            site.StartConstruction(SideId.Cyan, BuildingType.RobotFactory, BuildingCatalog.GetFootprintSize(BuildingType.RobotFactory), config, null, null, null);
+            site.StartConstruction(SideId.Cyan, BuildingIds.RobotFactory, BuildingCatalog.Default.Find(BuildingIds.RobotFactory)!.FootprintSize, config, null, null, null);
             match.RegisterBuilding(site);
             input.Selection.SelectSingleBuilding(site);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsFalse();

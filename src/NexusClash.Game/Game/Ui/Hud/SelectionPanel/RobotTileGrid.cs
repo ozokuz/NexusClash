@@ -6,6 +6,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
+using NexusClash.Match;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
@@ -37,7 +38,7 @@ public sealed partial class RobotTileGrid : VBoxContainer
     public string MoreText => _moreText.Text;
 
     /// <summary>Shows a tile for each Robot of <paramref name="robots"/> (taken from a view), grouped by type.</summary>
-    public void ShowRobots(IReadOnlyList<RobotView> robots, int carryCapacity)
+    public void ShowRobots(IReadOnlyList<RobotView> robots, int carryCapacity, MatchConfig? config = null)
     {
         _shown.Clear();
         int workers = 0;
@@ -53,7 +54,7 @@ public sealed partial class RobotTileGrid : VBoxContainer
                 }
 
                 RobotTile tile = TileAt(isWorker ? _workerPool : _combatPool, isWorker ? _workerTiles : _combatTiles, isWorker ? workers++ : combat++);
-                tile.Bind(robot, carryCapacity);
+                tile.Bind(robot, carryCapacity, config);
                 _shown.Add(tile);
             }
         }

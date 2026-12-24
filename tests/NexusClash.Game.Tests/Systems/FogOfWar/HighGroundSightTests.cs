@@ -9,6 +9,7 @@ using NexusClash.Entities.Buildings.Turret;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.FogOfWar;
@@ -58,9 +59,9 @@ public sealed class HighGroundSightTests
 
             Robot lowPlayer = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, lowRobotPos);
             EntityId highOrange = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.CombatRobot, highEnemyPos);
-            Building lowPlayerTurret = ArenaBuilder.CreateBuildingNode("LowPlayerTurret", lowBuildingPos, SideId.Cyan, BuildingType.Turret, config, arena.BuildingsRoot);
+            Building lowPlayerTurret = ArenaBuilder.CreateBuildingNode("LowPlayerTurret", lowBuildingPos, SideId.Cyan, BuildingIds.Turret, config, arena.BuildingsRoot);
             match.RegisterBuilding(lowPlayerTurret);
-            Building highOrangeTurret = ArenaBuilder.CreateBuildingNode("HighOrangeTurret", highBuildingPos, SideId.Orange, BuildingType.Turret, config, arena.BuildingsRoot);
+            Building highOrangeTurret = ArenaBuilder.CreateBuildingNode("HighOrangeTurret", highBuildingPos, SideId.Orange, BuildingIds.Turret, config, arena.BuildingsRoot);
             match.RegisterBuilding(highOrangeTurret);
 
             fog.RefreshVisibility();

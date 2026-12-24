@@ -70,7 +70,7 @@ internal sealed class HostViewSync
         }
 
         EntityId startingHq = _simulation.StartingHqOf(building.Side);
-        if (building.Type == BuildingType.HQ && !startingHq.IsNone
+        if (building.IsHq && !startingHq.IsNone
             && (!_nodes.Entities.TryGetBuilding(startingHq, out Building? drawn) || drawn == building)
             && _nodes.SceneHqs.GetValueOrDefault(building.Side) == building)
         {
@@ -81,7 +81,7 @@ internal sealed class HostViewSync
         Vector3 position = building.IsInsideTree() ? building.GlobalPosition : building.Position;
         EntityId id = _simulation.AddBuilding(
             building.Side,
-            DefinitionIds.Of(building.Type),
+            building.Type,
             position.ToNumerics(),
             BuildRotations.Nearest(building.Rotation.Y),
             building.IsUnderConstruction);
@@ -255,7 +255,7 @@ internal sealed class HostViewSync
     private void AdoptBuilding(Building building, BuildingView shown)
     {
         building.Bind(_simulation, shown.Id);
-        if (building.Type == BuildingType.HQ)
+        if (building.IsHq)
         {
             RegisterHq(building);
         }

@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
+using NexusClash.Tools;
 
 namespace NexusClash.Tests.Match;
 
@@ -48,6 +49,6 @@ public sealed class MatchStartDefinitionsTests
         AssertThat(definitions!.Rules).IsEqual(config.BuildDefinitions().Rules);
         AssertThat(definitions.Rules.StartingWorkers).IsEqual(config.StartingWorkers);
         AssertThat(definitions.GetRobot(DefinitionIds.Of(RobotType.Worker)).MaxHp).IsEqual(config.WorkerMaxHp);
-        AssertThat(definitions.GetBuilding(DefinitionIds.Of(BuildingType.HQ)).MaxHp).IsEqual(config.Hq.MaxHp);
+        AssertThat(definitions.GetBuilding(BuildingIds.Hq).MaxHp).IsEqual(config.Buildings.Hq.MaxHp);
     }
 }

@@ -10,6 +10,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -79,7 +80,7 @@ public sealed class HotkeysTests
             match.SetGoods(player.Side, new GoodAmounts(500, 500, 500, 500, 500));
 
             // Robot Factory Z / X / P hotkeys
-            Building factoryBuilding = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            Building factoryBuilding = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(factoryBuilding);
             RobotFactory? factory = factoryBuilding.RobotFactory;
 

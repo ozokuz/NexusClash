@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -50,7 +51,7 @@ public sealed class LanFogDestructionTests
         MatchController host = hostNav.Arena!.MatchController;
         host.SetBotEnabled(false);
         host.SetGoods(SideId.Lime, new GoodAmounts(500, 500));
-        EntityId id = LanTestHelper.PlaceOperational(host, SideId.Lime, BuildingType.MetalFactory,
+        EntityId id = LanTestHelper.PlaceOperational(host, SideId.Lime, BuildingIds.MetalFactory,
             host.GetHq(SideId.Lime)!.GlobalPosition + new Vector3(6f, 0f, 2f));
         AssertThat(host.TryGetBuilding(id, out _)).IsFalse();
         int hostDeaths = 0;

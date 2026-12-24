@@ -6,6 +6,8 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -50,10 +52,10 @@ public sealed class BuildingViewSyncTests
         Vector3 orangeHq = host.Simulation!.GetBuilding(host.Simulation.StartingHqOf(SideId.Orange)).Position.ToGodot();
         Vector3 cyanHq = host.Simulation.GetBuilding(host.Simulation.StartingHqOf(SideId.Cyan)).Position.ToGodot();
         List<byte[]> toGuest = new();
-        List<Dictionary<EntityId, (BuildingType, bool)>> onHost = new();
+        List<Dictionary<EntityId, (DefinitionId, bool)>> onHost = new();
 
         // Orange starts a site Cyan's scout sees, then the scout goes home.
-        EntityId remembered = Place(host, SideId.Orange, BuildingType.MetalFactory, orangeHq + new Vector3(8f, 0f, 0f));
+        EntityId remembered = Place(host, SideId.Orange, BuildingIds.MetalFactory, orangeHq + new Vector3(8f, 0f, 0f));
         Robot scout = host.GetRobots(SideId.Cyan)[0];
         Vector3 home = scout.GlobalPosition;
         LanTestHelper.WarpRobot(scout, host.Simulation.GetBuilding(remembered).Position.ToGodot() + new Vector3(-4f, 0f, -4f));
@@ -67,18 +69,18 @@ public sealed class BuildingViewSyncTests
 
         // Unseen, Orange demolishes that site and starts another; Cyan starts one of its own.
         host.Submit(MatchOrder.ForBuilding(MatchOrderKind.Demolish, SideId.Orange, remembered));
-        EntityId neverSeen = Place(host, SideId.Orange, BuildingType.MunitionsFactory, orangeHq + new Vector3(-8f, 0f, 0f));
-        EntityId ownSite = Place(host, SideId.Cyan, BuildingType.MetalFactory, cyanHq + new Vector3(8f, 0f, 0f));
+        EntityId neverSeen = Place(host, SideId.Orange, BuildingIds.MunitionsFactory, orangeHq + new Vector3(-8f, 0f, 0f));
+        EntityId ownSite = Place(host, SideId.Cyan, BuildingIds.MetalFactory, cyanHq + new Vector3(8f, 0f, 0f));
         host.RunTicks(1);
         AssertThat(host.Simulation.TryGetBuilding(remembered, out _)).IsFalse();
         AssertThat(host.LastView!.TryGetBuilding(remembered, out BuildingView memory) && memory.IsRemembered).IsTrue();
         AssertThat(host.LastView!.TryGetBuilding(neverSeen, out _)).IsFalse();
         Checkpoint(host, toGuest, onHost);
 
-        Dictionary<EntityId, (BuildingType, bool)> last = onHost[^1];
+        Dictionary<EntityId, (DefinitionId, bool)> last = onHost[^1];
         AssertThat(last.ContainsKey(neverSeen)).IsFalse();
         AssertThat(last.ContainsKey(remembered)).IsFalse();
-        AssertThat(last[ownSite]).IsEqual((BuildingType.MetalFactory, true));
+        AssertThat(last[ownSite]).IsEqual((BuildingIds.MetalFactory, true));
         AssertThat(host.TryGetBuilding(neverSeen, out _)).IsFalse();
         AssertThat(host.GetBuildings(SideId.Orange).Count).IsEqual(0);
 
@@ -119,13 +121,13 @@ public sealed class BuildingViewSyncTests
     /// <summary>Orange's view at <paramref name="tick"/>, showing its starting HQ <paramref name="hq"/> or not, with <paramref name="events"/>.</summary>
     private static MatchSnapshot HqSnapshot(long tick, int epoch, EntityId hq, Vector3 at, bool showHq, params TickEvent[] events)
     {
-        BuildingView[] buildings = showHq ? [TestViews.Building((int)hq.Value, SideId.Orange, BuildingType.HQ, at, 500, 500)] : [];
+        BuildingView[] buildings = showHq ? [TestViews.Building((int)hq.Value, SideId.Orange, BuildingIds.Hq, at, 500, 500)] : [];
         var view = new MatchView(tick, epoch, Viewer.Of(SideId.Orange), [], [], [.. buildings], [], null, MatchOutcome.Ongoing);
         return new MatchSnapshot(view, [.. events]);
     }
 
     /// <summary>Places <paramref name="type"/> for <paramref name="side"/> near <paramref name="near"/> through the order path, with no tick run.</summary>
-    private static EntityId Place(MatchController host, SideId side, BuildingType type, Vector3 near)
+    private static EntityId Place(MatchController host, SideId side, DefinitionId type, Vector3 near)
     {
         Vector3 spot = LanTestHelper.FindValidBuildSpot(host, side, type, near);
         OrderOutcome outcome = LanTestHelper.SubmitAsGuest(host, side, LanTestHelper.PlaceNear(host, side, type, spot));
@@ -134,7 +136,7 @@ public sealed class BuildingViewSyncTests
     }
 
     /// <summary>Records the Host's building nodes and the snapshot of its own view a Guest would draw.</summary>
-    private static void Checkpoint(MatchController host, List<byte[]> toGuest, List<Dictionary<EntityId, (BuildingType, bool)>> onHost)
+    private static void Checkpoint(MatchController host, List<byte[]> toGuest, List<Dictionary<EntityId, (DefinitionId, bool)>> onHost)
     {
         MatchView view = host.LanSync!.BuildGuestView(SideId.Cyan);
         toGuest.Add(MatchSnapshot.Encode(view, [.. Observer.FilterEvents(host.LastTick!.Events, null, host.Simulation!, view.Viewer)]));
@@ -142,9 +144,9 @@ public sealed class BuildingViewSyncTests
     }
 
     /// <summary>Every live building node the match lists by id, with its type and whether it shows a Construction site.</summary>
-    private static Dictionary<EntityId, (BuildingType, bool)> ListedBuildings(MatchController match)
+    private static Dictionary<EntityId, (DefinitionId, bool)> ListedBuildings(MatchController match)
     {
-        Dictionary<EntityId, (BuildingType, bool)> listed = new();
+        Dictionary<EntityId, (DefinitionId, bool)> listed = new();
         foreach (SideId side in match.Sides)
         {
             foreach (Building building in match.GetBuildings(side))

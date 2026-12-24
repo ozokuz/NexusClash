@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -168,7 +169,7 @@ public sealed class StockpileBarTests
             match.AddGoods(side.Side, GoodType.Crystal, 100);
             match.AddGoods(side.Side, GoodType.Wood, 500);
             match.AddGoods(side.Side, GoodType.Ore, 500);
-            Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(robotFactory);
             AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotType.Worker, match)).IsTrue();
             match.RunTicks(1);
@@ -198,7 +199,7 @@ public sealed class StockpileBarTests
             // Metal Factory recipe renders as cost row
             match.AddGoods(side.Side, GoodType.Wood, 500);
             match.AddGoods(side.Side, GoodType.Ore, 500);
-            Building metalFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.MetalFactory);
+            Building metalFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.MetalFactory);
             MatchStaging.FinishConstruction(metalFactory);
             input.Selection.SelectSingleBuilding(metalFactory);
             hud.SelectionView.Refresh(input.Selection, side, match);

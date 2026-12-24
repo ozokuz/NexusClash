@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Goods;
@@ -48,12 +49,12 @@ public sealed class LanProductionTests
             hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 250, ore: 200, crystal: 40, metal: 15, ammo: 0));
             hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 150, crystal: 10, metal: 0, ammo: 0));
 
-            Building hostMetal = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.MetalFactory,
+            Building hostMetal = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.MetalFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
-            EntityId guestMunitions = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.MunitionsFactory,
+            EntityId guestMunitions = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.MunitionsFactory,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-2f, 0f, -6f));
             // Placing runs a tick and finishing doesn't: the Metal Factory starts no cycle before its exact inputs are set.
-            EntityId guestMetal = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.MetalFactory,
+            EntityId guestMetal = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.MetalFactory,
                 hostMatch.OrangeHq.GlobalPosition + new Vector3(-6f, 0f, -2f));
 
             int hostMetalId = hostMetal.Id.Value;
@@ -165,9 +166,9 @@ public sealed class LanProductionTests
             hostMatch.SetGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
             hostMatch.SetGoods(SideId.Orange, new GoodAmounts(wood: 200, ore: 200, crystal: 100, metal: 100, ammo: 0));
 
-            Building hostRf = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.RobotFactory,
+            Building hostRf = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.RobotFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f));
-            EntityId guestRf = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.RobotFactory,
+            EntityId guestRf = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.RobotFactory,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -6f));
 
             // Ownership rejection

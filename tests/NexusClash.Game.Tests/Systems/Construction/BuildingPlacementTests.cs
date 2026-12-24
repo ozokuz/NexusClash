@@ -11,6 +11,8 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -51,7 +53,7 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement.IsPlacing).IsFalse();
 
             // B then 1-8 selects each buildable building type in catalog order (the HQ last).
-            BuildingType[] expected = BuildingCatalog.BuildableTypes;
+            DefinitionId[] expected = BuildingCatalog.Default.Buildable;
             AssertThat(expected.Length).IsEqual(8);
             for (int i = 0; i < expected.Length; i++)
             {
@@ -85,7 +87,7 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement.IsPlacing).IsFalse();
 
             // A Side with one HQ may begin placing a second.
-            placement.BeginPlacement(BuildingType.HQ);
+            placement.BeginPlacement(BuildingIds.Hq);
             AssertThat(placement.IsPlacing).IsTrue();
         }
         finally
@@ -107,7 +109,7 @@ public sealed partial class BuildingPlacementTests
         await runner.SimulateFrames(2);
 
         BuildingPlacementController placement = nav.PlacementController;
-        placement.BeginPlacement(BuildingType.Turret);
+        placement.BeginPlacement(BuildingIds.Turret);
         AssertThat(placement.IsPlacing).IsTrue();
         Node3D? ghost = placement.PreviewObject;
         AssertThat(ghost).IsNotNull();
@@ -136,7 +138,7 @@ public sealed partial class BuildingPlacementTests
         await runner.SimulateFrames(2);
 
         BuildingPlacementController placement = nav.PlacementController;
-        placement.BeginPlacement(BuildingType.Turret);
+        placement.BeginPlacement(BuildingIds.Turret);
         Node3D ghost = placement.PreviewObject!;
         Node ghostParent = ghost.GetParent();
 
@@ -188,10 +190,10 @@ public sealed partial class BuildingPlacementTests
             placement.CursorMessageHidden += _ => cursorHideCount++;
             placement.PlacementRefusedAtCursor += (msg, _) => lastRefusalMessage = msg;
 
-            placement.BeginPlacement(BuildingType.Turret);
+            placement.BeginPlacement(BuildingIds.Turret);
             AssertThat(placement.IsPlacing).IsTrue();
 
-            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, new Vector3(-24f, 0f, -24f), includeCost: true);
+            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingIds.Turret, new Vector3(-24f, 0f, -24f), includeCost: true);
 
             // Valid open spot -> Valid state, preview visible, no cursor message.
             placement.UpdatePreviewAt(openSpot, new Vector2(400f, 300f));
@@ -222,7 +224,7 @@ public sealed partial class BuildingPlacementTests
             AssertThat(lastRefusalMessage.Contains("building", StringComparison.OrdinalIgnoreCase)).IsTrue();
 
             // Drain stockpile -> open spot shows WaitingForGoods (amber) and IsWaitingForGoods == true.
-            Vector3 secondSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, openSpot + new Vector3(6f, 0f, 0f), includeCost: true);
+            Vector3 secondSpot = FindValidSpotNear(match, SideId.Cyan, BuildingIds.Turret, openSpot + new Vector3(6f, 0f, 0f), includeCost: true);
             match.TrySpendGoods(playerSide.Side, match.GoodsOf(playerSide.Side));
             placement.UpdatePreviewAt(secondSpot, new Vector2(450f, 300f));
             AssertThat(placement.PreviewState).IsEqual(PlacementPreviewState.WaitingForGoods);
@@ -262,8 +264,8 @@ public sealed partial class BuildingPlacementTests
             match.AddGoods(SideId.Cyan, GoodType.Wood, 500);
             match.AddGoods(SideId.Cyan, GoodType.Ore, 500);
 
-            placement.BeginPlacement(BuildingType.RobotFactory);
-            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.RobotFactory, new Vector3(-24f, 0f, -24f), includeCost: true);
+            placement.BeginPlacement(BuildingIds.RobotFactory);
+            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingIds.RobotFactory, new Vector3(-24f, 0f, -24f), includeCost: true);
             placement.UpdatePreviewAt(openSpot + new Vector3(0.3f, 0f, -0.2f), new Vector2(400f, 300f));
 
             // The 4 by 4 ghost stands on whole cells: its corner is on a cell line of the Build grid.
@@ -316,8 +318,8 @@ public sealed partial class BuildingPlacementTests
             // A scout first, so the spots are found with the ground round them in sight.
             match.SpawnRobot(SideId.Cyan, RobotType.Worker, new Vector3(-24f, 0f, -30f));
             match.RunTicks(1);
-            placement.BeginPlacement(BuildingType.Turret);
-            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.Turret, new Vector3(-24f, 0f, -24f), includeCost: true);
+            placement.BeginPlacement(BuildingIds.Turret);
+            Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingIds.Turret, new Vector3(-24f, 0f, -24f), includeCost: true);
             Robot idle = match.SpawnRobot(SideId.Cyan, RobotType.Worker, openSpot);
             match.RunTicks(1);
 
@@ -330,7 +332,7 @@ public sealed partial class BuildingPlacementTests
             // Cancelling takes the mark off.
             placement.CancelPlacement();
             AssertThat(idle.IsMarkedToMove).IsFalse();
-            placement.BeginPlacement(BuildingType.Turret);
+            placement.BeginPlacement(BuildingIds.Turret);
             placement.UpdatePreviewAt(openSpot, new Vector2(400f, 300f));
             AssertThat(idle.IsMarkedToMove).IsTrue();
 
@@ -351,7 +353,7 @@ public sealed partial class BuildingPlacementTests
     private static Vector3 FindValidSpotNear(
         MatchController match,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 preferred,
         bool includeCost)
     {

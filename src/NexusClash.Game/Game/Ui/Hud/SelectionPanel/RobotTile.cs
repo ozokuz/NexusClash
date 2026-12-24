@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Simulation;
+using NexusClash.Match;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -65,10 +66,10 @@ public sealed partial class RobotTile : Button
     }
 
     /// <summary>Shows <paramref name="target"/>'s HP and, when its Team's, its Magazine, Cargo and Auto-rearm.</summary>
-    public void Bind(RobotView target, int carryCapacity)
+    public void Bind(RobotView target, int carryCapacity, MatchConfig? config = null)
     {
         _robotId = target.Id;
-        _robotName = DefinitionIds.DisplayNameOf(target.Definition);
+        _robotName = MatchConfig.DisplayNameOf(target.Definition, config);
         ShowType(target.IsWorker ? RobotType.Worker : RobotType.CombatRobot);
         _hpFraction = SetFill(_hpFill, target.MaxHp > 0 ? target.Hp / (float)target.MaxHp : 0f, UiStyles.BarFillGreen);
 

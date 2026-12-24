@@ -11,7 +11,7 @@
 
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
-FactoryType = 4
+Factory = "metal_factory"
 OutputGood = 3
 OutputAmount = 2
 InputWood = 1
@@ -23,7 +23,7 @@ CycleSeconds = 6.0
 
 [sub_resource type="Resource" id="ammo_recipe"]
 script = ExtResource("2")
-FactoryType = 6
+Factory = "munitions_factory"
 OutputGood = 4
 OutputAmount = 12
 InputWood = 0

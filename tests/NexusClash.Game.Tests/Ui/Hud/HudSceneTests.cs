@@ -1,4 +1,5 @@
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -178,13 +179,13 @@ public sealed class HudSceneTests
 
             AssertThat(goods).ContainsExactly(GoodCatalog.All);
 
-            List<BuildingType> cards = new();
+            List<DefinitionId> cards = new();
             foreach (NexusClash.Ui.Hud.BuildBar.BuildCard card in hud.BuildBar.Cards)
             {
                 cards.Add(card.Type);
             }
 
-            AssertThat(cards).ContainsExactly(BuildingCatalog.BuildableTypes);
+            AssertThat(cards).ContainsExactly(BuildingCatalog.Default.Buildable);
 
             RobotFactoryPanelView factory = hud.SelectionView.FactoryPanel;
             for (int i = 0; i < RobotFactoryPanelView.SlotCount; i++)

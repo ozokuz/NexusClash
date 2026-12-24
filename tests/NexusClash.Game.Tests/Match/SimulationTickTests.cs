@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -155,7 +156,7 @@ public sealed class SimulationTickTests
         Vector3 goal = OpenGround.Near(match, new Vector3(16f, 0f, 0f), 4f);
         Robot walker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, start);
         Vector3 factorySpot = OpenGround.Near(match, new Vector3(0f, 0f, 24f), 6f);
-        Building factory = ArenaBuilder.CreateBuildingNode("TickMetalFactory", factorySpot, SideId.Cyan, BuildingType.MetalFactory, arena.Config, arena.BuildingsRoot);
+        Building factory = ArenaBuilder.CreateBuildingNode("TickMetalFactory", factorySpot, SideId.Cyan, BuildingIds.MetalFactory, arena.Config, arena.BuildingsRoot);
         match.RegisterBuilding(factory);
         await runner.SimulateFrames(1);
 

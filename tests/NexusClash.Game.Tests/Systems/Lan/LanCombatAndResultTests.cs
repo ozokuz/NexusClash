@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
@@ -49,11 +50,11 @@ public sealed class LanCombatAndResultTests
             hostMatch.AddGoods(SideId.Orange, GoodType.Wood, 200);
             hostMatch.AddGoods(SideId.Orange, GoodType.Ore, 200);
 
-            Building hostMunitions = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.MunitionsFactory,
+            Building hostMunitions = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.MunitionsFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
-            EntityId guestMunitions = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingType.MunitionsFactory,
+            EntityId guestMunitions = LanTestHelper.PlaceOperational(hostMatch, SideId.Orange, BuildingIds.MunitionsFactory,
                 hostMatch.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
-            Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.Turret,
+            Building hostTurret = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingIds.Turret,
                 hostMatch.PlayerHq.GlobalPosition + new Vector3(10f, 0f, 6f));
 
             Robot hostCombat = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot,

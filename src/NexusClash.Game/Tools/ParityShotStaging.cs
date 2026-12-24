@@ -8,6 +8,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Simulation.Goods;
@@ -195,37 +196,37 @@ public static class ParityShotStaging
                 StageRobotPair(arena, container, spot, right, RobotType.CombatRobot, null);
                 break;
             case "entity_hq":
-                StageBuildingPair(arena, container, spot, right, BuildingType.HQ, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.Hq, ConstructionLook.Complete);
                 break;
             case "entity_wood_station":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Complete);
                 break;
             case "entity_ore_station":
-                StageBuildingPair(arena, container, spot, right, BuildingType.OreStation, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.OreStation, ConstructionLook.Complete);
                 break;
             case "entity_crystal_station":
-                StageBuildingPair(arena, container, spot, right, BuildingType.CrystalStation, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.CrystalStation, ConstructionLook.Complete);
                 break;
             case "entity_metal_factory":
-                StageBuildingPair(arena, container, spot, right, BuildingType.MetalFactory, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.MetalFactory, ConstructionLook.Complete);
                 break;
             case "entity_munitions_factory":
-                StageBuildingPair(arena, container, spot, right, BuildingType.MunitionsFactory, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.MunitionsFactory, ConstructionLook.Complete);
                 break;
             case "entity_robot_factory":
-                StageBuildingPair(arena, container, spot, right, BuildingType.RobotFactory, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.RobotFactory, ConstructionLook.Complete);
                 break;
             case "entity_turret":
-                StageBuildingPair(arena, container, spot, right, BuildingType.Turret, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.Turret, ConstructionLook.Complete);
                 break;
             case "entity_construction_site_0":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Started);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Started);
                 break;
             case "entity_construction_site_50":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Half);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Half);
                 break;
             case "entity_construction_site_damaged":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Damaged);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Damaged);
                 break;
             case "entity_deposit_wood":
                 StageDeposits(container, spot, right, RawResourceType.Wood);
@@ -302,10 +303,10 @@ public static class ParityShotStaging
         Node3D container,
         Vector3 spot,
         Vector3 right,
-        BuildingType type,
+        DefinitionId type,
         ConstructionLook look)
     {
-        Vector2 footprint = BuildingCatalog.GetFootprintSize(type);
+        Vector2 footprint = BuildingCatalog.Default.Find(type)!.FootprintSize;
         float halfGap = footprint.X * 0.5f + 1.0f;
         foreach ((SideId side, float sign) in new[] { (SideId.Cyan, -1f), (SideId.Orange, 1f) })
         {
