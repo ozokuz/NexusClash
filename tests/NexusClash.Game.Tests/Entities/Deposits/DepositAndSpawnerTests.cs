@@ -6,7 +6,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -72,9 +72,9 @@ public sealed class DepositAndSpawnerTests
             match.InitializeMatch();
             NexusClash.Simulation.Matches.Match simulation = match.Simulation!;
             Building station = PlaceStationByTheNearestWood(match, arena.PlayerHq.GlobalPosition);
-            Robot worker = match.GetSide(SideId.Cyan).Robots.First(robot => robot.SimulationState!.Gathering != null);
+            Unit worker = match.GetSide(SideId.Cyan).Units.First(unit => unit.SimulationState!.Gathering != null);
 
-            match.Submit(MatchOrder.ForRobots(MatchOrderKind.AssignWorker, SideId.Cyan, [worker.Id], station.Id));
+            match.Submit(MatchOrder.ForUnits(MatchOrderKind.AssignWorker, SideId.Cyan, [worker.Id], station.Id));
             match.RunTicks(1);
             EntityId gathered = worker.SimulationState!.Gathering!.Deposit;
             AssertThat(gathered.IsNone).IsFalse();

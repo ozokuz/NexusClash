@@ -4,7 +4,7 @@ using Godot;
 using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -211,21 +211,21 @@ public sealed class LanConstructionAndGatheringTests
             EntityId guestStation = LanTestHelper.PlaceOperational(match, SideId.Orange, BuildingIds.WoodStation,
                 match.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
 
-            Robot hostWorker = match.GetRobots(SideId.Cyan)[0];
-            EntityId guestWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
+            Unit hostWorker = match.GetUnits(SideId.Cyan)[0];
+            EntityId guestWorker = TestUnits.Of(match, SideId.Orange)[0].Id;
 
             // Guest cannot assign Host's Worker
-            OrderOutcome badWorkerOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
+            OrderOutcome badWorkerOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForUnits(
                 MatchOrderKind.AssignWorker, SideId.Orange, [hostWorker.Id], guestStation));
             AssertThat(badWorkerOutcome.Applied).IsFalse();
 
             // Guest cannot assign to Host's Station
-            OrderOutcome badStationOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
+            OrderOutcome badStationOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForUnits(
                 MatchOrderKind.AssignWorker, SideId.Orange, [guestWorker], hostStation.Id));
             AssertThat(badStationOutcome.Applied).IsFalse();
 
             // Guest cannot deliver cargo to Host's Station
-            OrderOutcome badDeliverOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForRobots(
+            OrderOutcome badDeliverOutcome = LanTestHelper.SubmitAsGuest(match, SideId.Orange, MatchOrder.ForUnits(
                 MatchOrderKind.DeliverCargo, SideId.Orange, [guestWorker], hostStation.Id));
             AssertThat(badDeliverOutcome.Applied).IsFalse();
         }

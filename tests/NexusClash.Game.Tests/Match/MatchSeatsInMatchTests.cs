@@ -106,7 +106,7 @@ public sealed class MatchSeatsInMatchTests
         var nav = (NavSceneRoot)_host!.GetChild(0);
         HumanPlayerInput input = nav.PlayerInput;
 
-        AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, shiftHeld: false, match)).IsFalse();
+        AssertThat(input.HandleHotkey(ControlBindings.SelectCombatUnits, shiftHeld: false, match)).IsFalse();
         AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match)).IsFalse();
         AssertThat(nav.PlacementController.IsPlacing).IsFalse();
         nav.PlacementController.BeginPlacement(BuildingIds.WoodStation);

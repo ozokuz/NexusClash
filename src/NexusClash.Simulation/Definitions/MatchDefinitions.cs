@@ -6,7 +6,7 @@ using NexusClash.Simulation.Goods;
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
-/// Every definition record a match uses: the match rules, the Bot tuning, and the Goods, Robots,
+/// Every definition record a match uses: the match rules, the Bot tuning, and the Goods, Units,
 /// buildings, factory recipes and Factions keyed by id, each list in its authored order. All Factions
 /// share the one catalogue. Construction checks that ids are unique, that every id a record names
 /// exists and that all HQs share one footprint.
@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Definitions;
 public sealed class MatchDefinitions
 {
     private readonly Dictionary<DefinitionId, GoodRecord> _goodsById;
-    private readonly Dictionary<DefinitionId, RobotRecord> _robotsById;
+    private readonly Dictionary<DefinitionId, UnitRecord> _unitsById;
     private readonly Dictionary<DefinitionId, BuildingRecord> _buildingsById;
     private readonly Dictionary<DefinitionId, FactoryRecipeRecord> _recipesByFactory;
     private readonly Dictionary<DefinitionId, FactionRecord> _factionsById;
@@ -23,7 +23,7 @@ public sealed class MatchDefinitions
         MatchRulesRecord rules,
         BotTuningRecord botTuning,
         IReadOnlyList<GoodRecord> goods,
-        IReadOnlyList<RobotRecord> robots,
+        IReadOnlyList<UnitRecord> units,
         IReadOnlyList<BuildingRecord> buildings,
         IReadOnlyList<FactoryRecipeRecord> recipes,
         IReadOnlyList<FactionRecord> factions)
@@ -33,13 +33,13 @@ public sealed class MatchDefinitions
         Rules = rules;
         BotTuning = botTuning;
         Goods = ValueList.Create<GoodRecord>([.. goods]);
-        Robots = ValueList.Create<RobotRecord>([.. robots]);
+        Units = ValueList.Create<UnitRecord>([.. units]);
         Buildings = ValueList.Create<BuildingRecord>([.. buildings]);
         Recipes = ValueList.Create<FactoryRecipeRecord>([.. recipes]);
         Factions = ValueList.Create<FactionRecord>([.. factions]);
 
         _goodsById = IndexById(Goods, g => g.Id, "Good");
-        _robotsById = IndexById(Robots, r => r.Id, "Robot");
+        _unitsById = IndexById(Units, r => r.Id, "Unit");
         _buildingsById = IndexById(Buildings, b => b.Id, "building");
         _recipesByFactory = IndexById(Recipes, r => r.Factory, "factory recipe for");
         _factionsById = IndexById(Factions, f => f.Id, "Faction");
@@ -49,7 +49,7 @@ public sealed class MatchDefinitions
     public MatchRulesRecord Rules { get; }
     public BotTuningRecord BotTuning { get; }
     public ValueList<GoodRecord> Goods { get; }
-    public ValueList<RobotRecord> Robots { get; }
+    public ValueList<UnitRecord> Units { get; }
     public ValueList<BuildingRecord> Buildings { get; }
     public ValueList<FactoryRecipeRecord> Recipes { get; }
 
@@ -58,7 +58,7 @@ public sealed class MatchDefinitions
 
     public GoodRecord GetGood(DefinitionId id) => Get(_goodsById, id, "Good");
 
-    public RobotRecord GetRobot(DefinitionId id) => Get(_robotsById, id, "Robot");
+    public UnitRecord GetUnit(DefinitionId id) => Get(_unitsById, id, "Unit");
 
     public BuildingRecord GetBuilding(DefinitionId id) => Get(_buildingsById, id, "building");
 
@@ -67,8 +67,8 @@ public sealed class MatchDefinitions
     /// <summary>True when <paramref name="id"/> names one of the match's Factions.</summary>
     public bool HasFaction(DefinitionId id) => _factionsById.ContainsKey(id);
 
-    /// <summary>True when <paramref name="id"/> names one of the match's Robot definitions.</summary>
-    public bool HasRobot(DefinitionId id) => _robotsById.ContainsKey(id);
+    /// <summary>True when <paramref name="id"/> names one of the match's Unit definitions.</summary>
+    public bool HasUnit(DefinitionId id) => _unitsById.ContainsKey(id);
 
     /// <summary>True when <paramref name="id"/> names one of the match's building definitions.</summary>
     public bool HasBuilding(DefinitionId id) => _buildingsById.ContainsKey(id);
@@ -82,16 +82,16 @@ public sealed class MatchDefinitions
     /// <summary>
     /// The Goods a Side of <paramref name="faction"/> can hold or needs, in the match's Good order: what
     /// it opens with, gathers, makes, pays with, fires or Rearms with, from its HQ, the buildings it may
-    /// place, the Robots those produce and the ones it opens with.
+    /// place, the Units those produce and the ones it opens with.
     /// </summary>
     public ValueList<DefinitionId> GoodsUsedBy(FactionRecord faction)
     {
         ArgumentNullException.ThrowIfNull(faction);
         HashSet<DefinitionId> used = [];
         AddGoods(used, faction.OpeningGoods);
-        foreach (OpeningRobots opening in faction.OpeningRobots)
+        foreach (OpeningUnits opening in faction.OpeningUnits)
         {
-            AddGood(used, GetRobot(opening.Robot).Weapon?.Magazine?.Good);
+            AddGood(used, GetUnit(opening.Unit).Weapon?.Magazine?.Good);
         }
 
         AddGoodsOfUsing(used, GetBuilding(faction.Hq));
@@ -128,9 +128,9 @@ public sealed class MatchDefinitions
 
         foreach (DefinitionId id in building.Produces)
         {
-            RobotRecord robot = GetRobot(id);
-            AddGoods(used, robot.BuildCost);
-            AddGood(used, robot.Weapon?.Magazine?.Good);
+            UnitRecord unit = GetUnit(id);
+            AddGoods(used, unit.BuildCost);
+            AddGood(used, unit.Weapon?.Magazine?.Good);
         }
     }
 
@@ -177,10 +177,10 @@ public sealed class MatchDefinitions
 
     private void Validate()
     {
-        foreach (RobotRecord robot in Robots)
+        foreach (UnitRecord unit in Units)
         {
-            RequireGoods(robot.BuildCost, $"Robot \"{robot.Id}\"");
-            RequireAbilities(robot);
+            RequireGoods(unit.BuildCost, $"Unit \"{unit.Id}\"");
+            RequireAbilities(unit);
         }
 
         foreach (BuildingRecord building in Buildings)
@@ -197,9 +197,9 @@ public sealed class MatchDefinitions
             }
 
             RequireWeaponGood(building.WeaponGood, building.WeaponDamage > 0, $"building \"{building.Id}\"");
-            foreach (DefinitionId robot in building.Produces)
+            foreach (DefinitionId unit in building.Produces)
             {
-                RequireRobot(robot, $"building \"{building.Id}\"");
+                RequireUnit(unit, $"building \"{building.Id}\"");
             }
         }
 
@@ -258,9 +258,9 @@ public sealed class MatchDefinitions
                 RequireBuilding(building, owner);
             }
 
-            foreach (OpeningRobots opening in faction.OpeningRobots)
+            foreach (OpeningUnits opening in faction.OpeningUnits)
             {
-                RequireRobot(opening.Robot, owner);
+                RequireUnit(opening.Unit, owner);
             }
 
             RequireGoods(faction.OpeningGoods, owner);
@@ -305,11 +305,11 @@ public sealed class MatchDefinitions
         }
     }
 
-    private void RequireRobot(DefinitionId robot, string owner)
+    private void RequireUnit(DefinitionId unit, string owner)
     {
-        if (!HasRobot(robot))
+        if (!HasUnit(unit))
         {
-            throw new ArgumentException($"{owner} names unknown Robot \"{robot}\".");
+            throw new ArgumentException($"{owner} names unknown Unit \"{unit}\".");
         }
     }
 
@@ -321,10 +321,10 @@ public sealed class MatchDefinitions
         }
     }
 
-    private void RequireAbilities(RobotRecord robot)
+    private void RequireAbilities(UnitRecord unit)
     {
-        string owner = $"Robot \"{robot.Id}\"";
-        if (robot.Gathering is GatheringRecord gathering)
+        string owner = $"Unit \"{unit.Id}\"";
+        if (unit.Gathering is GatheringRecord gathering)
         {
             if (gathering.Goods.Count == 0)
             {
@@ -337,7 +337,7 @@ public sealed class MatchDefinitions
             }
         }
 
-        if (robot.Weapon?.Magazine is MagazineRecord magazine)
+        if (unit.Weapon?.Magazine is MagazineRecord magazine)
         {
             RequireGood(magazine.Good, owner);
         }

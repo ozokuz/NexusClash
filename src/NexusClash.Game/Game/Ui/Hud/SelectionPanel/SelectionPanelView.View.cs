@@ -20,7 +20,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// </summary>
 public sealed partial class SelectionPanelView
 {
-    private readonly List<RobotView> _selectedViews = new();
+    private readonly List<UnitView> _selectedViews = new();
 
     private void RefreshFromView(MatchView view)
     {
@@ -46,11 +46,11 @@ public sealed partial class SelectionPanelView
 
         _removalBar.Clear();
         _selectedViews.Clear();
-        foreach (EntityId id in _selection.SelectedRobotIds)
+        foreach (EntityId id in _selection.SelectedUnitIds)
         {
-            if (view.TryGetRobot(id, out RobotView robot))
+            if (view.TryGetUnit(id, out UnitView unit))
             {
-                _selectedViews.Add(robot);
+                _selectedViews.Add(unit);
             }
         }
 
@@ -64,11 +64,11 @@ public sealed partial class SelectionPanelView
         RefreshAutoRearmButton(_selectedViews);
         if (_selectedViews.Count == 1)
         {
-            ShowRobot(_selectedViews[0]);
+            ShowUnit(_selectedViews[0]);
         }
         else
         {
-            ShowRobotGroups(_selectedViews);
+            ShowUnitGroups(_selectedViews);
         }
 
         RefitAndAnchor();
@@ -114,10 +114,10 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_titleText, name);
         SideId? controlledSide = _side == null ? null : _match != null ? _match.ControlledSide : _side.Side;
         bool mine = building.Side == controlledSide;
-        if (mine && _side != null && detail?.RobotFactory != null && _selection.SelectedBuilding?.RobotFactory is { } robotFactory)
+        if (mine && _side != null && detail?.ProductionBuilding != null && _selection.SelectedBuilding?.ProductionBuilding is { } productionBuilding)
         {
             ResetSections(true, false, false, false, false, true, false, false);
-            _factoryPanel.Refresh(robotFactory, _side, _match);
+            _factoryPanel.Refresh(productionBuilding, _side, _match);
             return;
         }
 
@@ -179,22 +179,22 @@ public sealed partial class SelectionPanelView
         return count;
     }
 
-    private void ShowRobot(RobotView robot)
+    private void ShowUnit(UnitView unit)
     {
-        RobotDetail? detail = robot.Detail;
+        UnitDetail? detail = unit.Detail;
         bool worker = detail is { Gathering: not null };
         bool combat = detail is { HasMagazine: true };
         ResetSections(true, worker, combat, false, false, false, false, detail != null);
-        UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(robot.Definition, _match?.Config));
-        SetHp(robot.Hp, robot.MaxHp);
+        UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(unit.Definition, _match?.Config));
+        SetHp(unit.Hp, unit.MaxHp);
         if (detail == null)
         {
             return;
         }
 
-        DefinitionId? weaponGood = _match?.Definitions?.GetRobot(robot.Definition).Weapon?.Magazine?.Good;
+        DefinitionId? weaponGood = _match?.Definitions?.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
         string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
-        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(robot.Side, weaponGood));
+        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood));
         if (combat && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
@@ -208,7 +208,7 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_detailsText, activity);
         if (worker)
         {
-            int carry = (_match?.Config?.Robots ?? RobotCatalog.Default).Find(robot.Definition)?.CarryCapacity ?? 0;
+            int carry = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition)?.CarryCapacity ?? 0;
             DefinitionId? good = detail.Cargo;
             _cargoBar.SetIcon(UiIcons.Good(good ?? GoodCatalog.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
@@ -224,22 +224,22 @@ public sealed partial class SelectionPanelView
         }
     }
 
-    private void ShowRobotGroups(IReadOnlyList<RobotView> robots)
+    private void ShowUnitGroups(IReadOnlyList<UnitView> units)
     {
-        ShowGroupsOf(_match?.Config?.Robots ?? RobotCatalog.Default);
+        ShowGroupsOf(_match?.Config?.Units ?? UnitCatalog.Default);
         ResetSections(false, false, false, true, false, false, false, true);
-        int total = robots.Count;
-        UiKit.SetText(_titleText, total == 1 ? "1 Robot" : $"{total} Robots");
+        int total = units.Count;
+        UiKit.SetText(_titleText, total == 1 ? "1 Unit" : $"{total} Units");
         UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
-        foreach (RobotCountTile group in _groups.Values)
+        foreach (UnitCountTile group in _groups.Values)
         {
-            SetGroup(group, robots.Count(robot => robot.Definition == group.Type));
+            SetGroup(group, units.Count(unit => unit.Definition == group.Type));
         }
 
-        _robotTiles.ShowRobots(robots, _shownRobots!);
+        _unitTiles.ShowUnits(units, _shownUnits!);
     }
 
-    /// <summary>The selected Robots of <paramref name="type"/> the view still holds.</summary>
+    /// <summary>The selected Units of <paramref name="type"/> the view still holds.</summary>
     private List<EntityId> SelectedIdsOf(DefinitionId type)
     {
         List<EntityId> only = new();
@@ -249,9 +249,9 @@ public sealed partial class SelectionPanelView
             return only;
         }
 
-        foreach (EntityId id in _selection.SelectedRobotIds)
+        foreach (EntityId id in _selection.SelectedUnitIds)
         {
-            if (view.TryGetRobot(id, out RobotView robot) && robot.Definition == type)
+            if (view.TryGetUnit(id, out UnitView unit) && unit.Definition == type)
             {
                 only.Add(id);
             }

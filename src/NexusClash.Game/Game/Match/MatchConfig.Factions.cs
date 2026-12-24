@@ -68,7 +68,7 @@ public sealed partial class MatchConfig
     }
 
     /// <summary>
-    /// The name of the building where <paramref name="side"/>'s Robots whose weapon fires
+    /// The name of the building where <paramref name="side"/>'s Units whose weapon fires
     /// <paramref name="weaponGood"/> Rearm; null when its Faction has none.
     /// </summary>
     public string? GetRearmBuildingName(SideId side, DefinitionId? weaponGood)

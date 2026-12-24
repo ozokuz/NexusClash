@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
 /// A test-only second Faction for Bots, the Potters, that shares nothing with the Clankers but the
-/// match: they gather Clay and Reeds, have a Robot for each of gathering Clay, gathering Reeds, building
+/// match: they gather Clay and Reeds, have a Unit for each of gathering Clay, gathering Reeds, building
 /// and fighting, and may not place a second HQ.
 /// </summary>
 internal static class TestPotters
@@ -25,7 +25,7 @@ internal static class TestPotters
     /// <summary>Makes Brick from Clay and Reeds.</summary>
     public static readonly DefinitionId Kiln = new("test_kiln");
 
-    /// <summary>Their Robot Factory.</summary>
+    /// <summary>Their Production building.</summary>
     public static readonly DefinitionId Camp = new("test_camp");
 
     /// <summary>Makes Arrows from Reeds, and Bowmen Rearm at it.</summary>
@@ -40,8 +40,8 @@ internal static class TestPotters
     public static MatchDefinitions Definitions()
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        RobotRecord worker = shipped.GetRobot(TestMatches.Worker);
-        RobotRecord fighter = shipped.GetRobot(TestMatches.CombatRobot);
+        UnitRecord worker = shipped.GetUnit(TestMatches.Worker);
+        UnitRecord fighter = shipped.GetUnit(TestMatches.CombatRobot);
         BuildingRecord station = shipped.GetBuilding(TestMatches.Station);
         BuildingRecord factory = shipped.GetBuilding(TestMatches.MetalFactory) with { IsAutomaticFactory = false, Cost = Amounts(clay: 40, reeds: 25) };
         return shipped.With(
@@ -53,9 +53,9 @@ internal static class TestPotters
                 new GoodRecord { Id = Brick },
                 new GoodRecord { Id = Arrows },
             ],
-            robots:
+            units:
             [
-                .. shipped.Robots,
+                .. shipped.Units,
                 worker with { Id = Digger, BuildCost = Amounts(brick: 4), CanBuild = false, Weapon = null, Gathering = worker.Gathering! with { Goods = [Clay] } },
                 worker with { Id = Cutter, BuildCost = Amounts(brick: 4), CanBuild = false, Weapon = null, Gathering = worker.Gathering! with { Goods = [Reeds] } },
                 worker with { Id = Mason, BuildCost = Amounts(brick: 4), Weapon = null, Gathering = null },
@@ -85,9 +85,9 @@ internal static class TestPotters
                     Id = Potters,
                     Hq = Hearth,
                     Buildings = [ClayPit, ReedBed, Kiln, Camp, Fletchery],
-                    OpeningRobots = [new OpeningRobots(Mason, 1), new OpeningRobots(Digger, 2), new OpeningRobots(Cutter, 1)],
+                    OpeningUnits = [new OpeningUnits(Mason, 1), new OpeningUnits(Digger, 2), new OpeningUnits(Cutter, 1)],
                     OpeningGoods = Amounts(clay: 40, reeds: 20),
-                    RobotCap = 20,
+                    UnitCap = 20,
                     BotPlan = new BotPlanRecord
                     {
                         // The Turret is not theirs: the Bot passes over it.

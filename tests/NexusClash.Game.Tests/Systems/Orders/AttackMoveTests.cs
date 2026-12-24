@@ -7,9 +7,8 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
-using NexusClash.Entities.Robots.Worker;
+using NexusClash.Entities.Units;
+using NexusClash.Entities.Units.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Views;
@@ -18,14 +17,14 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Tests.Systems.Orders;
 
 /// <summary>
-/// Attack-move's input (#135): the command service sends an Attack-move order for the Robots and point,
-/// the match records it, and the Robot shows it as its activity. How Attack-move plays out is covered
+/// Attack-move's input (#135): the command service sends an Attack-move order for the Units and point,
+/// the match records it, and the Unit shows it as its activity. How Attack-move plays out is covered
 /// by the simulation tests (AttackMoveTests).
 /// </summary>
 [TestSuite]
@@ -43,28 +42,28 @@ public sealed class AttackMoveTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, basePos);
+            Unit attacker = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, basePos);
             List<MatchOrder> recorded = new();
             match.OrderRecorded += order => recorded.Add(order.Order);
 
             Vector3 point = basePos + new Vector3(10f, 0f, 0f);
-            RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, point);
+            UnitCommandService.IssueAttackMoveOrder(new[] { attacker }, point);
             match.RunTicks(1);
 
             AssertThat(recorded.Count).IsEqual(1);
             MatchOrder attackMove = recorded[0];
             AssertThat(attackMove.Kind).IsEqual(MatchOrderKind.AttackMove);
             AssertThat(attackMove.Point.ToGodot()).IsEqual(point);
-            AssertThat(attackMove.Robots).ContainsExactly(attacker.Id);
+            AssertThat(attackMove.Units).ContainsExactly(attacker.Id);
 
-            RobotCommandService.IssueMoveOrder(attacker, basePos + new Vector3(-8f, 0f, 0f));
+            UnitCommandService.IssueMoveOrder(attacker, basePos + new Vector3(-8f, 0f, 0f));
             match.RunTicks(1);
-            AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Moving);
+            AssertThat(attacker.Combat!.State).IsEqual(CombatUnitState.Moving);
 
             match.Submit(attackMove);
             match.RunTicks(1);
-            AssertThat(attacker.Combat.State).IsEqual(CombatRobotState.AttackMoving);
-            AssertThat(attacker.ShownDetail!.Activity.Kind).IsEqual(RobotActivityKind.AttackMoving);
+            AssertThat(attacker.Combat.State).IsEqual(CombatUnitState.AttackMoving);
+            AssertThat(attacker.ShownDetail!.Activity.Kind).IsEqual(UnitActivityKind.AttackMoving);
             AssertThat(attacker.Mover!.CurrentDestination.DistanceTo(point)).IsLess(1f);
         }
         finally

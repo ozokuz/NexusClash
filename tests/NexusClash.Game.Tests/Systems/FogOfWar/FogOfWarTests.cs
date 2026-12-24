@@ -7,7 +7,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -51,7 +51,7 @@ public sealed class FogOfWarTests
 
             Deposit centerDeposit = CreateTestDeposit(arena.DepositsRoot, new Vector3(0f, 0f, 0f), ShippedGoods.Crystal);
             match.RegisterDeposit(centerDeposit);
-            EntityId centerOrangeRobot = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.Worker, new Vector3(2f, 0f, 0f));
+            EntityId centerOrangeUnit = MatchStaging.SpawnUnit(match, SideId.Orange, UnitIds.Worker, new Vector3(2f, 0f, 0f));
             Building centerOrangeBuilding = ArenaBuilder.CreateBuildingNode("CenterOrangeStation", new Vector3(-2f, 0f, 4f), SideId.Orange, BuildingIds.OreStation, config, arena.BuildingsRoot);
             match.RegisterBuilding(centerOrangeBuilding);
             Building centerOrangeSite = ArenaBuilder.CreateBuildingNode("CenterOrangeSite", new Vector3(4f, 0f, -4f), SideId.Orange, BuildingIds.WoodStation, config, arena.BuildingsRoot, startUnderConstruction: true);
@@ -60,13 +60,13 @@ public sealed class FogOfWarTests
             EntityId siteId = centerOrangeSite.Id;
             fog.RefreshVisibility();
 
-            // Unexplored: nothing there is drawn, and the hidden Robot has no node.
+            // Unexplored: nothing there is drawn, and the hidden Unit has no node.
             AssertThat(fog.GetPlayerVisibilityAt(match.PlayerHq!.GlobalPosition)).IsEqual(VisibilityState.Visible);
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Unexplored);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Unexplored);
             AssertThat(centerDeposit.IsRenderedForPlayer).IsFalse();
             AssertThat(AnyVisualVisible(centerDeposit)).IsFalse();
-            AssertThat(match.TryGetRobot(centerOrangeRobot, out _)).IsFalse();
+            AssertThat(match.TryGetUnit(centerOrangeUnit, out _)).IsFalse();
             AssertThat(match.TryGetBuilding(buildingId, out _)).IsFalse();
             AssertThat(match.TryGetBuilding(siteId, out _)).IsFalse();
 
@@ -76,27 +76,27 @@ public sealed class FogOfWarTests
             AssertThat(match.TryGetBuilding(siteId, out _)).IsFalse();
 
             // In sight: drawn.
-            Robot scout = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, Vector3.Zero);
-            MatchStaging.WalkRobot(scout, Vector3.Zero);
+            Unit scout = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, Vector3.Zero);
+            MatchStaging.WalkUnit(scout, Vector3.Zero);
             fog.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Visible);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Visible);
             AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
-            AssertThat(match.TryGetRobot(centerOrangeRobot, out Robot? seenRobot)).IsTrue();
-            AssertThat(seenRobot!.IsVisibleToPlayer).IsTrue();
-            AssertThat(AnyVisualVisible(seenRobot)).IsTrue();
+            AssertThat(match.TryGetUnit(centerOrangeUnit, out Unit? seenUnit)).IsTrue();
+            AssertThat(seenUnit!.IsVisibleToPlayer).IsTrue();
+            AssertThat(AnyVisualVisible(seenUnit)).IsTrue();
             AssertThat(match.TryGetBuilding(buildingId, out Building? seenBuilding)).IsTrue();
             AssertThat(seenBuilding!.IsVisibleToPlayer).IsTrue();
             AssertThat(AnyVisualVisible(seenBuilding)).IsTrue();
 
-            // Out of sight again: the found Deposit stays drawn, the enemy Robot and building do not.
-            MatchStaging.WalkRobot(scout, new Vector3(-40f, 0f, -40f));
+            // Out of sight again: the found Deposit stays drawn, the enemy Unit and building do not.
+            MatchStaging.WalkUnit(scout, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(Vector3.Zero)).IsEqual(VisibilityState.Explored);
             AssertThat(centerDeposit.PlayerVisibility).IsEqual(VisibilityState.Explored);
             AssertThat(centerDeposit.IsDiscoveredByPlayer).IsTrue();
             AssertThat(AnyVisualVisible(centerDeposit)).IsTrue();
-            AssertThat(match.TryGetRobot(centerOrangeRobot, out _)).IsFalse();
+            AssertThat(match.TryGetUnit(centerOrangeUnit, out _)).IsFalse();
             AssertThat(match.TryGetBuilding(buildingId, out _)).IsFalse();
         }
         finally
@@ -122,10 +122,10 @@ public sealed class FogOfWarTests
 
             FogOfWarSystem fog = match.FogOfWar!;
 
-            EntityId hiddenEnemy = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.CombatRobot, new Vector3(10f, 0f, 10f));
-            MatchStaging.WalkRobot(match, hiddenEnemy, new Vector3(10f, 0f, 10f));
+            EntityId hiddenEnemy = MatchStaging.SpawnUnit(match, SideId.Orange, UnitIds.CombatRobot, new Vector3(10f, 0f, 10f));
+            MatchStaging.WalkUnit(match, hiddenEnemy, new Vector3(10f, 0f, 10f));
             fog.RefreshVisibility();
-            AssertThat(match.TryGetRobot(hiddenEnemy, out _)).IsFalse();
+            AssertThat(match.TryGetUnit(hiddenEnemy, out _)).IsFalse();
 
             // Solo debug actions work.
             Vector3 center = Vector3.Zero;
@@ -135,12 +135,12 @@ public sealed class FogOfWarTests
             fog.ToggleFullMapReveal();
             AssertThat(fog.IsFullMapRevealEnabled).IsTrue();
             AssertThat(match.LocalViewer).IsEqual(Viewer.Spectator);
-            AssertThat(match.TryGetRobot(hiddenEnemy, out Robot? revealed)).IsTrue();
+            AssertThat(match.TryGetUnit(hiddenEnemy, out Unit? revealed)).IsTrue();
             AssertThat(revealed!.IsVisibleToPlayer).IsTrue();
             fog.ToggleFullMapReveal();
             AssertThat(fog.IsFullMapRevealEnabled).IsFalse();
             AssertThat(match.LocalViewer).IsEqual(Viewer.Of(SideId.Cyan));
-            AssertThat(match.TryGetRobot(hiddenEnemy, out _)).IsFalse();
+            AssertThat(match.TryGetUnit(hiddenEnemy, out _)).IsFalse();
 
             fog.ExploreWholeMap();
             AssertThat(fog.GetPlayerVisibilityAt(center)).IsEqual(VisibilityState.Explored);
@@ -219,12 +219,12 @@ public sealed class FogOfWarTests
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(0);
 
             // Scout center -> pixel becomes 255; retreat -> pixel becomes 128.
-            Robot scout = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, Vector3.Zero);
-            MatchStaging.WalkRobot(scout, Vector3.Zero);
+            Unit scout = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, Vector3.Zero);
+            MatchStaging.WalkUnit(scout, Vector3.Zero);
             fog.RefreshVisibility();
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(255);
 
-            MatchStaging.WalkRobot(scout, new Vector3(-40f, 0f, -40f));
+            MatchStaging.WalkUnit(scout, new Vector3(-40f, 0f, -40f));
             fog.RefreshVisibility();
             AssertThat(fog.FogImage.GetPixel(centerX, centerZ).R8).IsEqual(128);
 

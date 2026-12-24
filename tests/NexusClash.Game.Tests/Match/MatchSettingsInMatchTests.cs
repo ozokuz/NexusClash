@@ -72,8 +72,8 @@ public sealed class MatchSettingsInMatchTests
         GoodAmounts plentiful = ShippedGoods.Of(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48);
         AssertThat(match.GoodsOf(SideId.Cyan)).IsEqual(plentiful);
         AssertThat(match.GoodsOf(SideId.Orange)).IsEqual(plentiful);
-        AssertThat(TestRobots.Of(match, SideId.Cyan).Count).IsEqual(4);
-        AssertThat(TestRobots.Of(match, SideId.Orange).Count).IsEqual(4);
+        AssertThat(TestUnits.Of(match, SideId.Cyan).Count).IsEqual(4);
+        AssertThat(TestUnits.Of(match, SideId.Orange).Count).IsEqual(4);
 
         MatchConfig config = match.Config!;
         AssertThat(config.MapSettings).IsEqual(map);

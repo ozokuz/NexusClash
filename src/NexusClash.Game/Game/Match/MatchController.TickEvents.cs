@@ -3,8 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Combat;
@@ -14,7 +13,7 @@ namespace NexusClash.Match;
 /// <summary>
 /// Plays the match's tick events on the views, filtered to what the local viewer saw
 /// (<see cref="Observer"/>): shots become tracers and audio (<see cref="CombatEffects"/>; the LAN
-/// Host keeps every event for its Guests' snapshots), hits show on their target's view, and a Combat robot that stopped
+/// Host keeps every event for its Guests' snapshots), hits show on their target's view, and a Combat unit that stopped
 /// reports why. Defeats and the match's end play last (<see cref="PlayDefeats"/>, <see cref="PlayMatchEnded"/>).
 /// </summary>
 public sealed partial class MatchController
@@ -92,7 +91,7 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
-    /// shots, hits, a Combat robot's stop note, a finished construction and the HQ alert. Destructions play as their views
+    /// shots, hits, a Combat unit's stop note, a finished construction and the HQ alert. Destructions play as their views
     /// go; defeats and the end play on their own.
     /// </summary>
     private void PlayEvent(TickEvent tickEvent)
@@ -113,9 +112,9 @@ public sealed partial class MatchController
 
                 break;
             case CombatStopped stopped:
-                if (_nodes.Entities.TryGetRobot(stopped.Robot, out Robot? robot) && robot.Combat != null)
+                if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)
                 {
-                    NotifyCombatRobotStoppedWithNote(robot.Combat, CombatRobotLogic.FormatStop(stopped.Reason, robot.Combat.WeaponGood, robot.Combat.RearmBuildingName));
+                    NotifyCombatUnitStoppedWithNote(unit.Combat, CombatUnitLogic.FormatStop(stopped.Reason, unit.Combat.WeaponGood, unit.Combat.RearmBuildingName));
                 }
 
                 break;

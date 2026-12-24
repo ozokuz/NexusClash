@@ -6,7 +6,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Buildings.Turret;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -22,7 +22,7 @@ namespace NexusClash.Tests.Systems.FogOfWar;
 
 /// <summary>
 /// High-ground Sight in the views: what the Cliff hides from the low Side is hidden in the world and
-/// on the Minimap until a friendly Robot reaches the level. The Sight rules themselves are simulation
+/// on the Minimap until a friendly Unit reaches the level. The Sight rules themselves are simulation
 /// tests (HighGroundSightTests, HighGroundTests).
 /// </summary>
 [TestSuite]
@@ -51,14 +51,14 @@ public sealed class HighGroundSightTests
             root.AddChild(minimapPanel);
             MinimapView minimap = minimapPanel.GetNode<MinimapView>("Content/Markers");
 
-            // Low-ground Player Robot and Building face an Orange Robot and Building across the Cliff (8 m apart, well within 10-12 m sight).
-            Vector3 lowRobotPos = map.Terrain.OnGround(new Vector3(-4f, 0f, -10f).ToNumerics()).ToGodot();
+            // Low-ground Player Unit and Building face an Orange Unit and Building across the Cliff (8 m apart, well within 10-12 m sight).
+            Vector3 lowUnitPos = map.Terrain.OnGround(new Vector3(-4f, 0f, -10f).ToNumerics()).ToGodot();
             Vector3 highEnemyPos = map.Terrain.OnGround(new Vector3(4f, 0f, -10f).ToNumerics()).ToGodot();
             Vector3 lowBuildingPos = map.Terrain.OnGround(new Vector3(-4f, 0f, 12f).ToNumerics()).ToGodot();
             Vector3 highBuildingPos = map.Terrain.OnGround(new Vector3(4f, 0f, 12f).ToNumerics()).ToGodot();
 
-            Robot lowPlayer = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, lowRobotPos);
-            EntityId highOrange = MatchStaging.SpawnRobot(match, SideId.Orange, RobotIds.CombatRobot, highEnemyPos);
+            Unit lowPlayer = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, lowUnitPos);
+            EntityId highOrange = MatchStaging.SpawnUnit(match, SideId.Orange, UnitIds.CombatRobot, highEnemyPos);
             Building lowPlayerTurret = ArenaBuilder.CreateBuildingNode("LowPlayerTurret", lowBuildingPos, SideId.Cyan, BuildingIds.Turret, config, arena.BuildingsRoot);
             match.RegisterBuilding(lowPlayerTurret);
             Building highOrangeTurret = ArenaBuilder.CreateBuildingNode("HighOrangeTurret", highBuildingPos, SideId.Orange, BuildingIds.Turret, config, arena.BuildingsRoot);
@@ -67,20 +67,20 @@ public sealed class HighGroundSightTests
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
-            // Low-ground Robot and Building cannot see across the Cliff onto High ground.
+            // Low-ground Unit and Building cannot see across the Cliff onto High ground.
             AssertThat(fog.GetPlayerVisibilityAt(highEnemyPos)).IsEqual(VisibilityState.Unexplored);
-            AssertThat(match.TryGetRobot(highOrange, out _)).IsFalse();
+            AssertThat(match.TryGetUnit(highOrange, out _)).IsFalse();
             AssertThat(highOrangeTurret.IsVisibleToPlayer).IsFalse();
             AssertThat(minimap.GetTerrainVisibilityAt(highEnemyPos)).IsEqual(VisibilityState.Unexplored);
             AssertThat(minimap.IsEntityVisibleOnMinimap(highOrangeTurret)).IsFalse();
 
             // Friendly unit reaches the high level -> plateau and enemy become visible in world and on Minimap.
-            MatchStaging.WalkRobot(lowPlayer, map.Terrain.OnGround(new Vector3(2f, 0f, -10f).ToNumerics()).ToGodot());
+            MatchStaging.WalkUnit(lowPlayer, map.Terrain.OnGround(new Vector3(2f, 0f, -10f).ToNumerics()).ToGodot());
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
             AssertThat(fog.GetPlayerVisibilityAt(highEnemyPos)).IsEqual(VisibilityState.Visible);
-            AssertThat(match.TryGetRobot(highOrange, out Robot? seenOrange)).IsTrue();
+            AssertThat(match.TryGetUnit(highOrange, out Unit? seenOrange)).IsTrue();
             AssertThat(seenOrange!.IsVisibleToPlayer).IsTrue();
             AssertThat(minimap.GetTerrainVisibilityAt(highEnemyPos)).IsEqual(VisibilityState.Visible);
             AssertThat(minimap.IsEntityVisibleOnMinimap(seenOrange)).IsTrue();

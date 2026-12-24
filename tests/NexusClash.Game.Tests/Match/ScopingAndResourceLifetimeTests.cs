@@ -5,8 +5,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -82,20 +81,20 @@ public sealed class ScopingAndResourceLifetimeTests
 
         var configA = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
             [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 33 })],
-            [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (11, 7))]));
+            [TestCatalogs.CopyUnit(UnitIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (11, 7))]));
         configA.WithOpeningWorkers(1);
 
         var configB = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
             [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 77 })],
-            [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (22, 19))]));
+            [TestCatalogs.CopyUnit(UnitIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (22, 19))]));
         configB.WithOpeningWorkers(1);
 
         ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, configA, initializeMatch: true);
         ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, configB, initializeMatch: true);
 
         // 1. Worker stats resolve from owning match, not first match in tree
-        Robot workerA = arenaA.MatchController.GetRobots(SideId.Cyan)[0];
-        Robot workerB = arenaB.MatchController.GetRobots(SideId.Cyan)[0];
+        Unit workerA = arenaA.MatchController.GetUnits(SideId.Cyan)[0];
+        Unit workerB = arenaB.MatchController.GetUnits(SideId.Cyan)[0];
         AssertThat(workerA.Worker!.CarryCapacity).IsEqual(11);
         AssertThat(workerA.Worker.MeleeDamage).IsEqual(7);
         AssertThat(workerB.Worker!.CarryCapacity).IsEqual(22);
@@ -110,14 +109,14 @@ public sealed class ScopingAndResourceLifetimeTests
         // 3. Match-scoped combat stop notice reaches only the owning match's event
         List<string> notesA = new();
         List<string> notesB = new();
-        arenaA.MatchController.CombatRobotStoppedWithNote += (_, note) => notesA.Add(note);
-        arenaB.MatchController.CombatRobotStoppedWithNote += (_, note) => notesB.Add(note);
+        arenaA.MatchController.CombatUnitStoppedWithNote += (_, note) => notesA.Add(note);
+        arenaB.MatchController.CombatUnitStoppedWithNote += (_, note) => notesB.Add(note);
 
-        Robot combatB = arenaB.MatchController.SpawnRobot(
-            SideId.Cyan, RobotIds.CombatRobot, new Vector3(-28f, 0f, -28f), 0f);
+        Unit combatB = arenaB.MatchController.SpawnUnit(
+            SideId.Cyan, UnitIds.CombatRobot, new Vector3(-28f, 0f, -28f), 0f);
         MatchStaging.SetAmmo(combatB, 0);
         // Directly notify via owning match when stopping with note
-        arenaB.MatchController.NotifyCombatRobotStoppedWithNote(combatB.Combat!, "Out of Ammo");
+        arenaB.MatchController.NotifyCombatUnitStoppedWithNote(combatB.Combat!, "Out of Ammo");
 
         AssertThat(notesA.Count).IsEqual(0);
         AssertThat(notesB.Count).IsEqual(1);

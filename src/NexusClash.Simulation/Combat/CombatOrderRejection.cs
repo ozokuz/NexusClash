@@ -1,11 +1,11 @@
 namespace NexusClash.Simulation.Combat;
 
-/// <summary>Why a Robot refused an Attack or Rearm Order.</summary>
+/// <summary>Why a Unit refused an Attack or Rearm Order.</summary>
 public enum CombatOrderRejection
 {
     None = 0,
 
-    /// <summary>Attack: the Robot is dead or has no weapon.</summary>
+    /// <summary>Attack: the Unit is dead or has no weapon.</summary>
     CannotAttack = 1,
     MatchEnded = 2,
     InvalidTarget = 3,
@@ -20,6 +20,6 @@ public enum CombatOrderRejection
     MunitionsFactoryUnreachable = 12,
     NoReachableMunitionsFactory = 13,
 
-    /// <summary>Rearm: the Robot is dead or has no Magazine.</summary>
+    /// <summary>Rearm: the Unit is dead or has no Magazine.</summary>
     CannotRearm = 14,
 }

@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/stockpile_entry.tscn" id="2"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/StockpileBarView.cs" id="3"]
-[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/robot.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/unit.png" id="4"]
 
 [node name="StockpileBar" instance=ExtResource("1")]
 anchor_left = 0.5
@@ -29,16 +29,16 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Divider"
 
-[node name="RobotCap" type="PanelContainer" parent="Margin/Content"]
+[node name="UnitCap" type="PanelContainer" parent="Margin/Content"]
 layout_mode = 2
 theme_type_variation = &"StockpileEntry"
 
-[node name="Row" type="HBoxContainer" parent="Margin/Content/RobotCap"]
+[node name="Row" type="HBoxContainer" parent="Margin/Content/UnitCap"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 7
 
-[node name="Icon_Robot" type="TextureRect" parent="Margin/Content/RobotCap/Row"]
+[node name="Icon_Unit" type="TextureRect" parent="Margin/Content/UnitCap/Row"]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
@@ -47,29 +47,29 @@ texture = ExtResource("4")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Numbers" type="HBoxContainer" parent="Margin/Content/RobotCap/Row"]
+[node name="Numbers" type="HBoxContainer" parent="Margin/Content/UnitCap/Row"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Used" type="Label" parent="Margin/Content/RobotCap/Row/Numbers"]
+[node name="Used" type="Label" parent="Margin/Content/UnitCap/Row/Numbers"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"StockpileAmountLabel"
 text = "0"
 vertical_alignment = 1
 
-[node name="Cap" type="Label" parent="Margin/Content/RobotCap/Row/Numbers"]
+[node name="Cap" type="Label" parent="Margin/Content/UnitCap/Row/Numbers"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"StockpileCapLabel"
 text = "/24"
 vertical_alignment = 1
 
-[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_robotCapEntry", "_robotCapUsed", "_robotCapMax")]
+[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax")]
 script = ExtResource("3")
 _entryScene = ExtResource("2")
 _panel = NodePath("..")
-_robotCapEntry = NodePath("../Margin/Content/RobotCap")
-_robotCapUsed = NodePath("../Margin/Content/RobotCap/Row/Numbers/Used")
-_robotCapMax = NodePath("../Margin/Content/RobotCap/Row/Numbers/Cap")
+_unitCapEntry = NodePath("../Margin/Content/UnitCap")
+_unitCapUsed = NodePath("../Margin/Content/UnitCap/Row/Numbers/Used")
+_unitCapMax = NodePath("../Margin/Content/UnitCap/Row/Numbers/Cap")

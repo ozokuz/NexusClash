@@ -9,7 +9,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -162,8 +162,8 @@ public sealed class GameFlowTests
 
             // Build cue on building completion: a Worker builds the site until the match finishes it
             Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
-            Robot builder = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotIds.Worker);
-            RobotCommandService.IssueBuildOrder(builder, woodStation);
+            Unit builder = match.GetUnits(SideId.Cyan).First(r => r.Type == UnitIds.Worker);
+            UnitCommandService.IssueBuildOrder(builder, woodStation);
             for (int tick = 0; tick < 60 * TickRate.TicksPerSecond && woodStation.IsUnderConstruction; tick++)
             {
                 match.RunTicks(1);
@@ -174,12 +174,12 @@ public sealed class GameFlowTests
 
             // Shoot & Hit cues + WorldHealthBar on damaged entity
             Vector3 combatPos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
-            Robot playerCombat = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, combatPos);
+            Unit playerCombat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, combatPos);
             MatchStaging.SetAmmo(playerCombat, 12);
-            Robot orangeTarget = match.SpawnRobot(SideId.Orange, RobotIds.CombatRobot, combatPos + new Vector3(4f, 0f, 0f));
+            Unit orangeTarget = match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, combatPos + new Vector3(4f, 0f, 0f));
             orangeTarget.SetVisibleToPlayer(true);
 
-            RobotCommandService.IssueAttackOrder(playerCombat, orangeTarget, match);
+            UnitCommandService.IssueAttackOrder(playerCombat, orangeTarget, match);
             AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             TestTicks.RunSeconds(match, 0.1f);
             AssertThat(audio.GetPlayCount(AudioCue.Shoot)).IsGreater(0);

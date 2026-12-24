@@ -4,7 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -22,7 +22,7 @@ internal sealed partial class BotPlacementPlanner
 
     private readonly float[] _nearHqRadii = { 7.5f, 10.5f, 13.5f, 17.0f, 21.0f, 25.0f };
     private readonly float[] _stationRadii = { 4.2f, 5.5f, 7.0f, 8.5f, 10.0f };
-    private readonly List<RobotState> _visibleEnemyRobotsBuffer = new();
+    private readonly List<UnitState> _visibleEnemyUnitsBuffer = new();
     private readonly HashSet<BuildPlacement> _tried = new();
     private EntityId _stationScoutWorker;
     private EntityId _stationScoutTargetDeposit;
@@ -32,14 +32,14 @@ internal sealed partial class BotPlacementPlanner
         ClearStationScout();
     }
 
-    public bool IsActiveStationScout(BotWorld w, EntityId robot)
+    public bool IsActiveStationScout(BotWorld w, EntityId unit)
     {
-        if (robot.IsNone || _stationScoutWorker != robot)
+        if (unit.IsNone || _stationScoutWorker != unit)
         {
             return false;
         }
 
-        if (!w.IsLive(robot)
+        if (!w.IsLive(unit)
             || !w.Match.TryGetDeposit(_stationScoutTargetDeposit, out DepositState deposit)
             || deposit.IsDepleted)
         {
@@ -277,7 +277,7 @@ internal sealed partial class BotPlacementPlanner
 
         Vector3 scoutGoal = ScoutGoalBeside(w, targetDeposit.Position, hqPos);
 
-        if (w.Robot(_stationScoutWorker) is { IsAlive: true, Gathering: not null } scout && _stationScoutTargetDeposit == targetDeposit.Id)
+        if (w.Unit(_stationScoutWorker) is { IsAlive: true, Gathering: not null } scout && _stationScoutTargetDeposit == targetDeposit.Id)
         {
             bool nearGoal = BotWorld.HorizontalSqrDistance(scout.Position, scoutGoal) <= 3.5f * 3.5f;
             if (!nearGoal && !scout.Mover.HasActivePath)
@@ -288,10 +288,10 @@ internal sealed partial class BotPlacementPlanner
             return;
         }
 
-        RobotState? bestWorker = null;
+        UnitState? bestWorker = null;
         int bestPriority = int.MaxValue;
         float bestDistSqr = float.MaxValue;
-        foreach (RobotState r in w.Robots)
+        foreach (UnitState r in w.Units)
         {
             if (!r.IsAlive || r.Gathering is not GatheringState job)
             {
@@ -349,9 +349,9 @@ internal sealed partial class BotPlacementPlanner
 
     private bool IsSpotThreatenedByVisibleEnemy(BotWorld w, Vector3 worldPos, float radius)
     {
-        w.GetVisibleEnemyRobots(_visibleEnemyRobotsBuffer);
+        w.GetVisibleEnemyUnits(_visibleEnemyUnitsBuffer);
         float radiusSqr = radius * radius;
-        foreach (RobotState enemy in _visibleEnemyRobotsBuffer)
+        foreach (UnitState enemy in _visibleEnemyUnitsBuffer)
         {
             if (enemy.PicksTargets && BotWorld.HorizontalSqrDistance(enemy.Position, worldPos) <= radiusSqr)
             {

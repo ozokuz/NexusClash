@@ -12,10 +12,10 @@ public readonly record struct TaggedOrder(OrderTag Tag, MatchOrder Order);
 public static class OrderCodec
 {
     /// <summary>
-    /// The most Robots one order may name on the wire: well past any Robot cap, so a real order always
+    /// The most Units one order may name on the wire: well past any Unit cap, so a real order always
     /// fits, while a Guest can't make the Host read and check an unbounded list.
     /// </summary>
-    public const int MaxRobots = 256;
+    public const int MaxUnits = 256;
 
     public static void Write(PacketWriter writer, TaggedOrder tagged)
     {
@@ -24,10 +24,10 @@ public static class OrderCodec
         writer.Write(tagged.Tag.Value);
         writer.Write((byte)order.Kind);
         writer.Write(order.Side);
-        writer.WriteCount(order.Robots.Count);
-        foreach (EntityId robot in order.Robots)
+        writer.WriteCount(order.Units.Count);
+        foreach (EntityId unit in order.Units)
         {
-            writer.Write(robot);
+            writer.Write(unit);
         }
 
         writer.Write(order.Target);
@@ -47,14 +47,14 @@ public static class OrderCodec
         OrderTag tag = new(reader.ReadUInt32());
         MatchOrderKind kind = reader.ReadEnum<MatchOrderKind>();
         SideId side = reader.ReadSide();
-        var robots = new EntityId[reader.ReadCount(MaxRobots)];
-        for (int i = 0; i < robots.Length; i++)
+        var units = new EntityId[reader.ReadCount(MaxUnits)];
+        for (int i = 0; i < units.Length; i++)
         {
-            robots[i] = reader.ReadEntityId();
+            units[i] = reader.ReadEntityId();
         }
 
         MatchOrder order = new(
-            kind, side, robots, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
+            kind, side, units, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         DefinitionId? definition = reader.ReadOptionalDefinitionId();
         BuildPlacement placement = new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadEnum<BuildRotation>());
         return new TaggedOrder(tag, order with { Definition = definition, Placement = placement });

@@ -1,0 +1,320 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Unit Orders: moves (one Unit straight to the point, a group spread over distinct reachable
+/// slots), Stop, and the Order queue a Unit works through once its current Order is done.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>
+    /// Where each of <paramref name="units"/> would go for a move to <paramref name="point"/>: one
+    /// Unit straight there, a group spread over distinct reachable slots with each Unit on its own
+    /// side, so their paths don't cross; null for a Unit that can't get there. Changes nothing.
+    /// </summary>
+    private IReadOnlyList<MoveSlot?> PlanMove(IReadOnlyList<EntityId> units, Vector3 point, float spacing = -1f)
+    {
+        var slots = new MoveSlot?[units.Count];
+        if (units.Count == 0)
+        {
+            return slots;
+        }
+
+        if (units.Count == 1)
+        {
+            if (TryValidateDestination(units[0], point, out Vector3 sampled, out Vector3[]? path))
+            {
+                slots[0] = new MoveSlot(sampled, path!);
+            }
+
+            return slots;
+        }
+
+        if (!_unitsById.TryGetValue(units[0], out UnitState? first)
+            || !TrySampleNavMesh(point, first.Mover.SampleRadius, out Vector3 anchor))
+        {
+            return slots;
+        }
+
+        List<Vector3> starts = new(units.Count);
+        foreach (EntityId unit in units)
+        {
+            starts.Add(_unitsById.TryGetValue(unit, out UnitState? state) ? state.Position : anchor);
+        }
+
+        return SpreadOverSlots(units, starts, anchor, spacing);
+    }
+
+    /// <summary>
+    /// The spot each of <paramref name="units"/> takes for a queued move to <paramref name="point"/>,
+    /// as a group move would spread them; the navmesh point (or <paramref name="point"/>) for a Unit with no slot.
+    /// </summary>
+    private Vector3[] QueuedMoveSlots(IReadOnlyList<EntityId> units, Vector3 point, float spacing = -1f)
+    {
+        var slots = new Vector3[units.Count];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i] = point;
+        }
+
+        if (units.Count <= 1 || !_unitsById.TryGetValue(units[0], out UnitState? first)
+            || !TrySampleNavMesh(point, first.Mover.SampleRadius, out Vector3 anchor))
+        {
+            return slots;
+        }
+
+        List<Vector3> starts = new(units.Count);
+        foreach (EntityId unit in units)
+        {
+            starts.Add(_unitsById.TryGetValue(unit, out UnitState? state) ? QueuedLegStart(state) : anchor);
+        }
+
+        MoveSlot?[] spread = SpreadOverSlots(units, starts, anchor, spacing);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i] = spread[i] is MoveSlot slot ? slot.Destination : anchor;
+        }
+
+        return slots;
+    }
+
+    /// <summary>Where a move queued now would start Unit <paramref name="unit"/> from: where its queued moves, or else its current one, end.</summary>
+    private static Vector3 QueuedLegStart(UnitState unit)
+    {
+        Vector3 start = unit.Mover.IsMoving ? unit.Mover.Destination : unit.Position;
+        foreach (QueuedOrder order in unit.Queue.Entries)
+        {
+            if (order.Kind is UnitOrderKind.Move or UnitOrderKind.AttackMove)
+            {
+                start = order.Point;
+            }
+        }
+
+        return start;
+    }
+
+    /// <summary>
+    /// Spreads <paramref name="units"/> over distinct reachable slots around <paramref name="anchor"/>,
+    /// then gives each Unit the slot on its own side of the group: starting from
+    /// <paramref name="starts"/>, two Units swap slots while that shortens their combined straight-line
+    /// walk, so no two Units' walks cross. Null for a Unit with no reachable slot.
+    /// </summary>
+    private MoveSlot?[] SpreadOverSlots(IReadOnlyList<EntityId> units, IReadOnlyList<Vector3> starts, Vector3 anchor, float spacing)
+    {
+        var slots = new MoveSlot?[units.Count];
+        List<Vector3> offsets = GroupCandidateOffsets(units.Count, ResolveGroupSpacing(spacing));
+        List<Vector3> claimed = new(units.Count);
+        for (int i = 0; i < units.Count; i++)
+        {
+            if (TryFindDistinctReachableSlot(units[i], anchor, offsets, claimed, out Vector3 destination, out Vector3[]? path))
+            {
+                slots[i] = new MoveSlot(destination, path!);
+                claimed.Add(destination);
+            }
+        }
+
+        PairSlotsWithUnits(units, starts, slots);
+        return slots;
+    }
+
+    /// <summary>
+    /// Swaps slots between pairs of Units while a swap shortens the two straight-line walks together
+    /// and each Unit can reach the other's slot. Two crossing walks are always longer than the
+    /// swapped pair, so none are left crossing. Pairs are tried in index order, and each swap makes
+    /// the total strictly shorter, so the result is the same on every run and the loop ends.
+    /// </summary>
+    private void PairSlotsWithUnits(IReadOnlyList<EntityId> units, IReadOnlyList<Vector3> starts, MoveSlot?[] slots)
+    {
+        const float minimumGain = 1e-3f;
+        bool swapped = true;
+        for (int pass = 0; swapped && pass < units.Count * units.Count; pass++)
+        {
+            swapped = false;
+            for (int a = 0; a < slots.Length; a++)
+            {
+                for (int b = a + 1; b < slots.Length; b++)
+                {
+                    if (slots[a] is not MoveSlot slotA || slots[b] is not MoveSlot slotB)
+                    {
+                        continue;
+                    }
+
+                    float now = UnitMover.FlatDistance(starts[a], slotA.Destination) + UnitMover.FlatDistance(starts[b], slotB.Destination);
+                    float crossed = UnitMover.FlatDistance(starts[a], slotB.Destination) + UnitMover.FlatDistance(starts[b], slotA.Destination);
+                    if (crossed < now - minimumGain
+                        && TryValidateDestination(units[a], slotB.Destination, out Vector3 toA, out Vector3[]? pathA)
+                        && TryValidateDestination(units[b], slotA.Destination, out Vector3 toB, out Vector3[]? pathB))
+                    {
+                        slots[a] = new MoveSlot(toA, pathA!);
+                        slots[b] = new MoveSlot(toB, pathB!);
+                        swapped = true;
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Sends Unit <paramref name="unit"/> along a validated path, replacing its Order and queue (a Move).</summary>
+    private void StartMove(EntityId unit, Vector3 destination, Vector3[]? path, float stoppingDistance)
+    {
+        if (!_unitsById.TryGetValue(unit, out UnitState? state))
+        {
+            return;
+        }
+
+        state.Queue.Clear();
+        ClearWork(state);
+        if (state.Weapon != null)
+        {
+            HoldFireForMove(state.Weapon);
+        }
+
+        state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
+    }
+
+    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station).</summary>
+    internal bool EndsWithLoopingOrder(EntityId unit)
+    {
+        if (!_unitsById.TryGetValue(unit, out UnitState? state))
+        {
+            return false;
+        }
+
+        QueuedOrder? last = state.Queue.Last;
+        return last != null ? last.Value.IsLooping : state.Gathering is { IsOnLoopingOrder: true };
+    }
+
+    /// <summary>Whether Unit <paramref name="unit"/> can take a queued Order of <paramref name="kind"/>, and why not.</summary>
+    private QueueRejection CanQueue(EntityId unit, UnitOrderKind kind)
+    {
+        if (!_unitsById.TryGetValue(unit, out UnitState? state))
+        {
+            return QueueRejection.NotQueueable;
+        }
+
+        return kind switch
+        {
+            UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
+            UnitOrderKind.Attack => state.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
+            UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo
+                => state.Gathering != null ? QueueRejection.None : QueueRejection.CannotGather,
+            UnitOrderKind.Build => state.Builder != null ? QueueRejection.None : QueueRejection.CannotBuild,
+            UnitOrderKind.Rearm => state.HasMagazine ? QueueRejection.None : QueueRejection.CannotRearm,
+            _ => QueueRejection.NotQueueable,
+        };
+    }
+
+    /// <summary>
+    /// Appends <paramref name="order"/> to Unit <paramref name="unit"/>'s queue. The caller starts
+    /// it at once instead when the Unit has no current Order and an empty queue (<see cref="StartQueuedOrder"/>).
+    /// </summary>
+    private QueueRejection Enqueue(EntityId unit, QueuedOrder order)
+    {
+        if (!_unitsById.TryGetValue(unit, out UnitState? state) || !state.IsAlive)
+        {
+            return QueueRejection.NotQueueable;
+        }
+
+        if (EndsWithLoopingOrder(unit))
+        {
+            return QueueRejection.AfterLoopingOrder;
+        }
+
+        QueueRejection rejection = CanQueue(unit, order.Kind);
+        if (rejection == QueueRejection.None)
+        {
+            state.Queue.Append(order);
+        }
+
+        return rejection;
+    }
+
+    /// <summary>
+    /// Starts <paramref name="order"/> for Unit <paramref name="unit"/> as its current Order, keeping
+    /// its queue; false when the Order no longer applies (its target is gone or out of reach).
+    /// </summary>
+    private bool StartQueuedOrder(EntityId unit, QueuedOrder order)
+    {
+        if (!_unitsById.TryGetValue(unit, out UnitState? state) || !state.IsAlive)
+        {
+            return false;
+        }
+
+        QueuedOrder[] rest = state.Queue.TakeAll();
+        bool started = RunQueuedOrder(state, order);
+        state.Queue.Restore(rest);
+        return started;
+    }
+
+    /// <summary>Takes queued Orders off the queue and starts them until one is under way or the queue is empty.</summary>
+    private void TickOrderQueue(UnitState unit)
+    {
+        while (unit.IsAlive && !HasCurrentOrder(unit) && unit.Queue.TryTakeNext(out QueuedOrder next))
+        {
+            // The Order paths clear a Unit's queue when they take a new Order; keep the rest of it.
+            QueuedOrder[] rest = unit.Queue.TakeAll();
+            RunQueuedOrder(unit, next);
+            unit.Queue.Restore(rest);
+        }
+    }
+
+    private bool RunQueuedOrder(UnitState unit, QueuedOrder order)
+    {
+        EntityId id = unit.Id;
+        switch (order.Kind)
+        {
+            case UnitOrderKind.Move:
+                if (TryValidateDestination(id, order.Point, out Vector3 sampled, out Vector3[]? path))
+                {
+                    StartMove(id, sampled, path, order.StoppingDistance);
+                    return true;
+                }
+
+                return false;
+            case UnitOrderKind.AssignWorker:
+                return AssignWorker(id, order.Target) == WorkerOrderRejection.None;
+            case UnitOrderKind.Build:
+                return Build(id, order.Target) == WorkerOrderRejection.None;
+            case UnitOrderKind.DeliverCargo:
+                return DeliverCargo(id, order.Target) == WorkerOrderRejection.None;
+            case UnitOrderKind.Attack:
+                return Attack(id, order.Target) == CombatOrderRejection.None;
+            case UnitOrderKind.Rearm:
+                return Rearm(id, order.Target) == CombatOrderRejection.None;
+            case UnitOrderKind.AttackMove:
+                if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath))
+                {
+                    StartAttackMove(id, attackPoint, attackPath, order.StoppingDistance);
+                    return true;
+                }
+
+                return false;
+            default:
+                return false;
+        }
+    }
+}
+
+/// <summary>Where a move sends one Unit: the navmesh point and the path to it.</summary>
+public readonly record struct MoveSlot(Vector3 Destination, Vector3[] Path);
+
+/// <summary>Why a Unit refused to queue an Order.</summary>
+public enum QueueRejection
+{
+    None = 0,
+    NotQueueable,
+
+    /// <summary>Its last Order (Assign to Station) never ends, so nothing can follow it.</summary>
+    AfterLoopingOrder,
+
+    // The ability the Order needs and the Unit lacks.
+    CannotGather,
+    CannotBuild,
+    CannotAttack,
+    CannotRearm,
+}

@@ -50,7 +50,7 @@ public static class MapElevation
                 continue;
             }
 
-            // A neck narrower than a Robot can cut off a pocket of a level: level it into the
+            // A neck narrower than a Unit can cut off a pocket of a level: level it into the
             // ground around it and replan, for a few passes. Pockets left after that are cut
             // out of the Map (ReachableGround.TryTrim).
             if (pass < MaxPocketPasses && LevelPockets(terrain))
@@ -105,7 +105,7 @@ public static class MapElevation
     }
 
     /// <summary>
-    /// Moves each pocket a Robot can't walk to onto the level most of the reachable ground around
+    /// Moves each pocket a Unit can't walk to onto the level most of the reachable ground around
     /// it stands on, joining it to that ground; false when no pocket changed.
     /// </summary>
     private static bool LevelPockets(MapTerrain terrain)

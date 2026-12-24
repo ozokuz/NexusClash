@@ -53,7 +53,7 @@ public static class MatchSettingsDescriptions
         }
 
         return Tooltip(definition.DisplayName,
-            $"Starts with {FormatRobots(faction.OpeningRobots, RobotCatalog.For(rules.RobotCatalog))}. Builds {JoinList(buildable)}. Robot cap {faction.RobotCap}.");
+            $"Starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}. Builds {JoinList(buildable)}. Unit cap {faction.UnitCap}.");
     }
 
     public static TooltipContent StartingResources(MatchRulesResource rules, StartingResourcesLevel level)
@@ -68,7 +68,7 @@ public static class MatchSettingsDescriptions
         {
             FactionRecord faction = definition.ToRecord();
             string name = factions.Length > 1 ? $"{definition.DisplayName}: " : string.Empty;
-            openings.Add($"{name}{FormatGoods(faction.OpeningGoodsAt(multiplier))}. Each side still starts with {FormatRobots(faction.OpeningRobots, RobotCatalog.For(rules.RobotCatalog))}.");
+            openings.Add($"{name}{FormatGoods(faction.OpeningGoodsAt(multiplier))}. Each side still starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}.");
         }
 
         return Tooltip(level.ToString(), $"{scaling} {string.Join('\n', openings)}");
@@ -110,15 +110,15 @@ public static class MatchSettingsDescriptions
         return parts.Count == 0 ? "nothing" : JoinList(parts);
     }
 
-    private static string FormatRobots(ValueList<OpeningRobots> openings, RobotCatalog robots)
+    private static string FormatUnits(ValueList<OpeningUnits> openings, UnitCatalog units)
     {
         List<string> parts = new();
-        foreach (OpeningRobots opening in openings)
+        foreach (OpeningUnits opening in openings)
         {
-            parts.Add($"{opening.Count} {robots.GetDisplayName(opening.Robot)}{(opening.Count == 1 ? "" : "s")}");
+            parts.Add($"{opening.Count} {units.GetDisplayName(opening.Unit)}{(opening.Count == 1 ? "" : "s")}");
         }
 
-        return parts.Count == 0 ? "no Robots" : JoinList(parts);
+        return parts.Count == 0 ? "no Units" : JoinList(parts);
     }
 
     /// <summary>"Wood, Ore and Crystal".</summary>

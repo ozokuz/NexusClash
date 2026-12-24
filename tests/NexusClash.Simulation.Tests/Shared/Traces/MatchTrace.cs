@@ -6,7 +6,7 @@ using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Shared.Traces;
 
-/// <summary>One traced thing at one tick, such as Robot 12: its kind, its id among that kind, and what was observed.</summary>
+/// <summary>One traced thing at one tick, such as Unit 12: its kind, its id among that kind, and what was observed.</summary>
 internal readonly record struct TraceEntry(string Kind, string Id, string Value);
 
 /// <summary>Everything traced at one tick, entries of a kind together.</summary>
@@ -17,7 +17,7 @@ internal sealed record TraceSample(long Tick, IReadOnlyList<TraceEntry> Entries)
 /// nothing to how the simulation stores or serializes its state (<see cref="MatchTraceReader"/> does
 /// all the reading). Two traces are equal exactly when play was the same at every sample: floats are
 /// written in full, never rounded. The text has a <c>tick</c> line per sample, then a line per kind
-/// of entry: <c>robot 12=worker cyan hp=80 at=1.5,0,2; 13=...</c>.
+/// of entry: <c>unit 12=worker cyan hp=80 at=1.5,0,2; 13=...</c>.
 /// </summary>
 internal sealed record MatchTrace(IReadOnlyList<TraceSample> Samples)
 {

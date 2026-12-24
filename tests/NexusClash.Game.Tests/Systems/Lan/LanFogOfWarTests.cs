@@ -3,7 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -21,7 +21,7 @@ namespace NexusClash.Tests.Systems.Lan;
 /// <summary>
 /// Port of Unity's LanFogOfWarVerifier:
 /// - Host (Cyan) and Guest (Orange) side-specific Current sight and Exploration
-/// - Opening enemy Robots and Buildings appear/disappear on scout -> retreat -> return
+/// - Opening enemy Units and Buildings appear/disappear on scout -> retreat -> return
 /// - Guest stops receiving out-of-sight enemy live state in StateSnapshot payloads
 /// - Explored terrain and discovered Deposits remain known under dimmed fog on both sides
 /// - Minimap follows the exact same visibility rules as the arena for both Host and Guest
@@ -49,9 +49,9 @@ public sealed class LanFogOfWarTests
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
-            Robot hostScout = match.GetRobots(SideId.Cyan)[0];
-            // The Host draws a Robot only while its Team sees it: the Guest's worker by id.
-            EntityId guestWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
+            Unit hostScout = match.GetUnits(SideId.Cyan)[0];
+            // The Host draws a Unit only while its Team sees it: the Guest's worker by id.
+            EntityId guestWorker = TestUnits.Of(match, SideId.Orange)[0].Id;
             Building? guestHq = match.OrangeHq;
             Deposit? targetDeposit = LanTestHelper.FindDepositOutsideSideSight(match, fog, SideId.Cyan);
             AssertThat(targetDeposit).IsNotNull();
@@ -60,7 +60,7 @@ public sealed class LanFogOfWarTests
             Vector3 scoutOrigin = hostScout.GlobalPosition;
 
             // Opening: hidden on arena and minimap
-            AssertThat(match.TryGetRobot(guestWorker, out _)).IsFalse();
+            AssertThat(match.TryGetUnit(guestWorker, out _)).IsFalse();
             AssertThat(guestHq!.IsVisibleToPlayer).IsFalse();
             AssertThat(minimap.IsEntityVisibleOnMinimap(guestHq)).IsFalse();
             AssertThat(fog.GetPlayerVisibilityAt(depositPos)).IsEqual(VisibilityState.Unexplored);
@@ -69,7 +69,7 @@ public sealed class LanFogOfWarTests
             AssertThat(minimap.IsDepositVisibleOnMinimap(targetDeposit)).IsFalse();
 
             // Phase 1: Scout deposit
-            LanTestHelper.WarpRobot(hostScout, depositPos + new Vector3(-3f, 0f, 0f));
+            LanTestHelper.WarpUnit(hostScout, depositPos + new Vector3(-3f, 0f, 0f));
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
@@ -81,24 +81,24 @@ public sealed class LanFogOfWarTests
 
             // Scout Guest HQ and Worker
             Vector3 nearGuestHq = guestHq.GlobalPosition + new Vector3(-4f, 0f, -4f);
-            LanTestHelper.WarpRobot(hostScout, nearGuestHq);
+            LanTestHelper.WarpUnit(hostScout, nearGuestHq);
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
             AssertThat(guestHq.IsVisibleToPlayer).IsTrue();
             AssertThat(minimap.IsEntityVisibleOnMinimap(guestHq)).IsTrue();
-            AssertThat(match.TryGetRobot(guestWorker, out Robot? seenWorker)).IsTrue();
+            AssertThat(match.TryGetUnit(guestWorker, out Unit? seenWorker)).IsTrue();
             AssertThat(seenWorker!.IsVisibleToPlayer).IsTrue();
             AssertThat(minimap.IsEntityVisibleOnMinimap(seenWorker)).IsTrue();
 
             // Phase 2: Retreat -> enemies disappear, deposit stays Explored & dimmed
-            LanTestHelper.WarpRobot(hostScout, scoutOrigin);
+            LanTestHelper.WarpUnit(hostScout, scoutOrigin);
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
             AssertThat(guestHq.IsVisibleToPlayer).IsFalse();
             AssertThat(minimap.IsEntityVisibleOnMinimap(guestHq)).IsFalse();
-            AssertThat(match.TryGetRobot(guestWorker, out _)).IsFalse();
+            AssertThat(match.TryGetUnit(guestWorker, out _)).IsFalse();
             AssertThat(fog.GetPlayerVisibilityAt(depositPos)).IsEqual(VisibilityState.Explored);
             AssertThat(minimap.GetTerrainVisibilityAt(depositPos)).IsEqual(VisibilityState.Explored);
             AssertThat(targetDeposit.PlayerVisibility).IsEqual(VisibilityState.Explored);
@@ -107,13 +107,13 @@ public sealed class LanFogOfWarTests
             AssertThat(minimap.IsDepositDimmedOnMinimap(targetDeposit)).IsTrue();
 
             // Phase 3: Return -> enemies reappear
-            LanTestHelper.WarpRobot(hostScout, nearGuestHq);
+            LanTestHelper.WarpUnit(hostScout, nearGuestHq);
             fog.RefreshVisibility();
             minimap.RefreshNow(match);
 
             AssertThat(guestHq.IsVisibleToPlayer).IsTrue();
             AssertThat(minimap.IsEntityVisibleOnMinimap(guestHq)).IsTrue();
-            AssertThat(match.TryGetRobot(guestWorker, out Robot? returnedWorker)).IsTrue();
+            AssertThat(match.TryGetUnit(guestWorker, out Unit? returnedWorker)).IsTrue();
             AssertThat(returnedWorker!.IsVisibleToPlayer).IsTrue();
             AssertThat(minimap.IsEntityVisibleOnMinimap(returnedWorker)).IsTrue();
         }
@@ -137,13 +137,13 @@ public sealed class LanFogOfWarTests
             LanMatchSync hostSync = hostMatch.LanSync!;
             FogOfWarSystem hostFog = hostMatch.FogOfWar!;
 
-            EntityId guestScout = TestRobots.Of(hostMatch, SideId.Orange)[0].Id;
-            Robot hostWorker = hostMatch.GetRobots(SideId.Cyan)[0];
+            EntityId guestScout = TestUnits.Of(hostMatch, SideId.Orange)[0].Id;
+            Unit hostWorker = hostMatch.GetUnits(SideId.Cyan)[0];
             Building? hostHq = hostMatch.PlayerHq;
             Deposit? guestTargetDeposit = LanTestHelper.FindDepositOutsideSideSight(hostMatch, hostFog, SideId.Orange);
             AssertThat(guestTargetDeposit).IsNotNull();
 
-            Vector3 guestOrigin = TestRobots.PositionOf(hostMatch, guestScout);
+            Vector3 guestOrigin = TestUnits.PositionOf(hostMatch, guestScout);
             Vector3 depositPos = guestTargetDeposit!.GlobalPosition;
             Vector3 nearHostHq = hostHq!.GlobalPosition + new Vector3(4f, 0f, 4f);
             EntityId hostWorkerId = hostWorker.Id;
@@ -153,31 +153,31 @@ public sealed class LanFogOfWarTests
             hostFog.RefreshVisibility();
             byte[] snapOpening = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
-            LanTestHelper.WarpRobot(hostMatch, guestScout, depositPos + new Vector3(3f, 0f, 0f));
+            LanTestHelper.WarpUnit(hostMatch, guestScout, depositPos + new Vector3(3f, 0f, 0f));
             hostFog.RefreshVisibility();
             byte[] snapScoutDeposit = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
-            LanTestHelper.WarpRobot(hostMatch, guestScout, nearHostHq);
+            LanTestHelper.WarpUnit(hostMatch, guestScout, nearHostHq);
             hostFog.RefreshVisibility();
             byte[] snapScoutEnemies = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
-            LanTestHelper.WarpRobot(hostMatch, guestScout, guestOrigin);
+            LanTestHelper.WarpUnit(hostMatch, guestScout, guestOrigin);
             // Out of its HQ's heal range so the hit still shows on the return. A LAN match takes no
             // debug orders, so staging's Orange shooters stay: they go home too, so Orange sees it no more.
-            LanTestHelper.WarpRobot(hostWorker, hostHq.GlobalPosition + new Vector3(12f, 0f, 8f));
+            LanTestHelper.WarpUnit(hostWorker, hostHq.GlobalPosition + new Vector3(12f, 0f, 8f));
             Vector3 shootersHome = guestOrigin + new Vector3(3f, 0f, 0f);
             foreach (EntityId shooter in MatchStaging.Damage(hostWorker, 20))
             {
-                LanTestHelper.WarpRobot(hostMatch, shooter, shootersHome);
+                LanTestHelper.WarpUnit(hostMatch, shooter, shootersHome);
             }
 
             hostFog.RefreshVisibility();
             byte[] snapRetreat = LanTestHelper.SerializeGuestSnapshot(hostSync);
 
-            LanTestHelper.WarpRobot(hostMatch, guestScout, nearHostHq);
+            LanTestHelper.WarpUnit(hostMatch, guestScout, nearHostHq);
             hostFog.RefreshVisibility();
             byte[] snapReturn = LanTestHelper.SerializeGuestSnapshot(hostSync);
-            int mutatedHp = hostMatch.Simulation!.GetRobot(hostWorker.Id).Hp;
+            int mutatedHp = hostMatch.Simulation!.GetUnit(hostWorker.Id).Hp;
             AssertThat(mutatedHp).IsLess(hostWorker.MaxHp);
 
             LanTestHelper.CleanupLanAndUi(hostRoot);
@@ -192,7 +192,7 @@ public sealed class LanFogOfWarTests
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapOpening);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(guestSync.LastReceivedEnemyRobotCount).IsEqual(0);
+            AssertThat(guestSync.LastReceivedEnemyUnitCount).IsEqual(0);
             AssertThat(guestSync.LastReceivedEnemyBuildingCount).IsEqual(0);
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedDepositIds, targetDepositId)).IsFalse();
             AssertThat(guestMatch.PlayerHq!.Visible).IsFalse();
@@ -208,9 +208,9 @@ public sealed class LanFogOfWarTests
 
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapScoutEnemies);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyRobotIds, hostWorkerId)).IsTrue();
+            AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyUnitIds, hostWorkerId)).IsTrue();
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedEnemyBuildingIds, hostHqId)).IsTrue();
-            AssertThat(guestMatch.TryGetRobot(hostWorkerId, out Robot? hostWorkerProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetUnit(hostWorkerId, out Unit? hostWorkerProxy)).IsTrue();
             AssertThat(hostWorkerProxy!.IsVisibleToPlayer).IsTrue();
             AssertThat(guestMatch.PlayerHq.Visible).IsTrue();
             AssertThat(guestMinimap.IsEntityVisibleOnMinimap(guestMatch.PlayerHq)).IsTrue();
@@ -219,16 +219,16 @@ public sealed class LanFogOfWarTests
             // Retreat: enemy proxies despawn/hide, deposit persists
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapRetreat);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(guestSync.LastReceivedEnemyRobotCount).IsEqual(0);
+            AssertThat(guestSync.LastReceivedEnemyUnitCount).IsEqual(0);
             AssertThat(guestSync.LastReceivedEnemyBuildingCount).IsEqual(0);
-            AssertThat(guestMatch.TryGetRobot(hostWorkerId, out _)).IsFalse();
+            AssertThat(guestMatch.TryGetUnit(hostWorkerId, out _)).IsFalse();
             AssertThat(guestMatch.PlayerHq.Visible).IsFalse();
             AssertThat(LanTestHelper.ContainsId(guestSync.LastReceivedDepositIds, targetDepositId)).IsTrue();
 
             // Return: enemy reappears with updated HP
             LanTestHelper.ApplySerializedSnapshot(guestSync, snapReturn);
             guestMinimap.RefreshNow(guestMatch);
-            AssertThat(guestMatch.TryGetRobot(hostWorkerId, out Robot? returnedProxy)).IsTrue();
+            AssertThat(guestMatch.TryGetUnit(hostWorkerId, out Unit? returnedProxy)).IsTrue();
             AssertThat(returnedProxy!.CurrentHp).IsEqual(mutatedHp);
             AssertThat(guestMatch.PlayerHq.Visible).IsTrue();
         }

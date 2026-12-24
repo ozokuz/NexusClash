@@ -1,8 +1,8 @@
 # NexusClash game spec
 
-This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the Faction, building, Robot and Good `.tres` files), the Resource is right.
+This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the Faction, building, Unit and Good `.tres` files), the Resource is right.
 
-NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood and Ore, unlocks Metal, Crystal and Ammo production, and fields Combat robots to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Every Side plays the same Faction, the Clankers. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
+NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood and Ore, unlocks Metal, Crystal and Ammo production, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Every Side plays the same Faction, the Clankers. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
 
 The game includes resource gathering, construction, production, combat, High ground, fog of war, generated Maps, matches for two to four Sides in Teams, Bots, Spectators, LAN matches, Replays, presets, a HUD, simple 3D graphics and sound. It has no roads, logistics dispatch, docks, lanes or saved games.
 
@@ -12,8 +12,8 @@ The game includes resource gathering, construction, production, combat, High gro
 - The match simulation is a plain C# library outside Godot ([ADR 0011](adr/0011-simulation-is-a-plain-csharp-library.md)). The Godot game draws it, drives its clock and turns input into Orders. Players and Bots give the same Orders under the same rules.
 - The simulation advances in a fixed tick, 30 per second, and is deterministic within one version ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). Orders apply on tick boundaries, and gameplay randomness comes from one generator seeded from the Map seed. Drawing interpolates between ticks.
 - The simulation owns pathfinding through DotRecast ([ADR 0012](adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)). The navmesh is built from the generated Map. Placing or losing a building or Construction site, or depleting a Deposit, updates it at once, so paths and placement checks are never out of date.
-- Buildings sit on a 1 m Build grid while Robots move freely ([ADR 0014](adr/0014-build-grid-with-continuous-navmesh-movement.md)). Robots are half a cell wide ([ADR 0016](adr/0016-robots-are-half-a-build-grid-cell-wide.md)) and avoid each other with ORCA, with the navmesh edges as walls ([ADR 0015](adr/0015-robot-avoidance-is-orca-with-navmesh-walls.md)). Moving Robots give way to idle ones. In a group move each Robot gets its own reachable goal, about 1.6 m apart.
-- An Idle Robot steps aside when it holds up a moving teammate. It never steps aside for an enemy.
+- Buildings sit on a 1 m Build grid while Units move freely ([ADR 0014](adr/0014-build-grid-with-continuous-navmesh-movement.md)). Units are half a cell wide ([ADR 0016](adr/0016-robots-are-half-a-build-grid-cell-wide.md)) and avoid each other with ORCA, with the navmesh edges as walls ([ADR 0015](adr/0015-robot-avoidance-is-orca-with-navmesh-walls.md)). Moving Units give way to idle ones. In a group move each Unit gets its own reachable goal, about 1.6 m apart.
+- An Idle Unit steps aside when it holds up a moving teammate. It never steps aside for an enemy.
 
 ## Formats, Sides and Teams
 
@@ -24,7 +24,7 @@ The game includes resource gathering, construction, production, combat, High gro
 | Free-for-all, three Sides | Cyan, Orange, Lime | Each Side alone |
 | Free-for-all, four Sides | Cyan, Orange, Lime, Magenta | Each Side alone |
 
-Each Side has one Seat, held by the Host, a Guest or a Bot. The Host also picks the Faction each Seat plays; while only one Faction is shipped, Match setup hides that choice. The Host may leave every Seat to others and spectate. Allies share sight and can't attack each other. Each Side keeps its own Stockpile and Robot cap, and its Workers and Combat robots build at, gather for and rearm at only its own buildings.
+Each Side has one Seat, held by the Host, a Guest or a Bot. The Host also picks the Faction each Seat plays; while only one Faction is shipped, Match setup hides that choice. The Host may leave every Seat to others and spectate. Allies share sight and can't attack each other. Each Side keeps its own Stockpile and Unit cap, and its Workers and Combat units build at, gather for and rearm at only its own buildings.
 
 ## Map and opening
 
@@ -57,19 +57,19 @@ On the Standard preset in 1v1 the Clusters are:
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
-A Side's Faction decides what it starts with, what it may build and its Robot cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). The Clankers start with one HQ, four Workers, 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
+A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). The Clankers start with one HQ, four Workers, 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
 
 ## Fog of war and High ground
 
-Each Team sees what its Robots and buildings see. Unexplored terrain and Deposits are hidden. Explored terrain and discovered Deposits stay visible under dimmed fog, with the Yield last seen. Enemy Robots appear only in current sight. A discovered enemy building stays on the Map as it was last seen until its spot is seen empty. Only an enemy in current sight can be attacked.
+Each Team sees what its Units and buildings see. Unexplored terrain and Deposits are hidden. Explored terrain and discovered Deposits stay visible under dimmed fog, with the Yield last seen. Enemy Units appear only in current sight. A discovered enemy building stays on the Map as it was last seen until its spot is seen empty. Only an enemy in current sight can be attacked.
 
-Combat robots and Turrets see 12 m, HQs 18 m, and Workers and other buildings 10 m. A Construction site sees 6 m.
+Combat units and Turrets see 12 m, HQs 18 m, and Workers and other buildings 10 m. A Construction site sees 6 m.
 
 High ground matters in three ways:
 
 - Nothing sees up a Cliff to the level above.
 - A shot fired up a Cliff misses 30% of the time.
-- A Combat robot or Turret that shoots down from High ground is revealed to the target's Team for 2 s.
+- A Combat unit or Turret that shoots down from High ground is revealed to the target's Team for 2 s.
 
 ## Gathering and construction
 
@@ -82,13 +82,13 @@ A building may stand flush against another and turn in 90° steps. Its placement
 1. the Side already has as many of that building as it may have;
 2. the footprint leaves the Map, crowds a Ramp or isn't level;
 3. any part of the footprint is outside current sight, so later checks can't give away hidden things;
-4. a Robot is in the way. The Team's own Idle Robots step off instead, if they have somewhere to go;
+4. a Unit is in the way. The Team's own Idle Units step off instead, if they have somewhere to go;
 5. a building, Deposit or Obstacle is in the way;
 6. the Side can't pay.
 
 Wood and Ore are charged when the site is placed. A Construction site can take damage at once and keeps that damage when the building is finished ([ADR 0003](adr/0003-construction-sites-retain-progress.md)).
 
-A build Order sends Workers to a site, and each contributes once it is in reach. One Worker builds in the time in the table. Each further Worker adds half as much as the one before, for 1×, 1.5×, 1.75× and 1.875× with one to four Workers. With no Worker in reach the site keeps its progress and shows **Waiting for Worker**. Nothing is built while a Robot stands on the footprint. The Workers go Idle when the building is finished.
+A build Order sends Workers to a site, and each contributes once it is in reach. One Worker builds in the time in the table. Each further Worker adds half as much as the one before, for 1×, 1.5×, 1.75× and 1.875× with one to four Workers. With no Worker in reach the site keeps its progress and shows **Waiting for Worker**. Nothing is built while a Unit stands on the footprint. The Workers go Idle when the building is finished.
 
 | Building | Wood | Ore | Construction | HP | Footprint |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -110,7 +110,7 @@ A player can remove their own buildings and Construction sites in two ways. Both
 
 Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal and Munitions Factories run on their own while supplied.
 
-A Robot Factory works through its Production queue one Robot at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Robot cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Robot appears on reachable ground beside the Factory. Every Factory can be paused.
+A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
 | Factory | Output | Inputs | Cycle |
 | --- | --- | --- | ---: |
@@ -119,7 +119,7 @@ A Robot Factory works through its Production queue one Robot at a time. It holds
 | Robot Factory | 1 Worker | 4 Metal + 2 Crystal | 15 s |
 | Robot Factory | 1 Combat robot | 8 Metal + 4 Crystal | 24 s |
 
-Each Side may have 24 Robots, counting live Robots and active builds. Entries wait in the queue while Goods or room under the cap are missing.
+Each Side may have 24 Units, counting live Units and active builds. Entries wait in the queue while Goods or room under the cap are missing.
 
 ## Combat and recovery
 
@@ -130,65 +130,65 @@ Each Side may have 24 Robots, counting live Robots and active builds. Entries wa
 | Turret | 200 | — | 12 | 1.2 s | 9 m |
 
 - Workers attack only on Orders and use no Ammo. A Worker that is attacked keeps gathering or building.
-- Idle Combat robots fire at visible enemy Combat robots in range. An attack Order can target any visible enemy Robot, building or Construction site, and ends when the target leaves sight.
-- On an **Attack-move**, Combat robots fight visible enemies in weapon range on the way (Combat robots first, then Turrets, Workers and other buildings), then carry on to the point.
-- Turrets fire at the nearest visible enemy Robot in range.
-- Each shot uses one Ammo, from the Combat robot's Magazine or the Turret owner's Stockpile. A Turret stops firing when the Stockpile has no Ammo.
+- Idle Combat units fire at visible enemy Combat units in range. An attack Order can target any visible enemy Unit, building or Construction site, and ends when the target leaves sight.
+- On an **Attack-move**, Combat units fight visible enemies in weapon range on the way (Combat units first, then Turrets, Workers and other buildings), then carry on to the point.
+- Turrets fire at the nearest visible enemy Unit in range.
+- Each shot uses one Ammo, from the Combat unit's Magazine or the Turret owner's Stockpile. A Turret stops firing when the Stockpile has no Ammo.
 
-Combat robots start with an empty Magazine that holds 24 Ammo. A player can order them to rearm at one of their Munitions Factories. They clear any attack, fill up from the Stockpile, and wait there until the Magazine is full.
+Combat units start with an empty Magazine that holds 24 Ammo. A player can order them to rearm at one of their Munitions Factories. They clear any attack, fill up from the Stockpile, and wait there until the Magazine is full.
 
-Each Combat robot also has an **Auto-rearm** setting, off by default:
+Each Combat unit also has an **Auto-rearm** setting, off by default:
 
-- **Off:** an empty Magazine stops the Robot and drops its Order queue. Attack Orders are refused until it rearms.
-- **On:** an empty Magazine sends the Robot to the nearest reachable Munitions Factory of its Side. It then resumes its Order, if that is still valid, and the rest of its queue. A partly filled Magazine is enough to resume an attack. With no Ammo in the Stockpile it waits at the Factory. With no reachable Factory it stops and drops its queue.
+- **Off:** an empty Magazine stops the Unit and drops its Order queue. Attack Orders are refused until it rearms.
+- **On:** an empty Magazine sends the Unit to the nearest reachable Munitions Factory of its Side. It then resumes its Order, if that is still valid, and the rest of its queue. A partly filled Magazine is enough to resume an attack. With no Ammo in the Stockpile it waits at the Factory. With no reachable Factory it stops and drops its queue.
 
 A new valid Order overrides a rearm trip.
 
-Finished buildings, HQs included, heal 2.5% of their maximum HP per second once five seconds have passed without damage. Construction sites don't heal. An idle Robot within 8 m of one of its own operational HQs heals 5 HP per second after the same delay. It stops healing when it leaves or starts doing something, including firing on its own or waiting to rearm.
+Finished buildings, HQs included, heal 2.5% of their maximum HP per second once five seconds have passed without damage. Construction sites don't heal. An idle Unit within 8 m of one of its own operational HQs heals 5 HP per second after the same delay. It stops healing when it leaves or starts doing something, including firing on its own or waiting to rearm.
 
 ## Defeat and victory
 
-A Side is Defeated when it has no finished HQ left or when it Surrenders. An HQ Construction site doesn't count. All its Robots and buildings are destroyed. The match goes on until one Team is left, and that Team wins. If the last Teams fall in the same tick, the match is a Draw.
+A Side is Defeated when it has no finished HQ left or when it Surrenders. An HQ Construction site doesn't count. All its Units and buildings are destroyed. The match goes on until one Team is left, and that Team wins. If the last Teams fall in the same tick, the match is a Draw.
 
 A Defeated player spectates. They keep their Team's view while an ally still plays, and otherwise see everything.
 
 ## Bots
 
-- There is one difficulty. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat robots keep Auto-rearm on.
+- There is one difficulty. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat units keep Auto-rearm on.
 - A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
 - Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. If no spot near a Deposit is in sight, it sends a Worker to look first.
 - After the opening it replaces lost buildings first, puts idle Workers to work, builds up to two of each Factory as its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build Turrets.
-- It keeps two fully loaded Combat robots near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack.
-- An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat robots and Turrets that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
+- It keeps two fully loaded Combat units near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack.
+- An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and Turrets that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
 
 ## Player controls
 
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
 
-- **Select:** left-click a Robot or building, or drag a box over Robots. Shift adds or toggles. `Q` selects all Combat robots, and Shift+`Q` adds them.
-- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, or a Munitions Factory to rearm. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat robots, and `T` toggles their Auto-rearm.
-- **Queue:** Shift with any right-click Order adds it to each Robot's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station.
-- **Mixed selections:** Robots that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
-- **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Robot can be in several groups.
-- **Idle Robots:** `I` selects the next Idle Robot and centers the camera on it, and Shift+`I` selects them all. The HUD counts Idle Workers and Combat robots, and clicking a count selects them. A damaged Robot healing at an HQ isn't Idle.
+- **Select:** left-click a Unit or building, or drag a box over Units. Shift adds or toggles. `Q` selects all Combat units, and Shift+`Q` adds them.
+- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, or a Munitions Factory to rearm. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
+- **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station.
+- **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
+- **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
+- **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts Idle Workers and Combat units, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
 - **Build:** press `B` and a digit, or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
 - **Camera:** pan with WASD, the arrow keys or the screen edges, zoom with the wheel, and turn by dragging the middle mouse button or holding comma or period. Home returns to the Start heading. Space centers once on the selection, or on the nearer HQ when nothing is selected. Pressing it again switches to the other HQ.
 
 The camera is pitched 55° and starts over the player's own HQ, facing the Map centre. It stays within the Map, zooms between 14 and 56 m, and keeps its height over Cliffs.
 
-Path markers show where the player's selected Robots are heading: the path of the current Order, straight lines between queued Orders, and a marker per Order coloured by kind. Each Order also leaves a short ping where it was given. Command groups, the Idle finder and Path markers are local to the player and aren't recorded.
+Path markers show where the player's selected Units are heading: the path of the current Order, straight lines between queued Orders, and a marker per Order coloured by kind. Each Order also leaves a short ping where it was given. Command groups, the Idle finder and Path markers are local to the player and aren't recorded.
 
 ## HUD
 
 - The HUD always shows the Stockpile count of each Good the player's Faction uses, the match time, the build bar and the Minimap. The build bar holds what the Faction can place. The Minimap is turned in quarter turns to roughly match the Start heading, and clicking it centers the camera.
-- The selection panel shows health and activity, counts for a group, a single Worker's cargo, a single Combat robot's Ammo, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
-- A Robot Factory offers the Robots it makes and shows its active build, its queue and what the next build is waiting for.
-- Selected or damaged Robots and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
-- A Spectator gives no Orders. They see each Side's Faction, Stockpile and Robots, and can switch between the whole Map and one Side's or Team's fog.
+- The selection panel shows health and activity, counts for a group, a single Worker's cargo, a single Combat unit's Ammo, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
+- A Production building offers the Units it makes and shows its active build, its queue and what the next build is waiting for.
+- Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
+- A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.
 - A Solo match with no human in any Seat, and any Replay, can be paused and played at 0.5×, 1×, 2×, 4× or 8×.
-- `F3` opens a debug menu that explores or reveals the Map, adds Goods and spawns Robots. It isn't available in LAN matches.
+- `F3` opens a debug menu that explores or reveals the Map, adds Goods and spawns Units. It isn't available in LAN matches.
 
 ## Screens, graphics and sound
 

@@ -4,7 +4,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -60,7 +60,7 @@ public sealed class CustomCatalogAndTuningTests
     {
         MatchRulesResource defaultRules = MatchConfig.LoadDefaultRules();
         BuildingDefinition defaultTurret = BuildingCatalog.Default.Find(BuildingIds.Turret)!;
-        RobotDefinition defaultWorker = RobotCatalog.Default.Find(RobotIds.Worker)!;
+        UnitDefinition defaultWorker = UnitCatalog.Default.Find(UnitIds.Worker)!;
         GoodDefinition defaultWood = GoodCatalog.GetDefinition(ShippedGoods.Wood)!;
 
         var customTurret = (BuildingDefinition)defaultTurret.Duplicate();
@@ -68,7 +68,7 @@ public sealed class CustomCatalogAndTuningTests
         customTurret.MaxHp = 345;
         customTurret.FootprintCells = new Vector2I(5, 4);
 
-        var customWorker = (RobotDefinition)defaultWorker.Duplicate();
+        var customWorker = (UnitDefinition)defaultWorker.Duplicate();
         customWorker.DisplayName = "Custom Worker";
         customWorker.MaxHp = 111;
 
@@ -77,7 +77,7 @@ public sealed class CustomCatalogAndTuningTests
 
         var customRules = (MatchRulesResource)defaultRules.Duplicate();
         customRules.BuildingCatalog = new BuildingCatalogResource { Buildings = [customTurret] };
-        customRules.RobotCatalog = new RobotCatalogResource { Robots = [customWorker] };
+        customRules.UnitCatalog = new UnitCatalogResource { Units = [customWorker] };
         customRules.GoodCatalog = new GoodCatalogResource { Goods = [customWood] };
 
         MatchConfig config = MatchConfig.FromRules(customRules).WithOpeningWorkers(1);
@@ -90,8 +90,8 @@ public sealed class CustomCatalogAndTuningTests
         ArenaBuildResult arena = ArenaBuilder.BuildArena(root, config, initializeMatch: true);
         MatchController match = arena.MatchController;
 
-        // 1. Opening Worker uses custom RobotDefinition
-        IReadOnlyList<Robot> workers = match.GetRobots(SideId.Cyan);
+        // 1. Opening Worker uses custom UnitDefinition
+        IReadOnlyList<Unit> workers = match.GetUnits(SideId.Cyan);
         AssertThat(workers.Count).IsEqual(1);
         AssertThat(workers[0].Definition).IsSame(customWorker);
         AssertThat(workers[0].MaxHp).IsEqual(111);
@@ -136,8 +136,8 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(box.Size.Z).IsEqualApprox(4f, 0.001f);
 
         // 4. LAN proxy paths also use custom MatchConfig definitions
-        Robot proxyRobot = match.GuestViews.ShowRobot(TestViews.Robot(901, SideId.Orange, RobotIds.Worker, new Vector3(20f, 0f, 20f)));
-        AssertThat(proxyRobot.Definition).IsSame(customWorker);
+        Unit proxyUnit = match.GuestViews.ShowUnit(TestViews.Unit(901, SideId.Orange, UnitIds.Worker, new Vector3(20f, 0f, 20f)));
+        AssertThat(proxyUnit.Definition).IsSame(customWorker);
 
         match.GuestViews.ShowBuilding(TestViews.Building(902, SideId.Orange, BuildingIds.Turret, new Vector3(18f, 0f, 18f), 345, 345));
         AssertThat(match.TryGetBuilding(new EntityId(902), out Building? proxyTurret)).IsTrue();
@@ -168,7 +168,7 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(customRules.ConstructionMaxSpeedMultiplier).IsEqualApprox(2f, 0.001f);
         AssertThat(customRules.ConstructionAdditionalBuilderDecay).IsEqualApprox(0.5f, 0.001f);
         AssertThat(customRules.PlacementBoundsMargin).IsEqualApprox(0.5f, 0.001f);
-        AssertThat(customRules.PlacementRobotClearancePadding).IsEqualApprox(0.12f, 0.001f);
+        AssertThat(customRules.PlacementUnitClearancePadding).IsEqualApprox(0.12f, 0.001f);
         AssertThat(customRules.PlacementDepositClearancePadding).IsEqualApprox(0.2f, 0.001f);
         AssertThat(customRules.PlacementObstacleClearancePadding).IsEqualApprox(0.1f, 0.001f);
 

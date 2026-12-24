@@ -188,14 +188,14 @@ public sealed class HudSceneTests
 
             AssertThat(cards).ContainsExactly(BuildingCatalog.Default.Buildable);
 
-            RobotFactoryPanelView factory = hud.SelectionView.FactoryPanel;
-            for (int i = 0; i < RobotFactoryPanelView.SlotCount; i++)
+            ProductionBuildingPanelView factory = hud.SelectionView.FactoryPanel;
+            for (int i = 0; i < ProductionBuildingPanelView.SlotCount; i++)
             {
                 AssertThat(factory.Slot(i).Name.ToString()).IsEqual($"Slot_{i}");
             }
 
-            AssertThat(factory.QueueButton(RobotIds.Worker).Button.Badge!.Key).IsEqual("Z");
-            AssertThat(factory.QueueButton(RobotIds.CombatRobot).Button.Badge!.Key).IsEqual("X");
+            AssertThat(factory.QueueButton(UnitIds.Worker).Button.Badge!.Key).IsEqual("Z");
+            AssertThat(factory.QueueButton(UnitIds.CombatRobot).Button.Badge!.Key).IsEqual("X");
             AssertThat(factory.ProductionPauseButton.Badge!.Key).IsEqual("P");
         }
         finally

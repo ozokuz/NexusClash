@@ -3,7 +3,7 @@ using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using Xunit;
@@ -54,5 +54,5 @@ public sealed class EarlyEconomyStageTests
 
     private static bool HasStaffedWoodStation(Match match, SideId side) =>
         match.Buildings.Any(station => station is { IsAlive: true, IsOperational: true } && station.Side == side && station.Definition == TestMatches.Station
-            && match.Robots.Any(robot => robot.IsAlive && robot.Gathering is GatheringState job && job.Station == station.Id));
+            && match.Units.Any(unit => unit.IsAlive && unit.Gathering is GatheringState job && job.Station == station.Id));
 }

@@ -2,7 +2,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -13,7 +13,7 @@ namespace NexusClash.Ui.Screens;
 
 /// <summary>
 /// The F3 debug menu at the right edge, authored in match_debug_menu.tscn: explore or reveal
-/// the map, add Goods and spawn Robots for the local player. Every tool that changes the match is a
+/// the map, add Goods and spawn Units for the local player. Every tool that changes the match is a
 /// debug order (<see cref="MatchController.GiveDebugOrder"/>), so a Solo Replay records it.
 /// </summary>
 public sealed partial class MatchDebugMenu : Control
@@ -34,12 +34,12 @@ public sealed partial class MatchDebugMenu : Control
     [Export] private Label _status = null!;
 
     private MatchController? _boundMatch;
-    private RobotCatalog? _shownRobots;
+    private UnitCatalog? _shownUnits;
 
     public Control Root => this;
     public bool IsOpen => Visible;
 
-    /// <summary>The button that spawns Robot <paramref name="type"/>, once the menu has opened on a match with it.</summary>
+    /// <summary>The button that spawns Unit <paramref name="type"/>, once the menu has opened on a match with it.</summary>
     public UiButton SpawnButton(DefinitionId type) => _spawnButtons.GetNode<UiButton>($"Spawn_{type}");
 
     /// <summary>Instantiates the authored debug menu scene.</summary>
@@ -51,7 +51,7 @@ public sealed partial class MatchDebugMenu : Control
     public void Open(MatchController? match)
     {
         _boundMatch = match;
-        ShowSpawnButtons(match?.Config?.Robots ?? RobotCatalog.Default);
+        ShowSpawnButtons(match?.Config?.Units ?? UnitCatalog.Default);
         UpdateFullMapVisibilityButton();
         _status.Visible = false;
         Visible = true;
@@ -92,29 +92,29 @@ public sealed partial class MatchDebugMenu : Control
     /// <summary>Connected to CloseButton in match_debug_menu.tscn.</summary>
     public void OnClosePressed() => EmitSignal(SignalName.CloseRequested);
 
-    /// <summary>One button per Robot of <paramref name="robots"/>, in catalogue order.</summary>
-    private void ShowSpawnButtons(RobotCatalog robots)
+    /// <summary>One button per Unit of <paramref name="units"/>, in catalogue order.</summary>
+    private void ShowSpawnButtons(UnitCatalog units)
     {
-        if (ReferenceEquals(_shownRobots, robots))
+        if (ReferenceEquals(_shownUnits, units))
         {
             return;
         }
 
-        _shownRobots = robots;
+        _shownUnits = units;
         foreach (Node old in _spawnButtons.GetChildren())
         {
             _spawnButtons.RemoveChild(old);
             old.QueueFree();
         }
 
-        foreach (RobotDefinition robot in robots.All)
+        foreach (UnitDefinition unit in units.All)
         {
-            DefinitionId id = robot.DefinitionId;
+            DefinitionId id = unit.DefinitionId;
             UiButton button = _spawnButtonScene.Instantiate<UiButton>();
             button.Name = $"Spawn_{id}";
             _spawnButtons.AddChild(button);
-            button.Text = $"Spawn {robot.DisplayName}";
-            button.Pressed += () => SpawnRobot(id);
+            button.Text = $"Spawn {unit.DisplayName}";
+            button.Pressed += () => SpawnUnit(id);
         }
     }
 
@@ -125,8 +125,8 @@ public sealed partial class MatchDebugMenu : Control
         _fullMapVisibilityButton.ThemeTypeVariation = reveal ? UiStyles.AccentButton : UiStyles.Button;
     }
 
-    /// <summary>Spawns a Robot <paramref name="type"/> for the local player beside their HQ, or shows why it cannot.</summary>
-    public void SpawnRobot(DefinitionId type)
+    /// <summary>Spawns a Unit <paramref name="type"/> for the local player beside their HQ, or shows why it cannot.</summary>
+    public void SpawnUnit(DefinitionId type)
     {
         if (_boundMatch == null)
         {
@@ -136,7 +136,7 @@ public sealed partial class MatchDebugMenu : Control
         Building? hq = _boundMatch.LocalHq;
         OrderOutcome? outcome = hq == null || !hq.IsAlive
             ? null
-            : _boundMatch.GiveDebugOrder(MatchOrder.DebugSpawnRobot(_boundMatch.LocalSide, hq.Id, type));
+            : _boundMatch.GiveDebugOrder(MatchOrder.DebugSpawnUnit(_boundMatch.LocalSide, hq.Id, type));
         if (outcome is not { Applied: true })
         {
             _status.Visible = true;

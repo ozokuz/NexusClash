@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
@@ -83,9 +83,9 @@ public sealed class SpectatorViewTests
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         FogOfWarSystem fog = nav.FogOfWar;
-        Robot cyanWorker = nav.MatchController.GetRobots(SideId.Cyan)[0];
-        Robot orangeWorker = nav.MatchController.GetRobots(SideId.Orange)[0];
-        Robot limeWorker = nav.MatchController.GetRobots(SideId.Lime)[0];
+        Unit cyanWorker = nav.MatchController.GetUnits(SideId.Cyan)[0];
+        Unit orangeWorker = nav.MatchController.GetUnits(SideId.Orange)[0];
+        Unit limeWorker = nav.MatchController.GetUnits(SideId.Lime)[0];
 
         var cyanTeam = FogView.Of(SideId.Cyan, SideId.Orange);
         var limeTeam = FogView.Of(SideId.Lime, SideId.Magenta);
@@ -111,8 +111,8 @@ public sealed class SpectatorViewTests
         RtsCameraController camera = nav.Arena!.CameraController;
         match.RunTicks(1); // the Teams see from the first tick
         Vector3 cyanHq = match.PlayerHq!.GlobalPosition;
-        Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
-        Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
+        Unit cyanWorker = match.GetUnits(SideId.Cyan)[0];
+        Unit orangeWorker = match.GetUnits(SideId.Orange)[0];
 
         AssertThat(fog.SpectatorViewChoices).ContainsExactly(FogView.FullReveal, FogView.Of(SideId.Cyan), FogView.Of(SideId.Orange));
         AssertThat(fog.SpectatorView).IsEqual(FogView.FullReveal);
@@ -141,8 +141,8 @@ public sealed class SpectatorViewTests
         FogOfWarSystem fog = nav.FogOfWar;
         MinimapView minimap = nav.Hud!.Minimap;
         match.RunTicks(1);
-        Robot cyanWorker = match.GetRobots(SideId.Cyan)[0];
-        Robot orangeWorker = match.GetRobots(SideId.Orange)[0];
+        Unit cyanWorker = match.GetUnits(SideId.Cyan)[0];
+        Unit orangeWorker = match.GetUnits(SideId.Orange)[0];
         Building cyanHq = match.PlayerHq!;
 
         fog.ShowSpectatorView(FogView.Of(SideId.Orange));
@@ -158,7 +158,7 @@ public sealed class SpectatorViewTests
     }
 
     [TestCase]
-    public void TheSpectatorSelectsAnySidesRobotsAndBuildingsButNoInputPathGivesOrders()
+    public void TheSpectatorSelectsAnySidesUnitsAndBuildingsButNoInputPathGivesOrders()
     {
         NavSceneRoot nav = WatchBotVsBot();
         MatchController match = nav.MatchController;
@@ -167,25 +167,25 @@ public sealed class SpectatorViewTests
         RtsCameraController camera = nav.Arena!.CameraController;
         Vector2 screen = camera.GetViewport().GetVisibleRect().Size;
 
-        // Box selection takes the Robots of whichever Side is in view.
+        // Box selection takes the Units of whichever Side is in view.
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {
             camera.CenterOn(match.GetHq(side)!.GlobalPosition);
             input.PerformBoxSelection(Vector2.Zero, screen, shiftHeld: false);
-            AssertThat(selection.SelectedRobots.Count).IsGreater(0);
-            foreach (Robot robot in selection.SelectedRobots)
+            AssertThat(selection.SelectedUnits.Count).IsGreater(0);
+            foreach (Unit unit in selection.SelectedUnits)
             {
-                AssertThat(robot.Side).IsEqual(side);
+                AssertThat(unit.Side).IsEqual(side);
             }
         }
 
         // Right-clicking with Orange's Workers selected moves nothing and attacks nothing.
-        List<Robot> selected = new(selection.SelectedRobots);
+        List<Unit> selected = new(selection.SelectedUnits);
         input.HandleRightClickTarget(nav.Arena.Ground, Vector3.Zero, shiftHeld: false);
         input.HandleRightClickTarget(match.PlayerHq, match.PlayerHq!.GlobalPosition, shiftHeld: false);
-        foreach (Robot robot in selected)
+        foreach (Unit unit in selected)
         {
-            AssertThat(robot.Mover!.IsMoving).IsFalse();
+            AssertThat(unit.Mover!.IsMoving).IsFalse();
         }
 
         AssertThat(input.IssueMoveOrderForLocalPlayer(selected, Vector3.Zero).AnyAccepted).IsFalse();
@@ -203,14 +203,14 @@ public sealed class SpectatorViewTests
         SelectionPanelView card = nav.Hud!.SelectionView;
         AssertThat(card.IsVisible).IsTrue();
         AssertThat(card.FactoryPanel.IsShown).IsFalse();
-        card.FactoryPanel.OnQueueClicked(RobotIds.Worker);
+        card.FactoryPanel.OnQueueClicked(UnitIds.Worker);
         AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, shiftHeld: false, match)).IsFalse();
-        AssertThat(factory.RobotFactory!.WaitingCount).IsEqual(0);
-        AssertThat(factory.RobotFactory.HasActiveBuild).IsFalse();
+        AssertThat(factory.ProductionBuilding!.WaitingCount).IsEqual(0);
+        AssertThat(factory.ProductionBuilding.HasActiveBuild).IsFalse();
     }
 
     [TestCase]
-    public void TheSidePanelShowsEverySidesStockpileRobotsAndBuildingsInPlaceOfTheOwnSideHud()
+    public void TheSidePanelShowsEverySidesStockpileUnitsAndBuildingsInPlaceOfTheOwnSideHud()
     {
         NavSceneRoot nav = WatchBotVsBot();
         MatchController match = nav.MatchController;
@@ -232,8 +232,8 @@ public sealed class SpectatorViewTests
         AssertThat(orange.SideName).IsEqual("Orange");
         AssertThat(orange.Stockpile.AmountText(ShippedGoods.Wood)).IsEqual("7");
         AssertThat(orange.Stockpile.AmountText(ShippedGoods.Ammo)).IsEqual("11");
-        int cap = match.Config!.DefaultFaction.RobotCap;
-        AssertThat(orange.Stockpile.RobotCapText).IsEqual($"{match.GetSide(SideId.Orange).UsedRobotCap}/{cap}");
+        int cap = match.Config!.DefaultFaction.UnitCap;
+        AssertThat(orange.Stockpile.UnitCapText).IsEqual($"{match.GetSide(SideId.Orange).UsedUnitCap}/{cap}");
         AssertThat(cyan.BuildingCountText).IsEqual("2 buildings");
         AssertThat(orange.BuildingCountText).IsEqual("1 building");
     }
@@ -282,7 +282,7 @@ public sealed class SpectatorViewTests
         AssertThat(flow.IsVictoryScreenVisible).IsTrue();
         AssertThat(flow.VictoryHeading!.Text).IsEqual("Cyan wins");
         AssertThat(flow.VictoryReasonText!.Text).IsEqual("HQ destroyed");
-        AssertThat(flow.VictorySummaryText!.Text).NotContains("Robots");
+        AssertThat(flow.VictorySummaryText!.Text).NotContains("Units");
         AssertThat(flow.VictoryRestartButton!.Visible).IsTrue();
         AssertThat(flow.VictoryQuitToTitleButton!.Visible).IsTrue();
     }

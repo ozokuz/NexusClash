@@ -1,6 +1,6 @@
 namespace NexusClash.Systems.Orders;
 
-/// <summary>Outcome of turning Auto-rearm on or off for one or more Robots.</summary>
+/// <summary>Outcome of turning Auto-rearm on or off for one or more Units.</summary>
 public readonly struct AutoRearmOrderResult
 {
     public readonly int AcceptedCount;

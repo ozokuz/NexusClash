@@ -64,7 +64,7 @@ public sealed class LanFactionTests
         MatchController hostMatch = host.MatchController;
         AssertThat(BuildBarOf(host)).IsEqual(_clankersBuildings);
         hostMatch.RunTicks(30);
-        AssertThat(TestRobots.Of(hostMatch, SideId.Orange).Select(robot => robot.Definition).ToArray())
+        AssertThat(TestUnits.Of(hostMatch, SideId.Orange).Select(unit => unit.Definition).ToArray())
             .IsEqual(new[] { SecondFaction.Hauler, SecondFaction.Hauler, SecondFaction.Hauler });
         byte[] running = LanTestHelper.SerializeLastTickForGuest(hostMatch);
         hostMatch.Surrender(SideId.Cyan);
@@ -77,7 +77,7 @@ public sealed class LanFactionTests
         AssertThat(BuildBarOf(guest)).IsEqual(SecondFaction.Buildings);
         AssertThat(guest.Hud!.StockpileBar.IsShown(ShippedGoods.Ammo)).IsFalse();
         AssertThat(guestMatch.LastView!.SideOf(SideId.Orange)!.Faction).IsEqual(SecondFaction.Homesteaders);
-        AssertThat(guestMatch.GetRobots(SideId.Orange).Count).IsEqual(3);
+        AssertThat(guestMatch.GetUnits(SideId.Orange).Count).IsEqual(3);
 
         LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, ended);
         AssertThat(guestMatch.Result).IsEqual(MatchResult.Victory);

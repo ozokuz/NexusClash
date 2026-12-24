@@ -4,7 +4,7 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
@@ -54,19 +54,19 @@ public sealed class WorldHealthBarTests
                 AssertThat(bar.IsVisible).IsFalse();
             }
 
-            foreach (RobotDefinition def in RobotCatalog.Default.All)
+            foreach (UnitDefinition def in UnitCatalog.Default.All)
             {
                 AssertThat(def.Scene).IsNotNull();
-                Robot robot = def.Scene!.Instantiate<Robot>();
-                host.AddChild(robot);
-                robot.InitializeEntity(SideId.Cyan, def.DisplayName, def.MaxHp, def.SightRange);
+                Unit unit = def.Scene!.Instantiate<Unit>();
+                host.AddChild(unit);
+                unit.InitializeEntity(SideId.Cyan, def.DisplayName, def.MaxHp, def.SightRange);
 
-                Node3D? anchor = robot.GetNodeOrNull<Node3D>("Visuals/HealthBarAnchor");
+                Node3D? anchor = unit.GetNodeOrNull<Node3D>("Visuals/HealthBarAnchor");
                 AssertThat(anchor).IsNotNull();
                 WorldHealthBar? bar = anchor!.GetNodeOrNull<WorldHealthBar>("WorldHealthBar");
                 AssertThat(bar).IsNotNull();
                 AssertThat(bar!.SceneFilePath).IsEqual(WorldHealthBar.ScenePath);
-                AssertThat(robot.WorldHealthBar).IsSame(bar);
+                AssertThat(unit.WorldHealthBar).IsSame(bar);
                 AssertThat(bar.IsVisible).IsFalse();
             }
         }

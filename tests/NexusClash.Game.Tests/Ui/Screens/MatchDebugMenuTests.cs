@@ -8,7 +8,7 @@ using NexusClash.Tools;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Tests.Systems.Replays;
@@ -36,15 +36,15 @@ public sealed class MatchDebugMenuTests
             match.SetBotEnabled(false);
             host.AddChild(menu);
             menu.Open(match);
-            int robotsBefore = RobotsOf(match);
+            int unitsBefore = UnitsOf(match);
 
-            menu.SpawnRobot(RobotIds.CombatRobot);
+            menu.SpawnUnit(UnitIds.CombatRobot);
             menu.OnAddGoodsPressed();
             menu.OnExploreMapPressed();
 
-            AssertThat(RobotsOf(match)).IsEqual(robotsBefore + 1);
-            EntityId spawned = NewestRobotOf(match);
-            AssertThat(match.TryGetRobot(spawned, out _)).IsTrue();
+            AssertThat(UnitsOf(match)).IsEqual(unitsBefore + 1);
+            EntityId spawned = NewestUnitOf(match);
+            AssertThat(match.TryGetUnit(spawned, out _)).IsTrue();
             List<MatchOrderKind> recorded = new();
             foreach (AppliedOrder applied in match.Recorder!.Orders)
             {
@@ -52,7 +52,7 @@ public sealed class MatchDebugMenuTests
                 recorded.Add(applied.Order.Kind);
             }
 
-            AssertThat(recorded).ContainsExactly(MatchOrderKind.DebugSpawnRobot, MatchOrderKind.DebugAddGoods, MatchOrderKind.DebugExploreMap);
+            AssertThat(recorded).ContainsExactly(MatchOrderKind.DebugSpawnUnit, MatchOrderKind.DebugAddGoods, MatchOrderKind.DebugExploreMap);
         }
         finally
         {
@@ -98,47 +98,47 @@ public sealed class MatchDebugMenuTests
         }
     }
 
-    /// <summary>A debug destroy of the local Side's first Robot is refused at once, and the Robot stays.</summary>
+    /// <summary>A debug destroy of the local Side's first Unit is refused at once, and the Unit stays.</summary>
     private static void AssertDestroyRefused(MatchController match)
     {
-        EntityId robot = EntityId.None;
-        foreach (RobotState state in match.Simulation!.Robots)
+        EntityId unit = EntityId.None;
+        foreach (UnitState state in match.Simulation!.Units)
         {
             if (state.IsAlive && state.Side == match.LocalSide)
             {
-                robot = state.Id;
+                unit = state.Id;
                 break;
             }
         }
 
         OrderOutcome? answer = null;
-        match.Submit(MatchOrder.DebugDestroy(match.LocalSide, robot), outcome => answer = outcome);
+        match.Submit(MatchOrder.DebugDestroy(match.LocalSide, unit), outcome => answer = outcome);
         AssertThat(answer.HasValue).IsTrue();
         AssertThat(answer!.Value.Rejection).IsEqual(OrderRejection.InvalidOrder);
-        AssertThat(match.Simulation.TryGetRobot(robot, out _)).IsTrue();
+        AssertThat(match.Simulation.TryGetUnit(unit, out _)).IsTrue();
     }
 
-    /// <summary>The local Side's live Robot with the highest id: the one spawned last.</summary>
-    private static EntityId NewestRobotOf(MatchController match)
+    /// <summary>The local Side's live Unit with the highest id: the one spawned last.</summary>
+    private static EntityId NewestUnitOf(MatchController match)
     {
         EntityId newest = EntityId.None;
-        foreach (RobotState robot in match.Simulation!.Robots)
+        foreach (UnitState unit in match.Simulation!.Units)
         {
-            if (robot.IsAlive && robot.Side == match.LocalSide && robot.Id.CompareTo(newest) > 0)
+            if (unit.IsAlive && unit.Side == match.LocalSide && unit.Id.CompareTo(newest) > 0)
             {
-                newest = robot.Id;
+                newest = unit.Id;
             }
         }
 
         return newest;
     }
 
-    private static int RobotsOf(MatchController match)
+    private static int UnitsOf(MatchController match)
     {
         int count = 0;
-        foreach (RobotState robot in match.Simulation!.Robots)
+        foreach (UnitState unit in match.Simulation!.Units)
         {
-            if (robot.IsAlive && robot.Side == match.LocalSide)
+            if (unit.IsAlive && unit.Side == match.LocalSide)
             {
                 count++;
             }

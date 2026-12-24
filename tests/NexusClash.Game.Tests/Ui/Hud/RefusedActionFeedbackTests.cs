@@ -3,7 +3,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -22,7 +22,7 @@ namespace NexusClash.Tests.Ui.Hud;
 /// <summary>
 /// GdUnit4 port of Unity's RefusedActionFeedbackVerifier: rate-limited Error (0.3s)
 /// and Alert (10s) audio cues, cursor box flash + clamping, notice line refresh/expiry,
-/// Combat robot notes, and HQ under attack alert chime.
+/// Combat unit notes, and HQ under attack alert chime.
 /// </summary>
 [TestSuite]
 public sealed class RefusedActionFeedbackTests
@@ -138,12 +138,12 @@ public sealed class RefusedActionFeedbackTests
             hud.Notice.Tick(0.3f);
             AssertThat(hud.Notice.IsVisible).IsFalse();
 
-            // HQ under attack alert + 10s rate limit: an enemy Combat robot shoots the HQ.
+            // HQ under attack alert + 10s rate limit: an enemy Combat unit shoots the HQ.
             Building hq = match.PlayerHq!;
-            Robot attacker = match.SpawnRobot(SideId.Orange, RobotIds.CombatRobot,
+            Unit attacker = match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot,
                 OpenGround.Near(match, hq.GlobalPosition + new Vector3(7f, 0f, 0f), 1f));
             MatchStaging.SetAmmo(attacker, attacker.MagazineCapacity);
-            RobotCommandService.IssueAttackOrder(attacker, hq, match);
+            UnitCommandService.IssueAttackOrder(attacker, hq, match);
             void HitHq()
             {
                 int hp = hq.CurrentHp;

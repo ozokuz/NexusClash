@@ -1,7 +1,7 @@
 using System;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
@@ -28,22 +28,22 @@ internal static class SecondFaction
     public static IDisposable Install()
     {
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
-        var restore = new Restore(rules, rules.FactionCatalog, rules.BuildingCatalog, rules.RobotCatalog);
+        var restore = new Restore(rules, rules.FactionCatalog, rules.BuildingCatalog, rules.UnitCatalog);
         FactionDefinition homesteaders = new()
         {
             Id = Homesteaders.Value,
             DisplayName = "Homesteaders",
             Hq = BuildingIds.Hq.Value,
             Buildings = Array.ConvertAll(Buildings, id => id.Value),
-            OpeningRobots = new() { [Hauler.Value] = 3 },
+            OpeningUnits = new() { [Hauler.Value] = 3 },
             OpeningGoods = new() { ["wood"] = 60, ["ore"] = 30 },
-            RobotCap = 9,
+            UnitCap = 9,
         };
-        RobotDefinition hauler = TestCatalogs.CopyRobot(RobotIds.Worker, robot =>
+        UnitDefinition hauler = TestCatalogs.CopyUnit(UnitIds.Worker, unit =>
         {
-            robot.Id = Hauler.Value;
-            robot.DisplayName = "Hauler";
-            robot.BuildCost = new() { ["metal"] = 4 };
+            unit.Id = Hauler.Value;
+            unit.DisplayName = "Hauler";
+            unit.BuildCost = new() { ["metal"] = 4 };
         });
         BuildingDefinition workshop = TestCatalogs.CopyBuilding(BuildingIds.RobotFactory, building =>
         {
@@ -51,20 +51,20 @@ internal static class SecondFaction
             building.DisplayName = "Workshop";
             building.Produces = [Hauler.Value];
         });
-        rules.RobotCatalog = new RobotCatalogResource { Robots = [.. RobotCatalog.Default.All, hauler] };
+        rules.UnitCatalog = new UnitCatalogResource { Units = [.. UnitCatalog.Default.All, hauler] };
         rules.BuildingCatalog = new BuildingCatalogResource { Buildings = [.. BuildingCatalog.Default.All, workshop] };
         rules.FactionCatalog = new FactionCatalogResource { Factions = [.. MatchConfig.AvailableFactions, homesteaders] };
         return restore;
     }
 
     private sealed class Restore(
-        MatchRulesResource rules, FactionCatalogResource? factions, BuildingCatalogResource? buildings, RobotCatalogResource? robots) : IDisposable
+        MatchRulesResource rules, FactionCatalogResource? factions, BuildingCatalogResource? buildings, UnitCatalogResource? units) : IDisposable
     {
         public void Dispose()
         {
             rules.FactionCatalog = factions;
             rules.BuildingCatalog = buildings;
-            rules.RobotCatalog = robots;
+            rules.UnitCatalog = units;
         }
     }
 }

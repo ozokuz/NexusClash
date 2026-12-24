@@ -4,7 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Fog;
 
@@ -32,7 +32,7 @@ public sealed partial class FogOfWar
     }
 
     /// <summary>
-    /// True when <paramref name="viewer"/>'s Team sees Robot or building <paramref name="target"/>
+    /// True when <paramref name="viewer"/>'s Team sees Unit or building <paramref name="target"/>
     /// now: its own Team's always, an enemy when a timed reveal shows it or a sight source reaches
     /// its edge with nothing uphill in the way.
     /// </summary>
@@ -40,15 +40,15 @@ public sealed partial class FogOfWar
     {
         Vector3 center;
         Func<Vector3, Vector3> edge;
-        if (_match.TryGetRobot(target, out RobotState robot) && robot.IsAlive)
+        if (_match.TryGetUnit(target, out UnitState unit) && unit.IsAlive)
         {
-            if (!Enabled || AreAllies(robot.Side, viewer))
+            if (!Enabled || AreAllies(unit.Side, viewer))
             {
                 return true;
             }
 
-            center = robot.Position;
-            edge = robot.ClosestEdgePoint;
+            center = unit.Position;
+            edge = unit.ClosestEdgePoint;
         }
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
@@ -93,7 +93,7 @@ public sealed partial class FogOfWar
     }
 
     /// <summary>
-    /// True when <paramref name="attacker"/> may target Robot or building <paramref name="target"/>:
+    /// True when <paramref name="attacker"/> may target Unit or building <paramref name="target"/>:
     /// an enemy it sees, or an enemy starting HQ when its Side knows where those are.
     /// </summary>
     public bool CanTarget(SideId attacker, EntityId target)
@@ -157,12 +157,12 @@ public sealed partial class FogOfWar
         return false;
     }
 
-    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Robots, then buildings.</summary>
+    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Units, then buildings.</summary>
     private List<SightSource> TeamSources(SideId viewer)
     {
         IReadOnlyList<SideId> sides = TeamOf(viewer).Sides;
         _sources.Clear();
-        AddRobotSources(sides, _sources);
+        AddUnitSources(sides, _sources);
         foreach (BuildingState building in _match.Buildings)
         {
             if (building.IsAlive && IsOnTeam(sides, building.Side))
@@ -174,13 +174,13 @@ public sealed partial class FogOfWar
         return _sources;
     }
 
-    private void AddRobotSources(IReadOnlyList<SideId> sides, List<SightSource> sources)
+    private void AddUnitSources(IReadOnlyList<SideId> sides, List<SightSource> sources)
     {
-        foreach (RobotState robot in _match.Robots)
+        foreach (UnitState unit in _match.Units)
         {
-            if (robot.IsAlive && IsOnTeam(sides, robot.Side))
+            if (unit.IsAlive && IsOnTeam(sides, unit.Side))
             {
-                sources.Add(new SightSource(robot.Position, _match.Definitions.GetRobot(robot.Definition).SightRange));
+                sources.Add(new SightSource(unit.Position, _match.Definitions.GetUnit(unit.Definition).SightRange));
             }
         }
     }

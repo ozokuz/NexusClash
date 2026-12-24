@@ -10,16 +10,16 @@ internal static class TestFactionConfigs
 {
     /// <summary>
     /// A second Faction, the Settlers: the Clankers' HQ, Wood and Ore Stations, Metal Factory and Robot
-    /// Factory only, opening with one Combat robot and 15 Wood under a Robot cap of 3.
+    /// Factory only, opening with one Combat robot and 15 Wood under a Unit cap of 3.
     /// </summary>
     public static FactionRecord Settlers { get; } = new()
     {
         Id = new DefinitionId("test_settlers"),
         Hq = BuildingIds.Hq,
         Buildings = [BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.MetalFactory, BuildingIds.RobotFactory],
-        OpeningRobots = [new OpeningRobots(RobotIds.CombatRobot, 1)],
+        OpeningUnits = [new OpeningUnits(UnitIds.CombatRobot, 1)],
         OpeningGoods = ShippedGoods.Of(wood: 15),
-        RobotCap = 3,
+        UnitCap = 3,
     };
 
     extension(MatchConfig config)
@@ -34,7 +34,7 @@ internal static class TestFactionConfigs
         }
 
         public MatchConfig WithOpeningWorkers(int count) =>
-            config.WithDefaultFaction(faction => faction with { OpeningRobots = [new OpeningRobots(RobotIds.Worker, count)] });
+            config.WithDefaultFaction(faction => faction with { OpeningUnits = [new OpeningUnits(UnitIds.Worker, count)] });
 
         /// <summary>Adds <see cref="Settlers"/> and has Cyan play the Clankers and Orange the Settlers.</summary>
         public MatchConfig WithSettlersForOrange()

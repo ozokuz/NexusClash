@@ -51,30 +51,30 @@ public static class ControlBindings
     public const Key CameraResetHeading = Key.Home;
 
     public const string ActionQueueWorker = "queue_worker";
-    public const string ActionQueueCombatRobot = "queue_combat_robot";
+    public const string ActionQueueCombatUnit = "queue_combat_unit";
     public const string ActionToggleProductionPause = "toggle_production_pause";
-    public const string ActionSelectCombatRobots = "select_combat_robots";
-    public const string ActionRearmCombatRobots = "rearm_combat_robots";
+    public const string ActionSelectCombatUnits = "select_combat_units";
+    public const string ActionRearmCombatUnits = "rearm_combat_units";
     public const string ActionToggleAutoRearm = "toggle_auto_rearm";
     public const string ActionToggleControls = "toggle_controls";
-    public const string ActionFindIdleRobots = "find_idle_robots";
+    public const string ActionFindIdleUnits = "find_idle_units";
 
     public const Key QueueWorker = Key.Z;
-    public const Key QueueCombatRobot = Key.X;
+    public const Key QueueCombatUnit = Key.X;
 
-    /// <summary>The Production queue keys: the selected factory's Robot i is on QueueRobot[i], and later Robots have none.</summary>
-    public static readonly Key[] QueueRobot = { QueueWorker, QueueCombatRobot };
+    /// <summary>The Production queue keys: the selected factory's Unit i is on QueueUnit[i], and later Units have none.</summary>
+    public static readonly Key[] QueueUnit = { QueueWorker, QueueCombatUnit };
     public const Key ToggleProductionPause = Key.P;
-    public const Key SelectCombatRobots = Key.Q;
-    public const Key RearmCombatRobots = Key.R;
+    public const Key SelectCombatUnits = Key.Q;
+    public const Key RearmCombatUnits = Key.R;
 
     /// <summary>While placing a building, R turns its ghost a quarter turn instead of Rearming.</summary>
     public const Key RotatePlacement = Key.R;
     public const Key ToggleAutoRearm = Key.T;
     public const Key ToggleControls = Key.F1;
 
-    /// <summary>I cycles through Idle Robots; Shift+I selects all of them.</summary>
-    public const Key FindIdleRobots = Key.I;
+    /// <summary>I cycles through Idle Units; Shift+I selects all of them.</summary>
+    public const Key FindIdleUnits = Key.I;
 
     public const string ActionBuildMenu = "build_menu";
 
@@ -104,13 +104,13 @@ public static class ControlBindings
         RegisterKeyAction(ActionCameraResetHeading, CameraResetHeading);
 
         RegisterKeyAction(ActionQueueWorker, QueueWorker);
-        RegisterKeyAction(ActionQueueCombatRobot, QueueCombatRobot);
+        RegisterKeyAction(ActionQueueCombatUnit, QueueCombatUnit);
         RegisterKeyAction(ActionToggleProductionPause, ToggleProductionPause);
-        RegisterKeyAction(ActionSelectCombatRobots, SelectCombatRobots);
-        RegisterKeyAction(ActionRearmCombatRobots, RearmCombatRobots);
+        RegisterKeyAction(ActionSelectCombatUnits, SelectCombatUnits);
+        RegisterKeyAction(ActionRearmCombatUnits, RearmCombatUnits);
         RegisterKeyAction(ActionToggleAutoRearm, ToggleAutoRearm);
         RegisterKeyAction(ActionToggleControls, ToggleControls);
-        RegisterKeyAction(ActionFindIdleRobots, FindIdleRobots);
+        RegisterKeyAction(ActionFindIdleUnits, FindIdleUnits);
         RegisterKeyAction(ActionBuildMenu, BuildMenu);
 
         for (int i = 0; i < PickBuilding.Length; i++)
@@ -151,12 +151,12 @@ public static class ControlBindings
     public static bool TryGetBuildingForKey(Key key, IReadOnlyList<DefinitionId> buildable, out DefinitionId type) =>
         TryGetForKey(PickBuilding, key, buildable, out type);
 
-    /// <summary>The Robot of <paramref name="produced"/>, what the selected factory makes, that <paramref name="key"/> queues.</summary>
-    public static bool TryGetRobotForKey(Key key, IReadOnlyList<DefinitionId> produced, out DefinitionId type) =>
-        TryGetForKey(QueueRobot, key, produced, out type);
+    /// <summary>The Unit of <paramref name="produced"/>, what the selected factory makes, that <paramref name="key"/> queues.</summary>
+    public static bool TryGetUnitForKey(Key key, IReadOnlyList<DefinitionId> produced, out DefinitionId type) =>
+        TryGetForKey(QueueUnit, key, produced, out type);
 
     /// <summary>The key that queues <paramref name="type"/>: its place among what its factory has <paramref name="produced"/>; none past the last key.</summary>
-    public static Key QueueRobotKey(DefinitionId type, IReadOnlyList<DefinitionId> produced) => KeyFor(QueueRobot, type, produced);
+    public static Key QueueUnitKey(DefinitionId type, IReadOnlyList<DefinitionId> produced) => KeyFor(QueueUnit, type, produced);
 
     private static bool TryGetForKey(Key[] keys, Key key, IReadOnlyList<DefinitionId> choices, out DefinitionId type)
     {
@@ -221,19 +221,19 @@ public static class ControlBindings
             new ControlsEntry("Center on minimap location", "LMB")),
         new ControlsSection("Orders",
             new ControlsEntry("Select / drag-select", "LMB"),
-            new ControlsEntry("Add to selection / toggle Robot", "Shift", "LMB"),
+            new ControlsEntry("Add to selection / toggle Unit", "Shift", "LMB"),
             new ControlsEntry("Move to a point on the ground", "RMB"),
             new ControlsEntry("Queue an order after the current one", "Shift", "RMB"),
             new ControlsEntry("Attack-move (ground or Minimap)", "Ctrl", "RMB"),
             new ControlsEntry("Queue an Attack-move after the current order", "Shift", "Ctrl", "RMB"),
             new ControlsEntry("Attack a visible enemy (Workers use melee)", "RMB"),
             new ControlsEntry("Rearm at a building that supplies the weapon", "RMB"),
-            new ControlsEntry("Rearm selected Combat robots", KeyLabel(RearmCombatRobots)),
-            new ControlsEntry("Toggle Auto-rearm on selected Combat robots", KeyLabel(ToggleAutoRearm)),
-            new ControlsEntry("Select all Combat robots", KeyLabel(SelectCombatRobots)),
-            new ControlsEntry("Add all Combat robots", "Shift", KeyLabel(SelectCombatRobots)),
-            new ControlsEntry("Next Idle Robot (and center camera)", KeyLabel(FindIdleRobots)),
-            new ControlsEntry("Select all Idle Robots", "Shift", KeyLabel(FindIdleRobots))),
+            new ControlsEntry("Rearm selected Combat units", KeyLabel(RearmCombatUnits)),
+            new ControlsEntry("Toggle Auto-rearm on selected Combat units", KeyLabel(ToggleAutoRearm)),
+            new ControlsEntry("Select all Combat units", KeyLabel(SelectCombatUnits)),
+            new ControlsEntry("Add all Combat units", "Shift", KeyLabel(SelectCombatUnits)),
+            new ControlsEntry("Next Idle Unit (and center camera)", KeyLabel(FindIdleUnits)),
+            new ControlsEntry("Select all Idle Units", "Shift", KeyLabel(FindIdleUnits))),
         new ControlsSection("Worker Orders",
             new ControlsEntry("Assign to Station", "RMB"),
             new ControlsEntry("Build / resume a Construction site", "RMB"),
@@ -250,9 +250,9 @@ public static class ControlBindings
             new ControlsEntry("Place and keep placing", "Shift", "LMB"),
             new ControlsEntry("Rotate building 90°", KeyLabel(RotatePlacement)),
             new ControlsEntry("Cancel placement", "Esc")),
-        new ControlsSection("Robot Factory",
+        new ControlsSection("Production building",
             new ControlsEntry("Queue Worker", KeyLabel(QueueWorker)),
-            new ControlsEntry("Queue Combat robot", KeyLabel(QueueCombatRobot)),
+            new ControlsEntry("Queue Combat unit", KeyLabel(QueueCombatUnit)),
             new ControlsEntry("Pause / resume production", KeyLabel(ToggleProductionPause))),
         new ControlsSection("Other",
             new ControlsEntry("This screen", KeyLabel(ToggleControls)),

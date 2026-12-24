@@ -5,7 +5,7 @@ using NexusClash.Entities;
 namespace NexusClash.Ui.World;
 
 /// <summary>
-/// Lightweight world-space health bar rendered over selected or damaged visible Robots,
+/// Lightweight world-space health bar rendered over selected or damaged visible Units,
 /// Buildings, and Construction sites. Authored in world_health_bar.tscn and instanced at
 /// each entity's HealthBarAnchor.
 /// </summary>

@@ -5,7 +5,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Tools;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -25,7 +25,7 @@ public sealed class CommandGroupsTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public async Task CtrlDigitSavesGroupAndDigitRecallsItWithoutDeadRobots()
+    public async Task CtrlDigitSavesGroupAndDigitRecallsItWithoutDeadUnits()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "CommandGroupsRoot" };
@@ -37,21 +37,21 @@ public sealed class CommandGroupsTests
             MatchController match = arena.MatchController;
             HumanPlayerInput input = arena.PlayerInput;
             SelectionManager selection = input.Selection;
-            IReadOnlyList<Robot> workers = match.GetRobots(SideId.Cyan);
-            Robot first = workers[0];
-            Robot second = workers[1];
-            Robot third = workers[2];
+            IReadOnlyList<Unit> workers = match.GetUnits(SideId.Cyan);
+            Unit first = workers[0];
+            Unit second = workers[1];
+            Unit third = workers[2];
 
-            selection.ReplaceWithRobots(new[] { first, second, third });
+            selection.ReplaceWithUnits(new[] { first, second, third });
             AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match, ctrlHeld: true)).IsTrue();
 
             selection.Clear();
             MatchStaging.Destroy(second);
 
             AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match)).IsTrue();
-            AssertThat(selection.SelectedRobots.Count).IsEqual(2);
-            AssertThat(selection.SelectedRobots.Contains(first)).IsTrue();
-            AssertThat(selection.SelectedRobots.Contains(third)).IsTrue();
+            AssertThat(selection.SelectedUnits.Count).IsEqual(2);
+            AssertThat(selection.SelectedUnits.Contains(first)).IsTrue();
+            AssertThat(selection.SelectedUnits.Contains(third)).IsTrue();
         }
         finally
         {
@@ -61,7 +61,7 @@ public sealed class CommandGroupsTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task ShiftDigitAddsSelectionAndRobotCanBeInSeveralGroups()
+    public async Task ShiftDigitAddsSelectionAndUnitCanBeInSeveralGroups()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "CommandGroupsRoot" };
@@ -73,27 +73,27 @@ public sealed class CommandGroupsTests
             MatchController match = arena.MatchController;
             HumanPlayerInput input = arena.PlayerInput;
             SelectionManager selection = input.Selection;
-            IReadOnlyList<Robot> workers = match.GetRobots(SideId.Cyan);
+            IReadOnlyList<Unit> workers = match.GetUnits(SideId.Cyan);
 
-            selection.SelectSingleRobot(workers[0]);
+            selection.SelectSingleUnit(workers[0]);
             input.HandleHotkey(Key.Key2, shiftHeld: false, match, ctrlHeld: true);
             input.HandleHotkey(Key.Key3, shiftHeld: false, match, ctrlHeld: true);
-            selection.SelectSingleRobot(workers[1]);
+            selection.SelectSingleUnit(workers[1]);
             AssertThat(input.HandleHotkey(Key.Key2, shiftHeld: true, match)).IsTrue();
 
             selection.Clear();
             input.HandleHotkey(Key.Key2, shiftHeld: false, match);
-            AssertThat(selection.SelectedRobots.Count).IsEqual(2);
-            AssertThat(selection.SelectedRobots.Contains(workers[0])).IsTrue();
-            AssertThat(selection.SelectedRobots.Contains(workers[1])).IsTrue();
+            AssertThat(selection.SelectedUnits.Count).IsEqual(2);
+            AssertThat(selection.SelectedUnits.Contains(workers[0])).IsTrue();
+            AssertThat(selection.SelectedUnits.Contains(workers[1])).IsTrue();
 
             input.HandleHotkey(Key.Key3, shiftHeld: false, match);
-            AssertThat(selection.SelectedRobots.Count).IsEqual(1);
-            AssertThat(selection.SelectedRobots[0]).IsEqual(workers[0]);
+            AssertThat(selection.SelectedUnits.Count).IsEqual(1);
+            AssertThat(selection.SelectedUnits[0]).IsEqual(workers[0]);
 
             // An empty group recalls nothing and keeps the selection.
             AssertThat(input.HandleHotkey(Key.Key0, shiftHeld: false, match)).IsFalse();
-            AssertThat(selection.SelectedRobots.Count).IsEqual(1);
+            AssertThat(selection.SelectedUnits.Count).IsEqual(1);
         }
         finally
         {
@@ -115,11 +115,11 @@ public sealed class CommandGroupsTests
             MatchController match = arena.MatchController;
             HumanPlayerInput input = arena.PlayerInput;
             RtsCameraController camera = arena.CameraController;
-            Robot a = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(10f, 0f, 20f));
-            Robot b = match.SpawnRobot(SideId.Cyan, RobotIds.CombatRobot, new Vector3(14f, 0f, 24f));
+            Unit a = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(10f, 0f, 20f));
+            Unit b = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(14f, 0f, 24f));
             Vector3 centre = (a.GlobalPosition + b.GlobalPosition) / 2f;
 
-            input.Selection.ReplaceWithRobots(new[] { a, b });
+            input.Selection.ReplaceWithUnits(new[] { a, b });
             input.HandleHotkey(Key.Key1, shiftHeld: false, match, ctrlHeld: true);
             input.Selection.Clear();
             camera.CenterOn(new Vector3(-20f, 0f, -20f));
@@ -131,7 +131,7 @@ public sealed class CommandGroupsTests
             AssertThat(input.HandleHotkey(Key.Key1, shiftHeld: false, match)).IsTrue();
             AssertThat(camera.FocusPoint.X).IsEqualApprox(centre.X, 0.01f);
             AssertThat(camera.FocusPoint.Z).IsEqualApprox(centre.Z, 0.01f);
-            AssertThat(input.Selection.SelectedRobots.Count).IsEqual(2);
+            AssertThat(input.Selection.SelectedUnits.Count).IsEqual(2);
         }
         finally
         {
@@ -166,7 +166,7 @@ public sealed class CommandGroupsTests
             // B only arms the next key: another key in between drops it.
             placement.CancelPlacement();
             input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            input.HandleHotkey(ControlBindings.SelectCombatRobots, shiftHeld: false, match);
+            input.HandleHotkey(ControlBindings.SelectCombatUnits, shiftHeld: false, match);
             AssertThat(input.HandleHotkey(Key.Key2, shiftHeld: false, match)).IsFalse();
             AssertThat(placement.IsPlacing).IsFalse();
         }

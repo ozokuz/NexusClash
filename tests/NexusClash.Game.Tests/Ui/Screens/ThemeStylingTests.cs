@@ -3,7 +3,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -73,11 +73,11 @@ public sealed class ThemeStylingTests
             MatchStaging.FinishConstruction(factory);
             input.Selection.SelectSingleBuilding(factory);
             hud.SelectionView!.Refresh(input.Selection, side, match);
-            hud.SelectionView.FactoryPanel!.QueueButton(RobotIds.CombatRobot).Button.InvokeClick();
+            hud.SelectionView.FactoryPanel!.QueueButton(UnitIds.CombatRobot).Button.InvokeClick();
             hud.SelectionView.Refresh(input.Selection, side, match);
 
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotIds.Worker, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
-            input.Selection.SelectSingleRobot(worker);
+            Unit worker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f));
+            input.Selection.SelectSingleUnit(worker);
             hud.SelectionView.Refresh(input.Selection, side, match);
 
             MatchFlowController flow = nav.MatchFlow!;

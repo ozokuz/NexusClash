@@ -33,14 +33,14 @@ public sealed partial class MapTerrain
     public const float MaxStepHeight = 0.55f;
 
     /// <summary>
-    /// The radius of the Robot the navmesh is baked for. Half a cell, so a Robot's centre fits
+    /// The radius of the Unit the navmesh is baked for. Half a cell, so a Unit's centre fits
     /// only where four cells meet on clear ground (see <see cref="GroundDistanceField"/>). The one
     /// authority for the agent size: the generator's reachability checks and the pathfinder's
     /// navmesh both read it, as do <see cref="AgentMaxClimb"/> and <see cref="AgentHeight"/>.
     /// </summary>
     public const float AgentRadius = CellSize * 0.5f;
 
-    /// <summary>The largest ledge the navmesh lets a Robot climb; anything taller is a wall.</summary>
+    /// <summary>The largest ledge the navmesh lets a Unit climb; anything taller is a wall.</summary>
     public const float AgentMaxClimb = 0.25f;
 
     /// <summary>The headroom the navmesh needs above walkable ground.</summary>

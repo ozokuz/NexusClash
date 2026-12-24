@@ -8,7 +8,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -34,7 +34,7 @@ public sealed class CatalogResourceLifecycleTests
         BuildingIds.Hq, BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation,
         BuildingIds.MetalFactory, BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret,
     ];
-    private static readonly DefinitionId[] _allRobotTypes = [RobotIds.Worker, RobotIds.CombatRobot];
+    private static readonly DefinitionId[] _allUnitTypes = [UnitIds.Worker, UnitIds.CombatRobot];
 
     [TestCase]
     [RequireGodotRuntime]
@@ -63,8 +63,8 @@ public sealed class CatalogResourceLifecycleTests
         WeakReference<BuildingDefinition> hqRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.Hq)!);
         WeakReference<PackedScene> hqSceneRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.Hq)!.Scene!);
         WeakReference<Texture2D> previewRef = CaptureWeak(() => BuildingCatalog.Default.Find(BuildingIds.WoodStation)!.PreviewIcon!);
-        WeakReference<RobotDefinition> workerRef = CaptureWeak(() => RobotCatalog.Default.Find(RobotIds.Worker)!);
-        WeakReference<Texture2D> workerIconRef = CaptureWeak(() => RobotCatalog.Default.Find(RobotIds.Worker)!.Icon!);
+        WeakReference<UnitDefinition> workerRef = CaptureWeak(() => UnitCatalog.Default.Find(UnitIds.Worker)!);
+        WeakReference<Texture2D> workerIconRef = CaptureWeak(() => UnitCatalog.Default.Find(UnitIds.Worker)!.Icon!);
         WeakReference<GoodDefinition> woodRef = CaptureWeak(() => GoodCatalog.GetDefinition(ShippedGoods.Wood)!);
         WeakReference<PackedScene> depositSceneRef = CaptureWeak(() => GoodCatalog.GetDepositDefinition(ShippedGoods.Wood)!.Value.Scene);
         WeakReference<Texture2D> woodIconRef = CaptureWeak(() => GoodCatalog.GetIcon(ShippedGoods.Wood)!);
@@ -77,8 +77,8 @@ public sealed class CatalogResourceLifecycleTests
         AssertRetained(hqRef, BuildingCatalog.Default.Find(BuildingIds.Hq));
         AssertRetained(hqSceneRef, BuildingCatalog.Default.Find(BuildingIds.Hq)!.Scene);
         AssertRetained(previewRef, BuildingCatalog.Default.Find(BuildingIds.WoodStation)!.PreviewIcon);
-        AssertRetained(workerRef, RobotCatalog.Default.Find(RobotIds.Worker));
-        AssertRetained(workerIconRef, RobotCatalog.Default.Find(RobotIds.Worker)!.Icon);
+        AssertRetained(workerRef, UnitCatalog.Default.Find(UnitIds.Worker));
+        AssertRetained(workerIconRef, UnitCatalog.Default.Find(UnitIds.Worker)!.Icon);
         AssertRetained(woodRef, GoodCatalog.GetDefinition(ShippedGoods.Wood));
         AssertRetained(depositSceneRef, GoodCatalog.GetDepositDefinition(ShippedGoods.Wood)!.Value.Scene);
         AssertRetained(woodIconRef, GoodCatalog.GetIcon(ShippedGoods.Wood));
@@ -93,7 +93,7 @@ public sealed class CatalogResourceLifecycleTests
         FactionRecord defaultFaction = defaultRules.FactionCatalog!.Factions[0].ToRecord();
 
         var mutableDefault = MatchConfig.LoadDefault();
-        mutableDefault.WithDefaultFaction(faction => faction with { RobotCap = 3 }).WithOpeningWorkers(1);
+        mutableDefault.WithDefaultFaction(faction => faction with { UnitCap = 3 }).WithOpeningWorkers(1);
         mutableDefault.BotReserveCount = 11;
 
         var freshDefault = MatchConfig.LoadDefault();
@@ -102,17 +102,17 @@ public sealed class CatalogResourceLifecycleTests
 
         MatchRulesResource customRules = new()
         {
-            FactionCatalog = new FactionCatalogResource { Factions = [new FactionDefinition { Id = "test_faction", Hq = "hq", RobotCap = 7 }] },
+            FactionCatalog = new FactionCatalogResource { Factions = [new FactionDefinition { Id = "test_faction", Hq = "hq", UnitCap = 7 }] },
             MapGeneration = new MapGenerationDefinition { RetryBudget = 3 },
             BuiltInMapPresets = defaultRules.BuiltInMapPresets,
             BuildingCatalog = defaultRules.BuildingCatalog,
-            RobotCatalog = defaultRules.RobotCatalog,
+            UnitCatalog = defaultRules.UnitCatalog,
             GoodCatalog = defaultRules.GoodCatalog,
             BotTuning = defaultRules.BotTuning
         };
 
         var fromCustom = MatchConfig.FromRules(customRules);
-        AssertThat(fromCustom.DefaultFaction.RobotCap).IsEqual(7);
+        AssertThat(fromCustom.DefaultFaction.UnitCap).IsEqual(7);
         AssertThat(fromCustom.MapGeneration.RetryBudget).IsEqual(3);
 
         var afterCustom = MatchConfig.LoadDefault();
@@ -166,21 +166,21 @@ public sealed class CatalogResourceLifecycleTests
             }
         }
 
-        for (int i = 0; i < _allRobotTypes.Length; i++)
+        for (int i = 0; i < _allUnitTypes.Length; i++)
         {
-            DefinitionId type = _allRobotTypes[i];
-            RobotDefinition? def = RobotCatalog.Default.Find(type);
+            DefinitionId type = _allUnitTypes[i];
+            UnitDefinition? def = UnitCatalog.Default.Find(type);
             if (def == null || !GodotObject.IsInstanceValid(def))
             {
-                throw new InvalidOperationException($"RobotDefinition invalid for {type}.");
+                throw new InvalidOperationException($"UnitDefinition invalid for {type}.");
             }
 
             _ = def.DisplayName;
 
-            Texture2D? icon = RobotCatalog.Default.Find(type)!.Icon;
+            Texture2D? icon = UnitCatalog.Default.Find(type)!.Icon;
             if (icon == null || !GodotObject.IsInstanceValid(icon))
             {
-                throw new InvalidOperationException($"RobotIcon invalid for {type}.");
+                throw new InvalidOperationException($"UnitIcon invalid for {type}.");
             }
         }
 
@@ -216,6 +216,6 @@ public sealed class CatalogResourceLifecycleTests
             throw new InvalidOperationException("MatchRulesResource invalid.");
         }
 
-        _ = rules.MaxWaitingRobots;
+        _ = rules.MaxWaitingUnits;
     }
 }

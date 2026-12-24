@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// <see cref="ContinueTicks"/> ticks, giving it the same submitted orders. The twin must hash like the
 /// match right after the restore and after every tick it runs, so a keyframe that misses any state a
 /// later tick reads fails the scenario that reached it. A scenario that changes the match outside
-/// the tick (staging a Robot, dealing damage, cutting the navmesh) ends the twin's run: from there
+/// the tick (staging a Unit, dealing damage, cutting the navmesh) ends the twin's run: from there
 /// on the twin can't follow, and the next check starts a fresh one.
 /// </summary>
 internal static class ScenarioKeyframes

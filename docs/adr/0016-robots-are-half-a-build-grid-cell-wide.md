@@ -4,6 +4,8 @@ status: accepted
 
 # Robots are half a Build grid cell wide
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 Combat robots were a full Build grid cell wide (radius 0.5 m), so a one-cell gap between flush buildings (ADR 0014) was exactly one Robot wide. To keep such a gap passable, ADR 0015 let Robots come 0.3 m into footprints and closer than their summed radii to each other. Even then, large groups queued at the gap for up to ~50 s (#47), and Robots stood visibly inside buildings (#41). What we need is that Robots do not get stuck behind each other, in a one-cell gap or elsewhere. As the means, we make every **Robot** at most half a cell wide (radius 0.25 m) in the simulation and on screen. A one-cell gap then has room to spare, and avoidance keeps full clearance: footprint walls at the Robot's whole radius and Robots their whole summed radii apart.
 
 ## Considered Options

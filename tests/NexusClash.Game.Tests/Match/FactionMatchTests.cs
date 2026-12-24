@@ -46,12 +46,12 @@ public sealed class FactionMatchTests
 
         SideState cyan = match.GetSide(SideId.Cyan);
         SideState orange = match.GetSide(SideId.Orange);
-        AssertThat(cyan.RobotCap).IsEqual(24);
-        AssertThat(orange.RobotCap).IsEqual(3);
-        AssertThat(TestRobots.Of(match, SideId.Cyan).Select(robot => robot.Definition).ToArray())
-            .IsEqual(new[] { RobotIds.Worker, RobotIds.Worker, RobotIds.Worker, RobotIds.Worker });
-        AssertThat(TestRobots.Of(match, SideId.Orange).Select(robot => robot.Definition).ToArray())
-            .IsEqual(new[] { RobotIds.CombatRobot });
+        AssertThat(cyan.UnitCap).IsEqual(24);
+        AssertThat(orange.UnitCap).IsEqual(3);
+        AssertThat(TestUnits.Of(match, SideId.Cyan).Select(unit => unit.Definition).ToArray())
+            .IsEqual(new[] { UnitIds.Worker, UnitIds.Worker, UnitIds.Worker, UnitIds.Worker });
+        AssertThat(TestUnits.Of(match, SideId.Orange).Select(unit => unit.Definition).ToArray())
+            .IsEqual(new[] { UnitIds.CombatRobot });
         AssertThat(match.Goods.Available(SideId.Orange, GoodsContext.SideWide)).IsEqual(ShippedGoods.Of(wood: 15));
     }
 

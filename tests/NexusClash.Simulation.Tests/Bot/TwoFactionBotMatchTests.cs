@@ -34,7 +34,7 @@ public sealed class TwoFactionBotMatchTests
             runner.Step();
         }
 
-        string state = $"{match.Tick / TickRate.TicksPerSecond} s; {string.Join("; ", bots.Select(bot => $"{match.FactionOf(bot.Side).Id}: {bot.LaunchCount} waves, {match.Robots.Count(r => r.IsAlive && r.Side == bot.Side)} Robots, {match.Goods.Available(bot.Side, Simulation.Goods.GoodsContext.SideWide)}"))}";
+        string state = $"{match.Tick / TickRate.TicksPerSecond} s; {string.Join("; ", bots.Select(bot => $"{match.FactionOf(bot.Side).Id}: {bot.LaunchCount} waves, {match.Units.Count(r => r.IsAlive && r.Side == bot.Side)} Units, {match.Goods.Available(bot.Side, Simulation.Goods.GoodsContext.SideWide)}"))}";
         TestContext.Current.TestOutputHelper?.WriteLine(state);
         Assert.True(match.Outcome.IsOver, $"No winner: {state}.");
         Assert.All(bots, bot => Assert.True(bot.LaunchCount > 0, $"A Bot never attacked: {state}."));

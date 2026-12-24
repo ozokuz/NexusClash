@@ -24,7 +24,7 @@ public static partial class LanMessages
 
     /// <summary>
     /// Guest → Host: may the Guest's Side place a building there? Sent only when the Guest's view
-    /// finds the Team's Idle Robots on the footprint, whose room to step off needs the Host's navmesh
+    /// finds the Team's Idle Units on the footprint, whose room to step off needs the Host's navmesh
     /// (#54); a <see cref="NexusClash.Simulation.Net.PlacementQuery"/> as the core <see cref="PlacementQueryCodec"/> writes it.
     /// </summary>
     public const string PlacementQuery = "NexusClash.PlacementQuery";

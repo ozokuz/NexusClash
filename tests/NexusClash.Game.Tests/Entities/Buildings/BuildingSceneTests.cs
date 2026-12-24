@@ -56,13 +56,13 @@ public sealed class BuildingSceneTests
                     AssertThat(instance.AutomaticFactory).IsNull();
                 }
 
-                if (BuildingCatalog.Default.Find(type)!.IsRobotFactory)
+                if (BuildingCatalog.Default.Find(type)!.IsProductionBuilding)
                 {
-                    AssertThat(instance.RobotFactory).IsNotNull();
+                    AssertThat(instance.ProductionBuilding).IsNotNull();
                 }
                 else
                 {
-                    AssertThat(instance.RobotFactory).IsNull();
+                    AssertThat(instance.ProductionBuilding).IsNull();
                 }
 
                 if (type == BuildingIds.Turret)

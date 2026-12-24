@@ -1,5 +1,5 @@
 using Godot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
 
@@ -20,8 +20,8 @@ public sealed partial class TurretBehavior : Node
     /// <summary>The Turret as the match view shows it; null outside a match or to another Team.</summary>
     private TurretView? Shown => Building?.ShownDetail?.Turret;
 
-    /// <summary>The enemy Robot it aims at; null when nothing is in range.</summary>
-    public Robot? CurrentTarget
+    /// <summary>The enemy Unit it aims at; null when nothing is in range.</summary>
+    public Unit? CurrentTarget
     {
         get
         {
@@ -31,8 +31,8 @@ public sealed partial class TurretBehavior : Node
             }
 
             var controller = MatchController.FindFor(this);
-            return controller != null && controller.TryGetRobot(turret.TargetId, out Robot? robot)
-                && robot != null && GodotObject.IsInstanceValid(robot) && robot.IsAlive ? robot : null;
+            return controller != null && controller.TryGetUnit(turret.TargetId, out Unit? unit)
+                && unit != null && GodotObject.IsInstanceValid(unit) && unit.IsAlive ? unit : null;
         }
     }
 
@@ -45,7 +45,7 @@ public sealed partial class TurretBehavior : Node
     internal void SyncView()
     {
         Building? owner = Building;
-        if (owner == null || CurrentTarget is not Robot target || _turretHead == null || !GodotObject.IsInstanceValid(_turretHead))
+        if (owner == null || CurrentTarget is not Unit target || _turretHead == null || !GodotObject.IsInstanceValid(_turretHead))
         {
             return;
         }

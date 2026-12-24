@@ -16,10 +16,10 @@ public sealed class FogOfWarTests
     private static readonly Vector3 _east = new(10f, 0f, 0f);
 
     [Fact]
-    public void ARobotsSightShowsCellsAndLeavesThemExploredWhenItMovesOn()
+    public void AUnitsSightShowsCellsAndLeavesThemExploredWhenItMovesOn()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
 
         match.Fog.Refresh();
         Assert.Equal(VisibilityState.Visible, match.Fog.CellAt(SideId.Cyan, _west + new Vector3(5f, 0f, 0f)));
@@ -36,8 +36,8 @@ public sealed class FogOfWarTests
     public void AnEnemyIsSeenWithinSightRangeOfItsEdgeAndHiddenBeyond()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _west + new Vector3(10.3f, 0f, 0f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _west + new Vector3(10.3f, 0f, 0f));
 
         // Sight 10 m reaches the enemy's 0.45 m edge.
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
@@ -55,8 +55,8 @@ public sealed class FogOfWarTests
         Match match = OnStep();
         Vector3 low = new(-3f, 0f, 0f);
         Vector3 high = new(3f, MapTerrain.LevelHeight, 0f);
-        EntityId below = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, low);
-        EntityId above = match.SpawnRobot(SideId.Orange, TestMatches.Worker, high);
+        EntityId below = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, low);
+        EntityId above = match.SpawnUnit(SideId.Orange, TestMatches.Worker, high);
 
         match.Fog.Refresh();
 
@@ -73,8 +73,8 @@ public sealed class FogOfWarTests
         SideId ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[1];
         SideId enemySide = MatchFormats.EnemiesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[0];
         // Cyan holds nothing: it is Defeated, its ally still plays.
-        match.SpawnRobot(ally, TestMatches.Worker, _west);
-        EntityId enemy = match.SpawnRobot(enemySide, TestMatches.Worker, _west + new Vector3(4f, 0f, 0f));
+        match.SpawnUnit(ally, TestMatches.Worker, _west);
+        EntityId enemy = match.SpawnUnit(enemySide, TestMatches.Worker, _west + new Vector3(4f, 0f, 0f));
 
         match.Fog.Refresh();
 
@@ -91,11 +91,11 @@ public sealed class FogOfWarTests
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.Station, _west, underConstruction: true);
         // 6 m from the site's centre: 4 m past its edge, beyond the 3 m site range, within the Station's 8 m.
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _west + new Vector3(6f, 0f, 0f));
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _west + new Vector3(6f, 0f, 0f));
         TestMatches.RunTicks(match, 1);
         Assert.False(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(enemy));
 
-        EntityId builder = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west + new Vector3(-3f, 0f, 0f));
+        EntityId builder = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west + new Vector3(-3f, 0f, 0f));
         Assert.True(TestOrders.Submit(match, MatchOrderKind.Build, SideId.Cyan, [builder], site).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 20f));
         TestOrders.WalkTo(match, builder, new Vector3(-14f, 0f, -14f));
@@ -110,8 +110,8 @@ public sealed class FogOfWarTests
         SideId ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[1];
         SideId enemySide = MatchFormats.EnemiesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[0];
         EntityId station = match.AddBuilding(enemySide, TestMatches.OreStation, _east);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        EntityId scout = match.SpawnRobot(ally, TestMatches.Worker, _east + new Vector3(-4f, 0f, 0f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId scout = match.SpawnUnit(ally, TestMatches.Worker, _east + new Vector3(-4f, 0f, 0f));
         TestMatches.RunTicks(match, 1);
 
         Assert.True(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Sees(station));
@@ -132,7 +132,7 @@ public sealed class FogOfWarTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(3f, 0f, 0f), 50);
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
         TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
 
         match.Fog.Refresh();
@@ -159,7 +159,7 @@ public sealed class FogOfWarTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _west + new Vector3(3f, 0f, 0f), 50);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
         TeamFog cyan = match.Fog.TeamOf(SideId.Cyan);
 
         match.Fog.Refresh();
@@ -178,7 +178,7 @@ public sealed class FogOfWarTests
         SideId third = MatchFormats.Sides(MatchFormat.FreeForAllThree)[2];
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _west + new Vector3(6f, 0f, 0f));
         Vector3 stood = match.GetBuilding(station).Position;
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
 
         match.Fog.Refresh();
         TestOrders.WalkTo(match, worker, _east + new Vector3(4f, 0f, 0f));
@@ -212,8 +212,8 @@ public sealed class FogOfWarTests
     public void ATimedRevealShowsAnEnemyUntilItRunsOut()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east);
 
         match.Fog.Reveal(SideId.Cyan, enemy, 1f);
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
@@ -243,7 +243,7 @@ public sealed class FogOfWarTests
     public void WithoutFogOfWarEverythingIsSeen()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east);
 
         Assert.True(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
         Assert.True(match.Fog.IsVisible(SideId.Cyan, _east));
@@ -265,8 +265,8 @@ public sealed class FogOfWarTests
     public void RestoringAKeyframeGivesTheSameFogAsPlayingOn()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _east);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _east);
         match.AddDeposit(ShippedGoods.Wood, new Vector3(0f, 0f, 3f), 40);
         TestMatches.RunTicks(match, 2);
         match.Fog.Reveal(SideId.Cyan, enemy, 3f);

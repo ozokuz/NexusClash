@@ -18,8 +18,8 @@ public sealed record BotPlanRecord
     public ValueList<BotExpansionRecord> Expansions { get; init; } = [];
 
     /// <summary>
-    /// How many times a fighting Robot's build cost the Stockpile should hold: with less of a Good the
-    /// Bot adds a factory that makes it, with all of it another Robot Factory.
+    /// How many times a fighting Unit's build cost the Stockpile should hold: with less of a Good the
+    /// Bot adds a factory that makes it, with all of it another Production building.
     /// </summary>
     public int StockedFighterCosts { get; init; }
 
@@ -33,7 +33,7 @@ public sealed record BotPlanRecord
     public ValueList<BotScarceGoodRecord> ScarceGoods { get; init; } = [];
 }
 
-/// <summary>A factory the Bot adds more of after its opening: it does so while what the factory makes is short, or for a Robot Factory plentiful.</summary>
+/// <summary>A factory the Bot adds more of after its opening: it does so while what the factory makes is short, or for a Production building plentiful.</summary>
 public sealed record BotExpansionRecord
 {
     public required DefinitionId Building { get; init; }

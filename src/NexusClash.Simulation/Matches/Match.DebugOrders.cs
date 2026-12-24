@@ -3,12 +3,12 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The debug menu's tools as orders: spawning a Robot, destroying a Robot or building, exploring the
+/// The debug menu's tools as orders: spawning a Unit, destroying a Unit or building, exploring the
 /// Map and adding Goods change hashed state, so they go through the order path a Replay records. The
 /// game gives them only when no human Guest plays, and never while it plays a Replay back; its
 /// staging destroys with them too.
@@ -23,7 +23,7 @@ public sealed partial class Match
         EntityId created = EntityId.None;
         OrderRejection rejection = order.Kind switch
         {
-            MatchOrderKind.DebugSpawnRobot => DebugSpawnRobot(issuer, order, out created),
+            MatchOrderKind.DebugSpawnUnit => DebugSpawnUnit(issuer, order, out created),
             MatchOrderKind.DebugExploreMap => DebugExploreMap(issuer),
             MatchOrderKind.DebugDestroy => DebugDestroy(issuer, order.Target),
             _ => DebugAddGoods(issuer, order.Value),
@@ -34,7 +34,7 @@ public sealed partial class Match
             : OrderOutcome.Refuse(tag, order.Kind, rejection);
     }
 
-    private OrderRejection DebugSpawnRobot(SideId issuer, MatchOrder order, out EntityId created)
+    private OrderRejection DebugSpawnUnit(SideId issuer, MatchOrder order, out EntityId created)
     {
         created = EntityId.None;
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out _);
@@ -43,9 +43,9 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (order.Definition is not DefinitionId robot || !Definitions.HasRobot(robot))
+        if (order.Definition is not DefinitionId unit || !Definitions.HasUnit(unit))
         {
-            return OrderRejection.InvalidRobotType;
+            return OrderRejection.InvalidUnitType;
         }
 
         if (!TryFindSpawnPoint(order.Target, allowFallback: false, out Vector3 position, out float yaw))
@@ -53,21 +53,21 @@ public sealed partial class Match
             return OrderRejection.NoSpawnRoom;
         }
 
-        created = SpawnRobot(issuer, robot, position, yaw);
+        created = SpawnUnit(issuer, unit, position, yaw);
         return OrderRejection.None;
     }
 
     /// <summary>
-    /// Destroys the issuer's own live Robot or building <paramref name="entity"/> as a fatal hit would:
+    /// Destroys the issuer's own live Unit or building <paramref name="entity"/> as a fatal hit would:
     /// it dies now and leaves at the tick's removal point with an <see cref="EntityDestroyed"/> event,
     /// and a lost HQ is judged at the end of the Side phase. Any other id gets the same answer, whatever
     /// the issuer sees, so the order tells nothing of the fog.
     /// </summary>
     private OrderRejection DebugDestroy(SideId issuer, EntityId entity)
     {
-        if (_robotsById.TryGetValue(entity, out RobotState? robot) && robot.IsAlive && robot.Side == issuer)
+        if (_unitsById.TryGetValue(entity, out UnitState? unit) && unit.IsAlive && unit.Side == issuer)
         {
-            DamageRobot(entity, robot.Hp);
+            DamageUnit(entity, unit.Hp);
             return OrderRejection.None;
         }
 

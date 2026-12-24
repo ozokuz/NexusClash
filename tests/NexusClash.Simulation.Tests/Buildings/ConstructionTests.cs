@@ -3,7 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Buildings;
@@ -38,17 +38,17 @@ public sealed class ConstructionTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId site = PlaceSite(match);
-        EntityId robot = AddBuilder(match, site, new Vector3(8.2f, 0f, 6f));
+        EntityId unit = AddBuilder(match, site, new Vector3(8.2f, 0f, 6f));
         Tick(match, TickRate.TicksPerSecond);
         float progress = match.GetBuilding(site).ConstructionElapsed;
         Assert.True(progress > 0f);
 
         // A builder still walking there isn't at work.
-        TestOrders.Move(match, [robot], new Vector3(-10f, 0f, -10f));
+        TestOrders.Move(match, [unit], new Vector3(-10f, 0f, -10f));
         EntityId walking = AddBuilder(match, site, new Vector3(-10f, 0f, 10f));
         Tick(match, TickRate.TicksPerSecond);
         Assert.Equal(new[] { walking }, match.GetBuilding(site).Builders);
-        Assert.Equal(BuilderPhase.MovingToConstructionSite, match.GetRobot(walking).Builder!.Phase);
+        Assert.Equal(BuilderPhase.MovingToConstructionSite, match.GetUnit(walking).Builder!.Phase);
         Assert.Equal(progress, match.GetBuilding(site).ConstructionElapsed);
 
         // A builder given another Order leaves the site.
@@ -76,7 +76,7 @@ public sealed class ConstructionTests
         Assert.False(building.IsUnderConstruction);
         Assert.True(building.IsOperational);
         Assert.Empty(building.Builders);
-        EntityId late = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(8.2f, 0f, 6f));
+        EntityId late = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(8.2f, 0f, 6f));
         Assert.Equal(OrderRejection.AlreadyComplete, TestOrders.For(match, MatchOrderKind.Build, [late], site).Rejection);
     }
 
@@ -120,9 +120,9 @@ public sealed class ConstructionTests
     internal static EntityId AddBuilder(Match match, EntityId site, Vector3 at)
     {
         SideId side = match.GetBuilding(site).Side;
-        EntityId robot = match.SpawnRobot(side, TestMatches.Worker, at);
-        match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.Build, side, [robot], site));
-        return robot;
+        EntityId unit = match.SpawnUnit(side, TestMatches.Worker, at);
+        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Build, side, [unit], site));
+        return unit;
     }
 
     internal static void Tick(Match match, int ticks)

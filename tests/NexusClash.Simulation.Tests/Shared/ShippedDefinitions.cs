@@ -4,12 +4,12 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
 /// The definition records the game ships, written out by hand from match_rules.tres, clankers.tres and the good,
-/// building and Robot catalogs, so Bot matches in xUnit play by the shipped numbers. The Map
+/// building and Unit catalogs, so Bot matches in xUnit play by the shipped numbers. The Map
 /// generator's tuning is <see cref="TestMapRules"/>.
 /// </summary>
 internal static class ShippedDefinitions
 {
-    public static MatchDefinitions Create() => new(Rules(), BotTuning(), Goods(), Robots(), Buildings(), Recipes(), [Clankers()]);
+    public static MatchDefinitions Create() => new(Rules(), BotTuning(), Goods(), Units(), Buildings(), Recipes(), [Clankers()]);
 
     private static GoodAmount Amount(string good, int amount) => new(new DefinitionId(good), amount);
 
@@ -22,9 +22,9 @@ internal static class ShippedDefinitions
             new DefinitionId("wood_station"), new DefinitionId("ore_station"), new DefinitionId("crystal_station"), new DefinitionId("metal_factory"),
             new DefinitionId("robot_factory"), new DefinitionId("munitions_factory"), new DefinitionId("turret"), new DefinitionId("hq"),
         ],
-        OpeningRobots = [new OpeningRobots(new DefinitionId("worker"), 4)],
+        OpeningUnits = [new OpeningUnits(new DefinitionId("worker"), 4)],
         OpeningGoods = [Amount("wood", 40), Amount("ore", 20), Amount("crystal", 8), Amount("ammo", 24)],
-        RobotCap = 24,
+        UnitCap = 24,
         BotPlan = new BotPlanRecord
         {
             Opening =
@@ -54,7 +54,7 @@ internal static class ShippedDefinitions
 
     private static MatchRulesRecord Rules() => new()
     {
-        MaxWaitingRobots = 24,
+        MaxWaitingUnits = 24,
         MovingAvoidancePriority = 40,
         IdleAvoidancePriority = 60,
         GroupDestinationSpacing = 1.6f,
@@ -75,22 +75,22 @@ internal static class ShippedDefinitions
         StepAsideAngleSteps = 16,
         StepAsideRings = [0.75f, 1.25f, 1.75f, 2.5f, 3.5f, 5f],
         WaypointReachDistance = 0.5f,
-        FallbackRobotRadius = 0.25f,
+        FallbackUnitRadius = 0.25f,
         ResourceStationDepositRange = 12f,
         ConstructionSiteSightRange = 6f,
         ConstructionMaxSpeedMultiplier = 2f,
         ConstructionAdditionalBuilderDecay = 0.5f,
         PlacementBoundsMargin = 0.5f,
-        PlacementRobotClearancePadding = 0.12f,
+        PlacementUnitClearancePadding = 0.12f,
         PlacementDepositClearancePadding = 0.2f,
         PlacementObstacleClearancePadding = 0.1f,
         RecoveryDelaySeconds = 5f,
         BuildingRegenFractionPerSecond = 0.025f,
-        RobotHqHealPerSecond = 5f,
+        UnitHqHealPerSecond = 5f,
         DeconstructRefundFraction = 0.5f,
         DeconstructDurationFraction = 0.5f,
         RemovalUnderAttackSeconds = 5f,
-        RobotHqHealRange = 8f,
+        UnitHqHealRange = 8f,
         UphillMissChance = 0.3f,
         HighGroundRevealSeconds = 2f,
         PlaybackSpeeds = [0.5f, 1f, 2f, 4f, 8f],
@@ -152,9 +152,9 @@ internal static class ShippedDefinitions
         new GoodRecord { Id = new DefinitionId("ammo") },
     ];
 
-    private static RobotRecord[] Robots() =>
+    private static UnitRecord[] Units() =>
     [
-        new RobotRecord
+        new UnitRecord
         {
             Id = new DefinitionId("worker"), BuildCost = [Amount("crystal", 2), Amount("metal", 4)], BuildSeconds = 15f,
             MaxHp = 80, Speed = 3.5f, SightRange = 10f, InteractionReach = 1.25f, CanBuild = true,
@@ -164,7 +164,7 @@ internal static class ShippedDefinitions
             },
             Weapon = new WeaponRecord { Damage = 5, Interval = 1f, Range = 1.25f },
         },
-        new RobotRecord
+        new UnitRecord
         {
             Id = new DefinitionId("combat_robot"), BuildCost = [Amount("crystal", 4), Amount("metal", 8)], BuildSeconds = 24f,
             MaxHp = 120, Speed = 3f, SightRange = 12f,

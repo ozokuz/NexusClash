@@ -7,7 +7,7 @@ using NexusClash.Systems.FogOfWar;
 namespace NexusClash.Systems.Combat;
 
 /// <summary>
-/// Short-lived unlit shot tracer beam for Combat robot and Turret fire.
+/// Short-lived unlit shot tracer beam for Combat unit and Turret fire.
 /// Drawn as a primitive MeshInstance3D BoxMesh and auto-cleaned up after its lifetime expires.
 /// Ported 1:1 from Unity's CombatTracer.
 /// </summary>

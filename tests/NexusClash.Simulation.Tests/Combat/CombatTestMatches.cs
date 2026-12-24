@@ -24,7 +24,7 @@ internal static class CombatTestMatches
             shipped.Rules with { UphillMissChance = uphillMissChance, HighGroundRevealSeconds = revealSeconds },
             new BotTuningRecord(),
             shipped.Goods,
-            shipped.Robots,
+            shipped.Units,
             shipped.Buildings,
             [],
             shipped.Factions);

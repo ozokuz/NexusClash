@@ -5,7 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
@@ -21,8 +21,8 @@ internal sealed partial class BotEconomyDirector
         public int BuilderCount;
     }
 
-    private readonly List<RobotState> _idleWorkersBuffer = new();
-    private readonly List<RobotState> _gatheringWorkersBuffer = new();
+    private readonly List<UnitState> _idleWorkersBuffer = new();
+    private readonly List<UnitState> _gatheringWorkersBuffer = new();
     private readonly List<ConstructionSiteEntry> _constructionSitesBuffer = new();
 
     /// <summary>The finished Station with Deposits left for each of the roster's Station Goods; null where the Side has none.</summary>
@@ -48,20 +48,20 @@ internal sealed partial class BotEconomyDirector
         _idleWorkersBuffer.Clear();
         _gatheringWorkersBuffer.Clear();
 
-        foreach (RobotState robot in w.Robots)
+        foreach (UnitState unit in w.Units)
         {
-            if (!robot.IsAlive || (robot.Gathering == null && robot.Builder == null))
+            if (!unit.IsAlive || (unit.Gathering == null && unit.Builder == null))
             {
                 continue;
             }
 
-            if (_placement.IsActiveStationScout(w, robot.Id))
+            if (_placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;
             }
 
-            BuildingState? assignedSite = w.Building(robot.Builder?.ConstructionSite ?? EntityId.None);
-            bool activelyBuilding = robot.Builder is { Phase: not BuilderPhase.Idle }
+            BuildingState? assignedSite = w.Building(unit.Builder?.ConstructionSite ?? EntityId.None);
+            bool activelyBuilding = unit.Builder is { Phase: not BuilderPhase.Idle }
                 && assignedSite != null
                 && assignedSite.IsAlive
                 && assignedSite.IsUnderConstruction;
@@ -82,15 +82,15 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            BuildingState? assigned = w.Building(robot.Gathering?.Station ?? EntityId.None);
-            bool activelyWorking = robot.Gathering is { Phase: not GatheringPhase.Idle } && assigned != null && assigned.IsOperational;
+            BuildingState? assigned = w.Building(unit.Gathering?.Station ?? EntityId.None);
+            bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle } && assigned != null && assigned.IsOperational;
             if (!activelyWorking)
             {
-                _idleWorkersBuffer.Add(robot);
+                _idleWorkersBuffer.Add(unit);
                 continue;
             }
 
-            _gatheringWorkersBuffer.Add(robot);
+            _gatheringWorkersBuffer.Add(unit);
             CountStaff(w, assigned!);
         }
 
@@ -111,8 +111,8 @@ internal sealed partial class BotEconomyDirector
                     continue;
                 }
 
-                RobotState? donor = PickGatheringDonorForSite(w, entry.Site, w.Stockpile, tuning.MinDonorStationWorkers);
-                if (donor != null && w.ForRobot(MatchOrderKind.Build, donor.Id, entry.Site.Id).Applied)
+                UnitState? donor = PickGatheringDonorForSite(w, entry.Site, w.Stockpile, tuning.MinDonorStationWorkers);
+                if (donor != null && w.ForUnit(MatchOrderKind.Build, donor.Id, entry.Site.Id).Applied)
                 {
                     entry.BuilderCount++;
                     _constructionSitesBuffer[s] = entry;
@@ -121,7 +121,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
-        foreach (RobotState worker in _idleWorkersBuffer)
+        foreach (UnitState worker in _idleWorkersBuffer)
         {
             if (worker.Gathering is not GatheringState job)
             {
@@ -131,16 +131,16 @@ internal sealed partial class BotEconomyDirector
             if (job.HasCargo && job.CargoType is DefinitionId cargo)
             {
                 BuildingState? cargoStation = w.FindOperationalStationByResource(cargo);
-                if (cargoStation != null && w.ForRobot(MatchOrderKind.AssignWorker, worker.Id, cargoStation.Id).Applied)
+                if (cargoStation != null && w.ForUnit(MatchOrderKind.AssignWorker, worker.Id, cargoStation.Id).Applied)
                 {
                     CountStaff(w, cargoStation);
                     continue;
                 }
             }
 
-            BuildingState? chosenStation = PickStationNeedingWorker(w, w.Match.Definitions.GetRobot(worker.Definition), w.Stockpile);
+            BuildingState? chosenStation = PickStationNeedingWorker(w, w.Match.Definitions.GetUnit(worker.Definition), w.Stockpile);
 
-            if (chosenStation != null && w.ForRobot(MatchOrderKind.AssignWorker, worker.Id, chosenStation.Id).Applied)
+            if (chosenStation != null && w.ForUnit(MatchOrderKind.AssignWorker, worker.Id, chosenStation.Id).Applied)
             {
                 CountStaff(w, chosenStation);
             }
@@ -181,8 +181,8 @@ internal sealed partial class BotEconomyDirector
                     break;
                 }
 
-                RobotState candidate = _idleWorkersBuffer[bestIdx];
-                if (w.ForRobot(MatchOrderKind.Build, candidate.Id, entry.Site.Id).Applied)
+                UnitState candidate = _idleWorkersBuffer[bestIdx];
+                if (w.ForUnit(MatchOrderKind.Build, candidate.Id, entry.Site.Id).Applied)
                 {
                     entry.BuilderCount++;
                     _constructionSitesBuffer[s] = entry;
@@ -196,13 +196,13 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    private RobotState? PickGatheringDonorForSite(
+    private UnitState? PickGatheringDonorForSite(
         BotWorld w, BuildingState site, GoodAmounts stockpile, int minDonorWorkers)
     {
-        RobotState? best = null;
+        UnitState? best = null;
         float bestScore = float.MaxValue;
 
-        foreach (RobotState candidate in _gatheringWorkersBuffer)
+        foreach (UnitState candidate in _gatheringWorkersBuffer)
         {
             if (!candidate.IsAlive || candidate.Builder == null || candidate.Gathering is not GatheringState job)
             {
@@ -265,7 +265,7 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        foreach (RobotState r in w.Robots)
+        foreach (UnitState r in w.Units)
         {
             if (!r.IsAlive || r.Gathering is not GatheringState job || job.HasCargo || !Gathers(w, r, starved))
             {
@@ -273,7 +273,7 @@ internal sealed partial class BotEconomyDirector
             }
 
             if (w.Building(job.Station) is BuildingState station && w.Roster.StationIndexOf(w.StationGoodOf(station)) == donor
-                && w.ForRobot(MatchOrderKind.AssignWorker, r.Id, starvedStation.Id).Applied)
+                && w.ForUnit(MatchOrderKind.AssignWorker, r.Id, starvedStation.Id).Applied)
             {
                 _staff[starved]++;
                 _staff[donor]--;
@@ -316,7 +316,7 @@ internal sealed partial class BotEconomyDirector
     /// roster's staffing order, else the one with the fewest, and of those the one whose Good the
     /// Stockpile holds least of. Null when there is none it can gather for.
     /// </summary>
-    private BuildingState? PickStationNeedingWorker(BotWorld w, RobotRecord worker, GoodAmounts stockpile)
+    private BuildingState? PickStationNeedingWorker(BotWorld w, UnitRecord worker, GoodAmounts stockpile)
     {
         foreach (int i in w.Roster.StaffingOrder)
         {
@@ -348,11 +348,11 @@ internal sealed partial class BotEconomyDirector
         return best;
     }
 
-    private static bool Gathers(BotWorld w, RobotState robot, int station) =>
-        Gathers(w, w.Match.Definitions.GetRobot(robot.Definition), station);
+    private static bool Gathers(BotWorld w, UnitState unit, int station) =>
+        Gathers(w, w.Match.Definitions.GetUnit(unit.Definition), station);
 
-    private static bool Gathers(BotWorld w, RobotRecord robot, int station) =>
-        robot.Gathering?.Gathers(w.Roster.StationGoods[station]) == true;
+    private static bool Gathers(BotWorld w, UnitRecord unit, int station) =>
+        unit.Gathering?.Gathers(w.Roster.StationGoods[station]) == true;
 
     /// <summary>Lists the Side's working Stations again, with no Workers counted yet.</summary>
     private void FindStations(BotWorld w)

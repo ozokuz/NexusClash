@@ -19,8 +19,8 @@ public sealed partial class BotPlanDefinition : Resource
     [Export] public BotExpansionDefinition[] Expansions { get; set; } = [];
 
     /// <summary>
-    /// How many times a fighting Robot's build cost the Stockpile should hold: with less of a Good the
-    /// Bot adds a factory that makes it, with all of it another Robot Factory.
+    /// How many times a fighting Unit's build cost the Stockpile should hold: with less of a Good the
+    /// Bot adds a factory that makes it, with all of it another Production building.
     /// </summary>
     [Export] public int StockedFighterCosts { get; set; }
 

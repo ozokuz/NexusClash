@@ -6,7 +6,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation;
@@ -323,39 +323,39 @@ internal static class LanTestHelper
         return OrderOutcomeCodec.Read(reader);
     }
 
-    /// <summary>The ids of <paramref name="robots"/>, as an order names them.</summary>
-    public static EntityId[] Ids(params Robot[] robots)
+    /// <summary>The ids of <paramref name="units"/>, as an order names them.</summary>
+    public static EntityId[] Ids(params Unit[] units)
     {
-        var ids = new EntityId[robots.Length];
-        for (int i = 0; i < robots.Length; i++)
+        var ids = new EntityId[units.Length];
+        for (int i = 0; i < units.Length; i++)
         {
-            ids[i] = robots[i].Id;
+            ids[i] = units[i].Id;
         }
 
         return ids;
     }
 
-    /// <summary>Walks Robot <paramref name="id"/> of the Host's <paramref name="match"/> to <paramref name="position"/>, seen or not.</summary>
-    public static void WarpRobot(MatchController match, EntityId id, Vector3 position) => MatchStaging.WalkRobot(match, id, position);
+    /// <summary>Walks Unit <paramref name="id"/> of the Host's <paramref name="match"/> to <paramref name="position"/>, seen or not.</summary>
+    public static void WarpUnit(MatchController match, EntityId id, Vector3 position) => MatchStaging.WalkUnit(match, id, position);
 
-    public static void WarpRobot(Robot robot, Vector3 position)
+    public static void WarpUnit(Unit unit, Vector3 position)
     {
-        if (robot == null)
+        if (unit == null)
         {
             return;
         }
 
-        if (robot.IsBound && !robot.IsRemoteView)
+        if (unit.IsBound && !unit.IsRemoteView)
         {
-            MatchStaging.WalkRobot(robot, position);
+            MatchStaging.WalkUnit(unit, position);
         }
-        else if (robot.IsInsideTree())
+        else if (unit.IsInsideTree())
         {
-            robot.GlobalPosition = position;
+            unit.GlobalPosition = position;
         }
         else
         {
-            robot.Position = position;
+            unit.Position = position;
         }
     }
 

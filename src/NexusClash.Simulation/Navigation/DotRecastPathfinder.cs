@@ -281,7 +281,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
                 return true;
             }
 
-            // A walk that runs along an edge, or starts on one (a Robot clamped onto a wall, or on a
+            // A walk that runs along an edge, or starts on one (a Unit clamped onto a wall, or on a
             // corner), can stop on it without anything standing across the way. Try again from just beside
             // the start, either side of the walk: a walk that only grazes an edge gets there from one of
             // them. The hit's normal can't tell a graze from a wall, as Detour gives another edge's at times.

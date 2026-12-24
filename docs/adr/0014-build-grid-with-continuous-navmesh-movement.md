@@ -1,5 +1,7 @@
 # Build grid for placement with continuous navmesh movement
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 Buildings, **Construction sites**, **Deposits**, and future roads snap to an integer 1 m × 1 m **Build grid** aligned 1:1 with `MapTerrain` and `FogOfWar`, while **Robots** keep continuous movement on the DotRecast navmesh ([ADR 0012](0012-dotrecast-pathfinding-owned-by-the-simulation.md)). Every building defines an integer `(WidthCells, DepthCells)` footprint (snapping the **Turret** from 2.5×2.5 to 2×2) and supports 90° rotation (`0° / 90° / 180° / 270°`) in its placement order. Buildings may sit flush with zero-cell gaps instead of enforcing continuous clearance padding between structures; **Ramp** clearance buffers and visible **Robot** overlap checks remain enforced.
 
 ## Considered Options

@@ -5,13 +5,13 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// Drives a launched attack wave with Attack-move Orders, as a player would: the wave heads for its
-/// target and fights what it meets on the way. Its robots have Auto-rearm on, so an empty Magazine
+/// target and fights what it meets on the way. Its units have Auto-rearm on, so an empty Magazine
 /// sends one to Rearm and back into the Attack-move by itself.
 /// </summary>
 internal sealed partial class BotCombatDirector
@@ -31,7 +31,7 @@ internal sealed partial class BotCombatDirector
         _emptyMagazineBuffer.Clear();
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Robot(id) is not { IsAlive: true, Weapon: WeaponState combat } attacker)
+            if (w.Unit(id) is not { IsAlive: true, Weapon: WeaponState combat } attacker)
             {
                 continue;
             }
@@ -56,7 +56,7 @@ internal sealed partial class BotCombatDirector
             if (combat.Order == CombatOrder.Idle && nearDestination)
             {
                 // Arrived without meeting the target in weapon range: attack it outright.
-                w.ForRobot(MatchOrderKind.Attack, id, target);
+                w.ForUnit(MatchOrderKind.Attack, id, target);
                 continue;
             }
 
@@ -70,7 +70,7 @@ internal sealed partial class BotCombatDirector
 
         if (_emptyMagazineBuffer.Count > 0)
         {
-            w.ForRobots(MatchOrderKind.Rearm, _emptyMagazineBuffer, EntityId.None);
+            w.ForUnits(MatchOrderKind.Rearm, _emptyMagazineBuffer, EntityId.None);
         }
 
         if (_groupMoveBuffer.Count > 0)
@@ -86,12 +86,12 @@ internal sealed partial class BotCombatDirector
         BuildingState? enemyHq = w.FindNearestEnemyHq();
         Vector3 groupCentroid = ComputeActiveGroupCentroid(w);
 
-        w.GetVisibleEnemyRobots(_visibleEnemyRobotsBuffer);
+        w.GetVisibleEnemyUnits(_visibleEnemyUnitsBuffer);
         w.GetVisibleEnemyBuildings(_visibleEnemyBuildingsBuffer);
 
         (EntityId, Vector3)? bestThreat = null;
         float bestThreatDistSqr = float.MaxValue;
-        foreach (RobotState enemy in _visibleEnemyRobotsBuffer)
+        foreach (UnitState enemy in _visibleEnemyUnitsBuffer)
         {
             if (!enemy.PicksTargets || !IsNearAnyAttacker(w, enemy.Position, tuning.LocalThreatRadius))
             {
@@ -169,7 +169,7 @@ internal sealed partial class BotCombatDirector
         int count = 0;
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Robot(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Weapon))
+            if (w.Unit(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Weapon))
             {
                 sum += r.Position;
                 count++;
@@ -183,7 +183,7 @@ internal sealed partial class BotCombatDirector
 
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Robot(id) is { IsAlive: true } r)
+            if (w.Unit(id) is { IsAlive: true } r)
             {
                 return r.Position;
             }
@@ -197,7 +197,7 @@ internal sealed partial class BotCombatDirector
         float radiusSqr = radius * radius;
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Robot(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Weapon)
+            if (w.Unit(id) is { IsAlive: true } r && !BotWorld.IsRearming(r.Weapon)
                 && BotWorld.HorizontalSqrDistance(r.Position, worldPos) <= radiusSqr)
             {
                 return true;

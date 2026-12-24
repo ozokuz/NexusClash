@@ -22,7 +22,7 @@ namespace NexusClash.Tests.Ui.Hud.TopStrip;
 
 /// <summary>
 /// GdUnit4 port of Unity's StockpileBarVerifier: drawn good icons, reusable cost row,
-/// opening Stockpile, Stockpile bar + Robot cap (amber at cap + tooltip), top-left
+/// opening Stockpile, Stockpile bar + Unit cap (amber at cap + tooltip), top-left
 /// pause button, recipe cost row, and no abbreviated goods formats in scripts.
 /// </summary>
 [TestSuite]
@@ -131,7 +131,7 @@ public sealed class StockpileBarTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void StockpileBarRobotCapPauseButtonAndRecipeRowWork()
+    public void StockpileBarUnitCapPauseButtonAndRecipeRowWork()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
@@ -161,10 +161,10 @@ public sealed class StockpileBarTests
             bar.Refresh();
             AssertThat(bar.AmountText(ShippedGoods.Metal)).IsEqual((metalBefore + 25).ToString());
 
-            // Robot cap turns amber at cap with alive/being-built tooltip
-            int cap = match.Config!.DefaultFaction.RobotCap;
-            AssertThat(bar.RobotCapText).IsEqual($"{side.UsedRobotCap}/{cap}");
-            AssertThat(bar.IsAtRobotCap).IsFalse();
+            // Unit cap turns amber at cap with alive/being-built tooltip
+            int cap = match.Config!.DefaultFaction.UnitCap;
+            AssertThat(bar.UnitCapText).IsEqual($"{side.UsedUnitCap}/{cap}");
+            AssertThat(bar.IsAtUnitCap).IsFalse();
 
             match.AddGoods(side.Side, ShippedGoods.Metal, 100);
             match.AddGoods(side.Side, ShippedGoods.Crystal, 100);
@@ -172,21 +172,21 @@ public sealed class StockpileBarTests
             match.AddGoods(side.Side, ShippedGoods.Ore, 500);
             Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(robotFactory);
-            AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotIds.Worker, match)).IsTrue();
+            AssertThat(robotFactory.ProductionBuilding!.EnqueueUnit(UnitIds.Worker, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(side.ReservedRobotSlots).IsEqual(1);
+            AssertThat(side.ReservedUnitSlots).IsEqual(1);
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 8f);
-            while (side.UsedRobotCap < cap)
+            while (side.UsedUnitCap < cap)
             {
-                match.SpawnRobot(SideId.Cyan, RobotIds.Worker, pos);
+                match.SpawnUnit(SideId.Cyan, UnitIds.Worker, pos);
             }
 
-            AssertThat(bar.RobotCapText).IsEqual($"{cap}/{cap}");
-            AssertThat(bar.IsAtRobotCap).IsTrue();
-            AssertThat(bar.RobotCapColor).IsEqual(UiTheme.Amber);
-            TooltipContent capTip = bar.RobotCapTooltip();
-            AssertThat(capTip.Body).Contains($"{side.LiveRobotCount} alive, {side.ReservedRobotSlots} being built");
-            AssertThat(capTip.Warning).IsEqual("Robot cap reached");
+            AssertThat(bar.UnitCapText).IsEqual($"{cap}/{cap}");
+            AssertThat(bar.IsAtUnitCap).IsTrue();
+            AssertThat(bar.UnitCapColor).IsEqual(UiTheme.Amber);
+            TooltipContent capTip = bar.UnitCapTooltip();
+            AssertThat(capTip.Body).Contains($"{side.LiveUnitCount} alive, {side.ReservedUnitSlots} being built");
+            AssertThat(capTip.Warning).IsEqual("Unit cap reached");
 
             // Top-left pause button opens pause menu
             UiButton pause = hud.PauseButton;

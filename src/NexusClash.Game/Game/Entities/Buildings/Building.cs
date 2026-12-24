@@ -5,7 +5,7 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings.ConstructionSite;
 using NexusClash.Entities.Buildings.Turret;
-using NexusClash.Entities.Robots.Worker;
+using NexusClash.Entities.Units.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
@@ -14,7 +14,6 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Production;
 using NexusClash.World;
-using RobotFactoryComponent = NexusClash.Entities.Buildings.RobotFactory.RobotFactory;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Entities.Buildings;
@@ -41,7 +40,7 @@ public sealed partial class Building : SideEntity
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
     [Export] private AutomaticFactory? _automaticFactory;
-    [Export] private RobotFactoryComponent? _robotFactory;
+    [Export] private ProductionBuilding? _productionBuilding;
     [Export] private TurretBehavior? _turretBehavior;
 
     private bool _isUnderConstruction;
@@ -64,7 +63,7 @@ public sealed partial class Building : SideEntity
     public Vector2 FootprintSize => _footprintSize;
     public StaticBody3D? HitBody => _hitBody;
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
-    public RobotFactoryComponent? RobotFactory => _robotFactory;
+    public ProductionBuilding? ProductionBuilding => _productionBuilding;
     public TurretBehavior? Turret => _turretBehavior;
     public Node3D? OperationalVisuals => _operationalVisuals;
     public Node3D? ConstructionVisuals => _constructionVisuals;
@@ -110,7 +109,7 @@ public sealed partial class Building : SideEntity
 
     public bool IsResourceStation => Definition?.IsResourceStation ?? false;
     public bool IsAutomaticFactory => Definition?.IsAutomaticFactory ?? false;
-    public bool IsRobotFactory => Definition?.IsRobotFactory ?? false;
+    public bool IsProductionBuilding => Definition?.IsProductionBuilding ?? false;
     public bool IsFactory => Definition?.IsFactory ?? false;
     public bool IsTurret => Definition?.IsTurret ?? false;
     public bool IsHq => Definition?.IsHq ?? false;
@@ -227,15 +226,15 @@ public sealed partial class Building : SideEntity
                 AddChild(_automaticFactory);
             }
         }
-        else if (IsRobotFactory)
+        else if (IsProductionBuilding)
         {
-            if (_robotFactory == null)
+            if (_productionBuilding == null)
             {
-                _robotFactory = new RobotFactoryComponent { Name = "RobotFactory" };
-                AddChild(_robotFactory);
+                _productionBuilding = new ProductionBuilding { Name = "ProductionBuilding" };
+                AddChild(_productionBuilding);
             }
 
-            _robotFactory.BindToBuilding(this);
+            _productionBuilding.BindToBuilding(this);
         }
         else if (IsTurret)
         {
@@ -302,9 +301,9 @@ public sealed partial class Building : SideEntity
         _turretBehavior?.SyncView();
         if (view.Detail is BuildingDetail detail)
         {
-            if (detail.RobotFactory != null)
+            if (detail.ProductionBuilding != null)
             {
-                _robotFactory?.NotifyProductionChanged();
+                _productionBuilding?.NotifyProductionChanged();
             }
 
             if (detail.AutomaticFactory != null)
@@ -319,7 +318,7 @@ public sealed partial class Building : SideEntity
     {
         _isRemoteView = true;
         _automaticFactory?.SetProcess(false);
-        _robotFactory?.SetProcess(false);
+        _productionBuilding?.SetProcess(false);
         _turretBehavior?.SetProcess(false);
     }
 

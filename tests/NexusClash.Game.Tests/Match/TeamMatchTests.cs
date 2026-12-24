@@ -1,4 +1,4 @@
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Tools;
 using System.Collections.Generic;
 using GdUnit4;
@@ -72,9 +72,9 @@ public sealed class TeamMatchTests
 
             hqPositions.Add(hq.GlobalPosition);
 
-            List<RobotState> robots = TestRobots.Of(match, side);
-            AssertThat(robots.Count).IsGreater(0);
-            AssertThat(robots[0].Definition).IsEqual(RobotIds.Worker);
+            List<UnitState> units = TestUnits.Of(match, side);
+            AssertThat(units.Count).IsGreater(0);
+            AssertThat(units[0].Definition).IsEqual(UnitIds.Worker);
         }
 
         AssertThat(match.BotFor(SideId.Cyan)).IsNull();

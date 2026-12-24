@@ -1,0 +1,13 @@
+namespace NexusClash.Simulation.Units;
+
+/// <summary>The kinds of Order a Unit can hold in its queue; the numbers match the game's recorded order kinds.</summary>
+public enum UnitOrderKind : byte
+{
+    Move = 1,
+    AssignWorker = 2,
+    Build = 3,
+    DeliverCargo = 4,
+    Attack = 5,
+    Rearm = 6,
+    AttackMove = 16,
+}

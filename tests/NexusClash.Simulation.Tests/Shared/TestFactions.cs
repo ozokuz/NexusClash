@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
 /// The Clankers' id, and a test-only second Faction, the Settlers, with its own HQ, buildings and
-/// Robots under other ids, to show that rosters belong to a Side. Add it to the shipped or the test
+/// Units under other ids, to show that rosters belong to a Side. Add it to the shipped or the test
 /// definitions with <see cref="WithSettlers"/> and name it in <see cref="MatchStartSettings.Factions"/>.
 /// </summary>
 internal static class TestFactions
@@ -22,7 +22,7 @@ internal static class TestFactions
     public static readonly DefinitionId Lodge = new("test_lodge");
     public static readonly DefinitionId Quarry = new("test_quarry");
 
-    /// <summary>Their Robot Factory: makes the Settler and the Archer.</summary>
+    /// <summary>Their Production building: makes the Settler and the Archer.</summary>
     public static readonly DefinitionId Hall = new("test_hall");
 
     /// <summary>Makes Ammo from Metal, and Archers Rearm at it.</summary>
@@ -32,7 +32,7 @@ internal static class TestFactions
     /// <summary>Their Worker.</summary>
     public static readonly DefinitionId Settler = new("test_settler");
 
-    /// <summary>Their Combat robot.</summary>
+    /// <summary>Their Combat unit.</summary>
     public static readonly DefinitionId Archer = new("test_archer");
 
     public const int SettlersCap = 5;
@@ -47,11 +47,11 @@ internal static class TestFactions
     {
         BuildingRecord hq = definitions.GetBuilding(TestMatches.Hq);
         return definitions.With(
-            robots:
+            units:
             [
-                .. definitions.Robots,
-                definitions.GetRobot(TestMatches.Worker) with { Id = Settler, BuildCost = [new GoodAmount(ShippedGoods.Metal, 4)] },
-                definitions.GetRobot(TestMatches.CombatRobot) with { Id = Archer, BuildCost = [new GoodAmount(ShippedGoods.Metal, 8)] },
+                .. definitions.Units,
+                definitions.GetUnit(TestMatches.Worker) with { Id = Settler, BuildCost = [new GoodAmount(ShippedGoods.Metal, 4)] },
+                definitions.GetUnit(TestMatches.CombatRobot) with { Id = Archer, BuildCost = [new GoodAmount(ShippedGoods.Metal, 8)] },
             ],
             buildings:
             [
@@ -80,9 +80,9 @@ internal static class TestFactions
                     Id = Settlers,
                     Hq = Keep,
                     Buildings = [Lodge, Quarry, TestMatches.MetalFactory, Hall, Fletcher, Tower, Keep],
-                    OpeningRobots = [new OpeningRobots(Settler, OpeningSettlers), new OpeningRobots(Archer, OpeningArchers)],
+                    OpeningUnits = [new OpeningUnits(Settler, OpeningSettlers), new OpeningUnits(Archer, OpeningArchers)],
                     OpeningGoods = [new GoodAmount(ShippedGoods.Wood, 61), new GoodAmount(ShippedGoods.Ore, 30)],
-                    RobotCap = SettlersCap,
+                    UnitCap = SettlersCap,
                 },
             ]);
     }

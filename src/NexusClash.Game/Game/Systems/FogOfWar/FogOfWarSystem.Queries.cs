@@ -4,7 +4,7 @@ using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
@@ -204,7 +204,7 @@ public sealed partial class FogOfWarSystem
         return IsEntityVisibleTo(viewingSide, building);
     }
 
-    public void GetVisibleEnemyRobots(SideId viewingSide, List<Robot> results)
+    public void GetVisibleEnemyUnits(SideId viewingSide, List<Unit> results)
     {
         results.Clear();
         if (_match == null)
@@ -214,10 +214,10 @@ public sealed partial class FogOfWarSystem
 
         foreach (SideId enemySide in _match.EnemiesOf(viewingSide))
         {
-            IReadOnlyList<Robot> enemyRobots = _match.GetRobots(enemySide);
-            for (int i = 0; i < enemyRobots.Count; i++)
+            IReadOnlyList<Unit> enemyUnits = _match.GetUnits(enemySide);
+            for (int i = 0; i < enemyUnits.Count; i++)
             {
-                Robot r = enemyRobots[i];
+                Unit r = enemyUnits[i];
                 if (IsEntityVisibleTo(viewingSide, r))
                 {
                     results.Add(r);
@@ -295,14 +295,14 @@ public sealed partial class FogOfWarSystem
         return WorldToCell(worldPos, out cx, out cz);
     }
 
-    /// <summary>The entity id of <paramref name="entity"/> when it is the view of a Robot or building the match holds.</summary>
+    /// <summary>The entity id of <paramref name="entity"/> when it is the view of a Unit or building the match holds.</summary>
     private bool TryGetEntityId(SideEntity entity, out EntityId id)
     {
         id = entity.Id;
         Simulation.Matches.Match? simulation = _match?.Simulation;
         return simulation != null && entity switch
         {
-            Robot robot => robot.IsBound && simulation.TryGetRobot(id, out _),
+            Unit unit => unit.IsBound && simulation.TryGetUnit(id, out _),
             Building building => building.IsBound && simulation.TryGetBuilding(id, out _),
             _ => false,
         };

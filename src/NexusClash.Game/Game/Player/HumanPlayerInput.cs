@@ -3,9 +3,8 @@ using System;
 using Godot;
 using NexusClash.Simulation.Views;
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -21,7 +20,7 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Port of Unity's HumanPlayerInput (Slice 1: click, box and Shift selection; right-click move orders;
-/// Q/Shift+Q Combat robot selection hotkey).
+/// Q/Shift+Q Combat unit selection hotkey).
 /// </summary>
 public sealed partial class HumanPlayerInput : Node
 {
@@ -31,8 +30,8 @@ public sealed partial class HumanPlayerInput : Node
     [Export] private MatchController? _matchController;
     [Export] private BuildingPlacementController? _placementController;
     private readonly SelectionManager _selection = new();
-    private readonly List<Robot> _boxCandidates = new();
-    private readonly List<Robot> _combatRobotBuffer = new();
+    private readonly List<Unit> _boxCandidates = new();
+    private readonly List<Unit> _combatUnitBuffer = new();
 
     private bool _isPointerDownForSelection;
     private bool _isBoxDragging;
@@ -50,7 +49,7 @@ public sealed partial class HumanPlayerInput : Node
     private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
     private SideId LocalSide => ActiveMatch != null ? ActiveMatch.LocalSide : SideId.Cyan;
 
-    /// <summary>The Side whose Robots and buildings can be selected; null lets a Spectator select any in view.</summary>
+    /// <summary>The Side whose Units and buildings can be selected; null lets a Spectator select any in view.</summary>
     private SideId? SelectableSide => ActiveMatch != null ? ActiveMatch.ControlledSide : SideId.Cyan;
 
     /// <summary>A Spectator controls no Side, so every order is refused.</summary>
@@ -199,9 +198,9 @@ public sealed partial class HumanPlayerInput : Node
             return true;
         }
 
-        if (System.Array.IndexOf(ControlBindings.QueueRobot, key) >= 0)
+        if (System.Array.IndexOf(ControlBindings.QueueUnit, key) >= 0)
         {
-            return QueueRobotOnSelectedFactory(key, match);
+            return QueueUnitOnSelectedFactory(key, match);
         }
 
         switch (key)
@@ -211,23 +210,23 @@ public sealed partial class HumanPlayerInput : Node
                 return _isBuildMenuArmed;
             case ControlBindings.ToggleProductionPause:
                 return TogglePauseOnSelectedFactory(match);
-            case ControlBindings.SelectCombatRobots:
-                return SelectAllCombatRobots(shiftHeld, match);
-            case ControlBindings.RearmCombatRobots:
-                return RearmSelectedCombatRobots(match, shiftHeld);
+            case ControlBindings.SelectCombatUnits:
+                return SelectAllCombatUnits(shiftHeld, match);
+            case ControlBindings.RearmCombatUnits:
+                return RearmSelectedCombatUnits(match, shiftHeld);
             case ControlBindings.ToggleAutoRearm:
                 return ToggleAutoRearmOnSelection();
-            case ControlBindings.FindIdleRobots:
-                return shiftHeld ? SelectIdleRobots(null, match) : CycleIdleRobot(match);
+            case ControlBindings.FindIdleUnits:
+                return shiftHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match);
             default:
                 int group = ControlBindings.CommandGroupForKey(key);
                 return group >= 0 && HandleCommandGroupKey(group, shiftHeld, ctrlHeld);
         }
     }
 
-    private RobotFactory? GetSelectedPlayerRobotFactory()
+    private ProductionBuilding? GetSelectedPlayerProductionBuilding()
     {
-        if (_selection.HasRobotSelection)
+        if (_selection.HasUnitSelection)
         {
             return null;
         }
@@ -238,11 +237,11 @@ public sealed partial class HumanPlayerInput : Node
             return null;
         }
 
-        return building.RobotFactory;
+        return building.ProductionBuilding;
     }
 
-    /// <summary>Queues the Robot <paramref name="key"/> stands for on the selected factory; false when none is selected or it makes no such Robot.</summary>
-    private bool QueueRobotOnSelectedFactory(Key key, MatchController match)
+    /// <summary>Queues the Unit <paramref name="key"/> stands for on the selected factory; false when none is selected or it makes no such Unit.</summary>
+    private bool QueueUnitOnSelectedFactory(Key key, MatchController match)
     {
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
@@ -250,13 +249,13 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
-        RobotFactory? factory = GetSelectedPlayerRobotFactory();
-        if (factory == null || !ControlBindings.TryGetRobotForKey(key, factory.Produced, out DefinitionId type))
+        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
+        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.Produced, out DefinitionId type))
         {
             return false;
         }
 
-        return factory.EnqueueRobot(type, match);
+        return factory.EnqueueUnit(type, match);
     }
 
     private bool TogglePauseOnSelectedFactory(MatchController match)
@@ -267,7 +266,7 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
-        RobotFactory? factory = GetSelectedPlayerRobotFactory();
+        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
         if (factory == null)
         {
             return false;
@@ -343,7 +342,7 @@ public sealed partial class HumanPlayerInput : Node
     /// </summary>
     public void HandleRightMouseClick(Vector2 screenPos, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false)
     {
-        if (!_selection.HasRobotSelection || _mainCamera == null || IsSpectating)
+        if (!_selection.HasUnitSelection || _mainCamera == null || IsSpectating)
         {
             return;
         }
@@ -366,7 +365,7 @@ public sealed partial class HumanPlayerInput : Node
     public void HandleRightClickTarget(
         Node? hitNode, Vector3 hitPoint, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false, Vector2? cursorPos = null)
     {
-        if (hitNode == null || !_selection.HasRobotSelection || IsSpectating)
+        if (hitNode == null || !_selection.HasUnitSelection || IsSpectating)
         {
             return;
         }
@@ -380,7 +379,7 @@ public sealed partial class HumanPlayerInput : Node
 
         SideId localSide = LocalSide;
 
-        // Right-clicking a visible enemy Robot or Building orders eligible selected Robots to attack.
+        // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack.
         SideEntity? hitEntity = PlayerWorldPicking.FindAncestor<SideEntity>(hitNode);
         if (hitEntity != null && hitEntity.IsAlive && !MatchController.AreAllied(ActiveMatch, hitEntity.Side, localSide) && IsEnemyVisibleToPlayer(hitEntity))
         {
@@ -436,9 +435,9 @@ public sealed partial class HumanPlayerInput : Node
             _mainCamera, ActiveMatch, SelectableSide, _selection, _boxCandidates, startScreenPos, endScreenPos, shiftHeld);
     }
 
-    private bool SelectAllCombatRobots(bool addToSelection, MatchController match)
+    private bool SelectAllCombatUnits(bool addToSelection, MatchController match)
     {
-        return PlayerWorldPicking.SelectAllCombatRobots(match, LocalSide, _selection, _combatRobotBuffer, addToSelection);
+        return PlayerWorldPicking.SelectAllCombatUnits(match, LocalSide, _selection, _combatUnitBuffer, addToSelection);
     }
 
     private void CancelBoxDrag()

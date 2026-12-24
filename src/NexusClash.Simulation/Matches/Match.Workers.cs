@@ -3,23 +3,23 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Gathering and Build Orders: Assign to Station (gather from Deposits in the Station's range, unload,
-/// repeat) and Deliver Cargo for Robots that can gather, Build for those that can build. Cargo is
-/// never thrown away: a Robot that loses its Station keeps it. Every target is named by entity id
+/// repeat) and Deliver Cargo for Units that can gather, Build for those that can build. Cargo is
+/// never thrown away: a Unit that loses its Station keeps it. Every target is named by entity id
 /// and checked again each tick.
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>Assigns Worker <paramref name="robot"/> to Resource Station <paramref name="station"/>; its cargo goes to a matching Station first.</summary>
-    private WorkerOrderRejection AssignWorker(EntityId robot, EntityId station)
+    /// <summary>Assigns Worker <paramref name="unit"/> to Resource Station <paramref name="station"/>; its cargo goes to a matching Station first.</summary>
+    private WorkerOrderRejection AssignWorker(EntityId unit, EntityId station)
     {
-        WorkerOrderRejection rejection = ValidateStationOrder(robot, station, requireCargo: false,
-            out RobotState? worker, out DefinitionId stationGood, out bool inReach, out Vector3 point, out Vector3[]? path);
+        WorkerOrderRejection rejection = ValidateStationOrder(unit, station, requireCargo: false,
+            out UnitState? worker, out DefinitionId stationGood, out bool inReach, out Vector3 point, out Vector3[]? path);
         if (rejection != WorkerOrderRejection.None)
         {
             return rejection;
@@ -54,11 +54,11 @@ public sealed partial class Match
         return WorkerOrderRejection.None;
     }
 
-    /// <summary>Sends Worker <paramref name="robot"/> to unload its cargo at <paramref name="station"/> once, then stand.</summary>
-    private WorkerOrderRejection DeliverCargo(EntityId robot, EntityId station)
+    /// <summary>Sends Worker <paramref name="unit"/> to unload its cargo at <paramref name="station"/> once, then stand.</summary>
+    private WorkerOrderRejection DeliverCargo(EntityId unit, EntityId station)
     {
-        WorkerOrderRejection rejection = ValidateStationOrder(robot, station, requireCargo: true,
-            out RobotState? worker, out _, out bool inReach, out Vector3 point, out Vector3[]? path);
+        WorkerOrderRejection rejection = ValidateStationOrder(unit, station, requireCargo: true,
+            out UnitState? worker, out _, out bool inReach, out Vector3 point, out Vector3[]? path);
         if (rejection != WorkerOrderRejection.None)
         {
             return rejection;
@@ -70,10 +70,10 @@ public sealed partial class Match
         return WorkerOrderRejection.None;
     }
 
-    /// <summary>Sends Worker <paramref name="robot"/> to build Construction site <paramref name="site"/>.</summary>
-    private WorkerOrderRejection Build(EntityId robot, EntityId site)
+    /// <summary>Sends Worker <paramref name="unit"/> to build Construction site <paramref name="site"/>.</summary>
+    private WorkerOrderRejection Build(EntityId unit, EntityId site)
     {
-        if (!_robotsById.TryGetValue(robot, out RobotState? worker) || !worker.IsAlive || worker.Builder == null)
+        if (!_unitsById.TryGetValue(unit, out UnitState? worker) || !worker.IsAlive || worker.Builder == null)
         {
             return WorkerOrderRejection.CannotBuild;
         }
@@ -120,10 +120,10 @@ public sealed partial class Match
         return WorkerOrderRejection.None;
     }
 
-    /// <summary>True when Robot <paramref name="robot"/> is in reach of <paramref name="site"/> and building it.</summary>
-    internal bool IsActivelyBuilding(EntityId robot, EntityId site)
+    /// <summary>True when Unit <paramref name="unit"/> is in reach of <paramref name="site"/> and building it.</summary>
+    internal bool IsActivelyBuilding(EntityId unit, EntityId site)
     {
-        return _robotsById.TryGetValue(robot, out RobotState? worker) && worker.IsAlive && worker.Builder != null
+        return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.Builder != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
             && building.IsAlive && building.IsUnderConstruction && building.Side == worker.Side
             && worker.Builder.Phase == BuilderPhase.Building && worker.Builder.ConstructionSite == site
@@ -134,7 +134,7 @@ public sealed partial class Match
     /// True when Worker <paramref name="worker"/> can build <paramref name="site"/> from where it
     /// stands: in reach of its edge, and not on its footprint, which it must step off first (#54).
     /// </summary>
-    private bool IsInBuildReach(RobotState worker, BuildingState site) =>
+    private bool IsInBuildReach(UnitState worker, BuildingState site) =>
         IsWithinReach(worker, ClosestEdgePoint(site.Position, site.Footprint, worker.Position), InteractionReachOf(worker))
         && !IsOnFootprint(worker, SiteArea.Of(site, 0f));
 
@@ -145,18 +145,18 @@ public sealed partial class Match
         return _buildingsById.TryGetValue(building, out BuildingState? state) && TryGetStationGood(state, out good);
     }
 
-    /// <summary>Drops whatever Order <paramref name="robot"/> has, in every part, before it takes another; its cargo and Ammo stay.</summary>
-    private void ClearOrders(RobotState robot)
+    /// <summary>Drops whatever Order <paramref name="unit"/> has, in every part, before it takes another; its cargo and Ammo stay.</summary>
+    private void ClearOrders(UnitState unit)
     {
-        ClearWork(robot);
-        robot.Weapon?.ClearOrder();
+        ClearWork(unit);
+        unit.Weapon?.ClearOrder();
     }
 
-    /// <summary>Drops the Robot's gathering or Build Order and lets go of its Station and Construction site; its cargo stays.</summary>
-    private void ClearWork(RobotState robot)
+    /// <summary>Drops the Unit's gathering or Build Order and lets go of its Station and Construction site; its cargo stays.</summary>
+    private void ClearWork(UnitState unit)
     {
-        ReleaseConstructionSite(robot);
-        if (robot.Gathering is not GatheringState job)
+        ReleaseConstructionSite(unit);
+        if (unit.Gathering is not GatheringState job)
         {
             return;
         }
@@ -170,9 +170,9 @@ public sealed partial class Match
         job.UnloadTimer = 0f;
     }
 
-    private void ReleaseConstructionSite(RobotState robot)
+    private void ReleaseConstructionSite(UnitState unit)
     {
-        if (robot.Builder is not BuilderState job)
+        if (unit.Builder is not BuilderState job)
         {
             return;
         }
@@ -180,16 +180,16 @@ public sealed partial class Match
         job.Phase = BuilderPhase.Idle;
         if (!job.ConstructionSite.IsNone)
         {
-            ReleaseBuilder(job.ConstructionSite, robot.Id);
+            ReleaseBuilder(job.ConstructionSite, unit.Id);
             job.ConstructionSite = EntityId.None;
         }
     }
 
     private WorkerOrderRejection ValidateStationOrder(
-        EntityId robot,
+        EntityId unit,
         EntityId station,
         bool requireCargo,
-        out RobotState? worker,
+        out UnitState? worker,
         out DefinitionId stationGood,
         out bool inReach,
         out Vector3 point,
@@ -199,7 +199,7 @@ public sealed partial class Match
         inReach = false;
         point = Vector3.Zero;
         path = null;
-        if (!_robotsById.TryGetValue(robot, out worker) || !worker.IsAlive || worker.Gathering == null)
+        if (!_unitsById.TryGetValue(unit, out worker) || !worker.IsAlive || worker.Gathering == null)
         {
             return WorkerOrderRejection.CannotGather;
         }
@@ -236,7 +236,7 @@ public sealed partial class Match
                 return WorkerOrderRejection.CargoMismatch;
             }
         }
-        else if (!Definitions.GetRobot(worker.Definition).Gathering!.Gathers(stationGood))
+        else if (!Definitions.GetUnit(worker.Definition).Gathering!.Gathers(stationGood))
         {
             return WorkerOrderRejection.CannotGatherGood;
         }
@@ -247,7 +247,7 @@ public sealed partial class Match
     }
 
     private bool TryFindClosestCargoStation(
-        RobotState worker,
+        UnitState worker,
         DefinitionId? cargoType,
         out EntityId station,
         out bool inReach,
@@ -284,7 +284,7 @@ public sealed partial class Match
         return !station.IsNone;
     }
 
-    private bool TryFindStationApproach(RobotState worker, BuildingState station, out bool inReach, out Vector3 point, out Vector3[]? path)
+    private bool TryFindStationApproach(UnitState worker, BuildingState station, out bool inReach, out Vector3 point, out Vector3[]? path)
     {
         float reach = InteractionReachOf(worker);
         point = worker.Position;
@@ -295,7 +295,7 @@ public sealed partial class Match
 
     /// <summary>The nearest reachable Deposit of <paramref name="good"/> within the Station's range that the Side knows of.</summary>
     private bool TryFindReachableDeposit(
-        RobotState worker,
+        UnitState worker,
         BuildingState station,
         DefinitionId good,
         out EntityId chosen,
@@ -308,7 +308,7 @@ public sealed partial class Match
         float maxRange = Definitions.Rules.ResourceStationDepositRange;
         float maxRangeSquared = maxRange * maxRange;
         Vector3 stationPosition = station.Position;
-        Vector3 robotPosition = worker.Position;
+        Vector3 unitPosition = worker.Position;
 
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
@@ -329,7 +329,7 @@ public sealed partial class Match
         // A stable sort, so equally near Deposits keep entity-id order.
         candidates.Sort((a, b) =>
         {
-            int byDistance = SimMath.LengthSquared(a.Position - robotPosition).CompareTo(SimMath.LengthSquared(b.Position - robotPosition));
+            int byDistance = SimMath.LengthSquared(a.Position - unitPosition).CompareTo(SimMath.LengthSquared(b.Position - unitPosition));
             return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
         });
 
@@ -362,12 +362,12 @@ public sealed partial class Match
         return stationGood.HasValue;
     }
 
-    private float InteractionReachOf(RobotState robot) => Definitions.GetRobot(robot.Definition).InteractionReach;
+    private float InteractionReachOf(UnitState unit) => Definitions.GetUnit(unit.Definition).InteractionReach;
 
-    private static bool IsWithinReach(RobotState robot, Vector3 closestEdgePoint, float reach)
+    private static bool IsWithinReach(UnitState unit, Vector3 closestEdgePoint, float reach)
     {
-        float dx = robot.Position.X - closestEdgePoint.X;
-        float dz = robot.Position.Z - closestEdgePoint.Z;
+        float dx = unit.Position.X - closestEdgePoint.X;
+        float dz = unit.Position.Z - closestEdgePoint.Z;
         return dx * dx + dz * dz <= (reach + 0.15f) * (reach + 0.15f);
     }
 }

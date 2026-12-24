@@ -13,7 +13,7 @@ using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Profiling;
 using NexusClash.Simulation.Replays;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
@@ -60,7 +60,7 @@ public static class BuiltInScenarios
             Run: (ticks, warmup, seed) => RunNavmeshStress(ticks, warmup, seed)),
         new ProfileScenario(
             "economy_workers",
-            "1v1 economy with stations, factories, 12 gathering/building Workers per side and robot production",
+            "1v1 economy with stations, factories, 12 gathering/building Workers per side and unit production",
             DefaultTicks: 900,
             DefaultSeed: 303,
             Run: (ticks, warmup, seed) => RunEconomyWorkers(ticks, warmup, seed)),
@@ -211,11 +211,11 @@ public static class BuiltInScenarios
         {
             BuildingState hq = match.GetBuilding(match.StartingHqOf(side));
             List<EntityId> workers = new();
-            foreach (RobotState robot in match.Robots)
+            foreach (UnitState unit in match.Units)
             {
-                if (robot.Side == side && robot.Gathering != null)
+                if (unit.Side == side && unit.Gathering != null)
                 {
-                    workers.Add(robot.Id);
+                    workers.Add(unit.Id);
                 }
             }
 
@@ -238,7 +238,7 @@ public static class BuiltInScenarios
                 EntityId station = stations[i % stations.Length];
                 if (!station.IsNone)
                 {
-                    match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.AssignWorker, side, [workers[i]], station));
+                    match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, [workers[i]], station));
                 }
             }
         }
@@ -246,7 +246,7 @@ public static class BuiltInScenarios
         MatchRunner runner = new(match, Array.Empty<IOrderSource>(), record: false);
         return ExecuteMeasured(
             "economy_workers",
-            "1v1 economy with stations, factories, 12 gathering/building Workers per side and robot production",
+            "1v1 economy with stations, factories, 12 gathering/building Workers per side and unit production",
             seed,
             ticks,
             warmup,
@@ -261,7 +261,7 @@ public static class BuiltInScenarios
                     {
                         if (match.TryGetBuilding(factory, out BuildingState state) && state.IsAlive)
                         {
-                            match.Submit(state.Side, MatchOrder.EnqueueRobot(state.Side, factory, new DefinitionId("combat_robot")));
+                            match.Submit(state.Side, MatchOrder.EnqueueUnit(state.Side, factory, new DefinitionId("combat_robot")));
                         }
                     }
                 }
@@ -306,12 +306,12 @@ public static class BuiltInScenarios
         SimulationProfileSnapshot snapshot = profiler.Snapshot();
         match.Profiler = null;
         ulong finalHash = match.ComputeStateHash();
-        int liveRobots = 0;
-        foreach (RobotState robot in match.Robots)
+        int liveUnits = 0;
+        foreach (UnitState unit in match.Units)
         {
-            if (robot.IsAlive)
+            if (unit.IsAlive)
             {
-                liveRobots++;
+                liveUnits++;
             }
         }
 
@@ -331,7 +331,7 @@ public static class BuiltInScenarios
             warmup,
             mapGenMs,
             navInitMs,
-            liveRobots,
+            liveUnits,
             liveBuildings,
             finalHash,
             snapshot);
@@ -377,7 +377,7 @@ public static class BuiltInScenarios
             Vector3 desired = origin + new Vector3((float)(Math.Cos(angle) * ring), 0f, (float)(Math.Sin(angle) * ring));
             Vector3 at = SampleOrFallback(match, desired, 6f);
             at.Y = match.GroundHeightAt(at);
-            ids.Add(match.SpawnRobot(side, definition, at));
+            ids.Add(match.SpawnUnit(side, definition, at));
         }
 
         return ids;
@@ -462,7 +462,7 @@ public static class BuiltInScenarios
         List<EntityId> live = new(ids.Count);
         foreach (EntityId id in ids)
         {
-            if (match.TryGetRobot(id, out RobotState robot) && robot.IsAlive)
+            if (match.TryGetUnit(id, out UnitState unit) && unit.IsAlive)
             {
                 live.Add(id);
             }

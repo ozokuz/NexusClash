@@ -6,7 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Views;
 
@@ -33,10 +33,10 @@ public static class MatchViewCodec
             WriteSide(writer, side);
         }
 
-        writer.WriteCount(view.Robots.Count);
-        foreach (RobotView robot in view.Robots)
+        writer.WriteCount(view.Units.Count);
+        foreach (UnitView unit in view.Units)
         {
-            WriteRobot(writer, robot);
+            WriteUnit(writer, unit);
         }
 
         writer.WriteCount(view.Buildings.Count);
@@ -74,10 +74,10 @@ public static class MatchViewCodec
             sides[i] = ReadSide(reader);
         }
 
-        var robots = new RobotView[reader.ReadCount()];
-        for (int i = 0; i < robots.Length; i++)
+        var units = new UnitView[reader.ReadCount()];
+        for (int i = 0; i < units.Length; i++)
         {
-            robots[i] = ReadRobot(reader);
+            units[i] = ReadUnit(reader);
         }
 
         var buildings = new BuildingView[reader.ReadCount()];
@@ -99,7 +99,7 @@ public static class MatchViewCodec
         }
 
         MatchOutcome outcome = ReadOutcome(reader);
-        return new MatchView(tick, epoch, viewer, [.. sides], [.. robots], [.. buildings], [.. deposits], null, outcome);
+        return new MatchView(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome);
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)
@@ -158,8 +158,8 @@ public static class MatchViewCodec
             WriteGoods(writer, goods);
         }
 
-        WriteOptional(writer, side.RobotCount);
-        writer.Write(side.RobotCap);
+        WriteOptional(writer, side.UnitCount);
+        writer.Write(side.UnitCap);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -172,18 +172,18 @@ public static class MatchViewCodec
         return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32());
     }
 
-    private static void WriteRobot(PacketWriter writer, RobotView robot)
+    private static void WriteUnit(PacketWriter writer, UnitView unit)
     {
-        writer.Write(robot.Id);
-        writer.Write(robot.Side);
-        writer.Write(robot.Definition);
-        writer.Write(robot.Position);
-        writer.Write(robot.Yaw);
-        writer.Write(robot.Hp);
-        writer.Write(robot.MaxHp);
-        writer.Write(robot.IsMoving);
-        writer.Write(robot.Detail != null);
-        if (robot.Detail is not RobotDetail detail)
+        writer.Write(unit.Id);
+        writer.Write(unit.Side);
+        writer.Write(unit.Definition);
+        writer.Write(unit.Position);
+        writer.Write(unit.Yaw);
+        writer.Write(unit.Hp);
+        writer.Write(unit.MaxHp);
+        writer.Write(unit.IsMoving);
+        writer.Write(unit.Detail != null);
+        if (unit.Detail is not UnitDetail detail)
         {
             return;
         }
@@ -235,7 +235,7 @@ public static class MatchViewCodec
         }
     }
 
-    private static RobotView ReadRobot(PacketReader reader)
+    private static UnitView ReadUnit(PacketReader reader)
     {
         EntityId id = reader.ReadEntityId();
         SideId side = reader.ReadSide();
@@ -245,7 +245,7 @@ public static class MatchViewCodec
         int hp = reader.ReadInt32();
         int maxHp = reader.ReadInt32();
         bool moving = reader.ReadBool();
-        RobotDetail? detail = null;
+        UnitDetail? detail = null;
         if (reader.ReadBool())
         {
             GatheringPhase? gathering = reader.ReadBool() ? reader.ReadEnum<GatheringPhase>() : null;
@@ -258,8 +258,8 @@ public static class MatchViewCodec
             int magazine = reader.ReadInt32();
             bool autoRearm = reader.ReadBool();
             int queued = reader.ReadInt32();
-            var activity = new RobotActivity(
-                reader.ReadEnum<RobotActivityKind>(),
+            var activity = new UnitActivity(
+                reader.ReadEnum<UnitActivityKind>(),
                 ReadOptionalDefinition(reader),
                 ReadOptionalDefinition(reader));
             var targets = new OrderTargets(
@@ -288,11 +288,11 @@ public static class MatchViewCodec
                 route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
             }
 
-            detail = new RobotDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
+            detail = new UnitDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach);
         }
 
-        return new RobotView(id, side, definition, position, yaw, hp, maxHp, moving, detail);
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail);
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)
@@ -315,7 +315,7 @@ public static class MatchViewCodec
         {
             writer.Write(detail.Builders);
             writer.Write(detail.ConstructionSecondsLeft);
-            WriteFactory(writer, detail.RobotFactory);
+            WriteFactory(writer, detail.ProductionBuilding);
             WriteFactory(writer, detail.AutomaticFactory);
             writer.Write(detail.Turret != null);
             if (detail.Turret is TurretView turret)
@@ -350,12 +350,12 @@ public static class MatchViewCodec
         {
             int builders = reader.ReadInt32();
             float secondsLeft = reader.ReadSingle();
-            FactoryView? robotFactory = ReadFactory(reader);
+            FactoryView? productionBuilding = ReadFactory(reader);
             FactoryView? automaticFactory = ReadFactory(reader);
             TurretView? turret = reader.ReadBool()
                 ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId())
                 : null;
-            detail = new BuildingDetail(builders, secondsLeft, robotFactory, automaticFactory, turret, reader.ReadSingle());
+            detail = new BuildingDetail(builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle());
         }
 
         return new BuildingView(

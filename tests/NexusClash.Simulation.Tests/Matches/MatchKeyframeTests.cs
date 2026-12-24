@@ -49,15 +49,15 @@ public sealed class MatchKeyframeTests
     }
 
     [Fact]
-    public void HashChangesWithDamageGoodsAndAMoveOrderBeforeTheRobotMoves()
+    public void HashChangesWithDamageGoodsAndAMoveOrderBeforeTheUnitMoves()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
         HashSet<ulong> hashes = [match.ComputeStateHash()];
         Assert.Equal(match.ComputeStateHash(), match.ComputeStateHash());
 
         TestDamage.Deal(match, worker, 1);
-        Assert.Equal(79, match.GetRobot(worker).Hp);
+        Assert.Equal(79, match.GetUnit(worker).Hp);
         hashes.Add(match.ComputeStateHash());
         match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Ore, 1);
         hashes.Add(match.ComputeStateHash());
@@ -101,7 +101,7 @@ public sealed class MatchKeyframeTests
     public void AKeyframeTakenBetweenAnOrderAndItsTickCarriesTheQueuedOrder()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
         match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f), -1f, 0.5f), new OrderTag(4));
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         TestMatches.RunTicks(match, 40);
@@ -138,7 +138,7 @@ public sealed class MatchKeyframeTests
     public void RestoringForgetsWhatTheAbandonedTimelineQueued()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, Vector3.Zero);
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         match.Submit(SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f), -1f, 0.5f));
 
@@ -147,7 +147,7 @@ public sealed class MatchKeyframeTests
 
         Assert.Empty(result.Outcomes);
         Assert.Empty(result.Applied);
-        Assert.True(match.IsRobotIdle(worker));
+        Assert.True(match.IsUnitIdle(worker));
     }
 
     [Fact]

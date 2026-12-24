@@ -19,7 +19,7 @@ public sealed class FogView : IEquatable<FogView>
         this._sides = sides;
     }
 
-    /// <summary>The whole Map, with every Robot and building shown.</summary>
+    /// <summary>The whole Map, with every Unit and building shown.</summary>
     public static FogView FullReveal { get; } = new([]);
 
     /// <summary>What <paramref name="sides"/> see together.</summary>
