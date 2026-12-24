@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
@@ -13,7 +14,9 @@ namespace NexusClash.Simulation.Matches;
 /// and walks back there after the fight. On an Attack-move it goes for whatever it would fight there,
 /// without a leash, then carries on to its point. It only sets off along a path that stays within the
 /// leash, or on an Attack-move within engage range of the enemy, so an enemy on High ground with the
-/// Ramp far away is left alone. It looks for enemies once every repath interval.
+/// Ramp far away is left alone. It looks for enemies once every repath interval, in its own tick of
+/// that interval by entity id, so that a crowd's scans never fall in one tick, and each scan looks
+/// for a path to a few enemies at most.
 /// </summary>
 public sealed partial class Match
 {
@@ -22,13 +25,14 @@ public sealed partial class Match
     /// <summary>An Idle Unit with no enemy in weapon range looks for one to charge.</summary>
     private void TryStartCharge(UnitState unit, WeaponState combat, ChargeState charge)
     {
-        if (!combat.IsLoaded || unit.RepathCooldown > 0f)
+        if (!combat.IsLoaded || !IsChargeScanTick(unit, combat))
         {
             return;
         }
 
-        unit.RepathCooldown = AttackRepathSecondsOf(combat);
-        charge.Home = unit.Mover.IsSteppingAside ? unit.Mover.Destination : unit.Position;
+        charge.StandAt(
+            unit.Mover.IsSteppingAside ? unit.Mover.Destination : unit.Position,
+            Definitions.Rules.CombatStoppingDistance + UnitMover.ArrivalTolerance);
         if (TryPickChargeTarget(unit, combat, charge, attackMove: false))
         {
             combat.Order = CombatOrder.Charging;
@@ -48,14 +52,12 @@ public sealed partial class Match
         bool fighting = TryGetVisibleTarget(unit, charge.Target, out TargetShape shape);
         if (fighting && UnitMover.FlatDistance(unit.Position, charge.Home) > charge.Leash)
         {
-            unit.RepathCooldown = AttackRepathSecondsOf(combat);
             WalkBackFromCharge(unit, combat, charge);
             return;
         }
 
-        if (MustLookAgain(unit, combat, wasFighting, fighting, shape))
+        if (IsChargeScanTick(unit, combat))
         {
-            unit.RepathCooldown = AttackRepathSecondsOf(combat);
             if (!TryPickChargeTarget(unit, combat, charge, attackMove: false) && !(fighting && TryApproach(unit, combat, shape)))
             {
                 if (wasFighting)
@@ -66,6 +68,11 @@ public sealed partial class Match
             }
 
             fighting = TryGetVisibleTarget(unit, charge.Target, out shape);
+        }
+        else if (wasFighting && !fighting)
+        {
+            StandUntilNextScan(unit);
+            return;
         }
 
         if (fighting)
@@ -89,15 +96,20 @@ public sealed partial class Match
 
         bool wasFighting = !charge.Target.IsNone;
         bool fighting = TryGetVisibleTarget(unit, charge.Target, out TargetShape shape) && shape.DistanceToEdge(unit.Position) <= charge.EngageRange;
-        if (MustLookAgain(unit, combat, wasFighting, fighting, shape))
+        if (IsChargeScanTick(unit, combat))
         {
-            unit.RepathCooldown = AttackRepathSecondsOf(combat);
             if (!TryPickChargeTarget(unit, combat, charge, attackMove: true))
             {
                 charge.Target = EntityId.None;
             }
 
             fighting = TryGetVisibleTarget(unit, charge.Target, out shape);
+        }
+        else if (wasFighting && !fighting)
+        {
+            combat.AttackMoveHalted = true;
+            StandUntilNextScan(unit);
+            return true;
         }
 
         if (!fighting)
@@ -115,11 +127,24 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>True when the repath interval is up, its enemy is gone, or it arrived and the enemy moved out of reach.</summary>
-    private bool MustLookAgain(UnitState unit, WeaponState combat, bool wasFighting, bool fighting, TargetShape shape) =>
-        unit.RepathCooldown <= 0f
-        || (wasFighting && !fighting)
-        || (fighting && !unit.Mover.IsMoving && !IsInWeaponRange(unit, combat, shape));
+    /// <summary>
+    /// True in the one tick of each repath interval in which <paramref name="unit"/> looks for enemies
+    /// to charge: Units with consecutive ids look in consecutive ticks.
+    /// </summary>
+    private bool IsChargeScanTick(UnitState unit, WeaponState combat)
+    {
+        int interval = SimMath.Max(1, (int)SimMath.Ceiling(AttackRepathSecondsOf(combat) * TickRate.TicksPerSecond));
+        return (_tick + unit.Id.Value) % interval == 0;
+    }
+
+    /// <summary>The enemy it charged is gone: it stands where it is until it looks for the next.</summary>
+    private void StandUntilNextScan(UnitState unit)
+    {
+        if (unit.Mover.IsMoving)
+        {
+            unit.Mover.Stop(this);
+        }
+    }
 
     /// <summary>Stops and strikes (or fires at) the enemy once it is in weapon range; until then the Unit walks on.</summary>
     private void StrikeInRange(UnitState unit, WeaponState combat, EntityId target, TargetShape shape)
@@ -153,37 +178,66 @@ public sealed partial class Match
 
     /// <summary>
     /// Makes the best enemy in engage range that the Unit can reach its charge's target and sets off
-    /// for it: the nearest fighter while Idle, by an Attack-move's priorities on one. False, changing
-    /// nothing, when there is none.
+    /// for it: the nearest fighter while Idle, by an Attack-move's priorities on one. One scan looks for
+    /// a path to a few enemies, best first; when it finds none, the next scan goes on after them, and the
+    /// enemy already charged stays the target while it can be reached. False when there is none.
     /// </summary>
     private bool TryPickChargeTarget(UnitState unit, WeaponState combat, ChargeState charge, bool attackMove)
     {
         GatherChargeCandidates(unit, charge.EngageRange, attackMove);
-        foreach (ChargeCandidate candidate in _chargeCandidates)
+        int from = charge.ScanFrom < _chargeCandidates.Count ? charge.ScanFrom : 0;
+        int end = from + SimMath.Max(1, Definitions.Rules.ChargeScanPaths);
+        charge.ScanFrom = 0;
+        TargetShape? charged = null;
+        for (int i = 0; i < _chargeCandidates.Count; i++)
         {
-            if (!TryGetTarget(candidate.Id, out TargetShape shape))
+            EntityId id = _chargeCandidates[i].Id;
+            if (!TryGetTarget(id, out TargetShape shape))
             {
                 continue;
             }
 
-            if (!IsInWeaponRange(unit, combat, shape))
+            bool inRange = IsInWeaponRange(unit, combat, shape);
+            if (!inRange && (i < from || i >= end))
             {
-                // A path to where an enemy Unit stands rules out most of those it can't reach at the cost of one search.
-                if ((!shape.IsBox && !unit.Mover.TryValidateDestination(this, shape.Center, out _, out _))
-                    || !TryFindAttackPoint(unit, shape, combat.WeaponRange, out Vector3 point, out Vector3[]? path)
-                    || !StaysNear(path!, charge, attackMove ? shape : null))
-                {
-                    continue;
-                }
-
-                unit.Mover.TryMoveToValidated(this, point, path, AttackStoppingDistanceOf(combat));
+                charged = id == charge.Target ? shape : charged;
+                continue;
             }
 
-            charge.Target = candidate.Id;
+            if (inRange || TrySetOff(shape))
+            {
+                charge.Target = id;
+                return true;
+            }
+        }
+
+        charge.ScanFrom = end < _chargeCandidates.Count ? end : 0;
+        return charged is TargetShape current && TrySetOff(current);
+
+        bool TrySetOff(TargetShape shape) =>
+            TryFindChargePath(unit, combat, shape, out Vector3 point, out Vector3[]? path)
+            && StaysNear(path, charge, attackMove ? shape : null)
+            && unit.Mover.TryMoveToValidated(this, point, path, AttackStoppingDistanceOf(combat));
+    }
+
+    /// <summary>
+    /// The path to where <paramref name="unit"/> can hit an enemy, at the cost of a few searches at most.
+    /// The first goes to the middle of the enemy, or the ground nearest the middle of a building. When the
+    /// Unit can't get to a Unit that way, it is ruled out. Otherwise it goes to its own side of the enemy,
+    /// or else to that ground if it can hit the enemy from there.
+    /// </summary>
+    private bool TryFindChargePath(UnitState unit, WeaponState combat, TargetShape shape, out Vector3 point, [NotNullWhen(true)] out Vector3[]? path)
+    {
+        float sampleRadius = unit.Mover.SampleRadius + (SimMath.Max(shape.Footprint.X, shape.Footprint.Y) * 0.5f);
+        bool reachesMiddle = unit.Mover.TryValidateDestination(this, shape.Center, out Vector3 middle, out Vector3[]? toMiddle, sampleRadius);
+        if ((reachesMiddle || shape.IsBox) && TryFindAttackPoint(unit, shape, combat.WeaponRange, out point, out path, maxAngles: 1))
+        {
             return true;
         }
 
-        return false;
+        point = middle;
+        path = toMiddle;
+        return path is not null && shape.DistanceToEdge(middle) <= combat.WeaponRange;
     }
 
     /// <summary>The visible enemies within <paramref name="range"/> the Unit would fight, best first.</summary>
@@ -229,7 +283,7 @@ public sealed partial class Match
     private bool TryApproach(UnitState unit, WeaponState combat, TargetShape shape)
     {
         return IsInWeaponRange(unit, combat, shape)
-            || (TryFindAttackPoint(unit, shape, combat.WeaponRange, out Vector3 point, out Vector3[]? path)
+            || (TryFindChargePath(unit, combat, shape, out Vector3 point, out Vector3[]? path)
                 && unit.Mover.TryMoveToValidated(this, point, path, AttackStoppingDistanceOf(combat)));
     }
 

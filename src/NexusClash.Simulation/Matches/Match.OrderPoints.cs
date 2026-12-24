@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -149,7 +150,12 @@ public sealed partial class Match
         return false;
     }
 
-    private bool TryFindAttackPoint(UnitState unit, TargetShape target, float weaponRange, out Vector3 point, out Vector3[]? path)
+    /// <summary>
+    /// A point <paramref name="unit"/> can walk to and hit <paramref name="target"/> from, nearest its
+    /// own side first; <paramref name="maxAngles"/> limits how far round the target it looks.
+    /// </summary>
+    private bool TryFindAttackPoint(
+        UnitState unit, TargetShape target, float weaponRange, out Vector3 point, [NotNullWhen(true)] out Vector3[]? path, int maxAngles = int.MaxValue)
     {
         point = Vector3.Zero;
         path = null;
@@ -174,9 +180,10 @@ public sealed partial class Match
             standoffs = [maxStandoff, midStandoff, closeStandoff];
         }
 
+        int angles = SimMath.Min(maxAngles, Definitions.Rules.OrderPointAngleSteps);
         foreach (float standoff in standoffs)
         {
-            for (int i = 0; i < Definitions.Rules.OrderPointAngleSteps; i++)
+            for (int i = 0; i < angles; i++)
             {
                 Vector3 direction = Direction(preferredAngle, i);
                 Vector3 edge = target.IsBox

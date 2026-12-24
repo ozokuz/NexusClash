@@ -133,11 +133,11 @@ public sealed partial class SelectionPanelView
             ResetSections(true, false, false, false, true, false, hasRecipe, true);
             if (hasRecipe)
             {
-                _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts());
+                _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts(), _match?.Config?.Goods);
                 UiKit.SetText(_recipeTime, $"every {recipe.CycleSeconds:0}s");
             }
 
-            UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null), housing));
+            UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null, _match?.Config?.Goods ?? MatchGoods.Shipped), housing));
             _autoProgressBar.Set(factory.Progress, $"{Mathf.RoundToInt(factory.Progress * 100f)}%",
                 factory.IsPaused ? UiStyles.BarFillPaused : UiStyles.BarFillProgress);
             _autoPauseButton.ThemeTypeVariation = factory.IsPaused ? UiStyles.HudSmallPausedButton : UiStyles.HudSmallButton;

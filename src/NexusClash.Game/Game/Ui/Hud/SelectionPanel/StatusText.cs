@@ -86,7 +86,7 @@ public static class StatusText
     }
 
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "Waiting: …", "Idle".</summary>
-    public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe)
+    public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe, MatchGoods goods)
     {
         int pct = Mathf.RoundToInt(factory.Progress * 100f);
         if (factory.IsPaused)
@@ -96,10 +96,10 @@ public static class StatusText
 
         if (factory.IsProducing && recipe is { } producing)
         {
-            return $"Producing {producing.OutputAmount} {GoodCatalog.GetDisplayName(producing.OutputGood)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
+            return $"Producing {producing.OutputAmount} {goods.GetDisplayName(producing.OutputGood)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
         }
 
-        string reason = ProductionStatusText.Format(factory.Block, factory.Missing);
+        string reason = ProductionStatusText.Format(factory.Block, factory.Missing, goods);
         return string.IsNullOrEmpty(reason) ? "Idle" : $"Waiting: {reason}";
     }
 }

@@ -160,7 +160,7 @@ internal sealed class MatchViewNodes
         return count;
     }
 
-    /// <summary>Takes each Side's Unit cap and its reservations from <paramref name="view"/>: its Unit count less the live Units, where the view shows the count.</summary>
+    /// <summary>Takes each Side's Unit cap and its reservations from <paramref name="view"/>: its Unit count less the live Units and those inside its buildings, where the view shows the count.</summary>
     public void ShowReservations(MatchView view)
     {
         foreach (SideView side in view.Sides)
@@ -176,7 +176,14 @@ internal sealed class MatchViewNodes
                 continue;
             }
 
-            state.SetReplicatedReservedUnitSlots(Mathf.Max(0, unitCount - state.LiveUnitCount));
+            int inside = 0;
+            foreach (BuildingView building in view.Buildings)
+            {
+                inside += building.Side == side.Side ? building.Detail?.Interior?.Units.Count ?? 0 : 0;
+            }
+
+            state.SetInsideUnitCount(inside);
+            state.SetReplicatedReservedUnitSlots(Mathf.Max(0, unitCount - state.LiveUnitCount - inside));
         }
     }
 

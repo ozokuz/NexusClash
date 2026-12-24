@@ -9,11 +9,11 @@ namespace NexusClash.Systems.Production;
 public static class ProductionStatusText
 {
     /// <summary>Why a factory cannot start: "Under construction", "Unit cap reached (12/12)", "Waiting for 5 Wood"; empty when nothing holds it up.</summary>
-    public static string Format(ProductionBlock block, GoodAmounts missing, int usedUnitCap = 0, int maxUnits = 0) => block switch
+    public static string Format(ProductionBlock block, GoodAmounts missing, MatchGoods goods, int usedUnitCap = 0, int maxUnits = 0) => block switch
     {
         ProductionBlock.UnderConstruction => "Under construction",
         ProductionBlock.UnitCap => $"Unit cap reached ({usedUnitCap}/{maxUnits})",
-        ProductionBlock.MissingGoods => $"Waiting for {GoodCatalog.FormatMissing(missing, default)}",
+        ProductionBlock.MissingGoods => $"Waiting for {goods.FormatMissing(missing, default)}",
         _ => string.Empty,
     };
 

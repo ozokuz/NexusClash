@@ -79,7 +79,7 @@ public sealed partial class ProductionBuilding : Node
             return "Unit cap reached";
         }
 
-        string missing = GoodCatalog.FormatMissing(config.GetUnitBuildCost(waiting[0]), goods);
+        string missing = config.Goods.FormatMissing(config.GetUnitBuildCost(waiting[0]), goods);
         return string.IsNullOrEmpty(missing) ? null : $"Waiting for {missing}";
     }
 

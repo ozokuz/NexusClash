@@ -19,11 +19,11 @@ public sealed partial class StockpileEntry : PanelContainer
     public TextureRect Icon => _icon;
     public Label Amount => _amount;
 
-    /// <summary>Makes this the entry of <paramref name="good"/>, with its icon.</summary>
-    public void ShowGood(DefinitionId good)
+    /// <summary>Makes this the entry of <paramref name="good"/>, with its <paramref name="icon"/>.</summary>
+    public void ShowGood(DefinitionId good, Texture2D? icon)
     {
         Good = good;
-        _icon.Texture = UiIcons.Good(good);
+        _icon.Texture = icon;
     }
 
     public override void _Ready()

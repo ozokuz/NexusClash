@@ -59,7 +59,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "Production"),
         ("The Elarans: Humans and Mana",
             "Nobody builds Humans. A new Worker arrives by themselves at each HQ and House while there is room; the Unit cap is your Housing, so build Houses to grow.\n\n"
-            + "Build a Smelter to turn Wood and Ore into Metal, then a Barracks. Select Workers and right-click it, or use the buttons on the selection panel, to Retrain them into Guards or Mages. Guards and Mages can Retrain back into Workers there for free.\n\n"
+            + "Build a Smelter to turn Wood and Ore into Metal, then a Barracks. Select Workers, pick Guard or Mage on the selection panel, then right-click the Barracks to Retrain them. Guards and Mages can Retrain back into Workers there for free.\n\n"
             + "Guards charge nearby enemies and their shields block some shots. Mages fire Mana from range. A Mana Well turns Crystal into Mana; Arcane Towers fire Mana from the Stockpile.",
             "Elarans"),
         ("Attack and rearm",

@@ -75,7 +75,7 @@ public sealed partial class MatchFlowController
         SideId? losingSide = _boundMatch?.LosingSide;
         foreach (MatchResultScreen screen in new[] { _victoryScreen, _defeatScreen })
         {
-            screen.ShowSummary(summary, stockpile);
+            screen.ShowSummary(summary, stockpile, _boundMatch?.Config?.Goods);
             screen.ShowReason(reason, losingSide);
             if (_boundMatch != null)
             {

@@ -184,8 +184,8 @@ public sealed partial class Match
             case CombatOrder.AttackMoving:
                 TickAttackMoving(unit, combat);
                 break;
-            case CombatOrder.Charging:
-                TickCharging(unit, combat, combat.Charge!);
+            case CombatOrder.Charging when combat.Charge is ChargeState charge:
+                TickCharging(unit, combat, charge);
                 break;
         }
     }

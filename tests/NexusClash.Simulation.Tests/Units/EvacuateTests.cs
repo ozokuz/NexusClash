@@ -99,6 +99,66 @@ public sealed class EvacuateTests
     }
 
     [Fact]
+    public void AHitFromExactlyAQuarterToNothingKillsThoseInside()
+    {
+        Match match = WithTwoInside(out EntityId yard, out EntityId[] units);
+        TestDamage.Deal(match, yard, 300);
+        Assert.Equal(100, match.GetBuilding(yard).Hp);
+
+        TickResult result = TestDamage.Destroy(match, yard);
+
+        Assert.Empty(match.UnitsInside);
+        Assert.Equal(0, match.UnitCountOf(SideId.Cyan));
+        Assert.Equal([units[0], units[1], yard], result.Events.OfType<EntityDestroyed>().Select(gone => gone.Entity));
+    }
+
+    [Fact]
+    public void ABuildingDestroyedAfterItEvacuatedLeavesTheEvacuatedUnitsAlive()
+    {
+        Match match = WithTwoInside(out EntityId yard, out EntityId[] units);
+        TestDamage.Deal(match, yard, 301);
+
+        TickResult result = TestDamage.Destroy(match, yard);
+
+        Assert.Equal([yard], result.Events.OfType<EntityDestroyed>().Select(gone => gone.Entity));
+        Assert.All(units, id => Assert.Equal(match.GetUnit(id).MaxHp, match.GetUnit(id).Hp));
+        Assert.Equal(2, match.UnitCountOf(SideId.Cyan));
+    }
+
+    [Fact]
+    public void UnitsAlreadyWaitingKeepWaitingWhenTheBuildingEvacuates()
+    {
+        Match match = WithTwoInside(out EntityId yard, out EntityId[] _);
+        EntityId waiting = match.SpawnUnit(SideId.Cyan, TestRetraining.Villager, new Vector3(4f, 0f, 2f));
+        TestRetraining.Retrain(match, yard, TestRetraining.Pikeman, waiting);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(waiting).Retraining!.Phase == RetrainPhase.Waiting, 5f));
+
+        TestDamage.Deal(match, yard, 301);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+
+        Assert.Empty(match.UnitsInside);
+        Assert.Equal(RetrainPhase.Waiting, match.GetUnit(waiting).Retraining!.Phase);
+        TestRetraining.AwaitInside(match, waiting, 60f);
+        Assert.InRange(match.GetBuilding(yard).Hp, 201, 210);
+    }
+
+    [Fact]
+    public void AFighterEvacuatedOnTheWayBackToWorkerStaysAFighterWithoutARefund()
+    {
+        Match match = TestRetraining.OnFlatGround(out EntityId yard, definitions: TestRetraining.WithTrainingOf(300f));
+        EntityId fighter = match.SpawnUnit(SideId.Cyan, TestRetraining.Pikeman, new Vector3(4f, 0f, 0f));
+        TestRetraining.Retrain(match, yard, TestRetraining.Villager, fighter);
+        TestRetraining.AwaitInside(match, fighter);
+
+        TestDamage.Deal(match, yard, 301);
+
+        Assert.Equal(TestRetraining.Pikeman, match.GetUnit(fighter).Definition);
+        Assert.Null(match.GetUnit(fighter).Retraining);
+        Assert.All(TestRetraining.PikemanCost, cost =>
+            Assert.Equal(100, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, cost.Good)));
+    }
+
+    [Fact]
     public void WaitingUnitsStopWhenTheBuildingIsGone()
     {
         Match match = TestRetraining.OnFlatGround(out EntityId yard);

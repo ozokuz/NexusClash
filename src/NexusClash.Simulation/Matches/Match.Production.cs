@@ -34,7 +34,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Side == side)
+            if (unit.Side == side && unit.IsAlive)
             {
                 count++;
             }

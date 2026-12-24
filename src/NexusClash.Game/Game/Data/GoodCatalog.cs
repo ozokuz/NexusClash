@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Deposits;
 using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Data;
@@ -76,38 +75,6 @@ public static class GoodCatalog
 
     /// <summary>The fill of a cargo bar holding the Good; white for none.</summary>
     public static Color GetBarColor(DefinitionId? good) => good is { } held ? GetDefinition(held)?.BarColor ?? Colors.White : Colors.White;
-
-    /// <summary>
-    /// The Goods still missing from <paramref name="available"/> to pay
-    /// <paramref name="cost"/>, in running text: "3 Metal", "3 Metal and 2 Crystal",
-    /// "5 Wood, 3 Metal and 2 Crystal". With <paramref name="qualifier"/> "more ":
-    /// "5 more Wood and 12 more Ore". Empty when nothing is missing.
-    /// </summary>
-    public static string FormatMissing(GoodAmounts cost, GoodAmounts available, string qualifier = "")
-    {
-        DefinitionId[] order = All;
-        List<string> parts = new(order.Length);
-        for (int i = 0; i < order.Length; i++)
-        {
-            int missing = cost[order[i]] - available[order[i]];
-            if (missing > 0)
-            {
-                parts.Add($"{missing} {qualifier}{GetDisplayName(order[i])}");
-            }
-        }
-
-        if (parts.Count == 0)
-        {
-            return string.Empty;
-        }
-
-        if (parts.Count == 1)
-        {
-            return parts[0];
-        }
-
-        return string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[^1];
-    }
 
     public static void Reload()
     {

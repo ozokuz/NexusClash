@@ -40,13 +40,19 @@ public sealed class SideState
     public Building? HQ { get; private set; }
     public IReadOnlyList<Unit> Units => _units;
     public IReadOnlyList<Building> Buildings => _buildings;
-    /// <summary>Unit cap slots held by builds under way, from the match view (its Unit count less the live Units); 0 to another Side.</summary>
+    /// <summary>Unit cap slots held by builds under way, from the match view (its Unit count less the live Units and those inside buildings); 0 to another Side.</summary>
     public int ReservedUnitSlots => _replicatedReservedUnitSlots;
     public int LiveUnitCount => CountLiveUnits();
 
+    /// <summary>The Side's Units inside buildings, which have no node, from the match view; 0 to another Side.</summary>
+    public int InsideUnitCount { get; private set; }
+
+    /// <summary>Every living Unit, on the Map or inside a building.</summary>
+    public int AliveUnitCount => LiveUnitCount + InsideUnitCount;
+
     /// <summary>The most Units the Side may have, from the match view; 0 before the first view.</summary>
     public int UnitCap { get; private set; }
-    public int UsedUnitCap => LiveUnitCount + ReservedUnitSlots;
+    public int UsedUnitCap => AliveUnitCount + ReservedUnitSlots;
 
     public void RegisterBuilding(Building building)
     {
@@ -141,6 +147,16 @@ public sealed class SideState
         if (UnitCap != cap)
         {
             UnitCap = cap;
+            NotifyUnitCapChanged();
+        }
+    }
+
+    /// <summary>Shows how many of the Side's Units the match view has inside buildings.</summary>
+    internal void SetInsideUnitCount(int count)
+    {
+        if (InsideUnitCount != count)
+        {
+            InsideUnitCount = count;
             NotifyUnitCapChanged();
         }
     }

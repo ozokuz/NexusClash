@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -58,6 +59,69 @@ public sealed class BotRetrainingTests
 
         Assert.Contains(match.Buildings, b => b.Side == SideId.Cyan && b.IsOperational && b.Definition == TestRetraining.Yard);
         Assert.DoesNotContain(orders, order => order.Kind == MatchOrderKind.Retrain);
+    }
+
+    [Fact]
+    public void ABotWithOnlyFightersAtItsUnitCapRetrainsOneBack()
+    {
+        Match match = TestRetraining.OnFlatGround(out _);
+        match.AddBuilding(SideId.Cyan, TestRetraining.Elder, new Vector3(-14f, 0f, 0f));
+        SpawnPikemen(match, 12);
+
+        List<MatchOrder> orders = RunBot(match, 20f);
+
+        Assert.Single(orders, order => order.Kind == MatchOrderKind.Retrain);
+        Assert.Single(match.Units, unit => unit.Side == SideId.Cyan && unit.Definition == TestRetraining.Villager);
+    }
+
+    [Theory]
+    [InlineData(true, 11)]
+    [InlineData(false, 11)]
+    [InlineData(false, 3)]
+    public void ABotKeepsItsFightersWhileItHasAWorkerOrCanGetOne(bool hasWorker, int fighters)
+    {
+        MatchDefinitions definitions = TestRetraining.With(TestMatches.Definitions());
+        if (!hasWorker)
+        {
+            // Its HQ brings Villagers, and there is room for one.
+            definitions = definitions.With(buildings:
+            [
+                .. definitions.Buildings.Select(building => building.Id == TestRetraining.Elder
+                    ? building with { Housing = 12, Arrivals = new ArrivalRecord(TestRetraining.Villager, 60f) }
+                    : building),
+            ]);
+        }
+
+        Match match = TestRetraining.OnFlatGround(out _, definitions: definitions);
+        match.AddBuilding(SideId.Cyan, TestRetraining.Elder, new Vector3(-14f, 0f, 0f));
+        SpawnPikemen(match, fighters);
+        if (hasWorker)
+        {
+            match.SpawnUnit(SideId.Cyan, TestRetraining.Villager, new Vector3(-8f, 0f, 8f));
+        }
+
+        Assert.DoesNotContain(RunBot(match, 10f), order => order.Kind == MatchOrderKind.Retrain);
+    }
+
+    private static void SpawnPikemen(Match match, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            match.SpawnUnit(SideId.Cyan, TestRetraining.Pikeman, new Vector3(-8f + (i % 4), 0f, 6f + (i / 4)));
+        }
+    }
+
+    private static List<MatchOrder> RunBot(Match match, float seconds)
+    {
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(18f, 0f, 18f));
+        MatchRunner runner = new(match, [new MatchBot(SideId.Cyan)], record: false);
+        List<MatchOrder> orders = [];
+        for (int tick = 0; tick < seconds * TickRate.TicksPerSecond; tick++)
+        {
+            orders.AddRange(runner.Step().Applied.Select(applied => applied.Order));
+        }
+
+        return orders;
     }
 
     private static bool IsStayingVillager(UnitState unit) =>
