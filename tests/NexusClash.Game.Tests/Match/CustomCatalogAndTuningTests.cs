@@ -83,9 +83,7 @@ public sealed class CustomCatalogAndTuningTests
         MatchConfig config = MatchConfig.FromRules(customRules).WithOpeningWorkers(1);
         config.MapSettings = MatchSettings.Default.Map with
         {
-            WoodClusters = 2,
-            OreClusters = 2,
-            CrystalClusters = 0,
+            Clusters = TestMapSettings.Clusters(wood: 2, ore: 2, crystal: 0),
             StarterClustersPerSide = 1
         };
         Node3D root = CreateRoot("CustomCatalogMatchRoot");
@@ -103,7 +101,7 @@ public sealed class CustomCatalogAndTuningTests
         Deposit? woodDeposit = null;
         for (int i = 0; i < match.Deposits.Count; i++)
         {
-            if (match.Deposits[i].ResourceType == RawResourceType.Wood)
+            if (match.Deposits[i].Good == ShippedGoods.Wood)
             {
                 woodDeposit = match.Deposits[i];
                 break;
@@ -146,7 +144,7 @@ public sealed class CustomCatalogAndTuningTests
         AssertThat(proxyTurret!.Definition).IsSame(customTurret);
         AssertThat(proxyTurret.FootprintSize).IsEqual(new Vector2(5f, 4f));
 
-        match.GuestViews.ShowDeposit(TestViews.Deposit(903, RawResourceType.Wood, new Vector3(10f, 0f, 10f), 333, 200));
+        match.GuestViews.ShowDeposit(TestViews.Deposit(903, ShippedGoods.Wood, new Vector3(10f, 0f, 10f), 333, 200));
         AssertThat(match.TryGetDeposit(new EntityId(903), out Deposit? proxyDeposit)).IsTrue();
         AssertThat(proxyDeposit!.Definition).IsSame(customWood);
     }

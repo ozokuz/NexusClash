@@ -25,7 +25,7 @@ public sealed record RobotView(
 /// viewer's own Side, where its Orders lead.
 /// </summary>
 /// <param name="WorkerState">A Worker's state; null for a Combat robot.</param>
-/// <param name="Cargo">The Raw resource a Worker carries; Amount 0 when it carries nothing.</param>
+/// <param name="Cargo">The Raw resource a Worker carries, or carried last; null before its first cargo.</param>
 /// <param name="CargoAmount">How much a Worker carries.</param>
 /// <param name="CombatOrder">A Combat robot's Order; null for a Worker.</param>
 /// <param name="Stop">Why a Combat robot last stopped.</param>
@@ -42,7 +42,7 @@ public sealed record RobotView(
 /// <param name="IsBuildingInReach">True while a Worker stands in reach of its Construction site and builds it.</param>
 public sealed record RobotDetail(
     WorkerState? WorkerState,
-    RawResourceType Cargo,
+    DefinitionId? Cargo,
     int CargoAmount,
     CombatOrder? CombatOrder,
     CombatStop Stop,
@@ -94,7 +94,7 @@ public enum RobotActivityKind
 /// or Robot it heads for, builds, unloads at or attacks (null when none or hidden from the viewer);
 /// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers.
 /// </summary>
-public readonly record struct RobotActivity(RobotActivityKind Kind, DefinitionId? Subject = null, RawResourceType? Good = null);
+public readonly record struct RobotActivity(RobotActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null);
 
 /// <summary>One point on a Robot's route: the kind of Order and where it leads.</summary>
 public readonly record struct RoutePoint(MatchOrderKind Kind, Vector3 Point);

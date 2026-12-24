@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using Godot;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World.MapGeneration;
@@ -110,12 +112,14 @@ public sealed record MatchSettings(
         file.SetValue(section, MapShapeKey, (int)map.Shape);
         file.SetValue(section, MapWidthKey, map.Width);
         file.SetValue(section, MapDepthKey, map.Depth);
-        file.SetValue(section, MapWoodClustersKey, map.WoodClusters);
-        file.SetValue(section, MapOreClustersKey, map.OreClusters);
-        file.SetValue(section, MapCrystalClustersKey, map.CrystalClusters);
+        foreach (RawResourceDefinition raw in RawResources())
+        {
+            file.SetValue(section, MapClustersKey(raw), map.ClustersOf(new DefinitionId(raw.Good)));
+        }
+
         file.SetValue(section, MapStarterClustersPerSideKey, map.StarterClustersPerSide);
         file.SetValue(section, MapClusterSpreadKey, map.ClusterSpread);
-        file.SetValue(section, MapCrystalPrefersHighGroundKey, map.CrystalPrefersHighGround);
+        file.SetValue(section, MapPreferHighGroundKey, map.PreferHighGround);
         file.SetValue(section, MapElevationLevelsKey, map.ElevationLevels);
         file.SetValue(section, MapElevationCoverageKey, map.ElevationCoverage);
         file.SetValue(section, MapObstacleDensityKey, map.ObstacleDensity);
@@ -131,12 +135,10 @@ public sealed record MatchSettings(
             ReadInt(file, section, MapWidthKey, fallback.Width),
             ReadInt(file, section, MapDepthKey, fallback.Depth))
         {
-            WoodClusters = ReadInt(file, section, MapWoodClustersKey, fallback.WoodClusters),
-            OreClusters = ReadInt(file, section, MapOreClustersKey, fallback.OreClusters),
-            CrystalClusters = ReadInt(file, section, MapCrystalClustersKey, fallback.CrystalClusters),
+            Clusters = [.. RawResources().Select(raw => ReadClusters(file, section, raw, fallback))],
             StarterClustersPerSide = ReadInt(file, section, MapStarterClustersPerSideKey, fallback.StarterClustersPerSide),
             ClusterSpread = ReadFloat(file, section, MapClusterSpreadKey, fallback.ClusterSpread),
-            CrystalPrefersHighGround = ReadBool(file, section, MapCrystalPrefersHighGroundKey, fallback.CrystalPrefersHighGround),
+            PreferHighGround = ReadBool(file, section, MapPreferHighGroundKey, fallback.PreferHighGround),
             ElevationLevels = ReadInt(file, section, MapElevationLevelsKey, fallback.ElevationLevels),
             ElevationCoverage = ReadInt(file, section, MapElevationCoverageKey, fallback.ElevationCoverage),
             ObstacleDensity = ReadInt(file, section, MapObstacleDensityKey, fallback.ObstacleDensity),
@@ -154,16 +156,25 @@ public sealed record MatchSettings(
     private const string MapShapeKey = "map_shape";
     private const string MapWidthKey = "map_width";
     private const string MapDepthKey = "map_depth";
-    private const string MapWoodClustersKey = "map_wood_clusters";
-    private const string MapOreClustersKey = "map_ore_clusters";
-    private const string MapCrystalClustersKey = "map_crystal_clusters";
     private const string MapStarterClustersPerSideKey = "map_starter_clusters_per_side";
     private const string MapClusterSpreadKey = "map_cluster_spread";
-    private const string MapCrystalPrefersHighGroundKey = "map_crystal_prefers_high_ground";
+    // Named when only Crystal preferred High ground; kept so saved settings still read.
+    private const string MapPreferHighGroundKey = "map_crystal_prefers_high_ground";
     private const string MapElevationLevelsKey = "map_elevation_levels";
     private const string MapElevationCoverageKey = "map_elevation_coverage";
     private const string MapObstacleDensityKey = "map_obstacle_density";
     private const string MapObstacleBiasKey = "map_obstacle_bias";
+
+    /// <summary>The key of one Raw resource's Cluster count, such as <c>map_wood_clusters</c>.</summary>
+    private static string MapClustersKey(RawResourceDefinition raw) => $"map_{raw.Good}_clusters";
+
+    private static RawResourceDefinition[] RawResources() => MatchConfig.LoadDefaultRules().MapGeneration?.RawResources ?? [];
+
+    private static ClusterCount ReadClusters(ConfigFile file, string section, RawResourceDefinition raw, MapSettings fallback)
+    {
+        DefinitionId good = new(raw.Good);
+        return new ClusterCount(good, ReadInt(file, section, MapClustersKey(raw), fallback.ClustersOf(good)));
+    }
 
     /// <summary>
     /// Reads the Seats saved by <see cref="WriteTo"/>, or derives them from a saved Mode; Seats that

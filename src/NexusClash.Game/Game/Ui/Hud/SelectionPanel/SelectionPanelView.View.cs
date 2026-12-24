@@ -146,11 +146,10 @@ public sealed partial class SelectionPanelView
             string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
             UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config)}\n{weapon}" : weapon);
         }
-        else if (definition is { IsResourceStation: true })
+        else if (definition?.StationGoodId is { } stationGood)
         {
-            RawResourceType stationResource = definition.StationResourceType;
-            int inRange = CountDepositsServing(view, building.Position, stationResource);
-            UiKit.SetText(_detailsText, $"Operational  •  {stationResource}  •  {inRange} Deposit(s) in range");
+            int inRange = CountDepositsServing(view, building.Position, stationGood);
+            UiKit.SetText(_detailsText, $"Operational  •  {GoodCatalog.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range");
         }
         else
         {
@@ -158,7 +157,7 @@ public sealed partial class SelectionPanelView
         }
     }
 
-    private int CountDepositsServing(MatchView view, System.Numerics.Vector3 station, RawResourceType good)
+    private int CountDepositsServing(MatchView view, System.Numerics.Vector3 station, DefinitionId good)
     {
         float range = _match?.Config != null ? _match.Config.ResourceStationDepositRange : 0f;
         float rangeSqr = range * range;
@@ -210,10 +209,10 @@ public sealed partial class SelectionPanelView
         if (worker)
         {
             int carry = (_match?.Config?.Robots ?? RobotCatalog.Default).Find(robot.Definition)?.CarryCapacity ?? 0;
-            DefinitionId good = detail.Cargo.ToGoodId();
-            _cargoBar.SetIcon(UiIcons.Good(good), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
+            DefinitionId? good = detail.Cargo;
+            _cargoBar.SetIcon(UiIcons.Good(good ?? GoodCatalog.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
-                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFill(good));
+                $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFillGood, GoodCatalog.GetBarColor(good));
         }
 
         if (combat)

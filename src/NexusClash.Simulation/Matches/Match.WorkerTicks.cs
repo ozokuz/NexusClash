@@ -203,9 +203,9 @@ public sealed partial class Match
             return;
         }
 
-        if (job.CargoAmount > 0 && TryGetStationGood(station, out RawResourceType stationGood) && job.CargoType == stationGood)
+        if (job.CargoAmount > 0 && TryGetStationGood(station, out DefinitionId stationGood) && job.CargoType == stationGood)
         {
-            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), job.CargoType.ToGoodId(), job.CargoAmount);
+            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), stationGood, job.CargoAmount);
             job.CargoAmount = 0;
         }
 
@@ -274,7 +274,7 @@ public sealed partial class Match
     {
         WorkerJob job = worker.Worker!;
         if (_buildingsById.TryGetValue(job.Station, out BuildingState? station)
-            && TryGetStationGood(station, out RawResourceType stationGood)
+            && TryGetStationGood(station, out DefinitionId stationGood)
             && job.CargoAmount > 0
             && job.CargoType == stationGood)
         {
@@ -288,7 +288,7 @@ public sealed partial class Match
     private void MoveToNextDepositOrIdle(RobotState worker)
     {
         WorkerJob job = worker.Worker!;
-        if (!IsStationStanding(job.Station) || !TryGetStationGood(_buildingsById[job.Station], out RawResourceType stationGood))
+        if (!IsStationStanding(job.Station) || !TryGetStationGood(_buildingsById[job.Station], out DefinitionId stationGood))
         {
             HandleStationLost(worker);
             return;
@@ -324,7 +324,7 @@ public sealed partial class Match
     }
 
     /// <summary>Gives Worker <paramref name="robot"/> <paramref name="amount"/> cargo of <paramref name="good"/> (staging and tests).</summary>
-    public void SetWorkerCargo(EntityId robot, RawResourceType good, int amount)
+    public void SetWorkerCargo(EntityId robot, DefinitionId good, int amount)
     {
         if (_robotsById.TryGetValue(robot, out RobotState? worker) && worker.Worker != null)
         {

@@ -18,7 +18,7 @@ public sealed partial class Match
     private WorkerOrderRejection AssignWorker(EntityId robot, EntityId station)
     {
         WorkerOrderRejection rejection = ValidateStationOrder(robot, station, requireCargo: false,
-            out RobotState? worker, out RawResourceType stationGood, out bool inReach, out Vector3 point, out Vector3[]? path);
+            out RobotState? worker, out DefinitionId stationGood, out bool inReach, out Vector3 point, out Vector3[]? path);
         if (rejection != WorkerOrderRejection.None)
         {
             return rejection;
@@ -190,9 +190,9 @@ public sealed partial class Match
         && !IsOnFootprint(worker, SiteArea.Of(site, 0f));
 
     /// <summary>The Good a Resource Station takes; false for any other building.</summary>
-    internal bool TryGetStationGood(EntityId building, out RawResourceType good)
+    internal bool TryGetStationGood(EntityId building, out DefinitionId good)
     {
-        good = RawResourceType.Wood;
+        good = default;
         return _buildingsById.TryGetValue(building, out BuildingState? state) && TryGetStationGood(state, out good);
     }
 
@@ -226,12 +226,12 @@ public sealed partial class Match
         EntityId station,
         bool requireCargo,
         out RobotState? worker,
-        out RawResourceType stationGood,
+        out DefinitionId stationGood,
         out bool inReach,
         out Vector3 point,
         out Vector3[]? path)
     {
-        stationGood = RawResourceType.Wood;
+        stationGood = default;
         inReach = false;
         point = Vector3.Zero;
         path = null;
@@ -280,7 +280,7 @@ public sealed partial class Match
 
     private bool TryFindClosestCargoStation(
         RobotState worker,
-        RawResourceType cargoType,
+        DefinitionId? cargoType,
         out EntityId station,
         out bool inReach,
         out Vector3 point,
@@ -294,7 +294,7 @@ public sealed partial class Match
         foreach (BuildingState candidate in _buildings)
         {
             if (candidate.Side != worker.Side || !candidate.IsOperational
-                || !TryGetStationGood(candidate, out RawResourceType good) || good != cargoType)
+                || !TryGetStationGood(candidate, out DefinitionId good) || good != cargoType)
             {
                 continue;
             }
@@ -329,7 +329,7 @@ public sealed partial class Match
     private bool TryFindReachableDeposit(
         RobotState worker,
         BuildingState station,
-        RawResourceType good,
+        DefinitionId good,
         out EntityId chosen,
         out Vector3 point,
         out Vector3[]? path)
@@ -387,22 +387,11 @@ public sealed partial class Match
         return _depositsById.TryGetValue(id, out deposit) && !deposit.IsDepleted;
     }
 
-    private bool TryGetStationGood(BuildingState building, out RawResourceType good)
+    private bool TryGetStationGood(BuildingState building, out DefinitionId good)
     {
-        good = RawResourceType.Wood;
         DefinitionId? stationGood = Definitions.GetBuilding(building.Definition).StationGood;
-        if (stationGood is not DefinitionId id)
-        {
-            return false;
-        }
-
-        switch (id.Value)
-        {
-            case "wood": good = RawResourceType.Wood; return true;
-            case "ore": good = RawResourceType.Ore; return true;
-            case "crystal": good = RawResourceType.Crystal; return true;
-            default: return false;
-        }
+        good = stationGood.GetValueOrDefault();
+        return stationGood.HasValue;
     }
 
     private float InteractionReachOf(RobotState robot) => Definitions.GetRobot(robot.Definition).InteractionReach;

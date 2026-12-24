@@ -41,7 +41,7 @@ public sealed class TuningResourceParityTests
         float FootprintX,
         float FootprintY,
         bool IsResourceStation,
-        RawResourceType StationResource,
+        string StationGood,
         bool IsAutomaticFactory,
         bool IsRobotFactory,
         int WeaponDamage,
@@ -78,14 +78,14 @@ public sealed class TuningResourceParityTests
 
     private static readonly ExpectedBuilding[] _expectedBuildings =
     {
-        new(BuildingIds.WoodStation, "Wood Station", "Workers deliver Wood from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, RawResourceType.Wood, false, false, 0, 0f, 0f),
-        new(BuildingIds.OreStation, "Ore Station", "Workers deliver Ore from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, RawResourceType.Ore, false, false, 0, 0f, 0f),
-        new(BuildingIds.CrystalStation, "Crystal Station", "Workers deliver Crystal from nearby Deposits into the Stockpile.", true, 30, 15, 8f, 160, 10f, 3f, 3f, true, RawResourceType.Crystal, false, false, 0, 0f, 0f),
-        new(BuildingIds.MetalFactory, "Metal Factory", "Refines Ore into Metal, burning Wood as fuel.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, true, false, 0, 0f, 0f),
-        new(BuildingIds.RobotFactory, "Robot Factory", "Manufactures Robots from Metal and Crystal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, false, true, 0, 0f, 0f),
-        new(BuildingIds.MunitionsFactory, "Munitions Factory", "Manufactures Ammo from Metal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, true, false, 0, 0f, 0f),
-        new(BuildingIds.Turret, "Turret", "Stationary defense. Consumes Ammo to fire.", true, 30, 20, 10f, 200, 12f, 2f, 2f, false, RawResourceType.Wood, false, false, 12, 1.2f, 9f),
-        new(BuildingIds.Hq, "HQ", "Your starting building and storage. You may build one more; lose every HQ and you lose the match.", true, 120, 80, 40f, 800, 18f, 4f, 4f, false, RawResourceType.Wood, false, false, 0, 0f, 0f)
+        new(BuildingIds.WoodStation, "Wood Station", "Workers deliver Wood from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, "wood", false, false, 0, 0f, 0f),
+        new(BuildingIds.OreStation, "Ore Station", "Workers deliver Ore from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, "ore", false, false, 0, 0f, 0f),
+        new(BuildingIds.CrystalStation, "Crystal Station", "Workers deliver Crystal from nearby Deposits into the Stockpile.", true, 30, 15, 8f, 160, 10f, 3f, 3f, true, "crystal", false, false, 0, 0f, 0f),
+        new(BuildingIds.MetalFactory, "Metal Factory", "Refines Ore into Metal, burning Wood as fuel.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, "", true, false, 0, 0f, 0f),
+        new(BuildingIds.RobotFactory, "Robot Factory", "Manufactures Robots from Metal and Crystal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, "", false, true, 0, 0f, 0f),
+        new(BuildingIds.MunitionsFactory, "Munitions Factory", "Manufactures Ammo from Metal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, "", true, false, 0, 0f, 0f),
+        new(BuildingIds.Turret, "Turret", "Stationary defense. Consumes Ammo to fire.", true, 30, 20, 10f, 200, 12f, 2f, 2f, false, "", false, false, 12, 1.2f, 9f),
+        new(BuildingIds.Hq, "HQ", "Your starting building and storage. You may build one more; lose every HQ and you lose the match.", true, 120, 80, 40f, 800, 18f, 4f, 4f, false, "", false, false, 0, 0f, 0f)
     };
 
     private static readonly ExpectedRobot[] _expectedRobots =
@@ -93,6 +93,19 @@ public sealed class TuningResourceParityTests
         new(RobotIds.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
         new(RobotIds.CombatRobot, "Combat robot", "Shoots enemy Robots and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
     };
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EachRawResourceTakesItsMapAndCargoBarColoursFromItsDefinition()
+    {
+        AssertThat(GoodCatalog.GetMapColor(ShippedGoods.Wood)).IsEqual(Color.Color8(118, 195, 106));
+        AssertThat(GoodCatalog.GetMapColor(ShippedGoods.Ore)).IsEqual(Color.Color8(242, 179, 61));
+        AssertThat(GoodCatalog.GetMapColor(ShippedGoods.Crystal)).IsEqual(Color.Color8(180, 140, 255));
+        AssertThat(GoodCatalog.GetBarColor(ShippedGoods.Wood)).IsEqual(Color.Color8(192, 138, 85));
+        AssertThat(GoodCatalog.GetBarColor(ShippedGoods.Ore)).IsEqual(Color.Color8(208, 106, 63));
+        AssertThat(GoodCatalog.GetBarColor(ShippedGoods.Crystal)).IsEqual(Color.Color8(180, 140, 255));
+        AssertThat(GoodCatalog.GetBarColor(null)).IsEqual(Colors.White);
+    }
 
     [TestCase]
     [RequireGodotRuntime]
@@ -166,7 +179,7 @@ public sealed class TuningResourceParityTests
             AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsRobotFactory).IsEqual(expected.IsRobotFactory);
             if (expected.IsResourceStation)
             {
-                AssertThat(def.StationResourceType).IsEqual(expected.StationResource);
+                AssertThat(def.StationGood).IsEqual(expected.StationGood);
             }
 
             AssertThat(config.Buildings.Find(expected.Type)).IsSame(def);
@@ -266,15 +279,8 @@ public sealed class TuningResourceParityTests
         AssertThat(ammo.InputCost).IsEqual(ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 1));
         AssertThat(ammo.CycleSeconds).IsEqualApprox(6f, 0.001f);
 
-        // Verified pre-refactor v2.0.0 Deposit counts per Cluster (Wood 3-6, Ore 2-3, Crystal 1-3)
-        AssertThat(config.WoodDepositsPerClusterMin).IsEqual(3);
-        AssertThat(config.WoodDepositsPerClusterMax).IsEqual(6);
         AssertThat(GoodCatalog.GetDefinition(ShippedGoods.Wood)!.DepositYield).IsEqual(200);
-        AssertThat(config.OreDepositsPerClusterMin).IsEqual(2);
-        AssertThat(config.OreDepositsPerClusterMax).IsEqual(3);
         AssertThat(GoodCatalog.GetDefinition(ShippedGoods.Ore)!.DepositYield).IsEqual(200);
-        AssertThat(config.CrystalDepositsPerClusterMin).IsEqual(1);
-        AssertThat(config.CrystalDepositsPerClusterMax).IsEqual(3);
         AssertThat(GoodCatalog.GetDefinition(ShippedGoods.Crystal)!.DepositYield).IsEqual(75);
 
         // Bot thresholds and tactical tuning
@@ -337,9 +343,12 @@ public sealed class TuningResourceParityTests
         AssertThat(rules.RampLandingCells).IsEqual(2);
         AssertThat(rules.BuildableEdgeClearance).IsEqual(1f);
         AssertThat(rules.BuildableDepositClearance).IsEqual(2f);
-        AssertThat(rules.WoodClusterRadius).IsEqual(6.6f);
-        AssertThat(rules.OreClusterRadius).IsEqual(5f);
-        AssertThat(rules.CrystalClusterRadius).IsEqual(3.8f);
+        AssertThat(rules.RawResources).IsEqual(ValueList.Create<RawResourceRules>(
+        [
+            new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true, MaxClusters = 24 },
+            new() { Good = ShippedGoods.Ore, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true, MaxClusters = 24 },
+            new() { Good = ShippedGoods.Crystal, Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true, MaxClusters = 12 },
+        ]));
         AssertThat(rules.DepositSpacingInCluster).IsEqual(3f);
         AssertThat(rules.DepositSpacingBetweenClusters).IsEqual(4.6f);
         AssertThat(rules.DepositHqClearance).IsEqual(7.5f);

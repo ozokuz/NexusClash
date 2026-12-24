@@ -54,8 +54,8 @@ public sealed class RobotKeyframeTests
     {
         Match match = TestMatches.OnFlatGround();
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Vector3.Zero);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(5f, 0f, 0f), 40);
-        match.AddDeposit(RawResourceType.Wood, new Vector3(-5f, 0f, 1f), 40);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(5f, 0f, 0f), 40);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(-5f, 0f, 1f), 40);
         for (int i = 0; i < 3; i++)
         {
             EntityId worker = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-2f + i * 2f, 0f, 3f));

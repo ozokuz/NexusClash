@@ -1,5 +1,5 @@
-using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System;
@@ -163,18 +163,18 @@ public sealed partial class MatchController : Node
         }
     }
 
-    public int CountDepositsInRange(Vector3 center, RawResourceType resourceType, float range) =>
-        _nodes.CountDepositsInRange(center, resourceType, range);
+    public int CountDepositsInRange(Vector3 center, DefinitionId good, float range) =>
+        _nodes.CountDepositsInRange(center, good, range);
 
     public int CountDepositsServing(Building? station)
     {
-        if (station == null || !station.TryGetStationResourceType(out RawResourceType resourceType))
+        if (station == null || !station.TryGetStationGood(out DefinitionId good))
         {
             return 0;
         }
 
         Vector3 center = station.IsInsideTree() ? station.GlobalPosition : station.Position;
-        return CountDepositsInRange(center, resourceType, ResourceStationDepositRange);
+        return CountDepositsInRange(center, good, ResourceStationDepositRange);
     }
 
     public void ConfigureReferences(

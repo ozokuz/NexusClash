@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Game/World/MapGeneration/MapGenerationDefinition.cs" id="7"]
 [ext_resource type="Script" path="res://Game/Match/MapPresetDefinition.cs" id="8"]
 [ext_resource type="Resource" path="res://Game/Data/faction_catalog.tres" id="9"]
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="10"]
 
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
@@ -63,6 +64,36 @@ SecondHqRingCount = 5
 SecondHqRingStep = 4.0
 WaveStoppingDistance = 2.0
 
+[sub_resource type="Resource" id="raw_wood"]
+script = ExtResource("10")
+Good = "wood"
+DepositsPerClusterMin = 3
+DepositsPerClusterMax = 6
+ClusterRadius = 6.6
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="raw_ore"]
+script = ExtResource("10")
+Good = "ore"
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="raw_crystal"]
+script = ExtResource("10")
+Good = "crystal"
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = true
+MaxClusters = 12
+
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")
 RetryBudget = 16
@@ -89,9 +120,6 @@ StarterClusterMaxDistance = 24.0
 ClusterSpacing = 11.0
 ClusterHqClearance = 10.0
 ClusterEdgeInset = 4.0
-WoodClusterRadius = 6.6
-OreClusterRadius = 5.0
-CrystalClusterRadius = 3.8
 DepositSpacingInCluster = 3.0
 DepositFootprint = Vector2(2, 2)
 DepositStepMin = 3.0
@@ -124,6 +152,7 @@ ObstacleCellsPerShape = 480
 ObstacleClearanceCells = 3
 ObstacleShapes = PackedVector3Array(3, 2, 3, 3, 3, 7, 7, 3, 3)
 ObstacleMiddleBandSharpness = 16.0
+RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])
 
 [sub_resource type="Resource" id="map_preset_standard"]
 script = ExtResource("8")
@@ -135,12 +164,10 @@ ElevationLevels = 0
 ElevationCoverage = 0
 ObstacleDensity = 0
 ObstacleBias = 0
-WoodClusters = 12
-OreClusters = 12
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 12, "ore": 12, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.5
-CrystalPrefersHighGround = false
+PreferHighGround = false
 
 [sub_resource type="Resource" id="map_preset_open_field"]
 script = ExtResource("8")
@@ -152,12 +179,10 @@ ElevationLevels = 0
 ElevationCoverage = 0
 ObstacleDensity = 0
 ObstacleBias = 0
-WoodClusters = 14
-OreClusters = 14
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 14, "ore": 14, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.6
-CrystalPrefersHighGround = false
+PreferHighGround = false
 
 [sub_resource type="Resource" id="map_preset_highlands"]
 script = ExtResource("8")
@@ -169,12 +194,10 @@ ElevationLevels = 2
 ElevationCoverage = 40
 ObstacleDensity = 15
 ObstacleBias = 0
-WoodClusters = 12
-OreClusters = 12
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 12, "ore": 12, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.5
-CrystalPrefersHighGround = true
+PreferHighGround = true
 
 [sub_resource type="Resource" id="map_preset_maze"]
 script = ExtResource("8")
@@ -186,12 +209,10 @@ ElevationLevels = 0
 ElevationCoverage = 0
 ObstacleDensity = 70
 ObstacleBias = 80
-WoodClusters = 12
-OreClusters = 12
-CrystalClusters = 6
+Clusters = Dictionary[String, int]({"wood": 12, "ore": 12, "crystal": 6})
 StarterClustersPerSide = 2
 ClusterSpread = 0.5
-CrystalPrefersHighGround = false
+PreferHighGround = false
 
 [resource]
 script = ExtResource("1")
@@ -242,12 +263,6 @@ UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
 AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe")])
-WoodDepositsPerClusterMin = 3
-WoodDepositsPerClusterMax = 6
-OreDepositsPerClusterMin = 2
-OreDepositsPerClusterMax = 3
-CrystalDepositsPerClusterMin = 1
-CrystalDepositsPerClusterMax = 3
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)

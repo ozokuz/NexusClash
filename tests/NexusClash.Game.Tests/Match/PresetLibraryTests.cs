@@ -23,7 +23,7 @@ public sealed class PresetLibraryTests
     with
     {
         ObstacleDensity = 30,
-        WoodClusters = 10,
+        Clusters = TestMapSettings.Clusters(wood: 10),
         ClusterSpread = 0.7f,
     };
 
@@ -42,9 +42,7 @@ public sealed class PresetLibraryTests
         AssertThat(standard.Map).IsEqual(MatchSettings.Default.Map);
         AssertThat(standard.Map).IsEqual(new MapSettings(MapShape.Square, 96, 96)
         {
-            WoodClusters = 12,
-            OreClusters = 12,
-            CrystalClusters = 6,
+            Clusters = TestMapSettings.Clusters(wood: 12, ore: 12, crystal: 6),
             StarterClustersPerSide = 2,
             ClusterSpread = 0.5f,
         });

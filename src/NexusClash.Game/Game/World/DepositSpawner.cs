@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -38,14 +39,14 @@ public static class DepositSpawner
     /// <summary>A view of <paramref name="state"/>, bound to it, with the given appearance.</summary>
     public static Deposit SpawnView(SimulationMatch match, DepositState state, MatchConfig config, Node3D container, float yRotationDegrees = 0f, float scaleMultiplier = 1f)
     {
-        GoodDefinition definition = config.GetGoodDefinition(state.Good.ToGoodId()) ?? Deposit.GetGoodDefinition(state.Good);
+        GoodDefinition definition = config.GetGoodDefinition(state.Good) ?? Deposit.GetGoodDefinition(state.Good);
         Deposit deposit = CreateDeposit(state.Good, definition, state.Position.ToGodot(), yRotationDegrees, scaleMultiplier, container, state.Id.Value, state.MaxYield);
         deposit.Bind(match, state.Id);
         return deposit;
     }
 
     internal static Deposit CreateDeposit(
-        RawResourceType type,
+        DefinitionId good,
         GoodDefinition definition,
         Vector3 position,
         float yRotationDegrees,
@@ -54,8 +55,8 @@ public static class DepositSpawner
         int index,
         int? yield = null)
     {
-        var deposit = Deposit.Instantiate(type, definition, yield ?? definition.DepositYield);
-        deposit.Name = $"Deposit_{type}_{index}";
+        var deposit = Deposit.Instantiate(good, definition, yield ?? definition.DepositYield);
+        deposit.Name = $"Deposit_{good.Value.ToPascalCase()}_{index}";
         deposit.Position = position;
         deposit.SetAppearance(yRotationDegrees, scaleMultiplier);
         container.AddChild(deposit);

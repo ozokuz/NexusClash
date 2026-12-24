@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Robots;
 using NexusClash.Systems.Orders;
@@ -18,7 +19,7 @@ internal static class WorkerOrderPlanner
         Deposit? targetDeposit,
         Building? assignedStation,
         bool oneTimeDelivery,
-        RawResourceType cargoType,
+        DefinitionId? cargoType,
         Building? assignedConstructionSite,
         SideEntity? attackTarget,
         Robot? owner)
@@ -26,14 +27,14 @@ internal static class WorkerOrderPlanner
         return state switch
         {
             WorkerState.MovingToDeposit => targetDeposit != null
-                ? $"Moving to {targetDeposit.ResourceType} Deposit"
+                ? $"Moving to {GoodCatalog.GetDisplayName(targetDeposit.Good)} Deposit"
                 : "Moving to Deposit",
             WorkerState.Gathering => targetDeposit != null
-                ? $"Gathering {targetDeposit.ResourceType}"
+                ? $"Gathering {GoodCatalog.GetDisplayName(targetDeposit.Good)}"
                 : "Gathering",
             WorkerState.MovingToStation => oneTimeDelivery
-                ? (assignedStation != null
-                    ? $"Delivering {cargoType} to {assignedStation.DisplayName}"
+                ? (assignedStation != null && cargoType is { } cargo
+                    ? $"Delivering {GoodCatalog.GetDisplayName(cargo)} to {assignedStation.DisplayName}"
                     : "Delivering cargo")
                 : (assignedStation != null
                     ? $"Returning to {assignedStation.DisplayName}"

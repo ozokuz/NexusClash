@@ -5,8 +5,8 @@ using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Robots;
-using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -156,7 +156,7 @@ public static class MatchStaging
     }
 
     /// <summary>Gives Worker <paramref name="robot"/> <paramref name="amount"/> of <paramref name="cargo"/> to carry.</summary>
-    public static void SetCargo(Robot robot, RawResourceType cargo, int amount)
+    public static void SetCargo(Robot robot, DefinitionId cargo, int amount)
     {
         MatchController match = ControllerOf(robot);
         SimulationOf(match).SetWorkerCargo(robot.Id, cargo, amount);

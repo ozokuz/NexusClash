@@ -47,6 +47,13 @@ public sealed partial class MatchDropdownRow : HBoxContainer
         _dropdown.Select(Math.Clamp(index, 0, Math.Max(0, _dropdown.ItemCount - 1)));
     }
 
+    /// <summary>Renames the row, for a setting named after what the match rules list.</summary>
+    public void SetOptionName(string name)
+    {
+        OptionName = name;
+        _nameLabel.Text = name;
+    }
+
     /// <summary>Replaces the items with <paramref name="names"/>, in order, without raising <see cref="ItemChosen"/>.</summary>
     public void SetItems(IReadOnlyList<string> names)
     {

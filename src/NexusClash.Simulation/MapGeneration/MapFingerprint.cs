@@ -19,12 +19,14 @@ internal static class MapFingerprint
         Add(ref hash, map.Settings.EffectiveDepth);
         Add(ref hash, map.Settings.ObstacleDensity);
         Add(ref hash, map.Settings.ObstacleBias);
-        Add(ref hash, map.Settings.WoodClusters);
-        Add(ref hash, map.Settings.OreClusters);
-        Add(ref hash, map.Settings.CrystalClusters);
+        foreach (ClusterCount clusters in map.Settings.Clusters)
+        {
+            Add(ref hash, clusters.Count);
+        }
+
         Add(ref hash, map.Settings.StarterClustersPerSide);
         Add(ref hash, (int)SimMath.Round(map.Settings.ClusterSpread * 1000.0));
-        Add(ref hash, map.Settings.CrystalPrefersHighGround ? 1 : 0);
+        Add(ref hash, map.Settings.PreferHighGround ? 1 : 0);
         Add(ref hash, map.Settings.ElevationLevels);
         Add(ref hash, map.Settings.ElevationCoverage);
         Add(ref hash, map.Seed);
@@ -67,7 +69,7 @@ internal static class MapFingerprint
         Add(ref hash, map.Clusters.Count);
         foreach (GeneratedCluster cluster in map.Clusters)
         {
-            Add(ref hash, (int)cluster.Type);
+            Add(ref hash, RawResourceIndex(map.Settings, cluster));
             Add(ref hash, (int)cluster.Role);
             Add(ref hash, cluster.Side.HasValue ? (int)cluster.Side.Value : -1);
             Add(ref hash, cluster.Deposits.Count);
@@ -78,6 +80,24 @@ internal static class MapFingerprint
         }
 
         return hash.ToString("X16");
+    }
+
+    /// <summary>
+    /// The place of a Cluster's Raw resource in the Map settings; -1 on an authored Map that doesn't
+    /// list it. The hash takes the place rather than the id, so Maps keep the fingerprint they had
+    /// when the Raw resources were numbered.
+    /// </summary>
+    private static int RawResourceIndex(MapSettings settings, GeneratedCluster cluster)
+    {
+        for (int i = 0; i < settings.Clusters.Count; i++)
+        {
+            if (settings.Clusters[i].Good == cluster.Good)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static void Add(ref ulong hash, Vector3 position)

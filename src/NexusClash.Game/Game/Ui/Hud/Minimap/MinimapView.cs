@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Robots;
@@ -414,12 +415,7 @@ public sealed partial class MinimapView : Control
 
             Vector3 pos = deposit.IsInsideTree() ? deposit.GlobalPosition : deposit.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
-            Color tint = deposit.ResourceType switch
-            {
-                RawResourceType.Wood => MapColor("wood"),
-                RawResourceType.Ore => MapColor("ore"),
-                _ => MapColor("crystal")
-            };
+            Color tint = GoodCatalog.GetMapColor(deposit.Good);
             if (!fullReveal && deposit.PlayerVisibility == VisibilityState.Explored)
             {
                 tint.A = 160f / 255f;
@@ -462,12 +458,7 @@ public sealed partial class MinimapView : Control
                 continue;
             }
 
-            Color tint = deposit.Good switch
-            {
-                RawResourceType.Wood => MapColor("wood"),
-                RawResourceType.Ore => MapColor("ore"),
-                _ => MapColor("crystal")
-            };
+            Color tint = GoodCatalog.GetMapColor(deposit.Good);
             if (node != null ? node.PlayerVisibility == VisibilityState.Explored : !deposit.IsVisible)
             {
                 tint.A = 160f / 255f;
