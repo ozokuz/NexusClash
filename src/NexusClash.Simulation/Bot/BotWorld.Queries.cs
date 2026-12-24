@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -14,13 +15,13 @@ namespace NexusClash.Simulation.Bot;
 internal sealed partial class BotWorld
 {
     /// <summary>Live Deposits of <paramref name="good"/> within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
-    public int CountDepositsInRange(Vector3 center, RawResourceType good, float range)
+    public int CountDepositsInRange(Vector3 center, DefinitionId good, float range)
     {
         float rangeSqr = range * range;
         int count = 0;
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (!deposit.IsDepleted && deposit.Good == good && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            if (!deposit.IsDepleted && deposit.Good.ToGoodId() == good && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
             {
                 count++;
             }
@@ -29,12 +30,12 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    public bool HasActiveOrBuildingStationServingDeposits(DefinitionId stationType, RawResourceType good)
+    public bool HasActiveOrBuildingStationServingDeposits(DefinitionId good)
     {
         float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsAlive && b.Definition == stationType && CountDepositsInRange(b.Position, good, range) > 0)
+            if (b.IsAlive && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good, range) > 0)
             {
                 return true;
             }
@@ -44,12 +45,12 @@ internal sealed partial class BotWorld
         return FindNearestAvailableDeposit(good) == null;
     }
 
-    public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId stationType, RawResourceType good)
+    public BuildingState? FindBestOperationalStationWithDeposits(DefinitionId good)
     {
         float range = Rules.ResourceStationDepositRange;
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsOperational && b.Definition == stationType && CountDepositsInRange(b.Position, good, range) > 0)
+            if (b.IsOperational && StationGoodOf(b) == good && CountDepositsInRange(b.Position, good, range) > 0)
             {
                 return b;
             }
@@ -58,12 +59,11 @@ internal sealed partial class BotWorld
         return null;
     }
 
-    public BuildingState? FindOperationalStationByResource(RawResourceType good)
+    public BuildingState? FindOperationalStationByResource(DefinitionId good)
     {
-        DefinitionId stationType = BotDefinitions.StationFor(good);
         foreach (BuildingState b in _buildings)
         {
-            if (b.IsOperational && b.Definition == stationType)
+            if (b.IsOperational && StationGoodOf(b) == good)
             {
                 return b;
             }
@@ -76,14 +76,14 @@ internal sealed partial class BotWorld
     /// The matching Deposit the Side's Workers reach soonest from its HQ, by the ground path they
     /// walk, not the straight line. Deposits no path reaches are skipped.
     /// </summary>
-    public DepositState? FindNearestAvailableDeposit(RawResourceType good)
+    public DepositState? FindNearestAvailableDeposit(DefinitionId good)
     {
         List<DepositState> nearest = NearestAvailableDeposits(good, 1);
         return nearest.Count > 0 ? nearest[0] : null;
     }
 
     /// <summary>Up to <paramref name="max"/> matching Deposits in the order the Side's Workers reach them from its HQ.</summary>
-    public List<DepositState> NearestAvailableDeposits(RawResourceType good, int max)
+    public List<DepositState> NearestAvailableDeposits(DefinitionId good, int max)
     {
         List<(float Meters, DepositState Deposit)> found = new();
         if (Hq == null)
@@ -94,7 +94,7 @@ internal sealed partial class BotWorld
         Vector2 footprint = Match.Settings.DepositFootprint;
         foreach (DepositState d in Match.Deposits)
         {
-            if (d.IsDepleted || d.Good != good)
+            if (d.IsDepleted || d.Good.ToGoodId() != good)
             {
                 continue;
             }
@@ -123,13 +123,13 @@ internal sealed partial class BotWorld
 
     public int CountBuildings(DefinitionId type) => _buildings.Count(b => b.IsAlive && b.Definition == type);
 
-    public int CountOperationalBuildings(DefinitionId type) => _buildings.Count(b => b.IsOperational && b.Definition == type);
-
-    public int CountLiveRobots(DefinitionId type) => _robots.Count(r => r.IsAlive && r.Definition == type);
-
-    public int CountQueuedOrBuildingRobots(DefinitionId type)
+    /// <summary>
+    /// The number of the Side's Robots whose definition <paramref name="counts"/>, live ones and those
+    /// its Robot Factories build or have waiting.
+    /// </summary>
+    public int CountRobotsAndQueued(Func<RobotRecord, bool> counts)
     {
-        int count = 0;
+        int count = CountLiveRobots(counts);
         foreach (BuildingState b in _buildings)
         {
             if (!b.IsAlive || b.RobotFactory is not RobotFactoryState factory)
@@ -137,14 +137,14 @@ internal sealed partial class BotWorld
                 continue;
             }
 
-            if (factory.HasActiveBuild && factory.ActiveRobot == type)
+            if (factory.HasActiveBuild && counts(Match.Definitions.GetRobot(factory.ActiveRobot)))
             {
                 count++;
             }
 
             foreach (DefinitionId waiting in factory.Waiting)
             {
-                if (waiting == type)
+                if (counts(Match.Definitions.GetRobot(waiting)))
                 {
                     count++;
                 }
@@ -154,10 +154,23 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
-    public int CountHqsAndSites() => CountBuildings(BotDefinitions.Hq);
+    public int CountLiveRobots(Func<RobotRecord, bool> counts) => _robots.Count(r => r.IsAlive && counts(Match.Definitions.GetRobot(r.Definition)));
 
-    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Weapon: WeaponState combat } && combat.MagazineCapacity > 0 && combat.Ammo >= combat.MagazineCapacity;
+    /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
+    public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
+
+    /// <summary>True for a live Robot with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
+    public bool IsFullyLoaded(EntityId id) => Robot(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
+
+    /// <summary>True for a Robot the Bot fights with (<see cref="BotRoster.IsFighter"/>).</summary>
+    public bool IsFighter(RobotState robot) => BotRoster.IsFighter(Match.Definitions.GetRobot(robot.Definition));
+
+    /// <summary>The Good <paramref name="robot"/>'s weapon fires; null when it has no Magazine.</summary>
+    public DefinitionId? MagazineGoodOf(RobotState robot) => Match.Definitions.GetRobot(robot.Definition).Weapon?.Magazine?.Good;
+
+    /// <summary>True when the Side has a finished building <paramref name="robot"/> can Rearm at.</summary>
+    public bool CanRearm(RobotState robot) => MagazineGoodOf(robot) is DefinitionId good
+        && _buildings.Exists(b => b.IsOperational && Match.Definitions.GetBuilding(b.Definition).RearmGood == good);
 
     public static bool IsRearming(WeaponState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
 
@@ -217,7 +230,7 @@ internal sealed partial class BotWorld
         List<BuildingState> hqs = new();
         foreach (BuildingState building in Match.Buildings)
         {
-            if (building.Side == side && building.IsAlive && !building.IsUnderConstruction && building.Definition == BotDefinitions.Hq)
+            if (building.Side == side && building.IsAlive && !building.IsUnderConstruction && IsHq(building))
             {
                 hqs.Add(building);
             }

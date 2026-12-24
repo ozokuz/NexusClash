@@ -1,537 +1,122 @@
-using System;
-using System.Collections.Generic;
-using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
-using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Production;
-using NexusClash.Simulation.Robots;
 
 namespace NexusClash.Simulation.Bot;
 
-/// <summary>Drives opening build order, bottleneck factory expansion, Worker staffing, and Robot Factory queueing for the Bot.</summary>
+/// <summary>
+/// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order and
+/// further factories here, then its Workers, its Robot Factories, and its Stations and second HQ.
+/// </summary>
 internal sealed partial class BotEconomyDirector
 {
-    private struct ConstructionSiteEntry
-    {
-        public BuildingState Site;
-        public int BuilderCount;
-    }
-
     private readonly BotPlacementPlanner _placement;
-    private readonly List<RobotState> _idleWorkersBuffer = new();
-    private readonly List<RobotState> _gatheringWorkersBuffer = new();
-    private readonly List<ConstructionSiteEntry> _constructionSitesBuffer = new();
 
     public BotEconomyDirector(BotPlacementPlanner placementPlanner)
     {
         _placement = placementPlanner;
     }
 
-    public BotOpeningStage OpeningStage { get; private set; } = BotOpeningStage.WoodStation;
+    /// <summary>True once every building of the opening build order stands or is being built.</summary>
+    public bool IsOpeningComplete { get; private set; }
 
     public void Reset()
     {
-        OpeningStage = BotOpeningStage.WoodStation;
+        IsOpeningComplete = false;
     }
 
     public void TickEconomyAndConstruction(BotWorld w, bool hasFullReserve)
     {
-        BotTuningRecord tuning = w.Tuning;
-        GoodAmounts stockpile = w.Stockpile;
-        BuildingState? ownHq = w.Hq;
-
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.WoodStation, RawResourceType.Wood))
+        IsOpeningComplete = false;
+        foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
-            OpeningStage = BotOpeningStage.WoodStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.WoodStation, RawResourceType.Wood);
-            return;
+            if (w.Roster.Faction.CanPlace(building) && TickOpeningStep(w, building))
+            {
+                return;
+            }
         }
 
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.OreStation, RawResourceType.Ore))
-        {
-            OpeningStage = BotOpeningStage.OreStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.OreStation, RawResourceType.Ore);
-            return;
-        }
-
-        if (w.CountBuildings(BotDefinitions.MetalFactory) == 0)
-        {
-            OpeningStage = BotOpeningStage.MetalFactory;
-            _placement.TryPlaceNearHq(w, BotDefinitions.MetalFactory, ownHq);
-            return;
-        }
-
-        if (!w.HasActiveOrBuildingStationServingDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal))
-        {
-            OpeningStage = BotOpeningStage.CrystalStation;
-            _placement.TryPlaceResourceStation(w, BotDefinitions.CrystalStation, RawResourceType.Crystal);
-            return;
-        }
-
-        if (w.CountBuildings(BotDefinitions.RobotFactory) == 0)
-        {
-            OpeningStage = BotOpeningStage.RobotFactory;
-            _placement.TryPlaceNearHq(w, BotDefinitions.RobotFactory, ownHq);
-            return;
-        }
-
-        if (w.CountBuildings(BotDefinitions.MunitionsFactory) == 0)
-        {
-            OpeningStage = BotOpeningStage.MunitionsFactory;
-            _placement.TryPlaceNearHq(w, BotDefinitions.MunitionsFactory, ownHq);
-            return;
-        }
-
-        OpeningStage = BotOpeningStage.Complete;
+        IsOpeningComplete = true;
 
         if (TickSecondHq(w, hasFullReserve))
         {
             return;
         }
 
-        GoodAmounts combatCost = w.CombatRobotRecord.BuildCost;
-        int metalFactories = w.CountBuildings(BotDefinitions.MetalFactory);
-        if (metalFactories < tuning.MaxMetalFactories
-            && stockpile[BotDefinitions.Metal] < combatCost[BotDefinitions.Metal] * tuning.SecondRobotFactoryCostMultiplier
-            && w.CanAfford(w.BuildingCost(BotDefinitions.MetalFactory))
-            && stockpile[BotDefinitions.Wood] >= tuning.SecondMetalFactoryWoodThreshold
-            && stockpile[BotDefinitions.Ore] >= tuning.SecondMetalFactoryOreThreshold)
+        GoodAmounts stockpile = w.Stockpile;
+        foreach (BotExpansionRecord expansion in w.Roster.Plan.Expansions)
         {
-            if (_placement.TryPlaceNearHq(w, BotDefinitions.MetalFactory, ownHq))
+            if (IsExpansionDue(w, expansion, stockpile) && _placement.TryPlaceNearHq(w, expansion.Building, w.Hq))
             {
                 return;
             }
         }
-
-        int munitionsFactories = w.CountBuildings(BotDefinitions.MunitionsFactory);
-        if (munitionsFactories < tuning.MaxMunitionsFactories
-            && stockpile[BotDefinitions.Ammo] < (w.CombatRobotRecord.Weapon?.Magazine?.Capacity ?? 0)
-            && stockpile[BotDefinitions.Metal] >= tuning.SecondMunitionsFactoryMetalThreshold
-            && w.CanAfford(w.BuildingCost(BotDefinitions.MunitionsFactory))
-            && stockpile[BotDefinitions.Wood] >= tuning.SecondMunitionsFactoryWoodThreshold
-            && stockpile[BotDefinitions.Ore] >= tuning.SecondMunitionsFactoryOreThreshold)
-        {
-            if (_placement.TryPlaceNearHq(w, BotDefinitions.MunitionsFactory, ownHq))
-            {
-                return;
-            }
-        }
-
-        int robotFactories = w.CountBuildings(BotDefinitions.RobotFactory);
-        if (robotFactories < tuning.MaxRobotFactories
-            && stockpile[BotDefinitions.Metal] >= combatCost[BotDefinitions.Metal] * tuning.SecondRobotFactoryCostMultiplier
-            && stockpile[BotDefinitions.Crystal] >= combatCost[BotDefinitions.Crystal] * tuning.SecondRobotFactoryCostMultiplier
-            && w.CanAfford(w.BuildingCost(BotDefinitions.RobotFactory)))
-        {
-            _placement.TryPlaceNearHq(w, BotDefinitions.RobotFactory, ownHq);
-        }
     }
 
-    public void TickWorkers(BotWorld w)
+    /// <summary>Tries to place <paramref name="building"/> when the Side lacks it; false when that step of the opening is done.</summary>
+    private bool TickOpeningStep(BotWorld w, DefinitionId building)
     {
-        BotTuningRecord tuning = w.Tuning;
-        BuildingState? woodStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, RawResourceType.Wood);
-        BuildingState? oreStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, RawResourceType.Ore);
-        BuildingState? crystalStation = w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal);
-
-        _constructionSitesBuffer.Clear();
-        foreach (BuildingState b in w.Buildings)
+        if (w.Match.Definitions.GetBuilding(building).StationGood is DefinitionId good)
         {
-            if (b.IsAlive && b.IsUnderConstruction)
+            if (w.HasActiveOrBuildingStationServingDeposits(good))
             {
-                _constructionSitesBuffer.Add(new ConstructionSiteEntry { Site = b, BuilderCount = 0 });
+                return false;
             }
+
+            _placement.TryPlaceResourceStation(w, building, good);
+            return true;
         }
 
-        int woodCount = 0;
-        int oreCount = 0;
-        int crystalCount = 0;
-        _idleWorkersBuffer.Clear();
-        _gatheringWorkersBuffer.Clear();
-
-        foreach (RobotState robot in w.Robots)
+        if (w.CountBuildings(building) > 0)
         {
-            if (!robot.IsAlive || (robot.Gathering == null && robot.Builder == null))
-            {
-                continue;
-            }
-
-            if (_placement.IsActiveStationScout(w, robot.Id))
-            {
-                continue;
-            }
-
-            BuildingState? assignedSite = w.Building(robot.Builder?.ConstructionSite ?? EntityId.None);
-            bool activelyBuilding = robot.Builder is { Phase: not BuilderPhase.Idle }
-                && assignedSite != null
-                && assignedSite.IsAlive
-                && assignedSite.IsUnderConstruction;
-
-            if (activelyBuilding)
-            {
-                for (int s = 0; s < _constructionSitesBuffer.Count; s++)
-                {
-                    if (_constructionSitesBuffer[s].Site == assignedSite)
-                    {
-                        ConstructionSiteEntry entry = _constructionSitesBuffer[s];
-                        entry.BuilderCount++;
-                        _constructionSitesBuffer[s] = entry;
-                        break;
-                    }
-                }
-
-                continue;
-            }
-
-            BuildingState? assigned = w.Building(robot.Gathering?.Station ?? EntityId.None);
-            bool activelyWorking = robot.Gathering is { Phase: not GatheringPhase.Idle } && assigned != null && assigned.IsOperational;
-            if (!activelyWorking)
-            {
-                _idleWorkersBuffer.Add(robot);
-                continue;
-            }
-
-            _gatheringWorkersBuffer.Add(robot);
-            IncrementStationCount(assigned!.Definition, ref woodCount, ref oreCount, ref crystalCount);
+            return false;
         }
 
-        if (_constructionSitesBuffer.Count > 0)
-        {
-            AssignIdleWorkersToSites(w, maxPerSite: 1);
-
-            bool hasAnyOperationalStation = woodStation != null || oreStation != null || crystalStation != null;
-            if (!hasAnyOperationalStation && _idleWorkersBuffer.Count > 0)
-            {
-                AssignIdleWorkersToSites(w, maxPerSite: 2);
-            }
-
-            for (int s = 0; s < _constructionSitesBuffer.Count; s++)
-            {
-                ConstructionSiteEntry entry = _constructionSitesBuffer[s];
-                if (entry.BuilderCount > 0)
-                {
-                    continue;
-                }
-
-                RobotState? donor = PickGatheringDonorForSite(w, entry.Site, w.Stockpile, woodCount, oreCount, crystalCount, tuning.MinDonorStationWorkers);
-                if (donor != null && w.ForRobot(MatchOrderKind.Build, donor.Id, entry.Site.Id).Applied)
-                {
-                    entry.BuilderCount++;
-                    _constructionSitesBuffer[s] = entry;
-                    _gatheringWorkersBuffer.Remove(donor);
-                }
-            }
-        }
-
-        foreach (RobotState worker in _idleWorkersBuffer)
-        {
-            if (worker.Gathering is not GatheringState job)
-            {
-                continue;
-            }
-
-            if (job.HasCargo)
-            {
-                BuildingState? cargoStation = w.FindOperationalStationByResource(job.CargoType);
-                if (cargoStation != null && w.ForRobot(MatchOrderKind.AssignWorker, worker.Id, cargoStation.Id).Applied)
-                {
-                    IncrementStationCount(cargoStation.Definition, ref woodCount, ref oreCount, ref crystalCount);
-                    continue;
-                }
-            }
-
-            BuildingState? chosenStation = PickStationNeedingWorker(
-                woodStation, oreStation, crystalStation, woodCount, oreCount, crystalCount, w.Stockpile);
-
-            if (chosenStation != null && w.ForRobot(MatchOrderKind.AssignWorker, worker.Id, chosenStation.Id).Applied)
-            {
-                IncrementStationCount(chosenStation.Definition, ref woodCount, ref oreCount, ref crystalCount);
-            }
-        }
-
-        int minDonor = tuning.MinDonorStationWorkers;
-        RebalanceIfStationStarved(w, crystalStation, ref crystalCount, woodStation, ref woodCount, oreStation, ref oreCount, minDonor);
-        RebalanceIfStationStarved(w, oreStation, ref oreCount, woodStation, ref woodCount, crystalStation, ref crystalCount, minDonor);
-        RebalanceIfStationStarved(w, woodStation, ref woodCount, oreStation, ref oreCount, crystalStation, ref crystalCount, minDonor);
+        _placement.TryPlaceNearHq(w, building, w.Hq);
+        return true;
     }
 
-    public void TickRobotProduction(BotWorld w, bool hasFullReserve)
+    private static bool IsExpansionDue(BotWorld w, BotExpansionRecord expansion, GoodAmounts stockpile)
     {
-        BotTuningRecord tuning = w.Tuning;
-        if (w.Match.RobotCountOf(w.Side) >= w.Match.FactionOf(w.Side).RobotCap)
+        BotRoster roster = w.Roster;
+        if (!roster.Faction.CanPlace(expansion.Building) || w.CountBuildings(expansion.Building) >= expansion.MaxCount)
         {
-            return;
+            return false;
         }
 
-        int totalWorkers = w.CountLiveRobots(BotDefinitions.Worker) + w.CountQueuedOrBuildingRobots(BotDefinitions.Worker);
+        BuildingRecord building = w.Match.Definitions.GetBuilding(expansion.Building);
+        bool wanted = building.IsRobotFactory
+            ? CanStockMoreFighters(w, building, stockpile)
+            : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
+        return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);
+    }
 
-        int activeStationTypes = 0;
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.WoodStation, RawResourceType.Wood) != null)
+    /// <summary>True when the Stockpile lacks <paramref name="good"/> to build the next fighters or to fill one's Magazine.</summary>
+    private static bool IsShortForFighters(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>
+        stockpile[good] < roster.FighterCostIn(good) * roster.Plan.StockedFighterCosts
+        || stockpile[good] < roster.MagazineOf(good);
+
+    /// <summary>True when the Stockpile holds the plan's number of build costs of every fighter <paramref name="factory"/> makes, and it makes one.</summary>
+    private static bool CanStockMoreFighters(BotWorld w, BuildingRecord factory, GoodAmounts stockpile)
+    {
+        bool makesFighters = false;
+        foreach (DefinitionId id in factory.Produces)
         {
-            activeStationTypes++;
-        }
-
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.OreStation, RawResourceType.Ore) != null)
-        {
-            activeStationTypes++;
-        }
-
-        if (w.FindBestOperationalStationWithDeposits(BotDefinitions.CrystalStation, RawResourceType.Crystal) != null)
-        {
-            activeStationTypes++;
-        }
-
-        int desiredWorkers = OpeningStage == BotOpeningStage.Complete && hasFullReserve
-            ? SimMath.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
-            : SimMath.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
-        desiredWorkers = SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers);
-
-        foreach (BuildingState b in w.Buildings)
-        {
-            if (!b.IsOperational || b.RobotFactory is not RobotFactoryState factory)
+            RobotRecord robot = w.Match.Definitions.GetRobot(id);
+            if (!BotRoster.IsFighter(robot))
             {
                 continue;
             }
 
-            if (factory.HasActiveBuild || factory.Waiting.Count > 0)
+            makesFighters = true;
+            foreach (GoodAmount cost in robot.BuildCost)
             {
-                continue;
-            }
-
-            DefinitionId nextType = totalWorkers < desiredWorkers ? BotDefinitions.Worker : BotDefinitions.CombatRobot;
-            if (w.EnqueueRobot(b, nextType).Applied && nextType == BotDefinitions.Worker)
-            {
-                totalWorkers++;
-            }
-        }
-    }
-
-    private void AssignIdleWorkersToSites(BotWorld w, int maxPerSite)
-    {
-        for (int s = 0; s < _constructionSitesBuffer.Count && _idleWorkersBuffer.Count > 0; s++)
-        {
-            ConstructionSiteEntry entry = _constructionSitesBuffer[s];
-            while (entry.BuilderCount < maxPerSite && _idleWorkersBuffer.Count > 0)
-            {
-                int bestIdx = -1;
-                float bestSqr = float.MaxValue;
-                for (int i = 0; i < _idleWorkersBuffer.Count; i++)
+                if (stockpile[cost.Good] < cost.Amount * w.Roster.Plan.StockedFighterCosts)
                 {
-                    if (_idleWorkersBuffer[i].Builder == null)
-                    {
-                        continue;
-                    }
-
-                    float sqr = BotWorld.HorizontalSqrDistance(_idleWorkersBuffer[i].Position, entry.Site.Position);
-                    if (sqr < bestSqr)
-                    {
-                        bestSqr = sqr;
-                        bestIdx = i;
-                    }
-                }
-
-                if (bestIdx < 0)
-                {
-                    break;
-                }
-
-                RobotState candidate = _idleWorkersBuffer[bestIdx];
-                if (w.ForRobot(MatchOrderKind.Build, candidate.Id, entry.Site.Id).Applied)
-                {
-                    entry.BuilderCount++;
-                    _constructionSitesBuffer[s] = entry;
-                    _idleWorkersBuffer.RemoveAt(bestIdx);
-                }
-                else
-                {
-                    break;
+                    return false;
                 }
             }
         }
-    }
 
-    private RobotState? PickGatheringDonorForSite(
-        BotWorld w, BuildingState site, GoodAmounts stockpile, int woodCount, int oreCount, int crystalCount, int minDonorWorkers)
-    {
-        RobotState? best = null;
-        float bestScore = float.MaxValue;
-
-        foreach (RobotState candidate in _gatheringWorkersBuffer)
-        {
-            if (!candidate.IsAlive || candidate.Builder == null || candidate.Gathering is not GatheringState job)
-            {
-                continue;
-            }
-
-            BuildingState? station = w.Building(job.Station);
-            int stationWorkers = 1;
-            float scarcityPenalty = 0f;
-            if (station != null)
-            {
-                stationWorkers = StationCount(station.Definition, woodCount, oreCount, crystalCount);
-                if (station.Definition == BotDefinitions.WoodStation && stockpile[BotDefinitions.Wood] <= stockpile[BotDefinitions.Ore] + 30)
-                {
-                    scarcityPenalty = 80f;
-                }
-                else if (station.Definition == BotDefinitions.CrystalStation && stockpile[BotDefinitions.Crystal] < 16)
-                {
-                    scarcityPenalty = 60f;
-                }
-            }
-
-            float dist = BotWorld.HorizontalDistance(candidate.Position, site.Position);
-            float score = dist
-                + scarcityPenalty
-                + (stationWorkers < minDonorWorkers ? 200f : 0f)
-                + (job.HasCargo ? 50f : 0f);
-
-            if (score < bestScore)
-            {
-                bestScore = score;
-                best = candidate;
-            }
-        }
-
-        return best;
-    }
-
-    private static void RebalanceIfStationStarved(
-        BotWorld w,
-        BuildingState? starvedStation,
-        ref int starvedCount,
-        BuildingState? donorA,
-        ref int donorACount,
-        BuildingState? donorB,
-        ref int donorBCount,
-        int minDonorWorkers)
-    {
-        if (starvedStation == null || starvedCount > 0)
-        {
-            return;
-        }
-
-        DefinitionId donorType;
-        bool useA;
-        if (donorA != null && donorACount >= minDonorWorkers && donorACount >= donorBCount)
-        {
-            donorType = donorA.Definition;
-            useA = true;
-        }
-        else if (donorB != null && donorBCount >= minDonorWorkers)
-        {
-            donorType = donorB.Definition;
-            useA = false;
-        }
-        else
-        {
-            return;
-        }
-
-        foreach (RobotState r in w.Robots)
-        {
-            if (!r.IsAlive || r.Gathering is not GatheringState job)
-            {
-                continue;
-            }
-
-            if (w.Building(job.Station) is BuildingState station && station.Definition == donorType && !job.HasCargo
-                && w.ForRobot(MatchOrderKind.AssignWorker, r.Id, starvedStation.Id).Applied)
-            {
-                starvedCount++;
-                if (useA)
-                {
-                    donorACount--;
-                }
-                else
-                {
-                    donorBCount--;
-                }
-
-                return;
-            }
-        }
-    }
-
-    private static BuildingState? PickStationNeedingWorker(
-        BuildingState? woodStation,
-        BuildingState? oreStation,
-        BuildingState? crystalStation,
-        int woodCount,
-        int oreCount,
-        int crystalCount,
-        GoodAmounts stockpile)
-    {
-        if (crystalStation != null && crystalCount == 0)
-        {
-            return crystalStation;
-        }
-
-        if (woodStation != null && woodCount == 0)
-        {
-            return woodStation;
-        }
-
-        if (oreStation != null && oreCount == 0)
-        {
-            return oreStation;
-        }
-
-        BuildingState? best = null;
-        int bestCount = int.MaxValue;
-        int bestAmount = int.MaxValue;
-
-        if (woodStation != null && (woodCount < bestCount || (woodCount == bestCount && stockpile[BotDefinitions.Wood] < bestAmount)))
-        {
-            best = woodStation;
-            bestCount = woodCount;
-            bestAmount = stockpile[BotDefinitions.Wood];
-        }
-
-        if (oreStation != null && (oreCount < bestCount || (oreCount == bestCount && stockpile[BotDefinitions.Ore] < bestAmount)))
-        {
-            best = oreStation;
-            bestCount = oreCount;
-            bestAmount = stockpile[BotDefinitions.Ore];
-        }
-
-        if (crystalStation != null && (crystalCount < bestCount || (crystalCount == bestCount && stockpile[BotDefinitions.Crystal] < bestAmount)))
-        {
-            best = crystalStation;
-        }
-
-        return best;
-    }
-
-    private static int StationCount(DefinitionId type, int wood, int ore, int crystal)
-    {
-        if (type == BotDefinitions.WoodStation)
-        {
-            return wood;
-        }
-
-        if (type == BotDefinitions.OreStation)
-        {
-            return ore;
-        }
-
-        return type == BotDefinitions.CrystalStation ? crystal : 1;
-    }
-
-    private static void IncrementStationCount(DefinitionId type, ref int wood, ref int ore, ref int crystal)
-    {
-        if (type == BotDefinitions.WoodStation)
-        {
-            wood++;
-        }
-        else if (type == BotDefinitions.OreStation)
-        {
-            ore++;
-        }
-        else if (type == BotDefinitions.CrystalStation)
-        {
-            crystal++;
-        }
+        return makesFighters;
     }
 }

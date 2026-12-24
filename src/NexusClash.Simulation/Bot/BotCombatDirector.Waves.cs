@@ -27,7 +27,6 @@ internal sealed partial class BotCombatDirector
         }
 
         float retargetSqr = tuning.WaveRetargetDistance * tuning.WaveRetargetDistance;
-        bool canRearm = w.CountOperationalBuildings(BotDefinitions.MunitionsFactory) > 0;
         _groupMoveBuffer.Clear();
         _emptyMagazineBuffer.Clear();
         foreach (EntityId id in _attackGroup)
@@ -45,7 +44,7 @@ internal sealed partial class BotCombatDirector
             // It ran empty with no Munitions Factory to go to and stopped: Rearm it by Order once one stands.
             if (!combat.IsLoaded)
             {
-                if (canRearm && combat.Order == CombatOrder.Idle)
+                if (combat.Order == CombatOrder.Idle && w.CanRearm(attacker))
                 {
                     _emptyMagazineBuffer.Add(id);
                 }
@@ -94,7 +93,7 @@ internal sealed partial class BotCombatDirector
         float bestThreatDistSqr = float.MaxValue;
         foreach (RobotState enemy in _visibleEnemyRobotsBuffer)
         {
-            if (enemy.Definition != BotDefinitions.CombatRobot || !IsNearAnyAttacker(w, enemy.Position, tuning.LocalThreatRadius))
+            if (!enemy.PicksTargets || !IsNearAnyAttacker(w, enemy.Position, tuning.LocalThreatRadius))
             {
                 continue;
             }
@@ -109,7 +108,7 @@ internal sealed partial class BotCombatDirector
 
         foreach (BuildingState enemyBuilding in _visibleEnemyBuildingsBuffer)
         {
-            if (enemyBuilding.Definition != BotDefinitions.Turret || !IsNearAnyAttacker(w, enemyBuilding.Position, tuning.LocalThreatRadius))
+            if (!w.IsDefensive(enemyBuilding) || !IsNearAnyAttacker(w, enemyBuilding.Position, tuning.LocalThreatRadius))
             {
                 continue;
             }

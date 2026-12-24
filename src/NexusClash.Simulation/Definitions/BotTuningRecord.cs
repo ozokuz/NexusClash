@@ -1,6 +1,6 @@
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>The Bot's tuning: Reserve and wave sizes, timings, radii, building limits and Worker targets.</summary>
+/// <summary>The Bot's tuning whatever its Faction: Reserve and wave sizes, timings, radii and Worker targets. What names a Faction's own content is its <see cref="BotPlanRecord"/>.</summary>
 public sealed record BotTuningRecord
 {
     public int ReserveCount { get; init; }
@@ -18,15 +18,6 @@ public sealed record BotTuningRecord
     public float PreferredBuildingSeparation { get; init; }
     public float PlacementThreatRadius { get; init; }
     public float MaxBuildDetourFactor { get; init; }
-    public int MaxMetalFactories { get; init; }
-    public int SecondMetalFactoryWoodThreshold { get; init; }
-    public int SecondMetalFactoryOreThreshold { get; init; }
-    public int MaxMunitionsFactories { get; init; }
-    public int SecondMunitionsFactoryMetalThreshold { get; init; }
-    public int SecondMunitionsFactoryWoodThreshold { get; init; }
-    public int SecondMunitionsFactoryOreThreshold { get; init; }
-    public int MaxRobotFactories { get; init; }
-    public int SecondRobotFactoryCostMultiplier { get; init; }
     public int MinDonorStationWorkers { get; init; }
     public int OpeningDesiredWorkersMin { get; init; }
     public int PostOpeningDesiredWorkersMin { get; init; }

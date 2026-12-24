@@ -22,6 +22,7 @@ public sealed class MatchBot : IOrderSource
     private readonly BotEconomyDirector _economy;
     private readonly BotCombatDirector _combat = new();
     private readonly List<EntityId> _autoRearmOffRobots = new();
+    private BotRoster? _roster;
     private float _decisionAccumulator;
 
     /// <summary>A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's.</summary>
@@ -48,9 +49,11 @@ public sealed class MatchBot : IOrderSource
     public float FallbackTimerElapsed => _combat.FallbackTimerElapsed;
     public bool IsHqRecallActive => _combat.IsHqRecallActive;
     public bool IsAwaitingRegroup => _combat.IsAwaitingRegroup;
-    public BotOpeningStage OpeningStage => _economy.OpeningStage;
 
-    /// <summary>True when every Reserve slot holds a fully loaded Combat robot.</summary>
+    /// <summary>True once the last decision found the opening build order of its Faction's plan done.</summary>
+    public bool IsOpeningComplete => _economy.IsOpeningComplete;
+
+    /// <summary>True when every Reserve slot holds a fully loaded fighting Robot.</summary>
     public bool HasFullReserve(Match match) => _combat.HasFullReserve(World(match, new RefusingSink()));
 
     /// <summary>Forgets everything the Bot decided so far.</summary>
@@ -106,13 +109,21 @@ public sealed class MatchBot : IOrderSource
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(sink);
         BotWorld w = World(match, sink);
-        if (Enabled && !match.Outcome.IsOver && w.Building(hq) is BuildingState building && building.Side == Side && building.Definition == BotDefinitions.Hq)
+        if (Enabled && !match.Outcome.IsOver && w.Building(hq) is BuildingState building && building.Side == Side && w.IsHq(building))
         {
             _combat.OnHqDamaged(w, building, MatchElapsedSeconds);
         }
     }
 
-    private BotWorld World(Match match, IOrderSink sink) => new(match, Side, sink, _paths);
+    private BotWorld World(Match match, IOrderSink sink)
+    {
+        if (_roster?.IsFor(match, Side) != true)
+        {
+            _roster = new BotRoster(match.Definitions, match.FactionOf(Side));
+        }
+
+        return new BotWorld(match, Side, sink, _paths, _roster);
+    }
 
     private void Decide(BotWorld w, float deltaTime)
     {
@@ -145,7 +156,7 @@ public sealed class MatchBot : IOrderSource
             if (tickEvent is EntityDamaged { Amount: > 0 } damaged
                 && damaged.Side == Side
                 && w.Building(damaged.Target) is BuildingState building
-                && building.Definition == BotDefinitions.Hq)
+                && w.IsHq(building))
             {
                 damagedHq = building;
             }

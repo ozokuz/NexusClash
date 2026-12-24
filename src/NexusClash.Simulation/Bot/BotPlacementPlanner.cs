@@ -61,7 +61,7 @@ internal sealed partial class BotPlacementPlanner
     /// over Deposits with no room. When none of the nearest has one but some sites are still
     /// fogged, a Worker scouts the nearest such Deposit.
     /// </summary>
-    public bool TryPlaceResourceStation(BotWorld w, DefinitionId stationType, RawResourceType good)
+    public bool TryPlaceResourceStation(BotWorld w, DefinitionId stationType, DefinitionId good)
     {
         if (!w.CanAfford(w.BuildingCost(stationType)) || w.Hq == null)
         {
@@ -99,7 +99,7 @@ internal sealed partial class BotPlacementPlanner
     private bool TryFindStationSpot(
         BotWorld w,
         DefinitionId stationType,
-        RawResourceType good,
+        DefinitionId good,
         DepositState targetDeposit,
         out BuildPlacement bestSpot,
         out bool anyBlockedByFog)
@@ -353,7 +353,7 @@ internal sealed partial class BotPlacementPlanner
         float radiusSqr = radius * radius;
         foreach (RobotState enemy in _visibleEnemyRobotsBuffer)
         {
-            if (enemy.Definition == BotDefinitions.CombatRobot && BotWorld.HorizontalSqrDistance(enemy.Position, worldPos) <= radiusSqr)
+            if (enemy.PicksTargets && BotWorld.HorizontalSqrDistance(enemy.Position, worldPos) <= radiusSqr)
             {
                 return true;
             }

@@ -28,6 +28,9 @@ public sealed record FactionRecord
     /// <summary>The most Robots a Side may have, those being built included.</summary>
     public int RobotCap { get; init; }
 
+    /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
+    public BotPlanRecord BotPlan { get; init; } = new();
+
     /// <summary>True when a Side of this Faction may place <paramref name="building"/>.</summary>
     public bool CanPlace(DefinitionId building) => Buildings.Contains(building);
 

@@ -22,7 +22,7 @@ internal sealed partial class BotWorld
     private readonly List<RobotState> _robots = new();
     private readonly List<BuildingState> _buildings = new();
 
-    public BotWorld(Match match, SideId side, IOrderSink sink, BotGroundPaths paths)
+    public BotWorld(Match match, SideId side, IOrderSink sink, BotGroundPaths paths, BotRoster roster)
     {
         Match = match;
         Side = side;
@@ -30,6 +30,7 @@ internal sealed partial class BotWorld
         _paths = paths;
         Rules = match.Definitions.Rules;
         Tuning = match.Definitions.BotTuning;
+        Roster = roster;
         Refresh();
     }
 
@@ -38,6 +39,7 @@ internal sealed partial class BotWorld
     public IOrderSink Sink { get; }
     public MatchRulesRecord Rules { get; }
     public BotTuningRecord Tuning { get; }
+    public BotRoster Roster { get; }
 
     /// <summary>The Side's Robots, dead ones not yet removed included, in entity-id order.</summary>
     public IReadOnlyList<RobotState> Robots => _robots;
@@ -71,7 +73,7 @@ internal sealed partial class BotWorld
             }
 
             _buildings.Add(building);
-            if (building.IsAlive && building.Definition == BotDefinitions.Hq)
+            if (building.IsAlive && IsHq(building))
             {
                 if (!building.IsUnderConstruction)
                 {
@@ -102,11 +104,12 @@ internal sealed partial class BotWorld
     public BuildPlacement GridPlacementNear(DefinitionId building, Vector3 point) =>
         Match.BuildGrid.Near(Match.Definitions.GetBuilding(building), point);
 
-    public RobotRecord CombatRobotRecord => Match.Definitions.GetRobot(BotDefinitions.CombatRobot);
+    public bool IsHq(BuildingState building) => Match.Definitions.GetBuilding(building.Definition).IsHq;
 
-    public float WorkerInteractionReach => Match.Definitions.GetRobot(BotDefinitions.Worker).InteractionReach;
+    /// <summary>True for a building that defends itself, such as a Turret.</summary>
+    public bool IsDefensive(BuildingState building) => Match.Definitions.GetBuilding(building.Definition).WeaponDamage > 0;
 
-    public bool IsResourceStation(BuildingState building) => Match.Definitions.GetBuilding(building.Definition).StationGood != null;
+    public bool IsResourceStation(BuildingState building) => StationGoodOf(building) != null;
 
     public bool IsFactory(BuildingState building)
     {
@@ -114,7 +117,8 @@ internal sealed partial class BotWorld
         return record.IsAutomaticFactory || record.IsRobotFactory;
     }
 
-    public bool TryGetStationGood(BuildingState building, out RawResourceType good) => Match.TryGetStationGood(building.Id, out good);
+    /// <summary>The Raw resource <paramref name="building"/> gathers as a Resource Station; null when it is not one.</summary>
+    public DefinitionId? StationGoodOf(BuildingState building) => Match.Definitions.GetBuilding(building.Definition).StationGood;
 
     public RobotState? Robot(EntityId id) => Match.TryGetRobot(id, out RobotState robot) ? robot : null;
 
@@ -178,7 +182,7 @@ internal sealed partial class BotWorld
 
     /// <summary>Ground-path metres from <paramref name="hq"/> to where a Worker stands to use a footprint at <paramref name="center"/>.</summary>
     public float ApproachFromHq(BuildingState hq, Vector3 center, Vector2 footprint) =>
-        _paths.ApproachFromHq(Match, hq, center, footprint, WorkerInteractionReach);
+        _paths.ApproachFromHq(Match, hq, center, footprint, Roster.WorkerInteractionReach);
 
     /// <summary>The Elevation level under <paramref name="point"/>; 0 without a generated Map.</summary>
     public int LevelAt(Vector3 point) => Match.Map?.Terrain.LevelAt(point) ?? 0;

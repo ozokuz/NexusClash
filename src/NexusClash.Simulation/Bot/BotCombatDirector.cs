@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Robots;
@@ -176,7 +177,7 @@ internal sealed partial class BotCombatDirector
         List<RobotState> candidates = new();
         foreach (RobotState r in w.Robots)
         {
-            if (r.IsAlive && r.Definition == BotDefinitions.CombatRobot && !_reserveRobots.Contains(r.Id) && !_attackGroup.Contains(r.Id))
+            if (r.IsAlive && w.IsFighter(r) && !_reserveRobots.Contains(r.Id) && !_attackGroup.Contains(r.Id))
             {
                 candidates.Add(r);
             }
@@ -215,13 +216,12 @@ internal sealed partial class BotCombatDirector
 
     private void DriveHomeCombatRobots(BotWorld w, EntityId hqThreat, Vector3 hqRallyPoint, float rallyArrivalTolerance)
     {
-        bool hasMunitionsFactory = w.CountOperationalBuildings(BotDefinitions.MunitionsFactory) > 0;
-        bool hasAmmoInStockpile = w.InStockpile(BotDefinitions.Ammo) > 0;
+        GoodAmounts stockpile = w.Stockpile;
         _groupMoveBuffer.Clear();
 
         foreach (RobotState robot in w.Robots)
         {
-            if (!robot.IsAlive || robot.Definition != BotDefinitions.CombatRobot || robot.Weapon is not WeaponState combat)
+            if (!robot.IsAlive || !w.IsFighter(robot) || robot.Weapon is not WeaponState combat)
             {
                 continue;
             }
@@ -241,9 +241,9 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (!w.IsFullyLoaded(robot.Id) && hasMunitionsFactory)
+            if (!w.IsFullyLoaded(robot.Id) && w.CanRearm(robot))
             {
-                if (!combat.IsLoaded || hasAmmoInStockpile)
+                if (!combat.IsLoaded || (w.MagazineGoodOf(robot) is DefinitionId good && stockpile[good] > 0))
                 {
                     w.ForRobot(MatchOrderKind.Rearm, robot.Id, EntityId.None);
                 }
@@ -282,7 +282,7 @@ internal sealed partial class BotCombatDirector
         _readyAttackersBuffer.Clear();
         foreach (RobotState r in w.Robots)
         {
-            if (!r.IsAlive || r.Definition != BotDefinitions.CombatRobot || r.Weapon is not WeaponState combat)
+            if (!r.IsAlive || !w.IsFighter(r) || r.Weapon is not WeaponState combat)
             {
                 continue;
             }
@@ -348,7 +348,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (enemy.Definition == BotDefinitions.CombatRobot)
+            if (enemy.PicksTargets)
             {
                 if (distSqr < bestCombatDistSqr)
                 {
@@ -365,7 +365,7 @@ internal sealed partial class BotCombatDirector
 
         foreach (BuildingState enemyBuilding in _visibleEnemyBuildingsBuffer)
         {
-            if (enemyBuilding.Definition != BotDefinitions.Turret)
+            if (!w.IsDefensive(enemyBuilding))
             {
                 continue;
             }
