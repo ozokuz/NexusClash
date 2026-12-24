@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -14,7 +16,7 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Ui.Screens.Title;
 
 /// <summary>
-/// The Faction beside each Seat in Match setup: hidden while only one is shipped; otherwise the Host
+/// The Faction beside each Seat in Match setup: the Host
 /// picks it for any Seat, Bots included, it is remembered, and Guests see it read-only and live.
 /// </summary>
 [TestSuite]
@@ -86,13 +88,29 @@ public sealed class MatchSetupFactionTests
         MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [.. factions] };
 
     [TestCase]
-    public void WithOneShippedFactionThereIsNothingToChoose()
+    public void WithOneFactionThereIsNothingToChoose()
     {
+        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
+        FactionCatalogResource? shipped = rules.FactionCatalog;
+        rules.FactionCatalog = new FactionCatalogResource { Factions = [MatchConfig.AvailableFactions[0]] };
+        _secondFaction = new Defer(() => rules.FactionCatalog = shipped);
         MatchSetupPanel setup = OpenMatchSetup();
 
-        AssertThat(MatchConfig.AvailableFactions.Count).IsEqual(1);
         AssertThat(setup.SeatRow(SideId.Cyan).IsVisibleInTree()).IsTrue();
         AssertThat(SideIds.All.Any(side => setup.FactionRow(side).IsVisibleInTree())).IsFalse();
+    }
+
+    [TestCase]
+    public void BothShippedFactionsCanBePicked()
+    {
+        MatchSetupPanel setup = OpenMatchSetup();
+        MatchDropdownRow cyan = setup.FactionRow(SideId.Cyan);
+
+        AssertThat(cyan.IsVisibleInTree()).IsTrue();
+        AssertThat(cyan.Dropdown.ItemCount).IsEqual(2);
+        AssertThat(cyan.SelectedText).IsEqual("Clankers");
+        setup.ChooseFaction(SideId.Cyan, new DefinitionId("elarans"));
+        AssertThat(cyan.SelectedText).IsEqual("Elarans");
     }
 
     [TestCase]
@@ -102,7 +120,7 @@ public sealed class MatchSetupFactionTests
         MatchSetupPanel setup = OpenMatchSetup();
         MatchDropdownRow orange = setup.FactionRow(SideId.Orange);
         AssertThat(orange.IsVisibleInTree()).IsTrue();
-        AssertThat(orange.Dropdown.ItemCount).IsEqual(2);
+        AssertThat(orange.Dropdown.ItemCount).IsEqual(3);
         AssertThat(orange.SelectedText).IsEqual("Clankers");
         AssertThat(setup.FactionRow(SideId.Lime).IsVisibleInTree()).IsFalse();
 
@@ -114,6 +132,29 @@ public sealed class MatchSetupFactionTests
         MatchSetupPanel reopened = OpenMatchSetup();
         AssertThat(reopened.FactionRow(SideId.Cyan).SelectedText).IsEqual("Homesteaders");
         AssertThat(reopened.FactionRow(SideId.Orange).SelectedText).IsEqual("Homesteaders");
+    }
+
+    /// <summary>The fullest Match setup: four Seats, a Faction beside each, the Host's address, a status line and three Guests.</summary>
+    [TestCase]
+    public async Task AFourSeatLanMatchSetupFitsTheSmallestScreen()
+    {
+        MatchSetupPanel setup = OpenMatchSetup();
+        setup.ChooseFormat(MatchFormat.FreeForAllFour);
+        setup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
+        setup.ChooseFaction(SideId.Orange, new DefinitionId("elarans"));
+        setup.LanStatusLabel.Text = "Guest left Match setup.";
+        setup.LanStatusLabel.Visible = true;
+        setup.GuestList.Display([new(1, SideId.Orange), new(2, null), new(3, null)], seatCount: 4, localNumber: 0, hostView: true);
+        var tree = (SceneTree)Engine.GetMainLoop();
+        for (int i = 0; i < 3; i++)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        }
+
+        Vector2 card = setup.GetNode<Control>("Center/Card").Size;
+        AssertThat(setup.HostAddressLabel.IsVisibleInTree()).IsTrue();
+        AssertThat(card.X).IsBetween(1f, 1280f);
+        AssertThat(card.Y).OverrideFailureMessage($"The card is {card.Y} high, more than the 720 of the smallest screen.").IsBetween(1f, 720f);
     }
 
     [TestCase]
@@ -175,5 +216,10 @@ public sealed class MatchSetupFactionTests
         AssertThat(title.NoticeLabel.Visible).IsTrue();
         AssertThat(title.NoticeLabel.Text).Contains("test_homesteaders");
         AssertThat(Pump(() => !_standIn.HasGuest)).IsTrue();
+    }
+
+    private sealed class Defer(Action onDispose) : IDisposable
+    {
+        public void Dispose() => onDispose();
     }
 }

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
@@ -34,10 +36,13 @@ public sealed partial class MatchDebugMenu : Control
     [Export] private Label _status = null!;
 
     private MatchController? _boundMatch;
-    private UnitCatalog? _shownUnits;
+    private IReadOnlyList<UnitDefinition> _shownUnits = [];
 
     public Control Root => this;
     public bool IsOpen => Visible;
+
+    /// <summary>The Units with a spawn button, in order.</summary>
+    public IReadOnlyList<UnitDefinition> ShownUnits => _shownUnits;
 
     /// <summary>The button that spawns Unit <paramref name="type"/>, once the menu has opened on a match with it.</summary>
     public UiButton SpawnButton(DefinitionId type) => _spawnButtons.GetNode<UiButton>($"Spawn_{type}");
@@ -51,7 +56,7 @@ public sealed partial class MatchDebugMenu : Control
     public void Open(MatchController? match)
     {
         _boundMatch = match;
-        ShowSpawnButtons(match?.Config?.Units ?? UnitCatalog.Default);
+        ShowSpawnButtons(match?.Config?.UnitsOf(match.LocalSide) ?? UnitCatalog.Default.All);
         UpdateFullMapVisibilityButton();
         _status.Visible = false;
         Visible = true;
@@ -92,10 +97,10 @@ public sealed partial class MatchDebugMenu : Control
     /// <summary>Connected to CloseButton in match_debug_menu.tscn.</summary>
     public void OnClosePressed() => EmitSignal(SignalName.CloseRequested);
 
-    /// <summary>One button per Unit of <paramref name="units"/>, in catalogue order.</summary>
-    private void ShowSpawnButtons(UnitCatalog units)
+    /// <summary>One button per Unit of <paramref name="units"/>, in that order.</summary>
+    private void ShowSpawnButtons(IReadOnlyList<UnitDefinition> units)
     {
-        if (ReferenceEquals(_shownUnits, units))
+        if (_shownUnits.SequenceEqual(units))
         {
             return;
         }
@@ -107,7 +112,7 @@ public sealed partial class MatchDebugMenu : Control
             old.QueueFree();
         }
 
-        foreach (UnitDefinition unit in units.All)
+        foreach (UnitDefinition unit in units)
         {
             DefinitionId id = unit.DefinitionId;
             UiButton button = _spawnButtonScene.Instantiate<UiButton>();

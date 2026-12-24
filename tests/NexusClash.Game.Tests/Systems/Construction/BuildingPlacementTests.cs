@@ -53,7 +53,7 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement.IsPlacing).IsFalse();
 
             // B then 1-8 selects each buildable building type in catalog order (the HQ last).
-            DefinitionId[] expected = BuildingCatalog.Default.Buildable;
+            DefinitionId[] expected = [.. match.Config.FactionOf(SideId.Cyan).Buildings];
             AssertThat(expected.Length).IsEqual(8);
             for (int i = 0; i < expected.Length; i++)
             {
@@ -67,7 +67,7 @@ public sealed partial class BuildingPlacementTests
 
             // Pressing the currently active hotkey again toggles placement off.
             input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            bool toggledOff = input.HandleHotkey(ControlBindings.PickBuilding[^1], shiftHeld: false, match);
+            bool toggledOff = input.HandleHotkey(ControlBindings.PickBuilding[expected.Length - 1], shiftHeld: false, match);
             AssertThat(toggledOff).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
             AssertThat(placement.PreviewObject).IsNull();

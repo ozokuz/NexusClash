@@ -65,7 +65,7 @@ public sealed class BuildingSceneTests
                     AssertThat(instance.ProductionBuilding).IsNull();
                 }
 
-                if (type == BuildingIds.Turret)
+                if (def.WeaponDamage > 0)
                 {
                     AssertThat(instance.Turret).IsNotNull();
                 }
@@ -134,7 +134,7 @@ public sealed class BuildingSceneTests
         try
         {
             Godot.Collections.Array<string> names = bridge.GetBuildableNames();
-            AssertThat(names.Count).IsEqual(8);
+            AssertThat(names.Count).IsEqual(BuildingCatalog.Default.Buildable.Length);
 
             foreach (string typeName in names)
             {

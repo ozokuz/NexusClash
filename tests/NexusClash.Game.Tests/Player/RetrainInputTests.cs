@@ -28,6 +28,7 @@ public sealed class RetrainInputTests
 {
     private IDisposable? _rules;
     private Node3D? _host;
+    private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
     private HumanPlayerInput _input = null!;
     private SelectionPanelView _panel = null!;
@@ -40,6 +41,7 @@ public sealed class RetrainInputTests
     {
         _rules = RetrainingRules.Install();
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
+        _nav = nav;
         _match = nav.Arena!.MatchController;
         _input = nav.Arena.PlayerInput;
         _panel = nav.Hud!.SelectionView;
@@ -129,6 +131,21 @@ public sealed class RetrainInputTests
 
         AssertThat(RunUntil(() => !IsInside(id))).IsTrue();
         AssertThat(_bar.UnitCapTooltip().Body).Contains($"{count} alive, 0 being built");
+    }
+
+    [TestCase]
+    public void TheResultScreenCountsThoseInside()
+    {
+        Unit worker = _match.GetUnits(SideId.Cyan)[0];
+        EntityId id = worker.Id;
+        int count = _match.GetSide(SideId.Cyan).LiveUnitCount;
+        _input.IssueRetrainOrderForLocalPlayer([worker], _yard, UnitIds.CombatRobot);
+        AssertThat(RunUntil(() => IsInside(id))).IsTrue();
+
+        MatchStaging.Destroy(_match.GetHq(SideId.Orange)!);
+
+        AssertThat(IsInside(id)).IsTrue();
+        AssertThat(_nav.MatchFlow!.VictoryScreen.SummaryText.Text).EndsWith($"Units {count}");
     }
 
     [TestCase]

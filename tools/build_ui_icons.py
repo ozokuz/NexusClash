@@ -36,7 +36,10 @@ COLOR_ORE = rgb(208, 106, 63)
 COLOR_CRYSTAL = rgb(180, 140, 255)
 COLOR_METAL = rgb(169, 188, 207)
 COLOR_AMMO = rgb(224, 188, 92)
+COLOR_MANA = rgb(92, 122, 255)
 COLOR_UNIT = rgb(60, 199, 214)
+COLOR_SKIN = rgb(226, 178, 140)
+COLOR_STRAW = rgb(224, 190, 108)
 COLOR_WHITE = (1.0, 1.0, 1.0)
 
 
@@ -164,6 +167,12 @@ def shapes_for(name: str) -> list[Shape]:
     elif name == "ammo":
         add_round(s, 4.0, COLOR_AMMO)
         add_round(s, 11.0, COLOR_AMMO)
+    elif name == "mana":
+        # A drop with a bright spark in it, unlike Crystal's faceted shard.
+        s.append(polygon(COLOR_MANA, 10.0, 1.0, 15.2, 9.6, 4.8, 9.6))
+        s.append(Ellipse(10.0, 12.4, 5.9, 6.1, COLOR_MANA))
+        s.append(polygon(COLOR_WHITE, 10.0, 7.6, 11.3, 11.3, 10.0, 17.0, 8.7, 11.3))
+        s.append(polygon(COLOR_WHITE, 5.8, 12.3, 10.0, 11.0, 14.2, 12.3, 10.0, 13.6))
     elif name == "unit":
         s.append(RoundRect(4.0, 5.0, 12.0, 13.0, 2.0, COLOR_UNIT))
         s.append(Ellipse(10.0, 5.0, 6.0, 2.4, hex_color("#9cf0f7")))
@@ -186,6 +195,33 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(2.5, 8.6, 10.5, 5.0, 0.0, COLOR_UNIT))
         s.append(RoundRect(2.5, 8.6, 10.5, 9.9, 4.95, COLOR_UNIT))
         s.append(RoundRect(2.5, 8.6, 10.5, 1.2, 0.0, hex_color("#9cf0f7")))
+    elif name == "human_worker":
+        s.append(polygon(COLOR_UNIT, 8.0, 7.0, 14.0, 18.5, 2.0, 18.5))
+        s.append(Ellipse(8.0, 7.6, 3.2, 3.4, COLOR_SKIN))
+        s.append(polygon(COLOR_STRAW, 4.6, 5.8, 8.0, 1.0, 11.4, 5.8))
+        s.append(RoundRect(1.8, 5.0, 12.4, 1.8, 0.9, hex_color("#c79a4a")))
+        s.append(RoundRect(15.6, 5.0, 1.6, 13.5, 0.6, hex_color("#9c6a40")))
+        s.append(polygon(hex_color("#a9bccf"), 12.6, 7.6, 14.2, 4.6, 18.6, 4.6, 20.0, 7.6))
+    elif name == "guard":
+        s.append(RoundRect(16.4, 1.0, 1.8, 11.5, 0.8, hex_color("#dbe6f0")))
+        s.append(RoundRect(14.8, 11.6, 5.0, 1.8, 0.8, hex_color("#c08a55")))
+        s.append(RoundRect(4.0, 8.0, 10.5, 10.5, 2.5, COLOR_UNIT))
+        s.append(Ellipse(9.2, 6.2, 3.5, 3.8, COLOR_SKIN))
+        s.append(polygon(COLOR_METAL, 5.2, 5.8, 6.4, 2.4, 9.2, 0.8, 12.0, 2.4, 13.2, 5.8))
+        s.append(
+            polygon(hex_color("#8496ad"), 0.8, 8.8, 9.6, 8.8, 9.6, 14.0, 5.2, 19.2, 0.8, 14.0)
+        )
+        s.append(
+            polygon(hex_color("#9cf0f7"), 2.6, 10.4, 7.8, 10.4, 7.8, 13.6, 5.2, 16.8, 2.6, 13.6)
+        )
+    elif name == "mage":
+        s.append(polygon(COLOR_UNIT, 8.0, 7.0, 14.4, 18.5, 1.6, 18.5))
+        s.append(Ellipse(8.0, 8.4, 3.0, 3.2, COLOR_SKIN))
+        s.append(polygon(COLOR_UNIT, 4.4, 6.6, 9.4, 0.4, 11.6, 6.6))
+        s.append(RoundRect(2.2, 5.8, 11.6, 1.8, 0.9, hex_color("#9cf0f7")))
+        s.append(RoundRect(16.0, 5.0, 1.5, 13.5, 0.6, hex_color("#9c6a40")))
+        s.append(Ellipse(16.7, 4.0, 2.7, 2.7, COLOR_MANA))
+        s.append(Ellipse(16.1, 3.3, 0.9, 0.9, COLOR_WHITE))
     elif name == "pause":
         s.append(RoundRect(4.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
         s.append(RoundRect(12.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
@@ -211,6 +247,10 @@ ICON_NAMES: tuple[str, ...] = (
     "arrow",
     "worker",
     "combat_robot",
+    "mana",
+    "human_worker",
+    "guard",
+    "mage",
 )
 
 

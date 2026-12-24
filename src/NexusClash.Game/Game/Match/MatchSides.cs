@@ -47,9 +47,12 @@ public sealed class SideState
     /// <summary>The Side's Units inside buildings, which have no node, from the match view; 0 to another Side.</summary>
     public int InsideUnitCount { get; private set; }
 
+    /// <summary>Every living Unit, on the Map or inside a building.</summary>
+    public int AliveUnitCount => LiveUnitCount + InsideUnitCount;
+
     /// <summary>The most Units the Side may have, from the match view; 0 before the first view.</summary>
     public int UnitCap { get; private set; }
-    public int UsedUnitCap => LiveUnitCount + InsideUnitCount + ReservedUnitSlots;
+    public int UsedUnitCap => AliveUnitCount + ReservedUnitSlots;
 
     public void RegisterBuilding(Building building)
     {

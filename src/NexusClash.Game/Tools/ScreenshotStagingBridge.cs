@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units.Worker;
@@ -19,7 +20,7 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// C# staging bridge used by tools/capture_screenshots.gd to build deterministic
-/// match and title states for the 7 Field Guide pages, 5 reference views and the
+/// match and title states for the 8 Field Guide illustrations, 5 reference views and the
 /// parity shot set (see <see cref="ParityShotStaging"/>).
 /// </summary>
 public sealed partial class ScreenshotStagingBridge : Node
@@ -33,6 +34,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "StationOrders",
             "Construction",
             "Production",
+            "Elarans",
             "Combat",
             "Recovery"
         };
@@ -75,6 +77,15 @@ public sealed partial class ScreenshotStagingBridge : Node
             return titleRoot;
         }
 
+        if (shotId == "Elarans")
+        {
+            ElaranStaging.ChooseFactions();
+        }
+        else
+        {
+            SceneRoutes.UseMatchSettings(MatchSettings.Default);
+        }
+
         var navRoot = NavSceneRoot.Instantiate();
         parent.AddChild(navRoot);
         navRoot.BuildMatchScene(initializeMatch: true);
@@ -109,6 +120,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Production":
                 StageProduction(arena);
+                break;
+
+            case "Elarans":
+                ElaranStaging.Stage(arena, ElaranStaging.BaseShot);
                 break;
 
             case "Combat":
@@ -153,6 +168,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "StationOrders" => hq + new Vector3(3.5f, 0f, 1.5f),
             "Construction" => hq + new Vector3(3.0f, 0f, 1.5f),
             "Production" => hq + new Vector3(2.5f, 0f, 4.5f),
+            "Elarans" => hq + new Vector3(3f, 0f, 4f),
             "Combat" => hq + new Vector3(4.5f, 0f, 3.0f),
             "Recovery" => hq + new Vector3(2.0f, 0f, 2.5f),
             "mid_match" => hq + new Vector3(9.0f, 0f, 9.0f),

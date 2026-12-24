@@ -110,7 +110,7 @@ theme_override_constants/separation = 24
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
 layout_mode = 2
@@ -269,8 +269,9 @@ layout_mode = 2
 text = "Copy"
 
 [node name="Preview" type="Control" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("_overlayLabel")]
-custom_minimum_size = Vector2(0, 224)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 script = ExtResource("13")
 _overlayLabel = NodePath("Overlay")
@@ -306,7 +307,7 @@ theme_type_variation = &"Divider"
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/SettingsSection"]
 layout_mode = 2
@@ -398,19 +399,6 @@ MinValue = 48
 MaxValue = 192
 Step = 8
 
-[node name="ElevationLevelsRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
-layout_mode = 2
-OptionName = "Elevation levels"
-ItemNames = PackedStringArray("Flat", "1 level", "2 levels", "3 levels")
-
-[node name="ElevationCoverageRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("9")]
-layout_mode = 2
-OptionName = "Raised ground"
-ValueSuffix = "%"
-MinValue = 0
-MaxValue = 60
-Step = 5
-
 [node name="ColumnDivider2" type="Panel" parent="Center/Card/Margin/Content/Columns"]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
@@ -421,7 +409,7 @@ theme_type_variation = &"Divider"
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="MapPresetCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
 layout_mode = 2
@@ -434,12 +422,25 @@ vertical_alignment = 1
 layout_mode = 2
 OptionName = "Map preset"
 
-[node name="ObstaclesCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
+[node name="TerrainCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
-text = "Obstacles"
+text = "Terrain"
 vertical_alignment = 1
+
+[node name="ElevationLevelsRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Elevation levels"
+ItemNames = PackedStringArray("Flat", "1 level", "2 levels", "3 levels")
+
+[node name="ElevationCoverageRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+layout_mode = 2
+OptionName = "Raised ground"
+ValueSuffix = "%"
+MinValue = 0
+MaxValue = 60
+Step = 5
 
 [node name="ObstacleDensityRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
 layout_mode = 2
@@ -529,8 +530,8 @@ script = ExtResource("11")
 _shapeRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ShapeRow")
 _widthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/WidthRow")
 _depthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/DepthRow")
-_elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationLevelsRow")
-_elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ElevationCoverageRow")
+_elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ElevationLevelsRow")
+_elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ElevationCoverageRow")
 _obstacleDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleDensityRow")
 _obstacleBiasRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleBiasRow")
 _clusterRows = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterRows")

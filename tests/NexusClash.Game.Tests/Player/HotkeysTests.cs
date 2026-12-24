@@ -57,7 +57,7 @@ public sealed class HotkeysTests
         AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleControls)).IsEqual("F1");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.FindIdleUnits)).IsEqual("I");
 
-        foreach (string expected in new[] { "W", "A", "S", "D", "Wheel", "Space", "LMB", "RMB", "Shift", "Ctrl", "B", "1 – 8", "0 – 9", "Esc", "Q", "R", "Z", "X", "P", "I", "F1" })
+        foreach (string expected in new[] { "W", "A", "S", "D", "Wheel", "Space", "LMB", "RMB", "Shift", "Ctrl", "B", "1 – 9", "0 – 9", "Esc", "Q", "R", "Z", "X", "P", "I", "F1" })
         {
             AssertThat(keys.Contains(expected)).IsTrue();
         }

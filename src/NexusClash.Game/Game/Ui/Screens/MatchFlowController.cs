@@ -571,7 +571,7 @@ public sealed partial class MatchFlowController : CanvasLayer
     private string BuildMatchSummaryText()
     {
         int? units = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
-            ? _boundMatch.GetSide(_boundMatch.LocalSide).LiveUnitCount
+            ? _boundMatch.GetSide(_boundMatch.LocalSide).AliveUnitCount
             : null;
         return MatchSummary.Format(MatchElapsedSeconds, units);
     }

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/guard.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/Guard/guard.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "guard"
+DisplayName = "Guard"
+Description = "Fights in melee and charges nearby enemies. Needs no Mana, and their shield blocks some shots."
+MaxHp = 110
+Speed = 3.5
+SightRange = 10.0
+WeaponDamage = 12
+AttackInterval = 1.0
+AttackRange = 1.25
+EngageRange = 8.0
+EngageLeash = 12.0
+PicksTargets = true
+ShieldBlockChance = 0.3
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Icon = ExtResource("2")
+Scene = ExtResource("3")

@@ -1,0 +1,69 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/stone.tres" id="3"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/plaster.tres" id="4"]
+[ext_resource type="PrismMesh" path="res://Game/Entities/Buildings/Meshes/unit_prism.tres" id="5"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="6"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/wood_accent.tres" id="7"]
+[ext_resource type="CylinderMesh" path="res://Game/Entities/Buildings/Meshes/unit_cylinder.tres" id="8"]
+[ext_resource type="CylinderMesh" path="res://Game/Entities/Buildings/Meshes/unit_cone.tres" id="9"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(4, 3, 4)
+
+[node name="ElaranHq" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/HallRoof"), NodePath("OperationalVisuals/TowerRoof")]
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, 0)
+
+[node name="Plinth" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(3.9, 0, 0, 0, 0.35, 0, 0, 0, 3.9, 0, 0.175, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="Hall" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(2.5, 0, 0, 0, 1.7, 0, 0, 0, 3.3, -0.45, 1.2, 0)
+material_override = ExtResource("4")
+mesh = ExtResource("2")
+
+[node name="HallRoof" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(3, 0, 0, 0, 1.3, 0, 0, 0, 3.7, -0.45, 2.7, 0)
+material_override = ExtResource("6")
+mesh = ExtResource("5")
+
+[node name="BeamFront" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(2.6, 0, 0, 0, 0.16, 0, 0, 0, 0.12, -0.45, 1.95, 1.68)
+material_override = ExtResource("7")
+mesh = ExtResource("2")
+
+[node name="Door" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(0.75, 0, 0, 0, 1.05, 0, 0, 0, 0.12, -0.45, 0.87, 1.68)
+material_override = ExtResource("7")
+mesh = ExtResource("2")
+
+[node name="Tower" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(1.35, 0, 0, 0, 1.55, 0, 0, 0, 1.35, 1.15, 1.85, 0.85)
+material_override = ExtResource("3")
+mesh = ExtResource("8")
+
+[node name="TowerRoof" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(1.75, 0, 0, 0, 1.2, 0, 0, 0, 1.75, 1.15, 4, 0.85)
+material_override = ExtResource("6")
+mesh = ExtResource("9")
+
+[node name="Annex" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.6, 1.25, 0.9, -0.95)
+material_override = ExtResource("4")
+mesh = ExtResource("2")
+
+[node name="AnnexRoof" type="MeshInstance3D" parent="OperationalVisuals"]
+transform = Transform3D(1.35, 0, 0, 0, 0.7, 0, 0, 0, 1.8, 1.25, 1.8, -0.95)
+material_override = ExtResource("7")
+mesh = ExtResource("5")

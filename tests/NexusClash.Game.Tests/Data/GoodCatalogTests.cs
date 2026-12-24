@@ -27,9 +27,10 @@ public sealed class GoodCatalogTests
     [RequireGodotRuntime]
     public void GoodCatalogProvidesDisplayOrderNamesUsesAndShortageFormatting()
     {
-        AssertThat(GoodCatalog.All.Length).IsEqual(5);
+        AssertThat(GoodCatalog.All.Length).IsEqual(6);
         AssertThat(GoodCatalog.All[0]).IsEqual(ShippedGoods.Wood);
         AssertThat(GoodCatalog.All[4]).IsEqual(ShippedGoods.Ammo);
+        AssertThat(GoodCatalog.All[5]).IsEqual(ShippedGoods.Mana);
 
         foreach (DefinitionId good in GoodCatalog.All)
         {
