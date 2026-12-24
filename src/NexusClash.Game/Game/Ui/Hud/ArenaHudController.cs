@@ -214,6 +214,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _shownGoods = null;
         _stockpileBar?.Bind(_playerSide, GoodsMatch());
         RefreshGoods();
+        RefreshBuildMenuVisuals();
     }
 
     /// <summary>
@@ -402,7 +403,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         bool isPlacing = _placementController != null && _placementController.IsPlacing;
         DefinitionId? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
 
-        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType);
+        _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
 
         if (_placementHint != null)
         {

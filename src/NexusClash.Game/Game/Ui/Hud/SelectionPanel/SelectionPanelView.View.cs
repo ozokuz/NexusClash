@@ -195,7 +195,7 @@ public sealed partial class SelectionPanelView
 
         DefinitionId? weaponGood = _match?.Definitions?.GetRobot(robot.Definition).WeaponGood;
         string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
-        string stop = StatusText.Stop(detail.Stop, weaponGood);
+        string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(robot.Side, weaponGood));
         if (combat && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";

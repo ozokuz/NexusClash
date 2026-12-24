@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
@@ -17,7 +18,7 @@ namespace NexusClash.Ui.Hud.BuildBar;
 
 /// <summary>
 /// The build bar at the bottom of the HUD, authored in build_bar.tscn: one card (build_card.tscn)
-/// per buildable building of the match, in catalog order. The script binds affordability and the active placement to the
+/// per building the Side's Faction can place, in the Faction's order. The script binds affordability and the active placement to the
 /// cards and keeps the bar clear of the minimap and the selection panel.
 /// </summary>
 public sealed partial class BuildBarView : Node
@@ -34,6 +35,7 @@ public sealed partial class BuildBarView : Node
 
     private readonly List<BuildCard> _cards = [];
     private BuildingCatalog? _shownBuildings;
+    private IReadOnlyList<DefinitionId> _shownRoster = [];
 
     private Func<GoodAmounts?> _availableProvider = () => null;
 
@@ -65,15 +67,16 @@ public sealed partial class BuildBarView : Node
 
     private void OnCardPicked(string buildingId) => BuildingPicked?.Invoke(new DefinitionId(buildingId));
 
-    /// <summary>Gives each buildable building of <paramref name="buildings"/> its card, in catalog order, and fits the panel to them.</summary>
-    private void ShowBuildings(BuildingCatalog buildings)
+    /// <summary>Gives each building of <paramref name="roster"/> its card, in order, and fits the panel to them.</summary>
+    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster)
     {
-        if (ReferenceEquals(_shownBuildings, buildings))
+        if (ReferenceEquals(_shownBuildings, buildings) && _shownRoster.SequenceEqual(roster))
         {
             return;
         }
 
         _shownBuildings = buildings;
+        _shownRoster = roster;
         foreach (BuildCard card in _cards)
         {
             _cardRow.RemoveChild(card.Button);
@@ -82,13 +85,13 @@ public sealed partial class BuildBarView : Node
 
         _cards.Clear();
         float width = Padding * 2f;
-        foreach (DefinitionId id in buildings.Buildable)
+        foreach (DefinitionId id in roster)
         {
             UiButton button = _cardScene.Instantiate<UiButton>();
             button.Name = $"BuildBtn_{id}";
             _cardRow.AddChild(button);
             BuildCard card = button.GetNode<BuildCard>("%CardLogic");
-            card.Bind(buildings.Find(id)!, buildings, () => _availableProvider());
+            card.Bind(buildings.Find(id)!, roster, () => _availableProvider());
             card.Picked += OnCardPicked;
             width += button.CustomMinimumSize.X + (_cards.Count > 0 ? _cardRow.GetThemeConstant("separation") : 0);
             _cards.Add(card);
@@ -128,9 +131,21 @@ public sealed partial class BuildBarView : Node
         _panel.OffsetRight = centerX + halfBar;
     }
 
-    public void Refresh(GoodAmounts? available, MatchConfig? config, DefinitionId? activeType)
+    /// <summary>
+    /// Shows what <paramref name="side"/>'s Faction can place, against its <paramref name="available"/>
+    /// Goods. Without a match (<paramref name="config"/> null) the shown cards stay.
+    /// </summary>
+    public void Refresh(GoodAmounts? available, MatchConfig? config, DefinitionId? activeType, SideId side = SideId.Cyan)
     {
-        ShowBuildings(config?.Buildings ?? _shownBuildings ?? BuildingCatalog.Default);
+        if (config != null)
+        {
+            ShowBuildings(config.Buildings, config.BuildableBy(side));
+        }
+        else if (_shownBuildings == null)
+        {
+            ShowBuildings(BuildingCatalog.Default, BuildingCatalog.Default.Buildable);
+        }
+
         MatchController? match = config != null ? MatchController.FindFor(_panel) : null;
         for (int i = 0; i < _cards.Count; i++)
         {
@@ -162,7 +177,7 @@ public sealed partial class BuildBarView : Node
         TooltipContent content = new()
         {
             Title = buildings.GetDisplayName(type),
-            Hotkey = ControlBindings.PickBuildingLabel(type, buildings),
+            Hotkey = ControlBindings.PickBuildingLabel(type, match != null && config != null ? config.BuildableBy(match.LocalSide) : buildings.Buildable),
             Body = buildings.Find(type)?.Description ?? string.Empty
         };
 

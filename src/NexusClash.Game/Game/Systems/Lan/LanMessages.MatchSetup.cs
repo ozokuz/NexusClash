@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.MapGeneration;
 
@@ -11,7 +12,7 @@ public static partial class LanMessages
 {
     /// <summary>
     /// Host → Guest: the Host's current Match settings, sent on join and after every change. They
-    /// carry Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
+    /// carry each Seat's Faction, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
     /// and generates the same Map (ADR 0008).
     /// </summary>
     public const string MatchSettingsUpdate = "NexusClash.MatchSettings";
@@ -87,6 +88,12 @@ public static partial class LanMessages
             writer.Write((byte)occupant);
         }
 
+        writer.Write((byte)settings.Factions.Count);
+        foreach (DefinitionId faction in settings.Factions)
+        {
+            writer.Write(faction);
+        }
+
         writer.Write((byte)settings.StartingResources);
         writer.Write((byte)settings.DepositYield);
         writer.Write(settings.HiddenMap);
@@ -151,6 +158,18 @@ public static partial class LanMessages
             seats[i] = ReadLevel<SeatOccupant>(reader);
         }
 
+        int factionCount = reader.ReadByte();
+        if (factionCount > seatCount)
+        {
+            throw new InvalidDataException($"{factionCount} Factions don't fit {seatCount} Seats.");
+        }
+
+        var factions = new DefinitionId[factionCount];
+        for (int i = 0; i < factionCount; i++)
+        {
+            factions[i] = reader.ReadDefinitionId();
+        }
+
         StartingResourcesLevel startingResources = ReadLevel<StartingResourcesLevel>(reader);
         DepositYieldLevel depositYield = ReadLevel<DepositYieldLevel>(reader);
         bool hiddenMap = reader.ReadBool();
@@ -162,6 +181,7 @@ public static partial class LanMessages
         {
             Format = format,
             Seats = MatchSeats.Of(seats),
+            Factions = [.. factions],
             HiddenMap = hiddenMap,
             MapPresetName = mapPresetName,
             MatchPresetName = matchPresetName,

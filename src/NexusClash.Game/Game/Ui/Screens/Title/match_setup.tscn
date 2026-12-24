@@ -16,8 +16,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/preset_name_dialog.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/host_address_row.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/lan_roster_view.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_dropdown.tscn" id="18"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_cyanFactionRow", "_orangeFactionRow", "_limeFactionRow", "_magentaFactionRow", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -40,6 +41,10 @@ _limeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Lim
 _magentaSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow/MagentaSeat")
 _limeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow")
 _magentaSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow")
+_cyanFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow/Faction")
+_orangeFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow/Faction")
+_limeFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction")
+_magentaFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction")
 _startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
 _depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
 _startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
@@ -324,20 +329,32 @@ layout_mode = 2
 OptionName = "Cyan Seat"
 ItemNames = PackedStringArray("Host", "Bot", "Guest")
 
+[node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow" instance=ExtResource("18")]
+layout_mode = 2
+
 [node name="OrangeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Orange Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
+
+[node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow" instance=ExtResource("18")]
+layout_mode = 2
 
 [node name="LimeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Lime Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
+[node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow" instance=ExtResource("18")]
+layout_mode = 2
+
 [node name="MagentaSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Magenta Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
+
+[node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" instance=ExtResource("18")]
+layout_mode = 2
 
 [node name="StartingResourcesRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
@@ -550,6 +567,10 @@ _crystalHighGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSecti
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow" to="." method="OnOrangeSeatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow" to="." method="OnLimeSeatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" to="." method="OnMagentaSeatChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow/Faction" to="." method="OnCyanFactionChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow/Faction" to="." method="OnOrangeFactionChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction" to="." method="OnLimeFactionChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction" to="." method="OnMagentaFactionChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/FormatRow" to="." method="OnFormatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow" to="." method="OnStartingResourcesChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]

@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using Godot;
-using NexusClash.Data;
 using NexusClash.Player;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -42,8 +42,8 @@ public sealed partial class BuildCard : Node
     public bool IsAvailable { get; private set; } = true;
     public bool IsActive { get; private set; }
 
-    /// <summary>Binds the preview, hotkey and tooltip of the card's building.</summary>
-    public void Bind(BuildingDefinition building, BuildingCatalog buildings, Func<GoodAmounts?> available)
+    /// <summary>Binds the preview, hotkey (its place in the bar's <paramref name="roster"/>) and tooltip of the card's building.</summary>
+    public void Bind(BuildingDefinition building, IReadOnlyList<DefinitionId> roster, Func<GoodAmounts?> available)
     {
         Type = building.DefinitionId;
         Texture2D? texture = building.PreviewIcon;
@@ -51,7 +51,7 @@ public sealed partial class BuildCard : Node
         _preview.Visible = texture != null;
         _fallbackName.Visible = texture == null;
         _fallbackName.Text = building.DisplayName;
-        Key hotkey = ControlBindings.PickBuildingKey(Type, buildings);
+        Key hotkey = ControlBindings.PickBuildingKey(Type, roster);
         _badge.Visible = hotkey != Key.None;
         _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
         Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));

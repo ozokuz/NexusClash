@@ -130,7 +130,8 @@ public static partial class RobotCommandService
                 }
             }
 
-            controller.ReportRefusal(OrderRejectionText.Format(outcome, target, queued, cargo, stationGood));
+            string? rearmBuilding = FirstArmedOf(robots)?.Combat?.RearmBuildingName;
+            controller.ReportRefusal(OrderRejectionText.Format(outcome, target, queued, cargo, stationGood, rearmBuilding));
         });
         return new OrderSummary(robots.Count, 0, string.Empty);
     }
@@ -140,6 +141,20 @@ public static partial class RobotCommandService
         foreach (Robot robot in robots)
         {
             if (robot != null && GodotObject.IsInstanceValid(robot) && robot.Worker != null)
+            {
+                return robot;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The first Combat robot of <paramref name="robots"/>, whose weapon's Good the Rearm refusals are worded for.</summary>
+    private static Robot? FirstArmedOf(IReadOnlyList<Robot> robots)
+    {
+        foreach (Robot robot in robots)
+        {
+            if (robot != null && GodotObject.IsInstanceValid(robot) && robot.Combat?.WeaponGood != null)
             {
                 return robot;
             }

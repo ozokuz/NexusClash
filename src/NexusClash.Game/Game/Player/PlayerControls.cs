@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System;
 using Godot;
-using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Player;
@@ -63,7 +62,7 @@ public static class ControlBindings
     public const Key QueueWorker = Key.Z;
     public const Key QueueCombatRobot = Key.X;
 
-    /// <summary>The Production queue keys: the match's Robot i is on QueueRobot[i], and later Robots have none.</summary>
+    /// <summary>The Production queue keys: the selected factory's Robot i is on QueueRobot[i], and later Robots have none.</summary>
     public static readonly Key[] QueueRobot = { QueueWorker, QueueCombatRobot };
     public const Key ToggleProductionPause = Key.P;
     public const Key SelectCombatRobots = Key.Q;
@@ -148,37 +147,32 @@ public static class ControlBindings
         }
     }
 
-    public static bool TryGetBuildingForKey(Key key, BuildingCatalog buildings, out DefinitionId type)
-    {
-        int index = Array.IndexOf(PickBuilding, key);
-        DefinitionId[] buildables = buildings.Buildable;
-        if (index >= 0 && index < buildables.Length)
-        {
-            type = buildables[index];
-            return true;
-        }
+    /// <summary>The building of <paramref name="buildable"/>, what the Side can place in Build bar order, that <paramref name="key"/> picks after B.</summary>
+    public static bool TryGetBuildingForKey(Key key, IReadOnlyList<DefinitionId> buildable, out DefinitionId type) =>
+        TryGetForKey(PickBuilding, key, buildable, out type);
 
-        type = default;
-        return false;
-    }
+    /// <summary>The Robot of <paramref name="produced"/>, what the selected factory makes, that <paramref name="key"/> queues.</summary>
+    public static bool TryGetRobotForKey(Key key, IReadOnlyList<DefinitionId> produced, out DefinitionId type) =>
+        TryGetForKey(QueueRobot, key, produced, out type);
 
-    /// <summary>The Robot of <paramref name="robots"/> that <paramref name="key"/> queues.</summary>
-    public static bool TryGetRobotForKey(Key key, RobotCatalog robots, out DefinitionId type)
+    /// <summary>The key that queues <paramref name="type"/>: its place among what its factory has <paramref name="produced"/>; none past the last key.</summary>
+    public static Key QueueRobotKey(DefinitionId type, IReadOnlyList<DefinitionId> produced) => KeyFor(QueueRobot, type, produced);
+
+    private static bool TryGetForKey(Key[] keys, Key key, IReadOnlyList<DefinitionId> choices, out DefinitionId type)
     {
-        int index = Array.IndexOf(QueueRobot, key);
-        bool found = index >= 0 && index < robots.All.Count;
-        type = found ? robots.All[index].DefinitionId : default;
+        int index = Array.IndexOf(keys, key);
+        bool found = index >= 0 && index < choices.Count;
+        type = found ? choices[index] : default;
         return found;
     }
 
-    /// <summary>The key that queues <paramref name="type"/>: its place among <paramref name="robots"/>; none past the last key.</summary>
-    public static Key QueueRobotKey(DefinitionId type, RobotCatalog robots)
+    private static Key KeyFor(Key[] keys, DefinitionId type, IReadOnlyList<DefinitionId> choices)
     {
-        for (int i = 0; i < QueueRobot.Length && i < robots.All.Count; i++)
+        for (int i = 0; i < keys.Length && i < choices.Count; i++)
         {
-            if (robots.All[i].DefinitionId == type)
+            if (choices[i] == type)
             {
-                return QueueRobot[i];
+                return keys[i];
             }
         }
 
@@ -189,18 +183,14 @@ public static class ControlBindings
     public static int CommandGroupForKey(Key key) => Array.IndexOf(CommandGroup, key);
 
     /// <summary>The full key sequence that picks <paramref name="type"/>, e.g. "B 1", or empty when it has none.</summary>
-    public static string PickBuildingLabel(DefinitionId type, BuildingCatalog buildings)
+    public static string PickBuildingLabel(DefinitionId type, IReadOnlyList<DefinitionId> buildable)
     {
-        Key key = PickBuildingKey(type, buildings);
+        Key key = PickBuildingKey(type, buildable);
         return key == Key.None ? string.Empty : $"{KeyLabel(BuildMenu)} {KeyLabel(key)}";
     }
 
-    /// <summary>The digit that picks <paramref name="type"/> after B: its place among the buildable <paramref name="buildings"/>.</summary>
-    public static Key PickBuildingKey(DefinitionId type, BuildingCatalog buildings)
-    {
-        int index = Array.IndexOf(buildings.Buildable, type);
-        return index >= 0 && index < PickBuilding.Length ? PickBuilding[index] : Key.None;
-    }
+    /// <summary>The digit that picks <paramref name="type"/> after B: its place among the <paramref name="buildable"/> ones.</summary>
+    public static Key PickBuildingKey(DefinitionId type, IReadOnlyList<DefinitionId> buildable) => KeyFor(PickBuilding, type, buildable);
 
     public static string KeyLabel(Key key)
     {
@@ -237,7 +227,7 @@ public static class ControlBindings
             new ControlsEntry("Attack-move (ground or Minimap)", "Ctrl", "RMB"),
             new ControlsEntry("Queue an Attack-move after the current order", "Shift", "Ctrl", "RMB"),
             new ControlsEntry("Attack a visible enemy (Workers use melee)", "RMB"),
-            new ControlsEntry("Rearm at Munitions Factory", "RMB"),
+            new ControlsEntry("Rearm at a building that supplies the weapon", "RMB"),
             new ControlsEntry("Rearm selected Combat robots", KeyLabel(RearmCombatRobots)),
             new ControlsEntry("Toggle Auto-rearm on selected Combat robots", KeyLabel(ToggleAutoRearm)),
             new ControlsEntry("Select all Combat robots", KeyLabel(SelectCombatRobots)),

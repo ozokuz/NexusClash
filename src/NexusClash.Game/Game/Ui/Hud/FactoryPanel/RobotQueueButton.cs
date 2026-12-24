@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using Godot;
-using NexusClash.Data;
 using NexusClash.Entities.Robots;
 using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
@@ -29,14 +29,14 @@ public sealed partial class RobotQueueButton : Node
     public UiButton Button => _button;
     public UiCostRow CostRow => _costRow;
 
-    /// <summary>Binds the icon, name, hotkey and tooltip of the button's Robot.</summary>
-    public void Bind(RobotDefinition robot, RobotCatalog robots, Func<TooltipContent?> tooltip)
+    /// <summary>Binds the icon, name, hotkey (its place among what the factory has <paramref name="produced"/>) and tooltip of the button's Robot.</summary>
+    public void Bind(RobotDefinition robot, IReadOnlyList<DefinitionId> produced, Func<TooltipContent?> tooltip)
     {
         Type = robot.DefinitionId;
         _icon.Texture = UiIcons.Robot(robot);
         _name.Text = robot.DisplayName;
         _costRow.SetCost(default);
-        Key hotkey = ControlBindings.QueueRobotKey(Type, robots);
+        Key hotkey = ControlBindings.QueueRobotKey(Type, produced);
         _badge.Visible = hotkey != Key.None;
         _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
         UiKit.AddTooltip(_button, tooltip!);

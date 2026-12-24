@@ -151,9 +151,9 @@ public sealed class CameraAndSelectionTests
         AssertThat(ControlBindings.KeyLabel(ControlBindings.CameraResetHeading)).IsEqual("Home");
         AssertThat(InputMap.HasAction(ControlBindings.ActionSelectCombatRobots)).IsTrue();
 
-        AssertThat(ControlBindings.TryGetBuildingForKey(Key.Key1, BuildingCatalog.Default, out DefinitionId first)).IsTrue();
+        AssertThat(ControlBindings.TryGetBuildingForKey(Key.Key1, BuildingCatalog.Default.Buildable, out DefinitionId first)).IsTrue();
         AssertThat(first).IsEqual(BuildingIds.WoodStation);
-        AssertThat(ControlBindings.PickBuildingKey(BuildingIds.Turret, BuildingCatalog.Default)).IsEqual(Key.Key7);
+        AssertThat(ControlBindings.PickBuildingKey(BuildingIds.Turret, BuildingCatalog.Default.Buildable)).IsEqual(Key.Key7);
         AssertThat(ControlBindings.KeyLabel(Key.Key3)).IsEqual("3");
         AssertThat(ControlBindings.Sections.Count).IsEqual(7);
         AssertThat(InputMap.HasAction(ControlBindings.ActionBuildMenu)).IsTrue();

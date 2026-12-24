@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 32;
+    public const int Current = 33;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -30,5 +30,6 @@ public static class SimulationVersion
         "30: a Side may place a building over its Team's Idle Robots, which step off; Workers wait while a Robot stands on the footprint (#54)",
         "31: Goods are held, walked and sent by definition id, and weapons name the Good they fire (#65)",
         "32: each Side plays a Faction that decides its opening, roster and Robot cap; views and Replays name it (#70)",
+        "33: the Match settings a Host sends and a Replay stores name the Faction of each Seat (#71)",
     ];
 }

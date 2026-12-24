@@ -24,7 +24,7 @@ The game includes resource gathering, construction, production, combat, High gro
 | Free-for-all, three Sides | Cyan, Orange, Lime | Each Side alone |
 | Free-for-all, four Sides | Cyan, Orange, Lime, Magenta | Each Side alone |
 
-Each Side has one Seat, held by the Host, a Guest or a Bot. The Host may leave every Seat to others and spectate. Allies share sight and can't attack each other. Each Side keeps its own Stockpile and Robot cap, and its Workers and Combat robots build at, gather for and rearm at only its own buildings.
+Each Side has one Seat, held by the Host, a Guest or a Bot. The Host also picks the Faction each Seat plays; while only one Faction is shipped, Match setup hides that choice. The Host may leave every Seat to others and spectate. Allies share sight and can't attack each other. Each Side keeps its own Stockpile and Robot cap, and its Workers and Combat robots build at, gather for and rearm at only its own buildings.
 
 ## Map and opening
 
@@ -182,11 +182,11 @@ Path markers show where the player's selected Robots are heading: the path of th
 
 ## HUD
 
-- The HUD always shows the five Stockpile counts, the match time, the build bar and the Minimap. The Minimap is turned in quarter turns to roughly match the Start heading, and clicking it centers the camera.
+- The HUD always shows the Stockpile count of each Good the player's Faction uses, the match time, the build bar and the Minimap. The build bar holds what the Faction can place. The Minimap is turned in quarter turns to roughly match the Start heading, and clicking it centers the camera.
 - The selection panel shows health and activity, counts for a group, a single Worker's cargo, a single Combat robot's Ammo, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
-- A Robot Factory shows its active build, its queue and what the next build is waiting for.
+- A Robot Factory offers the Robots it makes and shows its active build, its queue and what the next build is waiting for.
 - Selected or damaged Robots and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
-- A Spectator gives no Orders. They see each Side's Stockpile and Robots, and can switch between the whole Map and one Side's or Team's fog.
+- A Spectator gives no Orders. They see each Side's Faction, Stockpile and Robots, and can switch between the whole Map and one Side's or Team's fog.
 - A Solo match with no human in any Seat, and any Replay, can be paused and played at 0.5×, 1×, 2×, 4× or 8×.
 - `F3` opens a debug menu that explores or reveals the Map, adds Goods and spawns Robots. It isn't available in LAN matches.
 
@@ -194,7 +194,7 @@ Path markers show where the player's selected Robots are heading: the path of th
 
 The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings hold the master volume, UI scale, graphics quality and fullscreen.
 
-**Match setup** holds the Format, the Seats, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
+**Match setup** holds the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 
 Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels a placement, and otherwise opens the pause menu: Resume, Settings, Controls, Field Guide, Surrender, Restart and Quit to Title. A Solo match freezes while the menu is open. A LAN match keeps running, has no Restart, and offers Leave Match instead of Quit to Title. A Spectator has no Surrender. Surrender, Restart, Quit and Leave ask for confirmation.
 
@@ -212,7 +212,7 @@ The Replays screen lists them newest first. The newest 30 are kept, along with a
 
 - LAN matches need no internet access or sign-in. The Host starts hosting by giving a Seat to a Guest in Match setup, which then shows an address to copy. A Guest enters it under **Join Match**. Up to seven Guests can connect, and up to three can hold Seats.
 - The Host and Guests must run the same version. A Guest on another version, or one who connects after the match has started, is turned away with the reason.
-- A Guest joins as a Spectator and sees the Host's Match settings live but can't change them. They can take an open Guest Seat or go back to spectating, and the Host can move any Guest. Any Seat can be a Bot's.
+- A Guest joins as a Spectator and sees the Host's Match settings live but can't change them. A Guest whose game lacks a Faction the Host picked is sent away with the reason. They can take an open Guest Seat or go back to spectating, and the Host can move any Guest. Any Seat can be a Bot's.
 - The Host can start once a Guest holds every Guest Seat. The match begins when everyone has loaded it.
 - The Host runs the simulation and decides whether each Order succeeds ([ADR 0001](adr/0001-host-runs-the-lan-match.md)). Selection and placement previews respond locally. A Guest receives only what their Team can see, and only their own Side's Stockpile. A Spectator receives everything ([ADR 0005](adr/0005-lan-over-raw-enet-packets.md), [ADR 0010](adr/0010-lan-match-survives-guest-disconnects.md)).
 - A player who leaves the match, or a seated Guest who loses their connection, Surrenders, and the match goes on for the others. A Spectator leaving changes nothing. If the Host leaves or drops while the match is undecided, it ends for everyone as interrupted.

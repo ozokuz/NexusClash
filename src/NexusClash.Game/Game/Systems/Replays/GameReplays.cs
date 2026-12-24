@@ -88,13 +88,13 @@ public static class GameReplays
         return new DateTime(header.RecordedAtUtcTicks, DateTimeKind.Utc);
     }
 
-    /// <summary>The Match settings playback builds its match from: the recorded ones with every Seat a Bot, so nobody holds a Seat.</summary>
+    /// <summary>The Match settings playback builds its match from: the recorded ones with every Seat a Bot, so nobody holds a Seat, and the Factions the header says the Sides played.</summary>
     public static MatchSettings PlaybackSettings(this Replay replay)
     {
         ArgumentNullException.ThrowIfNull(replay);
         MatchSettings recorded = replay.Header.MatchSettings();
         var bots = new SeatOccupant[recorded.Seats.Count];
         Array.Fill(bots, SeatOccupant.Bot);
-        return recorded with { Seats = MatchSeats.Of(bots) };
+        return recorded with { Seats = MatchSeats.Of(bots), Factions = replay.Header.Factions };
     }
 }

@@ -79,6 +79,80 @@ public sealed class MatchDefinitions
         return _recipesByFactory.TryGetValue(factory, out recipe);
     }
 
+    /// <summary>
+    /// The Goods a Side of <paramref name="faction"/> can hold or needs, in the match's Good order: what
+    /// it opens with, gathers, makes, pays with, fires or Rearms with, from its HQ, the buildings it may
+    /// place, the Robots those produce and the ones it opens with.
+    /// </summary>
+    public ValueList<DefinitionId> GoodsUsedBy(FactionRecord faction)
+    {
+        ArgumentNullException.ThrowIfNull(faction);
+        HashSet<DefinitionId> used = [];
+        AddGoods(used, faction.OpeningGoods);
+        foreach (OpeningRobots opening in faction.OpeningRobots)
+        {
+            AddGood(used, GetRobot(opening.Robot).WeaponGood);
+        }
+
+        AddGoodsOfUsing(used, GetBuilding(faction.Hq));
+        foreach (DefinitionId id in faction.Buildings)
+        {
+            BuildingRecord building = GetBuilding(id);
+            AddGoods(used, building.Cost);
+            AddGoodsOfUsing(used, building);
+        }
+
+        List<DefinitionId> ordered = [];
+        foreach (GoodRecord good in Goods)
+        {
+            if (used.Contains(good.Id))
+            {
+                ordered.Add(good.Id);
+            }
+        }
+
+        return [.. ordered];
+    }
+
+    /// <summary>Adds the Goods a Side deals in once it has <paramref name="building"/>, its own cost aside.</summary>
+    private void AddGoodsOfUsing(HashSet<DefinitionId> used, BuildingRecord building)
+    {
+        AddGood(used, building.StationGood);
+        AddGood(used, building.RearmGood);
+        AddGood(used, building.WeaponGood);
+        if (building.IsAutomaticFactory && TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe))
+        {
+            used.Add(recipe.OutputGood);
+            AddGoods(used, recipe.Inputs);
+        }
+
+        foreach (DefinitionId id in building.Produces)
+        {
+            RobotRecord robot = GetRobot(id);
+            AddGoods(used, robot.BuildCost);
+            AddGood(used, robot.WeaponGood);
+        }
+    }
+
+    private static void AddGood(HashSet<DefinitionId> used, DefinitionId? good)
+    {
+        if (good is { } known)
+        {
+            used.Add(known);
+        }
+    }
+
+    private static void AddGoods(HashSet<DefinitionId> used, GoodAmounts amounts)
+    {
+        foreach (GoodAmount amount in amounts)
+        {
+            if (amount.Amount > 0)
+            {
+                used.Add(amount.Good);
+            }
+        }
+    }
+
     private static Dictionary<DefinitionId, T> IndexById<T>(ValueList<T> records, Func<T, DefinitionId> idOf, string kind)
     {
         Dictionary<DefinitionId, T> byId = new(records.Count);
