@@ -52,8 +52,15 @@ public static class MatchSettingsDescriptions
             buildable.Add(buildings.GetDisplayName(building));
         }
 
+        bool hasHousing = (buildings.Find(faction.Hq)?.Housing ?? 0) > 0;
+        foreach (DefinitionId building in faction.Buildings)
+        {
+            hasHousing |= (buildings.Find(building)?.Housing ?? 0) > 0;
+        }
+
+        string cap = hasHousing ? $"Unit cap from Housing, at most {faction.UnitCap}" : $"Unit cap {faction.UnitCap}";
         return Tooltip(definition.DisplayName,
-            $"Starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}. Builds {JoinList(buildable)}. Unit cap {faction.UnitCap}.");
+            $"Starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}. Builds {JoinList(buildable)}. {cap}.");
     }
 
     public static TooltipContent StartingResources(MatchRulesResource rules, StartingResourcesLevel level)

@@ -67,6 +67,6 @@ public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Positi
 public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Amount)
     : TickEvent(Tick, Side, Position);
 
-/// <summary>Production building <paramref name="Factory"/> of <paramref name="Side"/> finished <paramref name="Unit"/>, which now stands beside it.</summary>
+/// <summary><paramref name="Unit"/> of <paramref name="Side"/> joined the match and stands beside <paramref name="Factory"/>: the Production building that finished it, or the building it arrived at.</summary>
 public sealed record UnitProduced(long Tick, SideId Side, Vector3 Position, EntityId Factory, EntityId Unit)
     : TickEvent(Tick, Side, Position);

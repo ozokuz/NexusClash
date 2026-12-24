@@ -10,7 +10,7 @@ internal sealed partial class BotEconomyDirector
     public void TickUnitProduction(BotWorld w, bool hasFullReserve)
     {
         BotTuningRecord tuning = w.Tuning;
-        if (w.Match.UnitCountOf(w.Side) >= w.Roster.Faction.UnitCap)
+        if (w.Match.UnitCountOf(w.Side) >= w.Match.UnitCapOf(w.Side))
         {
             return;
         }

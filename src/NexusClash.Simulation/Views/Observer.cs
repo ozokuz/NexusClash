@@ -62,7 +62,7 @@ public static class Observer
                 match.IsDefeated(each),
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
-                match.FactionOf(each).UnitCap));
+                mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap));
         }
 
         List<UnitView> units = new();
@@ -578,6 +578,7 @@ public static class Observer
             productionBuilding,
             automatic,
             turret,
-            building.UnderAttackRemaining);
+            building.UnderAttackRemaining,
+            ArrivalView.Of(match, building));
     }
 }

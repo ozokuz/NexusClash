@@ -112,6 +112,8 @@ Factories draw from their Side's Stockpile. Inputs are charged when a cycle star
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
+A Faction can get its Units from Housing instead of buying them, though the Clankers don't ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)). The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
+
 | Factory | Output | Inputs | Cycle |
 | --- | --- | --- | ---: |
 | Metal Factory | 2 Metal | 2 Ore + 1 Wood | 6 s |

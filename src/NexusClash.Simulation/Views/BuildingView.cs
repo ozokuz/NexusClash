@@ -29,7 +29,7 @@ public sealed record BuildingView(
 
 /// <summary>
 /// What only the building's Team (or a spectator) knows: its builders, how long construction
-/// takes at their pace (0 when done or nobody builds), and its factory and Turret state.
+/// takes at their pace (0 when done or nobody builds), and its factory, Turret and arrivals.
 /// </summary>
 public sealed record BuildingDetail(
     int Builders,
@@ -37,7 +37,8 @@ public sealed record BuildingDetail(
     FactoryView? ProductionBuilding,
     FactoryView? AutomaticFactory,
     TurretView? Turret,
-    float UnderAttackSeconds);
+    float UnderAttackSeconds,
+    ArrivalView? Arrivals = null);
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:

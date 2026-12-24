@@ -64,6 +64,24 @@ public static class StatusText
             : $"Ready  •  Stockpile {good}: {stockpile}";
     }
 
+    /// <summary>What a finished building does for its Side's Unit cap: "Housing 4  •  Next Worker in 12s"; empty when it neither houses nor brings anyone.</summary>
+    /// <param name="housing">How many Units it has room for.</param>
+    /// <param name="arrivals">Its countdown; null when it brings nobody or the viewer may not know it.</param>
+    public static string Housing(int housing, ArrivalView? arrivals, MatchConfig? config = null)
+    {
+        string room = housing > 0 ? $"Housing {housing}" : string.Empty;
+        if (arrivals == null)
+        {
+            return room;
+        }
+
+        string unit = MatchConfig.DisplayNameOf(arrivals.Unit, config);
+        string next = arrivals.IsAtUnitCap
+            ? $"Unit cap reached, next {unit} waits"
+            : $"Next {unit} in {Mathf.CeilToInt(arrivals.RemainingSeconds)}s";
+        return room.Length > 0 ? $"{room}  •  {next}" : next;
+    }
+
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "Waiting: …", "Idle".</summary>
     public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe)
     {
