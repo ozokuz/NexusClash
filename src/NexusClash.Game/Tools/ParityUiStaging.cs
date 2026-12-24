@@ -146,6 +146,7 @@ public static class ParityUiStaging
 
             case ElaranStaging.BaseShot:
             case ElaranStaging.BarracksShot:
+            case ElaranStaging.CrewShot:
             case ElaranStaging.FightShot:
                 focus = ElaranStaging.Stage(arena, shotId);
                 break;

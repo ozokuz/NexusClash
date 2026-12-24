@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
+using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+using NexusClash.Systems.Lan;
+using NexusClash.Systems.Orders;
+
+namespace NexusClash.Player;
+
+/// <summary>
+/// Crews from the local player: a right-click on an own finished building sends in the selected Units
+/// that can crew it, and the selection panel lets them out.
+/// </summary>
+public sealed partial class HumanPlayerInput
+{
+    public QueueOrderResult IssueCrewOrderForLocalPlayer(IReadOnlyList<Unit> units, Building building, bool queued = false)
+    {
+        if (units == null || units.Count == 0)
+        {
+            return new QueueOrderResult(0, 0, "No Units selected");
+        }
+
+        return RefusalToGiveOrders() is string refusal
+            ? new QueueOrderResult(0, units.Count, refusal)
+            : UnitCommandService.IssueCrewOrder(units, building, queued, ActiveMatch);
+    }
+
+    /// <summary>Lets <paramref name="units"/> out of the own <paramref name="building"/>, or its whole crew when none are named; false when the player can't order that now.</summary>
+    public bool ReleaseCrewForLocalPlayer(Building building, IReadOnlyList<EntityId> units)
+    {
+        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || building.Side != LocalSide)
+        {
+            return false;
+        }
+
+        UnitCommandService.ReleaseCrew(building, units, match);
+        return true;
+    }
+
+    /// <summary>What a right-click at <paramref name="screenPos"/> would do for a crew: "Right-click to crew the Smelter (1/3)"; empty when it sends nobody in.</summary>
+    public string CrewHintAt(Vector2 screenPos)
+    {
+        if (!_selection.HasUnitSelection || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
+            || _placementController is { IsPlacing: true } || RefusalToGiveOrders() != null)
+        {
+            return string.Empty;
+        }
+
+        return PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hitNode, out _)
+            ? CrewHintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode))
+            : string.Empty;
+    }
+
+    /// <summary>The hint of <see cref="CrewHintAt"/> for <paramref name="building"/> under the cursor.</summary>
+    public string CrewHintFor(Building? building)
+    {
+        if (building is not { IsAlive: true, Shown: BuildingView shown }
+            || ActiveMatch is not { HasMatchEnded: false, LastView: MatchView view, Definitions: MatchDefinitions definitions }
+            || shown.Detail?.Interior is not InteriorView interior
+            || !CrewRules.HasPlaceFor(SelectedViews(view), LocalSide, shown, definitions))
+        {
+            return string.Empty;
+        }
+
+        return $"Right-click to crew the {building.DisplayName} ({interior.Units.Count}/{interior.Places})";
+    }
+
+    /// <summary>
+    /// Takes a right-click on the own finished <paramref name="building"/> as a Crew Order for the selected Units
+    /// that can crew it; those that Rearm there do so. False when nobody selected can crew it, so the click means something else.
+    /// </summary>
+    private bool TryRightClickCrew(Building building, bool queued)
+    {
+        if (ActiveMatch is not { Definitions: MatchDefinitions definitions })
+        {
+            return false;
+        }
+
+        BuildingRecord record = definitions.GetBuilding(building.Type);
+        List<Unit> able = [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown && CrewRules.CanJoin(shown, record, queued))];
+        if (able.Count == 0)
+        {
+            return false;
+        }
+
+        SetRetrainJob(null);
+        PingOrder(MatchOrderKind.Crew, building, building.GlobalPosition);
+        IssueCrewOrderForLocalPlayer(able, building, queued);
+
+        // The rest of a mixed selection keeps to what it does, except those the building supplies.
+        List<Unit> rearming = record.RearmGood is DefinitionId good
+            ? [.. _selection.SelectedUnits.Where(unit => !able.Contains(unit) && definitions.GetUnit(unit.Type).Weapon?.Magazine?.Good == good)]
+            : [];
+        if (rearming.Count > 0 && queued)
+        {
+            IssueQueuedOrderForLocalPlayer(rearming, MatchOrderKind.Rearm, building, building.GlobalPosition);
+        }
+        else if (rearming.Count > 0)
+        {
+            IssueRearmOrderForLocalPlayer(rearming, building);
+        }
+
+        return true;
+    }
+
+    /// <summary>Why the local player can give no Order now; null when they can.</summary>
+    private string? RefusalToGiveOrders()
+    {
+        if (IsSpectating)
+        {
+            return SpectatingRefusal;
+        }
+
+        return LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false } ? "Match not ready" : null;
+    }
+}

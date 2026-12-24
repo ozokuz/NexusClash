@@ -45,9 +45,10 @@ public sealed partial class Match
             return;
         }
 
-        if (seconds > 0f && weapon.ShotCooldown > 0f)
+        float speed = WorkSpeedOf(turret);
+        if (weapon.ShotCooldown > 0f)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - seconds);
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (seconds * speed));
         }
 
         BuildingRecord record = Definitions.GetBuilding(turret.Definition);
@@ -60,7 +61,7 @@ public sealed partial class Match
         var at = GoodsContext.At(turret.Position);
         DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building with a weapon names one.
         weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
-        if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f)
+        if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
         {
             return;
         }

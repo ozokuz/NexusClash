@@ -37,6 +37,9 @@ public sealed record BuildingRecord
     /// <summary>The changes of job Units Retrain for inside, in the order the UI shows them; empty when it offers none.</summary>
     public ValueList<RetrainRecord> Retrains { get; init; } = [];
 
+    /// <summary>Who can work inside it and how fast it goes then; null when it works by itself. It takes the <see cref="Places"/>.</summary>
+    public CrewRecord? Crew { get; init; }
+
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     public int Housing { get; init; }
 

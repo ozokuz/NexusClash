@@ -18,7 +18,7 @@ namespace NexusClash.Simulation.Views;
 /// its tick events (<see cref="FilterEvents(IEnumerable{TickEvent}, MatchView?, MatchView)"/>). Another Team's entities appear only while seen
 /// (buildings and Deposits also while remembered), and never with their details.
 /// </summary>
-public static class Observer
+public static partial class Observer
 {
     /// <summary>How far a shot into the fog shows from the muzzle of a shooter the viewer sees.</summary>
     public const float ShotIntoFogLength = 1.5f;
@@ -421,6 +421,11 @@ public static class Observer
                 Job: retraining.To);
         }
 
+        if (!unit.Crewing.IsNone)
+        {
+            return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
+        }
+
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)
         {
             return combat.Order switch
@@ -504,6 +509,11 @@ public static class Observer
             target = retraining.Building;
             kind = MatchOrderKind.Retrain;
         }
+        else if (!unit.Crewing.IsNone)
+        {
+            target = unit.Crewing;
+            kind = MatchOrderKind.Crew;
+        }
 
         if (TryLocate(match, target, viewer, out Vector3 point))
         {
@@ -535,66 +545,5 @@ public static class Observer
         }
 
         return false;
-    }
-
-    /// <param name="ownGoods">False for an ally's building: it shows no amounts of that Side's Goods.</param>
-    private static BuildingDetail DetailOf(Match match, BuildingState building, bool ownGoods, SideId? viewer)
-    {
-        FactoryView? productionBuilding = null;
-        if (building.ProductionBuilding is ProductionBuildingState queue)
-        {
-            productionBuilding = new FactoryView(
-                [.. queue.Waiting],
-                queue.HasActiveBuild ? queue.ActiveUnit : null,
-                queue.HasActiveBuild,
-                queue.Progress,
-                queue.RemainingSeconds,
-                queue.IsPaused,
-                queue.Block,
-                ownGoods ? queue.Missing : default);
-        }
-
-        FactoryView? automatic = null;
-        if (building.AutomaticFactory is AutomaticFactoryState cycle)
-        {
-            automatic = new FactoryView(
-                [],
-                null,
-                cycle.IsProducing,
-                cycle.Progress,
-                cycle.RemainingSeconds,
-                cycle.IsPaused,
-                cycle.Block,
-                ownGoods ? cycle.Missing : default);
-        }
-
-        TurretView? turret = null;
-        if (building.Turret is TurretState weapon)
-        {
-            // TryLocate finds only a live Unit the viewer sees, so neither its id nor its kind leaks.
-            bool aiming = TryLocate(match, weapon.Target, viewer, out _);
-            turret = new TurretView(
-                weapon.OutOfAmmo,
-                ownGoods && match.Definitions.GetBuilding(building.Definition).WeaponGood is DefinitionId good
-                    ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position), good)
-                    : null,
-                aiming ? DefinitionOf(match, weapon.Target) : null,
-                aiming ? weapon.Target : EntityId.None);
-        }
-
-        int builders = match.CountActiveBuilders(building.Id);
-        float speed = BuildingState.ConstructionSpeedMultiplier(builders, match.Definitions.Rules);
-        float secondsLeft = building.IsUnderConstruction && speed > 0f
-            ? SimMath.Max(0f, building.ConstructionDuration - building.ConstructionElapsed) / speed
-            : 0f;
-        return new BuildingDetail(
-            builders,
-            secondsLeft,
-            productionBuilding,
-            automatic,
-            turret,
-            building.UnderAttackRemaining,
-            ArrivalView.Of(match, building),
-            InteriorView.Of(match, building));
     }
 }

@@ -1,0 +1,234 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Crews: Units go into a building that takes a crew (see Match.UnitsInside.cs) and work there until
+/// they are released or the building evacuates; who is inside sets how fast it works. The places go to the
+/// nearest of the Units sent; one that finds no place when it arrives stays beside the building, Idle.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: 1 for one that takes no crew.</summary>
+    internal float WorkSpeedOf(BuildingState building)
+    {
+        if (Definitions.GetBuilding(building.Definition).Crew is not CrewRecord crew)
+        {
+            return 1f;
+        }
+
+        float speed = crew.EmptySpeed;
+        foreach (UnitState unit in _unitsInside)
+        {
+            if (unit.Inside == building.Id)
+            {
+                speed += crew.MemberOf(unit.Definition)?.Speed ?? 0f;
+            }
+        }
+
+        return speed;
+    }
+
+    private OrderOutcome SubmitCrew(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
+        if (rejection == OrderRejection.None)
+        {
+            rejection = ValidateCrewTarget(issuer, order.Target);
+        }
+
+        if (rejection == OrderRejection.None && !order.IsQueued && GetBuilding(order.Target).IsClosedToUnits)
+        {
+            rejection = OrderRejection.CrewClosed;
+        }
+
+        if (rejection != OrderRejection.None)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+        }
+
+        BuildingState building = GetBuilding(order.Target);
+        int places = Definitions.GetBuilding(building.Definition).Places;
+        int freeNow = places - CountInside(building.Id) - CountGoingToCrew(building.Id, except: units);
+        SortByDistance(units, building);
+        UnitTally tally = new(tag, order.Kind);
+        int sent = 0;
+        foreach (UnitState unit in units)
+        {
+            // One with other Orders to do first may find that places have come free by then.
+            bool joinsQueue = order.IsQueued && (HasCurrentOrder(unit) || unit.Queue.Count > 0);
+            QueuedOrder entry = new(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(order.StoppingDistance));
+            OrderRejection result = joinsQueue ? OrderRejections.From(QueueRejectionOf(unit, entry)) : CanCrew(unit.Definition, building);
+            if (result == OrderRejection.None && sent >= (joinsQueue ? places : freeNow))
+            {
+                result = OrderRejection.CrewFull;
+            }
+
+            if (result == OrderRejection.None && joinsQueue)
+            {
+                unit.Queue.Append(entry);
+            }
+            else if (result == OrderRejection.None)
+            {
+                result = StartCrew(unit, building.Id);
+            }
+
+            if (result == OrderRejection.None)
+            {
+                sent++;
+            }
+
+            if (joinsQueue)
+            {
+                tally.Add(result);
+            }
+            else
+            {
+                AcceptReplacing(tally, unit, result);
+            }
+        }
+
+        return tally.Outcome();
+    }
+
+    /// <summary>Lets the Units <paramref name="order"/> names out of its building, or everyone when it names none.</summary>
+    private OrderOutcome SubmitReleaseCrew(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
+        if (building != null && rejection == OrderRejection.None && Definitions.GetBuilding(building.Definition).Crew == null)
+        {
+            rejection = OrderRejection.TakesNoCrew;
+        }
+
+        if (building == null || rejection != OrderRejection.None)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+        }
+
+        HashSet<EntityId> named = [.. order.Units];
+        UnitTally tally = new(tag, order.Kind);
+        foreach (UnitState unit in UnitsInsideOf(building.Id))
+        {
+            if (order.Units.Count == 0 || named.Remove(unit.Id))
+            {
+                LeaveBuilding(unit, building);
+                tally.Accept();
+            }
+        }
+
+        // Whoever is left in the set was not inside.
+        for (int i = 0; i < named.Count; i++)
+        {
+            tally.Refuse(OrderRejection.NotInCrew);
+        }
+
+        OrderOutcome outcome = tally.Outcome();
+        return outcome.Accepted == 0 && outcome.Refused == 0 ? OrderOutcome.Refuse(tag, order.Kind, OrderRejection.NotInCrew) : outcome;
+    }
+
+    /// <summary>Why nobody at all can crew building <paramref name="target"/>: it isn't the issuer's, takes no crew, or isn't finished.</summary>
+    private OrderRejection ValidateCrewTarget(SideId issuer, EntityId target)
+    {
+        OrderRejection rejection = ValidateOwnBuilding(issuer, target, out BuildingState? building);
+        if (rejection != OrderRejection.None || building == null)
+        {
+            return rejection;
+        }
+
+        if (Definitions.GetBuilding(building.Definition).Crew == null)
+        {
+            return OrderRejection.TakesNoCrew;
+        }
+
+        return building.IsOperational ? OrderRejection.None : OrderRejection.NotOperational;
+    }
+
+    /// <summary>Whether a <paramref name="job"/> can join the crew of <paramref name="building"/>, places aside.</summary>
+    private OrderRejection CanCrew(DefinitionId job, BuildingState building) =>
+        Definitions.GetBuilding(building.Definition).Crew?.MemberOf(job) != null ? OrderRejection.None : OrderRejection.CannotCrew;
+
+    private QueueRejection QueueRejectionOf(UnitState unit, QueuedOrder order) =>
+        EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, order);
+
+    /// <summary>Puts the Units nearest to <paramref name="building"/>'s edge first; equally near ones in entity-id order.</summary>
+    private void SortByDistance(List<UnitState> units, BuildingState building) => units.Sort((a, b) =>
+    {
+        int byDistance = DistanceToEdge(building, a.Position).CompareTo(DistanceToEdge(building, b.Position));
+        return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
+    });
+
+    /// <summary>How many Units are on their way to crew <paramref name="building"/>, those in <paramref name="except"/> aside.</summary>
+    internal int CountGoingToCrew(EntityId building, List<UnitState>? except = null)
+    {
+        int count = 0;
+        foreach (UnitState unit in _units)
+        {
+            if (unit.IsAlive && unit.Crewing == building && except?.Contains(unit) != true)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>Gives <paramref name="unit"/> the Order to crew building <paramref name="target"/>, in place of its current one.</summary>
+    private OrderRejection StartCrew(UnitState unit, EntityId target)
+    {
+        if (!_buildingsById.TryGetValue(target, out BuildingState? building) || !building.IsOperational)
+        {
+            return OrderRejection.NotOperational;
+        }
+
+        OrderRejection rejection = CanCrew(unit.Definition, building);
+        if (rejection != OrderRejection.None)
+        {
+            return rejection;
+        }
+
+        if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
+        {
+            return OrderRejection.TargetUnreachable;
+        }
+
+        ClearOrders(unit);
+        unit.Crewing = target;
+        WalkPlanned(unit, point, path);
+        return OrderRejection.None;
+    }
+
+    /// <summary>One tick of a Crew Order outside the building: the walk there, then going in or, without a place, staying beside it.</summary>
+    private void TickCrewOrder(UnitState unit)
+    {
+        if (!_buildingsById.TryGetValue(unit.Crewing, out BuildingState? building) || !building.IsAlive)
+        {
+            unit.Crewing = EntityId.None;
+            unit.Mover.Stop(this);
+            return;
+        }
+
+        if (!IsAtBuilding(unit, building))
+        {
+            if (!TryKeepWalkingTo(unit, building))
+            {
+                unit.Crewing = EntityId.None;
+            }
+
+            return;
+        }
+
+        unit.Crewing = EntityId.None;
+        unit.Mover.Stop(this);
+        if (HasFreePlace(building))
+        {
+            HandInCargo(unit, new GoodsContext(building.Id, building.Position));
+            EnterBuilding(unit, building);
+        }
+    }
+}

@@ -201,12 +201,25 @@ public sealed partial class Match
             return;
         }
 
+        float speed = WorkSpeedOf(building);
+        if (speed <= 0f)
+        {
+            cycle.SetBlock(ProductionBlock.NoCrew, default);
+            return;
+        }
+
+        if (cycle.IsProducing)
+        {
+            // Someone may have come back to a cycle that stood still.
+            cycle.SetBlock(ProductionBlock.None, default);
+        }
+
         if (!cycle.IsProducing && !TryStartCycle(building, cycle))
         {
             return;
         }
 
-        if (!cycle.Advance(seconds))
+        if (!cycle.Advance(seconds * speed))
         {
             return;
         }
@@ -224,6 +237,12 @@ public sealed partial class Match
         if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing
             || !Definitions.TryGetRecipe(building.Definition, out FactoryRecipeRecord? recipe))
         {
+            return false;
+        }
+
+        if (WorkSpeedOf(building) <= 0f)
+        {
+            cycle.SetBlock(ProductionBlock.NoCrew, default);
             return false;
         }
 

@@ -15,7 +15,7 @@ public static class OrderRejectionText
     public const string NotDeconstructing = "Not being Deconstructed";
     public const string AlreadyDeconstructing = "Already being Deconstructed";
     public const string BuildingGone = "That building is gone";
-    public const string QueueAfterLoopingOrder = "Nothing can follow Assign to Station";
+    public const string QueueAfterLoopingOrder = "Nothing can follow Assign to Station or Crew";
     public const string NotQueueable = "That order can't be queued";
     public const string CannotGather = "Needs a Unit that gathers";
     public const string CannotBuild = "Needs a Unit that builds";
@@ -81,7 +81,12 @@ public static class OrderRejectionText
             OrderRejection.NotAProductionBuilding => "Invalid Production building",
             OrderRejection.JobNotTrainedHere => "Nobody can Retrain for that job here",
             OrderRejection.CannotRetrain => "These Units can't Retrain for that job here",
-            OrderRejection.NotOperational when kind == MatchOrderKind.Retrain => "Building not operational",
+            OrderRejection.TakesNoCrew => "That building takes no crew",
+            OrderRejection.CannotCrew => "These Units can't crew that building",
+            OrderRejection.CrewFull => "Its crew is full",
+            OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
+            OrderRejection.NotInCrew => "Not in its crew",
+            OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew => "Building not operational",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
             OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
@@ -109,9 +114,10 @@ public static class OrderRejectionText
         MatchOrderKind.Build => "Cannot build enemy building",
         MatchOrderKind.Rearm => "Cannot rearm at enemy building",
         MatchOrderKind.Retrain => "Cannot Retrain at enemy building",
+        MatchOrderKind.Crew => "Cannot crew an enemy building",
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory => "Cannot control enemy Factory",
-        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => "Cannot control an enemy building",
+        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

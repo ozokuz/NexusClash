@@ -11,11 +11,13 @@ namespace NexusClash.Tests.Shared;
 
 /// <summary>
 /// A test-only Drill yard for the Clankers, in the default match rules for as long as the returned
-/// token lives: two at a time, Workers Retrain there into Combat robots or Pikemen, and either back.
+/// token lives: two at a time, Workers Retrain there into Combat robots or Pikemen, and either back. Beside it a
+/// Bloomery that stops without a crew of up to two Workers.
 /// </summary>
 internal static class RetrainingRules
 {
     public static readonly DefinitionId Yard = new("test_drill_yard");
+    public static readonly DefinitionId Bloomery = new("test_bloomery");
     public static readonly DefinitionId Pikeman = new("test_pikeman");
 
     /// <summary>How long every change takes.</summary>
@@ -46,10 +48,17 @@ internal static class RetrainingRules
                 new RetrainDefinition { From = Pikeman.Value, To = "worker", Seconds = Seconds },
             ];
         });
+        BuildingDefinition bloomery = TestCatalogs.CopyBuilding(BuildingIds.MetalFactory, building =>
+        {
+            building.Id = Bloomery.Value;
+            building.DisplayName = "Bloomery";
+            building.Places = 2;
+            building.CrewMembers = [new CrewMemberDefinition { Unit = "worker", Speed = 0.5f }];
+        });
         var clankers = (FactionDefinition)rules.FactionCatalog!.Factions[0].Duplicate();
-        clankers.Buildings = [.. clankers.Buildings, Yard.Value];
+        clankers.Buildings = [.. clankers.Buildings, Yard.Value, Bloomery.Value];
         rules.UnitCatalog = new UnitCatalogResource { Units = [.. UnitCatalog.Default.All, pikeman] };
-        rules.BuildingCatalog = new BuildingCatalogResource { Buildings = [.. BuildingCatalog.Default.All, yard] };
+        rules.BuildingCatalog = new BuildingCatalogResource { Buildings = [.. BuildingCatalog.Default.All, yard, bloomery] };
         rules.FactionCatalog = new FactionCatalogResource { Factions = [clankers] };
         return restore;
     }

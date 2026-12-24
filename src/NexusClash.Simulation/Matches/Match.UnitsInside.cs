@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -69,6 +70,61 @@ public sealed partial class Match
         }
 
         return inside;
+    }
+
+    /// <summary>True when <paramref name="unit"/> stands near enough to <paramref name="building"/> to go in.</summary>
+    private bool IsAtBuilding(UnitState unit, BuildingState building) =>
+        IsWithinReach(unit, ClosestEdgePoint(building.Position, building.Footprint, unit.Position), InteractionReachOf(unit));
+
+    /// <summary>Where <paramref name="unit"/> walks to go into <paramref name="building"/>, with no path when it is there already; false when it can't get there.</summary>
+    private bool TryPlanWalkTo(UnitState unit, BuildingState building, out Vector3 point, out Vector3[]? path)
+    {
+        point = unit.Position;
+        path = null;
+        return IsAtBuilding(unit, building)
+            || TryFindInteractionPoint(unit, building.Position, building.Footprint, InteractionReachOf(unit), out point, out path);
+    }
+
+    /// <summary>Starts the walk <see cref="TryPlanWalkTo"/> planned, or stops <paramref name="unit"/> where it stands without one.</summary>
+    private void WalkPlanned(UnitState unit, Vector3 point, Vector3[]? path)
+    {
+        if (path == null)
+        {
+            unit.Mover.Stop(this);
+        }
+        else
+        {
+            unit.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
+        }
+    }
+
+    /// <summary>Keeps <paramref name="unit"/> on its way to <paramref name="building"/>, looking for a path again once it stopped short; false when there is none left.</summary>
+    private bool TryKeepWalkingTo(UnitState unit, BuildingState building)
+    {
+        if (unit.Mover.IsMoving || unit.RepathCooldown > 0f)
+        {
+            return true;
+        }
+
+        unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
+        if (!TryFindInteractionPoint(unit, building.Position, building.Footprint, InteractionReachOf(unit), out Vector3 point, out Vector3[]? path))
+        {
+            return false;
+        }
+
+        unit.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
+        return true;
+    }
+
+    /// <summary>Puts the cargo <paramref name="unit"/> carries into its Side's Goods.</summary>
+    private void HandInCargo(UnitState unit, GoodsContext at)
+    {
+        if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId cargo } job)
+        {
+            Goods.Deposit(unit.Side, at, cargo, job.CargoAmount);
+            job.CargoAmount = 0;
+            job.CargoType = null;
+        }
     }
 
     private void EnterBuilding(UnitState unit, BuildingState building)

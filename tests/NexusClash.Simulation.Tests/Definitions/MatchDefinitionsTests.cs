@@ -147,6 +147,24 @@ public sealed class MatchDefinitionsTests
     }
 
     [Fact]
+    public void ABuildingWithACrewMustHaveAPlaceAndWorkForKnownUnits()
+    {
+        CrewMemberRecord member = new(_worker, 0.5f);
+        BuildingRecord smithy = WoodStation() with { IsAutomaticFactory = true, Places = 2 };
+
+        Build(smithy, member);
+        AssertRefused("no place", () => Build(smithy with { Places = 0 }, member));
+        AssertRefused("nobody who can join", () => Build(smithy));
+        AssertRefused("unknown Unit", () => Build(smithy, member with { Unit = _unknown }));
+        AssertRefused("twice", () => Build(smithy, member, member));
+        AssertRefused("without a speed", () => Build(smithy, member with { Speed = 0f }));
+        AssertRefused("no cycle or weapon", () => Build(smithy with { IsAutomaticFactory = false }, member));
+
+        void Build(BuildingRecord building, params CrewMemberRecord[] members) =>
+            BuildDefinitions(buildings: [building with { Crew = new CrewRecord { Members = [.. members] } }], recipes: []);
+    }
+
+    [Fact]
     public void AMatchNeedsAFaction() => AssertRefused("no Faction", () => BuildDefinitions(factions: []));
 
     [Fact]

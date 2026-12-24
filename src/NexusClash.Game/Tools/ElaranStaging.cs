@@ -21,6 +21,7 @@ internal static class ElaranStaging
 {
     public const string BaseShot = "hud_elaran_base";
     public const string BarracksShot = "hud_elaran_barracks";
+    public const string CrewShot = "hud_elaran_crew";
     public const string FightShot = "hud_elaran_fight";
 
     public static readonly DefinitionId Elarans = new("elarans");
@@ -34,7 +35,7 @@ internal static class ElaranStaging
     private static readonly DefinitionId _mage = new("mage");
 
     /// <summary>True when <see cref="Stage"/> stages <paramref name="shotId"/>, in a match set up with <see cref="ChooseFactions"/>.</summary>
-    public static bool IsElaranShot(string shotId) => shotId is BaseShot or BarracksShot or FightShot;
+    public static bool IsElaranShot(string shotId) => shotId is BaseShot or BarracksShot or CrewShot or FightShot;
 
     /// <summary>Has the next match scene pit the Elarans, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>
@@ -62,6 +63,19 @@ internal static class ElaranStaging
                     arena.PlayerInput.IssueRetrainOrderForLocalPlayer([workers[2]], barracks, _mage);
                     match.RunTicks(10 * TickRate.TicksPerSecond);
                     selection.SelectSingleBuilding(barracks);
+                    return hq + new Vector3(2.5f, 0f, 4.5f);
+                }
+
+            case CrewShot:
+                {
+                    if (ParityUiStaging.PlaceCompleted(match, _smelter, hq + new Vector3(-3f, 0f, 8.5f)) is Building smelter)
+                    {
+                        MatchStaging.SetGoods(match, SideId.Cyan, plenty);
+                        arena.PlayerInput.IssueCrewOrderForLocalPlayer([.. match.GetUnits(SideId.Cyan).Take(2)], smelter);
+                        match.RunTicks(10 * TickRate.TicksPerSecond);
+                        selection.SelectSingleBuilding(smelter);
+                    }
+
                     return hq + new Vector3(2.5f, 0f, 4.5f);
                 }
 

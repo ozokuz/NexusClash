@@ -30,6 +30,7 @@ public sealed class UnitState
     private float _healRemainder;
     private float _repathCooldown;
     private int _inside;
+    private int _crewing;
 
     internal UnitState()
     {
@@ -117,6 +118,9 @@ public sealed class UnitState
     /// <summary>Its Retrain Order; null without one.</summary>
     public RetrainState? Retraining { get; internal set; }
 
+    /// <summary>The building it is on its way to crew; none without a Crew Order, and once it is inside.</summary>
+    public EntityId Crewing { get => new(_crewing); internal set => _crewing = value.Value; }
+
     /// <summary>The building it is inside; none while it stands on the ground.</summary>
     public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
 
@@ -126,9 +130,9 @@ public sealed class UnitState
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
 
-    /// <summary>True while it gathers, delivers, builds or Retrains: its weapon then picks no targets.</summary>
+    /// <summary>True while it gathers, delivers, builds, Retrains or goes to crew a building: its weapon then picks no targets.</summary>
     public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
-        || Retraining != null;
+        || Retraining != null || !Crewing.IsNone;
 
     /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
@@ -260,6 +264,7 @@ public sealed class UnitState
         Builder?.Walk(walker);
         Weapon?.Walk(walker);
         walker.Walk(ref _inside);
+        walker.Walk(ref _crewing);
         bool retrains = Retraining != null;
         walker.Walk(ref retrains);
         if (walker.IsReading)

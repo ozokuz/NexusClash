@@ -24,18 +24,22 @@ internal static class ShippedElarans
     private static readonly DefinitionId _oreStation = new("ore_station");
     private static readonly DefinitionId _crystalStation = new("crystal_station");
 
+    /// <summary>The crew of the factories: they stop without Workers, and each adds half of the full speed.</summary>
+    private static readonly CrewRecord _workers = new() { Members = [new CrewMemberRecord(Worker, 0.5f)] };
+
     public static FactionRecord Faction() => new()
     {
         Id = Id,
         Hq = Hq,
         Buildings = [_woodStation, _oreStation, _crystalStation, House, Barracks, Smelter, ManaWell, ArcaneTower, Hq],
-        OpeningUnits = [new OpeningUnits(Worker, 4)],
+        OpeningUnits = [new OpeningUnits(Worker, 5)],
         OpeningGoods = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, mana: 24),
         UnitCap = 32,
         BotPlan = new BotPlanRecord
         {
             Opening = [_woodStation, _oreStation, Smelter, _crystalStation, Barracks, ManaWell],
             StockedFighterCosts = 2,
+            CrewReleaseStock = 3,
             SpareHousing = 2,
             StaffFirst = [ShippedGoods.Crystal],
             ScarceGoods =
@@ -87,15 +91,16 @@ internal static class ShippedElarans
                 new RetrainRecord { From = Mage, To = Worker, Seconds = 6f },
             ],
         },
-        Building(Smelter, wood: 40, ore: 25, seconds: 12f, hp: 240, cells: 4) with { IsAutomaticFactory = true },
-        Building(ManaWell, wood: 40, ore: 25, seconds: 12f, hp: 240, cells: 4) with { IsAutomaticFactory = true, RearmGood = ShippedGoods.Mana },
+        Building(Smelter, wood: 40, ore: 25, seconds: 12f, hp: 240, cells: 4) with { IsAutomaticFactory = true, Places = 3, Crew = _workers },
+        Building(ManaWell, wood: 40, ore: 25, seconds: 12f, hp: 240, cells: 4) with { IsAutomaticFactory = true, RearmGood = ShippedGoods.Mana, Places = 3, Crew = _workers },
         Building(ArcaneTower, wood: 40, ore: 15, seconds: 10f, hp: 180, cells: 2) with
         {
             SightRange = 12f, WeaponDamage = 20, ShotInterval = 2f, WeaponRange = 9f, WeaponGood = ShippedGoods.Mana,
+            Places = 1, Crew = new CrewRecord { EmptySpeed = 1f, Members = [new CrewMemberRecord(Mage, 1f)] },
         },
         Building(Hq, wood: 120, ore: 80, seconds: 40f, hp: 800, cells: 4) with
         {
-            IsHq = true, MaxPerSide = 2, SightRange = 18f, Housing = 8, Arrivals = new ArrivalRecord(Worker, 40f),
+            IsHq = true, MaxPerSide = 2, SightRange = 18f, Housing = 8, Arrivals = new ArrivalRecord(Worker, 50f),
         },
     ];
 

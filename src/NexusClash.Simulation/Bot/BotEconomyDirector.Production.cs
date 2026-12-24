@@ -34,7 +34,7 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
-    /// <summary>How many Workers the Bot keeps for the Stations it has: more once its opening is done and its Reserve full.</summary>
+    /// <summary>How many Workers the Bot keeps: for the Stations it has, more once its opening is done and its Reserve full, and those in the crews it wants.</summary>
     private int DesiredWorkers(BotWorld w, bool hasFullReserve)
     {
         BotTuningRecord tuning = w.Tuning;
@@ -42,7 +42,7 @@ internal sealed partial class BotEconomyDirector
         int desiredWorkers = IsOpeningComplete && hasFullReserve
             ? SimMath.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
             : SimMath.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
-        return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers);
+        return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountCrewWorkers(w);
     }
 
     /// <summary>

@@ -25,7 +25,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "Objective: protect your HQ while building an economy and Combat units to destroy the enemy HQ. "
             + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
             + "The Host picks a Faction for every Seat in Match setup: the Clankers build Robots in factories, and the Elarans Retrain Humans who live in their Housing. "
-            + "Both start with an HQ, four Workers, and a Stockpile of 40 Wood, 20 Ore, 8 Crystal and 0 Metal, plus 24 of what their weapons fire: Ammo for the Clankers, Mana for the Elarans.\n\n"
+            + "Both start with an HQ and a Stockpile of 40 Wood, 20 Ore, 8 Crystal and 0 Metal. The Clankers add four Workers and 24 Ammo, the Elarans five Workers and 24 Mana.\n\n"
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),
         ("Select Units and give orders",
@@ -33,7 +33,7 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Hold Shift to add to your selection, or Shift-click a Unit to toggle it.\n\n"
             + "Right-click the ground or the Minimap to move selected Units. Right-click a building or enemy to give an order based on the target. "
             + "Hold Shift while you right-click to queue the order after the current one; an order without Shift replaces them all. "
-            + "Nothing can be queued after Assign to Station, since Workers keep gathering until told otherwise.",
+            + "Nothing can be queued after Assign to Station or Crew, since those last until told otherwise.",
             "Orders"),
         ("Find Units again",
             "Press Ctrl and a digit to save the selection as a Command group, Shift and the digit to add to it, and the digit to select it again. Press the digit twice to center the camera on the group.\n\n"
@@ -59,7 +59,8 @@ public sealed partial class FieldGuide : CanvasLayer
             "Production"),
         ("The Elarans: Humans and Mana",
             "Nobody builds Humans. A new Worker arrives by themselves at each HQ and House while there is room; the Unit cap is your Housing, so build Houses to grow.\n\n"
-            + "Build a Smelter to turn Wood and Ore into Metal, then a Barracks. Select Workers, pick Guard or Mage on the selection panel, then right-click the Barracks to Retrain them. Guards and Mages can Retrain back into Workers there for free.\n\n"
+            + "Build a Smelter to turn Wood and Ore into Metal, then a Barracks. Select Workers, pick Guard or Mage on the selection panel, then right-click the Barracks to Retrain them, or later back for free.\n\n"
+            + "A Smelter or Mana Well stands still without a crew: right-click it with up to three Workers selected. A Mage crewing an Arcane Tower doubles its rate of fire.\n\n"
             + "Guards charge nearby enemies and their shields block some shots. Mages fire Mana from range. A Mana Well turns Crystal into Mana; Arcane Towers fire Mana from the Stockpile.",
             "Elarans"),
         ("Attack and rearm",

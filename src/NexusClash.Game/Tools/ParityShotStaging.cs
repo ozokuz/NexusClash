@@ -77,6 +77,7 @@ public static class ParityShotStaging
         "hud_minimap",
         ElaranStaging.BaseShot,
         ElaranStaging.BarracksShot,
+        ElaranStaging.CrewShot,
         ElaranStaging.FightShot,
         "screen_title",
         "screen_lan_host",

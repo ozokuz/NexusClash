@@ -27,6 +27,12 @@ public sealed partial class BotPlanDefinition : Resource
     /// <summary>The Bot adds a building with Housing once its Side has no more free places than this; unused without Housing.</summary>
     [Export] public int SpareHousing { get; set; }
 
+    /// <summary>
+    /// The Bot lets a factory's crew go once the Stockpile holds this many times what its fighters need
+    /// of the Good; 0 keeps them inside. Unused without buildings that need a crew.
+    /// </summary>
+    [Export] public int CrewReleaseStock { get; set; }
+
     /// <summary>The ids of the Raw resources whose Stations get their first Worker before the others', in this order.</summary>
     [Export] public string[] StaffFirst { get; set; } = [];
 
@@ -45,6 +51,7 @@ public sealed partial class BotPlanDefinition : Resource
         Expansions = [.. Array.ConvertAll(Expansions, expansion => expansion.ToRecord())],
         StockedFighterCosts = StockedFighterCosts,
         SpareHousing = SpareHousing,
+        CrewReleaseStock = CrewReleaseStock,
         StaffFirst = AuthoredIds.ToIds(StaffFirst),
         ScarceGoods = [.. Array.ConvertAll(ScarceGoods, scarce => scarce.ToRecord())],
         UnderstaffedDonorPenalty = UnderstaffedDonorPenalty,

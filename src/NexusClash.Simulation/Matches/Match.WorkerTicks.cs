@@ -34,6 +34,10 @@ public sealed partial class Match
         {
             TickRetrainOrder(unit, retraining);
         }
+        else if (!unit.Crewing.IsNone)
+        {
+            TickCrewOrder(unit);
+        }
     }
 
     private void TickMovingToDeposit(UnitState worker)

@@ -8,7 +8,7 @@
 script = ExtResource("1")
 Id = "elaran_hq"
 DisplayName = "HQ"
-Description = "Your starting building and storage, with Housing for 8. A new Worker arrives every 40 s while there is room. You may build one more; lose every HQ and you lose the match."
+Description = "Your starting building and storage, with Housing for 8. A new Worker arrives every 50 s while there is room. You may build one more; lose every HQ and you lose the match."
 Buildable = true
 Cost = Dictionary[String, int]({"wood": 120, "ore": 80})
 ConstructionSeconds = 40.0
@@ -19,6 +19,6 @@ MaxPerSide = 2
 IsHq = true
 Housing = 8
 ArrivingUnit = "human_worker"
-ArrivalSeconds = 40.0
+ArrivalSeconds = 50.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

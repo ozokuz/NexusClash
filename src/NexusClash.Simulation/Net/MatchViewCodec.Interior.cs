@@ -15,6 +15,7 @@ public static partial class MatchViewCodec
 
         writer.Write(interior.Places);
         writer.Write(interior.IsClosed);
+        WriteOptional(writer, interior.CrewSpeed);
         writer.WriteCount(interior.Units.Count);
         foreach (InsideUnitView unit in interior.Units)
         {
@@ -37,6 +38,7 @@ public static partial class MatchViewCodec
 
         int places = reader.ReadInt32();
         bool closed = reader.ReadBool();
+        float? crewSpeed = ReadOptionalFloat(reader);
         var units = new InsideUnitView[reader.ReadCount()];
         for (int i = 0; i < units.Length; i++)
         {
@@ -50,6 +52,6 @@ public static partial class MatchViewCodec
                 reader.ReadSingle());
         }
 
-        return new InteriorView(places, closed, [.. units]);
+        return new InteriorView(places, closed, [.. units], crewSpeed);
     }
 }

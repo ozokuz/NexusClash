@@ -229,6 +229,7 @@ public static class ControlBindings
             new ControlsEntry("Attack a visible enemy (Workers use melee)", "RMB"),
             new ControlsEntry("Rearm at a building that supplies the weapon", "RMB"),
             new ControlsEntry("Retrain at a building (pick the job first)", "RMB"),
+            new ControlsEntry("Crew a building with the selected Units", "RMB"),
             new ControlsEntry("Rearm selected Combat units", KeyLabel(RearmCombatUnits)),
             new ControlsEntry("Toggle Auto-rearm on selected Combat units", KeyLabel(ToggleAutoRearm)),
             new ControlsEntry("Select all Combat units", KeyLabel(SelectCombatUnits)),

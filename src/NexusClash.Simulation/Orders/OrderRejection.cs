@@ -108,4 +108,21 @@ public enum OrderRejection : byte
 
     /// <summary>The building Retrains others into that Unit, but not this one.</summary>
     CannotRetrain = 121,
+
+    // Crew.
+
+    /// <summary>The building works without a crew and takes none.</summary>
+    TakesNoCrew = 130,
+
+    /// <summary>The building takes a crew, but not of this Unit.</summary>
+    CannotCrew = 131,
+
+    /// <summary>Every place in the building is taken, or will be by those on their way.</summary>
+    CrewFull = 132,
+
+    /// <summary>The building was evacuated and takes nobody in until it has recovered.</summary>
+    CrewClosed = 133,
+
+    /// <summary>The Unit to let out is not inside the building.</summary>
+    NotInCrew = 134,
 }

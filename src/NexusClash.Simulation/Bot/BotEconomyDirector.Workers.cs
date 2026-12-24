@@ -55,7 +55,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (IsCommittedToRetrain(w, unit) || _placement.IsActiveStationScout(w, unit.Id))
+            if (IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;
             }

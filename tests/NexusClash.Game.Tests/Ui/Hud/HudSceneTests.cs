@@ -42,7 +42,7 @@ public sealed class HudSceneTests
 
         AssertThat(panels).ContainsExactly(
             "StockpileBar", "SpectatorPanel", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
-            "IdleFinder", "MatchTimer", "CursorMessage", "NoticeLine", "HqAlertBanner", "MatchResultBanner", "SelectionBox");
+            "IdleFinder", "MatchTimer", "CursorMessage", "CursorHint", "NoticeLine", "HqAlertBanner", "MatchResultBanner", "SelectionBox");
     }
 
     [TestCase]

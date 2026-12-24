@@ -180,7 +180,7 @@ public sealed partial class Match
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
     }
 
-    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station).</summary>
+    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station, Crew).</summary>
     internal bool EndsWithLoopingOrder(EntityId unit)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? state))
@@ -189,7 +189,7 @@ public sealed partial class Match
         }
 
         QueuedOrder? last = state.Queue.Last;
-        return last != null ? last.Value.IsLooping : state.Gathering is { IsOnLoopingOrder: true };
+        return last != null ? last.Value.IsLooping : !state.Crewing.IsNone || state.Gathering is { IsOnLoopingOrder: true };
     }
 
     /// <summary>Whether Unit <paramref name="unit"/> can queue <paramref name="order"/> with the job it has by then, and why not.</summary>
@@ -214,6 +214,8 @@ public sealed partial class Match
             UnitOrderKind.Rearm when job.Weapon?.Magazine != null && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
                 && !CanRearmAt(job, station) => QueueRejection.NotAMunitionsFactory,
             UnitOrderKind.Rearm => job.Weapon?.Magazine != null ? QueueRejection.None : QueueRejection.CannotRearm,
+            UnitOrderKind.Crew => _buildingsById.TryGetValue(order.Target, out BuildingState? crewed) && CanCrew(job.Id, crewed) == OrderRejection.None
+                ? QueueRejection.None : QueueRejection.CannotCrew,
             UnitOrderKind.Retrain => CanQueueRetrain(state, order) ? QueueRejection.None : QueueRejection.CannotRetrain,
             _ => QueueRejection.NotQueueable,
         };
@@ -298,6 +300,8 @@ public sealed partial class Match
                 return Rearm(id, order.Target) == CombatOrderRejection.None;
             case UnitOrderKind.Retrain:
                 return order.Definition is DefinitionId to && StartRetrain(unit, order.Target, to) == OrderRejection.None;
+            case UnitOrderKind.Crew:
+                return StartCrew(unit, order.Target) == OrderRejection.None;
             case UnitOrderKind.AttackMove:
                 if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath))
                 {
@@ -321,7 +325,7 @@ public enum QueueRejection
     None = 0,
     NotQueueable,
 
-    /// <summary>Its last Order (Assign to Station) never ends, so nothing can follow it.</summary>
+    /// <summary>Its last Order (Assign to Station, Crew) never ends, so nothing can follow it.</summary>
     AfterLoopingOrder,
 
     // The ability the Order needs and the Unit lacks.
@@ -339,4 +343,7 @@ public enum QueueRejection
 
     /// <summary>The building doesn't offer the change from the job the Unit will have by then.</summary>
     CannotRetrain,
+
+    /// <summary>The Unit, with the job it will have by then, can't join the building's crew.</summary>
+    CannotCrew,
 }

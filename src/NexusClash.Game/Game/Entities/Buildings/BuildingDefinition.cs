@@ -61,6 +61,10 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int Places { get; set; }
     /// <summary>The changes of job Units can Retrain through here, in display order; they need <see cref="Places"/>.</summary>
     [Export] public RetrainDefinition[] Retrains { get; set; } = [];
+    /// <summary>The Units that can crew this building, which needs <see cref="Places"/>; empty when it takes no crew.</summary>
+    [Export] public CrewMemberDefinition[] CrewMembers { get; set; } = [];
+    /// <summary>The share of full speed it works at with nobody inside; 0 stops it. Unused without <see cref="CrewMembers"/>.</summary>
+    [Export] public float EmptyCrewSpeed { get; set; }
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     [Export] public int Housing { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
@@ -103,6 +107,9 @@ public sealed partial class BuildingDefinition : Resource
         Produces = AuthoredIds.ToIds(Produces),
         Places = Places,
         Retrains = [.. System.Array.ConvertAll(Retrains, change => change.ToRecord())],
+        Crew = CrewMembers.Length > 0
+            ? new CrewRecord { Members = [.. System.Array.ConvertAll(CrewMembers, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
+            : null,
         Housing = Housing,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
