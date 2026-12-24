@@ -34,7 +34,7 @@ internal static class TestMatches
     public static readonly DefinitionId RobotFactory = new("robot_factory");
     public static readonly DefinitionId MetalFactory = new("metal_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
-    public const int MaxRobotsPerSide = 6;
+    public const int RobotCap = 6;
     public const int MaxWaitingRobots = 4;
 
     /// <summary>
@@ -47,8 +47,6 @@ internal static class TestMatches
     public static MatchDefinitions Definitions() => TestDamage.WithAttackers(new(
         new MatchRulesRecord
         {
-            StartingStockpile = [new GoodAmount(new DefinitionId("wood"), 200), new GoodAmount(new DefinitionId("ore"), 100)],
-            MaxRobotsPerSide = MaxRobotsPerSide,
             MaxWaitingRobots = MaxWaitingRobots,
             ConstructionMaxSpeedMultiplier = 2f,
             ConstructionAdditionalBuilderDecay = 0.5f,
@@ -138,7 +136,7 @@ internal static class TestMatches
                 WeaponDamage = 12, ShotInterval = 1.2f, WeaponRange = 9f, WeaponGood = ShippedGoods.Ammo },
             new BuildingRecord { Id = Shed, Buildable = true, MaxHp = 200, ConstructionSeconds = 10f, WidthCells = 4, DepthCells = 2,
                 Cost = [new GoodAmount(new DefinitionId("wood"), 20)] },
-            new BuildingRecord { Id = RobotFactory, IsRobotFactory = true, Buildable = true, MaxHp = 600, ConstructionSeconds = 20f,
+            new BuildingRecord { Id = RobotFactory, Produces = [Worker, CombatRobot, Runner], Buildable = true, MaxHp = 600, ConstructionSeconds = 20f,
                 WidthCells = 4, DepthCells = 4, Cost = [new GoodAmount(new DefinitionId("wood"), 100)] },
             new BuildingRecord { Id = MetalFactory, IsAutomaticFactory = true, Buildable = true, MaxHp = 400, ConstructionSeconds = 15f,
                 WidthCells = 3, DepthCells = 3, Cost = [new GoodAmount(new DefinitionId("wood"), 80)] },
@@ -151,6 +149,17 @@ internal static class TestMatches
                 Inputs = [new GoodAmount(new DefinitionId("ore"), 2)] },
             new FactoryRecipeRecord { Factory = MunitionsFactory, OutputGood = new DefinitionId("ammo"), OutputAmount = 5, CycleSeconds = 5f,
                 Inputs = [new GoodAmount(new DefinitionId("metal"), 1), new GoodAmount(new DefinitionId("crystal"), 1)] },
+        ],
+        factions:
+        [
+            new FactionRecord
+            {
+                Id = TestFactions.Clankers,
+                Hq = Hq,
+                Buildings = [Hq, Station, OreStation, Turret, Shed, RobotFactory, MetalFactory, MunitionsFactory],
+                OpeningGoods = [new GoodAmount(new DefinitionId("wood"), 200), new GoodAmount(new DefinitionId("ore"), 100)],
+                RobotCap = RobotCap,
+            },
         ]));
 
     /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>

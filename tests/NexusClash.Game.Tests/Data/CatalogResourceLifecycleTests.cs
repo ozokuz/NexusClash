@@ -1,3 +1,4 @@
+using NexusClash.Factions;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Tests.Shared;
 using System;
@@ -89,23 +90,19 @@ public sealed class CatalogResourceLifecycleTests
     public void MatchConfigFromRulesAndMutationsStayIsolatedFromCachedDefaults()
     {
         MatchRulesResource defaultRules = MatchConfig.LoadDefaultRules();
-        int defaultMaxRobots = defaultRules.MaxRobotsPerSide;
-        int defaultStartingWorkers = defaultRules.StartingWorkers;
+        FactionRecord defaultFaction = defaultRules.FactionCatalog!.Factions[0].ToRecord();
 
         var mutableDefault = MatchConfig.LoadDefault();
-        mutableDefault.MaxRobotsPerSide = 3;
-        mutableDefault.StartingWorkers = 1;
+        mutableDefault.WithDefaultFaction(faction => faction with { RobotCap = 3 }).WithOpeningWorkers(1);
         mutableDefault.BotReserveCount = 11;
 
         var freshDefault = MatchConfig.LoadDefault();
-        AssertThat(freshDefault.MaxRobotsPerSide).IsEqual(defaultMaxRobots);
-        AssertThat(freshDefault.StartingWorkers).IsEqual(defaultStartingWorkers);
+        AssertThat(freshDefault.DefaultFaction).IsEqual(defaultFaction);
         AssertThat(freshDefault.BotReserveCount).IsEqual(defaultRules.BotTuning!.ReserveCount);
 
         MatchRulesResource customRules = new()
         {
-            MaxRobotsPerSide = 7,
-            StartingWorkers = 2,
+            FactionCatalog = new FactionCatalogResource { Factions = [new FactionDefinition { Id = "test_faction", Hq = "hq", RobotCap = 7 }] },
             MapGeneration = new MapGenerationDefinition { RetryBudget = 3 },
             BuiltInMapPresets = defaultRules.BuiltInMapPresets,
             BuildingCatalog = defaultRules.BuildingCatalog,
@@ -115,13 +112,11 @@ public sealed class CatalogResourceLifecycleTests
         };
 
         var fromCustom = MatchConfig.FromRules(customRules);
-        AssertThat(fromCustom.MaxRobotsPerSide).IsEqual(7);
-        AssertThat(fromCustom.StartingWorkers).IsEqual(2);
+        AssertThat(fromCustom.DefaultFaction.RobotCap).IsEqual(7);
         AssertThat(fromCustom.MapGeneration.RetryBudget).IsEqual(3);
 
         var afterCustom = MatchConfig.LoadDefault();
-        AssertThat(afterCustom.MaxRobotsPerSide).IsEqual(defaultMaxRobots);
-        AssertThat(afterCustom.StartingWorkers).IsEqual(defaultStartingWorkers);
+        AssertThat(afterCustom.DefaultFaction).IsEqual(defaultFaction);
         AssertThat(ReferenceEquals(defaultRules, MatchConfig.LoadDefaultRules())).IsTrue();
     }
 
@@ -221,6 +216,6 @@ public sealed class CatalogResourceLifecycleTests
             throw new InvalidOperationException("MatchRulesResource invalid.");
         }
 
-        _ = rules.StartingWorkers;
+        _ = rules.MaxWaitingRobots;
     }
 }

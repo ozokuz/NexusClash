@@ -26,13 +26,13 @@ public sealed partial class SpectatorSideRow : HBoxContainer
     public string BuildingCountText => _buildingsLabel.Text;
 
     /// <summary>Shows <paramref name="sideState"/>, whose Robot cap is <paramref name="robotCap"/>.</summary>
-    public void Bind(SideState sideState, int robotCap, MatchController match)
+    public void Bind(SideState sideState, MatchController match)
     {
         _side = sideState;
         _match = match;
         UiKit.SetText(_nameLabel, SideNames.Of(sideState.Side));
         _nameLabel.ThemeTypeVariation = (sideState.Side == SideId.Orange ? UiTextStyle.Heading2Enemy : UiTextStyle.Heading2Player).Variation;
-        _stockpile.Bind(sideState, robotCap, match);
+        _stockpile.Bind(sideState, match);
         Refresh();
     }
 

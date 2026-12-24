@@ -28,6 +28,7 @@ public sealed class SideState
     private int _replicatedReservedRobotSlots;
     private int _notifiedReservedRobotSlots;
 
+    /// <summary>Raised when the Robot cap or what counts against it changed.</summary>
     public event Action<SideState>? RobotCapChanged;
 
     public SideState(SideId side)
@@ -42,6 +43,9 @@ public sealed class SideState
     /// <summary>Robot cap slots held by builds under way, from the match view (its Robot count less the live Robots); 0 to another Side.</summary>
     public int ReservedRobotSlots => _replicatedReservedRobotSlots;
     public int LiveRobotCount => CountLiveRobots();
+
+    /// <summary>The most Robots the Side may have, its Faction's cap, from the match view; 0 before the first view.</summary>
+    public int RobotCap { get; private set; }
     public int UsedRobotCap => LiveRobotCount + ReservedRobotSlots;
 
     public void RegisterBuilding(Building building)
@@ -127,6 +131,16 @@ public sealed class SideState
     {
         if (ReservedRobotSlots != _notifiedReservedRobotSlots)
         {
+            NotifyRobotCapChanged();
+        }
+    }
+
+    /// <summary>Shows the Robot cap the match view gives the Side.</summary>
+    internal void SetRobotCap(int cap)
+    {
+        if (RobotCap != cap)
+        {
+            RobotCap = cap;
             NotifyRobotCapChanged();
         }
     }

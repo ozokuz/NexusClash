@@ -1,3 +1,4 @@
+using NexusClash.Factions;
 using NexusClash.Tests.Shared;
 using System;
 using System.Collections.Generic;
@@ -156,7 +157,7 @@ public sealed class DefinitionRecordConversionTests
             StationResourceType = RawResourceType.Crystal,
         };
         BuildingDefinition factory = new() { Id = BuildingIds.MetalFactory.Value, IsAutomaticFactory = true, RearmGood = "metal" };
-        BuildingDefinition robotFactory = new() { Id = BuildingIds.RobotFactory.Value, IsRobotFactory = true };
+        BuildingDefinition robotFactory = new() { Id = BuildingIds.RobotFactory.Value, Produces = ["worker", "combat_robot"] };
 
         AssertThat(station.ToRecord().StationGood).IsEqual(_crystal);
         AssertThat(factory.ToRecord().StationGood).IsNull();
@@ -164,6 +165,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(factory.ToRecord().RearmGood).IsEqual(_metal);
         AssertThat(robotFactory.ToRecord().RearmGood).IsNull();
         AssertThat(robotFactory.ToRecord().IsRobotFactory).IsTrue();
+        AssertThat(robotFactory.ToRecord().Produces).IsEqual(ValueList.Create<DefinitionId>([new("worker"), new("combat_robot")]));
     }
 
     [TestCase]
@@ -218,10 +220,7 @@ public sealed class DefinitionRecordConversionTests
     {
         MatchRulesResource rules = new()
         {
-            StartingWorkers = 4,
-            MaxRobotsPerSide = 60,
             MaxWaitingRobots = 7,
-            StartingStockpile = new() { ["wood"] = 150, ["crystal"] = 10 },
             WaypointReachDistance = 0.4f,
             ConstructionMaxSpeedMultiplier = 3f,
             DeconstructRefundFraction = 0.5f,
@@ -275,10 +274,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.OrderPointSeparation).IsEqual(0.9f);
         AssertThat(record.OrderPointRings).IsEqual(4);
         AssertThat(record.OrderPointAngleSteps).IsEqual(10);
-        AssertThat(record.StartingWorkers).IsEqual(4);
-        AssertThat(record.MaxRobotsPerSide).IsEqual(60);
         AssertThat(record.MaxWaitingRobots).IsEqual(7);
-        AssertThat(record.StartingStockpile).IsEqual(Amounts(new GoodAmount(_wood, 150), new GoodAmount(_crystal, 10)));
         AssertThat(record.WaypointReachDistance).IsEqual(0.4f);
         AssertThat(record.ConstructionMaxSpeedMultiplier).IsEqual(3f);
         AssertThat(record.DeconstructRefundFraction).IsEqual(0.5f);
@@ -363,12 +359,54 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.TryGetRecipe(BuildingIds.MunitionsFactory, out FactoryRecipeRecord? ammo)).IsTrue();
         AssertThat(ammo!.OutputGood).IsEqual(_ammo);
 
-        AssertThat(definitions.Rules.StartingWorkers).IsEqual(config.StartingWorkers);
-        AssertThat(definitions.Rules.MaxRobotsPerSide).IsEqual(config.MaxRobotsPerSide);
+        AssertThat(definitions.Factions.ToArray()).IsEqual(config.Factions.ToArray());
         AssertThat(definitions.Rules.ResourceStationDepositRange).IsEqual(config.ResourceStationDepositRange);
         AssertThat(definitions.Rules.UphillMissChance).IsEqual(config.UphillMissChance);
         AssertThat(definitions.Rules.PlaybackSpeeds.ToArray()).IsEqual(config.PlaybackSpeeds.ToArray());
         AssertThat(definitions.BotTuning).IsEqual(ExpectedBotTuningRecordFromValues(config.BotTuning));
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void AFactionConvertsToItsRecord()
+    {
+        FactionDefinition faction = new()
+        {
+            Id = "test_faction",
+            Hq = "test_keep",
+            Buildings = ["test_lodge", "test_keep"],
+            OpeningRobots = new() { ["test_archer"] = 2, ["worker"] = 1 },
+            OpeningGoods = new() { ["wood"] = 150, ["crystal"] = 10 },
+            RobotCap = 60,
+        };
+
+        AssertThat(faction.ToRecord()).IsEqual(new FactionRecord
+        {
+            Id = new DefinitionId("test_faction"),
+            Hq = new DefinitionId("test_keep"),
+            Buildings = [new DefinitionId("test_lodge"), new DefinitionId("test_keep")],
+            OpeningRobots = [new OpeningRobots(new DefinitionId("test_archer"), 2), new OpeningRobots(new DefinitionId("worker"), 1)],
+            OpeningGoods = Amounts(new GoodAmount(_wood, 150), new GoodAmount(_crystal, 10)),
+            RobotCap = 60,
+        });
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TheClankersAreTheOneShippedFactionWithEveryShippedBuildingAndRobot()
+    {
+        MatchDefinitions definitions = MatchConfig.LoadDefault().BuildDefinitions();
+
+        AssertThat(definitions.Factions.Count).IsEqual(1);
+        FactionRecord clankers = definitions.Factions[0];
+        AssertThat(clankers.Id).IsEqual(new DefinitionId("clankers"));
+        AssertThat(clankers.Hq).IsEqual(BuildingIds.Hq);
+        AssertThat(clankers.Buildings.ToArray()).IsEqual(BuildingCatalog.Default.Buildable);
+        AssertThat(clankers.OpeningRobots.ToArray()).IsEqual(new[] { new OpeningRobots(RobotIds.Worker, 4) });
+        AssertThat(clankers.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24));
+        AssertThat(clankers.RobotCap).IsEqual(24);
+        AssertThat(definitions.GetBuilding(BuildingIds.RobotFactory).Produces.ToArray())
+            .IsEqual(new[] { RobotIds.Worker, RobotIds.CombatRobot });
     }
 
     [TestCase]
@@ -402,12 +440,12 @@ public sealed class DefinitionRecordConversionTests
     public void AMatchConfigBuiltFromOtherRulesConvertsThoseRules()
     {
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
-        rules.StartingWorkers = 7;
+        rules.MaxWaitingRobots = 7;
         rules.BotTuning = new BotTuningDefinition { ReserveCount = 9 };
 
         MatchDefinitions definitions = MatchConfig.FromRules(rules).BuildDefinitions();
 
-        AssertThat(definitions.Rules.StartingWorkers).IsEqual(7);
+        AssertThat(definitions.Rules.MaxWaitingRobots).IsEqual(7);
         AssertThat(definitions.BotTuning.ReserveCount).IsEqual(9);
     }
 

@@ -309,8 +309,7 @@ public sealed class RobotAbilityTests
                 },
             },
         ];
-        MatchDefinitions definitions = new(
-            shipped.Rules, shipped.BotTuning, shipped.Goods, [.. shipped.Robots, .. added], shipped.Buildings, shipped.Recipes);
+        MatchDefinitions definitions = shipped.With(robots: [.. shipped.Robots, .. added]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
         return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }

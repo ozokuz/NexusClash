@@ -77,6 +77,11 @@ public sealed partial class NavSceneRoot : Node3D
         MatchRulesResource rules = MatchRules ?? MatchConfig.LoadDefaultRules();
         var config = MatchConfig.FromRules(rules);
         settings.ApplyTo(config, rules);
+        if (replay != null)
+        {
+            config.SideFactions = replay.Header.Factions;
+        }
+
         MapGenerationResult generated = ArenaBuilder.TryGenerateMap(config);
         if (!generated.Succeeded)
         {

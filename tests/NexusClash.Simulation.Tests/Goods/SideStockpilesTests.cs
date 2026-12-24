@@ -14,7 +14,7 @@ public sealed class SideStockpilesTests
     private static readonly GoodsContext _atStation = GoodsContext.At(new Vector3(4f, 0f, 6f));
 
     [Fact]
-    public void EverySideStartsFromTheRulesStartingStockpile()
+    public void EverySideStartsWithItsFactionsOpeningGoods()
     {
         Match match = MatchStarting([new GoodAmount(new DefinitionId("wood"), 40), new GoodAmount(new DefinitionId("ore"), 20)]);
 
@@ -23,18 +23,19 @@ public sealed class SideStockpilesTests
     }
 
     [Fact]
-    public void TheMatchSettingsStartingStockpileReplacesTheRules()
+    public void TheStartingResourcesSettingScalesTheOpeningGoodsRoundingDown()
     {
-        MatchStartSettings settings = new(MatchFormat.FreeForAllThree, 1) { StartingStockpile = ShippedGoods.Of(1, 2, 3, 4, 5) };
-        Match match = new(settings, TestMatches.Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(8, 8)));
+        MatchStartSettings settings = new(MatchFormat.FreeForAllThree, 1) { StartingResourcesMultiplier = 0.5f };
+        MatchDefinitions definitions = TestMatches.Definitions().WithFaction(faction => faction with { OpeningGoods = ShippedGoods.Of(41, 21, 7, 3, 24) });
+        Match match = new(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(8, 8)));
 
-        Assert.Equal(ShippedGoods.Of(1, 2, 3, 4, 5), match.Goods.Available(SideId.Lime, GoodsContext.SideWide));
+        Assert.Equal(ShippedGoods.Of(20, 10, 3, 1, 12), match.Goods.Available(SideId.Lime, GoodsContext.SideWide));
     }
 
     [Fact]
     public void AnAffordableChargeSubtractsTheCost()
     {
-        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], TestMatches.Definitions().Goods, ShippedGoods.Of(10, 10, 2, 0, 5));
+        SideStockpiles goods = Stockpiles(ShippedGoods.Of(10, 10, 2, 0, 5));
 
         Assert.True(goods.CanAfford(SideId.Cyan, _atStation, ShippedGoods.Of(10, 4, ammo: 5)));
         Assert.True(goods.TryCharge(SideId.Cyan, _atStation, ShippedGoods.Of(10, 4, ammo: 5)));
@@ -45,7 +46,7 @@ public sealed class SideStockpilesTests
     [Fact]
     public void AnUnaffordableChargeIsRefusedAndChangesNothing()
     {
-        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], TestMatches.Definitions().Goods, ShippedGoods.Of(10, 10));
+        SideStockpiles goods = Stockpiles(ShippedGoods.Of(10, 10));
 
         Assert.False(goods.CanAfford(SideId.Cyan, _atStation, ShippedGoods.Of(11, 11)));
         Assert.False(goods.TryCharge(SideId.Cyan, _atStation, ShippedGoods.Of(11, 11)));
@@ -56,7 +57,7 @@ public sealed class SideStockpilesTests
     [Fact]
     public void AShortageOfOneGoodRefusesTheWholeCharge()
     {
-        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], TestMatches.Definitions().Goods, ShippedGoods.Of(50, 50, 0, 3));
+        SideStockpiles goods = Stockpiles(ShippedGoods.Of(50, 50, 0, 3));
 
         Assert.False(goods.TryCharge(SideId.Cyan, _atStation, ShippedGoods.Of(20, 20, metal: 4)));
 
@@ -66,7 +67,7 @@ public sealed class SideStockpilesTests
     [Fact]
     public void DepositsAddAndIgnoreZeroAndNegativeAmounts()
     {
-        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], TestMatches.Definitions().Goods, ShippedGoods.Of(1, 1));
+        SideStockpiles goods = Stockpiles(ShippedGoods.Of(1, 1));
 
         goods.Deposit(SideId.Cyan, _atStation, ShippedGoods.Wood, 5);
         goods.Deposit(SideId.Cyan, _atStation, ShippedGoods.Ore, 0);
@@ -79,7 +80,7 @@ public sealed class SideStockpilesTests
     [Fact]
     public void SidesHoldTheirOwnGoods()
     {
-        SideStockpiles goods = new([SideId.Cyan, SideId.Orange], TestMatches.Definitions().Goods, ShippedGoods.Of(10, 10));
+        SideStockpiles goods = Stockpiles(ShippedGoods.Of(10, 10));
 
         goods.Deposit(SideId.Orange, _atStation, ShippedGoods.Ammo, 3);
         goods.TryCharge(SideId.Cyan, _atStation, ShippedGoods.Of(10, 0));
@@ -118,16 +119,12 @@ public sealed class SideStockpilesTests
         Assert.Equal(default, match.Goods.Available(SideId.Orange, GoodsContext.SideWide));
     }
 
+    private static SideStockpiles Stockpiles(GoodAmounts each) =>
+        new([SideId.Cyan, SideId.Orange], TestMatches.Definitions().Goods, [each, each]);
+
     private static Match MatchStarting(GoodAmounts stockpile)
     {
-        MatchDefinitions shipped = TestMatches.Definitions();
-        MatchDefinitions definitions = new(
-            shipped.Rules with { StartingStockpile = stockpile },
-            shipped.BotTuning,
-            [.. shipped.Goods],
-            [],
-            [],
-            []);
+        MatchDefinitions definitions = TestMatches.Definitions().WithFaction(faction => faction with { OpeningGoods = stockpile });
         return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 3), definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(8, 8)));
     }
 }

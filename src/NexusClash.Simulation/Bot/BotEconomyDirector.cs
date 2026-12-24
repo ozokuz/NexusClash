@@ -260,7 +260,7 @@ internal sealed partial class BotEconomyDirector
     public void TickRobotProduction(BotWorld w, bool hasFullReserve)
     {
         BotTuningRecord tuning = w.Tuning;
-        if (w.Match.RobotCountOf(w.Side) >= w.Rules.MaxRobotsPerSide)
+        if (w.Match.RobotCountOf(w.Side) >= w.Match.FactionOf(w.Side).RobotCap)
         {
             return;
         }

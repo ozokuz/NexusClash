@@ -1,5 +1,7 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Robots;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System;
 using GdUnit4;
@@ -9,7 +11,6 @@ using NexusClash.Entities.Robots;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
-using NexusClash.Simulation.Definitions;
 using NexusClash.Tools;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -68,7 +69,7 @@ public sealed class WorkerRenameTests
     {
         MatchConfig config = new();
         RobotDefinition worker = config.Robots.Worker;
-        AssertThat(config.StartingWorkers).IsEqual(4);
+        AssertThat(config.DefaultFaction.OpeningRobots.Single()).IsEqual(new OpeningRobots(RobotIds.Worker, 4));
         AssertThat(worker.MaxHp).IsEqual(80);
         AssertThat(worker.Speed).IsEqualApprox(3.5f, 0.001f);
         AssertThat(worker.SightRange).IsEqualApprox(10f, 0.001f);

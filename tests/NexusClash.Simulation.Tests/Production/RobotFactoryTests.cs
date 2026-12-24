@@ -177,7 +177,7 @@ public sealed class RobotFactoryTests
     {
         (Match match, EntityId factory) = MatchWithFactory(ShippedGoods.Of(100, 0));
         List<EntityId> robots = new();
-        for (int i = 0; i < TestMatches.MaxRobotsPerSide; i++)
+        for (int i = 0; i < TestMatches.RobotCap; i++)
         {
             robots.Add(match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-10f + i * 2f, 0f, -10f)));
         }
@@ -190,7 +190,7 @@ public sealed class RobotFactoryTests
         TestDamage.Destroy(match, robots[0]);
         TestMatches.RunTicks(match, 1);
         Assert.True(queue.HasActiveBuild);
-        Assert.Equal(TestMatches.MaxRobotsPerSide, match.RobotCountOf(SideId.Cyan));
+        Assert.Equal(TestMatches.RobotCap, match.RobotCountOf(SideId.Cyan));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public sealed class RobotFactoryTests
     {
         (Match match, EntityId factory) = MatchWithFactory(ShippedGoods.Of(300, 0));
         EntityId second = match.AddBuilding(SideId.Cyan, TestMatches.RobotFactory, new Vector3(-6f, 0f, -6f));
-        for (int i = 0; i < TestMatches.MaxRobotsPerSide - 1; i++)
+        for (int i = 0; i < TestMatches.RobotCap - 1; i++)
         {
             match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-10f + i * 2f, 0f, 10f));
         }

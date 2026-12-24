@@ -62,8 +62,8 @@ public sealed class ScopingAndResourceLifetimeTests
     {
         Node3D rootA = CreateRoot("QueuedMatchA");
         Node3D rootB = CreateRoot("LiveMatchB");
-        ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, new MatchConfig { StartingWorkers = 0 }, initializeMatch: false);
-        ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, new MatchConfig { StartingWorkers = 0 }, initializeMatch: false);
+        ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, new MatchConfig().WithOpeningWorkers(0), initializeMatch: false);
+        ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, new MatchConfig().WithOpeningWorkers(0), initializeMatch: false);
 
         arenaA.MatchController.QueueFree();
         arenaA.FogOfWar.QueueFree();
@@ -83,12 +83,12 @@ public sealed class ScopingAndResourceLifetimeTests
         var configA = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
             [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 33 })],
             [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (11, 7))]));
-        configA.StartingWorkers = 1;
+        configA.WithOpeningWorkers(1);
 
         var configB = MatchConfig.FromRules(TestCatalogs.RulesWithChanged(
             [TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["wood"] = 77 })],
             [TestCatalogs.CopyRobot(RobotIds.Worker, worker => (worker.CarryCapacity, worker.WeaponDamage) = (22, 19))]));
-        configB.StartingWorkers = 1;
+        configB.WithOpeningWorkers(1);
 
         ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, configA, initializeMatch: true);
         ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, configB, initializeMatch: true);

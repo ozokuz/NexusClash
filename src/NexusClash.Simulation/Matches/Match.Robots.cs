@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
@@ -74,31 +75,11 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Spawns <paramref name="count"/> Workers for every Side on an arc round its starting HQ, facing
-    /// its first enemy's HQ, each on the ground of the navmesh near its spot.
+    /// Spawns every Side's opening Robots, as its Faction lists them, on an arc round its starting HQ,
+    /// facing its first enemy's HQ, each on the ground of the navmesh near its spot.
     /// </summary>
-    private void SpawnOpeningWorkers(int count)
+    private void SpawnOpeningRobots()
     {
-        if (count <= 0)
-        {
-            return;
-        }
-
-        DefinitionId? worker = null;
-        foreach (RobotRecord record in Definitions.Robots)
-        {
-            if (record.Gathering != null)
-            {
-                worker = record.Id;
-                break;
-            }
-        }
-
-        if (worker is not DefinitionId workerDefinition)
-        {
-            return;
-        }
-
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
             if (!_buildingsById.TryGetValue(StartingHqOf(side), out BuildingState? hq)
@@ -113,6 +94,8 @@ public sealed partial class Match
             double baseAngle = SimMath.Atan2(forward.Z, forward.X);
             float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
             float spawnRadius = (SimMath.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + Definitions.Rules.OpeningWorkerSpacing;
+            DefinitionId[] robots = [.. FactionOf(side).OpeningRobots.SelectMany(opening => Enumerable.Repeat(opening.Robot, SimMath.Max(0, opening.Count)))];
+            int count = robots.Length;
             for (int i = 0; i < count; i++)
             {
                 double t = count > 1 ? (i / (double)(count - 1)) - 0.5 : 0.0;
@@ -121,7 +104,7 @@ public sealed partial class Match
                     (float)(SimMath.Cos(angle) * spawnRadius), 0f, (float)(SimMath.Sin(angle) * spawnRadius));
                 Vector3 at = TrySampleNavMesh(spot, Definitions.Rules.OpeningWorkerSampleDistance, out Vector3 sampled) ? sampled : spot;
                 at.Y = GroundHeightAt(at);
-                SpawnRobot(side, workerDefinition, at, yaw);
+                SpawnRobot(side, robots[i], at, yaw);
             }
         }
     }

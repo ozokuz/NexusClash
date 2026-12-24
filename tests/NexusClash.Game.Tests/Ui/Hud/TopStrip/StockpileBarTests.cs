@@ -162,7 +162,7 @@ public sealed class StockpileBarTests
             AssertThat(bar.AmountText(ShippedGoods.Metal)).IsEqual((metalBefore + 25).ToString());
 
             // Robot cap turns amber at cap with alive/being-built tooltip
-            int cap = match.Config!.MaxRobotsPerSide;
+            int cap = match.Config!.DefaultFaction.RobotCap;
             AssertThat(bar.RobotCapText).IsEqual($"{side.UsedRobotCap}/{cap}");
             AssertThat(bar.IsAtRobotCap).IsFalse();
 

@@ -10,7 +10,7 @@ using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
 
-/// <summary>Editor-authored match-wide rules: map generator tuning, built-in Map presets, opening roster, Stockpile, cap, navigation, recovery, recipes, Deposit clusters, Bot tuning, and catalogs.</summary>
+/// <summary>Editor-authored match-wide rules: map generator tuning, built-in Map presets, navigation, recovery, recipes, Deposit clusters, Bot tuning, and catalogs.</summary>
 [GlobalClass]
 public sealed partial class MatchRulesResource : Resource
 {
@@ -18,18 +18,16 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public BuildingCatalogResource? BuildingCatalog { get; set; }
     [Export] public RobotCatalogResource? RobotCatalog { get; set; }
 
+    /// <summary>The Factions a Side may play, the default one first; null takes the shipped ones.</summary>
+    [Export] public FactionCatalogResource? FactionCatalog { get; set; }
+
     [Export] public MapGenerationDefinition? MapGeneration { get; set; }
 
     /// <summary>The built-in Map presets, in order; the first is Standard, whose Map settings are the default.</summary>
     [Export] public MapPresetDefinition[] BuiltInMapPresets { get; set; } = [];
 
-    [Export] public int StartingWorkers { get; set; }
-    [Export] public int MaxRobotsPerSide { get; set; }
-
     /// <summary>How many Robots may wait behind a Robot Factory's active build.</summary>
     [Export] public int MaxWaitingRobots { get; set; }
-    /// <summary>The amount of each Good a Side opens with, by Good id, before the Starting resources Match setting.</summary>
-    [Export] public Godot.Collections.Dictionary<string, int> StartingStockpile { get; set; } = new();
 
     [Export] public int MovingAvoidancePriority { get; set; }
     [Export] public int IdleAvoidancePriority { get; set; }
@@ -174,29 +172,13 @@ public sealed partial class MatchRulesResource : Resource
         return level >= 0 && level < values.Length ? values[level] : fallback;
     }
 
-    /// <summary>Each side's starting Stockpile at <paramref name="level"/>: every Good scaled, rounded down.</summary>
-    public GoodAmounts GetStartingStockpile(StartingResourcesLevel level)
-    {
-        float multiplier = GetStartingResourcesMultiplier(level);
-        List<GoodAmount> scaled = [];
-        foreach (GoodAmount start in GetStartingStockpile())
-        {
-            scaled.Add(start with { Amount = MatchSettings.Scale(start.Amount, multiplier) });
-        }
-
-        return [.. scaled];
-    }
-
     /// <summary>
     /// The match rules as a simulation record, with the same fallbacks the match config applies.
     /// Catalogs, recipes, Bot tuning and the Map generator's tuning convert separately.
     /// </summary>
     public MatchRulesRecord ToRecord() => new()
     {
-        StartingWorkers = StartingWorkers,
-        MaxRobotsPerSide = MaxRobotsPerSide,
         MaxWaitingRobots = MaxWaitingRobots,
-        StartingStockpile = GetStartingStockpile(),
         MovingAvoidancePriority = MovingAvoidancePriority,
         IdleAvoidancePriority = IdleAvoidancePriority,
         GroupDestinationSpacing = GroupDestinationSpacing,
@@ -263,9 +245,4 @@ public sealed partial class MatchRulesResource : Resource
         OrderPointRings = OrderPointRings,
         OrderPointAngleSteps = OrderPointAngleSteps,
     };
-
-    public GoodAmounts GetStartingStockpile()
-    {
-        return AuthoredGoods.ToAmounts(StartingStockpile);
-    }
 }

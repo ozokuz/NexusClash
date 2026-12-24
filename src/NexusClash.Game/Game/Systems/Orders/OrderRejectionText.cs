@@ -76,6 +76,8 @@ public static class OrderRejectionText
             OrderRejection.NotARobotFactory => "Invalid Robot Factory",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.InvalidRobotType => "Invalid Robot type",
+            OrderRejection.RobotNotProducedHere => "This Factory cannot make that Robot",
+            OrderRejection.BuildingNotInFaction => "Your Faction cannot build that",
             OrderRejection.InvalidWaitingIndex => "Nothing waiting there",
             OrderRejection.QueueFull => "Production queue is full",
             OrderRejection.AlreadySet => string.Empty,

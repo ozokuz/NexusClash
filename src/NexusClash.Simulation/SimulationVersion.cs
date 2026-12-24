@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 32;
+    public const int Current = 33;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -29,6 +29,7 @@ public static class SimulationVersion
         "29: Idle Robots step aside when a held-up teammate needs the space, and standing Robots make no way for enemies (#53)",
         "30: a Side may place a building over its Team's Idle Robots, which step off; Workers wait while a Robot stands on the footprint (#54)",
         "31: Goods are held, walked and sent by definition id, and weapons name the Good they fire (#65)",
-        "32: Robots hold a part for each ability (gathering, building, weapon) instead of being Workers or Combat robots (#69)",
+        "32: each Side plays a Faction that decides its opening, roster and Robot cap; views and Replays name it (#70)",
+        "33: Robots hold a part for each ability (gathering, building, weapon) instead of being Workers or Combat robots (#69)",
     ];
 }

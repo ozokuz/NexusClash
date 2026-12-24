@@ -18,7 +18,7 @@ public sealed partial class Match
     /// <summary>
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
-    /// anything. Checks in order: building limit, the grid and the Map outline, Ramps and level
+    /// anything. Checks in order: the Side's Faction, building limit, the grid and the Map outline, Ramps and level
     /// ground, sight, Robots, buildings and Deposits the Side sees or remembers, the Map's static
     /// obstacles, room for the Robots that step off, then Goods. Buildings may stand flush: only
     /// overlapping cells block. The Team's Idle Robots on the footprint or its clearance ring don't
@@ -37,6 +37,11 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
+        if (record.Buildable && !FactionOf(side).CanPlace(definition))
+        {
+            return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
+        }
+
         PlacementRejection rejection = Reject(side, record, placement, position, findRoom: true);
         ValueList<EntityId> moving = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources
             ? [.. _stepOffs.Select(stepOff => stepOff.Robot.Id)]

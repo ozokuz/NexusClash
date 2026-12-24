@@ -445,21 +445,6 @@ public sealed partial class Match
 
     private void SpawnHqs(GeneratedMap map)
     {
-        BuildingRecord? hq = null;
-        foreach (BuildingRecord record in Definitions.Buildings)
-        {
-            if (record.IsHq)
-            {
-                hq = record;
-                break;
-            }
-        }
-
-        if (hq == null)
-        {
-            return;
-        }
-
         IReadOnlyList<SideId> sides = MatchFormats.Sides(Settings.Format);
         for (int i = 0; i < sides.Count && i < map.HqCount; i++)
         {
@@ -469,6 +454,7 @@ public sealed partial class Match
                 1 => map.OrangeHq,
                 _ => map.ExtraHqs[i - 2],
             };
+            BuildingRecord hq = Definitions.GetBuilding(Factions[i].Hq);
             CreateBuilding(sides[i], hq, BuildGrid.Near(hq, position), underConstruction: false);
         }
     }

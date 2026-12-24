@@ -20,7 +20,6 @@ IsHq = true
 IsResourceStation = false
 StationResourceType = 0
 IsAutomaticFactory = false
-IsRobotFactory = false
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0
