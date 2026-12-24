@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
+using NexusClash.Systems.Orders;
 using System;
 using Godot;
 using NexusClash.Data;
@@ -44,7 +45,7 @@ public sealed partial class CombatRobotLogic : Node
     public SideEntity? ExplicitTarget => Shown is RobotDetail detail ? Resolve<SideEntity>(detail.Targets.Attack) : null;
 
     public Building? RearmFactory => Shown is RobotDetail detail ? Resolve<Building>(detail.Targets.RearmStation) : null;
-    public string LastStatusNote => Shown is RobotDetail detail ? FormatStop(detail.Stop, WeaponGood) : string.Empty;
+    public string LastStatusNote => Shown is RobotDetail detail ? FormatStop(detail.Stop, WeaponGood, RearmBuildingName) : string.Empty;
 
     /// <summary>The point this robot's Attack-move heads for, from its route; meaningful while <see cref="State"/> is <see cref="CombatRobotState.AttackMoving"/>.</summary>
     public Vector3 AttackMovePoint => Shown?.Route?.Current is RoutePoint { Kind: MatchOrderKind.AttackMove } point
@@ -54,17 +55,20 @@ public sealed partial class CombatRobotLogic : Node
     /// <summary>The Good its weapon fires.</summary>
     public DefinitionId? WeaponGood => AuthoredGoods.ToOptionalId(_robot?.Definition?.WeaponGood ?? string.Empty);
 
+    /// <summary>The name of the building of its Faction where it Rearms; null outside a match or when there is none.</summary>
+    public string? RearmBuildingName => _robot == null ? null : MatchController.FindFor(this)?.Config?.GetRearmBuildingName(_robot.Side, WeaponGood);
+
     /// <summary>"Waiting for Ammo": what a Robot that Rearms with <paramref name="weaponGood"/> waits for.</summary>
     public static string FormatWaiting(DefinitionId? weaponGood) =>
         weaponGood is { } good ? $"Waiting for {GoodCatalog.GetDisplayName(good)}" : "Waiting to Rearm";
 
-    /// <summary>The status note shown for <paramref name="stop"/> of a Robot whose weapon fires <paramref name="weaponGood"/>.</summary>
-    public static string FormatStop(CombatStop stop, DefinitionId? weaponGood) => stop switch
+    /// <summary>The status note shown for <paramref name="stop"/> of a Robot whose weapon fires <paramref name="weaponGood"/> and that Rearms at a <paramref name="rearmBuilding"/>.</summary>
+    public static string FormatStop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding) => stop switch
     {
         CombatStop.MagazineEmpty => MagazineEmptyNote,
         CombatStop.WaitingForAmmo => FormatWaiting(weaponGood),
-        CombatStop.NoReachableMunitionsFactory => "No reachable Munitions Factory",
-        CombatStop.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
+        CombatStop.NoReachableMunitionsFactory => $"No reachable {rearmBuilding ?? OrderRejectionText.UnnamedRearmBuilding}",
+        CombatStop.MunitionsFactoryUnreachable => $"{rearmBuilding ?? "Building"} unreachable",
         _ => string.Empty,
     };
 

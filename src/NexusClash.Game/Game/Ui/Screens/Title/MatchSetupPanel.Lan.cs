@@ -135,7 +135,13 @@ public sealed partial class MatchSetupPanel
             {
                 SeatRow(side).Highlight();
             }
+
+            if (FactionIndex(previous.FactionOf(side)) != FactionIndex(received.FactionOf(side)))
+            {
+                FactionRow(side).Highlight();
+            }
         }
+
         if (previous.StartingResources != received.StartingResources)
         {
             _startingResourcesRow.Highlight();

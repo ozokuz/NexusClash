@@ -41,6 +41,21 @@ public static class MatchSettingsDescriptions
         return Tooltip(SeatOccupants.Name(occupant), description);
     }
 
+    /// <summary>What a Side that plays <paramref name="definition"/> opens with, builds and may own.</summary>
+    public static TooltipContent Faction(MatchRulesResource rules, FactionDefinition definition)
+    {
+        FactionRecord faction = definition.ToRecord();
+        var buildings = BuildingCatalog.For(rules.BuildingCatalog);
+        List<string> buildable = [];
+        foreach (DefinitionId building in faction.Buildings)
+        {
+            buildable.Add(buildings.GetDisplayName(building));
+        }
+
+        return Tooltip(definition.DisplayName,
+            $"Starts with {FormatRobots(faction.OpeningRobots, RobotCatalog.For(rules.RobotCatalog))}. Builds {JoinList(buildable)}. Robot cap {faction.RobotCap}.");
+    }
+
     public static TooltipContent StartingResources(MatchRulesResource rules, StartingResourcesLevel level)
     {
         float multiplier = rules.GetStartingResourcesMultiplier(level);

@@ -37,8 +37,8 @@ public sealed class RobotCatalogTests
     {
         AssertThat(string.Join(" ", RobotCatalog.Default.All.Select(r => r.Id))).IsEqual("worker combat_robot");
         AssertThat(RobotCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(new[] { true, false });
-        AssertThat(ControlBindings.QueueRobotKey(RobotIds.Worker, RobotCatalog.Default)).IsEqual(Key.Z);
-        AssertThat(ControlBindings.QueueRobotKey(RobotIds.CombatRobot, RobotCatalog.Default)).IsEqual(Key.X);
+        AssertThat(ControlBindings.QueueRobotKey(RobotIds.Worker, [RobotIds.Worker, RobotIds.CombatRobot])).IsEqual(Key.Z);
+        AssertThat(ControlBindings.QueueRobotKey(RobotIds.CombatRobot, [RobotIds.Worker, RobotIds.CombatRobot])).IsEqual(Key.X);
     }
 
     [TestCase]

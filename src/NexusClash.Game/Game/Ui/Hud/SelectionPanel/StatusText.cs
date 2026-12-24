@@ -41,7 +41,8 @@ public static class StatusText
     }
 
     /// <summary>Why a Combat robot stopped; empty when it did not.</summary>
-    public static string Stop(CombatStop stop, DefinitionId? weaponGood) => CombatRobotLogic.FormatStop(stop, weaponGood);
+    public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding) =>
+        CombatRobotLogic.FormatStop(stop, weaponGood, rearmBuilding);
 
     /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
     public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null)

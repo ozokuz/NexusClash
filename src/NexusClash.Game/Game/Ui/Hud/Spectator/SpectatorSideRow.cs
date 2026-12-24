@@ -9,12 +9,13 @@ namespace NexusClash.Ui.Hud.Spectator;
 
 /// <summary>
 /// One Side in the Spectator's side panel, authored in spectator_side_row.tscn: the Side's name
-/// in its colour, its Stockpile and Robots/Robot cap (a Stockpile bar) and its building count, read
+/// in its colour, its Faction, its Stockpile and Robots/Robot cap (a Stockpile bar) and its building count, read
 /// from the spectator's <see cref="MatchView"/>.
 /// </summary>
 public sealed partial class SpectatorSideRow : HBoxContainer
 {
     [Export] private Label _nameLabel = null!;
+    [Export] private Label _factionLabel = null!;
     [Export] private StockpileBarView _stockpile = null!;
     [Export] private Label _buildingsLabel = null!;
 
@@ -22,6 +23,7 @@ public sealed partial class SpectatorSideRow : HBoxContainer
     private MatchController? _match;
 
     public string SideName => _nameLabel.Text;
+    public string FactionName => _factionLabel.Text;
     public StockpileBarView Stockpile => _stockpile;
     public string BuildingCountText => _buildingsLabel.Text;
 
@@ -32,6 +34,7 @@ public sealed partial class SpectatorSideRow : HBoxContainer
         _match = match;
         UiKit.SetText(_nameLabel, SideNames.Of(sideState.Side));
         _nameLabel.ThemeTypeVariation = (sideState.Side == SideId.Orange ? UiTextStyle.Heading2Enemy : UiTextStyle.Heading2Player).Variation;
+        UiKit.SetText(_factionLabel, match.Config.GetFactionDisplayName(match.Config.FactionOf(sideState.Side).Id));
         _stockpile.Bind(sideState, match);
         Refresh();
     }

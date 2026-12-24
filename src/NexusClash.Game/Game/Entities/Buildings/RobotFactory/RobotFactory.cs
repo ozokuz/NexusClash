@@ -37,6 +37,9 @@ public sealed partial class RobotFactory : Node
 
     public Building? Building => _building ??= GetParentOrNull<Building>();
 
+    /// <summary>The Robots it makes, in production panel and hotkey order.</summary>
+    public IReadOnlyList<DefinitionId> Produced => Building?.Definition is { } definition ? AuthoredIds.ToIds(definition.Produces) : [];
+
     /// <summary>The factory's queue as the match view shows it; null outside a match or to another Team.</summary>
     public FactoryView? Shown => Building?.ShownDetail?.RobotFactory;
 

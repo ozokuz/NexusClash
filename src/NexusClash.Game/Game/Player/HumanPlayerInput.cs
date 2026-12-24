@@ -188,7 +188,7 @@ public sealed partial class HumanPlayerInput : Node
         // B arms only the very next key: a digit then picks a building instead of a Command group.
         bool buildMenuArmed = _isBuildMenuArmed;
         _isBuildMenuArmed = false;
-        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, match.Config.Buildings, out DefinitionId building))
+        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, match.Config.BuildableBy(match.LocalSide), out DefinitionId building))
         {
             return PickBuilding(building);
         }
@@ -199,9 +199,9 @@ public sealed partial class HumanPlayerInput : Node
             return true;
         }
 
-        if (ControlBindings.TryGetRobotForKey(key, match.Config.Robots, out DefinitionId queued))
+        if (System.Array.IndexOf(ControlBindings.QueueRobot, key) >= 0)
         {
-            return QueueRobotOnSelectedFactory(queued, match);
+            return QueueRobotOnSelectedFactory(key, match);
         }
 
         switch (key)
@@ -241,7 +241,8 @@ public sealed partial class HumanPlayerInput : Node
         return building.RobotFactory;
     }
 
-    private bool QueueRobotOnSelectedFactory(DefinitionId type, MatchController match)
+    /// <summary>Queues the Robot <paramref name="key"/> stands for on the selected factory; false when none is selected or it makes no such Robot.</summary>
+    private bool QueueRobotOnSelectedFactory(Key key, MatchController match)
     {
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
@@ -250,7 +251,7 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         RobotFactory? factory = GetSelectedPlayerRobotFactory();
-        if (factory == null)
+        if (factory == null || !ControlBindings.TryGetRobotForKey(key, factory.Produced, out DefinitionId type))
         {
             return false;
         }

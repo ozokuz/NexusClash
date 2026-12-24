@@ -1,15 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using NexusClash.Simulation.Definitions;
+using NexusClash.Factions;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// The Host's Match settings: Format and Seats, economy options, Hidden map, the Map settings and the Map seed.
+/// The Host's Match settings: Format, Seats and their Factions, economy options, Hidden map, the Map settings and the Map seed.
 /// Applied to a <see cref="MatchConfig"/> built from the match rules, equally for both sides.
 /// </summary>
 /// <param name="Map">
@@ -49,6 +51,42 @@ public sealed record MatchSettings(
     /// <summary>Who holds each Side's Seat: the Host, a Guest or a Bot.</summary>
     public MatchSeats Seats { get; init; } = MatchSeats.HostVsBot;
 
+    /// <summary>
+    /// The Faction each Seat's Side plays, by id in Seat order. A Seat past its end plays the default
+    /// Faction, so it is empty until the Host picks one.
+    /// </summary>
+    public ValueList<DefinitionId> Factions { get; init; } = [];
+
+    /// <summary>The Faction <paramref name="side"/>'s Seat plays; null while it is left at the default one.</summary>
+    public DefinitionId? FactionOf(SideId side) => (int)side < Factions.Count ? Factions[(int)side] : null;
+
+    /// <summary>These settings with <paramref name="side"/>'s Seat playing <paramref name="faction"/>; Seats before it with none named get <paramref name="defaultFaction"/>.</summary>
+    public MatchSettings WithFaction(SideId side, DefinitionId faction, DefinitionId defaultFaction)
+    {
+        List<DefinitionId> factions = [.. Factions];
+        while (factions.Count <= (int)side)
+        {
+            factions.Add(defaultFaction);
+        }
+
+        factions[(int)side] = faction;
+        return this with { Factions = [.. factions] };
+    }
+
+    /// <summary>The first Faction these settings name that this build doesn't have, or null.</summary>
+    public DefinitionId? FindUnknownFaction()
+    {
+        foreach (DefinitionId faction in Factions)
+        {
+            if (!MatchConfig.IsAvailableFaction(faction))
+            {
+                return faction;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Hidden map: Match setup keeps the Map preview from both players; the Map seed stays visible.</summary>
     public bool HiddenMap { get; init; }
 
@@ -76,6 +114,13 @@ public sealed record MatchSettings(
         config.MapSeed = MapSeed;
         config.Format = Format;
         config.Seats = Seats;
+        var factions = new DefinitionId[Seats.Count];
+        for (int i = 0; i < factions.Length; i++)
+        {
+            factions[i] = FactionOf((SideId)i) ?? config.Factions[0].Id;
+        }
+
+        config.SideFactions = factions;
     }
 
     /// <summary>Stores these settings in <paramref name="section"/> of <paramref name="file"/>.</summary>
@@ -84,6 +129,7 @@ public sealed record MatchSettings(
         ArgumentNullException.ThrowIfNull(file);
         file.SetValue(section, FormatKey, (int)Format);
         file.SetValue(section, SeatsKey, Array.ConvertAll(Seats.ToArray(), occupant => (int)occupant));
+        file.SetValue(section, FactionsKey, Array.ConvertAll<DefinitionId, string>([.. Factions], faction => faction.Value));
         file.SetValue(section, StartingResourcesKey, (int)StartingResources);
         file.SetValue(section, DepositYieldKey, (int)DepositYield);
         file.SetValue(section, HiddenMapKey, HiddenMap);
@@ -101,6 +147,7 @@ public sealed record MatchSettings(
         {
             Format = format,
             Seats = ReadSeats(file, section, format),
+            Factions = ReadFactions(file, section, format),
             HiddenMap = ReadBool(file, section, HiddenMapKey, Default.HiddenMap),
             Map = ReadMap(file, section)
         };
@@ -148,6 +195,7 @@ public sealed record MatchSettings(
 
     private const string FormatKey = "format";
     private const string SeatsKey = "seats";
+    private const string FactionsKey = "factions";
     // Settings saved before Format and Seats held a Mode instead: 0 Solo, 1 LAN.
     private const string LegacyModeKey = "mode";
     private const string StartingResourcesKey = "starting_resources";
@@ -212,6 +260,45 @@ public sealed record MatchSettings(
 
         var seats = MatchSeats.Of(occupants);
         return seats.Problem.Length == 0 ? seats : fallback;
+    }
+
+    /// <summary>
+    /// Reads the Factions saved by <see cref="WriteTo"/>: one this build doesn't have becomes the
+    /// default Faction, and those past <paramref name="format"/>'s Seats are dropped.
+    /// </summary>
+    private static ValueList<DefinitionId> ReadFactions(ConfigFile file, string section, MatchFormat format)
+    {
+        if (!file.HasSectionKey(section, FactionsKey))
+        {
+            return [];
+        }
+
+        Variant value = file.GetValue(section, FactionsKey);
+        if (value.VariantType != Variant.Type.PackedStringArray)
+        {
+            return [];
+        }
+
+        string[] saved = value.AsStringArray();
+        var factions = new DefinitionId[Math.Min(saved.Length, MatchFormats.SideCount(format))];
+        for (int i = 0; i < factions.Length; i++)
+        {
+            string id = saved[i];
+            foreach (FactionDefinition available in MatchConfig.AvailableFactions)
+            {
+                if (available.Id == id)
+                {
+                    factions[i] = new DefinitionId(id);
+                }
+            }
+
+            if (factions[i] == default)
+            {
+                factions[i] = new DefinitionId(MatchConfig.AvailableFactions[0].Id);
+            }
+        }
+
+        return [.. factions];
     }
 
     private static int ReadInt(ConfigFile file, string section, string key, int fallback)

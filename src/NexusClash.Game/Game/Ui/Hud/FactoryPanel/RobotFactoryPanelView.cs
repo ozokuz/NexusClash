@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
@@ -19,7 +20,7 @@ namespace NexusClash.Ui.Hud.FactoryPanel;
 /// <summary>
 /// The "Conveyor" part of the selection panel for a player Robot Factory ("FactoryControls"),
 /// authored in factory_panel.tscn: progress ring, 5 queue slots, fixed two-line note area and a
-/// queue button per Robot of the match pinned to the bottom. Its status chip and Pause [P] sit in the selection panel
+/// queue button per Robot the factory makes pinned to the bottom. Its status chip and Pause [P] sit in the selection panel
 /// header and are wired in selection_panel.tscn.
 /// </summary>
 public sealed partial class RobotFactoryPanelView : VBoxContainer
@@ -45,6 +46,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
 
     private readonly List<RobotQueueButton> _queueButtons = [];
     private RobotCatalog? _shownRobots;
+    private IReadOnlyList<DefinitionId> _shownProduced = [];
     private RobotFactory? _factory;
     private SideState? _side;
     private MatchController? _match;
@@ -69,7 +71,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     public Color NoteColor => _noteText != null ? _noteText.GetThemeColor("font_color") : Colors.Transparent;
     public IReadOnlyList<RobotQueueButton> QueueButtons => _queueButtons;
 
-    /// <summary>The button that queues Robot <paramref name="type"/>, which the match must have.</summary>
+    /// <summary>The button that queues Robot <paramref name="type"/>, which the shown factory must make.</summary>
     public RobotQueueButton QueueButton(DefinitionId type) =>
         _queueButtons.Find(button => button.Type == type) ?? throw new KeyNotFoundException($"No button queues {type}.");
 
@@ -90,18 +92,19 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
             UiKit.AddTooltip(_slots[i].Button, () => SlotTooltip(index)!);
         }
 
-        ShowRobots(RobotCatalog.Default);
+        ShowRobots(RobotCatalog.Default, [.. RobotCatalog.Default.All.Select(robot => robot.DefinitionId)]);
     }
 
-    /// <summary>Gives each Robot of <paramref name="robots"/> its queue button, in catalogue order.</summary>
-    private void ShowRobots(RobotCatalog robots)
+    /// <summary>Gives each Robot of <paramref name="robots"/> the factory has <paramref name="produced"/> its queue button, in order.</summary>
+    private void ShowRobots(RobotCatalog robots, IReadOnlyList<DefinitionId> produced)
     {
-        if (ReferenceEquals(_shownRobots, robots))
+        if (ReferenceEquals(_shownRobots, robots) && _shownProduced.SequenceEqual(produced))
         {
             return;
         }
 
         _shownRobots = robots;
+        _shownProduced = produced;
         foreach (RobotQueueButton old in _queueButtons)
         {
             _queueButtonGrid.RemoveChild(old.Button);
@@ -109,14 +112,18 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         }
 
         _queueButtons.Clear();
-        foreach (RobotDefinition robot in robots.All)
+        foreach (DefinitionId id in produced)
         {
-            DefinitionId id = robot.DefinitionId;
+            if (!robots.TryFind(id, out RobotDefinition? robot))
+            {
+                continue;
+            }
+
             UiButton button = _queueButtonScene.Instantiate<UiButton>();
             button.Name = $"QueueBtn_{id}";
             _queueButtonGrid.AddChild(button);
             RobotQueueButton queue = button.GetNode<RobotQueueButton>("%QueueLogic");
-            queue.Bind(robot, robots, () => QueueTooltip(id));
+            queue.Bind(robot, produced, () => QueueTooltip(id));
             queue.Picked += OnQueuePicked;
             _queueButtons.Add(queue);
         }
@@ -141,7 +148,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
         _side = playerSide;
         _match = matchController;
         MatchConfig? config = _match != null ? _match.Config : null;
-        ShowRobots(config?.Robots ?? RobotCatalog.Default);
+        ShowRobots(config?.Robots ?? RobotCatalog.Default, robotFactory.Produced);
         GoodAmounts goods = StockpileAmounts() ?? default;
         _waitingReason = robotFactory.GetWaitingReason(_side, goods, config);
         _status = robotFactory.GetStatus(_side, goods, config);
@@ -224,7 +231,7 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
     {
         MatchConfig? config = _match != null ? _match.Config : null;
         RobotDefinition? robot = _shownRobots!.Find(type);
-        Key hotkey = ControlBindings.QueueRobotKey(type, _shownRobots);
+        Key hotkey = ControlBindings.QueueRobotKey(type, _shownProduced);
         TooltipContent content = new()
         {
             Title = $"Queue {_shownRobots!.GetDisplayName(type)}",
@@ -308,7 +315,17 @@ public sealed partial class RobotFactoryPanelView : VBoxContainer
             return new TooltipContent { Title = "Waiting", Body = _waitingReason };
         }
 
-        return new TooltipContent { Title = "Idle", Body = "Queue a robot with Z or X." };
+        return new TooltipContent { Title = "Idle", Body = IdleHint() };
+    }
+
+    /// <summary>"Queue a robot with Z or X.", naming the keys of the Robots this factory makes.</summary>
+    private string IdleHint()
+    {
+        IEnumerable<string> keys = _shownProduced
+            .Select(robot => ControlBindings.QueueRobotKey(robot, _shownProduced))
+            .Where(key => key != Key.None)
+            .Select(ControlBindings.KeyLabel);
+        return $"Queue a robot with {string.Join(" or ", keys)}.";
     }
 
     private TooltipContent PauseTooltip()

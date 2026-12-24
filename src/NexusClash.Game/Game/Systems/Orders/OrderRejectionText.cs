@@ -22,14 +22,19 @@ public static class OrderRejectionText
     public const string CannotAttack = "Needs a Robot with a weapon";
     public const string CannotRearm = "Needs a Robot with a Magazine";
 
+    /// <summary>What a text calls the building a Robot Rearms at when its Faction has none for its weapon.</summary>
+    public const string UnnamedRearmBuilding = "building to Rearm at";
+
     /// <summary>The text for <paramref name="outcome"/>'s rejection; empty when it has none.</summary>
-    public static string Format(OrderOutcome outcome, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null) =>
-        Format(outcome.Kind, outcome.Rejection, target, queued, cargo, stationGood);
+    public static string Format(OrderOutcome outcome, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null, string? rearmBuilding = null) =>
+        Format(outcome.Kind, outcome.Rejection, target, queued, cargo, stationGood, rearmBuilding);
 
     /// <summary>The text for <paramref name="rejection"/> of an order of <paramref name="kind"/> on <paramref name="target"/>.</summary>
-    /// <remarks><paramref name="cargo"/> and <paramref name="stationGood"/> name the Goods in the cargo refusals when known.</remarks>
+    /// <remarks><paramref name="cargo"/> and <paramref name="stationGood"/> name the Goods in the cargo refusals when known,
+    /// and <paramref name="rearmBuilding"/> the building the ordered Robots Rearm at in the Rearm refusals.</remarks>
     public static string Format(
-        MatchOrderKind kind, OrderRejection rejection, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null) => rejection switch
+        MatchOrderKind kind, OrderRejection rejection, Building? target = null, bool queued = false, string? cargo = null, string? stationGood = null,
+        string? rearmBuilding = null) => rejection switch
         {
             OrderRejection.None => string.Empty,
             OrderRejection.MatchEnded => "Match has ended",
@@ -66,10 +71,10 @@ public static class OrderRejectionText
             OrderRejection.ConstructionSiteUnreachable => "Construction site unreachable",
             OrderRejection.MagazineEmpty => "Magazine empty",
             OrderRejection.MagazineFull => "Magazine already full",
-            OrderRejection.NotAMunitionsFactory => "Not a Munitions Factory",
-            OrderRejection.MunitionsFactoryUnderConstruction => "Munitions Factory under construction",
-            OrderRejection.MunitionsFactoryUnreachable => "Munitions Factory unreachable",
-            OrderRejection.NoReachableMunitionsFactory => "No reachable Munitions Factory",
+            OrderRejection.NotAMunitionsFactory => $"Not {WithArticle(rearmBuilding ?? UnnamedRearmBuilding)}",
+            OrderRejection.MunitionsFactoryUnderConstruction => $"{rearmBuilding ?? "Building"} under construction",
+            OrderRejection.MunitionsFactoryUnreachable => $"{rearmBuilding ?? "Building"} unreachable",
+            OrderRejection.NoReachableMunitionsFactory => $"No reachable {rearmBuilding ?? UnnamedRearmBuilding}",
             OrderRejection.NotQueueable => NotQueueable,
             OrderRejection.AfterLoopingOrder => QueueAfterLoopingOrder,
             OrderRejection.NotAFactory => "Invalid Factory",
@@ -91,6 +96,8 @@ public static class OrderRejectionText
             OrderRejection.NoSpawnRoom => "No room to spawn",
             _ => "Can't do that",
         };
+
+    private static string WithArticle(string name) => $"{("AEIOUaeiou".Contains(name[0]) ? "an" : "a")} {name}";
 
     private static string NotOwned(MatchOrderKind kind) => kind switch
     {

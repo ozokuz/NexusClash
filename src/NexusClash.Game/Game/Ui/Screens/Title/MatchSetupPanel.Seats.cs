@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Lan;
 using NexusClash.Ui.Kit;
 
@@ -12,7 +16,8 @@ namespace NexusClash.Ui.Screens.Title;
 /// Seat's row and player-list row show only while its Side is in the Format. Any Seat may hold the
 /// Host, a Bot or a Guest (up to three Guests); picking the Host for a Seat moves the Host there. A
 /// Guest's Seat is open until a connected Guest takes it, and the Host can move any Guest between
-/// Seats and spectating from the Guest list (ADR 0010).
+/// Seats and spectating from the Guest list (ADR 0010). Beside each Seat the Host picks the Faction
+/// it plays; with a single Faction shipped there is nothing to pick and the choice is hidden.
 /// </summary>
 public sealed partial class MatchSetupPanel
 {
@@ -23,6 +28,14 @@ public sealed partial class MatchSetupPanel
     [Export] private MatchDropdownRow _limeSeatRow = null!;
     [Export] private MatchDropdownRow _magentaSeatRow = null!;
 
+    [Export] private MatchDropdownRow _cyanFactionRow = null!;
+    [Export] private MatchDropdownRow _orangeFactionRow = null!;
+    [Export] private MatchDropdownRow _limeFactionRow = null!;
+    [Export] private MatchDropdownRow _magentaFactionRow = null!;
+
+    /// <summary>The Factions each Faction dropdown offers, in item order; the first is the default.</summary>
+    private IReadOnlyList<FactionDefinition> _factionChoices = [];
+
     /// <summary>The Format row's choices, in item order.</summary>
     private static readonly MatchFormat[] _formatChoices =
         [MatchFormat.OneVsOne, MatchFormat.TwoVsTwo, MatchFormat.FreeForAllThree, MatchFormat.FreeForAllFour];
@@ -30,6 +43,10 @@ public sealed partial class MatchSetupPanel
     /// <summary>The Seat row of <paramref name="side"/>.</summary>
     public MatchDropdownRow SeatRow(SideId side) =>
         new[] { _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow }[(int)side];
+
+    /// <summary>The Faction dropdown beside <paramref name="side"/>'s Seat.</summary>
+    public MatchDropdownRow FactionRow(SideId side) =>
+        new[] { _cyanFactionRow, _orangeFactionRow, _limeFactionRow, _magentaFactionRow }[(int)side];
 
     /// <summary>Who holds <paramref name="side"/>'s Seat, as the player list shows it.</summary>
     public Label SeatLabel(SideId side) =>
@@ -62,6 +79,16 @@ public sealed partial class MatchSetupPanel
         }
     }
 
+    /// <summary>Picks <paramref name="faction"/> beside <paramref name="side"/>'s Seat, as the Host would.</summary>
+    public void ChooseFaction(SideId side, DefinitionId faction)
+    {
+        int index = FactionIndex(faction);
+        if (index >= 0)
+        {
+            FactionRow(side).Pick(index);
+        }
+    }
+
     private void OnFormatChosen(int index)
     {
         if (IsGuestView || index < 0 || index >= _formatChoices.Length || _formatChoices[index] == Settings.Format)
@@ -77,13 +104,57 @@ public sealed partial class MatchSetupPanel
             seats = seats.With((SideId)i, Settings.Seats[(SideId)i]);
         }
 
-        ChangeSeats(Settings with { Format = format, Seats = seats });
+        ChangeSeats(Settings with { Format = format, Seats = seats, Factions = [.. Settings.Factions.Take(seats.Count)] });
     }
 
     private void OnCyanSeatChosen(int index) => OnSeatChosen(SideId.Cyan, index);
     private void OnOrangeSeatChosen(int index) => OnSeatChosen(SideId.Orange, index);
     private void OnLimeSeatChosen(int index) => OnSeatChosen(SideId.Lime, index);
     private void OnMagentaSeatChosen(int index) => OnSeatChosen(SideId.Magenta, index);
+
+    private void OnCyanFactionChosen(int index) => OnFactionChosen(SideId.Cyan, index);
+    private void OnOrangeFactionChosen(int index) => OnFactionChosen(SideId.Orange, index);
+    private void OnLimeFactionChosen(int index) => OnFactionChosen(SideId.Lime, index);
+    private void OnMagentaFactionChosen(int index) => OnFactionChosen(SideId.Magenta, index);
+
+    private void OnFactionChosen(SideId side, int index)
+    {
+        if (IsGuestView || (int)side >= Settings.Seats.Count || index < 0 || index >= _factionChoices.Count
+            || index == FactionIndex(Settings.FactionOf(side)))
+        {
+            return;
+        }
+
+        Choose(Settings.WithFaction(side, new DefinitionId(_factionChoices[index].Id), new DefinitionId(_factionChoices[0].Id)));
+    }
+
+    /// <summary>The item of <paramref name="faction"/> (null: the default Faction); -1 when it isn't offered.</summary>
+    private int FactionIndex(DefinitionId? faction)
+    {
+        for (int i = 0; i < _factionChoices.Count; i++)
+        {
+            if (faction == null || _factionChoices[i].Id == faction.Value.Value)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Lists the available Factions beside each Seat, and hides the choice when there is only one.</summary>
+    private void ShowFactionChoices()
+    {
+        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
+        _factionChoices = MatchConfig.AvailableFactions;
+        foreach (SideId side in SideIds.All)
+        {
+            MatchDropdownRow row = FactionRow(side);
+            row.SetItems([.. _factionChoices.Select(faction => faction.DisplayName)]);
+            row.SetDescriptions(index => MatchSettingsDescriptions.Faction(rules, _factionChoices[index]));
+            row.Visible = _factionChoices.Count > 1;
+        }
+    }
 
     private void OnSeatChosen(SideId side, int index)
     {
@@ -197,6 +268,7 @@ public sealed partial class MatchSetupPanel
             if (inFormat)
             {
                 SeatRow(side).Select(Array.IndexOf(SeatChoices(side), Settings.Seats[side]));
+                FactionRow(side).Select(FactionIndex(Settings.FactionOf(side)));
             }
         }
     }

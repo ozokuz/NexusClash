@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
@@ -14,7 +15,8 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// <summary>
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
 /// top centre with an icon and number per good, then the Robot cap as used/cap (amber at the cap).
-/// The script adds an entry (stockpile_entry.tscn) for each Good of the Good catalog and binds the Side's Goods and Robot cap. The Goods have no change
+/// The script adds an entry (stockpile_entry.tscn) for each Good of the Good catalog, shows those the
+/// Side's Faction uses and binds the Side's Goods and Robot cap. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
 /// </summary>
@@ -29,14 +31,17 @@ public sealed partial class StockpileBarView : Node
     [Export] private Label _robotCapMax = null!;
 
     private readonly Dictionary<DefinitionId, Label> _amounts = new();
-    private readonly Dictionary<DefinitionId, TextureRect> _icons = new();
+    private readonly Dictionary<DefinitionId, StockpileEntry> _entries = new();
     private SideState? _side;
     private MatchController? _match;
     private GoodAmounts? _shownGoods;
 
     public UiPanel Panel => _panel;
     public string AmountText(DefinitionId good) => _amounts.TryGetValue(good, out Label? label) ? label.Text : string.Empty;
-    public TextureRect? IconOf(DefinitionId good) => _icons.TryGetValue(good, out TextureRect? rect) ? rect : null;
+    public TextureRect? IconOf(DefinitionId good) => _entries.TryGetValue(good, out StockpileEntry? entry) ? entry.Icon : null;
+
+    /// <summary>True when the bar has an entry for <paramref name="good"/>: the Side's Faction uses it.</summary>
+    public bool IsShown(DefinitionId good) => _entries.TryGetValue(good, out StockpileEntry? entry) && entry.Visible;
     public string RobotCapText => _robotCapUsed.Text + _robotCapMax.Text;
     public Color RobotCapColor => _robotCapUsed.GetThemeColor("font_color");
     public bool IsAtRobotCap => RobotCap > 0 && UsedRobotCap() >= RobotCap;
@@ -52,7 +57,7 @@ public sealed partial class StockpileBarView : Node
             _panel.Content.AddChild(entry);
             _panel.Content.MoveChild(entry, _amounts.Count);
             _amounts.Add(good, entry.Amount);
-            _icons.Add(good, entry.Icon);
+            _entries.Add(good, entry);
             UiKit.AddTooltip(entry, () => GoodTooltip(good));
         }
 
@@ -81,6 +86,7 @@ public sealed partial class StockpileBarView : Node
         }
 
         _shownGoods = null;
+        ShowGoodsUsed();
         if (_side != null)
         {
             _side.RobotCapChanged += HandleRobotCapChanged;
@@ -100,6 +106,21 @@ public sealed partial class StockpileBarView : Node
         if (goods.HasValue && !goods.Equals(_shownGoods))
         {
             ShowGoods(goods.Value);
+        }
+    }
+
+    /// <summary>Shows an entry for each Good the Side's Faction uses, and for every Good without a match.</summary>
+    private void ShowGoodsUsed()
+    {
+        if (_side == null || _match?.Definitions is not MatchDefinitions definitions)
+        {
+            return;
+        }
+
+        ValueList<DefinitionId> used = definitions.GoodsUsedBy(_match.Config.FactionOf(_side.Side));
+        foreach ((DefinitionId good, StockpileEntry entry) in _entries)
+        {
+            entry.Visible = used.Contains(good);
         }
     }
 

@@ -5,6 +5,7 @@ using NexusClash.Entities.Robots;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
+using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -12,7 +13,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// <summary>
 /// One Robot's tile on the multi-Robot Info card, authored in robot_tile.tscn: the Robot's icon
 /// with mini bars for HP, Magazine (Combat robots) and Cargo (Workers), plus the Auto-rearm
-/// indicator, shown while a Combat robot has Auto-rearm on. A click selects only this Robot; a Shift+click removes it.
+/// indicator (the Good its weapon fires), shown while a Combat robot has Auto-rearm on. A click selects only this Robot; a Shift+click removes it.
 /// </summary>
 public sealed partial class RobotTile : Button
 {
@@ -104,6 +105,7 @@ public sealed partial class RobotTile : Button
         {
             _shownDefinition = definition;
             _robotIcon.Texture = UiIcons.Robot(definition);
+            _autoRearmIndicator.Texture = AuthoredGoods.ToOptionalId(definition.WeaponGood) is { } fired ? UiIcons.Good(fired) : null;
         }
     }
 
