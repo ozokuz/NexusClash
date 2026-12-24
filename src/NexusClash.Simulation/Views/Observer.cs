@@ -62,7 +62,7 @@ public static class Observer
                 match.IsDefeated(each),
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
-                match.FactionOf(each).UnitCap));
+                mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap));
         }
 
         List<UnitView> units = new();
@@ -573,6 +573,23 @@ public static class Observer
             productionBuilding,
             automatic,
             turret,
-            building.UnderAttackRemaining);
+            building.UnderAttackRemaining,
+            ArrivalsOf(match, building));
+    }
+
+    /// <summary>The arrivals at <paramref name="building"/>; null when it brings nobody, or not while it is built or taken down.</summary>
+    private static ArrivalView? ArrivalsOf(Match match, BuildingState building)
+    {
+        if (building.Arrivals is not ArrivalState state || !building.IsOperational
+            || match.Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord arrivals)
+        {
+            return null;
+        }
+
+        return new ArrivalView(
+            arrivals.Unit,
+            SimMath.Clamp(state.Elapsed / arrivals.Seconds, 0f, 1f),
+            SimMath.Max(0f, arrivals.Seconds - state.Elapsed),
+            match.UnitCountOf(building.Side) >= match.UnitCapOf(building.Side));
     }
 }
