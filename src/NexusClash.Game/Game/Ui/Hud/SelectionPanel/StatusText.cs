@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Robots.CombatRobot;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 using NexusClash.Match;
 using NexusClash.Systems.Production;
@@ -15,7 +16,9 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 public static class StatusText
 {
     /// <summary>"Gathering Wood", "Returning to Wood Station", "Attacking Worker", "Idle"…</summary>
-    public static string Activity(RobotActivity activity)
+    /// <param name="activity">What the Robot does.</param>
+    /// <param name="weaponGood">The Good its weapon fires, which it may wait for.</param>
+    public static string Activity(RobotActivity activity, DefinitionId? weaponGood)
     {
         string? subject = activity.Subject is { } id ? DefinitionIds.DisplayNameOf(id) : null;
         return activity.Kind switch
@@ -31,31 +34,32 @@ public static class StatusText
             RobotActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
             RobotActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             RobotActivityKind.Rearming => "Rearming",
-            RobotActivityKind.WaitingForAmmo => "Waiting for Ammo",
+            RobotActivityKind.WaitingForAmmo => CombatRobotLogic.FormatWaiting(weaponGood),
             _ => "Idle",
         };
     }
 
     /// <summary>Why a Combat robot stopped; empty when it did not.</summary>
-    public static string Stop(CombatStop stop) => CombatRobotLogic.FormatStop(stop);
+    public static string Stop(CombatStop stop, DefinitionId? weaponGood) => CombatRobotLogic.FormatStop(stop, weaponGood);
 
     /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
-    public static string Turret(TurretView turret)
+    public static string Turret(TurretView turret, DefinitionId? weaponGood)
     {
+        string good = weaponGood is { } fired ? GoodCatalog.GetDisplayName(fired) : "Goods";
         if (turret.StockpileAmmo is not int stockpile)
         {
-            return turret.OutOfAmmo ? "No Ammo in Stockpile"
+            return turret.OutOfAmmo ? $"No {good} in Stockpile"
                 : turret.Target is { } aimed ? $"Firing at {DefinitionIds.DisplayNameOf(aimed)}" : "Ready";
         }
 
         if (stockpile <= 0)
         {
-            return "No Ammo in Stockpile";
+            return $"No {good} in Stockpile";
         }
 
         return turret.Target is { } target
-            ? $"Firing at {DefinitionIds.DisplayNameOf(target)}  •  Stockpile Ammo: {stockpile}"
-            : $"Ready  •  Stockpile Ammo: {stockpile}";
+            ? $"Firing at {DefinitionIds.DisplayNameOf(target)}  •  Stockpile {good}: {stockpile}"
+            : $"Ready  •  Stockpile {good}: {stockpile}";
     }
 
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "Waiting: …", "Idle".</summary>
@@ -69,7 +73,7 @@ public static class StatusText
 
         if (factory.IsProducing && recipe is { } producing)
         {
-            return $"Producing {producing.OutputAmount} {producing.OutputGood}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
+            return $"Producing {producing.OutputAmount} {GoodCatalog.GetDisplayName(producing.OutputGood)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
         }
 
         string reason = ProductionStatusText.Format(factory.Block, factory.Missing);

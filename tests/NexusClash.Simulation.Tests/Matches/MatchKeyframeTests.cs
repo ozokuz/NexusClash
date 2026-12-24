@@ -59,7 +59,7 @@ public sealed class MatchKeyframeTests
         TestDamage.Deal(match, worker, 1);
         Assert.Equal(79, match.GetRobot(worker).Hp);
         hashes.Add(match.ComputeStateHash());
-        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, GoodType.Ore, 1);
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Ore, 1);
         hashes.Add(match.ComputeStateHash());
         Assert.True(TestOrders.Move(match, SideId.Cyan, [worker], new Vector3(10f, 0f, 0f)).Succeeded);
         hashes.Add(match.ComputeStateHash());
@@ -120,7 +120,7 @@ public sealed class MatchKeyframeTests
     public void AQueuedPlacementKeepsItsBuildingDefinitionThroughAKeyframe()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new NexusClash.Simulation.Goods.GoodAmounts(100, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 100));
         match.Submit(SideId.Cyan, MatchOrder.PlaceBuilding(SideId.Cyan, TestMatches.Station, new BuildPlacement(20, 20)), new OrderTag(7));
         SimulationKeyframe keyframe = match.CaptureKeyframe();
 

@@ -1,9 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/StockpileEntry.cs" id="1"]
-[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/wood.png" id="2"]
 
-[node name="Good_Wood" type="PanelContainer" node_paths=PackedStringArray("_icon", "_amount")]
+[node name="StockpileEntry" type="PanelContainer" node_paths=PackedStringArray("_icon", "_amount")]
 theme_type_variation = &"StockpileEntry"
 script = ExtResource("1")
 _icon = NodePath("Row/Icon")
@@ -19,7 +18,6 @@ custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 5
 

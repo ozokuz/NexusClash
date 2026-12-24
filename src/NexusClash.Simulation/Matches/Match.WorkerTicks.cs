@@ -205,7 +205,7 @@ public sealed partial class Match
 
         if (job.CargoAmount > 0 && TryGetStationGood(station, out RawResourceType stationGood) && job.CargoType == stationGood)
         {
-            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), job.CargoType.ToGoodType(), job.CargoAmount);
+            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), job.CargoType.ToGoodId(), job.CargoAmount);
             job.CargoAmount = 0;
         }
 

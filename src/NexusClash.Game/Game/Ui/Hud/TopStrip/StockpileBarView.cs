@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
@@ -13,7 +14,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// <summary>
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
 /// top centre with an icon and number per good, then the Robot cap as used/cap (amber at the cap).
-/// The script binds the Side's Goods and Robot cap to the authored entries. The Goods have no change
+/// The script adds an entry (stockpile_entry.tscn) for each Good of the Good catalog and binds the Side's Goods and Robot cap. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
 /// </summary>
@@ -21,38 +22,37 @@ public sealed partial class StockpileBarView : Node
 {
     public const float EntryIconSize = 18f;
 
+    [Export] private PackedScene _entryScene = null!;
     [Export] private UiPanel _panel = null!;
     [Export] private PanelContainer _robotCapEntry = null!;
     [Export] private Label _robotCapUsed = null!;
     [Export] private Label _robotCapMax = null!;
 
-    private readonly Dictionary<GoodType, Label> _amounts = new();
-    private readonly Dictionary<GoodType, TextureRect> _icons = new();
+    private readonly Dictionary<DefinitionId, Label> _amounts = new();
+    private readonly Dictionary<DefinitionId, TextureRect> _icons = new();
     private SideState? _side;
     private MatchController? _match;
     private GoodAmounts? _shownGoods;
     private int _maxRobots = 24;
 
     public UiPanel Panel => _panel;
-    public string AmountText(GoodType good) => _amounts.TryGetValue(good, out Label? label) ? label.Text : string.Empty;
-    public TextureRect? IconOf(GoodType good) => _icons.TryGetValue(good, out TextureRect? rect) ? rect : null;
+    public string AmountText(DefinitionId good) => _amounts.TryGetValue(good, out Label? label) ? label.Text : string.Empty;
+    public TextureRect? IconOf(DefinitionId good) => _icons.TryGetValue(good, out TextureRect? rect) ? rect : null;
     public string RobotCapText => _robotCapUsed.Text + _robotCapMax.Text;
     public Color RobotCapColor => _robotCapUsed.GetThemeColor("font_color");
     public bool IsAtRobotCap => _side != null && UsedRobotCap() >= _maxRobots;
 
     public override void _Ready()
     {
-        foreach (Node child in _panel.Content.GetChildren())
+        foreach (DefinitionId good in GoodCatalog.All)
         {
-            if (child is not StockpileEntry entry)
-            {
-                continue;
-            }
-
-            GoodType good = entry.Good;
-            _amounts[good] = entry.Amount;
-            _icons[good] = entry.Icon;
-            entry.Icon.Texture = UiIcons.Good(good);
+            StockpileEntry entry = _entryScene.Instantiate<StockpileEntry>();
+            entry.Name = $"Good_{good.Value.ToPascalCase()}";
+            entry.ShowGood(good);
+            _panel.Content.AddChild(entry);
+            _panel.Content.MoveChild(entry, _amounts.Count);
+            _amounts.Add(good, entry.Amount);
+            _icons.Add(good, entry.Icon);
             UiKit.AddTooltip(entry, () => GoodTooltip(good));
         }
 
@@ -156,14 +156,13 @@ public sealed partial class StockpileBarView : Node
     private void ShowGoods(GoodAmounts goods)
     {
         _shownGoods = goods;
-        for (int i = 0; i < GoodCatalog.All.Length; i++)
+        foreach ((DefinitionId good, Label amount) in _amounts)
         {
-            GoodType good = GoodCatalog.All[i];
-            UiKit.SetText(_amounts[good], goods.Get(good).ToString());
+            UiKit.SetText(amount, goods[good].ToString());
         }
     }
 
-    public TooltipContent GoodTooltip(GoodType good)
+    public TooltipContent GoodTooltip(DefinitionId good)
     {
         return new TooltipContent { Title = GoodCatalog.GetDisplayName(good), Body = GoodCatalog.GetUse(good) };
     }

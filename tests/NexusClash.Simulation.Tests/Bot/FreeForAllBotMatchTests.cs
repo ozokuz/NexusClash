@@ -56,12 +56,12 @@ public sealed class FreeForAllBotMatchTests
         GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, MapSeed, TestMapRules.Shipped() with { Format = format }).Map
             ?? throw new InvalidOperationException($"Seed {MapSeed} made no {format} Map.");
         MatchDefinitions definitions = ShippedDefinitions.Create();
-        var start = GoodAmounts.From(definitions.Rules.StartingStockpile);
+        var start = definitions.Rules.StartingStockpile;
         MatchStartSettings settings = new(format, MapSeed)
         {
             Map = map,
             SidesKnowingEnemyHqs = MatchFormats.Sides(format),
-            StartingStockpile = new GoodAmounts(start.Wood * 2, start.Ore * 2, start.Crystal * 2, start.Metal * 2, start.Ammo * 2),
+            StartingStockpile = ShippedGoods.Of(start.Wood * 2, start.Ore * 2, start.Crystal * 2, start.Metal * 2, start.Ammo * 2),
             DepositYieldMultiplier = 1.5f,
         };
         Match match = new(settings, definitions, new DotRecastPathfinder(map.Terrain));

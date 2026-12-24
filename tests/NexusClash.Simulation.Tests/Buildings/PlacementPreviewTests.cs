@@ -92,7 +92,7 @@ public sealed class PlacementPreviewTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
         TestMatches.RunTicks(match, 1);
         return match;
     }

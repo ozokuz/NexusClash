@@ -93,7 +93,11 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        Goods.Deposit(issuer, GoodsContext.SideWide, new GoodAmounts(amount, amount, amount, amount, amount));
+        foreach (GoodRecord good in Definitions.Goods)
+        {
+            Goods.Deposit(issuer, GoodsContext.SideWide, good.Id, amount);
+        }
+
         return OrderRejection.None;
     }
 }

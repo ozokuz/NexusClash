@@ -84,7 +84,6 @@ public sealed partial class SelectionPanelView : Node
     public override void _Ready()
     {
         _recipeRow.SetCost(default);
-        _magazineBar.SetIcon(UiIcons.Good(GoodType.Ammo), Colors.White);
         BindGroup(RobotType.Worker, _workerGroupButton, _workerGroupCount, _workerGroupIcon);
         BindGroup(RobotType.CombatRobot, _combatGroupButton, _combatGroupCount, _combatGroupIcon);
         _robotTiles.TileClicked += OnRobotTileClicked;

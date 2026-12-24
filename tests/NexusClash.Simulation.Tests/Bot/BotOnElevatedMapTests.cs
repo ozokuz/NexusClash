@@ -143,8 +143,8 @@ public sealed class BotOnElevatedMapTests
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = false };
         Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, GoodType.Wood, 2000);
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, GoodType.Ore, 2000);
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Wood, 2000);
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ore, 2000);
         return new MatchRunner(match, [new MatchBot(SideId.Orange)]);
     }
 

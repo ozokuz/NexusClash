@@ -89,9 +89,12 @@ internal sealed partial class BotWorld
 
     public GoodAmounts Stockpile => Match.Goods.Available(Side, GoodsContext.SideWide);
 
+    /// <summary>How much of one Good the Stockpile holds, without listing the rest.</summary>
+    public int InStockpile(DefinitionId good) => Match.Goods.Available(Side, GoodsContext.SideWide, good);
+
     public bool CanAfford(GoodAmounts cost) => Match.Goods.CanAfford(Side, GoodsContext.SideWide, cost);
 
-    public GoodAmounts BuildingCost(DefinitionId building) => GoodAmounts.From(Match.Definitions.GetBuilding(building).Cost);
+    public GoodAmounts BuildingCost(DefinitionId building) => Match.Definitions.GetBuilding(building).Cost;
 
     public Vector2 Footprint(DefinitionId building) => BuildGrid.FootprintOf(Match.Definitions.GetBuilding(building), BuildRotation.Deg0);
 

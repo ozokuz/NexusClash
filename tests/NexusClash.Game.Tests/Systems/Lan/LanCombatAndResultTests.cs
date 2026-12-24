@@ -44,10 +44,10 @@ public sealed class LanCombatAndResultTests
             hostMatch.FogOfWar!.RefreshVisibility();
             LanMatchSync hostSync = hostMatch.LanSync!;
 
-            hostMatch.AddGoods(SideId.Cyan, GoodType.Wood, 200);
-            hostMatch.AddGoods(SideId.Cyan, GoodType.Ore, 200);
-            hostMatch.AddGoods(SideId.Orange, GoodType.Wood, 200);
-            hostMatch.AddGoods(SideId.Orange, GoodType.Ore, 200);
+            hostMatch.AddGoods(SideId.Cyan, ShippedGoods.Wood, 200);
+            hostMatch.AddGoods(SideId.Cyan, ShippedGoods.Ore, 200);
+            hostMatch.AddGoods(SideId.Orange, ShippedGoods.Wood, 200);
+            hostMatch.AddGoods(SideId.Orange, ShippedGoods.Ore, 200);
 
             Building hostMunitions = LanTestHelper.PlaceOperationalBuilding(hostMatch, SideId.Cyan, BuildingType.MunitionsFactory,
                 hostMatch.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
@@ -90,7 +90,7 @@ public sealed class LanCombatAndResultTests
             GoodAmounts hostGoods = hostMatch.GoodsOf(SideId.Cyan);
             MatchStaging.SetAmmo(hostMatch, guestCombat, 0);
             MatchStaging.SetAmmo(hostCombat, 0);
-            MatchStaging.SetGoods(hostMatch, SideId.Cyan, new GoodAmounts(hostGoods.Wood, hostGoods.Ore, hostGoods.Crystal, hostGoods.Metal, 0));
+            MatchStaging.SetGoods(hostMatch, SideId.Cyan, ShippedGoods.Of(hostGoods.Wood, hostGoods.Ore, hostGoods.Crystal, hostGoods.Metal, 0));
             LanTestHelper.WarpRobot(hostCombat, hostTurret.GlobalPosition + new Vector3(1.5f, 0f, 2.5f));
             LanTestHelper.WarpRobot(hostMatch, guestCombat, hostTurret.GlobalPosition + new Vector3(4.5f, 0f, 0f));
             MatchStaging.SetGoods(hostMatch, SideId.Cyan, hostGoods);

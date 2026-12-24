@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
@@ -10,7 +11,7 @@ namespace NexusClash.Tests.Shared;
 /// </summary>
 internal static class TestGoods
 {
-    public static void AddGoods(this MatchController match, SideId side, GoodType good, int amount)
+    public static void AddGoods(this MatchController match, SideId side, DefinitionId good, int amount)
     {
         match.Goods.Deposit(side, GoodsContext.SideWide, good, amount);
         match.RefreshViewBetweenTicks();

@@ -1,3 +1,4 @@
+using NexusClash.Tests.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,15 +32,11 @@ public sealed class DefinitionRecordConversionTests
     [TestCase]
     public void EveryTypeHasItsOwnStableId()
     {
-        AssertThat(DefinitionIds.Of(GoodType.Wood).Value).IsEqual("wood");
-        AssertThat(DefinitionIds.Of(GoodType.Ammo).Value).IsEqual("ammo");
-        AssertThat(DefinitionIds.Of(RawResourceType.Crystal).Value).IsEqual("crystal");
         AssertThat(DefinitionIds.Of(RobotType.Worker).Value).IsEqual("worker");
         AssertThat(DefinitionIds.Of(RobotType.CombatRobot).Value).IsEqual("combat_robot");
         AssertThat(DefinitionIds.Of(BuildingType.HQ).Value).IsEqual("hq");
         AssertThat(DefinitionIds.Of(BuildingType.MunitionsFactory).Value).IsEqual("munitions_factory");
 
-        AssertDistinct(Enum.GetValues<GoodType>().Select(DefinitionIds.Of));
         AssertDistinct(Enum.GetValues<RobotType>().Select(DefinitionIds.Of));
         AssertDistinct(Enum.GetValues<BuildingType>().Select(DefinitionIds.Of));
     }
@@ -48,7 +45,7 @@ public sealed class DefinitionRecordConversionTests
     [RequireGodotRuntime]
     public void AGoodConvertsToItsRecord()
     {
-        GoodDefinition good = new() { Type = GoodType.Ore, DisplayName = "Ore", DepositYield = 180 };
+        GoodDefinition good = new() { Id = "ore", DisplayName = "Ore", DepositYield = 180 };
 
         AssertThat(good.ToRecord()).IsEqual(new GoodRecord { Id = _ore, DepositYield = 180 });
     }
@@ -61,8 +58,7 @@ public sealed class DefinitionRecordConversionTests
         {
             Type = RobotType.CombatRobot,
             DisplayName = "Combat robot",
-            CrystalCost = 4,
-            MetalCost = 8,
+            BuildCost = new() { ["crystal"] = 4, ["metal"] = 8 },
             BuildSeconds = 24f,
             MaxHp = 120,
             Speed = 3f,
@@ -74,6 +70,7 @@ public sealed class DefinitionRecordConversionTests
             AttackInterval = 1f,
             AttackRange = 7f,
             MagazineCapacity = 24,
+            WeaponGood = "ammo",
             InteractionReach = 1.25f,
         };
 
@@ -92,6 +89,7 @@ public sealed class DefinitionRecordConversionTests
             AttackInterval = 1f,
             AttackRange = 7f,
             MagazineCapacity = 24,
+            WeaponGood = _ammo,
             InteractionReach = 1.25f,
         });
     }
@@ -105,8 +103,7 @@ public sealed class DefinitionRecordConversionTests
             Type = BuildingType.Turret,
             Buildable = true,
             MaxPerSide = 3,
-            WoodCost = 30,
-            OreCost = 20,
+            Cost = new() { ["wood"] = 30, ["ore"] = 20 },
             ConstructionSeconds = 10f,
             MaxHp = 200,
             SightRange = 12f,
@@ -114,6 +111,7 @@ public sealed class DefinitionRecordConversionTests
             WeaponDamage = 12,
             ShotInterval = 1.2f,
             WeaponRange = 9f,
+            WeaponGood = "ammo",
         };
 
         AssertThat(turret.ToRecord()).IsEqual(new BuildingRecord
@@ -130,6 +128,7 @@ public sealed class DefinitionRecordConversionTests
             WeaponDamage = 12,
             ShotInterval = 1.2f,
             WeaponRange = 9f,
+            WeaponGood = _ammo,
         });
     }
 
@@ -143,12 +142,14 @@ public sealed class DefinitionRecordConversionTests
             IsResourceStation = true,
             StationResourceType = RawResourceType.Crystal,
         };
-        BuildingDefinition factory = new() { Type = BuildingType.MetalFactory, IsAutomaticFactory = true };
+        BuildingDefinition factory = new() { Type = BuildingType.MetalFactory, IsAutomaticFactory = true, RearmGood = "metal" };
         BuildingDefinition robotFactory = new() { Type = BuildingType.RobotFactory, IsRobotFactory = true };
 
         AssertThat(station.ToRecord().StationGood).IsEqual(_crystal);
         AssertThat(factory.ToRecord().StationGood).IsNull();
         AssertThat(factory.ToRecord().IsAutomaticFactory).IsTrue();
+        AssertThat(factory.ToRecord().RearmGood).IsEqual(_metal);
+        AssertThat(robotFactory.ToRecord().RearmGood).IsNull();
         AssertThat(robotFactory.ToRecord().IsRobotFactory).IsTrue();
     }
 
@@ -159,10 +160,9 @@ public sealed class DefinitionRecordConversionTests
         FactoryRecipeDefinition recipe = new()
         {
             FactoryType = BuildingType.MunitionsFactory,
-            OutputGood = GoodType.Ammo,
+            OutputGood = "ammo",
             OutputAmount = 12,
-            InputMetal = 1,
-            InputCrystal = 2,
+            Inputs = new() { ["metal"] = 1, ["crystal"] = 2 },
             CycleSeconds = 6f,
         };
 
@@ -208,8 +208,7 @@ public sealed class DefinitionRecordConversionTests
             StartingWorkers = 4,
             MaxRobotsPerSide = 60,
             MaxWaitingRobots = 7,
-            StartingWood = 150,
-            StartingCrystal = 10,
+            StartingStockpile = new() { ["wood"] = 150, ["crystal"] = 10 },
             WaypointReachDistance = 0.4f,
             ConstructionMaxSpeedMultiplier = 3f,
             DeconstructRefundFraction = 0.5f,
@@ -315,7 +314,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.Goods.Select(g => g.Id.Value).ToArray())
             .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo" });
         AssertThat(definitions.GetGood(_wood).DepositYield)
-            .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(GoodType.Wood), 1f));
+            .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(ShippedGoods.Wood), 1f));
 
         RobotRecord worker = definitions.GetRobot(DefinitionIds.Of(RobotType.Worker));
         AssertThat(worker.MaxHp).IsEqual(config.WorkerMaxHp);
@@ -402,7 +401,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(all.Distinct().Count()).IsEqual(all.Length);
     }
 
-    private static ValueList<GoodAmount> Amounts(params GoodAmount[] amounts) => ValueList.Create<GoodAmount>(amounts);
+    private static GoodAmounts Amounts(params GoodAmount[] amounts) => [.. amounts];
 
     private static ValueList<float> Floats(params float[] values) => ValueList.Create<float>(values);
 

@@ -3,6 +3,7 @@ using System.Globalization;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
@@ -57,7 +58,7 @@ public static class MatchSettingsDescriptions
         List<string> yields = new();
         foreach (RawResourceType raw in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
         {
-            var good = raw.ToGoodType();
+            DefinitionId good = raw.ToGoodId();
             int yield = MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);
             yields.Add($"{yield} {GoodCatalog.GetDisplayName(good)}");
         }
@@ -75,9 +76,9 @@ public static class MatchSettingsDescriptions
     private static string FormatGoods(GoodAmounts amounts)
     {
         List<string> parts = new();
-        foreach (GoodType good in GoodCatalog.All)
+        foreach (DefinitionId good in GoodCatalog.All)
         {
-            int amount = amounts.Get(good);
+            int amount = amounts[good];
             if (amount > 0)
             {
                 parts.Add($"{amount} {GoodCatalog.GetDisplayName(good)}");

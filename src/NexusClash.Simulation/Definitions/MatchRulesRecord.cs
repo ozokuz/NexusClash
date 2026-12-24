@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -12,7 +14,7 @@ public sealed record MatchRulesRecord
 
     /// <summary>How many Robots may wait behind a Robot Factory's active build; a Robot past that is refused.</summary>
     public int MaxWaitingRobots { get; init; }
-    public ValueList<GoodAmount> StartingStockpile { get; init; } = [];
+    public GoodAmounts StartingStockpile { get; init; } = [];
 
     public int MovingAvoidancePriority { get; init; }
     public int IdleAvoidancePriority { get; init; }

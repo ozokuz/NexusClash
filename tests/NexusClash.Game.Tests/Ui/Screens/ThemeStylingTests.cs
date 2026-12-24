@@ -66,8 +66,8 @@ public sealed class ThemeStylingTests
             HumanPlayerInput input = nav.Arena.PlayerInput;
             SideState side = match.GetSide(SideId.Cyan);
 
-            match.AddGoods(side.Side, GoodType.Wood, 500);
-            match.AddGoods(side.Side, GoodType.Ore, 500);
+            match.AddGoods(side.Side, ShippedGoods.Wood, 500);
+            match.AddGoods(side.Side, ShippedGoods.Ore, 500);
             Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
             MatchStaging.FinishConstruction(factory);
             input.Selection.SelectSingleBuilding(factory);

@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Tests.Shared;
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -54,7 +55,7 @@ internal static class StageScenarios
     public static ScenarioBuilder BaseExpansion(MatchFormat format = MatchFormat.OneVsOne, int seed = DefaultSeed) =>
         ScenarioBuilder.OnGeneratedMap(seed, format).ForEachSide((builder, side) => EstablishedBase(builder, side)
             .WithRobots(side, CombatRobot, 2)
-            .WithGoods(side, new GoodAmounts(wood: 200, ore: 150, crystal: 20, metal: 10, ammo: 24))
+            .WithGoods(side, ShippedGoods.Of(wood: 200, ore: 150, crystal: 20, metal: 10, ammo: 24))
             .WithBot(side));
 
     /// <summary>
@@ -73,7 +74,7 @@ internal static class StageScenarios
         return builder.ForEachSide((b, side) => EstablishedBase(b, side)
             .WithBuilding(side, Turret)
             .WithRobots(side, CombatRobot, ArmySize)
-            .WithGoods(side, new GoodAmounts(wood: 100, ore: 100, crystal: 20, metal: 20, ammo: 96))
+            .WithGoods(side, ShippedGoods.Of(wood: 100, ore: 100, crystal: 20, metal: 20, ammo: 96))
             .WithBot(side));
     }
 
@@ -87,7 +88,7 @@ internal static class StageScenarios
         ScenarioBuilder.OnGeneratedMap(seed, format)
             .ForEachSide((b, side) => EstablishedBase(b, side).WithBuilding(side, Turret).WithRobots(side, CombatRobot, Defenders))
             .WithRobots(SideId.Cyan, CombatRobot, ArmySize)
-            .WithGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 192))
+            .WithGoods(SideId.Cyan, ShippedGoods.Of(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 192))
             .WithBot(SideId.Cyan);
 
     /// <summary>
@@ -96,7 +97,7 @@ internal static class StageScenarios
     /// </summary>
     public static ScenarioBuilder BotDecisions(int seed = DefaultSeed) =>
         EstablishedBase(ScenarioBuilder.OnGeneratedMap(seed), SideId.Cyan)
-            .WithGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 96))
+            .WithGoods(SideId.Cyan, ShippedGoods.Of(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 96))
             .WithBot(SideId.Cyan);
 
     /// <summary>Declares <paramref name="side"/>'s opening build order done: staffed Stations and the three factories.</summary>

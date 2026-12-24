@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-Type = 4
+Id = "ammo"
 DisplayName = "Ammo"
 Use = "Made from Metal. Consumed when Combat robots and Turrets fire."
 Icon = ExtResource("2")

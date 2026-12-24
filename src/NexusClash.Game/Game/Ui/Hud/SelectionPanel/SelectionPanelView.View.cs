@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Robots.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -145,7 +146,7 @@ public sealed partial class SelectionPanelView
             float range = config != null ? config.TurretRange : 9f;
             int damage = config != null ? config.TurretDamage : 12;
             string weapon = $"Damage {damage}  •  Range {range:0}m";
-            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret)}\n{weapon}" : weapon);
+            UiKit.SetText(_detailsText, detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood)}\n{weapon}" : weapon);
         }
         else if (BuildingCatalog.TryGetStationResourceType(type, out RawResourceType stationResource))
         {
@@ -193,8 +194,9 @@ public sealed partial class SelectionPanelView
             return;
         }
 
-        string activity = StatusText.Activity(detail.Activity);
-        string stop = StatusText.Stop(detail.Stop);
+        DefinitionId? weaponGood = _match?.Definitions?.GetRobot(robot.Definition).WeaponGood;
+        string activity = StatusText.Activity(detail.Activity, weaponGood);
+        string stop = StatusText.Stop(detail.Stop, weaponGood);
         if (combat && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
@@ -209,7 +211,7 @@ public sealed partial class SelectionPanelView
         if (worker)
         {
             int carry = WorkerOrderPlanner.GetCarryCapacity(_match);
-            var good = detail.Cargo.ToGoodType();
+            DefinitionId good = detail.Cargo.ToGoodId();
             _cargoBar.SetIcon(UiIcons.Good(good), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
                 $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFill(good));
@@ -219,7 +221,8 @@ public sealed partial class SelectionPanelView
         {
             int capacity = detail.MagazineCapacity;
             int ammo = detail.Ammo ?? 0;
-            _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillAmmo);
+            _magazineBar.SetIcon(weaponGood is { } fired ? UiIcons.Good(fired) : null, Colors.White);
+            _magazineBar.Set(capacity > 0 ? ammo / (float)capacity : 0f, $"Magazine {ammo}/{capacity}", UiStyles.BarFillMagazine);
         }
     }
 

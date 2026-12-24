@@ -71,7 +71,7 @@ public sealed class ObserverTests
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true, format: MatchFormat.TwoVsTwo);
         SideId ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[1];
-        TestMatches.SetGoods(match, ally, new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
+        TestMatches.SetGoods(match, ally, ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 0, ammo: 30));
         EntityId turret = match.AddBuilding(ally, TestMatches.Turret, _west);
         EntityId factory = match.AddBuilding(ally, TestMatches.MetalFactory, _west + new Vector3(0f, 0f, 8f));
         TestMatches.RunTicks(match, 2);

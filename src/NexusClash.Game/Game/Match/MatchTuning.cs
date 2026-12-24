@@ -1,5 +1,5 @@
 using System;
-using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
@@ -9,8 +9,7 @@ namespace NexusClash.Match;
 [Serializable]
 public struct BuildingTuning
 {
-    public int WoodCost;
-    public int OreCost;
+    public GoodAmounts Cost;
     public float ConstructionSeconds;
     public int MaxHp;
     public float SightRange;
@@ -20,7 +19,7 @@ public struct BuildingTuning
 [Serializable]
 public struct FactoryRecipeTuning
 {
-    public GoodType OutputGood;
+    public DefinitionId OutputGood;
     public int OutputAmount;
     public GoodAmounts InputCost;
     public float CycleSeconds;

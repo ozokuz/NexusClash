@@ -178,8 +178,8 @@ public sealed partial class BuildingPlacementTests
             await runner.SimulateFrames(1);
 
             SideState playerSide = match.GetSide(SideId.Cyan);
-            match.AddGoods(playerSide.Side, GoodType.Wood, 200);
-            match.AddGoods(playerSide.Side, GoodType.Ore, 200);
+            match.AddGoods(playerSide.Side, ShippedGoods.Wood, 200);
+            match.AddGoods(playerSide.Side, ShippedGoods.Ore, 200);
 
             string lastCursorMessage = string.Empty;
             string lastRefusalMessage = string.Empty;
@@ -230,8 +230,8 @@ public sealed partial class BuildingPlacementTests
             AssertThat(string.IsNullOrEmpty(placement.MissingGoods)).IsFalse();
 
             // Restore stockpile and normal confirm (keepPlacing = false) -> places building and exits placement mode.
-            match.AddGoods(playerSide.Side, GoodType.Wood, 100);
-            match.AddGoods(playerSide.Side, GoodType.Ore, 100);
+            match.AddGoods(playerSide.Side, ShippedGoods.Wood, 100);
+            match.AddGoods(playerSide.Side, ShippedGoods.Ore, 100);
             bool normalPlaced = placement.TryConfirmPlacementAt(secondSpot, new Vector2(450f, 300f), keepPlacing: false);
             AssertThat(normalPlaced).IsTrue();
             AssertThat(placement.IsPlacing).IsFalse();
@@ -259,8 +259,8 @@ public sealed partial class BuildingPlacementTests
             BuildingPlacementController placement = arena.PlacementController;
             match.InitializeMatch();
             await runner.SimulateFrames(1);
-            match.AddGoods(SideId.Cyan, GoodType.Wood, 500);
-            match.AddGoods(SideId.Cyan, GoodType.Ore, 500);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Wood, 500);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, 500);
 
             placement.BeginPlacement(BuildingType.RobotFactory);
             Vector3 openSpot = FindValidSpotNear(match, SideId.Cyan, BuildingType.RobotFactory, new Vector3(-24f, 0f, -24f), includeCost: true);
@@ -308,8 +308,8 @@ public sealed partial class BuildingPlacementTests
             BuildingPlacementController placement = arena.PlacementController;
             match.InitializeMatch();
             await runner.SimulateFrames(1);
-            match.AddGoods(SideId.Cyan, GoodType.Wood, 500);
-            match.AddGoods(SideId.Cyan, GoodType.Ore, 500);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Wood, 500);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, 500);
             string lastCursorMessage = string.Empty;
             placement.CursorMessageShown += (msg, _) => lastCursorMessage = msg;
 

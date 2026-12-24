@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
@@ -145,9 +146,9 @@ public sealed class LanJoinAndMovementTests
     [RequireGodotRuntime]
     public void OpeningStockpilesAndStockpilePrivacyAcrossLanMatches()
     {
-        GoodAmounts opening = new(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24);
-        GoodAmounts hostPrivateGoods = new(wood: 50, ore: 60, crystal: 70, metal: 80, ammo: 90);
-        GoodAmounts guestRemaining = new(wood: 20, ore: 10, crystal: 4);
+        GoodAmounts opening = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24);
+        GoodAmounts hostPrivateGoods = ShippedGoods.Of(wood: 50, ore: 60, crystal: 70, metal: 80, ammo: 90);
+        GoodAmounts guestRemaining = ShippedGoods.Of(wood: 20, ore: 10, crystal: 4);
 
         for (int matchNumber = 1; matchNumber <= 2; matchNumber++)
         {
@@ -172,7 +173,7 @@ public sealed class LanJoinAndMovementTests
                 byte[]? spentBytes = null;
                 if (matchNumber == 1)
                 {
-                    AssertThat(host.TrySpendGoods(SideId.Orange, new GoodAmounts(wood: 20, ore: 10, crystal: 4, ammo: 24))).IsTrue();
+                    AssertThat(host.TrySpendGoods(SideId.Orange, ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, ammo: 24))).IsTrue();
                     spentBytes = LanTestHelper.SerializeGuestSnapshot(host.LanSync!);
                 }
 
@@ -292,9 +293,9 @@ public sealed class LanJoinAndMovementTests
     private static void AssertStockpileBar(StockpileBarView bar, GoodAmounts amounts)
     {
         bar.Refresh();
-        foreach (GoodType good in GoodCatalog.All)
+        foreach (DefinitionId good in GoodCatalog.All)
         {
-            AssertThat(bar.AmountText(good)).IsEqual(amounts.Get(good).ToString());
+            AssertThat(bar.AmountText(good)).IsEqual(amounts[good].ToString());
         }
     }
 }

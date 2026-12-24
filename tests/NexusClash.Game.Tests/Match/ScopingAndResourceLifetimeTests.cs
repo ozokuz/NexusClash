@@ -1,3 +1,4 @@
+using NexusClash.Tests.Shared;
 using System;
 using System.Collections.Generic;
 using GdUnit4;
@@ -84,7 +85,7 @@ public sealed class ScopingAndResourceLifetimeTests
             WorkerCarryCapacity = 11,
             WorkerMeleeDamage = 7
         };
-        configA.Turret.WoodCost = 33;
+        configA.Turret.Cost = ShippedGoods.Of(wood: 33);
 
         MatchConfig configB = new()
         {
@@ -92,7 +93,7 @@ public sealed class ScopingAndResourceLifetimeTests
             WorkerCarryCapacity = 22,
             WorkerMeleeDamage = 19
         };
-        configB.Turret.WoodCost = 77;
+        configB.Turret.Cost = ShippedGoods.Of(wood: 77);
 
         ArenaBuildResult arenaA = ArenaBuilder.BuildArena(rootA, configA, initializeMatch: true);
         ArenaBuildResult arenaB = ArenaBuilder.BuildArena(rootB, configB, initializeMatch: true);

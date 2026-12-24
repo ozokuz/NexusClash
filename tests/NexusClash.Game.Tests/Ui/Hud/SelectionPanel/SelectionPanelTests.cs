@@ -61,7 +61,7 @@ public sealed class SelectionPanelTests
             view.Refresh(input.Selection, side, match);
             AssertThat(view.TitleLabel.Text).IsEqual("Combat robot");
             AssertThat(view.MagazineBar.Visible).IsTrue();
-            AssertThat(view.MagazineBar.Icon.Texture).IsEqual(UiIcons.Good(GoodType.Ammo));
+            AssertThat(view.MagazineBar.Icon.Texture).IsEqual(UiIcons.Good(ShippedGoods.Ammo));
             AssertThat(view.CargoBar.Visible).IsFalse();
 
             MatchStaging.SetAmmo(combat, 3);
@@ -108,12 +108,12 @@ public sealed class SelectionPanelTests
             SelectionPanelView view = hud!.SelectionView;
             RobotFactoryPanelView factoryView = view.FactoryPanel;
 
-            match.AddGoods(side.Side, GoodType.Wood, 500);
-            match.AddGoods(side.Side, GoodType.Ore, 500);
+            match.AddGoods(side.Side, ShippedGoods.Wood, 500);
+            match.AddGoods(side.Side, ShippedGoods.Ore, 500);
             Building building = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
             MatchStaging.FinishConstruction(building);
             RobotFactory? factory = building.RobotFactory;
-            match.TrySpendGoods(side.Side, new GoodAmounts(0, 0, match.GoodsOf(side.Side).Crystal, match.GoodsOf(side.Side).Metal, 0));
+            match.TrySpendGoods(side.Side, ShippedGoods.Of(0, 0, match.GoodsOf(side.Side).Crystal, match.GoodsOf(side.Side).Metal, 0));
 
             input.Selection.SelectSingleBuilding(building);
             view.Refresh(input.Selection, side, match);
@@ -141,8 +141,8 @@ public sealed class SelectionPanelTests
             AssertThat(factoryView.SlotIcon(0).Texture).IsEqual(UiIcons.Robot(RobotType.CombatRobot));
 
             // Goods arrive -> Producing + teal ring
-            match.AddGoods(side.Side, GoodType.Metal, 400);
-            match.AddGoods(side.Side, GoodType.Crystal, 400);
+            match.AddGoods(side.Side, ShippedGoods.Metal, 400);
+            match.AddGoods(side.Side, ShippedGoods.Crystal, 400);
             TestTicks.RunSeconds(match, 0.1f);
             view.Refresh(input.Selection, side, match);
             AssertThat(factory.HasActiveBuild).IsTrue();
