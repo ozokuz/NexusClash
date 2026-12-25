@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 71;
+    public const int Current = 72;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -69,5 +69,6 @@ public static class SimulationVersion
         "69: Madam Corvina and The Back Room; Heroes may mark whom they hit, throw blades in a fan, send a storm elsewhere, know other Sides' Stockpiles, and spoil the next batch a building finishes (#115)",
         "70: Bots may add a factory while they save, and a hoarding one keeps its Workers until its Hero building stands; the Cinderhoard's fighters and Heroes are weaker and their Workers arrive slower (#111)",
         "71: Workers arrive more slowly at the Combhold's HQ and Hex Hives (#123)",
+        "72: Bots keep hunting a thief whose first hunters died; Workers arrive more slowly at the Blackquill's HQ, Hookblades strike harder but less often, and their Bot builds its Boarding School last (#117)",
     ];
 }

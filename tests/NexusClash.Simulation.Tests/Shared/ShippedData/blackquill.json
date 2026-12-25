@@ -20,7 +20,7 @@
     "UnitCap": 32,
     "UnusedGoodsBecome": "shinies",
     "BotPlan": {
-      "Opening": ["crow_wood_station", "crow_ore_station", "boarding_school", "smithy", "fences_stall", "crow_crystal_station"],
+      "Opening": ["crow_wood_station", "crow_ore_station", "smithy", "fences_stall", "crow_crystal_station", "boarding_school"],
       "Expansions": [{ "Building": "crows_nest", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],
       "StockedFighterCosts": 2,
       "SpareHousing": 4,
@@ -63,8 +63,8 @@
       "Speed": 3.6,
       "SightRange": 10,
       "Weapon": {
-        "Damage": 10,
-        "Interval": 1,
+        "Damage": 16,
+        "Interval": 1.5,
         "Range": 1.25,
         "PicksTargets": true,
         "Charge": { "EngageRange": 8, "Leash": 12 },
@@ -319,7 +319,7 @@
       "DepthCells": 4,
       "IsHq": true,
       "Housing": 8,
-      "Arrivals": { "Unit": "crow_worker", "Seconds": 40 }
+      "Arrivals": { "Unit": "crow_worker", "Seconds": 50 }
     }
   ],
   "Recipes": [
