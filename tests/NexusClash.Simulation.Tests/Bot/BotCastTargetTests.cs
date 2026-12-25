@@ -60,7 +60,8 @@ public sealed class BotCastTargetTests
     public void ItSpendsAsLargeAShareAsItsStockpileAllows(int mana, int choice)
     {
         Match match = Stage(TestCaster.Cast(
-            new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.Direction) with { Choices = [0.25f, 0.5f, 1f] }, ShippedElarans.Id);
+            new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.Direction) with
+        { Choices = [0.25f, 0.5f, 1f] }, ShippedElarans.Id);
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(ShippedGoods.Mana, mana)]);
         match.SpawnUnit(SideId.Orange, ShippedElarans.Guard, _hero + new Vector3(4f, 0f, 0f));
         match.SpawnUnit(SideId.Orange, ShippedElarans.Guard, _hero + new Vector3(5.5f, 0f, 0f));

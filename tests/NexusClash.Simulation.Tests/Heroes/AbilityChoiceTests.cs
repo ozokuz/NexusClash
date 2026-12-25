@@ -15,7 +15,8 @@ namespace NexusClash.Simulation.Tests.Heroes;
 public sealed class AbilityChoiceTests
 {
     private static readonly AbilityRecord _spend = TestCaster.Cast(
-        new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.Direction) with { Choices = [0.25f, 0.5f, 1f] };
+        new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.Direction) with
+    { Choices = [0.25f, 0.5f, 1f] };
 
     [Theory]
     [InlineData(1, 3, 29)] // 20, and 3 for each Mana.
