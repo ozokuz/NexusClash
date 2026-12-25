@@ -61,16 +61,24 @@ public sealed class BotHoardTests
         Assert.Equal(spends, bought);
     }
 
+    /// <summary>The fighters would use up the Metal its Hero building takes.</summary>
     [Fact]
-    public void WithMoreThanAFullHoardItKeepsFewerWorkersAndMoreFighters()
+    public void WithMoreThanAFullHoardItKeepsFewerWorkersAndMoreFightersOnceItsHeroBuildingStands()
     {
         int full = _rule.MaxLevel * _rule.WeightPerLevel;
 
-        Assert.True(FightersFrom(full * 3) > FightersFrom(full));
+        Assert.True(FightersFrom(full * 3, hasHeroBuilding: true) > FightersFrom(full, hasHeroBuilding: true));
+        Assert.Equal(FightersFrom(full, hasHeroBuilding: false), FightersFrom(full * 3, hasHeroBuilding: false));
 
-        static int FightersFrom(int weight)
+        static int FightersFrom(int weight, bool hasHeroBuilding)
         {
-            Stage stage = Staged(Hoard(weight), workers: 8, spearlings: 0);
+            // Without Crystal it can't build one itself.
+            Stage stage = Staged(ShippedGoods.Of(wood: weight - 90, metal: 30), workers: 8, spearlings: 0);
+            if (hasHeroBuilding)
+            {
+                stage.Match.AddBuilding(SideId.Cyan, new DefinitionId("volcano_nest"), _hq + new Vector3(20f, 0f, 16f));
+            }
+
             stage.Run(30f);
             return stage.Match.Units.Count(unit => unit.Side == SideId.Cyan && unit.Definition != ShippedCinderhoard.Worker);
         }
