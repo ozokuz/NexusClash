@@ -216,6 +216,25 @@ public sealed class AmberlynAbilityTests
         Assert.Empty(match.AbilityAreas);
     }
 
+    [Fact]
+    public void ASwarmGoesOnStingingAUnitThatWentInside()
+    {
+        Match match = TestHeroes.Match(ShippedCombhold.Id, ShippedElarans.Id);
+        UnitState queen = Spawn(match, ShippedHeroes.Amberlyn, 0f);
+        EntityId barracks = CombholdStage.Building(match, ShippedElarans.Barracks, 8f, 0f, SideId.Orange);
+        UnitState worker = Spawn(match, ShippedElarans.Worker, 8f, 3f, SideId.Orange);
+        TestMatches.SetGoods(match, SideId.Orange, ShippedDefinitions.Retrain(ShippedElarans.Barracks, ShippedElarans.Worker, ShippedElarans.Guard).Cost);
+        TestHeroes.MustCast(match, queen.Id, Swarm, target: worker.Id);
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.Retrain(SideId.Orange, [worker.Id], barracks, ShippedElarans.Guard)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => !worker.Inside.IsNone, 3f));
+        int hp = worker.Hp;
+
+        CombholdStage.Seconds(match, 2f);
+
+        Assert.False(worker.Inside.IsNone);
+        Assert.Equal(hp - (2 * _swarm.DamagePerSecond), worker.Hp);
+    }
+
     // --- Royal Presence -----------------------------------------------------------------------
 
     /// <summary>Where the next Worker of a Hex Hive at the origin arrives.</summary>
