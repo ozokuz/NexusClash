@@ -15,7 +15,7 @@ public sealed class SideBooks
 
     public SideId Side { get; }
 
-    /// <summary>Its Credits. Only Upkeep takes them below zero.</summary>
+    /// <summary>Its Credits. Only Upkeep and Freight take them below zero.</summary>
     public Credits Credits => new(_hundredths);
 
     internal void Receive(Credits amount) => _hundredths += amount.Hundredths;

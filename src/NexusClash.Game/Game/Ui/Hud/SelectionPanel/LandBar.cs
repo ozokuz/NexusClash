@@ -76,7 +76,7 @@ public sealed partial class LandBar : VBoxContainer
         }
 
         ShowCharter(mine && isWorking && record.IsHq, view.SideOf(side)?.Land, definitions.ModeOrDefault(match.Config.Mode).Economy?.Land);
-        string status = mine && isWorking && record.IsHq && view.SideOf(side)?.Land is SideLandView claims ? $"Claims in use {claims.ClaimsInUse}/{claims.Claims}"
+        string status = _charterButton.Visible ? CharterCost(view.SideOf(side)!.Land!, definitions.ModeOrDefault(match.Config.Mode).Economy!.Land!)
             : sellable ? _freight.TextAt(match, building) : string.Empty;
         UiKit.SetText(_statusLabel, status);
         UiKit.SetActive(_statusLabel, status.Length > 0);
@@ -145,10 +145,13 @@ public sealed partial class LandBar : VBoxContainer
 
         bool isLeft = own!.Charters < rules!.Charters.Count;
         _charterButton.Interactable = isLeft;
-        _charterButton.Text = isLeft
-            ? $"Charter for {rules.ClaimsPerCharter} Claims: {rules.Charters[own.Charters].Credits} Credits, {_match!.Config.Goods.FormatMissing(rules.Charters[own.Charters].Goods, default)}"
-            : "Every Charter raised";
+        _charterButton.Text = isLeft ? $"Raise Charter (+{rules.ClaimsPerCharter} Claims)" : "Every Charter raised";
     }
+
+    /// <summary>"Next Charter: 200 Credits, 40 Wood and 40 Ore"; empty when none is left.</summary>
+    private string CharterCost(SideLandView own, LandRecord rules) => own.Charters < rules.Charters.Count
+        ? $"Next Charter: {rules.Charters[own.Charters].Credits} Credits, {_match!.Config.Goods.FormatMissing(rules.Charters[own.Charters].Goods, default)}"
+        : string.Empty;
 
     private void ShowPurchases(IEnumerable<OfferView> offers, SideBooksView? books)
     {

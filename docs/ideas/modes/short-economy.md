@@ -199,15 +199,15 @@ Money is never the main limit. Room is. Good players know what they would do wit
 
 A Claim is the right to put one building on one place, on a Deposit or on free ground. Everything that makes, stores or studies something needs one. The HQ, the houses of your people and your Hero's Home don't.
 
-- **Rule:** you start with six. The second, third and fourth **Charter** at the HQ give three more each. They cost Credits and Goods: first Planks and Stone, then Tools and Glass, then Instruments and Clothes. More Claims come only from auctions, Glades and Map events.
+- **Rule:** you start with six. The second, third and fourth **Charter** at the HQ give three more each. They cost Credits and Goods: first Planks and Stone, then Tools and Glass, then Instruments and Clothes. Until those Goods exist, Charters cost Wood and Ore, then Metal and Crystal. More Claims come only from auctions, Glades and Map events.
 - **You decide:** a Claim on a rich Deposit far away, or on plain ground at home. Or on a spot you don't need, because your neighbour does.
-- **Rival's answer:** a stake without a building is only yours for 45 seconds. After that anyone may pull it out.
+- **Rival's answer:** a stake without a building is only yours for 45 seconds. After that anyone may pull it out. Until somebody does, you can still build on it.
 
 ### Distance and Freight
 
-Goods go straight into your Stockpile, but not for free. A building far from your HQ pays **Freight** for every load, a few Credits for each ten cells of walking distance. Cliffs and Ramps count, so the shortest line on the Map isn't always the cheapest.
+Goods go straight into your Stockpile, but not for free. A building far from your HQ pays **Freight** for every Good that comes from it, a fifth of a Credit for each ten cells of walking distance. Cliffs and Ramps count, so the shortest line on the Map isn't always the cheapest.
 
-- **Rule:** Freight is measured to your HQ or your nearest Warehouse. It is shown before you place the stake.
+- **Rule:** Freight is measured to your HQ or your nearest Warehouse. It is shown before you place the stake. It is always paid, even when that puts you below zero.
 - **You decide:** pay a little forever, or spend one Claim on a Warehouse out there.
 - **Rival's answer:** put buildings into the only gap in the Cliff. Your Freight now goes the long way round.
 
@@ -247,7 +247,7 @@ Every building can be made *Bigger* once, and most can switch to another recipe.
 
 A Deposit can run out, and a good spot can turn bad. You can take a building down and get the Claim back.
 
-- **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all.
+- **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all. The buyer gets it as it stands, and it goes on working. Your people inside walk home, and Units waiting in its queue are lost.
 - **You decide:** when to leave. Most players do it two minutes too late.
 - **Rival's answer:** a stake on the spot you left, before you have finished folding the roof.
 
@@ -277,7 +277,7 @@ A Claim that makes nothing and knows everything.
 Everything that decides the match has a place, and somebody has to walk there.
 
 - **Deposits** are few, uneven and next to somebody.
-- **Paths** decide Freight, and buildings can narrow or close them. One free lane to every HQ always stays open.
+- **Paths** decide Freight, and buildings can narrow or close them. One free lane to every HQ always stays open: a building or stake that would close the last one is refused.
 - **Landings, Glades and Map events** are won by being near, so a poor Claim in the middle can be worth more than a rich one in the corner.
 - **Sight** matters. You can only see what a rival's building makes while a Unit or building of yours is near it. The Market tells you that something happens. The Map tells you who does it.
 

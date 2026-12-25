@@ -32,7 +32,7 @@ public static class ParityUiStaging
     /// <summary>Short Economy with the Market panel over a selected factory, looking at the Exchange.</summary>
     public const string MarketShot = "hud_market";
 
-    /// <summary>Short Economy with a stake waiting for its Goods, a building for sale and the next stake under the cursor.</summary>
+    /// <summary>Short Economy with a stake waiting for its Goods, a building for sale and the HQ's Charter.</summary>
     public const string ClaimsShot = "hud_claims";
 
     private const string FixedHostAddress = "192.168.1.10:7777";
@@ -208,11 +208,11 @@ public static class ParityUiStaging
                     if (sold != null)
                     {
                         match.Submit(MatchOrder.OfferBuilding(side.Side, sold.Id, 300));
-                        selection.SelectSingleBuilding(sold);
                     }
 
+                    selection.SelectSingleBuilding(arena.PlayerHq);
                     match.RunTicks(1);
-                    focus = hq + new Vector3(4f, 0f, 4f);
+                    focus = hq + new Vector3(6f, 0f, 1f);
                     break;
                 }
 
