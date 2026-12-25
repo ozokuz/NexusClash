@@ -301,6 +301,10 @@ The **Elaran** building that makes **Mana** from **Crystal**, and where **Mages*
 The **Elaran** stationary defense building, which consumes **Mana** to fire.
 _Avoid_: Turret (that is the Clankers' building), mage tower
 
+**Crew**:
+The **Humans** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter** or **Mana Well** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+_Avoid_: Garrison, staff, operator
+
 **Evacuate**:
 What the **Humans** inside a building do when it is close to destruction, or is about to be **Deconstructed** or **Demolished**: they all come out next to it. Nobody can go in again until it has recovered.
 

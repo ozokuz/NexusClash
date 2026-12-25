@@ -52,6 +52,10 @@ public sealed record MatchOrder(
     public static MatchOrder Retrain(SideId side, IReadOnlyList<EntityId> units, EntityId building, DefinitionId to) =>
         new(MatchOrderKind.Retrain, side, units, building, Definition: to);
 
+    /// <summary><paramref name="units"/> come out of <paramref name="building"/>, which they crew; everyone inside when it names none.</summary>
+    public static MatchOrder ReleaseCrew(SideId side, EntityId building, IReadOnlyList<EntityId> units) =>
+        new(MatchOrderKind.ReleaseCrew, side, units, building);
+
     /// <summary>A Construction site of building definition <paramref name="building"/> at <paramref name="placement"/> on the Build grid.</summary>
     public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, BuildPlacement placement) =>
         new(MatchOrderKind.PlaceBuilding, side, Array.Empty<EntityId>(), Definition: building, Placement: placement);

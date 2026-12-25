@@ -95,6 +95,7 @@ internal static class TestRetraining
                         StockedFighterCosts = 2,
                         UnderstaffedDonorPenalty = 200f,
                         CargoDonorPenalty = 50f,
+                        CrewReleaseStock = 3,
                     },
                 },
             ]);

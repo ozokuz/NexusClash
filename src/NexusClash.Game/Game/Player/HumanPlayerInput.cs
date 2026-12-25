@@ -400,6 +400,12 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
+            // Units that can crew the building go in; right-clicking with nobody who can keeps its other meaning.
+            if (!altHeld && !hitBuilding.IsUnderConstruction && TryRightClickCrew(hitBuilding, shiftHeld))
+            {
+                return;
+            }
+
             MatchOrderKind? buildingOrder = altHeld ? MatchOrderKind.DeliverCargo
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker

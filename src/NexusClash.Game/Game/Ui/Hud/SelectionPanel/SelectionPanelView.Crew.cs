@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.Data;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
+
+namespace NexusClash.Ui.Hud.SelectionPanel;
+
+/// <summary>
+/// The crew of a selected building in the selection panel: how many are inside and how fast that makes
+/// it work, a row for each of them that lets that one out, and a button that lets everyone out.
+/// </summary>
+public sealed partial class SelectionPanelView
+{
+    [Export] private VBoxContainer _crewRoot = null!;
+    [Export] private Label _crewText = null!;
+    [Export] private VBoxContainer _crewRows = null!;
+    [Export] private PackedScene _crewRowScene = null!;
+    [Export] private UiButton _releaseAllButton = null!;
+
+    private readonly List<UiButton> _crewRowButtons = [];
+    private EntityId[] _shownCrew = [];
+
+    /// <summary>Raised when the player lets Units out of a building; no Units means its whole crew.</summary>
+    public event Action<Building, IReadOnlyList<EntityId>>? CrewReleaseRequested;
+
+    /// <summary>"Crew 2/3, speed 100%"; empty when the selected building takes no crew.</summary>
+    public string CrewText => _crewRoot.Visible ? _crewText.Text : string.Empty;
+
+    /// <summary>A button for each Unit inside, which lets that one out; disabled for a viewer who doesn't control the building.</summary>
+    public IReadOnlyList<UiButton> CrewRows => _crewRoot.Visible ? _crewRowButtons : [];
+    public UiButton ReleaseAllButton => _releaseAllButton;
+
+    /// <summary>Shows the crew inside <paramref name="interior"/>; nothing for a building without one, or Units.</summary>
+    private void RefreshCrew(InteriorView? interior, bool isMine)
+    {
+        UiKit.SetActive(_crewRoot, interior?.CrewSpeed != null);
+        if (interior is not { CrewSpeed: float speed })
+        {
+            return;
+        }
+
+        string text = $"Crew {interior.Units.Count}/{interior.Places}, speed {Mathf.RoundToInt(speed * 100f)}%";
+        UiKit.SetText(_crewText, interior.IsClosed ? $"{text}\n{ClosedText()}" : text);
+        EntityId[] crew = [.. interior.Units.Select(unit => unit.Id)];
+        if (!crew.SequenceEqual(_shownCrew))
+        {
+            _shownCrew = crew;
+            MakeCrewRows(interior);
+        }
+
+        foreach (UiButton row in _crewRowButtons)
+        {
+            row.Interactable = isMine;
+        }
+
+        UiKit.SetActive(_releaseAllButton, isMine && crew.Length > 0);
+    }
+
+    private void MakeCrewRows(InteriorView interior)
+    {
+        foreach (UiButton old in _crewRowButtons)
+        {
+            _crewRows.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        _crewRowButtons.Clear();
+        foreach (InsideUnitView unit in interior.Units)
+        {
+            string name = NameOf(unit.Definition);
+            UiButton row = _crewRowScene.Instantiate<UiButton>();
+            row.Name = $"CrewRow_{unit.Id}";
+            _crewRows.AddChild(row);
+            row.Text = $"Release {name}";
+            EntityId id = unit.Id;
+            row.Pressed += () => RequestRelease([id]);
+            _crewRowButtons.Add(row);
+        }
+    }
+
+    /// <summary>Connected to the Release all button in selection_panel.tscn.</summary>
+    public void OnReleaseAllClicked() => RequestRelease([]);
+
+    private void RequestRelease(IReadOnlyList<EntityId> units)
+    {
+        if (_selection?.SelectedBuilding is Building building)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            CrewReleaseRequested?.Invoke(building, units);
+        }
+    }
+}

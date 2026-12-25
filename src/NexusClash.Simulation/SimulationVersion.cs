@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 40;
+    public const int Current = 41;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -38,5 +38,6 @@ public static class SimulationVersion
         "38: Units Retrain inside buildings, which let them out when badly damaged or removed (#77)",
         "39: Units look for enemies to charge a few at a time, each in its own tick, and keep their post when baited; Units killed inside a building leave at the removal point; a queued Assign to Station or Deliver Cargo needs a Station (#61)",
         "40: the Elarans, a second shipped Faction, bring Mana, which every Stockpile now counts (#74)",
+        "41: Units crew buildings, which work at the speed of who is inside; the Elarans open with a fifth Worker (#79)",
     ];
 }

@@ -5,7 +5,7 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order, Housing
-/// and further factories here, then its Workers, its Production buildings, and its Stations and second HQ.
+/// and further factories here, then its Workers, its crews, its Production buildings, and its Stations and second HQ.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -103,8 +103,11 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>True when the Stockpile lacks <paramref name="good"/> to build the next fighters or to fill one's Magazine.</summary>
     private static bool IsShortForFighters(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>
-        stockpile[good] < roster.FighterCostIn(good) * roster.Plan.StockedFighterCosts
-        || stockpile[good] < roster.MagazineOf(good);
+        stockpile[good] < NeededForFighters(roster, good);
+
+    /// <summary>How much of <paramref name="good"/> the Stockpile should hold: the plan's number of fighters' costs, or one full Magazine when that is more.</summary>
+    private static int NeededForFighters(BotRoster roster, DefinitionId good) =>
+        SimMath.Max(roster.FighterCostIn(good) * roster.Plan.StockedFighterCosts, roster.MagazineOf(good));
 
     /// <summary>True when the Stockpile holds the plan's number of build costs of every fighter <paramref name="factory"/> makes or Retrains, and there is one.</summary>
     private static bool CanStockMoreFighters(BotWorld w, BuildingRecord factory, GoodAmounts stockpile)

@@ -222,6 +222,7 @@ public sealed class MatchDefinitions
             }
 
             ValidateRetrains(building);
+            ValidateCrew(building);
             ValidateHousing(building);
         }
 
@@ -258,6 +259,45 @@ public sealed class MatchDefinitions
             {
                 throw new ArgumentException($"{owner} lists the change from \"{change.From}\" to \"{change.To}\", which is no change or listed already.");
             }
+        }
+    }
+
+    private void ValidateCrew(BuildingRecord building)
+    {
+        if (building.Crew is not CrewRecord crew)
+        {
+            return;
+        }
+
+        string owner = $"building \"{building.Id}\"";
+        if (building.Places <= 0 || crew.Members.Count == 0)
+        {
+            throw new ArgumentException($"{owner} takes a crew but has no place for one, or nobody who can join.");
+        }
+
+        if (building.Retrains.Count > 0)
+        {
+            throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
+        }
+
+        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0)
+        {
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon for one to speed up.");
+        }
+
+        HashSet<DefinitionId> members = [];
+        foreach (CrewMemberRecord member in crew.Members)
+        {
+            RequireUnit(member.Unit, owner);
+            if (!(member.Speed > 0f) || !members.Add(member.Unit))
+            {
+                throw new ArgumentException($"{owner} lists crew \"{member.Unit}\" twice, or without a speed.");
+            }
+        }
+
+        if (!(crew.EmptySpeed >= 0f))
+        {
+            throw new ArgumentException($"{owner} has a negative speed without a crew.");
         }
     }
 

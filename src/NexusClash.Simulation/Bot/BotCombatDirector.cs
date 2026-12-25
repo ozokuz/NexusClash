@@ -39,6 +39,7 @@ internal sealed partial class BotCombatDirector
     {
         _reserveUnits.Clear();
         _attackGroup.Clear();
+        _calmSeconds.Clear();
         FirstAttackLaunchSeconds = -1f;
         LaunchCount = 0;
         _hasEverHadFullReserve = false;
@@ -84,6 +85,7 @@ internal sealed partial class BotCombatDirector
         int requiredReserve = RequiredReserveCount(tuning);
 
         AssignReserveSlots(w, requiredReserve);
+        CrewThreatenedTowers(w, deltaTime);
 
         bool hasFullReserve = CountFullyLoadedReserve(w) >= requiredReserve;
         if (!_hasEverHadFullReserve && hasFullReserve)

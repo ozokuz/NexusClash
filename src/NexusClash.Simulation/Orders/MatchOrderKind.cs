@@ -29,6 +29,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>Units walk to a building and become another Unit there.</summary>
     Retrain = 22,
+
+    /// <summary>Units walk to a building and work inside it until they are let out.</summary>
+    Crew = 23,
+
+    /// <summary>The Units named come out of a building they crew; everyone when none are named.</summary>
+    ReleaseCrew = 24,
 }
 
 /// <summary>

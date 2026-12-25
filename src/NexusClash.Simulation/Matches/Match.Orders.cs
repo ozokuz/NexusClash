@@ -109,7 +109,7 @@ public sealed partial class Match
 
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        if (order.IsQueued)
+        if (order.IsQueued && order.Kind != MatchOrderKind.Crew)
         {
             return SubmitQueued(issuer, order, tag);
         }
@@ -121,6 +121,8 @@ public sealed partial class Match
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
+            MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),
+            MatchOrderKind.ReleaseCrew => SubmitReleaseCrew(issuer, order, tag),
             MatchOrderKind.SetAutoRearm => SubmitSetAutoRearm(issuer, order, tag),
             MatchOrderKind.PlaceBuilding => SubmitPlaceBuilding(issuer, order, tag),
             MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit

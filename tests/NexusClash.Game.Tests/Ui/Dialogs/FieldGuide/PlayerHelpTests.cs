@@ -60,7 +60,7 @@ public sealed class PlayerHelpTests
             foreach (string instruction in new[]
             {
                 "Objective:", "destroy the enemy HQ", "losing your own HQ",
-                "four Workers", "40 Wood", "20 Ore", "8 Crystal", "0 Metal", "Ammo for the Clankers", "Mana for the Elarans",
+                "four Workers and 24 Ammo", "five Workers and 24 Mana", "40 Wood", "20 Ore", "8 Crystal", "0 Metal", "without a crew",
                 "Munitions Factory", "Mana Well", "House", "Retrain", "Guards", "Mages", "Smelter", "Arcane Towers",
                 "Wood Station (B 1), then an Ore Station (B 2)", "Command group", "Left-click a valid preview",
                 "right-click a friendly Construction site", "Waiting for Worker",

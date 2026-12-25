@@ -11,4 +11,5 @@ public enum UnitOrderKind : byte
     Rearm = 6,
     AttackMove = 16,
     Retrain = 22,
+    Crew = 23,
 }

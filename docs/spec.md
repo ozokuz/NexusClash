@@ -57,7 +57,7 @@ On the Standard preset in 1v1 the Clusters are:
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
-A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Both Factions start with one HQ, four Workers, 40 Wood, 20 Ore, 8 Crystal and 0 Metal. The Clankers also have 24 Ammo, and the Elarans 24 Mana. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
+A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Both Factions start with one HQ, 40 Wood, 20 Ore, 8 Crystal and 0 Metal. The Clankers also have four Workers and 24 Ammo, and the Elarans five Workers and 24 Mana. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
 
 ## Fog of war and High ground
 
@@ -115,13 +115,23 @@ A player can remove their own buildings and Construction sites in two ways. Both
 
 ## Production
 
-Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters and Mana Wells run on their own while supplied.
+Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters and Mana Wells run on their own while supplied, the last two only with a crew inside.
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
-The Clankers buy their Units, up to 24 a Side. The Elarans get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 40 s, a House houses 4 and brings one every 60 s, and the maximum is 32. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
+The Clankers buy their Units, up to 24 a Side. The Elarans get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House houses 4 and brings one every 60 s, and the maximum is 32. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
 
 The Elarans' Units also Retrain: they change job inside a Barracks, which holds four at once, instead of being built as a fighter for good. The Clankers' don't. The player selects Units, picks the job in the selection panel and right-clicks a finished building that offers it. A Unit walks there and waits until a place inside is free and the Stockpile covers the change. Then the Goods are taken, its cargo and the shots left in its Magazine go to the Stockpile, and it trains. Until then any other Order releases it; after that nothing cancels it. It comes out beside the building as the same Unit, in the same Command groups and with the same share of its HP. A new fighter's Magazine is empty. Going back to Worker is free and refunds half of what the change to that fighter costs, once it is done. One fighter becomes another by way of the Worker, which Shift queues.
+
+Some Elaran buildings take a **Crew**. The player selects Units and right-clicks a finished building of their own that they can crew; Shift queues it. The nearest go in while there are places and the others keep to what they were doing. One that arrives at a full or closed building stops beside it, Idle.
+
+| Building | Places | Who | Speed with nobody inside | Each one inside adds |
+| --- | ---: | --- | ---: | ---: |
+| Smelter | 3 | Workers | 0%, it stops | 50% |
+| Mana Well | 3 | Workers | 0%, it stops | 50% |
+| Arcane Tower | 1 | Mage | 100% | 100% |
+
+The speed divides the cycle or the time between shots; what a cycle or shot costs and does stays the same. A cycle keeps its progress when the crew changes, and waits when the last one leaves. On the way in a Worker's cargo goes to the Stockpile, while a Mage keeps the Mana in their Magazine. Nobody recovers HP inside. The selection panel lets one or all of them out at once, Idle beside the building. Nobody crews a building by themselves, not even those who built it or were evacuated from it. Mages can Rearm at a Mana Well without a crew, so a right-click with Mages there means that.
 
 A Unit inside a building can't be seen, targeted, selected or ordered and gives no sight, but it counts under the Unit cap. When a building with Units inside drops below 25% of its HP they Evacuate: all come out beside it at once as what they were, and the training and its Goods are lost. Nobody goes in again until the building is above 50%; those waiting outside keep waiting. Deconstruct and Demolish let everyone out first in the same way. Units die inside only when one hit takes the building from 25% or more to nothing.
 
@@ -131,8 +141,8 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 | Munitions Factory | 12 Ammo | 1 Metal | 6 s |
 | Robot Factory | 1 Worker | 4 Metal + 2 Crystal | 15 s |
 | Robot Factory | 1 Combat robot | 8 Metal + 4 Crystal | 24 s |
-| Smelter | 2 Metal | 2 Ore + 2 Wood | 6 s |
-| Mana Well | 8 Mana | 1 Crystal | 6 s |
+| Smelter, at 100% speed | 2 Metal | 2 Ore + 2 Wood | 6 s |
+| Mana Well, at 100% speed | 8 Mana | 1 Crystal | 6 s |
 
 | Retrain at a Barracks | Cost | Time |
 | --- | --- | ---: |
@@ -151,7 +161,7 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Turret | 200 | — | 12 | 1.2 s | 9 m |
 | Guard | 110 | 3.5 m/s | 12 | 1 s | 1.25 m |
 | Mage | 80 | 3 m/s | 24 | 2 s | 8 m |
-| Arcane Tower | 180 | — | 20 | 2 s | 9 m |
+| Arcane Tower | 180 | — | 20 | 2 s, 1 s with a Mage inside | 9 m |
 
 - Workers attack only on Orders. Workers and Guards fight in melee and use no Ammo or Mana. A Worker that is attacked keeps gathering or building.
 - Idle Combat units fire at visible enemy Combat units in range. An attack Order can target any visible enemy Unit, building or Construction site, and ends when the target leaves sight.
@@ -184,6 +194,8 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
 - Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. With the Elarans it opens with a Wood Station, Ore Station, Smelter, Crystal Station, Barracks and Mana Well, and adds Houses so that its Housing stays ahead of its Units. It Retrains the Workers it can spare into whichever of Guards and Mages it has fewer of. If no spot near a Deposit is in sight, it sends a Worker to look first.
 - After the opening it replaces lost buildings first, puts idle Workers to work, builds a second of some Factories where its Faction's plan says so and its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build Turrets or Arcane Towers.
+- Where its Faction has buildings that stop without a crew, it first keeps a Worker gathering at each Station, then sends one into each building whose Good its fighters are short of. More join, of those it could Retrain, only while that Good is all that holds up a fighter. They come out when the Stockpile holds three times what its fighters need of it, or when a Station has nobody.
+- It sends one of its Reserve into each defence building a crew speeds up while enemy fighters are near it, and lets them out once none have been for 3 s.
 - It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
@@ -193,14 +205,15 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
 
 - **Select:** left-click a Unit or building, or drag a box over Units. Shift adds or toggles. `Q` selects all Combat units, and Shift+`Q` adds them.
-- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, a Munitions Factory or Mana Well to rearm, or a Barracks to Retrain. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
-- **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station.
+- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, a Munitions Factory or Mana Well to rearm, a Smelter, Mana Well or Arcane Tower to crew, or a Barracks to Retrain. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
+- **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station or Crew.
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
 - **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
 - **Build:** press `B` and a digit, or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
 - **Retrain:** with Elaran Units selected, pick the job in the selection panel and right-click a Barracks.
+- **Crew:** with Units selected, the cursor says when a right-click would send them into the building under it. Release one or all of them in the building's selection panel.
 - **Camera:** pan with WASD, the arrow keys or the screen edges, zoom with the wheel, and turn by dragging the middle mouse button or holding comma or period. Home returns to the Start heading. Space centers once on the selection, or on the nearer HQ when nothing is selected. Pressing it again switches to the other HQ.
 
 The camera is pitched 55° and starts over the player's own HQ, facing the Map centre. It stays within the Map, zooms between 14 and 56 m, and keeps its height over Cliffs.
@@ -212,6 +225,7 @@ Path markers show where the player's selected Units are heading: the path of the
 - The HUD always shows the Stockpile count of each Good the player's Faction uses, the match time, the build bar and the Minimap. The build bar holds what the Faction can place. The Minimap is turned in quarter turns to roughly match the Start heading, and clicking it centers the camera.
 - The selection panel shows health and activity, counts for a group, a single Worker's cargo, the shots left in a single Combat unit's Magazine, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
 - An HQ or House shows its Housing and the time to the next Worker, and a Barracks who is inside and how far their Retraining is.
+- A building that takes a crew shows how many are inside and its speed, such as **Crew 2/3, speed 100%**, with a button to release each of them and one for all. One that stands still without a crew shows **No crew** and has an icon above it in the world. Only its Team and Spectators see any of this.
 - A Production building offers the Units it makes and shows its active build, its queue and what the next build is waiting for.
 - Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
 - A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.

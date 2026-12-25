@@ -40,6 +40,8 @@ public sealed partial class SelectionPanelView
             RefreshAutoRearmButton(null);
             RefreshRetrainButtons(null);
             ShowBuilding(building, view);
+            bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
+            RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
                 _side != null && _match != null && !building.IsRemembered && building.Side == _match.ControlledSide,
@@ -76,6 +78,7 @@ public sealed partial class SelectionPanelView
         }
 
         RefreshRetrainButtons(_selectedViews);
+        RefreshCrew(null, isMine: false);
 
         RefitAndAnchor();
     }

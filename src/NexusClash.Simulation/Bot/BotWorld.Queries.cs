@@ -167,9 +167,9 @@ internal sealed partial class BotWorld
     /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
     public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
 
-    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way to another job.</summary>
+    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building.</summary>
     public bool IsFighter(UnitState unit) =>
-        BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsCommittedToRetrain(this, unit);
+        BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;

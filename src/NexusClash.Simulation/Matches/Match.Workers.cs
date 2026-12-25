@@ -152,11 +152,12 @@ public sealed partial class Match
         unit.Weapon?.ClearOrder();
     }
 
-    /// <summary>Drops the Unit's gathering, Build or Retrain Order and lets go of its Station and Construction site; its cargo stays.</summary>
+    /// <summary>Drops the Unit's gathering, Build, Retrain or Crew Order and lets go of its Station and Construction site; its cargo stays.</summary>
     private void ClearWork(UnitState unit)
     {
         ReleaseConstructionSite(unit);
         unit.Retraining = null;
+        unit.Crewing = EntityId.None;
         if (unit.Gathering is not GatheringState job)
         {
             return;

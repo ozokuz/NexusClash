@@ -3,6 +3,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Views;
 using NexusClash.Match;
 using NexusClash.Systems.Production;
@@ -39,6 +40,7 @@ public static class StatusText
             UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),
             UnitActivityKind.MovingToRetrain => job != null ? $"Moving to Retrain as {job}" : "Moving to Retrain",
             UnitActivityKind.WaitingToRetrain => job != null ? $"Waiting to Retrain as {job}" : "Waiting to Retrain",
+            UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
             _ => "Idle",
         };
     }
@@ -87,13 +89,18 @@ public static class StatusText
         return room.Length > 0 ? $"{room}  •  {next}" : next;
     }
 
-    /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "Waiting: …", "Idle".</summary>
+    /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "No crew", "Waiting: …", "Idle".</summary>
     public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe, MatchGoods goods)
     {
         int pct = Mathf.RoundToInt(factory.Progress * 100f);
         if (factory.IsPaused)
         {
             return factory.IsProducing ? $"Paused ({pct}%)" : "Paused";
+        }
+
+        if (factory.Block == ProductionBlock.NoCrew)
+        {
+            return factory.IsProducing ? $"No crew ({pct}%)" : "No crew";
         }
 
         if (factory.IsProducing && recipe is { } producing)

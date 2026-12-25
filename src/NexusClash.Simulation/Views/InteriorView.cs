@@ -6,13 +6,17 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
-/// <summary>The inside of a building that takes Units in: how many fit, who is there, and whether it takes nobody after an evacuation.</summary>
-public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUnitView> Units)
+/// <summary>
+/// The inside of a building that takes Units in: how many fit, who is there, whether it takes nobody after an evacuation,
+/// and how fast its crew makes it work (<see cref="CrewSpeed"/>, 1 for its own rate; null when it takes no crew).
+/// </summary>
+public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUnitView> Units, float? CrewSpeed = null)
 {
     /// <summary>The inside of <paramref name="building"/> in <paramref name="match"/>; null when no Unit can go in.</summary>
     internal static InteriorView? Of(Match match, BuildingState building)
     {
-        int places = match.Definitions.GetBuilding(building.Definition).Places;
+        BuildingRecord record = match.Definitions.GetBuilding(building.Definition);
+        int places = record.Places;
         if (places <= 0)
         {
             return null;
@@ -26,7 +30,7 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
                 unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f));
         }
 
-        return new InteriorView(places, building.IsClosedToUnits, [.. inside]);
+        return new InteriorView(places, building.IsClosedToUnits, [.. inside], record.Crew != null ? match.WorkSpeedOf(building) : null);
     }
 }
 

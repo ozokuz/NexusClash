@@ -13,6 +13,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Production;
+using NexusClash.Ui.World;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
@@ -36,6 +37,7 @@ public sealed partial class Building : SideEntity
     [Export] private Node3D? _operationalVisuals;
     [Export] private ConstructionSiteVisuals? _constructionVisuals;
     [Export] private Node3D? _selectionOutline;
+    [Export] private NoCrewIcon? _noCrewIcon;
     [Export] private MeshInstance3D[] _sideMaterialSlots = [];
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
@@ -63,6 +65,7 @@ public sealed partial class Building : SideEntity
     public Vector2 FootprintSize => _footprintSize;
     public StaticBody3D? HitBody => _hitBody;
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
+    public NoCrewIcon? NoCrewIcon => _noCrewIcon;
     public ProductionBuilding? ProductionBuilding => _productionBuilding;
     public TurretBehavior? Turret => _turretBehavior;
     public Node3D? OperationalVisuals => _operationalVisuals;
@@ -293,12 +296,14 @@ public sealed partial class Building : SideEntity
     {
         if (view.IsRemembered || view.Hp is not int hp)
         {
+            _noCrewIcon?.ShowFor(view);
             return;
         }
 
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
         _turretBehavior?.SyncView();
+        _noCrewIcon?.ShowFor(view);
         if (view.Detail is BuildingDetail detail)
         {
             if (detail.ProductionBuilding != null)

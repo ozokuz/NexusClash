@@ -130,9 +130,9 @@ internal sealed partial class BotWorld
     public OrderOutcome Submit(MatchOrder order)
     {
         OrderOutcome outcome = Sink.Submit(Side, order);
-        if (order.Kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.Deconstruct)
+        if (order.Kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.Deconstruct or MatchOrderKind.ReleaseCrew)
         {
-            // A new Construction site joins the Side's buildings at once, as in the views.
+            // A new Construction site joins the Side's buildings at once, as in the views, and a released crew its Units.
             Refresh();
         }
 
@@ -164,6 +164,10 @@ internal sealed partial class BotWorld
 
     public OrderOutcome Retrain(EntityId unit, BuildingState building, DefinitionId to) =>
         Submit(MatchOrder.Retrain(Side, One(unit), building.Id, to));
+
+    /// <summary>Lets <paramref name="units"/> out of <paramref name="building"/>, which they crew; everyone when none are named.</summary>
+    public OrderOutcome ReleaseCrew(BuildingState building, IReadOnlyList<EntityId> units) =>
+        Submit(MatchOrder.ReleaseCrew(Side, building.Id, Ids(units)));
 
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));

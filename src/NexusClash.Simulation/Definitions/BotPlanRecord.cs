@@ -27,6 +27,12 @@ public sealed record BotPlanRecord
     public int SpareHousing { get; init; }
 
     /// <summary>
+    /// The Bot lets a factory's crew go once the Stockpile holds this many times what its fighters need
+    /// of the Good; 0 keeps them inside. Unused without buildings that need a crew.
+    /// </summary>
+    public int CrewReleaseStock { get; init; }
+
+    /// <summary>
     /// The Raw resources whose Stations get their first Worker before the others', in this order. The
     /// rest follow in the order of the Faction's Stations.
     /// </summary>

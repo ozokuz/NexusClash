@@ -75,31 +75,16 @@ public sealed partial class Match
             return OrderRejection.CannotRetrain;
         }
 
-        bool inReach = IsInRetrainReach(unit, building);
-        Vector3 point = unit.Position;
-        Vector3[]? path = null;
-        if (!inReach && !TryFindInteractionPoint(unit, building.Position, building.Footprint, InteractionReachOf(unit), out point, out path))
+        if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
         {
             return OrderRejection.TargetUnreachable;
         }
 
         ClearOrders(unit);
-        unit.Retraining = new RetrainState(target, to);
-        if (inReach)
-        {
-            unit.Mover.Stop(this);
-            unit.Retraining.Phase = RetrainPhase.Waiting;
-        }
-        else
-        {
-            unit.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
-        }
-
+        unit.Retraining = new RetrainState(target, to) { Phase = path == null ? RetrainPhase.Waiting : RetrainPhase.Moving };
+        WalkPlanned(unit, point, path);
         return OrderRejection.None;
     }
-
-    private bool IsInRetrainReach(UnitState unit, BuildingState building) =>
-        IsWithinReach(unit, ClosestEdgePoint(building.Position, building.Footprint, unit.Position), InteractionReachOf(unit));
 
     /// <summary>One tick of a Retrain Order outside the building: the walk there, the wait, and going in.</summary>
     private void TickRetrainOrder(UnitState unit, RetrainState order)
@@ -111,7 +96,7 @@ public sealed partial class Match
             return;
         }
 
-        bool inReach = IsInRetrainReach(unit, building);
+        bool inReach = IsAtBuilding(unit, building);
         if (order.Phase == RetrainPhase.Moving)
         {
             if (!inReach)
@@ -145,39 +130,23 @@ public sealed partial class Match
         }
 
         Goods.TryCharge(unit.Side, at, change.Cost);
-        HandInGoods(unit, at);
+        HandInCargo(unit, at);
+        HandInMagazine(unit, at);
         order.StartTraining(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, change.Seconds));
         EnterBuilding(unit, building);
     }
 
     private void KeepWalkingToRetrain(UnitState unit, BuildingState building)
     {
-        if (unit.Mover.IsMoving || unit.RepathCooldown > 0f)
-        {
-            return;
-        }
-
-        unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-        if (TryFindInteractionPoint(unit, building.Position, building.Footprint, InteractionReachOf(unit), out Vector3 point, out Vector3[]? path))
-        {
-            unit.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
-        }
-        else
+        if (!TryKeepWalkingTo(unit, building))
         {
             unit.Retraining = null;
         }
     }
 
-    /// <summary>Puts the cargo <paramref name="unit"/> carries and the Ammo left in its Magazine into its Side's Goods.</summary>
-    private void HandInGoods(UnitState unit, GoodsContext at)
+    /// <summary>Puts the Ammo left in <paramref name="unit"/>'s Magazine into its Side's Goods.</summary>
+    private void HandInMagazine(UnitState unit, GoodsContext at)
     {
-        if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId cargo } job)
-        {
-            Goods.Deposit(unit.Side, at, cargo, job.CargoAmount);
-            job.CargoAmount = 0;
-            job.CargoType = null;
-        }
-
         if (unit.Weapon is { HasMagazine: true } weapon && Definitions.GetUnit(unit.Definition).Weapon?.Magazine is MagazineRecord magazine)
         {
             Goods.Deposit(unit.Side, at, magazine.Good, weapon.Ammo);

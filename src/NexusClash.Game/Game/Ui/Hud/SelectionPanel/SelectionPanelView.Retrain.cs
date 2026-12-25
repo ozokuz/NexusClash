@@ -105,10 +105,10 @@ public sealed partial class SelectionPanelView
         RefreshNow();
     }
 
-    /// <summary>Who is inside a building and what they do there: "Inside 2/4", then a line for each Unit; null for a building nobody enters.</summary>
+    /// <summary>Who is inside a building and what they do there: "Inside 2/4", then a line for each Unit; null for a building nobody enters, and for one with a crew, which has its own section.</summary>
     private string? InteriorText(InteriorView? interior)
     {
-        if (interior == null)
+        if (interior is null or { CrewSpeed: not null })
         {
             return null;
         }
@@ -116,8 +116,7 @@ public sealed partial class SelectionPanelView
         StringBuilder text = new($"Inside {interior.Units.Count}/{interior.Places}");
         if (interior.IsClosed)
         {
-            float reopen = _match?.Definitions?.Rules.ReopenAboveHpShare ?? 0f;
-            text.Append($"\nEvacuated: nobody goes in until above {reopen * 100f:0}% HP");
+            text.Append($"\n{ClosedText()}");
         }
 
         foreach (InsideUnitView unit in interior.Units)
@@ -131,6 +130,8 @@ public sealed partial class SelectionPanelView
 
         return text.ToString();
     }
+
+    private string ClosedText() => $"Evacuated: nobody goes in until above {(_match?.Definitions?.Rules.ReopenAboveHpShare ?? 0f) * 100f:0}% HP";
 
     private string NameOf(DefinitionId id) => MatchConfig.DisplayNameOf(id, _match?.Config);
 }

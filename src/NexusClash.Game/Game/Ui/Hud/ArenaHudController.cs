@@ -149,6 +149,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             RefreshSelectionPanel();
         }
+
+        RefreshCrewHint();
     }
 
     public void BindMatchFlow(MatchFlowController flow)
@@ -290,6 +292,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             BindSelection(_boundInput.Selection);
             BindMinimapOrders();
             BindAutoRearmToggle();
+            BindCrewReleases();
             BindRetrainJobs();
         }
 

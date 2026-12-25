@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_tile_grid.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/building_removal_bar.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crew_row.tscn" id="14"]
 
 [node name="SelectionPanel" instance=ExtResource("1")]
 visible = false
@@ -200,6 +201,34 @@ theme_type_variation = &"HudSmallButton"
 theme_type_variation = &"ButtonLabelSmall"
 text = "Pause Production"
 
+[node name="Crew" type="VBoxContainer" parent="Margin/Content/Scroll/Sections"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CrewText" type="Label" parent="Margin/Content/Scroll/Sections/Crew"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Rows" type="VBoxContainer" parent="Margin/Content/Scroll/Sections/Crew"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ReleaseAllButton" parent="Margin/Content/Scroll/Sections/Crew" instance=ExtResource("3")]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Content/Scroll/Sections/Crew/ReleaseAllButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Release all"
+
 [node name="FactoryControls" parent="Margin/Content/Scroll/Sections" node_paths=PackedStringArray("_chipRoot", "_chipText", "_pauseButton", "_pauseIcon") instance=ExtResource("6")]
 layout_mode = 2
 _chipRoot = NodePath("../../../Header/StatusChip")
@@ -210,7 +239,7 @@ _pauseIcon = NodePath("../../../Header/ProductionPauseButton/Content/Icon_Pause"
 [node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _scroll = NodePath("../Margin/Content/Scroll")
@@ -234,13 +263,20 @@ _removalBar = NodePath("../Margin/Content/Scroll/Sections/RemovalBar")
 _autoRearmButton = NodePath("../Margin/Content/Scroll/Sections/AutoRearmButton")
 _retrainGrid = NodePath("../Margin/Content/Scroll/Sections/RetrainButtons")
 _retrainButtonScene = ExtResource("13")
+_crewRoot = NodePath("../Margin/Content/Scroll/Sections/Crew")
+_crewText = NodePath("../Margin/Content/Scroll/Sections/Crew/CrewText")
+_crewRows = NodePath("../Margin/Content/Scroll/Sections/Crew/Rows")
+_crewRowScene = ExtResource("14")
+_releaseAllButton = NodePath("../Margin/Content/Scroll/Sections/Crew/ReleaseAllButton")
 
 [connection signal="pressed" from="Margin/Content/Header/ProductionPauseButton" to="Margin/Content/Scroll/Sections/FactoryControls" method="OnProductionPauseClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton" to="SelectionPanelLogic" method="OnAutoFactoryPauseClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoRearmButton" to="SelectionPanelLogic" method="OnAutoRearmClicked"]
+[connection signal="pressed" from="Margin/Content/Scroll/Sections/Crew/ReleaseAllButton" to="SelectionPanelLogic" method="OnReleaseAllClicked"]
 
 [editable path="Margin/Content/Header/ProductionPauseButton"]
 [editable path="Margin/Content/Scroll/Sections/HpBar"]
 [editable path="Margin/Content/Scroll/Sections/AutoFactory/ProgressBar"]
 [editable path="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton"]
 [editable path="Margin/Content/Scroll/Sections/AutoRearmButton"]
+[editable path="Margin/Content/Scroll/Sections/Crew/ReleaseAllButton"]

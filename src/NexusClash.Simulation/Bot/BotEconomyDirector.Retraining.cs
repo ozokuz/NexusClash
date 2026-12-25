@@ -39,11 +39,11 @@ internal sealed partial class BotEconomyDirector
     }
 
     /// <summary>
-    /// True for a Unit on its way to Retrain, which does no other work. One whose building takes
-    /// nobody in is free to work while that building recovers.
+    /// True for a Unit on its way into a building to Retrain or to crew it, which does no other work. One
+    /// that waits to Retrain at a building that takes nobody in is free to work while that building recovers.
     /// </summary>
-    internal static bool IsCommittedToRetrain(BotWorld w, UnitState unit) =>
-        unit.Retraining is RetrainState order && w.Building(order.Building) is { IsClosedToUnits: false };
+    internal static bool IsGoingInside(BotWorld w, UnitState unit) =>
+        !unit.Crewing.IsNone || (unit.Retraining is RetrainState order && w.Building(order.Building) is { IsClosedToUnits: false });
 
     /// <summary>
     /// Sends the nearest fighter to become a Worker that <paramref name="fits"/> when the Side has none,
@@ -167,7 +167,7 @@ internal sealed partial class BotEconomyDirector
         float bestSqr = float.MaxValue;
         foreach (UnitState unit in w.Units)
         {
-            if (!unit.IsAlive || unit.Definition != job || unit.Retraining != null
+            if (!unit.IsAlive || unit.Definition != job || unit.Retraining != null || !unit.Crewing.IsNone
                 || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;

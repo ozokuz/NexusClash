@@ -1,14 +1,20 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/arcane_tower.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArcaneTower/arcane_tower.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrewMemberDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="crew_mage"]
+script = ExtResource("4")
+Unit = "mage"
+Speed = 1.0
 
 [resource]
 script = ExtResource("1")
 Id = "arcane_tower"
 DisplayName = "Arcane Tower"
-Description = "Stationary defense. Consumes Mana to fire."
+Description = "Stationary defense. Consumes Mana to fire. Fires twice as fast with a Mage inside."
 Buildable = true
 Cost = Dictionary[String, int]({"wood": 40, "ore": 15})
 ConstructionSeconds = 10.0
@@ -19,5 +25,8 @@ WeaponDamage = 20
 ShotInterval = 2.0
 WeaponRange = 9.0
 WeaponGood = "mana"
+Places = 1
+CrewMembers = Array[Resource]([SubResource("crew_mage")])
+EmptyCrewSpeed = 1.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

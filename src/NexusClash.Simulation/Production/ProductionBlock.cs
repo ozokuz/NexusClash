@@ -14,4 +14,7 @@ public enum ProductionBlock
 
     /// <summary>The Side's live Units and builds in progress already fill its Unit cap.</summary>
     UnitCap = 3,
+
+    /// <summary>Nobody is inside a building that stands still without a crew; a running cycle keeps its progress.</summary>
+    NoCrew = 4,
 }

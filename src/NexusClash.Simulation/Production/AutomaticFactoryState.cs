@@ -5,7 +5,8 @@ namespace NexusClash.Simulation.Production;
 
 /// <summary>
 /// An automatic factory's cycle (Metal Factory, Munitions Factory): it charges the recipe's inputs
-/// when a cycle starts and deposits the output when it ends, then starts the next.
+/// when a cycle starts and deposits the output when it ends, then starts the next. Its times are at
+/// full speed: a crew makes them pass faster or slower.
 /// </summary>
 public sealed class AutomaticFactoryState
 {
@@ -25,7 +26,7 @@ public sealed class AutomaticFactoryState
     public float Progress => !_isProducing || _duration <= 0f ? 0f : SimMath.Clamp(_elapsed / _duration, 0f, 1f);
     public float RemainingSeconds => _isProducing ? SimMath.Max(0f, _duration - _elapsed) : 0f;
 
-    /// <summary>Why the next cycle could not start the last time the factory tried.</summary>
+    /// <summary>Why the next cycle could not start the last time the factory tried, or why the running one stands still.</summary>
     public ProductionBlock Block => _block;
 
     /// <summary>The inputs the Side lacked, when <see cref="Block"/> is <see cref="ProductionBlock.MissingGoods"/>.</summary>
@@ -47,7 +48,7 @@ public sealed class AutomaticFactoryState
         SetBlock(ProductionBlock.None, default);
     }
 
-    /// <summary>Advances the running cycle; true when it finished this tick.</summary>
+    /// <summary>Advances the running cycle by <paramref name="tickSeconds"/> at full speed; true when it finished this tick.</summary>
     internal bool Advance(float tickSeconds)
     {
         _elapsed += tickSeconds;

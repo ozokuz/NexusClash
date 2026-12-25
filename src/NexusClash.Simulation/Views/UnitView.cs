@@ -37,7 +37,7 @@ public sealed record UnitView(
 /// <param name="Route">Where its Orders lead; null unless it is the viewer's own Side's (or a spectator's view).</param>
 /// <param name="Targets">What its Order works on, by id, naming only what the viewer may know.</param>
 /// <param name="IsIdle">True when it is Idle: no Order, an empty queue, not firing by itself and not recovering at an HQ.</param>
-/// <param name="EndsWithLoopingOrder">True when its last Order never ends by itself (Assign to Station), so nothing can be queued after it.</param>
+/// <param name="EndsWithLoopingOrder">True when its last Order never ends by itself (Assign to Station, Crew), so nothing can be queued after it.</param>
 /// <param name="IsOneTimeDelivery">True while it delivers its cargo once instead of working a Station.</param>
 /// <param name="IsBuildingInReach">True while it stands in reach of its Construction site and builds it.</param>
 /// <param name="JobAfterOrders">The Unit it will be once its Orders are done, when one of them is to Retrain; null otherwise.</param>
@@ -100,6 +100,9 @@ public enum UnitActivityKind
 
     /// <summary>At the building, until a place is free and its Side can pay.</summary>
     WaitingToRetrain = 14,
+
+    /// <summary>On its way to a building to crew it.</summary>
+    MovingToCrew = 15,
 }
 
 /// <summary>

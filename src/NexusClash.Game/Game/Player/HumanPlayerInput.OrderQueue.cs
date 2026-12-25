@@ -114,7 +114,7 @@ public sealed partial class HumanPlayerInput
                 continue;
             }
 
-            // Nothing can follow a looping order (Assign to Station) already given or queued.
+            // Nothing can follow a looping order (Assign to Station, Crew) already given or queued.
             if (unit.EndsWithLoopingOrder)
             {
                 refusal = UnitCommandService.QueueAfterLoopingOrderRefusal;

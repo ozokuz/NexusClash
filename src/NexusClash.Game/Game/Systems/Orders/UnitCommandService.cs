@@ -121,6 +121,12 @@ public static partial class UnitCommandService
         // The order applies on the next tick; a refusal is reported through the match then.
         controller.Submit(build(units), outcome =>
         {
+            // Those a crew has no place for keep to what they do: with the others inside, nothing went wrong.
+            if (outcome is { Rejection: OrderRejection.CrewFull, Applied: true })
+            {
+                return;
+            }
+
             string? cargo = null;
             string? stationGood = null;
             if (outcome.Rejection is OrderRejection.NoCargo or OrderRejection.NoCargoStation or OrderRejection.CannotGatherGood)
