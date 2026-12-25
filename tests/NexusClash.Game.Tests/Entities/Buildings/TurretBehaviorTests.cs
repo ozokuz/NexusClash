@@ -66,7 +66,7 @@ public sealed class TurretBehaviorTests
         match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500, metal: 50));
         Building tower = LanTestHelper.PlaceOperationalBuilding(match, SideId.Cyan, Orcs.BoulderTower, match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
         match.SetGoods(SideId.Cyan, ShippedGoods.Of(ore: 10));
-        var head = tower.GetNode<Node3D>("OperationalVisuals/Model/Head");
+        Node3D head = tower.GetNode<Node3D>("OperationalVisuals/Model/Head");
 
         Unit enemy = match.SpawnUnit(SideId.Orange, UnitIds.Worker, tower.GlobalPosition + new Vector3(4f, 0f, -4f));
         match.RunTicks(3 * TickRate.TicksPerSecond);
