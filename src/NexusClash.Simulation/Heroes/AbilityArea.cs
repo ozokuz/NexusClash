@@ -6,7 +6,8 @@ namespace NexusClash.Simulation.Heroes;
 
 /// <summary>
 /// Where an ability works for a while: a <see cref="DamageStorm"/>, one of the two mouths of a <see cref="PortalPair"/>,
-/// whose <see cref="Exit"/> is the other, a <see cref="StickyBomb"/> on its Unit or a <see cref="RollingBarrel"/>. It outlives its Hero.
+/// whose <see cref="Exit"/> is the other, a <see cref="StickyBomb"/> on its Unit,
+/// a <see cref="RollingBarrel"/> or a trap (<see cref="LayTrap"/>), which lies there without end. It outlives its Hero.
 /// </summary>
 public sealed class AbilityArea
 {
@@ -24,7 +25,7 @@ public sealed class AbilityArea
     {
     }
 
-    internal AbilityArea(EntityId id, SideId side, EntityId caster, DefinitionId ability, Vector3 position, Vector3 exit, float seconds, EntityId carrier = default)
+    internal AbilityArea(EntityId id, SideId side, EntityId caster, DefinitionId ability, Vector3 position, Vector3 exit, float seconds, EntityId carrier = default, float readyAfter = 0f)
     {
         _id = id.Value;
         _side = (int)side;
@@ -34,6 +35,7 @@ public sealed class AbilityArea
         _position = position;
         _exit = exit;
         _secondsLeft = seconds;
+        _pulseSeconds = readyAfter;
     }
 
     public EntityId Id => new(_id);
@@ -49,7 +51,10 @@ public sealed class AbilityArea
     public Vector3 Exit => _exit;
     public float SecondsLeft => _secondsLeft;
 
-    /// <summary>Counts down by <paramref name="seconds"/>; true when a pulse is due, the first at once, then one every <paramref name="pulseSeconds"/>.</summary>
+    /// <summary>Seconds until something can set off a trap; 0 once it is ready.</summary>
+    public float SecondsUntilReady => SimMath.Max(0f, _pulseSeconds);
+
+    /// <summary>Counts down by <paramref name="seconds"/>; true when a pulse is due, the first at once or when a trap is ready, then one every <paramref name="pulseSeconds"/>.</summary>
     internal bool Advance(float seconds, float pulseSeconds)
     {
         _secondsLeft -= seconds;

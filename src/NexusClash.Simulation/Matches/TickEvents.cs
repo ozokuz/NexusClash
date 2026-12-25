@@ -80,7 +80,8 @@ public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityI
 /// Hero <paramref name="Caster"/> of <paramref name="Side"/>, standing at <paramref name="Position"/>, used
 /// <paramref name="Ability"/>. <paramref name="Point"/> is where its line ends, building <paramref name="Target"/>, or where the Hero stands.
 /// </summary>
-public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, EntityId Caster, DefinitionId Ability, Vector3 Point, EntityId Target)
+/// <param name="IsSecret">Only its Team learns of it, even if others see the Hero: it laid a trap.</param>
+public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, EntityId Caster, DefinitionId Ability, Vector3 Point, EntityId Target, bool IsSecret = false)
     : TickEvent(Tick, Side, Position);
 
 /// <summary>

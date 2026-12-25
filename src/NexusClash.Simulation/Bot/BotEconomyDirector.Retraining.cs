@@ -83,7 +83,7 @@ internal sealed partial class BotEconomyDirector
 
                 foreach (RetrainRecord change in changes)
                 {
-                    if (change.From == unit.Definition && fits(w.Match.Definitions.GetUnit(change.To)) && CanPayAfterPending(w, change.Cost))
+                    if (change.From == unit.Definition && fits(w.Match.Definitions.GetUnit(change.To)) && CanPayAfterPending(w, w.Match.RetrainCostAt(building, change)))
                     {
                         (fighter, at, job, nearest) = (unit, building, change.To, sqr);
                         break;
@@ -136,7 +136,7 @@ internal sealed partial class BotEconomyDirector
         foreach (RetrainRecord change in changes)
         {
             if (!IsWorker(w.Match.Definitions.GetUnit(change.From)) || !(BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)) || BotRoster.IsThief(w.Match.Definitions.GetUnit(change.To)))
-                || !CanPayAfterPending(w, change.Cost) || !IsWanted(w, change.To))
+                || !CanPayAfterPending(w, w.Match.RetrainCostAt(building, change)) || !IsWanted(w, change.To))
             {
                 continue;
             }
@@ -226,7 +226,8 @@ internal sealed partial class BotEconomyDirector
     /// <summary>What the training <paramref name="unit"/> is on its way to will cost; null for a Unit that isn't.</summary>
     private static GoodAmounts? PendingCost(BotWorld w, UnitState unit) =>
         unit is { IsAlive: true, Retraining: RetrainState order } && w.Building(order.Building) is BuildingState at
-            ? w.Match.Definitions.GetBuilding(at.Definition).RetrainOf(unit.Definition, order.To)?.Cost
+            && w.Match.Definitions.GetBuilding(at.Definition).RetrainOf(unit.Definition, order.To) is RetrainRecord change
+            ? w.Match.RetrainCostAt(at, change)
             : null;
 
     private static int CountRetrainingAt(BotWorld w, EntityId building)
