@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 
@@ -113,7 +114,7 @@ internal sealed partial class BotEconomyDirector
         bool wanted = building.Arrivals is ArrivalRecord arrivals ? w.Match.HasRoomFor(w.Side, arrivals.Unit)
             : building.IsProductionBuilding || building.Retrains.Count > 0
             ? CanStockMoreFighters(w, building, stockpile)
-            : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
+            : w.Match.Definitions.RecipesOf(building.Id).Any(recipe => IsShortForFighters(roster, recipe.MainGood, stockpile));
         return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);
     }
 

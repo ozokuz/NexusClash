@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/RecipeList.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/recipe_card.tscn" id="2"]
+
+[node name="RecipeList" type="VBoxContainer"]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("1")
+_cardScene = ExtResource("2")

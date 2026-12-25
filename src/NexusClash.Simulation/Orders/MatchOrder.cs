@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, or what a Choose order takes, by its stable id; <see cref="Placement"/>
+/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, what a Choose order takes, or the recipe a SwitchRecipe order names, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding order names; <see cref="Value"/> is
 /// the waiting index, the on/off flag or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
@@ -95,6 +95,10 @@ public sealed record MatchOrder(
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>
         new(MatchOrderKind.EnqueueUnit, side, Array.Empty<EntityId>(), factory, Definition: unit);
+
+    /// <summary>Automatic factory <paramref name="factory"/> gets ready for its recipe <paramref name="recipe"/>.</summary>
+    public static MatchOrder SwitchRecipe(SideId side, EntityId factory, DefinitionId recipe) =>
+        new(MatchOrderKind.SwitchRecipe, side, Array.Empty<EntityId>(), factory, Definition: recipe);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

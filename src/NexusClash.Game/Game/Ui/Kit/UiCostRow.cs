@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation;
@@ -11,7 +12,7 @@ namespace NexusClash.Ui.Kit;
 /// <summary>
 /// The one way the UI writes amounts of goods, authored in ui_cost_row.tscn: an icon and a
 /// number (ui_cost_entry.tscn) for each Good of the match, in display order. Amounts the Stockpile can't cover read as short
-/// (red). As a recipe it ends in an arrow and the output.
+/// (red). As a recipe it ends in an arrow and the outputs.
 /// </summary>
 public sealed partial class UiCostRow : HBoxContainer
 {
@@ -25,6 +26,8 @@ public sealed partial class UiCostRow : HBoxContainer
     [Export] private int _fontSize = DefaultFontSize;
 
     private readonly Dictionary<DefinitionId, UiCostEntry> _entries = new();
+    /// <summary>Entries for the outputs of a recipe after its first, made when one first needs them.</summary>
+    private readonly List<UiCostEntry> _byProducts = [];
     private readonly HashSet<DefinitionId> _shortGoods = new();
     private MatchGoods? _goods;
     private UiCostAmountState _textState = UiCostAmountState.Normal;
@@ -34,6 +37,9 @@ public sealed partial class UiCostRow : HBoxContainer
     public bool HasOutput => _output.Visible;
     public DefinitionId OutputGood => _output.Good;
     public string OutputAmountText => _output.Amount.Text;
+
+    /// <summary>What is shown after the first output, by Good and amount.</summary>
+    public IEnumerable<(DefinitionId Good, string Amount)> ByProducts => _byProducts.Where(entry => entry.Visible).Select(entry => (entry.Good, entry.Amount.Text));
 
     public bool IsShown(DefinitionId good) => Entries.TryGetValue(good, out UiCostEntry? entry) && entry.Visible;
     public bool IsShort(DefinitionId good) => IsShown(good) && _shortGoods.Contains(good);
@@ -84,6 +90,11 @@ public sealed partial class UiCostRow : HBoxContainer
 
         _arrow.CustomMinimumSize = new Vector2(_iconSize, _iconSize);
         _output.SetIconSize(_iconSize);
+        foreach (UiCostEntry entry in _byProducts)
+        {
+            entry.SetIconSize(_iconSize);
+        }
+
         ApplyStates();
     }
 
@@ -116,15 +127,34 @@ public sealed partial class UiCostRow : HBoxContainer
         ApplyStates();
         UiKit.SetActive(_arrow, false);
         UiKit.SetActive(_output, false);
+        foreach (UiCostEntry entry in _byProducts)
+        {
+            UiKit.SetActive(entry, false);
+        }
     }
 
-    public void SetRecipe(GoodAmounts input, DefinitionId outGood, int outputAmount, GoodAmounts? available = null, MatchGoods? goods = null)
+    /// <summary>Shows <paramref name="inputs"/>, an arrow and <paramref name="outputs"/> in their own order. See <see cref="SetCost"/> for the rest.</summary>
+    public void SetRecipe(GoodAmounts inputs, GoodAmounts outputs, GoodAmounts? available = null, MatchGoods? goods = null)
     {
-        SetCost(input, available, goods);
-        _output.ShowGood(outGood, Goods.GetIcon(outGood));
-        UiKit.SetText(_output.Amount, outputAmount.ToString());
+        SetCost(inputs, available, goods);
         UiKit.SetActive(_arrow, true);
-        UiKit.SetActive(_output, true);
+        for (int i = 0; i < outputs.Count; i++)
+        {
+            if (i > _byProducts.Count)
+            {
+                UiCostEntry added = _entryScene.Instantiate<UiCostEntry>();
+                added.Name = $"ByProduct{i}";
+                AddChild(added);
+                added.SetIconSize(_iconSize);
+                added.SetAmountVariation(UiStyles.CostAmount(_fontSize, _textState));
+                _byProducts.Add(added);
+            }
+
+            UiCostEntry entry = i == 0 ? _output : _byProducts[i - 1];
+            entry.ShowGood(outputs[i].Good, Goods.GetIcon(outputs[i].Good));
+            UiKit.SetText(entry.Amount, outputs[i].Amount.ToString());
+            UiKit.SetActive(entry, true);
+        }
     }
 
     /// <summary>Makes the entries anew for the Goods of another match.</summary>
@@ -158,5 +188,9 @@ public sealed partial class UiCostRow : HBoxContainer
         }
 
         _output.SetAmountVariation(UiStyles.CostAmount(_fontSize, _textState));
+        foreach (UiCostEntry entry in _byProducts)
+        {
+            entry.SetAmountVariation(UiStyles.CostAmount(_fontSize, _textState));
+        }
     }
 }

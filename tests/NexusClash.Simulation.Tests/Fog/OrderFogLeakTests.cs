@@ -25,7 +25,7 @@ public sealed class OrderFogLeakTests
     private static readonly EntityId _unused = new(9_999);
 
     private static readonly MatchOrderKind[] _buildingOrders =
-        [MatchOrderKind.Deconstruct, MatchOrderKind.PauseAutomaticFactory, MatchOrderKind.EnqueueUnit, MatchOrderKind.Demolish];
+        [MatchOrderKind.Deconstruct, MatchOrderKind.PauseAutomaticFactory, MatchOrderKind.SwitchRecipe, MatchOrderKind.EnqueueUnit, MatchOrderKind.Demolish];
 
     private static readonly MatchOrderKind[] _workerOrders =
         [MatchOrderKind.AssignWorker, MatchOrderKind.DeliverCargo, MatchOrderKind.Build];

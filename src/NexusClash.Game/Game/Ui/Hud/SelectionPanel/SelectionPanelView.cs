@@ -58,6 +58,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private UiButton _autoPauseButton = null!;
 
     [Export] private ProductionBuildingPanelView _factoryPanel = null!;
+    [Export] private RecipeList _recipeList = null!;
     [Export] private CrankBar _crankBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
@@ -80,6 +81,7 @@ public sealed partial class SelectionPanelView : Node
     public UiBarRow MagazineBar => _magazineBar;
     public bool IsVisible => GodotObject.IsInstanceValid(_panel) && _panel.Visible;
     public ProductionBuildingPanelView FactoryPanel => _factoryPanel;
+    public RecipeList RecipeList => _recipeList;
     public CrankBar CrankBar => _crankBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 

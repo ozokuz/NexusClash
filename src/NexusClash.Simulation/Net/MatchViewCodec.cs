@@ -333,6 +333,7 @@ public static partial class MatchViewCodec
         WriteOptionalBool(writer, building.IsDeconstructing);
         WriteOptional(writer, building.DeconstructProgress);
         writer.Write((byte)building.Conditions);
+        WriteSwitch(writer, building.Switching);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -374,6 +375,7 @@ public static partial class MatchViewCodec
         bool? deconstructing = ReadOptionalBool(reader);
         float? deconstructProgress = ReadOptionalFloat(reader);
         var conditions = (BuildingConditionFlags)reader.ReadByte();
+        RecipeSwitchView? switching = ReadSwitch(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -391,7 +393,7 @@ public static partial class MatchViewCodec
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions);
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching);
     }
 
     private static void WriteFactory(PacketWriter writer, FactoryView? factory)
@@ -420,6 +422,7 @@ public static partial class MatchViewCodec
         writer.Write(factory.IsPaused);
         writer.Write((byte)factory.Block);
         WriteGoods(writer, factory.Missing);
+        WriteOptionalDefinition(writer, factory.Recipe);
     }
 
     private static FactoryView? ReadFactory(PacketReader reader)
@@ -444,7 +447,8 @@ public static partial class MatchViewCodec
             reader.ReadSingle(),
             reader.ReadBool(),
             reader.ReadEnum<ProductionBlock>(),
-            ReadGoods(reader));
+            ReadGoods(reader),
+            ReadOptionalDefinition(reader));
     }
 
     private static void WriteGoods(PacketWriter writer, GoodAmounts goods)

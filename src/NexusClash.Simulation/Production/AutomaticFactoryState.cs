@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 
@@ -5,17 +6,28 @@ namespace NexusClash.Simulation.Production;
 
 /// <summary>
 /// An automatic factory's cycle (Metal Factory, Munitions Factory): it charges the recipe's inputs
-/// when a cycle starts and deposits the output when it ends, then starts the next. Its times are at
-/// full speed: a crew makes them pass faster or slower.
+/// when a cycle starts and deposits the outputs when it ends, then starts the next. Its cycle times are at
+/// full speed: a crew makes them pass faster or slower. One of the building's recipes is active; switching
+/// to another loses the running cycle and takes a while, always at the same speed.
 /// </summary>
 public sealed class AutomaticFactoryState
 {
+    private DefinitionId? _recipe;
+    private float _switchSecondsLeft;
     private bool _isPaused;
     private bool _isProducing;
     private float _elapsed;
     private float _duration;
     private ProductionBlock _block;
     private GoodAmounts _missing;
+
+    /// <summary>The recipe it runs, or is being set up for while <see cref="IsSwitching"/>; null when the building has none.</summary>
+    public DefinitionId? Recipe => _recipe;
+
+    /// <summary>True while it is being set up for <see cref="Recipe"/>: no cycle runs or starts.</summary>
+    public bool IsSwitching => _switchSecondsLeft > 0f;
+
+    public float SwitchSecondsLeft => _switchSecondsLeft;
 
     /// <summary>A paused factory finishes nothing and starts nothing; a running cycle keeps its progress.</summary>
     public bool IsPaused => _isPaused;
@@ -27,12 +39,24 @@ public sealed class AutomaticFactoryState
     public float RemainingSeconds => _isProducing ? SimMath.Max(0f, _duration - _elapsed) : 0f;
 
     /// <summary>Why the next cycle could not start the last time the factory tried, or why the running one stands still.</summary>
-    public ProductionBlock Block => _block;
+    public ProductionBlock Block => IsSwitching ? ProductionBlock.Switching : _block;
 
     /// <summary>The inputs the Side lacked, when <see cref="Block"/> is <see cref="ProductionBlock.MissingGoods"/>.</summary>
     public GoodAmounts Missing => _missing;
 
     internal void SetPaused(bool paused) => _isPaused = paused;
+
+    /// <summary>Makes <paramref name="recipe"/> the active one after <paramref name="seconds"/>. The cycle it was on is lost with what went into it.</summary>
+    internal void SwitchTo(DefinitionId recipe, float seconds)
+    {
+        _recipe = recipe;
+        _switchSecondsLeft = seconds;
+        EndCycle();
+        SetBlock(ProductionBlock.None, default);
+    }
+
+    /// <summary>Brings a running switch nearer its end by <paramref name="tickSeconds"/>.</summary>
+    internal void AdvanceSwitch(float tickSeconds) => _switchSecondsLeft = SimMath.Max(0f, _switchSecondsLeft - tickSeconds);
 
     internal void SetBlock(ProductionBlock block, GoodAmounts missing)
     {
@@ -57,14 +81,14 @@ public sealed class AutomaticFactoryState
             return false;
         }
 
-        _isProducing = false;
-        _elapsed = 0f;
-        _duration = 0f;
+        EndCycle();
         return true;
     }
 
     internal void Walk(IStateWalker walker)
     {
+        walker.Walk(ref _recipe);
+        walker.Walk(ref _switchSecondsLeft);
         walker.Walk(ref _isPaused);
         walker.Walk(ref _isProducing);
         walker.Walk(ref _elapsed);
@@ -73,6 +97,13 @@ public sealed class AutomaticFactoryState
         walker.Walk(ref block);
         _block = (ProductionBlock)block;
         ProductionWalks.Walk(walker, ref _missing);
+    }
+
+    private void EndCycle()
+    {
+        _isProducing = false;
+        _elapsed = 0f;
+        _duration = 0f;
     }
 }
 

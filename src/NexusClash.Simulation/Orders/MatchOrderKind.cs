@@ -50,6 +50,9 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side takes one of the choices its Faction's rule offers it, such as an Oath to swear.</summary>
     Choose = 29,
+
+    /// <summary>A factory gets ready for another of its recipes, which loses the cycle it is on.</summary>
+    SwitchRecipe = 30,
 }
 
 /// <summary>

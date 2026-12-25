@@ -189,10 +189,29 @@ public static class StatusText
     /// <summary>How long a recipe's cycle takes: "every 6s", "every 6.5s".</summary>
     public static string CycleTime(float seconds) => $"every {seconds:0.#}s";
 
+    /// <summary>What a factory gets ready for: "Switching to 1 Wood + 2 Ore → 3 Metal (12s left)"; empty when it isn't switching.</summary>
+    public static string Switching(RecipeSwitchView? switching, MatchDefinitions? definitions, MatchGoods goods)
+    {
+        if (switching == null)
+        {
+            return string.Empty;
+        }
+
+        string to = definitions != null && definitions.TryGetRecipe(switching.Recipe, out FactoryRecipeRecord? recipe)
+            ? $"Switching to {goods.Format(recipe.Inputs)} → {goods.Format(recipe.Outputs)}"
+            : "Switching recipe";
+        return $"{to} ({Mathf.CeilToInt(switching.SecondsLeft)}s left)";
+    }
+
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "No crew", "Waiting: …", "Idle".</summary>
-    public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe, MatchGoods goods)
+    public static string AutomaticFactory(FactoryView factory, FactoryRecipeRecord? recipe, MatchGoods goods)
     {
         int pct = Mathf.RoundToInt(factory.Progress * 100f);
+        if (factory.Block == ProductionBlock.Switching)
+        {
+            return factory.IsPaused ? "Switching recipe, then paused" : "Switching recipe";
+        }
+
         if (factory.IsPaused)
         {
             return factory.IsProducing ? $"Paused ({pct}%)" : "Paused";
@@ -205,7 +224,7 @@ public static class StatusText
 
         if (factory.IsProducing && recipe is { } producing)
         {
-            return $"Producing {producing.OutputAmount} {goods.GetDisplayName(producing.OutputGood)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
+            return $"Producing {goods.Format(producing.Outputs)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
         }
 
         string reason = ProductionStatusText.Format(factory.Block, factory.Missing, goods);

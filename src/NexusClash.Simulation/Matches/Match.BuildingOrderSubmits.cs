@@ -34,8 +34,8 @@ public sealed partial class Match
         {
             rejection = order.Kind switch
             {
-                MatchOrderKind.PauseAutomaticFactory when building!.AutomaticFactory == null => OrderRejection.NotAFactory,
-                MatchOrderKind.PauseAutomaticFactory => OrderRejection.None,
+                MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe =>
+                    building!.AutomaticFactory == null ? OrderRejection.NotAFactory : OrderRejection.None,
                 _ when building!.ProductionBuilding == null => OrderRejection.NotAProductionBuilding,
                 _ => OrderRejection.None,
             };
@@ -80,6 +80,8 @@ public sealed partial class Match
                 return OrderRejection.None;
             case MatchOrderKind.CancelWaitingUnit:
                 return RemoveWaiting(building.Id, order.Value) ? OrderRejection.None : OrderRejection.InvalidWaitingIndex;
+            case MatchOrderKind.SwitchRecipe:
+                return SwitchRecipe(building, building.AutomaticFactory!, order.Definition);
             default:
                 bool paused = order.Value != 0;
                 bool current = order.Kind == MatchOrderKind.PauseProductionBuilding ? building.ProductionBuilding!.IsPaused : building.AutomaticFactory!.IsPaused;

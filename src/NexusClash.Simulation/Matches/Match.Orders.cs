@@ -129,7 +129,8 @@ public sealed partial class Match
             MatchOrderKind.SetAutoRearm => SubmitSetAutoRearm(issuer, order, tag),
             MatchOrderKind.PlaceBuilding => SubmitPlaceBuilding(issuer, order, tag),
             MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit
-                or MatchOrderKind.PauseProductionBuilding or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
+                or MatchOrderKind.PauseProductionBuilding or MatchOrderKind.PauseAutomaticFactory
+                or MatchOrderKind.SwitchRecipe => SubmitFactoryOrder(issuer, order, tag),
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
             MatchOrderKind.SetCranked => SubmitSetCranked(issuer, order, tag),
