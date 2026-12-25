@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 75;
+    public const int Current = 76;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -73,5 +73,6 @@ public static class SimulationVersion
         "73: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
         "74: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
         "75: the debug order that adds Goods may name one Good (#146)",
+        "76: a match has only recipes whose inputs can be had there, a new factory starts with one supplied at full speed, and a Hero hauls from a Deposit at the speed of the Environment (#127)",
     ];
 }

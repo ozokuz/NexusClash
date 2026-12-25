@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Buildings;
@@ -17,7 +18,7 @@ public static class DepositSites
 
     /// <summary>
     /// The recipe <paramref name="building"/> would start with at <paramref name="placement"/>, its middle at
-    /// <paramref name="position"/>, as far as <paramref name="view"/> tells: the first it can run there. Null for a building without recipes.
+    /// <paramref name="position"/>, as far as <paramref name="view"/> tells (<see cref="MatchDefinitions.FirstRecipeOf"/>). Null for a building without recipes.
     /// </summary>
     public static FactoryRecipeRecord? RecipeAt(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, DefinitionId building, Vector3 position, BuildPlacement placement)
@@ -26,15 +27,8 @@ public static class DepositSites
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
         Vector2 half = BuildGrid.FootprintOf(definitions.GetBuilding(building), placement.Rotation) * 0.5f;
-        foreach (FactoryRecipeRecord recipe in definitions.RecipesOf(building))
-        {
-            if (recipe.OnDeposit is not DefinitionId good || CoversOne(good))
-            {
-                return recipe;
-            }
-        }
-
-        return null;
+        EnvironmentRecord environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id);
+        return definitions.FirstRecipeOf(building, environment, recipe => recipe.OnDeposit is not DefinitionId good || CoversOne(good));
 
         bool CoversOne(DefinitionId good)
         {
@@ -57,7 +51,7 @@ public static class DepositSites
         System.ArgumentNullException.ThrowIfNull(definitions);
         foreach (BuildingView building in view.Buildings)
         {
-            if (definitions.StandsOn(building.Definition, good) && Covers(building.Position, building.Footprint * 0.5f, deposit, Vector2.Zero))
+            if (definitions.StandsOn(building.Definition, good) && StandsOver(building.Position, building.Footprint, deposit))
             {
                 return true;
             }
@@ -66,28 +60,30 @@ public static class DepositSites
         return false;
     }
 
+    /// <summary>True when a building at <paramref name="building"/> stands over the middle of <paramref name="deposit"/>.</summary>
+    internal static bool StandsOver(Vector3 building, Vector2 footprint, Vector3 deposit) => Covers(building, footprint * 0.5f, deposit, Vector2.Zero);
+
     /// <summary>
-    /// What a Deposit of <paramref name="good"/> at <paramref name="deposit"/> says to a footprint of
-    /// <paramref name="building"/> around <paramref name="center"/>, <paramref name="half"/> its size, that keeps
-    /// <paramref name="padding"/> clear of the others. With <paramref name="partOf"/> the footprint is one cell of
+    /// What a <paramref name="deposit"/> of <paramref name="good"/> says to a <paramref name="building"/> on <paramref name="place"/>
+    /// that keeps <paramref name="padding"/> clear of the others. A place that <paramref name="isCell"/> is one cell of
     /// such a building, which alone can't cover the Deposit and needn't.
     /// </summary>
     internal static PlacementRejection Check(
-        MatchDefinitions definitions, DefinitionId building, DefinitionId? partOf, Vector3 center, Vector2 half, DefinitionId good, Vector3 deposit, Vector2 depositFootprint, float padding)
+        MatchDefinitions definitions, DefinitionId building, bool isCell, NavFootprint place, DefinitionId good, NavFootprint deposit, float padding)
     {
-        bool isClear = SimMath.Abs(center.X - deposit.X) >= half.X + depositFootprint.X * 0.5f + padding
-            || SimMath.Abs(center.Z - deposit.Z) >= half.Y + depositFootprint.Y * 0.5f + padding;
+        bool isClear = SimMath.Abs(place.Center.X - deposit.Center.X) >= (place.Size.X + deposit.Size.X) * 0.5f + padding
+            || SimMath.Abs(place.Center.Z - deposit.Center.Z) >= (place.Size.Y + deposit.Size.Y) * 0.5f + padding;
         if (isClear)
         {
             return PlacementRejection.None;
         }
 
-        if (!definitions.StandsOn(partOf ?? building, good))
+        if (!definitions.StandsOn(building, good))
         {
             return PlacementRejection.BlockedByDeposit;
         }
 
-        return partOf != null || Covers(center, half, deposit, depositFootprint) ? PlacementRejection.None : PlacementRejection.DepositNotCovered;
+        return isCell || Covers(place.Center, place.Size * 0.5f, deposit.Center, deposit.Size) ? PlacementRejection.None : PlacementRejection.DepositNotCovered;
     }
 
     /// <summary>True when all of a Deposit at <paramref name="deposit"/> lies under a building around <paramref name="center"/>, <paramref name="half"/> its size.</summary>

@@ -20,18 +20,36 @@ public sealed class ModeBuildingTests
     private static MatchDefinitions Catalogue()
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        return shipped.With(modes: [.. shipped.Modes.Select(mode => mode.Id == _colony ? mode with { Buildings = [_coalStation, _waterStation, _toolmaker, _gasRig] } : mode)]);
+        return shipped.With(modes: [.. shipped.Modes.Select(mode => mode.Id == _colony ? mode with { Buildings = [_coalStation, _waterStation, new("sawmill"), _toolmaker, _gasRig] } : mode)]);
     }
 
     [Fact]
     public void EveryFactionMayPlaceTheModesBuildingsThatHaveADepositOnTheMap()
     {
-        MatchDefinitions withCoal = Catalogue().ReachableBy(_both, [.. _raw, _coal], _colony);
+        MatchDefinitions withCoal = Catalogue().ReachableBy(_both, [.. _raw, _coal, new("stone")], _colony);
 
         Assert.All(withCoal.Factions, faction => Assert.True(faction.CanPlace(_coalStation) && faction.CanPlace(_toolmaker)));
         Assert.All(withCoal.Factions, faction => Assert.False(faction.CanPlace(_waterStation) || faction.CanPlace(_gasRig)));
         Assert.NotEmpty(withCoal.RecipesOf(_toolmaker));
         Assert.All(Catalogue().ReachableBy(_both, [.. _raw, _coal]).Factions, faction => Assert.False(faction.CanPlace(_coalStation) || faction.CanPlace(_toolmaker)));
+    }
+
+    /// <summary>The Clankers make no Mana, but others do on this Map, so they can buy it. Salt, Gas and Petrified Wood nobody has here.</summary>
+    [Fact]
+    public void AFactoryIsOfferedAndAGoodListedOnlyWhereItsInputsCanBeHad()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions played = shipped.ReachableBy(
+            [TestFactions.Clankers],
+            shipped.EnvironmentOrDefault(new("forest_world")).PlayedIn(_colony).RawResources.Select(raw => raw.Good),
+            _colony);
+        FactionRecord clankers = played.Factions.Single();
+
+        Assert.True(clankers.CanPlace(new("core_foundry")));
+        Assert.True(clankers.CanPlace(new("brickworks")));
+        Assert.All(["stone_saw", "ice_melter", "paste_vats", "fizz_works"], id => Assert.False(clankers.CanPlace(new(id)), id));
+        Assert.Empty(played.Goods.Select(good => good.Id.Value).Intersect(["salt", "gas", "petrified_wood", "paste", "fizz"]));
+        Assert.Equal(["apothecary"], played.RecipesOf(new("apothecary")).Select(recipe => recipe.Id.Value));
     }
 
     [Fact]

@@ -257,7 +257,8 @@ public sealed partial class Match
         foreach (DepositState deposit in _deposits)
         {
             if (!deposit.IsDepleted && counts(deposit.Id)
-                && DepositSites.Check(Definitions, building, partOf, center, footprint * 0.5f, deposit.Good, deposit.Position, Settings.DepositFootprint, padding)
+                && DepositSites.Check(
+                    Definitions, partOf ?? building, partOf != null, new NavFootprint(center, footprint), deposit.Good, new NavFootprint(deposit.Position, Settings.DepositFootprint), padding)
                     is var rejection and not PlacementRejection.None)
             {
                 return rejection;

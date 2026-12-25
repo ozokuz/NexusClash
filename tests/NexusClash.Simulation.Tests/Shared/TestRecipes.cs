@@ -7,7 +7,7 @@ using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
-/// <summary>The test Faction with a Works, a factory that knows three recipes; no shipped building has more than one.</summary>
+/// <summary>The test Faction with a Works, a factory that knows three recipes, simpler than those of any shipped building.</summary>
 internal static class TestRecipes
 {
     public static readonly DefinitionId Works = new("test_works");

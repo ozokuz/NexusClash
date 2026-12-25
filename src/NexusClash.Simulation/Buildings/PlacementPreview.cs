@@ -193,7 +193,8 @@ public static class PlacementPreview
         foreach (DepositView deposit in view.Deposits)
         {
             if (!deposit.IsDepleted
-                && DepositSites.Check(definitions, record.Id, partOf, position, footprint * 0.5f, deposit.Good, deposit.Position, settings.DepositFootprint, rules.PlacementDepositClearancePadding)
+                && DepositSites.Check(
+                    definitions, partOf ?? record.Id, partOf != null, new NavFootprint(position, footprint), deposit.Good, new NavFootprint(deposit.Position, settings.DepositFootprint), rules.PlacementDepositClearancePadding)
                     is var onDeposit and not PlacementRejection.None)
             {
                 return onDeposit;

@@ -50,6 +50,9 @@ public sealed record EnvironmentRecord
         return 1f;
     }
 
+    /// <summary>True when its Maps have Deposits of <paramref name="good"/> that Workers gather at their full speed.</summary>
+    public bool GathersAtFullSpeed(DefinitionId good) => RawResources.Any(raw => raw.Good == good && raw.GatherSpeed >= 1f);
+
     /// <summary>True when the Deposits of <paramref name="good"/> are dead matter here and never grow back.</summary>
     public bool IsLifeless(DefinitionId good) => RawResources.Any(raw => raw.Good == good && raw.IsLifeless);
 
@@ -93,7 +96,7 @@ public sealed record EnvironmentRecord
                 .. RawResources.Select(raw => new ClusterCount(
                     raw.Good, map.Clusters.Any(clusters => clusters.Good == raw.Good) ? map.ClustersOf(raw.Good) : raw.DefaultClusters)),
             ],
-            ElevationLevels = Math.Min(map.ElevationLevels, MaxElevationLevels),
+            ElevationLevels = SimMath.Min(map.ElevationLevels, MaxElevationLevels),
         };
     }
 }

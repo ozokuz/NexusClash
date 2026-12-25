@@ -39,6 +39,7 @@ public sealed partial class Building : SideEntity
     [Export] private ConstructionSiteVisuals? _constructionVisuals;
     [Export] private Node3D? _selectionOutline;
     [Export] private NoCrewIcon? _noCrewIcon;
+    [Export] private RecipeSwitchIcon? _recipeSwitchIcon;
     [Export] private BuildingConditionIcon? _conditionIcon;
     [Export] private MeshInstance3D[] _sideMaterialSlots = [];
     /// <summary>What a Side's Rule state piles up around its starting HQ, from the first level on: at each level it and those before it show.</summary>
@@ -71,6 +72,7 @@ public sealed partial class Building : SideEntity
     public StaticBody3D? HitBody => _hitBody;
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
     public NoCrewIcon? NoCrewIcon => _noCrewIcon;
+    public RecipeSwitchIcon? RecipeSwitchIcon => _recipeSwitchIcon;
     public BuildingConditionIcon? ConditionIcon => _conditionIcon;
     public ProductionBuilding? ProductionBuilding => _productionBuilding;
     public TurretBehavior? Turret => _turretBehavior;
@@ -297,16 +299,22 @@ public sealed partial class Building : SideEntity
     /// <summary>What <paramref name="side"/> opens with; a neutral building's nothing.</summary>
     private IEnumerable<OpeningUnits> OpeningUnitsOf(SideId side) => side == SideId.Neutral ? [] : Config?.FactionOf(side).OpeningUnits ?? [];
 
+    private void ShowIcons(BuildingView view)
+    {
+        _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
+        _recipeSwitchIcon?.ShowFor(view, view.Switching == null ? null : MatchController.FindFor(this)?.Definitions);
+        _conditionIcon?.ShowFor(view);
+    }
+
     /// <summary>
     /// Draws the building as <paramref name="view"/> shows it. A remembered building (seen before,
     /// out of sight now) keeps what it last showed.
     /// </summary>
     internal void ShowView(BuildingView view)
     {
+        ShowIcons(view);
         if (view.IsRemembered || view.Hp is not int hp)
         {
-            _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
-            _conditionIcon?.ShowFor(view);
             return;
         }
 
@@ -314,8 +322,6 @@ public sealed partial class Building : SideEntity
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
         _turretBehavior?.SyncView();
-        _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
-        _conditionIcon?.ShowFor(view);
         if (view.Detail is BuildingDetail detail)
         {
             if (detail.ProductionBuilding != null)
