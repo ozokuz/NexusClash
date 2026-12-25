@@ -23,6 +23,7 @@ SITE = Path(__file__).resolve().parent
 MODES = SITE.parent
 IDEAS = MODES.parent
 PAGES = [
+    "basics",
     "short-economy",
     "long-combined",
     "production-chains",
@@ -34,6 +35,7 @@ PAGES = [
 FACTION_PAGES = [f"faction-economies-{i}" for i in (1, 2, 3, 4)]
 LABELS = r"\*\*([^*]+?):\*\*\s*(.*)"
 problems: list[str] = []
+current = ""  # the page being parsed, for links within it
 
 
 def slug(text: str) -> str:
@@ -44,7 +46,9 @@ def slug(text: str) -> str:
 def link(match: re.Match) -> str:
     text, target = match.groups()
     file, _, anchor = target.partition("#")
-    name = Path(file).stem
+    name = Path(file).stem or current
+    if file == "README.md":
+        name = "basics"
     if file.startswith(("http://", "https://")):
         return f'<a href="{target}">{text}</a>'
     if name in FACTION_PAGES:
@@ -161,11 +165,17 @@ def blocks(lines: list[str], page: str) -> list[dict]:
 
 
 def parse(name: str) -> dict | None:
-    file = MODES / f"{name}.md"
+    global current
+    current = name
+    file = MODES / ("README.md" if name == "basics" else f"{name}.md")
     if not file.exists():
         problems.append(f"no page {name}.md yet")
         return None
     text = file.read_text()
+    if name == "basics":
+        # Only the shared terms and rules: the rest of the README is about the files.
+        shared = re.search(r"^## Shared ground\n(.*?)(?=^## )", text, re.M | re.S)[1]
+        text = "# Shared rules\n" + re.sub(r"^### ", "## ", shared, flags=re.M)
     title = re.search(r"^# (.+)$", text, re.M)[1]
     prefix = "faction" if name in FACTION_PAGES else name
     parts = re.split(

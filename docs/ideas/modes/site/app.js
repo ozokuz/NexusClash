@@ -16,6 +16,7 @@ const slug = s => s.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase()
 const plain = html => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
 const CHAPTERS = [
+  ["basics", "Rules", "#4a4a52"],
   ["short-economy", "Short Economy", "#80631f"],
   ["long-combined", "Long Combined", "#7b4431"],
   ["environments", "Worlds", "#44603a"],
@@ -204,9 +205,9 @@ const startView = () => {
     research: "A tree with forks, where every choice closes another.", "map-events": "Things that happen in public and must be answered.",
     glades: "Hidden places, and what they ask before they give.", factions: "42 ways to earn a living, and 252 technologies between them.",
   };
-  const questions = [...pages.map(p => [p.title, p.id, p.groups.find(g => /question/i.test(g.title))]), ["Factions", "factions", apart.find(a => /question/i.test(a.title))]].filter(q => q[2]);
+  const questions = [...pages.map(p => [p.title, p.id, p.groups.find(g => /question/i.test(g.title))]), ["Factions", "factions", { blocks: apart.filter(a => /question/i.test(a.title)).flatMap(a => a.blocks) }]].filter(q => q[2]?.blocks.length);
   return `<h1 class="hidden">NexusClash: ideas for Short Economy and Long Combined</h1><div class="doors">${door("short-economy", "Twenty-five minutes, one market, no fighting. Buy your rivals before they buy you.")}${door("long-combined", "Two hours, real roads, real hunger. Build a colony that survives the weather and the neighbours.")}</div>
-    <div class="lower"><p class="opening">These are ideas, not decisions. Nothing here is built. Mark an idea Keep, Maybe or Cut as you read, then copy the list from <a href="#picks">your marks</a>.</p>
+    <div class="lower"><p class="opening">These are ideas, not decisions. Nothing here is built. The <a href="#basics">shared rules</a> explain the terms every page uses. Mark an idea Keep, Maybe or Cut as you read, then copy the list from <a href="#picks">your marks</a>.</p>
     <ul class="rooms">${chapters.filter(([id]) => about[id]).map(([id, name, c]) => { const pic = hero(id); return `<li><a style="--c:${c}" href="#${id}"><span class="scene">${pic ? img({ ...pic, alt: "" }) : ""}</span><strong>${name}</strong><span>${about[id]}</span><small>${id === "factions" ? factions.length + " Factions" : count(page(id)) + " entries"}</small></a></li>`; }).join("")}</ul>
     ${window.PICKS.length ? `<section class="picks"><h2>If you only read ten things</h2><ol>${window.PICKS.map(([id, why]) => { const e = find(id); return e ? `<li><a href="#${id}">${esc(e.title)}</a><span>${esc(why)}</span></li>` : ""; }).join("")}</ol></section>` : ""}
     ${questions.length ? `<section class="asks" id="questions"><h2>Questions for you</h2><p>Each comes with a suggested answer, so silence is fine too.</p>${questions.map(([t, id, g]) => `<details><summary>${esc(t)}</summary>${blocks(g.blocks)}</details>`).join("")}</section>` : ""}</div>`;
