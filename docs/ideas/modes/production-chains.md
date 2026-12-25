@@ -62,7 +62,7 @@ From Tier II you can upgrade a building where it stands. Tier III asks a questio
 - **You see:** scaffolding, then a taller chimney. At Tier III the two versions look different from far away.
 - **You decide:** at Tier III, one of two. *Bigger:* a second machine, twice the output, twice the Crew, and it now needs power; *Cleaner:* the same speed and no power, but it makes no waste and needs one fuel less in every two batches.
 - **Goes wrong:** the building is closed for a full minute while it is upgraded. Do the only Smelter first and you will learn how many things need Metal.
-- **In Short Economy:** one upgrade per building, always *Bigger*. It costs Credits as well as Goods, and it raises the price of your Shares.
+- **In Short Economy:** one upgrade per factory or Station, always *Bigger*, with the same Crew and no power. It costs Credits as well as Goods, and it raises the price of your Shares.
 
 ### First call
 

@@ -43,7 +43,11 @@ public sealed class GoodNeighbourTests
     {
         FactoryRecipeRecord three = new()
         {
-            Id = new("test_feast"), Factory = Kitchen, Inputs = ShippedGoods.Of(wood: 1, ore: 1, metal: 1), Outputs = ShippedGoods.Of(crystal: 1), CycleSeconds = 1f,
+            Id = new("test_feast"),
+            Factory = Kitchen,
+            Inputs = ShippedGoods.Of(wood: 1, ore: 1, metal: 1),
+            Outputs = ShippedGoods.Of(crystal: 1),
+            CycleSeconds = 1f,
         };
         MatchDefinitions definitions = NeighbourDefinitions();
         Match match = OnFlatGround(definitions: definitions.With(recipes: [definitions.Recipes[0], definitions.Recipes[1], three]));

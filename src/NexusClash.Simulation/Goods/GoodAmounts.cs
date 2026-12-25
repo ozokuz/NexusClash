@@ -109,7 +109,7 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
             return this;
         }
 
-        GoodAmount[] product = new GoodAmount[Count];
+        var product = new GoodAmount[Count];
         for (int i = 0; i < product.Length; i++)
         {
             product[i] = Entries[i] with { Amount = Entries[i].Amount * times };
@@ -121,7 +121,7 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
     /// <summary>These without <paramref name="amount"/> of <paramref name="good"/>.</summary>
     public GoodAmounts Less(DefinitionId good, int amount)
     {
-        GoodAmount[] rest = new GoodAmount[Count];
+        var rest = new GoodAmount[Count];
         for (int i = 0; i < rest.Length; i++)
         {
             GoodAmount entry = Entries[i];
