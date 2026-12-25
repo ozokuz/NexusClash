@@ -149,6 +149,11 @@ public sealed partial class Match
             return OrderRejection.NothingToAffect;
         }
 
+        if (card.EffectOf<StopWork>() != null && RunsByItself(found))
+        {
+            return OrderRejection.RunsByItself;
+        }
+
         return card.EffectOf<GuardBuilding>() != null && CardOn<GuardBuilding>(found) != null ? OrderRejection.AlreadySet : OrderRejection.None;
     }
 

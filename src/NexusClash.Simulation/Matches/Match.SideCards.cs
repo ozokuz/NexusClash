@@ -116,6 +116,9 @@ public sealed partial class Match
                 WelcomeRivalNeighbours => NeighbourhoodRules != null,
                 DelaySales or BrandGood => _market != null,
                 ReplaceRawGoods => Definitions.Recipes.Any(recipe => ReplaceRawGoods.IsOfUse(recipe, Definitions)),
+                HearNewsEarly => ContractRules != null || (TraderRules != null && _landings.Count > 0),
+                RunWithoutCrew => MatchFormats.Sides(Settings.Format).Any(side => FactionOf(side) is FactionRecord faction
+                    && faction.Buildings.Any(id => Definitions.GetBuilding(id) is { } building && MayRunWithoutCrew(building) && Definitions.CrewOf(faction, id) != null)),
                 RaiseHeldSharePrice => Mode.Economy?.Shares != null,
                 _ => false,
             };

@@ -48,3 +48,15 @@ public sealed record ReplaceRawGoods(int EverySeconds) : CardEffect
         return definitions.GetGood(good).DepositYield > 0;
     }
 }
+
+/// <summary>
+/// The Side chooses up to <paramref name="Buildings"/> of its factories that run at full speed with nobody inside. What stops a building through its people (<see cref="StopWork"/>) can't be played on one, and ends
+/// when it is chosen.
+/// </summary>
+public sealed record RunWithoutCrew(int Buildings) : CardEffect;
+
+/// <summary>The Side hears of everything that is announced to everybody <paramref name="Seconds"/> earlier: Traders, contracts and whatever else asks for a head start (Match.HeadStarts.cs).</summary>
+public sealed record HearNewsEarly(int Seconds) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+}

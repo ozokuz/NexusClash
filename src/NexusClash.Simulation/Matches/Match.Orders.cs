@@ -181,6 +181,7 @@ public sealed partial class Match
             MatchOrderKind.Bid => SubmitBid(issuer, order, tag),
             MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence => SubmitPatentOrder(issuer, order, tag),
             MatchOrderKind.NameGood => OrderOutcome.Of(tag, order.Kind, NameGood(issuer, order.Target, order.Definition)),
+            MatchOrderKind.ChooseBuilding => OrderOutcome.Of(tag, order.Kind, ChooseBuilding(issuer, order)),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

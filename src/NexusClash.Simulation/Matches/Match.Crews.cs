@@ -43,7 +43,7 @@ public sealed partial class Match
         return isBought ? Definitions.GetBuilding(building.Definition).Crew : Definitions.CrewOf(faction, building.Definition);
     }
 
-    /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none.</summary>
+    /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none, and no less for one that runs by itself.</summary>
     private float CrewSpeedOf(BuildingState building)
     {
         if (CrewOf(building) is not CrewRecord crew)
@@ -60,7 +60,7 @@ public sealed partial class Match
             }
         }
 
-        return speed;
+        return speed < 1f && RunsByItself(building) ? 1f : speed;
     }
 
     /// <summary>What a <paramref name="unit"/> does in the crew of <paramref name="building"/>; null when it can't join.</summary>

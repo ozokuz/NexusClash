@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -160,6 +161,83 @@ public sealed class PatentEffectTests
         Assert.Equal(OrderRejection.None, Name(match, ShippedGoods.Ore));
 
         int Stock(DefinitionId good) => TestMatches.GoodsOf(match, SideId.Cyan)[good];
+    }
+
+    /// <summary>A chosen Factory lets its crew go and works on; a Strike on it ends and none can hit it again. Only so many can be chosen, and the choice goes to whoever buys the owner.</summary>
+    [Fact]
+    public void AChosenFactoryRunsWithoutPeopleAndTheyCantStopIt()
+    {
+        CrewRecord crew = new() { Members = [new CrewMemberRecord(TestMatches.Worker, 1f)] };
+        MatchDefinitions from = TestLand.Definitions(economy: TestSchemes.Economy with { Patents = TestPatents.Patents(TestPatents.Card(TestPatents.First, new RunWithoutCrew(1))) });
+        Match match = TestLand.OnFlatGround(
+            definitions: from.With(buildings: [.. from.Buildings.Select(building => building.Id == TestMatches.MetalFactory ? building with { Places = 2, Crew = crew } : building)]), format: MatchFormat.FreeForAllThree);
+        match.GivePatent(TestPatents.First, SideId.Cyan);
+        EntityId factory = TestSchemes.Factory(match, SideId.Cyan, Vector3.Zero);
+        EntityId other = TestSchemes.Factory(match, SideId.Cyan, new Vector3(8f, 0f, 0f));
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 0f));
+        TestOrders.For(match, MatchOrderKind.Crew, [worker], factory);
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Count == 1, 5f));
+        TestSchemes.Give(match, SideId.Orange, TestSchemes.Stop);
+        Assert.Equal(OrderRejection.None, TestSchemes.Play(match, SideId.Orange, TestSchemes.Stop, factory));
+        TestLand.RunSeconds(match, TestSchemes.NoticeSeconds + 1);
+        Assert.Equal(0f, match.WorkSpeedOf(match.GetBuilding(factory)));
+
+        Assert.Equal(OrderRejection.NoSuchPatent, Choose(SideId.Orange, factory, true));
+        Assert.Equal(OrderRejection.None, Choose(SideId.Cyan, factory, true));
+
+        Assert.Equal((1f, 0), (match.WorkSpeedOf(match.GetBuilding(factory)), match.UnitsInside.Count));
+        TestSchemes.Give(match, SideId.Lime, TestSchemes.Halt);
+        Assert.Equal(OrderRejection.RunsByItself, TestSchemes.Play(match, SideId.Lime, TestSchemes.Halt, factory));
+        Assert.Equal(OrderRejection.NoMoreBuildings, Choose(SideId.Cyan, other, true));
+
+        TestBuyouts.BuyOut(match, SideId.Orange, SideId.Cyan);
+        Assert.Equal(1f, match.WorkSpeedOf(match.GetBuilding(factory)));
+        Assert.Equal(OrderRejection.None, Choose(SideId.Orange, factory, false));
+        Assert.Equal(0f, match.WorkSpeedOf(match.GetBuilding(factory)));
+
+        OrderRejection Choose(SideId side, EntityId building, bool isChosen) => TestMatches.Order(match, side, MatchOrder.ChooseBuilding(side, TestPatents.First, building, isChosen)).Rejection;
+    }
+
+    /// <summary>Its owner is sent the next Trader and contracts early and can run at once. A rival is sent nothing of it, not even how many ran, and hears of the same Trader and contracts when everybody does.</summary>
+    [Fact]
+    public void TheOwnerHearsOfTradersAndContractsBeforeTheOthers()
+    {
+        const int HeadStart = 3;
+        CardRecord card = TestPatents.Card(TestPatents.First, new HearNewsEarly(HeadStart));
+        Match match = TestDeals.OnFlatGround(definitions: TestDeals.Definitions(economy => economy with { Traders = TestDeals.Traders, Patents = TestPatents.Patents(card), StockpileRoom = 1000 }));
+        match.GivePatent(TestPatents.First, SideId.Cyan);
+        EntityId cyan = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(8f, 0f, 8f));
+        EntityId orange = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(-8f, 0f, 8f));
+
+        // The board opens and the first Trader is announced at 2 s; both are known from the start.
+        TestMatches.RunTicks(match, 2);
+        MarketView early = Market(SideId.Cyan);
+        TraderVisit visit = early.Trader!;
+        ComingContract[] coming = [.. early.ComingContracts];
+        Assert.Equal((TestDeals.Contracts.Offers, 0), (coming.Length, early.Contracts.Count));
+        Assert.Equal((null, 0, 0), (Market(SideId.Orange).Trader, Market(SideId.Orange).ComingContracts.Count, Market(SideId.Orange).Ticker.Count));
+        Assert.Equal(OrderRejection.InvalidTarget, Join(SideId.Orange, orange));
+        Assert.Equal(OrderRejection.None, Join(SideId.Cyan, cyan));
+        Assert.Equal((1, 0), (Market(SideId.Cyan).SentToTrader.Count, Market(SideId.Orange).SentToTrader.Count));
+
+        TestLand.RunSeconds(match, TestDeals.Contracts.OpensAtSeconds);
+        MarketView told = Market(SideId.Orange);
+        Assert.Equal((visit, SideId.Cyan), (told.Trader, Assert.Single(told.SentToTrader).Side));
+        Assert.Single(told.Ticker.OfType<TraderAnnounced>());
+        Assert.Equal(coming.Select(contract => (contract.Good, contract.Amount, contract.Each)), told.Contracts.Select(contract => (contract.Good, contract.Amount, contract.Each)));
+
+        // The board fills again a while after a signature.
+        TestDeals.Sign(match, SideId.Orange);
+        TestLand.RunSeconds(match, TestDeals.Contracts.RefillSeconds - HeadStart - 1);
+        Assert.Empty(Market(SideId.Cyan).ComingContracts);
+        TestLand.RunSeconds(match, 2);
+        ComingContract next = Assert.Single(Market(SideId.Cyan).ComingContracts);
+        Assert.Empty(Market(SideId.Orange).ComingContracts);
+        TestLand.RunSeconds(match, HeadStart);
+        Assert.Equal((next.Good, next.Amount), (match.Contracts[^1].Good, match.Contracts[^1].Amount));
+
+        MarketView Market(SideId side) => TestDeals.Seen(match, side).Market!;
+        OrderRejection Join(SideId side, EntityId worker) => TestMatches.Order(match, side, MatchOrder.JoinRace(side, [worker], visit.Id)).Rejection;
     }
 
     private const int DelaySeconds = 6;

@@ -40,9 +40,15 @@ public sealed partial class Match
         AnnounceLots(house);
     }
 
-    private EntityId PlayFor(DefinitionId patent, SideId side)
+    /// <param name="before">The card it takes the place of, which hands on what its owner named and chose.</param>
+    private EntityId PlayFor(DefinitionId patent, SideId side, CardInPlay? before = null)
     {
         EntityId card = PutInPlay(PatentRules!.Find(patent)!, new CardTarget(Side: side)).Id;
+        if (before != null)
+        {
+            _cards[^1] = _cards[^1] with { Named = before.Named, NextNamingAt = before.NextNamingAt, Chosen = before.Chosen };
+        }
+
         SendIdleWorkersBack(side);
         return card;
     }
@@ -193,8 +199,9 @@ public sealed partial class Match
             PatentHolding held = house.Patents[i];
             if (held.Owner == side)
             {
+                CardInPlay? before = _cards.Find(card => card.Id == held.Card);
                 EndCard(held.Card);
-                house.MutablePatents[i] = held with { Owner = buyer, Card = PlayFor(held.Patent, buyer) };
+                house.MutablePatents[i] = held with { Owner = buyer, Card = PlayFor(held.Patent, buyer, before) };
             }
         }
     }

@@ -34,7 +34,7 @@ internal sealed class DealDirector
             world.Home.Keep(rumour.Good, rumour.Amount);
         }
 
-        if (world.Match.Trader is { Wants: true } trader && world.Outlook.IndexOf(trader.Good) is >= 0 and int wanted)
+        if (world.Match.TraderKnownTo(world.Seat) is { Wants: true } trader && world.Outlook.IndexOf(trader.Good) is >= 0 and int wanted)
         {
             foreach (OwnBase home in world.Bases)
             {
@@ -54,7 +54,7 @@ internal sealed class DealDirector
             Sign(world);
         }
 
-        if (world.Match.Trader is TraderVisit visit)
+        if (world.Match.TraderKnownTo(world.Seat) is TraderVisit visit)
         {
             foreach (OwnBase home in world.Bases)
             {

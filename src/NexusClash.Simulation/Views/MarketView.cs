@@ -16,6 +16,9 @@ public sealed record MarketView(ValueList<MarketGoodView> Goods, float SecondsTo
     /// <summary>The contracts on the board, open and signed; empty while there are none.</summary>
     public ValueList<Contract> Contracts { get; init; } = [];
 
+    /// <summary>The contracts that will be on the board next, for a viewer that hears of them before everybody does.</summary>
+    public ValueList<ComingContract> ComingContracts { get; init; } = [];
+
     /// <summary>Where Traders can land.</summary>
     public ValueList<Landing> Landings { get; init; } = [];
 
