@@ -209,11 +209,7 @@ public sealed partial class Match
         {
             if (!TryKeepWalkingTo(unit, building))
             {
-                if (IsHauler(unit.Id))
-                {
-                    stores.At(end)!.UnreachableUntil = _tick + (long)(Mode.Stores!.UnreachableSeconds * TickRate.TicksPerSecond);
-                }
-
+                NoteNoWay(unit, end);
                 EndCarrying(unit);
             }
 
@@ -434,9 +430,13 @@ public sealed partial class Match
     private bool IsOpenForGoods(EntityId building) =>
         _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.Conditions.IsBroken;
 
-    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any.</summary>
-    private EntityId NearestTakerOf(UnitState unit, DefinitionId good) =>
-        TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0, out BuildingState? taker) ? taker.Id : EntityId.None;
+    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. A hauler passes over those that haulers found no way to.</summary>
+    private EntityId NearestTakerOf(UnitState unit, DefinitionId good)
+    {
+        bool isHauler = IsHauler(unit.Id);
+        return TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0
+            && (!isHauler || _tick >= _stores.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
+    }
 
     /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot comes from trays, never from another Depot.</summary>
     private EntityId NearestSourceOf(UnitState unit, DefinitionId good, EntityId to) =>

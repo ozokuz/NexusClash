@@ -124,6 +124,79 @@ public sealed class HaulerTests
         Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Order(match, SideId.Cyan, MatchOrder.SetHaulers(SideId.Cyan, hq, match.Mode.Stores!.MaxHaulers + 1)).Rejection);
     }
 
+    [Fact]
+    public void ABuildingNobodyCanReachIsLeftAloneUntilThereIsAWay()
+    {
+        Match match = TestColonies.Begin(haulers: 1);
+        EntityId hq = TestColonies.HqOf(match);
+        match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(ShippedGoods.Wood, 20)]);
+        EntityId shut = Mill(match, new Vector3(0f, 0f, 10f), outTray: 0, inTray: 0);
+        EntityId open = Mill(match, new Vector3(0f, 0f, -9f), outTray: 8);
+        List<EntityId> wall = WallAround(match, match.GetBuilding(shut).Position);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.HaulingAt(match.GetBuilding(shut))!.Value.State == HaulingState.NoWayThere, 20f));
+        TestMatches.RunTicks(match, 1);
+        Assert.DoesNotContain(match.Stores!.Hauls, haul => haul.To == shut);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, open, StoreRole.OutTray).Total == 0, 60f));
+        Assert.Equal(0, TestColonies.In(match, shut, StoreRole.InTray).Total);
+
+        foreach (EntityId piece in wall)
+        {
+            TestMatches.Order(match, SideId.Orange, MatchOrder.DebugDestroy(SideId.Orange, piece));
+        }
+
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, shut, StoreRole.InTray).Total > 0, 40f));
+    }
+
+    [Fact]
+    public void AHaulerThatIsShutInGivesItsPlaceToAnotherAndCostsNoBuildingItsHaulers()
+    {
+        Match match = TestColonies.Begin(haulers: 0);
+        EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, new Vector3(10f, 0f, 0f));
+        match.Stores!.At(depot)!.Haulers = 1;
+        EntityId shutIn = TestColonies.WorkerBeside(match, depot, new Vector3(0f, 0f, 9f));
+        Assert.True(TestMatches.RunUntil(match, () => match.IsHauler(shutIn), 2f));
+        WallAround(match, match.GetUnit(shutIn).Position);
+        EntityId other = TestColonies.WorkerBeside(match, depot, new Vector3(0f, 0f, -9f));
+        EntityId mill = Mill(match, new Vector3(39f, 0f, 0f), outTray: 4);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.IsHauler(other), 10f));
+        Assert.False(match.IsHauler(shutIn));
+        Assert.Equal(HaulingState.Served, match.HaulingAt(match.GetBuilding(mill))!.Value.State);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, mill, StoreRole.OutTray).Total == 0, 30f));
+    }
+
+    [Fact]
+    public void ANeutralBuildingIsSeenAndDestroyedWithoutFirstCall()
+    {
+        Match match = TestColonies.Begin();
+        EntityId ruin = match.AddBuilding(SideId.Neutral, TestColonies.Sawmill, Vector3.Zero);
+
+        Assert.False(Observer.Observe(match, Viewer.Spectator).Buildings.Single(each => each.Id == ruin).Detail!.HasFirstCall);
+        DefinitionId fighter = match.Definitions.Units.First(unit => unit.IsCombatUnit).Id;
+        EntityId[] fighters = [.. Enumerable.Range(0, 6).Select(i => match.SpawnUnit(SideId.Orange, fighter, new Vector3(5f, 0f, i - 3f)))];
+        Assert.True(TestOrders.For(match, MatchOrderKind.Attack, fighters, ruin).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.Buildings.All(each => each.Id != ruin), 90f));
+    }
+
+    /// <summary>A closed ring of the rival's Depots round <paramref name="middle"/>, with some metres of ground inside.</summary>
+    private static List<EntityId> WallAround(Match match, Vector3 middle)
+    {
+        List<EntityId> wall = [];
+        for (int x = -2; x <= 2; x++)
+        {
+            for (int z = -2; z <= 2; z++)
+            {
+                if (System.Math.Max(System.Math.Abs(x), System.Math.Abs(z)) == 2)
+                {
+                    wall.Add(match.AddBuilding(SideId.Orange, TestColonies.Depot, middle + new Vector3(x * 2f, 0f, z * 2f)));
+                }
+            }
+        }
+
+        return wall;
+    }
+
     private static Vector3 HqAt(Match match) => match.GetBuilding(TestColonies.HqOf(match)).Position;
 
     private static int PlanksAtHq(Match match) => TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot)[TestColonies.Planks];
