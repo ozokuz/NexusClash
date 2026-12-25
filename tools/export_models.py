@@ -1,10 +1,11 @@
-"""Exports the Heroes, their Hero buildings and the Turret Foreman-01 drops from the concept-art
-Blender files into .glb files next to their scenes in src/NexusClash.Game/Game/Heroes/.
+"""Exports the game's models from the concept-art Blender files into .glb files next to their scenes
+in src/NexusClash.Game/Game, and checks that each fits its size in the game.
 
-    uv run tools/export_hero_models.py
+    uv run tools/export_models.py [faction ...]
 
-It needs Blender 5 on PATH, or BLENDER_BIN set to it, and the .blend files from Git LFS. Every part
-in the "side_color" material becomes its own mesh, SideColor, which the scenes recolour per Side. A
+With no name it exports every Faction. The models are listed in tools/model_table.py. It needs
+Blender 5 on PATH, or BLENDER_BIN set to it, and the .blend files from Git LFS. Every part in the
+"side_color" material becomes its own mesh, SideColor, which the scenes recolour per Side. A
 Turret's head becomes its own mesh too, so it can turn towards its target, and so do a Hero's arms
 and gear, which stick out of the body: only the body has to fit in the Hero's radius (ADR 0019).
 """
@@ -15,49 +16,24 @@ import os
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
 from pathlib import Path
+
+if __name__ == "__main__":  # Blender doesn't look for modules beside the script it runs.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from model_glb import Part, read_parts
+from model_table import HERO_WIDTH, Model, chosen
 
 ROOT = Path(__file__).resolve().parent.parent
 CONCEPT_ART = ROOT / "docs" / "ideas" / "concept-art"
-HEROES = ROOT / "src" / "NexusClash.Game" / "Game" / "Heroes"
+GAME = ROOT / "src" / "NexusClash.Game" / "Game"
 SIDE_COLOR = "side_color"
-HERO_RADIUS = 0.375
-
-
-@dataclass(frozen=True)
-class Model:
-    """One model: its .blend file, its object in there, where it goes, and how it is fitted."""
-
-    blend: str
-    source: str
-    target: str
-    # Buildings are scaled until their longer side is this long, in metres; None keeps the size.
-    longest_side: float | None = None
-    # A Hero's parts that reach no further from its middle, in metres as authored, are its body,
-    # which is shrunk to the radius of a Hero; the others are its arms and gear.
-    body_reach: float | None = None
-    # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
-    head_above: float | None = None
-
-
-MODELS: tuple[Model, ...] = (
-    Model("clankers", "clankers_foreman_01", "Foreman01/foreman_01", body_reach=0.42),
-    Model("clankers", "clankers_bulwark", "Bulwark/bulwark", body_reach=0.5),
-    Model("clankers", "clankers_switch_room", "SwitchRoom/switch_room", longest_side=3.8),
-    Model("clankers", "clankers_blast_dock", "BlastDock/blast_dock", longest_side=3.8),
-    Model("clankers", "clankers_drop_turret", "FieldTurret/field_turret", 1.6, head_above=0.45),
-    Model("elarans", "elarans_captain_maren", "MarenVale/maren_vale", body_reach=0.36),
-    Model("elarans", "elarans_archmage_ysolde", "YsoldeTarn/ysolde_tarn", body_reach=0.36),
-    Model("elarans", "elarans_captains_quarters", "CaptainsQuarters/captains_quarters", 3.8),
-    Model("elarans", "elarans_mana_spire", "ManaSpire/mana_spire", longest_side=3.8),
-)
 
 
 # Bulwark's Lockdown wall, which no .blend holds: boxes in the materials of clankers_bulwark, each
 # as (material, middle, size), in metres. Its front is at -Y. All of it together is as wide and deep
 # as the wall in the match: 3 by 0.75.
-WALL_TARGET = "Bulwark/lockdown_wall"
+WALL_TARGET = "Heroes/Bulwark/lockdown_wall"
 WALL_BOXES: tuple[tuple[str, tuple[float, ...], tuple[float, ...]], ...] = tuple(
     box
     for side in (-1.0, 1.0)
@@ -78,11 +54,45 @@ WALL_BOXES: tuple[tuple[str, tuple[float, ...], tuple[float, ...]], ...] = tuple
 ) + (("steel", (0.0, -0.31, 0.5), (0.5, 0.1, 0.86)),)
 
 
-def export_all() -> None:
+def path_of(model: Model) -> Path:
+    return GAME / f"{model.target}.glb"
+
+
+def problems_of(model: Model) -> list[str]:
+    """What is wrong with the exported file of `model`."""
+    path = path_of(model)
+    if not path.is_file():
+        return [f"{model.source}: {path.relative_to(ROOT)} is missing. Run this tool."]
+    return misfits(model, read_parts(path))
+
+
+def misfits(model: Model, parts: dict[str, Part]) -> list[str]:
+    """What is wrong with a model of these parts."""
+    problems = []
+    fitted = [part for name, part in parts.items() if not name.startswith(("Gear", "Head"))]
+    for axis, side in ((0, "wide"), (2, "deep")):
+        # What it stands on is its origin, so half of it must fit on each side.
+        size = 2 * max(max(-part.low[axis], part.high[axis]) for part in fitted)
+        if size > model.widest + 0.005:
+            problems.append(
+                f"{model.source}: {size:.2f} m {side} round its origin, over {model.widest} m."
+            )
+    if model.has_side_color and "SideColor" not in parts:
+        problems.append(f"{model.source}: nothing in it is in {SIDE_COLOR}.")
+    for name, part in parts.items():
+        if ("SideColor" in name) != (SIDE_COLOR in part.materials):
+            problems.append(f"{model.source}: {name} has the wrong material: {part.materials}.")
+    if model.head_above is not None and "Head" not in parts:
+        problems.append(f"{model.source}: nothing in it lies above {model.head_above} m.")
+    return problems
+
+
+def export(factions: list[str]) -> None:
     """Runs inside Blender."""
-    for model in MODELS:
+    for model in chosen(factions):
         _export(model)
-    _export_wall()
+    if not factions or "clankers" in factions:
+        _export_wall()
 
 
 def _export_wall() -> None:
@@ -128,7 +138,7 @@ def _strip_colour_nodes(materials) -> None:
 def _write_glb(name: str) -> None:
     import bpy
 
-    target = HEROES / f"{name}.glb"
+    target = GAME / f"{name}.glb"
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(target),
@@ -144,11 +154,11 @@ def _export(model: Model) -> None:
     import bmesh
     import bpy
 
-    bpy.ops.wm.open_mainfile(filepath=str(CONCEPT_ART / f"{model.blend}.blend"))
+    bpy.ops.wm.open_mainfile(filepath=str(CONCEPT_ART / f"{model.faction}.blend"))
     source = bpy.data.objects[model.source]
     _strip_colour_nodes(source.data.materials)
     names = [material.name for material in source.data.materials]
-    side_index = names.index(SIDE_COLOR)
+    side_index = names.index(SIDE_COLOR) if model.has_side_color else -1
 
     whole = bmesh.new()
     whole.from_mesh(source.data)
@@ -160,7 +170,7 @@ def _export(model: Model) -> None:
         scale = model.longest_side / max(max(xs) - min(xs), max(ys) - min(ys))
     elif model.body_reach is not None:
         body = [v for face in whole.faces if face.index not in apart for v in face.verts]
-        scale = min(1.0, HERO_RADIUS / max(v.co.xy.length for v in body))
+        scale = min(1.0, HERO_WIDTH / 2 / max(v.co.xy.length for v in body))
 
     # A building is centred on its footprint; a Unit keeps its origin, which it stands and turns on.
     centred = model.longest_side is not None and model.head_above is None
@@ -197,6 +207,8 @@ def _export(model: Model) -> None:
         part.free()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
+        if name == "HeadSideColor" and "Head" in bpy.data.objects:
+            obj.parent = bpy.data.objects["Head"]  # It turns with the rest of the head.
 
     whole.free()
     bpy.data.objects.remove(source)
@@ -232,7 +244,8 @@ def _faces_apart(mesh, model: Model) -> set[int]:
     return apart
 
 
-def main() -> None:
+def main(factions: list[str]) -> None:
+    models = chosen(factions)
     blender = os.environ.get("BLENDER_BIN") or shutil.which("blender")
     if blender is None:
         raise SystemExit("Blender was not found: put it on PATH or set BLENDER_BIN.")
@@ -243,11 +256,21 @@ def main() -> None:
     outside["PATH"] = os.pathsep.join(
         entry for entry in outside["PATH"].split(os.pathsep) if not entry.startswith(venv)
     )
-    raise SystemExit(subprocess.run(command, cwd=ROOT, env=outside).returncode)
+    if code := subprocess.run([*command, "--", *factions], cwd=ROOT, env=outside).returncode:
+        raise SystemExit(code)
+
+    print("\nModel, triangles, width x depth x height in metres")
+    for model in models:
+        parts = read_parts(path_of(model)).values()
+        size = [max(p.high[i] for p in parts) - min(p.low[i] for p in parts) for i in (0, 2, 1)]
+        sides = " x ".join(f"{side:.2f}" for side in size)
+        print(f"{model.source}: {sum(part.triangles for part in parts)}, {sides}")
+    if problems := [problem for model in models for problem in problems_of(model)]:
+        raise SystemExit("\n".join(problems))
 
 
 if __name__ == "__main__":
     if "bpy" in sys.modules:
-        export_all()
+        export(sys.argv[sys.argv.index("--") + 1 :])
     else:
-        main()
+        main(sys.argv[1:])

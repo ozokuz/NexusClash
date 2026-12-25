@@ -45,7 +45,7 @@ Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable
 
 - **Tooling** uses whatever fits the job: Python via `uv run tools/<script>.py` (project-wide `pyproject.toml` + `uv.lock`, Python 3.14, Ruff for linting) and GDScript tool scenes where the Godot engine is needed.
 - `tools/generate_assets.py` runs every asset generator (`uv run tools/generate_assets.py`) and locates Godot through `GODOT_BIN`.
-- `tools/export_hero_models.py` exports the Hero, Hero building and Dropped Turret models from the concept-art `.blend` files into `Game/Heroes/`. It needs Blender 5 and the Git LFS files.
+- `tools/export_models.py [faction ...]` exports the models listed in `tools/model_table.py` from the concept-art `.blend` files to beside their scenes in `Game/`, and checks their sizes. It needs Blender 5 and the Git LFS files. `docs/ideas/concept-art/generator/rosters.py` adds the rest of a Faction's roster to its `.blend`.
 - `tools/run_lan_loopback.py` runs two-process headless ENet verification (`--scenario movement|disconnect|result|version|factions`).
 - `tools/capture_parity.py` captures the 1280×720 visual parity screenshot set into `build/parity/` for UI changes.
 - `tools/setup_worktree.py` prepares a fresh worktree: it copies the main checkout's `.godot` caches, runs the Godot import and builds. T3 Code runs it on worktree creation, and the scripts that launch Godot run its import steps themselves when a worktree has no `.godot` yet.

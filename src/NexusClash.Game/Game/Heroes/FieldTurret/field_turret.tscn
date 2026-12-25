@@ -9,7 +9,7 @@ size = Vector3(2, 2, 2)
 
 [node name="FieldTurret" node_paths=PackedStringArray("_sideMaterialSlots", "_turretBehavior") instance=ExtResource("1")]
 _footprintSize = Vector2(2, 2)
-_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor"), NodePath("OperationalVisuals/Model/HeadSideColor")]
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor"), NodePath("OperationalVisuals/Model/Head/HeadSideColor")]
 _turretBehavior = NodePath("TurretBehavior")
 
 [node name="HitBody" parent="." index="0"]

@@ -1,0 +1,118 @@
+"""Every model that tools/export_models.py exports, and how each is fitted to the game.
+
+A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
+with the Faction's. Add a line per model to MODELS; its target is relative to
+src/NexusClash.Game/Game, without the ending.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+UNIT_WIDTH = 0.5
+HERO_WIDTH = 0.75
+
+
+@dataclass(frozen=True)
+class Model:
+    """One model: its object in the .blend, where it goes, and how it is fitted."""
+
+    source: str
+    target: str
+    # The most it may measure along x and along y, in metres, without a
+    # Hero's gear and a Turret's head, whose barrels may stick out.
+    widest: float
+    has_side_color: bool = True
+    # It is scaled until its longer side is this long, in metres, and centred on its footprint
+    # unless its head turns; None keeps its size and place.
+    longest_side: float | None = None
+    # A Hero's parts that reach no further from its middle, in metres as authored, are its body,
+    # which is shrunk to the width of a Hero; the others are its arms and gear.
+    body_reach: float | None = None
+    # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
+    head_above: float | None = None
+
+    @property
+    def faction(self) -> str:
+        return self.source.partition("_")[0]
+
+
+def unit(source: str, target: str) -> Model:
+    """A Unit in its own size, which must be within the width of a Unit (ADR 0016)."""
+    return Model(source, target, UNIT_WIDTH)
+
+
+def hero(source: str, target: str, body_reach: float) -> Model:
+    """A Hero, whose body is shrunk to the width of one if it is wider (ADR 0019)."""
+    return Model(source, target, HERO_WIDTH, body_reach=body_reach)
+
+
+def building(
+    source: str,
+    target: str,
+    cells: int,
+    longest_side: float | None = None,
+    head_above: float | None = None,
+) -> Model:
+    """A building on `cells` by `cells`. Without `longest_side` it keeps the size it has."""
+    return Model(source, target, cells, longest_side=longest_side, head_above=head_above)
+
+
+def prop(source: str, target: str, widest: float = 2.0) -> Model:
+    """A thing that belongs to no Side, so that it has no part in a Side's colour."""
+    return Model(source, target, widest, has_side_color=False)
+
+
+MODELS: tuple[Model, ...] = (
+    hero("clankers_foreman_01", "Heroes/Foreman01/foreman_01", body_reach=0.42),
+    hero("clankers_bulwark", "Heroes/Bulwark/bulwark", body_reach=0.5),
+    building("clankers_switch_room", "Heroes/SwitchRoom/switch_room", 4, 3.8),
+    building("clankers_blast_dock", "Heroes/BlastDock/blast_dock", 4, 3.8),
+    building("clankers_drop_turret", "Heroes/FieldTurret/field_turret", 2, 1.6, head_above=0.45),
+    hero("elarans_captain_maren", "Heroes/MarenVale/maren_vale", body_reach=0.36),
+    hero("elarans_archmage_ysolde", "Heroes/YsoldeTarn/ysolde_tarn", body_reach=0.36),
+    building("elarans_captains_quarters", "Heroes/CaptainsQuarters/captains_quarters", 4, 3.8),
+    building("elarans_mana_spire", "Heroes/ManaSpire/mana_spire", 4, 3.8),
+    unit("snaggletooths_worker", "Entities/Units/GoblinWorker/goblin_worker"),
+    unit("snaggletooths_stabber", "Entities/Units/Stabber/stabber"),
+    unit("snaggletooths_boomer", "Entities/Units/Boomer/boomer"),
+    building("snaggletooths_hq", "Entities/Buildings/GoblinHq/goblin_hq", 4),
+    building("snaggletooths_hovel", "Entities/Buildings/Hovel/hovel", 3),
+    building("snaggletooths_fight_pit", "Entities/Buildings/FightPit/fight_pit", 4),
+    building(
+        "snaggletooths_scrap_workshop", "Entities/Buildings/ScrapWorkshop/scrap_workshop", 4, 3.8
+    ),
+    building(
+        "snaggletooths_rocket_post", "Entities/Buildings/RocketPost/rocket_post", 2, head_above=1.62
+    ),
+    building(
+        "snaggletooths_wood_station", "Entities/Buildings/GoblinStations/goblin_wood_station", 3
+    ),
+    building(
+        "snaggletooths_ore_station", "Entities/Buildings/GoblinStations/goblin_ore_station", 3
+    ),
+    building(
+        "snaggletooths_crystal_station",
+        "Entities/Buildings/GoblinStations/goblin_crystal_station",
+        3,
+    ),
+    prop("snaggletooths_scrap_pile", "Entities/Piles/ScrapPile/scrap_pile"),
+    hero("snaggletooths_boss_grizzik", "Heroes/BossGrizzik/boss_grizzik", body_reach=0.485),
+    hero(
+        "snaggletooths_boss_grizzik_on_foot",
+        "Heroes/BossGrizzik/boss_grizzik_on_foot",
+        body_reach=0.36,
+    ),
+    hero("snaggletooths_auntie_fizz", "Heroes/AuntieFizz/auntie_fizz", body_reach=0.36),
+    building("snaggletooths_walker_shed", "Heroes/WalkerShed/walker_shed", 4, 3.8),
+    building("snaggletooths_bang_hut", "Heroes/BangHut/bang_hut", 4, 3.8),
+)
+
+
+def chosen(factions: Sequence[str]) -> tuple[Model, ...]:
+    """The models of `factions`, or of every Faction when none is named."""
+    known = {model.faction for model in MODELS}
+    if unknown := set(factions) - known:
+        raise SystemExit(f"No models for {', '.join(sorted(unknown))}. Known: {sorted(known)}")
+    return tuple(model for model in MODELS if not factions or model.faction in factions)
