@@ -73,6 +73,6 @@ OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "sh
 UnitCap = 32
 UpkeepGood = "rations"
 OtherUpkeepGood = "paste"
-UnitsPerUpkeepGood = 2
+UnitsPerUpkeepGood = 3
 UnusedGoodsBecome = "shinies"
 BotPlan = SubResource("bot_plan")
