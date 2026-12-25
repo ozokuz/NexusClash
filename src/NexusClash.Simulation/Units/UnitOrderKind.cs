@@ -14,5 +14,5 @@ public enum UnitOrderKind : byte
     Crew = 23,
     GatherPile = 27,
     Steal = 30,
-    Carry = 100,
+    Carry = 160,
 }

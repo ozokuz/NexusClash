@@ -327,22 +327,22 @@ public enum OrderRejection : ushort
     // Trays and Depots.
 
     /// <summary>The Unit is no Worker, or nothing is carried in this Match mode.</summary>
-    CannotCarry = 300,
+    CannotCarry = 400,
 
     /// <summary>What should be carried lies nowhere, or somebody else is on the way to fetch it.</summary>
-    NothingToCarry = 301,
+    NothingToCarry = 401,
 
     /// <summary>No Goods are brought to that building.</summary>
-    TakesNoGoods = 302,
+    TakesNoGoods = 402,
 
     /// <summary>The building has all it takes, on the way or there.</summary>
-    NoRoomForGoods = 303,
+    NoRoomForGoods = 403,
 
     /// <summary>Nothing nearby has room for what the Unit carries.</summary>
-    NoRoomForCargo = 304,
+    NoRoomForCargo = 404,
 
     /// <summary>The building has no trays to make bigger or smaller.</summary>
-    HasNoTrays = 305,
+    HasNoTrays = 405,
 
     // Haulers.
 
