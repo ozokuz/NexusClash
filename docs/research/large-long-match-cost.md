@@ -231,10 +231,10 @@ the buildings of every Side:
 
 | Scenario | A tick |
 | --- | --- |
-| `long_4` before roads | 2.35 |
-| `long_4` with roads in the rules, none laid | 2.11 to 2.14 |
-| `long_4_roads` | 2.24 to 2.31 |
+| `long_4` with haulers and roads in the rules, none laid | 2.10 to 2.11 |
+| `long_4_roads` | 2.18 to 2.27 |
 
-So roads cost 0.13 to 0.17 a tick, about their whole budget of 0.15. Part of that is that everyone walks faster and so asks for more paths.
+So roads cost 0.08 to 0.16 a tick, at most about their budget of 0.15. Part of that is that everyone walks faster and so asks for more paths.
 Placing a road takes about 1 ms once, and Rail-bed 5 to 12 ms, as it is checked that nothing is shut in. Rail-bed enters the navmesh in
-batches every few seconds, and the tick after one is the longest: 13.4 ms, with everybody looking for a new path. None was over 33 ms.
+batches every few seconds, and the tick of a batch is the longest, as everybody looks for a new path: 24 ms with 64 cells at once, 16 ms with
+the 24 it is now.

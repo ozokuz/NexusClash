@@ -19,7 +19,7 @@ public sealed partial class RoadNetwork
     private const float LevelSlack = 0.05f;
 
     /// <summary>How many cells change the navmesh together at most: each tile of it that they reach is built again in that tick.</summary>
-    private const int MostAtOnce = 64;
+    private const int MostAtOnce = 24;
 
     /// <summary>True when Rail-bed was laid or torn up that the navmesh doesn't know of yet.</summary>
     internal bool AreWallsBehind { get; private set; } = true;
