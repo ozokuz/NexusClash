@@ -101,7 +101,7 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Combhold: Neighbours"
-Body = "Build flush: buildings that touch help each other. Stations and factories work faster, and all take less damage. Neighbours that fit count double, such as a Honey Press by a Hex Hive or a Wax Smelter by a Station. The placement preview shows what a spot gives.
+Body = "Build flush: buildings that touch help each other. Those that make, train or shoot work faster; the others take less damage. Neighbours that fit count double, such as a Honey Press by a Hex Hive or a Wax Smelter by a Station. The placement preview shows what a spot gives.
 
 A Honey Press collects Honey beside any Deposit without using it up. Select an HQ or Hex Hive to pay Honey, once per countdown, and bring its next Worker sooner.
 

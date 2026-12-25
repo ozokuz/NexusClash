@@ -45,18 +45,19 @@ internal sealed partial class BotCombatDirector
         }
 
         List<StrikeTarget> targets = StrikeTargets(w);
+        Dictionary<EntityId, EntityId> earlier = new(_strikes);
+        _strikes.Clear();
         if (HqWithinTheirMeans(w, strikers) is BuildingState hq)
         {
+            // The attack leaves what it was sent at before.
             targets.Insert(0, new StrikeTarget(hq.Id, hq.Position, IsHero: false, hq.MaxHp) { HpLeft = hq.Hp });
+            _attackGroup.ForEach(id => earlier.Remove(id));
         }
 
         if (!hqThreat.IsNone && !targets.Exists(target => target.Id == hqThreat) && w.Unit(hqThreat) is UnitState intruder)
         {
             targets.Add(new StrikeTarget(intruder.Id, intruder.Position, IsHero: false, intruder.MaxHp) { HpLeft = intruder.Hp });
         }
-
-        Dictionary<EntityId, EntityId> earlier = new(_strikes);
-        _strikes.Clear();
 
         // Those under way go on first, so that nobody is called back for one that is nearer.
         foreach (UnitState striker in strikers.OrderBy(unit => earlier.ContainsKey(unit.Id) ? 0 : 1))

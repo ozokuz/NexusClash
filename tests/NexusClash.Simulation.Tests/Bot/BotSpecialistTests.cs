@@ -70,6 +70,28 @@ public sealed class BotSpecialistTests
     }
 
     [Fact]
+    public void AnAttackOfOneStrikeFightersTakesTheHqTheyCanDestroyBeforeItsDefenders()
+    {
+        Match match = CombholdStage.OnFlatGround();
+        int needed = (ShippedDefinitions.Building(TestMatches.Hq).MaxHp / ShippedDefinitions.Unit(ShippedCombhold.Stinger).Weapon!.Damage) + 1;
+        for (int i = 0; i < needed + 2; i++)
+        {
+            CombholdStage.Unit(match, ShippedCombhold.Stinger, 20f + (i % 7), 15f + (i / 7));
+        }
+
+        // They have no Ammo; enough of them that striking them first would leave too few for the HQ.
+        for (int i = 0; i < 3; i++)
+        {
+            CombholdStage.Unit(match, TestMatches.CombatRobot, 22f, 24f + (i * 2f), SideId.Orange);
+        }
+
+        MatchRunner runner = new(match, [new MatchBot(SideId.Cyan)], record: false);
+        runner.Run(60 * TickRate.TicksPerSecond);
+
+        Assert.DoesNotContain(match.Buildings, building => building.Side == SideId.Orange && building.IsAlive);
+    }
+
+    [Fact]
     public void FightersBestAtHomeStayThereWhenTheRestAttack()
     {
         Match match = CombholdStage.OnFlatGround();
