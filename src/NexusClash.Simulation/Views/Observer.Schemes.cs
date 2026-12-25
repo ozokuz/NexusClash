@@ -24,6 +24,9 @@ public static partial class Observer
         {
             UsesLeft = card.UsesLeft,
             Hidden = side == null && card.Target.Good is DefinitionId good ? match.Market!.HiddenOf(good) : 0,
+            Named = card.Named,
+            SecondsToNaming = SecondsUntil(match, card.NextNamingAt),
+            Chosen = [.. card.Chosen.Where(building => side is not SideId viewer || match.Fog.HasDiscovered(viewer, building))],
         }),
     ];
 

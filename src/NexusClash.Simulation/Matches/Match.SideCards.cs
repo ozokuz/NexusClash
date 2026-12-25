@@ -114,6 +114,8 @@ public sealed partial class Match
                     _ => true,
                 },
                 WelcomeRivalNeighbours => NeighbourhoodRules != null,
+                DelaySales or BrandGood => _market != null,
+                ReplaceRawGoods => Definitions.Recipes.Any(recipe => ReplaceRawGoods.IsOfUse(recipe, Definitions)),
                 RaiseHeldSharePrice => Mode.Economy?.Shares != null,
                 _ => false,
             };

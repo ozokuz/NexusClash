@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>Buildings of other Sides count as good neighbours for the Side's own, and their chimneys don't slow those. Its own chimneys still do.</summary>
@@ -10,4 +12,39 @@ public sealed record WelcomeRivalNeighbours : CardEffect
 public sealed record RaiseHeldSharePrice(int PerMille) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+}
+
+/// <summary>
+/// Goods the Side sells on the Market reach the Shelf <paramref name="Seconds"/> later, so that all of them bring what the first one does. Those it bought itself, or got from a partner or a loan, go at once,
+/// or it could make a Good dear and sell at that price.
+/// </summary>
+public sealed record DelaySales(int Seconds) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+}
+
+/// <summary>The Side names one Good, once. Of what a rival gets for it on the Market <paramref name="PerMille"/> thousandths go to the Side.</summary>
+public sealed record BrandGood(int PerMille) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+}
+
+/// <summary>The Side names a Raw resource, another one every <paramref name="EverySeconds"/> at most. A batch that lacks any other Raw resource takes that one instead, piece for piece.</summary>
+public sealed record ReplaceRawGoods(int EverySeconds) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => definitions?.RecipesOf(building.Id).Any(recipe => IsOfUse(recipe, definitions)) == true;
+
+    /// <summary>True when <paramref name="recipe"/> needs something that another Good could replace.</summary>
+    public static bool IsOfUse(FactoryRecipeRecord recipe, MatchDefinitions definitions)
+    {
+        System.ArgumentNullException.ThrowIfNull(recipe);
+        return recipe.Inputs.Any(input => IsRaw(input.Good, definitions));
+    }
+
+    /// <summary>True for a Good that comes out of the ground.</summary>
+    public static bool IsRaw(DefinitionId good, MatchDefinitions definitions)
+    {
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        return definitions.GetGood(good).DepositYield > 0;
+    }
 }

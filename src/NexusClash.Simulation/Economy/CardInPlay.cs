@@ -33,6 +33,15 @@ public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Targe
     /// <summary>How often it still does something before that ends it; 0 for a card that doesn't count.</summary>
     public int UsesLeft { get; init; }
 
+    /// <summary>The Good its owner named for it; null before that and for a card that asks for none.</summary>
+    public DefinitionId? Named { get; init; }
+
+    /// <summary>The first tick in which its owner may name another.</summary>
+    public long NextNamingAt { get; init; }
+
+    /// <summary>The buildings its owner chose for it, in the order it did.</summary>
+    public ValueList<EntityId> Chosen { get; init; } = [];
+
     public bool WorksAt(long tick) => StartsAt <= tick && tick < EndsAt;
 
     internal static CardInPlay Walk(IStateWalker walker, CardInPlay? card)
@@ -52,6 +61,34 @@ public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Targe
         walker.Walk(ref goneAt);
         walker.Walk(ref imagined);
         walker.Walk(ref usesLeft);
-        return card ?? new CardInPlay(new EntityId(id), named, target, startsAt, endsAt) { GoneAt = goneAt, Imagined = imagined, UsesLeft = usesLeft };
+        DefinitionId? good = card?.Named;
+        long nextNamingAt = card?.NextNamingAt ?? 0;
+        walker.Walk(ref good);
+        walker.Walk(ref nextNamingAt);
+        ValueList<EntityId> chosen = WalkChosen(walker, card?.Chosen ?? []);
+        return card ?? new CardInPlay(new EntityId(id), named, target, startsAt, endsAt)
+        {
+            GoneAt = goneAt,
+            Imagined = imagined,
+            UsesLeft = usesLeft,
+            Named = good,
+            NextNamingAt = nextNamingAt,
+            Chosen = chosen,
+        };
+    }
+
+    private static ValueList<EntityId> WalkChosen(IStateWalker walker, ValueList<EntityId> chosen)
+    {
+        int count = chosen.Count;
+        walker.Walk(ref count);
+        var walked = new EntityId[count];
+        for (int i = 0; i < count; i++)
+        {
+            int id = i < chosen.Count ? chosen[i].Value : 0;
+            walker.Walk(ref id);
+            walked[i] = new EntityId(id);
+        }
+
+        return [.. walked];
     }
 }

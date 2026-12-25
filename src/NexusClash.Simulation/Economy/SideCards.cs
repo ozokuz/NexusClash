@@ -50,6 +50,34 @@ public static class SideCards
         return prices.HeldAt(perMille);
     }
 
+    /// <summary>
+    /// What <paramref name="side"/> gets for selling <paramref name="amount"/> of <paramref name="good"/> with <paramref name="pricedShelf"/> of them on the Shelf, after the fee and what rivals with a brand take.
+    /// A card that delays its sales has those bring more that it made itself.
+    /// </summary>
+    public static Credits EarnedBy(MatchView view, EconomyRecord economy, SideId side, GoodRecord good, int pricedShelf, int amount)
+    {
+        System.ArgumentNullException.ThrowIfNull(good);
+        System.ArgumentNullException.ThrowIfNull(economy);
+        int atOnce = Has<DelaySales>(view, economy, side) ? SimMath.Min(amount, view.SideOf(side)?.Books?.Bought[good.Id] ?? 0) : amount;
+        Credits earned = MarketPrices.EarnedLateBy(good, pricedShelf, atOnce, amount - atOnce, economy.SaleFeePerMille);
+        return earned - BrandShareOf(view, economy, side, good.Id, earned);
+    }
+
+    /// <summary>What rivals with a brand get of the <paramref name="earned"/> that <paramref name="seller"/> gets for <paramref name="good"/> on the Market.</summary>
+    public static Credits BrandShareOf(MatchView view, EconomyRecord economy, SideId seller, DefinitionId good, Credits earned)
+    {
+        long taken = 0;
+        foreach (CardView card in view.Cards)
+        {
+            if (card.Named == good && card.Target.Side is SideId owner && view.SideOf(owner)?.Team != view.SideOf(seller)?.Team && economy.FindCard(card.Card)?.EffectOf<BrandGood>() is BrandGood brand)
+            {
+                taken += SimMath.Min(earned.Hundredths - taken, earned.Hundredths * brand.PerMille / 1000);
+            }
+        }
+
+        return new Credits(taken);
+    }
+
     /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/> by its cards alone, in thousandths of the usual. A Hero of its own may lower it further.</summary>
     public static int CostPerMilleOf(MatchView view, EconomyRecord? economy, SideId side, LoweredCost cost)
     {

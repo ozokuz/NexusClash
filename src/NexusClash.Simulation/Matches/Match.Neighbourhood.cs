@@ -88,7 +88,7 @@ public sealed partial class Match
         }
 
         GoodsContext at = new(building.Id, building.Position);
-        if (!Goods.TryCharge(building.Side, at, inputs))
+        if (!Goods.TryCharge(building.Side, at, WithReplacements(building, at, inputs)))
         {
             cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));
             return false;

@@ -48,7 +48,8 @@ public sealed partial class MatchDefinitions
 
             foreach (CardEffect effect in card.Effects)
             {
-                if (effect is LowerSideCost { PerMille: < 0 or > 1000 } or DigEmptyDeposits { SpeedPerMille: < 1 or > 1000 } or RaiseHeldSharePrice { PerMille: < 1000 or > MostHeldShareRaise })
+                if (effect is LowerSideCost { PerMille: < 0 or > 1000 } or DigEmptyDeposits { SpeedPerMille: < 1 or > 1000 } or RaiseHeldSharePrice { PerMille: < 1000 or > MostHeldShareRaise }
+                    or DelaySales { Seconds: < 1 } or BrandGood { PerMille: < 1 or > 1000 } or ReplaceRawGoods { EverySeconds: < 1 })
                 {
                     throw new ArgumentException($"Patent \"{card.Id}\" of Match mode \"{mode.Id}\" has an effect with a number that makes no sense.");
                 }

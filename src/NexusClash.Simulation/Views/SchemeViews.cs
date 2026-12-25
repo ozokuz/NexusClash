@@ -29,6 +29,15 @@ public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target,
     /// <summary>How many of its Good it keeps from sale: only for Spectators, never for a player.</summary>
     public int Hidden { get; init; }
 
+    /// <summary>The Good its owner named for it; null before that and for a card that asks for none.</summary>
+    public DefinitionId? Named { get; init; }
+
+    /// <summary>How long until its owner may name another; 0 when it may, or never may again.</summary>
+    public float SecondsToNaming { get; init; }
+
+    /// <summary>The buildings its owner chose for it, as far as the viewer knows of them.</summary>
+    public ValueList<EntityId> Chosen { get; init; } = [];
+
     public bool IsWorking => StartsInSeconds <= 0f;
 }
 

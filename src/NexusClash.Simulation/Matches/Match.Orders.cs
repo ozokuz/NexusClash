@@ -180,6 +180,7 @@ public sealed partial class Match
                 or MatchOrderKind.LookIntoNews or MatchOrderKind.OpenBooks => SubmitSchemeOrder(issuer, order, tag),
             MatchOrderKind.Bid => SubmitBid(issuer, order, tag),
             MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence => SubmitPatentOrder(issuer, order, tag),
+            MatchOrderKind.NameGood => OrderOutcome.Of(tag, order.Kind, NameGood(issuer, order.Target, order.Definition)),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

@@ -80,6 +80,9 @@ public sealed partial class Match
         NoteGoods(from, good, -amount);
         NoteGoods(to, good, amount);
         Deliver(to, GoodsContext.SideWide, goods, default);
+
+        // The partner may have bought them to make them dear.
+        _sales?.Note(to, good, Goods.Available(to, GoodsContext.SideWide, good), amount);
         return OrderRejection.None;
     }
 

@@ -71,9 +71,10 @@ public static partial class MatchViewCodec
             WriteGoods(writer, books.Upkeep);
             writer.Write(books.DebtLimit.Hundredths);
             writer.Write(books.Bid.Hundredths);
+            WriteGoods(writer, books.Bought);
         }
     }
 
     private static SideBooksView? ReadBooks(PacketReader reader) =>
-        reader.ReadBool() ? new SideBooksView(ReadCredits(reader), ReadGoods(reader), ReadCredits(reader)) { Bid = ReadCredits(reader) } : null;
+        reader.ReadBool() ? new SideBooksView(ReadCredits(reader), ReadGoods(reader), ReadCredits(reader)) { Bid = ReadCredits(reader), Bought = ReadGoods(reader) } : null;
 }
