@@ -90,6 +90,8 @@ public static class ParityShotStaging
         BuyoutStaging.PartnersShot,
         MarketStaging.IndustryShot,
         MarketStaging.HouseholdShot,
+        LongBuildStaging.MaterialsShot,
+        LongBuildStaging.MinesShot,
         SharedGoodsStaging.ManyGoodsShot,
         ParityUiStaging.ClaimsShot,
         NeighbourhoodStaging.PreviewShot,

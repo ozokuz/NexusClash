@@ -40,6 +40,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The ids of the buildings every Faction can place in this mode besides its own, in the order the build bar shows them. A Resource Station is only offered where the Map has its Raw resource.</summary>
     [Export] public string[] Buildings { get; set; } = [];
 
+    /// <summary>The pages of the build bar, in the order of their keys, for a mode with more buildings than keys. A building goes on the first one that holds it, or on the first of all.</summary>
+    [Export] public BuildPageDefinition[] BuildPages { get; set; } = [];
+
     /// <summary>How living Deposits grow back and steady ones give; null when every Deposit runs out.</summary>
     [Export] public DepositGrowthDefinition? DepositGrowth { get; set; }
 

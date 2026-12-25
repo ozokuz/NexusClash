@@ -17,6 +17,7 @@ MaxHp = 220
 SightRange = 10.0
 FootprintCells = Vector2i(4, 4)
 IsAutomaticFactory = true
+BuildGroup = 4
 HasChimney = true
 Places = 2
 SharedCrew = ExtResource("3")
