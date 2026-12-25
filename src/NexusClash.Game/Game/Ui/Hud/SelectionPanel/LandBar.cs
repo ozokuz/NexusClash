@@ -41,6 +41,9 @@ public sealed partial class LandBar : VBoxContainer
     private MatchController? _match;
     private int _price;
 
+    /// <summary>The most a rival may pay for the building, in whole steps; a partner may pay more, but the bar offers to everybody.</summary>
+    private int _mostPrice = int.MaxValue;
+
     public bool IsShown => Visible;
     public string StatusText => _statusLabel.Visible ? _statusLabel.Text : string.Empty;
     public UiButton CharterButton => _charterButton;
@@ -74,6 +77,10 @@ public sealed partial class LandBar : VBoxContainer
         {
             _price = offer?.Price ?? OpeningPrice(record, view.Market);
         }
+
+        _mostPrice = definitions.ModeOrDefault(match.Config.Mode).Economy is EconomyRecord economy && BuildingWorth.Of(definitions, economy, record, building.Bigger != null) is Credits most
+            ? Math.Max(_priceStep, (int)(most.Whole / _priceStep) * _priceStep) : int.MaxValue;
+        _price = Math.Min(_price, _mostPrice);
 
         // A Branch raises no Charter and buys nothing: its owner does.
         bool isBranch = match.OwnerOf(side) != side;
@@ -128,7 +135,7 @@ public sealed partial class LandBar : VBoxContainer
 
     private void ChangePrice(int by)
     {
-        _price = Math.Max(_priceStep, _price + by);
+        _price = Math.Clamp(_price + by, _priceStep, _mostPrice);
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (_building is BuildingView building)
         {

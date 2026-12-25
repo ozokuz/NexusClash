@@ -43,6 +43,27 @@ public sealed class BuyoutTests
         Assert.False(match.IsDefeated(first));
     }
 
+    /// <summary>To stop a Final Call on a Side worth nothing costs next to nothing, so each one stopped leaves less time to stop the next, down to a least time. Other Sides keep the full one.</summary>
+    [Fact]
+    public void EachFinalCallThatIsStoppedMakesTheNextOnThatSideShorter()
+    {
+        Match match = TestBuyouts.OnFlatGround(economy: TestBuyouts.Economy with { Buyouts = TestBuyouts.Buyouts with { NextCallPerMille = 500, LeastFinalCallSeconds = 4 } });
+        double[] lengths = new double[3];
+        for (int i = 0; i < lengths.Length; i++)
+        {
+            TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
+            lengths[i] = CallOn(SideId.Orange);
+            Assert.Equal(OrderRejection.None, TestShares.Sell(match, SideId.Cyan, SideId.Orange));
+        }
+
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Lime, 6);
+
+        Assert.Equal([10d, 5d, 4d], lengths);
+        Assert.Equal(10d, CallOn(SideId.Lime));
+
+        double CallOn(SideId side) => System.Math.Round((match.FinalCalls.Single(call => call.Side == side).EndsAt - match.Tick) / (double)TickRate.TicksPerSecond, 1);
+    }
+
     [Fact]
     public void ABuyoutPaysTheOtherHoldersAndMakesNoCreditsAndNoShares()
     {

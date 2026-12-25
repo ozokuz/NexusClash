@@ -63,11 +63,8 @@ public sealed partial class Match
     }
 
     /// <summary>What <paramref name="building"/> cost at normal prices, with what making it Bigger took.</summary>
-    private Credits CostOf(BuildingState building)
-    {
-        BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return NormalPriceOf(record.Cost) + NormalPriceOf(PaidToEnlarge(building)) + Credits.Of(record.Credits);
-    }
+    private Credits CostOf(BuildingState building) =>
+        BuildingWorth.CostOf(Definitions, Mode.Economy!, Definitions.GetBuilding(building.Definition), building.Works.IsEnlarged);
 
     /// <summary>
     /// What the Goods of <paramref name="side"/> and its Branches, without <paramref name="gone"/>, would bring if it sold them all now. Each Good's price times its number would be more, but
@@ -88,17 +85,5 @@ public sealed partial class Match
         }
 
         return value;
-    }
-
-    /// <summary>What <paramref name="goods"/> cost when the Market is at rest; a Good that isn't traded counts for nothing.</summary>
-    private Credits NormalPriceOf(GoodAmounts goods)
-    {
-        Credits price = default;
-        foreach (GoodAmount amount in goods)
-        {
-            price += Credits.Of(Definitions.GetGood(amount.Good).Price) * amount.Amount;
-        }
-
-        return price;
     }
 }

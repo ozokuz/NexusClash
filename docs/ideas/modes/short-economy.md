@@ -113,9 +113,9 @@ An FFA with three Sides in the Forest World: Clankers, Elarans and the Gilded Mi
 
 **18:50.** The Clankers are worth 7,470 and have 1,870 Credits. The Elarans have become cheap: 3,600 in assets, 800 Debt, so a Worth of 2,000. The Clankers buy the four open Shares for 1,080 in all, then two that the Gilded Mire had held since minute 12, for 640 each. The toads get half of that and thank them. It is 20:05, the Clankers hold six Shares, and the **Final Call** begins.
 
-**20:46.** The Elarans borrow 640 and buy one Share back. Their Debt is now 1,440, and their Worth drops to 720. The next Share costs only 230. At 21:00 the Clankers take it back. The clock starts again, and at 22:00 the Elaran flag comes down.
+**20:46.** The Elarans borrow 640 and buy one Share back. Their Debt is now 1,440, and their Worth drops to 720. The next Share costs only 230. At 21:00 the Clankers take it back. The clock starts again with half the time, and at 21:30 the Elaran flag comes down.
 
-**22:00.** The Clankers now own two bases, and 1,325 of Elaran Debt on top of their own 400. Worth: 5,750. They have no Credits. The toads have held three of their Shares for fourteen minutes and have been paid by them all that time.
+**21:30.** The Clankers now own two bases, and 1,325 of Elaran Debt on top of their own 400. Worth: 5,750. They have no Credits. The toads have held three of their Shares for fourteen minutes and have been paid by them all that time.
 
 **22:50.** The Gilded Mire buys the three open Clanker Shares, fifteen seconds apart, for 748, 805 and 863. The Clankers do what the Elarans did: they borrow, take one back, and become cheaper. The toads take it again for 662. At 25:05 there is one Side left. It never owned more than eleven buildings.
 
@@ -146,7 +146,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt, but not past your Debt limit: what you can't pay for you go without, and nobody dies of it. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -258,7 +258,7 @@ Every factory and Station can be made *Bigger* once, and most factories can swit
 A Deposit can run out, and a good spot can turn bad. You can take a building down and get the Claim back.
 
 - **Rule:** a rock Deposit that is empty is gone for good. A living one comes back small after a few minutes, but not under a building or a stake. Either way the Claim stays yours and counts in full towards your Worth. A vent never runs out, but gives only so much a minute.
-- **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all. The buyer gets it as it stands, and it goes on working. Your people inside walk home, and Units waiting in its queue are lost.
+- **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all. A rival pays at most what the building counts for in your Worth: half of what it cost, plus the 100 of its Claim. Without that ceiling two Sides that hold each other's Shares could make Credits, by overpaying each other and selling the Shares each time the other looks rich. A partner may pay more. The buyer gets it as it stands, and it goes on working. Your people inside walk home, and Units waiting in its queue are lost.
 - **You decide:** when to leave. Most players do it two minutes too late.
 - **Rival's answer:** a stake on the spot you left, before you have finished folding the roof.
 
@@ -326,7 +326,8 @@ Everyone can go below zero Credits. You don't ask. You just keep buying.
 
 - **Rule:** Debt costs 5% interest a minute. You can't borrow more than half of what you own besides Credits. At exactly that point your Worth is zero and your Shares cost about 20 each.
 - **What counts:** what you own before you buy. Goods that are part of the price, as for a Charter, no longer count.
-- **Past the limit:** interest stops at the limit. Upkeep and Freight are always paid, even past it, and falling prices or a lost building can put you over it as well. Then your Worth is below zero until you sell something.
+- **Past the limit:** interest and Upkeep stop at the limit. Food off an empty shelf costs so much that a poor Side would sink without end. Freight, dividends and penalties are always paid, even past it, and falling prices or a lost building can put you over it as well. Then your Worth is below zero until you sell something.
+- **From the first second:** the HQ alone lets you borrow about 900 to 1,050 Credits. That is meant: it is the choice between a quick start and dear Shares. With the 500 you open with, it is never enough for six Shares of a rival that has done nothing yet. A rival that has borrowed everything is cheaper, and that is its own risk.
 - **Lines** never borrow. Only what you buy by hand does.
 - **At the limit:** you can't buy anything by hand, and every third piece of each Good that comes in at your buildings is sold at once. Your lines go on selling, and you can sell by hand. You are still in the match, and anyone with 200 Credits can end that.
 - **Used well:** a Charter at 2:30 instead of 4:00, for about 10 Credits of interest. Most good players are in Debt until minute 8 and never after minute 15.
@@ -338,7 +339,7 @@ Everyone can go below zero Credits. You don't ask. You just keep buying.
 Whoever holds **six** of ten Shares starts a **Final Call**. A bell rings for everybody, and a clock of 60 seconds appears over that HQ.
 
 - **To stop it:** take one Share away from the buyer, at twice the price. You, or anyone else who likes you better than them, or hates them more.
-- **If it stops:** the buyer may take a Share again. The clock then starts from 60.
+- **If it stops:** the buyer may take a Share again. Each Final Call on the same Side is half as long as the one before: 60 seconds, 30, 15, and then 10. With two Teams it is 40, 20, 10. A Side worth nothing can be saved for 40 Credits, so without this it could be saved for ever.
 - **If the clock runs out:** the buyer gets the buildings, the Claims, the Stockpile, the Patents, every Share that Side held in others, **and the Debt**. The buyer pays other holders the plain price for theirs, into Debt if it must, and then holds all ten.
 - **What ends:** the Side's contract is off without a penalty. Its loan is settled at once, and what is missing is bought on the buyer's bill. Its trades over the fence stop, and its Workers leave the queue at a Trader.
 - **Two at once:** Final Calls that run out in the same moment go in the order they started. If two Sides are buying each other, the first one wins, and the other's Final Call is over: whoever is bought buys nobody.
@@ -364,7 +365,7 @@ The Elarans have 1,100 in Claims, 1,900 in buildings, 600 in Goods and a Debt of
 | 7 | Clankers take one from the Elarans, at double | 521 | 1,719 | about 2,150 |
 
 - **Without step 4** the six Shares would have cost 1,650. By borrowing 286, the Elarans made their own buyout only 69 Credits dearer. That is a bad trade.
-- **It goes on:** the Clankers now hold six. The Elarans borrow 688, take one back, and stop the clock. Their Worth falls to 774, so the Clankers take it again for 248. A minute later they own the base and its Debt.
+- **It goes on:** the Clankers now hold six. The Elarans borrow 688, take one back, and stop the clock. Their Worth falls to 774, so the Clankers take it again for 248. Half a minute later they own the base and its Debt.
 - **Better:** sell the Goods at step 4 and pay off Debt. The Goods bring the 600 they count for. The Debt drops to 100 and the Worth rises to 2,800. Every Share left costs 27% more, and the Clankers may not have it.
 - **Best:** do that at minute 15, when nobody is asking.
 

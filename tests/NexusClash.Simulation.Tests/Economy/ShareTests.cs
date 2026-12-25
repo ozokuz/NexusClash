@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -44,6 +45,29 @@ public sealed class ShareTests
 
         TestLand.RunSeconds(match, TestShares.WaitSeconds);
         BuyBothAtOnce(match, SideId.Cyan, OrderRejection.ShareNotHeld);
+    }
+
+    /// <summary>
+    /// Two Sides that hold each other's Shares pass Credits back and forth by overpaying for a building, and each sells its Shares while the other is rich.
+    /// No rival pays more than the building counts for, so the seller's Worth, and with it the Shares, gain nothing.
+    /// </summary>
+    [Fact]
+    public void SellingARivalABuildingNeverLiftsTheSharesItHolds()
+    {
+        Match match = TestBuyouts.OnFlatGround();
+        EntityId building = match.AddBuilding(SideId.Orange, TestLand.Warehouse, Vector3.Zero);
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 5);
+        TestLand.RunSeconds(match, 1);
+        Credits share = match.SharePricesOf(SideId.Orange)!.Value.Sale;
+
+        // 400 Credits of Wood at half, and a Claim of 100.
+        Assert.Equal(OrderRejection.PriceTooHigh, TestMatches.Order(match, SideId.Orange, MatchOrder.OfferBuilding(SideId.Orange, building, 301)).Rejection);
+        Assert.Empty(match.ForSale);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.OfferBuilding(SideId.Orange, building, 300)).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.BuyBuilding(SideId.Cyan, building, 300)).Rejection);
+        TestLand.RunSeconds(match, 1);
+
+        Assert.Equal(share, match.SharePricesOf(SideId.Orange)!.Value.Sale);
     }
 
     [Fact]
