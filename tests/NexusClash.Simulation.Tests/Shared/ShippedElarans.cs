@@ -44,11 +44,6 @@ internal static class ShippedElarans
             StockedFighterCosts = 2,
             CrewReleaseStock = 3,
             SpareHousing = 2,
-            Expansions =
-            [
-                // Late in a long match, so that enemies who hold out at home can't do so for ever.
-                new BotExpansionRecord { Building = Smelter, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 600, ore: 500) },
-            ],
             StaffFirst = [ShippedGoods.Crystal],
             ScarceGoods =
             [
