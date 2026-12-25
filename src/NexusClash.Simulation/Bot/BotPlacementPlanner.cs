@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -33,6 +34,7 @@ internal sealed partial class BotPlacementPlanner
         ClearStationScout();
         _siteScoutEnds = null;
         _siteScoutTarget = EntityId.None;
+        _closing.Clear();
     }
 
     public bool IsActiveStationScout(BotWorld w, EntityId unit)
@@ -114,74 +116,88 @@ internal sealed partial class BotPlacementPlanner
         towardHq.Y = 0f;
         float baseAngle = SimMath.LengthSquared(towardHq) > 0.01f ? BotWorld.Atan2(towardHq.Z, towardHq.X) : 0f;
 
-        const int angleSteps = 16;
         int depositLevel = w.LevelAt(depositPos);
 
         bestSpot = default;
         _tried.Clear();
         int bestServedDeposits = -1;
-        float bestHqMeters = float.MaxValue;
+        float bestCost = float.MaxValue;
         bool foundSpot = false;
         anyBlockedByFog = false;
 
-        foreach (float ringRadius in _stationRadii)
+        NeighboursRecord? rule = w.Roster.Faction.Neighbours;
+        bool anyDepositDoes = w.Match.Definitions.GetBuilding(stationType).GathersAroundDeposits;
+        IEnumerable<BuildPlacement> sites = StationRing(w, stationType, depositPos, baseAngle, maxStationRange);
+        foreach (BuildPlacement cells in rule == null ? sites : sites.Concat(TouchingSites(w, stationType)))
         {
-            float radius = SimMath.Min(ringRadius, maxStationRange - 1.2f);
-            for (int s = 0; s < angleSteps; s++)
+            if (!_tried.Add(cells))
             {
-                float angle = BotWorld.GetAlternatingRingAngle(baseAngle, s, angleSteps);
-                BuildPlacement cells = w.GridPlacementNear(stationType, BotWorld.OnRing(depositPos, angle, radius));
-                if (!_tried.Add(cells))
+                continue;
+            }
+
+            PlacementCheck validation = w.CheckPlacement(stationType, cells);
+            if (!validation.IsValid)
+            {
+                if (validation.Rejection == PlacementRejection.InFogOfWar)
                 {
-                    continue;
+                    anyBlockedByFog = true;
                 }
 
-                PlacementCheck validation = w.CheckPlacement(stationType, cells);
-                if (!validation.IsValid)
-                {
-                    if (validation.Rejection == PlacementRejection.InFogOfWar)
-                    {
-                        anyBlockedByFog = true;
-                    }
+                continue;
+            }
 
-                    continue;
-                }
+            if (IsSpotThreatenedByVisibleEnemy(w, validation.Position, w.Tuning.PlacementThreatRadius))
+            {
+                continue;
+            }
 
-                if (IsSpotThreatenedByVisibleEnemy(w, validation.Position, w.Tuning.PlacementThreatRadius))
-                {
-                    continue;
-                }
+            // Workers shuttle between the station and its Deposits: keep it on their level, not
+            // across a Cliff, and somewhere the HQ's Workers can walk to.
+            if (w.LevelAt(validation.Position) != depositLevel)
+            {
+                continue;
+            }
 
-                // Workers shuttle between the station and its Deposits: keep it on their level, not
-                // across a Cliff, and somewhere the HQ's Workers can walk to.
-                if (w.LevelAt(validation.Position) != depositLevel)
-                {
-                    continue;
-                }
+            float hqMeters = w.FromHq(w.Hq!, validation.Position);
+            if (float.IsInfinity(hqMeters))
+            {
+                continue;
+            }
 
-                float hqMeters = w.FromHq(w.Hq!, validation.Position);
-                if (float.IsInfinity(hqMeters))
-                {
-                    continue;
-                }
+            int served = w.CountDepositsInRange(validation.Position, good, maxStationRange);
+            if (served <= 0)
+            {
+                continue;
+            }
 
-                int served = w.CountDepositsInRange(validation.Position, good, maxStationRange);
-                if (served <= 0)
-                {
-                    continue;
-                }
-
-                if (!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && hqMeters < bestHqMeters))
-                {
-                    foundSpot = true;
-                    bestSpot = validation.Placement;
-                    bestServedDeposits = served;
-                    bestHqMeters = hqMeters;
-                }
+            // Where nothing is used up, one Deposit serves as well as several.
+            served = anyDepositDoes ? 1 : served;
+            float cost = rule == null ? hqMeters : (hqMeters * w.Tuning.NeighbourWalkPenalty) - NeighbourGainAt(w, rule, stationType, validation.Position);
+            if ((!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && cost < bestCost))
+                && (rule == null || !ClosesAnyoneIn(w, stationType, validation.Placement, validation.Position)))
+            {
+                foundSpot = true;
+                bestSpot = validation.Placement;
+                bestServedDeposits = served;
+                bestCost = cost;
             }
         }
 
         return foundSpot;
+    }
+
+    /// <summary>The sites on rings around a Deposit, those towards the HQ first.</summary>
+    private IEnumerable<BuildPlacement> StationRing(BotWorld w, DefinitionId station, Vector3 deposit, float baseAngle, float maxRange)
+    {
+        foreach (float ringRadius in _stationRadii)
+        {
+            float radius = SimMath.Min(ringRadius, maxRange - 1.2f);
+            for (int s = 0; s < RingAngleSteps; s++)
+            {
+                float angle = BotWorld.GetAlternatingRingAngle(baseAngle, s, RingAngleSteps);
+                yield return w.GridPlacementNear(station, BotWorld.OnRing(deposit, angle, radius));
+            }
+        }
     }
 
     /// <summary>
@@ -190,12 +206,12 @@ internal sealed partial class BotPlacementPlanner
     /// </summary>
     public bool TryPlaceNearHq(BotWorld w, DefinitionId type, BuildingState? ownHq, bool mayScout = false)
     {
-        if (ownHq == null || !w.CanSpend(w.BuildingCost(type)))
+        if (ownHq == null)
         {
             return false;
         }
 
-        if (TryPlaceOnDeposit(w, type, ownHq, mayScout, out bool placed))
+        if (w.CanSpend(w.BuildingCost(type)) && TryPlaceOnDeposit(w, type, ownHq, mayScout, out bool placed))
         {
             return placed;
         }
@@ -203,7 +219,7 @@ internal sealed partial class BotPlacementPlanner
         Vector3 toCenter = -ownHq.Position;
         toCenter.Y = 0f;
         float baseAngle = SimMath.LengthSquared(toCenter) > 0.01f ? BotWorld.Atan2(toCenter.Z, toCenter.X) : 0f;
-        return TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps);
+        return TryPlaceBesideOthers(w, type, ownHq) || TryPlaceOnRings(w, type, ownHq, baseAngle, _nearHqRadii, RingAngleSteps);
     }
 
     /// <summary>
@@ -260,6 +276,11 @@ internal sealed partial class BotPlacementPlanner
                     }
 
                     if (requireExtraSpacing && IsTooCloseToFriendlyBuilding(w, validation.Position, footprint, tuning.PreferredBuildingSeparation))
+                    {
+                        continue;
+                    }
+
+                    if (w.Roster.Faction.Neighbours != null && ClosesAnyoneIn(w, type, validation.Placement, validation.Position))
                     {
                         continue;
                     }

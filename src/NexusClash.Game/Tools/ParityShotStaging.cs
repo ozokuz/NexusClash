@@ -104,6 +104,8 @@ public static class ParityShotStaging
         SkitchStaging.ChoiceShot,
         SkitchStaging.ArmourShot,
         SkitchStaging.HomeShot,
+        CombholdStaging.BaseShot,
+        CombholdStaging.FightShot,
         MineralPlanetStaging.BaseShot,
         MineralPlanetStaging.PlaceShot,
         MineralPlanetStaging.VentShot,
@@ -145,7 +147,8 @@ public static class ParityShotStaging
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
-        "screen_field_guide_cinderhoard"
+        "screen_field_guide_cinderhoard",
+        "screen_field_guide_combhold"
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.

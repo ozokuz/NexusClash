@@ -57,7 +57,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (BotWorld.IsRearming(combat) || BotWorld.IsAttacking(combat, target))
+            if (BotWorld.IsRearming(combat) || BotWorld.IsAttacking(combat, target) || _strikes.ContainsKey(id))
             {
                 continue;
             }

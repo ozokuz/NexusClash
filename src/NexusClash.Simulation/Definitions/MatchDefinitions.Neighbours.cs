@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>Checks what the definitions say about neighbours, Stations that gather around any Deposit, paid arrivals and weapons that kill their user.</summary>
+/// <summary>Checks what the definitions say about neighbours, Stations that gather around any Deposit, paid arrivals, weapons that kill their user and home ground.</summary>
 public sealed partial class MatchDefinitions
 {
     private void ValidateNeighbours(FactionRecord faction)
@@ -37,6 +37,11 @@ public sealed partial class MatchDefinitions
         {
             throw new ArgumentException($"building \"{building.Id}\" gathers around Deposits but names no Good.");
         }
+
+        if (building.StationLoad < 0 || (building.StationLoad > 0 && building.StationGood == null))
+        {
+            throw new ArgumentException($"building \"{building.Id}\" limits the loads brought to it but is no Station, or limits them below nothing.");
+        }
     }
 
     private void ValidateArrivalPrice(BuildingRecord building)
@@ -59,6 +64,14 @@ public sealed partial class MatchDefinitions
         if (unit.Weapon is { KillsUser: true } weapon && (weapon.Magazine != null || weapon.FiresFreely || unit.Hero != null))
         {
             throw new ArgumentException($"Unit \"{unit.Id}\" dies by its own strike, which only an ordinary Unit's melee weapon can do.");
+        }
+    }
+
+    private static void ValidateHomeGround(UnitRecord unit)
+    {
+        if (unit.HomeGround is HomeGroundRecord home && !(home is { Radius: > 0f, DamageFactor: >= 1f, DamageTakenFactor: > 0f and <= 1f }))
+        {
+            throw new ArgumentException($"Unit \"{unit.Id}\" has a home ground without a size, or one that weakens it.");
         }
     }
 }

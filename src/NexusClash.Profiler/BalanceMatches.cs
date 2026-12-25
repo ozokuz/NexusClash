@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Bot;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -15,6 +16,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Profiler;
 
@@ -35,7 +37,8 @@ internal static class BalanceMatches
     /// <summary>One Side of a match that ended.</summary>
     private sealed record SideReport(
         string Faction, string[] Heroes, int HeroDeaths, int Waves, float FirstWaveSeconds, Dictionary<string, int> Orders,
-        Dictionary<string, int> Casts, Dictionary<string, int> Goods, int[] FightersByMinute, int[] UnitsByMinute, int[] HqHpByMinute);
+        Dictionary<string, int> Casts, Dictionary<string, int> Goods, int[] FightersByMinute, int[] UnitsByMinute, int[] HqHpByMinute,
+        float[] HqNeighbourShareByMinute, Dictionary<string, float> TopNeighbourShares);
 
     private sealed record Result(string Variant, int Seed, int? WinningSeat, long Seconds, SideReport[] Sides);
 
@@ -124,6 +127,8 @@ internal static class BalanceMatches
         private readonly List<int> _fighters = [];
         private readonly List<int> _units = [];
         private readonly List<int> _hqHp = [];
+        private readonly List<float> _hqNeighbours = [];
+        private readonly Dictionary<string, float> _topNeighbours = [];
         private int _heroDeaths;
         private bool _heroWasAlive;
 
@@ -159,13 +164,36 @@ internal static class BalanceMatches
                 _units.Add(alive.Length);
                 _hqHp.Add(match.Buildings.Where(building => building.IsAlive && building.Side == side && match.Definitions.GetBuilding(building.Definition).IsHq).Sum(hq => hq.Hp));
                 _fighters.Add(alive.Where(unit => unit is { Hero: null, Weapon.PicksTargets: true }).Sum(unit => unit.HalfPlaces) / 2);
+                NoteNeighbours(match, side);
             }
+        }
+
+        /// <summary>What the Side's buildings get from those they touch: that of its best-placed HQ now, and the most each kind ever had.</summary>
+        private void NoteNeighbours(Match match, SideId side)
+        {
+            if (match.FactionOf(side).Neighbours == null)
+            {
+                return;
+            }
+
+            float hq = 0f;
+            foreach (BuildingView building in Observer.Observe(match, Viewer.Of(side)).Buildings)
+            {
+                if (building.Side == side && building.Detail?.Neighbours is NeighbourBonus bonus)
+                {
+                    string kind = building.Definition.Value;
+                    _topNeighbours[kind] = Math.Max(_topNeighbours.GetValueOrDefault(kind), bonus.Share);
+                    hq = match.Definitions.GetBuilding(building.Definition).IsHq ? Math.Max(hq, bonus.Share) : hq;
+                }
+            }
+
+            _hqNeighbours.Add(hq);
         }
 
         public SideReport Report(Match match, MatchBot bot) => new(
             match.FactionOf(bot.Side).Id.Value, [.. _heroes], _heroDeaths, bot.LaunchCount, bot.FirstAttackLaunchSeconds, _orders, _casts,
             match.Goods.Available(bot.Side, NexusClash.Simulation.Goods.GoodsContext.SideWide).ToDictionary(amount => amount.Good.Value, amount => amount.Amount),
-            [.. _fighters], [.. _units], [.. _hqHp]);
+            [.. _fighters], [.. _units], [.. _hqHp], [.. _hqNeighbours], _topNeighbours);
 
         private static void Count(Dictionary<string, int> counts, string key) => counts[key] = counts.GetValueOrDefault(key) + 1;
     }

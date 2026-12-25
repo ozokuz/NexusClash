@@ -20,7 +20,7 @@ using NexusClash.Systems.Orders;
 namespace NexusClash.Systems.Lan;
 
 /// <summary>
-/// The "factions" two-process scenario: the Host plays the Cinderhoard and the Guest the Gorrakai, from
+/// The "factions" two-process scenario: the Host plays the Faction it was launched with and the Guest the Gorrakai, from
 /// Match setup to a result won in play. The Host stages a finished Fighting Ring and Moot Stone; the Guest swears the
 /// first Oath it is offered, Retrains two Workers into a Cleaver and a Drummer, and the Cleaver into an elite for its
 /// opening Glory. Once the Host sees the Oath and the elite it stages Cleavers at its own HQ, and the Guest orders them
@@ -31,9 +31,7 @@ public sealed partial class LanLoopbackTestDriver
     private const int FactionsOpeningWorkers = 4;
     private const int FactionsStagedCleavers = 12;
 
-    private static readonly DefinitionId _cinderhoard = new("cinderhoard");
     private static readonly DefinitionId _gorrakai = new("gorrakai");
-    private static readonly DefinitionId _koboldHq = new("kobold_hq");
     private static readonly DefinitionId _orcHq = new("orc_hq");
     private static readonly DefinitionId _fightingRing = new("fighting_ring");
     private static readonly DefinitionId _mootStone = new("moot_stone");
@@ -42,6 +40,7 @@ public sealed partial class LanLoopbackTestDriver
     private static readonly DefinitionId _drummer = new("drummer");
     private static readonly DefinitionId _eliteCleaver = new("elite_cleaver");
 
+    private DefinitionId _hostFaction = new("combhold");
     private bool _hasOrderedElite;
 
     private void TickFactionsHost()
@@ -57,7 +56,7 @@ public sealed partial class LanLoopbackTestDriver
 
             title.EnsureTitleUi();
             OpenLanMatchSetup(title);
-            title.MatchSetup.ChooseFaction(SideId.Cyan, _cinderhoard);
+            title.MatchSetup.ChooseFaction(SideId.Cyan, _hostFaction);
             title.MatchSetup.ChooseFaction(SideId.Orange, _gorrakai);
             AdvanceStep(1);
         }
@@ -68,7 +67,7 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            if (match.Config.FactionOf(SideId.Cyan).Id != _cinderhoard || match.Config.FactionOf(SideId.Orange).Id != _gorrakai)
+            if (match.Config.FactionOf(SideId.Cyan).Id != _hostFaction || match.Config.FactionOf(SideId.Orange).Id != _gorrakai)
             {
                 Fail($"Host match has the Factions {match.Config.FactionOf(SideId.Cyan).Id} and {match.Config.FactionOf(SideId.Orange).Id}.");
                 return;
@@ -119,7 +118,7 @@ public sealed partial class LanLoopbackTestDriver
         }
         else if (_stepElapsed > 2.5f)
         {
-            Pass("Host's Cinderhoard saw the Guest's Oath, lost their HQ to its Gorrakai and reached the Defeat result screen.");
+            Pass($"Host's {_hostFaction} saw the Guest's Oath, lost their HQ to its Gorrakai and reached the Defeat result screen.");
         }
     }
 
@@ -137,7 +136,7 @@ public sealed partial class LanLoopbackTestDriver
         {
             if (_stepElapsed > 1f)
             {
-                Pass("Guest's Gorrakai swore an Oath, Retrained a Cleaver, a Drummer and an elite, destroyed the Cinderhoard's HQ and reached the Victory result screen.");
+                Pass("Guest's Gorrakai swore an Oath, Retrained a Cleaver, a Drummer and an elite, destroyed the Host's HQ and reached the Victory result screen.");
             }
 
             return;
@@ -184,9 +183,9 @@ public sealed partial class LanLoopbackTestDriver
             }
 
             // The Host's HQ is out of sight, but everyone sees its Hoard.
-            if (match.LastView?.SideOf(SideId.Cyan)?.RuleStates.Any(state => state.Rule == HoardRecord.Rule) != true)
+            if (match.Config.FactionOf(SideId.Cyan).Hoard != null && match.LastView?.SideOf(SideId.Cyan)?.RuleStates.Any(state => state.Rule == HoardRecord.Rule) != true)
             {
-                Fail("Guest does not see the Cinderhoard's Hoard.");
+                Fail("Guest does not see the Host's Hoard.");
                 return;
             }
 
@@ -230,9 +229,9 @@ public sealed partial class LanLoopbackTestDriver
         }
         else if (_stepElapsed > 1f && match.GetHq(SideId.Cyan) is Building { IsAlive: true } enemyHq)
         {
-            if (enemyHq.Type != _koboldHq)
+            if (enemyHq.Type != match.Config.FactionOf(SideId.Cyan).Hq)
             {
-                Fail($"Guest sees a {enemyHq.Type} as the Cinderhoard's HQ.");
+                Fail($"Guest sees a {enemyHq.Type} as the Host's HQ.");
                 return;
             }
 
