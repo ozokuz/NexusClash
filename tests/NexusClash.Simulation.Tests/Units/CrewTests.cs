@@ -41,6 +41,21 @@ public sealed class CrewTests
         Assert.Equal(100, Held(match, ShippedGoods.Metal));
     }
 
+    /// <summary>The buildings everyone shares list each Faction's Workers; the Clankers have nobody on the list.</summary>
+    [Fact]
+    public void ASideWhoseFactionHasNobodyForTheCrewNeedsNone()
+    {
+        Match match = TestCrews.OnFlatGround(TestCrews.Bloomery, out EntityId bloomery);
+        EntityId theirs = match.AddBuilding(SideId.Orange, TestCrews.Bloomery, new Vector3(0f, 0f, 12f));
+        match.Goods.Deposit(SideId.Orange, Simulation.Goods.GoodsContext.SideWide, ShippedGoods.Of(ore: 2));
+
+        TestMatches.RunTicks(match, Ticks(TestCrews.CycleSeconds) + 3);
+
+        Assert.Equal(3, TestMatches.GoodsOf(match, SideId.Orange).Metal);
+        Assert.Equal(ProductionBlock.NoCrew, match.GetBuilding(bloomery).AutomaticFactory!.Block);
+        Assert.Null(Simulation.Views.InteriorView.Of(match, match.GetBuilding(theirs)));
+    }
+
     [Fact]
     public void ACyclePausesWithoutACrewAndGoesOnFromThereAtTheNewSpeed()
     {

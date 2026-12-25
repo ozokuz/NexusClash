@@ -1,5 +1,5 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "combhold"],
   "Goods": [
     { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
@@ -160,6 +160,479 @@
       "StationGood": "petrified_wood"
     },
     {
+      "Id": "sawmill",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 15 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "brickworks",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 25 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 260,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "toolmaker",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 15 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "farm",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 10 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 6,
+      "DepthCells": 6,
+      "IsAutomaticFactory": true,
+      "Places": 4,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "boar_pen",
+      "Buildable": true,
+      "Cost": { "planks": 40 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "cookhouse",
+      "Buildable": true,
+      "Cost": { "planks": 25, "stone": 15 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "bakery",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "weaver",
+      "Buildable": true,
+      "Cost": { "planks": 35, "metal": 5 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "glassworks",
+      "Buildable": true,
+      "Cost": { "planks": 25, "stone": 35 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "instrument_maker",
+      "Buildable": true,
+      "Cost": { "planks": 40, "stone": 15, "metal": 10 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "apothecary",
+      "Buildable": true,
+      "Cost": { "planks": 35, "stone": 15, "glass": 5 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "parts_workshop",
+      "Buildable": true,
+      "Cost": { "planks": 40, "stone": 20, "metal": 15 },
+      "ConstructionSeconds": 16,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "steelworks",
+      "Buildable": true,
+      "Cost": { "planks": 40, "stone": 60, "metal": 30 },
+      "ConstructionSeconds": 22,
+      "MaxHp": 340,
+      "SightRange": 10,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "IsAutomaticFactory": true,
+      "Places": 4,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "engine_works",
+      "Buildable": true,
+      "Cost": { "planks": 50, "stone": 40, "metal": 30 },
+      "ConstructionSeconds": 22,
+      "MaxHp": 320,
+      "SightRange": 10,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "IsAutomaticFactory": true,
+      "Places": 4,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "core_foundry",
+      "Buildable": true,
+      "Cost": { "planks": 60, "stone": 60, "metal": 40, "glass": 20 },
+      "ConstructionSeconds": 30,
+      "MaxHp": 420,
+      "SightRange": 10,
+      "WidthCells": 6,
+      "DepthCells": 6,
+      "IsAutomaticFactory": true,
+      "Places": 4,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "ice_melter",
+      "Buildable": true,
+      "Cost": { "stone": 25, "ore": 20 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "paste_vats",
+      "Buildable": true,
+      "Cost": { "stone": 25, "ore": 20 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "gas_rig",
+      "Buildable": true,
+      "Cost": { "planks": 25, "metal": 15 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true
+    },
+    {
+      "Id": "stone_saw",
+      "Buildable": true,
+      "Cost": { "stone": 25, "ore": 20 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "hothouse",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 20, "glass": 20 },
+      "ConstructionSeconds": 18,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "still",
+      "Buildable": true,
+      "Cost": { "planks": 25, "stone": 15, "metal": 10 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "fizz_works",
+      "Buildable": true,
+      "Cost": { "planks": 25, "metal": 15, "glass": 5 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
+      "Id": "jeweller",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 10, "metal": 10, "glass": 5 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 200,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    {
       "Id": "warehouse",
       "Buildable": true,
       "Cost": { "wood": 50, "ore": 20 },
@@ -181,6 +654,483 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "IsBrokersOffice": true
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "smelter_vent",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_wood",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_coal",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_gas",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_sulphur",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_coal_economy",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smelter_gas_economy",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smelter_sulphur_economy",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "sawmill",
+      "Factory": "sawmill",
+      "Outputs": { "planks": 4, "sawdust": 1 },
+      "Inputs": { "wood": 4 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "sawmill_economy",
+      "Factory": "sawmill",
+      "Outputs": { "planks": 4 },
+      "Inputs": { "wood": 4 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "brickworks",
+      "Factory": "brickworks",
+      "Outputs": { "bricks": 3 },
+      "Inputs": { "clay": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "brickworks_sawdust",
+      "Factory": "brickworks",
+      "Outputs": { "bricks": 2 },
+      "Inputs": { "clay": 2, "sawdust": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "brickworks_slag_coal",
+      "Factory": "brickworks",
+      "Outputs": { "bricks": 2 },
+      "Inputs": { "slag": 3, "coal": 1 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "brickworks_slag_gas",
+      "Factory": "brickworks",
+      "Outputs": { "bricks": 2 },
+      "Inputs": { "slag": 3, "gas": 1 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "brickworks_slag_sulphur",
+      "Factory": "brickworks",
+      "Outputs": { "bricks": 2 },
+      "Inputs": { "slag": 3, "sulphur": 1 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "toolmaker",
+      "Factory": "toolmaker",
+      "Outputs": { "tools": 1 },
+      "Inputs": { "metal": 1, "planks": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "glassworks_coal",
+      "Factory": "glassworks",
+      "Outputs": { "glass": 2 },
+      "Inputs": { "stone": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "glassworks_gas",
+      "Factory": "glassworks",
+      "Outputs": { "glass": 2 },
+      "Inputs": { "stone": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "glassworks_sulphur",
+      "Factory": "glassworks",
+      "Outputs": { "glass": 2 },
+      "Inputs": { "stone": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "instrument_maker",
+      "Factory": "instrument_maker",
+      "Outputs": { "instruments": 1 },
+      "Inputs": { "glass": 1, "crystal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "parts_workshop",
+      "Factory": "parts_workshop",
+      "Outputs": { "parts": 2 },
+      "Inputs": { "metal": 1, "crystal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "steelworks_coal",
+      "Factory": "steelworks",
+      "Outputs": { "steel": 1, "slag": 1 },
+      "Inputs": { "metal": 2, "coal": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "steelworks_gas",
+      "Factory": "steelworks",
+      "Outputs": { "steel": 1, "slag": 1 },
+      "Inputs": { "metal": 2, "gas": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "steelworks_sulphur",
+      "Factory": "steelworks",
+      "Outputs": { "steel": 1, "slag": 1 },
+      "Inputs": { "metal": 2, "sulphur": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "engine_works",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "steel": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "engine_works_coal_economy",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "metal": 2, "coal": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "engine_works_gas_economy",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "metal": 2, "gas": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "engine_works_sulphur_economy",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "metal": 2, "sulphur": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "core_foundry",
+      "Factory": "core_foundry",
+      "Outputs": { "nexus_cores": 1 },
+      "Inputs": { "engines": 1, "instruments": 1, "mana": 24 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "core_foundry_economy",
+      "Factory": "core_foundry",
+      "Outputs": { "nexus_cores": 1 },
+      "Inputs": { "engines": 1, "instruments": 1, "crystal": 3 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "ice_melter",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "gas_rig",
+      "Factory": "gas_rig",
+      "Outputs": { "gas": 4 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "stone_saw",
+      "Factory": "stone_saw",
+      "Outputs": { "planks": 2 },
+      "Inputs": { "petrified_wood": 3 },
+      "CycleSeconds": 9,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "farm",
+      "Factory": "farm",
+      "Outputs": { "grain": 2 },
+      "Inputs": { "water": 3 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "farm_manure",
+      "Factory": "farm",
+      "Outputs": { "grain": 4 },
+      "Inputs": { "water": 2, "manure": 1 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "farm_fibre",
+      "Factory": "farm",
+      "Outputs": { "fibre": 2 },
+      "Inputs": { "water": 3 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    { "Id": "farm_economy", "Factory": "farm", "Outputs": { "grain": 2 }, "CycleSeconds": 12, "Modes": ["short_economy"] },
+    { "Id": "farm_fibre_economy", "Factory": "farm", "Outputs": { "fibre": 2 }, "CycleSeconds": 12, "Modes": ["short_economy"] },
+    {
+      "Id": "boar_pen",
+      "Factory": "boar_pen",
+      "Outputs": { "meat": 2, "manure": 1 },
+      "Inputs": { "grain": 3 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "cookhouse",
+      "Factory": "cookhouse",
+      "Outputs": { "rations": 2 },
+      "Inputs": { "berries": 3 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "cookhouse_meat",
+      "Factory": "cookhouse",
+      "Outputs": { "rations": 3 },
+      "Inputs": { "meat": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "cookhouse_grain",
+      "Factory": "cookhouse",
+      "Outputs": { "rations": 1 },
+      "Inputs": { "grain": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "bakery",
+      "Factory": "bakery",
+      "Outputs": { "bread": 4 },
+      "Inputs": { "grain": 2, "water": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "bakery_sawdust",
+      "Factory": "bakery",
+      "Outputs": { "bread": 3 },
+      "Inputs": { "grain": 1, "sawdust": 1, "water": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "weaver",
+      "Factory": "weaver",
+      "Outputs": { "cloth": 2 },
+      "Inputs": { "fibre": 3 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "weaver_clothes",
+      "Factory": "weaver",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "cloth": 2, "herbs": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "weaver_economy",
+      "Factory": "weaver",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "fibre": 3, "herbs": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "apothecary",
+      "Factory": "apothecary",
+      "Outputs": { "medicine": 2 },
+      "Inputs": { "herbs": 2, "glass": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "apothecary_salt",
+      "Factory": "apothecary",
+      "Outputs": { "medicine": 1 },
+      "Inputs": { "salt": 1, "sulphur": 1, "glass": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "paste_vats",
+      "Factory": "paste_vats",
+      "Outputs": { "paste": 3 },
+      "Inputs": { "salt": 1, "water": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "paste_vats_economy",
+      "Factory": "paste_vats",
+      "Outputs": { "paste": 3 },
+      "Inputs": { "salt": 1, "ice": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "hothouse_wood",
+      "Factory": "hothouse",
+      "Outputs": { "wood": 1 },
+      "Inputs": { "water": 4 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "hothouse_fibre",
+      "Factory": "hothouse",
+      "Outputs": { "fibre": 1 },
+      "Inputs": { "water": 3 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "hothouse_herbs",
+      "Factory": "hothouse",
+      "Outputs": { "herbs": 1 },
+      "Inputs": { "water": 3 },
+      "CycleSeconds": 12,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "hothouse_wood_economy",
+      "Factory": "hothouse",
+      "Outputs": { "wood": 4 },
+      "Inputs": { "ice": 4 },
+      "CycleSeconds": 12,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "hothouse_fibre_economy",
+      "Factory": "hothouse",
+      "Outputs": { "fibre": 4 },
+      "Inputs": { "ice": 3 },
+      "CycleSeconds": 12,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "hothouse_herbs_economy",
+      "Factory": "hothouse",
+      "Outputs": { "herbs": 2 },
+      "Inputs": { "ice": 3 },
+      "CycleSeconds": 12,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "still",
+      "Factory": "still",
+      "Outputs": { "brandy": 2 },
+      "Inputs": { "berries": 4, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "fizz_works",
+      "Factory": "fizz_works",
+      "Outputs": { "fizz": 3 },
+      "Inputs": { "water": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "fizz_works_economy",
+      "Factory": "fizz_works",
+      "Outputs": { "fizz": 3 },
+      "Inputs": { "ice": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "jeweller",
+      "Factory": "jeweller",
+      "Outputs": { "jewels": 1 },
+      "Inputs": { "metal": 1, "crystal": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
     }
   ],
   "Modes": [
@@ -424,7 +1374,11 @@
     "OathGroundShare": 0.1,
     "HoardAttackLevel": 3,
     "HoardMaxWaitSeconds": 60,
-    "HoardWorkersMin": 3
+    "HoardWorkersMin": 3,
+    "NeighbourWalkPenalty": 0.01,
+    "NeighbourOpenSpots": 5,
+    "NeighbourSitesTried": 12,
+    "NeedStaffingMargin": 20
   },
   "StandardMap": {
     "Shape": "Square",

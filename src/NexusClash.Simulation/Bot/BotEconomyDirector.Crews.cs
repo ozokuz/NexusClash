@@ -98,7 +98,7 @@ internal sealed partial class BotEconomyDirector
         foreach (BuildingState building in w.Buildings)
         {
             BuildingRecord record = w.Match.Definitions.GetBuilding(building.Definition);
-            if (record.Crew is { EmptySpeed: <= 0f } crew && building is { IsOperational: true, IsClosedToUnits: false, AutomaticFactory: not null }
+            if (w.Match.CrewOf(building) is { EmptySpeed: <= 0f } crew && building is { IsOperational: true, IsClosedToUnits: false, AutomaticFactory: not null }
                 && w.Match.ActiveRecipeOf(building) is FactoryRecipeRecord recipe)
             {
                 factories.Add(new CrewedFactory(building, record, crew, recipe));

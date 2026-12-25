@@ -1,0 +1,277 @@
+[gd_resource type="Resource" script_class="RecipeCatalogResource" load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://Game/Data/RecipeCatalogResource.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="farm"]
+script = ExtResource("2")
+Factory = "farm"
+OutputGood = "grain"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="farm_manure"]
+script = ExtResource("2")
+Id = "farm_manure"
+Factory = "farm"
+OutputGood = "grain"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"water": 2, "manure": 1})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="farm_fibre"]
+script = ExtResource("2")
+Id = "farm_fibre"
+Factory = "farm"
+OutputGood = "fibre"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="farm_economy"]
+script = ExtResource("2")
+Id = "farm_economy"
+Factory = "farm"
+OutputGood = "grain"
+OutputAmount = 2
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="farm_fibre_economy"]
+script = ExtResource("2")
+Id = "farm_fibre_economy"
+Factory = "farm"
+OutputGood = "fibre"
+OutputAmount = 2
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="boar_pen"]
+script = ExtResource("2")
+Factory = "boar_pen"
+OutputGood = "meat"
+OutputAmount = 2
+ByProducts = Dictionary[String, int]({"manure": 1})
+Inputs = Dictionary[String, int]({"grain": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="cookhouse"]
+script = ExtResource("2")
+Factory = "cookhouse"
+OutputGood = "rations"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"berries": 3})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy", "long_combined")
+
+[sub_resource type="Resource" id="cookhouse_meat"]
+script = ExtResource("2")
+Id = "cookhouse_meat"
+Factory = "cookhouse"
+OutputGood = "rations"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"meat": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="cookhouse_grain"]
+script = ExtResource("2")
+Id = "cookhouse_grain"
+Factory = "cookhouse"
+OutputGood = "rations"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"grain": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy", "long_combined")
+
+[sub_resource type="Resource" id="bakery"]
+script = ExtResource("2")
+Factory = "bakery"
+OutputGood = "bread"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"grain": 2, "water": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="bakery_sawdust"]
+script = ExtResource("2")
+Id = "bakery_sawdust"
+Factory = "bakery"
+OutputGood = "bread"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"grain": 1, "sawdust": 1, "water": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="weaver"]
+script = ExtResource("2")
+Factory = "weaver"
+OutputGood = "cloth"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"fibre": 3})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="weaver_clothes"]
+script = ExtResource("2")
+Id = "weaver_clothes"
+Factory = "weaver"
+OutputGood = "clothes"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"cloth": 2, "herbs": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="weaver_economy"]
+script = ExtResource("2")
+Id = "weaver_economy"
+Factory = "weaver"
+OutputGood = "clothes"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"fibre": 3, "herbs": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="apothecary"]
+script = ExtResource("2")
+Factory = "apothecary"
+OutputGood = "medicine"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"herbs": 2, "glass": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy", "long_combined")
+
+[sub_resource type="Resource" id="apothecary_salt"]
+script = ExtResource("2")
+Id = "apothecary_salt"
+Factory = "apothecary"
+OutputGood = "medicine"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"salt": 1, "sulphur": 1, "glass": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy", "long_combined")
+
+[sub_resource type="Resource" id="paste_vats"]
+script = ExtResource("2")
+Factory = "paste_vats"
+OutputGood = "paste"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"salt": 1, "water": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="paste_vats_economy"]
+script = ExtResource("2")
+Id = "paste_vats_economy"
+Factory = "paste_vats"
+OutputGood = "paste"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"salt": 1, "ice": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_wood"]
+script = ExtResource("2")
+Id = "hothouse_wood"
+Factory = "hothouse"
+OutputGood = "wood"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"water": 4})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="hothouse_fibre"]
+script = ExtResource("2")
+Id = "hothouse_fibre"
+Factory = "hothouse"
+OutputGood = "fibre"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="hothouse_herbs"]
+script = ExtResource("2")
+Id = "hothouse_herbs"
+Factory = "hothouse"
+OutputGood = "herbs"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"water": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="hothouse_wood_economy"]
+script = ExtResource("2")
+Id = "hothouse_wood_economy"
+Factory = "hothouse"
+OutputGood = "wood"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"ice": 4})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_fibre_economy"]
+script = ExtResource("2")
+Id = "hothouse_fibre_economy"
+Factory = "hothouse"
+OutputGood = "fibre"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"ice": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="hothouse_herbs_economy"]
+script = ExtResource("2")
+Id = "hothouse_herbs_economy"
+Factory = "hothouse"
+OutputGood = "herbs"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ice": 3})
+CycleSeconds = 12.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="still"]
+script = ExtResource("2")
+Factory = "still"
+OutputGood = "brandy"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"berries": 4, "coal": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy", "long_combined")
+
+[sub_resource type="Resource" id="fizz_works"]
+script = ExtResource("2")
+Factory = "fizz_works"
+OutputGood = "fizz"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"water": 2, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="fizz_works_economy"]
+script = ExtResource("2")
+Id = "fizz_works_economy"
+Factory = "fizz_works"
+OutputGood = "fizz"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"ice": 2, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="jeweller"]
+script = ExtResource("2")
+Factory = "jeweller"
+OutputGood = "jewels"
+OutputAmount = 1
+Inputs = Dictionary[String, int]({"metal": 1, "crystal": 2})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy", "long_combined")
+
+[resource]
+script = ExtResource("1")
+Recipes = Array[Resource]([SubResource("farm"), SubResource("farm_manure"), SubResource("farm_fibre"), SubResource("farm_economy"), SubResource("farm_fibre_economy"), SubResource("boar_pen"), SubResource("cookhouse"), SubResource("cookhouse_meat"), SubResource("cookhouse_grain"), SubResource("bakery"), SubResource("bakery_sawdust"), SubResource("weaver"), SubResource("weaver_clothes"), SubResource("weaver_economy"), SubResource("apothecary"), SubResource("apothecary_salt"), SubResource("paste_vats"), SubResource("paste_vats_economy"), SubResource("hothouse_wood"), SubResource("hothouse_fibre"), SubResource("hothouse_herbs"), SubResource("hothouse_wood_economy"), SubResource("hothouse_fibre_economy"), SubResource("hothouse_herbs_economy"), SubResource("still"), SubResource("fizz_works"), SubResource("fizz_works_economy"), SubResource("jeweller")])

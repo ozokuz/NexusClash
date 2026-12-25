@@ -23,6 +23,16 @@ public sealed record FactoryRecipeRecord
     /// </summary>
     public DefinitionId? OnDeposit { get; init; }
 
+    /// <summary>The Match modes it is part of; empty when it is part of all. A match holds only those of its own mode (<see cref="MatchDefinitions.ReachableBy"/>).</summary>
+    public ValueList<DefinitionId> Modes { get; init; } = [];
+
+    /// <summary>True when a match played in <paramref name="mode"/> has the recipe.</summary>
+    public bool IsPartOf(MatchModeRecord mode)
+    {
+        System.ArgumentNullException.ThrowIfNull(mode);
+        return Modes.Count == 0 || Modes.Contains(mode.Id);
+    }
+
     /// <summary>The Good the recipe is for, as against its by-products.</summary>
     public DefinitionId MainGood => Outputs[0].Good;
 }

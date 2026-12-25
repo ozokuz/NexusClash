@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Data;
@@ -13,16 +14,17 @@ public sealed partial class NoCrewIcon : Node3D
     [Export] private Sprite3D _figure = null!;
 
     /// <summary>
-    /// Shows the icon while <paramref name="view"/> is a finished building that needs a crew and has none: the first
-    /// Unit that can crew it by <paramref name="definition"/>.
+    /// Shows the icon while <paramref name="view"/> is a finished building that needs a crew and has none: the Unit
+    /// that can crew it by <paramref name="definition"/> and that its Side opens with, or else the first.
     /// </summary>
-    public void ShowFor(BuildingView view, BuildingDefinition? definition)
+    public void ShowFor(BuildingView view, BuildingDefinition? definition, IEnumerable<OpeningUnits> opening)
     {
         Visible = view is
         {
             IsRemembered: false, IsUnderConstruction: not true, IsDeconstructing: not true, Detail.Interior.CrewSpeed: 0f,
         };
-        if (Visible && definition?.CrewMembers.FirstOrDefault() is CrewMemberDefinition member
+        if (Visible && definition?.AllCrewMembers is { Length: > 0 } crew
+            && (crew.FirstOrDefault(member => opening.Any(unit => unit.Unit == new DefinitionId(member.Unit))) ?? crew[0]) is CrewMemberDefinition member
             && UnitCatalog.Default.Find(new DefinitionId(member.Unit))?.Icon is Texture2D icon)
         {
             _figure.Texture = icon;

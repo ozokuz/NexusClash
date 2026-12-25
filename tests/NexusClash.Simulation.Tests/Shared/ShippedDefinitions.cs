@@ -21,7 +21,7 @@ internal static class ShippedDefinitions
         [.. ShippedData.Factions.SelectMany(faction => faction.Goods), .. ShippedData.Rules.Goods],
         [.. ShippedData.Factions.SelectMany(faction => faction.Units)],
         [.. Buildings()],
-        [.. ShippedData.Factions.SelectMany(faction => faction.Recipes)],
+        [.. ShippedData.Factions.SelectMany(faction => faction.Recipes), .. ShippedData.Rules.Recipes],
         [.. ShippedData.Factions.Select(faction => faction.Faction)],
         ShippedData.Rules.Modes,
         ShippedData.Rules.Environments);
@@ -34,7 +34,7 @@ internal static class ShippedDefinitions
 
     public static BuildingRecord Building(DefinitionId id) => Buildings().Single(building => building.Id == id);
 
-    /// <summary>The recipe <paramref name="factory"/> runs anywhere.</summary>
+    /// <summary>The recipe a Faction's <paramref name="factory"/> runs anywhere in the default Match mode.</summary>
     public static FactoryRecipeRecord Recipe(DefinitionId factory) => ShippedData.Factions.SelectMany(faction => faction.Recipes).Single(recipe => recipe.Factory == factory && recipe.OnDeposit == null);
 
     /// <summary>What <paramref name="hero"/>'s ability that does a <typeparamref name="T"/> does, with its numbers.</summary>

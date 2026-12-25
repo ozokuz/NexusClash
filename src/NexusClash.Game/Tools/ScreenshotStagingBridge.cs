@@ -38,6 +38,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "Snaggletooths",
             "Gorrakai",
             "Cinderhoard",
+            "Combhold",
             "Heroes",
             "Combat",
             "Recovery"
@@ -100,6 +101,10 @@ public sealed partial class ScreenshotStagingBridge : Node
         {
             CinderhoardStaging.ChooseFactions();
         }
+        else if (shotId == "Combhold")
+        {
+            CombholdStaging.ChooseFactions();
+        }
         else
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default);
@@ -156,6 +161,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Cinderhoard":
                 stagedFocus = CinderhoardStaging.Stage(arena, CinderhoardStaging.BaseShot);
+                break;
+
+            case "Combhold":
+                stagedFocus = CombholdStaging.Stage(arena, CombholdStaging.BaseShot);
                 break;
 
             case "Heroes":

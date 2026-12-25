@@ -58,6 +58,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>True for a Resource Station whose Workers get its Good beside a Deposit of any Raw resource, which loses nothing by it.</summary>
     [Export] public bool GathersAroundDeposits { get; set; }
 
+    /// <summary>The most a Worker carries here from one visit to a Deposit; 0 for its full load.</summary>
+    [Export] public int StationLoad { get; set; }
+
     /// <summary>The id of the Good Workers bring here from Piles; empty when they bring none.</summary>
     [Export] public string DeliveryGood { get; set; } = string.Empty;
 
@@ -74,7 +77,13 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public RetrainDefinition[] Retrains { get; set; } = [];
     /// <summary>The Units that can crew this building, which needs <see cref="Places"/>; empty when it takes no crew.</summary>
     [Export] public CrewMemberDefinition[] CrewMembers { get; set; } = [];
-    /// <summary>The share of full speed it works at with nobody inside; 0 stops it. Unused without <see cref="CrewMembers"/>.</summary>
+    /// <summary>The Units that can crew it besides <see cref="CrewMembers"/>, for a building all Factions share; null for any other.</summary>
+    [Export] public CrewListDefinition? SharedCrew { get; set; }
+
+    /// <summary>Every Unit that can crew it, whoever's it is.</summary>
+    public CrewMemberDefinition[] AllCrewMembers => [.. CrewMembers, .. SharedCrew?.Members ?? []];
+
+    /// <summary>The share of full speed it works at with nobody inside; 0 stops it. Unused without <see cref="AllCrewMembers"/>.</summary>
     [Export] public float EmptyCrewSpeed { get; set; }
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     [Export] public int Housing { get; set; }
@@ -136,6 +145,7 @@ public sealed partial class BuildingDefinition : Resource
         DepthCells = FootprintCells.Y,
         StationGood = StationGoodId,
         GathersAroundDeposits = GathersAroundDeposits,
+        StationLoad = StationLoad,
         DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
         TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,
@@ -143,8 +153,8 @@ public sealed partial class BuildingDefinition : Resource
         Produces = AuthoredIds.ToIds(Produces),
         Places = Places,
         Retrains = [.. System.Array.ConvertAll(Retrains, change => change.ToRecord())],
-        Crew = CrewMembers.Length > 0
-            ? new CrewRecord { Members = [.. System.Array.ConvertAll(CrewMembers, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
+        Crew = AllCrewMembers is { Length: > 0 } crew
+            ? new CrewRecord { Members = [.. System.Array.ConvertAll(crew, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
             : null,
         Housing = Housing,
         StockpileRoom = StockpileRoom,

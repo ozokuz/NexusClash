@@ -39,6 +39,9 @@ public sealed record UnitRecord
     /// <summary>What it does for the Units near it; null when nothing.</summary>
     public AuraRecord? Aura { get; init; }
 
+    /// <summary>How it fights better near its Side's buildings; null when it doesn't.</summary>
+    public HomeGroundRecord? HomeGround { get; init; }
+
     /// <summary>True when fighting is its main job: its weapon picks targets by itself, or it strengthens those who fight. A Hero is no Combat unit.</summary>
     public bool IsCombatUnit => Hero == null && (Aura != null || Weapon is { PicksTargets: true });
 
