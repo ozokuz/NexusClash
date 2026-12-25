@@ -124,7 +124,7 @@ public static class ParityUiStaging
 
         NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId)
             ? MarketStaging.BuildMatch(parent, shotId)
-            : BuyoutStaging.IsBuyoutShot(shotId) ? BuyoutStaging.BuildMatch(parent)
+            : BuyoutStaging.IsBuyoutShot(shotId) ? BuyoutStaging.BuildMatch(parent, shotId)
             : BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
@@ -352,7 +352,7 @@ public static class ParityUiStaging
                     break;
                 }
 
-            case var _ when MarketStaging.IsMarketShot(shotId):
+            case var _ when MarketStaging.IsMarketShot(shotId) || shotId == BuyoutStaging.PartnersShot:
                 MarketStaging.Settle(navRoot, shotId);
                 break;
 
