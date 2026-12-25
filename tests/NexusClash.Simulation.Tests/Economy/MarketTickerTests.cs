@@ -23,7 +23,7 @@ public sealed class MarketTickerTests
 
         Assert.Equal(cyanTraded, orangeTraded);
         Assert.Equal(cyanTraded, SentTo(SideId.Lime, withLine));
-        var entry = Assert.IsType<GoodTraded>(Assert.Single(MatchSnapshot.Decode(cyanTraded).View.Market!.Ticker));
+        GoodTraded entry = Assert.IsType<GoodTraded>(Assert.Single(MatchSnapshot.Decode(cyanTraded).View.Market!.Ticker));
         Assert.Equal((null, ShippedGoods.Wood, 12, true), (entry.Side, entry.Good, entry.Amount, entry.IsPurchase));
     }
 

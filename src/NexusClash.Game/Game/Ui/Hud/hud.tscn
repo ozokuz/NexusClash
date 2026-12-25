@@ -17,8 +17,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/RuleStates/rule_states.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_panel.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/ticker.tscn" id="18"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -47,6 +48,8 @@ _ruleStates = NodePath("ArenaHUD/RuleStates/RuleStatesLogic")
 _ruleStatesRoot = NodePath("ArenaHUD/RuleStates")
 _ruleStatesSpots = NodePath("ArenaHUD/RuleStates/Spots")
 _market = NodePath("ArenaHUD/MarketPanel/MarketLogic")
+_ticker = NodePath("ArenaHUD/Ticker/TickerLogic")
+_idleFinderRoot = NodePath("ArenaHUD/IdleFinder")
 
 [node name="ArenaHUD" type="Control" parent="."]
 layout_mode = 3
@@ -125,6 +128,9 @@ offset_right = 14.0
 offset_bottom = 112.0
 
 [node name="MarketPanel" parent="ArenaHUD" instance=ExtResource("17")]
+layout_mode = 1
+
+[node name="Ticker" parent="ArenaHUD" instance=ExtResource("18")]
 layout_mode = 1
 
 [node name="MatchTimer" parent="ArenaHUD" instance=ExtResource("11")]

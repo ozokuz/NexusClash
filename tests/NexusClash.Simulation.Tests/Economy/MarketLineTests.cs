@@ -56,7 +56,7 @@ public sealed class MarketLineTests
     public void ALineActsAtMostASetNumberOfTimesASecondHoweverOftenItIsSet()
     {
         Match match = TestEconomy.OnFlatGround();
-        MatchOrder line = MatchOrder.SetSellLine(SideId.Cyan, ShippedGoods.Wood, keep: 0, above: default);
+        var line = MatchOrder.SetSellLine(SideId.Cyan, ShippedGoods.Wood, keep: 0, above: default);
         int most = TestEconomy.Economy.LineTradesPerSecond * TestEconomy.Economy.LineTradeAmount;
         int acts = 0;
         int before = Stock(match, ShippedGoods.Wood);

@@ -32,6 +32,9 @@ public sealed partial class NoticeLine : Node
     public int RepeatCount => IsVisible ? _repeatCount : 0;
     public float BottomOffset => _bottomOffset;
 
+    /// <summary>How much higher than usual the notice sits, for something above the Build bar.</summary>
+    public float Lift { get; set; }
+
     /// <summary>Adds the authored notice line (notice_line.tscn), hidden.</summary>
     public static NoticeLine Create(Node parent, string name = "NoticeLine")
     {
@@ -69,6 +72,15 @@ public sealed partial class NoticeLine : Node
             _panel.Visible = true;
         }
         _panel.RefitToContent();
+        Place();
+    }
+
+    /// <summary>Puts the notice at the bottom centre, wherever its new size leaves it.</summary>
+    private void Place()
+    {
+        Vector2 room = _panel.GetParentAreaSize();
+        Vector2 size = _panel.CustomMinimumSize;
+        _panel.Position = new Vector2(Mathf.Round((room.X - size.X) * 0.5f), room.Y - _bottomOffset - Lift - size.Y);
     }
 
     public void Hide()

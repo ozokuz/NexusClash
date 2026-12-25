@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/TickerView.cs" id="view"]
+
+[node name="Ticker" type="PanelContainer"]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 206.0
+offset_top = -168.0
+offset_right = -391.0
+offset_bottom = -142.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"TickerPanel"
+
+[node name="Strip" type="Control" parent="."]
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Strip"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="Entry" type="Label" parent="Strip/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TickerLabel"
+
+[node name="TickerLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_strip", "_row", "_entry")]
+script = ExtResource("view")
+_panel = NodePath("..")
+_strip = NodePath("../Strip")
+_row = NodePath("../Strip/Row")
+_entry = NodePath("../Strip/Row/Entry")
