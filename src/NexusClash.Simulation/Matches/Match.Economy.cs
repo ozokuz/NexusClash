@@ -66,6 +66,7 @@ public sealed partial class Match
         _ticker = new MarketTicker(economy);
         _priceHistory = new PriceHistory(economy, _market);
         _books = [.. _sides.Select(side => new SideBooks(side, Credits.Of(economy.OpeningCredits)))];
+        OpenLand();
     }
 
     /// <summary>Stands the Exchange on <paramref name="map"/>, once the HQs and Deposits are there.</summary>
@@ -82,6 +83,21 @@ public sealed partial class Match
             _exchange = new Exchange(AllocateId(), spot, new Vector2(economy.ExchangeCells * BuildGrid.CellSize));
             Pathfinder.SetFootprint(_exchange.Id, _exchange.NavFootprint);
         }
+    }
+
+    /// <summary>How much of each Good on the Market the Stockpile of <paramref name="side"/> holds: what the mode gives every Side, and more for each finished Warehouse.</summary>
+    public int RoomOf(SideId side)
+    {
+        int room = Mode.Economy?.StockpileRoom ?? 0;
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && IsStore(building))
+            {
+                room += Definitions.GetBuilding(building.Definition).StockpileRoom;
+            }
+        }
+
+        return room;
     }
 
     /// <summary>Puts a trade on the ticker when it is large enough.</summary>
@@ -110,7 +126,7 @@ public sealed partial class Match
             return OrderRejection.ShelfTooEmpty;
         }
 
-        if (amount > Mode.Economy!.StockpileRoom - Goods.Available(side, GoodsContext.SideWide, good))
+        if (amount > RoomOf(side) - Goods.Available(side, GoodsContext.SideWide, good))
         {
             return OrderRejection.StockpileFull;
         }
@@ -171,9 +187,10 @@ public sealed partial class Match
 
     private void SellWhatDoesNotFit(SideBooks books, Market market)
     {
+        int room = RoomOf(books.Side);
         foreach (GoodRecord good in market.Goods)
         {
-            int over = Goods.Available(books.Side, GoodsContext.SideWide, good.Id) - Mode.Economy!.StockpileRoom;
+            int over = Goods.Available(books.Side, GoodsContext.SideWide, good.Id) - room;
             if (over > 0)
             {
                 Sell(books.Side, market, good.Id, over);
@@ -210,6 +227,7 @@ public sealed partial class Match
             books.Walk(walker);
         }
 
+        WalkLand(walker);
         WalkMarketLines(walker);
         _ticker?.Walk(walker);
         _priceHistory?.Walk(walker);

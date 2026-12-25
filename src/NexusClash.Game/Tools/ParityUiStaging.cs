@@ -8,6 +8,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
@@ -28,6 +29,9 @@ namespace NexusClash.Tools;
 /// </summary>
 public static class ParityUiStaging
 {
+    /// <summary>Short Economy with a stake waiting for its Goods, a building for sale and the HQ's Charter.</summary>
+    public const string ClaimsShot = "hud_claims";
+
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
@@ -92,6 +96,11 @@ public static class ParityUiStaging
         if (HeroStaging.IsHeroShot(shotId))
         {
             HeroStaging.ChooseFaction(shotId);
+        }
+
+        if (shotId == ClaimsShot)
+        {
+            SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
         }
 
         NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId)
@@ -186,6 +195,22 @@ public static class ParityUiStaging
             case MarketStaging.SpectatorShot:
                 focus = MarketStaging.Stage(arena, shotId);
                 break;
+
+            case ClaimsShot:
+                {
+                    Building? sold = PlaceCompleted(match, new DefinitionId("warehouse"), hq + new Vector3(8f, 0f, 0f));
+                    MatchStaging.SetGoods(match, side.Side, default);
+                    LandStaging.Stake(match, side.Side, BuildingIds.RobotFactory, hq + new Vector3(2f, 0f, 9f));
+                    if (sold != null)
+                    {
+                        match.Submit(MatchOrder.OfferBuilding(side.Side, sold.Id, 300));
+                    }
+
+                    selection.SelectSingleBuilding(arena.PlayerHq);
+                    match.RunTicks(1);
+                    focus = hq + new Vector3(6f, 0f, 1f);
+                    break;
+                }
 
             case ElaranStaging.BaseShot:
             case ElaranStaging.BarracksShot:
@@ -484,6 +509,17 @@ public static class ParityUiStaging
 
     internal static Building? PlaceCompleted(MatchController match, DefinitionId type, Vector3 preferred)
     {
+        if (StakePlacement.IsNeeded(match, SideId.Cyan, type, preferred, BuildRotation.Deg0))
+        {
+            Building? site = LandStaging.Stake(match, SideId.Cyan, type, preferred);
+            if (site != null)
+            {
+                MatchStaging.FinishConstruction(site);
+            }
+
+            return site;
+        }
+
         Vector3 position = FindFreeSpot(match, type, preferred);
         if (!match.TryPlaceBuilding(SideId.Cyan, type, position, out Building? placed, out PlacementValidationResult validation))
         {

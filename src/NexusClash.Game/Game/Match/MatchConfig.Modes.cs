@@ -31,7 +31,7 @@ public sealed partial class MatchConfig
     /// <summary>True when nobody can fight in this match.</summary>
     public bool IsCombatOff => Mode is DefinitionId mode && FindMode(mode) is { CombatOff: true };
 
-    /// <summary><see cref="FactionOf"/> as the Match mode of this match plays it: without what is only for fighting when nobody can, and with the mode's shared buildings.</summary>
+    /// <summary><see cref="FactionOf"/> as the Match mode of this match plays it: without what is only for fighting when nobody can, and with the buildings the mode adds.</summary>
     private FactionRecord PlayedFactionOf(SideId side)
     {
         FactionRecord faction = FactionOf(side);

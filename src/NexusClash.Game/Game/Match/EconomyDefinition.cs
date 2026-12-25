@@ -10,7 +10,7 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>The Credits each Side starts with.</summary>
     [Export] public int OpeningCredits { get; set; }
 
-    /// <summary>How many of each Good a Side's Stockpile holds; the rest is sold.</summary>
+    /// <summary>How many of each Good a Side's Stockpile holds without a Warehouse; the rest is sold.</summary>
     [Export] public int StockpileRoom { get; set; }
 
     /// <summary>How long from one settlement to the next, in seconds: when Upkeep is paid.</summary>
@@ -27,6 +27,12 @@ public sealed partial class EconomyDefinition : Resource
 
     /// <summary>How many cells round the Exchange must be open, level ground.</summary>
     [Export] public int ExchangeClearCells { get; set; }
+
+    /// <summary>The rules for Claims; null for a mode where anybody builds anywhere.</summary>
+    [Export] public LandDefinition? Land { get; set; }
+
+    /// <summary>What Freight costs; needed by a mode whose logistics take it.</summary>
+    [Export] public FreightDefinition? Freight { get; set; }
 
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
@@ -55,6 +61,8 @@ public sealed partial class EconomyDefinition : Resource
         ShelfDriftPerMille = ShelfDriftPerMille,
         ExchangeCells = ExchangeCells,
         ExchangeClearCells = ExchangeClearCells,
+        Land = Land?.ToRecord(),
+        Freight = Freight?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,

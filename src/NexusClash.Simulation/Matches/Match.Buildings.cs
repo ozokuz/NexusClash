@@ -91,6 +91,7 @@ public sealed partial class Match
         }
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
+        BuildOverStakes(side, site.NavFootprint);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;
@@ -156,6 +157,7 @@ public sealed partial class Match
 
         building.StopCrank();
         Evacuate(building);
+        WithdrawOffer(building.Id);
         MatchRulesRecord rules = Definitions.Rules;
         if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
         {
@@ -166,6 +168,11 @@ public sealed partial class Match
 
         float full = SimMath.Max(0f, Definitions.GetBuilding(building.Definition).ConstructionSeconds);
         float duration = (building.IsUnderConstruction ? building.ConstructionElapsed : full) * rules.DeconstructDurationFraction;
+        if (LandRules is LandRecord land && !building.IsUnderConstruction)
+        {
+            duration = land.TakeDownSeconds;
+        }
+
         building.StartDeconstruct(duration);
         if (duration > 0f)
         {
@@ -463,6 +470,7 @@ public sealed partial class Match
     private void ReleaseFootprint(BuildingState building)
     {
         NoteHqLost(building);
+        WithdrawOffer(building.Id);
         if (IsHq(building) && !building.IsUnderConstruction)
         {
             CancelHqDeconstructsWithoutAnotherHq(building.Side);

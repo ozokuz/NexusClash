@@ -9,7 +9,7 @@ public sealed record EconomyRecord
     /// <summary>The Credits each Side starts with.</summary>
     public int OpeningCredits { get; init; }
 
-    /// <summary>How many of each Good a Side's Stockpile holds. What comes in beyond that is sold in the same tick.</summary>
+    /// <summary>How many of each Good a Side's Stockpile holds without a Warehouse. What comes in beyond its room is sold in the same tick.</summary>
     public int StockpileRoom { get; init; }
 
     /// <summary>How long from one settlement to the next, in seconds: when Upkeep is paid.</summary>
@@ -26,6 +26,12 @@ public sealed record EconomyRecord
 
     /// <summary>How many cells of open, level ground the Exchange leaves free all round it, so that it never closes a way.</summary>
     public int ExchangeClearCells { get; init; }
+
+    /// <summary>The rules for Claims, stakes and Charters; null when Sides may build wherever there is room.</summary>
+    public LandRecord? Land { get; init; }
+
+    /// <summary>What Goods cost on their way to the Stockpile; needed by <see cref="Goods.LogisticsKind.FreightedStockpile"/> and by nothing else.</summary>
+    public FreightRecord? Freight { get; init; }
 
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     public int LineTradesPerSecond { get; init; }

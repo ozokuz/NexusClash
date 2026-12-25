@@ -215,7 +215,7 @@ public sealed partial class Match
             return;
         }
 
-        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), recipe.Outputs);
+        Deliver(building, recipe.Outputs);
         TryStartCycle(building, cycle);
     }
 

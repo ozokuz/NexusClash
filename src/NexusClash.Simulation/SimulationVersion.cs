@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 66;
+    public const int Current = 67;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -64,5 +64,6 @@ public static class SimulationVersion
         "64: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
         "65: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
         "66: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
+        "67: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
     ];
 }

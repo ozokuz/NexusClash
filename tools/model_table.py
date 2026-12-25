@@ -16,6 +16,8 @@ HERO_WIDTH = 0.75
 # What the art of a Deposit covers. Its scene scales that to its footprint (Deposit.ArtFootprint).
 DEPOSIT_WIDTH = 1.3
 
+Point = tuple[float, float, float]
+
 
 @dataclass(frozen=True)
 class Model:
@@ -39,6 +41,9 @@ class Model:
     head_above: float | None = None
     # The .blend it is in when that isn't its Faction's, from docs/ideas.
     blend: str | None = None
+    # Where in its picture the model is, when that shows more, as boxes from corner to corner in
+    # metres as authored: of its loose parts, those whose middle lies in one of them are exported.
+    keeps: tuple[tuple[Point, Point], ...] = ()
 
     @property
     def faction(self) -> str:
@@ -79,6 +84,31 @@ MODELS: tuple[Model, ...] = (
         has_side_color=False,
         longest_side=5.8,
         blend="modes/art/short-economy/blend/exchange.blend",
+    ),
+    Model(
+        "claim_stake",
+        "World/Stakes/claim_stake",
+        2,
+        longest_side=1.6,
+        blend="modes/art/short-economy/blend/claim_stake.blend",
+        keeps=(((-0.75, -0.6, 0.5), (0.9, -0.2, 3.0)),),  # the post with its flag and sign
+    ),
+    Model(
+        "claim_stake",
+        "World/Stakes/claim_peg",
+        1,
+        longest_side=0.2,
+        blend="modes/art/short-economy/blend/claim_stake.blend",
+        keeps=(((-1.8, -1.4, 0.2), (-1.6, -1.2, 0.7)),),
+    ),
+    Model(
+        "warehouse",
+        "Entities/Buildings/Warehouse/warehouse",
+        4,
+        longest_side=3.8,
+        blend="modes/art/short-economy/blend/warehouse.blend",
+        # Without its Worker, the cart and the crate on the hoist, which stand in front.
+        keeps=(((-4.0, -1.5, 0.0), (4.0, 3.0, 5.0)), ((-3.0, -1.9, 2.3), (3.0, -1.5, 4.0))),
     ),
     hero("clankers_foreman_01", "Heroes/Foreman01/foreman_01", body_reach=0.42),
     hero("clankers_bulwark", "Heroes/Bulwark/bulwark", body_reach=0.5),

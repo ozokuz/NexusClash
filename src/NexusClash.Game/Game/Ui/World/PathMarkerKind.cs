@@ -22,7 +22,7 @@ public static class PathMarkerKinds
         MatchOrderKind.AttackMove => PathMarkerKind.AttackMove,
         MatchOrderKind.Attack => PathMarkerKind.Attack,
         MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo or MatchOrderKind.Retrain
-            or MatchOrderKind.Crew or MatchOrderKind.GatherPile or MatchOrderKind.Steal => PathMarkerKind.Work,
+            or MatchOrderKind.Crew or MatchOrderKind.GatherPile or MatchOrderKind.Steal or MatchOrderKind.SetStake or MatchOrderKind.PullStake => PathMarkerKind.Work,
         MatchOrderKind.Rearm => PathMarkerKind.Rearm,
         _ => PathMarkerKind.Move,
     };

@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Victory;
@@ -33,11 +34,11 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>On when nobody can fight: no weapons, no Combat units, no stealing and no buildings only for fighting.</summary>
     [Export] public bool CombatOff { get; set; }
 
-    /// <summary>What every Side may place besides its own Faction's buildings; a Resource Station only where the Map has its Raw resource.</summary>
-    [Export] public string[] SharedBuildings { get; set; } = [];
-
     /// <summary>The Market and the Credits of each Side; null for a mode without them.</summary>
     [Export] public EconomyDefinition? Economy { get; set; }
+
+    /// <summary>The ids of the buildings every Faction can place in this mode besides its own, in the order the build bar shows them. A Resource Station is only offered where the Map has its Raw resource.</summary>
+    [Export] public string[] Buildings { get; set; } = [];
 
     public MatchModeRecord ToRecord() => new()
     {
@@ -46,7 +47,7 @@ public sealed partial class MatchModeDefinition : Resource
         Logistics = Logistics,
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,
-        SharedBuildings = [.. SharedBuildings.Select(building => new DefinitionId(building))],
         Economy = Economy?.ToRecord(),
+        Buildings = AuthoredIds.ToIds(Buildings),
     };
 }

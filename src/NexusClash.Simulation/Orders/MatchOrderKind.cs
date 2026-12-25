@@ -77,6 +77,21 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side no longer buys a Good by itself.</summary>
     ClearBuyLine = 38,
+
+    /// <summary>A Worker walks to a place and stakes it for a building, which it starts at once when its Side can pay.</summary>
+    SetStake = 40,
+
+    /// <summary>A Worker walks to a stake and pulls it out: its own Side's, or anyone's once it has expired.</summary>
+    PullStake = 41,
+
+    /// <summary>The Side raises its next Charter at the HQ, for more Claims.</summary>
+    RaiseCharter = 42,
+
+    /// <summary>The Side offers one of its buildings for sale with its Claim, changes the price, or takes it off sale.</summary>
+    OfferBuilding = 43,
+
+    /// <summary>The Side buys a building another one offers.</summary>
+    BuyBuilding = 44,
 }
 
 /// <summary>

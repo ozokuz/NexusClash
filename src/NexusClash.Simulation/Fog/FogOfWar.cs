@@ -207,6 +207,25 @@ public sealed partial class FogOfWar
         }
     }
 
+    /// <summary>
+    /// <paramref name="building"/> went from Side <paramref name="before"/> to another. Whoever knew the building, its old Team above all, knows
+    /// whose it is now; its new Team sees with it instead.
+    /// </summary>
+    internal void NoteNewOwner(BuildingState building, SideId before)
+    {
+        foreach (TeamFog team in _teams)
+        {
+            if (IsOnTeam(team.Sides, building.Side))
+            {
+                team.MutableDiscoveredBuildings.Remove(building.Id);
+            }
+            else if (IsOnTeam(team.Sides, before) || team.MutableDiscoveredBuildings.ContainsKey(building.Id))
+            {
+                team.MutableDiscoveredBuildings[building.Id] = Remember(building);
+            }
+        }
+    }
+
     internal void Walk(IStateWalker walker)
     {
         foreach (TeamFog team in _teams)

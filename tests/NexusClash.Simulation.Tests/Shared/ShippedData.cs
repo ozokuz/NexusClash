@@ -10,11 +10,12 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
 /// What the game ships besides its Factions: the Map generator's rules are those of a 1v1 match in the first Environment, and the Factions are in
-/// catalogue order. <see cref="Goods"/> and <see cref="Stations"/> are what no Faction uses by itself; a match has them
-/// when its Map does. They come after every Faction's in the catalogue.
+/// catalogue order. <see cref="Goods"/> and <see cref="Buildings"/> are what no Faction uses by itself: the Resource Stations of the
+/// other Environments and what a Match mode adds. They come after every Faction's in the catalogue.
 /// </summary>
 internal sealed record ShippedRules(
-    DefinitionId[] Factions, GoodRecord[] Goods, BuildingRecord[] Stations, MatchModeRecord[] Modes, EnvironmentRecord[] Environments, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
+    DefinitionId[] Factions, GoodRecord[] Goods, BuildingRecord[] Buildings, MatchModeRecord[] Modes, EnvironmentRecord[] Environments, MatchRulesRecord Rules, BotTuningRecord BotTuning,
+    MapSettings StandardMap, MapGenerationRules MapRules);
 
 /// <summary>
 /// The files in Shared/ShippedData: every shipped number, generated from the game's Resources with
@@ -50,8 +51,8 @@ internal static class ShippedData
     }
 
     /// <summary>
-    /// The files for what the game ships. Each record goes to the first Faction that can use it, and a Good or Resource
-    /// Station that none can use to rules.json. Throws when any other record is left over or the files don't read back as exactly the same, so a file is never quietly wrong.
+    /// The files for what the game ships. Each record goes to the first Faction that can use it. A Good, a Resource Station or a Match mode's
+    /// building that none can use goes to rules.json. Throws when any other record is left over or the files don't read back as exactly the same, so a file is never quietly wrong.
     /// </summary>
     public static Dictionary<string, string> Generate(MatchDefinitions shipped, MapGenerationRules mapRules, MapSettings standardMap)
     {
@@ -72,16 +73,20 @@ internal static class ShippedData
         }
 
         var files = factions.ToDictionary(faction => $"{faction.Faction.Id}.json", ShippedJson.Write);
+        BuildingRecord[] sharedBuildings =
+        [
+            .. shipped.Buildings.Where(building => !buildings.Contains(building.Id) && (building.StationGood != null || shipped.Modes.Any(mode => mode.Buildings.Contains(building.Id)))),
+        ];
         files.Add(RulesFile, ShippedJson.Write(new ShippedRules(
             [.. shipped.Factions.Select(faction => faction.Id)],
             [.. shipped.Goods.Where(good => !goods.Contains(good.Id))],
-            [.. shipped.Buildings.Where(building => building.StationGood != null && !buildings.Contains(building.Id))],
+            sharedBuildings,
             [.. shipped.Modes], [.. shipped.Environments], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
 
         (ShippedRules rules, ShippedFaction[] read) = Parse(files);
         RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods).Concat(rules.Goods), good => good.Id);
         RequireSame("Units", shipped.Units, read.SelectMany(faction => faction.Units), unit => unit.Id);
-        RequireSame("buildings", shipped.Buildings, read.SelectMany(faction => faction.Buildings).Concat(rules.Stations), building => building.Id);
+        RequireSame("buildings", shipped.Buildings, read.SelectMany(faction => faction.Buildings).Concat(rules.Buildings), building => building.Id);
         RequireSame("recipes", shipped.Recipes, read.SelectMany(faction => faction.Recipes), recipe => recipe.Id);
         RequireSame("Factions", shipped.Factions, read.Select(faction => faction.Faction), faction => faction.Id);
         RequireSame("Match modes", shipped.Modes, rules.Modes, mode => mode.Id);

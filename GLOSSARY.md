@@ -213,7 +213,7 @@ A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha*
 _Avoid_: Honour, fame, points, score
 
 **Stockpile**:
-A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, and what doesn’t fit is sold at once.
+A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once.
 
 **Deposit**:
 A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied.
@@ -253,7 +253,7 @@ The trade in **Goods** that every **Side** of a match shares, in a **Match mode*
 _Avoid_: Shop, bazaar, stock market
 
 **Credits**:
-The money of the **Market**. A **Side** gets them by selling **Goods** and pays with them. Only **Upkeep** can take a Side below zero. They are counted in hundredths and are not a Good.
+The money of the **Market**. A **Side** gets them by selling **Goods** and pays with them. Only **Upkeep** and **Freight** can take a Side below zero. They are counted in hundredths and are not a Good.
 _Avoid_: Gold, coins, cash
 
 **Exchange**:
@@ -275,6 +275,28 @@ _Avoid_: Auto-trade, limit order, rule
 **Ticker**:
 The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader. A **Spectator** sees every name.
 _Avoid_: Log, feed, notifications
+
+## Land
+
+**Claim**:
+A **Side**'s right to one building on one place, in a **Match mode** that has Claims. Everything that makes, stores or studies something uses one. An **HQ**, a building with **Housing** and a **Hero**'s building don't. A Claim is in use from the **Stake** until the building is gone, and goes along when the building is sold.
+_Avoid_: Plot, permit, licence
+
+**Stake**:
+The post a **Worker** sets to keep a place and a **Claim** for its **Side**. Everyone sees it, but only its **Team** knows what is meant to stand there. The Worker starts the building at once when the Side can pay. A Stake without a building expires after a while: it stays up and its Side may still build there, but any Worker may pull it out.
+_Avoid_: **Claim** (when meaning the post), flag, marker
+
+**Charter**:
+What a **Side** raises at a finished **HQ** for more **Claims**. Each costs **Credits** and **Goods**, more than the one before, and there are only a few.
+_Avoid_: Upgrade, HQ level
+
+**Freight**:
+The **Credits** a **Side** pays for each **Good** that enters its **Stockpile** at one of its buildings. It follows the shortest way on foot from there to the Side's **HQ** or nearest **Warehouse**, whichever is nearer, and changes when a building makes that way longer or shorter. Goods that are bought, given back or picked up by a **Hero** pay none.
+_Avoid_: Transport cost, delivery fee, toll
+
+**Warehouse**:
+The building any **Faction** can have in a **Match mode** with **Claims**. It adds room to its **Side**'s **Stockpile**, and **Freight** is measured to it.
+_Avoid_: Storage, depot
 
 ## Units
 

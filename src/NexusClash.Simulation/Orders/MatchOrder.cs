@@ -12,9 +12,9 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade is about, by its stable id; <see cref="Placement"/>
-/// is the Build grid cells and quarter turn a PlaceBuilding order names; <see cref="Value"/> is
-/// the waiting index, the on/off flag, the amount traded or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
+/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade is about, by its stable id; <see cref="Placement"/>
+/// is the Build grid cells and quarter turn a PlaceBuilding or SetStake order names; <see cref="Value"/> is
+/// the waiting index, the on/off flag, the amount traded, the price of a building or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
@@ -83,6 +83,19 @@ public sealed record MatchOrder(
     /// <summary>A Construction site of building definition <paramref name="building"/> at <paramref name="placement"/> on the Build grid.</summary>
     public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, BuildPlacement placement) =>
         new(MatchOrderKind.PlaceBuilding, side, Array.Empty<EntityId>(), Definition: building, Placement: placement);
+
+    /// <summary>The nearest of <paramref name="units"/> that can build stakes <paramref name="placement"/> for building definition <paramref name="building"/>.</summary>
+    public static MatchOrder SetStake(SideId side, IReadOnlyList<EntityId> units, DefinitionId building, BuildPlacement placement) =>
+        new(MatchOrderKind.SetStake, side, units, Definition: building, Placement: placement);
+
+    /// <summary><paramref name="side"/> raises its next Charter.</summary>
+    public static MatchOrder RaiseCharter(SideId side) => new(MatchOrderKind.RaiseCharter, side, Array.Empty<EntityId>());
+
+    /// <summary><paramref name="side"/> offers its <paramref name="building"/> for <paramref name="price"/> Credits; 0 takes it off sale.</summary>
+    public static MatchOrder OfferBuilding(SideId side, EntityId building, int price) => ForBuilding(MatchOrderKind.OfferBuilding, side, building, price);
+
+    /// <summary><paramref name="side"/> buys <paramref name="building"/> for the <paramref name="price"/> it is offered at.</summary>
+    public static MatchOrder BuyBuilding(SideId side, EntityId building, int price) => ForBuilding(MatchOrderKind.BuyBuilding, side, building, price);
 
     /// <summary>An order of <paramref name="kind"/> on building <paramref name="building"/>.</summary>
     public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, EntityId building, int value = 0) =>

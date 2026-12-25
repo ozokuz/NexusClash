@@ -260,6 +260,7 @@ public sealed partial class StockpileBarView : Node
         }
 
         RefreshBooks();
+        RefreshLand();
         UiKit.SetText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()));
         UiKit.SetText(_unitCapMax, "/" + UnitCap);
         string capVariation = (IsAtUnitCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;

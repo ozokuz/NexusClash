@@ -8,18 +8,39 @@ namespace NexusClash.Simulation.Definitions;
 public sealed partial class MatchDefinitions
 {
     /// <summary>
-    /// The definitions as a match in <paramref name="mode"/> plays them: these ones, unless its combat is off. Then no Unit or
-    /// building has a weapon, nobody steals or becomes a Combat unit, and no Faction has a Hoard or may place a building that is only for fighting.
-    /// That includes a factory whose Goods were only fired: nobody opens with those either, unless the mode has a Market that takes them.
+    /// The definitions as a match in <paramref name="mode"/> plays them: these ones, with the mode's own buildings for every
+    /// Faction. When its combat is off, no Unit or building has a weapon, nobody steals or becomes a Combat unit, and no Faction
+    /// has a Hoard or may place a building that is only for fighting. That includes a factory whose Goods were only fired: nobody
+    /// opens with those either, unless the mode has a Market that takes them.
     /// </summary>
     public MatchDefinitions PlayedIn(MatchModeRecord mode)
     {
         ArgumentNullException.ThrowIfNull(mode);
-        if (!mode.IsCombatOff)
+        return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat(mode) : WithBuildingsOf(mode);
+    }
+
+    /// <summary>These definitions with the buildings of <paramref name="mode"/> among those each Faction may place, behind its own.</summary>
+    private MatchDefinitions WithBuildingsOf(MatchModeRecord mode)
+    {
+        if (mode.Buildings.Count == 0)
         {
             return this;
         }
 
+        return new MatchDefinitions(
+            Rules,
+            BotTuning,
+            Goods,
+            Units,
+            Buildings,
+            Recipes,
+            [.. Factions.Select(faction => faction with { Buildings = [.. faction.Buildings.Union(mode.Buildings)] })],
+            Modes,
+            Environments);
+    }
+
+    private MatchDefinitions WithoutCombat(MatchModeRecord mode)
+    {
         // Judged by what they can do here, before that is taken away.
         HashSet<DefinitionId> fighters = [.. Units.Where(unit => unit.IsOnlyForHarm).Select(unit => unit.Id)];
         BuildingRecord[] buildings = [.. Buildings.Select(building => WithoutCombat(building, fighters))];
@@ -74,6 +95,11 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        foreach (CharterRecord charter in mode.Economy?.Land?.Charters ?? [])
+        {
+            AddGoods(wanted, charter.Goods);
+        }
+
         foreach (FactoryRecipeRecord recipe in Recipes)
         {
             AddGoods(wanted, recipe.Inputs);
@@ -103,5 +129,5 @@ public sealed partial class MatchDefinitions
     /// <summary>True when <paramref name="building"/> does anything besides standing there and making Goods that aren't <paramref name="wanted"/>.</summary>
     private bool HasUse(BuildingRecord building, HashSet<DefinitionId> wanted) =>
         building.IsHq || (building.IsAutomaticFactory && RecipesOf(building.Id).Any(recipe => recipe.Outputs.Any(output => wanted.Contains(output.Good)))) || building.IsProductionBuilding || building.Retrains.Count > 0 || building.Crew != null
-        || building.Housing > 0 || building.Arrivals != null || building.HeroHome != null || building.StationGood != null || building.DeliveryGood != null;
+        || building.Housing > 0 || building.Arrivals != null || building.HeroHome != null || building.StationGood != null || building.DeliveryGood != null || building.StockpileRoom > 0;
 }

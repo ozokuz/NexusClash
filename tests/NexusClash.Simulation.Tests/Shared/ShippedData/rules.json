@@ -37,7 +37,7 @@
     { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 10 },
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
   ],
-  "Stations": [
+  "Buildings": [
     {
       "Id": "stone_station",
       "Buildable": true,
@@ -158,6 +158,17 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "StationGood": "petrified_wood"
+    },
+    {
+      "Id": "warehouse",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 20 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "StockpileRoom": 60
     }
   ],
   "Modes": [
@@ -165,10 +176,11 @@
     {
       "Id": "short_economy",
       "Victory": "HqDestruction",
-      "Logistics": "SideStockpile",
+      "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
       "IsCombatOff": true,
-      "SharedBuildings": [
+      "Buildings": [
+        "warehouse",
         "stone_station",
         "coal_station",
         "berries_station",
@@ -187,6 +199,18 @@
         "ShelfDriftPerMille": 100,
         "ExchangeCells": 6,
         "ExchangeClearCells": 2,
+        "Land": {
+          "OpeningClaims": 6,
+          "ClaimsPerCharter": 3,
+          "Charters": [
+            { "Credits": 200, "Goods": { "planks": 12, "stone": 12 } },
+            { "Credits": 350, "Goods": { "tools": 6, "glass": 9 } },
+            { "Credits": 500, "Goods": { "instruments": 5, "clothes": 5 } }
+          ],
+          "StakeSeconds": 45,
+          "TakeDownSeconds": 45
+        },
+        "Freight": { "HundredthsPerGood": 20, "Cells": 10 },
         "LineTradesPerSecond": 5,
         "LineTradeAmount": 3,
         "PriceSampleSeconds": 5,

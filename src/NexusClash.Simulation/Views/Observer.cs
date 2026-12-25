@@ -68,6 +68,7 @@ public static partial class Observer
             {
                 RuleStates = RuleStatesOf(match, each, side, mine),
                 Books = mine ? BooksViewOf(match, each) : null,
+                Land = mine ? LandViewOf(match, each) : null,
                 MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
             });
         }
@@ -193,6 +194,7 @@ public static partial class Observer
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
             Market = MarketOf(match, side),
+            Land = LandOf(match, side),
         };
     }
 
@@ -448,6 +450,11 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
+        if (StakeActivityOf(match, unit) is UnitActivity atStake)
+        {
+            return atStake;
+        }
+
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
             DefinitionId? pileGood = match.TryGetPile(gathering.Pile, out GroundPile? pile) ? pile.Good : null;

@@ -175,7 +175,7 @@ public sealed partial class Match
                 && (IsHq(building) || (TryGetStationGood(building, out DefinitionId good) && good == cargo))
                 && DistanceToEdge(building, unit.Position) <= hauling.DropRange)
             {
-                Goods.Deposit(unit.Side, new GoodsContext(building.Id, building.Position), cargo, hero.CargoAmount);
+                Deliver(building, [new GoodAmount(cargo, hero.CargoAmount)]);
                 hero.Unload();
                 return;
             }

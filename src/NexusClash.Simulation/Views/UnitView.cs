@@ -135,6 +135,12 @@ public enum UnitActivityKind
 
     /// <summary>On its way home with what it stole.</summary>
     CarryingStolenGoods = 22,
+
+    /// <summary>On its way to a place to stake it.</summary>
+    MovingToStake = 23,
+
+    /// <summary>On its way to a stake to pull it out.</summary>
+    PullingStake = 24,
 }
 
 /// <summary>

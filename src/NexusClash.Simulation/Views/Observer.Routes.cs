@@ -35,6 +35,11 @@ public static partial class Observer
             return new RoutePoint(MatchOrderKind.AttackMove, escort.Point);
         }
 
+        if (StakePointOf(match, unit) is RoutePoint atStake)
+        {
+            return atStake;
+        }
+
         if (unit.Weapon is WeaponState combat)
         {
             switch (combat.Order)

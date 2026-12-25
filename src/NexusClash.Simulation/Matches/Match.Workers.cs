@@ -167,6 +167,7 @@ public sealed partial class Match
     private void ClearWork(UnitState unit)
     {
         ReleaseConstructionSite(unit);
+        DropStakeErrand(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.Escort?.End();

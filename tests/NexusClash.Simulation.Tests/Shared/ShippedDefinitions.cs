@@ -48,5 +48,5 @@ internal static class ShippedDefinitions
         Building(building).Retrains.Single(change => change.From == unit && change.To == job);
 
     private static IEnumerable<BuildingRecord> Buildings() =>
-        ShippedData.Factions.SelectMany(faction => faction.Buildings).Concat(ShippedData.Rules.Stations);
+        ShippedData.Factions.SelectMany(faction => faction.Buildings).Concat(ShippedData.Rules.Buildings);
 }

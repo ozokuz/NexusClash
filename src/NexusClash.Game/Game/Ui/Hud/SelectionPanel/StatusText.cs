@@ -46,6 +46,8 @@ public static class StatusText
             UnitActivityKind.MovingToCrew when activity.Subject is { } home && (config?.Buildings ?? BuildingCatalog.Default).Find(home) is { IsHeroHome: true }
                 => $"Going into {subject} to heal",
             UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
+            UnitActivityKind.MovingToStake => subject != null ? $"Going to stake ground for {subject}" : "Going to stake ground",
+            UnitActivityKind.PullingStake => "Going to pull out a stake",
             UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
             UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",
             UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",

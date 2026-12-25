@@ -46,7 +46,7 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
 
     /// <summary>Whether <paramref name="side"/> could buy <paramref name="amount"/> now.</summary>
     public bool CanBuy(SideView side, int amount) =>
-        amount <= Shown.Shelf && amount + StockOf(side) <= Economy.StockpileRoom && CostOf(amount) <= side.Books?.Credits;
+        amount <= Shown.Shelf && amount + StockOf(side) <= (side.Land?.StockpileRoom ?? Economy.StockpileRoom) && CostOf(amount) <= side.Books?.Credits;
 
     /// <summary>Every Good on the Market of <paramref name="match"/>, in its order; empty when it has none.</summary>
     public static IReadOnlyList<MarketGood> AllOf(MatchController match)

@@ -117,12 +117,12 @@ public sealed partial class Match
     }
 
     /// <summary>Puts the cargo <paramref name="unit"/> carries, or what it stole, into its Side's Goods.</summary>
-    private void HandInCargo(UnitState unit, GoodsContext at)
+    private void HandInCargo(UnitState unit, BuildingState building)
     {
-        HandInStolen(unit, at);
+        HandInStolen(unit, new GoodsContext(building.Id, building.Position));
         if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId cargo } job)
         {
-            Goods.Deposit(unit.Side, at, cargo, job.CargoAmount);
+            Deliver(building, [new GoodAmount(cargo, job.CargoAmount)]);
             job.CargoAmount = 0;
             job.CargoType = null;
         }

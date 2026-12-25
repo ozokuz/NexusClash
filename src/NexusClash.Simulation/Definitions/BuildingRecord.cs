@@ -59,6 +59,15 @@ public sealed record BuildingRecord
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     public int Housing { get; init; }
 
+    /// <summary>How many more of each Good its Side's Stockpile holds once it is finished; 0 for all but a Warehouse. Freight is measured to it too.</summary>
+    public int StockpileRoom { get; init; }
+
+    /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
+    public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;
+
+    /// <summary>True when Goods can be brought here: Freight is measured to the nearest one.</summary>
+    public bool IsStore => IsHq || StockpileRoom > 0;
+
     /// <summary>The Units it brings over time once finished; null when it brings none.</summary>
     public ArrivalRecord? Arrivals { get; init; }
 

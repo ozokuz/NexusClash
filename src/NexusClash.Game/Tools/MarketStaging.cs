@@ -108,7 +108,7 @@ internal static class MarketStaging
         world.RawResources =
         [
             .. world.RawResources,
-            .. rules.ModeCatalog!.Modes.SelectMany(mode => mode.SharedBuildings)
+            .. rules.ModeCatalog!.Modes.SelectMany(mode => mode.Buildings)
                 .Select(id => BuildingCatalog.Default.Find(new DefinitionId(id))!.StationGoodId)
                 .OfType<DefinitionId>()
                 .Distinct()

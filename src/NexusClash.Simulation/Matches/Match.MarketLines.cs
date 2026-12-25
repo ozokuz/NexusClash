@@ -89,7 +89,7 @@ public sealed partial class Match
             return;
         }
 
-        int bought = lines.PiecesToBuy(good, market.ShelfOf(good.Id), stock, economy.StockpileRoom, BooksOf(side)!.Credits, economy.LineTradeAmount);
+        int bought = lines.PiecesToBuy(good, market.ShelfOf(good.Id), stock, RoomOf(side), BooksOf(side)!.Credits, economy.LineTradeAmount);
         if (bought > 0)
         {
             Buy(side, market, good.Id, bought);

@@ -24,6 +24,9 @@ public sealed record SideView(
     /// <summary>Its books; null when hidden, and in a Match mode without an economy.</summary>
     public SideBooksView? Books { get; init; }
 
+    /// <summary>Its Claims and the room of its Stockpile; null when hidden, and in a Match mode without an economy.</summary>
+    public SideLandView? Land { get; init; }
+
     /// <summary>Its automatic lines on the Market, for each Good that has one; null when hidden, and in a Match mode without an economy.</summary>
     public ValueList<GoodLines>? MarketLines { get; init; }
 }

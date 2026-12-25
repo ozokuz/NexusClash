@@ -143,6 +143,11 @@ public sealed partial class Match
             MatchOrderKind.SetPaidArrivals => SubmitSetPaidArrivals(issuer, order, tag),
             MatchOrderKind.Choose => SubmitChoose(issuer, order, tag),
             MatchOrderKind.BuyGood or MatchOrderKind.SellGood => SubmitTrade(issuer, order, tag),
+            MatchOrderKind.SetStake => SubmitSetStake(issuer, order, tag),
+            MatchOrderKind.PullStake => SubmitPullStake(issuer, order, tag),
+            MatchOrderKind.RaiseCharter => SubmitRaiseCharter(issuer, tag),
+            MatchOrderKind.OfferBuilding => SubmitOfferBuilding(issuer, order, tag),
+            MatchOrderKind.BuyBuilding => SubmitBuyBuilding(issuer, order, tag),
             MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine
                 or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),

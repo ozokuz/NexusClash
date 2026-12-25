@@ -28,7 +28,7 @@ public sealed class SharedCatalogueTests
                 good.Id == _coal || good.Id == _glass ? good with { Price = 8, NormalShelf = 40 }
                 : good.Id == _water ? good with { Price = 0, NormalShelf = 0 }
                 : good)],
-            modes: [TestMatches.ShortCombat, TestEconomy.Mode with { SharedBuildings = [_coalStation, _waterStation] }]);
+            modes: [TestMatches.ShortCombat, TestEconomy.Mode with { Buildings = [_coalStation, _waterStation] }]);
     }
 
     [Fact]
@@ -52,8 +52,11 @@ public sealed class SharedCatalogueTests
     {
         DefinitionId[] both = [TestFactions.Clankers, ShippedElarans.Id];
 
+        // As the match itself plays them, which gives every Faction the mode's buildings again.
         MatchDefinitions withCoal = Catalogue().ReachableBy(both, [.. _raw, _coal], TestEconomy.Mode.Id);
+        withCoal = withCoal.PlayedIn(withCoal.ModeOrDefault(TestEconomy.Mode.Id));
 
+        Assert.True(withCoal.GetBuilding(_coalStation).NeedsClaim);
         Assert.All(withCoal.Factions, faction => Assert.True(faction.CanPlace(_coalStation)));
         Assert.All(withCoal.Factions, faction => Assert.False(faction.CanPlace(_waterStation)));
         Assert.All(Catalogue().ReachableBy(both, _raw, TestEconomy.Mode.Id).Factions, faction => Assert.False(faction.CanPlace(_coalStation)));
@@ -62,7 +65,19 @@ public sealed class SharedCatalogueTests
 
     [Fact]
     public void AModeCannotOfferABuildingThatDoesNotExist() =>
-        Assert.Throws<ArgumentException>(() => TestMatches.Definitions().With(modes: [TestEconomy.Mode with { SharedBuildings = [new DefinitionId("nothing")] }]));
+        Assert.Throws<ArgumentException>(() => TestMatches.Definitions().With(modes: [TestEconomy.Mode with { Buildings = [new DefinitionId("nothing")] }]));
+
+    /// <summary>Nobody may be able to make what a Charter costs, so the Market has to have it, and a Side has to have room for it.</summary>
+    [Fact]
+    public void EveryShippedCharterCanBeBoughtFromNormalShelves()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        foreach (EconomyRecord economy in shipped.Modes.Select(mode => mode.Economy).OfType<EconomyRecord>())
+        {
+            Assert.All((economy.Land?.Charters ?? []).SelectMany(charter => charter.Goods), cost =>
+                Assert.InRange(cost.Amount, 1, Math.Min(economy.StockpileRoom, shipped.GetGood(cost.Good).NormalShelf)));
+        }
+    }
 
     /// <summary>Also for the shared recipes to come: whoever buys the inputs, makes something and sells it, earns by it at normal prices.</summary>
     [Fact]

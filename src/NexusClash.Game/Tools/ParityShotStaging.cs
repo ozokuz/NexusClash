@@ -81,6 +81,7 @@ public static class ParityShotStaging
         MarketStaging.StationsShot,
         MarketStaging.SpectatorShot,
         SharedGoodsStaging.ManyGoodsShot,
+        ParityUiStaging.ClaimsShot,
         ElaranStaging.BaseShot,
         ElaranStaging.BarracksShot,
         ElaranStaging.CrewShot,
