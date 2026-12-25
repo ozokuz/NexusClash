@@ -180,7 +180,7 @@ internal sealed class ScenarioBuilder
             mapSettings = world.Fit(mapSettings, mode);
             world = world.PlayedIn(mode);
             mapRules = world.ApplyTo(mapRules);
-            definitions = _definitions ?? all.ReachableBy([], world.RawResources.Select(raw => raw.Good), mode);
+            definitions = _definitions ?? all.ReachableBy(_factions, world.RawResources.Select(raw => raw.Good), mode);
         }
 
         GeneratedMap map = TestMaps.Generate(mapSettings, Seed, mapRules).Map

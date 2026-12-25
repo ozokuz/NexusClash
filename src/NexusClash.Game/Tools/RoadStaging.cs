@@ -100,8 +100,8 @@ internal static class RoadStaging
     {
         MapTerrain terrain = match.Map!.Terrain;
         MapRamp ramp = terrain.Ramps.MinBy(each => each.BottomLanding(terrain).ToGodot().DistanceTo(hq))!;
-        var bottom = ramp.BottomLanding(terrain).ToGodot();
-        var top = ramp.TopLanding(terrain).ToGodot();
+        Vector3 bottom = ramp.BottomLanding(terrain).ToGodot();
+        Vector3 top = ramp.TopLanding(terrain).ToGodot();
         MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, bottom);
         MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, top);
         match.RunTicks(2);
