@@ -257,12 +257,19 @@ public sealed class ColonyTests
         Assert.Equal(own with { Fog = null }, MatchSnapshot.Decode(MatchSnapshot.Encode(own, [])).View);
     }
 
-    /// <summary>The Bots don't know this mode yet (#133). They may play it badly, but nothing may break.</summary>
+    /// <summary>The Bots don't know this mode yet (#133). They may play it badly, with whatever Faction, but nothing may break.</summary>
     [Theory]
     [MemberData(nameof(Worlds))]
-    public void AMatchWithBotsPlaysOn(string world)
+    public void AMatchWithBotsOfEveryFactionPlaysOn(string world)
     {
-        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(new DefinitionId(world)).WithBots().Build();
+        DefinitionId[] factions = [.. ShippedDefinitions.Create().Factions.Select(faction => faction.Id)];
+        Assert.All(factions.Chunk(2), pair => PlayWithBots(world, pair));
+    }
+
+    private static void PlayWithBots(string world, DefinitionId[] factions)
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed)
+            .InMode(TestColonies.Mode).InWorld(new DefinitionId(world)).WithFactions([.. factions.Append(TestFactions.Clankers).Take(2)]).WithBots().Build();
 
         stage.RunFor(120f, _ => Assert.Null(stage.Match.FindGoodsError()));
 

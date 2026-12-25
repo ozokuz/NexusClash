@@ -30,6 +30,7 @@ internal sealed class ScenarioBuilder
     private DefinitionId? _mode;
     private DefinitionId? _world;
     private bool _fogOfWar = true;
+    private DefinitionId[] _factions = [];
 
     private ScenarioBuilder(int seed, MatchFormat format)
     {
@@ -80,6 +81,13 @@ internal sealed class ScenarioBuilder
     public ScenarioBuilder InWorld(DefinitionId world)
     {
         _world = world;
+        return this;
+    }
+
+    /// <summary>Has the Sides play <paramref name="factions"/>, in Seat order.</summary>
+    public ScenarioBuilder WithFactions(params DefinitionId[] factions)
+    {
+        _factions = factions;
         return this;
     }
 
@@ -184,6 +192,7 @@ internal sealed class ScenarioBuilder
             Map = map,
             FogOfWar = _fogOfWar,
             SidesKnowingEnemyHqs = Sides,
+            Factions = [.. _factions],
         };
         Match match = new(settings, definitions, TestMaps.Pathfinder(map.Terrain));
         foreach (Action<Match> step in _steps)

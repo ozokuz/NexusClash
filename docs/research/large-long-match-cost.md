@@ -205,3 +205,18 @@ Drawing once a frame, at version 89 with the same tool (the mean of two runs aft
 | 4x | 20.3 | 14.7 | 27.5 | 19.1 | 2.5 | 1.8 | 5.5 | 4.1 |
 
 Paused and at 1x hardly a frame has more than one tick, so nothing changes there but noise.
+
+## Roads
+
+Measured with #170 on titan as above (mean of a tick, best and worst of the runs). `long_4_roads` is `long_4` with 1138 cells of road between
+the buildings of every Side:
+
+| Scenario | A tick |
+| --- | --- |
+| `long_4` before roads | 2.35 |
+| `long_4` with roads in the rules, none laid | 2.11 to 2.14 |
+| `long_4_roads` | 2.24 to 2.31 |
+
+So roads cost 0.13 to 0.17 a tick, about their whole budget of 0.15. Part of that is that everyone walks faster and so asks for more paths.
+Placing a road takes about 1 ms once, and Rail-bed 5 to 12 ms, as it is checked that nothing is shut in. Rail-bed enters the navmesh in
+batches every few seconds, and the tick after one is the longest: 13.4 ms, with everybody looking for a new path. None was over 33 ms.
