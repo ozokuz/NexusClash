@@ -40,6 +40,7 @@ public sealed partial class Deposit : Node3D
     private EntityId _id;
     private VisibilityState _playerVisibility = VisibilityState.Visible;
     private bool _revealToPlayer;
+    private bool _isBuiltOver;
     private bool _visibilityInitialized;
     private uint _liveCollisionLayer = 1;
     private uint _liveCollisionMask = 1;
@@ -62,7 +63,7 @@ public sealed partial class Deposit : Node3D
     public StaticBody3D? HitBody => _hitBody;
     public VisibilityState PlayerVisibility => _playerVisibility;
     public bool IsDiscoveredByPlayer => _playerVisibility != VisibilityState.Unexplored;
-    public bool IsRenderedForPlayer => !IsDepleted && (_revealToPlayer || IsDiscoveredByPlayer);
+    public bool IsRenderedForPlayer => !IsDepleted && !_isBuiltOver && (_revealToPlayer || IsDiscoveredByPlayer);
 
     private DepositState? State => _match != null && _match.TryGetDeposit(_id, out DepositState state) ? state : null;
 
@@ -217,9 +218,12 @@ public sealed partial class Deposit : Node3D
         }
     }
 
-    public void SetPlayerVisibility(VisibilityState state, bool reveal = false)
+    /// <param name="state">What the player's Team sees of its spot.</param>
+    /// <param name="reveal">True to draw it even where that is nothing.</param>
+    /// <param name="isBuiltOver">True to leave it out, as a building stands on it and would have it stick out of the roof.</param>
+    public void SetPlayerVisibility(VisibilityState state, bool reveal = false, bool isBuiltOver = false)
     {
-        if (_visibilityInitialized && _playerVisibility == state && _revealToPlayer == reveal)
+        if (_visibilityInitialized && _playerVisibility == state && _revealToPlayer == reveal && _isBuiltOver == isBuiltOver)
         {
             return;
         }
@@ -227,6 +231,7 @@ public sealed partial class Deposit : Node3D
         _visibilityInitialized = true;
         _playerVisibility = state;
         _revealToPlayer = reveal;
+        _isBuiltOver = isBuiltOver;
 
         if (_visualRoot != null)
         {

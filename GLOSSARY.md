@@ -87,7 +87,7 @@ The rules a match is played by: how it is won, and how **Goods** are stored and 
 _Avoid_: Game mode, Format (that is how many **Sides** play)
 
 **Environment**:
-The world a match takes place in, such as the Forest World. It decides which **Raw resources** the **Map** has, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
+The world a match takes place in: the Forest World or the Mineral Planet. It decides which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
 _Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
 
 **Format**:
@@ -216,8 +216,12 @@ _Avoid_: Honour, fame, points, score
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
 
 **Deposit**:
-A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied.
+A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits.
 _Avoid_: Node, field, vein
+
+**Gas Vent**:
+A **Deposit** of Gas. In Short Combat nobody gathers from it. It is a place to build: a building with a **Recipe** for it may stand on it, has to cover it whole and then runs that Recipe, which needs no **Wood**. No other building may be placed there.
+_Avoid_: Geyser, gas node
 
 **Yield**:
 How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back.
@@ -271,6 +275,10 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
+
+**Trap**:
+What a **Hero** such as **Skitch the Taxman** lays on the ground for the first enemy **Unit** that comes near. Only its **Team** sees it until it goes off.
+_Avoid_: Mine, bomb (that sticks to a **Unit**)
 
 **Condition**:
 Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
@@ -463,7 +471,7 @@ An **Order** that makes a building work faster until its player turns it off. Wh
 _Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
 
 **Recipe**:
-What a factory takes and makes in one cycle. A building can know several, of which one is active. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
+What a factory takes and makes in one cycle. A building can know several, of which one is active. Some belong only to certain **Match modes**, and a building with none in the match's mode isn't in it. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
 _Avoid_: Formula, blueprint, production mode
 
 **Metal Factory**:
@@ -574,8 +582,15 @@ The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**
 **The Tusk Hall**:
 The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
 
+**Shared production building**:
+A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: every Faction with it in its list builds the same one, and its own **Workers** crew it. A Faction whose Workers crew nothing, like the **Clankers**, runs it at full speed.
+_Avoid_: Common building, neutral factory
+
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
+
+**The Tax Vault**:
+The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
 
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.

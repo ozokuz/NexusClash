@@ -116,7 +116,13 @@ public sealed partial class Match
         }
 
         GoodsContext at = new(building.Id, building.Position);
-        if (!HasFreePlace(building) || !HasRoomToBecome(unit, order.To) || !Goods.CanAfford(unit.Side, at, change.Cost))
+        if (!HasFreePlace(building) || !HasRoomToBecome(unit, order.To))
+        {
+            return;
+        }
+
+        GoodAmounts cost = RetrainCostAt(building, change);
+        if (!Goods.CanAfford(unit.Side, at, cost))
         {
             return;
         }
@@ -129,7 +135,7 @@ public sealed partial class Match
             return;
         }
 
-        Goods.TryCharge(unit.Side, at, change.Cost);
+        Goods.TryCharge(unit.Side, at, cost);
         HandInCargo(unit, at);
         HandInMagazine(unit, at);
         order.StartTraining(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, change.Seconds));

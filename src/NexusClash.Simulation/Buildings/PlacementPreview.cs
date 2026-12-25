@@ -82,9 +82,9 @@ public static class PlacementPreview
     /// <summary>
     /// Whether cell (<paramref name="x"/>, <paramref name="z"/>) could take part of a building of
     /// <paramref name="side"/>'s, as far as <paramref name="view"/> tells, as the match's
-    /// <see cref="Match.CheckCell"/> answers.
+    /// <see cref="Match.CheckCell"/> answers for a part of <paramref name="building"/>.
     /// </summary>
-    public static PlacementRejection CheckCell(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, int x, int z)
+    public static PlacementRejection CheckCell(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, int x, int z, DefinitionId? building = null)
     {
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
@@ -97,7 +97,7 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null);
+        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null, building);
     }
 
     /// <summary>
@@ -112,7 +112,7 @@ public static class PlacementPreview
     /// <summary>The placement checks; the Team's Idle Units on the footprint or its ring go into <paramref name="moving"/> when given.</summary>
     private static PlacementRejection Reject(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, BuildGrid grid,
-        BuildPlacement placement, Vector3 position, List<EntityId>? moving)
+        BuildPlacement placement, Vector3 position, List<EntityId>? moving, DefinitionId? partOf = null)
     {
         if (!record.Buildable)
         {
@@ -190,15 +190,13 @@ public static class PlacementPreview
             }
         }
 
-        Vector2 depositFootprint = settings.DepositFootprint;
-        float padding = rules.PlacementDepositClearancePadding;
         foreach (DepositView deposit in view.Deposits)
         {
             if (!deposit.IsDepleted
-                && SimMath.Abs(position.X - deposit.Position.X) < halfX + depositFootprint.X * 0.5f + padding
-                && SimMath.Abs(position.Z - deposit.Position.Z) < halfZ + depositFootprint.Y * 0.5f + padding)
+                && DepositSites.Check(definitions, record.Id, partOf, position, footprint * 0.5f, deposit.Good, deposit.Position, settings.DepositFootprint, rules.PlacementDepositClearancePadding)
+                    is var onDeposit and not PlacementRejection.None)
             {
-                return PlacementRejection.BlockedByDeposit;
+                return onDeposit;
             }
         }
 

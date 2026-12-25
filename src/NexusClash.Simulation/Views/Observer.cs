@@ -351,7 +351,7 @@ public static partial class Observer
 
                     break;
                 case AbilityCast cast:
-                    if (isTeam(cast.Side) || Saw(cast.Caster))
+                    if (isTeam(cast.Side) || (!cast.IsSecret && Saw(cast.Caster)))
                     {
                         // Where it was cast shows only with what it was cast on.
                         visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)

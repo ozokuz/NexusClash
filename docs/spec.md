@@ -21,7 +21,12 @@ A Match mode sets how a match is won and how Goods are stored and moved. It is d
 
 ## Environments
 
-An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). The Forest World is the only one so far. It has Wood, Ore and Crystal, up to three Elevation levels and green ground.
+An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). There are two:
+
+- The **Forest World** has Wood, Ore and Crystal, up to three Elevation levels and green ground.
+- The **Mineral Planet** is grey dust under a black sky, also with up to three Elevation levels. Petrified trees stand where Wood would and give Wood at half speed. Ore and Crystal are as in the Forest World. It also has four contested **Gas Vents**, which nobody gathers from: a Metal Factory, Smelter, Scrap Workshop, Forge or Melting Pit on one needs no Wood to run. It has no air or weather to fight yet.
+
+![The Mineral Planet from above](images/mineral-planet/rocks_high.webp)
 
 ## Formats, Sides and Teams
 
@@ -63,7 +68,7 @@ On the Standard preset in 1v1 the Clusters are:
 | Ore | Two Starter Clusters per Side, plus eight contested | 2–3 | 200 |
 | Crystal | Six contested | 1–3 | 75 |
 
-The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment uses them yet. A match holds only the Goods its Factions and its Map use.
+The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment lets anyone gather them yet. A match holds only the Goods its Factions and its Map use.
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
@@ -93,7 +98,7 @@ A building may stand flush against another and turn in 90° steps. Its placement
 2. the footprint leaves the Map, crowds a Ramp or isn't level;
 3. any part of the footprint is outside current sight, so later checks can't give away hidden things;
 4. a Unit is in the way. The Team's own Idle Units step off instead, if they have somewhere to go;
-5. a building, Deposit or Obstacle is in the way;
+5. a building, Deposit or Obstacle is in the way. A building with a recipe for a Gas Vent may stand on one, if it covers the vent whole;
 6. the Side can't pay.
 
 Wood and Ore are charged when the site is placed. A Construction site can take damage at once and keeps that damage when the building is finished ([ADR 0003](adr/0003-construction-sites-retain-progress.md)).
@@ -168,7 +173,9 @@ The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and C
 
 Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters, Mana Wells, Scrap Workshops, Forges, Melting Pits and Ember Shrines run on their own while supplied, the last six only with a crew inside.
 
-A factory can know several recipes, each with any number of inputs and outputs, though no building has more than one yet. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for the time its Match mode sets: 20 s in Short Combat and Long Combined, 40 s in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
+A factory can know several recipes, each with any number of inputs and outputs, though only those that a Gas Vent helps have a second one, and only on Maps with vents. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for the time its Match mode sets: 20 s in Short Combat and Long Combined, 40 s in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
+
+A recipe can belong to some Match modes only. Short Economy and Long Combined, which aren't offered yet, have 23 **shared production buildings**, from the Sawmill and the Farm to the Core Foundry, with other recipes in each of the two, and more fuels for the Smelter. With Resource Stations they lead from the Raw resources of a world to Nexus Cores. No Faction lists them yet, and Short Combat has none.
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
@@ -273,7 +280,7 @@ Finished buildings, HQs included, heal 2.5% of their maximum HP per second once 
 
 A **Hero** is a strong Unit of which a Side has at most one. It doesn't count under the Unit cap and needs no Housing. It is 0.75 m wide where other Units are at most 0.5 m ([ADR 0019](adr/0019-heroes-are-three-quarters-of-a-cell-wide.md)), sees 12 m, has no Magazine and never rearms. It doesn't level up during a match.
 
-Every Faction has two Heroes, except the Cinderhoard, who have none yet. Each has a building of its own, which brings it:
+Every Faction has two Heroes, except the Cinderhoard, who have one so far. Each has a building of its own, which brings it:
 
 | Faction | Hero building | Hero | Cost | Full price of Revive Now |
 | --- | --- | --- | --- | --- |
@@ -285,8 +292,9 @@ Every Faction has two Heroes, except the Cinderhoard, who have none yet. Each ha
 | Snaggletooths | The Bang Hut | Auntie Fizz | 50 Wood + 25 Ore + 20 Scrap + 6 Crystal | 24 Scrap + 8 Crystal |
 | Gorrakai | The Tusk Hall | Warmother Ursha | 60 Wood + 35 Ore + 14 Metal | 20 Metal + 6 Glory |
 | Gorrakai | The Great Drum | Skarn One-Drum | 60 Wood + 35 Ore + 14 Metal | 20 Metal + 6 Glory |
+| Cinderhoard | The Tax Vault | Skitch the Taxman | 50 Wood + 25 Ore + 10 Metal + 6 Crystal | 14 Metal + 8 Crystal |
 
-All eight have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to construct.
+All of them have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to construct.
 
 - A Side may have one Hero building at a time, Construction sites included. While its Hero lives it may only build that Hero's own. Once the Hero is dead and the building gone, it may build the other one and so switch Heroes.
 - The Hero appears as soon as its building is finished. Losing the building doesn't harm a living Hero.
@@ -342,6 +350,11 @@ A push, a drag or a leap moves a Unit against its own way. A pushed or dragged U
 | | Break the Beat | Combat 2 | Enemy Units within 5 m are pushed 4 m\* away and silenced for 3 s\* | 25 s |
 | | Work Song | Support, Passive | The Team's Workers within 10 m gather and build 1.3× as fast | |
 | | Sound the Moot | Support | His Side's Combat units anywhere drop their Orders and walk to where he stood, 1.3×\* as fast for 10 s | 60 s |
+| Skitch the Taxman | Late Fees | Combat, Passive | Each hit in a row on the same enemy does 3 more damage, up to 15 more. Starts again after 4 s without a hit, or on another target | |
+| | Trapwork | Combat 1, a point within 7 m | A trap enemies can't see, ready after 2 s. The first enemy Unit within 1.2 m sets it off: 40 damage and a 1.5 s stun. A Side has three at most; one more replaces the oldest | 12 s |
+| | For the Hoard! | Combat 2, a choice | Spends a quarter, half or all of every Good. His Side's kobolds within 10 m, himself included, share out 1.5 armour for each 1 of Hoard spent, up to 60 each, for 12 s | 60 s |
+| | Audit | Support, Passive | Retraining in his Side's buildings within 10 m costs 20% less, rounded up | |
+| | Tax Season | Support | Each finished building of his Side adds 2 Wood or 2 Ore, whichever it has less of | 75 s |
 
 **Boss Grizzik on foot** has 120 HP, hits for 8 instead of 14 and has lost his armour, but he keeps his Orders and his other abilities. 30 Scrap give him a new walker with the HP the old one had: he takes it from Piles as he does his armour, or from the Stockpile inside The Walker Shed, which he may enter for this unhurt. Dying on foot is a Hero's death like any other, and he comes back with his walker.
 
@@ -350,6 +363,8 @@ A push, a drag or a leap moves a Unit against its own way. A pushed or dragged U
 **Warmother Ursha's Challenge** limits attacks only: either may still move, and abilities may hit anyone. An attack on someone else turns to the opponent at once, and an Attack Order on anyone else is refused. It ends early when one of the two dies, goes inside a building or is challenged by someone else. Units killed inside a building she destroys count for Witness Me. Oath-Keeper works while she is inside a building too; when she dies, what is left of the weakness runs at its usual pace. Swear It Loud starts the new Oath from nothing and needs no Moot Stone. Everyone sees the new Oath, but only the Side itself and Spectators see what the old one could be changed for.
 
 **Skarn One-Drum's Rhythm** makes the numbers marked \* stronger. Of a factor that is the part above 1: 1.4× becomes 1.48× and then 1.56×. Turning War Beat on is a cast and turning it off isn't, a refused cast doesn't count, and War Beat keeps the strength it began with. While he drums an Attack Order is refused and an Attack-move only walks. The drum isn't heard while he is stunned, and stops when he goes inside a building. Work Song doesn't speed up walking, unloading or repairs. Several builders of one site work at their average pace. Sound the Moot calls Drummers too, but no Workers, and needs at least one Combat unit that can get there. Whoever sees the ground sees the horn that stands there for the 10 s.
+
+**Skitch the Taxman's traps** stay until an enemy sets them off, also when he dies or goes inside, and go when his Side is Defeated. Only his Team and Spectators are told of one, or that he laid it; everyone who sees the ground sees it go off. It needs explored ground a Unit can stand on. Buildings and Units in the air don't set it off, and of several in reach it hits the nearest. For the Hoard! rounds each Good's share down and is refused when that leaves nothing to spend, or less than 1 armour for each; the choices say what level the Hoard would drop to. The price of a Retraining counts when the Unit goes in, so the Hero has to be there then, and each Good of it is rounded up: a small price may not fall at all. Refunds go by the full price. Tax Season counts building by building, so it evens Wood and Ore out.
 
 The Walker Shed and The Bang Hut have a Crank like the Snaggletooths' other buildings; Cranked, they heal their Hero twice as fast. While Kick It works on a Cranked building, that one doesn't lose HP either. It still explodes if it is shot down.
 
@@ -375,7 +390,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - Where its Faction lives off wrecks, up to three Workers at a time carry off the Piles in sight within 45 m of its HQ, the nearest first. One Worker stays at each Station, and nobody goes near enemies that fight.
 - Where its Faction has a Crank, it Cranks a sound factory whose Good its fighters are short of. It turns the Crank off at half of the factory's HP, when it is attacked, or once the Good is no longer short.
 - It sends one of its Reserve into each defence building a crew speeds up while enemy fighters are near it, and lets them out once none have been for 3 s.
-- With its opening complete it builds one of its Faction's Hero buildings before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. Warmother Ursha challenges the enemy that deals the most damage when own fighters are beside her, and roars when at least two Orcs near her are badly hurt and under attack. Skarn One-Drum drums while at least three Orcs near him are striking and stops when fewer than two are. Meanwhile he keeps to the middle of his wave. He breaks the beat of an enemy Hero or of three melee fighters close to him, or of whoever hits him on his way home, and sounds the moot when the HQ is threatened or his wave fights and enough of those needed are far off. Auntie Fizz takes a site apart only while no enemy fighter is near and the HQ is safe. A Hero on foot goes to The Walker Shed when the Stockpile has the Scrap it needs, and otherwise to the nearest safe Pile near its base; no new attack sets out while that can get it a walker. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
+- With its opening complete it builds one of its Faction's Hero buildings before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. Warmother Ursha challenges the enemy that deals the most damage when own fighters are beside her, and roars when at least two Orcs near her are badly hurt and under attack. Skarn One-Drum drums while at least three Orcs near him are striking and stops when fewer than two are. Meanwhile he keeps to the middle of his wave. He breaks the beat of an enemy Hero or of three melee fighters close to him, or of whoever hits him on his way home, and sounds the moot when the HQ is threatened or his wave fights and enough of those needed are far off. Skitch the Taxman traps the nearest enemy fighter, and the ground behind him on his way home under fire. In a fight beside at least two fighters, once one was hit, he spends the least that gives each kobold full armour, else the most, but outside a last stand or a threat to the HQ no more than one level of the Hoard, and never too little to take a hit. He collects taxes whenever he can. Auntie Fizz takes a site apart only while no enemy fighter is near and the HQ is safe. A Hero on foot goes to The Walker Shed when the Stockpile has the Scrap it needs, and otherwise to the nearest safe Pile near its base; no new attack sets out while that can get it a walker. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
 - It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more (two Stabbers count as one, and Drummers don't count), or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack. A Bot with a Hero that can make no more fighters attacks with everything it has left, the Reserve included.
 - Where its Faction's plan says when, a Bot goes **all in**, so that a match nobody is winning ends. A Snaggletooth, Gorrakai or Cinderhoard Bot does so after 15 minutes. It then keeps no Reserve, waits for waves twice as strong, doesn't call an attack back when its HQ is hit, and its Hero no longer goes home to heal.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
@@ -391,7 +406,7 @@ All controls are listed in the Controls overlay (`F1`), and the Field Guide expl
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
 - **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, without the Hero, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
-- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
+- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid, and over a Gas Vent the recipe the building would run there. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
 - **Hero:** `H` selects the Hero, or the building it is inside, a double-tap also centers the camera, and Shift+`H` adds the Hero to the selection. With it selected, `Z` and `X` use its combat abilities and `C` its support one, as do the buttons in the selection panel. An ability that needs a target is aimed first: left-click casts it, and right-click, Esc or its key puts it back. While it is aimed, rings mark every Unit, building or Deposit it can be cast on, and the pointer is a cross over one and barred elsewhere. An ability with a choice first shows its choices in the selection panel: click one, or press its digit. Right-click its Hero building to send a hurt Hero inside.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
 - **Retrain:** with Elaran, Snaggletooth, Gorrakai or Cinderhoard Units selected, pick the job in the selection panel and right-click a building that offers it.

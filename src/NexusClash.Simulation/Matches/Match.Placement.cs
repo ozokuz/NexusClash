@@ -69,11 +69,12 @@ public sealed partial class Match
     /// a building of <paramref name="side"/>'s now, as far as its Team knows: the placement checks
     /// for that one cell, without a building limit or a cost. For the placement overlay's tint: the
     /// Team's Idle Units on it don't block, and whether they would find room to step off isn't asked.
+    /// A Deposit that <paramref name="building"/> may stand on doesn't block either.
     /// </summary>
-    public PlacementRejection CheckCell(SideId side, int x, int z)
+    public PlacementRejection CheckCell(SideId side, int x, int z, DefinitionId? building = null)
     {
         BuildPlacement cell = new(x, z);
-        return Reject(side, BuildGrid.CellProbe, cell, GroundCenterOf(BuildGrid.CellProbe, cell), findRoom: false);
+        return Reject(side, BuildGrid.CellProbe, cell, GroundCenterOf(BuildGrid.CellProbe, cell), findRoom: false, building);
     }
 
     /// <summary>The centre of <paramref name="record"/>'s footprint at <paramref name="placement"/>, on the ground.</summary>
@@ -87,7 +88,7 @@ public sealed partial class Match
     /// The placement checks; with <paramref name="findRoom"/>, the places the Units that step off
     /// go to are left in <see cref="_stepOffs"/> when the answer is none or the cost.
     /// </summary>
-    private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position, bool findRoom)
+    private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position, bool findRoom, DefinitionId? partOf = null)
     {
         _stepOffs.Clear();
         if (!record.Buildable)
@@ -155,9 +156,10 @@ public sealed partial class Match
             return PlacementRejection.BlockedByBuilding;
         }
 
-        if (OverlapsDeposit(position, halfX, halfZ, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id)))
+        PlacementRejection onDeposit = CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id));
+        if (onDeposit != PlacementRejection.None)
         {
-            return PlacementRejection.BlockedByDeposit;
+            return onDeposit;
         }
 
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
@@ -235,7 +237,8 @@ public sealed partial class Match
         Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
-        if (OverlapsBuilding(position, halfX, halfZ, _ => true) || OverlapsDeposit(position, halfX, halfZ, 0f, _ => true))
+        if (OverlapsBuilding(position, halfX, halfZ, _ => true)
+            || CheckDeposits(record.Id, null, position, footprint, 0f, _ => true) != PlacementRejection.None)
         {
             return PlacementRejection.InFogOfWar;
         }
@@ -246,20 +249,21 @@ public sealed partial class Match
     private bool KnowsDeposit(SideId side, EntityId deposit) =>
         !Fog.Enabled || Fog.TeamOf(side).HasDiscoveredDeposit(deposit) || Fog.IsDepositVisible(side, deposit);
 
-    private bool OverlapsDeposit(Vector3 center, float halfX, float halfZ, float padding, System.Func<EntityId, bool> counts)
+    /// <summary>What the Deposits that <paramref name="counts"/> say to a footprint of <paramref name="building"/>, or to one cell of a <paramref name="partOf"/>.</summary>
+    private PlacementRejection CheckDeposits(
+        DefinitionId building, DefinitionId? partOf, Vector3 center, Vector2 footprint, float padding, System.Func<EntityId, bool> counts)
     {
-        Vector2 footprint = Settings.DepositFootprint;
         foreach (DepositState deposit in _deposits)
         {
             if (!deposit.IsDepleted && counts(deposit.Id)
-                && SimMath.Abs(center.X - deposit.Position.X) < halfX + footprint.X * 0.5f + padding
-                && SimMath.Abs(center.Z - deposit.Position.Z) < halfZ + footprint.Y * 0.5f + padding)
+                && DepositSites.Check(Definitions, building, partOf, center, footprint * 0.5f, deposit.Good, deposit.Position, Settings.DepositFootprint, padding)
+                    is var rejection and not PlacementRejection.None)
             {
-                return true;
+                return rejection;
             }
         }
 
-        return false;
+        return PlacementRejection.None;
     }
 
     private bool OverlapsStaticObstacle(Vector3 center, float reachX, float reachZ)
@@ -296,7 +300,7 @@ public sealed partial class Match
             && center.Z + reachZ > minZ && center.Z - reachZ < maxZ;
     }
 
-    /// <summary>True when the centre and four inset corners of the footprint lie on the navmesh.</summary>
+    /// <summary>True when the centre and four inset corners of the footprint lie on the navmesh, or on a Deposit the building may cover.</summary>
     private bool IsBuildableGround(Vector3 center, float halfX, float halfZ)
     {
         float insetX = SimMath.Max(0.1f, halfX - 0.15f);
@@ -310,6 +314,12 @@ public sealed partial class Match
 
     private bool IsOnNavMesh(Vector3 point)
     {
+        // A Deposit is a hole in the navmesh. The checks before this one refuse every Deposit that may not lie there.
+        if (_deposits.Exists(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(point, 0f, 0f, deposit.Position, Settings.DepositFootprint)))
+        {
+            return true;
+        }
+
         if (!Pathfinder.TryFindNearestPoint(point, out Vector3 hit) || SimMath.Abs(hit.Y - point.Y) > 0.75f)
         {
             return false;

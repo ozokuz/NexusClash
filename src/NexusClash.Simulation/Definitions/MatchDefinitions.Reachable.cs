@@ -13,17 +13,17 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. So does every Match mode and Environment. What a Bot plan names besides is
+    /// Map's Deposits hold, whoever uses them. A recipe for a Deposit of any other Good goes, with what only it uses. So does every Match mode and Environment. What a Bot plan names besides is
     /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
     /// Of the recipes only those of <paramref name="mode"/> stay (the default mode when null), and a factory that has recipes but none in that
-    /// mode can't be placed. A Unit that nobody can have is dropped from the crews that would take it.
+    /// mode and on that Map can't be placed. A Unit that nobody can have is dropped from the crews that would take it.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null)
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
-        Reach reach = new(this, ModeOrDefault(mode));
-        foreach (DefinitionId good in mapGoods)
+        Reach reach = new(this, ModeOrDefault(mode), [.. mapGoods]);
+        foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
             reach.Goods.Add(good);
@@ -51,14 +51,19 @@ public sealed partial class MatchDefinitions
     /// The ids found so far. A Unit or building found adds every id its record names, so that the narrowed
     /// definitions pass the same checks as the whole catalogue.
     /// </summary>
-    private sealed class Reach(MatchDefinitions all, MatchModeRecord? mode)
+    private sealed class Reach(MatchDefinitions all, MatchModeRecord? mode, HashSet<DefinitionId> mapGoods)
     {
+        public HashSet<DefinitionId> MapGoods => mapGoods;
         public HashSet<DefinitionId> Goods { get; } = [];
         public HashSet<DefinitionId> Units { get; } = [];
         public HashSet<DefinitionId> Buildings { get; } = [];
 
-        /// <summary>True when <paramref name="recipe"/> is one of the match's mode; every one is without a mode.</summary>
-        public bool IsPlayed(FactoryRecipeRecord recipe) => mode == null || recipe.Modes.Count == 0 || recipe.Modes.Contains(mode.Id);
+        /// <summary>
+        /// True when <paramref name="recipe"/> is one of the match's mode (every one is without a mode) and can run
+        /// somewhere on the Map: anywhere, or on a Deposit the Map has.
+        /// </summary>
+        public bool IsPlayed(FactoryRecipeRecord recipe) => mode == null
+            || ((recipe.Modes.Count == 0 || recipe.Modes.Contains(mode.Id)) && (recipe.OnDeposit is not DefinitionId deposit || mapGoods.Contains(deposit)));
 
         public void AddFaction(FactionRecord faction)
         {
@@ -84,7 +89,7 @@ public sealed partial class MatchDefinitions
             }
         }
 
-        /// <summary><paramref name="faction"/> with only the buildings that have work in the match's mode, and a Bot plan that names only what was found; a Bot skips the rest anyway.</summary>
+        /// <summary><paramref name="faction"/> with only the buildings that have work in the match, and a Bot plan that names only what was found; a Bot skips the rest anyway.</summary>
         public FactionRecord TrimFaction(FactionRecord faction)
         {
             BotPlanRecord plan = faction.BotPlan;
@@ -125,7 +130,7 @@ public sealed partial class MatchDefinitions
             return members.Length > 0 ? building with { Crew = crew with { Members = [.. members] } } : building with { Crew = null, Places = 0 };
         }
 
-        /// <summary>False for a factory whose every recipe belongs to other modes.</summary>
+        /// <summary>False for a factory whose every recipe belongs to other modes or needs a Deposit the Map hasn't.</summary>
         private bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(IsPlayed);
 
         private void AddUnit(DefinitionId id)

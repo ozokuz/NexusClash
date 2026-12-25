@@ -57,5 +57,6 @@ public sealed partial class Match
     /// <summary>True when <paramref name="building"/> meets the conditions of <paramref name="recipe"/> where it stands.</summary>
     private bool CanRunAt(BuildingState building, FactoryRecipeRecord recipe) =>
         recipe.OnDeposit is not DefinitionId good
-        || OverlapsDeposit(building.Position, building.Footprint.X * 0.5f, building.Footprint.Y * 0.5f, 0f, id => GetDeposit(id).Good == good);
+        || _deposits.Exists(deposit => !deposit.IsDepleted && deposit.Good == good
+            && DepositSites.Covers(building.Position, building.Footprint * 0.5f, deposit.Position, Settings.DepositFootprint));
 }

@@ -24,7 +24,7 @@ public sealed partial class FactoryRecipeDefinition : Resource
     [Export] public Godot.Collections.Dictionary<string, int> Inputs { get; set; } = new();
     [Export] public float CycleSeconds { get; set; }
 
-    /// <summary>The Good of the Deposit the building has to stand on for this recipe; empty when it runs anywhere.</summary>
+    /// <summary>The Good of the Deposit the building has to stand on for this recipe; empty when it runs anywhere. It lets the building stand there; list the recipe before the others, so that the building starts with it.</summary>
     [Export] public string OnDeposit { get; set; } = string.Empty;
 
     /// <summary>The ids of the Match modes that have this recipe; empty for all of them.</summary>

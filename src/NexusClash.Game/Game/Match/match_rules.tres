@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -12,6 +12,16 @@
 [ext_resource type="Resource" path="res://Game/Data/match_mode_catalog.tres" id="11"]
 [ext_resource type="Resource" path="res://Game/Data/environment_catalog.tres" id="12"]
 [ext_resource type="Resource" path="res://Game/Data/shared_recipe_catalog.tres" id="13"]
+
+[sub_resource type="Resource" id="metal_vent_recipe"]
+script = ExtResource("2")
+Id = "metal_factory_on_vent"
+Factory = "metal_factory"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2})
+CycleSeconds = 6.0
+OnDeposit = "gas"
 
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
@@ -28,6 +38,17 @@ OutputGood = "ammo"
 OutputAmount = 12
 Inputs = Dictionary[String, int]({"metal": 1})
 CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="smelter_vent_recipe"]
+script = ExtResource("2")
+Id = "smelter_on_vent"
+Factory = "smelter"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+Modes = PackedStringArray("short_combat", "short_economy")
 
 [sub_resource type="Resource" id="smelter_recipe"]
 script = ExtResource("2")
@@ -46,6 +67,16 @@ OutputAmount = 8
 Inputs = Dictionary[String, int]({"crystal": 1})
 CycleSeconds = 6.0
 
+[sub_resource type="Resource" id="scrap_vent_recipe"]
+script = ExtResource("2")
+Id = "scrap_workshop_on_vent"
+Factory = "scrap_workshop"
+OutputGood = "scrap"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"ore": 1})
+CycleSeconds = 6.5
+OnDeposit = "gas"
+
 [sub_resource type="Resource" id="scrap_recipe"]
 script = ExtResource("2")
 Factory = "scrap_workshop"
@@ -54,6 +85,16 @@ OutputAmount = 3
 Inputs = Dictionary[String, int]({"wood": 1, "ore": 1})
 CycleSeconds = 6.5
 
+[sub_resource type="Resource" id="forge_vent_recipe"]
+script = ExtResource("2")
+Id = "forge_on_vent"
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+
 [sub_resource type="Resource" id="forge_recipe"]
 script = ExtResource("2")
 Factory = "forge"
@@ -61,6 +102,16 @@ OutputGood = "metal"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
 CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="melting_vent_recipe"]
+script = ExtResource("2")
+Id = "melting_pit_on_vent"
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2})
+CycleSeconds = 6.0
+OnDeposit = "gas"
 
 [sub_resource type="Resource" id="melting_recipe"]
 script = ExtResource("2")
@@ -309,7 +360,7 @@ ReopenAboveHpShare = 0.5
 UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
-AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_recipe"), SubResource("forge_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe")])
+AutomaticRecipes = Array[Resource]([SubResource("metal_vent_recipe"), SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_vent_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_vent_recipe"), SubResource("scrap_recipe"), SubResource("forge_vent_recipe"), SubResource("forge_recipe"), SubResource("melting_vent_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe")])
 SharedRecipes = ExtResource("13")
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
