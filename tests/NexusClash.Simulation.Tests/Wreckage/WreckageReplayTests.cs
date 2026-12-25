@@ -16,7 +16,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Wreckage;
 
 /// <summary>A match with a wreck, a Pile carried off, a Cranked building and its explosion is the same each time: played twice, from a Keyframe and from a Replay.</summary>
-public class WreckageReplayTests
+public sealed class WreckageReplayTests
 {
     /// <summary>Past the explosion, a third of a hundred seconds after the Crank goes on.</summary>
     private const int Ticks = 38 * TickRate.TicksPerSecond;

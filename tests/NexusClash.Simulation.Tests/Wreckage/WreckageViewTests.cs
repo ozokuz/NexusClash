@@ -12,7 +12,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Wreckage;
 
 /// <summary>What the owner, an ally, an enemy and a Spectator see of Piles and of a Cranked building, on the Host and over LAN.</summary>
-public class WreckageViewTests
+public sealed class WreckageViewTests
 {
     // In 2v2 Cyan and Orange are one Team; Lime and Magenta the other.
     private static readonly Viewer _owner = Viewer.Of(SideId.Cyan);
@@ -87,7 +87,7 @@ public class WreckageViewTests
         Dictionary<Viewer, bool> played = new() { [_owner] = false, [_ally] = false, [_enemy] = false, [Viewer.Spectator] = false };
         while (match.TryGetBuilding(shack, out _))
         {
-            Dictionary<Viewer, MatchView> before = played.Keys.ToDictionary(viewer => viewer, viewer => Observer.Observe(match, viewer));
+            var before = played.Keys.ToDictionary(viewer => viewer, viewer => Observer.Observe(match, viewer));
             TickResult result = match.Step();
             foreach (Viewer viewer in played.Keys.ToList())
             {

@@ -11,12 +11,12 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Buildings;
 
 /// <summary>Cranking: what a building gains and loses by it, and the explosion at the end.</summary>
-public class CrankTests
+public sealed class CrankTests
 {
-    private static readonly Vector3 Ground = new(-8f, 0f, 0f);
+    private static readonly Vector3 _ground = new(-8f, 0f, 0f);
 
     private static EntityId Building(Match match, DefinitionId definition, Vector3? at = null, SideId side = SideId.Cyan) =>
-        match.AddBuilding(side, definition, at ?? Ground);
+        match.AddBuilding(side, definition, at ?? _ground);
 
     private static OrderOutcome Crank(Match match, EntityId building, bool on = true) =>
         TestOrders.OnBuilding(match, MatchOrderKind.SetCranked, building, on ? 1 : 0);
@@ -62,7 +62,7 @@ public class CrankTests
         Match match = TestTinkers.OnFlatGround();
         EntityId hq = Building(match, TestTinkers.Hq, new Vector3(12f, 0f, 12f));
         EntityId shack = Building(match, TestTinkers.Shack);
-        EntityId site = match.AddBuilding(SideId.Cyan, TestTinkers.Shack, Ground + new Vector3(0f, 0f, 8f), underConstruction: true);
+        EntityId site = match.AddBuilding(SideId.Cyan, TestTinkers.Shack, _ground + new Vector3(0f, 0f, 8f), underConstruction: true);
 
         Assert.Equal(OrderRejection.CannotCrank, Crank(match, hq).Rejection);
         Assert.Equal(OrderRejection.NotOperational, Crank(match, site).Rejection);
@@ -77,7 +77,7 @@ public class CrankTests
     {
         Match match = TestTinkers.OnFlatGround();
         EntityId shack = Building(match, TestTinkers.Shack);
-        EntityId other = Building(match, TestTinkers.Shack, Ground + new Vector3(4f, 0f, 0f));
+        EntityId other = Building(match, TestTinkers.Shack, _ground + new Vector3(4f, 0f, 0f));
         Crank(match, shack);
 
         // Wearing down is no attack, so it doesn't stand in the way.
@@ -86,7 +86,7 @@ public class CrankTests
         Assert.False(match.GetBuilding(shack).IsCranked);
 
         Crank(match, other);
-        EntityId bystander = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, Ground + new Vector3(6.5f, 0f, 0f));
+        EntityId bystander = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, _ground + new Vector3(6.5f, 0f, 0f));
         Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Demolish, other).Succeeded);
         Assert.False(match.TryGetBuilding(other, out _));
         Assert.Equal(80, match.GetUnit(bystander).Hp);
@@ -118,7 +118,7 @@ public class CrankTests
         RunSeconds(match, 1.6f);
         Assert.Contains(match.Units, unit => unit.Definition == TestTinkers.Bruiser);
 
-        EntityId tinker = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, Ground + new Vector3(-2.5f, 0f, 0f));
+        EntityId tinker = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, _ground + new Vector3(-2.5f, 0f, 0f));
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, [tinker], pit, TestTinkers.Shiv)); // 2 s.
         RunSeconds(match, 1.2f);
         Assert.Equal(TestTinkers.Shiv, match.GetUnit(tinker).Definition);
@@ -143,7 +143,7 @@ public class CrankTests
         Match match = TestTinkers.OnFlatGround();
         TestMatches.SetGoods(match, SideId.Cyan, TestTinkers.Goods(scrap: 50));
         EntityId post = Building(match, TestTinkers.Post); // 1 damage per 2 s.
-        EntityId target = match.SpawnUnit(SideId.Orange, TestDamage.Wrecker, Ground + new Vector3(0f, 0f, 8f));
+        EntityId target = match.SpawnUnit(SideId.Orange, TestDamage.Wrecker, _ground + new Vector3(0f, 0f, 8f));
         match.SetAmmo(target, 0);
         Crank(match, post);
         int before = match.GetUnit(target).Hp;
@@ -182,13 +182,13 @@ public class CrankTests
         {
             Match match = TestTinkers.OnFlatGround();
             EntityId shack = Building(match, TestTinkers.Shack);
-            EntityId own = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, Ground + new Vector3(2.5f, 0f, 0f));
+            EntityId own = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, _ground + new Vector3(2.5f, 0f, 0f));
             if (cranked)
             {
                 Crank(match, shack);
             }
 
-            TestDamage.Destroy(match, shack, Ground + new Vector3(0f, 0f, 6f));
+            TestDamage.Destroy(match, shack, _ground + new Vector3(0f, 0f, 6f));
 
             Assert.Equal(cranked ? 40 : 80, match.GetUnit(own).Hp);
         }
@@ -199,9 +199,9 @@ public class CrankTests
     {
         Match match = TestTinkers.OnFlatGround();
         EntityId first = Building(match, TestTinkers.Shack);
-        EntityId second = Building(match, TestTinkers.Shack, Ground + new Vector3(5f, 0f, 0f));
-        EntityId third = Building(match, TestTinkers.Shack, Ground + new Vector3(10f, 0f, 0f));
-        EntityId atTheEnd = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, Ground + new Vector3(13f, 0f, 0f));
+        EntityId second = Building(match, TestTinkers.Shack, _ground + new Vector3(5f, 0f, 0f));
+        EntityId third = Building(match, TestTinkers.Shack, _ground + new Vector3(10f, 0f, 0f));
+        EntityId atTheEnd = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, _ground + new Vector3(13f, 0f, 0f));
         foreach (EntityId shack in new[] { second, third })
         {
             Crank(match, shack);
@@ -210,7 +210,7 @@ public class CrankTests
         RunSeconds(match, 24f); // Under 40 of their 130 HP is left.
         Assert.InRange(HpOf(match, second), 20, 39);
         Crank(match, first);
-        TestDamage.Destroy(match, first, Ground + new Vector3(0f, 0f, 6f));
+        TestDamage.Destroy(match, first, _ground + new Vector3(0f, 0f, 6f));
 
         Assert.DoesNotContain(match.Buildings, building => building.Id == second || building.Id == third);
         Assert.Equal(40, match.GetUnit(atTheEnd).Hp);
@@ -222,7 +222,7 @@ public class CrankTests
         Match match = TestTinkers.OnFlatGround();
         TestMatches.SetGoods(match, SideId.Cyan, TestTinkers.Goods(scrap: 9));
         EntityId pit = Building(match, TestTinkers.Pit);
-        EntityId tinker = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, Ground + new Vector3(-2.5f, 0f, 0f));
+        EntityId tinker = match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, _ground + new Vector3(-2.5f, 0f, 0f));
         Crank(match, pit);
         RunSeconds(match, 24.3f); // 54 of 200 HP: it evacuates under a quarter.
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, [tinker], pit, TestTinkers.Shiv));
@@ -243,7 +243,7 @@ public class CrankTests
         definitions = definitions.With(buildings: [.. definitions.Buildings.Select(b => b.Id == TestTinkers.Hq ? b with { Crank = TestTinkers.Crank, MaxHp = 100 } : b)]);
         Match match = TestTinkers.OnFlatGround(definitions: definitions);
         Building(match, TestTinkers.Hq);
-        Building(match, TestMatches.Hq, Ground + new Vector3(18f, 0f, 0f), SideId.Orange);
+        Building(match, TestMatches.Hq, _ground + new Vector3(18f, 0f, 0f), SideId.Orange);
         Crank(match, match.Buildings[0].Id);
 
         Assert.True(TestMatches.RunUntil(match, () => match.Outcome.IsOver, 40f));

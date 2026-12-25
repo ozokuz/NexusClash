@@ -11,7 +11,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Production;
 
 /// <summary>Units that take half a place of the Unit cap: two fit where one did, and no half is ever lost or gained.</summary>
-public class HalfPlaceTests
+public sealed class HalfPlaceTests
 {
     private const SideId Cyan = SideId.Cyan;
     private static readonly Vector3 _at = new(-8f, 0f, 0f);

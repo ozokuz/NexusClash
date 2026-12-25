@@ -11,27 +11,27 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Wreckage;
 
 /// <summary>Workers carrying Piles off: who can, where they bring them, and what they do when a Pile is gone.</summary>
-public class PileGatheringTests
+public sealed class PileGatheringTests
 {
-    private static readonly Vector3 Ground = new(-8f, 0f, 0f);
+    private static readonly Vector3 _ground = new(-8f, 0f, 0f);
 
     private static int ScrapOf(Match match, SideId side = SideId.Cyan) => match.Goods.Available(side, GoodsContext.SideWide, TestTinkers.Scrap);
 
-    /// <summary>A match where Cyan has no Goods, a Tinker HQ 10 m west of <see cref="Ground"/> and a Pile there of <paramref name="amount"/> Scrap.</summary>
+    /// <summary>A match where Cyan has no Goods, a Tinker HQ 10 m west of <see cref="_ground"/> and a Pile there of <paramref name="amount"/> Scrap.</summary>
     private static Match WithPile(int amount, out EntityId pile, bool withHq = true, bool fogOfWar = false)
     {
         Match match = TestTinkers.OnFlatGround(fogOfWar: fogOfWar);
         TestMatches.SetGoods(match, SideId.Cyan, []);
         if (withHq)
         {
-            match.AddBuilding(SideId.Cyan, TestTinkers.Hq, Ground - new Vector3(8f, 0f, 0f));
+            match.AddBuilding(SideId.Cyan, TestTinkers.Hq, _ground - new Vector3(8f, 0f, 0f));
         }
 
-        pile = match.AddPile(TestTinkers.Scrap, Ground, amount, TestTinkers.ScrapSeconds);
+        pile = match.AddPile(TestTinkers.Scrap, _ground, amount, TestTinkers.ScrapSeconds);
         return match;
     }
 
-    private static EntityId Tinker(Match match, float x = 2f, float z = 0f) => match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, Ground + new Vector3(x, 0f, z));
+    private static EntityId Tinker(Match match, float x = 2f, float z = 0f) => match.SpawnUnit(SideId.Cyan, TestTinkers.Tinker, _ground + new Vector3(x, 0f, z));
 
     private static OrderOutcome Gather(Match match, EntityId pile, params EntityId[] workers) => TestOrders.For(match, MatchOrderKind.GatherPile, workers, pile);
 
@@ -54,8 +54,8 @@ public class PileGatheringTests
     public void ItGoesToTheNearestBuildingThatTakesTheGood()
     {
         Match match = WithPile(5, out EntityId pile);
-        match.AddBuilding(SideId.Cyan, TestTinkers.Shack, Ground + new Vector3(4f, 0f, 0f));
-        EntityId yard = match.AddBuilding(SideId.Cyan, TestTinkers.Scrapyard, Ground + new Vector3(0f, 0f, 5f));
+        match.AddBuilding(SideId.Cyan, TestTinkers.Shack, _ground + new Vector3(4f, 0f, 0f));
+        EntityId yard = match.AddBuilding(SideId.Cyan, TestTinkers.Scrapyard, _ground + new Vector3(0f, 0f, 5f));
         EntityId tinker = Tinker(match, x: -2f);
 
         Gather(match, pile, tinker);
@@ -84,11 +84,11 @@ public class PileGatheringTests
         Match match = TestTinkers.OnFlatGround(factions: [TestTinkers.Tinkers, TestTinkers.Tinkers]);
         TestMatches.SetGoods(match, SideId.Cyan, []);
         TestMatches.SetGoods(match, SideId.Orange, []);
-        match.AddBuilding(SideId.Cyan, TestTinkers.Hq, Ground - new Vector3(8f, 0f, 0f));
-        match.AddBuilding(SideId.Orange, TestTinkers.Hq, Ground + new Vector3(8f, 0f, 0f));
-        EntityId pile = match.AddPile(TestTinkers.Scrap, Ground, 15, TestTinkers.ScrapSeconds);
+        match.AddBuilding(SideId.Cyan, TestTinkers.Hq, _ground - new Vector3(8f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestTinkers.Hq, _ground + new Vector3(8f, 0f, 0f));
+        EntityId pile = match.AddPile(TestTinkers.Scrap, _ground, 15, TestTinkers.ScrapSeconds);
         EntityId cyan = Tinker(match, x: -1f);
-        EntityId orange = match.SpawnUnit(SideId.Orange, TestTinkers.Tinker, Ground + new Vector3(4f, 0f, 0f));
+        EntityId orange = match.SpawnUnit(SideId.Orange, TestTinkers.Tinker, _ground + new Vector3(4f, 0f, 0f));
 
         Assert.True(Gather(match, pile, cyan).Succeeded);
         Assert.True(Gather(match, pile, orange).Succeeded);
@@ -102,7 +102,7 @@ public class PileGatheringTests
     public void AWorkerOfAFactionWithoutTheGoodCantPickItUp()
     {
         Match match = WithPile(10, out EntityId pile);
-        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, Ground + new Vector3(2f, 0f, 0f));
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _ground + new Vector3(2f, 0f, 0f));
 
         Assert.Equal(OrderRejection.CannotGatherGood, Gather(match, pile, worker).Rejection);
     }
@@ -111,8 +111,8 @@ public class PileGatheringTests
     public void ANewPileNearTheLastOneIsNextButNotOneFarOff()
     {
         Match match = WithPile(3, out EntityId pile);
-        match.AddPile(TestTinkers.Scrap, Ground + new Vector3(0f, 0f, 11.5f), 4, TestTinkers.ScrapSeconds);
-        EntityId far = match.AddPile(TestTinkers.Scrap, Ground + new Vector3(24f, 0f, 0f), 5, TestTinkers.ScrapSeconds);
+        match.AddPile(TestTinkers.Scrap, _ground + new Vector3(0f, 0f, 11.5f), 4, TestTinkers.ScrapSeconds);
+        EntityId far = match.AddPile(TestTinkers.Scrap, _ground + new Vector3(24f, 0f, 0f), 5, TestTinkers.ScrapSeconds);
         EntityId tinker = Tinker(match);
 
         Gather(match, pile, tinker);
@@ -127,8 +127,8 @@ public class PileGatheringTests
     {
         Match match = TestTinkers.OnFlatGround();
         TestMatches.SetGoods(match, SideId.Cyan, []);
-        match.AddBuilding(SideId.Cyan, TestTinkers.Hq, Ground - new Vector3(8f, 0f, 0f));
-        EntityId pile = match.AddPile(TestTinkers.Scrap, Ground, 50, seconds: 4f);
+        match.AddBuilding(SideId.Cyan, TestTinkers.Hq, _ground - new Vector3(8f, 0f, 0f));
+        EntityId pile = match.AddPile(TestTinkers.Scrap, _ground, 50, seconds: 4f);
         EntityId tinker = Tinker(match, x: 1f);
 
         Gather(match, pile, tinker);
@@ -142,7 +142,7 @@ public class PileGatheringTests
     public void WithNowhereToBringItTheOrderIsRefused()
     {
         Match match = WithPile(10, out EntityId pile, withHq: false);
-        match.AddBuilding(SideId.Cyan, TestTinkers.Shack, Ground + new Vector3(4f, 0f, 0f));
+        match.AddBuilding(SideId.Cyan, TestTinkers.Shack, _ground + new Vector3(4f, 0f, 0f));
 
         Assert.Equal(OrderRejection.NoCargoStation, Gather(match, pile, Tinker(match)).Rejection);
     }
@@ -151,7 +151,7 @@ public class PileGatheringTests
     public void WhenTheBuildingItWalksToIsLostItTurnsToAnother()
     {
         Match match = WithPile(5, out EntityId pile);
-        EntityId yard = match.AddBuilding(SideId.Cyan, TestTinkers.Scrapyard, Ground + new Vector3(6f, 0f, 0f));
+        EntityId yard = match.AddBuilding(SideId.Cyan, TestTinkers.Scrapyard, _ground + new Vector3(6f, 0f, 0f));
         EntityId tinker = Tinker(match);
         Gather(match, pile, tinker);
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(tinker).Gathering!.Station == yard, 20f));
@@ -165,7 +165,7 @@ public class PileGatheringTests
     public void CargoOfAnotherGoodIsBroughtToItsStationFirst()
     {
         Match match = WithPile(5, out EntityId pile);
-        match.AddBuilding(SideId.Cyan, TestMatches.Station, Ground + new Vector3(0f, 0f, 6f));
+        match.AddBuilding(SideId.Cyan, TestMatches.Station, _ground + new Vector3(0f, 0f, 6f));
         EntityId tinker = Tinker(match);
         match.SetWorkerCargo(tinker, ShippedGoods.Wood, 6);
 
@@ -192,9 +192,9 @@ public class PileGatheringTests
     public void QueuedPilesAreEmptiedInTurnThenTheNextOrderFollows()
     {
         Match match = WithPile(3, out EntityId first);
-        EntityId second = match.AddPile(TestTinkers.Scrap, Ground + new Vector3(0f, 0f, 15f), 4, TestTinkers.ScrapSeconds);
+        EntityId second = match.AddPile(TestTinkers.Scrap, _ground + new Vector3(0f, 0f, 15f), 4, TestTinkers.ScrapSeconds);
         EntityId tinker = Tinker(match);
-        Vector3 end = Ground + new Vector3(6f, 0f, -6f);
+        Vector3 end = _ground + new Vector3(6f, 0f, -6f);
 
         Assert.True(Gather(match, first, tinker).Succeeded);
         Assert.True(TestOrders.Queue(match, MatchOrderKind.GatherPile, [tinker], second).Succeeded);
