@@ -44,16 +44,17 @@ public sealed partial class MarketRow : Node
     }
 
     /// <summary>
-    /// Shows <paramref name="shown"/> to a player with <paramref name="stock"/> of it and <paramref name="books"/>;
-    /// both are null for a viewer who has no Side to trade for, who sees no buttons.
+    /// Shows <paramref name="shown"/> to a player with <paramref name="stock"/> of it, <paramref name="room"/> for each Good and
+    /// <paramref name="books"/>;
+    /// stock and books are null for a viewer who has no Side to trade for, who sees no buttons.
     /// </summary>
-    public void ShowGood(MarketGoodView shown, GoodRecord good, GoodDefinition? look, EconomyRecord economy, int? stock, SideBooksView? books)
+    public void ShowGood(MarketGoodView shown, GoodRecord good, GoodDefinition? look, EconomyRecord economy, int? stock, int room, SideBooksView? books)
     {
         _icon.Texture = look?.Icon;
         UiKit.SetText(_name, look?.DisplayName ?? shown.Good.Value);
         UiKit.SetText(_price, CreditsText.Exact(shown.Price));
         UiKit.SetText(_shelf, shown.Shelf.ToString());
-        UiKit.SetText(_stock, stock is int own ? $"{own}/{economy.StockpileRoom}" : string.Empty);
+        UiKit.SetText(_stock, stock is int own ? $"{own}/{room}" : string.Empty);
         ShowBuy(_buyFew, Few);
         ShowBuy(_buyMany, Many);
         ShowSell(_sellFew, Few);
@@ -63,7 +64,7 @@ public sealed partial class MarketRow : Node
         {
             Credits cost = MarketPrices.CostOf(good, shown.Shelf, amount);
             UiKit.SetActive(button, books != null);
-            button.Interactable = books != null && amount <= shown.Shelf && amount + stock <= economy.StockpileRoom && cost <= books.Credits;
+            button.Interactable = books != null && amount <= shown.Shelf && amount + stock <= room && cost <= books.Credits;
             button.TooltipText = $"Buy {amount} for {CreditsText.Exact(cost)} Credits";
         }
 

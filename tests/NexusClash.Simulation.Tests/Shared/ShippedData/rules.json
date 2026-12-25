@@ -5,9 +5,10 @@
     {
       "Id": "short_economy",
       "Victory": "HqDestruction",
-      "Logistics": "SideStockpile",
+      "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
       "IsCombatOff": true,
+      "Buildings": ["warehouse"],
       "Economy": {
         "OpeningCredits": 500,
         "StockpileRoom": 60,
@@ -15,10 +16,35 @@
         "SaleFeePerMille": 50,
         "ShelfDriftPerMille": 100,
         "ExchangeCells": 6,
-        "ExchangeClearCells": 2
+        "ExchangeClearCells": 2,
+        "Land": {
+          "OpeningClaims": 6,
+          "ClaimsPerCharter": 3,
+          "Charters": [
+            { "Credits": 200, "Goods": { "wood": 40, "ore": 40 } },
+            { "Credits": 350, "Goods": { "metal": 20, "crystal": 20 } },
+            { "Credits": 500, "Goods": { "metal": 40, "crystal": 40 } }
+          ],
+          "StakeSeconds": 45,
+          "TakeDownSeconds": 45
+        },
+        "Freight": { "HundredthsPerGood": 20, "Cells": 10 }
       }
     },
     { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }
+  ],
+  "ModeBuildings": [
+    {
+      "Id": "warehouse",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 20 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "StockpileRoom": 60
+    }
   ],
   "Rules": {
     "MaxWaitingUnits": 24,

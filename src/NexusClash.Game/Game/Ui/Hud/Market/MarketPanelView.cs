@@ -74,7 +74,7 @@ public sealed partial class MarketPanelView : Node
         for (int i = 0; i < market.Goods.Count; i++)
         {
             MarketGoodView good = market.Goods[i];
-            _rows[i].ShowGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, books == null ? null : own!.Goods?[good.Good] ?? 0, books);
+            _rows[i].ShowGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, books == null ? null : own!.Goods?[good.Good] ?? 0, own?.Land?.StockpileRoom ?? economy.StockpileRoom, books);
         }
 
         UiKit.SetActive(_panel, true);

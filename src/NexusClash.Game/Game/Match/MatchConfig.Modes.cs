@@ -30,11 +30,11 @@ public sealed partial class MatchConfig
     /// <summary>True when nobody can fight in this match.</summary>
     public bool IsCombatOff => Mode is DefinitionId mode && FindMode(mode) is { CombatOff: true };
 
-    /// <summary><see cref="FactionOf"/> without the buildings that are only for fighting when nobody can.</summary>
+    /// <summary><see cref="FactionOf"/> as the Match mode has it: with the buildings the mode adds, and without those that are only for fighting when nobody can.</summary>
     private FactionRecord PlayedFactionOf(SideId side)
     {
         FactionRecord faction = FactionOf(side);
-        if (!IsCombatOff)
+        if (Mode is not DefinitionId id || FindMode(id) is not ({ CombatOff: true } or { Buildings.Length: > 0 }))
         {
             return faction;
         }

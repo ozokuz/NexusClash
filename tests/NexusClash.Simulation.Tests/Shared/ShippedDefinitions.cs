@@ -20,7 +20,7 @@ internal static class ShippedDefinitions
         ShippedData.Rules.BotTuning,
         [.. ShippedData.Factions.SelectMany(faction => faction.Goods)],
         [.. ShippedData.Factions.SelectMany(faction => faction.Units)],
-        [.. ShippedData.Factions.SelectMany(faction => faction.Buildings)],
+        [.. ShippedData.Factions.SelectMany(faction => faction.Buildings), .. ShippedData.Rules.ModeBuildings],
         [.. ShippedData.Factions.SelectMany(faction => faction.Recipes)],
         [.. ShippedData.Factions.Select(faction => faction.Faction)],
         ShippedData.Rules.Modes);

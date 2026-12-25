@@ -2,6 +2,37 @@
 
 [ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/EconomyDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Match/LandDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Match/CharterDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Match/FreightDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="charter_1"]
+script = ExtResource("4")
+Credits = 200
+Goods = Dictionary[String, int]({"wood": 40, "ore": 40})
+
+[sub_resource type="Resource" id="charter_2"]
+script = ExtResource("4")
+Credits = 350
+Goods = Dictionary[String, int]({"metal": 20, "crystal": 20})
+
+[sub_resource type="Resource" id="charter_3"]
+script = ExtResource("4")
+Credits = 500
+Goods = Dictionary[String, int]({"metal": 40, "crystal": 40})
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("3")
+OpeningClaims = 6
+ClaimsPerCharter = 3
+Charters = Array[Resource]([SubResource("charter_1"), SubResource("charter_2"), SubResource("charter_3")])
+StakeSeconds = 45
+TakeDownSeconds = 45
+
+[sub_resource type="Resource" id="freight"]
+script = ExtResource("5")
+HundredthsPerGood = 20
+Cells = 10
 
 [sub_resource type="Resource" id="economy"]
 script = ExtResource("2")
@@ -12,6 +43,8 @@ SaleFeePerMille = 50
 ShelfDriftPerMille = 100
 ExchangeCells = 6
 ExchangeClearCells = 2
+Land = SubResource("land")
+Freight = SubResource("freight")
 
 [resource]
 script = ExtResource("1")
@@ -19,7 +52,8 @@ Id = "short_economy"
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
 Victory = 1
-Logistics = 1
+Logistics = 2
 RecipeSwitchSeconds = 40.0
 CombatOff = true
 Economy = SubResource("economy")
+Buildings = PackedStringArray("warehouse")

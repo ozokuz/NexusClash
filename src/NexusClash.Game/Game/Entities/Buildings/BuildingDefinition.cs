@@ -72,6 +72,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public float EmptyCrewSpeed { get; set; }
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     [Export] public int Housing { get; set; }
+    /// <summary>How much more of every Good its Side's Stockpile holds once it is finished, where Stockpiles have limited room; such a building is a Warehouse.</summary>
+    [Export] public int StockpileRoom { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
@@ -133,6 +135,7 @@ public sealed partial class BuildingDefinition : Resource
             ? new CrewRecord { Members = [.. System.Array.ConvertAll(CrewMembers, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
             : null,
         Housing = Housing,
+        StockpileRoom = StockpileRoom,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
