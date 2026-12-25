@@ -34,7 +34,7 @@ internal static class ShippedSnaggletooths
         Hq = Hq,
         Buildings = [WoodStation, OreStation, CrystalStation, Hovel, FightPit, ScrapWorkshop, RocketPost, ShippedHeroes.WalkerShed, ShippedHeroes.BangHut, Hq],
         OpeningUnits = [new OpeningUnits(Worker, 4)],
-        OpeningGoods = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, scrap: 24),
+        OpeningGoods = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, scrap: 28),
         UnitCap = 32,
         Wreckage = new WreckageRecord { Good = ShippedGoods.Scrap, Range = 10f, BuildingShare = 0.25f, UnitShare = 0.5f, UnitMinimum = 2, Seconds = 120f },
         BotPlan = new BotPlanRecord
@@ -85,7 +85,7 @@ internal static class ShippedSnaggletooths
             Id = Boomer, MaxHp = 75, Speed = 3f, SightRange = 12f, InteractionReach = 1.25f, Radius = 0.25f,
             Weapon = new WeaponRecord
             {
-                Damage = 30, Interval = 2.5f, Range = 8f, PicksTargets = true, Magazine = new MagazineRecord(8, ShippedGoods.Scrap),
+                Damage = 24, Interval = 2.5f, Range = 8f, PicksTargets = true, Magazine = new MagazineRecord(8, ShippedGoods.Scrap),
                 Blast = new BlastRecord(1f, 0.25f, 1.5f),
             },
         },
@@ -96,8 +96,8 @@ internal static class ShippedSnaggletooths
         Station(WoodStation, ShippedGoods.Wood, wood: 20, ore: 10, seconds: 6f),
         Station(OreStation, ShippedGoods.Ore, wood: 20, ore: 10, seconds: 6f),
         Station(CrystalStation, ShippedGoods.Crystal, wood: 30, ore: 15, seconds: 8f),
-        Building(Hovel, ShippedGoods.Of(wood: 20, scrap: 8), seconds: 8f, hp: 130, cells: 3) with { Housing = 4, Arrivals = new ArrivalRecord(Worker, 45f) },
-        Building(FightPit, ShippedGoods.Of(wood: 30, scrap: 16), seconds: 12f, hp: 220, cells: 4) with
+        Building(Hovel, ShippedGoods.Of(wood: 20, scrap: 8), seconds: 8f, hp: 130, cells: 3) with { Housing = 4, Arrivals = new ArrivalRecord(Worker, 60f) },
+        Building(FightPit, ShippedGoods.Of(wood: 30, scrap: 20), seconds: 12f, hp: 220, cells: 4) with
         {
             Places = 4,
             Retrains =
@@ -127,7 +127,7 @@ internal static class ShippedSnaggletooths
     [
         new FactoryRecipeRecord
         {
-            Factory = ScrapWorkshop, OutputGood = ShippedGoods.Scrap, OutputAmount = 4, CycleSeconds = 6f, Inputs = ShippedGoods.Of(wood: 1, ore: 1),
+            Factory = ScrapWorkshop, OutputGood = ShippedGoods.Scrap, OutputAmount = 3, CycleSeconds = 6f, Inputs = ShippedGoods.Of(wood: 1, ore: 1),
         },
     ];
 

@@ -57,7 +57,7 @@ On the Standard preset in 1v1 the Clusters are:
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
-A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Every Faction starts with one HQ, 40 Wood, 20 Ore and 8 Crystal. The Clankers also have four Workers and 24 Ammo, the Elarans five Workers and 24 Mana, and the Snaggletooths four Workers and 24 Scrap. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
+A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Every Faction starts with one HQ, 40 Wood, 20 Ore and 8 Crystal. The Clankers also have four Workers and 24 Ammo, the Elarans five Workers and 24 Mana, and the Snaggletooths four Workers and 28 Scrap. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
 
 ## Fog of war and High ground
 
@@ -106,7 +106,7 @@ A build Order sends Workers to a site, and each contributes once it is in reach.
 | Mana Well | 40 | 25 | 12 s | 240 | 4 × 4 |
 | Arcane Tower | 40 | 15 | 10 s | 180 | 2 × 2 |
 | Hovel | 20 | 8 Scrap | 8 s | 130 | 3 × 3 |
-| Fight Pit | 30 | 16 Scrap | 12 s | 220 | 4 × 4 |
+| Fight Pit | 30 | 20 Scrap | 12 s | 220 | 4 × 4 |
 | Scrap Workshop | 30 | 20 | 10 s | 220 | 4 × 4 |
 | Rocket Post | 15 | 20 Scrap | 8 s | 160 | 2 × 2 |
 
@@ -131,7 +131,7 @@ Factories draw from their Side's Stockpile. Inputs are charged when a cycle star
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
-The Clankers buy their Units, up to 24 a Side. The Elarans and Snaggletooths get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House houses 4 and brings one every 60 s, a Hovel houses 4 and brings one every 45 s, and the maximum is 32. A Stabber takes half a place, so two fit where one other Unit does. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
+The Clankers buy their Units, up to 24 a Side. The Elarans and Snaggletooths get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House or a Hovel houses 4 and brings one every 60 s, and the maximum is 32. A Stabber takes half a place, so two fit where one other Unit does. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
 
 The Elarans' and Snaggletooths' Units also Retrain: they change job inside a Barracks or Fight Pit, which holds four at once, instead of being built as a fighter for good. The Clankers' don't. The player selects Units, picks the job in the selection panel and right-clicks a finished building that offers it. A Unit walks there and waits until a place inside is free and the Stockpile covers the change. Then the Goods are taken, its cargo and the shots left in its Magazine go to the Stockpile, and it trains. Until then any other Order releases it; after that nothing cancels it. It comes out beside the building as the same Unit, in the same Command groups and with the same share of its HP. A new fighter's Magazine is empty. Going back to Worker is free and refunds half of what the change to that fighter costs, once it is done. One fighter becomes another by way of the Worker, which Shift queues.
 
@@ -156,7 +156,7 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 | Robot Factory | 1 Combat robot | 8 Metal + 4 Crystal | 24 s |
 | Smelter, at 100% speed | 2 Metal | 2 Ore + 2 Wood | 6 s |
 | Mana Well, at 100% speed | 8 Mana | 1 Crystal | 6 s |
-| Scrap Workshop, at 100% speed | 4 Scrap | 1 Wood + 1 Ore | 6 s |
+| Scrap Workshop, at 100% speed | 3 Scrap | 1 Wood + 1 Ore | 6 s |
 
 | Retrain at a Barracks or Fight Pit | Cost | Time |
 | --- | --- | ---: |
@@ -179,7 +179,7 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Mage | 80 | 3 m/s | 24 | 2 s | 8 m |
 | Arcane Tower | 180 | — | 20 | 2 s, 1 s with a Mage inside | 9 m |
 | Stabber | 50 | 4 m/s | 7 | 0.8 s | 1.25 m |
-| Boomer | 75 | 3 m/s | 30 in a blast | 2.5 s | 8 m |
+| Boomer | 75 | 3 m/s | 24 in a blast | 2.5 s | 8 m |
 | Rocket Post | 160 | — | 18 in a blast | 1.8 s | 9 m |
 | Foreman-01 | 300 | 3.2 m/s | 14 | 1 s | 7 m |
 | Bulwark | 420 | 3.2 m/s | 18 | 1.2 s | 1.4 m |
@@ -286,7 +286,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
 - Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. With the Elarans it opens with a Wood Station, Ore Station, Smelter, Crystal Station, Barracks and Mana Well, and adds Houses so that its Housing stays ahead of its Units. It Retrains the Workers it can spare into whichever of Guards and Mages it has fewer of. If no spot near a Deposit is in sight, it sends a Worker to look first.
 - With the Snaggletooths it opens with a Wood Station, Ore Station, Fight Pit, Scrap Workshop and Crystal Station, with a Hovel whenever its Housing runs short, and Retrains into Stabbers and Boomers in the same way.
-- After the opening it replaces lost buildings first, puts idle Workers to work, builds a second of some Factories where its Faction's plan says so and its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build defence buildings.
+- After the opening it replaces lost buildings first, puts idle Workers to work, builds a second of some Factories where its Faction's plan says so and its Stockpile allows, adds homes beyond what it needs room for where that plan says so (a Snaggletooth Bot with 300 Wood builds up to six Hovels, so that it recovers from heavy losses), and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build defence buildings.
 - Where its Faction has buildings that stop without a crew, it first keeps a Worker gathering at each Station, then sends one into each building whose Good its fighters are short of. More join, of those it could Retrain, only while that Good is all that holds up a fighter. They come out when the Stockpile holds several times what its fighters need of it (its Faction's plan says how many), or when a Station has nobody.
 - Where its Faction lives off wrecks, up to three Workers at a time carry off the Piles in sight within 45 m of its HQ, the nearest first. One Worker stays at each Station, and nobody goes near enemies that fight.
 - Where its Faction has a Crank, it Cranks a sound factory whose Good its fighters are short of. It turns the Crank off at half of the factory's HP, when it is attacked, or once the Good is no longer short.

@@ -15,7 +15,7 @@ public sealed class SnaggletoothBuildingTests
     [InlineData("goblin_ore_station", 20, 10, 0, 6f, 160)]
     [InlineData("goblin_crystal_station", 30, 15, 0, 8f, 160)]
     [InlineData("hovel", 20, 0, 8, 8f, 130)]
-    [InlineData("fight_pit", 30, 0, 16, 12f, 220)]
+    [InlineData("fight_pit", 30, 0, 20, 12f, 220)]
     [InlineData("scrap_workshop", 30, 20, 0, 10f, 220)]
     [InlineData("rocket_post", 15, 0, 20, 8f, 160)]
     [InlineData("goblin_hq", 120, 80, 0, 40f, 800)]
@@ -53,13 +53,15 @@ public sealed class SnaggletoothBuildingTests
     }
 
     [Fact]
-    public void AHovelHousesFourMoreAndBringsAWorkerEveryFortyFiveSeconds()
+    public void AHovelHousesFourMoreAndBringsAWorkerEveryMinute()
     {
         Match match = SnaggletoothStage.OnFlatGround();
         SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel);
         Assert.Equal(12, match.UnitCapOf(SideId.Cyan));
 
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 1, 60f), 44.8f, 45.2f);
+        // The HQ's first Worker comes after 50 s, the Hovel's 10 s later.
+        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 1, 60f), 49.8f, 50.2f);
+        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 2, 60f), 9.8f, 10.2f);
     }
 
     [Fact]
@@ -109,9 +111,9 @@ public sealed class SnaggletoothBuildingTests
 
     [Theory]
     [InlineData(0, false, 0)]
-    [InlineData(1, false, 8)]
-    [InlineData(3, false, 28)]
-    [InlineData(1, true, 16)]
+    [InlineData(1, false, 6)]
+    [InlineData(3, false, 21)]
+    [InlineData(1, true, 12)]
     public void AScrapWorkshopTurnsWoodAndOreIntoScrapAsFastAsItsCrewAndItsCrank(int crew, bool cranked, int scrap)
     {
         Match match = SnaggletoothStage.OnFlatGround();
@@ -129,11 +131,11 @@ public sealed class SnaggletoothBuildingTests
             Assert.True(Crank(match, workshop).Succeeded);
         }
 
-        // One goblin works at half speed: 4 Scrap every 12 s. Three make 4 every 4 s; the Crank doubles it.
+        // One goblin works at half speed: 3 Scrap every 12 s. Three make 3 every 4 s; the Crank doubles it.
         SnaggletoothStage.Seconds(match, 29f);
 
         Assert.Equal(scrap, SnaggletoothStage.Goods(match).Scrap);
-        Assert.Equal(50 - (scrap / 4) - (crew > 0 ? 1 : 0), SnaggletoothStage.Goods(match)[ShippedGoods.Wood]);
+        Assert.Equal(50 - (scrap / 3) - (crew > 0 ? 1 : 0), SnaggletoothStage.Goods(match)[ShippedGoods.Wood]);
     }
 
     [Fact]

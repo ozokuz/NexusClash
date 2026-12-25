@@ -129,7 +129,7 @@ public sealed class BotScrapTests
         Match match = Staged(workers: 10, scrap: 60);
         match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.FightPit, new Vector3(-20f, 0f, 12f));
 
-        Run(match, 40f);
+        Run(match, 60f);
 
         Assert.InRange(CountOf(match, ShippedSnaggletooths.Stabber), 2, 8);
         Assert.InRange(CountOf(match, ShippedSnaggletooths.Boomer), 2, 8);

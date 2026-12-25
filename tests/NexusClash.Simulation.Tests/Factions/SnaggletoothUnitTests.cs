@@ -118,7 +118,7 @@ public sealed class SnaggletoothUnitTests
         }
 
         EntityDamaged[] hits = [.. events.OfType<EntityDamaged>()];
-        Assert.All(hits, hit => Assert.Equal(30, hit.Amount));
+        Assert.All(hits, hit => Assert.Equal(24, hit.Amount));
         Assert.InRange(hits.Length, 2, crowd.Length);
     }
 

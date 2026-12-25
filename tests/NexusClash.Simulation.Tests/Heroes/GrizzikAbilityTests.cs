@@ -170,8 +170,8 @@ public sealed class GrizzikAbilityTests
         SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel, 5f);
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support);
 
-        // 45 s of work, of which 10 s went twice as fast.
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 1, 60f), 34.7f, 35.3f);
+        // 60 s of work, of which 10 s went twice as fast: with the HQ's own, which has no Crank and takes 50 s.
+        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 2, 65f), 49.7f, 50.3f);
     }
 
     [Fact]
