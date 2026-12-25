@@ -112,26 +112,14 @@ internal static class BalanceMatches
     /// <summary>The match the game would start: a Standard Map with Fog of war, and Bots that know the enemy starting HQs.</summary>
     internal static Match CreateMatch(Job job)
     {
-        MatchFormat format = job.Format;
-        DefinitionId[] factions = [.. job.Factions.Select(faction => new DefinitionId(faction))];
-        DefinitionId? environment = job.Environment is string place ? new DefinitionId(place) : null;
-        MatchDefinitions all = DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set);
-        MatchModeRecord mode = all.ModeOrDefault(job.Mode is string id ? new DefinitionId(id) : null);
-        EnvironmentRecord world = all.EnvironmentOrDefault(environment);
-        MapGenerationRules rules = world.PlayedIn(mode.Id).ApplyTo(TestMapRules.Shipped()) with { Format = format };
-        MapSettings settings = world.Fit(format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128), mode.Id);
-        GeneratedMap map = MapGenerator.Generate(settings, job.Seed, rules).Map
-            ?? throw new InvalidOperationException($"Seed {job.Seed} made no {format} Map.");
-        MatchStartSettings start = new(format, job.Seed)
-        {
-            Map = map,
-            Factions = factions,
-            SidesKnowingEnemyHqs = MatchFormats.Sides(format),
-            Mode = mode.Id,
-            Environment = environment,
-            EventSeed = job.Seed,
-        };
-        return new Match(start, all.ReachableBy(factions, rules.RawResources.Select(resource => resource.Good), mode.Id), new DotRecastPathfinder(map.Terrain));
+        return StandardMatches.Create(
+            job.Seed,
+            job.Format,
+            [.. job.Factions.Select(faction => new DefinitionId(faction))],
+            ownGround: true,
+            environment: job.Environment is string place ? new DefinitionId(place) : null,
+            catalogue: DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set),
+            mode: job.Mode is string id ? new DefinitionId(id) : null);
     }
 
     /// <summary>What one Side did, counted while its match runs.</summary>
