@@ -22,6 +22,8 @@ public readonly record struct Credits(long Hundredths) : IComparable<Credits>
 
     public static Credits operator -(Credits left, Credits right) => new(left.Hundredths - right.Hundredths);
 
+    public static Credits operator *(Credits each, int times) => new(each.Hundredths * times);
+
     public static bool operator <(Credits left, Credits right) => left.Hundredths < right.Hundredths;
 
     public static bool operator >(Credits left, Credits right) => left.Hundredths > right.Hundredths;

@@ -178,7 +178,7 @@ public sealed partial class LandBar : VBoxContainer
 
         for (int i = 0; i < now.Count; i++)
         {
-            _purchaseButtons[i].Interactable = books != null && books.Credits >= Credits.Of(now[i].Price);
+            _purchaseButtons[i].Interactable = books != null && books.SpendingRoom >= Credits.Of(now[i].Price);
         }
     }
 

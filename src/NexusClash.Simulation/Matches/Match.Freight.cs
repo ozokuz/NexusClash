@@ -37,6 +37,7 @@ public sealed partial class Match
         {
             Credits each = FreightOf(building);
             books.Owe(new Credits(each.Hundredths * goods.Sum(amount => (long)SimMath.Max(0, amount.Amount))));
+            SellForDebt(books, goods);
         }
     }
 

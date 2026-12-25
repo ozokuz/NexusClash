@@ -151,11 +151,33 @@ public sealed class FenceTradeTests
         });
     }
 
+    [Fact]
+    public void InAModeWithWorthThatPublicSumIsTheOnlyTraceOfIt()
+    {
+        MatchDefinitions definitions = NeighbourDefinitions(WithWorth);
+        Match with = Fenced(out EntityId station, out EntityId kitchen, MatchFormat.FreeForAllThree, definitions: definitions);
+        Match without = Fenced(out _, out _, MatchFormat.FreeForAllThree, definitions: definitions);
+        Agree(with, SideId.Orange, station, kitchen);
+        Agree(with, SideId.Cyan, station, kitchen);
+        TestMatches.RunTicks(with, 3 * CycleTicks);
+        TestMatches.RunTicks(without, (3 * CycleTicks) + 2);
+
+        Assert.NotEqual(without.WorthOf(SideId.Cyan), with.WorthOf(SideId.Cyan));
+        Assert.Equal(WorthlessBytes(without), WorthlessBytes(with));
+
+        static byte[] WorthlessBytes(Match match)
+        {
+            MatchView view = Observer.Observe(match, Viewer.Of(SideId.Lime));
+            return MatchSnapshot.Encode(view with { Sides = [.. view.Sides.Select(side => side with { Worth = null })] }, []);
+        }
+    }
+
     private static byte[] Bytes(Match match, Viewer viewer) => MatchSnapshot.Encode(Observer.Observe(match, viewer), []);
 
-    private static Match Fenced(out EntityId station, out EntityId kitchen, MatchFormat format = MatchFormat.OneVsOne, SideId user = SideId.Orange)
+    private static Match Fenced(out EntityId station, out EntityId kitchen, MatchFormat format = MatchFormat.OneVsOne, SideId user = SideId.Orange,
+        MatchDefinitions? definitions = null)
     {
-        Match match = OnFlatGround(format);
+        Match match = OnFlatGround(format, definitions);
         station = match.AddBuilding(SideId.Cyan, TestMatches.Station, West);
         kitchen = match.AddBuilding(user, Kitchen, Middle);
         return match;

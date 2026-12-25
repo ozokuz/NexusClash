@@ -49,9 +49,10 @@ public sealed partial class Match
             return OrderRejection.NotAffordable;
         }
 
-        if (!BooksOf(building.Side)!.TryPay(Economy.Credits.Of(rule.Credits)))
+        OrderRejection payment = Pay(building.Side, Economy.Credits.Of(rule.Credits), cost);
+        if (payment != OrderRejection.None)
         {
-            return OrderRejection.NotEnoughCredits;
+            return payment;
         }
 
         Goods.TryCharge(building.Side, at, cost);

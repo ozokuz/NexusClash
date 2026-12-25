@@ -62,6 +62,8 @@ public sealed partial class Match
             Pathfinder.ApplyChanges();
         }
 
+        UpdateWorths();
+
         Fog = new FogOfWar(this);
         Fog.DiscoverKnownEnemyHqs();
         if (settings.Map != null)

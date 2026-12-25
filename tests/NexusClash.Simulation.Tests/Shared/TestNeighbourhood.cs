@@ -35,9 +35,15 @@ internal static class TestNeighbourhood
         Bigger = new BiggerRecord { Times = 2, Credits = BiggerCredits, CostPerMille = 500, Seconds = BiggerSeconds },
     };
 
-    public static MatchDefinitions NeighbourDefinitions()
+    /// <summary>The same with a public Worth, in which a building counts for what it cost.</summary>
+    public static EconomyRecord WithWorth { get; } = Economy with
     {
-        MatchDefinitions from = TestEconomy.Definitions(Economy);
+        Worth = new WorthRecord { ClaimCredits = 100, BuildingSharePerMille = 1000, DebtFactor = 1, UpdateSeconds = 1 },
+    };
+
+    public static MatchDefinitions NeighbourDefinitions(EconomyRecord? economy = null)
+    {
+        MatchDefinitions from = TestEconomy.Definitions(economy ?? Economy);
         BuildingRecord factory = from.GetBuilding(TestMatches.MetalFactory);
         BuildingRecord kitchen = factory with { Id = Kitchen, MindsSmoke = true, Cost = ShippedGoods.Of(wood: 20, ore: 10) };
         return from.With(

@@ -1,0 +1,88 @@
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The Worth of every Side, in a Match mode that has it (<see cref="WorthRecord"/>). All of them are counted at once at a fixed pace and
+/// kept until the next time, so that everybody sees the same number and nothing counts a base again for each viewer.
+/// What a Side may still spend is counted when it is asked (<see cref="DebtLimitOf"/>).
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>What <paramref name="side"/> was worth at the last update; null in a mode without Worth.</summary>
+    public WorthBreakdown? WorthOf(SideId side) => Mode.Economy?.Worth == null ? null : BooksOf(side)?.Worth;
+
+    /// <summary>Counts what every Side is worth now.</summary>
+    private void UpdateWorths()
+    {
+        if (Mode.Economy?.Worth is not WorthRecord rules)
+        {
+            return;
+        }
+
+        foreach (SideBooks books in _books)
+        {
+            books.Worth = CountWorth(books, rules, []);
+        }
+    }
+
+    private void TickWorths()
+    {
+        if (Mode.Economy?.Worth is WorthRecord rules && (_tick + 1) % (rules.UpdateSeconds * TickRate.TicksPerSecond) == 0)
+        {
+            UpdateWorths();
+        }
+    }
+
+    /// <summary>What a Side is worth by <paramref name="rules"/> once <paramref name="gone"/> has left its Stockpile.</summary>
+    private WorthBreakdown CountWorth(SideBooks books, WorthRecord rules, GoodAmounts gone)
+    {
+        SideId side = books.Side;
+        long cost = 0;
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && building.IsAlive)
+            {
+                cost += (NormalPriceOf(Definitions.GetBuilding(building.Definition).Cost) + NormalPriceOf(PaidToEnlarge(building))).Hundredths;
+            }
+        }
+
+        return new WorthBreakdown(
+            books.Credits + books.Debt,
+            SaleValueOf(side, gone),
+            Credits.Of(rules.ClaimCredits) * ClaimsInUseOf(side),
+            new Credits(cost * rules.BuildingSharePerMille / 1000),
+            books.Debt,
+            books.Debt * rules.DebtFactor);
+    }
+
+    /// <summary>
+    /// What the Goods of <paramref name="side"/>, without <paramref name="gone"/>, would bring if it sold them all now. Each Good's price times its number would be more, but
+    /// then a Side that empties a Shelf on Debt would be worth more for it, and could borrow more to go on.
+    /// </summary>
+    private Credits SaleValueOf(SideId side, GoodAmounts gone)
+    {
+        Credits value = default;
+        foreach (GoodRecord good in _market!.Goods)
+        {
+            value += _market.EarnedBy(good.Id, SimMath.Max(0, Goods.Available(side, GoodsContext.SideWide, good.Id) - gone[good.Id]));
+        }
+
+        return value;
+    }
+
+    /// <summary>What <paramref name="goods"/> cost when the Market is at rest; a Good that isn't traded counts for nothing.</summary>
+    private Credits NormalPriceOf(GoodAmounts goods)
+    {
+        Credits price = default;
+        foreach (GoodAmount amount in goods)
+        {
+            price += Credits.Of(Definitions.GetGood(amount.Good).Price) * amount.Amount;
+        }
+
+        return price;
+    }
+}

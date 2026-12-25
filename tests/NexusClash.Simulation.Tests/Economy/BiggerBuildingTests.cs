@@ -77,6 +77,21 @@ public sealed class BiggerBuildingTests
     }
 
     [Fact]
+    public void WhatItCostCountsTowardsTheWorthOfItsSide()
+    {
+        Match match = OnFlatGround(definitions: NeighbourDefinitions(WithWorth));
+        EntityId kitchen = match.AddBuilding(SideId.Cyan, Kitchen, Middle);
+        TestMatches.RunTicks(match, CycleTicks);
+        Credits before = match.WorthOf(SideId.Cyan)!.Value.Buildings;
+
+        MakeBigger(match, kitchen);
+        TestMatches.RunTicks(match, CycleTicks);
+
+        // 10 Wood at 10 and 5 Ore at 12.
+        Assert.Equal(before + Credits.Of(160), match.WorthOf(SideId.Cyan)!.Value.Buildings);
+    }
+
+    [Fact]
     public void WhileItIsClosedItNeitherFeedsNorSmokes()
     {
         Match match = OnFlatGround();

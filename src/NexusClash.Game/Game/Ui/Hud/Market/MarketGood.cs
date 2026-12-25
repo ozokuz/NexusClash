@@ -44,9 +44,9 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
 
     public Credits EarnedBy(int amount) => MarketPrices.EarnedBy(Good, Shown.Shelf, amount, Economy.SaleFeePerMille);
 
-    /// <summary>Whether <paramref name="side"/> could buy <paramref name="amount"/> now.</summary>
+    /// <summary>Whether <paramref name="side"/> could buy <paramref name="amount"/> now, on Debt if need be.</summary>
     public bool CanBuy(SideView side, int amount) =>
-        amount <= Shown.Shelf && amount + StockOf(side) <= (side.Land?.StockpileRoom ?? Economy.StockpileRoom) && CostOf(amount) <= side.Books?.Credits;
+        amount <= Shown.Shelf && amount + StockOf(side) <= (side.Land?.StockpileRoom ?? Economy.StockpileRoom) && CostOf(amount) <= side.Books?.SpendingRoom;
 
     /// <summary>Every Good on the Market of <paramref name="match"/>, in its order; empty when it has none.</summary>
     public static IReadOnlyList<MarketGood> AllOf(MatchController match)

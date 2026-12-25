@@ -253,8 +253,16 @@ The trade in **Goods** that every **Side** of a match shares, in a **Match mode*
 _Avoid_: Shop, bazaar, stock market
 
 **Credits**:
-The money of the **Market**. A **Side** gets them by selling **Goods** and pays with them. Only **Upkeep** and **Freight** can take a Side below zero. They are counted in hundredths and are not a Good.
+The money of the **Market**. A **Side** gets them by selling **Goods** and pays with them. Below zero they are its **Debt**. They are counted in hundredths and are not a Good.
 _Avoid_: Gold, coins, cash
+
+**Worth**:
+What a **Side** would be worth if it were sold now, in a **Match mode** that has it: its **Credits**, what its **Stockpile** would bring at the **Exchange**, its **Claims** in use and part of what its buildings cost, minus its **Debt**, which counts more than once. Everyone sees the Worth of every Side. Only the Side itself and a **Spectator** see what it is made of.
+_Avoid_: Value, score, net worth
+
+**Debt**:
+How far a **Side**'s **Credits** are below zero. A Side goes into Debt by buying on by hand, up to a limit that follows from what it owns, or because of **Upkeep** and **Freight**, which have no limit. Debt costs interest at every settlement. At the limit the Side can buy nothing by hand, and part of the **Goods** that come in is sold at once. What the Aeonshell owe is not Debt but **Owed Goods**, as they owe Goods and not Credits.
+_Avoid_: Loan, negative Credits, **Owed Goods**
 
 **Exchange**:
 The building near the middle of the **Map** where the **Market** is. It belongs to nobody, can't be damaged, and everyone knows where it stands. It keeps a small share of every sale.

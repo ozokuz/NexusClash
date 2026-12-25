@@ -134,7 +134,7 @@ public sealed partial class Match
 
     /// <summary>
     /// What of <paramref name="inputs"/> comes over the fence for the next batch of <paramref name="user"/>: as much as each maker's Side has.
-    /// A trade that its Side can't pay for ends here.
+    /// A trade that its Side has no Credits for ends here: like an automatic line it never borrows.
     /// </summary>
     private List<FenceLoad> LoadsFor(BuildingState user, GoodAmounts inputs)
     {

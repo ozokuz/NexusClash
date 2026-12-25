@@ -34,6 +34,12 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>What Freight costs; needed by a mode whose logistics take it.</summary>
     [Export] public FreightDefinition? Freight { get; set; }
 
+    /// <summary>What counts towards a Side's Worth; null for a mode without it.</summary>
+    [Export] public WorthDefinition? Worth { get; set; }
+
+    /// <summary>The rules for Debt, which need a Worth; null for a mode in which nobody can borrow.</summary>
+    [Export] public DebtDefinition? Debt { get; set; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
 
@@ -63,6 +69,8 @@ public sealed partial class EconomyDefinition : Resource
         ExchangeClearCells = ExchangeClearCells,
         Land = Land?.ToRecord(),
         Freight = Freight?.ToRecord(),
+        Worth = Worth?.ToRecord(),
+        Debt = Debt?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,
