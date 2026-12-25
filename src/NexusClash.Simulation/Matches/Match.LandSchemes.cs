@@ -78,6 +78,12 @@ public sealed partial class Match
         }
 
         CardRecord record = CardRecordOf(card.Card);
+        if (record.EffectOf<TollFreight>() != null && _schemeHits.Exists(hit => hit.Id == card.Id && IsOutOfPlay(hit.Sender)))
+        {
+            // Nobody is left to pay.
+            return true;
+        }
+
         if (record.EffectOf<HoldPlace>() != null && TryGetStake(card.Target.Stake, out StakeState? stake) && !IsExpired(stake))
         {
             stake.PutOff();

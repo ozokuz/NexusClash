@@ -33,6 +33,7 @@ public static class TickEventCodec
         SchemeExposed = 20,
         AuctionOpened = 21,
         AuctionClosed = 22,
+        ClosingInsured = 23,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -139,6 +140,11 @@ public static class TickEventCodec
                 writer.Write(card.Building);
                 writer.Write(card.Card);
                 break;
+            case ClosingInsured insured:
+                writer.Write(insured.Building);
+                writer.Write(insured.Card);
+                writer.Write(insured.Paid.Hundredths);
+                break;
             case SchemeExposed exposed:
                 writer.Write(exposed.Sender);
                 writer.Write(exposed.Scheme);
@@ -196,6 +202,7 @@ public static class TickEventCodec
             Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.BatchSpoiled => new BatchSpoiled(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.CardStarted => new CardStarted(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId()),
+            Kind.ClosingInsured => new ClosingInsured(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), new Economy.Credits(reader.ReadInt64())),
             Kind.SchemeExposed => new SchemeExposed(tick, side, position, reader.ReadSide(), reader.ReadDefinitionId(), new Economy.Credits(reader.ReadInt64()), reader.ReadBool()),
             Kind.AuctionOpened => new AuctionOpened(tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId()),
             Kind.AuctionClosed => new AuctionClosed(
@@ -227,6 +234,7 @@ public static class TickEventCodec
         SideBoughtOut => Kind.SideBoughtOut,
         BatchSpoiled => Kind.BatchSpoiled,
         CardStarted => Kind.CardStarted,
+        ClosingInsured => Kind.ClosingInsured,
         SchemeExposed => Kind.SchemeExposed,
         AuctionOpened => Kind.AuctionOpened,
         AuctionClosed => Kind.AuctionClosed,

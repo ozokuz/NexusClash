@@ -342,7 +342,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);

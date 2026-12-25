@@ -117,7 +117,7 @@ public sealed partial class Match
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
-            queue.SetBlock(CardOn<StopWork>(building) != null ? ProductionBlock.Stopped : ProductionBlock.Resting, default);
+            queue.SetBlock(IsClosedByCard(building) ? ProductionBlock.Stopped : ProductionBlock.Resting, default);
             return;
         }
 
@@ -248,7 +248,7 @@ public sealed partial class Match
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
     private ProductionBlock StandstillOf(BuildingState building) =>
-        CardOn<StopWork>(building) != null || WorldFactorOf(building) <= 0f ? ProductionBlock.Stopped
+        IsClosedByCard(building) ? ProductionBlock.Stopped
         : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : ProductionBlock.NoCrew;
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)

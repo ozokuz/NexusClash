@@ -58,6 +58,11 @@ public sealed partial class Match
         {
             Spread(news.Kind, card);
         }
+
+        if (record.EffectOf<TakeHeldScheme>() is TakeHeldScheme search)
+        {
+            SearchPocket(card, search);
+        }
     }
 
     /// <summary>Ends card <paramref name="id"/> at once, without its aftermath.</summary>
@@ -121,6 +126,7 @@ public sealed partial class Match
     /// </summary>
     private void TickCards()
     {
+        PayInsurances();
         for (int i = _cards.Count - 1; i >= 0; i--)
         {
             CardInPlay card = _cards[i];
