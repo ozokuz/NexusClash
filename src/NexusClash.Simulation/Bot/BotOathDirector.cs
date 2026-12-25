@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -35,8 +36,8 @@ internal enum BotStance
 internal sealed partial class BotOathDirector
 {
     /// <summary>The places tried for holding ground: how much further along the way, and how far to its side, in metres.</summary>
-    private static readonly float[] _groundShares = [0f, 0.05f, 0.1f];
-    private static readonly float[] _groundOffsets = [0f, 8f, -8f, 16f, -16f];
+    private static ReadOnlySpan<float> GroundShares => [0f, 0.05f, 0.1f];
+    private static ReadOnlySpan<float> GroundOffsets => [0f, 8f, -8f, 16f, -16f];
 
     private readonly List<UnitState> _enemyUnits = [];
     private readonly List<BuildingState> _enemyBuildings = [];
@@ -118,7 +119,7 @@ internal sealed partial class BotOathDirector
     /// The enemy the wave should go for first for an Oath, of those near it: any building to destroy one, what an enemy builds or
     /// trains with to stop that, or the weakest Unit of an enemy that may lose none. Null when any target does.
     /// </summary>
-    public (EntityId Target, Vector3 Position)? PreferredTarget(BotWorld w, System.Func<Vector3, bool> isNear)
+    public (EntityId Target, Vector3 Position)? PreferredTarget(BotWorld w, Func<Vector3, bool> isNear)
     {
         if (_enemyTask == OathTask.LoseNobody && _sworn?.Task != OathTask.DestroyBuildings)
         {
@@ -216,9 +217,9 @@ internal sealed partial class BotOathDirector
         Vector3 way = enemy.Position - home.Position;
         way.Y = 0f;
         Vector3 side = SimMath.Normalize(new Vector3(-way.Z, 0f, way.X));
-        foreach (float further in _groundShares)
+        foreach (float further in GroundShares)
         {
-            foreach (float offset in _groundOffsets)
+            foreach (float offset in GroundOffsets)
             {
                 Vector3 point = home.Position + (way * (0.5f + w.Tuning.OathGroundShare + further)) + (side * offset);
                 if (w.Match.TrySampleNavMesh(point, 4f, out Vector3 sampled) && !float.IsInfinity(w.FromHq(home, sampled)) && !IsGuarded(w, sampled))

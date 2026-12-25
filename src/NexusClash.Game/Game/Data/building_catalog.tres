@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingCatalogResource" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="BuildingCatalogResource" load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://Game/Data/BuildingCatalogResource.cs" id="1"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/Hq/hq.tres" id="2"]
@@ -30,7 +30,15 @@
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/GoblinHq/goblin_hq.tres" id="25"]
 [ext_resource type="Resource" path="res://Game/Heroes/WalkerShed/walker_shed.tres" id="29"]
 [ext_resource type="Resource" path="res://Game/Heroes/BangHut/bang_hut.tres" id="30"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/OrcStations/orc_wood_station.tres" id="31"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/OrcStations/orc_ore_station.tres" id="32"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/HideTent/hide_tent.tres" id="33"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/FightingRing/fighting_ring.tres" id="34"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/Forge/forge.tres" id="35"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/MootStone/moot_stone.tres" id="36"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/BoulderTower/boulder_tower.tres" id="37"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/OrcHq/orc_hq.tres" id="38"]
 
 [resource]
 script = ExtResource("1")
-Buildings = Array[Resource]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("2"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("19"), ExtResource("20"), ExtResource("26"), ExtResource("27"), ExtResource("28"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("29"), ExtResource("30")])
+Buildings = Array[Resource]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("2"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("19"), ExtResource("20"), ExtResource("26"), ExtResource("27"), ExtResource("28"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("29"), ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38")])

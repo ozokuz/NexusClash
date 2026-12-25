@@ -109,6 +109,21 @@ public sealed class BotTuningValues
     /// <summary>The share of its HP at which the Bot turns a Crank off, well before the building explodes.</summary>
     public float CrankStopHpShare { get; set; }
 
+    /// <summary>How many armed fighters each one without a weapon, who strengthens them, goes with.</summary>
+    public int FightersPerHelper { get; set; }
+
+    /// <summary>The chance of keeping an offered Oath from which the Bot swears it.</summary>
+    public float OathMinChance { get; set; }
+
+    /// <summary>How many Workers keep gathering while the Bot has sworn to Retrain fighters.</summary>
+    public int OathWorkersMin { get; set; }
+
+    /// <summary>How many of one kind of building it has at most by those it adds for an Oath.</summary>
+    public int OathBuildingsMax { get; set; }
+
+    /// <summary>How far past the middle of the way to the enemy's HQ it holds ground for an Oath, as a share of that way.</summary>
+    public float OathGroundShare { get; set; }
+
     public BotTuningValues Clone()
     {
         return (BotTuningValues)MemberwiseClone();
@@ -165,6 +180,11 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float PileMaxDistance { get; set; }
     [Export] public float CrankStartHpShare { get; set; }
     [Export] public float CrankStopHpShare { get; set; }
+    [Export] public int FightersPerHelper { get; set; }
+    [Export] public float OathMinChance { get; set; }
+    [Export] public int OathWorkersMin { get; set; }
+    [Export] public int OathBuildingsMax { get; set; }
+    [Export] public float OathGroundShare { get; set; }
 
     public BotTuningValues ToValues()
     {
@@ -216,6 +236,11 @@ public sealed partial class BotTuningDefinition : Resource
             PileMaxDistance = PileMaxDistance,
             CrankStartHpShare = CrankStartHpShare,
             CrankStopHpShare = CrankStopHpShare,
+            FightersPerHelper = FightersPerHelper,
+            OathMinChance = OathMinChance,
+            OathWorkersMin = OathWorkersMin,
+            OathBuildingsMax = OathBuildingsMax,
+            OathGroundShare = OathGroundShare,
         };
     }
 
@@ -267,5 +292,10 @@ public sealed partial class BotTuningDefinition : Resource
         PileMaxDistance = PileMaxDistance,
         CrankStartHpShare = CrankStartHpShare,
         CrankStopHpShare = CrankStopHpShare,
+        FightersPerHelper = FightersPerHelper,
+        OathMinChance = OathMinChance,
+        OathWorkersMin = OathWorkersMin,
+        OathBuildingsMax = OathBuildingsMax,
+        OathGroundShare = OathGroundShare,
     };
 }

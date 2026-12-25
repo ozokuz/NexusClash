@@ -7,6 +7,7 @@ Shapes follow the HUD prototype's 20x20 SVG icons.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -41,6 +42,12 @@ COLOR_UNIT = rgb(60, 199, 214)
 COLOR_SKIN = rgb(226, 178, 140)
 COLOR_SCRAP = rgb(158, 120, 92)
 COLOR_GOBLIN = rgb(134, 168, 92)
+COLOR_ORC = rgb(112, 140, 96)
+COLOR_BONE = rgb(226, 216, 190)
+COLOR_GLORY = rgb(222, 176, 74)
+COLOR_BLOOD = rgb(178, 66, 54)
+COLOR_STEEL = hex_color("#dbe6f0")
+COLOR_HANDLE = hex_color("#9c6a40")
 COLOR_STRAW = rgb(224, 190, 108)
 COLOR_WHITE = (1.0, 1.0, 1.0)
 
@@ -155,6 +162,92 @@ def add_goblin_head(s: list[Shape], x: float, y: float) -> None:
     s.append(Ellipse(x + 1.4, y - 0.3, 0.8, 0.8, hex_color("#ffd27a")))
 
 
+def add_orc_head(s: list[Shape], x: float, y: float, elite: bool = False) -> None:
+    """An orc's head with its tusks, centred on (x, y); an elite wears a horned helmet."""
+    s.append(polygon(COLOR_ORC, x - 3.0, y - 1.4, x - 5.6, y - 2.2, x - 3.0, y + 1.0))
+    s.append(polygon(COLOR_ORC, x + 3.0, y - 1.4, x + 5.6, y - 2.2, x + 3.0, y + 1.0))
+    s.append(RoundRect(x - 3.6, y - 3.4, 7.2, 6.8, 2.6, COLOR_ORC))
+    s.append(Ellipse(x - 1.5, y - 0.6, 0.7, 0.7, hex_color("#2a1d16")))
+    s.append(Ellipse(x + 1.5, y - 0.6, 0.7, 0.7, hex_color("#2a1d16")))
+    s.append(polygon(COLOR_BONE, x - 2.6, y + 2.8, x - 2.2, y + 0.4, x - 1.2, y + 2.8))
+    s.append(polygon(COLOR_BONE, x + 2.6, y + 2.8, x + 2.2, y + 0.4, x + 1.2, y + 2.8))
+    if elite:
+        s.append(polygon(COLOR_BONE, x - 3.2, y - 2.0, x - 6.2, y - 6.4, x - 1.6, y - 3.8))
+        s.append(polygon(COLOR_BONE, x + 3.2, y - 2.0, x + 6.2, y - 6.4, x + 1.6, y - 3.8))
+        s.append(RoundRect(x - 3.9, y - 4.4, 7.8, 3.2, 1.6, COLOR_METAL))
+        s.append(RoundRect(x - 3.9, y - 2.0, 7.8, 0.9, 0.3, COLOR_GLORY))
+
+
+def add_star(s: list[Shape], x: float, y: float, radius: float, color: Color) -> None:
+    points: list[tuple[float, float]] = []
+    for i in range(10):
+        reach = radius if i % 2 == 0 else radius * 0.45
+        angle = math.pi * (i / 5.0 - 0.5)
+        points.append((x + reach * math.cos(angle), y + reach * math.sin(angle)))
+    s.append(Poly(points=tuple(points), color=color))
+
+
+def orc_unit_shapes(name: str) -> list[Shape]:
+    """The Gorrakai's Units, told apart by an axe, a broad blade or a drum."""
+    s: list[Shape] = []
+    elite = name.startswith("elite_")
+    s.append(polygon(COLOR_UNIT, 8.0, 7.0, 14.6, 18.5, 1.4, 18.5))
+    add_orc_head(s, 8.0, 8.2, elite)
+    if name.endswith("worker"):
+        s.append(RoundRect(15.6, 4.6, 1.7, 14.0, 0.6, COLOR_HANDLE))
+        s.append(polygon(COLOR_METAL, 12.4, 3.6, 17.4, 5.0, 17.4, 8.2, 12.4, 10.0))
+    elif name.endswith("cleaver"):
+        s.append(polygon(COLOR_STEEL, 14.0, 1.2, 19.4, 1.8, 19.0, 11.4, 14.8, 11.4))
+        s.append(polygon(hex_color("#9fb2c6"), 14.0, 1.2, 15.6, 1.4, 16.2, 11.4, 14.8, 11.4))
+        s.append(RoundRect(15.8, 11.2, 1.9, 6.4, 0.6, COLOR_HANDLE))
+        if elite:
+            s.append(RoundRect(14.2, 10.6, 5.2, 1.4, 0.5, COLOR_GLORY))
+    else:
+        s.append(RoundRect(8.6, 11.0, 10.2, 7.6, 1.0, COLOR_GLORY if elite else COLOR_BLOOD))
+        s.append(polygon(COLOR_HANDLE, 8.6, 12.4, 11.2, 18.6, 13.7, 12.4, 16.2, 18.6, 18.8, 12.4))
+        s.append(Ellipse(13.7, 11.2, 5.4, 1.9, COLOR_BONE))
+        s.append(polygon(COLOR_HANDLE, 12.8, 10.2, 18.0, 3.6, 19.2, 4.6, 14.0, 11.2))
+    return s
+
+
+def oath_shapes(name: str) -> list[Shape]:
+    """What each Oath of the Gorrakai is about, in few big shapes: they are drawn small."""
+    s: list[Shape] = []
+    if name == "oath_tear_it_down":
+        # A wall with a gap broken into it.
+        wall = (2.0, 18.0, 2.0, 6.0, 7.6, 6.0, 9.0, 10.0, 7.4, 12.6, 10.4, 14.6, 9.4, 18.0)
+        s.append(polygon(COLOR_BONE, *wall))
+        rest = (12.4, 18.0, 13.0, 14.4, 11.0, 12.0, 13.4, 9.0, 18.0, 9.0, 18.0, 18.0)
+        s.append(polygon(COLOR_BONE, *rest))
+        s.append(polygon(COLOR_BLOOD, 11.0, 7.4, 10.4, 2.4, 13.0, 4.6, 16.4, 1.6, 15.2, 6.4))
+    elif name == "oath_first_blood":
+        s.append(polygon(COLOR_BLOOD, 10.0, 1.2, 15.2, 10.4, 4.8, 10.4))
+        s.append(Ellipse(10.0, 12.6, 5.8, 5.8, COLOR_BLOOD))
+        s.append(Ellipse(7.8, 13.4, 1.3, 2.2, hex_color("#e08a78")))
+    elif name == "oath_nobody_falls":
+        shield = (3.0, 3.4, 10.0, 1.4, 17.0, 3.4, 17.0, 10.0, 10.0, 18.6, 3.0, 10.0)
+        s.append(polygon(COLOR_METAL, *shield))
+        inner = (5.4, 5.2, 10.0, 3.9, 14.6, 5.2, 14.6, 9.4, 10.0, 15.2, 5.4, 9.4)
+        s.append(polygon(COLOR_UNIT, *inner))
+    elif name == "oath_hold_the_ground":
+        s.append(Ellipse(10.0, 19.0, 9.0, 4.6, COLOR_ORC))
+        s.append(RoundRect(6.0, 1.6, 1.6, 14.6, 0.5, COLOR_HANDLE))
+        s.append(polygon(COLOR_BLOOD, 7.6, 2.2, 17.4, 2.2, 14.6, 5.8, 17.4, 9.4, 7.6, 9.4))
+    elif name == "oath_call_to_arms":
+        # A war horn, wide at the right.
+        horn = (1.6, 7.4, 3.4, 6.0, 7.0, 10.4, 11.0, 10.4, 17.0, 3.4, 18.8, 13.6)
+        s.append(polygon(COLOR_BONE, *horn, 12.4, 16.0, 6.6, 15.0))
+        s.append(polygon(COLOR_GLORY, 17.0, 3.4, 18.4, 3.0, 19.8, 14.0, 18.8, 13.6))
+        s.append(polygon(COLOR_GLORY, 8.4, 10.4, 10.0, 10.4, 9.8, 15.6, 8.2, 15.3))
+    elif name == "oath_raise_the_hall":
+        s.append(polygon(COLOR_BLOOD, 10.0, 2.0, 19.0, 10.0, 1.0, 10.0))
+        s.append(RoundRect(3.4, 10.0, 13.2, 8.0, 0.4, COLOR_WOOD))
+        s.append(RoundRect(8.0, 12.2, 4.0, 5.8, 0.6, hex_color("#3a2a20")))
+    else:
+        raise ValueError(f"Unknown icon: {name}")
+    return s
+
+
 def shapes_for(name: str) -> list[Shape]:
     s: list[Shape] = []
     if name == "wood":
@@ -219,9 +312,7 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(4.0, 8.0, 10.5, 10.5, 2.5, COLOR_UNIT))
         s.append(Ellipse(9.2, 6.2, 3.5, 3.8, COLOR_SKIN))
         s.append(polygon(COLOR_METAL, 5.2, 5.8, 6.4, 2.4, 9.2, 0.8, 12.0, 2.4, 13.2, 5.8))
-        s.append(
-            polygon(hex_color("#8496ad"), 0.8, 8.8, 9.6, 8.8, 9.6, 14.0, 5.2, 19.2, 0.8, 14.0)
-        )
+        s.append(polygon(hex_color("#8496ad"), 0.8, 8.8, 9.6, 8.8, 9.6, 14.0, 5.2, 19.2, 0.8, 14.0))
         s.append(
             polygon(hex_color("#9cf0f7"), 2.6, 10.4, 7.8, 10.4, 7.8, 13.6, 5.2, 16.8, 2.6, 13.6)
         )
@@ -267,6 +358,17 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(3.4, 2.6, 1.8, 4.6, 0.0, hex_color("#9cf0f7")))
         warhead = (14.0, 2.2, 16.6, 2.2, 19.6, 4.9, 16.6, 7.6, 14.0, 7.6)
         s.append(polygon(hex_color("#d0563c"), *warhead))
+    elif name == "glory":
+        # A gold medal with a star on two ribbons.
+        s.append(polygon(COLOR_BLOOD, 5.0, 11.0, 10.0, 12.0, 8.0, 19.4, 5.8, 17.4, 3.0, 18.2))
+        s.append(polygon(COLOR_BLOOD, 15.0, 11.0, 10.0, 12.0, 12.0, 19.4, 14.2, 17.4, 17.0, 18.2))
+        s.append(Ellipse(10.0, 8.0, 7.2, 7.2, COLOR_GLORY))
+        s.append(Ellipse(10.0, 8.0, 5.6, 5.6, hex_color("#8f6a2a")))
+        add_star(s, 10.0, 8.2, 5.2, hex_color("#ffe2a0"))
+    elif name in ORC_UNITS:
+        s = orc_unit_shapes(name)
+    elif name.startswith("oath_"):
+        s = oath_shapes(name)
     elif name == "pause":
         s.append(RoundRect(4.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
         s.append(RoundRect(12.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
@@ -279,6 +381,14 @@ def shapes_for(name: str) -> list[Shape]:
         raise ValueError(f"Unknown icon: {name}")
     return s
 
+
+ORC_UNITS: tuple[str, ...] = (
+    "orc_worker",
+    "cleaver",
+    "drummer",
+    "elite_cleaver",
+    "elite_drummer",
+)
 
 ICON_NAMES: tuple[str, ...] = (
     "wood",
@@ -300,6 +410,14 @@ ICON_NAMES: tuple[str, ...] = (
     "goblin_worker",
     "stabber",
     "boomer",
+    "glory",
+    *ORC_UNITS,
+    "oath_tear_it_down",
+    "oath_first_blood",
+    "oath_nobody_falls",
+    "oath_hold_the_ground",
+    "oath_call_to_arms",
+    "oath_raise_the_hall",
 )
 
 

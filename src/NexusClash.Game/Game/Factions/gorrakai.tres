@@ -1,0 +1,236 @@
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=44 format=3]
+
+[ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Factions/BotExpansionDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Factions/Rules/OathsDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/Factions/Rules/OathDefinition.cs" id="7"]
+[ext_resource type="Script" path="res://Game/Factions/Rules/RuleStatusDefinition.cs" id="8"]
+[ext_resource type="Script" path="res://Game/Factions/Rules/RuleMeasureDefinition.cs" id="9"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/gorrakai.png" id="guide_picture"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_tear_it_down.png" id="icon_tear_it_down"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_first_blood.png" id="icon_first_blood"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_nobody_falls.png" id="icon_nobody_falls"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_hold_the_ground.png" id="icon_hold_the_ground"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_call_to_arms.png" id="icon_call_to_arms"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_raise_the_hall.png" id="icon_raise_the_hall"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/glory.png" id="icon_glory"]
+
+[sub_resource type="Resource" id="tear_it_down"]
+script = ExtResource("7")
+Task = 0
+Count = 1
+Seconds = 120.0
+Reward = 20
+Id = "tear_it_down"
+DisplayName = "Tear It Down"
+Description = "Destroy an enemy building within {seconds} s. Pays {reward} Glory."
+Icon = ExtResource("icon_tear_it_down")
+
+[sub_resource type="Resource" id="first_blood"]
+script = ExtResource("7")
+Task = 1
+Count = 3
+Seconds = 90.0
+Reward = 15
+Id = "first_blood"
+DisplayName = "First Blood"
+Description = "Defeat {count} enemy Combat units within {seconds} s. Pays {reward} Glory."
+Icon = ExtResource("icon_first_blood")
+
+[sub_resource type="Resource" id="nobody_falls"]
+script = ExtResource("7")
+Task = 2
+Count = 1
+Seconds = 60.0
+Reward = 12
+Id = "nobody_falls"
+DisplayName = "Nobody Falls"
+Description = "Hurt an enemy, and lose none of your own Units for {seconds} s. Pays {reward} Glory."
+Icon = ExtResource("icon_nobody_falls")
+
+[sub_resource type="Resource" id="hold_the_ground"]
+script = ExtResource("7")
+Task = 3
+Count = 4
+Seconds = 120.0
+HoldSeconds = 40.0
+Reward = 15
+Id = "hold_the_ground"
+DisplayName = "Hold the Ground"
+Description = "Keep {count} fighters closer to an enemy HQ than to yours for {hold} s without a break, within {seconds} s. Pays {reward} Glory."
+Icon = ExtResource("icon_hold_the_ground")
+
+[sub_resource type="Resource" id="call_to_arms"]
+script = ExtResource("7")
+Task = 4
+Count = 4
+Seconds = 90.0
+Reward = 8
+Id = "call_to_arms"
+DisplayName = "Call to Arms"
+Description = "Retrain {count} fighters within {seconds} s. Elites count too. Pays {reward} Glory."
+Icon = ExtResource("icon_call_to_arms")
+
+[sub_resource type="Resource" id="raise_the_hall"]
+script = ExtResource("7")
+Task = 5
+Count = 2
+Seconds = 120.0
+Reward = 8
+Id = "raise_the_hall"
+DisplayName = "Raise the Hall"
+Description = "Finish {count} buildings within {seconds} s. Pays {reward} Glory."
+Icon = ExtResource("icon_raise_the_hall")
+
+[sub_resource type="Resource" id="status_sworn"]
+script = ExtResource("8")
+Id = "sworn"
+Title = "{subject}"
+Description = "Your sworn Oath. Every player sees it, and can try to break it."
+
+[sub_resource type="Resource" id="status_kept"]
+script = ExtResource("8")
+Id = "kept"
+Title = "Kept: {subject}"
+Description = "The Oath was kept and has paid its Glory."
+Tone = 1
+
+[sub_resource type="Resource" id="status_broken"]
+script = ExtResource("8")
+Id = "broken"
+Title = "Broken: {subject}"
+Description = "The Oath was not kept in time."
+Tone = 2
+
+[sub_resource type="Resource" id="status_weakened"]
+script = ExtResource("8")
+Id = "weakened"
+Title = "Oathbreakers"
+Description = "Their Units deal 20% less damage."
+Tone = 2
+Icon = ExtResource("icon_glory")
+
+[sub_resource type="Resource" id="status_offered"]
+script = ExtResource("8")
+Id = "offered"
+Title = "Oaths on offer"
+Description = "Choose one to swear. Every player will see it. Kept, it pays Glory; broken, your Units deal 20% less damage for 30 s."
+Icon = ExtResource("icon_glory")
+ChoicePrompt = "Swear an Oath"
+ChoiceBlocked = "Needs a finished Moot Stone"
+
+[sub_resource type="Resource" id="status_no_place"]
+script = ExtResource("8")
+Id = "no_place"
+Title = "No Moot Stone"
+Description = "Build a Moot Stone to swear Oaths."
+Icon = ExtResource("icon_glory")
+
+[sub_resource type="Resource" id="measure_destroyed"]
+script = ExtResource("9")
+Id = "destroyed"
+Text = "{amount}/{goal} buildings destroyed"
+
+[sub_resource type="Resource" id="measure_defeated"]
+script = ExtResource("9")
+Id = "defeated"
+Text = "{amount}/{goal} Combat units defeated"
+
+[sub_resource type="Resource" id="measure_hurt"]
+script = ExtResource("9")
+Id = "hurt"
+Text = "{amount}/{goal} enemies hurt"
+
+[sub_resource type="Resource" id="measure_forward"]
+script = ExtResource("9")
+Id = "forward"
+Text = "{amount}/{goal} fighters in place"
+
+[sub_resource type="Resource" id="measure_held"]
+script = ExtResource("9")
+Id = "held"
+Text = "Held for {amount} of {goal} s"
+
+[sub_resource type="Resource" id="measure_retrained"]
+script = ExtResource("9")
+Id = "retrained"
+Text = "{amount}/{goal} fighters Retrained"
+
+[sub_resource type="Resource" id="measure_finished"]
+script = ExtResource("9")
+Id = "finished"
+Text = "{amount}/{goal} buildings finished"
+
+[sub_resource type="Resource" id="oaths"]
+script = ExtResource("6")
+SwornAt = "moot_stone"
+Good = "glory"
+Oaths = Array[Resource]([SubResource("tear_it_down"), SubResource("first_blood"), SubResource("nobody_falls"), SubResource("hold_the_ground"), SubResource("call_to_arms"), SubResource("raise_the_hall")])
+Offers = 3
+SecondsBetween = 20.0
+BrokenDamageFactor = 0.8
+BrokenSeconds = 30.0
+Statuses = Array[Resource]([SubResource("status_sworn"), SubResource("status_kept"), SubResource("status_broken"), SubResource("status_weakened"), SubResource("status_offered"), SubResource("status_no_place")])
+Measures = Array[Resource]([SubResource("measure_destroyed"), SubResource("measure_defeated"), SubResource("measure_hurt"), SubResource("measure_forward"), SubResource("measure_held"), SubResource("measure_retrained"), SubResource("measure_finished")])
+
+[sub_resource type="Resource" id="more_tents"]
+script = ExtResource("3")
+Building = "hide_tent"
+MaxCount = 6
+MinStockpile = Dictionary[String, int]({"wood": 100})
+
+[sub_resource type="Resource" id="scarce_wood"]
+script = ExtResource("4")
+Good = "wood"
+Below = 31
+ComparedTo = "ore"
+DonorPenalty = 80.0
+
+[sub_resource type="Resource" id="bot_plan"]
+script = ExtResource("2")
+Opening = PackedStringArray("orc_wood_station", "orc_ore_station", "fighting_ring", "moot_stone")
+Expansions = Array[Resource]([SubResource("more_tents")])
+StockedFighterCosts = 2
+CrewReleaseStock = 3
+SpareHousing = 4
+AllInAfterSeconds = 900.0
+StaffFirst = PackedStringArray("wood")
+ScarceGoods = Array[Resource]([SubResource("scarce_wood")])
+UnderstaffedDonorPenalty = 200.0
+CargoDonorPenalty = 50.0
+
+[sub_resource type="Resource" id="opening_workers"]
+script = ExtResource("5")
+Unit = "orc_worker"
+Count = 4
+
+[sub_resource type="Resource" id="guide_page"]
+script = ExtResource("guide")
+Title = "The Gorrakai: Oaths"
+Body = "With a Moot Stone the orcs swear Oaths: choose one of three in the panel under the Stockpile. Every player sees it. Kept in time, it pays Glory; broken, your Units deal 20% less damage for 30 s.
+
+Workers arrive while there is room; Hide Tents add some. In a Fighting Ring they Retrain for free into Cleavers, who strike faster the more they are hurt, or Drummers, who have no weapon but make orcs near them stronger and faster.
+
+The Moot Stone turns Cleavers and Drummers into elites for Glory. The Forge makes Metal, and the Boulder Tower throws Ore.
+
+Weakness: enemies know what you swore and can deny it. All orcs fight in melee, and without their Drummers they hit less hard."
+Picture = ExtResource("guide_picture")
+
+[resource]
+script = ExtResource("1")
+Id = "gorrakai"
+DisplayName = "Gorrakai"
+People = "Orcs"
+Rule = "They swear Oaths every player can see: a kept one pays the Glory that makes elites, and a broken one weakens them for a while."
+GuidePage = SubResource("guide_page")
+Hq = "orc_hq"
+Buildings = PackedStringArray("orc_wood_station", "orc_ore_station", "hide_tent", "fighting_ring", "forge", "moot_stone", "boulder_tower", "orc_hq")
+OpeningUnits = Array[Resource]([SubResource("opening_workers")])
+OpeningGoods = Dictionary[String, int]({"wood": 50, "ore": 30, "glory": 6})
+UnitCap = 32
+Oaths = SubResource("oaths")
+BotPlan = SubResource("bot_plan")

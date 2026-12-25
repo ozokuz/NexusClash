@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitCatalogResource" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="UnitCatalogResource" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://Game/Data/UnitCatalogResource.cs" id="1"]
 [ext_resource type="Resource" path="res://Game/Entities/Units/Worker/worker.tres" id="2"]
@@ -16,7 +16,12 @@
 [ext_resource type="Resource" path="res://Game/Heroes/BossGrizzik/boss_grizzik.tres" id="14"]
 [ext_resource type="Resource" path="res://Game/Heroes/BossGrizzik/boss_grizzik_on_foot.tres" id="15"]
 [ext_resource type="Resource" path="res://Game/Heroes/AuntieFizz/auntie_fizz.tres" id="16"]
+[ext_resource type="Resource" path="res://Game/Entities/Units/OrcWorker/orc_worker.tres" id="17"]
+[ext_resource type="Resource" path="res://Game/Entities/Units/Cleaver/cleaver.tres" id="18"]
+[ext_resource type="Resource" path="res://Game/Entities/Units/Drummer/drummer.tres" id="19"]
+[ext_resource type="Resource" path="res://Game/Entities/Units/EliteCleaver/elite_cleaver.tres" id="20"]
+[ext_resource type="Resource" path="res://Game/Entities/Units/EliteDrummer/elite_drummer.tres" id="21"]
 
 [resource]
 script = ExtResource("1")
-Units = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("7"), ExtResource("8"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])
+Units = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("7"), ExtResource("8"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21")])

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/moot_stone.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MootStone/moot_stone.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RetrainDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="cleaver_to_elite_cleaver"]
+script = ExtResource("4")
+From = "cleaver"
+To = "elite_cleaver"
+Cost = Dictionary[String, int]({"glory": 6})
+Seconds = 8.0
+
+[sub_resource type="Resource" id="drummer_to_elite_drummer"]
+script = ExtResource("4")
+From = "drummer"
+To = "elite_drummer"
+Cost = Dictionary[String, int]({"glory": 6})
+Seconds = 8.0
+
+[resource]
+script = ExtResource("1")
+Id = "moot_stone"
+DisplayName = "Moot Stone"
+Description = "Swear Oaths here, which pay Glory when kept. Retrains Cleavers and Drummers into elites for Glory, 2 at once. You may have one."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 30, "ore": 40})
+ConstructionSeconds = 12.0
+MaxHp = 300
+SightRange = 10.0
+FootprintCells = Vector2i(3, 3)
+MaxPerSide = 1
+Places = 2
+Retrains = Array[Resource]([SubResource("cleaver_to_elite_cleaver"), SubResource("drummer_to_elite_drummer")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

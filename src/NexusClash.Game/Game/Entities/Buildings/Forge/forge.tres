@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/forge.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Forge/forge.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrewMemberDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="crew_orc_worker"]
+script = ExtResource("4")
+Unit = "orc_worker"
+Speed = 0.5
+
+[resource]
+script = ExtResource("1")
+Id = "forge"
+DisplayName = "Forge"
+Description = "Smelts Wood and Ore into Metal. Needs a crew of Workers; up to 3 work faster."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
+ConstructionSeconds = 12.0
+MaxHp = 240
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+IsAutomaticFactory = true
+Places = 3
+CrewMembers = Array[Resource]([SubResource("crew_orc_worker")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
