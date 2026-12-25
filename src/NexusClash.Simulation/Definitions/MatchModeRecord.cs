@@ -23,6 +23,9 @@ public sealed record MatchModeRecord
     /// <summary>True when nobody can fight: no Unit or building has a weapon, and what is only for fighting isn't there (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
     public bool IsCombatOff { get; init; }
 
+    /// <summary>Buildings every Faction may place in this mode besides its own.</summary>
+    public ValueList<DefinitionId> Buildings { get; init; } = [];
+
     /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>
     public EconomyRecord? Economy { get; init; }
 }

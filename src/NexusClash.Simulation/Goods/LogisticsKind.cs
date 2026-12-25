@@ -5,4 +5,7 @@ public enum LogisticsKind
 {
     /// <summary>One Stockpile per Side that all its buildings share (<see cref="SideStockpiles"/>).</summary>
     SideStockpile = 1,
+
+    /// <summary>The same Stockpile, but what a building makes or takes in costs Freight on its way there (<see cref="Definitions.FreightRecord"/>).</summary>
+    FreightedStockpile = 2,
 }

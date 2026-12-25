@@ -13,7 +13,7 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, crew with, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. So does every Match mode. What a Bot plan names besides is dropped from the plan.
+    /// Map's Deposits hold, whoever uses them, and what the <paramref name="mode"/> adds: its buildings and the Goods its Charters cost. So does every Match mode. What a Bot plan names besides is dropped from the plan.
     /// A Faction's Upkeep only counts in a <paramref name="mode"/> with an economy, and is dropped in any other when nothing else needs its Good.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null)
@@ -27,12 +27,23 @@ public sealed partial class MatchDefinitions
             reach.Goods.Add(good);
         }
 
-        bool hasEconomy = ModeOrDefault(mode).Economy != null;
+        MatchModeRecord chosen = ModeOrDefault(mode);
+        bool hasEconomy = chosen.Economy != null;
         HashSet<DefinitionId> played = [.. factions.Count > 0 ? factions : [Factions[0].Id]];
         foreach (DefinitionId id in played)
         {
             reach.AddFaction(HasFaction(id) ? GetFaction(id) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(factions)));
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
+        }
+
+        foreach (DefinitionId building in chosen.Buildings)
+        {
+            reach.AddBuilding(building);
+        }
+
+        foreach (CharterRecord charter in chosen.Economy?.Land?.Charters ?? [])
+        {
+            AddGoods(reach.Goods, charter.Goods);
         }
 
         return new MatchDefinitions(
@@ -43,8 +54,15 @@ public sealed partial class MatchDefinitions
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.Trim)],
-            Modes);
+            [.. Modes.Select(each => each.Id == chosen.Id ? each : WithoutContent(each))]);
     }
+
+    /// <summary>A <paramref name="mode"/> the match isn't played in, without the content only it uses.</summary>
+    private static MatchModeRecord WithoutContent(MatchModeRecord mode) => mode with
+    {
+        Buildings = [],
+        Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
+    };
 
     /// <summary>
     /// The ids found so far. A Unit or building found adds every id its record names, so that the narrowed
@@ -121,7 +139,7 @@ public sealed partial class MatchDefinitions
             }
         }
 
-        private void AddBuilding(DefinitionId id)
+        public void AddBuilding(DefinitionId id)
         {
             if (!Buildings.Add(id))
             {

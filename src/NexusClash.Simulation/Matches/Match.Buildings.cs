@@ -91,6 +91,7 @@ public sealed partial class Match
         }
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
+        BuildOverStakes(side, site.NavFootprint);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;
@@ -166,6 +167,11 @@ public sealed partial class Match
 
         float full = SimMath.Max(0f, Definitions.GetBuilding(building.Definition).ConstructionSeconds);
         float duration = (building.IsUnderConstruction ? building.ConstructionElapsed : full) * rules.DeconstructDurationFraction;
+        if (LandRules is LandRecord land && !building.IsUnderConstruction)
+        {
+            duration = land.TakeDownSeconds;
+        }
+
         building.StartDeconstruct(duration);
         if (duration > 0f)
         {

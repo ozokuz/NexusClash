@@ -54,6 +54,7 @@ public sealed partial class Match
 
         _market = new Market(economy, Definitions.Goods);
         _books = [.. _sides.Select(side => new SideBooks(side, Credits.Of(economy.OpeningCredits)))];
+        OpenLand();
     }
 
     /// <summary>Stands the Exchange on <paramref name="map"/>, once the HQs and Deposits are there.</summary>
@@ -182,5 +183,7 @@ public sealed partial class Match
         {
             books.Walk(walker);
         }
+
+        WalkLand(walker);
     }
 }

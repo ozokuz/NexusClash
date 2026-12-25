@@ -233,6 +233,11 @@ public sealed partial class Match
             }
         }
 
+        if (unit.CanWork)
+        {
+            TickStakeErrand(unit);
+        }
+
         if (!unit.Inside.IsNone || unit.Hero is { IsWall: true })
         {
             // Its work took it into a building, or it stands as a wall and can't attack.
@@ -439,6 +444,7 @@ public sealed partial class Match
         return unit.Weapon is not { Order: CombatOrder.Charging }
             && (unit.Mover.IsMoving
                 || unit.IsWorking
+                || HasStakeErrand(unit.Id)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }
                 || unit.Weapon is { Order: not CombatOrder.Idle });
@@ -472,6 +478,7 @@ public sealed partial class Match
         return unit.IsAlive
             && !unit.Mover.IsMoving
             && !unit.IsWorking
+            && !HasStakeErrand(unit.Id)
             && unit.Hero is not ({ IsWall: true } or { IsStripping: true })
             && unit.Escort is not { IsUnderWay: true }
             && !(unit.Weapon is WeaponState weapon && (weapon.Order != CombatOrder.Idle || IsAutoFiring(unit, weapon)));

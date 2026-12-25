@@ -43,7 +43,13 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Match mode \"{mode.Id}\" switches recipes in {mode.RecipeSwitchSeconds} seconds.");
             }
 
+            foreach (DefinitionId building in mode.Buildings)
+            {
+                RequireBuilding(building, $"Match mode \"{mode.Id}\"");
+            }
+
             ValidateEconomy(mode);
+            ValidateLand(mode);
         }
     }
 }

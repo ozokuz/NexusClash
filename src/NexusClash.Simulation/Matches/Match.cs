@@ -306,7 +306,8 @@ public sealed partial class Match
     /// <summary>The logistics the Match mode names, holding each Side's opening Goods.</summary>
     private SideStockpiles CreateLogistics() => Mode.Logistics switch
     {
-        LogisticsKind.SideStockpile => new SideStockpiles(
+        // Freight changes what a delivery costs, not where Goods lie.
+        LogisticsKind.SideStockpile or LogisticsKind.FreightedStockpile => new SideStockpiles(
             _sides,
             Definitions.Goods,
             [.. Factions.Select(faction => faction.OpeningGoodsAt(Settings.StartingResourcesMultiplier))]),

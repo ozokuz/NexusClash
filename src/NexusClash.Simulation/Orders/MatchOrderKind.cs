@@ -59,6 +59,17 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side sells an amount of a Good at the Exchange, all of it or nothing.</summary>
     SellGood = 32,
+
+    // Claims. The numbers up to 39 are the Market's.
+
+    /// <summary>A Worker walks to a place and stakes it for a building, which it starts at once when its Side can pay.</summary>
+    SetStake = 40,
+
+    /// <summary>A Worker walks to a stake and pulls it out: its own Side's, or anyone's once it has expired.</summary>
+    PullStake = 41,
+
+    /// <summary>The Side raises its next Charter at the HQ, for more Claims.</summary>
+    RaiseCharter = 42,
 }
 
 /// <summary>

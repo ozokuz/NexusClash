@@ -81,6 +81,18 @@ public enum OrderRejection : byte
     /// <summary>Another Hero of the Side is alive, so it can have no other Hero building, and no second Hero.</summary>
     OtherHeroAlive = 84,
 
+    /// <summary>The building needs a Claim, and its Side has no stake there.</summary>
+    NeedsStake = 85,
+
+    /// <summary>A stake costs a Claim, and all of the Side's are in use.</summary>
+    NoClaimFree = 86,
+
+    /// <summary>Somebody's stake keeps the place.</summary>
+    Staked = 87,
+
+    /// <summary>It would close the last way from one HQ to another.</summary>
+    ClosesLastWay = 88,
+
     // Factories.
     NotAFactory = 90,
     NotAProductionBuilding = 91,
@@ -207,4 +219,15 @@ public enum OrderRejection : byte
 
     /// <summary>The Match mode has no combat, and the Order or ability is for fighting.</summary>
     CombatIsOff = 175,
+
+    // Claims. The numbers from 176 on are the Market's.
+
+    /// <summary>The stake is another Side's and hasn't expired.</summary>
+    StakeStillHeld = 190,
+
+    /// <summary>The Side has no finished HQ to do it at.</summary>
+    NeedsHq = 191,
+
+    /// <summary>The Side has raised every Charter there is.</summary>
+    NoMoreCharters = 192,
 }

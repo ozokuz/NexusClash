@@ -234,7 +234,7 @@ public sealed partial class Match
         BuildingRecord record = Definitions.GetBuilding(deploy.Building);
         BuildPlacement placement = BuildGrid.Near(record, point);
         Vector3 position = GroundCenterOf(record, placement);
-        PlacementRejection room = Reject(side, record with { Buildable = true, MaxPerSide = 0, Cost = default }, placement, position, findRoom: false);
+        PlacementRejection room = Reject(side, record with { Buildable = true, MaxPerSide = 0, Cost = default }, placement, position, PlacementPurpose.Cell);
         if (room == PlacementRejection.None && _unitsToStepOff.Count > 0)
         {
             room = PlacementRejection.BlockedByUnit;
