@@ -1,5 +1,5 @@
-"""Verify C# formatting, Python lint, tool tests, line limits, mechanical coding standards, and run
-the xUnit and gdUnit4 test suites.
+"""Verify C# formatting, Python lint, tool tests, line limits, mechanical coding standards and that
+the generated shipped numbers match the Resources, and run the xUnit and gdUnit4 test suites.
 
 Usage:
   uv run tools/check.py
@@ -39,6 +39,7 @@ from typing import IO
 
 from godot_env import SOLUTION, ensure_venv_gdignore
 from run_tests import build_commands
+from update_shipped_definitions import check_shipped_data
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
@@ -525,6 +526,7 @@ def main() -> int:
             "C# standards",
             lambda: check_csharp_standards(projects) if projects is not None else False,
         ),
+        ("shipped numbers", lambda: check_shipped_data(ROOT)),
     ]
     if args.no_godot_tests:
         print("Skipping the gdUnit4 suite (--no-godot-tests).", flush=True)

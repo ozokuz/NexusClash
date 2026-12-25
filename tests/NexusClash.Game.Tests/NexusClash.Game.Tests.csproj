@@ -22,14 +22,14 @@
   </ItemGroup>
 
   <!--
-    The simulation tests' definitions, Map rules and settings, written as plain records. Linking them
-    here lets ShippedDefinitionsTests and MapGenerationRulesConfigTests check that converting the
-    shipped Resources gives exactly those records.
+    The numbers the game ships as the simulation tests read them, generated from its Resources. ShippedDefinitionsTests
+    checks that they are up to date and writes them for tools/update_shipped_definitions.py.
   -->
   <ItemGroup>
     <Compile Include="../NexusClash.Simulation.Tests/Shared/Shipped*.cs" LinkBase="Linked" />
     <Compile Include="../NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
     <Compile Include="../NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
+    <EmbeddedResource Include="../NexusClash.Simulation.Tests/Shared/ShippedData/*.json" LogicalName="ShippedData/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

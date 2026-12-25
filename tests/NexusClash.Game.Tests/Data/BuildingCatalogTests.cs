@@ -12,7 +12,6 @@ using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.BuildBar;
-using ShippedDefinitions = NexusClash.Simulation.Tests.Shared.ShippedDefinitions;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Data;
@@ -26,13 +25,6 @@ namespace NexusClash.Tests.Data;
 public sealed class BuildingCatalogTests
 {
     private static readonly DefinitionId _watchtower = new("watchtower");
-
-    [TestCase]
-    public void TheShippedBuildingsKeepTheirIdsAndOrder()
-    {
-        AssertThat(string.Join(" ", BuildingCatalog.Default.Buildable))
-            .IsEqual(string.Join(" ", ShippedDefinitions.Create().Buildings.Where(building => building.Buildable).Select(building => building.Id)));
-    }
 
     [TestCase]
     public void ABuildingAddedToTheCatalogueShowsInTheBuildBarAndCanBePlaced()

@@ -1,0 +1,341 @@
+{
+  "Faction": {
+    "Id": "gorrakai",
+    "Hq": "orc_hq",
+    "Buildings": [
+      "orc_wood_station",
+      "orc_ore_station",
+      "hide_tent",
+      "fighting_ring",
+      "forge",
+      "moot_stone",
+      "boulder_tower",
+      "tusk_hall",
+      "great_drum",
+      "orc_hq"
+    ],
+    "OpeningUnits": [{ "Unit": "orc_worker", "Count": 4 }],
+    "OpeningGoods": { "wood": 50, "ore": 30, "glory": 6 },
+    "UnitCap": 32,
+    "Oaths": {
+      "SwornAt": "moot_stone",
+      "Good": "glory",
+      "Oaths": [
+        { "Id": "tear_it_down", "Seconds": 120, "Reward": 20 },
+        { "Id": "first_blood", "Task": "DefeatCombatUnits", "Count": 3, "Seconds": 90, "Reward": 15 },
+        { "Id": "nobody_falls", "Task": "LoseNobody", "Seconds": 60, "Reward": 12 },
+        { "Id": "hold_the_ground", "Task": "HoldGround", "Count": 4, "Seconds": 120, "HoldSeconds": 40, "Reward": 15 },
+        { "Id": "call_to_arms", "Task": "RetrainFighters", "Count": 4, "Seconds": 90, "Reward": 8 },
+        { "Id": "raise_the_hall", "Task": "FinishBuildings", "Count": 2, "Seconds": 120, "Reward": 8 }
+      ],
+      "SecondsBetween": 20,
+      "BrokenDamageFactor": 0.8,
+      "BrokenSeconds": 30
+    },
+    "BotPlan": {
+      "Opening": ["orc_wood_station", "orc_ore_station", "fighting_ring", "moot_stone", "forge"],
+      "Expansions": [{ "Building": "hide_tent", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],
+      "StockedFighterCosts": 2,
+      "SpareHousing": 4,
+      "CrewReleaseStock": 3,
+      "AllInAfterSeconds": 900,
+      "StaffFirst": ["wood"],
+      "ScarceGoods": [{ "Good": "wood", "Below": 31, "ComparedTo": "ore", "DonorPenalty": 80 }],
+      "UnderstaffedDonorPenalty": 200,
+      "CargoDonorPenalty": 50
+    }
+  },
+  "Goods": [{ "Id": "glory" }],
+  "Units": [
+    {
+      "Id": "orc_worker",
+      "MaxHp": 80,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Gathering": { "Goods": ["wood", "ore"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "CanBuild": true,
+      "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "cleaver",
+      "MaxHp": 110,
+      "Speed": 3.4,
+      "SightRange": 10,
+      "Weapon": {
+        "Damage": 11,
+        "Interval": 1.1,
+        "Range": 1.25,
+        "PicksTargets": true,
+        "Charge": { "EngageRange": 8, "Leash": 12 },
+        "WoundedAttackSpeed": 1.5
+      },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "drummer",
+      "MaxHp": 80,
+      "Speed": 3.4,
+      "SightRange": 10,
+      "Aura": {
+        "Radius": 6,
+        "Units": ["orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum"],
+        "Effects": [{ "Kind": "DamageDealt", "Strength": 1.15 }, { "Kind": "MoveSpeed", "Strength": 1.1 }],
+        "StandBehind": 3
+      },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "elite_cleaver",
+      "MaxHp": 160,
+      "Speed": 3.4,
+      "SightRange": 10,
+      "Weapon": {
+        "Damage": 15,
+        "Interval": 1.1,
+        "Range": 1.25,
+        "PicksTargets": true,
+        "Charge": { "EngageRange": 8, "Leash": 12 },
+        "WoundedAttackSpeed": 1.5
+      },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "elite_drummer",
+      "MaxHp": 110,
+      "Speed": 3.4,
+      "SightRange": 10,
+      "Aura": {
+        "Radius": 6,
+        "Units": ["orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum"],
+        "Effects": [{ "Kind": "DamageDealt", "Strength": 1.25 }, { "Kind": "MoveSpeed", "Strength": 1.15 }],
+        "StandBehind": 3
+      },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "warmother_ursha",
+      "MaxHp": 400,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 20, "Interval": 1.1, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          {
+            "Id": "witness_me",
+            "Effect": { "$type": "DefeatReward", "Good": "glory", "ForCombatUnit": 2, "ForOtherUnit": 1, "ForHero": 5 }
+          },
+          {
+            "Id": "challenge",
+            "Kind": "Castable",
+            "Targeting": "EnemyUnit",
+            "CooldownSeconds": 25,
+            "CastRange": 6,
+            "Effect": { "$type": "ChallengeUnit", "Seconds": 5 }
+          },
+          {
+            "Id": "bloodroar",
+            "Kind": "Castable",
+            "CooldownSeconds": 60,
+            "Effect": {
+              "$type": "AffectUnits",
+              "Affected": "Team",
+              "Radius": 7,
+              "Units": ["orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum"],
+              "Conditions": [{ "Kind": "Undying", "Seconds": 3, "Strength": 1 }],
+              "PushMetres": 0,
+              "PushSpeed": 0
+            }
+          },
+          { "Id": "oath_keeper", "Effect": { "$type": "ShorterOathPenalty", "TimeFactor": 0.5 } },
+          { "Id": "swear_it_loud", "Kind": "Castable", "CooldownSeconds": 90, "Choices": [1, 2], "Effect": { "$type": "ChangeOath" } }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "skarn_one_drum",
+      "MaxHp": 330,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 15, "Interval": 1, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          { "Id": "rhythm", "Effect": { "$type": "Rhythm", "WindowSeconds": 12, "StepBonus": 0.2, "MaxBonus": 0.4 } },
+          {
+            "Id": "war_beat",
+            "Kind": "Active",
+            "CooldownSeconds": 5,
+            "Effect": {
+              "$type": "DrumBeat",
+              "Radius": 8,
+              "AttackFactor": 1.4,
+              "Units": ["orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum"]
+            }
+          },
+          {
+            "Id": "break_the_beat",
+            "Kind": "Castable",
+            "CooldownSeconds": 25,
+            "Effect": {
+              "$type": "AffectUnits",
+              "Affected": "Enemies",
+              "Radius": 5,
+              "Units": [],
+              "Conditions": [{ "Kind": "Silenced", "Seconds": 3, "Strength": 1 }],
+              "PushMetres": 4,
+              "PushSpeed": 8
+            }
+          },
+          { "Id": "work_song", "Effect": { "$type": "WorkerSpeedAura", "Radius": 10, "Factor": 1.3 } },
+          {
+            "Id": "sound_the_moot",
+            "Kind": "Castable",
+            "CooldownSeconds": 60,
+            "Effect": { "$type": "CallCombatUnits", "Seconds": 10, "MoveFactor": 1.3 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    }
+  ],
+  "Buildings": [
+    {
+      "Id": "orc_wood_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "wood"
+    },
+    {
+      "Id": "orc_ore_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "ore"
+    },
+    {
+      "Id": "hide_tent",
+      "Buildable": true,
+      "Cost": { "wood": 35 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 150,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Housing": 4,
+      "Arrivals": { "Unit": "orc_worker", "Seconds": 90 }
+    },
+    {
+      "Id": "fighting_ring",
+      "Buildable": true,
+      "Cost": { "wood": 45, "ore": 25 },
+      "ConstructionSeconds": 14,
+      "MaxHp": 260,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 4,
+      "Retrains": [
+        { "From": "orc_worker", "To": "cleaver", "Seconds": 16 },
+        { "From": "orc_worker", "To": "drummer", "Seconds": 16 },
+        { "From": "cleaver", "To": "orc_worker", "Seconds": 6 },
+        { "From": "drummer", "To": "orc_worker", "Seconds": 6 },
+        { "From": "elite_cleaver", "To": "orc_worker", "Refund": { "glory": 3 }, "Seconds": 6 },
+        { "From": "elite_drummer", "To": "orc_worker", "Refund": { "glory": 3 }, "Seconds": 6 }
+      ]
+    },
+    {
+      "Id": "forge",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "orc_worker", "Speed": 0.5 }] }
+    },
+    {
+      "Id": "moot_stone",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "wood": 30, "ore": 40 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 300,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Places": 2,
+      "Retrains": [
+        { "From": "cleaver", "To": "elite_cleaver", "Cost": { "glory": 6 }, "Seconds": 8 },
+        { "From": "drummer", "To": "elite_drummer", "Cost": { "glory": 6 }, "Seconds": 8 }
+      ]
+    },
+    {
+      "Id": "boulder_tower",
+      "Buildable": true,
+      "Cost": { "wood": 35, "ore": 25, "metal": 4 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 220,
+      "SightRange": 12,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "WeaponDamage": 24,
+      "ShotInterval": 2.2,
+      "WeaponRange": 9,
+      "WeaponGood": "ore"
+    },
+    {
+      "Id": "orc_hq",
+      "Buildable": true,
+      "MaxPerSide": 2,
+      "Cost": { "wood": 120, "ore": 80 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 800,
+      "SightRange": 18,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsHq": true,
+      "Housing": 8,
+      "Arrivals": { "Unit": "orc_worker", "Seconds": 50 }
+    },
+    {
+      "Id": "tusk_hall",
+      "Buildable": true,
+      "Cost": { "wood": 60, "ore": 35, "metal": 14 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "warmother_ursha", "ReviveCost": { "metal": 20, "glory": 6 } }
+    },
+    {
+      "Id": "great_drum",
+      "Buildable": true,
+      "Cost": { "wood": 60, "ore": 35, "metal": 14 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "skarn_one_drum", "ReviveCost": { "metal": 20, "glory": 6 } }
+    }
+  ],
+  "Recipes": [{ "Factory": "forge", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }]
+}

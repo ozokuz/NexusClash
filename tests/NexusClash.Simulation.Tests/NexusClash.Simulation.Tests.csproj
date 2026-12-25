@@ -30,6 +30,11 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- The numbers the game ships, generated from its Resources (Shared/ShippedData.cs). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Shared/ShippedData/*.json" LogicalName="ShippedData/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>

@@ -15,21 +15,18 @@ using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
-using ShippedDefinitions = NexusClash.Simulation.Tests.Shared.ShippedDefinitions;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Data;
 
-/// <summary>Tests for GoodCatalog display order, descriptions, and shortage formatting.</summary>
+/// <summary>Tests for GoodCatalog names, descriptions, and shortage formatting.</summary>
 [TestSuite]
 public sealed class GoodCatalogTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void GoodCatalogProvidesDisplayOrderNamesUsesAndShortageFormatting()
+    public void GoodCatalogProvidesNamesUsesAndShortageFormatting()
     {
-        AssertThat(GoodCatalog.All.ToArray()).IsEqual(ShippedDefinitions.Create().Goods.Select(good => good.Id).ToArray());
-
         foreach (DefinitionId good in GoodCatalog.All)
         {
             AssertThat(GoodCatalog.GetDisplayName(good).ToSnakeCase().Replace(' ', '_')).IsEqual(good.Value);

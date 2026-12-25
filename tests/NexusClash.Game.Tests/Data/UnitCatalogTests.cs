@@ -18,7 +18,6 @@ using NexusClash.Ui.Hud.FactoryPanel;
 using NexusClash.Ui.Hud.IdleFinder;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Screens;
-using ShippedDefinitions = NexusClash.Simulation.Tests.Shared.ShippedDefinitions;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Data;
@@ -34,11 +33,8 @@ public sealed class UnitCatalogTests
     private static readonly DefinitionId _scout = new("scout");
 
     [TestCase]
-    public void TheShippedUnitsKeepTheirIdsOrderAndKeys()
+    public void AUnitsQueueKeyIsThatOfItsPlaceInTheList()
     {
-        ValueList<UnitRecord> shipped = ShippedDefinitions.Create().Units;
-        AssertThat(string.Join(" ", UnitCatalog.Default.All.Select(r => r.Id))).IsEqual(string.Join(" ", shipped.Select(unit => unit.Id)));
-        AssertThat(UnitCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(shipped.Select(unit => unit.Gathering != null).ToArray());
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.Z);
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.X);
     }

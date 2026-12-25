@@ -1,0 +1,263 @@
+{
+  "Faction": {
+    "Id": "elarans",
+    "Hq": "elaran_hq",
+    "Buildings": [
+      "wood_station",
+      "ore_station",
+      "crystal_station",
+      "house",
+      "barracks",
+      "smelter",
+      "mana_well",
+      "arcane_tower",
+      "captains_quarters",
+      "mana_spire",
+      "elaran_hq"
+    ],
+    "OpeningUnits": [{ "Unit": "human_worker", "Count": 5 }],
+    "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "mana": 24 },
+    "UnitCap": 32,
+    "BotPlan": {
+      "Opening": ["wood_station", "ore_station", "smelter", "crystal_station", "barracks", "mana_well"],
+      "StockedFighterCosts": 2,
+      "SpareHousing": 2,
+      "CrewReleaseStock": 3,
+      "StaffFirst": ["crystal"],
+      "ScarceGoods": [
+        { "Good": "wood", "Below": 41, "ComparedTo": "ore", "DonorPenalty": 80 },
+        { "Good": "crystal", "Below": 16, "DonorPenalty": 60 }
+      ],
+      "UnderstaffedDonorPenalty": 200,
+      "CargoDonorPenalty": 50
+    }
+  },
+  "Goods": [{ "Id": "mana" }],
+  "Units": [
+    {
+      "Id": "human_worker",
+      "MaxHp": 80,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Gathering": { "Goods": ["wood", "ore", "crystal"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "CanBuild": true,
+      "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "guard",
+      "MaxHp": 110,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Weapon": { "Damage": 12, "Interval": 1, "Range": 1.25, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "ShieldBlockChance": 0.3,
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "mage",
+      "MaxHp": 80,
+      "Speed": 3,
+      "SightRange": 12,
+      "Weapon": { "Damage": 24, "Interval": 2, "Range": 8, "PicksTargets": true, "Magazine": { "Capacity": 12, "Good": "mana" } },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "maren_vale",
+      "MaxHp": 360,
+      "Speed": 3.5,
+      "SightRange": 12,
+      "Weapon": { "Damage": 18, "Interval": 1, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          { "Id": "first_in", "Effect": { "$type": "FocusDamage", "DamageBonus": 0.3, "Seconds": 2.5 } },
+          {
+            "Id": "shield_wall",
+            "Kind": "Castable",
+            "CooldownSeconds": 30,
+            "Effect": { "$type": "BlockShots", "Radius": 7, "Seconds": 5, "MoveFactor": 0.5, "Units": ["guard"] }
+          },
+          {
+            "Id": "to_arms",
+            "Kind": "Castable",
+            "CooldownSeconds": 60,
+            "Effect": { "$type": "TemporaryJob", "Radius": 8, "Seconds": 15, "From": "human_worker", "To": "guard" }
+          },
+          { "Id": "many_hats", "Effect": { "$type": "RetrainSpeed", "Factor": 1.5 } },
+          {
+            "Id": "many_hands",
+            "Kind": "Castable",
+            "Targeting": "Building",
+            "CooldownSeconds": 30,
+            "CastRange": 12,
+            "Effect": { "$type": "CallBuilders", "Radius": 12, "RepairHpPerSecond": 4 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "ysolde_tarn",
+      "MaxHp": 280,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 22, "Interval": 1.5, "Range": 8, "PicksTargets": true, "FiresFreely": true },
+      "Hero": {
+        "Abilities": [
+          { "Id": "overflow", "Effect": { "$type": "FreeShotAura", "Radius": 8, "Chance": 0.35, "Units": ["mage"] } },
+          {
+            "Id": "mana_lance",
+            "Kind": "Castable",
+            "Targeting": "Direction",
+            "CooldownSeconds": 12,
+            "Effect": {
+              "$type": "PiercingLine",
+              "Width": 1,
+              "Damage": 20,
+              "Length": 8,
+              "Good": "mana",
+              "MaxGoods": 12,
+              "DamagePerGood": 3,
+              "LengthPerGood": 0.5
+            }
+          },
+          {
+            "Id": "starfall",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 30,
+            "CastRange": 11,
+            "Effect": { "$type": "DamageStorm", "Radius": 3, "Seconds": 4, "PulseSeconds": 0.5, "Damage": 8 }
+          },
+          { "Id": "wellspring", "Effect": { "$type": "WorkSpeedAura", "Radius": 10, "Factor": 1.5, "Buildings": ["mana_well"] } },
+          {
+            "Id": "open_the_way",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 60,
+            "CastRange": 20,
+            "Effect": { "$type": "PortalPair", "Radius": 0.75, "Seconds": 10, "ExitRings": [1.2, 1.9, 2.6, 3.3], "ExitSteps": 12 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    }
+  ],
+  "Buildings": [
+    {
+      "Id": "house",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 10 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Housing": 4,
+      "Arrivals": { "Unit": "human_worker", "Seconds": 60 }
+    },
+    {
+      "Id": "barracks",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 4,
+      "Retrains": [
+        { "From": "human_worker", "To": "guard", "Cost": { "wood": 10, "metal": 6 }, "Seconds": 12 },
+        { "From": "human_worker", "To": "mage", "Cost": { "crystal": 4, "metal": 6 }, "Seconds": 18 },
+        { "From": "guard", "To": "human_worker", "Seconds": 6 },
+        { "From": "mage", "To": "human_worker", "Seconds": 6 }
+      ]
+    },
+    {
+      "Id": "smelter",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "human_worker", "Speed": 0.5 }] }
+    },
+    {
+      "Id": "mana_well",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "human_worker", "Speed": 0.5 }] },
+      "RearmGood": "mana"
+    },
+    {
+      "Id": "arcane_tower",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 15 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 180,
+      "SightRange": 12,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 1,
+      "Crew": { "Members": [{ "Unit": "mage", "Speed": 1 }], "EmptySpeed": 1 },
+      "WeaponDamage": 20,
+      "ShotInterval": 2,
+      "WeaponRange": 9,
+      "WeaponGood": "mana"
+    },
+    {
+      "Id": "elaran_hq",
+      "Buildable": true,
+      "MaxPerSide": 2,
+      "Cost": { "wood": 120, "ore": 80 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 800,
+      "SightRange": 18,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsHq": true,
+      "Housing": 8,
+      "Arrivals": { "Unit": "human_worker", "Seconds": 50 }
+    },
+    {
+      "Id": "captains_quarters",
+      "Buildable": true,
+      "Cost": { "wood": 60, "ore": 25, "crystal": 6, "metal": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "maren_vale", "ReviveCost": { "wood": 20, "crystal": 8, "metal": 12 } }
+    },
+    {
+      "Id": "mana_spire",
+      "Buildable": true,
+      "Cost": { "wood": 60, "ore": 25, "crystal": 6, "metal": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "ysolde_tarn", "ReviveCost": { "wood": 20, "crystal": 8, "metal": 12 } }
+    }
+  ],
+  "Recipes": [
+    { "Factory": "smelter", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    { "Factory": "mana_well", "OutputGood": "mana", "OutputAmount": 8, "Inputs": { "crystal": 1 }, "CycleSeconds": 6 }
+  ]
+}

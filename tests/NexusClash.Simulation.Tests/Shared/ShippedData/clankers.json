@@ -1,0 +1,284 @@
+{
+  "Faction": {
+    "Id": "clankers",
+    "Hq": "hq",
+    "Buildings": [
+      "wood_station",
+      "ore_station",
+      "crystal_station",
+      "metal_factory",
+      "robot_factory",
+      "munitions_factory",
+      "turret",
+      "switch_room",
+      "blast_dock",
+      "hq"
+    ],
+    "OpeningUnits": [{ "Unit": "worker", "Count": 4 }],
+    "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "ammo": 24 },
+    "UnitCap": 24,
+    "BotPlan": {
+      "Opening": ["wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory"],
+      "Expansions": [
+        { "Building": "metal_factory", "MaxCount": 2, "MinStockpile": { "wood": 50, "ore": 35 } },
+        { "Building": "munitions_factory", "MaxCount": 2, "MinStockpile": { "wood": 60, "ore": 40, "metal": 6 } },
+        { "Building": "robot_factory", "MaxCount": 2 }
+      ],
+      "StockedFighterCosts": 2,
+      "StaffFirst": ["crystal"],
+      "ScarceGoods": [
+        { "Good": "wood", "Below": 31, "ComparedTo": "ore", "DonorPenalty": 80 },
+        { "Good": "crystal", "Below": 16, "DonorPenalty": 60 }
+      ],
+      "UnderstaffedDonorPenalty": 200,
+      "CargoDonorPenalty": 50
+    }
+  },
+  "Goods": [
+    { "Id": "wood", "DepositYield": 200 },
+    { "Id": "ore", "DepositYield": 200 },
+    { "Id": "crystal", "DepositYield": 75 },
+    { "Id": "metal" },
+    { "Id": "ammo" }
+  ],
+  "Units": [
+    {
+      "Id": "worker",
+      "BuildCost": { "crystal": 2, "metal": 4 },
+      "BuildSeconds": 15,
+      "MaxHp": 80,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Gathering": { "Goods": ["wood", "ore", "crystal"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "CanBuild": true,
+      "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "combat_robot",
+      "BuildCost": { "crystal": 4, "metal": 8 },
+      "BuildSeconds": 24,
+      "MaxHp": 120,
+      "Speed": 3,
+      "SightRange": 12,
+      "Weapon": { "Damage": 10, "Interval": 1, "Range": 7, "PicksTargets": true, "Magazine": { "Capacity": 24, "Good": "ammo" } },
+      "InteractionReach": 1.25,
+      "Height": 1.5
+    },
+    {
+      "Id": "foreman_01",
+      "MaxHp": 300,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 14, "Interval": 1, "Range": 7, "PicksTargets": true, "FiresFreely": true },
+      "Hero": {
+        "Abilities": [
+          {
+            "Id": "hazard_pay",
+            "Effect": { "$type": "WoundedDamageAura", "Radius": 8, "MaxBonus": 0.5, "Units": ["worker", "combat_robot"] }
+          },
+          {
+            "Id": "overclock",
+            "Kind": "Castable",
+            "CooldownSeconds": 30,
+            "Effect": {
+              "$type": "OverclockBurst",
+              "Radius": 6,
+              "Seconds": 8,
+              "MoveFactor": 1.4,
+              "FireFactor": 1.5,
+              "TiredFactor": 0.6,
+              "Units": ["worker", "combat_robot"]
+            }
+          },
+          {
+            "Id": "drop_turret",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 35,
+            "CastRange": 8,
+            "Effect": { "$type": "DeployBuilding", "Building": "field_turret", "Seconds": 20 }
+          },
+          { "Id": "on_schedule", "Effect": { "$type": "WorkSpeedAura", "Radius": 10, "Factor": 1.25, "Buildings": [] } },
+          {
+            "Id": "double_shift",
+            "Kind": "Castable",
+            "Targeting": "Building",
+            "CooldownSeconds": 60,
+            "CastRange": 8,
+            "Effect": { "$type": "WorkBurst", "Factor": 2, "Seconds": 15, "RestSeconds": 15 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "bulwark",
+      "MaxHp": 420,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 18, "Interval": 1.2, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          { "Id": "spare_parts", "Effect": { "$type": "SalvageAura", "Radius": 8, "Hp": 30, "Units": ["worker", "combat_robot"] } },
+          { "Id": "lockdown", "Kind": "Active", "CooldownSeconds": 5, "Effect": { "$type": "StandAsWall", "Width": 3, "Depth": 0.75 } },
+          {
+            "Id": "magnet_pulse",
+            "Kind": "Castable",
+            "CooldownSeconds": 25,
+            "Effect": { "$type": "MagnetPull", "Radius": 7, "Seconds": 1.5, "Speed": 5 }
+          },
+          {
+            "Id": "load_bearer",
+            "Effect": { "$type": "PassiveHauling", "PickupRange": 3, "DropRange": 2.5, "SecondsPerGood": 1, "Capacity": 20 }
+          },
+          {
+            "Id": "hold_the_door",
+            "Kind": "Castable",
+            "Targeting": "Building",
+            "CooldownSeconds": 45,
+            "CastRange": 8,
+            "Effect": { "$type": "BraceBuilding", "Seconds": 6 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    }
+  ],
+  "Buildings": [
+    {
+      "Id": "wood_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "wood"
+    },
+    {
+      "Id": "ore_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "ore"
+    },
+    {
+      "Id": "crystal_station",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 15 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "crystal"
+    },
+    {
+      "Id": "metal_factory",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true
+    },
+    {
+      "Id": "robot_factory",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Produces": ["worker", "combat_robot"]
+    },
+    {
+      "Id": "munitions_factory",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "RearmGood": "ammo"
+    },
+    {
+      "Id": "turret",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 20 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 200,
+      "SightRange": 12,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "WeaponDamage": 12,
+      "ShotInterval": 1.2,
+      "WeaponRange": 9,
+      "WeaponGood": "ammo"
+    },
+    {
+      "Id": "hq",
+      "Buildable": true,
+      "MaxPerSide": 2,
+      "Cost": { "wood": 120, "ore": 80 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 800,
+      "SightRange": 18,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsHq": true
+    },
+    {
+      "Id": "switch_room",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 30, "crystal": 6, "metal": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "foreman_01", "ReviveCost": { "crystal": 8, "metal": 16 } }
+    },
+    {
+      "Id": "blast_dock",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 30, "crystal": 6, "metal": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "bulwark", "ReviveCost": { "crystal": 8, "metal": 16 } }
+    },
+    {
+      "Id": "field_turret",
+      "MaxHp": 120,
+      "SightRange": 10,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "WeaponDamage": 12,
+      "ShotInterval": 1,
+      "WeaponRange": 9,
+      "Magazine": 16
+    }
+  ],
+  "Recipes": [
+    { "Factory": "metal_factory", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
+    { "Factory": "munitions_factory", "OutputGood": "ammo", "OutputAmount": 12, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
+  ]
+}
