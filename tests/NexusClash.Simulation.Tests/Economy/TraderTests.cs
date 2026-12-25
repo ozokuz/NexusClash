@@ -53,7 +53,7 @@ public sealed class TraderTests
             Match match = TestDeals.OnFlatGround(seed, definitions: TestDeals.WithTraders(traders => traders with { WantsPerMille = 500 }));
             TestMatches.RunTicks(match, (int)TestDeals.Traders.Times.AnnouncedAt(0) + 1);
             TraderVisit visit = match.Trader!;
-            Credits price = Credits.Of(match.Definitions.GetGood(visit.Good).Price);
+            var price = Credits.Of(match.Definitions.GetGood(visit.Good).Price);
             Assert.True(visit.Wants ? visit.Each > price : visit.Each < price, $"{visit} is no better than the Market.");
             (visit.Wants ? wanted : brought).Add(visit.Good);
         }

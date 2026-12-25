@@ -110,7 +110,7 @@ MODELS: tuple[Model, ...] = (
         # Without its Worker, the cart and the crate on the hoist, which stand in front.
         keeps=(((-4.0, -1.5, 0.0), (4.0, 3.0, 5.0)), ((-3.0, -1.9, 2.3), (3.0, -1.5, 4.0))),
     ),
-    # The pier and the skyship keep their size and place, so that they fit together; the scenes scale them.
+    # The pier and the skyship keep their size and place, so that they fit together.
     Model(
         "trader_skyship",
         "World/Traders/trader_landing",
@@ -148,7 +148,7 @@ MODELS: tuple[Model, ...] = (
         3,
         longest_side=2.8,
         blend="modes/art/short-economy/blend/brokers_office.blend",
-        # The house, its balcony and the ticker machine, without the people, the strip and the notices.
+        # The house, its balcony and the ticker machine, without the people and the notices.
         keeps=(
             ((-1.4, -0.62, 0.0), (1.4, 1.5, 5.1)),
             ((-1.25, -1.1, 1.7), (1.25, -0.62, 2.22)),
