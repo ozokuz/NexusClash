@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Retrain: a Unit walks to a building that offers its change of job, waits there until a place is
-/// free and its Side can pay, trains inside (see Match.UnitsInside.cs) and comes out with the new
+/// free, its Side can pay and its Unit cap has room for a larger job, trains inside (see Match.UnitsInside.cs) and comes out with the new
 /// definition, its entity id and its share of HP kept. The training is paid, and the Unit's cargo and Ammo
 /// go to its Side's Goods, when it goes in; a change back refunds a share of the change it undoes
 /// when it is done. Waiting Units are served in entity-id order.
@@ -116,7 +116,7 @@ public sealed partial class Match
         }
 
         GoodsContext at = new(building.Id, building.Position);
-        if (!HasFreePlace(building) || !Goods.CanAfford(unit.Side, at, change.Cost))
+        if (!HasFreePlace(building) || !HasRoomToBecome(unit, order.To) || !Goods.CanAfford(unit.Side, at, change.Cost))
         {
             return;
         }

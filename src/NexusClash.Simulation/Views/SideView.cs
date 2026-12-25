@@ -9,8 +9,10 @@ namespace NexusClash.Simulation.Views;
 /// </summary>
 /// <param name="Faction">The Faction it plays.</param>
 /// <param name="Goods">Its side-wide Goods; null when hidden.</param>
-/// <param name="UnitCount">What counts against its Unit cap; null when hidden.</param>
+/// <param name="UnitCount">How many Units count against its Unit cap; null when hidden.</param>
 /// <param name="UnitCap">Its Unit cap. With Housing this follows what the Side has built, so another Side sees its Faction's maximum instead.</param>
 /// <param name="Hero">Its Hero, or the time until it gets one; null when hidden.</param>
+/// <param name="HalfPlacesUsed">The room those Units take, in half places of its Unit cap; null when hidden.</param>
 public sealed record SideView(
-    SideId Side, TeamId Team, DefinitionId Faction, bool IsDefeated, GoodAmounts? Goods, int? UnitCount, int UnitCap, SideHeroView? Hero = null);
+    SideId Side, TeamId Team, DefinitionId Faction, bool IsDefeated, GoodAmounts? Goods, int? UnitCount, int UnitCap, SideHeroView? Hero = null,
+    int? HalfPlacesUsed = null);

@@ -9,7 +9,7 @@ internal sealed partial class BotEconomyDirector
 {
     public void TickUnitProduction(BotWorld w, bool hasFullReserve)
     {
-        if (w.Match.UnitCountOf(w.Side) >= w.Match.UnitCapOf(w.Side))
+        if (!w.Match.HasRoomFor(w.Side, halfPlaces: 1))
         {
             return;
         }
@@ -28,6 +28,7 @@ internal sealed partial class BotEconomyDirector
             }
 
             if (PickUnitToBuild(w, w.Match.Definitions.GetBuilding(b.Definition), desiredWorkers) is UnitRecord next
+                && w.Match.HasRoomFor(w.Side, next.HalfPlaces)
                 && !(_isSavingForHero && hasFullReserve && BotRoster.IsFighter(next)))
             {
                 w.EnqueueUnit(b, next.Id);

@@ -21,6 +21,6 @@ public sealed record ArrivalView(DefinitionId Unit, float Progress, float Remain
             arrivals.Unit,
             SimMath.Clamp(state.Elapsed / arrivals.Seconds, 0f, 1f),
             SimMath.Max(0f, arrivals.Seconds - state.Elapsed),
-            match.UnitCountOf(building.Side) >= match.UnitCapOf(building.Side));
+            !match.HasRoomFor(building.Side, arrivals.Unit));
     }
 }

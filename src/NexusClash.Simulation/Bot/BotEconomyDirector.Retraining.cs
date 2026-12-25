@@ -98,7 +98,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>True when the Side has room for one more Unit and a finished building that brings one that <paramref name="fits"/>, or makes one it can pay for.</summary>
     private static bool CanGetOtherwise(BotWorld w, Func<UnitRecord, bool> fits)
     {
-        if (w.Match.UnitCountOf(w.Side) >= w.Match.UnitCapOf(w.Side))
+        if (!w.Match.HasRoomFor(w.Side, halfPlaces: 1))
         {
             return false;
         }

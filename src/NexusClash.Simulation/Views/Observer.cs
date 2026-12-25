@@ -63,7 +63,8 @@ public static partial class Observer
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
-                mine ? HeroOf(match, each) : null));
+                mine ? HeroOf(match, each) : null,
+                mine ? match.HalfPlacesUsedBy(each) : null));
         }
 
         List<UnitView> units = new();

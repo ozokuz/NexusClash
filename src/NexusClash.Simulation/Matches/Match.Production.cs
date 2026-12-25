@@ -12,37 +12,11 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Factory production: Production building queues and automatic factory cycles, run in each factory's
-/// building slot of the Side phase. A Unit build takes a Unit cap slot and its cost when it
+/// building slot of the Side phase. A Unit build takes its room in the Unit cap and its cost when it
 /// starts; the finished Unit spawns on reachable navmesh next to the factory.
 /// </summary>
 public sealed partial class Match
 {
-    private readonly int[] _reservedUnitSlots = new int[SideIds.All.Count];
-
-
-    /// <summary>What counts against <paramref name="side"/>'s Unit cap: its live Units, those inside buildings too, and its running Unit builds; never its Hero.</summary>
-    public int UnitCountOf(SideId side)
-    {
-        int count = _reservedUnitSlots[(int)side];
-        foreach (UnitState unit in _units)
-        {
-            if (unit.Side == side && unit.IsAlive && unit.Hero == null)
-            {
-                count++;
-            }
-        }
-
-        foreach (UnitState unit in _unitsInside)
-        {
-            if (unit.Side == side && unit.IsAlive && unit.Hero == null)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
     /// <summary>
     /// Adds <paramref name="unit"/> to the back of Production building <paramref name="factory"/>'s queue; false when it is
     /// no live Production building. The EnqueueUnit order checks the rest (the Unit type, a full queue) first.
@@ -168,7 +142,7 @@ public sealed partial class Match
         }
 
         UnitRecord next = Definitions.GetUnit(queue.Waiting[0]);
-        if (UnitCountOf(building.Side) >= UnitCapOf(building.Side))
+        if (!HasRoomFor(building.Side, next.HalfPlaces))
         {
             queue.SetBlock(ProductionBlock.UnitCap, default);
             return;
@@ -182,14 +156,12 @@ public sealed partial class Match
             return;
         }
 
-        _reservedUnitSlots[(int)building.Side]++;
         queue.StartNext(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, next.BuildSeconds));
     }
 
     private void CompleteUnitBuild(BuildingState building, ProductionBuildingState queue)
     {
         DefinitionId unit = queue.EndActiveBuild();
-        ReleaseUnitSlot(building.Side);
         SpawnBeside(building, unit);
     }
 
@@ -274,7 +246,7 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>A factory left the match: its running Unit build gives its cap slot back and its queue empties. Nothing is refunded.</summary>
+    /// <summary>A factory left the match: its running Unit build ends, which frees its room in the Unit cap, and its queue empties. Nothing is refunded.</summary>
     private void EndProduction(BuildingState building)
     {
         if (building.ProductionBuilding is not ProductionBuildingState queue)
@@ -285,18 +257,9 @@ public sealed partial class Match
         if (queue.HasActiveBuild)
         {
             queue.EndActiveBuild();
-            ReleaseUnitSlot(building.Side);
         }
 
         queue.ClearWaiting();
-    }
-
-    private void ReleaseUnitSlot(SideId side)
-    {
-        if (_reservedUnitSlots[(int)side] > 0)
-        {
-            _reservedUnitSlots[(int)side]--;
-        }
     }
 
     private bool TryGetLiveFactory(EntityId factory, out BuildingState building, out ProductionBuildingState queue)
@@ -446,12 +409,4 @@ public sealed partial class Match
 
     private static bool IsInsideRect(Vector3 point, Vector3 center, float halfX, float halfZ) =>
         SimMath.Abs(point.X - center.X) < halfX && SimMath.Abs(point.Z - center.Z) < halfZ;
-
-    private void WalkProduction(IStateWalker walker)
-    {
-        for (int i = 0; i < _reservedUnitSlots.Length; i++)
-        {
-            walker.Walk(ref _reservedUnitSlots[i]);
-        }
-    }
 }
