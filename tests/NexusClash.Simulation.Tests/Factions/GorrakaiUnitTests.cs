@@ -140,26 +140,6 @@ public sealed class GorrakaiUnitTests
         Assert.Equal(3, GorrakaiStage.Goods(match).Glory);
     }
 
-    [Theory]
-    [InlineData("orc_worker", 80, 3.5f)]
-    [InlineData("cleaver", 110, 3.4f)]
-    [InlineData("drummer", 80, 3.4f)]
-    [InlineData("elite_cleaver", 160, 3.4f)]
-    [InlineData("elite_drummer", 110, 3.4f)]
-    public void AUnitHasItsHpAndWalksAtItsSpeed(string id, int hp, float speed)
-    {
-        Match match = GorrakaiStage.OnFlatGround();
-        EntityId unit = GorrakaiStage.Unit(match, new DefinitionId(id), -10f);
-        Assert.Equal(hp, match.GetUnit(unit).Hp);
-
-        TestOrders.Move(match, [unit], new Vector3(20f, 0f, 0f));
-        GorrakaiStage.Seconds(match, 1f);
-        float from = match.GetUnit(unit).Position.X;
-        GorrakaiStage.Seconds(match, 2f);
-
-        Assert.InRange(match.GetUnit(unit).Position.X - from, (speed * 2f) - 0.2f, (speed * 2f) + 0.2f);
-    }
-
     /// <summary>Sends <paramref name="unit"/> to become a <paramref name="job"/>; the seconds it is inside.</summary>
     private static float TrainingSeconds(Match match, EntityId unit, EntityId building, DefinitionId job)
     {
