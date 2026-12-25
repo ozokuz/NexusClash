@@ -61,6 +61,9 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>How a Side is bought out and when the match closes, for a mode won that way; null for any other.</summary>
     [Export] public BuyoutDefinition? Buyouts { get; set; }
 
+    /// <summary>What Heroes cost and count for; null for a mode in which they are what they are elsewhere.</summary>
+    [Export] public HeroRulesDefinition? Heroes { get; set; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
 
@@ -99,6 +102,7 @@ public sealed partial class EconomyDefinition : Resource
         Brokerage = Brokerage?.ToRecord(),
         Shares = Shares?.ToRecord(),
         Buyouts = Buyouts?.ToRecord(),
+        Heroes = Heroes?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,

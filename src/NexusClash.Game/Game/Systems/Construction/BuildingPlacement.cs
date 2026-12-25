@@ -286,6 +286,8 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsStake => "Needs your stake here first",
         PlacementRejection.NoClaimFree => "No Claim free: raise a Charter at your HQ",
         PlacementRejection.Staked => "Already staked",
+        PlacementRejection.TooEarlyForHero => "Heroes come later in the match",
+        PlacementRejection.NotEnoughCredits => "Not enough Credits",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

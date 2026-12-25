@@ -208,7 +208,7 @@ public sealed partial class Match
         float best = range;
         foreach (DepositState deposit in _deposits)
         {
-            if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
+            if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good) || (HeroRules != null && !MayFetchFairly(unit.Side, deposit)))
             {
                 continue;
             }

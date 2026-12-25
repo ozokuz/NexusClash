@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://Game/Match/LateSharePriceDefinition.cs" id="16"]
 [ext_resource type="Script" path="res://Game/Match/BuyoutDefinition.cs" id="17"]
 [ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="18"]
+[ext_resource type="Script" path="res://Game/Match/HeroRulesDefinition.cs" id="19"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -156,6 +157,13 @@ HolderPerMille = 500
 WaitSeconds = 15
 DividendPerMille = 50
 
+[sub_resource type="Resource" id="heroes"]
+script = ExtResource("19")
+HomeCredits = 400
+FromSeconds = 180
+SupportCooldownSeconds = 120
+RaceWeight = 2
+
 [sub_resource type="Resource" id="economy"]
 script = ExtResource("2")
 OpeningCredits = 500
@@ -176,6 +184,7 @@ Traders = SubResource("traders")
 Brokerage = SubResource("brokerage")
 Shares = SubResource("shares")
 Buyouts = SubResource("buyouts")
+Heroes = SubResource("heroes")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
 PriceSampleSeconds = 5

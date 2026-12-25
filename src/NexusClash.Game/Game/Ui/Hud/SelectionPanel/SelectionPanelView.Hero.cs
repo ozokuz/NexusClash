@@ -76,9 +76,10 @@ public sealed partial class SelectionPanelView
         bool isMine = _side != null && hero.Side == _match?.ControlledSide;
         foreach (AbilityButton button in _abilityButtons)
         {
-            bool isOn = (hero.Conditions & (UnitConditionFlags.Wall | UnitConditionFlags.Drumming)) != 0 && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
-            int missing = definition.AbilityIn(button.Slot)?.Effect is LeaveBodyDefinition ? state.GoodsToRebuild : 0;
-            if (definition.AbilityIn(button.Slot)?.Effect is GrowingHitsDefinition)
+            AbilityDefinition? ability = button.Ability;
+            bool isOn = (hero.Conditions & (UnitConditionFlags.Wall | UnitConditionFlags.Drumming)) != 0 && ability is { Kind: AbilityKind.Active };
+            int missing = ability?.Effect is LeaveBodyDefinition ? state.GoodsToRebuild : 0;
+            if (ability?.Effect is GrowingHitsDefinition)
             {
                 button.ShowHitBonus(state.HitBonus);
             }

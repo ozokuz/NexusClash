@@ -51,9 +51,46 @@ public sealed partial class MatchConfig
         return played.Factions.First(one => one.Id == faction.Id);
     }
 
-    /// <summary>The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match; null for none, and for one the Match mode leaves out.</summary>
-    public AbilityDefinition? AbilityOf(UnitDefinition hero, AbilitySlot slot) =>
-        hero.AbilityIn(slot) is AbilityDefinition ability && !(Mode is DefinitionId mode && FindMode(mode) is { } played && !played.ToRecord().Allows(ability.ToRecord(), slot)) ? ability : null;
+    /// <summary>What Heroes cost and count for in this match; null in a Match mode in which they are what they are elsewhere.</summary>
+    public HeroRulesDefinition? HeroRules => Mode is DefinitionId mode ? FindMode(mode)?.Economy?.Heroes : null;
+
+    /// <summary>What building <paramref name="id"/> costs in Credits in this match; 0 for one paid for in Goods.</summary>
+    public int GetBuildingCredits(DefinitionId id) => Buildings.Find(id) is { IsHeroHome: true } ? HeroRules?.HomeCredits ?? 0 : 0;
+
+    private readonly Dictionary<(AbilityDefinition Ability, float Cooldown), AbilityDefinition> _slowed = [];
+
+    /// <summary>
+    /// The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match, as it is in its Match mode; null for none, and for one the mode leaves out.
+    /// </summary>
+    public AbilityDefinition? AbilityOf(UnitDefinition hero, AbilitySlot slot)
+    {
+        AbilityDefinition? ability = hero.AbilityIn(slot);
+        if (ability == null || Mode is not DefinitionId mode || FindMode(mode) is not { } played)
+        {
+            return ability;
+        }
+
+        ability = played.CombatOff ? ability.WithoutCombat ?? ability : ability;
+        if (!played.ToRecord().Allows(ability.ToRecord(), slot))
+        {
+            return null;
+        }
+
+        return ability.Kind != AbilityKind.Passive && played.Economy?.Heroes is { } rules ? Slowed(ability, rules.SupportCooldownSeconds) : ability;
+    }
+
+    /// <summary><paramref name="ability"/> with the cooldown of the Match mode; the same one each time.</summary>
+    private AbilityDefinition Slowed(AbilityDefinition ability, float cooldown)
+    {
+        if (!_slowed.TryGetValue((ability, cooldown), out AbilityDefinition? slowed))
+        {
+            slowed = (AbilityDefinition)ability.Duplicate();
+            slowed.CooldownSeconds = cooldown;
+            _slowed.Add((ability, cooldown), slowed);
+        }
+
+        return slowed;
+    }
 
     /// <summary>The Match modes as definition records; match rules that list none take the shipped ones.</summary>
     private static MatchModeRecord[] ModeRecords(MatchRulesResource rules) =>

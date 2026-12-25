@@ -122,7 +122,13 @@
             "Kind": "Castable",
             "Targeting": "Deposit",
             "CooldownSeconds": 90,
-            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6 }
+            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6, "IsFair": false },
+            "WithoutCombat": {
+              "Id": "airlift_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Deposit",
+              "Effect": { "$type": "FetchFromDeposit", "Amount": 20, "AwaySeconds": 6, "IsFair": true }
+            }
           }
         ]
       },
@@ -167,12 +173,17 @@
               "Units": ["kobold_worker", "spearling", "ember_priest", "skitch"]
             }
           },
-          { "Id": "audit", "Effect": { "$type": "CheaperRetraining", "Radius": 10, "Discount": 0.2 } },
+          {
+            "Id": "audit",
+            "Effect": { "$type": "CheaperRetraining", "Radius": 10, "Discount": 0.2 },
+            "WithoutCombat": { "Id": "audit_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Interest", "Factor": 0.5, "Radius": 0 } }
+          },
           {
             "Id": "tax_season",
             "Kind": "Castable",
             "CooldownSeconds": 75,
-            "Effect": { "$type": "TaxBuildings", "Amount": 2, "Goods": ["wood", "ore"] }
+            "Effect": { "$type": "TaxBuildings", "Amount": 2, "Goods": ["wood", "ore"] },
+            "WithoutCombat": { "Id": "tax_season_in_trade", "Kind": "Castable", "Effect": { "$type": "TaxSales", "Share": 0.1 } }
           }
         ]
       },

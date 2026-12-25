@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace NexusClash.Ui.Kit;
@@ -40,8 +41,9 @@ public sealed partial class TooltipView : CanvasLayer
             _badge.Key = content.Hotkey!;
         }
 
-        UiKit.SetText(_body, content.Body);
-        UiKit.SetActive(_body, !string.IsNullOrEmpty(content.Body));
+        string body = string.Join("\n", new[] { content.Body, content.Credits }.Where(line => !string.IsNullOrEmpty(line)));
+        UiKit.SetText(_body, body);
+        UiKit.SetActive(_body, body.Length > 0);
 
         bool hasCost = content.HasCost;
         UiKit.SetActive(_cost, hasCost);

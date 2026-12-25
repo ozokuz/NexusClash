@@ -152,7 +152,11 @@
           },
           {
             "Id": "load_bearer",
-            "Effect": { "$type": "PassiveHauling", "PickupRange": 3, "DropRange": 2.5, "SecondsPerGood": 1, "Capacity": 20 }
+            "Effect": { "$type": "PassiveHauling", "PickupRange": 3, "DropRange": 2.5, "SecondsPerGood": 1, "Capacity": 20 },
+            "WithoutCombat": {
+              "Id": "load_bearer_in_trade",
+              "Effect": { "$type": "PassiveHauling", "PickupRange": 3, "DropRange": 2.5, "SecondsPerGood": 1, "Capacity": 20 }
+            }
           },
           {
             "Id": "hold_the_door",
@@ -160,7 +164,14 @@
             "Targeting": "Building",
             "CooldownSeconds": 45,
             "CastRange": 8,
-            "Effect": { "$type": "BraceBuilding", "Seconds": 6 }
+            "Effect": { "$type": "BraceBuilding", "Seconds": 6 },
+            "WithoutCombat": {
+              "Id": "hold_the_door_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "CastRange": 8,
+              "Effect": { "$type": "OpenSooner", "Seconds": 30 }
+            }
           }
         ]
       },

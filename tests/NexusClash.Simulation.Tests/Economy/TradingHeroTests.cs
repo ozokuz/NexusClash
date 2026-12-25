@@ -73,6 +73,23 @@ public sealed class TradingHeroTests
         Assert.All(fought.Abilities, ability => Assert.Null(ability.WithoutCombat));
     }
 
+    /// <summary>A new Hero needs a second meaning for a support ability whose effect isn't among these; add an effect here once it does something without combat.</summary>
+    [Fact]
+    public void BothSupportAbilitiesOfEveryShippedHeroDoSomethingInShortEconomy()
+    {
+        System.Type[] useful =
+        [
+            typeof(WorkSpeedAura), typeof(WorkerSpeedAura), typeof(WorkBurst), typeof(PassiveHauling), typeof(CallBuilders), typeof(PortalPair), typeof(KickCranks), typeof(DeliveryScent),
+            typeof(AffectUnits), typeof(LowerCost), typeof(OpenSooner), typeof(TakeApart), typeof(PostponeContract), typeof(TaxSales), typeof(FetchFromDeposit),
+        ];
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions played = shipped.PlayedIn(shipped.Modes.Single(mode => mode.Economy?.Heroes != null));
+        HeroRecord[] heroes = [.. played.Units.Select(unit => unit.Hero).OfType<HeroRecord>()];
+        Assert.NotEmpty(heroes);
+        Assert.All(heroes.SelectMany(hero => hero.Abilities.Skip(3)), ability => Assert.Contains(ability.Effect.GetType(), useful));
+        Assert.All(heroes.SelectMany(hero => hero.Abilities.Select(ability => ability.Effect)).OfType<FetchFromDeposit>(), fetch => Assert.True(fetch.IsFair));
+    }
+
     /// <summary>A rival's Hero shows through the Fog of war, and so does its cast; its other Units don't.</summary>
     [Fact]
     public void EverybodyKnowsWhereEveryHeroIs()

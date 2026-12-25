@@ -135,6 +135,7 @@ public static class OrderRejectionText
             OrderRejection.HqNeedsAnotherHq => HqNeedsAnotherHq,
             OrderRejection.CannotDemolishHq => CannotDemolishHq,
             OrderRejection.NotAffordable => "Not enough goods",
+            OrderRejection.DepositNotFree => "Only from a Deposit that no rival uses and that runs out",
             OrderRejection.OtherHeroAlive => PlacementRejectionText.AnotherHeroAlive,
             OrderRejection.NotCastable => "That ability can't be used",
             OrderRejection.AbilityNotReady => "That ability isn't ready",

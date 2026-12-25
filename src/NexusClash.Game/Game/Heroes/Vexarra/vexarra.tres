@@ -87,6 +87,22 @@ script = ExtResource("FetchFromDeposit")
 Amount = 30
 AwaySeconds = 6.0
 
+[sub_resource type="Resource" id="airlift_in_trade_effect"]
+script = ExtResource("FetchFromDeposit")
+Amount = 20
+AwaySeconds = 6.0
+IsFair = true
+
+[sub_resource type="Resource" id="airlift_in_trade"]
+script = ExtResource("ability")
+Id = "airlift_in_trade"
+DisplayName = "Airlift"
+Description = "Flies off to a Deposit in sight, however far, and is back after {Effect.AwaySeconds} seconds with up to {Effect.Amount} of what it holds. You pay the Freight. Not from a Deposit a rival uses, nor from one that never runs out."
+Icon = ExtResource("airlift_icon")
+Kind = 1
+Targeting = 7
+Effect = SubResource("airlift_in_trade_effect")
+
 [sub_resource type="Resource" id="airlift"]
 script = ExtResource("ability")
 Id = "airlift"
@@ -97,6 +113,7 @@ Kind = 1
 Targeting = 7
 CooldownSeconds = 90.0
 Effect = SubResource("airlift_effect")
+WithoutCombat = SubResource("airlift_in_trade")
 
 [resource]
 script = ExtResource("unit")

@@ -83,7 +83,7 @@ public sealed class UnitCatalog
 
     public bool TryFind(DefinitionId id, [NotNullWhen(true)] out UnitDefinition? unit) => _byId.TryGetValue(id, out unit);
 
-    /// <summary>The Hero's ability named <paramref name="id"/>; null when no Unit has it.</summary>
+    /// <summary>The Hero's ability named <paramref name="id"/>, also when it is what one means without combat; null when no Unit has it.</summary>
     public AbilityDefinition? FindAbility(DefinitionId id)
     {
         foreach (UnitDefinition unit in All)
@@ -93,6 +93,11 @@ public sealed class UnitCatalog
                 if (ability.Id == id.Value)
                 {
                     return ability;
+                }
+
+                if (ability.WithoutCombat is { } other && other.Id == id.Value)
+                {
+                    return other;
                 }
             }
         }

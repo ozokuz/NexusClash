@@ -105,7 +105,7 @@ public sealed partial class DealsPanelView : Node
 
         Vector3 place = market.Landings[visit.Landing].Position.ToGodot();
         RowAt(_urgentRows, _urgent, 0).ShowDeal(
-            string.Empty, Colors.White, IconOf(match, visit.Good), DealsText.Trader(visit, view.Tick, match.Config.Goods), string.Empty, "Show", () => LookAt(place));
+            string.Empty, Colors.White, IconOf(match, visit.Good), DealsText.Trader(visit, view.Tick, match.Config.Goods), DealsText.Sent(market.SentToTrader), "Show", () => LookAt(place));
         return 1;
     }
 

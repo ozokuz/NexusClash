@@ -153,8 +153,26 @@
               "PushSpeed": 0
             }
           },
-          { "Id": "oath_keeper", "Effect": { "$type": "ShorterOathPenalty", "TimeFactor": 0.5 } },
-          { "Id": "swear_it_loud", "Kind": "Castable", "CooldownSeconds": 90, "Choices": [1, 2], "Effect": { "$type": "ChangeOath" } }
+          {
+            "Id": "oath_keeper",
+            "Effect": { "$type": "ShorterOathPenalty", "TimeFactor": 0.5 },
+            "WithoutCombat": {
+              "Id": "oath_keeper_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "ContractPenalty", "Factor": 0.5, "Radius": 0 }
+            }
+          },
+          {
+            "Id": "swear_it_loud",
+            "Kind": "Castable",
+            "CooldownSeconds": 90,
+            "Choices": [1, 2],
+            "Effect": { "$type": "ChangeOath" },
+            "WithoutCombat": {
+              "Id": "swear_it_loud_in_trade",
+              "Kind": "Castable",
+              "Effect": { "$type": "PostponeContract", "Seconds": 45 }
+            }
+          }
         ]
       },
       "InteractionReach": 1.25,
@@ -199,7 +217,20 @@
             "Id": "sound_the_moot",
             "Kind": "Castable",
             "CooldownSeconds": 60,
-            "Effect": { "$type": "CallCombatUnits", "Seconds": 10, "MoveFactor": 1.3 }
+            "Effect": { "$type": "CallCombatUnits", "Seconds": 10, "MoveFactor": 1.3 },
+            "WithoutCombat": {
+              "Id": "sound_the_moot_in_trade",
+              "Kind": "Castable",
+              "Effect": {
+                "$type": "AffectUnits",
+                "Affected": "Team",
+                "Radius": 12,
+                "Units": [],
+                "Conditions": [{ "Kind": "MoveSpeed", "Seconds": 20, "Strength": 1.4 }],
+                "PushMetres": 0,
+                "PushSpeed": 0
+              }
+            }
           }
         ]
       },

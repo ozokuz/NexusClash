@@ -39,6 +39,9 @@ public sealed partial class AbilityButton : Node
     /// <summary>True while the ring shows that the ability is aimed or on.</summary>
     public bool IsLit => _ring.Visible;
 
+    /// <summary>The ability it shows, as the match has it.</summary>
+    public AbilityDefinition? Ability => _ability;
+
     public void Bind(AbilityDefinition ability, AbilitySlot slot)
     {
         _ability = ability;
