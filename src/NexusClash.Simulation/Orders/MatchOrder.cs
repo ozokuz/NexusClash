@@ -88,6 +88,10 @@ public sealed record MatchOrder(
     public static MatchOrder SetCranked(SideId side, EntityId building, bool cranked) =>
         ForBuilding(MatchOrderKind.SetCranked, side, building, cranked ? 1 : 0);
 
+    /// <summary>Has <paramref name="side"/>'s <paramref name="building"/> pay for its arrivals by itself or not: <see cref="Value"/> is 1 for on, 0 for off.</summary>
+    public static MatchOrder SetPaidArrivals(SideId side, EntityId building, bool pays) =>
+        ForBuilding(MatchOrderKind.SetPaidArrivals, side, building, pays ? 1 : 0);
+
     /// <summary><paramref name="side"/> takes <paramref name="choice"/>, one of those its Rule state offers.</summary>
     public static MatchOrder Choose(SideId side, DefinitionId choice) =>
         new(MatchOrderKind.Choose, side, Array.Empty<EntityId>(), Definition: choice);
