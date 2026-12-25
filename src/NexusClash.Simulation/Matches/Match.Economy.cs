@@ -156,7 +156,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Settles the economy for this tick, after its Orders and its production. In order: every Side sells what its Stockpile
-    /// has no room for; the automatic lines trade; at a settlement every Side pays its Upkeep; the Shelves drift and the prices are remembered. Sides go in Seat order, Goods in their authored order.
+    /// has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep; the Shelves drift and the prices are remembered. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
     {
@@ -171,6 +171,7 @@ public sealed partial class Match
         }
 
         TickMarketLines(market);
+        TickFences();
 
         // This tick is the last of its settlement when the next one starts a new count.
         if ((_tick + 1) % TicksPerSettlement == 0)

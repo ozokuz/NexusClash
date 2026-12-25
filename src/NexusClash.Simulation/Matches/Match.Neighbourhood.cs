@@ -75,11 +75,22 @@ public sealed partial class Match
             inputs = GoodNeighbours.Without(inputs, neighbours);
         }
 
+        List<FenceLoad> loads = LoadsFor(building, inputs);
+        foreach (FenceLoad load in loads)
+        {
+            inputs = inputs.Less(load.Trade.Good, load.Amount);
+        }
+
         GoodsContext at = new(building.Id, building.Position);
         if (!Goods.TryCharge(building.Side, at, inputs))
         {
             cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));
             return false;
+        }
+
+        foreach (FenceLoad load in loads)
+        {
+            Settle(load);
         }
 
         if (neighbours.Count > 0)
@@ -90,7 +101,7 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>What each building keeps for these rules, in entity-id order. Nothing at all in a mode without them.</summary>
+    /// <summary>What each building keeps for these rules, in entity-id order, then the trades over the fence. Nothing at all in a mode without them.</summary>
     private void WalkWorks(IStateWalker walker)
     {
         if (NeighbourhoodRules == null && Mode.Economy?.Bigger == null)
@@ -102,5 +113,7 @@ public sealed partial class Match
         {
             building.Works.Walk(walker);
         }
+
+        WalkList(walker, _fences, trade => FenceTrade.Walk(walker, trade));
     }
 }

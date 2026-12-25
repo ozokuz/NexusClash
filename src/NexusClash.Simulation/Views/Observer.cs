@@ -195,6 +195,7 @@ public static partial class Observer
             Piles = PilesFor(match, side),
             Market = MarketOf(match, side),
             Land = LandOf(match, side),
+            Fences = FencesOf(match, side),
         };
     }
 

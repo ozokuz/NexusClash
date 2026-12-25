@@ -118,6 +118,19 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
         return [.. product];
     }
 
+    /// <summary>These without <paramref name="amount"/> of <paramref name="good"/>.</summary>
+    public GoodAmounts Less(DefinitionId good, int amount)
+    {
+        GoodAmount[] rest = new GoodAmount[Count];
+        for (int i = 0; i < rest.Length; i++)
+        {
+            GoodAmount entry = Entries[i];
+            rest[i] = entry.Good == good ? entry with { Amount = SimMath.Max(0, entry.Amount - amount) } : entry;
+        }
+
+        return [.. rest];
+    }
+
     public override bool Equals(object? obj) => obj is GoodAmounts other && Equals(other);
 
     public override int GetHashCode()

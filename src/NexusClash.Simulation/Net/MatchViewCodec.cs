@@ -61,6 +61,7 @@ public static partial class MatchViewCodec
         WritePiles(writer, view.Piles);
         WriteMarket(writer, view.Market);
         WriteLand(writer, view.Land);
+        WriteFences(writer, view.Fences);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -109,6 +110,7 @@ public static partial class MatchViewCodec
             Piles = ReadPiles(reader),
             Market = ReadMarket(reader),
             Land = ReadLand(reader),
+            Fences = ReadFences(reader),
         };
     }
 
