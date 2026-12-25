@@ -24,7 +24,7 @@ public static partial class Observer
                 queue.HasActiveBuild ? queue.ActiveUnit : null,
                 queue.HasActiveBuild,
                 queue.Progress,
-                queue.RemainingSeconds,
+                SecondsLeftAt(match.WorkSpeedOf(building), queue.RemainingSeconds),
                 queue.IsPaused,
                 queue.Block,
                 ownGoods ? queue.Missing : default);
@@ -74,6 +74,7 @@ public static partial class Observer
             ArrivalView.Of(match, building),
             InteriorView.Of(match, building),
             HeroHomeOf(match, building, ownGoods),
-            building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null);
+            building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null,
+            match.NeighbourBonusOf(building));
     }
 }

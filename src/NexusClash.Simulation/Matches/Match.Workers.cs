@@ -41,7 +41,7 @@ public sealed partial class Match
             return WorkerOrderRejection.None;
         }
 
-        if (!TryFindReachableDeposit(worker, GetBuilding(station), stationGood, out EntityId deposit, out Vector3 depositPoint, out Vector3[]? depositPath))
+        if (!TryFindReachableDeposit(worker, GetBuilding(station), out EntityId deposit, out Vector3 depositPoint, out Vector3[]? depositPath))
         {
             return WorkerOrderRejection.NoReachableDeposit;
         }
@@ -310,11 +310,10 @@ public sealed partial class Match
         return inReach || TryFindInteractionPoint(worker, station.Position, station.Footprint, reach, out point, out path);
     }
 
-    /// <summary>The nearest reachable Deposit of <paramref name="good"/> within the Station's range that the Side knows of.</summary>
+    /// <summary>The nearest reachable Deposit the Station gathers at within its range.</summary>
     private bool TryFindReachableDeposit(
         UnitState worker,
         BuildingState station,
-        DefinitionId good,
         out EntityId chosen,
         out Vector3 point,
         out Vector3[]? path)
@@ -322,6 +321,7 @@ public sealed partial class Match
         chosen = EntityId.None;
         point = Vector3.Zero;
         path = null;
+        BuildingRecord record = Definitions.GetBuilding(station.Definition);
         float maxRange = Definitions.Rules.ResourceStationDepositRange;
         float maxRangeSquared = maxRange * maxRange;
         Vector3 stationPosition = station.Position;
@@ -330,7 +330,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsDepleted || deposit.Good != good)
+            if (deposit.IsDepleted || !record.GathersAt(deposit.Good))
             {
                 continue;
             }

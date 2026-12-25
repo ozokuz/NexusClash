@@ -216,6 +216,7 @@ public sealed partial class Match
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
         {
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
+            amount = source.IsNone ? amount : AfterNeighbours(building, amount);
             NoteHurt(attacker, building.Side, amount);
             DamageBuilding(target, amount, by: attacker, source: source);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));

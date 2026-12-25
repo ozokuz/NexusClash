@@ -181,4 +181,7 @@ public enum OrderRejection : byte
 
     /// <summary>The Hero drums: it can't attack until it stops.</summary>
     Drumming = 158,
+
+    /// <summary>The building takes nothing to bring its Units sooner.</summary>
+    NoPaidArrivals = 159,
 }

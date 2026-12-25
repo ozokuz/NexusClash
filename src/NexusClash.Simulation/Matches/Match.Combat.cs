@@ -489,6 +489,7 @@ public sealed partial class Match
         if (!combat.IsRanged)
         {
             DealDamage(target, combat.DamagePerShot, unit.Id);
+            DieByOwnStrike(unit);
             return;
         }
 

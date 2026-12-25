@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -32,7 +33,8 @@ public sealed record BuildingView(
 /// What only the building's Team (or a spectator) knows: its builders, how long construction
 /// takes at their pace (0 when done or nobody builds), its factory, Turret and arrivals, and who is
 /// inside (<see cref="Interior"/>; null when no Unit can go in). <see cref="HeroHome"/> is null for any but a Hero
-/// building, and <see cref="SecondsLeft"/> for one that doesn't leave by itself.
+/// building, <see cref="SecondsLeft"/> for one that doesn't leave by itself, and <see cref="Neighbours"/> unless it is
+/// finished and its Faction's buildings help those they touch.
 /// </summary>
 public sealed record BuildingDetail(
     int Builders,
@@ -44,7 +46,8 @@ public sealed record BuildingDetail(
     ArrivalView? Arrivals = null,
     InteriorView? Interior = null,
     HeroHomeView? HeroHome = null,
-    float? SecondsLeft = null);
+    float? SecondsLeft = null,
+    NeighbourBonus? Neighbours = null);
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:
