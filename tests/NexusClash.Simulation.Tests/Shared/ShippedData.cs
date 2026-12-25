@@ -69,7 +69,8 @@ internal static class ShippedData
                 // From the whole catalogue: a match narrows what a Worker gathers.
                 [.. shipped.Units.Where(unit => used.Units.Any(other => other.Id == unit.Id) && units.Add(unit.Id))],
                 ownBuildings,
-                [.. used.Recipes.Where(recipe => ownBuildings.Any(building => building.Id == recipe.Factory))]));
+                // From the whole catalogue: those for a Deposit are in no match without it.
+                [.. shipped.Recipes.Where(recipe => ownBuildings.Any(building => building.Id == recipe.Factory))]));
         }
 
         var files = factions.ToDictionary(faction => $"{faction.Faction.Id}.json", ShippedJson.Write);

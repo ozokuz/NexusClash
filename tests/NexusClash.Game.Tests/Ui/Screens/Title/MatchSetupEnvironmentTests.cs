@@ -64,7 +64,7 @@ public sealed class MatchSetupEnvironmentTests
         setup.MapPresetRow.Pick("Highlands");
         MapSettings highlands = setup.Settings.Map;
 
-        setup.EnvironmentRow.Pick(1);
+        setup.EnvironmentRow.Pick(world.Index);
 
         AssertThat(setup.Settings.Environment).IsEqual(TestWorld.Id);
         AssertThat(setup.Settings.MapPresetName).IsEqual("Highlands");
@@ -85,7 +85,7 @@ public sealed class MatchSetupEnvironmentTests
     {
         using TestWorld world = new();
         MatchSetupPanel setup = OpenMatchSetup();
-        setup.EnvironmentRow.Pick(1);
+        setup.EnvironmentRow.Pick(world.Index);
         setup.MapControls.ObstacleDensityRow.Slider.Value = 40;
         setup.Preview.WaitForMap();
         string previewed = setup.Preview.Map!.Fingerprint;

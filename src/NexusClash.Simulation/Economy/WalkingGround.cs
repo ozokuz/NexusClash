@@ -29,7 +29,7 @@ internal sealed class WalkingGround
         _covered = new bool[_grid.CellsX * _grid.CellsZ];
         foreach (NavFootprint solid in solids)
         {
-            Cover(solid, true);
+            SetCovered(CoveredBy(solid), true);
         }
     }
 
@@ -116,20 +116,22 @@ internal sealed class WalkingGround
             return true;
         }
 
-        Cover(added, true);
-        bool keeps = CanWalkRound(CellsOf(added)) || KeepsEveryWay(added, hqs);
-        Cover(added, false);
+        // Not what was covered before: a building may stand on a Deposit, which closed those cells already.
+        List<int> closed = CoveredBy(added);
+        SetCovered(closed, true);
+        bool keeps = CanWalkRound(CellsOf(added)) || KeepsEveryWay(closed, hqs);
+        SetCovered(closed, false);
         return keeps;
     }
 
-    private bool KeepsEveryWay(NavFootprint added, IReadOnlyList<NavFootprint> hqs)
+    private bool KeepsEveryWay(List<int> closed, IReadOnlyList<NavFootprint> hqs)
     {
         for (int i = 0; i < hqs.Count - 1; i++)
         {
             int[] after = DistancesFrom([hqs[i]]);
-            Cover(added, false);
+            SetCovered(closed, false);
             int[] before = DistancesFrom([hqs[i]]);
-            Cover(added, true);
+            SetCovered(closed, true);
             for (int j = i + 1; j < hqs.Count; j++)
             {
                 if (IsReached(before, hqs[j]) && !IsReached(after, hqs[j]))
@@ -215,19 +217,31 @@ internal sealed class WalkingGround
 
     private bool IsCovered(int x, int z) => _covered[(z * _grid.CellsX) + x];
 
-    private void Cover(NavFootprint solid, bool covered)
+    private void SetCovered(List<int> cells, bool covered)
     {
+        foreach (int cell in cells)
+        {
+            _covered[cell] = covered;
+        }
+    }
+
+    /// <summary>The free cells that <paramref name="solid"/> would cover.</summary>
+    private List<int> CoveredBy(NavFootprint solid)
+    {
+        List<int> free = [];
         CellRect cells = CellsOf(solid);
         for (int z = cells.Z; z < cells.EndZ; z++)
         {
             for (int x = cells.X; x < cells.EndX; x++)
             {
-                if (x >= 0 && z >= 0 && x < _grid.CellsX && z < _grid.CellsZ)
+                if (x >= 0 && z >= 0 && x < _grid.CellsX && z < _grid.CellsZ && !IsCovered(x, z))
                 {
-                    _covered[(z * _grid.CellsX) + x] = covered;
+                    free.Add((z * _grid.CellsX) + x);
                 }
             }
         }
+
+        return free;
     }
 
     /// <summary>The cells under <paramref name="footprint"/>, which covers whole ones.</summary>

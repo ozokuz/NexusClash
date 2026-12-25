@@ -105,4 +105,14 @@ public sealed class CombatOffTests
         Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.SecondCombat, new(3f, 0f, 0f)).Rejection);
         Assert.NotEqual(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.Support, new(3f, 0f, 0f)).Rejection);
     }
+
+    /// <summary>Goods nobody made, gathered or paid for would undercut the Market.</summary>
+    [Fact]
+    public void ATaxBringsInNothingWhereGoodsAreTraded()
+    {
+        Match match = TestHeroes.Match(ShippedCinderhoard.Id, definitions: ShippedDefinitions.Create().With(modes: [TestEconomy.Mode]));
+        EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Skitch, new(0f, 0f, 0f));
+
+        Assert.Equal(OrderRejection.NotCastable, TestHeroes.Cast(match, hero, AbilitySlot.Support).Rejection);
+    }
 }

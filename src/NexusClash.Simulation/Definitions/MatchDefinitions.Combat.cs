@@ -110,7 +110,7 @@ public sealed partial class MatchDefinitions
             AddGoods(wanted, unit.BuildCost);
             foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
             {
-                if (unit.Hero?.AbilityIn(slot) is AbilityRecord ability && !ability.IsForCombat(slot))
+                if (unit.Hero?.AbilityIn(slot) is AbilityRecord ability && mode.Allows(ability, slot))
                 {
                     wanted.UnionWith(GoodsNamedBy(ability.Effect));
                 }

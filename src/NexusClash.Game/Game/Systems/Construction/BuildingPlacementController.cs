@@ -374,6 +374,7 @@ public sealed partial class BuildingPlacementController : Node
 
         ShowGridOverlay(match, localSide);
         ShowNeighbours(match, localSide);
+        SiteRecipe = SiteRecipeOf(match);
 
         if (_previewState == PlacementPreviewState.Invalid)
         {
@@ -565,7 +566,7 @@ public sealed partial class BuildingPlacementController : Node
                 }
 
                 bool isFootprint = x >= placement.GridX && x < placement.GridX + cellsX && z >= placement.GridZ && z < placement.GridZ + cellsZ;
-                bool isFree = BuildingPlacementService.CheckCell(side, x, z, match) == PlacementRejection.None;
+                bool isFree = BuildingPlacementService.CheckCell(side, _activeBuildingType, x, z, match) == PlacementRejection.None;
                 _overlayCells.Add(new BuildGridOverlayCell(center.ToGodot(), isFootprint, isFree));
             }
         }

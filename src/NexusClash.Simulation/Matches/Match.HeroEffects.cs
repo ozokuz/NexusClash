@@ -203,7 +203,7 @@ public sealed partial class Match
         float best = range;
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsDepleted || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
+            if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
             {
                 continue;
             }

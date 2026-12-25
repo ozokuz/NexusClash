@@ -10,7 +10,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Abilities that work somewhere for a while; bombs and barrels are in <see cref="TickStickyBomb"/> and <see cref="RollBarrel"/>. A storm hurts the enemies inside it at each
+/// Abilities that work somewhere for a while; bombs and barrels are in <see cref="TickStickyBomb"/> and <see cref="RollBarrel"/>, traps in <see cref="SpringTrap"/>. A storm hurts the enemies inside it at each
 /// pulse, after every Side's phase. A portal's mouth takes any Unit whose Move or Attack-move ends in
 /// it, once it gets there, and puts it down beside the other mouth: walking past one does nothing.
 /// </summary>
@@ -18,11 +18,11 @@ public sealed partial class Match
 {
     private readonly List<AbilityArea> _abilityAreas = new();
 
-    /// <summary>The storms, portals, bombs and barrels now, in the order they were cast.</summary>
+    /// <summary>The storms, portals, bombs, barrels and traps now, in the order they were cast.</summary>
     public IReadOnlyList<AbilityArea> AbilityAreas => _abilityAreas;
 
-    private void AddArea(UnitState hero, DefinitionId ability, Vector3 position, Vector3 exit, float seconds, EntityId carrier = default) =>
-        _abilityAreas.Add(new AbilityArea(AllocateId(), hero.Side, hero.Id, ability, position, exit, seconds, carrier));
+    private void AddArea(UnitState hero, DefinitionId ability, Vector3 position, Vector3 exit, float seconds, EntityId carrier = default, float readyAfter = 0f) =>
+        _abilityAreas.Add(new AbilityArea(AllocateId(), hero.Side, hero.Id, ability, position, exit, seconds, carrier, readyAfter));
 
     private OrderRejection OpenPortals(UnitState hero, DefinitionId ability, PortalPair portal, Vector3 point)
     {
@@ -46,7 +46,7 @@ public sealed partial class Match
         foreach (AbilityArea area in _abilityAreas)
         {
             AbilityEffect effect = Definitions.GetAbility(area.Ability).Effect;
-            bool pulses = area.Advance(TickRate.TickSeconds, (effect as DamageStorm)?.PulseSeconds ?? float.MaxValue);
+            bool pulses = area.Advance(TickRate.TickSeconds, effect is DamageStorm { PulseSeconds: float every } ? every : effect is LayTrap ? 0f : float.MaxValue);
             switch (effect)
             {
                 case DamageStorm storm when pulses:
@@ -57,6 +57,9 @@ public sealed partial class Match
                     break;
                 case RollingBarrel barrel:
                     RollBarrel(area, barrel);
+                    break;
+                case LayTrap trap when pulses:
+                    SpringTrap(area, trap);
                     break;
             }
         }

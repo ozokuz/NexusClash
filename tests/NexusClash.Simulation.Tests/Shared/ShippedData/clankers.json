@@ -299,6 +299,14 @@
     }
   ],
   "Recipes": [
+    {
+      "Id": "metal_factory_on_vent",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas"
+    },
     { "Id": "metal_factory", "Factory": "metal_factory", "Outputs": { "metal": 2 }, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
     { "Id": "munitions_factory", "Factory": "munitions_factory", "Outputs": { "ammo": 12 }, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
   ]

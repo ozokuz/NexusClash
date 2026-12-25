@@ -14,16 +14,26 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **FormsStarterClusters** guarantees some of them near every HQ. Give it to what a Side needs for its first buildings.
    - **PrefersHighGround** lets the Map settings send its Clusters to High ground.
    - **DefaultClusters** is the number used when a Map preset doesn't say, which is the case for every Good the Forest World lacks. **MaxClusters** is the most that Match setup offers.
+   - **GatherSpeed** is how fast Workers gather it here: 0.5 takes twice as long. 0 means that nobody gathers it, neither Workers nor Heroes, and its Deposits are only places to build on.
+   - **SiteCells** keeps every Deposit where a building of that many cells a side fits over it. Give it to a Deposit that a recipe wants to stand on.
    - **DepositScene** replaces the Good's own Deposit scene, for example with petrified trees that give Wood. Leave it empty to keep the Good's own. The root needs the `Deposit` script, and the scene has to fit the Deposit footprint.
 4. Fill in the `EnvironmentLook`:
    - **Atmosphere** is a Godot `Environment`: sky, ambient light, fog, tonemapping, SSAO and glow. Its fog is only for looks and has nothing to do with Fog of war. The graphics quality sets the strength of SSAO and glow.
    - **SunColor**, **SunEnergy** and **SunRotationDegrees** set the sun.
    - **Ground** covers the ground and the Cliffs. The mesh has no texture coordinates, so a texture needs triplanar mapping.
-   - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`.
+   - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`. The ground has a hole under every Obstacle, so give the scene a piece of ground as well. The Mineral Planet's are made by `docs/ideas/concept-art/generator/roster_mineral.py` and listed in `tools/model_table.py`.
 5. Add the definition to `src/NexusClash.Game/Game/Data/environment_catalog.tres`. The first one there is played when a match names none, so keep the Forest World first.
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
 
 Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
 
-A rule that differs between Environments and has no field yet, such as slower gathering, becomes a field on `EnvironmentDefinition` or `RawResourceDefinition` and on their records in the simulation. Simulation and Bot code read it through `Match.Environment` and never compare an Environment's id.
+## Recipes for a Deposit
+
+A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stands on a Deposit of that Good and covers all of it. Buildings with such a recipe may be placed there, and no others. The recipe is only in matches whose Map has the Deposit, so the other Environments show no sign of it. List it before the building's plain recipe in `match_rules.tres`: a new factory starts with the first recipe it can run.
+
+The Gas Vents of the Mineral Planet work this way. Their **GatherSpeed** is 0, so nobody gathers from them, except in a Match mode with a Market that takes the Good. There Workers gather it at the usual speed for as long as no building stands on the Deposit.
+
+## New rules
+
+A rule that differs between Environments and has no field yet becomes a field on `EnvironmentDefinition` or `RawResourceDefinition` and on their records in the simulation. Simulation and Bot code read it through `Match.Environment` and never compare an Environment's id.

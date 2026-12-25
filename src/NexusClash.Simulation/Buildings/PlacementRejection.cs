@@ -23,15 +23,18 @@ public enum PlacementRejection
     /// <summary>It is a Hero building, and another Hero of the Side than that building's is alive.</summary>
     OtherHeroAlive = 14,
 
+    /// <summary>The building may stand on that Deposit, but only with all of it under itself.</summary>
+    DepositNotCovered = 15,
+
     /// <summary>The building needs a Claim, and its Side has no stake here.</summary>
-    NeedsStake = 15,
+    NeedsStake = 16,
 
     /// <summary>A stake costs a Claim, and all of the Side's are in use.</summary>
-    NoClaimFree = 16,
+    NoClaimFree = 17,
 
     /// <summary>Somebody's stake keeps this place.</summary>
-    Staked = 17,
+    Staked = 18,
 
     /// <summary>It would close the last way from one HQ to another.</summary>
-    ClosesLastWay = 18,
+    ClosesLastWay = 19,
 }

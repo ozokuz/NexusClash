@@ -15,7 +15,7 @@ public sealed partial class MatchDefinitions
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
     /// Map's Deposits hold, whoever uses them, and what the <paramref name="mode"/> adds: its buildings, but a Resource Station only for the
     /// <paramref name="mapGoods"/>, the Goods its Charters cost, and with a Market every Good that can be traded, which can then be gathered
-    /// too though nobody here makes or uses it. So does every Match mode and Environment. What a Bot plan names besides is
+    /// too though nobody here makes or uses it. A recipe for a Deposit of a Good the Map has none of goes, with what only it uses. So does every Match mode and Environment. What a Bot plan names besides is
     /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
     /// A Faction's Upkeep only counts in a <paramref name="mode"/> with an economy, and is dropped in any other when nothing else needs its Good.
     /// </summary>
@@ -23,9 +23,8 @@ public sealed partial class MatchDefinitions
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
-        Reach reach = new(this);
-        HashSet<DefinitionId> onMap = [.. mapGoods];
-        foreach (DefinitionId good in onMap)
+        Reach reach = new(this, [.. mapGoods]);
+        foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
             reach.Goods.Add(good);
@@ -39,7 +38,7 @@ public sealed partial class MatchDefinitions
         }
 
         // The Factions already list the mode's buildings when these definitions are as the mode plays them.
-        HashSet<DefinitionId> withoutDeposit = [.. chosen.Buildings.Where(id => GetBuilding(id).StationGood is DefinitionId good && !onMap.Contains(good))];
+        HashSet<DefinitionId> withoutDeposit = [.. chosen.Buildings.Where(id => GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutDeposit)] };
         FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutDeposit)] };
         HashSet<DefinitionId> played = [.. factions.Count > 0 ? factions : [Factions[0].Id]];
@@ -65,7 +64,7 @@ public sealed partial class MatchDefinitions
             [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
-            [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
+            [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.HasDepositFor(recipe))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.Trim)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
@@ -82,11 +81,15 @@ public sealed partial class MatchDefinitions
     /// The ids found so far. A Unit or building found adds every id its record names, so that the narrowed
     /// definitions pass the same checks as the whole catalogue.
     /// </summary>
-    private sealed class Reach(MatchDefinitions all)
+    private sealed class Reach(MatchDefinitions all, HashSet<DefinitionId> mapGoods)
     {
+        public HashSet<DefinitionId> MapGoods => mapGoods;
         public HashSet<DefinitionId> Goods { get; } = [];
         public HashSet<DefinitionId> Units { get; } = [];
         public HashSet<DefinitionId> Buildings { get; } = [];
+
+        /// <summary>True when <paramref name="recipe"/> can run somewhere on the Map: anywhere, or on a Deposit the Map has.</summary>
+        public bool HasDepositFor(FactoryRecipeRecord recipe) => recipe.OnDeposit is not DefinitionId deposit || mapGoods.Contains(deposit);
 
         public void AddFaction(FactionRecord faction)
         {
@@ -181,7 +184,7 @@ public sealed partial class MatchDefinitions
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
-            foreach (FactoryRecipeRecord recipe in all.RecipesOf(id))
+            foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(HasDepositFor))
             {
                 AddGoods(Goods, recipe.Outputs);
                 AddGoods(Goods, recipe.Inputs);

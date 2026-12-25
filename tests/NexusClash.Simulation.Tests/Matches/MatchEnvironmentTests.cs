@@ -1,7 +1,9 @@
 using System;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
@@ -38,6 +40,43 @@ public sealed class MatchEnvironmentTests
         Assert.Equal(_other.Id, replay.Header.Environment);
         Assert.False(playback.IsOutOfSync);
         Assert.Throws<InvalidOperationException>(() => new ReplayPlayback(replay, Create(null)));
+    }
+
+    [Fact]
+    public void WorkersFillUpAtTheSpeedTheEnvironmentGivesTheRawResource()
+    {
+        float usual = SecondsToFill(1f);
+
+        Assert.Equal(usual * 2f, SecondsToFill(0.5f), 1f);
+    }
+
+    [Fact]
+    public void NobodyGathersFromADepositThatIsOnlyAPlaceToBuildOn()
+    {
+        Match match = WithWoodWorker(0f, out EntityId worker, out EntityId station);
+
+        Assert.Equal(OrderRejection.NoReachableDeposit, TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Rejection);
+    }
+
+    /// <summary>How long a Worker takes from its first piece of Wood to a full load.</summary>
+    private static float SecondsToFill(float gatherSpeed)
+    {
+        Match match = WithWoodWorker(gatherSpeed, out EntityId worker, out EntityId station);
+        Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(worker).Gathering!.CargoAmount == 1, 30f));
+        long first = match.Tick;
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(worker).Gathering!.CargoAmount == 10, 60f));
+        return (match.Tick - first) * TickRate.TickSeconds;
+    }
+
+    private static Match WithWoodWorker(float gatherSpeed, out EntityId worker, out EntityId station)
+    {
+        RawResourceRules wood = new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(1, 1), ClusterRadius = 1f, GatherSpeed = gatherSpeed };
+        Match match = TestMatches.OnFlatGround(definitions: TestMatches.Definitions().With(environments: [_other with { RawResources = [wood] }]));
+        station = match.AddBuilding(SideId.Cyan, TestMatches.Station, Vector3.Zero);
+        match.AddDeposit(ShippedGoods.Wood, new Vector3(0f, 0f, 5f), 100);
+        worker = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(3f, 0f, 3f));
+        return match;
     }
 
     private static Match Create(DefinitionId? environment)

@@ -49,7 +49,7 @@ public sealed partial class LanSession
                 return;
             }
 
-            _peer?.GetPeer((int)peerId)?.SetTimeout(32, 3000, 5000);
+            ApplyPeerTimeout((int)peerId);
             _joiningGuests[peerId] = 0f;
         }
         else if (_mode == NetworkRole.LanGuest)

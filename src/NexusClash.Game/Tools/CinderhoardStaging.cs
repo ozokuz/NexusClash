@@ -29,7 +29,7 @@ internal static class CinderhoardStaging
     private static GoodAmounts Treasure =>
         [new GoodAmount(StagedGoods.Wood, 60), new GoodAmount(StagedGoods.Ore, 50), new GoodAmount(StagedGoods.Crystal, 14), new GoodAmount(new DefinitionId("metal"), 12), new GoodAmount(new DefinitionId("embers"), 30)];
 
-    public static bool IsCinderhoardShot(string shotId) => shotId is BaseShot or FightShot;
+    public static bool IsCinderhoardShot(string shotId) => shotId is BaseShot or FightShot || SkitchStaging.IsSkitchShot(shotId);
 
     /// <summary>Has the next match scene pit the Cinderhoard, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>
@@ -48,6 +48,11 @@ internal static class CinderhoardStaging
         if (shotId == FightShot)
         {
             return StageFight(arena, hq + new Vector3(9f, 0f, 13f));
+        }
+
+        if (SkitchStaging.IsSkitchShot(shotId))
+        {
+            return SkitchStaging.Stage(arena, shotId, hq, Treasure);
         }
 
         Unit[] workers = [.. match.GetUnits(SideId.Cyan)];

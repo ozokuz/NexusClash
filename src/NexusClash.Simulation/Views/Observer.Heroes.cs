@@ -39,6 +39,7 @@ public static partial class Observer
             RhythmSlot = hero.RhythmSlot,
             RhythmSeconds = hero.RhythmSeconds,
             RhythmBonus = hero.RhythmSlot != null && record.EffectOf<Rhythm>() is Rhythm rhythm ? hero.BonusOf(AbilitySlot.CombatPassive, rhythm) : 0f,
+            HitBonus = record.EffectOf<GrowingHits>() is GrowingHits growing ? hero.HitBonusOn(hero.HitTarget, growing) : 0,
             Choices = isOwn && record.EffectOf<ChangeOath>() != null && match.OathsOf(unit.Side) is { } oaths
                 ? [.. oaths.Others]
                 : [],
@@ -96,7 +97,7 @@ public static partial class Observer
 
     /// <summary>
     /// The storms, portal mouths and barrels <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb shows with
-    /// the Unit it sticks to, or on the ground to who sees that: it doesn't tell the Team that threw it where its Unit went.
+    /// the Unit it sticks to, or on the ground to who sees that: it doesn't tell the Team that threw it where its Unit went. A trap shows to nobody else.
     /// </summary>
     private static ValueList<AbilityAreaView> AreasFor(Match match, FogOfWar fog, SideId? side)
     {
@@ -111,6 +112,13 @@ public static partial class Observer
                     : carrier.Inside.IsNone ? fog.IsVisibleTo(seer, carrier.Id) : IsTeam(match.Settings.Format, seer, carrier.Side)))
                 {
                     areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, at, area.SecondsLeft, carrier?.Id ?? EntityId.None));
+                }
+            }
+            else if (match.Definitions.GetAbility(area.Ability).Effect is LayTrap)
+            {
+                if (side is not SideId owner || IsTeam(match.Settings.Format, owner, area.Side))
+                {
+                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft, EntityId.None, area.SecondsUntilReady));
                 }
             }
             else if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
