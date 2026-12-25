@@ -60,11 +60,9 @@ public sealed class NeighbourhoodTests
         BuildingPlacementController placement = _nav.PlacementController;
         placement.BeginPlacement(BuildingIds.MetalFactory);
         placement.UpdatePreviewAt(_middle, Vector2.Zero);
-        _nav.Hud!.RefreshBuildMenuVisuals();
 
         AssertThat(placement.NeighbourLabels.Select(label => label.Text).ToArray())
-            .IsEqual(new[] { "Good neighbour: saves you Wood", "Orange could sell you Ore over the fence" });
-        AssertThat(_nav.Hud.PlacementHint.ActionText).Contains("1 batch in 5 saves Wood");
+            .IsEqual(new[] { "Good neighbour: saves you Wood, 1 batch in 5", "Orange could sell you Ore over the fence" });
 
         placement.CancelPlacement();
         AssertThat(placement.NeighbourLabels.Any()).IsFalse();

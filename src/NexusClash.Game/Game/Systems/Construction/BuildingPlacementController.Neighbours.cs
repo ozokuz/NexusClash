@@ -31,7 +31,7 @@ public sealed partial class BuildingPlacementController
     /// <summary>What it and each building it would touch would do to each other in a mode with such rules, whoever owns that one.</summary>
     public ValueList<NeighbourEffect> NeighbourEffects { get; private set; } = [];
 
-    /// <summary>What the new building would get from its neighbours, for the placing hint.</summary>
+    /// <summary>The bonus the new building would get from its neighbours, for the placing hint. What a Match mode's own rules do is only on the labels: the hint has no room.</summary>
     public string NeighbourText { get; private set; } = string.Empty;
 
     /// <summary>The labels shown now, one over each neighbour.</summary>
@@ -50,11 +50,7 @@ public sealed partial class BuildingPlacementController
         NeighbourhoodRecord? rule = mode.Economy?.Neighbourhood;
         Neighbours = NeighbourForecast.Of(view, definitions, side, _activeBuildingType, at, _rotation) is { Neighbours.Count: > 0 } forecast ? forecast : null;
         NeighbourEffects = rule == null ? [] : NeighbourhoodForecast.Of(view, definitions, match.StartSettings(), side, _activeBuildingType, at, _rotation);
-        NeighbourText = string.Join(" · ", new[]
-        {
-            Ui.Hud.SelectionPanel.NeighbourText.Bonus(Neighbours?.Bonus, mode.IsCombatOff),
-            NeighbourhoodText.ForNew(NeighbourEffects, rule, config.Goods),
-        }.Where(text => text.Length > 0));
+        NeighbourText = Ui.Hud.SelectionPanel.NeighbourText.Bonus(Neighbours?.Bonus, mode.IsCombatOff);
 
         int shown = 0;
         foreach (BuildingView building in view.Buildings)

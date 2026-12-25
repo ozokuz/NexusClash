@@ -15,39 +15,16 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// <summary>The words for good neighbours, smoke, trades over the fence and Bigger buildings, on the Info card and in the placement preview.</summary>
 public static class NeighbourhoodText
 {
-    /// <summary>What goes across the edge between the building being placed and one it would touch, a line for each: "Good neighbour: saves you Ore", "Your smoke: 25% slower".</summary>
+    /// <summary>What goes across the edge between the building being placed and one it would touch, a line for each: "Good neighbour: saves you Ore, 1 batch in 5", "Your smoke: 25% slower".</summary>
     public static string Of(NeighbourEffect effect, NeighbourhoodRecord rule, SideId owner, MatchGoods goods) => effect.Kind switch
     {
-        NeighbourEffectKind.HelpsNew => $"Good neighbour: saves you {NameOf(effect, goods)}",
-        NeighbourEffectKind.HelpedByNew => $"Good neighbour: you save it {NameOf(effect, goods)}",
+        NeighbourEffectKind.HelpsNew => $"Good neighbour: saves you {NameOf(effect, goods)}, 1 batch in {rule.FreeBatchEvery}",
+        NeighbourEffectKind.HelpedByNew => $"Good neighbour: you save it {NameOf(effect, goods)}, 1 batch in {rule.FreeBatchEvery}",
         NeighbourEffectKind.SmokesNew => $"Its smoke: yours is {Percent(rule.SmokeSlowsPerMille)}% slower",
         NeighbourEffectKind.SmokedByNew => $"Your smoke: {Percent(rule.SmokeSlowsPerMille)}% slower",
         NeighbourEffectKind.CouldSellToNew => $"{SideNames.Of(owner)} could sell you {NameOf(effect, goods)} over the fence",
         _ => $"{SideNames.Of(owner)} could buy your {NameOf(effect, goods)} over the fence",
     };
-
-    /// <summary>What the building being placed would get: "1 batch in 5 saves Ore, 25% slower from smoke"; empty for nothing.</summary>
-    public static string ForNew(IReadOnlyList<NeighbourEffect> effects, NeighbourhoodRecord? rule, MatchGoods goods)
-    {
-        if (rule == null)
-        {
-            return string.Empty;
-        }
-
-        List<string> parts = [];
-        string[] saved = [.. effects.Where(effect => effect.Kind == NeighbourEffectKind.HelpsNew).Select(effect => NameOf(effect, goods))];
-        if (saved.Length > 0)
-        {
-            parts.Add($"1 batch in {rule.FreeBatchEvery} saves {string.Join(" and ", saved)}");
-        }
-
-        if (effects.Any(effect => effect.Kind == NeighbourEffectKind.SmokesNew))
-        {
-            parts.Add($"{Percent(rule.SmokeSlowsPerMille)}% slower from smoke");
-        }
-
-        return string.Join(", ", parts);
-    }
 
     /// <summary>What a factory's neighbours do for it now: "Good neighbours: no Ore needed in 3 batches", "Smoke next door: 25% slower"; empty for nothing.</summary>
     public static string Status(NeighbourhoodView? view, NeighbourhoodRecord? rule, MatchGoods goods)
