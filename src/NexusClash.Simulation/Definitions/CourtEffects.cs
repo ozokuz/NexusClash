@@ -15,6 +15,9 @@ public sealed record GuardedByUnits(float Radius, float DamageFactor, ValueList<
 /// </summary>
 public sealed record SwarmUnit(float Seconds, int DamagePerSecond, float SightRange) : AbilityEffect
 {
+    /// <summary>What "per second" means in <see cref="DamagePerSecond"/>, and no tuning: another value would make that name wrong.</summary>
+    internal const float PulseSeconds = 1f;
+
     internal override void RequireSane(string owner) => Require(Seconds > 0f && DamagePerSecond >= 0 && SightRange > 0f, owner, "lasts for no time, heals, or blinds a Unit whole");
 }
 

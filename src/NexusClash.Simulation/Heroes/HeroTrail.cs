@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Heroes;
 /// </summary>
 public sealed class HeroTrail
 {
-    /// <summary>How far apart the places are, in metres. One it comes near again is only made new, so waiting or going to and fro adds none.</summary>
+    /// <summary>How far apart the places are, in metres. One it comes near again is only made new, so waiting or going to and fro adds none. How finely the way is kept, and no tuning: how far off it still counts is <see cref="Definitions.KnownWays.Radius"/>.</summary>
     private const float Step = 2.5f;
 
     private readonly List<Place> _places = [];

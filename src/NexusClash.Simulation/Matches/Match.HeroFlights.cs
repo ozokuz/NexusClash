@@ -15,9 +15,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far round the place it left a Hero looks for ground at the most when it comes back, in metres; it starts at the least and doubles.</summary>
-    private const float MostReturnDistance = 16f;
-    private const float LeastReturnDistance = 0.5f;
+    /// <summary>Where the search for ground round the place a Hero left starts, in metres; it doubles up to <see cref="FetchFromDeposit.ReturnDistance"/>. How fine the search is, and no tuning.</summary>
+    private const float FirstReturnRing = 0.5f;
 
     private OrderRejection FlyTo(UnitState unit, FlyToPoint flight, Vector3 point)
     {
@@ -99,7 +98,8 @@ public sealed partial class Match
     private Vector3 GroundToReturnTo(UnitState unit)
     {
         Vector3 left = unit.Position;
-        for (float ring = LeastReturnDistance; ring <= MostReturnDistance; ring *= 2f)
+        float most = HeroRecordOf(unit).EffectOf<FetchFromDeposit>()?.ReturnDistance ?? 0f;
+        for (float ring = FirstReturnRing; ring <= most; ring *= 2f)
         {
             if (TrySampleNavMesh(left, ring, out Vector3 ground))
             {

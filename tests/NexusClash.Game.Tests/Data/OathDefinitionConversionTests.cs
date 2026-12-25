@@ -51,7 +51,7 @@ public sealed class OathDefinitionConversionTests
         UnitDefinition piper = new()
         {
             Id = "test_piper",
-            Aura = new AuraDefinition { Radius = 6f, Units = ["worker"], DamageFactor = 1.15f, SpeedFactor = 1.1f, StandBehind = 3f },
+            Aura = new AuraDefinition { Radius = 6f, Units = ["worker"], DamageFactor = 1.15f, SpeedFactor = 1.1f, StandBehind = 3f, EscortSlack = 0.5f, EscortReach = 2f },
         };
 
         AssertThat(piper.IsCombatUnit).IsTrue();
@@ -62,6 +62,8 @@ public sealed class OathDefinitionConversionTests
             Units = [new DefinitionId("worker")],
             Effects = [new AuraEffect(UnitConditionKind.DamageDealt, 1.15f), new AuraEffect(UnitConditionKind.MoveSpeed, 1.1f)],
             StandBehind = 3f,
+            EscortSlack = 0.5f,
+            EscortReach = 2f,
         });
         AssertThat(new UnitDefinition { Id = "test_plain" }.IsCombatUnit).IsFalse();
         AssertThat(new UnitDefinition { Id = "test_plain" }.ToRecord().Aura).IsNull();

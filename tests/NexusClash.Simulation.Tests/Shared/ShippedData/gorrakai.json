@@ -81,7 +81,9 @@
         "Radius": 6,
         "Units": ["orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum"],
         "Effects": [{ "Kind": "DamageDealt", "Strength": 1.15 }, { "Kind": "MoveSpeed", "Strength": 1.1 }],
-        "StandBehind": 3
+        "StandBehind": 3,
+        "EscortSlack": 0.5,
+        "EscortReach": 2
       },
       "InteractionReach": 1.25
     },
@@ -109,7 +111,9 @@
         "Radius": 6,
         "Units": ["orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum"],
         "Effects": [{ "Kind": "DamageDealt", "Strength": 1.25 }, { "Kind": "MoveSpeed", "Strength": 1.15 }],
-        "StandBehind": 3
+        "StandBehind": 3,
+        "EscortSlack": 0.5,
+        "EscortReach": 2
       },
       "InteractionReach": 1.25
     },

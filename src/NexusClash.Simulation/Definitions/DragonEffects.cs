@@ -34,7 +34,8 @@ public sealed record DeliveryScent(float EverySeconds, float WindowSeconds) : Ab
 /// Cast on a Deposit: the Hero takes up to <paramref name="Amount"/> of its Yield, is out of the match for <paramref name="AwaySeconds"/>, and comes
 /// back where it left with that for its Side's Goods. Its Orders are over.
 /// </summary>
-public sealed record FetchFromDeposit(int Amount, float AwaySeconds) : AbilityEffect
+/// <param name="ReturnDistance">How far from there it may land at the most when something stands there by then, in metres.</param>
+public sealed record FetchFromDeposit(int Amount, float AwaySeconds, float ReturnDistance) : AbilityEffect
 {
-    internal override void RequireSane(string owner) => Require(Amount >= 1 && AwaySeconds > 0f, owner, "is away for no time or for nothing");
+    internal override void RequireSane(string owner) => Require(Amount >= 1 && AwaySeconds > 0f && ReturnDistance > 0f, owner, "is away for no time or for nothing, or can't land again");
 }
