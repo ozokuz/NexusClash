@@ -157,7 +157,12 @@ public sealed class BlastTests
         MatchDefinitions from = TestMatches.Definitions();
         WeaponRecord rockets = new()
         {
-            Damage = Damage, Interval = interval, Range = 8f, PicksTargets = true, Magazine = new MagazineRecord(1000, ShippedGoods.Ammo), Blast = blast,
+            Damage = Damage,
+            Interval = interval,
+            Range = 8f,
+            PicksTargets = true,
+            Magazine = new MagazineRecord(1000, ShippedGoods.Ammo),
+            Blast = blast,
         };
         UnitRecord unit = new() { Id = _rocketeer, MaxHp = 75, Speed = 3f, SightRange = 12f, InteractionReach = 1.25f, Weapon = rockets };
         return from.With(

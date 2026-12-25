@@ -237,7 +237,9 @@ def shapes_for(name: str) -> list[Shape]:
         # A bent plate, a gear and a bolt, thrown together.
         s.append(polygon(hex_color("#8496ad"), 1.5, 12.0, 9.5, 8.6, 13.0, 15.6, 4.6, 18.6))
         s.append(polygon(COLOR_METAL, 1.5, 12.0, 9.5, 8.6, 10.4, 10.4, 2.4, 13.8))
-        for x, y in ((12.0, 2.0), (16.5, 4.0), (18.5, 8.4), (16.5, 12.6), (12.0, 14.6), (7.6, 12.6), (5.6, 8.4), (7.6, 4.0)):
+        teeth = [(12.0, 2.0), (16.5, 4.0), (18.5, 8.4), (16.5, 12.6)]
+        teeth += [(12.0, 14.6), (7.6, 12.6), (5.6, 8.4), (7.6, 4.0)]
+        for x, y in teeth:
             s.append(RoundRect(x - 1.5, y - 1.5, 3.0, 3.0, 0.5, COLOR_SCRAP))
         s.append(Ellipse(12.0, 8.3, 5.4, 5.4, COLOR_SCRAP))
         s.append(Ellipse(12.0, 8.3, 2.2, 2.2, hex_color("#3a2a20")))
@@ -248,12 +250,14 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(3.8, 1.8, 8.4, 3.4, 0.8, COLOR_METAL))
         s.append(RoundRect(11.6, 2.6, 4.0, 1.2, 0.5, hex_color("#8496ad")))
         s.append(RoundRect(15.8, 7.0, 1.8, 11.5, 0.6, hex_color("#8496ad")))
-        s.append(polygon(COLOR_METAL, 14.0, 4.4, 15.8, 7.6, 17.6, 7.6, 19.4, 4.4, 17.6, 6.0, 15.8, 6.0))
+        jaw = (14.0, 4.4, 15.8, 7.6, 17.6, 7.6, 19.4, 4.4, 17.6, 6.0, 15.8, 6.0)
+        s.append(polygon(COLOR_METAL, *jaw))
     elif name == "stabber":
         s.append(polygon(COLOR_UNIT, 7.4, 9.0, 12.6, 18.5, 2.2, 18.5))
         add_goblin_head(s, 7.4, 9.4)
         s.append(polygon(hex_color("#9cf0f7"), 4.0, 7.4, 7.4, 4.8, 10.8, 7.4))
-        s.append(polygon(hex_color("#dbe6f0"), 13.6, 12.0, 13.6, 4.0, 16.4, 0.8, 18.4, 5.0, 17.2, 12.0))
+        blade = (13.6, 12.0, 13.6, 4.0, 16.4, 0.8, 18.4, 5.0, 17.2, 12.0)
+        s.append(polygon(hex_color("#dbe6f0"), *blade))
         s.append(RoundRect(12.4, 11.8, 6.4, 1.8, 0.8, hex_color("#c08a55")))
         s.append(RoundRect(14.6, 13.4, 1.8, 4.0, 0.6, hex_color("#9c6a40")))
     elif name == "boomer":
@@ -261,7 +265,8 @@ def shapes_for(name: str) -> list[Shape]:
         add_goblin_head(s, 8.0, 10.0)
         s.append(RoundRect(1.0, 2.6, 13.0, 4.6, 1.2, hex_color("#8496ad")))
         s.append(RoundRect(3.4, 2.6, 1.8, 4.6, 0.0, hex_color("#9cf0f7")))
-        s.append(polygon(hex_color("#d0563c"), 14.0, 2.2, 16.6, 2.2, 19.6, 4.9, 16.6, 7.6, 14.0, 7.6))
+        warhead = (14.0, 2.2, 16.6, 2.2, 19.6, 4.9, 16.6, 7.6, 14.0, 7.6)
+        s.append(polygon(hex_color("#d0563c"), *warhead))
     elif name == "pause":
         s.append(RoundRect(4.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
         s.append(RoundRect(12.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
