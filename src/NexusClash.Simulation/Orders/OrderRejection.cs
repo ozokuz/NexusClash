@@ -181,4 +181,12 @@ public enum OrderRejection : byte
 
     /// <summary>The Hero drums: it can't attack until it stops.</summary>
     Drumming = 158,
+
+    // Stealing.
+
+    /// <summary>The Unit has no way to steal.</summary>
+    CannotSteal = 159,
+
+    /// <summary>The target is no Resource Station, factory that makes a Good, or HQ.</summary>
+    NothingToSteal = 160,
 }

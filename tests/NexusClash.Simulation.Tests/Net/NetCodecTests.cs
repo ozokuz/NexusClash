@@ -63,6 +63,7 @@ public sealed class NetCodecTests
             new HqDamaged(9, SideId.Cyan, Vector3.UnitZ, new EntityId(1), 25),
             new UnitProduced(10, SideId.Cyan, Vector3.One, new EntityId(12), new EntityId(13)),
             new BuildingExploded(11, SideId.Cyan, Vector3.UnitX, new EntityId(14)),
+            new GoodsStolen(12, SideId.Orange, Vector3.UnitZ, new EntityId(16), new DefinitionId("wood"), 8),
             new AbilityBlast(12, SideId.Orange, Vector3.UnitZ, new EntityId(15), Vector3.One, 1.5f),
         ];
 
@@ -85,6 +86,7 @@ public sealed class NetCodecTests
             MatchOrder.EnqueueUnit(SideId.Lime, new EntityId(22), new DefinitionId("combat_robot")),
             MatchOrder.SetAutoRearm(SideId.Cyan, [new(1), new(2)], true),
             MatchOrder.ForUnits(MatchOrderKind.GatherPile, SideId.Cyan, [new(3), new(5)], new EntityId(31)),
+            MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [new(3), new(5)], new EntityId(31)),
             MatchOrder.SetCranked(SideId.Lime, new EntityId(8), true),
             MatchOrder.CastAbility(SideId.Cyan, new EntityId(7), AbilitySlot.Support, new Vector3(3f, 0f, 4f), new EntityId(12), choice: 3),
             MatchOrder.Surrender(SideId.Magenta),

@@ -120,6 +120,7 @@ public sealed partial class Match
             MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build
                 or MatchOrderKind.GatherPile => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
+            MatchOrderKind.Steal => SubmitSteal(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),

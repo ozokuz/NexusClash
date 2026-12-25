@@ -29,7 +29,7 @@ public sealed record UnitView(
 /// viewer's own Side, where its Orders lead.
 /// </summary>
 /// <param name="Gathering">Where it is in its gathering Order; null when it can't gather.</param>
-/// <param name="Cargo">The Raw resource it carries, or carried last; null before its first cargo.</param>
+/// <param name="Cargo">The Good it carries, stolen or gathered, or the Raw resource it carried last; null before its first cargo.</param>
 /// <param name="CargoAmount">How much it carries.</param>
 /// <param name="Building">Where it is in its Build Order; null when it can't build.</param>
 /// <param name="CombatOrder">Its weapon's Order; null when it can't attack.</param>
@@ -119,6 +119,18 @@ public enum UnitActivityKind
 
     /// <summary>A Hero taking an enemy Construction site apart.</summary>
     Stripping = 18,
+
+    /// <summary>On its way to an enemy building to steal from it.</summary>
+    MovingToSteal = 19,
+
+    /// <summary>Beside the building, until it can take something.</summary>
+    Stealing = 20,
+
+    /// <summary>Beside the building, until fewer Units rob it.</summary>
+    WaitingToSteal = 21,
+
+    /// <summary>On its way home with what it stole.</summary>
+    CarryingStolenGoods = 22,
 }
 
 /// <summary>

@@ -27,6 +27,9 @@ public sealed record BuildingRecord
     /// <summary>The Good from Piles that Workers bring here; null when they bring none. A Station takes its <see cref="StationGood"/> without this.</summary>
     public DefinitionId? DeliveryGood { get; init; }
 
+    /// <summary>True when its Side's Units bring the Goods they stole here; they always bring them to an HQ too.</summary>
+    public bool TakesStolenGoods { get; init; }
+
     /// <summary>What it does while Cranked; null when it can't be.</summary>
     public CrankRecord? Crank { get; init; }
 

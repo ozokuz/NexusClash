@@ -54,5 +54,6 @@ public static class SimulationVersion
         "54: Heroes may challenge an enemy, keep Units from dying, earn Goods by defeating enemies, and change their Side's Oath and shorten its penalty (#102)",
         "55: Heroes may drum to speed up attacks, make Workers work faster, call their Side's Combat units, and cast stronger in a rhythm (#103)",
         "56: the Gorrakai have new numbers (#105)",
+        "57: Units may steal Goods from enemy buildings, and weapons may empty the Magazines they hit (#112)",
     ];
 }

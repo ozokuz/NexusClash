@@ -358,6 +358,7 @@ public sealed partial class Match
             }
 
             _unitsById.Remove(unit.Id);
+            ReturnStolen(unit);
             NoteHeroLost(unit);
             SalvageFrom(unit);
             NoteLost(unit.Side);
