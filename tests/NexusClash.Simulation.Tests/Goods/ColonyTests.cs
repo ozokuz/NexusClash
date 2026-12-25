@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
@@ -60,6 +61,12 @@ public sealed class ColonyTests
             Match match = TestColonies.BeginOnMap(new DefinitionId(world), faction.Id);
             GoodAmounts cost = [.. match.Definitions.GetBuilding(TestColonies.Depot).Cost, .. match.Definitions.GetBuilding(TestColonies.Sawmill).Cost];
             FactionRecord played = match.FactionOf(SideId.Cyan);
+            // Who carries on roads only needs one to each of the two.
+            if (played.Roads is { CarriesOnRoadsOnly: true })
+            {
+                RoadPriceRecord price = RoadPrices.Of(match.Mode.Roads!, played, RoadKind.Dirt)[0];
+                cost = [.. cost, .. Enumerable.Repeat(price.Goods, 2 * ((8 + price.Cells - 1) / price.Cells)).SelectMany(goods => goods)];
+            }
 
             Assert.True(played.CanPlace(TestColonies.Depot) && played.CanPlace(TestColonies.Sawmill));
             Assert.True(match.Goods.CanAfford(SideId.Cyan, GoodsContext.SideWide, cost), $"{faction.Id} has {TestMatches.GoodsOf(match, SideId.Cyan)} for {cost}.");
@@ -265,12 +272,19 @@ public sealed class ColonyTests
         Assert.Equal(own with { Fog = null }, MatchSnapshot.Decode(MatchSnapshot.Encode(own, [])).View);
     }
 
-    /// <summary>The Bots don't know this mode yet (#133). They may play it badly, but nothing may break.</summary>
+    /// <summary>The Bots don't know this mode yet (#133). They may play it badly, with whatever Faction, but nothing may break.</summary>
     [Theory]
     [MemberData(nameof(Worlds))]
-    public void AMatchWithBotsPlaysOn(string world)
+    public void AMatchWithBotsOfEveryFactionPlaysOn(string world)
     {
-        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(new DefinitionId(world)).WithBots().Build();
+        DefinitionId[] factions = [.. ShippedDefinitions.Create().Factions.Select(faction => faction.Id)];
+        Assert.All(factions.Chunk(2), pair => PlayWithBots(world, pair));
+    }
+
+    private static void PlayWithBots(string world, DefinitionId[] factions)
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed)
+            .InMode(TestColonies.Mode).InWorld(new DefinitionId(world)).WithFactions([.. factions.Append(TestFactions.Clankers).Take(2)]).WithBots().Build();
 
         stage.RunFor(120f, _ => Assert.Null(stage.Match.FindGoodsError()));
 

@@ -124,6 +124,35 @@ internal sealed class WalkingGround
         return keeps;
     }
 
+    /// <summary>
+    /// True when nobody could get any more to one of <paramref name="places"/> that can be got to now, once <paramref name="added"/> is there
+    /// too: what is shut in on its own as well as what is shut in together with others.
+    /// </summary>
+    public bool ShutsIn(IReadOnlyList<NavFootprint> added, IReadOnlyList<NavFootprint> places)
+    {
+        if (places.Count < 2)
+        {
+            return false;
+        }
+
+        int[] before = DistancesFrom([places[0]]);
+        foreach (NavFootprint each in added)
+        {
+            SetCovered(CoveredBy(each), true);
+        }
+
+        int[] after = DistancesFrom([places[0]]);
+        for (int i = 1; i < places.Count; i++)
+        {
+            if (IsReached(before, places[i]) && !IsReached(after, places[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private bool KeepsEveryWay(List<int> closed, IReadOnlyList<NavFootprint> hqs)
     {
         for (int i = 0; i < hqs.Count - 1; i++)

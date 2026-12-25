@@ -375,6 +375,7 @@ public sealed partial class MatchDefinitions
 
             RequireGoods(faction.OpeningGoods, owner);
             ValidateHousing(faction);
+            ValidateRoads(faction, owner);
             ValidateWreckage(faction);
             ValidateOaths(faction);
             ValidateStealing(faction);

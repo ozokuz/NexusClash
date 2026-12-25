@@ -49,6 +49,9 @@ public sealed record FactionRecord
     /// <summary>What its Sides use up every minute in a Match mode with an economy; null when nothing.</summary>
     public UpkeepRecord? Upkeep { get; init; }
 
+    /// <summary>How its Units treat roads in a Match mode that has them; null when they walk anywhere and lay roads themselves.</summary>
+    public FactionRoadsRecord? Roads { get; init; }
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 

@@ -202,6 +202,7 @@ public sealed partial class Match
         ReleaseConstructionSite(unit);
         _stores?.Release(unit.Id);
         DropStakeErrand(unit.Id);
+        _roads?.EndJob(unit.Id);
         LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;

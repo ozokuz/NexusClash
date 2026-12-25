@@ -87,6 +87,15 @@ func _render_all() -> void:
 			return
 
 	print("[NexusClash] Rendered %d build previews." % names.size())
+	for tool_name in bridge_node.call("GetRoadToolNames"):
+		for child in stage.get_children():
+			stage.remove_child(child)
+			child.free()
+		var road: Node3D = bridge_node.call("BuildRoadVisual", stage, tool_name)
+		_frame_bounds(camera, _compute_bounds(road), aspect, 45.0, 55.0)
+		if not await _save_view(viewport, "%s/%s.png" % [dir_abs, tool_name]):
+			return
+
 	await _render_heroes(bridge_node, viewport, camera, stage)
 	get_tree().quit(0)
 
@@ -142,8 +151,8 @@ func _compute_bounds(root: Node3D) -> AABB:
 		var node: Node = stack.pop_back()
 		if node is Node3D and not node.visible:
 			continue
-		if node is MeshInstance3D:
-			var mi := node as MeshInstance3D
+		if node is MeshInstance3D or node is MultiMeshInstance3D:
+			var mi := node as GeometryInstance3D
 			var local_aabb := mi.get_aabb()
 			var world_aabb := mi.global_transform * local_aabb
 			if not has_bounds:

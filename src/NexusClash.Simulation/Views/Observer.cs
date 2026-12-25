@@ -208,6 +208,7 @@ public static partial class Observer
         {
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
+            Roads = RoadsFor(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -479,6 +480,11 @@ public static partial class Observer
         if (StakeActivityOf(match, unit) is UnitActivity atStake)
         {
             return atStake;
+        }
+
+        if (match.RoadWorkOf(unit.Id) != null)
+        {
+            return new UnitActivity(UnitActivityKind.WorkingOnRoad);
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)

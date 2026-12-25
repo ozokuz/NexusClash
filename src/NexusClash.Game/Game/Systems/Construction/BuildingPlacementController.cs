@@ -10,7 +10,6 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
-using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
@@ -32,8 +31,6 @@ public sealed partial class BuildingPlacementController : Node
     private DefinitionId _activeBuildingType;
     private Node3D? _previewObject;
     private MeshInstance3D[]? _previewRenderers;
-    private BuildGridOverlay? _gridOverlay;
-    private readonly List<BuildGridOverlayCell> _overlayCells = new();
     private BuildRotation _rotation;
     private Vector3 _lastGroundPoint;
     private Vector2 _lastScreenPos;
@@ -58,9 +55,6 @@ public sealed partial class BuildingPlacementController : Node
     /// <summary>The quarter turn the ghost is placed with; back to none for each new placement.</summary>
     public BuildRotation Rotation => _rotation;
 
-    /// <summary>The Build grid drawn under the ghost (null when not placing). For verifiers.</summary>
-    public BuildGridOverlay? GridOverlay => _gridOverlay;
-
     private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
 
     /// <summary>
@@ -82,6 +76,11 @@ public sealed partial class BuildingPlacementController : Node
             if (match == null || match.Config == null)
             {
                 return string.Empty;
+            }
+
+            if (_isRoadTool)
+            {
+                return MissingForRoad;
             }
 
             return match.Config.Goods.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), match.LastView?.SideOf(localSide)?.Goods ?? default);
@@ -140,6 +139,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
+            HideRoad();
             ClearMarks();
             CursorMessageHidden?.Invoke(false);
             return;
@@ -181,6 +181,13 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
+        if (_isRoadTool && @event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } released)
+        {
+            FinishRoad(released.Position);
+            GetViewport()?.SetInputAsHandled();
+            return;
+        }
+
         if (@event is InputEventMouseButton mouseButton && mouseButton.Pressed)
         {
             if (mouseButton.ButtonIndex == MouseButton.Right)
@@ -203,7 +210,15 @@ public sealed partial class BuildingPlacementController : Node
                     UpdatePreviewAtScreenPoint(mouseButton.Position);
                 }
 
-                TryConfirmPlacement(mouseButton.Position, mouseButton.ShiftPressed);
+                if (_isRoadTool)
+                {
+                    StartRoad();
+                }
+                else
+                {
+                    TryConfirmPlacement(mouseButton.Position, mouseButton.ShiftPressed);
+                }
+
                 viewport?.SetInputAsHandled();
             }
             return;
@@ -223,6 +238,12 @@ public sealed partial class BuildingPlacementController : Node
 
     public void BeginPlacement(DefinitionId type)
     {
+        if (RoadTools.IsTool(type))
+        {
+            BeginRoad(type);
+            return;
+        }
+
         MatchController? match = ActiveMatch;
         MatchConfig? config = match?.Config;
         if ((config?.Buildings ?? BuildingCatalog.Default).Find(type) is not { Buildable: true } definition)
@@ -249,6 +270,7 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         ClearPreviewObject();
+        PutRoadToolDown();
 
         _activeBuildingType = type;
         _previewState = PlacementPreviewState.Valid;
@@ -284,6 +306,12 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
+        if (_isRoadTool)
+        {
+            TurnRoad();
+            return;
+        }
+
         _rotation = _rotation.Next();
         if (_hasGroundPoint)
         {
@@ -312,6 +340,7 @@ public sealed partial class BuildingPlacementController : Node
         _isPlacing = false;
         _hasGroundPoint = false;
         SetsStake = false;
+        PutRoadToolDown();
         ClearPreviewObject();
         CursorMessageHidden?.Invoke(true);
         PlacementModeChanged?.Invoke(false, _activeBuildingType);
@@ -332,6 +361,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
+            HideRoad();
             ClearMarks();
             CursorMessageHidden?.Invoke(false);
             return;
@@ -342,6 +372,12 @@ public sealed partial class BuildingPlacementController : Node
 
     private void UpdatePreviewAtGroundPoint(Vector3 groundPoint, Vector2 screenPos)
     {
+        if (_isRoadTool)
+        {
+            MoveRoadTo(groundPoint, screenPos);
+            return;
+        }
+
         _hasGroundPoint = true;
         _lastGroundPoint = groundPoint;
         _lastScreenPos = screenPos;
@@ -535,43 +571,6 @@ public sealed partial class BuildingPlacementController : Node
 
         string displayReason = string.IsNullOrEmpty(result.Message) ? "Cannot place here" : result.Message;
         PlacementRefusedAtCursor?.Invoke(displayReason, _pendingPlacementScreenPos);
-    }
-
-    /// <summary>
-    /// Draws the Build grid round the checked placement: the footprint's cells and a ring of one cell
-    /// round them, each tinted by whether that cell alone is free for <paramref name="side"/>.
-    /// </summary>
-    private void ShowGridOverlay(MatchController? match, SideId side)
-    {
-        if (_gridOverlay == null || match?.Config == null || !match.IsInitialized)
-        {
-            _gridOverlay?.Hide();
-            return;
-        }
-
-        BuildGrid grid = match.Simulation?.BuildGrid ?? BuildGrid.For(match.StartSettings());
-        MapTerrain? terrain = match.Map?.Terrain;
-        Vector2I footprintCells = match.Config.Buildings.Find(_activeBuildingType)?.FootprintCells ?? Vector2I.One;
-        (int cellsX, int cellsZ) = BuildGrid.CellsOf(footprintCells.X, footprintCells.Y, _rotation);
-        BuildPlacement placement = _lastValidation.Placement;
-        _overlayCells.Clear();
-        for (int z = placement.GridZ - 1; z <= placement.GridZ + cellsZ; z++)
-        {
-            for (int x = placement.GridX - 1; x <= placement.GridX + cellsX; x++)
-            {
-                System.Numerics.Vector3 center = grid.CellCenter(x, z);
-                if (terrain != null)
-                {
-                    center = terrain.OnGround(center);
-                }
-
-                bool isFootprint = x >= placement.GridX && x < placement.GridX + cellsX && z >= placement.GridZ && z < placement.GridZ + cellsZ;
-                bool isFree = BuildingPlacementService.CheckCell(side, _activeBuildingType, x, z, match) == PlacementRejection.None;
-                _overlayCells.Add(new BuildGridOverlayCell(center.ToGodot(), isFootprint, isFree));
-            }
-        }
-
-        _gridOverlay.Show(_overlayCells);
     }
 
     /// <summary>

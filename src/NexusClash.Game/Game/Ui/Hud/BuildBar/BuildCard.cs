@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -57,15 +58,26 @@ public sealed partial class BuildCard : Node
     public bool IsAvailable { get; private set; } = true;
     public bool IsActive { get; private set; }
 
+    /// <summary>Binds the card to a road tool, as <paramref name="tool"/> shows it.</summary>
+    public void Bind(DefinitionId type, RoadToolDefinition? tool, BuildMenu menu, Func<GoodAmounts?> available)
+    {
+        Type = type;
+        Bind(tool?.Picture, tool?.DisplayName ?? string.Empty, menu, available);
+    }
+
     /// <summary>Binds the preview, last hotkey in <paramref name="menu"/> and tooltip of the card's building.</summary>
     public void Bind(BuildingDefinition building, BuildMenu menu, Func<GoodAmounts?> available)
     {
         Type = building.DefinitionId;
-        Texture2D? texture = building.PreviewIcon;
+        Bind(building.PreviewIcon, building.DisplayName, menu, available);
+    }
+
+    private void Bind(Texture2D? texture, string name, BuildMenu menu, Func<GoodAmounts?> available)
+    {
         _preview.Texture = texture;
         _preview.Visible = texture != null;
         _fallbackName.Visible = texture == null;
-        _fallbackName.Text = building.DisplayName;
+        _fallbackName.Text = name;
         Key hotkey = menu.KeyOf(Type);
         _badge.Visible = hotkey != Key.None;
         _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;

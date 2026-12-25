@@ -43,4 +43,7 @@ public enum PlacementRejection
 
     /// <summary>It costs more Credits than the Side has or may owe.</summary>
     NotEnoughCredits = 21,
+
+    /// <summary>Rail-bed lies there. The number is that of <see cref="Orders.OrderRejection.OnRailBed"/>.</summary>
+    OnRailBed = 427,
 }

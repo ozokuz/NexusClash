@@ -9,6 +9,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Roads;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
@@ -51,6 +52,8 @@ public sealed class HaulingBarTests
     {
         EntityId mill = MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(9f));
         MatchStaging.AddGoods(_match, mill, StoreRole.OutTray, [new GoodAmount(new DefinitionId("planks"), 8)]);
+        // Clankers carry only where a road leads.
+        RoadStaging.Lay(_match, RoadKind.Dirt, _match.PlayerHq!.GlobalPosition, Beside(9f));
         HaulingBar bar = _panel.HaulingBar;
 
         Select(_match.PlayerHq!);

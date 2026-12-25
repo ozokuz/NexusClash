@@ -205,7 +205,7 @@ public sealed class BuildBarTests
             BuildMenu menu = config.BuildMenuOf(SideId.Cyan);
 
             AssertThat(string.Join(", ", menu.Pages.Select(page => page.Title))).IsEqual(string.Join(", ", MatchConfig.FindMode(longCombined)!.BuildPages.Select(page => page.Title)));
-            AssertThat(menu.Pages.SelectMany(page => page.Buildings).ToHashSet()).HasSize(config.BuildableBy(SideId.Cyan).Count);
+            AssertThat(menu.Pages.SelectMany(page => page.Buildings).ToHashSet()).HasSize(config.BuildableBy(SideId.Cyan).Count + RoadTools.All.Count);
             int gathering = menu.PageOf(BuildingIds.WoodStation);
             AssertThat(menu.PageOf(new DefinitionId("berries_station"))).IsEqual(gathering);
             AssertThat(menu.PageOf(BuildingIds.OreStation)).IsNotEqual(gathering);

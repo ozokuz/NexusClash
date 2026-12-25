@@ -938,6 +938,26 @@ _Avoid_: Blocker, doodad
 The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage for **Units**.
 _Avoid_: Placement grid, tile grid
 
+**Road**:
+Cells of the **Build grid** that are laid for traffic: a **Dirt road**, a **Paved road** or **Rail-bed**. Only some **Match modes** have them. A Road belongs to the ground and not to a **Side**: anyone may use it and anyone's **Workers** may tear it up.
+_Avoid_: Path (that is the way a **Unit** takes), street, track
+
+**Dirt road**:
+The **Road** that costs only the digging, except for a **Faction** that pays for every Road. Everyone walks a little faster on it.
+_Avoid_: Trail, path
+
+**Paved road**:
+A **Road** of Stone or Bricks. Everyone walks faster on it than on a **Dirt road**.
+_Avoid_: Highway, stone road
+
+**Rail-bed**:
+The **Road** for Carts alone. Nobody can walk across it or build on it, so it needs **Crossings**, and it may not cut off the last way to a building or a **Deposit**.
+_Avoid_: Railway, rails, track
+
+**Crossing**:
+A cell where a **Dirt road** or a **Paved road** leads straight over **Rail-bed**. The only place to walk across it.
+_Avoid_: Junction (where **Roads** meet), level crossing
+
 **Minimap**:
 A top-down view of the map that shares the player's **Fog of war** and shows the area covered by the gameplay camera. It is turned so that its top is roughly the player's **Start heading**, and it stays that way for the whole match. A **Spectator**'s Minimap is not turned.
 

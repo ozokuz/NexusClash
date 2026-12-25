@@ -155,7 +155,7 @@ public sealed partial class UnitMover
             return false;
         }
 
-        Vector3[] found = match.FindPath(snappedStart, snappedTarget);
+        Vector3[] found = match.FindPath(_owner, snappedStart, snappedTarget);
         if (found.Length == 0)
         {
             return false;
@@ -212,7 +212,8 @@ public sealed partial class UnitMover
         _lastSeenNavigationVersion = navigationVersion;
         _agent.Id = _owner.Id;
         _agent.Radius = _owner.Radius > 0f ? _owner.Radius : match.Definitions.Rules.FallbackUnitRadius;
-        _agent.MaxSpeed = _owner.Speed;
+        float pace = match.PaceOf(_owner);
+        _agent.MaxSpeed = pace;
         _agent.Priority = _avoidancePriority;
         _agent.Team = match.TeamOf(_owner.Side).Index;
         _agent.PreferredVelocity = Vector2.Zero;
@@ -240,7 +241,7 @@ public sealed partial class UnitMover
         if (navigationVersion != _pathNavigationVersion)
         {
             _pathNavigationVersion = navigationVersion;
-            _path = match.FindPath(position, _destination);
+            _path = match.FindPath(_owner, position, _destination);
             _waypointIndex = 0;
         }
 
@@ -250,7 +251,7 @@ public sealed partial class UnitMover
             // Pushed off its path (avoidance bent it round other Units), so the next waypoint is behind
             // an obstacle now. Or within reach of a corner with the way beyond it still out of sight, and
             // avoidance may let it no closer. Find the way on from where the Unit stands.
-            _path = match.FindPath(position, _destination);
+            _path = match.FindPath(_owner, position, _destination);
             _waypointIndex = 0;
             AdvanceWaypoints(match, position);
         }
@@ -258,7 +259,7 @@ public sealed partial class UnitMover
         Vector3 next = AimPoint();
         Vector2 toNext = new(next.X - position.X, next.Z - position.Z);
         _agent.PreferredVelocity = SimMath.LengthSquared(toNext) > 0.0001f
-            ? FlatVectors.Scale(FlatVectors.Normalized(toNext), _owner.Speed)
+            ? FlatVectors.Scale(FlatVectors.Normalized(toNext), pace)
             : Vector2.Zero;
         _agent.IsMoving = true;
         return _agent;

@@ -32,6 +32,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How big trays and Depots are; null for a mode where each Side has a Stockpile.</summary>
     [Export] public LocalStoresDefinition? Stores { get; set; }
 
+    /// <summary>The roads one can build in it; null for a mode without any.</summary>
+    [Export] public RoadsDefinition? Roads { get; set; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
@@ -68,6 +71,7 @@ public sealed partial class MatchModeDefinition : Resource
         Victory = Victory,
         Logistics = Logistics,
         Stores = Stores?.ToRecord(),
+        Roads = Roads?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,

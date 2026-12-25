@@ -9,6 +9,7 @@ using NexusClash.Factions.Rules;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Systems.Construction;
 using NexusClash.Systems.Goods;
 
 namespace NexusClash.Match;
@@ -64,12 +65,18 @@ public sealed partial class MatchConfig
         return buildable;
     }
 
-    /// <summary>What <paramref name="side"/> can place, with the keys that pick it.</summary>
+    /// <summary>What <paramref name="side"/> can place, with the road tools of a mode that has roads, and the keys that pick it.</summary>
     public BuildMenu BuildMenuOf(SideId side)
     {
         BuildPageDefinition[] pages = FindMode(PlayedMode)?.BuildPages ?? [];
-        return BuildMenu.Of(BuildableBy(side), [.. pages.Select(page => page.Title)], id => Array.FindIndex(pages, page => page.Holds(Buildings.Find(id)!)));
+        IReadOnlyList<DefinitionId> tools = Roads == null ? [] : RoadTools.All;
+        return BuildMenu.Of([.. BuildableBy(side), .. tools], [.. pages.Select(page => page.Title)], id => Array.FindIndex(pages, page => RoadTools.IsTool(id)
+            ? page.Groups.Contains(BuildGroup.Logistics)
+            : page.Holds(Buildings.Find(id)!)));
     }
+
+    /// <summary>The roads of the Match mode played; null in one without any.</summary>
+    public RoadsDefinition? Roads => FindMode(PlayedMode)?.Roads;
 
     /// <summary>
     /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and

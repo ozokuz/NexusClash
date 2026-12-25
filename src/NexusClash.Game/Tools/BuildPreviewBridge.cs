@@ -1,9 +1,14 @@
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Roads;
+using NexusClash.Systems.Construction;
+using NexusClash.World.Roads;
 
 namespace NexusClash.Tools;
 
@@ -38,6 +43,24 @@ public sealed partial class BuildPreviewBridge : Node
         parent.AddChild(building);
         building.ShowOperationalPreview(SideId.Cyan);
         return building;
+    }
+
+    /// <summary>The road tools of the build bar, by id.</summary>
+    public Godot.Collections.Array<string> GetRoadToolNames() => [.. RoadTools.All.Select(tool => tool.ToString())];
+
+    /// <summary>Puts a short piece of the road that tool <paramref name="toolName"/> lays into <paramref name="parent"/>, or one marked to be torn up.</summary>
+    public Node3D BuildRoadVisual(Node3D parent, string toolName)
+    {
+        RoadViews views = ResourceLoader.Load<PackedScene>("res://Game/World/Roads/road_views.tscn").Instantiate<RoadViews>();
+        parent.AddChild(views);
+        RoadKind kind = RoadTools.KindOf(new DefinitionId(toolName));
+        bool isTornUp = kind == RoadKind.None;
+        BuildGrid grid = new(3, 1, System.Numerics.Vector2.Zero);
+        RoadCells cells = new(grid, null);
+        byte[] codes = [.. Enumerable.Repeat(RoadCell.Of(isTornUp ? RoadKind.Paved : kind).Code, 3)];
+        views.Laid.Draw(codes, isTornUp ? [0] : [0, 1, 2], cells, grid, null);
+        views.TornUp.Draw(codes, isTornUp ? [1, 2] : [], cells, grid, null);
+        return views;
     }
 
     /// <summary>The picture each Hero's Unit icon comes from, by Hero id: next to its scene.</summary>
