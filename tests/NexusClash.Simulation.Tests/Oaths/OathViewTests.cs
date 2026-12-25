@@ -78,6 +78,29 @@ public sealed class OathViewTests
         }
     }
 
+    [Fact]
+    public void HoldingTheGroundCountsAnEnemyHqOnlyOnceItIsFound()
+    {
+        OathRecord oath = TestSwearers.OathOf(OathTask.HoldGround);
+        Match match = NewMatch(oath);
+        TestSwearers.Spawn(match, SideId.Cyan, TestSwearers.Brawler, new Vector3(-1f, 0f, -4f));
+        EntityId second = match.AddBuilding(SideId.Lime, TestMatches.Hq, new Vector3(-1f, 0f, -17f));
+        TestSwearers.RaiseStone(match);
+        TestSwearers.Swear(match, oath.Id);
+        TestMatches.RunTicks(match, 2);
+        Assert.False(match.Fog.HasDiscovered(SideId.Cyan, second));
+        Assert.All(_everyone, viewer => Assert.Equal(0, Forward(viewer)));
+
+        // An ally that sees it finds it for the whole Team, and it stays found.
+        EntityId scout = TestSwearers.Spawn(match, SideId.Orange, TestMatches.Worker, new Vector3(3f, 0f, -14f))[0];
+        TestMatches.RunTicks(match, 2);
+        TestHeroes.Kill(match, scout, SideId.Orange);
+        TestMatches.RunTicks(match, 2);
+        Assert.All(_everyone, viewer => Assert.Equal(1, Forward(viewer)));
+
+        int Forward(Viewer viewer) => Assert.Single(See(match, viewer)).Measures[0].Amount;
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

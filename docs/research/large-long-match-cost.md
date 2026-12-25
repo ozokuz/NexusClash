@@ -27,7 +27,7 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 
 ## With real haulers (#168)
 
-Measured at simulation version 94 on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
+Measured at simulation version 100 (94 before a renumbering) on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
 Units that walked between doors, which makes it 144 buildings in place of 120. Its numbers can't be compared with the tables below, so the
 stand-ins were measured again on the same day.
 

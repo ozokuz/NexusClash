@@ -21,7 +21,7 @@ internal static class BuyoutStaging
     public const string ResultShot = "screen_bought_out";
     public const string PartnersShot = "hud_partners";
 
-    public static bool IsBuyoutShot(string shotId) => shotId is FinalCallShot or HintShot or ResultShot or PartnersShot;
+    public static readonly string[] Shots = [FinalCallShot, HintShot, ResultShot, PartnersShot];
 
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
     {
@@ -65,6 +65,15 @@ internal static class BuyoutStaging
         }
 
         return arena.PlayerHq.GlobalPosition + new Vector3(0f, 0f, 3f);
+    }
+
+    /// <summary>Opens the Market, where a player sends its partner Goods.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId)
+    {
+        if (shotId == PartnersShot)
+        {
+            MarketStaging.Settle(nav, shotId);
+        }
     }
 
     /// <summary>Waits out a Final Call.</summary>

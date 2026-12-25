@@ -195,6 +195,7 @@ public sealed class BumbleAbilityTests
         Match match = WithBumble(out UnitState bumble);
         UnitState enemy = Enemy(match, 1.2f, unit: ShippedHeroes.Bumble); // Its strikes are the same everywhere.
         int full = ShippedDefinitions.Unit(ShippedHeroes.Bumble).Weapon!.Damage;
+        int lessened = (int)System.MathF.Round(full * _gate.Conditions.Single(condition => condition.Kind == UnitConditionKind.DamageTaken).Strength);
         TestHeroes.MustCast(match, bumble.Id, Gate);
 
         float seconds = _gate.Conditions[0].Seconds;
@@ -203,7 +204,7 @@ public sealed class BumbleAbilityTests
         TestOrders.For(match, MatchOrderKind.Attack, [enemy.Id], bumble.Id);
         List<EntityDamaged> after = HitsOn(match, bumble.Id, 2f);
 
-        Assert.All(held, hit => Assert.Equal(11, hit.Amount)); // 18 less 40%.
+        Assert.All(held, hit => Assert.Equal(lessened, hit.Amount));
         Assert.NotEmpty(held);
         Assert.Equal(full, after[0].Amount);
     }

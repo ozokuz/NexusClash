@@ -239,6 +239,7 @@ public static partial class MatchViewCodec
         WriteOptionalByte(writer, detail.Gathering is GatheringPhase gathering ? (byte)gathering : null);
         WriteOptionalDefinition(writer, detail.Cargo);
         writer.Write(detail.CargoAmount);
+        writer.Write(detail.CargoCapacity);
         WriteOptionalByte(writer, detail.Building is BuilderPhase building ? (byte)building : null);
         WriteOptionalByte(writer, detail.CombatOrder is CombatOrder order ? (byte)order : null);
         writer.Write((byte)detail.Stop);
@@ -308,6 +309,7 @@ public static partial class MatchViewCodec
             GatheringPhase? gathering = reader.ReadBool() ? reader.ReadEnum<GatheringPhase>() : null;
             DefinitionId? cargo = ReadOptionalDefinition(reader);
             int cargoAmount = reader.ReadInt32();
+            int cargoCapacity = reader.ReadInt32();
             BuilderPhase? building = reader.ReadBool() ? reader.ReadEnum<BuilderPhase>() : null;
             CombatOrder? combatOrder = reader.ReadBool() ? reader.ReadEnum<CombatOrder>() : null;
             CombatStop stop = reader.ReadEnum<CombatStop>();
@@ -349,7 +351,7 @@ public static partial class MatchViewCodec
                 route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
             }
 
-            detail = new UnitDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
+            detail = new UnitDetail(gathering, cargo, cargoAmount, cargoCapacity, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero)
             {
                 HaulsFor = haulsFor,

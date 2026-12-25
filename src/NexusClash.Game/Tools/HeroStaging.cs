@@ -16,7 +16,7 @@ namespace NexusClash.Tools;
 /// <summary>Stages each Hero at work, with its abilities in use, for the parity screenshot set (see <see cref="ParityShotStaging"/>).</summary>
 internal static class HeroStaging
 {
-    private const string ShotPrefix = "hud_hero_";
+    public const string ShotPrefix = "hud_hero_";
 
     public const string ForemanShot = ShotPrefix + "foreman_01";
     public const string BulwarkShot = ShotPrefix + "bulwark";
@@ -28,8 +28,6 @@ internal static class HeroStaging
 
     private static readonly DefinitionId _guard = new("guard");
     private static readonly DefinitionId _humanWorker = new("human_worker");
-
-    public static bool IsHeroShot(string shotId) => shotId.StartsWith(ShotPrefix);
 
     /// <summary>Has the next match scene give Cyan the Faction whose Hero <paramref name="shotId"/> shows.</summary>
     public static void ChooseFaction(string shotId)

@@ -39,6 +39,7 @@ public sealed record UnitView(
 /// <param name="Gathering">Where it is in its gathering Order; null when it can't gather.</param>
 /// <param name="Cargo">The Good it carries, stolen or gathered, or the Raw resource it carried last; null before its first cargo.</param>
 /// <param name="CargoAmount">How much it carries.</param>
+/// <param name="CargoCapacity">How much it brings back at a time: less than its own most when the Station it works for, or the one that takes its cargo, limits a load. 0 when it carries nothing ever.</param>
 /// <param name="Building">Where it is in its Build Order; null when it can't build.</param>
 /// <param name="CombatOrder">Its weapon's Order; null when it can't attack.</param>
 /// <param name="Stop">Why its weapon last stopped.</param>
@@ -59,6 +60,7 @@ public sealed record UnitDetail(
     GatheringPhase? Gathering,
     DefinitionId? Cargo,
     int CargoAmount,
+    int CargoCapacity,
     BuilderPhase? Building,
     CombatOrder? CombatOrder,
     CombatStop Stop,

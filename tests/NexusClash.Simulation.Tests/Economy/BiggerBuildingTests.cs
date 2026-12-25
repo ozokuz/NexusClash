@@ -6,6 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using Xunit;
 using static NexusClash.Simulation.Tests.Shared.TestNeighbourhood;
 
@@ -143,6 +144,8 @@ public sealed class BiggerBuildingTests
         TestMatches.SetGoods(match, SideId.Cyan, []);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
+
+        Assert.Equal(20, Observer.Observe(match, Viewer.Of(SideId.Cyan)).Units.Single(unit => unit.Id == worker).Detail!.CargoCapacity);
 
         // A Worker carries 10; the last 5 are all there is left.
         Assert.True(TestMatches.RunUntil(match, () => Left(match).Wood > 0, 20f));

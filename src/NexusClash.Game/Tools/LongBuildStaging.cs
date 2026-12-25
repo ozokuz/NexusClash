@@ -15,7 +15,7 @@ internal static class LongBuildStaging
 
     private const int MapSeed = 4242;
 
-    public static bool IsLongBuildShot(string shotId) => shotId is MaterialsShot or MinesShot;
+    public static readonly string[] Shots = [MaterialsShot, MinesShot];
 
     /// <summary>Has the next match scene play Long Combined where <paramref name="shotId"/> is.</summary>
     public static void ChooseMode(string shotId)
@@ -30,7 +30,7 @@ internal static class LongBuildStaging
     }
 
     /// <summary>Selects the HQ of <paramref name="arena"/>, whose panel the bar has to leave room for, and returns the point to look at.</summary>
-    public static Vector3 Stage(ArenaBuildResult arena)
+    public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
         MatchStaging.SetGoods(arena.MatchController, SideId.Cyan, StagedGoods.Of(60, 48, 20, 24, 0));
         arena.PlayerInput.Selection.SelectSingleBuilding(arena.PlayerHq);

@@ -256,8 +256,7 @@ public sealed partial class SelectionPanelView
         // A neutral Unit shows what it does and no more, even to a Spectator.
         UnitDetail? detail = unit.Goal == null ? unit.Detail : null;
         bool combat = detail is { HasMagazine: true };
-        UnitDefinition? definition = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition);
-        int carry = detail != null ? definition?.CargoCapacity ?? 0 : 0;
+        int carry = detail?.CargoCapacity ?? 0;
         ResetSections(true, carry > 0, combat, false, false, false, false, detail != null);
         UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(unit.Definition, _match?.Config));
         SetHp(unit.Hp, unit.MaxHp);

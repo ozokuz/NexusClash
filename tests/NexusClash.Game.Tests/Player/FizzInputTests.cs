@@ -82,7 +82,7 @@ public sealed class FizzInputTests
         Refresh();
 
         AssertThat(_input.AimedAbility).IsNull();
-        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual("14");
+        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Fizz, AbilitySlot.FirstCombat));
         AbilityAreaVisual bomb = _areas.Visuals.Values.Single();
         MatchStaging.WalkUnit(enemy, _spot + new Vector3(5f, 0f, 3f));
         _match.RunTicks(1);
@@ -116,7 +116,7 @@ public sealed class FizzInputTests
         _input.ConfirmAim(null, enemy.GlobalPosition, Vector2.Zero);
         _match.RunTicks(2);
         Refresh();
-        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual("20");
+        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Fizz, AbilitySlot.SecondCombat));
         AbilityAreaVisual barrel = _areas.Visuals.Values.Single();
         float start = barrel.Position.X;
         _areas._Process(0.1);

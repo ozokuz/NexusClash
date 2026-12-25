@@ -38,7 +38,7 @@ internal static class MarketStaging
     private const int TradedGoods = 10;
     private const float SecondsBetweenTrades = 5f;
 
-    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot or DealsShot or TraderShot or IndustryShot or HouseholdShot;
+    public static readonly string[] Shots = [OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, IndustryShot, HouseholdShot];
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
